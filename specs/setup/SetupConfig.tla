@@ -22,7 +22,7 @@
 (* Uninstall writes that original back when nothing else changed, and     *)
 (* drops the record once the file matches it.                              *)
 (*                                                                         *)
-(* Each Bug* constant switches on one bug. Six are bugs setup had; four   *)
+(* Each Bug* constant switches on one bug. Seven are bugs setup had; four *)
 (* are seeded to prove a property can fail (see README.md). The main      *)
 (* config sets them all to FALSE. Each <bug>.cfg sets one to TRUE and     *)
 (* names the property TLC must report as broken.                           *)
@@ -44,7 +44,8 @@ CONSTANTS
     BugNoRestore,        \* uninstall only cuts its entry out and keeps the backup for good
     BugRestoreAlways,    \* uninstall writes the backup back even when other entries changed
     BugDropUnverified,   \* uninstall deletes the backup without checking the file matches it
-    BugNoLeftoverCleanup \* uninstall ignores a backup a killed uninstall left behind
+    BugNoLeftoverCleanup,\* uninstall ignores a backup a killed uninstall left behind
+    BugCliNoBackup       \* `claude mcp add` runs without a backup of ~/.claude.json first
 
 ASSUME Method \in {"edit", "cli"}
 ASSUME MaxRuns \in Nat /\ MaxEdits \in Nat
@@ -217,15 +218,17 @@ ApplyRead ==
                /\ UNCHANGED <<file, backup, run, planFile, snap, runs, edits>>
 
 \* The record is taken only if none exists, so it keeps the first original.
-\* For a missing file it notes that setup is about to create the file.
+\* For a missing file it notes that setup is about to create the file. The
+\* claude CLI creates and owns ~/.claude.json, so that path backs up only a
+\* file that exists.
 WantBackup ==
     /\ backup.state = "none"
-    /\ seen.kind \in {"ok", "missing"}
+    /\ seen.kind \in (IF Method = "edit" THEN {"ok", "missing"} ELSE {"ok"})
     /\ (BugBackupAnyFile \/ seenClass \in {"none", "foreign"})
+    /\ ~(Method = "cli" /\ BugCliNoBackup)
 
 BackupStart ==
     /\ pc = "read"
-    /\ Method = "edit"
     /\ IF WantBackup
        THEN /\ pc' = "backingUp"
             \* In place, the backup exists and is incomplete until the copy ends.
@@ -262,6 +265,7 @@ NewFile ==
 
 WriteStart ==
     /\ pc = "backedUp"
+    /\ Method = "edit"
     /\ pc' = "writing"
     \* In place, the file is half written until the write ends. With a temp
     \* file, the config is untouched until the rename.
@@ -276,10 +280,10 @@ WriteFinish ==
     /\ done' = ""
     /\ UNCHANGED <<backup, run, planFile, seen, seenClass, orig, snap, runs, edits>>
 
-\* `claude mcp remove` then `claude mcp add`, each a whole write by Claude Code.
-\* Setup takes no backup on this path.
+\* `claude mcp remove` then `claude mcp add`, each a whole write by Claude Code,
+\* after the backup.
 CliRemove ==
-    /\ pc = "read"
+    /\ pc = "backedUp"
     /\ Method = "cli"
     /\ file' = IF seenClass = "none" THEN file ELSE [file EXCEPT !.cfg[VA] = Absent]
     /\ pc' = IF run.kind = "setup" THEN "removed" ELSE "written"
@@ -373,11 +377,20 @@ UninstallRestores ==
            ELSE file'.cfg[VA] = seen.cfg[VA]]_vars
 
 \* 6. When the person changed nothing but setup's entry, uninstall leaves the
-\*    file exactly as setup found it, a missing file included.
+\*    file exactly as setup found it, a missing file included. Through the
+\*    claude CLI that holds only when setup found no entry under VA: `claude
+\*    mcp remove` cannot put back an entry `setup --force` replaced. The
+\*    backup keeps it.
 UninstallGivesBack ==
     [][(done' = "uninstall" /\ seen.kind = "ok" /\ orig.state = "whole"
-         /\ \A n \in Others : seen.cfg[n] = orig.file.cfg[n])
+         /\ \A n \in Others : seen.cfg[n] = orig.file.cfg[n]
+         /\ (Method = "edit" \/ orig.file.cfg[VA] = Absent))
         => file' = orig.file]_vars
+
+\* 9. Setup changes a file the person wrote only once a whole backup of it exists.
+BackupBeforeChange ==
+    [][(ToolStep /\ run.kind = "setup" /\ file' # file /\ seen.kind = "ok" /\ seen.cfg[VA] \notin Launchers)
+        => backup.state = "whole"]_vars
 
 \* 7. A record goes only when the file matches it, so the person's original
 \*    always survives somewhere: in the file or in the backup.

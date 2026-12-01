@@ -133,7 +133,7 @@ type Registration =
 interface ClientDef {
   id: ClientId;
   label: string;
-  configPath(home: string): string;
+  configPath(ctx: SetupContext): string;
   skillRoot(home: string): string;
   format: "json" | "toml";
   /** JSON path to the servers map. */
@@ -147,7 +147,9 @@ const CLIENTS: Record<ClientId, ClientDef> = {
   "claude-code": {
     id: "claude-code",
     label: "Claude Code",
-    configPath: (h) => join(h, ".claude.json"),
+    // The claude CLI keeps its config in $CLAUDE_CONFIG_DIR when that is set. A stand-in home ignores
+    // it, so a test with --home never touches the config dir of the person running it.
+    configPath: (ctx) => (ctx.realHome && process.env.CLAUDE_CONFIG_DIR ? join(process.env.CLAUDE_CONFIG_DIR, ".claude.json") : join(ctx.home, ".claude.json")),
     skillRoot: (h) => join(h, ".claude", "skills"),
     format: "json",
     serversKey: "mcpServers",
@@ -158,7 +160,7 @@ const CLIENTS: Record<ClientId, ClientDef> = {
   codex: {
     id: "codex",
     label: "Codex",
-    configPath: (h) => join(h, ".codex", "config.toml"),
+    configPath: (ctx) => join(ctx.home, ".codex", "config.toml"),
     skillRoot: (h) => join(h, ".codex", "skills"),
     format: "toml",
     bin: "codex",
@@ -168,7 +170,7 @@ const CLIENTS: Record<ClientId, ClientDef> = {
   cursor: {
     id: "cursor",
     label: "Cursor",
-    configPath: (h) => join(h, ".cursor", "mcp.json"),
+    configPath: (ctx) => join(ctx.home, ".cursor", "mcp.json"),
     skillRoot: (h) => join(h, ".cursor", "skills"),
     format: "json",
     serversKey: "mcpServers",
@@ -325,7 +327,7 @@ function scanToml(text: string): TomlScan {
 }
 
 function readRegistration(def: ClientDef, ctx: SetupContext): Registration {
-  const path = def.configPath(ctx.home);
+  const path = def.configPath(ctx);
   if (!existsSync(path)) return { state: "none" };
   let text: string;
   try {
@@ -417,7 +419,7 @@ export function clientStatus(ctx: SetupContext): ClientStatus[] {
       label: def.label,
       detected: Boolean(path || bin),
       detectedBy: path ?? bin,
-      configPath: def.configPath(ctx.home),
+      configPath: def.configPath(ctx),
       registration: reg.state,
       registrationError: reg.state === "unreadable" || reg.state === "uneditable" ? reg.error : undefined,
       skillPath,
@@ -491,7 +493,7 @@ export function planSetup(ctx: SetupContext, opts: { clients: ClientId[]; skill:
   const actions: SetupAction[] = [];
   for (const id of opts.clients) {
     const def = CLIENTS[id];
-    const path = def.configPath(ctx.home);
+    const path = def.configPath(ctx);
     const reg = readRegistration(def, ctx);
     const desired = def.entry(ctx.launcher);
     const useCli = def.id === "claude-code" && ctx.realHome && def.bin !== undefined && which(def.bin) !== undefined;
@@ -521,12 +523,12 @@ export function planSetup(ctx: SetupContext, opts: { clients: ClientId[]; skill:
     } else {
       action.summary = `${verb} the "${SERVER_NAME}" MCP server for ${def.label}: ${launchText}`;
     }
-    if (useCli) {
-      action.commands = cliCommands(def, reg.state, ctx.launcher);
-    } else if (existsSync(path) && (reg.state !== "ours" || existsSync(backupPath(path)))) {
+    if (useCli) action.commands = cliCommands(def, reg.state, ctx.launcher);
+    if (existsSync(path) && (reg.state !== "ours" || existsSync(backupPath(path)))) {
       // A file that already holds setup's entry is not the person's original, so it is never backed up.
       action.backup = backupPath(path);
-    } else if (!existsSync(path)) {
+    } else if (!existsSync(path) && !useCli) {
+      // The claude CLI creates and owns ~/.claude.json, so on that path setup never deletes it.
       action.created = createdPath(path);
     }
     actions.push(action);
@@ -563,7 +565,7 @@ export function planUninstall(ctx: SetupContext, clients: ClientId[]): SetupActi
   for (const id of clients) {
     const def = CLIENTS[id];
     const reg = readRegistration(def, ctx);
-    const path = def.configPath(ctx.home);
+    const path = def.configPath(ctx);
     if (reg.state === "ours") {
       const useCli = def.id === "claude-code" && ctx.realHome && which(def.bin!) !== undefined;
       actions.push({
@@ -574,7 +576,7 @@ export function planUninstall(ctx: SetupContext, clients: ClientId[]): SetupActi
         summary: `Remove the "${SERVER_NAME}" MCP server from ${def.label}`,
         commands: useCli ? [[def.bin!, "mcp", "remove", "--scope", "user", SERVER_NAME]] : undefined,
         // The file holds setup's entry, so uninstall only points at a backup an earlier setup took.
-        backup: useCli || !existsSync(backupPath(path)) ? undefined : backupPath(path),
+        backup: existsSync(backupPath(path)) ? backupPath(path) : undefined,
         created: useCli || !existsSync(createdPath(path)) ? undefined : createdPath(path),
       });
     } else if (reg.state === "none" || reg.state === "foreign") {
@@ -642,12 +644,14 @@ function parseTomlEntry(block: string): { command?: string; args?: string[] } {
  * about to create, it is a record that the file did not exist, with the folders setup makes for it.
  */
 function takeFirstRecord(ctx: SetupContext, action: SetupAction): void {
-  if (action.kind !== "register-mcp" || action.method === "client-cli") return;
+  if (action.kind !== "register-mcp") return;
   const backup = backupPath(action.path);
   const created = createdPath(action.path);
   if (existsSync(backup) || existsSync(created)) return;
   // Write each record to a temp file, then rename it, so a run killed mid-write leaves no partial record for the next run to keep.
   if (!existsSync(action.path)) {
+    // The claude CLI creates and owns ~/.claude.json: no note, so uninstall never deletes it.
+    if (action.method === "client-cli") return;
     const dir = dirname(linkTarget(action.path));
     const folders = [...new Set([...missingDirs(dirname(action.path), ctx.home), ...missingDirs(dir, ctx.home)])];
     mkdirSync(dir, { recursive: true });
@@ -809,6 +813,20 @@ function removeEntry(ctx: SetupContext, def: ClientDef, path: string, sweep: str
   return "removed";
 }
 
+/**
+ * After `claude mcp remove`, which rewrites the file itself: delete the backup if the file matches it
+ * byte for byte, and otherwise keep it and say where it is.
+ */
+function dropMatchingBackup(path: string): string {
+  const backup = backupPath(path);
+  if (!existsSync(backup)) return "removed";
+  if (existsSync(path) && readFileSync(path).equals(readFileSync(backup))) {
+    rmSync(backup, { force: true });
+    return `removed; restored ${path} byte for byte and deleted ${backup}`;
+  }
+  return `removed. Kept ${backup}: ${path} changed after setup, so the backup no longer matches it. Delete the backup once you have checked the file`;
+}
+
 /** Removes the folders setup created, deepest first, if they are empty now. */
 function removeEmptyDirs(dirs: string[]): void {
   for (const d of [...new Set(dirs)].sort((a, b) => b.length - a.length)) {
@@ -919,7 +937,7 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
           const def = CLIENTS[action.client as ClientId];
           if (action.method === "client-cli") {
             for (const cmd of action.commands ?? []) execFileSync(cmd[0]!, cmd.slice(1), { stdio: ["ignore", "pipe", "pipe"] });
-            results.push({ action, ok: true, message: "removed" });
+            results.push({ action, ok: true, message: dropMatchingBackup(action.path) });
           } else {
             results.push({ action, ok: true, message: removeEntry(ctx, def, action.path, sweep) });
           }
