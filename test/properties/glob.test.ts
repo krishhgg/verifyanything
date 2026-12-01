@@ -95,6 +95,15 @@ describe("matchesGlob agrees with minimatch on the promised syntax", () => {
     ["src/a/b.ts", "src/**.ts", false],
     ["z", "[z-a]", false],
     ["[z-a]", "[z-a]", false],
+    ["a", "[a-a]", true],
+    ["-", "[a-]", true],
+    ["b", "[a-c]", true],
+    ["]", "[]a]", true],
+    ["x", "{a,{b,x}}", true],
+    ["b,x", "{a,{b,x}}", false],
+    ["a/b/c", "a//b/c", true],
+    ["a/b", "**//**", true],
+    ["src/a/b/c.ts", "src/**/**/*.ts", true],
   ])("%s vs %s is %s", (p, g, want) => {
     expect(oracle(p, g)).toBe(want);
     expect(matchesGlob(p, g)).toBe(want);
@@ -163,5 +172,24 @@ describe("matchesGlob promises", () => {
       }),
       { numRuns: 500 },
     );
+  });
+});
+
+describe("paths as callers pass them", () => {
+  it.each([
+    ["src\\sim\\b.ts", "src/sim/*.ts", true],
+    ["././src/a.ts", "src/*.ts", true],
+    ["./src/a.ts", "./src/a.ts", true],
+    ["src/a.ts", "././src/", true],
+  ])("%s vs %s is %s", (p, g, want) => {
+    expect(matchesGlob(p, g)).toBe(want);
+    expect(matchesAny(p, [g])).toBe(want);
+  });
+
+  it("matchesAny gives the same answer for a list it has seen before", () => {
+    const covers = ["docs/", "*.md", "src/{a,b}/**"];
+    const paths = ["docs/x", "a/b.md", "src/a/c.ts", "src/c/d.ts", "lib/x"];
+    for (let round = 0; round < 2; round++) for (const p of paths) expect(matchesAny(p, covers)).toBe(covers.some((g) => matchesGlob(p, g)));
+    expect(matchesAny("x", [])).toBe(false);
   });
 });

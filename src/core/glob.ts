@@ -6,8 +6,6 @@
 // `*` also matches names that start with a dot, and matching is case-sensitive.
 // These are minimatch's rules with `dot: true`; test/properties/glob.test.ts checks that the two agree.
 
-const cache = new Map<string, RegExp>();
-
 /** Index of the `}` that closes the `{` at `open`, or -1. */
 function closingBrace(glob: string, open: number): number {
   let depth = 0;
@@ -120,11 +118,13 @@ function patternSource(glob: string): string {
 }
 
 export function globToRegExp(glob: string): RegExp {
-  const cached = cache.get(glob);
-  if (cached) return cached;
-  const compiled = new RegExp(`^(?:${expandBraces(glob).map(patternSource).join("|")})$`);
-  cache.set(glob, compiled);
-  return compiled;
+  return new RegExp(`^(?:${expandBraces(glob).map(patternSource).join("|")})$`);
+}
+
+interface Matcher {
+  re: RegExp;
+  /** The pattern has no slash, so it is tested against the file name. */
+  baseName: boolean;
 }
 
 /**
@@ -132,14 +132,30 @@ export function globToRegExp(glob: string): RegExp {
  * A pattern ending in `/` matches everything under that directory: `docs/` is `docs/**`.
  * A leading `./` on the path or the pattern is ignored.
  */
-export function matchesGlob(path: string, pattern: string): boolean {
-  const normalized = path.replace(/\\/g, "/").replace(/^(?:\.\/)+/, "");
+function compile(pattern: string): Matcher {
   let p = pattern.replace(/^(?:\.\/)+/, "");
   if (p.endsWith("/")) p += "**";
-  if (!p.includes("/")) return globToRegExp(p).test(normalized.slice(normalized.lastIndexOf("/") + 1));
-  return globToRegExp(p).test(normalized);
+  return { re: globToRegExp(p), baseName: !p.includes("/") };
 }
 
+function test(m: Matcher, path: string): boolean {
+  const normalized = path.replace(/\\/g, "/").replace(/^(?:\.\/)+/, "");
+  return m.re.test(m.baseName ? normalized.slice(normalized.lastIndexOf("/") + 1) : normalized);
+}
+
+export function matchesGlob(path: string, pattern: string): boolean {
+  return test(compile(pattern), path);
+}
+
+// Compiled once per list of patterns, such as one check's covers. Keyed by the list itself, so nothing
+// is kept after the list is gone. Do not change a list after matching with it.
+const compiled = new WeakMap<readonly string[], Matcher[]>();
+
 export function matchesAny(path: string, patterns: readonly string[]): boolean {
-  return patterns.some((p) => matchesGlob(path, p));
+  let matchers = compiled.get(patterns);
+  if (!matchers || matchers.length !== patterns.length) {
+    matchers = patterns.map(compile);
+    compiled.set(patterns, matchers);
+  }
+  return matchers.some((m) => test(m, path));
 }
