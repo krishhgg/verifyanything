@@ -44,6 +44,11 @@ export function currentBranch(cwd: string): string | undefined {
   return name && name !== "HEAD" ? name : undefined;
 }
 
+/** Whether the repository has any remote at all. */
+export function hasRemote(cwd: string): boolean {
+  return Boolean(git(cwd, ["remote"])?.trim());
+}
+
 /**
  * A remote URL safe to print: the user name and password or token before `@` become `***`.
  * An ssh login with no password, like `ssh://git@host`, is kept, since it names an account, not a secret.

@@ -1,8 +1,9 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve, sep } from "node:path";
 import { addEntryToCurrentRun, ensureVerifyDir, VERIFY_DIR, currentRun, newEntryId, saveOutputs, withStateLock, writeFileAtomic, type CheckEntry } from "./evidence.js";
 import { runCommand } from "./exec.js";
-import { changedFilesBetween, changedFilesSince, commitSubjects, dirtyFiles, headCommit, isGitRepo, resolveRef } from "./git.js";
+import { changedFilesBetween, changedFilesSince, commitSubjects, dirtyFiles, hasRemote, headCommit, isGitRepo, resolveRef } from "./git.js";
 import { forwardSlashes, matchesAny } from "./glob.js";
 import { assertNoBreakOnDisk } from "./canFail.js";
 import { LANES, type Lane } from "./types.js";
@@ -89,7 +90,7 @@ export interface CheckInput {
   syncCommit?: string;
 }
 
-export function upsertCheck(repoInput: string, input: CheckInput): { check: CheckDef; created: boolean } {
+export function upsertCheck(repoInput: string, input: CheckInput): { check: CheckDef; created: boolean; warning?: string } {
   const repo = resolve(repoInput);
   if (!ID_RE.test(input.id)) throw new Error(`Check id "${input.id}" must be lowercase letters, digits, dots, dashes, or underscores.`);
   if (!LANES.includes(input.lane)) throw new Error(`Unknown lane "${input.lane}". Use one of: ${LANES.join(", ")}.`);
@@ -127,8 +128,34 @@ export function upsertCheck(repoInput: string, input: CheckInput): { check: Chec
     if (idx >= 0) reg.checks[idx] = check;
     else reg.checks.push(check);
     saveRegistry(repo, reg);
-    return { check, created: idx < 0 };
+    const warning = scratchCopyWarning(repo);
+    return { check, created: idx < 0, ...(warning ? { warning } : {}) };
   });
+}
+
+function tempRoots(): string[] {
+  const roots = new Set<string>();
+  for (const dir of [tmpdir(), "/tmp", "/var/tmp"]) {
+    roots.add(dir);
+    try {
+      roots.add(realpathSync(dir));
+    } catch {
+      // Not on this system.
+    }
+  }
+  return [...roots];
+}
+
+/**
+ * A warning when the repo looks like a scratch copy: it sits under a temp directory and has no git
+ * remote. Checks and proofs recorded there never reach the real repo. Decided from the path first, so a
+ * repo elsewhere is never read.
+ */
+export function scratchCopyWarning(repoInput: string): string | undefined {
+  const repo = resolve(repoInput);
+  if (!tempRoots().some((t) => repo.startsWith(t.endsWith(sep) ? t : t + sep))) return undefined;
+  if (isGitRepo(repo) && hasRemote(repo)) return undefined;
+  return "This repo is under the temp directory and has no git remote, so it looks like a scratch copy. A proof recorded here does not reach the real repo's .verify/checks.json. Run can-fail on the real repo: it restores every file byte for byte.";
 }
 
 /** Throws a plain error when `source` is not a valid regular expression. */
