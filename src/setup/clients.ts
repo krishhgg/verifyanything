@@ -1,6 +1,6 @@
-import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, renameSync, rmdirSync, rmSync, statSync, writeFileSync, copyFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmdirSync, rmSync, statSync, writeFileSync, copyFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { delimiter, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -32,13 +32,83 @@ export interface Launcher {
   args: string[];
 }
 
-export function resolveLauncher(mode: "auto" | "npx" | "local" = "auto"): Launcher {
+/** The Node running setup, and where to look for a path to it that survives an upgrade. */
+export interface NodeInstall {
+  execPath: string;
+  env: NodeJS.ProcessEnv;
+  home: string;
+  platform: NodeJS.Platform;
+}
+
+function thisNode(): NodeInstall {
+  return { execPath: process.execPath, env: process.env, home: homedir(), platform: process.platform };
+}
+
+/** A path with a Node version in it, such as .../node/24.1.0/bin/node, which an upgrade deletes. */
+function versioned(path: string): boolean {
+  return path.split(/[\\/]/).some((part) => /^v?\d+\.\d+/.test(part) || /^node-v\d/.test(part) || part === "Cellar" || part === "fnm_multishells" || part === "_npx");
+}
+
+function realpathOr(path: string): string {
+  try {
+    return realpathSync(path);
+  } catch {
+    return path;
+  }
+}
+
+function under(path: string, dir: string): boolean {
+  return realpathOr(path).startsWith(realpathOr(dir) + sep);
+}
+
+/** Version managers that keep one shim in front of every Node version they install. */
+function managerShims(n: NodeInstall): { versions: string; shim: string }[] {
+  const data = n.env.XDG_DATA_HOME ?? join(n.home, ".local", "share");
+  const volta = n.env.VOLTA_HOME ?? join(n.home, ".volta");
+  const asdf = n.env.ASDF_DATA_DIR ?? join(n.home, ".asdf");
+  const mise = n.env.MISE_DATA_DIR ?? join(data, "mise");
+  const fnm = [n.env.FNM_DIR, join(data, "fnm"), join(n.home, "Library", "Application Support", "fnm"), join(n.home, ".fnm")].filter((d): d is string => Boolean(d));
+  return [
+    { versions: join(volta, "tools", "image", "node"), shim: join(volta, "bin", "node") },
+    { versions: join(asdf, "installs", "nodejs"), shim: join(asdf, "shims", "node") },
+    { versions: join(mise, "installs", "node"), shim: join(mise, "shims", "node") },
+    ...fnm.map((d) => ({ versions: join(d, "node-versions"), shim: join(d, "aliases", "default", "bin", "node") })),
+  ];
+}
+
+/**
+ * An absolute path to Node that survives an upgrade. process.execPath has the version in it when a
+ * version manager or Homebrew installed Node, and the upgrade deletes that folder. Most installers
+ * keep a stable path that points at the current Node: Homebrew's bin and opt links, a tarball's link
+ * in ~/.local/bin, and the shims of Volta, asdf, mise, and fnm. An absolute path still starts from an
+ * app whose PATH has no node on it. nvm keeps no such path, so under nvm this is the versioned path,
+ * and `va doctor` reports it once that version is gone.
+ */
+export function stableNodePath(n: NodeInstall = thisNode()): string {
+  const exec = n.execPath;
+  if (!versioned(exec)) return exec;
+  const real = realpathOr(exec);
+  for (const dir of (n.env.PATH ?? "").split(delimiter)) {
+    if (!dir) continue;
+    const candidate = join(dir, n.platform === "win32" ? "node.exe" : "node");
+    if (!versioned(candidate) && existsSync(candidate) && realpathOr(candidate) === real) return candidate;
+  }
+  const brew = /^(.*)[\\/]Cellar[\\/]([^\\/]+)[\\/]/.exec(exec);
+  if (brew) {
+    const opt = join(brew[1]!, "opt", brew[2]!, "bin", "node");
+    if (existsSync(opt)) return opt;
+  }
+  for (const m of managerShims(n)) if (under(exec, m.versions) && existsSync(m.shim)) return m.shim;
+  return exec;
+}
+
+export function resolveLauncher(mode: "auto" | "npx" | "local" = "auto", node: NodeInstall = thisNode()): Launcher {
   const root = packageRoot();
   const fromNpx = /[\\/]_npx[\\/]/.test(root);
   if (mode === "npx" || (mode === "auto" && fromNpx)) {
     return { kind: "npx", command: "npx", args: ["-y", "verifyanything@latest", "mcp"] };
   }
-  return { kind: "local", command: process.execPath, args: [join(root, "dist", "cli.js"), "mcp"] };
+  return { kind: "local", command: stableNodePath(node), args: [join(root, "dist", "cli.js"), "mcp"] };
 }
 
 export interface SetupContext {
@@ -113,12 +183,14 @@ export function clientLabel(id: ClientId | "agents"): string {
 }
 
 /**
- * An entry is ours when its command line runs this package: this exact launcher, or a command or
- * argument naming verifyanything (npx verifyanything@latest, a global install, an older checkout).
- * Only the command and its arguments count. A table header, an env value, or a comment that mentions
- * the name says nothing about who wrote the entry.
+ * An entry is ours when its command line runs this package: this launcher's script with any Node (an
+ * entry from before a Node upgrade), or a command or argument naming verifyanything (npx
+ * verifyanything@latest, a global install, an older checkout). Only the command and its arguments
+ * count. A table header, an env value, or a comment that mentions the name says nothing about who
+ * wrote the entry.
  */
 function isOurs(entry: { command?: unknown; args?: unknown }, launcher: Launcher): boolean {
+  if (launcher.kind === "local" && JSON.stringify(entry.args) === JSON.stringify(launcher.args)) return true;
   if (sameEntry(entry, { command: launcher.command, args: launcher.args })) return true;
   const words = [entry.command, ...(Array.isArray(entry.args) ? entry.args : [])];
   return words.some((w) => typeof w === "string" && w.includes(SERVER_NAME));
@@ -318,6 +390,19 @@ export interface ClientStatus {
   skillPath: string;
   skill: SkillState["state"];
   skillCurrent?: boolean;
+  /** The registered command or script, when setup's entry names one that no longer exists. */
+  commandMissing?: string;
+}
+
+/** The command and script setup's entry runs, if one of them is a path that is gone. */
+function missingCommand(def: ClientDef, entry: unknown, ctx: SetupContext): string | undefined {
+  const { command, args } = def.format === "json" ? ((entry ?? {}) as { command?: unknown; args?: unknown }) : parseTomlEntry(String(entry));
+  if (typeof command === "string") {
+    if (isAbsolute(command) ? !existsSync(command) : ctx.realHome && !which(command)) return command;
+  }
+  const script = Array.isArray(args) ? args[0] : undefined;
+  if (typeof script === "string" && isAbsolute(script) && /\.[cm]?js$/.test(script) && !existsSync(script)) return script;
+  return undefined;
 }
 
 export function clientStatus(ctx: SetupContext): ClientStatus[] {
@@ -338,6 +423,7 @@ export function clientStatus(ctx: SetupContext): ClientStatus[] {
       skillPath,
       skill: skill.state,
       skillCurrent: skill.state === "ours" ? skill.current : undefined,
+      commandMissing: reg.state === "ours" ? missingCommand(def, reg.entry, ctx) : undefined,
     };
   });
 }

@@ -168,11 +168,18 @@ export function formatDoctor(r: DoctorReport): string {
   }
   out.push(bold("agents"));
   for (const c of r.clients) {
-    const reg = c.registration === "ours" ? green("registered") : c.registration === "none" ? dim("not registered") : yellow(c.registration);
+    const reg = c.commandMissing
+      ? yellow(`registered, but ${c.commandMissing} no longer exists`)
+      : c.registration === "ours"
+        ? green("registered")
+        : c.registration === "none"
+          ? dim("not registered")
+          : yellow(c.registration);
     const skill = c.skill === "ours" ? (c.skillCurrent ? green("skill current") : yellow("skill outdated")) : c.skill === "none" ? dim("no skill") : yellow("skill dir not ours");
     out.push(`  ${c.label.padEnd(12)} ${c.detected ? "detected" : dim("not detected")}, ${reg}, ${skill}`);
+    if (c.commandMissing) out.push(dim(`        Rerun ${"npx verifyanything setup"} to register a command that works.`));
   }
-  const missingAgents = r.clients.filter((c) => c.detected && c.registration !== "ours");
+  const missingAgents = r.clients.filter((c) => c.detected && (c.registration !== "ours" || c.commandMissing));
   if (missingAgents.length) out.push("", `Connect your agents with: ${bold("npx verifyanything setup")}`);
   return out.join("\n");
 }

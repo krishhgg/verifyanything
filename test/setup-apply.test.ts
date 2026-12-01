@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { applyActions, makeContext, planSetup, planUninstall, SERVER_NAME } from "../src/setup/clients.js";
+import { applyActions, makeContext, planSetup, planUninstall, SERVER_NAME, stableNodePath } from "../src/setup/clients.js";
 import { cleanupTemp, tempDir } from "./helpers.js";
 
 afterAll(cleanupTemp);
@@ -68,6 +68,6 @@ describe("apply rechecks what the plan saw", () => {
     const ctx = makeContext({ home: h, launcher: "local" });
     const plan = planSetup(ctx, { clients: ["cursor"], skill: false, force: true });
     expect(applyActions(ctx, plan).every((r) => r.ok)).toBe(true);
-    expect(JSON.parse(readFileSync(path, "utf8")).mcpServers[SERVER_NAME].command).toBe(process.execPath);
+    expect(JSON.parse(readFileSync(path, "utf8")).mcpServers[SERVER_NAME].command).toBe(stableNodePath());
   });
 });

@@ -143,6 +143,19 @@ For agents that read skills but not MCP, run `npx verifyanything setup --yes` wi
 </details>
 
 <details>
+<summary><strong>Which Node starts the server, and what happens when I upgrade Node?</strong></summary>
+
+Setup writes a full path to Node into each agent's config, so the server starts even from an app that cannot find `node` by itself, such as one opened from the Dock. It picks a path that keeps working after an upgrade: Homebrew's `bin/node`, the shim from Volta, asdf, mise, or fnm, or the link a Node installer puts on your PATH.
+
+The trade-off: a plain `node` would follow upgrades, but apps opened outside a terminal often cannot find it. The exact path of the running Node starts from anywhere, but an upgrade deletes it. Older versions of setup wrote that path.
+
+nvm keeps no path that survives an upgrade, so with nvm setup writes the path of the Node version you ran it with. That keeps working until you remove that version. Then `va doctor` shows `registered, but <path> no longer exists`. Run `npx verifyanything setup` again to fix it.
+
+If you ran `npx verifyanything setup`, the config runs `npx -y verifyanything@latest mcp`. That follows upgrades, but the app must be able to find `npx`.
+
+</details>
+
+<details>
 <summary><strong>How does it relate to pstack and TesterArmy e2e?</strong></summary>
 
 The method follows Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack) verification skills (`/create-verification-skill`, `/create-formal-verification-skill`, and their maintenance loops) and TesterArmy's [e2e](https://github.com/e2e-inc/e2e) framework. If you have those installed, the skill uses them for the lanes they cover. Verify Anything adds the parts around them: a repo survey and lane plan, a check registry with covered files, fail-first runs that restore your files, determinism comparison across runtimes, drift tracking, and the PR evidence report.

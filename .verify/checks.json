@@ -51,9 +51,9 @@
       ],
       "proves": "interactive setup and uninstall in a real terminal show the plan, write each agent's config in a stand-in home, keep every byte of other config, and change nothing on no or Ctrl-C",
       "failFirst": {
-        "commit": "495ca59334fff47baf26f8c24976c222489f5f7f",
-        "at": "2026-12-01T12:52:06.361Z",
-        "break": "uninstall restores the config but leaves its .va.backup behind"
+        "commit": "12e8571d6c11c9ca31fec770f870cd0ea41c1a05",
+        "at": "2026-12-01T13:23:04.779Z",
+        "break": "setup registers the running Node's exact path again"
       },
       "syncCommit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a"
     },
@@ -503,6 +503,22 @@
         "commit": "2dc4c2c6f4d060a6c32e304ded2e3d6db7fbb7a2",
         "at": "2026-12-01T13:05:30.591Z",
         "break": "doctor looks for Claude Code skills in the real home"
+      }
+    },
+    {
+      "id": "setup-launcher",
+      "lane": "unit",
+      "command": "npx vitest run test/setup-launcher.test.ts",
+      "covers": [
+        "src/setup/clients.ts",
+        "src/format.ts",
+        "test/setup-launcher.test.ts"
+      ],
+      "proves": "setup registers a Node path that survives upgrades for tarball links, Homebrew, Volta, asdf, mise, and fnm, falls back to the versioned path only under nvm, still knows its own entry after Node moves, and doctor names a registered command that is gone and says to rerun setup",
+      "failFirst": {
+        "commit": "12e8571d6c11c9ca31fec770f870cd0ea41c1a05",
+        "at": "2026-12-01T13:22:50.167Z",
+        "break": "setup registers the running Node's exact path again"
       }
     }
   ]
