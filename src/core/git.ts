@@ -44,8 +44,15 @@ export function currentBranch(cwd: string): string | undefined {
   return name && name !== "HEAD" ? name : undefined;
 }
 
+/** A remote URL safe to print: any user name and password or token in an http(s) URL become `***`. */
+export function redactUrl(url: string): string {
+  return url.replace(/^([a-z][a-z0-9+.-]*:\/\/)[^/@\s]*@/i, (whole, scheme: string) => (/^(https?|ftps?):/i.test(scheme) ? `${scheme}***@` : whole));
+}
+
+/** The remote's URL, with credentials removed so it can be shown to people and agents. */
 export function remoteUrl(cwd: string, remote = "origin"): string | undefined {
-  return git(cwd, ["remote", "get-url", remote])?.trim() || undefined;
+  const url = git(cwd, ["remote", "get-url", remote])?.trim();
+  return url ? redactUrl(url) : undefined;
 }
 
 /** Tracked and untracked (not ignored) files, repo-relative. */

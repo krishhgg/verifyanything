@@ -1,12 +1,33 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { currentRun, loadRun } from "./evidence.js";
+import { currentRunId, loadRun } from "./evidence.js";
 import { isGitRepo, remoteUrl } from "./git.js";
 import { buildReport } from "./report.js";
 
+// Hosts that serve github.com repositories. ssh.github.com is GitHub's SSH over port 443.
+const GITHUB_HOSTS = new Set(["github.com", "www.github.com", "ssh.github.com"]);
+
+/** The host and path of a git remote URL, in URL form (`https://host/path`) or scp form (`user@host:path`). */
+export function remoteHost(url: string): { host: string; path: string } | undefined {
+  const u = url.trim();
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(u)) {
+    try {
+      const parsed = new URL(u);
+      return parsed.hostname ? { host: parsed.hostname.toLowerCase(), path: decodeURIComponent(parsed.pathname) } : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+  const scp = /^(?:[^@/\s]+@)?([^:/\s]+):(.+)$/.exec(u);
+  return scp ? { host: scp[1]!.toLowerCase(), path: scp[2]! } : undefined;
+}
+
+/** Owner and repository for a github.com remote. Any other host, including GitHub Enterprise, gives undefined. */
 export function parseGitHubRemote(url: string): { owner: string; repo: string } | undefined {
-  const m = /github\.com[:/]+([^/]+)\/([^/]+?)(\.git)?\/?$/.exec(url.trim());
+  const r = remoteHost(url);
+  if (!r || !GITHUB_HOSTS.has(r.host)) return undefined;
+  const m = /^\/*([^/]+)\/([^/]+?)(?:\.git)?\/*$/.exec(r.path);
   return m ? { owner: m[1]!, repo: m[2]! } : undefined;
 }
 
@@ -27,12 +48,20 @@ export interface PublishResult extends PublishPlan {
 
 function planFor(repo: string, runId: string | undefined, remote: string): PublishPlan & { dir: string; github: { owner: string; repo: string } } {
   if (!isGitRepo(repo)) throw new Error("Publishing evidence needs a git repository with a GitHub remote.");
-  const run = runId ? loadRun(repo, runId) : currentRun(repo);
-  if (!run) throw new Error(`No run "${runId}".`);
+  // Planning must not write anything, so it never starts a run.
+  const id = runId ?? currentRunId(repo);
+  if (!id) throw new Error("No evidence to publish yet. Record some first with va run, va attach, or va note.");
+  const run = loadRun(repo, id);
+  if (!run) throw new Error(`No run "${id}".`);
   const url = remoteUrl(repo, remote);
   if (!url) throw new Error(`No git remote named "${remote}".`);
   const github = parseGitHubRemote(url);
-  if (!github) throw new Error(`Remote "${remote}" (${url}) is not a GitHub URL. Upload the files in ${run.dir} by hand instead.`);
+  if (!github) {
+    const where = remoteHost(url)?.host ?? url;
+    throw new Error(
+      `Remote "${remote}" points at ${where}, not github.com, and publishing supports github.com only. Upload the files in ${run.dir} by hand, or pass a github.com remote.`,
+    );
+  }
   const artifactsDir = join(run.dir, "artifacts");
   const artifacts = existsSync(artifactsDir) ? readdirSync(artifactsDir).map((f) => `artifacts/${f}`) : [];
   return {
