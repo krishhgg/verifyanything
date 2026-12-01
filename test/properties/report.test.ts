@@ -298,11 +298,12 @@ function checkReport(r: RunInfo, es: Entry[], linkFor?: (p: string) => string): 
     if (!linkFor) expect(m.href.split("/").map(decodeURIComponent).join("/")).toBe(a.path);
   });
 
-  // Notes: one item each, text intact.
+  // Notes: one item per distinct text, text intact.
+  const noteTexts = (kind: NoteEntry["kind"]): string[] => [...new Set(es.filter((e): e is NoteEntry => e.type === "note" && e.kind === kind).map((n) => flat(n.text)))];
   for (const [kind, title] of [["finding", "Findings"], ["note", "Notes"]] as const) {
-    expect(items(section(tokens, title))).toEqual(es.filter((e): e is NoteEntry => e.type === "note" && e.kind === kind).map((n) => flat(n.text)));
+    expect(items(section(tokens, title))).toEqual(noteTexts(kind));
   }
-  const nv = es.filter((e): e is NoteEntry => e.type === "note" && e.kind === "not-verified").map((n) => flat(n.text));
+  const nv = noteTexts("not-verified");
   expect(items(section(tokens, "Not verified"))).toEqual(nv.length ? nv : ["Nothing recorded. Before merging, list what this run did not cover."]);
 }
 

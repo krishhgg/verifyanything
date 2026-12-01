@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-import { readFileSync, statSync } from "node:fs";
+import { readFileSync, renameSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { addEntry, currentRun, newEntryId, saveOutputs, type DeterminismEntry } from "./evidence.js";
+import { addEntryToCurrentRun, currentRun, newEntryId, saveOutputs, type DeterminismEntry, type OutputSummary } from "./evidence.js";
 import { OUTPUT_LIMIT, runCommand } from "./exec.js";
 
 export interface DeterminismInput {
@@ -181,7 +181,8 @@ export async function checkDeterminism(repoInput: string, input: DeterminismInpu
   if (input.expectExit !== undefined && !Number.isInteger(input.expectExit)) throw new Error("expectExit must be a whole number.");
   const match = input.match ? new RegExp(input.match) : undefined;
   const ignore = (input.ignore ?? []).map((r) => new RegExp(r));
-  const run = currentRun(repo);
+  const start = currentRun(repo);
+  const startedIn = start.runId;
   const name = input.name ?? input.commands.join(" vs ");
   const files = input.files ?? [];
   // Each listed file's state before the first run, then after the latest one.
@@ -189,8 +190,8 @@ export async function checkDeterminism(repoInput: string, input: DeterminismInpu
   const seen = new Set<string>();
   const written = new Set<string>();
 
-  const runs: DeterminismEntry["runs"] = [];
-  const compared: ComparedRun[] = [];
+  // Each run's output is saved as soon as it finishes, so only its compared lines stay in memory.
+  const done: { label: string; command: string; lines: string[]; saved: OutputSummary; cut: string }[] = [];
   for (const [ci, command] of input.commands.entries()) {
     for (let i = 0; i < times; i++) {
       const label = input.commands.length > 1 ? `command ${ci + 1} run ${i + 1}` : `run ${i + 1}`;
@@ -203,31 +204,39 @@ export async function checkDeterminism(repoInput: string, input: DeterminismInpu
         last.set(f, state);
         lines.push(state === undefined ? `file ${f} missing` : `file ${f} sha256 ${createHash("sha256").update(readFileSync(join(repo, f))).digest("hex")}`);
       }
-      const saved = saveOutputs(run, `${name} ${label}`, result);
-      runs.push({ label, command, digest: digest(lines), lines: lines.length, result: saved });
+      const saved = saveOutputs(start, `${name} ${label}`, result);
       const cut = [result.stdoutTruncated ? "stdout" : "", input.includeStderr && result.stderrTruncated ? "stderr" : ""].filter(Boolean).join(" and ");
-      compared.push({ label, lines, exit: exitOf(saved), ...(cut ? { cut } : {}) });
+      done.push({ label, command, lines, saved, cut });
     }
   }
 
   const fileProblems: FileProblem[] = files.flatMap((path): FileProblem[] =>
     !seen.has(path) ? [{ path, problem: "missing" }] : !written.has(path) ? [{ path, problem: "unchanged" }] : [],
   );
-  const { verdict, reason, divergence, unexpectedExit } = judgeRuns(compared, { match: Boolean(match), expectExit: input.expectExit, files: fileProblems });
-
-  const entry: DeterminismEntry = {
-    type: "determinism",
-    id: newEntryId(),
-    at: new Date().toISOString(),
-    name,
-    commands: input.commands,
-    runs,
-    verdict,
-    reason,
-    divergence,
-    ...(input.expectExit ? { expectExit: input.expectExit } : {}),
-    ...(unexpectedExit !== undefined ? { unexpectedExit } : {}),
-  };
-  addEntry(run, entry);
-  return entry;
+  // The run may have been closed while the commands ran; the result goes to the run that is current now,
+  // and the saved outputs move there with it. Output file names are random, so the move never replaces one.
+  return addEntryToCurrentRun(repo, (run): DeterminismEntry => {
+    const runs: DeterminismEntry["runs"] = [];
+    const compared: ComparedRun[] = [];
+    for (const { label, command, lines, saved, cut } of done) {
+      if (run.dir !== start.dir) for (const p of [saved.stdout, saved.stderr]) renameSync(join(start.dir, p), join(run.dir, p));
+      runs.push({ label, command, digest: digest(lines), lines: lines.length, result: saved });
+      compared.push({ label, lines, exit: exitOf(saved), ...(cut ? { cut } : {}) });
+    }
+    const { verdict, reason, divergence, unexpectedExit } = judgeRuns(compared, { match: Boolean(match), expectExit: input.expectExit, files: fileProblems });
+    return {
+      type: "determinism",
+      id: newEntryId(),
+      at: new Date().toISOString(),
+      name,
+      commands: input.commands,
+      runs,
+      verdict,
+      reason,
+      divergence,
+      ...(input.expectExit ? { expectExit: input.expectExit } : {}),
+      ...(unexpectedExit !== undefined ? { unexpectedExit } : {}),
+      ...(run.runId !== startedIn ? { startedIn } : {}),
+    };
+  }).entry;
 }

@@ -8,9 +8,10 @@
 (*   startRun     `va new-run`: a fresh run, on purpose.                   *)
 (*   addEntry     numbers an entry as the count of entry files plus one.   *)
 (*   recordArtifact  names the copy <count of artifact files + 1>-<label>. *)
-(*   addEntryToCurrentRun  a check result (va run, run_check, can-fail):   *)
-(*                after the command ran, take the state lock, read         *)
-(*                CURRENT, write the entry, release.                       *)
+(*   addEntryToCurrentRun  a check result (va run, run_check, can-fail,    *)
+(*                va same), after the command ran, and every note and      *)
+(*                artifact: take the state lock, read CURRENT, write the   *)
+(*                entry, release.                                          *)
 (*   buildReport with close  `va report --close`: take the state lock,     *)
 (*                read CURRENT and its entries, write the report, start    *)
 (*                the next run, release.                                   *)
@@ -29,7 +30,8 @@ CONSTANTS
     BugRacyCurrent,        \* create a run without the lock and write CURRENT in place (main before #44)
     BugArtifactOverwrite,  \* copy an artifact over a file of the same name (main before #44)
     BugResultToStartRun,   \* a check result goes to the run read when the check started, without the lock (main before #76)
-    BugCloseUnlocked       \* report --close reads the entries, then starts the next run under a separate lock (main before #76)
+    BugCloseUnlocked,      \* report --close reads the entries, then starts the next run under a separate lock (main before #76)
+    BugNoteUnlocked        \* notes and artifacts read CURRENT and write without the lock (main before the note lock)
 
 None == "none"
 NoRun == 0   \* runs are numbered from 1
@@ -91,7 +93,10 @@ AfterRun(c) ==
       [] OTHER                -> "count"
 
 \* What the call does once it holds the lock and has read CURRENT.
-AfterLockedRun(c) == IF kind[c] = "close" THEN "report" ELSE "count"
+AfterLockedRun(c) ==
+    CASE kind[c] = "close"    -> "report"
+      [] kind[c] = "artifact" -> "acount"
+      [] OTHER                -> "count"
 
 -----------------------------------------------------------------------------
 
@@ -103,6 +108,7 @@ Start(c, k, l) ==
     /\ label' = [label EXCEPT ![c] = l]
     /\ Go(c, CASE k = "newrun" -> (IF BugRacyCurrent THEN "nmk" ELSE "nlock")
                [] k = "close"  -> (IF BugCloseUnlocked THEN "cr" ELSE "clLock")
+               [] k \in {"note", "artifact"} /\ ~BugNoteUnlocked -> "rlock"
                [] OTHER        -> "cr")
     /\ UNCHANGED <<shared, lock, run, cnt, num, at, ops, clock>>
 
@@ -147,7 +153,8 @@ WriteCurrent(c) ==
 \*   crLock   currentRun found no run.
 \*   nlock    startRun (va new-run, or report --close with BugCloseUnlocked).
 \*   clLock   report --close: held from reading CURRENT to starting the next run.
-\*   rlock    addEntryToCurrentRun, once the check's command has finished.
+\*   rlock    addEntryToCurrentRun: a note or artifact, or a check once its
+\*            command has finished.
 Lock(c) ==
     /\ pc[c] \in {"crLock", "nlock", "clLock", "rlock"}
     /\ lock = None
@@ -223,7 +230,7 @@ CountEntries(c) ==
     /\ Go(c, "add")
     /\ UNCHANGED <<shared, lock, kind, label, run, num, ops>>
 
-\* A check result's write ends addEntryToCurrentRun, which releases the lock.
+\* The write ends addEntryToCurrentRun, which releases the lock.
 AddEntry(c) ==
     /\ pc[c] = "add"
     /\ entries' = entries \cup {[run |-> run[c], client |-> c, k |-> ops[c], seq |-> cnt[c] + 1, at |-> at[c], kind |-> kind[c]]}
@@ -234,7 +241,9 @@ AddEntry(c) ==
     /\ Done(c)
     /\ UNCHANGED <<current, runs, nextRun, files, closed, reports, kind, label, clock>>
 
-\* recordArtifact: count the artifact files, then copy to <count + 1>-<label>.
+\* recordArtifact: count the artifact files, then move the copy to
+\* <count + 1>-<label>. Since the note lock this happens under the state lock;
+\* the bytes are copied to a temp file before it, which the model leaves out.
 CountArtifacts(c) ==
     /\ pc[c] = "acount"
     /\ num' = [num EXCEPT ![c] = Cardinality({f \in files : f.run = run[c]}) + 1]

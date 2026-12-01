@@ -1,4 +1,4 @@
-import { closeSync, constants, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
+import { closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
 import { hostname } from "node:os";
 import { join, resolve, relative, extname, basename, isAbsolute, posix, sep } from "node:path";
 import { randomBytes } from "node:crypto";
@@ -107,6 +107,8 @@ export interface DeterminismEntry extends EntryBase {
   expectExit?: number;
   /** Set when the outputs matched and every run ended with this same exit code, but not the expected one. */
   unexpectedExit?: number;
+  /** The run that was current when the first command started, when someone closed it before the result was written. */
+  startedIn?: string;
 }
 
 export interface ArtifactEntry extends EntryBase {
@@ -456,45 +458,45 @@ export function recordArtifact(
   const repo = resolve(repoInput);
   const source = resolve(repo, opts.path);
   if (!existsSync(source) || !statSync(source).isFile()) throw new Error(`No file at ${source}`);
-  const run = currentRun(repo);
-  // Number the copy after the files already there. Another process may take that number first, so the
-  // copy refuses to replace a file and moves on to the next number.
-  let name: string;
-  let dest: string;
-  for (let n = readdirSync(join(run.dir, "artifacts")).length + 1; ; n++) {
-    name = `${String(n).padStart(2, "0")}-${slugify(opts.label)}${extname(source).toLowerCase()}`;
-    dest = join(run.dir, "artifacts", name);
-    try {
-      copyFileSync(source, dest, constants.COPYFILE_EXCL);
-      break;
-    } catch (e) {
-      if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
-    }
+  // Copy first, outside the state lock, since a video can take a while. Then, holding the lock, move the
+  // copy into the run that is current at that moment, so report --close cannot close the run in between.
+  const staged = join(ensureVerifyDir(repo), "runs", `.artifact-${process.pid}-${randomBytes(4).toString("hex")}.tmp`);
+  copyFileSync(source, staged);
+  try {
+    const rel = relative(repo, source);
+    const outside = isAbsolute(rel) || rel === ".." || rel.startsWith(`..${sep}`);
+    return addEntryToCurrentRun(repo, (run): ArtifactEntry => {
+      // Number the copy after the files already there. Every writer holds the lock, so the name is free.
+      let name: string;
+      let dest: string;
+      for (let n = readdirSync(join(run.dir, "artifacts")).length + 1; ; n++) {
+        name = `${String(n).padStart(2, "0")}-${slugify(opts.label)}${extname(source).toLowerCase()}`;
+        dest = join(run.dir, "artifacts", name);
+        if (!existsSync(dest)) break;
+      }
+      renameSync(staged, dest);
+      return {
+        type: "artifact",
+        id: newEntryId(),
+        at: new Date().toISOString(),
+        label: opts.label,
+        path: posix.join("artifacts", name),
+        // A file outside the repo keeps its absolute path, which only means something on this machine.
+        source: outside ? source : storedPath(rel),
+        kind: artifactKind(source),
+        bytes: statSync(dest).size,
+        feature: opts.feature,
+        proves: opts.proves,
+      };
+    }).entry;
+  } finally {
+    rmSync(staged, { force: true });
   }
-  const rel = relative(repo, source);
-  const outside = isAbsolute(rel) || rel === ".." || rel.startsWith(`..${sep}`);
-  const entry: ArtifactEntry = {
-    type: "artifact",
-    id: newEntryId(),
-    at: new Date().toISOString(),
-    label: opts.label,
-    path: posix.join("artifacts", name),
-    // A file outside the repo keeps its absolute path, which only means something on this machine.
-    source: outside ? source : storedPath(rel),
-    kind: artifactKind(source),
-    bytes: statSync(dest).size,
-    feature: opts.feature,
-    proves: opts.proves,
-  };
-  addEntry(run, entry);
-  return entry;
 }
 
 export function recordNote(repoInput: string, kind: NoteEntry["kind"], text: string): NoteEntry {
-  const run = currentRun(repoInput);
-  const entry: NoteEntry = { type: "note", id: newEntryId(), at: new Date().toISOString(), kind, text };
-  addEntry(run, entry);
-  return entry;
+  // Under the state lock, like every other entry, so a note never lands in a run after its report.
+  return addEntryToCurrentRun(repoInput, (): NoteEntry => ({ type: "note", id: newEntryId(), at: new Date().toISOString(), kind, text })).entry;
 }
 
 export function artifactName(path: string): string {
