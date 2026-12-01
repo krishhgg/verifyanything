@@ -2,7 +2,7 @@
 
 `va setup` adds one MCP server entry to an agent's config file, and `va uninstall` takes it out. People keep other servers, settings, and secrets in those files. This model checks that setup and uninstall never damage them, even when a run crashes or the person edits the file between runs.
 
-Code: `src/setup/clients.ts` (`planSetup`, `planUninstall`, `applyActions`, `editJson`, `editToml`, `atomicWrite`).
+Code: `src/setup/clients.ts` (`planSetup`, `planUninstall`, `applyActions`, `editJson`, `editToml`, `atomicWrite`) and `src/setup/jsonEdit.ts`.
 
 Run it with `node scripts/tlc.mjs specs/setup`.
 
@@ -73,8 +73,8 @@ TLC proves the model, not the TypeScript. The tests tie the model to the code: e
 
 Not modeled:
 
-- File syntax. The model sees entries, not bytes. JSON is rewritten with two-space indents, so the person's formatting is not kept, though every value is. `test/setup-properties.test.ts` (#52) checks the text level on generated files: other tables, comments, and line endings, read back with real parsers. #21 fixes the text bugs below this model: collapsed blank lines inside multi-line strings, deleted comments, and CRLF handling.
-- File system details. #17 fixes two: the rename replaced a symlinked config with a plain file, and a `0600` config came back readable by others.
+- File syntax. The model sees entries, not bytes. Setup edits both JSON and TOML as text, so comments, key order, indentation, line endings, and number spelling stay as the person wrote them. `test/setup-properties.test.ts` (#52) checks the text level on generated files: other tables, comments, and line endings, read back with real parsers. `test/setup-json-text.test.ts` checks JSON edits on generated layouts with comments and trailing commas, and that taking setup's entry out gives back the original text. #21 fixes the TOML text bugs below this model: collapsed blank lines inside multi-line strings, deleted comments, and CRLF handling.
+- File system details. #17 fixes two: the rename replaced a symlinked config with a plain file, and a `0600` config came back readable by others. A symlink whose target does not exist yet also stays a symlink: setup creates the target.
 - Edits by another program in the middle of apply. Setup rereads the file just before it writes, but an edit that lands between that read and the rename is lost, as `concurrent-edits` shows. The window is a few milliseconds. Closing it would take a lock that the agents themselves honor.
 - What `claude mcp add` does inside Claude Code. The model assumes it writes `~/.claude.json` whole. Setup takes no backup on that path.
 - Power loss. A crash here is the process dying. Setup does not `fsync`, so after power loss the file system may not keep the rename.

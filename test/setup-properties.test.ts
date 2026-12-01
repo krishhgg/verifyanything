@@ -333,6 +333,9 @@ describe.each(JSON_CLIENTS)("$id JSON config, generated", ({ id, path: configPat
         const written = readFileSync(path, "utf8");
         const after = JSON.parse(written) as { mcpServers: Record<string, unknown> };
         expect(after.mcpServers[SERVER_NAME]).toEqual(entry(ctx));
+        // Setup edits the text: the file keeps its line endings, and every key keeps its place.
+        if (c.crlf && text.includes("\r\n")) expect(written.replace(/\r\n/g, "")).not.toContain("\n");
+        expect(Object.keys(after)).toEqual(Object.keys(before).concat(before.mcpServers ? [] : ["mcpServers"]));
         const expected = withoutOursJson(before);
         expected.mcpServers ??= {};
         expect(withoutOursJson(after)).toEqual(expected);
@@ -346,6 +349,8 @@ describe.each(JSON_CLIENTS)("$id JSON config, generated", ({ id, path: configPat
         expect(uninstall(ctx, id).every((r) => r.ok)).toBe(true);
         expect(withoutOursJson(JSON.parse(readFileSync(path, "utf8")))).toEqual(expected);
         expect((JSON.parse(readFileSync(path, "utf8")) as { mcpServers: object }).mcpServers).not.toHaveProperty(SERVER_NAME);
+        // When the person already had a servers object, uninstall gives back their text byte for byte.
+        if (c.ours === "none" && c.servers !== undefined) expect(readFileSync(path, "utf8")).toBe(text);
       }),
       { numRuns: RUNS },
     );
