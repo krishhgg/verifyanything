@@ -1,6 +1,6 @@
 import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmdirSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync, copyFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { basename, delimiter, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { basename, delimiter, dirname, isAbsolute, join, relative, resolve, sep, win32 } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash, randomBytes } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -134,13 +134,30 @@ export function cliName(): string {
   return /[\\/]_npx[\\/]/.test(packageRoot()) ? "npx verifyanything" : "va";
 }
 
+/**
+ * On Windows, npx is npx.cmd, and a .cmd or .bat file runs only through cmd.exe. An agent starts its
+ * command as a program, so setup writes `cmd /c <command> <args>` there, as Claude Code's docs say to.
+ */
+function forPlatform(entry: { command: string; args: string[] }, platform: NodeJS.Platform): { command: string; args: string[] } {
+  const { command, args } = entry;
+  return platform === "win32" && (command === "npx" || /\.(cmd|bat)$/i.test(command)) ? { command: "cmd", args: ["/c", command, ...args] } : entry;
+}
+
+/** The command and args inside a `cmd /c` wrapper, so an entry reads the same with or without one. */
+function unwrapCmd(entry: { command?: unknown; args?: unknown }): { command?: unknown; args?: unknown } {
+  const args = Array.isArray(entry.args) ? (entry.args as unknown[]) : undefined;
+  const program = typeof entry.command === "string" ? entry.command.split(/[\\/]/).pop()! : "";
+  if (/^cmd(\.exe)?$/i.test(program) && args && args.length >= 2 && typeof args[0] === "string" && /^\/c$/i.test(args[0])) return { command: args[1], args: args.slice(2) };
+  return entry;
+}
+
 export function resolveLauncher(mode: "auto" | "npx" | "local" = "auto", node: NodeInstall = thisNode()): Launcher {
   const root = packageRoot();
   const fromNpx = /[\\/]_npx[\\/]/.test(root);
   if (mode === "npx" || (mode === "auto" && fromNpx)) {
-    return { kind: "npx", command: "npx", args: ["-y", "verifyanything@latest", "mcp"] };
+    return { kind: "npx", ...forPlatform({ command: "npx", args: ["-y", "verifyanything@latest", "mcp"] }, node.platform) };
   }
-  return { kind: "local", command: stableNodePath(node), args: [join(root, "dist", "cli.js"), "mcp"] };
+  return { kind: "local", ...forPlatform({ command: stableNodePath(node), args: [join(root, "dist", "cli.js"), "mcp"] }, node.platform) };
 }
 
 export interface SetupContext {
@@ -246,9 +263,11 @@ export function clientLabel(id: ClientId | "agents"): string {
  * wrote the entry.
  */
 function isOurs(entry: { command?: unknown; args?: unknown }, launcher: Launcher): boolean {
-  if (launcher.kind === "local" && JSON.stringify(entry.args) === JSON.stringify(launcher.args)) return true;
   if (sameEntry(entry, { command: launcher.command, args: launcher.args })) return true;
-  const words = [entry.command, ...(Array.isArray(entry.args) ? entry.args : [])];
+  // A `cmd /c` wrapper, which setup writes on Windows, says nothing about whose entry it is.
+  const inner = unwrapCmd(entry);
+  if (launcher.kind === "local" && JSON.stringify(inner.args) === JSON.stringify(unwrapCmd(launcher).args)) return true;
+  const words = [inner.command, ...(Array.isArray(inner.args) ? inner.args : [])];
   return words.some((w) => typeof w === "string" && w.includes(SERVER_NAME));
 }
 
@@ -689,12 +708,14 @@ function offSystemPath(def: ClientDef, entry: unknown): string | undefined {
 
 /** The command and script setup's entry runs, if one of them is a path that is gone. */
 function missingCommand(def: ClientDef, entry: unknown, ctx: SetupContext): string | undefined {
-  const { command, args } = def.format === "json" ? ((entry ?? {}) as { command?: unknown; args?: unknown }) : parseTomlEntry(String(entry));
+  // Through `cmd /c` on Windows, the command that matters is the one cmd.exe starts.
+  const { command, args } = unwrapCmd(def.format === "json" ? ((entry ?? {}) as { command?: unknown; args?: unknown }) : parseTomlEntry(String(entry)));
+  const absolute = (p: string): boolean => (process.platform === "win32" ? win32.isAbsolute(p) : isAbsolute(p));
   if (typeof command === "string") {
-    if (isAbsolute(command) ? !existsSync(command) : ctx.realHome && !which(command)) return command;
+    if (absolute(command) ? !existsSync(command) : ctx.realHome && !which(command)) return command;
   }
   const script = Array.isArray(args) ? args[0] : undefined;
-  if (typeof script === "string" && isAbsolute(script) && /\.[cm]?js$/.test(script) && !existsSync(script)) return script;
+  if (typeof script === "string" && absolute(script) && /\.[cm]?js$/.test(script) && !existsSync(script)) return script;
   return undefined;
 }
 
