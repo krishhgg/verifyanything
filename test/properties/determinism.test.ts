@@ -1,0 +1,126 @@
+// Property tests for `va same` (checkDeterminism). Real commands print generated outputs, one per run,
+// and the verdict and divergence must match a plain model of the documented comparison:
+// split lines (CRLF or LF), drop trailing whitespace, drop lines matching an ignore regex,
+// keep only the capture of lines matching `match` (or drop blank lines without it), then compare runs.
+import fc from "fast-check";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
+import { checkDeterminism } from "../../src/core/determinism.js";
+import { cleanupTemp, makeRepo } from "../helpers.js";
+
+afterAll(cleanupTemp);
+
+const RUNS = Number(process.env.FC_RUNS_SLOW ?? 25);
+
+const RUNNER = `const fs = require("fs");
+const n = Number(fs.existsSync(".counter") ? fs.readFileSync(".counter", "utf8") : "0") + 1;
+fs.writeFileSync(".counter", String(n));
+process.stdout.write(fs.readFileSync("out/" + n + ".txt"));
+if (fs.existsSync("files/" + n + ".bin")) fs.copyFileSync("files/" + n + ".bin", "state.bin");
+`;
+
+function stage(repo: string, outputs: string[], files?: string[]): void {
+  for (const d of ["out", "files"]) rmSync(join(repo, d), { recursive: true, force: true });
+  mkdirSync(join(repo, "out"));
+  mkdirSync(join(repo, "files"));
+  rmSync(join(repo, ".counter"), { force: true });
+  rmSync(join(repo, "state.bin"), { force: true });
+  outputs.forEach((o, i) => writeFileSync(join(repo, "out", `${i + 1}.txt`), o));
+  files?.forEach((f, i) => writeFileSync(join(repo, "files", `${i + 1}.bin`), f));
+}
+
+function model(text: string, match?: RegExp, ignore: RegExp[] = []): string[] {
+  return text
+    .split(/\r?\n/)
+    .map((l) => l.replace(/\s+$/, ""))
+    .filter((l) => !ignore.some((r) => r.test(l)))
+    .flatMap((l) => {
+      if (!match) return l === "" ? [] : [l];
+      const m = match.exec(l);
+      return m ? [m[1] ?? m[0]] : [];
+    });
+}
+
+const IGNORE = "^took \\d+ms$";
+const MATCH = "hash=(\\w+)";
+const line = fc.constantFrom("a", "b", "frame 1", "hash=1", "hash=2", "x hash=3 y", "", "  ", "a  ", "took 5ms", "took 9ms");
+const text = fc.tuple(fc.array(line, { maxLength: 6 }), fc.boolean()).map(([ls, crlf]) => ls.join(crlf ? "\r\n" : "\n"));
+// Later runs either repeat the first output, repeat it with noise the comparison drops, or print something else.
+const runOutputs = text.chain((first) =>
+  fc.tuple(
+    fc.constant(first),
+    fc.array(
+      fc.oneof(
+        fc.constant(first),
+        fc.constant(first.replace(/\n/g, "\n\n").replace(/$/, "\r\n   ")),
+        fc.constant(`took 1ms\n${first}\ntook 2ms`),
+        text,
+      ),
+      { minLength: 1, maxLength: 2 },
+    ),
+  ).map(([f, rest]) => [f, ...rest]),
+);
+
+describe("va same compares runs the way it documents", () => {
+  const repo = makeRepo({ "runner.cjs": RUNNER }, { git: false });
+
+  it("reports the verdict and the first divergence the model predicts", async () => {
+    await fc.assert(
+      fc.asyncProperty(runOutputs, fc.constantFrom("none", "match", "ignore", "both"), async (outputs, mode) => {
+        const match = mode === "match" || mode === "both" ? MATCH : undefined;
+        const ignore = mode === "ignore" || mode === "both" ? [IGNORE] : undefined;
+        stage(repo, outputs);
+        const e = await checkDeterminism(repo, { commands: ["node runner.cjs"], times: outputs.length, match, ignore });
+
+        const lines = outputs.map((o) => model(o, match ? new RegExp(match) : undefined, (ignore ?? []).map((r) => new RegExp(r))));
+        const differs = lines.findIndex((l) => JSON.stringify(l) !== JSON.stringify(lines[0]));
+        if (differs === -1) {
+          expect(e.divergence).toBeUndefined();
+          expect(e.verdict).toBe(lines[0]!.length ? "deterministic" : "inconclusive");
+          return;
+        }
+        // Runs that differ are nondeterministic, even when the first run printed nothing.
+        expect(e.verdict).toBe("nondeterministic");
+        const a = lines[0]!;
+        const b = lines[differs]!;
+        let k = 0;
+        while (a[k] === b[k]) k += 1;
+        expect(e.divergence).toEqual({ a: "run 1", b: `run ${differs + 1}`, line: k + 1, aText: a[k] ?? "(no line)", bText: b[k] ?? "(no line)" });
+      }),
+      { numRuns: RUNS },
+    );
+  });
+
+  it("hashes the listed files after each run and flags a file that changes", async () => {
+    await fc.assert(
+      fc.asyncProperty(fc.array(fc.constantFrom("v1", "v2", "v1\n"), { minLength: 2, maxLength: 3 }), async (contents) => {
+        stage(repo, contents.map(() => "same output\n"), contents);
+        const e = await checkDeterminism(repo, { commands: ["node runner.cjs"], times: contents.length, files: ["state.bin", "never-written.bin"] });
+        const differs = contents.findIndex((c) => c !== contents[0]);
+        if (differs === -1) {
+          expect(e.verdict).toBe("deterministic");
+          return;
+        }
+        expect(e.verdict).toBe("nondeterministic");
+        expect(e.divergence?.b).toBe(`run ${differs + 1}`);
+        // Line 1 is the output; line 2 is the state.bin hash; line 3 says the other file is missing.
+        expect(e.divergence?.line).toBe(2);
+        expect(e.divergence?.aText).toMatch(/^file state\.bin sha256 [0-9a-f]{64}$/);
+      }),
+      { numRuns: 10 },
+    );
+  });
+
+  it("calls runs that differ only because the first printed nothing nondeterministic", async () => {
+    stage(repo, ["", "frame 1\n"]);
+    const plain = await checkDeterminism(repo, { commands: ["node runner.cjs"], times: 2 });
+    expect(plain.verdict).toBe("nondeterministic");
+    expect(plain.divergence).toMatchObject({ line: 1, aText: "(no line)", bText: "frame 1" });
+
+    stage(repo, ["frame 1\n", "hash=abc\n"]);
+    const matched = await checkDeterminism(repo, { commands: ["node runner.cjs"], times: 2, match: MATCH });
+    expect(matched.verdict).toBe("nondeterministic");
+    expect(matched.divergence).toMatchObject({ line: 1, aText: "(no line)", bText: "abc" });
+  });
+});
