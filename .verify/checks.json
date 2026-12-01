@@ -644,9 +644,9 @@
       ],
       "proves": "test tools, fake clocks, and screenshot baselines count only from code and imports in the tool's own language, not from strings in test fixtures",
       "failFirst": {
-        "commit": "4d05f76ad705d6493ec77f4e6c6826a05baa6b70",
-        "at": "2026-12-01T12:53:30.043Z",
-        "break": "tool names in strings count again"
+        "commit": "3f353cb8e0989b37071a4adc9c0b3e61dcabf502",
+        "at": "2026-12-01T15:53:19.751Z",
+        "break": "npm: specifiers and versions are not read again"
       }
     },
     {

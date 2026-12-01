@@ -754,6 +754,26 @@ describe("test tools named only in fixture text", () => {
     expect(claims({ "go.mod": "module m\n", "m.go": "package m\n", "m_test.go": 'package m\n\nimport (\n\t"testing"\n\t"testing/quick"\n)\n' })).toContain("testing/quick (property-based)");
   });
 
+  it("reads past a regex literal that holds a backtick, ignores package paths in Go string data, and reads Deno's npm: imports", () => {
+    const s = surveyRepo(
+      makeRepo({
+        "package.json": JSON.stringify({ name: "w", dependencies: { "react-dom": "^19" } }),
+        "src/app.tsx": "export const App = () => null;\n",
+        "test/clock.test.ts": "import { vi } from 'vitest';\nconst backtick = /`/g;\nvi.useFakeTimers();\nawait expect(page).toHaveScreenshot('home.png');\n",
+      }),
+    );
+    expect(s.verification.map((v) => v.claim)).toEqual(expect.arrayContaining(["tests control the clock (fake timers or a paused clock)", "screenshot baselines in tests"]));
+
+    const claims = (files: Record<string, string>) => surveyRepo(makeRepo(files)).testing.frameworks.map((f) => f.claim);
+    const goData = 'package m\n\nimport "testing"\n\nvar fixturePaths = []string{\n\t"testing/quick",\n\t"pgregory.net/rapid",\n}\n\nfunc TestPaths(t *testing.T) {}\n';
+    expect(claims({ "go.mod": "module m\n", "m.go": "package m\n", "m_test.go": goData })).not.toEqual(expect.arrayContaining([expect.stringMatching(/property-based/)]));
+    expect(claims({ "go.mod": "module m\n", "m.go": "package m\n", "m_test.go": 'package m\n\nimport (\n\t"testing"\n\tq "testing/quick"\n)\n' })).toContain("testing/quick (property-based)");
+    expect(claims({ "go.mod": "module m\n", "m.go": "package m\n", "m_test.go": 'package m\n\nimport "pgregory.net/rapid"\n' })).toContain("rapid (property-based)");
+    expect(claims({ "deno.json": "{}\n", "main.ts": "export const f = 1;\n", "main_test.ts": 'import fc from "npm:fast-check@4";\nDeno.test("p", () => fc.assert(fc.property(fc.nat(), (n) => n >= 0)));\n', "test/x.test.ts": 'import * as fc from "npm:fast-check@^3.1/lib";\n' })).toContain(
+      "fast-check (property-based)",
+    );
+  });
+
   it("still finds fake clocks and screenshot baselines in test code", () => {
     const s = surveyRepo(
       makeRepo({
