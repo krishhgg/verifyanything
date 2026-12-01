@@ -425,7 +425,7 @@ export function planVerification(survey: Survey): VerificationPlan {
 
   const SURFACE_TEXT: Record<SurfaceKind, string> = {
     "web-ui": "a web app",
-    game: "a browser game",
+    game: "a game",
     api: "an API service",
     cli: "a command-line tool",
     desktop: "a desktop app",
@@ -433,9 +433,24 @@ export function planVerification(survey: Survey): VerificationPlan {
     extension: "a browser or editor extension",
     library: "a library",
   };
-  const surfaceText = primary ? SURFACE_TEXT[primary] : "a project whose user-facing surface is unclear";
-  const recommended = sortedOrder.length ? sortedOrder.join(", ") : "nothing new";
-  const summary = `${survey.name} looks like ${surfaceText}${lang ? ` written mostly in ${lang}` : ""}. Recommended lanes, in order: ${recommended}. Start with the repo rules and the verify skill: if you only do one thing, put the way to run the app and bring back proof into the repo.`;
+  const written = lang ? ` written mostly in ${lang}` : "";
+  const what = primary
+    ? `${survey.name} looks like ${SURFACE_TEXT[primary]}${written}.`
+    : lang
+      ? `${survey.name} is${written}, but the survey could not tell what a user touches.`
+      : `The survey could not tell what ${survey.name} is or what a user touches.`;
+  const lanesText = sortedOrder.length ? `Recommended lanes, in order: ${sortedOrder.join(", ")}.` : "No lane needs adding.";
+  const rulesFirst = sortedOrder.includes("rules");
+  const skillFirst = sortedOrder.includes("e2e");
+  const start =
+    rulesFirst && skillFirst
+      ? " Start with the repo rules and the verify skill. If you do only one thing, write down in the repo how to run the app and what proof to bring back."
+      : rulesFirst
+        ? " Start with the repo rules, so every agent knows which checks prove a change and what proof to bring back."
+        : skillFirst
+          ? " Start with the verify skill, so every agent can run the app the way a user does and bring back proof."
+          : "";
+  const summary = `${what} ${lanesText}${start}`;
 
   const rulesLines = [
     "## Verification",
