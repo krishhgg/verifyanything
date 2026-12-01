@@ -672,12 +672,19 @@ export function surveyRepo(rootInput: string): Survey {
     .filter((f) => !/\.(vue|svelte|astro)$/.test(f) && !/(^|\/)(scripts?|examples?|docs?|fixtures?|tools?)\//.test(f) && !TEST_SUPPORT.test(f))
     .slice(0, 4000);
   const formal: Hotspot[] = [];
+  // Code that cites a published spec has a right answer outside the repo: the reference lane's job.
+  const SPEC_CITATION = /\bRFC[ -]?\d{3,5}\b|\bISO[ -]?(8601|4217|639|3166|20022)\b|\bIEEE[ -]?754\b|\bECMA-?\d{3}\b|\bUnicode (Technical Standard|Technical Report|UAX)\b/;
+  const specCitations: Evidence[] = [];
   const nondet: Hotspot[] = [];
   const pure: Hotspot[] = [];
   const ndSignals = NONDETERMINISM_SIGNALS.filter((s) => isGame || !s.gameOnly);
   for (const f of scanFiles) {
     const text = readText(root, f, 300 * 1024);
     if (!text) continue;
+    if (specCitations.length < 5 && !AUX.test(dirname(f))) {
+      const m = SPEC_CITATION.exec(text);
+      if (m) specCitations.push({ path: f, line: lineOf(text, m.index), note: m[0] });
+    }
     const fr = scanSignals(text, FORMAL_SIGNALS, extname(f));
     const strongSingle = fr.distinct === 1 && fr.score >= 12;
     if ((fr.score >= 8 && fr.distinct >= 2) || strongSingle) formal.push({ path: f, score: fr.score, signals: fr.hits.slice(0, 6) });
@@ -702,6 +709,10 @@ export function surveyRepo(rootInput: string): Survey {
         pure.push({ path: f, score: fileTokens.length * 3 + namedHits * 2 + Math.min(signals.length, 6), signals: signals.slice(0, 6) });
       }
     }
+  }
+  if (specCitations.length) {
+    const cited = [...new Set(specCitations.map((e) => e.note))].slice(0, 3).join(", ");
+    frameworks.push({ kind: "observed", claim: `cites published specs (${cited})`, evidence: specCitations.slice(0, 3) });
   }
   const top = (list: Hotspot[]): Hotspot[] => list.sort((a, b) => b.score - a.score || a.path.localeCompare(b.path)).slice(0, 8);
 
