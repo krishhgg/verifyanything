@@ -327,7 +327,8 @@ function regexMayStart(out: string[], i: number): boolean {
   while (k >= 0 && /\s/.test(out[k]!)) k--;
   if (k < 0) return true;
   const p = out[k]!;
-  if (/[(,=:[!&|?{};+\-*%<>~^]/.test(p)) return true;
+  // Not after < or >: in JSX, </div> is a closing tag and <a>/docs</a> is text.
+  if (/[(,=:[!&|?{};+\-*%~^]/.test(p)) return true;
   if (!/\w/.test(p)) return false;
   let w = k;
   while (w > 0 && /\w/.test(out[w - 1]!)) w--;
@@ -338,14 +339,23 @@ function regexMayStart(out: string[], i: number): boolean {
 function goImportLines(text: string): Set<number> {
   const lines = new Set<number>();
   let block = false;
+  // `import` alone on its line: the parenthesis or the path comes on a later line.
+  let pending = false;
   text.split("\n").forEach((line, k) => {
     if (block) {
       lines.add(k + 1);
       if (/^\s*\)/.test(line)) block = false;
-    } else if (/^\s*import\s*\(/.test(line)) {
+    } else if (/^\s*(import\s*)?\(/.test(line) && (pending || /^\s*import/.test(line))) {
       lines.add(k + 1);
-      block = !/\)\s*(\/\/.*)?$/.test(line.replace(/^\s*import\s*\(/, ""));
-    } else if (/^\s*import\s+\S/.test(line)) lines.add(k + 1);
+      block = !/\)\s*(\/\/.*)?$/.test(line.replace(/^\s*(import\s*)?\(/, ""));
+      pending = false;
+    } else if (/^\s*import\s*(\/\/.*)?$/.test(line)) {
+      lines.add(k + 1);
+      pending = true;
+    } else if (/^\s*import\s+\S/.test(line) || (pending && /^\s*(\w+\s+|[._]\s+)?"/.test(line))) {
+      lines.add(k + 1);
+      pending = false;
+    } else if (pending && line.trim() !== "") pending = false;
   });
   return lines;
 }
