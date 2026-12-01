@@ -1,4 +1,4 @@
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { execFileSync } from "node:child_process";
@@ -6,7 +6,8 @@ import { execFileSync } from "node:child_process";
 const made: string[] = [];
 
 export function tempDir(prefix = "va-test-"): string {
-  const dir = mkdtempSync(join(tmpdir(), prefix));
+  // Real path: on macOS the temp dir is under /var, a symlink to /private/var, and git reports the real one.
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), prefix)));
   made.push(dir);
   return dir;
 }

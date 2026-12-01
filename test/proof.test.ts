@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from "vitest";
-import { existsSync, readFileSync, writeFileSync, mkdirSync, copyFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync, mkdirSync, copyFileSync, symlinkSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { checkCanFail, recoverInterruptedBreak } from "../src/core/canFail.js";
@@ -7,7 +7,7 @@ import { checkDeterminism } from "../src/core/determinism.js";
 import { affectedChecks, loadRegistry, runAndRecord, syncCheck, upsertCheck, verificationDrift } from "../src/core/checks.js";
 import { buildReport } from "../src/core/report.js";
 import { currentRun, recordArtifact, recordNote } from "../src/core/evidence.js";
-import { cleanupTemp, git, LEAP_REPO, makeRepo, writeFiles } from "./helpers.js";
+import { cleanupTemp, git, LEAP_REPO, makeRepo, tempDir, writeFiles } from "./helpers.js";
 
 afterAll(cleanupTemp);
 
@@ -82,6 +82,23 @@ describe("check_can_fail", () => {
     await expect(checkCanFail(repo, { command: "npm test", edits: [{ file: "src/leap.js", find: "return", replace: "throw" }] })).rejects.toThrow(/appears 3 times/);
     await expect(checkCanFail(repo, { command: "npm test", edits: [{ file: "../outside.js", find: "a", replace: "b" }] })).rejects.toThrow(/outside the repository/);
     expect(git(repo, "status", "--porcelain", "--", "src")).toBe("");
+  });
+
+  it("accepts a repo reached through a symlink and refuses a symlink that leads outside", async () => {
+    // macOS temp dirs live under /var, a symlink to /private/var; git reports the real path.
+    const repo = realpathSync(makeRepo(LEAP_REPO));
+    const link = join(tempDir(), "repo-link");
+    symlinkSync(repo, link);
+    const before = sha(join(repo, "src/leap.js"));
+    const r = await checkCanFail(link, { command: "npm test", edits: [{ file: join(repo, "src/leap.js"), find: "year % 400 === 0", replace: "false" }] });
+    expect(r.entry.verdict).toBe("can-fail");
+    expect(sha(join(repo, "src/leap.js"))).toBe(before);
+
+    const outside = join(tempDir(), "outside.js");
+    writeFileSync(outside, "keep me\n");
+    symlinkSync(outside, join(repo, "src/escape.js"));
+    await expect(checkCanFail(repo, { command: "npm test", edits: [{ file: "src/escape.js", find: "keep", replace: "lose" }] })).rejects.toThrow(/outside the repository/);
+    expect(readFileSync(outside, "utf8")).toBe("keep me\n");
   });
 
   it("restores files left broken by a killed run", () => {

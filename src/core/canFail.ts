@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, unlinkSync } from "node:fs";
-import { dirname, join, resolve, relative, isAbsolute } from "node:path";
+import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync, unlinkSync } from "node:fs";
+import { basename, dirname, join, resolve, relative, isAbsolute } from "node:path";
 import { execFileSync } from "node:child_process";
 import { addEntry, currentRun, ensureVerifyDir, newEntryId, saveOutputs, VERIFY_DIR, type CanFailEntry, type CanFailVerdict } from "./evidence.js";
 import { runCommand } from "./exec.js";
@@ -88,9 +88,28 @@ function pidAlive(pid: number): boolean {
   }
 }
 
+/** Resolves symlinks in the longest existing prefix, so /var and /private/var on macOS compare equal. */
+function canonical(path: string): string {
+  let head = path;
+  const rest: string[] = [];
+  while (!existsSync(head)) {
+    const parent = dirname(head);
+    if (parent === head) break;
+    rest.unshift(basename(head));
+    head = parent;
+  }
+  try {
+    head = realpathSync(head);
+  } catch {
+    // Keep the unresolved path; the containment check below still applies.
+  }
+  return join(head, ...rest);
+}
+
 function safeRepoPath(repo: string, file: string): string {
-  const abs = resolve(repo, file);
-  const rel = relative(repo, abs);
+  // Comparing real paths also refuses a symlink inside the repo that points outside it.
+  const root = canonical(repo);
+  const rel = relative(root, canonical(resolve(repo, file)));
   if (rel.startsWith("..") || isAbsolute(rel)) throw new Error(`${file} is outside the repository.`);
   if (rel.split(/[\\/]/)[0] === ".git") throw new Error(`Refusing to touch ${file}.`);
   return rel.split("\\").join("/");
