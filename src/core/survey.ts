@@ -323,6 +323,32 @@ const TEST_CALLS: { exts: string[]; pattern: RegExp; label: string }[] = [
   { exts: [".go"], pattern: /^func Fuzz\w+\(/m, label: "Go native fuzzing" },
 ];
 
+/** The bodies of every TOML table with this header, such as `[package]` or `[[bin]]`, up to the next header line. */
+function tomlTables(text: string, header: string): string[] {
+  const out: string[] = [];
+  let current: string[] | undefined;
+  for (const line of text.split(/\r?\n/)) {
+    if (/^\s*\[/.test(line)) {
+      if (current) out.push(current.join("\n"));
+      current = line.trim().startsWith(header) && line.trim().slice(header.length).trim().replace(/#.*/, "") === "" ? [] : undefined;
+    } else current?.push(line);
+  }
+  if (current) out.push(current.join("\n"));
+  return out;
+}
+
+/** The interpreter a script's shebang names, with its arguments, when it is not Node: `bun`, `deno run -A`, `tsx`. */
+function shebangCommand(text: string): string | undefined {
+  const m = /^#!\s*(\S+)([^\r\n]*)/.exec(text);
+  if (!m) return undefined;
+  let words = [m[1]!, ...m[2]!.trim().split(/\s+/).filter(Boolean)];
+  if (/(^|\/)env$/.test(words[0]!)) words = words.slice(1);
+  if (words[0] === "-S") words = words.slice(1);
+  const bin = words[0]?.split("/").pop();
+  if (!bin || bin === "node") return undefined;
+  return [bin, ...words.slice(1)].join(" ");
+}
+
 export function surveyRepo(rootInput: string): Survey {
   const root = resolve(rootInput);
   const listing = listRepoFiles(root);
@@ -386,6 +412,15 @@ export function surveyRepo(rootInput: string): Survey {
   };
 
   const commands: RepoCommand[] = [];
+  // How the shipped program starts. Entry points in examples, fuzz targets, and tooling folders are not the product.
+  // The one declared nearest the root comes first: lazygit's `go run .` before its helper commands under cmd/.
+  const launches: (RepoCommand & { depth: number })[] = [];
+  const addLaunch = (from: string, name: string, command: string, source: string): void => {
+    if (AUX.test(dirname(from)) || launches.some((l) => l.command === command)) return;
+    launches.push({ name, command, purpose: "launch", source, depth: from.split("/").length });
+  };
+  const pyRun = (script: string): string => (packageManager === "uv" ? `uv run ${script}` : packageManager === "poetry" ? `poetry run ${script}` : script);
+  const pyInstallNote = (): string => (packageManager === "uv" || packageManager === "poetry" ? "" : "; install the package first (pip install -e .)");
 
   // Browser extension manifests, found first so a UI framework inside an extension counts toward the extension.
   const extensionManifests: { path: string; line?: number }[] = [];
@@ -435,6 +470,17 @@ export function surveyRepo(rootInput: string): Survey {
     }
     // A private package inside a workspace cannot be installed by users, so its bin is usually internal tooling.
     if (pkg.bin) addSurface("cli", "package declares a bin", { path: pj, note: "bin field" }, Boolean(pkg.private) && pj !== "package.json");
+    if (pkg.bin && (!pkg.private || pj === "package.json")) {
+      const bins = typeof pkg.bin === "string" ? { [(pkg.name ?? "bin").replace(/^@[^/]+\//, "")]: pkg.bin } : pkg.bin;
+      for (const [bin, target] of Object.entries(bins).slice(0, 3)) {
+        const path = [dirname(pj), target.replace(/^\.\//, "")].filter(Boolean).join("/");
+        const built = fileSet.has(path) ? "" : "; build first";
+        // A bin runs under the interpreter its shebang names (bun, deno, tsx), not always Node.
+        const runtime = fileSet.has(path) ? shebangCommand(readText(root, path, 4096) ?? "") : undefined;
+        const command = runtime ? `${runtime} ${path}` : /\.[cm]?js$/.test(path) ? `node ${path}` : `./${path}`;
+        addLaunch(pj, `bin:${bin}`, command, `${pj} bin.${bin} = ${target}${built}`);
+      }
+    }
     if (pkg.engines?.vscode) addSurface("extension", "VS Code extension", { path: pj, note: "engines.vscode" });
     if ((pkg.main || pkg.module || pkg.exports) && !pkg.private) {
       addSurface("library", "package exports a module", { path: pj, note: "main/module/exports field" }, true);
@@ -473,14 +519,37 @@ export function surveyRepo(rootInput: string): Survey {
       const line = findLine(text, /^\[(project\.scripts|tool\.poetry\.scripts)\]/m);
       if (line) addSurface("cli", "Python package declares console scripts", { path: m, line });
       else addSurface("library", "Python package", { path: m }, true);
+      const table = /^\[(project\.scripts|tool\.poetry\.scripts)\][^\S\n]*\n([\s\S]*?)(?=^\[|(?![\s\S]))/m.exec(text);
+      // TOML keys may be bare or quoted, and values may use double or single quotes.
+      for (const e of table?.[2]?.matchAll(/^\s*(["']?)([\w.-]+)\1\s*=\s*(["'])([^"'\n]+)\3/gm) ?? []) {
+        addLaunch(m, `script:${e[2]}`, pyRun(e[2]!), `${m} [${table![1]}] ${e[2]} = "${e[4]}"${pyInstallNote()}`);
+      }
     }
     if (/setup\.(py|cfg)$/.test(m)) {
       const line = findLine(text, /console_scripts/);
       if (line) addSurface("cli", "Python package declares console scripts", { path: m, line });
+      const block = /console_scripts['"]?\s*[=:]\s*\[?([\s\S]*?)(?:\]|\n\S|\n\s*\n|(?![\s\S]))/.exec(text)?.[1] ?? "";
+      for (const e of block.matchAll(/([\w.-]+)\s*=\s*([\w.]+:[\w.]+)/g)) addLaunch(m, `script:${e[1]}`, pyRun(e[1]!), `${m} console_scripts ${e[1]} = ${e[2]}${pyInstallNote()}`);
     }
     if (/Cargo\.toml$/.test(m)) {
       const bin = findLine(text, /^\[\[bin\]\]/m);
       if (bin) addSurface("cli", "Cargo declares a binary", { path: m, line: bin }, true);
+      const dir = dirname(m);
+      const crate = tomlTables(text, "[package]")[0]?.match(/^\s*name\s*=\s*["']([^"']+)["']/m)?.[1];
+      // A crate below the root runs by its manifest path: -p only finds packages of a workspace at the root.
+      const manifestFlag = dir ? ` --manifest-path ${m}` : "";
+      const bins = tomlTables(text, "[[bin]]").flatMap((block) => {
+        const name = /^\s*name\s*=\s*["']([^"']+)["']/m.exec(block)?.[1];
+        const features = [.../^\s*required-features\s*=\s*\[([^\]]*)\]/m.exec(block)?.[1]?.matchAll(/["']([^"']+)["']/g) ?? []].map((f) => f[1]!);
+        return name ? [{ name, features }] : [];
+      });
+      for (const b of bins.slice(0, 3)) {
+        const featureFlag = b.features.length ? ` --features ${b.features.join(",")}` : "";
+        addLaunch(m, `cargo:${b.name}`, `cargo run${manifestFlag} --bin ${b.name}${featureFlag} --`, `${m} [[bin]] ${b.name}`);
+      }
+      if (!bins.length && fileSet.has([dir, "src/main.rs"].filter(Boolean).join("/")) && (!dir || crate)) {
+        addLaunch(m, `cargo:${crate ?? "main"}`, `cargo run${manifestFlag} --`, `${m} with ${[dir, "src/main.rs"].filter(Boolean).join("/")}`);
+      }
     }
     if (/\.gemspec$/.test(m)) {
       const exe = findLine(text, /\.executables\s*=\s*(?!\[\s*\])\S/);
@@ -516,6 +585,7 @@ export function surveyRepo(rootInput: string): Survey {
     if (!/(^|\/)(main\.go|cmd\/)/.test(f)) continue;
     const text = readText(root, f, 256 * 1024);
     if (!text || !/^package main\b/m.test(text)) continue;
+    addLaunch(f, `go:${dirname(f) || "."}`, `go run ${dirname(f) ? `./${dirname(f)}` : "."}`, `${f} package main`);
     if (/ListenAndServe|gin\.Default|echo\.New|fiber\.New|chi\.NewRouter/.test(text)) {
       addSurface("api", "Go main starts an HTTP server", { path: f, line: findLine(text, /ListenAndServe|gin\.Default|echo\.New|fiber\.New|chi\.NewRouter/) });
     } else {
@@ -675,7 +745,7 @@ export function surveyRepo(rootInput: string): Survey {
     const runner = packageManager === "uv" ? "uv run pytest" : packageManager === "poetry" ? "poetry run pytest" : "pytest";
     commands.push({ name: "pytest", command: runner, purpose: "test", source: pyManifest });
   }
-  if (!commands.some((c) => c.purpose === "dev" || c.purpose === "start") && primaryKind && ["web-ui", "game", "api", "desktop", "mobile"].includes(primaryKind)) {
+  if (!commands.some((c) => c.purpose === "dev" || c.purpose === "start") && !launches.length && primaryKind && ["web-ui", "game", "api", "desktop", "mobile"].includes(primaryKind)) {
     unknowns.push("No dev or start command found. Find how the app launches (README, Dockerfile, Procfile) before writing a verify skill.");
   }
 
@@ -900,7 +970,7 @@ export function surveyRepo(rootInput: string): Survey {
     manifests: manifests.slice(0, 30),
     frameworks,
     surfaces,
-    commands: commands.slice(0, 60),
+    commands: [...launches.sort((a, b) => a.depth - b.depth).slice(0, 5).map(({ depth: _d, ...c }) => c), ...commands].slice(0, 60),
     testing: { frameworks: testFrameworks, testFiles: testFiles.length, sampleTestFiles },
     verification,
     agentRules,

@@ -67,7 +67,8 @@ export interface Hotspot {
 export interface RepoCommand {
   name: string;
   command: string;
-  purpose: "dev" | "start" | "build" | "test" | "e2e" | "lint" | "typecheck" | "other";
+  /** `launch` is the shipped entry point (a bin, console script, Cargo binary, or Go main package), not a script. */
+  purpose: "dev" | "start" | "launch" | "build" | "test" | "e2e" | "lint" | "typecheck" | "other";
   source: string;
 }
 

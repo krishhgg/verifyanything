@@ -663,6 +663,23 @@
         "at": "2026-12-01T15:19:21.597Z",
         "break": "testRoot no longer knows tests_<kind> folders"
       }
+    },
+    {
+      "id": "survey-launch",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts -t launches",
+      "covers": [
+        "src/core/survey.ts",
+        "src/core/plan.ts",
+        "src/core/types.ts",
+        "test/survey-plan.test.ts"
+      ],
+      "proves": "the survey reports how a CLI launches from a bin, console script, Cargo binary, or Go main package, nearest the root first, and stops asking for a dev command",
+      "failFirst": {
+        "commit": "9b1e34983b7ebe99d379206416e0e8f422a5b066",
+        "at": "2026-12-01T15:23:59.628Z",
+        "break": "single-quoted script entries are dropped again"
+      }
     }
   ]
 }
