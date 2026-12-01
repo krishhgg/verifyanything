@@ -46,12 +46,15 @@ function isIgnoredPath(rel: string): boolean {
   return rel.split("/").some((part) => IGNORED_DIRS.has(part));
 }
 
-export function listRepoFiles(root: string, max = 60_000): RepoFiles {
+/**
+ * Outside git, the walk stops here: a folder this large with no git repository is more likely a home or downloads
+ * folder than a project. Inside git there is no limit; listing 70,000 paths takes well under a second.
+ */
+export const MAX_WALK_FILES = 100_000;
+
+export function listRepoFiles(root: string, max = MAX_WALK_FILES): RepoFiles {
   const fromGit = listGitFiles(root);
-  if (fromGit) {
-    const files = fromGit.filter((f) => !isIgnoredPath(f));
-    return { root, files: files.slice(0, max), truncated: files.length > max, viaGit: true };
-  }
+  if (fromGit) return { root, files: fromGit.filter((f) => !isIgnoredPath(f)), truncated: false, viaGit: true };
   const files: string[] = [];
   let truncated = false;
   const walk = (dir: string): void => {

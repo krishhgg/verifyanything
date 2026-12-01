@@ -1,5 +1,5 @@
 import { basename as pathBasename, resolve } from "node:path";
-import { listRepoFiles, readJson, readText, basename, dirname, extname } from "./files.js";
+import { MAX_WALK_FILES, listRepoFiles, readJson, readText, basename, dirname, extname } from "./files.js";
 import { currentBranch, dirtyFiles, headCommit, isGitRepo, remoteUrl } from "./git.js";
 import {
   CODE_EXTS,
@@ -349,12 +349,18 @@ function shebangCommand(text: string): string | undefined {
   return [bin, ...words.slice(1)].join(" ");
 }
 
-export function surveyRepo(rootInput: string): Survey {
+export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = {}): Survey {
   const root = resolve(rootInput);
-  const listing = listRepoFiles(root);
+  const maxWalk = opts.maxWalkFiles ?? MAX_WALK_FILES;
+  const listing = listRepoFiles(root, maxWalk);
   const files = listing.files;
   const fileSet = new Set(files);
   const unknowns: string[] = [];
+  if (listing.truncated) {
+    unknowns.push(
+      `This folder is not a git repository and has more than ${maxWalk.toLocaleString("en-US")} files, so the survey read only the first ${maxWalk.toLocaleString("en-US")} it found. Run it on the project's own folder or inside its git repository, where it reads every file.`,
+    );
+  }
 
   // Git
   const gitRepo = isGitRepo(root);

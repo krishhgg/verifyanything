@@ -680,6 +680,22 @@
         "at": "2026-12-01T15:23:59.628Z",
         "break": "single-quoted script entries are dropped again"
       }
+    },
+    {
+      "id": "survey-large",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts -t 'large repos'",
+      "covers": [
+        "src/core/files.ts",
+        "src/core/survey.ts",
+        "test/survey-plan.test.ts"
+      ],
+      "proves": "the survey lists every file in a git repository past 60,000 files, and says what it skipped when a folder outside git is too large to walk",
+      "failFirst": {
+        "commit": "c44e5e6679226a96a2dbd05489848e65594b65b5",
+        "at": "2026-12-01T13:21:34.510Z",
+        "break": "the git listing stops at 60,000 files again"
+      }
     }
   ]
 }
