@@ -44,7 +44,7 @@ describe("interactive setup in a real terminal", () => {
     const home = standInHome();
     const before = configHashes(home);
     const cast = join(evidenceDir(), "setup.cast");
-    const r = runInPty({ argv: [process.execPath, CLI, "setup"], env: terminalEnv(home), cols: 160, rows: 50, steps: SETUP_ALL, cast });
+    const r = runInPty({ argv: [process.execPath, CLI, "setup"], env: terminalEnv(home), cols: 300, rows: 50, steps: SETUP_ALL, cast });
     expect(r.error, r.screen).toBeNull();
     expect(r.exitCode).toBe(0);
 
@@ -92,7 +92,7 @@ describe("interactive setup in a real terminal", () => {
 
     // The recording is an asciicast v2 file that replays the whole session.
     const lines = readFileSync(cast, "utf8").trimEnd().split("\n");
-    expect(JSON.parse(lines[0]!)).toMatchObject({ version: 2, width: 160, height: 50 });
+    expect(JSON.parse(lines[0]!)).toMatchObject({ version: 2, width: 300, height: 50 });
     const events = lines.slice(1).map((l) => JSON.parse(l) as [number, string, string]);
     expect(events.filter((e) => e[1] === "i").map((e) => e[2])).toEqual([" ", "\x1b[B", " ", "\x1b[B", " ", "\r", "\r", "\r"]);
     if (has("asciinema")) {
@@ -139,12 +139,12 @@ describe("interactive setup in a real terminal", () => {
 
   it("reports every action as current on a second run", () => {
     const home = standInHome();
-    expect(runInPty({ argv: [process.execPath, CLI, "setup"], env: terminalEnv(home), cols: 160, steps: SETUP_ALL }).error).toBeNull();
+    expect(runInPty({ argv: [process.execPath, CLI, "setup"], env: terminalEnv(home), cols: 300, steps: SETUP_ALL }).error).toBeNull();
     const after = hashTree(home);
     const r = runInPty({
       argv: [process.execPath, CLI, "setup"],
       env: terminalEnv(home),
-      cols: 160,
+      cols: 300,
       steps: [
         { expect: "Which agents should get Verify Anything?" },
         // Agents that already have the server start out selected.
@@ -166,7 +166,7 @@ describe("interactive uninstall in a real terminal", () => {
   it("removes only what setup added and leaves each config byte for byte as it was", () => {
     const home = standInHome();
     const before = configHashes(home);
-    expect(runInPty({ argv: [process.execPath, CLI, "setup"], env: terminalEnv(home), cols: 160, steps: SETUP_ALL }).error).toBeNull();
+    expect(runInPty({ argv: [process.execPath, CLI, "setup"], env: terminalEnv(home), cols: 300, steps: SETUP_ALL }).error).toBeNull();
     // A skill folder setup did not install must survive.
     const foreign = join(home, ".agents", "skills", "verify-anything");
     writeFileSync(join(home, "keep.txt"), "not ours\n");
@@ -176,7 +176,7 @@ describe("interactive uninstall in a real terminal", () => {
     const r = runInPty({
       argv: [process.execPath, CLI, "uninstall"],
       env: terminalEnv(home),
-      cols: 160,
+      cols: 300,
       cast,
       steps: [
         { expect: "Remove Verify Anything from which agents?" },
