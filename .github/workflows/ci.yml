@@ -8,6 +8,8 @@ on:
 jobs:
   test:
     strategy:
+      # One OS failing should not cancel the others; each result is evidence.
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
         node: [22, 24]
