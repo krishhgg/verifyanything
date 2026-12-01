@@ -8,7 +8,7 @@ import { affectedChecks, loadRegistry, MAX_TIMEOUT_SECONDS, runAndRecord, syncCh
 import { checkCanFail, recoverInterruptedBreak } from "../core/canFail.js";
 import { checkDeterminism } from "../core/determinism.js";
 import { recordArtifact, recordNote, startRun } from "../core/evidence.js";
-import { buildReport } from "../core/report.js";
+import { buildReport, closeLine } from "../core/report.js";
 import { planPublish, publishEvidence } from "../core/publish.js";
 import { runDoctor } from "../core/doctor.js";
 import { gitTopLevel } from "../core/git.js";
@@ -388,7 +388,7 @@ export function createServer(): McpServer {
     "evidence_report",
     {
       title: "Write the PR evidence report",
-      description: "Build a Markdown report from the current evidence run: check results, fail-first proofs, determinism results, screenshots and videos, findings, and what was not verified. Writes REPORT.md in the run folder and returns the Markdown for the PR body. close: true starts a fresh run afterwards.",
+      description: "Build a Markdown report from the current evidence run: check results, fail-first proofs, determinism results, screenshots and videos, findings, and what was not verified. Writes REPORT.md in the run folder and returns the Markdown for the PR body. close: true starts a fresh run afterwards when the run reported is the current one. Passing the same notVerified or findings again does not list them twice.",
       inputSchema: {
         repo: repoArg,
         runId: z.string().optional(),
@@ -400,7 +400,8 @@ export function createServer(): McpServer {
     async ({ repo, ...opts }) => {
       try {
         const r = buildReport(repoOf(repo), opts);
-        return text(`Report written to ${r.path} (${r.entries} entries).\n\n${r.markdown}`);
+        const closed = closeLine(r, opts.close);
+        return text(`Report written to ${r.path} (${r.entries} entries).${closed ? ` ${closed}` : ""}\n\n${r.markdown}`);
       } catch (e) {
         return fail(e);
       }

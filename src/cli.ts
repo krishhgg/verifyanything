@@ -8,7 +8,7 @@ import { affectedChecks, loadRegistry, MAX_TIMEOUT_SECONDS, removeCheck, runAndR
 import { checkCanFail, recoverInterruptedBreak, type Edit } from "./core/canFail.js";
 import { checkDeterminism } from "./core/determinism.js";
 import { currentRunId, recordArtifact, recordNote, startRun } from "./core/evidence.js";
-import { buildReport } from "./core/report.js";
+import { buildReport, closeLine } from "./core/report.js";
 import { planPublish, publishEvidence } from "./core/publish.js";
 import { runDoctor } from "./core/doctor.js";
 import { gitTopLevel } from "./core/git.js";
@@ -108,7 +108,7 @@ Proof
   va attach <file> --label text [--feature id] [--proves text]
   va note <text> [--kind not-verified|finding|note]   default not-verified, which the report lists as a gap
   va report [--not-verified text]... [--finding text]... [--run id] [--close]   PR-ready Markdown
-      --close starts a fresh evidence run after writing the report.
+      --close starts a fresh evidence run after writing the report, if the run reported is the current one.
   va publish [--remote origin] [--run id] [--yes]   push evidence to a branch so images render in the PR
       Publishing a run again adds a commit on top of the earlier push.
   va new-run                                 start a fresh evidence run
@@ -644,7 +644,8 @@ async function main(argv: string[]): Promise<void> {
         run: { type: "string" },
       });
       const r = buildReport(repoFrom(values), { runId: values.run, notVerified: values["not-verified"], findings: values.finding, close: values.close });
-      out({ path: r.path, markdown: r.markdown, entries: r.entries }, Boolean(values.json), () => `${r.markdown}\n${dim(`Written to ${r.path}`)}`);
+      const closed = closeLine(r, values.close);
+      out({ path: r.path, markdown: r.markdown, entries: r.entries, ...(r.next ? { next: r.next } : {}) }, Boolean(values.json), () => `${r.markdown}\n${dim(`Written to ${r.path}`)}${closed ? `\n${closed}` : ""}`);
       return;
     }
     case "publish": {

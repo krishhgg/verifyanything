@@ -8,7 +8,7 @@ Run them with `node scripts/tlc.mjs specs/state`.
 
 Inside one Node process, `upsertCheck`, `recordFailFirst`, `addEntry`, `recordArtifact`, and `currentRun` use synchronous file calls and run to the end without yielding. Parallel tool calls to one MCP server therefore cannot interleave inside them. Separate processes can: two MCP servers, or CLI calls. So each client in the models is a process, and each file system call is one step.
 
-Two calls are exceptions. Each awaits a command between file calls, so any call can land in between, even in the same process. `checkCanFail` reads the check's command, awaits its runs, then writes its result and calls `recordFailFirst`. `runAndRecord` (`va run`, `run_check`, `va affected --run`) reads `CURRENT` when it starts, awaits the command, then writes its result.
+Three calls are exceptions. Each awaits a command between file calls, so any call can land in between, even in the same process. `checkCanFail` reads the check's command, awaits its runs, then writes its result and calls `recordFailFirst`. `runAndRecord` (`va run`, `run_check`, `va affected --run`) and `checkDeterminism` (`va same`, `check_determinism`) read `CURRENT` when they start, await their commands, then write the result.
 
 ## RegistryWrites
 
@@ -24,21 +24,21 @@ Each call takes the state lock, reads `checks.json`, writes a temp file, renames
 
 ## RunEvidence
 
-Code: `currentRun`, `startRun`, `addEntry`, `addEntryToCurrentRun`, `readEntries`, and `recordArtifact` in `src/core/evidence.ts`; `runAndRecord` in `src/core/checks.ts`; the end of `checkCanFail` in `src/core/canFail.ts`; `buildReport` in `src/core/report.ts`.
+Code: `currentRun`, `startRun`, `addEntry`, `addEntryToCurrentRun`, `readEntries`, `recordNote`, and `recordArtifact` in `src/core/evidence.ts`; `runAndRecord` in `src/core/checks.ts`; the end of `checkCanFail` in `src/core/canFail.ts`; the end of `checkDeterminism` in `src/core/determinism.ts`; `buildReport` in `src/core/report.ts`.
 
 Calls are:
 
-- notes: `currentRun`, then `addEntry`;
-- artifacts: `currentRun`, then a numbered copy, then `addEntry`;
+- notes: `addEntryToCurrentRun`, which takes the lock, reads `CURRENT`, and writes the entry;
+- artifacts: a copy to a temp file, then `addEntryToCurrentRun`, which moves the copy to the next free number and writes the entry;
 - new runs: `startRun`, as in `va new-run`;
-- check results, from `va run`, `run_check`, `va affected --run`, and can-fail: `currentRun` when the check starts, then the command runs, then `addEntryToCurrentRun`;
+- check results, from `va run`, `run_check`, `va affected --run`, can-fail, and `va same`: `currentRun` when the check starts, then the command runs, then `addEntryToCurrentRun`;
 - closes: `va report --close`, which reads the run's entries, writes its report, and starts the next run.
 
 `currentRun` reads `runs/CURRENT` without a lock. When it names no run, `currentRun` takes the state lock, reads it again, and makes a run only if there is still none. `startRun` takes the lock too. `CURRENT` is written to a temp file and renamed. An artifact copy refuses to replace a file and tries the next number.
 
 Since #76, a check result goes to the run that is current when the command finishes, not the one it started in. `addEntryToCurrentRun` holds the state lock from reading `CURRENT` to writing the entry. `va report --close` holds the same lock from reading `CURRENT` and its entries to starting the next run. So a result is written either before the close reads the entries, and the report lists it, or after the next run starts, and it goes there.
 
-Notes and artifacts still read `CURRENT` and write without the lock. A note recorded while `va report --close` runs can land in the closed run after its report. `RunEvidence.note-during-close.cfg` shows this.
+Notes and artifacts take the same lock. Before that, they read `CURRENT` and wrote without it, and a note recorded while `va report --close` ran could land in the closed run after its report. `RunEvidence.note-during-close.cfg` shows this with `BugNoteUnlocked`. The temp copy of an artifact happens before the lock, so a large video does not hold it; the model leaves that copy out because it touches no shared file.
 
 | Property | Meaning |
 | --- | --- |
@@ -47,7 +47,7 @@ Notes and artifacts still read `CURRENT` and write without the lock. A note reco
 | `UniqueArtifactNames` | No two artifact entries name the same file. |
 | `ArtifactsKept` | Every artifact entry's file still holds the bytes that call copied. |
 | `ReportHasEveryResult` | A closed run's report lists every check result in that run. No result lands in a run after `va report --close` wrote its report. |
-| `ReportHasEveryEntry` | The same for every entry, notes and artifacts included. It does not hold today. |
+| `ReportHasEveryEntry` | The same for every entry, notes and artifacts included. |
 
 ## Configs
 
@@ -60,12 +60,12 @@ Notes and artifacts still read `CURRENT` and write without the lock. A note reco
 | `RegistryWrites.no-breaker.cfg` | `NoLostUpdate` | Breaking a stale lock by reading its dead owner and then deleting the file lets two waiters both get in. | Seeded, to show why the breaker exists |
 | `RegistryWrites.stale-fail-first.cfg` | `FailFirstMatchesCommand` | `register_check` changes a command while `check_can_fail` runs the old one. The old run's proof is then recorded on the new command, which was never seen failing. | Main before #75 |
 | `RunEvidence.cfg` | pass | Run and artifact handling: notes, artifacts, and new runs, two processes with three calls each. | Fixed in #44 |
-| `RunEvidence.results.cfg` | pass | Every kind of call, check results and closes included, two processes with two calls each. | Fixed in #76 |
+| `RunEvidence.results.cfg` | pass | Every kind of call, check results and closes included, two processes with two calls each. No entry of any kind lands in a run after its report. | Fixed in #76 and the note lock |
 | `RunEvidence.racy-current.cfg` | `NoLostEntry` | Two processes find no run and both make one. `CURRENT` names one, and the other's first entry reaches no report. The same happens when a reader catches `CURRENT` half written. | Main before #44 |
 | `RunEvidence.artifact-overwrite.cfg` | `UniqueArtifactNames` | Two processes count the same artifacts and copy to the same name. The second copy replaces the first. | Main before #44 |
 | `RunEvidence.result-to-start-run.cfg` | `ReportHasEveryResult` | A check writes its result to the run it read when it started. `va report --close` closes that run while the command runs, and the result lands in it after its report. | Main before #76 |
 | `RunEvidence.close-unlocked.cfg` | `ReportHasEveryResult` | Check results take the lock, but `va report --close` reads the entries and only then takes the lock to start the next run. A result written in between lands after the report. | Seeded, to show why the close holds the lock throughout |
-| `RunEvidence.note-during-close.cfg` | `ReportHasEveryEntry` | A note reads `CURRENT`, `va report --close` writes the report and starts the next run, and the note lands in the closed run. | Open on main |
+| `RunEvidence.note-during-close.cfg` | `ReportHasEveryEntry` | A note reads `CURRENT` without the lock, `va report --close` writes the report and starts the next run, and the note lands in the closed run. | Main before the note lock |
 | `RunEvidence.order-on-main.cfg` | pass | Main before #44 kept one client's entries in order, because a client's count of entry files only grows. | Confirms old main |
 
 ## Bounds
@@ -85,6 +85,6 @@ Not modeled:
 - A process that dies after creating the lock file but before writing its pid into it. The code treats an empty lock older than a few seconds as stale. The model has no clock.
 - A breaker lock left by a process that died while breaking. Waiters then time out with an error that names the files to delete.
 - `va new-run` closes a run without writing a report, so nothing checks what lands in that run afterwards. `NoLostEntry` allows it, since the close was on purpose.
-- The `--not-verified` and `--finding` notes that `va report --close` writes, under its lock, before it reads the entries.
+- The `--not-verified` and `--finding` notes that `va report` writes, under its lock, before it reads the entries.
 - Random-name collisions: run ids share a second and two random bytes, and entry ids use three random bytes.
 - Power loss. Nothing calls `fsync`.

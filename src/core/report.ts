@@ -197,7 +197,15 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
   const canFail = entries.filter((e): e is Extract<Entry, { type: "can-fail" }> => e.type === "can-fail");
   const det = entries.filter((e): e is Extract<Entry, { type: "determinism" }> => e.type === "determinism");
   const artifacts = entries.filter((e): e is Extract<Entry, { type: "artifact" }> => e.type === "artifact");
-  const notes = entries.filter((e): e is Extract<Entry, { type: "note" }> => e.type === "note");
+  // A note recorded twice with the same text is listed once.
+  const seenNotes = new Set<string>();
+  const notes = entries.filter((e): e is Extract<Entry, { type: "note" }> => {
+    if (e.type !== "note") return false;
+    const key = `${e.kind} ${sameText(e.text)}`;
+    if (seenNotes.has(key)) return false;
+    seenNotes.add(key);
+    return true;
+  });
 
   if (checks.length) {
     // Latest result per check wins; earlier attempts are listed as reruns.
@@ -332,18 +340,41 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
   return out.join("\n");
 }
 
-export function buildReport(repoInput: string, opts: ReportOptions = {}): { markdown: string; path: string; run: RunInfo; entries: number } {
-  const repo = resolve(repoInput);
-  // Closing holds the state lock from reading the entries to starting the next run, so a check that
-  // finishes meanwhile writes its entry to the next run, never to this one after its report.
-  return opts.close ? withStateLock(repo, () => writeReport(repo, opts)) : writeReport(repo, opts);
+export interface BuiltReport {
+  markdown: string;
+  path: string;
+  run: RunInfo;
+  entries: number;
+  /** The run that close started. Undefined without close, or when the reported run was already closed. */
+  next?: string;
 }
 
-function writeReport(repo: string, opts: ReportOptions): { markdown: string; path: string; run: RunInfo; entries: number } {
+/** What close did, in one line for people and agents. Empty without close. */
+export function closeLine(r: BuiltReport, close: boolean | undefined): string {
+  if (!close) return "";
+  return r.next ? `Closed run ${r.run.runId}. New evidence goes to run ${r.next}.` : `Run ${r.run.runId} was already closed, so no run was started.`;
+}
+
+export function buildReport(repoInput: string, opts: ReportOptions = {}): BuiltReport {
+  const repo = resolve(repoInput);
+  // The notes, the report, and the close happen under the state lock, so an entry recorded meanwhile goes
+  // either into this report or into the next run, never into this run after its report.
+  return withStateLock(repo, () => writeReport(repo, opts));
+}
+
+/** The same note text, as the report shows it: one line, whitespace collapsed. */
+const sameText = (s: string): string => s.replace(/\s+/g, " ").trim();
+
+function writeReport(repo: string, opts: ReportOptions): BuiltReport {
   const run = opts.runId ? loadRun(repo, opts.runId) : currentRun(repo);
   if (!run) throw new Error(`No run "${opts.runId}".`);
-  const note = (kind: "not-verified" | "finding", text: string): void =>
+  // Asking for the same report again must not list a gap or a finding twice.
+  const noted = new Set(readEntries(run).flatMap((e) => (e.type === "note" ? [`${e.kind} ${sameText(e.text)}`] : [])));
+  const note = (kind: "not-verified" | "finding", text: string): void => {
+    if (noted.has(`${kind} ${sameText(text)}`)) return;
+    noted.add(`${kind} ${sameText(text)}`);
     addEntry(run, { type: "note", id: newEntryId(), at: new Date().toISOString(), kind, text });
+  };
   for (const text of opts.notVerified ?? []) note("not-verified", text);
   for (const text of opts.findings ?? []) note("finding", text);
   const entries = readEntries(run);
@@ -353,6 +384,7 @@ function writeReport(repo: string, opts: ReportOptions): { markdown: string; pat
   const markdown = renderReport(run, entries, opts.linkFor, subject);
   const path = join(run.dir, "REPORT.md");
   writeFileSync(path, markdown);
-  if (opts.close) startRun(repo);
-  return { markdown, path, run, entries: entries.length };
+  // Close closes the run it reports. An older run is closed already, and the current one stays open.
+  const next = opts.close && run.runId === currentRunId(repo) ? startRun(repo).runId : undefined;
+  return { markdown, path, run, entries: entries.length, ...(next ? { next } : {}) };
 }
