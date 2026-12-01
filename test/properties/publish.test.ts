@@ -5,8 +5,8 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { recordArtifact, recordNote } from "../../src/core/evidence.js";
-import { remoteUrl } from "../../src/core/git.js";
+import { currentRun, recordArtifact, recordNote, startRun } from "../../src/core/evidence.js";
+import { redactUrl, remoteUrl } from "../../src/core/git.js";
 import { parseGitHubRemote, planPublish, publishEvidence } from "../../src/core/publish.js";
 import { cleanupTemp, git, makeRepo, tempDir, writeFiles } from "../helpers.js";
 
@@ -186,5 +186,73 @@ describe("planning and publishing", () => {
     const runs = join(repo, ".verify", "runs");
     const id = readFileSync(join(runs, "CURRENT"), "utf8").trim();
     expect(existsSync(join(runs, id, ".publish-index"))).toBe(false);
+  });
+});
+
+describe("redactUrl", () => {
+  it.each([
+    ["https://x-access-token:tok@github.com/o/r.git", "https://***@github.com/o/r.git"],
+    ["https://tok@github.com/o/r", "https://***@github.com/o/r"],
+    ["HTTP://u:p@host/r", "HTTP://***@host/r"],
+    ["ftp://u:p@host/r", "ftp://***@host/r"],
+    ["git+https://tok@github.com/o/r", "git+https://***@github.com/o/r"],
+    ["ssh://u:secret@host/r", "ssh://***@host/r"],
+    ["ssh://git@github.com/o/r.git", "ssh://git@github.com/o/r.git"],
+    ["git+ssh://git@github.com/o/r.git", "git+ssh://git@github.com/o/r.git"],
+    ["git@github.com:o/r.git", "git@github.com:o/r.git"],
+    ["https://github.com/o/r?x=a@b", "https://github.com/o/r?x=a@b"],
+    ["/srv/git/r.git", "/srv/git/r.git"],
+  ])("%s is shown as %s", (url, shown) => {
+    expect(redactUrl(url)).toBe(shown);
+  });
+});
+
+describe("planPublish errors and plan", () => {
+  it("says what is missing", () => {
+    const plain = tempDir();
+    expect(() => planPublish(plain)).toThrow("Publishing evidence needs a git repository with a GitHub remote.");
+    const repo = makeRepo({ "a.txt": "a\n" });
+    recordNote(repo, "note", "x");
+    expect(() => planPublish(repo)).toThrow('No git remote named "origin".');
+    expect(() => planPublish(repo, { remote: "upstream" })).toThrow('No git remote named "upstream".');
+    git(repo, "remote", "add", "origin", "/srv/git/leap.git");
+    expect(() => planPublish(repo)).toThrow(/^Remote "origin" points at \/srv\/git\/leap\.git, not github\.com/);
+    git(repo, "remote", "set-url", "origin", "https://github.com/acme/leap.git");
+    expect(() => planPublish(repo, { runId: "no-such-run" })).toThrow('No run "no-such-run".');
+    const plan = planPublish(repo);
+    expect(plan).toEqual({
+      runId: currentRun(repo).runId,
+      remote: "origin",
+      remoteUrl: "https://github.com/acme/leap.git",
+      branch: `verify-evidence/${currentRun(repo).runId}`,
+      files: ["REPORT.md"],
+      note: "Only REPORT.md and recorded artifacts are pushed. Command logs stay local because they can contain secrets.",
+    });
+  });
+
+  it("publishes an older run by id, links images to the pushed commit, and keeps the local report's relative links", () => {
+    const repo = makeRepo({ "shot.png": "png" });
+    const bare = tempDir("va-remote-");
+    git(bare, "init", "-q", "--bare");
+    git(repo, "remote", "add", "origin", "https://github.com/acme/leap.git");
+    git(repo, "config", "remote.origin.pushurl", bare);
+    recordArtifact(repo, { path: "shot.png", label: "Old shot" });
+    const old = currentRun(repo);
+    startRun(repo);
+    recordNote(repo, "note", "newer run");
+
+    const res = publishEvidence(repo, { runId: old.runId });
+    expect(res.runId).toBe(old.runId);
+    expect(git(bare, "log", "-1", "--format=%s", res.commit)).toBe(`Verification evidence for run ${old.runId}`);
+    const pushed = git(bare, "show", `${res.commit}:REPORT.md`);
+    expect(pushed).toContain("![Old shot](artifacts/01-old-shot.png)");
+    expect(pushed).not.toContain("newer run");
+    const link = `https://github.com/acme/leap/blob/${res.commit}/artifacts/01-old-shot.png?raw=true`;
+    expect(res.markdown).toContain(`![Old shot](${link})`);
+    expect(res.reportPath).toBe(join(old.dir, "REPORT.published.md"));
+    expect(readFileSync(res.reportPath, "utf8")).toBe(res.markdown);
+    expect(readFileSync(join(old.dir, "REPORT.md"), "utf8")).toContain("![Old shot](artifacts/01-old-shot.png)");
+    expect(res).not.toHaveProperty("dir");
+    expect(res).not.toHaveProperty("github");
   });
 });
