@@ -1,0 +1,39 @@
+# Affected checks and drift
+
+`va affected` lists the registered checks whose covered files changed against a base branch, and `--run` runs them. `va drift` lists checks whose covered files changed since their sync commit, so a stale pass does not count as proof, and it checks every project verify skill for missing sections and broken feature-map links.
+
+## Sub-features
+
+- `affected-list` compares the working tree and commits with the base (`origin/HEAD`, `origin/main`, `origin/master`, `main`, `master`, or `--base`) and names the files that hit each check.
+- `affected-run` runs the affected checks and exits 1 if any fails.
+- `drift-status` reports each check as `in sync`, `uncommitted`, `needs review` (with the files and commit subjects), or `unknown`.
+- `drift-strict` exits 1 unless every check is in sync, seen failing, and every verify skill is well formed.
+- `drift-feature-maps` reports verify skills under `.agents/skills`, `.claude/skills`, `.cursor/skills`, and `.codex/skills` with missing frontmatter, sections, `features/README.md` entries, or feature-file H2s.
+
+## How to get to it (user POV)
+
+- `va affected`, `va affected --base <ref>`, `va affected --run`.
+- `va drift`, `va drift --strict`.
+- MCP `run_affected_checks` and `verification_drift`.
+
+## Driving it with the CLI
+
+Preconditions:
+
+- A fresh root with the `unit` check registered with `--sync` as in [checks.md](./checks.md), and `.verify/checks.json` committed: `git -C <root>/repo add .verify/checks.json && git -C <root>/repo -c user.name=F -c user.email=f@example.com commit -qm "Register unit check"`.
+
+- **Nothing affected.** `NO_COLOR=1 va affected --repo <root>/repo` prints `Base: origin/main.`, the changed-file count, `No registered check covers the changed files.`, and `Not affected: unit`.
+- **Affected.** `sed -i 's/year % 4 === 0;/(year % 4 === 0);/' <root>/repo/src/calendar.js`. `va affected --repo <root>/repo` prints `unit because src/calendar.js`. `va affected --repo <root>/repo --run` also prints `pass unit` and exits 0.
+- **Uncommitted drift.** With that edit uncommitted, `va drift --repo <root>/repo` prints `uncommitted  unit [unit]` and `src/calendar.js`.
+- **Needs review.** Commit the edit with message `Add parentheses`. `va drift --repo <root>/repo` prints `needs review unit [unit]`, `src/calendar.js`, and `<8-char sha> Add parentheses`. `va drift --repo <root>/repo --strict` exits 1.
+- **Back in sync.** `va checks sync unit --repo <root>/repo`, then `va drift --repo <root>/repo` prints `in sync` and `unit [unit]` on one line. With `failFirst` recorded (run [can-fail.md](./can-fail.md) first), `--strict` exits 0.
+- **Feature maps.** `mkdir -p <root>/repo/.agents/skills/verify-leap/features && printf -- '---\nname: verify-leap\n---\n# Launch\n' > <root>/repo/.agents/skills/verify-leap/SKILL.md`. `va drift --repo <root>/repo` lists, under `Verify skill problems`, `SKILL.md has no Doctor section` and the same for Drive, Evidence, and Cleanup, then `features/README.md index is missing`.
+- **This repo.** `va drift` from the checkout root lists no problems for `.agents/skills/verify-verifyanything`.
+- **Proof.** Attach the transcripts with `--feature affected-and-drift`.
+
+## Gotchas
+
+- Without a base ref, `affected` falls back to uncommitted changes only.
+- Files under `.verify/` count as changed for `affected` until committed, but no check covers them unless its globs say so.
+- A check with no `covers` is always affected and always `unknown` for drift.
+- `drift` names commits that touched covered files, newest first, up to 20. It does not judge them; the reader decides whether each change leaves the check describing the code.

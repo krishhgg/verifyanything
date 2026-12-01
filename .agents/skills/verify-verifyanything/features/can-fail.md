@@ -1,0 +1,45 @@
+# Fail-first proof
+
+`va can-fail` proves a check can catch a break. It runs the check on the current code, plants a break, runs it again, and restores every file byte for byte. Only a check that passed clean and failed broken is `can fail`. A run that is killed in the middle leaves a lock, and the next run or `va restore` puts the files back.
+
+## Sub-features
+
+- `can-fail-edit` plants a find-and-replace break with `--edit <file> --find <text> --replace <text> [--all]`.
+- `can-fail-patch` plants a unified diff with `--patch <file>`.
+- `can-fail-against` checks a bug fix: the check must fail on `--against <ref>` and pass on the current code.
+- `can-fail-verdicts` reports `can-fail`, `never-fails`, `baseline-fails`, `inverted`, or `error`, and exits 0 only for `can-fail`.
+- `can-fail-record` stores the fail-first record on the registered check.
+- `can-fail-restore` puts files back after a killed run (`va restore`, MCP `restore_interrupted_break`).
+
+## How to get to it (user POV)
+
+- `va can-fail --check <id> --edit ... --find ... --replace ... --describe "<the break>"`.
+- `va can-fail --check <id> --patch break.diff`, or `va can-fail ... -- <command>` for an unregistered command.
+- `va can-fail --check <id> --against main`.
+- `va restore`.
+- MCP `check_can_fail` and `restore_interrupted_break`.
+
+## Driving it with the CLI
+
+Preconditions:
+
+- A fresh root with the `unit` check registered as in [checks.md](./checks.md) (`--covers 'src/**' --covers 'test/**' --sync -- npm test`).
+- `sha256sum <root>/repo/src/calendar.js` saved before each drive.
+
+- **Can fail.** `NO_COLOR=1 va can-fail --repo <root>/repo --check unit --edit src/calendar.js --find "if (year % 100 === 0) return false;" --replace "" --describe "the century rule is removed"` prints `can fail unit`, `The check passes on the current code and fails when the century rule is removed. It can catch this break.`, and `unbroken: pass, broken: fail (exit 1), files restored: yes`. Exit 0. The hash of `calendar.js` matches the saved one, and `va checks --repo <root>/repo` now says `seen failing`.
+- **Never fails.** `va can-fail --repo <root>/repo --check unit --edit README.md --find "leap years" --replace "leap yeers" --describe "the README has a typo"` prints `never-fails unit` and `It does not detect this break, so a pass proves nothing about it.`, and exits 1. `README.md` is restored.
+- **Baseline fails.** Break the code by hand first (`sed -i 's/year % 4 === 0/year % 4 === 1/' <root>/repo/src/calendar.js`). Then `va can-fail --repo <root>/repo --check unit --edit README.md --find "leap years" --replace "x" --describe "typo"` prints `baseline-fails unit`, `The check already fails on the current code, so the break proves nothing.`, the failing test tail, and exits 1. Restore with `git -C <root>/repo checkout .`.
+- **Patch.** Write a diff that changes `return year % 4 === 0;` to `return year % 4 === 1;` to `<root>/break.diff` (`git -C <root>/repo diff` after a hand edit, then `git checkout .`), and run `va can-fail --repo <root>/repo --check unit --patch <root>/break.diff --describe "the divisor rule is inverted"`. It prints `can fail unit`, and the file is restored.
+- **Against a base.** Make a bug fix on a branch: `git -C <root>/repo checkout -b reject-strings`, append a test `test('rejects a year given as text', () => { assert.throws(() => isLeapYear('2024'), TypeError); });` to `test/leap.test.js`, add `if (!Number.isInteger(year)) throw new TypeError('year must be an integer');` as the first line of `isLeapYear`, and commit both. `va can-fail --repo <root>/repo --check unit --against main` prints `can fail unit` and `fails when product code put back to main (1 file), tests kept as they are now`. Exit 0, and `git status` shows only `?? .verify/`.
+- **Against, nothing new.** A branch that changes only test files fails with `error Nothing to put back: every file that differs from main matches the keep globs, so the check would run against the same code.` and exits 1. A branch that also changes product code but whose new test already passes on `main` comes back `never-fails`, the honest answer for a test that guards nothing new.
+- **Killed mid-run.** Start a slow run in the background and record its PID: `(NO_COLOR=1 va can-fail --repo <root>/repo --edit src/calendar.js --find "year % 400 === 0" --replace "year % 400 === 1" --describe "the 400-year rule is broken" -- sh -c "sleep 3; npm test" > <root>/cf.out 2>&1 & echo $! > <root>/cf.pid; wait) &`. After about 4.5 seconds `<root>/repo/src/calendar.js` contains `400 === 1` and `<root>/repo/.verify/can-fail.lock` exists. `kill -9 $(cat <root>/cf.pid)`. The broken line and the lock stay. `va restore --repo <root>/repo` prints `Restored src/calendar.js.`, the hash matches the saved one, and the lock is gone. A second `va restore` prints `Nothing to restore.`
+- **Live lock.** While a can-fail run is still alive, `va restore --repo <root>/repo` prints `error Another can-fail run (pid <n>) is changing files in this repo. Wait for it to finish.`, exits 1, and changes nothing.
+- **MCP.** `mcp-call.mjs call check_can_fail '{"checkId":"unit","description":"every year divisible by 4 is a leap year","edits":[{"file":"src/calendar.js","find":"if (year % 100 === 0) return false;","replace":""}]}' --repo <root>/repo` returns `"verdict": "can-fail"` and `"restored": true`.
+- **Proof.** Attach the transcripts and the before and after hashes with `--feature can-fail`.
+
+## Gotchas
+
+- `--find` must match exactly once unless `--all` is set. A typo prints `error The text to find was not found in <file>.` and exits 1 before anything runs.
+- The process that runs `va can-fail` owns the lock. Two `check_can_fail` calls that overlap in one MCP server process break each other: the second treats the first's lock as stale because the PIDs match, restores the first's files mid-run, and the first then fails with `ENOENT ... can-fail.lock`. Send MCP can-fail calls one at a time.
+- `kill -9` on the `va` process leaves its child command running until it exits on its own. Wait for it before you read results from that repo.
+- Never kill a can-fail run by name. Use the PID you recorded or the `pid` in `.verify/can-fail.lock`.

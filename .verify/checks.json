@@ -15,6 +15,25 @@
         "at": "2026-12-01T01:38:42.210Z",
         "break": "a glob pattern without a slash only matches at the repo root"
       }
+    },
+    {
+      "id": "verify-skill",
+      "lane": "e2e",
+      "command": "node scripts/e2e-verify-skill.mjs",
+      "covers": [
+        ".agents/skills/verify-verifyanything/**",
+        "scripts/e2e-verify-skill.mjs",
+        "src/cli.ts",
+        "src/core/checks.ts",
+        "src/core/canFail.ts",
+        "src/mcp/**"
+      ],
+      "proves": "the verify-verifyanything skill's helpers work as it says: doctor, a repeatable fixture, a can-fail drive from the map, the MCP helper, a well-formed feature map, and a cleanup that removes only fixtures",
+      "failFirst": {
+        "commit": "7d919b34a40851dfba218081ef9d49eb424a42e1",
+        "at": "2026-12-01T10:25:22.108Z",
+        "break": "cleanup deletes a directory fixture.mjs did not make"
+      }
     }
   ]
 }
