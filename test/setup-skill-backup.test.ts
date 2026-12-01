@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from "vitest";
-import { existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, renameSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { applyActions, clientStatus, makeContext, planSetup, planUninstall, type ClientId } from "../src/setup/clients.js";
 import { cleanupTemp, tempDir } from "./helpers.js";
@@ -22,6 +22,10 @@ const setup = (h: string, clients: ClientId[], force = false) => {
   const ctx = makeContext({ home: h, launcher: "local" });
   const plan = planSetup(ctx, { clients, skill: true, force });
   return { plan: plan.filter((a) => a.kind === "install-skill"), results: applyActions(ctx, plan).filter((r) => r.action.kind === "install-skill") };
+};
+const setupShared = (h: string) => {
+  const ctx = makeContext({ home: h, launcher: "local" });
+  return applyActions(ctx, planSetup(ctx, { clients: [], skill: true }));
 };
 const uninstall = (h: string, clients: ClientId[]) => {
   const ctx = makeContext({ home: h, launcher: "local" });
@@ -138,6 +142,26 @@ describe("a skill folder setup did not install, replaced with --force", () => {
     expect(removed!.message).toContain("put back your own folder");
     expect(readlinkSync(skill(h))).toBe("../../ownskill");
     expect(lstatExists(backup(h))).toBe(false);
+  });
+
+  it.skipIf(process.platform === "win32")("puts back a link to a folder setup installed, such as the shared ~/.agents copy", () => {
+    const h = home();
+    // The skill-only install to ~/.agents/skills, and Cursor's skill path linked to it.
+    setupShared(h);
+    mkdirSync(join(h, ".cursor", "skills"), { recursive: true });
+    symlinkSync("../../.agents/skills/verify-anything", skill(h));
+
+    expect(setup(h, ["cursor"], true).results.map((r) => r.ok)).toEqual([true]);
+    const [removed] = uninstall(h, ["cursor"]);
+    expect(removed!.message).toContain("put back your own folder");
+    expect(readlinkSync(skill(h))).toBe("../../.agents/skills/verify-anything");
+    expect(lstatExists(backup(h))).toBe(false);
+
+    // The same when a run died after moving the link to the backup.
+    expect(setup(h, ["cursor"], true).results.map((r) => r.ok)).toEqual([true]);
+    rmSync(skill(h), { recursive: true });
+    expect(uninstall(h, ["cursor"]).map((r) => r.action.kind)).toEqual(["restore-skill"]);
+    expect(readlinkSync(skill(h))).toBe("../../.agents/skills/verify-anything");
   });
 
   it("counts a dangling link where the backup goes as a copy in the way", () => {

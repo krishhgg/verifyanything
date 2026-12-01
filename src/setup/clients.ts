@@ -497,6 +497,14 @@ function moveEntry(from: string, to: string): void {
   unlinkSync(from);
 }
 
+/**
+ * Whether the backup is a copy of setup's skill with the person's edits, which stays where it is, rather
+ * than their own folder, which uninstall puts back. A link is always theirs, wherever it points.
+ */
+function isEditedCopy(backup: string): boolean {
+  return !lstatSync(backup).isSymbolicLink() && existsSync(join(backup, MARKER));
+}
+
 /** Whether replacing the skill folder would delete the person's work: their own folder, or their edits. */
 function holdsWork(st: SkillState): boolean {
   return st.state === "foreign" || (st.state === "ours" && st.edited);
@@ -816,7 +824,7 @@ function skillRemoval(client: ClientId | "agents", dest: string): SetupAction[] 
     const what = st.edited ? `the ${SKILL_NAME} skill from ${dest}, with the changes made in it after setup installed it` : `the ${SKILL_NAME} skill from ${dest}`;
     const summary = !present(backup)
       ? `Remove ${what}`
-      : existsSync(join(backup, MARKER))
+      : isEditedCopy(backup)
         ? `Remove ${what}. Your edited copy at ${backup} stays`
         : `Remove ${what}, and put back your own folder from ${backup}`;
     actions.push({ client, kind: "remove-skill", method: "remove-dir", path: dest, summary });
@@ -825,7 +833,7 @@ function skillRemoval(client: ClientId | "agents", dest: string): SetupAction[] 
   const tmp = `${dest}.va.tmp`;
   if (existsSync(join(tmp, MARKER))) actions.push({ client, kind: "remove-skill", method: "remove-dir", path: tmp, summary: `Remove the unfinished copy of the ${SKILL_NAME} skill at ${tmp}` });
   // A run killed after it moved the person's folder aside, before its own copy was in place.
-  if (st.state === "none" && present(backup) && !existsSync(join(backup, MARKER))) {
+  if (st.state === "none" && present(backup) && !isEditedCopy(backup)) {
     actions.push({ client, kind: "restore-skill", method: "move-dir", path: dest, summary: `Put back your own folder at ${dest} from ${backup}` });
   }
   return actions;
@@ -1315,7 +1323,7 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
           let message = "removed";
           if (action.path.endsWith(".va.tmp")) {
             // Nothing to put back for a staging folder; restore-skill handles a displaced folder.
-          } else if (present(backup) && !existsSync(join(backup, MARKER))) {
+          } else if (present(backup) && !isEditedCopy(backup)) {
             moveEntry(backup, action.path);
             message = `removed, and put back your own folder from ${backup}`;
           } else if (present(backup)) message = `removed; kept your edited copy at ${backup}. Delete it once you have what you need from it`;
