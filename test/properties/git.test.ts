@@ -107,5 +107,7 @@ describe("git helpers", () => {
     const blob = gitOrThrow(repo, ["hash-object", "-w", "--stdin"], "hello\n").trim();
     expect(gitOrThrow(repo, ["cat-file", "-p", blob])).toBe("hello\n");
     expect(() => gitOrThrow(repo, ["rev-parse", "--verify", "no-such-ref"])).toThrow();
+    const long = "x".repeat(5000) + "\n";
+    expect(gitOrThrow(repo, ["cat-file", "-p", gitOrThrow(repo, ["hash-object", "-w", "--stdin"], long).trim()])).toBe(long);
   });
 });
