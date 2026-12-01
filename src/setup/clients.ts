@@ -721,17 +721,22 @@ function cliCommands(def: ClientDef, state: Registration["state"], launcher: Lau
   return commands;
 }
 
-/** Reads command and args from a table setup wrote. Other quoting leaves the field undefined, so the entry counts as not ours. */
+/**
+ * Reads command and args from a table setup wrote, with any comment after them, since an update keeps
+ * the person's comments. Other quoting leaves the field undefined, so the entry counts as not ours.
+ */
 function parseTomlEntry(block: string): { command?: string; args?: string[] } {
-  const field = <T>(re: RegExp): T | undefined => {
-    const m = re.exec(block);
+  const field = <T>(key: string): T | undefined => {
+    const m = new RegExp(String.raw`^\s*${key}\s*=(.*)$`, "m").exec(block);
+    if (!m) return undefined;
+    const value = m[1]!.replace(/\r$/, "");
     try {
-      return m ? (JSON.parse(m[1]!) as T) : undefined;
+      return JSON.parse(value.slice(0, value.length - trailingComment(value).length)) as T;
     } catch {
       return undefined;
     }
   };
-  return { command: field<string>(/^\s*command\s*=\s*(".*")\s*$/m), args: field<string[]>(/^\s*args\s*=\s*(\[.*\])\s*$/m) };
+  return { command: field<string>("command"), args: field<string[]>("args") };
 }
 
 /**

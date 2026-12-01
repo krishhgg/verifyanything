@@ -722,8 +722,8 @@
       ],
       "proves": "with Claude Code on a real home, setup backs up ~/.claude.json, or $CLAUDE_CONFIG_DIR/.claude.json when set, before claude mcp add, reads back the file the CLI wrote, and uninstall deletes the backup only when the file matches it",
       "failFirst": {
-        "commit": "a8e8da752f700507127311db61697b3103b43ffb",
-        "at": "2026-12-01T19:05:20.136Z",
+        "commit": "eb7b7583353f2cfd0f9bc0390171b1eb03d6aeb1",
+        "at": "2026-12-01T19:27:54.046Z",
         "break": "setup is main's, which runs claude mcp remove and add on an update",
         "expect": "FAIL .*keeps the env"
       }
@@ -1082,10 +1082,10 @@
       ],
       "proves": "rerunning setup to a new launcher keeps the env vars, keys, comments, and Codex sub-tables the person added to setup's entry",
       "failFirst": {
-        "commit": "a8e8da752f700507127311db61697b3103b43ffb",
-        "at": "2026-12-01T19:05:08.318Z",
+        "commit": "eb7b7583353f2cfd0f9bc0390171b1eb03d6aeb1",
+        "at": "2026-12-01T19:27:45.237Z",
         "break": "setup is main's, which rewrites the whole entry on an update",
-        "expect": "FAIL .*(keeps|changes command)"
+        "expect": "AssertionError: expected .*(to match object|to be|to deeply equal)"
       }
     }
   ]

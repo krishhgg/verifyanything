@@ -80,6 +80,21 @@ describe("updating setup's entry to a new launcher", () => {
     expect(plan[0]!.keeps).toEqual(["tool_timeout_sec", "enabled_tools", "env"]);
   });
 
+  it("still knows the Codex table as setup's after an update that kept a comment after the args", () => {
+    const h = home();
+    const path = join(h, ".codex", "config.toml");
+    // A global install's entry, which names the package in its command, with the person's comments.
+    writeFileSync(path, `[mcp_servers.${SERVER_NAME}]\ncommand = "verifyanything"\nargs = ["mcp"] # note\n`);
+    const { results } = run(h, ["codex"], "npx");
+    expect(results.map((r) => r.message)).toEqual([expect.stringMatching(/^done/)]);
+    expect(readFileSync(path, "utf8")).toContain('args = ["-y","verifyanything@latest","mcp"] # note');
+    // The next run finds it current, and uninstall still takes it out.
+    const ctx = makeContext({ home: h, launcher: "npx" });
+    expect(planSetup(ctx, { clients: ["codex"], skill: false })[0]!.upToDate).toBe(true);
+    expect(applyActions(ctx, planUninstall(ctx, ["codex"])).map((r) => r.ok)).toEqual([true]);
+    expect(readFileSync(path, "utf8")).not.toContain(SERVER_NAME);
+  });
+
   it("says nothing about kept settings when the entry holds only what setup wrote", () => {
     const h = home();
     run(h, ["cursor", "codex", "claude-code"], "local");
