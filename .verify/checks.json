@@ -249,13 +249,14 @@
       "command": "npx vitest run test/setup-properties.test.ts",
       "covers": [
         "src/setup/clients.ts",
+        "src/setup/jsonEdit.ts",
         "test/setup-properties.test.ts"
       ],
       "proves": "on generated Claude, Cursor, and Codex configs with other servers, comments, odd formatting, and CRLF, setup adds only its entry, a real parser reads every other value unchanged, setup twice equals once, uninstall gives the rest back, and forms setup cannot edit are left alone",
       "failFirst": {
-        "commit": "f5ae8ac9204ae0fa1d3cff7c119e163361a73e1a",
-        "at": "2026-12-01T11:13:11.696Z",
-        "break": "the Codex scanner matches CRLF lines with their carriage return"
+        "commit": "251262ff60ac38eef1f414c378e636bdd3daa6e3",
+        "at": "2026-12-01T12:28:33.284Z",
+        "break": "setup writes LF line breaks into a CRLF JSON config"
       }
     },
     {
@@ -438,6 +439,23 @@
         "commit": "08e0539383376a0ffa6221cd5e299eb6f11a7594",
         "at": "2026-12-01T14:21:08.997Z",
         "break": "product code put back to origin/main (1 file), tests kept as they are now"
+      }
+    },
+    {
+      "id": "setup-json-text",
+      "lane": "property",
+      "command": "npx vitest run test/setup-json-text.test.ts",
+      "covers": [
+        "src/setup/jsonEdit.ts",
+        "src/setup/clients.ts",
+        "test/setup-json-text.test.ts",
+        "package.json"
+      ],
+      "proves": "setup edits JSON configs as text: comments, key order, indentation, line endings, and big numbers survive setup and uninstall, on examples and generated layouts, and a dangling config symlink stays a symlink",
+      "failFirst": {
+        "commit": "251262ff60ac38eef1f414c378e636bdd3daa6e3",
+        "at": "2026-12-01T12:28:25.513Z",
+        "break": "uninstall leaves the comma of the member before setup's entry"
       }
     }
   ]

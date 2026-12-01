@@ -1,10 +1,11 @@
-import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, writeFileSync, copyFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, renameSync, rmSync, statSync, writeFileSync, copyFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { which } from "../core/exec.js";
+import { findServer, nodeValue, readJsonConfig, removeServer, setServer } from "./jsonEdit.js";
 
 export type ClientId = "claude-code" | "codex" | "cursor";
 export const CLIENT_IDS: ClientId[] = ["claude-code", "codex", "cursor"];
@@ -261,15 +262,12 @@ function readRegistration(def: ClientDef, ctx: SetupContext): Registration {
     return { state: "unreadable", error: (e as Error).message };
   }
   if (def.format === "json") {
-    let obj: Record<string, unknown>;
-    try {
-      obj = text.trim() ? (JSON.parse(text) as Record<string, unknown>) : {};
-    } catch (e) {
-      return { state: "unreadable", error: `not valid JSON: ${(e as Error).message}` };
-    }
-    const servers = obj[def.serversKey!] as Record<string, unknown> | undefined;
-    const entry = servers?.[SERVER_NAME];
-    if (entry === undefined) return { state: "none" };
+    const config = readJsonConfig(text);
+    if (config.problem) return { state: "unreadable", error: config.problem };
+    const found = findServer(config.root, def.serversKey!, SERVER_NAME);
+    if ("problem" in found) return { state: "uneditable", error: found.problem };
+    if (!found.entry) return { state: "none" };
+    const entry = nodeValue(found.entry);
     const fields = typeof entry === "object" && entry !== null ? (entry as { command?: unknown; args?: unknown }) : {};
     return isOurs(fields, ctx.launcher) ? { state: "ours", entry } : { state: "foreign", entry };
   }
@@ -394,7 +392,10 @@ export function planSetup(ctx: SetupContext, opts: { clients: ClientId[]; skill:
     if (reg.state === "unreadable") {
       action.blocked = `${path} could not be read (${reg.error}). Fix or move the file, then rerun setup.`;
     } else if (reg.state === "uneditable") {
-      action.blocked = `${path} ${reg.error} Setup only edits a [mcp_servers.${SERVER_NAME}] table. Add the server by hand, or change that part of the file, then rerun setup.`;
+      action.blocked =
+        def.format === "toml"
+          ? `${path} ${reg.error} Setup only edits a [mcp_servers.${SERVER_NAME}] table. Add the server by hand, or change that part of the file, then rerun setup.`
+          : `${path} ${reg.error} Fix that part of the file, then rerun setup.`;
     } else if (reg.state === "foreign" && !opts.force) {
       action.blocked = `${path} already has an MCP server named "${SERVER_NAME}" that setup did not create. Rename or remove it, or rerun with --force to replace it.`;
     }
@@ -505,13 +506,30 @@ function takeFirstBackup(ctx: SetupContext, action: SetupAction): void {
   renameSync(tmp, backup);
 }
 
+/** The file a path names after following symlinks, even to a file that does not exist yet. */
+function linkTarget(path: string): string {
+  let p = path;
+  for (let hops = 0; hops < 40; hops++) {
+    let link: string;
+    try {
+      if (!lstatSync(p).isSymbolicLink()) return p;
+      link = readlinkSync(p);
+    } catch {
+      return p;
+    }
+    p = resolve(dirname(p), link);
+  }
+  throw new Error(`${path} is a chain of more than 40 symbolic links.`);
+}
+
 /**
  * Writes the whole file or nothing: a temp file next to it, then a rename. The rename replaces the
  * file it lands on, so write to the file a symlink points at (configs kept in a dotfiles repo stay
- * linked), and give the temp file the old file's permissions (a private config stays private).
+ * linked, even when the link's target does not exist yet), and give the temp file the old file's
+ * permissions (a private config stays private).
  */
 function atomicWrite(path: string, text: string): void {
-  const target = existsSync(path) ? realpathSync(path) : path;
+  const target = linkTarget(path);
   mkdirSync(dirname(target), { recursive: true });
   const tmp = `${target}.va.tmp`;
   const mode = existsSync(target) ? statSync(target).mode & 0o7777 : undefined;
@@ -522,13 +540,10 @@ function atomicWrite(path: string, text: string): void {
   renameSync(tmp, target);
 }
 
-function editJson(path: string, key: string, mutate: (servers: Record<string, unknown>) => void): void {
+/** Adds, replaces, or removes setup's entry, and changes no other byte. */
+function editJson(path: string, key: string, entry: unknown): void {
   const text = existsSync(path) ? readFileSync(path, "utf8") : "";
-  const obj = (text.trim() ? JSON.parse(text) : {}) as Record<string, unknown>;
-  const servers = (obj[key] ?? {}) as Record<string, unknown>;
-  mutate(servers);
-  obj[key] = servers;
-  atomicWrite(path, JSON.stringify(obj, null, 2) + "\n");
+  atomicWrite(path, entry === undefined ? removeServer(text, key, SERVER_NAME) : setServer(text, key, SERVER_NAME, entry));
 }
 
 function tomlBlockText(launcher: Launcher): string[] {
@@ -643,9 +658,7 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
               }
             }
           } else if (action.method === "edit-json") {
-            editJson(action.path, def.serversKey!, (servers) => {
-              servers[SERVER_NAME] = def.entry(ctx.launcher);
-            });
+            editJson(action.path, def.serversKey!, def.entry(ctx.launcher));
           } else {
             editToml(action.path, tomlBlockText(ctx.launcher));
           }
@@ -659,9 +672,7 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
           if (action.method === "client-cli") {
             for (const cmd of action.commands ?? []) execFileSync(cmd[0]!, cmd.slice(1), { stdio: ["ignore", "pipe", "pipe"] });
           } else if (action.method === "edit-json") {
-            editJson(action.path, def.serversKey!, (servers) => {
-              delete servers[SERVER_NAME];
-            });
+            editJson(action.path, def.serversKey!, undefined);
           } else {
             editToml(action.path, undefined);
           }
