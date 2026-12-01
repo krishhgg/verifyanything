@@ -1,0 +1,13 @@
+diff --git a/src/sim.js b/src/sim.js
+index c3c5598..82b29b7 100644
+--- a/src/sim.js
++++ b/src/sim.js
+@@ -49,7 +49,7 @@ export function step(world) {
+       continue;
+     }
+     const target = nearestEnemy(world, f);
+-    if (!target || distance(f, target) > f.range) continue;
++    if (!target || distance(f, target) >= f.range) continue;
+     const crit = world.rng() < f.critChance;
+     const damage = Math.max(1, f.attack * (crit ? 2 : 1) - target.armor);
+     target.hp -= damage;

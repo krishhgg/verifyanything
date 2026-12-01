@@ -1,0 +1,13 @@
+diff --git a/src/sim.js b/src/sim.js
+index c3c5598..5d2759e 100644
+--- a/src/sim.js
++++ b/src/sim.js
+@@ -8,7 +8,7 @@ export function createWorld(seed, fighters) {
+   const world = {
+     tick: 0,
+     rng: createRng(seed),
+-    fighters: fighters.map((f) => ({ ...DEFAULTS, ...f })).sort((a, b) => a.id - b.id),
++    fighters: fighters.map((f) => ({ ...DEFAULTS, ...f })),
+   };
+   spawn(world);
+   return world;

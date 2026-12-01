@@ -1,0 +1,19 @@
+diff --git a/tinyledger/money.py b/tinyledger/money.py
+index 9345a16..b81e7cb 100644
+--- a/tinyledger/money.py
++++ b/tinyledger/money.py
+@@ -39,11 +39,10 @@ def to_minor(amount: str, currency: str) -> int:
+ def format_money(minor: int, currency: str) -> str:
+     """Format minor units as "<major>.<minor> <CODE>", with a leading "-" for negative amounts."""
+     places = _decimals(currency)
+-    sign = "-" if minor < 0 else ""
+     if places == 0:
+-        return f"{sign}{abs(minor)} {currency}"
+-    major, rest = divmod(abs(minor), 10**places)
+-    return f"{sign}{major}.{rest:0{places}d} {currency}"
++        return f"{minor} {currency}"
++    major, rest = divmod(minor, 10**places)
++    return f"{major}.{rest:0{places}d} {currency}"
+ 
+ 
+ def split(amount: int, parts: int) -> list[int]:

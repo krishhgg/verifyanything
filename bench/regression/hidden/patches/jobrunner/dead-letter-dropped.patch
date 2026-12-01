@@ -1,0 +1,13 @@
+diff --git a/src/queue.js b/src/queue.js
+index 0072c53..b603957 100644
+--- a/src/queue.js
++++ b/src/queue.js
+@@ -70,7 +70,7 @@ export function createQueue(options = {}) {
+         job.status = "ready";
+         job.runAt = clock.now() + backoff(job.attempts);
+       } else {
+-        bury(job, String(error));
++        jobs.delete(jobId);
+       }
+       return true;
+     },

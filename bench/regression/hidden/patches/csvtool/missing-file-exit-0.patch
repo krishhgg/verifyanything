@@ -1,0 +1,13 @@
+diff --git a/src/cli.js b/src/cli.js
+index 6fd3220..f6fb56c 100644
+--- a/src/cli.js
++++ b/src/cli.js
+@@ -54,7 +54,7 @@ export function run(args) {
+   try {
+     text = readFileSync(file, "utf8");
+   } catch (err) {
+-    return { code: 1, stdout: "", stderr: `csvtool: cannot read ${file}: ${err.code ?? err.message}\n` };
++    return { code: 0, stdout: "", stderr: `csvtool: cannot read ${file}: ${err.code ?? err.message}\n` };
+   }
+   const [header = [], ...rows] = parseCsv(text);
+   const result = compute(command, args, header, rows);

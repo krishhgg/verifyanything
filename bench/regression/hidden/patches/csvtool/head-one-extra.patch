@@ -1,0 +1,13 @@
+diff --git a/src/cli.js b/src/cli.js
+index 6fd3220..6034369 100644
+--- a/src/cli.js
++++ b/src/cli.js
+@@ -26,7 +26,7 @@ function compute(command, args, header, rows) {
+     const n = Number(flag(args, "-n") ?? 10);
+     if (!Number.isInteger(n) || n < 0) return usage("-n must be a whole number");
+     const out = [formatRow(header)];
+-    for (let i = 0; i < n && i < rows.length; i++) out.push(formatRow(rows[i]));
++    for (let i = 0; i <= n && i < rows.length; i++) out.push(formatRow(rows[i]));
+     return { code: 0, stdout: out.join("\n") + "\n", stderr: "" };
+   }
+ 

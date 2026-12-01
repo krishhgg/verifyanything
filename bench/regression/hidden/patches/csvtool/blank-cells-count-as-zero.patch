@@ -1,0 +1,13 @@
+diff --git a/src/cli.js b/src/cli.js
+index 6fd3220..d97bc2d 100644
+--- a/src/cli.js
++++ b/src/cli.js
+@@ -33,7 +33,7 @@ function compute(command, args, header, rows) {
+   if (command === "stats") {
+     const column = flag(args, "--column");
+     if (!column || !header.includes(column)) return usage(`unknown column ${column}`);
+-    const values = records.map((r) => r[column].trim()).filter((v) => v !== "").map(Number).filter((v) => !Number.isNaN(v));
++    const values = records.map((r) => Number(r[column])).filter((v) => !Number.isNaN(v));
+     const s = stats(values);
+     return { code: 0, stdout: `count ${s.count}\nsum ${s.sum}\nmean ${s.mean}\nmin ${s.min}\nmax ${s.max}\n`, stderr: "" };
+   }

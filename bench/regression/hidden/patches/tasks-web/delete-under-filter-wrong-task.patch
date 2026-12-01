@@ -1,0 +1,16 @@
+diff --git a/public/app.js b/public/app.js
+index bfc2f03..e2d35d2 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -61,8 +61,9 @@ list.addEventListener("click", async (e) => {
+   const id = Number(li.dataset.id);
+   if (e.target.matches("input[type=checkbox]")) await toggle(id);
+   if (e.target.matches("button.delete")) {
+-    await api(`/api/tasks/${id}`, { method: "DELETE" });
+-    tasks = tasks.filter((t) => t.id !== id);
++    const index = [...list.children].indexOf(li);
++    const [removed] = tasks.splice(index, 1);
++    await api(`/api/tasks/${removed.id}`, { method: "DELETE" });
+     render();
+   }
+ });

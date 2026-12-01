@@ -1,0 +1,13 @@
+diff --git a/tinyledger/money.py b/tinyledger/money.py
+index 9345a16..68067e6 100644
+--- a/tinyledger/money.py
++++ b/tinyledger/money.py
+@@ -51,7 +51,7 @@ def split(amount: int, parts: int) -> list[int]:
+     if parts < 1:
+         raise ValueError("parts must be at least 1")
+     base, extra = divmod(amount, parts)
+-    return [base + 1] * extra + [base] * (parts - extra)
++    return [base] * (parts - extra) + [base + 1] * extra
+ 
+ 
+ def split_among(amount: int, names: list[str]) -> dict[str, int]:

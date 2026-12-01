@@ -1,0 +1,19 @@
+diff --git a/public/app.js b/public/app.js
+index bfc2f03..515d28a 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -46,9 +46,11 @@ async function toggle(id) {
+   await api(`/api/tasks/${id}`, { method: "PATCH", body: { done: task.done } });
+ }
+ 
+-document.querySelector("#new-task").addEventListener("submit", async (e) => {
+-  e.preventDefault();
+-  const input = document.querySelector("#title");
++document.querySelector("#new-task").addEventListener("submit", (e) => e.preventDefault());
++
++document.querySelector("#title").addEventListener("keydown", async (e) => {
++  if (e.key !== "enter" || e.isComposing) return;
++  const input = e.target;
+   const created = await api("/api/tasks", { method: "POST", body: { title: input.value } });
+   if (created && !created.error) tasks.push(created);
+   input.value = "";

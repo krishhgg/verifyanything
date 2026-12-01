@@ -1,0 +1,17 @@
+diff --git a/src/app.js b/src/app.js
+index dd51ef9..f655a26 100644
+--- a/src/app.js
++++ b/src/app.js
+@@ -3,11 +3,7 @@ import { createInventory } from "./inventory.js";
+ async function readJson(req) {
+   let raw = "";
+   for await (const chunk of req) raw += chunk;
+-  try {
+-    return raw ? JSON.parse(raw) : {};
+-  } catch {
+-    return undefined;
+-  }
++  return raw ? JSON.parse(raw) : {};
+ }
+ 
+ function send(res, status, body) {

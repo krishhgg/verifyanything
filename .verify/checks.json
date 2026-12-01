@@ -1439,6 +1439,44 @@
         "break": "differing lines are kept whole",
         "expect": "cuts the differing lines"
       }
+    },
+    {
+      "id": "regression-scoring",
+      "lane": "unit",
+      "command": "node --test bench/regression/lib.test.mjs",
+      "covers": [
+        "bench/regression/lib.mjs",
+        "bench/regression/harness.mjs",
+        "bench/regression/lib.test.mjs",
+        "bench/regression/fixtures/jobrunner/**",
+        "bench/regression/hidden/patches/jobrunner/**",
+        "bench/regression/hidden/regressions.json"
+      ],
+      "proves": "the regression benchmark's scorer: clean-run verdicts, catches that count only on green repos, timeouts, leftover servers killed, patches applied and restored byte for byte, and in-place scoring of a real fixture",
+      "failFirst": {
+        "commit": "5deb5e1c38690a5f8082dbb3c8b71ae054be98c7",
+        "at": "2026-12-01T23:03:36.263Z",
+        "break": "the harness loses its run command, as the lock change did",
+        "expect": "runCommand is not defined"
+      }
+    },
+    {
+      "id": "regression-oracle",
+      "lane": "e2e",
+      "command": "sh -c 'npm ci --prefix bench/regression --silent && node bench/regression/harness.mjs check'",
+      "covers": [
+        "bench/regression/fixtures/**",
+        "bench/regression/hidden/**",
+        "bench/regression/harness.mjs",
+        "bench/regression/lib.mjs",
+        "bench/regression/package.json"
+      ],
+      "proves": "each regression benchmark app passes its hidden oracle 3 times on clean code, and every hidden regression fails it: the regressions are real and visible to a user",
+      "failFirst": {
+        "commit": "e86e741fe3481b2461667edb84f959af8264fed8",
+        "at": "2026-12-01T15:50:28.274Z",
+        "break": "the csvtool oracle stops checking min, so the min-starts-zero regression goes uncaught"
+      }
     }
   ]
 }

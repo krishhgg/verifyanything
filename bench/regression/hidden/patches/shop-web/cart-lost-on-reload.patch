@@ -1,0 +1,13 @@
+diff --git a/public/app.js b/public/app.js
+index f4b7a90..69d606a 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -8,7 +8,7 @@ let cart = loadCart();
+ 
+ function loadCart() {
+   try {
+-    const saved = JSON.parse(localStorage.getItem(CART_KEY));
++    const saved = JSON.parse(localStorage.getItem("shop-cart"));
+     if (saved && Array.isArray(saved.lines)) return saved;
+   } catch {}
+   return { lines: [], key: null };

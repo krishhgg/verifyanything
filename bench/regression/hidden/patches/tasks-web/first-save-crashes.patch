@@ -1,0 +1,12 @@
+diff --git a/src/store.js b/src/store.js
+index 51657cd..7bc5279 100644
+--- a/src/store.js
++++ b/src/store.js
+@@ -6,7 +6,6 @@ export function createStore(file) {
+   let nextId = tasks.reduce((max, t) => Math.max(max, t.id), 0) + 1;
+ 
+   function save() {
+-    mkdirSync(dirname(file), { recursive: true });
+     writeFileSync(file, JSON.stringify(tasks, null, 2));
+   }
+ 

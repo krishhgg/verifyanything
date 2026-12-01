@@ -1,0 +1,11 @@
+diff --git a/src/where.js b/src/where.js
+index 1e8b39f..18b7c0a 100644
+--- a/src/where.js
++++ b/src/where.js
+@@ -1,5 +1,5 @@
+ // Longest operators first, so ">=" is not read as ">" followed by "=value".
+-const OPS = [">=", "<=", "!=", "=", ">", "<"];
++const OPS = ["=", "!=", ">", ">=", "<", "<="];
+ 
+ /** Parses "col<op>value" into a predicate over a row object. Returns undefined if it cannot. */
+ export function parseWhere(expr) {

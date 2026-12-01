@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Paper &amp; Co.</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header><h1>Paper &amp; Co.</h1></header>
+    <main class="shop">
+      <section>
+        <h2>Products</h2>
+        <ul id="products" class="products"></ul>
+      </section>
+      <aside class="cart">
+        <h2>Cart</h2>
+        <p id="empty">Your cart is empty.</p>
+        <ul id="lines" class="lines"></ul>
+        <dl class="totals">
+          <dt>Subtotal</dt><dd id="subtotal">$0.00</dd>
+          <dt>Tax (8.25%)</dt><dd id="tax">$0.00</dd>
+          <dt>Total</dt><dd id="total">$0.00</dd>
+        </dl>
+        <div class="checkout-row"><button id="checkout" disabled>Checkout</button></div>
+        <p id="status" role="status"></p>
+      </aside>
+    </main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

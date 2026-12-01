@@ -1,0 +1,15 @@
+diff --git a/src/inventory.js b/src/inventory.js
+index 37dfa23..a1a9b41 100644
+--- a/src/inventory.js
++++ b/src/inventory.js
+@@ -28,9 +28,8 @@ export function createInventory() {
+       const product = products.find((p) => p.id === productId);
+       if (!product) return { error: "not-found" };
+       if (product.stock < qty) return { error: "out-of-stock" };
+-      // Reserve before waiting on the ledger, so concurrent orders cannot all pass the check.
+-      product.stock -= qty;
+       await ledgerDelay();
++      product.stock -= qty;
+       const order = { id: nextOrderId++, productId, qty, status: "placed" };
+       orders.set(order.id, order);
+       return { order: { ...order } };

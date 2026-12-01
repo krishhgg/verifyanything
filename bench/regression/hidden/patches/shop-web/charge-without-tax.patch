@@ -1,0 +1,13 @@
+diff --git a/src/shop.js b/src/shop.js
+index f83c761..69b38e1 100644
+--- a/src/shop.js
++++ b/src/shop.js
+@@ -28,7 +28,7 @@ export function createShop(gateway) {
+     if (t.total > DECLINE_OVER_CENTS) return { status: 402, body: { error: "payment declined" } };
+     let charge;
+     try {
+-      charge = await gateway.charge(key, t.total);
++      charge = await gateway.charge(key, t.subtotal);
+     } catch (err) {
+       if (err instanceof GatewayTimeout) return { status: 504, body: { error: "the payment gateway timed out; retry with the same key" } };
+       throw err;

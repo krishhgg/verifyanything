@@ -1,0 +1,15 @@
+diff --git a/src/worker.js b/src/worker.js
+index d81e874..524ed8b 100644
+--- a/src/worker.js
++++ b/src/worker.js
+@@ -18,6 +18,9 @@ export async function runOnce(queue, handlers, workerId) {
+ /** Runs jobs until none are ready, whatever happened to the ones before. */
+ export async function drain(queue, handlers, workerId) {
+   const outcomes = [];
+-  for (let r = await runOnce(queue, handlers, workerId); r; r = await runOnce(queue, handlers, workerId)) outcomes.push(r);
++  for (let r = await runOnce(queue, handlers, workerId); r; r = await runOnce(queue, handlers, workerId)) {
++    outcomes.push(r);
++    if (r.outcome !== "done") break;
++  }
+   return outcomes;
+ }

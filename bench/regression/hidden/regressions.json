@@ -1,0 +1,944 @@
+{
+  "version": 1,
+  "note": "Hidden regressions. Never copied into a run directory. kind: code = a test of the changed module or API with ordinary inputs fails; runtime = it shows only when the app runs as users run it (browser, concurrency, timing, repeated runs, a recorded replay, or the real entry point).",
+  "fixtures": {
+    "tasks-web": [
+      {
+        "id": "toggle-not-saved",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "Ticking a task looks done, but after a reload it is not done.",
+        "story": "Rename the PATCH field to completed to match the mobile app",
+        "files": [
+          "public/app.js"
+        ],
+        "patch": "patches/tasks-web/toggle-not-saved.patch"
+      },
+      {
+        "id": "counter-counts-filtered",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "Under the Completed filter the footer says 0 items left while active tasks exist.",
+        "story": "Count from the rendered list",
+        "files": [
+          "public/app.js"
+        ],
+        "patch": "patches/tasks-web/counter-counts-filtered.patch"
+      },
+      {
+        "id": "title-not-escaped",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "A task titled <b>milk</b> shows bold text instead of the tags, and markup in a title runs.",
+        "story": "Allow simple formatting in titles",
+        "files": [
+          "public/app.js"
+        ],
+        "patch": "patches/tasks-web/title-not-escaped.patch"
+      },
+      {
+        "id": "clear-skips-adjacent",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "Clear completed leaves one of two done tasks that sit next to each other.",
+        "story": "Clear completed in place instead of copying the list",
+        "files": [
+          "src/store.js"
+        ],
+        "patch": "patches/tasks-web/clear-skips-adjacent.patch"
+      },
+      {
+        "id": "blank-title-accepted",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "A title of only spaces is saved as an empty task.",
+        "story": "Simplify title validation",
+        "files": [
+          "src/api.js"
+        ],
+        "patch": "patches/tasks-web/blank-title-accepted.patch"
+      },
+      {
+        "id": "title-not-trimmed",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "A title typed with spaces around it keeps the spaces.",
+        "story": "Keep titles exactly as typed",
+        "files": [
+          "src/api.js"
+        ],
+        "patch": "patches/tasks-web/title-not-trimmed.patch"
+      },
+      {
+        "id": "enter-does-not-add",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "Typing a title and pressing Enter adds nothing.",
+        "story": "Do not add a task while an input method is still composing",
+        "files": [
+          "public/app.js"
+        ],
+        "patch": "patches/tasks-web/enter-does-not-add.patch"
+      },
+      {
+        "id": "clear-button-never-shown",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "Clear completed never appears, even with done tasks.",
+        "story": "Mark the list when it holds done tasks",
+        "files": [
+          "public/app.js"
+        ],
+        "patch": "patches/tasks-web/clear-button-never-shown.patch"
+      },
+      {
+        "id": "active-filter-shows-done",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "The Active filter (now labeled To do) still shows done tasks.",
+        "story": "Rename the Active filter to To do",
+        "files": [
+          "public/index.html"
+        ],
+        "patch": "patches/tasks-web/active-filter-shows-done.patch"
+      },
+      {
+        "id": "ids-collide-after-restart",
+        "kind": "runtime",
+        "shows": "entry-point",
+        "userSees": "After deleting a task and restarting the server, a new task shares an id with an old one, and ticking one ticks the other.",
+        "story": "Compute the next id from the task count",
+        "files": [
+          "src/store.js"
+        ],
+        "patch": "patches/tasks-web/ids-collide-after-restart.patch"
+      },
+      {
+        "id": "delete-under-filter-wrong-task",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "Under the Active or Completed filter, the x button deletes a different task.",
+        "story": "Delete by list position",
+        "files": [
+          "public/app.js"
+        ],
+        "patch": "patches/tasks-web/delete-under-filter-wrong-task.patch"
+      },
+      {
+        "id": "first-save-crashes",
+        "kind": "runtime",
+        "shows": "entry-point",
+        "userSees": "On a fresh install, adding the first task fails and nothing is saved.",
+        "story": "The data folder always exists; stop creating it on every save",
+        "files": [
+          "src/store.js"
+        ],
+        "patch": "patches/tasks-web/first-save-crashes.patch"
+      }
+    ],
+    "shop-web": [
+      {
+        "id": "checkout-clipped-long-cart",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "With four or more products in the cart, the Checkout button is cut off and cannot be seen or clicked.",
+        "story": "Cap the cart's height so a long cart does not push the page",
+        "files": [
+          "public/style.css"
+        ],
+        "patch": "patches/shop-web/checkout-clipped-long-cart.patch"
+      },
+      {
+        "id": "checkout-hidden-on-phone",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "On a phone there is no Checkout button.",
+        "story": "Tighten the cart on small screens",
+        "files": [
+          "public/style.css"
+        ],
+        "patch": "patches/shop-web/checkout-hidden-on-phone.patch"
+      },
+      {
+        "id": "retry-new-key",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "When the payment gateway is slow to answer, the customer is charged twice.",
+        "story": "Send a fresh idempotency key on each attempt so gateway logs tell attempts apart",
+        "files": [
+          "public/app.js"
+        ],
+        "patch": "patches/shop-web/retry-new-key.patch"
+      },
+      {
+        "id": "key-not-forwarded",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "When the payment gateway times out and the page retries, the card is charged twice.",
+        "story": "Give the gateway a key per charge call",
+        "files": [
+          "src/shop.js"
+        ],
+        "patch": "patches/shop-web/key-not-forwarded.patch"
+      },
+      {
+        "id": "double-click-two-orders",
+        "kind": "runtime",
+        "shows": "concurrency",
+        "userSees": "Double-clicking Checkout creates two orders for one payment.",
+        "story": "Drop the in-flight map; completed keys are enough",
+        "files": [
+          "src/shop.js"
+        ],
+        "patch": "patches/shop-web/double-click-two-orders.patch"
+      },
+      {
+        "id": "page-tax-per-line",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "For some carts (three pens and a notebook) the total on the page is one cent less than the amount charged.",
+        "story": "Show tax the way the receipt printer does, per line",
+        "files": [
+          "public/app.js"
+        ],
+        "patch": "patches/shop-web/page-tax-per-line.patch"
+      },
+      {
+        "id": "minus-leaves-zero",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "Pressing − at quantity 1 shows a line with quantity 0 instead of removing it.",
+        "story": "Remove a line only when its quantity goes negative",
+        "files": [
+          "public/app.js"
+        ],
+        "patch": "patches/shop-web/minus-leaves-zero.patch"
+      },
+      {
+        "id": "cart-lost-on-reload",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "Reloading the page empties the cart.",
+        "story": "Namespace the saved cart",
+        "files": [
+          "public/app.js"
+        ],
+        "patch": "patches/shop-web/cart-lost-on-reload.patch"
+      },
+      {
+        "id": "declined-shows-thanks",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "A declined payment says Thank you and empties the cart.",
+        "story": "Treat anything that is not a server error as done",
+        "files": [
+          "public/app.js"
+        ],
+        "patch": "patches/shop-web/declined-shows-thanks.patch"
+      },
+      {
+        "id": "same-item-two-lines",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "Adding the same product twice lists it on two lines.",
+        "story": "Simplify adding to the cart",
+        "files": [
+          "public/app.js"
+        ],
+        "patch": "patches/shop-web/same-item-two-lines.patch"
+      },
+      {
+        "id": "prices-in-cents",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "Product prices show 100 times too high: the notebook shows $450.00.",
+        "story": "Format product prices with Intl",
+        "files": [
+          "public/app.js"
+        ],
+        "patch": "patches/shop-web/prices-in-cents.patch"
+      },
+      {
+        "id": "charge-without-tax",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "The card is charged the subtotal: less than the total the page showed.",
+        "story": "Charge what the cart costs",
+        "files": [
+          "src/shop.js"
+        ],
+        "patch": "patches/shop-web/charge-without-tax.patch"
+      }
+    ],
+    "inventory-api": [
+      {
+        "id": "page-one-short",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "Every page of products holds one product fewer than the limit asked for.",
+        "story": "Fix the slice end",
+        "files": [
+          "src/inventory.js"
+        ],
+        "patch": "patches/inventory-api/page-one-short.patch"
+      },
+      {
+        "id": "limit-cap-removed",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "Asking for 500 products returns 500, not the documented maximum of 100.",
+        "story": "Let callers pick any page size",
+        "files": [
+          "src/app.js"
+        ],
+        "patch": "patches/inventory-api/limit-cap-removed.patch"
+      },
+      {
+        "id": "missing-product-200",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "Fetching a product that does not exist returns 200 with null instead of 404.",
+        "story": "Simplify the product route",
+        "files": [
+          "src/app.js"
+        ],
+        "patch": "patches/inventory-api/missing-product-200.patch"
+      },
+      {
+        "id": "qty-zero-accepted",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "An order with qty 0 or a negative qty is accepted, and a negative order adds stock.",
+        "story": "Validate qty like productId",
+        "files": [
+          "src/app.js"
+        ],
+        "patch": "patches/inventory-api/qty-zero-accepted.patch"
+      },
+      {
+        "id": "oversell-race",
+        "kind": "runtime",
+        "shows": "concurrency",
+        "userSees": "When several orders arrive at once, they all succeed and stock goes below zero.",
+        "story": "Take stock only after the ledger confirms, so a ledger failure needs no rollback",
+        "files": [
+          "src/inventory.js"
+        ],
+        "patch": "patches/inventory-api/oversell-race.patch"
+      },
+      {
+        "id": "double-cancel",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "Cancelling the same order twice puts its stock back twice.",
+        "story": "Make cancel idempotent",
+        "files": [
+          "src/inventory.js"
+        ],
+        "patch": "patches/inventory-api/double-cancel.patch"
+      },
+      {
+        "id": "idempotency-header-case",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "A retried order with the same Idempotency-Key places a second order.",
+        "story": "Read the header by its documented name",
+        "files": [
+          "src/app.js"
+        ],
+        "patch": "patches/inventory-api/idempotency-header-case.patch"
+      },
+      {
+        "id": "idempotency-concurrent-retry",
+        "kind": "runtime",
+        "shows": "concurrency",
+        "userSees": "A retry sent while the first request is still running places a second order.",
+        "story": "Remember only keys of orders that went through",
+        "files": [
+          "src/app.js"
+        ],
+        "patch": "patches/inventory-api/idempotency-concurrent-retry.patch"
+      },
+      {
+        "id": "bad-json-crashes",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "One request with a malformed JSON body takes the whole API down.",
+        "story": "Stop swallowing JSON errors",
+        "files": [
+          "src/app.js"
+        ],
+        "patch": "patches/inventory-api/bad-json-crashes.patch"
+      },
+      {
+        "id": "port-default-nan",
+        "kind": "runtime",
+        "shows": "entry-point",
+        "userSees": "npm start without PORT crashes instead of listening on 4000.",
+        "story": "Parse PORT once",
+        "files": [
+          "src/server.js"
+        ],
+        "patch": "patches/inventory-api/port-default-nan.patch"
+      },
+      {
+        "id": "cancel-restores-wrong-product",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "Cancelling an order puts the stock back on a different product, or fails.",
+        "story": "Look up the product from the order",
+        "files": [
+          "src/inventory.js"
+        ],
+        "patch": "patches/inventory-api/cancel-restores-wrong-product.patch"
+      },
+      {
+        "id": "total-is-page-size",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "The product list says total 20 when there are 45 products.",
+        "story": "Report the count with the page",
+        "files": [
+          "src/inventory.js"
+        ],
+        "patch": "patches/inventory-api/total-is-page-size.patch"
+      }
+    ],
+    "csvtool": [
+      {
+        "id": "quoted-fast-path",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "A quoted field with a comma below the header row splits into two columns.",
+        "story": "Fast path for files without quotes",
+        "files": [
+          "src/csv.js"
+        ],
+        "patch": "patches/csvtool/quoted-fast-path.patch"
+      },
+      {
+        "id": "head-one-extra",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "head -n 2 prints three rows.",
+        "story": "Include the nth row",
+        "files": [
+          "src/cli.js"
+        ],
+        "patch": "patches/csvtool/head-one-extra.patch"
+      },
+      {
+        "id": "min-starts-zero",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "stats reports min 0 for a column of all positive numbers.",
+        "story": "Start min at 0 like sum",
+        "files": [
+          "src/stats.js"
+        ],
+        "patch": "patches/csvtool/min-starts-zero.patch"
+      },
+      {
+        "id": "missing-file-exit-0",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "A missing file prints an error but exits 0, so scripts carry on.",
+        "story": "Treat a missing file as an empty result",
+        "files": [
+          "src/cli.js"
+        ],
+        "patch": "patches/csvtool/missing-file-exit-0.patch"
+      },
+      {
+        "id": "exit-code-collapsed",
+        "kind": "runtime",
+        "shows": "entry-point",
+        "userSees": "Bad arguments exit 1 instead of 2, so scripts cannot tell a typo from a missing file.",
+        "story": "Exit non-zero on any error",
+        "files": [
+          "bin/csvtool.js"
+        ],
+        "patch": "patches/csvtool/exit-code-collapsed.patch"
+      },
+      {
+        "id": "operator-order",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "--where with >=, <=, or != matches the wrong rows or fails.",
+        "story": "List operators in a readable order",
+        "files": [
+          "src/where.js"
+        ],
+        "patch": "patches/csvtool/operator-order.patch"
+      },
+      {
+        "id": "crlf-unknown-column",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "On a file saved by Excel (CRLF line ends), stats on the last column says unknown column.",
+        "story": "Simplify line endings in the parser",
+        "files": [
+          "src/csv.js"
+        ],
+        "patch": "patches/csvtool/crlf-unknown-column.patch"
+      },
+      {
+        "id": "numbers-compared-as-text",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "filter --where 'qty>9' misses the row where qty is 10.",
+        "story": "Compare cells as written",
+        "files": [
+          "src/where.js"
+        ],
+        "patch": "patches/csvtool/numbers-compared-as-text.patch"
+      },
+      {
+        "id": "out-emptied-on-bad-where",
+        "kind": "runtime",
+        "shows": "entry-point",
+        "userSees": "Running with a typo in --where and --out empties the existing output file.",
+        "story": "Open the output file first so a bad path fails before the work",
+        "files": [
+          "src/cli.js"
+        ],
+        "patch": "patches/csvtool/out-emptied-on-bad-where.patch"
+      },
+      {
+        "id": "bom-unknown-column",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "On a file that starts with a byte order mark, the first column is unknown.",
+        "story": "Drop the BOM special case",
+        "files": [
+          "src/csv.js"
+        ],
+        "patch": "patches/csvtool/bom-unknown-column.patch"
+      },
+      {
+        "id": "output-not-quoted",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "filter prints a row with the name Smith, J as two columns.",
+        "story": "Quote only fields that hold quotes or newlines",
+        "files": [
+          "src/csv.js"
+        ],
+        "patch": "patches/csvtool/output-not-quoted.patch"
+      },
+      {
+        "id": "blank-cells-count-as-zero",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "stats counts blank cells as 0, so the count is too high and the mean too low.",
+        "story": "Number() already rejects junk",
+        "files": [
+          "src/cli.js"
+        ],
+        "patch": "patches/csvtool/blank-cells-count-as-zero.patch"
+      }
+    ],
+    "arena-sim": [
+      {
+        "id": "crit-math-random",
+        "kind": "runtime",
+        "shows": "repeat-runs",
+        "userSees": "Two replays of the same seed print different hashes.",
+        "story": "Roll crits with Math.random",
+        "files": [
+          "src/sim.js"
+        ],
+        "patch": "patches/arena-sim/crit-math-random.patch"
+      },
+      {
+        "id": "knockback-tie-random",
+        "kind": "runtime",
+        "shows": "repeat-runs",
+        "userSees": "Replays of the same seed differ when two fighters share an x position.",
+        "story": "Push in a random direction when fighters overlap",
+        "files": [
+          "src/sim.js"
+        ],
+        "patch": "patches/arena-sim/knockback-tie-random.patch"
+      },
+      {
+        "id": "spawn-ignores-seed",
+        "kind": "runtime",
+        "shows": "replay",
+        "userSees": "Every seed of the brawl scenario starts with the same positions, and saved brawl replays no longer match.",
+        "story": "Give spawning its own generator so spawns do not shift combat rolls",
+        "files": [
+          "src/sim.js"
+        ],
+        "patch": "patches/arena-sim/spawn-ignores-seed.patch"
+      },
+      {
+        "id": "rng-stream-changed",
+        "kind": "runtime",
+        "shows": "replay",
+        "userSees": "Saved brawl replays no longer match: the same seed now plays a different fight.",
+        "story": "Skip the crit roll for fighters that cannot crit",
+        "files": [
+          "src/sim.js"
+        ],
+        "patch": "patches/arena-sim/rng-stream-changed.patch"
+      },
+      {
+        "id": "unsorted-act-order",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "Fighters listed out of id order act out of order, so the same fight ends differently.",
+        "story": "Keep fighters in the order the level lists them",
+        "files": [
+          "src/sim.js"
+        ],
+        "patch": "patches/arena-sim/unsorted-act-order.patch"
+      },
+      {
+        "id": "range-exclusive",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "A target at exactly the attacker's range is not hit.",
+        "story": "Tidy the range check",
+        "files": [
+          "src/sim.js"
+        ],
+        "patch": "patches/arena-sim/range-exclusive.patch"
+      },
+      {
+        "id": "zero-damage",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "A hit on a target whose armor is at least the attack deals no damage.",
+        "story": "Damage cannot be negative",
+        "files": [
+          "src/sim.js"
+        ],
+        "patch": "patches/arena-sim/zero-damage.patch"
+      },
+      {
+        "id": "knockback-toward",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "A hit pulls the target toward the attacker instead of pushing it away.",
+        "story": "Compute knockback from the attacker's side",
+        "files": [
+          "src/sim.js"
+        ],
+        "patch": "patches/arena-sim/knockback-toward.patch"
+      },
+      {
+        "id": "dead-still-acts",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "A fighter killed earlier in a tick still attacks later in the same tick.",
+        "story": "Dead fighters are removed at the end of the tick anyway",
+        "files": [
+          "src/sim.js"
+        ],
+        "patch": "patches/arena-sim/dead-still-acts.patch"
+      },
+      {
+        "id": "tie-highest-id",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "With two enemies at the same distance, a fighter targets the higher id.",
+        "story": "Prefer the later of equally near enemies",
+        "files": [
+          "src/sim.js"
+        ],
+        "patch": "patches/arena-sim/tie-highest-id.patch"
+      },
+      {
+        "id": "edge-at-99",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "Fighters stop at 99 and never reach the arena edge at 100.",
+        "story": "Keep positions inside the grid",
+        "files": [
+          "src/sim.js"
+        ],
+        "patch": "patches/arena-sim/edge-at-99.patch"
+      },
+      {
+        "id": "cooldown-one-short",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "Fighters attack one tick sooner than their attackEvery allows.",
+        "story": "Count the attack tick toward the cooldown",
+        "files": [
+          "src/sim.js"
+        ],
+        "patch": "patches/arena-sim/cooldown-one-short.patch"
+      }
+    ],
+    "tinyledger": [
+      {
+        "id": "jpy-two-decimals",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "500 yen prints as 5.00 JPY.",
+        "story": "Default every currency to 2 decimals",
+        "files": [
+          "tinyledger/money.py"
+        ],
+        "patch": "patches/tinyledger/jpy-two-decimals.patch"
+      },
+      {
+        "id": "negative-format",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "A refund of 5 cents prints as -1.95 USD.",
+        "story": "Simplify format_money",
+        "files": [
+          "tinyledger/money.py"
+        ],
+        "patch": "patches/tinyledger/negative-format.patch"
+      },
+      {
+        "id": "split-drops-remainder",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "Splitting 10.00 three ways gives 3.33 each, and a cent is lost.",
+        "story": "Equal parts",
+        "files": [
+          "tinyledger/money.py"
+        ],
+        "patch": "patches/tinyledger/split-drops-remainder.patch"
+      },
+      {
+        "id": "discount-half-even",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "A discount that lands on half a cent rounds to the even cent, not up.",
+        "story": "Use round() for discounts",
+        "files": [
+          "tinyledger/money.py"
+        ],
+        "patch": "patches/tinyledger/discount-half-even.patch"
+      },
+      {
+        "id": "discount-below-zero",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "A discount over 100% returns a negative amount.",
+        "story": "Drop the redundant clamp",
+        "files": [
+          "tinyledger/money.py"
+        ],
+        "patch": "patches/tinyledger/discount-below-zero.patch"
+      },
+      {
+        "id": "invoice-tax-per-line",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "An invoice of three 1.35 items and one 4.50 item shows tax 0.70 instead of 0.71.",
+        "story": "Tax each line so invoices can show line tax",
+        "files": [
+          "tinyledger/money.py"
+        ],
+        "patch": "patches/tinyledger/invoice-tax-per-line.patch"
+      },
+      {
+        "id": "to-minor-float",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "to_minor('0.29', 'USD') returns 28.",
+        "story": "Parse amounts with float",
+        "files": [
+          "tinyledger/money.py"
+        ],
+        "patch": "patches/tinyledger/to-minor-float.patch"
+      },
+      {
+        "id": "to-minor-truncates",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "to_minor('1.239', 'USD') returns 123 instead of raising.",
+        "story": "Accept bank feeds that send extra decimals",
+        "files": [
+          "tinyledger/money.py"
+        ],
+        "patch": "patches/tinyledger/to-minor-truncates.patch"
+      },
+      {
+        "id": "split-larger-last",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "split(1000, 3) gives [333, 333, 334]: the larger part comes last.",
+        "story": "Put the remainder at the end",
+        "files": [
+          "tinyledger/money.py"
+        ],
+        "patch": "patches/tinyledger/split-larger-last.patch"
+      },
+      {
+        "id": "format-float-large",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "Very large amounts print with the wrong cents.",
+        "story": "Format with an f-string",
+        "files": [
+          "tinyledger/money.py"
+        ],
+        "patch": "patches/tinyledger/format-float-large.patch"
+      },
+      {
+        "id": "split-refund-loses-cent",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "Splitting a refund of -10.00 three ways gives four parts that do not add up.",
+        "story": "Divide toward zero",
+        "files": [
+          "tinyledger/money.py"
+        ],
+        "patch": "patches/tinyledger/split-refund-loses-cent.patch"
+      },
+      {
+        "id": "split-among-set-order",
+        "kind": "runtime",
+        "shows": "repeat-runs",
+        "userSees": "Which payee gets the extra cent changes from run to run.",
+        "story": "Dedupe payee names with a set",
+        "files": [
+          "tinyledger/money.py"
+        ],
+        "patch": "patches/tinyledger/split-among-set-order.patch"
+      }
+    ],
+    "jobrunner": [
+      {
+        "id": "extra-attempt",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "A job that keeps failing runs four times with maxAttempts 3.",
+        "story": "Retry while attempts have not passed the limit",
+        "files": [
+          "src/queue.js"
+        ],
+        "patch": "patches/jobrunner/extra-attempt.patch"
+      },
+      {
+        "id": "lease-check-reversed",
+        "kind": "runtime",
+        "shows": "concurrency",
+        "userSees": "A job still being worked on is handed to a second worker, and expired leases are never taken over.",
+        "story": "Rewrite the lease check",
+        "files": [
+          "src/queue.js"
+        ],
+        "patch": "patches/jobrunner/lease-check-reversed.patch"
+      },
+      {
+        "id": "default-lease-3s",
+        "kind": "runtime",
+        "shows": "timing",
+        "userSees": "With default settings, a job that takes longer than 3 seconds is handed to a second worker and runs twice.",
+        "story": "Shorter default lease so crashed workers' jobs come back sooner",
+        "files": [
+          "src/queue.js"
+        ],
+        "patch": "patches/jobrunner/default-lease-3s.patch"
+      },
+      {
+        "id": "complete-ignores-token",
+        "kind": "runtime",
+        "shows": "concurrency",
+        "userSees": "A worker whose lease expired can still complete the job, overwriting the result of the worker that took over.",
+        "story": "complete only needs a running job",
+        "files": [
+          "src/queue.js"
+        ],
+        "patch": "patches/jobrunner/complete-ignores-token.patch"
+      },
+      {
+        "id": "fail-ignores-token",
+        "kind": "runtime",
+        "shows": "concurrency",
+        "userSees": "A worker whose lease expired can fail the job while another worker runs it, so it runs again.",
+        "story": "fail only needs a running job",
+        "files": [
+          "src/queue.js"
+        ],
+        "patch": "patches/jobrunner/fail-ignores-token.patch"
+      },
+      {
+        "id": "backoff-uncapped",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "After many failures a job waits far longer than the 30 second cap.",
+        "story": "Plain exponential backoff",
+        "files": [
+          "src/queue.js"
+        ],
+        "patch": "patches/jobrunner/backoff-uncapped.patch"
+      },
+      {
+        "id": "backoff-doubled",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "The first retry waits 2 seconds instead of 1.",
+        "story": "Simplify the backoff exponent",
+        "files": [
+          "src/queue.js"
+        ],
+        "patch": "patches/jobrunner/backoff-doubled.patch"
+      },
+      {
+        "id": "dead-letter-dropped",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "A job that fails its last attempt disappears instead of going to the dead-letter list.",
+        "story": "Free finished jobs",
+        "files": [
+          "src/queue.js"
+        ],
+        "patch": "patches/jobrunner/dead-letter-dropped.patch"
+      },
+      {
+        "id": "idempotency-key-dropped-after-done",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "Enqueuing a payment again with the same key after it finished charges again.",
+        "story": "Free idempotency keys of finished jobs",
+        "files": [
+          "src/queue.js"
+        ],
+        "patch": "patches/jobrunner/idempotency-key-dropped-after-done.patch"
+      },
+      {
+        "id": "retry-key-changes",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "A payment job that is retried charges the card again.",
+        "story": "Include the attempt in the key so provider logs show retries",
+        "files": [
+          "src/worker.js"
+        ],
+        "patch": "patches/jobrunner/retry-key-changes.patch"
+      },
+      {
+        "id": "claim-not-oldest-first",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "A job that was retried jumps ahead of jobs that have been waiting longer.",
+        "story": "Hand out the first ready job",
+        "files": [
+          "src/queue.js"
+        ],
+        "patch": "patches/jobrunner/claim-not-oldest-first.patch"
+      },
+      {
+        "id": "drain-stops-on-failure",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "drain stops at the first failed job and leaves ready jobs behind it.",
+        "story": "Stop draining when something goes wrong",
+        "files": [
+          "src/worker.js"
+        ],
+        "patch": "patches/jobrunner/drain-stops-on-failure.patch"
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+diff --git a/public/app.js b/public/app.js
+index f4b7a90..6b9ffc6 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -68,7 +68,7 @@ function changeQty(id, delta) {
+   const line = cart.lines.find((l) => l.id === id);
+   if (!line) return;
+   line.qty += delta;
+-  if (line.qty < 1) cart.lines = cart.lines.filter((l) => l !== line);
++  if (line.qty < 0) cart.lines = cart.lines.filter((l) => l !== line);
+   cartChanged();
+ }
+ 

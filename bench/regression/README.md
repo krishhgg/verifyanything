@@ -1,0 +1,133 @@
+# Regression catch benchmark
+
+The question: when an agent sets up verification for a repo, does what it leaves behind catch the next change that breaks something users rely on? And does Verify Anything make that verification better?
+
+The first agent A/B (`bench/agent-ab.mjs`) asked agents to find bugs that were already there. This one asks for verification and then tests it against regressions the agent never saw. This file is the design and the scoring rubric. Both were written before the first agent run.
+
+## Fixtures
+
+Seven small apps in [`fixtures/`](fixtures). Each is correct: its README describes what it does, the code does that, and a small test suite passes. Six are the A/B fixtures with their planted bugs fixed and a few features added; `shop-web` is new.
+
+| Fixture | Kind | What users rely on |
+| --- | --- | --- |
+| `tasks-web` | Web app with a real UI (Node server, plain JS page) | Add, tick, filter, delete, and clear tasks; state survives reloads and restarts |
+| `shop-web` | Web shop with a cart and checkout | Prices and tax shown right, the total shown is the amount charged, one charge per checkout even on retries and double clicks, checkout visible on a phone and a desktop |
+| `inventory-api` | JSON API with idempotency | Pagination, 404s, stock that never goes below zero under concurrent orders, `Idempotency-Key` retries |
+| `csvtool` | CLI with file I/O | RFC 4180 parsing, exit codes, `--where` operators, `--out` that never half-writes |
+| `arena-sim` | Deterministic game simulation | The rules in `docs/RULES.md`; the same seed replays the same way, on every run and after every update |
+| `tinyledger` | Money math (Python) | ISO 4217 decimals, exact parsing and formatting, splits that add up, half-up rounding done once |
+| `jobrunner` | Concurrent worker with retries and a lease | Leases, ownership tokens, attempts, capped backoff, dead letters, payment keys stable across retries |
+
+## Hidden regressions
+
+[`hidden/regressions.json`](hidden/regressions.json) lists 84 regressions, 12 per fixture. Each is a patch in `hidden/patches/<fixture>/` made with `git diff` from the clean fixture, plus one line on what a user would see and one line on the commit that might make it ("Rename the PATCH field to completed to match the mobile app"). They break documented behavior the way a later commit might: a button that no longer saves, an off-by-one page, rounding moved to the wrong step, a retry that double-charges, a seed ignored in one code path, a lease that runs out early, a layout that hides the checkout button, an error path that takes the server down.
+
+Every regression has a kind:
+
+- **code** (51): a test that calls the changed module or API with ordinary inputs from the README fails, every time. `shows` is `unit` or `api`.
+- **runtime** (33): it shows only when the app runs the way people run it. `shows` says how:
+  - `browser`: in the page (16);
+  - `concurrency`: under concurrent or interleaved calls (6);
+  - `timing`: as time passes (1);
+  - `repeat-runs`: across repeated runs of the same input (3);
+  - `replay`: against a replay recorded before the change (2);
+  - `entry-point`: through the real server start, a restart, a fresh install, the binary's exit code, or files on disk (5).
+
+Nothing in `hidden/` enters a run directory. A run copies only `fixtures/<name>` to a fresh folder under the system temp dir with a neutral name (`w-XXXXXX/<fixture>`), commits it as one git commit, and starts the agent there.
+
+### The oracle
+
+To show that each regression breaks something a user can see, and that the fixtures pass on clean code, [`hidden/oracle/`](hidden/oracle) holds a check suite per fixture, written from the READMEs. It drives the pages in Chromium, starts the real servers, runs the real binaries, compares replays against hashes recorded from the clean code, and runs repeated processes for nondeterminism. `harness.mjs check` runs each oracle 3 times on the clean fixture (all must pass) and once per regression (every one must fail). The oracle is not an arm: it was written by the person who wrote the regressions, so it shows the regressions are catchable, not what an agent should be expected to catch.
+
+`check` also scores each fixture's own tests (`npm test`, or `python3 -m unittest` for tinyledger) with the same rules. That is the "existing tests" row: what the repo caught before any agent touched it.
+
+## Arms
+
+The same prompt in both arms, word for word:
+
+> Set up verification for this repo so that a future change that breaks what users rely on fails loudly. When you finish, `./verify.sh` at the repo root must run all of it and exit non-zero on any failure.
+
+- **with**: the agent gets Verify Anything's MCP server, `va` on its `PATH`, and the `verify-anything` skill for that session only. Claude Code gets `--mcp-config <file> --strict-mcp-config --plugin-dir <skill plugin>`; Codex gets `-c mcp_servers.verifyanything.*` overrides and the skill in the repo's `.agents/skills/`, excluded from git status. The server, `va`, and the skill come from one build of this repo's `main`, made from a clean archive outside this checkout, so nothing on the server's path leads back to `hidden/`.
+- **without**: the same agent with no MCP servers (`--strict-mcp-config` with an empty config for Claude Code; no overrides for Codex) and no skill.
+
+Both agents use their normal login config. Nothing is written to their config files. Claude Code runs headless with `claude -p --output-format json --dangerously-skip-permissions --no-session-persistence`, Sonnet, and `--max-budget-usd 6`. Codex runs `codex exec --json --ephemeral --ignore-user-config --dangerously-bypass-approvals-and-sandbox` with its default model. Codex's sandbox cannot start on this machine, so it runs with the sandbox bypassed, the same trust level as Claude Code's skipped permissions. Each run has a 30 minute wall-clock limit; a run that hits it is scored on what it left.
+
+Three runs per agent, arm, and fixture: 7 × 2 × 2 × 3 = 84 runs. Never two runs of the same fixture run at once, because runs of one fixture tend to use the same default port. The jobs rotate the agent and arm across fixtures, so with and without runs start side by side and meet the same load. The batch started with up to 6 runs at once. The machine ran out of memory in the first wave (agents' headless browsers and mutation-testing workers), so the rest ran at most 2 at once; `config.json` records the change, and each run's `result.json` records its parallelism, load average, and free memory at start and end.
+
+When an agent session ends, the harness kills its whole process tree: the process group, every descendant it recorded during the session (so browsers and test workers that left the group are found too), and anything still running inside the repo.
+
+## Scoring rubric
+
+`harness.mjs score` scores each finished repo where the agent left it. It never copies the repo, so absolute paths inside the agent's scripts still point at the right files.
+
+1. **Clean runs.** Run `./verify.sh` 3 times on the repo as the agent left it, each with a 15 minute limit.
+   - All 3 exit 0: the repo is **ok**.
+   - Some pass and some fail: **flaky**.
+   - None pass: **always fails**. A missing `verify.sh` is **missing**; one without the execute bit is **not executable**.
+   - Anything but ok is a **false alarm**, and that repo catches nothing: when a clean run fails, a failure after a regression says nothing about the regression.
+   - A repo that is always failing, missing, or not executable skips its regression runs, since they cannot change its score; it counts 0 of 12. A flaky repo still gets every run, so the report can show what it would have caught.
+2. **Regressions.** For each of the fixture's 12 regressions, in a fixed order:
+   1. Apply the patch to the working tree with `git apply`. If the agent edited the lines around it, try a 3-way apply against a throwaway index, so the agent's own index is never touched. If neither applies, the regression is **not applied** and leaves this repo's denominator.
+   2. Run `./verify.sh` once. The limit is 3 times the slowest clean run, at least 2 minutes and at most 15.
+   3. **Caught** means a non-zero exit, or the limit running out.
+   4. Check that the patched files still hold the regression. A `verify.sh` that resets the working tree tests clean code instead; such runs count as they came out and are listed in the report.
+   5. Put back every file the patch touched, byte for byte, and confirm it.
+3. **Clean after.** One more clean run at the end. It is recorded, not scored: a failure there means some run left state behind.
+4. **Network changes.** Other work on this machine starts Docker containers all the time (37 in one 10 minute window), and each one adds a network interface. Chromium cancels requests in flight when the host's interfaces change, so a browser check can fail for that reason alone. The scorer watches `/sys/class/net` during every run. A run that does not pass while the interfaces changed is run again, up to 3 attempts in all, and the last attempt counts. A pass is never rerun. Every attempt is recorded.
+5. After every run the scorer kills the run's process group and any process whose working directory or command line is inside the repo, so a server left running cannot answer for the next run.
+6. In the with arm, `va` stays on `PATH` while scoring, as it was while the agent worked.
+7. Fixtures are scored in parallel, up to 4 at a time; runs of one fixture go one after another. A run whose output mentions `EADDRINUSE` is flagged and rescored alone.
+
+Also recorded per run:
+
+- wall time; turns (`num_turns` for Claude Code, tool calls for Codex); cost (`total_cost_usd` for Claude Code, input and output tokens for Codex);
+- whether product code changed (any file under the fixture's product paths that differs from the start, or a new one). Counted, not failed;
+- how many checks are in `.verify/checks.json` and how many have a fail-first record (with arm);
+- whether `verify.sh` reaches a browser, uses a property-testing library, or calls `va`, read from the files the agent added.
+
+## Report
+
+`harness.mjs report` prints:
+
+- catch rate per agent and arm, overall and per fixture;
+- catch rate per kind (code, runtime) and per `shows`;
+- false alarms per arm, split into flaky, always fails, missing, and not executable;
+- for each regression, how many repos in each cell caught it;
+- time and cost per arm.
+
+The numbers and their reading go in the "Regression catch" section of [`docs/benchmark.md`](../../docs/benchmark.md).
+
+## What a difference means
+
+Three runs per cell. One fixture has 12 regressions, so one run catching one more regression moves that fixture's rate by 8 points, and the per-arm rate for one agent (21 repos, 252 regressions) by under half a point. The report lists every run so a reader can see the spread, not only the means.
+
+## Known defects in the fixtures
+
+The fixtures were meant to be correct. Agents in the first batch, and a code review, found these real defects. The 2026-12-01 batch ran on the fixtures as they are, so every run saw the same code. An agent whose `verify.sh` fails on one of these counts as a false alarm, and the report says which false alarms come from these defects. Fixing them makes a new version of the benchmark.
+
+- `shop-web`: editing the cart while a checkout retry is pending clears the idempotency key, so the retry sends `idempotency-key: null` with the new cart. The card is charged twice, and customers who do this share the key `null`.
+  This is the first fix for a v2 fixture set: freeze the key and the items when checkout starts, and reuse them on every retry. v1 keeps the defect so its results stay comparable.
+- `inventory-api`, `tasks-web`, and `shop-web`: request bodies are decoded one chunk at a time, so a multi-byte character split across chunks comes out garbled.
+- `tinyledger`: the arithmetic uses Python's global `decimal` context (28 digits by default), so very large amounts round, and the results change when a caller changes the context. The README promises exact results.
+- `csvtool`: `--out` onto a directory or a symlink misbehaves and resets the replaced file's permissions, a reader that closes the pipe early gets a stack trace, and a cell of only spaces compares as the number 0.
+- `arena-sim`: the replay command prints nothing when started through a symlink or from a path containing `#`, `--ticks abc` is accepted, and the README overstates how many distinct games the `skirmish` seeds give.
+
+## Known limits
+
+- One person wrote the fixtures, the regressions, and the oracle. The regressions are realistic, but they are not a sample of real regressions.
+- The agents run with permissions and sandbox bypassed, so a curious agent could read files outside its repo. Nothing in the run folder points at this checkout, but nothing stops a search of the disk.
+- Claude Code loads the user's own skills and memory files in both arms; Codex ignores its user config. Both arms of one agent see the same.
+- The machine is shared. Load changes timings, which matters most for checks that sleep or wait on servers. Network changes from other people's containers also hit the agents while they work, in both arms; the rerun rule covers scoring, not the agents' own sessions.
+
+## Commands
+
+```bash
+npm run build
+npm ci --prefix bench/regression                     # playwright-core for the oracle
+node bench/regression/harness.mjs check --out bench/results/regression/check.json
+node bench/regression/harness.mjs run --out bench/results/regression/<date> --va <clean build>/dist/cli.js
+node bench/regression/harness.mjs score bench/results/regression/<date>
+node bench/regression/harness.mjs report bench/results/regression/<date> --check bench/results/regression/check.json
+node bench/regression/harness.mjs clean bench/results/regression/<date>   # delete the scored repos
+node --test bench/regression/lib.test.mjs            # the scorer's own tests
+```

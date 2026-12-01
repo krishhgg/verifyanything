@@ -1,0 +1,18 @@
+diff --git a/public/app.js b/public/app.js
+index f4b7a90..a77867c 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -76,11 +76,11 @@ const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+ 
+ async function checkout() {
+   if (cart.lines.length === 0) return;
+-  cart.key ??= crypto.randomUUID();
+-  saveCart();
+   setStatus("Paying…");
+   let res;
+   for (let attempt = 1; attempt <= 3; attempt++) {
++    cart.key = crypto.randomUUID();
++    saveCart();
+     try {
+       res = await fetch("/api/checkout", {
+         method: "POST",

@@ -1,0 +1,13 @@
+diff --git a/public/app.js b/public/app.js
+index f4b7a90..3fbf390 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -31,7 +31,7 @@ function setStatus(text) {
+ 
+ function render() {
+   $("#products").innerHTML = products
+-    .map((p) => `<li><span class="name">${p.name}</span><span class="price">${formatCents(p.priceCents)}</span><button class="add" data-id="${p.id}">Add to cart</button></li>`)
++    .map((p) => `<li><span class="name">${p.name}</span><span class="price">${new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(p.priceCents)}</span><button class="add" data-id="${p.id}">Add to cart</button></li>`)
+     .join("");
+   const lines = priced();
+   $("#lines").innerHTML = lines

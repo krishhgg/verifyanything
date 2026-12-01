@@ -1,0 +1,11 @@
+diff --git a/src/csv.js b/src/csv.js
+index 2c30b6a..de7e9b0 100644
+--- a/src/csv.js
++++ b/src/csv.js
+@@ -49,5 +49,5 @@ export function parseCsv(text) {
+ 
+ /** Formats one row as a CSV line, quoting fields that need it. */
+ export function formatRow(row) {
+-  return row.map((f) => (/[",\r\n]/.test(f) ? `"${f.replace(/"/g, '""')}"` : f)).join(",");
++  return row.map((f) => (/["\r\n]/.test(f) ? `"${f.replace(/"/g, '""')}"` : f)).join(",");
+ }

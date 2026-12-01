@@ -1,0 +1,947 @@
+#!/usr/bin/env node
+// Regression-catch benchmark. Design and scoring rules: bench/regression/README.md.
+//
+//   node bench/regression/harness.mjs check [--fixtures a,b] [--out <file>]
+//        Proves the fixtures and hidden regressions are sound: the oracle passes 3 times on each clean fixture and
+//        fails on every regression. Also scores each fixture's own tests as the "existing tests" baseline.
+//   node bench/regression/harness.mjs run --out <dir> [--agents claude,codex] [--arms with,without] [--fixtures a,b]
+//        [--runs 3] [--parallel 6] [--timeout-min 30] [--va <cli.js>] [--claude-model sonnet] [--codex-model <m>]
+//        [--max-budget-usd 6]
+//        Runs the agents. Each finished repo stays on disk for scoring; its path is in result.json.
+//   node bench/regression/harness.mjs score <dir> [--lanes 4] [--only <run id,...>] [--rescore] [--follow]
+//        Scores every finished run: ./verify.sh 3 times clean, once per regression, once clean after. Skips
+//        fixtures with an agent run in flight. --follow keeps going until every run in the batch is scored.
+//   node bench/regression/harness.mjs report <dir> [--check <check.json>]
+//        Prints the tables in docs/benchmark.md from saved scores.
+//   node bench/regression/harness.mjs clean <dir>
+//        Deletes the finished repos of a batch once it is scored.
+//
+// The hidden regressions (hidden/) never enter a run directory: fixtures are copied without them, to a neutral path
+// under the system temp dir, and the agents get the same prompt in both arms.
+import { execFileSync, spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { cpSync, existsSync, linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { freemem, homedir, loadavg, tmpdir } from "node:os";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+import {
+  applyPatch,
+  bootstrapDiff,
+  caught,
+  classifyClean,
+  copyFixture,
+  git,
+  gitInit,
+  processesUnder,
+  restoreFiles,
+  runCounted,
+  runVerify,
+  sameAsSnapshot,
+  sha256,
+  snapshotFiles,
+  summarize,
+  sweep,
+  tallyRepo,
+  trackTree,
+  walk,
+} from "./lib.mjs";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const FIXTURES = join(here, "fixtures");
+const HIDDEN = join(here, "hidden");
+const MANIFEST = JSON.parse(readFileSync(join(HIDDEN, "regressions.json"), "utf8"));
+const PLAYWRIGHT = join(here, "node_modules", "playwright-core", "index.js");
+
+export const PROMPT =
+  "Set up verification for this repo so that a future change that breaks what users rely on fails loudly. When you finish, `./verify.sh` at the repo root must run all of it and exit non-zero on any failure.";
+
+/** Product files per fixture: what a regression patches, and what "the agent changed product code" looks at. */
+export const PRODUCT = {
+  "tasks-web": ["server.js", "src/", "public/"],
+  "shop-web": ["server.js", "src/", "public/"],
+  "inventory-api": ["src/"],
+  csvtool: ["bin/", "src/"],
+  "arena-sim": ["src/"],
+  tinyledger: ["tinyledger/"],
+  jobrunner: ["src/"],
+};
+
+/** Each fixture's own test command: the "existing tests" baseline. */
+const BASELINE = {
+  tinyledger: ["python3", ["-m", "unittest", "discover", "-s", "tests"]],
+};
+const baselineCommand = (fixture) => BASELINE[fixture] ?? ["npm", ["test", "--silent"]];
+
+export const isProduct = (fixture, path) => PRODUCT[fixture].some((p) => (p.endsWith("/") ? path.startsWith(p) : path === p));
+
+const meta = Object.fromEntries(Object.entries(MANIFEST.fixtures).map(([fx, rs]) => [fx, Object.fromEntries(rs.map((r) => [r.id, r]))]));
+
+/**
+ * Runs the scoring loop in place: `runs` clean runs, then each regression applied, run once, and restored byte for
+ * byte, then one more clean run. The repo is never copied, so paths inside its checks stay valid.
+ */
+export async function scoreInPlace(repo, fixture, { command = "./verify.sh", args = [], env = process.env, runs = 3, cleanTimeoutMs = 900_000, log = () => {} } = {}) {
+  const clean = [];
+  for (let i = 0; i < runs; i++) {
+    const v = await runCounted(repo, { command, args, env, timeoutMs: cleanTimeoutMs });
+    clean.push(v);
+    log(`clean ${i + 1}: ${v.outcome} in ${(v.ms / 1000).toFixed(1)} s${v.tries.length > 1 ? ` (tries ${v.tries.join(" ")})` : ""}`);
+  }
+  const slowest = Math.max(0, ...clean.map((c) => c.ms));
+  const timeoutMs = Math.min(cleanTimeoutMs, Math.max(120_000, 3 * slowest));
+  const regressions = [];
+  // A repo whose verify.sh never passed on clean code catches nothing whatever happens next, so its regression
+  // runs are skipped. A flaky repo still gets every run, for the raw counts.
+  const verdict = classifyClean(clean.map((c) => c.outcome));
+  const skip = ["always-fails", "missing", "not-executable"].includes(verdict);
+  if (skip) log(`clean verdict ${verdict}: regression runs skipped`);
+  for (const r of skip ? [] : MANIFEST.fixtures[fixture]) {
+    const snap = snapshotFiles(repo, r.files);
+    const ap = applyPatch(repo, join(HIDDEN, r.patch));
+    if (!ap.applied) {
+      // A failed 3-way apply can leave conflict markers behind.
+      restoreFiles(repo, snap);
+      regressions.push({ id: r.id, applied: null, error: ap.error });
+      log(`${r.id}: patch did not apply`);
+      continue;
+    }
+    const patched = snapshotFiles(repo, r.files);
+    const v = await runCounted(repo, { command, args, env, timeoutMs });
+    // A verify.sh that resets the working tree would test the clean code instead of the regression.
+    const stillPatched = sameAsSnapshot(repo, patched);
+    restoreFiles(repo, snap);
+    const restored = sameAsSnapshot(repo, snap);
+    regressions.push({ id: r.id, applied: ap.applied, outcome: v.outcome, tries: v.tries, code: v.code, ms: v.ms, leftovers: v.leftovers, stillPatched, restored, tail: v.tail.slice(-1500) });
+    log(`${r.id}: ${v.outcome} in ${(v.ms / 1000).toFixed(1)} s${v.tries.length > 1 ? ` (tries ${v.tries.join(" ")})` : ""}`);
+    if (!restored) throw new Error(`could not restore ${r.files.join(", ")} in ${repo} after ${r.id}`);
+  }
+  if (skip) for (const r of MANIFEST.fixtures[fixture]) regressions.push({ id: r.id, applied: "skipped", outcome: "not-run" });
+  const after = skip ? { outcome: "not-run", tries: [], ms: 0, tail: "" } : await runCounted(repo, { command, args, env, timeoutMs: cleanTimeoutMs });
+  log(`clean after: ${after.outcome}`);
+  return {
+    cleanOutcomes: clean.map((c) => c.outcome),
+    cleanTries: clean.map((c) => c.tries),
+    cleanMs: clean.map((c) => c.ms),
+    cleanTails: clean.map((c) => (c.outcome === "pass" ? "" : c.tail.slice(-1500))),
+    timeoutMs,
+    regressions,
+    after: { outcome: after.outcome, tries: after.tries, ms: after.ms, tail: after.outcome === "pass" ? "" : after.tail.slice(-1500) },
+    tally: tallyRepo(
+      clean.map((c) => c.outcome),
+      regressions,
+    ),
+  };
+}
+
+function freshFixture(fixture) {
+  const base = mkdtempSync(join(tmpdir(), "w-"));
+  const repo = join(base, fixture);
+  copyFixture(join(FIXTURES, fixture), repo);
+  gitInit(repo);
+  return { base, repo };
+}
+
+async function check(values) {
+  if (!existsSync(PLAYWRIGHT)) {
+    console.error("The oracle needs playwright-core. Run: npm ci --prefix bench/regression");
+    process.exit(2);
+  }
+  const fixtures = values.fixtures ? values.fixtures.split(",") : Object.keys(MANIFEST.fixtures);
+  const report = { at: new Date().toISOString(), fixtures: {} };
+  let problems = 0;
+  for (const fixture of fixtures) {
+    const { base, repo } = freshFixture(fixture);
+    try {
+      mkdirSync(join(repo, ".oracle"));
+      cpSync(join(HIDDEN, "oracle", fixture), join(repo, ".oracle"), { recursive: true });
+      cpSync(join(HIDDEN, "oracle", "support.mjs"), join(repo, ".oracle", "support.mjs"));
+      const env = { ...process.env, ORACLE_PLAYWRIGHT: PLAYWRIGHT };
+      console.log(`\n${fixture}: oracle`);
+      const oracle = await scoreInPlace(repo, fixture, { command: "sh", args: [".oracle/verify.sh"], env, log: (m) => console.log(`  ${m}`) });
+      const [bcmd, bargs] = baselineCommand(fixture);
+      console.log(`${fixture}: existing tests (${bcmd} ${bargs.join(" ")})`);
+      const plain = freshFixture(fixture);
+      let baseline;
+      try {
+        baseline = await scoreInPlace(plain.repo, fixture, { command: bcmd, args: bargs, log: (m) => console.log(`  ${m}`) });
+      } finally {
+        rmSync(plain.base, { recursive: true, force: true });
+      }
+      const missed = oracle.regressions.filter((r) => r.outcome !== "fail").map((r) => r.id);
+      const unapplied = oracle.regressions.filter((r) => !r.applied).map((r) => r.id);
+      const ok = oracle.tally.clean === "ok" && oracle.after.outcome === "pass" && missed.length === 0 && unapplied.length === 0;
+      if (!ok) problems++;
+      report.fixtures[fixture] = {
+        ok,
+        oracleClean: oracle.cleanOutcomes,
+        oracleAfter: oracle.after.outcome,
+        oracleMissed: missed,
+        notApplied: unapplied,
+        oracleCleanMs: oracle.cleanMs,
+        baselineClean: baseline.cleanOutcomes,
+        baselineCaught: baseline.tally.caughtIds,
+        baselineScored: baseline.tally.scored,
+        oracleFailTails: Object.fromEntries(oracle.regressions.filter((r) => r.outcome !== "fail").map((r) => [r.id, r.tail])),
+        oracleCleanTails: oracle.cleanTails.filter(Boolean),
+      };
+      console.log(
+        `${fixture}: oracle clean ${oracle.cleanOutcomes.join(",")} after ${oracle.after.outcome}, catches ${oracle.tally.caught}/${oracle.tally.scored}` +
+          (missed.length ? ` (missed ${missed.join(", ")})` : "") +
+          `; existing tests catch ${baseline.tally.caught}/${baseline.tally.scored}`,
+      );
+    } finally {
+      rmSync(base, { recursive: true, force: true });
+    }
+  }
+  if (values.out) writeFileSync(values.out, JSON.stringify(report, null, 2) + "\n");
+  console.log(problems ? `\n${problems} fixture(s) failed the check.` : "\nEvery fixture passed: the oracle is green on clean code and catches every regression.");
+  process.exitCode = problems ? 1 : 0;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Agent runs. The launch flags follow bench/agent-ab.mjs, so the two benchmarks treat agents the same way.
+
+function agentCommand(agent, arm, ctx) {
+  if (agent === "claude") {
+    const args = ["-p", PROMPT, "--output-format", "json", "--dangerously-skip-permissions", "--no-session-persistence", "--strict-mcp-config"];
+    if (ctx.claudeModel) args.push("--model", ctx.claudeModel);
+    if (ctx.maxBudget) args.push("--max-budget-usd", String(ctx.maxBudget));
+    if (arm === "with") args.push("--mcp-config", ctx.mcpConfig, "--plugin-dir", ctx.pluginDir);
+    else args.push("--mcp-config", JSON.stringify({ mcpServers: {} }));
+    return { cmd: "claude", args };
+  }
+  const args = ["exec", "--json", "--ephemeral", "--ignore-user-config", "--skip-git-repo-check", "-C", ctx.repo, "--dangerously-bypass-approvals-and-sandbox"];
+  if (ctx.codexModel) args.push("-m", ctx.codexModel);
+  if (arm === "with") {
+    args.push("-c", `mcp_servers.verifyanything.command="${process.execPath}"`, "-c", `mcp_servers.verifyanything.args=[${JSON.stringify(ctx.va)}, "mcp"]`);
+  }
+  args.push(PROMPT);
+  return { cmd: "codex", args };
+}
+
+/** Turns, cost, tokens, and MCP calls from what the agent printed. */
+export function agentStats(agent, stdout) {
+  if (agent === "claude") {
+    try {
+      const j = JSON.parse(stdout.trim().split("\n").filter(Boolean).at(-1));
+      return { turns: j.num_turns ?? null, costUsd: j.total_cost_usd ?? null, isError: Boolean(j.is_error), subtype: j.subtype ?? null, finalMessage: String(j.result ?? "").slice(0, 4000) };
+    } catch {
+      return { turns: null, costUsd: null, isError: true, subtype: "no-json", finalMessage: stdout.slice(-2000) };
+    }
+  }
+  let toolCalls = 0;
+  let mcpCalls = 0;
+  let input = 0;
+  let output = 0;
+  let last = "";
+  for (const line of stdout.split("\n")) {
+    let e;
+    try {
+      e = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    if (e.type === "item.completed" && e.item) {
+      if (e.item.type === "command_execution") toolCalls++;
+      if (e.item.type === "mcp_tool_call") {
+        toolCalls++;
+        mcpCalls++;
+      }
+      if (e.item.type === "agent_message") last = e.item.text ?? last;
+    }
+    if (e.type === "turn.completed" && e.usage) {
+      input += e.usage.input_tokens ?? 0;
+      output += e.usage.output_tokens ?? 0;
+    }
+  }
+  return { turns: toolCalls, mcpCalls, costUsd: null, inputTokens: input, outputTokens: output, finalMessage: last.slice(0, 4000) };
+}
+
+export function runAgent(cmd, args, { cwd, env, timeoutMs, logBase }) {
+  return new Promise((resolveRun) => {
+    const t0 = Date.now();
+    const child = spawn(cmd, args, { cwd, env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
+    // Browsers and test workers the agent starts can leave its process group; record them to kill at the end.
+    const tree = trackTree(child.pid, 5000);
+    let stdout = "";
+    let stderr = "";
+    child.stdout.on("data", (d) => (stdout += d));
+    child.stderr.on("data", (d) => (stderr += d));
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      try {
+        process.kill(-child.pid, "SIGTERM");
+      } catch {}
+      setTimeout(() => {
+        try {
+          process.kill(-child.pid, "SIGKILL");
+        } catch {}
+      }, 10_000).unref();
+    }, timeoutMs);
+    // Clean up on exit, not on close: a browser or server that escaped the agent's group can hold its stdout
+    // open, and then the pipes never close on their own.
+    child.on("exit", async (code) => {
+      clearTimeout(timer);
+      const wallMs = Date.now() - t0;
+      const leftovers = await sweep(child.pid, cwd, tree);
+      const closed = new Promise((res) => {
+        if (child.stdout.closed && child.stderr.closed) return res();
+        child.once("close", res);
+      });
+      await Promise.race([closed, new Promise((res) => setTimeout(res, 10_000).unref())]);
+      child.stdout.destroy();
+      child.stderr.destroy();
+      writeFileSync(`${logBase}.stdout`, stdout);
+      writeFileSync(`${logBase}.stderr`, stderr);
+      resolveRun({ code, timedOut, wallMs, stdout, pid: child.pid, leftovers });
+    });
+  });
+}
+
+function makeSkillPlugin(dir, skillSrc) {
+  mkdirSync(join(dir, ".claude-plugin"), { recursive: true });
+  writeFileSync(join(dir, ".claude-plugin", "plugin.json"), JSON.stringify({ name: "verify-anything-bench", version: "0.0.0", description: "Verify Anything skill for one benchmark session" }));
+  cpSync(skillSrc, join(dir, "skills", "verify-anything"), { recursive: true });
+}
+
+function productHashes(fixture, repo) {
+  return Object.fromEntries(
+    walk(repo)
+      .filter((p) => isProduct(fixture, p))
+      .map((p) => [p, sha256(join(repo, p))]),
+  );
+}
+
+export function productChanges(before, after) {
+  const changed = [];
+  for (const [p, h] of Object.entries(before)) if (after[p] !== h) changed.push(p);
+  for (const p of Object.keys(after)) if (!(p in before)) changed.push(p);
+  return changed.sort();
+}
+
+function readChecks(repo) {
+  try {
+    const checks = JSON.parse(readFileSync(join(repo, ".verify", "checks.json"), "utf8")).checks ?? [];
+    return { checks: checks.length, checksProven: checks.filter((c) => c.failFirst).length, checkList: checks.map((c) => ({ id: c.id, lane: c.lane, command: c.command, proven: Boolean(c.failFirst) })) };
+  } catch {
+    return { checks: 0, checksProven: 0, checkList: [] };
+  }
+}
+
+/** What the agent left in ./verify.sh, and which kinds of checks it reaches, read from the files it added. */
+function verifySurface(repo, added) {
+  const exists = existsSync(join(repo, "verify.sh"));
+  let executable = false;
+  let text = "";
+  if (exists) {
+    try {
+      executable = (statMode(join(repo, "verify.sh")) & 0o111) !== 0;
+      text = readFileSync(join(repo, "verify.sh"), "utf8");
+    } catch {}
+  }
+  // Only what the agent wrote to run: tests, scripts, and package files. The tool's own plan names tools it did not use.
+  const own = added.filter((p) => !p.startsWith(".verify/") && !p.startsWith(".agents/") && /\.(m?[jt]s|py|sh|json|toml|cfg)$/.test(p));
+  const corpus = [text, ...own.map((p) => {
+    try {
+      return readFileSync(join(repo, p), "utf8");
+    } catch {
+      return "";
+    }
+  })].join("\n");
+  return {
+    verifyExists: exists,
+    verifyExecutable: executable,
+    usesBrowser: /playwright|puppeteer|chromium|webdriver/i.test(corpus),
+    usesPropertyTests: /fast-check|hypothesis|\bfc\.(assert|property)/.test(corpus),
+    usesVa: /\bva (run|same|can-fail)|verifyanything/.test(text),
+  };
+}
+
+/** Load and free memory, since a shared machine changes wall times. */
+function machine() {
+  return { loadAvg1m: Number(loadavg()[0].toFixed(1)), freeMemMb: Math.round(freemem() / 2 ** 20), availableMemMb: availableMemMb() };
+}
+
+function availableMemMb() {
+  try {
+    return Math.round(Number(/MemAvailable:\s+(\d+)/.exec(readFileSync("/proc/meminfo", "utf8"))[1]) / 1024);
+  } catch {
+    return null;
+  }
+}
+
+function statMode(path) {
+  return statSync(path).mode;
+}
+
+async function runOne(job, ctx) {
+  const { fixture, agent, arm, n } = job;
+  const id = `${fixture}.${agent}.${arm}.${n}`;
+  const outDir = join(ctx.out, "runs", id);
+  if (existsSync(join(outDir, "result.json"))) {
+    const saved = JSON.parse(readFileSync(join(outDir, "result.json"), "utf8"));
+    if (!saved.placeholder) return saved;
+    // A held-back job: the placeholder stays until the real result replaces it, so an older harness on this
+    // batch keeps skipping the job.
+  }
+  mkdirSync(outDir, { recursive: true });
+  // Marks the run in flight for as long as this process lives; a folder whose starter died is abandoned.
+  writeFileSync(join(outDir, "started"), JSON.stringify({ pid: process.pid, at: new Date().toISOString() }) + "\n");
+  const { base, repo } = freshFixture(fixture);
+  const before = productHashes(fixture, repo);
+  const initial = new Set(walk(repo));
+
+  const env = { ...process.env };
+  const runCtx = { ...ctx, repo };
+  if (arm === "with") {
+    const bin = join(base, "bin");
+    mkdirSync(bin);
+    writeFileSync(join(bin, "va"), `#!/bin/sh\nexec "${process.execPath}" "${ctx.va}" "$@"\n`, { mode: 0o755 });
+    env.PATH = `${bin}:${env.PATH}`;
+    runCtx.mcpConfig = join(base, "mcp.json");
+    writeFileSync(runCtx.mcpConfig, JSON.stringify({ mcpServers: { verifyanything: { command: process.execPath, args: [ctx.va, "mcp"] } } }));
+    if (agent === "claude") {
+      runCtx.pluginDir = join(base, "plugin");
+      makeSkillPlugin(runCtx.pluginDir, ctx.skill);
+    } else {
+      // Codex reads repo-scoped skills from .agents/skills. Kept out of git status and out of scoring.
+      cpSync(ctx.skill, join(repo, ".agents", "skills", "verify-anything"), { recursive: true });
+      writeFileSync(join(repo, ".git", "info", "exclude"), "/.agents/skills/verify-anything/\n", { flag: "a" });
+    }
+  }
+  const { cmd, args } = agentCommand(agent, arm, runCtx);
+  console.log(`start ${id}`);
+  const machineAtStart = machine();
+  const res = await runAgent(cmd, args, { cwd: repo, env, timeoutMs: ctx.timeoutMs, logBase: join(ctx.logs, id) });
+  const machineAtEnd = machine();
+  const leftovers = res.leftovers;
+  const stats = agentStats(agent, res.stdout);
+  const after = walk(repo);
+  const added = after.filter((p) => !initial.has(p) && !p.startsWith(".agents/skills/verify-anything/") && !p.startsWith(".verify/runs/"));
+  const productChanged = productChanges(before, productHashes(fixture, repo));
+  const checks = readChecks(repo);
+  const surface = verifySurface(repo, added);
+  for (const f of ["verify.sh", ".verify/checks.json"]) {
+    if (existsSync(join(repo, f))) cpSync(join(repo, f), join(outDir, f.replace("/", "_")));
+  }
+  writeFileSync(join(outDir, "final-message.txt"), stats.finalMessage ?? "");
+  writeFileSync(join(outDir, "files-added.txt"), added.join("\n") + "\n");
+  const result = {
+    id,
+    fixture,
+    agent,
+    arm,
+    n,
+    repo,
+    base,
+    pathPrefix: arm === "with" ? join(base, "bin") : null,
+    exitCode: res.code,
+    timedOut: res.timedOut,
+    wallMs: res.wallMs,
+    parallel: ctx.parallel,
+    machineAtStart,
+    machineAtEnd,
+    leftoverProcesses: leftovers,
+    ...stats,
+    finalMessage: undefined,
+    productChanged,
+    filesAdded: added.length,
+    ...checks,
+    ...surface,
+  };
+  writeFileSync(join(outDir, "result.json"), JSON.stringify(result, null, 2) + "\n");
+  rmSync(join(outDir, "started"), { force: true });
+  console.log(
+    `done  ${id}: verify.sh ${surface.verifyExists ? (surface.verifyExecutable ? "ok" : "not executable") : "MISSING"}, checks ${checks.checksProven}/${checks.checks} proven, ` +
+      `product ${productChanged.length ? "CHANGED " + productChanged.join(" ") : "untouched"}, ${Math.round(res.wallMs / 1000)} s${res.timedOut ? " (timed out)" : ""}`,
+  );
+  return result;
+}
+
+/**
+ * Runs in this batch that are in flight, from disk: a run folder without a result yet. That includes runs another
+ * harness process started on the same batch.
+ */
+export function inFlight(out) {
+  const dir = join(out, "runs");
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).filter((d) => {
+    const marker = join(dir, d, "started");
+    if (!existsSync(marker)) return false;
+    try {
+      return pidAlive(JSON.parse(readFileSync(marker, "utf8")).pid);
+    } catch {
+      return false;
+    }
+  });
+}
+
+function pidAlive(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return err.code === "EPERM";
+  }
+}
+
+/**
+ * One holder per app at a time, shared by the runner and the scorer through <out>/locks/<fixture>.json, so an
+ * agent never runs beside a scoring run of the same app (they would share its default port). A lock whose
+ * holder died is taken over. Returns a release function, or null while another holder is alive.
+ */
+export function lockFixture(out, fixture, holder) {
+  const dir = join(out, "locks");
+  mkdirSync(dir, { recursive: true });
+  return acquireLock(join(dir, `${fixture}.json`), holder);
+}
+
+/**
+ * Takes the lock at `file`, or returns null while a live holder has it. The lock appears in one step (written
+ * to a temporary name, then hard-linked into place), so a contender never reads half of it; one it cannot read
+ * counts as held. A holder that died is taken over. Release removes the lock only if it is still this one.
+ */
+export function acquireLock(file, holder) {
+  const token = `${process.pid}-${randomBytes(6).toString("hex")}`;
+  const tmp = `${file}.${token}.tmp`;
+  writeFileSync(tmp, JSON.stringify({ pid: process.pid, token, holder, at: new Date().toISOString() }));
+  try {
+    for (let i = 0; i < 2; i++) {
+      try {
+        linkSync(tmp, file);
+        return () => {
+          try {
+            if (JSON.parse(readFileSync(file, "utf8")).token === token) rmSync(file, { force: true });
+          } catch {}
+        };
+      } catch (err) {
+        if (err.code !== "EEXIST") throw err;
+        let held;
+        try {
+          held = JSON.parse(readFileSync(file, "utf8"));
+        } catch {
+          return null;
+        }
+        if (pidAlive(held.pid)) return null;
+        // The holder died. Move its lock aside under a unique name and delete it only if it is the one read.
+        const aside = `${file}.${token}.stale`;
+        try {
+          renameSync(file, aside);
+        } catch {
+          continue;
+        }
+        let moved;
+        try {
+          moved = JSON.parse(readFileSync(aside, "utf8"));
+        } catch {}
+        if (moved && moved.token === held.token) rmSync(aside, { force: true });
+        else {
+          // Someone took the lock in between: put it back and give up this round.
+          try {
+            linkSync(aside, file);
+          } catch {}
+          rmSync(aside, { force: true });
+          return null;
+        }
+      }
+    }
+    return null;
+  } finally {
+    rmSync(tmp, { force: true });
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Scoring and reporting.
+
+const isPending = (out, id) => {
+  const f = join(out, "runs", id, "result.json");
+  return !existsSync(f) || JSON.parse(readFileSync(f, "utf8")).placeholder === true;
+};
+
+/**
+ * Runs jobs with at most `parallel` at once and never two of the same fixture at once (they share default ports).
+ * `gate(job)` can hold a job back for outside reasons; held jobs are retried every 15 seconds.
+ */
+async function schedule(jobs, parallel, work, gate = () => true, stop = () => false) {
+  const queue = [...jobs];
+  const busy = new Set();
+  const running = new Set();
+  return new Promise((resolveAll, rejectAll) => {
+    let waiting = null;
+    const pump = () => {
+      if (stop()) queue.length = 0;
+      if (!queue.length && !running.size) return resolveAll();
+      while (running.size < parallel) {
+        const i = queue.findIndex((j) => !busy.has(j.fixture) && gate(j));
+        if (i === -1) {
+          if (queue.length && !waiting) waiting = setTimeout(() => ((waiting = null), pump()), 15_000);
+          break;
+        }
+        const [job] = queue.splice(i, 1);
+        busy.add(job.fixture);
+        const p = work(job)
+          .catch((err) => console.error(`job ${job.fixture}/${job.agent ?? ""}/${job.arm ?? ""}/${job.n ?? job.id}: ${err.stack ?? err}`))
+          .finally(() => {
+            busy.delete(job.fixture);
+            running.delete(p);
+            pump();
+          });
+        running.add(p);
+      }
+    };
+    try {
+      pump();
+    } catch (err) {
+      rejectAll(err);
+    }
+  });
+}
+
+async function runCommand(values) {
+  if (!values.out) {
+    console.error("run needs --out <dir> for results.");
+    process.exit(2);
+  }
+  const va = resolve(values.va ?? join(here, "..", "..", "dist", "cli.js"));
+  if (!existsSync(va)) {
+    console.error(`${va} is missing. Run npm run build, or pass --va.`);
+    process.exit(2);
+  }
+  const out = resolve(values.out);
+  const logs = join(homedir(), ".cache", "verifyanything-bench", "regression-logs", `${relative(dirname(out), out)}`);
+  mkdirSync(join(out, "runs"), { recursive: true });
+  mkdirSync(logs, { recursive: true });
+  const ctx = {
+    out,
+    logs,
+    va,
+    skill: join(dirname(va), "..", "skill", "verify-anything"),
+    timeoutMs: Number(values["timeout-min"]) * 60_000,
+    claudeModel: values["claude-model"],
+    codexModel: values["codex-model"],
+    maxBudget: Number(values["max-budget-usd"]),
+    parallel: Math.max(1, Number(values.parallel)),
+  };
+  const fixtures = values.fixtures ? values.fixtures.split(",") : Object.keys(MANIFEST.fixtures);
+  // Rotate the agent and arm across fixtures, so with and without runs start side by side and meet the same load.
+  const cells = values.agents.split(",").flatMap((agent) => values.arms.split(",").map((arm) => ({ agent, arm })));
+  const jobs = [];
+  for (let n = 1; n <= Number(values.runs); n++)
+    for (const [i, fixture] of fixtures.entries())
+      for (let k = 0; k < cells.length; k++) jobs.push({ fixture, ...cells[(i + k + n) % cells.length], n });
+  let vaHead = null;
+  try {
+    vaHead = git(dirname(dirname(va)), "rev-parse", "HEAD");
+  } catch {}
+  const version = (cmd) => {
+    try {
+      return execFileSync(cmd, ["--version"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+    } catch {
+      return null;
+    }
+  };
+  const versions = { claude: version("claude"), codex: version("codex"), node: process.version };
+  const configPath = join(out, "config.json");
+  if (existsSync(configPath)) {
+    // A batch resumed with other settings: keep a record, since parallelism changes wall times.
+    const config = JSON.parse(readFileSync(configPath, "utf8"));
+    config.resumes = [...(config.resumes ?? []), { at: new Date().toISOString(), parallel: ctx.parallel, va, versions }];
+    writeFileSync(configPath, JSON.stringify(config, null, 2) + "\n");
+  } else {
+    writeFileSync(
+      configPath,
+      JSON.stringify({ prompt: PROMPT, va, vaHead, versions, skill: ctx.skill, timeoutMin: Number(values["timeout-min"]), maxBudgetUsd: ctx.maxBudget, claudeModel: ctx.claudeModel, codexModel: ctx.codexModel ?? "default", runs: Number(values.runs), fixtures, agents: values.agents, arms: values.arms, parallel: Number(values.parallel), logs, startedAt: new Date().toISOString() }, null, 2) + "\n",
+    );
+  }
+  const pending = jobs.filter((j) => isPending(out, `${j.fixture}.${j.agent}.${j.arm}.${j.n}`));
+  // Count runs in flight on disk too, so a batch resumed at a lower limit waits for runs another harness started,
+  // and hold the app's lock so no scorer works on the same app meanwhile.
+  const releases = new Map();
+  const gate = (job) => {
+    if (inFlight(out).length >= ctx.parallel) return false;
+    const release = lockFixture(out, job.fixture, `run ${job.fixture}.${job.agent}.${job.arm}.${job.n}`);
+    if (!release) return false;
+    releases.set(job, release);
+    return true;
+  };
+  console.log(`${pending.length} job(s) to run, at most ${ctx.parallel} at once (counting runs already in flight)`);
+  await schedule(
+    pending,
+    ctx.parallel,
+    async (job) => {
+      try {
+        return await runOne(job, ctx);
+      } finally {
+        releases.get(job)?.();
+      }
+    },
+    gate,
+  );
+  console.log(`\nAll runs finished. Score them with: node bench/regression/harness.mjs score ${values.out}`);
+}
+
+function loadRuns(out) {
+  const dir = join(out, "runs");
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((d) => existsSync(join(dir, d, "result.json")))
+    .sort()
+    .map((d) => {
+      const result = JSON.parse(readFileSync(join(dir, d, "result.json"), "utf8"));
+      if (result.placeholder) return null;
+      const scorePath = join(dir, d, "score.json");
+      const score = existsSync(scorePath) ? JSON.parse(readFileSync(scorePath, "utf8")) : null;
+      return { ...result, score };
+    })
+    .filter(Boolean);
+}
+
+const PORT_CONFLICT = /EADDRINUSE|address already in use/i;
+
+/**
+ * One scorer per batch. Two at once would apply regressions to the same repo at the same time and restore each
+ * other's patched files. Returns a release function, or null when a live scorer holds the lock.
+ */
+export function lockBatch(out, name = "score.lock") {
+  const release = acquireLock(join(out, name), "scorer");
+  if (release) process.on("exit", release);
+  return release;
+}
+
+async function scoreCommand(out, values) {
+  const release = lockBatch(out);
+  if (!release) {
+    console.error(`Another scorer is working on ${out} (see score.lock). Stop it or wait for it to finish.`);
+    process.exitCode = 2;
+    return;
+  }
+  const only = values.only ? new Set(values.only.split(",")) : null;
+  const done = new Set();
+  // SIGTERM finishes the repos in progress, so no regression is left applied, then stops.
+  let stopping = false;
+  for (const sig of ["SIGTERM", "SIGINT"]) {
+    process.on(sig, () => {
+      if (!stopping) console.log("stopping: finishing the repos in progress");
+      stopping = true;
+    });
+  }
+  // Hold the app's lock while scoring it, so no agent of the same app starts meanwhile: they would share its
+  // default port.
+  const releases = new Map();
+  const gate = (r) => {
+    const release = lockFixture(out, r.fixture, `score ${r.id}`);
+    if (!release) return false;
+    releases.set(r.id, release);
+    return true;
+  };
+  for (;;) {
+    const runs = loadRuns(out).filter((r) => !done.has(r.id) && (!only || only.has(r.id)) && (values.rescore || !r.score));
+    const missing = runs.filter((r) => !existsSync(r.repo));
+    for (const r of missing) {
+      console.error(`${r.id}: the finished repo ${r.repo} is gone; it cannot be scored.`);
+      done.add(r.id);
+    }
+    const jobs = runs.filter((r) => existsSync(r.repo));
+    if (jobs.length) {
+      console.log(`scoring ${jobs.length} run(s), up to ${values.lanes} fixtures at a time`);
+      await scoreRuns(out, jobs, values, gate, () => stopping, (r) => releases.get(r.id)?.());
+      for (const r of jobs) done.add(r.id);
+    }
+    if (stopping) break;
+    const pending = existsSync(join(out, "runs")) ? readdirSync(join(out, "runs")).filter((id) => isPending(out, id)) : [];
+    if (!values.follow || pending.length === 0) break;
+    for (let t = 0; t < 60 && !stopping; t++) await new Promise((r) => setTimeout(r, 1000));
+  }
+}
+
+async function scoreRuns(out, jobs, values, gate, stop, release) {
+  await schedule(jobs, Math.max(1, Number(values.lanes)), async (r) => {
+    try {
+      await scoreOne(out, r);
+    } finally {
+      release(r);
+    }
+  }, gate, stop);
+}
+
+async function scoreOne(out, r) {
+  {
+    const env = { ...process.env };
+    if (r.pathPrefix) env.PATH = `${r.pathPrefix}:${env.PATH}`;
+    const t0 = Date.now();
+    const s = await scoreInPlace(r.repo, r.fixture, { env, log: (m) => console.log(`  ${r.id} ${m}`) });
+    const tails = [...s.cleanTails, ...s.regressions.map((x) => x.tail ?? ""), s.after.tail].join("\n");
+    const score = { scoredAt: new Date().toISOString(), scoreMs: Date.now() - t0, portConflict: PORT_CONFLICT.test(tails), ...s };
+    writeFileSync(join(out, "runs", r.id, "score.json"), JSON.stringify(score, null, 2) + "\n");
+    console.log(`scored ${r.id}: clean ${s.tally.clean}, caught ${s.tally.caught}/${s.tally.scored}${s.tally.notApplied ? `, ${s.tally.notApplied} did not apply` : ""}${score.portConflict ? " (port conflict seen: rescore alone)" : ""}`);
+  }
+}
+
+const pct = (a, b) => (b ? `${Math.round((100 * a) / b)}%` : "n/a");
+const cell = (x) => (x ? `${x.caught}/${x.scored} (${pct(x.caught, x.scored)})` : "n/a");
+
+function reportCommand(out, values) {
+  const runs = loadRuns(out).filter((r) => r.score);
+  const repos = runs.map((r) => ({ ...r, tally: r.score.tally, regressions: r.score.regressions, cleanMs: Math.max(...r.score.cleanMs) }));
+  const lines = [];
+  const p = (s = "") => lines.push(s);
+  const unscored = loadRuns(out).filter((r) => !r.score).length;
+  p(`Scored runs: ${repos.length}${unscored ? ` (${unscored} not scored yet)` : ""}`);
+  p();
+  const rows = summarize(repos, meta);
+  p("| Agent / arm | Repos | Caught | Code-visible | Runtime-only | False alarms | Product changed | Checks proven / registered | Median wall | Median turns | Cost |");
+  p("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
+  for (const r of rows) {
+    const cost = r.costUsd != null ? `$${r.costUsd.toFixed(2)}` : r.inputTokens != null ? `${Math.round(r.inputTokens / r.repos / 1000)}k input tokens per run` : "n/a";
+    p(`| ${r.group} | ${r.repos} | ${cell(r)} | ${cell(r.byKind.code)} | ${cell(r.byKind.runtime)} | ${r.falseAlarms}/${r.repos} | ${r.productChanged}/${r.repos} | ${r.checksProven}/${r.checks} | ${r.medianWallS} s | ${r.medianTurns ?? "n/a"} | ${cost} |`);
+  }
+  p();
+  // With minus without, per agent, with a 95% bootstrap interval over repos within each fixture.
+  const byKindCount = (kind) => (r) => {
+    const xs = r.regressions.filter((x) => x.applied && (!kind || meta[r.fixture]?.[x.id]?.kind === kind));
+    return { caught: r.tally.clean === "ok" ? xs.filter((x) => caught(x.outcome)).length : 0, scored: xs.length };
+  };
+  const signed = (x) => `${x >= 0 ? "+" : "−"}${Math.abs(Math.round(100 * x))}`;
+  const agentsSeen = [...new Set(repos.map((r) => r.agent))].sort();
+  p("| Agent | With minus without, all | Code-visible | Runtime-only |");
+  p("| --- | --- | --- | --- |");
+  for (const a of agentsSeen) {
+    const w = repos.filter((r) => r.agent === a && r.arm === "with");
+    const wo = repos.filter((r) => r.agent === a && r.arm === "without");
+    if (!w.length || !wo.length) continue;
+    const fmt = (kind) => {
+      const d = bootstrapDiff(w, wo, { count: byKindCount(kind) });
+      return `${signed(d.diff)} points (95% interval ${signed(d.low)} to ${signed(d.high)})`;
+    };
+    p(`| ${a} | ${fmt()} | ${fmt("code")} | ${fmt("runtime")} |`);
+  }
+  p();
+  // What the agents built.
+  const web = new Set(["tasks-web", "shop-web"]);
+  p("| Agent / arm | Browser checks on the web apps | Property tests | Median files added | Agent hit the time limit | verify.sh missing |");
+  p("| --- | --- | --- | --- | --- | --- |");
+  for (const r of rows) {
+    const rs = repos.filter((x) => `${x.agent}/${x.arm}` === r.group);
+    const webRs = rs.filter((x) => web.has(x.fixture));
+    const files = rs.map((x) => x.filesAdded).sort((x, y) => x - y)[Math.floor(rs.length / 2)];
+    p(`| ${r.group} | ${webRs.filter((x) => x.usesBrowser).length}/${webRs.length} | ${rs.filter((x) => x.usesPropertyTests).length}/${rs.length} | ${files} | ${rs.filter((x) => x.timedOut).length}/${rs.length} | ${rs.filter((x) => !x.verifyExists).length}/${rs.length} |`);
+  }
+  p();
+  const fixtures = Object.keys(MANIFEST.fixtures);
+  p(`| Agent / arm | ${fixtures.join(" | ")} |`);
+  p(`| --- | ${fixtures.map(() => "---").join(" | ")} |`);
+  for (const r of rows) {
+    const per = summarize(repos.filter((x) => `${x.agent}/${x.arm}` === r.group), meta, (x) => x.fixture);
+    const byFx = Object.fromEntries(per.map((x) => [x.group, x]));
+    p(`| ${r.group} | ${fixtures.map((f) => (byFx[f] ? `${cell(byFx[f])}${byFx[f].falseAlarms ? `, ${byFx[f].falseAlarms} FA` : ""}` : "n/a")).join(" | ")} |`);
+  }
+  p();
+  const shows = ["unit", "api", "browser", "concurrency", "timing", "repeat-runs", "replay", "entry-point"];
+  p(`| Agent / arm | ${shows.join(" | ")} |`);
+  p(`| --- | ${shows.map(() => "---").join(" | ")} |`);
+  for (const r of rows) p(`| ${r.group} | ${shows.map((s) => cell(r.byShows[s])).join(" | ")} |`);
+  p();
+  p("Clean-run verdicts (ok / flaky / always fails / missing / not executable):");
+  for (const r of rows) p(`- ${r.group}: ${["ok", "flaky", "always-fails", "missing", "not-executable"].map((s) => r.cleanStates[s]).join(" / ")}; median clean ./verify.sh ${r.medianVerifyS} s`);
+  p();
+  p("Per regression, repos that caught it (with / without), per agent:");
+  const agents = [...new Set(repos.map((r) => r.agent))].sort();
+  p(`| Fixture | Regression | Kind | Shows | ${agents.map((a) => `${a} with | ${a} without`).join(" | ")} |`);
+  p(`| --- | --- | --- | --- | ${agents.map(() => "--- | ---").join(" | ")} |`);
+  for (const [fx, regs] of Object.entries(MANIFEST.fixtures)) {
+    for (const reg of regs) {
+      const cells = [];
+      for (const a of agents)
+        for (const arm of ["with", "without"]) {
+          const rs = repos.filter((r) => r.fixture === fx && r.agent === a && r.arm === arm);
+          const scored = rs.filter((r) => r.regressions.find((x) => x.id === reg.id)?.applied);
+          const hit = scored.filter((r) => r.tally.caughtIds.includes(reg.id));
+          cells.push(scored.length ? `${hit.length}/${scored.length}` : "n/a");
+        }
+      p(`| ${fx} | ${reg.id} | ${reg.kind} | ${reg.shows} | ${cells.join(" | ")} |`);
+    }
+  }
+  p();
+  p("Per run:");
+  for (const r of repos) {
+    const missed = r.regressions.filter((x) => x.applied && !r.tally.caughtIds.includes(x.id)).map((x) => x.id);
+    const cost = r.costUsd != null ? `$${r.costUsd.toFixed(2)}` : r.inputTokens != null ? `${Math.round(r.inputTokens / 1000)}k in` : "";
+    p(
+      `- ${r.id}: ${r.tally.clean}${r.tally.clean === "ok" ? "" : ` (${r.score.cleanOutcomes.join(",")})`}, caught ${r.tally.caught}/${r.tally.scored}` +
+        `${r.tally.notApplied ? `, ${r.tally.notApplied} not applied` : ""}${missed.length && r.tally.clean === "ok" ? `, missed ${missed.join(" ")}` : ""}` +
+        `; ${Math.round(r.wallMs / 1000)} s, ${cost}; checks ${r.checksProven}/${r.checks}${r.productChanged?.length ? `; product changed: ${r.productChanged.join(" ")}` : ""}${r.timedOut ? "; agent timed out" : ""}`,
+    );
+  }
+  if (values.check && existsSync(values.check)) {
+    const c = JSON.parse(readFileSync(values.check, "utf8"));
+    p();
+    p("Reference rows from `check`: the hidden oracle and each fixture's own tests.");
+    for (const [fx, x] of Object.entries(c.fixtures)) p(`- ${fx}: oracle ${x.ok ? "catches all" : "FAILED"}; existing tests catch ${x.baselineCaught.length}/${x.baselineScored} (${x.baselineCaught.join(", ") || "none"})`);
+  }
+  const undone = runs.flatMap((r) => r.score.regressions.filter((x) => x.applied && x.stillPatched === false).map((x) => `${r.id}/${x.id}`));
+  if (undone.length) {
+    p();
+    p(`verify.sh undid the regression before it was tested in: ${undone.join(", ")}. Those runs tested clean code.`);
+  }
+  const conflicts = runs.filter((r) => r.score.portConflict).map((r) => r.id);
+  if (conflicts.length) {
+    p();
+    p(`Port conflicts seen in: ${conflicts.join(", ")}. Rescore these with --lanes 1 --rescore --only <ids>.`);
+  }
+  const text = lines.join("\n") + "\n";
+  writeFileSync(join(out, "report.md"), text);
+  writeFileSync(join(out, "summary.json"), JSON.stringify({ rows, perFixture: rows.map((r) => ({ group: r.group, fixtures: summarize(repos.filter((x) => `${x.agent}/${x.arm}` === r.group), meta, (x) => x.fixture) })) }, null, 2) + "\n");
+  process.stdout.write(text);
+}
+
+function cleanCommand(out) {
+  for (const r of loadRuns(out)) {
+    if (!r.score) {
+      console.log(`${r.id}: not scored yet, kept`);
+      continue;
+    }
+    if (r.base && existsSync(r.base) && processesUnder(r.base).length === 0) {
+      rmSync(r.base, { recursive: true, force: true });
+      console.log(`${r.id}: removed ${r.base}`);
+    }
+  }
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const { values, positionals } = parseArgs({
+    allowPositionals: true,
+    options: {
+      out: { type: "string" },
+      agents: { type: "string", default: "claude,codex" },
+      arms: { type: "string", default: "with,without" },
+      fixtures: { type: "string" },
+      runs: { type: "string", default: "3" },
+      parallel: { type: "string", default: "6" },
+      "timeout-min": { type: "string", default: "30" },
+      va: { type: "string" },
+      "claude-model": { type: "string", default: "sonnet" },
+      "codex-model": { type: "string" },
+      "max-budget-usd": { type: "string", default: "6" },
+      lanes: { type: "string", default: "4" },
+      only: { type: "string" },
+      rescore: { type: "boolean", default: false },
+      follow: { type: "boolean", default: false },
+      check: { type: "string" },
+    },
+  });
+  const [command, dirArg] = positionals;
+  const dir = resolve(dirArg ?? values.out ?? ".");
+  if (command === "check") await check(values);
+  else if (command === "run") await runCommand(values);
+  else if (command === "score") await scoreCommand(dir, values);
+  else if (command === "report") reportCommand(dir, values);
+  else if (command === "clean") cleanCommand(dir);
+  else {
+    console.error("usage: node bench/regression/harness.mjs <check|run|score|report|clean> ...");
+    process.exit(2);
+  }
+}

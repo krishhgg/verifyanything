@@ -1,0 +1,10 @@
+diff --git a/bin/csvtool.js b/bin/csvtool.js
+index ca96551..9893ac8 100755
+--- a/bin/csvtool.js
++++ b/bin/csvtool.js
+@@ -4,4 +4,4 @@ import { run } from "../src/cli.js";
+ const { code, stdout, stderr } = run(process.argv.slice(2));
+ if (stdout) process.stdout.write(stdout);
+ if (stderr) process.stderr.write(stderr);
+-process.exitCode = code;
++process.exitCode = code ? 1 : 0;

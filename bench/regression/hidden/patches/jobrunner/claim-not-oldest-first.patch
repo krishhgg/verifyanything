@@ -1,0 +1,13 @@
+diff --git a/src/queue.js b/src/queue.js
+index 0072c53..f7542b6 100644
+--- a/src/queue.js
++++ b/src/queue.js
+@@ -43,7 +43,7 @@ export function createQueue(options = {}) {
+           bury(job, "lease expired on the last attempt");
+           continue;
+         }
+-        if (!pick || job.runAt < pick.runAt || (job.runAt === pick.runAt && job.id < pick.id)) pick = job;
++        pick ??= job;
+       }
+       if (!pick) return null;
+       pick.status = "running";

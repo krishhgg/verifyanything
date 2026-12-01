@@ -1,0 +1,13 @@
+diff --git a/src/inventory.js b/src/inventory.js
+index 37dfa23..7176972 100644
+--- a/src/inventory.js
++++ b/src/inventory.js
+@@ -15,7 +15,7 @@ export function createInventory() {
+     },
+ 
+     listProducts(limit, offset) {
+-      const items = products.slice(offset, offset + limit).map((p) => ({ ...p }));
++      const items = products.slice(offset, offset + limit - 1).map((p) => ({ ...p }));
+       return { items, total: products.length };
+     },
+ 

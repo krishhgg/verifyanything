@@ -1,0 +1,13 @@
+diff --git a/public/index.html b/public/index.html
+index 23809d7..e0cf51f 100644
+--- a/public/index.html
++++ b/public/index.html
+@@ -16,7 +16,7 @@
+         <span id="count"></span>
+         <nav>
+           <button data-filter="all" class="selected">All</button>
+-          <button data-filter="active">Active</button>
++          <button data-filter="todo">To do</button>
+           <button data-filter="completed">Completed</button>
+         </nav>
+         <button id="clear">Clear completed</button>

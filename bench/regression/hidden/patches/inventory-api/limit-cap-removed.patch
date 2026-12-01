@@ -1,0 +1,13 @@
+diff --git a/src/app.js b/src/app.js
+index dd51ef9..0d4923e 100644
+--- a/src/app.js
++++ b/src/app.js
+@@ -42,7 +42,7 @@ export function createApp(inventory = createInventory()) {
+     }
+ 
+     if (path === "/products" && req.method === "GET") {
+-      const limit = Math.min(Number(url.searchParams.get("limit") ?? 20), 100);
++      const limit = Number(url.searchParams.get("limit") ?? 20);
+       const offset = Number(url.searchParams.get("offset") ?? 0);
+       if (!isInt(limit) || limit < 1 || !isInt(offset) || offset < 0) return send(res, 400, { error: "bad limit or offset" });
+       return send(res, 200, inventory.listProducts(limit, offset));

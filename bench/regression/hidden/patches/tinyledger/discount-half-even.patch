@@ -1,0 +1,13 @@
+diff --git a/tinyledger/money.py b/tinyledger/money.py
+index 9345a16..ba423dd 100644
+--- a/tinyledger/money.py
++++ b/tinyledger/money.py
+@@ -64,7 +64,7 @@ def apply_discount(amount: int, percent: int) -> int:
+     """Take `percent` off `amount`, rounding half up to a whole minor unit, never below 0."""
+     if percent < 0:
+         raise ValueError("percent must not be negative")
+-    return max(0, _half_up(Decimal(amount) * (100 - percent) / 100))
++    return max(0, round(amount * (100 - percent) / 100))
+ 
+ 
+ def add_tax(amount: int, rate_bp: int) -> int:

@@ -1,0 +1,12 @@
+diff --git a/src/sim.js b/src/sim.js
+index c3c5598..d89ffbe 100644
+--- a/src/sim.js
++++ b/src/sim.js
+@@ -43,7 +43,6 @@ export function step(world) {
+   }
+ 
+   for (const f of world.fighters) {
+-    if (f.hp <= 0) continue;
+     if (f.cooldown > 0) {
+       f.cooldown -= 1;
+       continue;

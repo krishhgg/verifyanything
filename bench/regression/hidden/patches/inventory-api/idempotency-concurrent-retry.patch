@@ -1,0 +1,20 @@
+diff --git a/src/app.js b/src/app.js
+index dd51ef9..7a47d54 100644
+--- a/src/app.js
++++ b/src/app.js
+@@ -61,11 +61,10 @@ export function createApp(inventory = createInventory()) {
+         const result = await placeOrder(body);
+         return send(res, result.status, result.body);
+       }
+-      const first = !byKey.has(key);
+-      if (first) byKey.set(key, placeOrder(body));
+-      const result = await byKey.get(key);
+-      if (result.status !== 201) byKey.delete(key);
+-      return send(res, first ? result.status : result.status === 201 ? 200 : result.status, result.body);
++      if (byKey.has(key)) return send(res, 200, (await byKey.get(key)).body);
++      const result = await placeOrder(body);
++      if (result.status === 201) byKey.set(key, Promise.resolve(result));
++      return send(res, result.status, result.body);
+     }
+ 
+     if ((m = /^\/orders\/(\d+)\/cancel$/.exec(path)) && req.method === "POST") {

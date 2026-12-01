@@ -1,0 +1,10 @@
+diff --git a/public/style.css b/public/style.css
+index 6d8c701..043d0bf 100644
+--- a/public/style.css
++++ b/public/style.css
+@@ -19,4 +19,5 @@ header h1 { margin: 0; font-size: 1.4rem; }
+ 
+ @media (max-width: 600px) {
+   .shop { grid-template-columns: 1fr; padding: 1rem; }
++  .cart h2, .checkout-row { display: none; }
+ }
