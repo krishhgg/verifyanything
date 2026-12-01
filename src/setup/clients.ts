@@ -436,7 +436,12 @@ function recheck(ctx: SetupContext, action: SetupAction): Recheck {
   if (action.kind === "register-mcp" || action.kind === "remove-mcp") {
     const def = CLIENTS[action.client as ClientId];
     const reg = readRegistration(def, ctx.home);
-    if (reg.state === "unreadable") return { stop: { ok: false, message: `${action.path} could not be read (${reg.error}). Nothing was changed.` } };
+    // Any state that carries an error means setup cannot read or safely edit the file now.
+    if ("error" in reg) {
+      const { state, error }: { state: string; error: string } = reg;
+      const why = state === "unreadable" ? `could not be read (${error}).` : error;
+      return { stop: { ok: false, message: `${action.path} ${why} Nothing was changed.` } };
+    }
     if (action.kind === "remove-mcp") {
       if (reg.state === "none") return { stop: { ok: true, message: "already removed" } };
       if (reg.state === "foreign") return { stop: { ok: false, message: `The "${SERVER_NAME}" server in ${action.path} changed after the plan and setup did not create it. It was left in place.` } };
