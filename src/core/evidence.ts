@@ -1,6 +1,6 @@
 import { closeSync, constants, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
 import { hostname } from "node:os";
-import { join, resolve, relative, extname, basename } from "node:path";
+import { join, resolve, relative, extname, basename, isAbsolute, posix, sep } from "node:path";
 import { randomBytes } from "node:crypto";
 import { currentBranch, dirtyFiles, headCommit, isGitRepo } from "./git.js";
 import { tail, type CommandResult, passed } from "./exec.js";
@@ -17,6 +17,14 @@ export interface RunInfo {
   dirtyFiles: number;
 }
 
+/**
+ * A path as evidence stores it: separated by `/` on every OS. Reports and GitHub links read these
+ * paths, and GitHub needs `/`. Node's file functions accept `/` on Windows too.
+ */
+function storedPath(nativePath: string): string {
+  return nativePath.split(sep).join("/");
+}
+
 export interface OutputSummary {
   passed: boolean;
   exitCode: number | null;
@@ -24,7 +32,7 @@ export interface OutputSummary {
   timedOut: boolean;
   spawnError?: string;
   durationMs: number;
-  /** Paths relative to the run directory. */
+  /** Paths relative to the run directory, separated by `/`. */
   stdout: string;
   stderr: string;
   tail: string;
@@ -72,8 +80,9 @@ export interface DeterminismEntry extends EntryBase {
 export interface ArtifactEntry extends EntryBase {
   type: "artifact";
   label: string;
-  /** Relative to the run directory. */
+  /** Relative to the run directory, separated by `/`. */
   path: string;
+  /** Repo-relative and separated by `/`, or absolute for a file outside the repo. */
   source: string;
   kind: "image" | "video" | "text" | "other";
   bytes: number;
@@ -342,8 +351,8 @@ export function saveOutputs(run: RunInfo, name: string, result: CommandResult): 
   let stderr: string;
   for (;;) {
     const stem = `${slugify(name)}-${randomBytes(3).toString("hex")}`;
-    stdout = join("output", `${stem}.stdout.txt`);
-    stderr = join("output", `${stem}.stderr.txt`);
+    stdout = posix.join("output", `${stem}.stdout.txt`);
+    stderr = posix.join("output", `${stem}.stderr.txt`);
     if (writeNew(join(run.dir, stdout), header + result.stdout + (result.stdoutTruncated ? "\n[output truncated]\n" : ""))) break;
   }
   writeFileSync(join(run.dir, stderr), result.stderr + (result.stderrTruncated ? "\n[output truncated]\n" : "") + (result.spawnError ? `\n[spawn error] ${result.spawnError}\n` : ""));
@@ -395,13 +404,16 @@ export function recordArtifact(
       if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
     }
   }
+  const rel = relative(repo, source);
+  const outside = isAbsolute(rel) || rel === ".." || rel.startsWith(`..${sep}`);
   const entry: ArtifactEntry = {
     type: "artifact",
     id: newEntryId(),
     at: new Date().toISOString(),
     label: opts.label,
-    path: join("artifacts", name),
-    source: relative(repo, source).startsWith("..") ? source : relative(repo, source),
+    path: posix.join("artifacts", name),
+    // A file outside the repo keeps its absolute path, which only means something on this machine.
+    source: outside ? source : storedPath(rel),
     kind: artifactKind(source),
     bytes: statSync(dest).size,
     feature: opts.feature,
