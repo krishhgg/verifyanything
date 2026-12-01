@@ -156,7 +156,7 @@ export function surveyRepo(rootInput: string): Survey {
 
   // Manifests
   const manifestPattern =
-    /(^|\/)(package\.json|pyproject\.toml|requirements[^/]*\.txt|setup\.py|Pipfile|Cargo\.toml|go\.mod|Package\.swift|pubspec\.yaml|build\.gradle(\.kts)?|pom\.xml|Gemfile|mix\.exs|composer\.json|deno\.jsonc?|[^/]+\.csproj|[^/]+\.xcodeproj\/project\.pbxproj)$/;
+    /(^|\/)(package\.json|pyproject\.toml|requirements[^/]*\.txt|setup\.py|Pipfile|Cargo\.toml|go\.mod|Package\.swift|pubspec\.yaml|build\.gradle(\.kts)?|pom\.xml|Gemfile|mix\.exs|composer\.json|deno\.jsonc?|[^/]+\.gemspec|[^/]+\.csproj|[^/]+\.xcodeproj\/project\.pbxproj)$/;
   const manifests = files
     .filter((f) => manifestPattern.test(f) && f.split("/").length <= 4)
     .sort((a, b) => a.split("/").length - b.split("/").length || a.localeCompare(b));
@@ -258,6 +258,11 @@ export function surveyRepo(rootInput: string): Survey {
       const bin = findLine(text, /^\[\[bin\]\]/m);
       if (bin) addSurface("cli", "Cargo declares a binary", { path: m, line: bin }, true);
     }
+    if (/\.gemspec$/.test(m)) {
+      const exe = findLine(text, /\.executables\s*=\s*(?!\[\s*\])\S/);
+      if (exe) addSurface("cli", "Ruby gem declares executables", { path: m, line: exe }, true);
+      else addSurface("library", "Ruby gem", { path: m }, true);
+    }
     if (/Package\.swift$/.test(m)) {
       if (/\.macOS\(/.test(text)) addFact(frameworks, { kind: "observed", claim: "Swift package for macOS", evidence: [{ path: m, line: findLine(text, /\.macOS\(/) }] });
       if (/\.iOS\(/.test(text)) addFact(frameworks, { kind: "observed", claim: "Swift package for iOS", evidence: [{ path: m, line: findLine(text, /\.iOS\(/) }] });
@@ -292,6 +297,24 @@ export function surveyRepo(rootInput: string): Survey {
     } else {
       addSurface("cli", "Go main package", { path: f, line: 1 }, true);
     }
+  }
+  // A Go module whose root package is not main is a library, even when helper commands live elsewhere.
+  if (fileSet.has("go.mod")) {
+    for (const f of sourceFiles.filter((x) => !x.includes("/") && x.endsWith(".go")).slice(0, 50)) {
+      const text = readText(root, f, 256 * 1024);
+      const pkg = text ? /^package\s+(\w+)/m.exec(text) : null;
+      if (!pkg) continue;
+      if (pkg[1] !== "main") addSurface("library", `Go package ${pkg[1]} at the module root`, { path: f, line: lineOf(text!, pkg.index) }, true);
+      break;
+    }
+  }
+  // A JVM build with no app, server, or Android signal is a library.
+  const jvmBuild = ["pom.xml", "build.gradle.kts", "build.gradle"].find((f) => fileSet.has(f));
+  if (jvmBuild && !["api", "mobile", "desktop", "web-ui"].some((k) => surfaceEvidence.has(k as SurfaceKind)) && !files.some((f) => f.endsWith("AndroidManifest.xml"))) {
+    const text = readText(root, jvmBuild) ?? "";
+    const main = findLine(text, /\b(mainClass|Main-Class|mainClassName)\b|^\s*id\s*\(?\s*["']application["']|^\s*application\s*$/m);
+    if (main) addSurface("cli", "JVM build declares a main class", { path: jvmBuild, line: main }, true);
+    else addSurface("library", "JVM build with no app or server plugin", { path: jvmBuild }, true);
   }
   if (fileSet.has("src/main.rs") && !surfaceEvidence.has("api") && !surfaceEvidence.has("desktop") && !surfaceEvidence.has("game")) {
     addSurface("cli", "Rust binary crate (src/main.rs)", { path: "src/main.rs" }, true);

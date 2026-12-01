@@ -193,3 +193,59 @@ describe("plan", () => {
     expect(plan.lanes.find((l) => l.lane === "unit")?.verdict).toBe("recommended");
   });
 });
+
+describe("library surfaces outside npm, Python, and Rust", () => {
+  const primary = (files: Record<string, string>) => surveyRepo(makeRepo(files)).surfaces.find((x) => x.primary)?.kind;
+
+  it("reads a Go module whose root package is not main as a library", () => {
+    expect(
+      primary({
+        "go.mod": "module github.com/acme/decimal\n\ngo 1.21\n",
+        "decimal.go": "// Package decimal does decimal math.\npackage decimal\n\nfunc Add(a, b int) int { return a + b }\n",
+        "decimal_test.go": "package decimal\n",
+      }),
+    ).toBe("library");
+  });
+
+  it("keeps a Go library a library when a helper CLI lives under tools/", () => {
+    expect(
+      primary({
+        "go.mod": "module go.etcd.io/raft\n\ngo 1.21\n",
+        "doc.go": "/*\nPackage raft sends and receives messages.\n*/\npackage raft\n",
+        "raft.go": "package raft\n\nfunc Step() {}\n",
+        "tools/mod/go.mod": "module tools\n\nrequire github.com/spf13/cobra v1.8.0\n",
+        "tools/asynq/main.go": "package main\n\nfunc main() {}\n",
+      }),
+    ).toBe("library");
+  });
+
+  it("reads a Maven project with no app plugin as a library", () => {
+    expect(
+      primary({
+        "pom.xml": "<project><groupId>com.acme</groupId><artifactId>json</artifactId><packaging>pom</packaging><modules><module>json</module></modules></project>\n",
+        "json/pom.xml": "<project><artifactId>json</artifactId><packaging>jar</packaging></project>\n",
+        "json/src/main/java/com/acme/Json.java": "package com.acme;\npublic final class Json {}\n",
+      }),
+    ).toBe("library");
+  });
+
+  it("reads a Ruby gem as a library", () => {
+    expect(
+      primary({
+        "money.gemspec": 'Gem::Specification.new do |s|\n  s.name = "money"\n  s.files = Dir["lib/**/*"]\nend\n',
+        "Gemfile": 'source "https://rubygems.org"\ngemspec\n',
+        "lib/money.rb": "class Money\nend\n",
+      }),
+    ).toBe("library");
+  });
+
+  it("reads a gem that ships executables as a CLI", () => {
+    expect(
+      primary({
+        "tool.gemspec": 'Gem::Specification.new do |s|\n  s.name = "tool"\n  s.executables = ["tool"]\nend\n',
+        "exe/tool": "#!/usr/bin/env ruby\n",
+        "lib/tool.rb": "module Tool\nend\n",
+      }),
+    ).toBe("cli");
+  });
+});
