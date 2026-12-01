@@ -309,6 +309,7 @@ describe("tooling does not outvote the product", () => {
         "pnpm-workspace.yaml": "packages:\n  - packages/*\n",
         "packages/desktop/package.json": JSON.stringify({ name: "marktext", main: "./out/main/index.js", devDependencies: { electron: "^39", vue: "^3" } }),
         "packages/muya/package.json": JSON.stringify({ name: "@muyajs/core", exports: { ".": "./dist/index.js" } }),
+        "packages/website/package.json": JSON.stringify({ name: "marktext-website", private: true, dependencies: { "react-dom": "^19" } }),
       }),
     ).toBe("desktop");
   });

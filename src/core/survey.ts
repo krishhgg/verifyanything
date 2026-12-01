@@ -212,11 +212,14 @@ export function surveyRepo(rootInput: string): Survey {
     const published = Boolean(pkg.module || pkg.exports) && !pkg.private;
     const toolingOnly = (dep: string): boolean =>
       !(dep in (pkg.dependencies ?? {})) && ((pj === "package.json" && workspaceRoot && dep in (pkg.devDependencies ?? {})) || published);
+    // A web UI framework inside an Electron, Tauri, or React Native package renders that app; it is not a web app.
+    const shell = NPM_FRAMEWORKS.find((sig) => (sig.surface === "desktop" || sig.surface === "mobile") && Object.keys(deps).some((d) => depMatches(d, sig)));
     for (const dep of Object.keys(deps)) {
       for (const sig of NPM_FRAMEWORKS) {
         if (depMatches(dep, sig) && !toolingOnly(dep)) {
           addFact(frameworks, { kind: "observed", claim: sig.label, evidence: [{ path: pj, note: `depends on ${dep}` }] });
-          if (sig.surface) addSurface(sig.surface, `${sig.label} dependency`, { path: pj, note: `depends on ${dep}` });
+          if (sig.surface === "web-ui" && shell) addSurface(shell.surface!, `${sig.label} UI inside ${shell.label}`, { path: pj, note: `depends on ${dep}` });
+          else if (sig.surface) addSurface(sig.surface, `${sig.label} dependency`, { path: pj, note: `depends on ${dep}` });
         }
       }
       for (const sig of NPM_TEST_TOOLS) {
