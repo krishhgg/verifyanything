@@ -1,6 +1,6 @@
-import { existsSync, readFileSync, writeFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { ensureVerifyDir, VERIFY_DIR, currentRun, addEntry, newEntryId, saveOutputs, type CheckEntry } from "./evidence.js";
+import { ensureVerifyDir, VERIFY_DIR, currentRun, addEntry, newEntryId, saveOutputs, withStateLock, writeFileAtomic, type CheckEntry } from "./evidence.js";
 import { runCommand } from "./exec.js";
 import { changedFilesBetween, changedFilesSince, commitSubjects, dirtyFiles, headCommit, isGitRepo, resolveRef } from "./git.js";
 import { matchesAny } from "./glob.js";
@@ -49,10 +49,14 @@ export function loadRegistry(repoInput: string): Registry {
   return { version: 1, checks: parsed.checks };
 }
 
+/**
+ * Saves checks.json whole, through a temp file and a rename, so a reader never sees half of it. To
+ * change one check, load and save under withStateLock, or a process saving at the same time drops it.
+ */
 export function saveRegistry(repoInput: string, reg: Registry): void {
   const repo = resolve(repoInput);
   ensureVerifyDir(repo);
-  writeFileSync(registryPath(repo), JSON.stringify(reg, null, 2) + "\n");
+  writeFileAtomic(repo, registryPath(repo), JSON.stringify(reg, null, 2) + "\n");
 }
 
 export interface CheckInput {
@@ -73,43 +77,47 @@ export function upsertCheck(repoInput: string, input: CheckInput): { check: Chec
   if (!ID_RE.test(input.id)) throw new Error(`Check id "${input.id}" must be lowercase letters, digits, dots, dashes, or underscores.`);
   if (!LANES.includes(input.lane)) throw new Error(`Unknown lane "${input.lane}". Use one of: ${LANES.join(", ")}.`);
   if (!input.command.trim()) throw new Error("A check needs a command.");
-  const reg = loadRegistry(repo);
-  const idx = reg.checks.findIndex((c) => c.id === input.id);
-  const prev = idx >= 0 ? reg.checks[idx] : undefined;
-  let syncCommit = prev?.syncCommit;
+  let resolvedSync: string | undefined;
   if (input.syncCommit) {
-    const resolved = isGitRepo(repo) ? resolveRef(repo, input.syncCommit) : undefined;
-    if (!resolved) throw new Error(`Could not resolve sync commit "${input.syncCommit}".`);
-    syncCommit = resolved;
+    resolvedSync = isGitRepo(repo) ? resolveRef(repo, input.syncCommit) : undefined;
+    if (!resolvedSync) throw new Error(`Could not resolve sync commit "${input.syncCommit}".`);
   }
-  const commandChanged = prev && prev.command !== input.command;
-  const check: CheckDef = {
-    id: input.id,
-    lane: input.lane,
-    command: input.command,
-    description: input.description ?? prev?.description,
-    covers: input.covers ?? prev?.covers ?? [],
-    proves: input.proves ?? prev?.proves,
-    skill: input.skill ?? prev?.skill,
-    timeoutSeconds: input.timeoutSeconds ?? prev?.timeoutSeconds,
-    syncCommit,
-    // A new command has not been seen failing yet.
-    failFirst: commandChanged ? undefined : prev?.failFirst,
-  };
-  for (const k of Object.keys(check) as (keyof CheckDef)[]) if (check[k] === undefined) delete check[k];
-  if (idx >= 0) reg.checks[idx] = check;
-  else reg.checks.push(check);
-  saveRegistry(repo, reg);
-  return { check, created: idx < 0 };
+  return withStateLock(repo, () => {
+    const reg = loadRegistry(repo);
+    const idx = reg.checks.findIndex((c) => c.id === input.id);
+    const prev = idx >= 0 ? reg.checks[idx] : undefined;
+    const syncCommit = resolvedSync ?? prev?.syncCommit;
+    const commandChanged = prev && prev.command !== input.command;
+    const check: CheckDef = {
+      id: input.id,
+      lane: input.lane,
+      command: input.command,
+      description: input.description ?? prev?.description,
+      covers: input.covers ?? prev?.covers ?? [],
+      proves: input.proves ?? prev?.proves,
+      skill: input.skill ?? prev?.skill,
+      timeoutSeconds: input.timeoutSeconds ?? prev?.timeoutSeconds,
+      syncCommit,
+      // A new command has not been seen failing yet.
+      failFirst: commandChanged ? undefined : prev?.failFirst,
+    };
+    for (const k of Object.keys(check) as (keyof CheckDef)[]) if (check[k] === undefined) delete check[k];
+    if (idx >= 0) reg.checks[idx] = check;
+    else reg.checks.push(check);
+    saveRegistry(repo, reg);
+    return { check, created: idx < 0 };
+  });
 }
 
 export function removeCheck(repoInput: string, id: string): boolean {
-  const reg = loadRegistry(repoInput);
-  const before = reg.checks.length;
-  reg.checks = reg.checks.filter((c) => c.id !== id);
-  if (reg.checks.length === before) return false;
-  saveRegistry(repoInput, reg);
-  return true;
+  return withStateLock(repoInput, () => {
+    const reg = loadRegistry(repoInput);
+    const before = reg.checks.length;
+    reg.checks = reg.checks.filter((c) => c.id !== id);
+    if (reg.checks.length === before) return false;
+    saveRegistry(repoInput, reg);
+    return true;
+  });
 }
 
 export function getCheck(repoInput: string, id: string): CheckDef {
@@ -118,12 +126,20 @@ export function getCheck(repoInput: string, id: string): CheckDef {
   return check;
 }
 
-export function recordFailFirst(repoInput: string, id: string, record: FailFirstRecord): void {
-  const reg = loadRegistry(repoInput);
-  const check = reg.checks.find((c) => c.id === id);
-  if (!check) return;
-  check.failFirst = record;
-  saveRegistry(repoInput, reg);
+/**
+ * Records that a check was seen failing. A can-fail run reads the command, runs it for a while, then
+ * records the result; pass the command it ran, so a proof is never stored on a command changed in the
+ * meantime. Returns whether the record was stored.
+ */
+export function recordFailFirst(repoInput: string, id: string, record: FailFirstRecord, opts: { command?: string } = {}): boolean {
+  return withStateLock(repoInput, () => {
+    const reg = loadRegistry(repoInput);
+    const check = reg.checks.find((c) => c.id === id);
+    if (!check || (opts.command !== undefined && check.command !== opts.command)) return false;
+    check.failFirst = record;
+    saveRegistry(repoInput, reg);
+    return true;
+  });
 }
 
 export async function runAndRecord(
@@ -305,12 +321,14 @@ export function verificationDrift(repoInput: string): DriftReport {
 
 export function syncCheck(repoInput: string, id: string, ref = "HEAD"): CheckDef {
   const repo = resolve(repoInput);
-  const reg = loadRegistry(repo);
-  const check = reg.checks.find((c) => c.id === id);
-  if (!check) throw new Error(`No check "${id}".`);
   const sha = resolveRef(repo, ref);
-  if (!sha) throw new Error(`Could not resolve "${ref}".`);
-  check.syncCommit = sha;
-  saveRegistry(repo, reg);
-  return check;
+  return withStateLock(repo, () => {
+    const reg = loadRegistry(repo);
+    const check = reg.checks.find((c) => c.id === id);
+    if (!check) throw new Error(`No check "${id}".`);
+    if (!sha) throw new Error(`Could not resolve "${ref}".`);
+    check.syncCommit = sha;
+    saveRegistry(repo, reg);
+    return check;
+  });
 }
