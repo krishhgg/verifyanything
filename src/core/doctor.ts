@@ -19,20 +19,25 @@ export interface DoctorReport {
   clients: ClientStatus[];
 }
 
-function playwrightBrowsersDir(): string {
-  if (process.env.PLAYWRIGHT_BROWSERS_PATH) return process.env.PLAYWRIGHT_BROWSERS_PATH;
-  if (process.platform === "darwin") return join(homedir(), "Library", "Caches", "ms-playwright");
-  if (process.platform === "win32") return join(process.env.LOCALAPPDATA ?? homedir(), "ms-playwright");
-  return join(homedir(), ".cache", "ms-playwright");
+/** The home doctor looks in: --home, then VA_HOME, then the real one, as setup does. */
+function homeOf(home?: string): string {
+  return home ?? process.env.VA_HOME ?? homedir();
 }
 
-export function findTlaJar(): string | undefined {
+function playwrightBrowsersDir(home: string): string {
+  if (process.env.PLAYWRIGHT_BROWSERS_PATH) return process.env.PLAYWRIGHT_BROWSERS_PATH;
+  if (process.platform === "darwin") return join(home, "Library", "Caches", "ms-playwright");
+  if (process.platform === "win32") return join(home === homedir() ? (process.env.LOCALAPPDATA ?? home) : join(home, "AppData", "Local"), "ms-playwright");
+  return join(home, ".cache", "ms-playwright");
+}
+
+export function findTlaJar(home = homeOf()): string | undefined {
   const candidates = [
     process.env.VA_TLA2TOOLS_JAR,
     process.env.TLA2TOOLS_JAR,
-    join(homedir(), ".cache", "verifyanything", "tla2tools.jar"),
-    join(homedir(), "tla2tools.jar"),
-    join(homedir(), ".tlaplus", "tla2tools.jar"),
+    join(home, ".cache", "verifyanything", "tla2tools.jar"),
+    join(home, "tla2tools.jar"),
+    join(home, ".tlaplus", "tla2tools.jar"),
     "/usr/local/lib/tla2tools.jar",
     "/usr/share/java/tla2tools.jar",
     "/opt/tla2tools.jar",
@@ -40,16 +45,11 @@ export function findTlaJar(): string | undefined {
   return candidates.find((c) => existsSync(c));
 }
 
-function skillInstalled(name: string): string | undefined {
-  const roots = [
-    join(homedir(), ".claude", "skills"),
-    join(homedir(), ".cursor", "skills"),
-    join(homedir(), ".codex", "skills"),
-    join(homedir(), ".agents", "skills"),
-  ];
+function skillInstalled(name: string, home: string): string | undefined {
+  const roots = [join(home, ".claude", "skills"), join(home, ".cursor", "skills"), join(home, ".codex", "skills"), join(home, ".agents", "skills")];
   for (const r of roots) if (existsSync(join(r, name, "SKILL.md"))) return join(r, name);
   // Cursor marketplace plugins live in a cache with versioned folders.
-  const pluginCache = join(homedir(), ".cursor", "plugins");
+  const pluginCache = join(home, ".cursor", "plugins");
   if (existsSync(pluginCache)) {
     const stack = [pluginCache];
     let budget = 400;
@@ -74,6 +74,7 @@ function skillInstalled(name: string): string | undefined {
 
 export function runDoctor(repoInput?: string, opts: { home?: string } = {}): DoctorReport {
   const repo = repoInput ? resolve(repoInput) : undefined;
+  const home = homeOf(opts.home);
   const probes: Probe[] = [];
   const add = (p: Probe): void => {
     probes.push(p);
@@ -100,7 +101,7 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
     detail: pw ? pw : repo ? "not installed in node_modules" : "no repo given",
     remedy: pw ? undefined : "For a web app: npm init playwright@latest (or use e2e from TesterArmy: npx e2e init).",
   });
-  const browsersDir = playwrightBrowsersDir();
+  const browsersDir = playwrightBrowsersDir(home);
   const browsers = existsSync(browsersDir) ? readdirSync(browsersDir).filter((d) => /^(chromium|firefox|webkit)/.test(d)) : [];
   add({
     id: "playwright-browsers",
@@ -118,7 +119,7 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
   // formal
   const java = probe("java", ["-version"]);
   add({ id: "java", area: "formal", label: "Java 11+ (runs the TLA+ model checker)", ok: java.ok, detail: java.ok ? java.output.split("\n")[0]! : "not found", remedy: java.ok ? undefined : "Install a JDK 11+ (for example Temurin) to run TLC." });
-  const jar = findTlaJar();
+  const jar = findTlaJar(home);
   add({
     id: "tla2tools",
     area: "formal",
@@ -153,7 +154,7 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
     ["statechart", "pstack"],
     ["maintain-verification-skill", "pstack"],
   ] as const) {
-    const at = skillInstalled(name);
+    const at = skillInstalled(name, home);
     add({
       id: `skill-${name}`,
       area: "skills",
@@ -164,6 +165,6 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
     });
   }
 
-  const clients = clientStatus(makeContext({ home: opts.home }));
+  const clients = clientStatus(makeContext({ home }));
   return { repo, probes, clients };
 }

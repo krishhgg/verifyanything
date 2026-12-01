@@ -489,6 +489,21 @@
         "at": "2026-12-01T12:52:14.239Z",
         "break": "uninstall cuts its entry out instead of writing the backup back"
       }
+    },
+    {
+      "id": "setup-doctor",
+      "lane": "unit",
+      "command": "npx vitest run test/setup-doctor.test.ts",
+      "covers": [
+        "src/core/doctor.ts",
+        "test/setup-doctor.test.ts"
+      ],
+      "proves": "va doctor with --home or VA_HOME looks for skills, the TLC jar, Playwright browsers, and agent configs only in that home, never in the real one",
+      "failFirst": {
+        "commit": "2dc4c2c6f4d060a6c32e304ded2e3d6db7fbb7a2",
+        "at": "2026-12-01T13:05:30.591Z",
+        "break": "doctor looks for Claude Code skills in the real home"
+      }
     }
   ]
 }
