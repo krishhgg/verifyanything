@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { checkDeterminism, firstDivergence, judgeRuns, normalizeOutput } from "../../src/core/determinism.js";
 import { currentRun, readEntries } from "../../src/core/evidence.js";
+import { mdCode } from "../../src/core/report.js";
 import { cleanupTemp, makeRepo } from "../helpers.js";
 
 afterAll(cleanupTemp);
@@ -273,6 +274,18 @@ describe("va same records what it compared", () => {
     await expect(checkDeterminism(repo, { commands: [] })).rejects.toThrow("Pass at least one command.");
     await expect(checkDeterminism(repo, { commands: ["echo x"], times: 1 })).rejects.toThrow("Need at least two runs to compare. Raise times or pass a second command.");
     await expect(checkDeterminism(repo, { commands: ["echo a", "echo b"], times: 0 })).rejects.toThrow(/at least two runs/);
+  });
+
+  it("cuts the differing lines to the part around the first differing character", () => {
+    const a = "y".repeat(2_000_000) + "frame 1 hash ab12";
+    const b = "y".repeat(2_000_000) + "frame 1 hash cd34";
+    const d = firstDivergence([{ label: "run 1", lines: [a] }, { label: "run 2", lines: [b] }])!;
+    expect(d).toMatchObject({ line: 1, column: 2_000_014 });
+    expect(d.aText.length).toBeLessThan(200);
+    expect(d.aText).toMatch(/^\.\.\.y+frame 1 hash ab12$/);
+    expect(d.bText).toMatch(/^\.\.\.y+frame 1 hash cd34$/);
+    // Within the 80 characters the report shows, the two lines differ.
+    expect(mdCode(d.aText)).not.toBe(mdCode(d.bText));
   });
 
   it("explains each verdict in words", () => {

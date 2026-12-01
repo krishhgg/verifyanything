@@ -181,10 +181,28 @@ export function runCommand(command: string, opts: RunOptions): Promise<CommandRe
   });
 }
 
-export function tail(text: string, lines = 40): string {
-  const all = text.replace(/\s+$/, "").split("\n");
-  if (all.length <= lines) return all.join("\n");
-  return [`... (${all.length - lines} earlier lines)`, ...all.slice(-lines)].join("\n");
+// Agents read tails in tool results, so a long line (a JSON reporter, a minified bundle, a snapshot)
+// is cut, and the whole tail has a cap. The full output stays in the saved stdout and stderr files.
+const TAIL_LINE_CHARS = 400;
+const TAIL_LINE_KEEP = 300;
+const TAIL_CHARS = 4000;
+
+/** The last lines of a command's output, at most `maxChars` characters in all. */
+export function tail(text: string, lines = 40, maxChars = TAIL_CHARS): string {
+  const all = text
+    .replace(/\s+$/, "")
+    .split(/\r?\n/)
+    // A progress bar redraws its line after \r; keep what the terminal showed last.
+    .map((l) => l.slice(l.lastIndexOf("\r") + 1))
+    .map((l) => (l.length > TAIL_LINE_CHARS ? `${l.slice(0, TAIL_LINE_KEEP)} ... (${l.length - TAIL_LINE_KEEP} more characters)` : l));
+  let kept = all.slice(-lines);
+  let size = kept.reduce((n, l) => n + l.length + 1, 0);
+  while (kept.length > 1 && size > maxChars) {
+    size -= kept[0]!.length + 1;
+    kept = kept.slice(1);
+  }
+  const dropped = all.length - kept.length;
+  return dropped ? [`... (${dropped} earlier lines)`, ...kept].join("\n") : kept.join("\n");
 }
 
 /** Whether Windows starts this file by name: its extension is in PATHEXT. */

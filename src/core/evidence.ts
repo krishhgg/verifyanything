@@ -102,7 +102,8 @@ export interface DeterminismEntry extends EntryBase {
   runs: { label: string; command: string; digest: string; lines: number; result: OutputSummary }[];
   verdict: "deterministic" | "nondeterministic" | "inconclusive";
   reason: string;
-  divergence?: { a: string; b: string; line: number; aText: string; bText: string };
+  /** aText and bText are cut to the part around the first differing character when the lines are long; column names that character. */
+  divergence?: { a: string; b: string; line: number; aText: string; bText: string; column?: number };
   /** The exit code every run had to end with, when it was not 0. */
   expectExit?: number;
   /** Set when the outputs matched and every run ended with this same exit code, but not the expected one. */

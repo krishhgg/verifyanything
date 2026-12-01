@@ -59,6 +59,30 @@ describe("MCP server", () => {
   });
 });
 
+describe("MCP tool results", () => {
+  it("stay short when a command prints one huge line", async () => {
+    // A JSON reporter, a minified bundle, or a snapshot can print megabytes on one line.
+    const repo = makeRepo({
+      "big.js": 'process.stdout.write(JSON.stringify({ snapshot: "x".repeat(5e6) })); process.exitCode = 1;\n',
+      "replay.js": 'process.stdout.write("y".repeat(2e6) + Math.random());\n',
+    });
+    const client = new Client({ name: "test", version: "0" });
+    await client.connect(new StdioClientTransport({ command: process.execPath, args: [CLI, "mcp"], cwd: repo, stderr: "ignore" }));
+    const size = async (name: string, args: Record<string, unknown>): Promise<number> => {
+      const r = await client.callTool({ name, arguments: args });
+      return (r.content as { text: string }[])[0]!.text.length;
+    };
+    try {
+      expect(await size("run_check", { command: "node big.js" })).toBeLessThan(10_000);
+      expect(await size("check_determinism", { commands: ["node replay.js"], times: 2 })).toBeLessThan(10_000);
+      await client.callTool({ name: "register_check", arguments: { id: "big", lane: "unit", command: "node big.js" } });
+      expect(await size("run_affected_checks", {})).toBeLessThan(10_000);
+    } finally {
+      await client.close();
+    }
+  });
+});
+
 describe("CLI", () => {
   it("runs the main commands end to end", () => {
     const repo = makeRepo(LEAP_REPO);

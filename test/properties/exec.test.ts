@@ -364,6 +364,19 @@ describe("tail, which, and probe", () => {
     expect(tail(Array.from({ length: 45 }, (_, i) => `l${i}`).join("\n"))).toBe(["... (5 earlier lines)", ...Array.from({ length: 40 }, (_, i) => `l${i + 5}`)].join("\n"));
   });
 
+  it("tail stays short in characters: long lines are cut, a progress bar shows its last state, and the whole tail has a cap", () => {
+    // One JSON line of 5 MB, as jest --json and vitest --reporter=json print.
+    const json = tail(JSON.stringify({ results: "x".repeat(5_000_000) }));
+    expect(json.length).toBeLessThan(500);
+    expect(json).toMatch(/^\{"results":"x+ \.\.\. \(4999\d{3} more characters\)$/);
+    expect(tail("10%\r20%\r30%\ndone")).toBe("30%\ndone");
+    const long = Array.from({ length: 30 }, (_, i) => `${i} ${"y".repeat(390)}`);
+    const t = tail(long.join("\n"), 30);
+    expect(t.length).toBeLessThanOrEqual(4100);
+    expect(t.split("\n").at(-1)).toBe(long.at(-1));
+    expect(t.split("\n")[0]).toMatch(/^\.\.\. \(\d+ earlier lines\)$/);
+  });
+
   it.skipIf(!posix)("which finds a program on PATH and nothing for a missing one", () => {
     const sh = which("sh");
     expect(sh).toMatch(/\/sh$/);
