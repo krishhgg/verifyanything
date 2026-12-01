@@ -164,7 +164,14 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
       const files = c.brokenFiles.length ? ` (${c.brokenFiles.slice(0, 4).map((f) => mdCode(f)).join(", ")}${c.brokenFiles.length > 4 ? ", ..." : ""})` : "";
       switch (c.verdict) {
         case "can-fail":
-          out.push(`- ${who} passes on this code and fails when ${what}${files}.`);
+          if (c.crash) out.push(`- ${who} fails when ${what}${files}, **but only because the code stopped loading**: ${mdCode(c.crash)}.`);
+          else out.push(`- ${who} passes on this code and fails when ${what}${files}${c.times ? `, on all ${c.times} runs` : ""}.`);
+          break;
+        case "wrong-reason":
+          out.push(`- **${who} failed for another reason** when ${what}${files}: the output does not match ${mdCode(c.expect ?? "")}.`);
+          break;
+        case "flaky":
+          out.push(`- **${who} is flaky.** Unbroken it passed ${c.cleanPasses} of ${c.times} runs, broken ${c.brokenPasses} of ${c.times}.`);
           break;
         case "never-fails":
           out.push(`- **${who} did not fail** when ${what}${files}. It does not detect that break.`);

@@ -148,6 +148,7 @@ export function createServer(): McpServer {
         proves: z.string().optional().describe("one sentence: what a pass shows"),
         skill: z.string().optional().describe("path to a project-local skill that explains the check"),
         timeoutSeconds: z.number().int().positive().optional(),
+        expect: z.string().optional().describe("regular expression for the failure this check exists to report, e.g. 'AssertionError|expected .* to'; check_can_fail then requires it in the broken output. Empty string clears it."),
         syncCommit: z.string().optional().describe("HEAD or a commit where the check was confirmed to describe the covered code"),
       },
     },
@@ -253,7 +254,7 @@ export function createServer(): McpServer {
     {
       title: "Prove a check can fail",
       description:
-        "A check that has never failed proves nothing. Runs the check on the current code, applies a break, runs it again, and restores every touched file byte for byte. Give exactly one break: edits (find/replace in files), patch (unified diff), or againstRef (put product files back to a ref such as main while keeping test files, which shows a bug-fix test fails without the fix). Verdicts: can-fail, never-fails, baseline-fails, inverted. On can-fail with a checkId, the registry records it. The working tree is modified during the run, so do not edit files in parallel.",
+        "A check that has never failed proves nothing. Runs the check on the current code, applies a break, runs it again, and restores every touched file byte for byte. Give exactly one break: edits (find/replace in files), patch (unified diff), or againstRef (put product files back to a ref such as main while keeping test files, which shows a bug-fix test fails without the fix). Verdicts: can-fail, never-fails, baseline-fails, inverted, wrong-reason (the broken output does not match expect), flaky (runs disagree; set times to 3 or more for e2e checks). Without expect, a load or compile crash in the broken run is named in the explanation and in crash. On can-fail with a checkId, the registry records it. The working tree is modified during the run, so do not edit files in parallel.",
       inputSchema: {
         repo: repoArg,
         checkId: z.string().optional(),
@@ -265,6 +266,8 @@ export function createServer(): McpServer {
         againstRef: z.string().optional(),
         keep: z.array(z.string()).optional().describe("globs kept at current content with againstRef; defaults to test paths"),
         timeoutSeconds: z.number().int().positive().optional(),
+        expect: z.string().optional().describe("regular expression every broken run's output must match, so the check fails for the reason it claims; defaults to the check's expect"),
+        times: z.number().int().min(1).max(50).optional().describe("run each side this many times (default 1); use 3 or more for e2e checks"),
       },
       annotations: { destructiveHint: false },
     },
@@ -272,7 +275,8 @@ export function createServer(): McpServer {
       try {
         const { repo, ...input } = args;
         const res = await checkCanFail(repoOf(repo), input);
-        return json({ verdict: res.entry.verdict, explanation: res.explanation, brokenFiles: res.entry.brokenFiles, restored: res.entry.restored, clean: { passed: res.entry.clean.passed, exitCode: res.entry.clean.exitCode, tail: res.entry.clean.passed ? undefined : res.entry.clean.tail }, broken: res.entry.broken && { passed: res.entry.broken.passed, exitCode: res.entry.broken.exitCode, tail: res.entry.broken.tail } });
+        const e = res.entry;
+        return json({ verdict: e.verdict, explanation: res.explanation, brokenFiles: e.brokenFiles, restored: e.restored, crash: e.crash, times: e.times, cleanPasses: e.cleanPasses, brokenPasses: e.brokenPasses, clean: { passed: res.entry.clean.passed, exitCode: res.entry.clean.exitCode, tail: res.entry.clean.passed ? undefined : res.entry.clean.tail }, broken: res.entry.broken && { passed: res.entry.broken.passed, exitCode: res.entry.broken.exitCode, tail: res.entry.broken.tail } });
       } catch (e) {
         return fail(e);
       }

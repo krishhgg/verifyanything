@@ -10,6 +10,12 @@ export interface FailFirstRecord {
   commit?: string;
   at: string;
   break: string;
+  /** The regular expression the broken output matched. */
+  expect?: string;
+  /** The broken run crashed while loading or compiling, so the failure may not be the check's assertion. */
+  crash?: string;
+  /** Each side ran this many times and agreed every time. */
+  times?: number;
 }
 
 export interface CheckDef {
@@ -24,6 +30,8 @@ export interface CheckDef {
   /** Project-local skill that explains the check, if any. */
   skill?: string;
   timeoutSeconds?: number;
+  /** A regular expression the output must match when the check fails for the reason it exists. */
+  expect?: string;
   /** Last commit at which someone confirmed the check still describes the covered code. */
   syncCommit?: string;
   failFirst?: FailFirstRecord;
@@ -68,6 +76,8 @@ export interface CheckInput {
   proves?: string;
   skill?: string;
   timeoutSeconds?: number;
+  /** A regular expression for the failure the check exists to report. An empty string clears it. */
+  expect?: string;
   /** A commit, a ref such as HEAD, or undefined to leave unchanged. */
   syncCommit?: string;
 }
@@ -77,6 +87,7 @@ export function upsertCheck(repoInput: string, input: CheckInput): { check: Chec
   if (!ID_RE.test(input.id)) throw new Error(`Check id "${input.id}" must be lowercase letters, digits, dots, dashes, or underscores.`);
   if (!LANES.includes(input.lane)) throw new Error(`Unknown lane "${input.lane}". Use one of: ${LANES.join(", ")}.`);
   if (!input.command.trim()) throw new Error("A check needs a command.");
+  if (input.expect) checkRegExp(input.expect);
   let resolvedSync: string | undefined;
   if (input.syncCommit) {
     resolvedSync = isGitRepo(repo) ? resolveRef(repo, input.syncCommit) : undefined;
@@ -98,6 +109,7 @@ export function upsertCheck(repoInput: string, input: CheckInput): { check: Chec
       proves: input.proves ?? prev?.proves,
       skill: input.skill ?? prev?.skill,
       timeoutSeconds: input.timeoutSeconds ?? prev?.timeoutSeconds,
+      expect: input.expect === "" ? undefined : (input.expect ?? prev?.expect),
       syncCommit,
       // A new command has not been seen failing yet.
       failFirst: commandChanged ? undefined : prev?.failFirst,
@@ -108,6 +120,15 @@ export function upsertCheck(repoInput: string, input: CheckInput): { check: Chec
     saveRegistry(repo, reg);
     return { check, created: idx < 0 };
   });
+}
+
+/** Throws a plain error when `source` is not a valid regular expression. */
+export function checkRegExp(source: string): RegExp {
+  try {
+    return new RegExp(source, "m");
+  } catch (e) {
+    throw new Error(`expect is not a valid regular expression: ${(e as Error).message}`);
+  }
 }
 
 export function removeCheck(repoInput: string, id: string): boolean {

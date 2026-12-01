@@ -54,7 +54,7 @@ export interface CheckEntry extends EntryBase {
   result: OutputSummary;
 }
 
-export type CanFailVerdict = "can-fail" | "never-fails" | "baseline-fails" | "inverted" | "error";
+export type CanFailVerdict = "can-fail" | "never-fails" | "baseline-fails" | "inverted" | "wrong-reason" | "flaky" | "error";
 
 export interface CanFailEntry extends EntryBase {
   type: "can-fail";
@@ -64,9 +64,19 @@ export interface CanFailEntry extends EntryBase {
   verdict: CanFailVerdict;
   breakDescription: string;
   brokenFiles: string[];
+  /** The first unbroken run that failed, or the first one. */
   clean: OutputSummary;
+  /** The broken run that decided the verdict: the first that passed or missed `expect`, or the first one. */
   broken?: OutputSummary;
   restored: boolean;
+  /** The regular expression every broken run's output had to match. */
+  expect?: string;
+  /** A load or compile crash in the broken output, quoted. Set only when no `expect` was given. */
+  crash?: string;
+  /** How many times each side ran, when more than once. */
+  times?: number;
+  cleanPasses?: number;
+  brokenPasses?: number;
 }
 
 export interface DeterminismEntry extends EntryBase {

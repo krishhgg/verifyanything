@@ -3,11 +3,11 @@ import { appendFileSync, chmodSync, copyFileSync, existsSync, linkSync, lstatSyn
 import { hostname, tmpdir } from "node:os";
 import { basename, dirname, join, resolve, relative, isAbsolute } from "node:path";
 import { execFileSync } from "node:child_process";
-import { addEntry, currentRun, currentRunId, ensureVerifyDir, newEntryId, saveOutputs, VERIFY_DIR, type CanFailEntry, type CanFailVerdict } from "./evidence.js";
-import { runCommand } from "./exec.js";
+import { addEntry, currentRun, currentRunId, ensureVerifyDir, newEntryId, saveOutputs, VERIFY_DIR, type CanFailEntry, type CanFailVerdict, type OutputSummary } from "./evidence.js";
+import { runCommand, type CommandResult } from "./exec.js";
 import { fileAtRef, filesDifferentFromRef, headCommit, isGitRepo, resolveRef } from "./git.js";
 import { matchesAny } from "./glob.js";
-import { getCheck, recordFailFirst } from "./checks.js";
+import { checkRegExp, getCheck, recordFailFirst } from "./checks.js";
 
 export interface Edit {
   file: string;
@@ -31,6 +31,43 @@ export interface CanFailInput {
   /** Globs kept at their current content when using againstRef. Defaults to common test paths. */
   keep?: string[];
   timeoutSeconds?: number;
+  /** A regular expression every broken run's output must match, so the check fails for the reason it claims. Defaults to the check's own. */
+  expect?: string;
+  /** Run each side this many times. Every unbroken run must pass and every broken run must fail. Default 1. */
+  times?: number;
+}
+
+/**
+ * Lines that show the code never loaded or compiled, so the check failed before its assertions ran.
+ * Node and Python errors, TypeScript, esbuild (vitest), Rust, and Go.
+ */
+const CRASH_PATTERNS = [
+  /\b(?:SyntaxError|ReferenceError|ImportError|ModuleNotFoundError|IndentationError|TabError): .*/,
+  /\bCannot find module\b.*/,
+  /\bERR_MODULE_NOT_FOUND\b.*/,
+  /\berror TS\d+: .*/,
+  /\bTransform failed with \d+ errors?.*/,
+  /^error\[E\d+\]: .*/,
+  /^error: could not compile\b.*/,
+  /^\S+\.go:\d+:\d+: .*/,
+  /\[build failed\].*/,
+];
+
+/**
+ * The first line of the broken output that shows a load or compile crash and is not in the unbroken
+ * output too. A check whose passing output already prints such a line is not judged by it.
+ */
+export function loadCrash(cleanOutput: string, brokenOutput: string): string | undefined {
+  const seen = new Set(cleanOutput.split("\n").map((l) => l.trim()));
+  for (const raw of brokenOutput.split("\n")) {
+    const line = raw.trim();
+    if (!line || seen.has(line)) continue;
+    for (const re of CRASH_PATTERNS) {
+      const m = re.exec(line);
+      if (m) return line.length > 200 ? line.slice(0, 197) + "..." : line;
+    }
+  }
+  return undefined;
 }
 
 export const DEFAULT_KEEP = [
@@ -292,6 +329,58 @@ function restoreSnapshots(repo: string, id: string, snapshots: Snapshot[], phase
   return { ok: !conflicts.length && !errors.length, restored, conflicts, errors };
 }
 
+/** One run of the check: what the evidence keeps, and its whole output for matching. */
+interface Pass {
+  summary: OutputSummary;
+  output: string;
+}
+
+function outputOf(result: CommandResult): string {
+  return `${result.stdout}\n${result.stderr}`;
+}
+
+interface Judgement {
+  verdict: CanFailVerdict;
+  clean: OutputSummary;
+  broken: OutputSummary;
+  crash?: string;
+  cleanPasses: number;
+  brokenPasses: number;
+}
+
+/**
+ * Every unbroken run must pass and every broken run must fail, for the reason `expect` names when given.
+ * Runs that disagree make the check flaky. Without `expect`, a load or compile crash is named, not hidden.
+ */
+function judge(cleanRuns: Pass[], brokenRuns: Pass[], expect: string | undefined): Judgement {
+  const n = cleanRuns.length;
+  const cleanPasses = cleanRuns.filter((r) => r.summary.passed).length;
+  const brokenPasses = brokenRuns.filter((r) => r.summary.passed).length;
+  const pick = (runs: Pass[], odd: (r: Pass) => boolean): Pass => runs.find(odd) ?? runs[0]!;
+  const clean = pick(cleanRuns, (r) => !r.summary.passed);
+  let broken = pick(brokenRuns, (r) => r.summary.passed);
+  const result = (verdict: CanFailVerdict, crash?: string): Judgement => ({ verdict, clean: clean.summary, broken: broken.summary, crash, cleanPasses, brokenPasses });
+  if ([...cleanRuns, ...brokenRuns].some((r) => r.summary.spawnError)) return result("error");
+  if ((cleanPasses !== 0 && cleanPasses !== n) || (brokenPasses !== 0 && brokenPasses !== n)) return result("flaky");
+  if (cleanPasses === 0) return result(brokenPasses === 0 ? "baseline-fails" : "inverted");
+  if (brokenPasses === n) return result("never-fails");
+  if (expect) {
+    const re = checkRegExp(expect);
+    const missed = brokenRuns.find((r) => !re.test(r.output));
+    if (!missed) return result("can-fail");
+    broken = missed;
+    return result("wrong-reason", loadCrash(clean.output, missed.output));
+  }
+  for (const r of brokenRuns) {
+    const crash = loadCrash(clean.output, r.output);
+    if (crash) {
+      broken = r;
+      return result("can-fail", crash);
+    }
+  }
+  return result("can-fail");
+}
+
 export interface RecoveryResult {
   recovered: boolean;
   files: string[];
@@ -538,12 +627,18 @@ export async function checkCanFail(repoInput: string, input: CanFailInput): Prom
   if (modes.length !== 1) throw new Error("Describe exactly one break: edits, a patch, or againstRef.");
   let command = input.command;
   let timeoutSeconds = input.timeoutSeconds;
+  let expect = input.expect || undefined;
   if (input.checkId) {
     const check = getCheck(repo, input.checkId);
     command = check.command;
     timeoutSeconds ??= check.timeoutSeconds;
+    expect ??= check.expect;
   }
   if (!command) throw new Error("Pass a command or a registered check id.");
+  if (expect) checkRegExp(expect);
+  const times = input.times ?? 1;
+  if (!Number.isInteger(times) || times < 1 || times > 50) throw new Error("times must be a whole number from 1 to 50.");
+  input = { ...input, expect, times };
 
   ensureVerifyDir(repo);
   const run = currentRun(repo);
@@ -632,9 +727,14 @@ async function breakAndRun(
   });
   step("snapshot", trace, { files: writes.map((w) => w.path) });
 
-  // 1. Clean run.
-  const cleanResult = await runCommand(command, { cwd: repo, timeoutMs });
-  const clean = saveOutputs(run, `${name} (unbroken)`, cleanResult);
+  // 1. Clean runs.
+  const times = input.times ?? 1;
+  const pass = async (side: "unbroken" | "broken", i: number): Promise<Pass> => {
+    const result = await runCommand(command, { cwd: repo, timeoutMs });
+    return { summary: saveOutputs(run, times > 1 ? `${name} (${side} ${i + 1} of ${times})` : `${name} (${side})`, result), output: outputOf(result) };
+  };
+  const cleanRuns: Pass[] = [];
+  for (let i = 0; i < times; i++) cleanRuns.push(await pass("unbroken", i));
   step("clean-pass", trace);
 
   // 2. Break, run, restore. The lock records the snapshots before any file changes.
@@ -654,7 +754,7 @@ async function breakAndRun(
   };
   process.once("SIGINT", onSignal);
   process.once("SIGTERM", onSignal);
-  let broken;
+  const brokenRuns: Pass[] = [];
   let changedFirst: string | undefined;
   try {
     // Write the break only over the exact bytes the snapshot holds. A file that changed during the clean
@@ -670,8 +770,7 @@ async function breakAndRun(
       step("break-file", trace, { file: w.path });
     }
     if (!changedFirst) {
-      const brokenResult = await runCommand(command, { cwd: repo, timeoutMs });
-      broken = saveOutputs(run, `${name} (broken)`, brokenResult);
+      for (let i = 0; i < times; i++) brokenRuns.push(await pass("broken", i));
       step("broken-pass", trace);
     }
   } finally {
@@ -682,19 +781,13 @@ async function breakAndRun(
     process.removeListener("SIGINT", onSignal);
     process.removeListener("SIGTERM", onSignal);
   }
-  if (changedFirst || !broken) {
+  if (changedFirst || !brokenRuns.length) {
     // The file that stopped the break was never broken; only problems with other files are worth reporting.
     const others = restoreProblems.filter((p) => !p.startsWith(`${changedFirst} `));
     throw new Error(`${changedFirst} changed while the clean pass ran, so no break was left in place. Rerun can-fail once nothing else is editing it.${others.length ? ` ${others.join(" ")}` : ""}`);
   }
 
-  let verdict: CanFailVerdict;
-  if (clean.spawnError || broken.spawnError) verdict = "error";
-  else if (clean.passed && !broken.passed) verdict = "can-fail";
-  else if (clean.passed && broken.passed) verdict = "never-fails";
-  else if (!clean.passed && !broken.passed) verdict = "baseline-fails";
-  else verdict = "inverted";
-
+  const { verdict, clean, broken, crash, cleanPasses, brokenPasses } = judge(cleanRuns, brokenRuns, input.expect);
   const entry: CanFailEntry = {
     type: "can-fail",
     id,
@@ -708,19 +801,34 @@ async function breakAndRun(
     clean,
     broken,
     restored,
+    expect: input.expect,
+    crash,
+    ...(times > 1 ? { times, cleanPasses, brokenPasses } : {}),
   };
   addEntry(run, entry);
 
   if (verdict === "can-fail" && input.checkId) {
-    recordFailFirst(repo, input.checkId, { commit: isGitRepo(repo) ? headCommit(repo) : undefined, at: entry.at, break: entry.breakDescription });
+    recordFailFirst(repo, input.checkId, {
+      commit: isGitRepo(repo) ? headCommit(repo) : undefined,
+      at: entry.at,
+      break: entry.breakDescription,
+      ...(input.expect ? { expect: input.expect } : {}),
+      ...(crash ? { crash } : {}),
+      ...(times > 1 ? { times } : {}),
+    });
   }
 
+  const all = times > 1 ? ` It did so on all ${times} runs of each.` : "";
   const explanations: Record<CanFailVerdict, string> = {
-    "can-fail": `The check passes on the current code and fails when ${entry.breakDescription}. It can catch this break.`,
+    "can-fail": crash
+      ? `The check passes on the current code and fails when ${entry.breakDescription}, but the broken run crashed before the check could run: "${crash}". That shows only that the code stopped loading. Pick a break that keeps the code loading and changes its behavior, or pass expect with the failure the check should report.`
+      : `The check passes on the current code and fails when ${entry.breakDescription}. It can catch this break.${all}`,
     "never-fails": `The check passed even when ${entry.breakDescription}. It does not detect this break, so a pass proves nothing about it. Strengthen the check or pick a break it is meant to catch.`,
     "baseline-fails": "The check already fails on the current code, so the break proves nothing. Either the code has a bug (a finding) or the check is broken. Read the unbroken output first.",
     inverted: "The check fails on the current code and passes on the broken code. The check or the break is backwards.",
-    error: `The command could not start: ${clean.spawnError ?? broken.spawnError}.`,
+    "wrong-reason": `The check failed when ${entry.breakDescription}, but its output does not match /${input.expect}/, so it did not fail for the reason expected.${crash ? ` The broken run crashed instead: "${crash}".` : ""} Read broken.tail. Pick a break that keeps the code loading and changes its behavior, or correct expect.`,
+    flaky: `The check gave different results on the same code. Unbroken, it passed ${cleanPasses} of ${times} runs; broken, it passed ${brokenPasses} of ${times}. A flaky check proves nothing about a break. Make it deterministic first (va same can show where runs differ), then rerun can-fail.`,
+    error: `The command could not start: ${clean.spawnError ?? broken?.spawnError}.`,
   };
   let explanation = explanations[verdict];
   if (prior.problems.length) explanation += ` Before this run: ${prior.problems.join(" ")}`;

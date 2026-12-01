@@ -7,7 +7,9 @@
 - `can-fail-edit` plants a find-and-replace break with `--edit <file> --find <text> --replace <text> [--all]`.
 - `can-fail-patch` plants a unified diff with `--patch <file>`.
 - `can-fail-against` checks a bug fix: the check must fail on `--against <ref>` and pass on the current code.
-- `can-fail-verdicts` reports `can-fail`, `never-fails`, `baseline-fails`, `inverted`, or `error`, and exits 0 only for `can-fail`.
+- `can-fail-verdicts` reports `can-fail`, `never-fails`, `baseline-fails`, `inverted`, `wrong-reason`, `flaky`, or `error`, and exits 0 only for `can-fail`.
+- `can-fail-reason` checks why the broken run failed: `--expect <regex>` (or `va checks add --expect`) must match its output, and without it a load or compile crash is quoted in the explanation and stored as `crash` on the proof.
+- `can-fail-times` runs each side `--times <n>` times. Runs that disagree make the verdict `flaky`.
 - `can-fail-record` stores the fail-first record on the registered check.
 - `can-fail-restore` puts files back after a killed run (`va restore`, MCP `restore_interrupted_break`).
 
@@ -34,6 +36,8 @@ Preconditions:
 - **Against, nothing new.** A branch that changes only test files fails with `error Nothing to put back: every file that differs from main matches the keep globs, so the check would run against the same code.` and exits 1. A branch that also changes product code but whose new test already passes on `main` comes back `never-fails`, the honest answer for a test that guards nothing new.
 - **Killed mid-run.** Start a slow run in the background and record its PID: `(NO_COLOR=1 va can-fail --repo <root>/repo --edit src/calendar.js --find "year % 400 === 0" --replace "year % 400 === 1" --describe "the 400-year rule is broken" -- sh -c "sleep 3; npm test" > <root>/cf.out 2>&1 & echo $! > <root>/cf.pid; wait) &`. After about 4.5 seconds `<root>/repo/src/calendar.js` contains `400 === 1` and `<root>/repo/.verify/can-fail.lock` exists. `kill -9 $(cat <root>/cf.pid)`. The broken line and the lock stay. `va restore --repo <root>/repo` prints `Restored src/calendar.js.`, the hash matches the saved one, and the lock is gone. A second `va restore` prints `Nothing to restore.`
 - **Live lock.** While a can-fail run is still alive, `va restore --repo <root>/repo` prints `error Another can-fail run (pid <n>) is changing files in this repo. Wait for it to finish.`, exits 1, and changes nothing.
+- **Wrong reason.** In a scratch repo with `f.js` = `exports.double = (x) => x * 2;` and `t.js` asserting `double(2) === 4`, register `node t.js` as `double`. `va can-fail --check double --edit f.js --find "x * 2" --replace "x * 2 +"` prints `can fail double` and `the broken run crashed before the check could run: "SyntaxError: Unexpected token ';'"`, and `va checks --json` shows that line as `failFirst.crash`. Add `--expect AssertionError` and it prints `wrong-reason double` and exits 1.
+- **Flaky.** A check that fails on its second run only, with `--times 3`, prints `flaky`, `Unbroken, it passed 2 of 3 runs`, and exits 1.
 - **MCP.** `mcp-call.mjs call check_can_fail '{"checkId":"unit","description":"every year divisible by 4 is a leap year","edits":[{"file":"src/calendar.js","find":"if (year % 100 === 0) return false;","replace":""}]}' --repo <root>/repo` returns `"verdict": "can-fail"` and `"restored": true`.
 - **Proof.** Attach the transcripts and the before and after hashes with `--feature can-fail`.
 

@@ -63,7 +63,7 @@ Follow it end to end as the next agent would: Launch, Doctor, drive one mapped f
 
 If you proved it in a stand-in (a container instead of a fresh VM, a local stack instead of staging), list every setup step the stand-in did that the real target will not. Those stay unverified until a run on the real target.
 
-Register any scripted drive (a smoke spec, a replay, a harness script) with `register_check --lane e2e`, then `check_can_fail` it with a break a user would notice, such as a renamed button or a handler that no longer saves. Measure it for flakiness first (next section): `check_can_fail` runs each side once, so a flaky check can come back `can-fail` by luck.
+Register any scripted drive (a smoke spec, a replay, a harness script) with `register_check --lane e2e`, then `check_can_fail` it with a break a user would notice, such as a renamed button or a handler that no longer saves. Measure it for flakiness first (next section), then pass `times: 3` or more to `check_can_fail`. Every unbroken run must pass and every broken run must fail; a check that comes back `flaky` is not proven. Set `expect` to the failure a user would see (the assertion on the missing button or the unsaved row), so a break that crashes the app at startup comes back `wrong-reason` instead of passing as proof.
 
 ## Flaky checks
 
