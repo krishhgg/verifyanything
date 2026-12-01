@@ -213,7 +213,10 @@ describe("uninstall removes the skill folders setup created", () => {
     const before = snapshot(h);
     withSkill(h, ["cursor"]);
     // An older skill: setup replaces it and must still know it made ~/.cursor and ~/.cursor/skills.
-    writeFileSync(join(h, ".cursor", "skills", "verify-anything", "SKILL.md"), "old\n");
+    const installed = join(h, ".cursor", "skills", "verify-anything");
+    writeFileSync(join(installed, "SKILL.md"), "old\n");
+    const marker = JSON.parse(readFileSync(join(installed, ".verifyanything.json"), "utf8")) as Record<string, unknown>;
+    writeFileSync(join(installed, ".verifyanything.json"), JSON.stringify({ ...marker, version: "0.0.1", hash: undefined }));
     expect(withSkill(h, ["cursor"]).map((r) => r.message)).toEqual(["already up to date", "installed"]);
     uninstall(h, ["cursor"]);
     expect(snapshot(h)).toEqual(before);

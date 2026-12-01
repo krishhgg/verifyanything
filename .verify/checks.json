@@ -1156,6 +1156,23 @@
         "break": "a folder or script name with & or ; goes into a command",
         "expect": "not to match /evil/|Cannot find module|to deeply equal ArrayContaining"
       }
+    },
+    {
+      "id": "setup-skill-backup",
+      "lane": "unit",
+      "command": "npx vitest run test/setup-skill-backup.test.ts",
+      "covers": [
+        "src/setup/clients.ts",
+        "src/format.ts",
+        "test/setup-skill-backup.test.ts"
+      ],
+      "proves": "setup never deletes the person's work in a skill folder: it refuses a folder with their changes, or with --force moves it to a backup outside the skills folder, and uninstall puts a folder of their own back",
+      "failFirst": {
+        "commit": "f79d6831cf2a5416f593a13049ed7659d7d8773b",
+        "at": "2026-12-01T20:48:32.551Z",
+        "break": "setup is main's, which deletes the skill folder it replaces with no copy",
+        "expect": "ENOENT.*team-notes\\.md"
+      }
     }
   ]
 }

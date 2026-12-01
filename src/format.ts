@@ -199,7 +199,16 @@ export function formatDoctor(r: DoctorReport): string {
         : c.registration === "none"
           ? dim("not registered")
           : yellow(c.registration);
-    const skill = c.skill === "ours" ? (c.skillCurrent ? green("skill current") : yellow("skill outdated")) : c.skill === "none" ? dim("no skill") : yellow("skill dir not ours");
+    const skill =
+      c.skill === "ours"
+        ? c.skillCurrent
+          ? green("skill current")
+          : c.skillEdited
+            ? yellow("skill changed after setup")
+            : yellow("skill outdated")
+        : c.skill === "none"
+          ? dim("no skill")
+          : yellow("skill dir not ours");
     out.push(`  ${c.label.padEnd(12)} ${c.detected ? "detected" : dim("not detected")}, ${reg}, ${skill}`);
     if (c.commandMissing) out.push(dim(`        Rerun ${"npx verifyanything setup"} to register a command that works.`));
   }
