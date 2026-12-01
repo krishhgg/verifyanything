@@ -21,7 +21,7 @@ node .agents/skills/verify-verifyanything/scripts/fixture.mjs # prints the run r
 
 The fixture root holds three things:
 
-- `<root>/repo` is a git repo on `main` with `src/calendar.js` (`isLeapYear`) and a `node --test` suite that passes. Its `origin` looks like `https://github.com/example/leap.git`, but pushes land in `<root>/origin.git`.
+- `<root>/repo` is a git repo on `main` with `src/calendar.js` (`isLeapYear`) and a `node --test` suite that passes. Its `origin` is `git@github.com:example/leap.git`, and `core.sshCommand` points at `<root>/ssh`, a stand-in for ssh that sends every fetch and push to `<root>/origin.git`.
 - `<root>/origin.git` is the bare repo that stands in for GitHub.
 - `<root>/home` is a stand-in home that already has configs: `.claude.json` and `.cursor/mcp.json` with a server named `other`, and `.codex/config.toml` with `model = "gpt-5"` and `[mcp_servers.other]`.
 
@@ -87,7 +87,7 @@ Stable handles:
 
 ## Evidence
 
-Write each drive's transcript (the commands, their output, and exit codes) to `<root>/evidence/<feature>.txt`. Then record it in this checkout, so it survives Cleanup:
+Start each verification with `node dist/cli.js new-run` from the checkout root, so the report holds only this change's evidence. Write each drive's transcript (the commands, their output, and exit codes) to `<root>/evidence/<feature>.txt`. Then record it in this checkout, so it survives Cleanup:
 
 ```bash
 node dist/cli.js attach /tmp/va-verify-AbC123/evidence/can-fail.txt --label "can-fail restores calendar.js" --feature can-fail --proves "a real break fails the check and the file comes back byte for byte"
@@ -101,7 +101,7 @@ Run `attach`, `note`, and `report` from the checkout root without `--repo`. They
 - No mocks. The fake GitHub remote is a real bare repo, and `publish` really pushes to it.
 - `asciinema cat <root>/setup.cast` replays a recording as text. Attach the `.cast` file itself; `asciinema play` replays it.
 
-Finish with `node dist/cli.js report --not-verified "<each path you did not drive>"` from the checkout root and put its Markdown in the PR.
+Finish with `node dist/cli.js report --not-verified "<each path you did not drive>" --close` from the checkout root and put its Markdown in the PR. `--close` starts a fresh run, so the next change does not inherit this one's evidence.
 
 ## Cleanup
 
@@ -120,7 +120,7 @@ All five live in `scripts/`, are executable, and print what to do when they fail
 | Script | What it does |
 | --- | --- |
 | `doctor.mjs [--json]` | Read-only health check. Exit 0 when the checkout is ready to drive. |
-| `fixture.mjs [--json]` | Makes a new root with `repo/`, `origin.git/`, and `home/`. Prints the root, or `{"root","repo","origin","home"}` with `--json`. |
+| `fixture.mjs [--json]` | Makes a new root with `repo/`, `origin.git/`, the stand-in `ssh`, and `home/`. Prints the root, or `{"root","repo","origin","home"}` with `--json`. |
 | `mcp-call.mjs list\|call <tool> '<json>' [--repo DIR] [--bin PATH]` | Starts the MCP server on stdio and sends one request. `--bin` drives another build, such as a packed install's `bin/va`. Exit 1 when the tool returns an error. |
 | `cleanup.mjs <root>` | Stops the run's tmux server and removes the root. |
 | `skill-links.mjs [dir ...]` | Checks the Markdown in `skill/verify-anything` and this skill: every relative link and `#anchor` resolves, and the bundled skill's Tools table names only MCP tools the server registers. Registered as the `skill-links` check. Run it after you edit either skill. |
