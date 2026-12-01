@@ -1210,6 +1210,26 @@
         "break": "checks add splits --covers on every comma again, as main did",
         "expect": "src/\\*\\*/\\*\\.\\{ts"
       }
+    },
+    {
+      "id": "plan-write",
+      "lane": "unit",
+      "command": "npx vitest run test/plan-write.test.ts",
+      "covers": [
+        "src/core/plan.ts",
+        "src/core/evidence.ts",
+        "src/cli.ts",
+        "src/mcp/server.ts",
+        "test/plan-write.test.ts"
+      ],
+      "proves": "va plan --write and plan_verification write: true save no absolute path and never write outside the repo through a committed link",
+      "expect": "not to contain|is a symbolic link|export IMPORTANT|to be true",
+      "failFirst": {
+        "commit": "242be089794f4599be8e3fe0f55819462794a21d",
+        "at": "2026-12-01T20:04:08.745Z",
+        "break": "plan --write follows a committed .verify link out of the repo",
+        "expect": "not to contain|is a symbolic link|export IMPORTANT|to be true"
+      }
     }
   ]
 }

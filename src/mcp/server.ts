@@ -3,19 +3,17 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 import { resolve } from "node:path";
 import { surveyRepo } from "../core/survey.js";
-import { planVerification, planToMarkdown } from "../core/plan.js";
+import { planVerification, writePlan } from "../core/plan.js";
 import { affectedChecks, loadRegistry, runAndRecord, syncCheck, upsertCheck, verificationDrift, removeCheck } from "../core/checks.js";
 import { checkCanFail, recoverInterruptedBreak } from "../core/canFail.js";
 import { checkDeterminism } from "../core/determinism.js";
-import { recordArtifact, recordNote, startRun, ensureVerifyDir } from "../core/evidence.js";
+import { recordArtifact, recordNote, startRun } from "../core/evidence.js";
 import { buildReport } from "../core/report.js";
 import { planPublish, publishEvidence } from "../core/publish.js";
 import { runDoctor } from "../core/doctor.js";
 import { gitTopLevel } from "../core/git.js";
 import { packageVersion } from "../setup/clients.js";
 import { LANES, type Lane, type Survey } from "../core/types.js";
-import { writeFileSync } from "node:fs";
-import { join } from "node:path";
 
 const INSTRUCTIONS = `Verify Anything sets up and runs the checks that prove a change works in any repository, and collects the proof for the PR.
 
@@ -103,11 +101,7 @@ export function createServer(): McpServer {
       try {
         const root = repoOf(repo);
         const plan = planVerification(surveyRepo(root));
-        if (write) {
-          const dir = ensureVerifyDir(root);
-          writeFileSync(join(dir, "PLAN.md"), planToMarkdown(plan));
-          writeFileSync(join(dir, "plan.json"), JSON.stringify(plan, null, 2) + "\n");
-        }
+        if (write) writePlan(root, plan);
         return json(plan);
       } catch (e) {
         return fail(e);

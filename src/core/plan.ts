@@ -1,4 +1,7 @@
 import { appSlug } from "./survey.js";
+import { lstatSync } from "node:fs";
+import { join } from "node:path";
+import { VERIFY_DIR, ensureVerifyDir, writeFileAtomic } from "./evidence.js";
 import type { Evidence, Lane, Survey, SurfaceKind } from "./types.js";
 
 export interface ToolChoice {
@@ -535,6 +538,30 @@ export function planVerification(survey: Survey): VerificationPlan {
     rulesSection: rulesLines.join("\n"),
     unknowns,
   };
+}
+
+/**
+ * Saves .verify/PLAN.md and .verify/plan.json, which the repo commits, and returns the PLAN.md path. plan.json leaves
+ * out the absolute repo path, which differs on every machine and names the user's home folder. A committed link
+ * cannot send these writes outside the repo: a link at PLAN.md or plan.json is replaced by a rename, and a link at
+ * .verify, .verify/runs, or .verify/.gitignore stops the write.
+ */
+export function writePlan(repo: string, plan: VerificationPlan): string {
+  for (const rel of [VERIFY_DIR, `${VERIFY_DIR}/runs`, `${VERIFY_DIR}/.gitignore`]) {
+    let link = false;
+    try {
+      link = lstatSync(join(repo, rel)).isSymbolicLink();
+    } catch {
+      // Missing: ensureVerifyDir creates it.
+    }
+    if (link) throw new Error(`${rel} is a symbolic link, so writing the plan could change files outside the repo. Replace it with a real folder or file, or plan without writing.`);
+  }
+  const dir = ensureVerifyDir(repo);
+  const { repo: _repo, ...saved } = plan;
+  const planMd = join(dir, "PLAN.md");
+  writeFileAtomic(repo, planMd, planToMarkdown(plan));
+  writeFileAtomic(repo, join(dir, "plan.json"), JSON.stringify(saved, null, 2) + "\n");
+  return planMd;
 }
 
 export function planToMarkdown(plan: VerificationPlan): string {
