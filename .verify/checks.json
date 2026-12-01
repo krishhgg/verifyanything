@@ -1362,6 +1362,28 @@
         "break": "numeric flags are passed through unchecked, as main did",
         "expect": "Unexpected argument|must be a whole number|expected 0 to be 2|expected 1 to be 2"
       }
+    },
+    {
+      "id": "drift-squash-content",
+      "lane": "unit",
+      "command": "npx vitest run test/drift-squash.test.ts test/mcp-maintain-prompt.test.ts",
+      "covers": [
+        "src/core/checks.ts",
+        "src/core/git.ts",
+        "src/mcp/server.ts",
+        "test/drift-squash.test.ts",
+        "test/mcp-maintain-prompt.test.ts"
+      ],
+      "proves": "a check synced on a PR branch is in sync after a squash merge when its covered files are unchanged, needs review when they changed, and maintain_verification says what to do for every drift status",
+      "expect": "to match object \\{ status: 'in-sync'|expected 'unknown' to be 'in-sync'|to contain 'unknown:'",
+      "syncCommit": "6b78a536c849477a226aa6e53f5e54b59ee7cfc7",
+      "syncContent": "sha256:c93750940491e19e2a539992804849043a6bcd592bd867009117fe221fedfc67",
+      "failFirst": {
+        "commit": "a881e284a2d1fc3f4025d91217bb48cf2946112c",
+        "at": "2026-12-01T22:16:05.023Z",
+        "break": "drift ignores the content hash after a squash merge, as main did",
+        "expect": "to match object \\{ status: 'in-sync'|expected 'unknown' to be 'in-sync'|to contain 'unknown:'"
+      }
     }
   ]
 }

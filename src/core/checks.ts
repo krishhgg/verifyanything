@@ -1,9 +1,10 @@
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, posix, resolve, sep } from "node:path";
 import { addEntryToCurrentRun, ensureVerifyDir, VERIFY_DIR, currentRun, newEntryId, saveOutputs, withStateLock, writeFileAtomic, type CheckEntry } from "./evidence.js";
 import { runCommand } from "./exec.js";
-import { changedFilesBetween, changedFilesSince, commitSubjects, dirtyFiles, hasRemote, headCommit, isAncestor, isGitRepo, listGitFiles, resolveRef } from "./git.js";
+import { changedFilesBetween, changedFilesSince, commitSubjects, dirtyFiles, hasRemote, headCommit, isAncestor, isGitRepo, listGitFiles, resolveRef, treeBlobs } from "./git.js";
 import { bracesClosed, expandBraces, forwardSlashes, matchesAny } from "./glob.js";
 import { assertNoBreakOnDisk } from "./canFail.js";
 import { LANES, type Lane } from "./types.js";
@@ -40,6 +41,11 @@ export interface CheckDef {
   reproduces?: string;
   /** Last commit at which someone confirmed the check still describes the covered code. */
   syncCommit?: string;
+  /**
+   * A hash of the covered files' content at the sync commit. A squash merge leaves the sync commit out of
+   * HEAD's history; drift then compares this with the covered content at HEAD.
+   */
+  syncContent?: string;
   failFirst?: FailFirstRecord;
 }
 
@@ -208,6 +214,12 @@ export function upsertCheck(repoInput: string, input: CheckInput): { check: Chec
     const idx = reg.checks.findIndex((c) => c.id === input.id);
     const prev = idx >= 0 ? reg.checks[idx] : undefined;
     const syncCommit = resolvedSync ?? prev?.syncCommit;
+    const covers = input.covers?.map(forwardSlashes) ?? prev?.covers ?? [];
+    // Recorded with each sync, and again when the covers change, since it hashes the files they name.
+    // Repeating the same covers keeps it: the sync commit may be gone, with nothing left to hash again.
+    const sameCovers = input.covers === undefined || JSON.stringify(covers) === JSON.stringify(prev?.covers ?? []);
+    const sameSync = !resolvedSync && sameCovers;
+    const syncContent = sameSync ? prev?.syncContent : syncCommit ? coveredContent(repo, syncCommit, covers) : undefined;
     const reproduces = input.reproduces === "" ? undefined : (input.reproduces ?? prev?.reproduces);
     // A new command, or a switch between a repro check and a regular one, has not been proven yet.
     const unproven = prev && (prev.command !== input.command || prev.reproduces !== reproduces);
@@ -217,13 +229,14 @@ export function upsertCheck(repoInput: string, input: CheckInput): { check: Chec
       command: input.command,
       description: input.description ?? prev?.description,
       // Stored with `/`, so a cover typed on Windows as src\** reads the same on every OS.
-      covers: input.covers?.map(forwardSlashes) ?? prev?.covers ?? [],
+      covers,
       proves: input.proves ?? prev?.proves,
       skill: input.skill ?? prev?.skill,
       timeoutSeconds: input.timeoutSeconds ?? prev?.timeoutSeconds,
       expect: input.expect === "" ? undefined : (input.expect ?? prev?.expect),
       reproduces,
       syncCommit,
+      syncContent,
       failFirst: unproven ? undefined : prev?.failFirst,
     };
     for (const k of Object.keys(check) as (keyof CheckDef)[]) if (check[k] === undefined) delete check[k];
@@ -428,42 +441,76 @@ export function verificationDrift(repoInput: string): DriftReport {
   // or *.json that counted it would never reach in sync.
   const dirty = git ? dirtyFiles(repo).filter((f) => !isVerifyState(f)) : [];
   const unmatched = unmatchedCoversIn(repo);
+  // Read once, for the checks whose sync commit a squash merge left behind.
+  let headTree: { path: string; mode: string; id: string }[] | undefined;
   const checks: DriftItem[] = reg.checks.map((check) => {
     const failFirst = check.failFirst ? "seen" : "never";
     const base = { id: check.id, lane: check.lane, syncCommit: check.syncCommit, failFirst } as const;
-    if (!git) return { ...base, status: "unknown", reason: "not a git repository", changedFiles: [], commits: [] };
-    if (!check.syncCommit) return { ...base, status: "unknown", reason: "no sync commit recorded; confirm the check describes the code, then set one with `va checks sync`", changedFiles: [], commits: [] };
-    // A squash merge or rebase copies a PR branch's commits, so a sync commit recorded on the branch is
-    // left out of HEAD's history, and dropped from the clone once the branch is deleted. Diffing against it
-    // would compare unrelated trees, so drift is unknown until the check is rerun and synced again.
-    const resync = `Rerun the check, then record a new sync commit with \`va checks sync ${check.id}\`.`;
-    const left = "A squash merge or rebase leaves behind the commit the check was synced on";
-    const short = check.syncCommit.slice(0, 12);
-    if (!resolveRef(repo, check.syncCommit)) return { ...base, status: "unknown", reason: `sync commit ${short} is not in this clone. ${left}, and a shallow clone may not have it. ${resync}`, changedFiles: [], commits: [] };
-    if (!isAncestor(repo, check.syncCommit, "HEAD")) return { ...base, status: "unknown", reason: `sync commit ${short} is not in the history of HEAD. ${left}. ${resync}`, changedFiles: [], commits: [] };
-    if (check.covers.length === 0) return { ...base, status: "unknown", reason: "the check lists no covered files, so drift cannot be computed", changedFiles: [], commits: [] };
-    const between = changedFilesBetween(repo, check.syncCommit, "HEAD");
-    if (!between) return { ...base, status: "unknown", reason: `git could not diff ${check.syncCommit.slice(0, 12)} against HEAD`, changedFiles: [], commits: [] };
-    const committed = between.filter((f) => !isVerifyState(f) && matchesAny(f, check.covers));
-    const uncommitted = dirty.filter((f) => matchesAny(f, check.covers));
-    const changedFiles = [...new Set([...committed, ...uncommitted])].sort();
-    if (changedFiles.length === 0) {
+    // Nothing covered changed. That only means in sync when the covers name files that could change.
+    const quiet = (reason: string): DriftItem => {
       const dead = unmatched(check.covers);
       if (dead.length === check.covers.length) {
         return {
           ...base,
           status: "unknown",
           reason: `No cover matches a file in the repo (${dead.join(", ")}), so drift cannot see the code change. Fix the covers with \`va checks add ${check.id} --covers <glob>\` and the check's other flags, then rerun and sync it.`,
-          changedFiles,
+          changedFiles: [],
           commits: [],
           unmatchedCovers: dead,
         };
       }
-      const reason = "no covered file changed since the sync commit";
-      if (!dead.length) return { ...base, status: "in-sync", reason, changedFiles, commits: [] };
+      if (!dead.length) return { ...base, status: "in-sync", reason, changedFiles: [], commits: [] };
       const note = dead.map((c) => ` Cover "${c}" matches no file in the repo.`).join("");
-      return { ...base, status: "in-sync", reason: `${reason}.${note}`, changedFiles, commits: [], unmatchedCovers: dead };
+      return { ...base, status: "in-sync", reason: `${reason}.${note}`, changedFiles: [], commits: [], unmatchedCovers: dead };
+    };
+    if (!git) return { ...base, status: "unknown", reason: "not a git repository", changedFiles: [], commits: [] };
+    if (!check.syncCommit) return { ...base, status: "unknown", reason: "no sync commit recorded; confirm the check describes the code, then set one with `va checks sync`", changedFiles: [], commits: [] };
+    // A squash merge or rebase copies a PR branch's commits, so a sync commit recorded on the branch is
+    // left out of HEAD's history, and dropped from the clone once the branch is deleted. The commits since
+    // it mean nothing then, so drift compares the covered files' content with the hash taken at the sync.
+    // A check synced before that hash existed has nothing to compare, so its drift is unknown.
+    const short = check.syncCommit.slice(0, 12);
+    const present = Boolean(resolveRef(repo, check.syncCommit));
+    if (!present || !isAncestor(repo, check.syncCommit, "HEAD")) {
+      const where = present ? "is not in the history of HEAD" : "is not in this clone";
+      if (check.syncContent && check.covers.length) {
+        const covered = (f: string): boolean => !isVerifyState(f) && matchesAny(f, check.covers);
+        const uncommitted = dirty.filter(covered);
+        const lost = `sync commit ${short} ${where}, as after a squash merge or rebase`;
+        headTree ??= treeBlobs(repo, "HEAD") ?? [];
+        if (coveredContent(repo, "HEAD", check.covers, headTree) === check.syncContent) {
+          if (uncommitted.length) {
+            return {
+              ...base,
+              status: "uncommitted",
+              reason: `${uncommitted.length} covered file(s) have uncommitted changes. After committing, rerun the check and move its sync commit with \`va checks sync ${check.id}\`.`,
+              changedFiles: uncommitted.sort().slice(0, 30),
+              commits: [],
+            };
+          }
+          return quiet(`${lost}, and the covered files have the same content as at that sync`);
+        }
+        const committed = present ? (changedFilesBetween(repo, check.syncCommit, "HEAD") ?? []).filter(covered) : [];
+        return {
+          ...base,
+          status: "needs-review",
+          reason: `${lost}, and the covered files changed since that sync. Decide whether each change leaves the check describing the code, then rerun and re-sync.`,
+          changedFiles: [...new Set([...committed, ...uncommitted])].sort().slice(0, 30),
+          commits: [],
+        };
+      }
+      const resync = `Rerun the check, then record a new sync commit with \`va checks sync ${check.id}\`.`;
+      const left = "A squash merge or rebase leaves behind the commit the check was synced on";
+      const shallow = present ? "" : ", and a shallow clone may not have it";
+      return { ...base, status: "unknown", reason: `sync commit ${short} ${where}. ${left}${shallow}. ${resync}`, changedFiles: [], commits: [] };
     }
+    if (check.covers.length === 0) return { ...base, status: "unknown", reason: "the check lists no covered files, so drift cannot be computed", changedFiles: [], commits: [] };
+    const between = changedFilesBetween(repo, check.syncCommit, "HEAD");
+    if (!between) return { ...base, status: "unknown", reason: `git could not diff ${check.syncCommit.slice(0, 12)} against HEAD`, changedFiles: [], commits: [] };
+    const committed = between.filter((f) => !isVerifyState(f) && matchesAny(f, check.covers));
+    const uncommitted = dirty.filter((f) => matchesAny(f, check.covers));
+    const changedFiles = [...new Set([...committed, ...uncommitted])].sort();
+    if (changedFiles.length === 0) return quiet("no covered file changed since the sync commit");
     if (committed.length === 0) {
       return {
         ...base,
@@ -560,6 +607,22 @@ function unmatchedCoversIn(repo: string): (covers: string[]) => string[] {
   };
 }
 
+/**
+ * A sha256 over the sorted path, mode, and blob id of every file the covers match at a commit, leaving out
+ * .verify/. It names the covered content, so it survives a squash merge that drops the commit itself. The
+ * mode counts, so a script that loses its executable bit is a change, as it is in a commit diff.
+ * Undefined for a check with no covers, or when git cannot read the commit.
+ */
+export function coveredContent(repo: string, ref: string, covers: string[], tree?: { path: string; mode: string; id: string }[]): string | undefined {
+  if (!covers.length) return undefined;
+  const blobs = tree ?? treeBlobs(repo, ref);
+  if (!blobs) return undefined;
+  const hash = createHash("sha256");
+  const covered = blobs.filter((b) => !isVerifyState(b.path) && matchesAny(b.path, covers)).sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+  for (const b of covered) hash.update(`${b.path}\0${b.mode} ${b.id}\n`);
+  return `sha256:${hash.digest("hex")}`;
+}
+
 export function syncCheck(repoInput: string, id: string, ref = "HEAD"): CheckDef {
   const repo = resolve(repoInput);
   const sha = resolveRef(repo, ref);
@@ -569,6 +632,9 @@ export function syncCheck(repoInput: string, id: string, ref = "HEAD"): CheckDef
     if (!check) throw new Error(`No check "${id}".`);
     if (!sha) throw new Error(`Could not resolve "${ref}".`);
     check.syncCommit = sha;
+    const content = coveredContent(repo, sha, check.covers);
+    if (content) check.syncContent = content;
+    else delete check.syncContent;
     saveRegistry(repo, reg);
     return check;
   });

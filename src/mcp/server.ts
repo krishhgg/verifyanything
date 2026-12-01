@@ -554,7 +554,12 @@ export function createServer(): McpServer {
             type: "text",
             text: [
               "Bring this repo's verification back in line with the code using Verify Anything.",
-              "1. Call verification_drift. For each needs-review check, read every change to its covered files since the sync commit and decide: no effect, the check no longer describes the code, the promise changed on purpose (cite the evidence), or the promise may be broken.",
+              "1. Call verification_drift. Go through every check by its status:",
+              "- needs-review: read every change to its covered files since the sync and decide: no effect, the check no longer describes the code, the promise changed on purpose (cite the evidence), or the promise may be broken.",
+              "- uncommitted: covered files have uncommitted changes. Review them as for needs-review. Sync only after they are committed.",
+              "- unknown: read the reason. No sync commit, or a sync commit left behind by a squash merge or rebase: read the covered code as it is now, rerun the check, and treat it as needs-review. Covers that match no file: fix the covers with register_check first. Not a git repository: drift cannot be checked; say so.",
+              "- in-sync: nothing changed under it. Rerun it before you cite it as proof.",
+              "- failFirst never: the check has never been seen failing. Prove it with check_can_fail before you count it.",
               "2. Update the check from the code, not from the result. Rerun it. A pass must be re-proven with check_can_fail; a failure must be replayed against the real code to tell drift from a bug.",
               "3. Fix feature map problems it lists, and drive every mapped feature once live.",
               "4. sync_check only checks you reran and confirmed. Report per check: in sync, updated, bug, or blocked. Keep verification edits separate from product fixes.",
