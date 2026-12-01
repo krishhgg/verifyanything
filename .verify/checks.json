@@ -1190,6 +1190,26 @@
         "break": "a command that crashed before printing is blamed for printing nothing",
         "expect": "Every run exited with code 1 before printing anything"
       }
+    },
+    {
+      "id": "covers-split",
+      "lane": "unit",
+      "command": "npx vitest run test/covers-split.test.ts",
+      "covers": [
+        "src/core/glob.ts",
+        "src/core/checks.ts",
+        "src/cli.ts",
+        "test/covers-split.test.ts"
+      ],
+      "proves": "a brace glob in --covers stays one glob that va affected and va drift select, and checks add refuses covers that can never match a repo path and warns about covers that match no file",
+      "expect": "src/\\*\\*/\\*\\.\\{ts",
+      "syncCommit": "bc987600707ed8cbb332dffea6fef372db846d79",
+      "failFirst": {
+        "commit": "bc987600707ed8cbb332dffea6fef372db846d79",
+        "at": "2026-12-01T21:12:40.122Z",
+        "break": "checks add splits --covers on every comma again, as main did",
+        "expect": "src/\\*\\*/\\*\\.\\{ts"
+      }
     }
   ]
 }
