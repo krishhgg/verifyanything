@@ -142,7 +142,7 @@ Setup configures Claude Code, Codex, and Cursor. Any agent that supports local M
 { "mcpServers": { "verifyanything": { "command": "npx", "args": ["-y", "verifyanything@latest", "mcp"] } } }
 ```
 
-For agents that read skills but not MCP, run `npx verifyanything setup --yes` with no `--client`. It installs only the skill, to `~/.agents/skills`, and the agent uses the `va` CLI.
+For agents that read skills but not MCP, run `npx verifyanything setup --yes` with no `--client`. It installs only the skill, to `~/.agents/skills`, and the agent uses the `va` CLI. `npx verifyanything uninstall` with no `--client` removes it. An uninstall that names an agent leaves it for the others.
 
 </details>
 

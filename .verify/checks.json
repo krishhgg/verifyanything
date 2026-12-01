@@ -53,10 +53,10 @@
       ],
       "proves": "interactive setup and uninstall in a real terminal show the plan, write each agent's config in a stand-in home, keep every byte of other config, and change nothing on no or Ctrl-C",
       "failFirst": {
-        "commit": "5d5c62d0d67cf6ef65e5c4085d9677b724acec95",
-        "at": "2026-12-01T20:21:28.810Z",
-        "break": "setup is main's: --dry-run and --no-skill are ignored in a terminal, and no detected agent starts selected",
-        "expect": "Dry run: nothing was written|No agent got the MCP server|◼ Codex"
+        "commit": "353728ccbbf84d609f48538ed1d08751b669c5ad",
+        "at": "2026-12-01T20:36:50.479Z",
+        "break": "uninstall is main's, which removes the ~/.agents skill whatever --client names",
+        "expect": "Other agents|expected false to be true"
       },
       "syncCommit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a"
     },
@@ -502,9 +502,10 @@
       ],
       "proves": "uninstall gives back the home setup found: each config byte for byte, backups deleted only after the restore is read back, files and empty folders setup created removed, folders the person had kept, leftovers of a killed run cleaned, and a killed skill copy never mistaken for the person's",
       "failFirst": {
-        "commit": "11a36017cb4e509f6e737de6620def4fd29469e8",
-        "at": "2026-12-01T15:55:27.207Z",
-        "break": "setup and uninstall treat any staging folder as their own again"
+        "commit": "353728ccbbf84d609f48538ed1d08751b669c5ad",
+        "at": "2026-12-01T20:36:24.004Z",
+        "break": "uninstall is main's, which removes the ~/.agents skill whatever --client names",
+        "expect": "agents remove-skill"
       }
     },
     {

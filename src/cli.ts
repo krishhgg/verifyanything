@@ -23,6 +23,7 @@ import {
   packageVersion,
   planSetup,
   planUninstall,
+  sharedSkillInstalled,
   type ActionResult,
   type ClientId,
   type ClientStatus,
@@ -177,22 +178,28 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
     const p = await import("@clack/prompts");
     p.intro(uninstall ? "Verify Anything: remove" : "Verify Anything setup");
     if (homeNote) p.log.info(homeNote);
-    const selected = await p.multiselect({
+    // Uninstall also offers the skill setup put in ~/.agents/skills for other agents, when it is there.
+    const shared = uninstall && sharedSkillInstalled(ctx);
+    const selected = await p.multiselect<ClientId | "agents">({
       message: uninstall ? "Remove Verify Anything from which agents?" : "Which agents should get Verify Anything?",
-      options: statuses.map((s) => ({
-        value: s.id,
-        label: s.label,
-        hint: [s.detected ? "detected" : "not detected", s.registration === "ours" ? "already registered" : ""].filter(Boolean).join(", "),
-      })),
+      options: [
+        ...statuses.map((s) => ({
+          value: s.id as ClientId | "agents",
+          label: s.label,
+          hint: [s.detected ? "detected" : "not detected", s.registration === "ours" ? "already registered" : ""].filter(Boolean).join(", "),
+        })),
+        ...(shared ? [{ value: "agents" as const, label: "Other agents (~/.agents/skills)", hint: "skill installed" }] : []),
+      ],
       // Setup starts with every agent found on this machine selected, so Enter connects them.
-      initialValues: statuses.filter((s) => s.registration === "ours" || (!uninstall && s.detected)).map((s) => s.id),
+      initialValues: [...statuses.filter((s) => s.registration === "ours" || (!uninstall && s.detected)).map((s) => s.id), ...(shared ? ["agents" as const] : [])],
       required: false,
     });
     if (p.isCancel(selected)) {
       p.cancel("No changes made.");
       return;
     }
-    clients = new Set(selected as ClientId[]);
+    const removeShared = selected.includes("agents");
+    clients = new Set(selected.filter((c): c is ClientId => c !== "agents"));
     if (!uninstall && !skillChosen) {
       const skillAnswer = await p.confirm({ message: "Also install the verify-anything skill (the method your agent follows)?", initialValue: true });
       if (p.isCancel(skillAnswer)) {
@@ -201,7 +208,7 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
       }
       withSkill = skillAnswer;
     }
-    const actions = uninstall ? planUninstall(ctx, [...clients]) : planSetup(ctx, { clients: [...clients], skill: withSkill, force: values.force });
+    const actions = uninstall ? planUninstall(ctx, [...clients], { agents: removeShared }) : planSetup(ctx, { clients: [...clients], skill: withSkill, force: values.force });
     if (!actions.length) {
       p.outro("Nothing to change.");
       return;
@@ -244,7 +251,10 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
 
   if (clients.size === 0 && !uninstall && !withSkill) die("Nothing selected. Pass --client <id> or --all-detected.");
   const actions = uninstall
-    ? planUninstall(ctx, clients.size ? [...clients] : CLIENT_IDS)
+    ? // Naming no agent removes everything setup added, the skill in ~/.agents/skills too.
+      values.client || values["all-detected"]
+      ? planUninstall(ctx, [...clients])
+      : planUninstall(ctx, CLIENT_IDS, { agents: true })
     : planSetup(ctx, { clients: [...clients], skill: withSkill, force: values.force });
   const nothing = uninstall ? "Nothing to remove." : "Nothing to change.";
   if (values["dry-run"] || !values.yes) {

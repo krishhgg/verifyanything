@@ -41,9 +41,10 @@ const setup = (h: string, clients: ClientId[], launcher: "local" | "npx" = "loca
   const ctx = makeContext({ home: h, launcher });
   return applyActions(ctx, planSetup(ctx, { clients, skill: false }));
 };
-const uninstall = (h: string, clients: ClientId[] = ["claude-code", "codex", "cursor"]) => {
+/** As `va uninstall` runs it: every agent and the ~/.agents skill when no client is named, only the named ones otherwise. */
+const uninstall = (h: string, clients?: ClientId[]) => {
   const ctx = makeContext({ home: h, launcher: "local" });
-  return applyActions(ctx, planUninstall(ctx, clients));
+  return applyActions(ctx, planUninstall(ctx, clients ?? ["claude-code", "codex", "cursor"], { agents: clients === undefined }));
 };
 
 describe("uninstall gives back the home setup found", () => {
@@ -173,6 +174,20 @@ describe("uninstall removes the skill folders setup created", () => {
     expect(existsSync(join(h, ".agents", "skills", "verify-anything", "SKILL.md"))).toBe(true);
     expect(uninstall(h).every((r) => r.ok)).toBe(true);
     expect(snapshot(h)).toEqual(before);
+  });
+
+  it("leaves the ~/.agents skill, which other agents use, when uninstall names one agent", () => {
+    const h = home({}, [".cursor"]);
+    withSkill(h, []);
+    withSkill(h, ["cursor"]);
+    const shared = join(h, ".agents", "skills", "verify-anything", "SKILL.md");
+    const results = uninstall(h, ["cursor"]);
+    expect(results.map((r) => `${r.action.client} ${r.action.kind}`)).toEqual(["cursor remove-mcp", "cursor remove-skill"]);
+    expect(existsSync(shared)).toBe(true);
+    expect(existsSync(join(h, ".cursor", "skills", "verify-anything"))).toBe(false);
+    // With no agent named, uninstall takes out everything setup added, the shared skill too.
+    expect(uninstall(h).every((r) => r.ok)).toBe(true);
+    expect(existsSync(shared)).toBe(false);
   });
 
   it("keeps a skills folder that was there before, and anything else in it", () => {
