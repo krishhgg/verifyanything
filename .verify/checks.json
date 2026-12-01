@@ -1625,6 +1625,25 @@
         "break": "setup is main's, which writes bare npx on Windows",
         "expect": "command: 'cmd'|to be 'cmd'|cmd /c npx"
       }
+    },
+    {
+      "id": "drift-feature-maps",
+      "lane": "unit",
+      "command": "npx vitest run test/drift-feature-maps.test.ts",
+      "covers": [
+        "src/core/checks.ts",
+        "test/drift-feature-maps.test.ts"
+      ],
+      "proves": "va drift reads every Markdown link form in a feature map, reports an empty skill name and a dangling skill symlink, and holds formal skills only to their frontmatter",
+      "expect": "is not listed in features/README.md|has no frontmatter with a name|links to \\.\\./\\.\\./|has no (Launch|Doctor|Drive|Evidence|Cleanup) section|expected \\[\\] to deeply equal|expected \\[ .* \\] to deeply equal \\[\\]",
+      "syncCommit": "48f8eac4d0d0a6f5297623e193251c59029678dd",
+      "syncContent": "sha256:71f3158f1defd58c157f90f1f03f5622dff289ce2c5ce3d142ccddf8c2578cfc",
+      "failFirst": {
+        "commit": "48f8eac4d0d0a6f5297623e193251c59029678dd",
+        "at": "2026-12-01T23:03:30.699Z",
+        "break": "feature maps ignore reference-style links again, as main did",
+        "expect": "is not listed in features/README.md|has no frontmatter with a name|links to \\.\\./\\.\\./|has no (Launch|Doctor|Drive|Evidence|Cleanup) section|expected \\[\\] to deeply equal|expected \\[ .* \\] to deeply equal \\[\\]"
+      }
     }
   ]
 }
