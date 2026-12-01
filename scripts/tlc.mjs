@@ -19,6 +19,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 
 const JAR_URL = "https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar";
 const JAR_SHA256 = "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88";
@@ -59,13 +60,17 @@ function configs(dir) {
 }
 
 function expectation(cfg) {
-  const m = readFileSync(cfg, "utf8").match(/^\\\*\s*expect:\s*(pass|deadlock|violation\s+(\S+))\s*$/m);
+  return parseExpectation(readFileSync(cfg, "utf8"));
+}
+
+export function parseExpectation(text) {
+  const m = text.match(/^\\\*\s*expect:\s*(pass|deadlock|violation\s+(\S+))\s*$/m);
   if (!m || m[1] === "pass") return { kind: "pass" };
   if (m[1] === "deadlock") return { kind: "deadlock" };
   return { kind: "violation", name: m[2] };
 }
 
-function outcome(output) {
+export function outcome(output) {
   if (/Model checking completed\. No error has been found\./.test(output)) return { kind: "pass" };
   const inv = output.match(/Error: Invariant (\S+) is violated/);
   if (inv) return { kind: "violation", name: inv[1] };
@@ -100,8 +105,14 @@ function runTlc(runner, jar, cfg) {
   const r = spawnSync(cmd, args, { cwd: dir, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   rmSync(meta, { recursive: true, force: true });
   const output = `${r.stdout ?? ""}${r.stderr ?? ""}`;
-  const states = output.match(/([\d,]+) distinct states found/)?.[1];
+  const states = finalStates(output);
   return { output, states, seconds: ((Date.now() - started) / 1000).toFixed(1) };
+}
+
+/** TLC prints progress lines while it runs; the last count is the total. */
+export function finalStates(output) {
+  const counts = [...output.matchAll(/([\d,]+) distinct states found/g)];
+  return counts.at(-1)?.[1];
 }
 
 async function main() {
@@ -141,7 +152,7 @@ async function main() {
   process.exit(failures ? 1 : 0);
 }
 
-main().catch((e) => {
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) main().catch((e) => {
   console.error(e instanceof Error ? e.message : e);
   process.exit(2);
 });

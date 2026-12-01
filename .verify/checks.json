@@ -256,6 +256,21 @@
         "at": "2026-12-01T11:13:11.696Z",
         "break": "the Codex scanner matches CRLF lines with their carriage return"
       }
+    },
+    {
+      "id": "tlc-runner",
+      "lane": "unit",
+      "command": "npx vitest run test/tlc-runner.test.ts",
+      "covers": [
+        "scripts/tlc.mjs",
+        "test/tlc-runner.test.ts"
+      ],
+      "proves": "the TLC runner reads each config's expectation, names the broken property, and reports the final state count",
+      "failFirst": {
+        "commit": "6167d575c8c995c42820b804b992558ac5c2c713",
+        "at": "2026-12-01T12:05:41.992Z",
+        "break": "the runner reports the first progress count instead of the final one"
+      }
     }
   ]
 }
