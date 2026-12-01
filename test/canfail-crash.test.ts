@@ -178,6 +178,15 @@ describe.skipIf(process.platform === "win32")("can-fail killed at every step", (
     });
   }, 120_000);
 
+  it("va restore after a run killed before its break reports nothing restored", async () => {
+    const f = fixture();
+    expect((await va(f.repo, f.args, { VA_FAULT: "journal" }).done).signal).toBe("SIGKILL");
+    const r = await va(f.repo, ["restore"]).done;
+    expect(r.code).toBe(0);
+    expect(r.stdout).toMatch(/Nothing to restore/);
+    expectRestored(f.repo);
+  }, 60_000);
+
   it("a recovery killed at any step is finished by the next one", async () => {
     await pool(RECOVERY_STEPS, 6, async (s) => {
       const f = fixture();
