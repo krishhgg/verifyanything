@@ -177,13 +177,25 @@ export function formatDoctor(r: DoctorReport): string {
   return out.join("\n");
 }
 
+/** What happens to an agent's config file, and to the record setup keeps of it. */
+function fileChange(a: SetupAction): string {
+  if (a.kind === "register-mcp") {
+    if (a.backup) return `edits ${a.path}, first backup at ${a.backup}`;
+    if (a.created) return `creates ${a.path}, and notes that in ${a.created} so uninstall can delete it`;
+    return `edits ${a.path}`;
+  }
+  if (a.backup) return `edits ${a.path}; if nothing else changed since setup, restores it from ${a.backup} and deletes the backup`;
+  if (a.created) return `edits ${a.path}, or deletes it if setup's entry is all it holds`;
+  return `edits ${a.path}`;
+}
+
 export function formatSetupPlan(actions: SetupAction[]): string {
   const out: string[] = [];
   for (const a of actions) {
     const mark = a.blocked ? red("blocked ") : a.upToDate ? dim("current ") : green("change  ");
     out.push(`${mark}${clientLabel(a.client)}: ${a.summary}`);
     if (a.commands) for (const c of a.commands) out.push(dim(`          runs: ${c.join(" ")}`));
-    else if (!a.upToDate && !a.blocked && a.kind !== "install-skill" && a.kind !== "remove-skill") out.push(dim(`          edits ${a.path}${a.backup ? `, first backup at ${a.backup}` : ""}`));
+    else if (!a.upToDate && !a.blocked && (a.kind === "register-mcp" || a.kind === "remove-mcp")) out.push(dim(`          ${fileChange(a)}`));
     if (a.blocked) out.push(red(`          ${a.blocked}`));
   }
   return out.join("\n");
@@ -194,6 +206,7 @@ const KIND_TEXT: Record<SetupAction["kind"], string> = {
   "install-skill": "skill",
   "remove-mcp": "MCP server",
   "remove-skill": "skill",
+  "remove-leftovers": "leftover files",
 };
 
 export function formatSetupResults(results: ActionResult[]): string {

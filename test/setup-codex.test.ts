@@ -73,12 +73,12 @@ describe("Codex config.toml", () => {
     expect(readFileSync(path, "utf8")).toBe(text);
   });
 
-  it("only adds a final newline to a file that had none", () => {
+  it("gives back a file that had no final newline without one", () => {
     const text = '[mcp_servers.aws]\ncommand = "aws"';
     const { path, ctx } = codexHome(text);
     setup(ctx);
     uninstall(ctx);
-    expect(readFileSync(path, "utf8")).toBe(text + "\n");
+    expect(readFileSync(path, "utf8")).toBe(text);
   });
 });
 

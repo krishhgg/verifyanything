@@ -119,7 +119,11 @@ The repo, not the agent thread, carries what the next agent needs: `AGENTS.md`, 
 
 ## What it changes
 
-In your agent's config, after you approve: one MCP server entry named `verifyanything`, and one skill directory named `verify-anything`. `va uninstall` removes both and leaves everything else.
+In your agent's config, after you approve: one MCP server entry named `verifyanything`, and one skill folder named `verify-anything`. Setup edits the config as text, so your comments, order, and spacing stay as they were.
+
+Before setup first changes a config file, it saves a copy next to it, named like `mcp.json.va.backup`. If the file did not exist yet, setup leaves a note instead, named like `mcp.json.va.created`.
+
+`va uninstall` takes out what setup added. If nothing else in the file changed, it puts back the saved copy byte for byte, checks it, and then deletes the copy. It also deletes files setup created, and folders setup created if they are empty. If you changed the file after setup, uninstall keeps your changes and the saved copy, and tells you where the copy is.
 
 In a repo, only what you or your agent ask for: `.verify/` (plan, check registry, and gitignored run evidence), plus whatever lanes the agent builds. Nothing is committed or pushed unless you ask. `can-fail` edits files while it runs and restores them byte for byte; if it is killed mid-run, the next run or `va restore` puts the files back.
 

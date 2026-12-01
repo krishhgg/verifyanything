@@ -19,18 +19,23 @@ An entry is one of:
 
 The file can be missing, readable, broken by the person (`malformed`), half written (`partial`), or hold two definitions of our server (`duplicate`).
 
+Before its first change to a file, setup records what was there. For a file that exists, that is `<config>.va.backup`. For a file setup is about to create, it is `<config>.va.created`, which notes that there was no file and lists the folders setup makes for it. The model calls both the backup; the second holds a missing file.
+
 Actions:
 
 | Action | Code |
 | --- | --- |
 | `Plan(kind, force, launcher)` | `planSetup` or `planUninstall` reads the file and shows the plan. |
 | `ApplyRead` | `applyActions` reads the file, classifies the `verifyanything` entry, and decides whether to change it. |
-| `BackupStart`, `BackupFinish` | the first `.va.backup` copy, through a temp file and a rename |
+| `BackupStart`, `BackupFinish` | `takeFirstRecord`: the first `.va.backup` copy or `.va.created` note, through a temp file and a rename |
 | `WriteStart`, `WriteFinish` | `atomicWrite`: write `<config>.va.tmp`, then rename it over the config |
 | `CliRemove`, `CliAdd` | `claude mcp remove` and `claude mcp add`, used for Claude Code on a real home |
+| `CheckRestore` | `removeEntry`: uninstall reads the file back and deletes the record only if the file matches it |
 | `Readback` | the check that the file shows the server after writing |
 | `Crash` | the process dies, or the person cancels at the prompt, at any step |
-| `PersonSet`, `PersonDelete`, `PersonBreaks`, `PersonFixes`, `PersonDeletesFile` | the person edits the file, makes a typo, fixes it, or deletes the file |
+| `PersonSet`, `PersonDelete`, `PersonBreaks`, `PersonFixes`, `PersonDeletesFile`, `PersonDeletesBackup` | the person edits the file, makes a typo, fixes it, deletes the file, or deletes the backup |
+
+Uninstall writes the record's original back when every other entry is as the record has it (`removeEntry`), and for a missing original it deletes the file. Otherwise it cuts out setup's entry and keeps the record. When `ApplyRead` finds nothing to remove but a record the file already matches, a killed uninstall left it, and uninstall deletes it (`leftoverRecord`).
 
 The person can edit while no run is active and while a run waits at the approval prompt. With `ConcurrentEdits = TRUE` they can also edit in the middle of apply.
 
@@ -40,8 +45,11 @@ The person can edit while no run is active and while a run waits at the approval
 | --- | --- | --- |
 | `NoClobber` | action | No setup or uninstall step changes another server's entry or a file the person broke. It changes a person's `verifyanything` entry only for `setup --force`. |
 | `SetupTwiceIsOnce` | action | A setup run that follows a setup run with the same arguments leaves the file and the backup exactly as the first run left them. Crashed runs with the same arguments may happen in between. |
-| `UninstallRestores` | action | When uninstall finishes, every entry other than setup's is exactly what uninstall read, and setup's entry is gone. |
-| `BackupIsOriginal` | invariant | `.va.backup` is never a partial copy, and never holds an entry setup wrote. |
+| `UninstallRestores` | action | When uninstall finishes, every entry other than setup's is exactly what uninstall read. Setup's entry is gone, or replaced by the person's entry that `setup --force` had replaced. |
+| `UninstallGivesBack` | action | When the person changed nothing but setup's entry, uninstall leaves the file exactly as setup found it, and deletes a file setup created. |
+| `RecordDroppedOnlyWhenRestored` | action | Setup deletes a backup or record only in a step that leaves the file equal to it, so the original always survives in the file or in the backup. |
+| `NoLeftoverRecord` | action | A finished uninstall leaves no backup or record that the file already matches. |
+| `BackupIsOriginal` | invariant | `.va.backup` is never a partial copy, and never holds an entry setup wrote. `.va.created` only ever records a missing file. |
 | `ConfigStaysValid` | invariant | Outside a write in progress, the config is never half written and never holds two definitions of our server. |
 
 ## Configs
@@ -57,15 +65,19 @@ Each other config switches one behavior back on, and its first line names the pr
 | `trust-plan` | `NoClobber` | Apply acts on what the plan saw. An entry added while the person reads the plan gets overwritten. | Bug on main, fixed in #12 |
 | `trust-plan-cli` | `NoClobber` | The same bug on the `claude mcp` path: the planned `remove` deletes the new entry. | Bug on main, fixed in #12 |
 | `miss-hidden` | `ConfigStaysValid` | The scanner misses an inline table or a commented header, and setup appends a second definition. Codex then refuses to load the file. | Bug on main, fixed in #21 |
-| `backup-any-file` | `BackupIsOriginal` | The first backup is taken from whatever the file holds. When setup created the file, uninstall or a launcher change backed up setup's own entry. | Bug on main, fixed in #13 |
+| `backup-any-file` | `BackupIsOriginal` | The first backup is taken from whatever the file holds. When setup created the file, uninstall or a launcher change backed up setup's own entry. Now that setup records a file it creates, TLC reaches this only after the person deletes that record. | Bug on main, fixed in #13 |
 | `direct-backup-copy` | `BackupIsOriginal` | The backup is copied in place. A crash mid-copy leaves a partial backup, and since a backup is only taken when none exists, no later run replaces it. | Bug on main, fixed in #13 |
+| `no-restore` | `UninstallGivesBack` | Uninstall cuts its entry out and keeps the backup for good. A config came back reformatted, with a `"mcpServers": {}` setup had added, and the backups and files setup created stayed behind. | Bug on main, fixed here |
+| `restore-always` | `NoClobber` | Uninstall writes the backup back even when the person changed other entries after setup. | Seeded, to prove the property can fail |
+| `drop-unverified` | `RecordDroppedOnlyWhenRestored` | Uninstall deletes the backup without checking that the file matches it. | Seeded, to prove the property can fail |
+| `no-leftover-cleanup` | `NoLeftoverRecord` | An uninstall killed between its restore and deleting the backup leaves the backup for good. | Seeded, to prove the property can fail |
 | `miss-own-block` | `SetupTwiceIsOnce` | The scanner misses setup's own table, so each run appends another. | Seeded, to prove the property can fail |
 | `direct-write` | `ConfigStaysValid` | The config is written in place instead of through a temp file and a rename. | Seeded, to prove the property can fail |
 | `concurrent-edits` | `NoClobber` | Edits may land while apply runs. An edit made between apply's read and its rename is lost. | Known limit, see below |
 
 ## Bounds
 
-Three to four runs (setup, `setup --force`, or uninstall, with either launcher), two to three person edits, one other server name, and crashes at every step. The main config explores about 220,000 distinct states in under ten seconds.
+Three to four runs (setup, `setup --force`, or uninstall, with either launcher), two to three person edits, one other server name, and crashes at every step. The main config explores about 330,000 distinct states in about ten seconds.
 
 ## What this proves, and what it does not
 
@@ -79,5 +91,6 @@ Not modeled:
 - What `claude mcp add` does inside Claude Code. The model assumes it writes `~/.claude.json` whole. Setup takes no backup on that path.
 - Power loss. A crash here is the process dying. Setup does not `fsync`, so after power loss the file system may not keep the rename.
 - Several clients in one run. Each client's file is independent, so one file covers them.
+- Folders. Setup lists the folders it creates in `.va.created` and in the skill's `.verifyanything.json`, and uninstall removes them only if they are empty. `test/setup-uninstall.test.ts` checks that a home comes back with the same files, bytes, and folders. A run killed between making a folder and writing that list leaves the empty folder behind.
 - The skill directory that setup copies.
 - An entry the person writes by hand that names this package, such as the `npx -y verifyanything@latest mcp` entry in the README. Setup treats it as its own, on purpose, and uninstall removes it.

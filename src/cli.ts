@@ -197,7 +197,7 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
     const next = values["dry-run"]
       ? dim("Dry run: nothing was written.")
       : pending
-        ? `Rerun with ${bold("--yes")} to apply, or run ${bold("va setup")} in a terminal to choose interactively.`
+        ? `Rerun with ${bold("--yes")} to apply, or run ${bold(uninstall ? "va uninstall" : "va setup")} in a terminal to choose interactively.`
         : actions.some((a) => a.blocked)
           ? "Nothing can change until the blocked lines above are fixed."
           : actions.length

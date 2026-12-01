@@ -166,6 +166,7 @@ describe("interactive uninstall in a real terminal", () => {
   it("removes only what setup added and leaves each config byte for byte as it was", () => {
     const home = standInHome();
     const before = configHashes(home);
+    const filesBefore = hashTree(home);
     expect(runInPty({ argv: [process.execPath, CLI, "setup"], env: terminalEnv(home), cols: 300, steps: SETUP_ALL }).error).toBeNull();
     // A skill folder setup did not install must survive.
     const foreign = join(home, ".agents", "skills", "verify-anything");
@@ -192,20 +193,29 @@ describe("interactive uninstall in a real terminal", () => {
     expect(r.screen.match(/ok {3}\S.* removed/g)).toHaveLength(6);
 
     expect(configHashes(home)).toEqual(before);
-    for (const dir of [".claude/skills", ".codex/skills", ".cursor/skills"]) expect(existsSync(join(home, dir, "verify-anything")), dir).toBe(false);
+    // No backups or other files left behind: every file is one the home had, or the person added.
+    expect(hashTree(home)).toEqual({ ...filesBefore, "keep.txt": hashTree(home)["keep.txt"] });
+    // The skills folders setup made are gone too; the folder the person made stays.
+    for (const dir of [".claude/skills", ".codex/skills", ".cursor/skills"]) expect(existsSync(join(home, dir)), dir).toBe(false);
     expect(existsSync(foreign)).toBe(true);
     expect(readFileSync(join(home, "keep.txt"), "utf8")).toBe("not ours\n");
   });
 
-  // Known bug: uninstall rewrites JSON with two-space indentation and leaves `"mcpServers": {}` behind,
-  // so a config in any other shape does not come back byte for byte. When this test starts failing,
-  // the bug is fixed: drop `.fails`.
-  it.fails("leaves a hand-formatted config byte for byte as it was", () => {
+  it("asks for --yes or va uninstall, not va setup, to apply an uninstall plan", () => {
+    const home = standInHome();
+    expect(va(["setup", "--home", home, "--client", "cursor", "--no-skill", "--yes"]).code).toBe(0);
+    const r = va(["uninstall", "--home", home]);
+    expect(r.code).toBe(1);
+    expect(r.out.trimEnd().split("\n").at(-1)).toBe("Rerun with --yes to apply, or run va uninstall in a terminal to choose interactively.");
+  });
+
+  it("leaves a hand-formatted config byte for byte as it was, with no backup left", () => {
     const home = standInHome({ ".claude.json": '{"numStartups":4}', ".cursor/mcp.json": '{ "mcpServers": { "other": { "command": "x" } } }\n' });
     const before = hashTree(home);
     expect(va(["setup", "--home", home, "--client", "claude-code", "--client", "cursor", "--no-skill", "--yes"]).code).toBe(0);
-    expect(va(["uninstall", "--home", home, "--yes"]).code).toBe(0);
-    const after = hashTree(home);
-    for (const f of [".claude.json", ".cursor/mcp.json"]) expect(after[f], f).toBe(before[f]);
+    const r = va(["uninstall", "--home", home, "--yes"]);
+    expect(r.code).toBe(0);
+    expect(r.out).toContain(`restored ${join(home, ".claude.json")} byte for byte`);
+    expect(hashTree(home)).toEqual(before);
   });
 });

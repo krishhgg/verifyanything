@@ -197,9 +197,10 @@ describe("Codex config.toml, generated", () => {
         const back = readFileSync(path, "utf8");
         expect(withoutOurs(parseToml(back))).toEqual(withoutOurs(before));
         expect(plain(parseToml(back).mcp_servers ?? {})).not.toHaveProperty(SERVER_NAME);
+        // A file setup found without its table comes back byte for byte, and the backup goes.
         if (doc.ours === "none") {
-          const eol = doc.crlf ? "\r\n" : "\n";
-          expect(back).toBe(text === "" || text.endsWith("\n") ? text : text + eol);
+          expect(back).toBe(text);
+          expect(existsSync(`${path}.va.backup`)).toBe(false);
         }
       }),
       { numRuns: RUNS },
@@ -337,8 +338,7 @@ describe.each(JSON_CLIENTS)("$id JSON config, generated", ({ id, path: configPat
         if (c.crlf && text.includes("\r\n")) expect(written.replace(/\r\n/g, "")).not.toContain("\n");
         expect(Object.keys(after)).toEqual(Object.keys(before).concat(before.mcpServers ? [] : ["mcpServers"]));
         const expected = withoutOursJson(before);
-        expected.mcpServers ??= {};
-        expect(withoutOursJson(after)).toEqual(expected);
+        expect(withoutOursJson(after)).toEqual({ ...expected, mcpServers: expected.mcpServers ?? {} });
         // The first backup is the person's file, byte for byte, and never one holding setup's entry.
         if (c.ours === "none") expect(readFileSync(`${path}.va.backup`, "utf8")).toBe(text);
         else expect(existsSync(`${path}.va.backup`)).toBe(false);
@@ -348,9 +348,12 @@ describe.each(JSON_CLIENTS)("$id JSON config, generated", ({ id, path: configPat
 
         expect(uninstall(ctx, id).every((r) => r.ok)).toBe(true);
         expect(withoutOursJson(JSON.parse(readFileSync(path, "utf8")))).toEqual(expected);
-        expect((JSON.parse(readFileSync(path, "utf8")) as { mcpServers: object }).mcpServers).not.toHaveProperty(SERVER_NAME);
-        // When the person already had a servers object, uninstall gives back their text byte for byte.
-        if (c.ours === "none" && c.servers !== undefined) expect(readFileSync(path, "utf8")).toBe(text);
+        expect((JSON.parse(readFileSync(path, "utf8")) as { mcpServers?: object }).mcpServers ?? {}).not.toHaveProperty(SERVER_NAME);
+        // A file setup found without its entry comes back byte for byte, and the backup goes.
+        if (c.ours === "none") {
+          expect(readFileSync(path, "utf8")).toBe(text);
+          expect(existsSync(`${path}.va.backup`)).toBe(false);
+        }
       }),
       { numRuns: RUNS },
     );

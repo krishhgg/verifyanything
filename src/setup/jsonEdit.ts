@@ -239,12 +239,25 @@ export function setServer(text: string, serversKey: string, name: string, entry:
   return insertMember(text, found.servers, name, entry);
 }
 
-/** Removes `<serversKey>.<name>`, if present. */
-export function removeServer(text: string, serversKey: string, name: string): string {
+/**
+ * Removes `<serversKey>.<name>`, if present. With `dropEmptyServers`, a servers object left with
+ * nothing in it, not even a comment, goes too: setup created it.
+ */
+export function removeServer(text: string, serversKey: string, name: string, opts: { dropEmptyServers?: boolean } = {}): string {
   const { root, problem } = readJsonConfig(text);
   if (problem) throw new Error(problem);
   const found = findServer(root, serversKey, name);
   if ("problem" in found) throw new Error(found.problem);
   if (!found.servers || !found.entry) return text;
-  return removeMember(text, found.servers, found.entry.parent!);
+  const out = removeMember(text, found.servers, found.entry.parent!);
+  if (!opts.dropEmptyServers) return out;
+  const after = readJsonConfig(out).root!;
+  const servers = members(after, serversKey)[0]!;
+  return spans(out, servers.children![1]!) === "{}" ? removeMember(out, after, servers) : out;
+}
+
+/** True when the config has a `<serversKey>` member. */
+export function hasServers(text: string, serversKey: string): boolean {
+  const { root } = readJsonConfig(text);
+  return root !== undefined && members(root, serversKey).length > 0;
 }

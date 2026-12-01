@@ -1,11 +1,11 @@
-import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, renameSync, rmSync, statSync, writeFileSync, copyFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, renameSync, rmdirSync, rmSync, statSync, writeFileSync, copyFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { which } from "../core/exec.js";
-import { findServer, nodeValue, readJsonConfig, removeServer, setServer } from "./jsonEdit.js";
+import { findServer, hasServers, nodeValue, readJsonConfig, removeServer, setServer } from "./jsonEdit.js";
 
 export type ClientId = "claude-code" | "codex" | "cursor";
 export const CLIENT_IDS: ClientId[] = ["claude-code", "codex", "cursor"];
@@ -348,12 +348,15 @@ function CLIENTS_LIST(): ClientDef[] {
 
 export interface SetupAction {
   client: ClientId | "agents";
-  kind: "register-mcp" | "install-skill" | "remove-mcp" | "remove-skill";
-  method: "client-cli" | "edit-json" | "edit-toml" | "copy-dir" | "remove-dir";
+  kind: "register-mcp" | "install-skill" | "remove-mcp" | "remove-skill" | "remove-leftovers";
+  method: "client-cli" | "edit-json" | "edit-toml" | "copy-dir" | "remove-dir" | "remove-file";
   path: string;
   summary: string;
   commands?: string[][];
+  /** The person's file as it was before setup first changed it. */
   backup?: string;
+  /** The record that setup created the file, and the folders it made for it. */
+  created?: string;
   blocked?: string;
   upToDate?: boolean;
   /** --force: replace an entry or skill folder setup did not create. */
@@ -362,6 +365,32 @@ export interface SetupAction {
 
 function backupPath(path: string): string {
   return `${path}.va.backup`;
+}
+
+function createdPath(path: string): string {
+  return `${path}.va.created`;
+}
+
+function inside(home: string, path: string): boolean {
+  const rel = relative(home, path);
+  return rel !== "" && !rel.startsWith("..") && !rel.startsWith(sep) && !/^[a-zA-Z]:/.test(rel);
+}
+
+/** The folders from `dir` upward that do not exist yet, inside home, outermost first. */
+function missingDirs(dir: string, home: string): string[] {
+  const out: string[] = [];
+  for (let d = dir; !existsSync(d) && inside(home, d); d = dirname(d)) out.unshift(d);
+  return out;
+}
+
+/** The folders a setup record says setup created, limited to the home. */
+function recordedDirs(record: string, home: string): string[] {
+  try {
+    const dirs = (JSON.parse(readFileSync(record, "utf8")) as { folders?: unknown }).folders;
+    return Array.isArray(dirs) ? dirs.filter((d): d is string => typeof d === "string" && inside(home, d)) : [];
+  } catch {
+    return [];
+  }
 }
 
 function sameEntry(a: unknown, b: unknown): boolean {
@@ -411,6 +440,8 @@ export function planSetup(ctx: SetupContext, opts: { clients: ClientId[]; skill:
     } else if (existsSync(path) && (reg.state !== "ours" || existsSync(backupPath(path)))) {
       // A file that already holds setup's entry is not the person's original, so it is never backed up.
       action.backup = backupPath(path);
+    } else if (!existsSync(path)) {
+      action.created = createdPath(path);
     }
     actions.push(action);
   }
@@ -458,18 +489,44 @@ export function planUninstall(ctx: SetupContext, clients: ClientId[]): SetupActi
         commands: useCli ? [[def.bin!, "mcp", "remove", "--scope", "user", SERVER_NAME]] : undefined,
         // The file holds setup's entry, so uninstall only points at a backup an earlier setup took.
         backup: useCli || !existsSync(backupPath(path)) ? undefined : backupPath(path),
+        created: useCli || !existsSync(createdPath(path)) ? undefined : createdPath(path),
       });
+    } else if (reg.state === "none" || reg.state === "foreign") {
+      const leftover = leftoverRecord(path);
+      if (leftover) {
+        actions.push({
+          client: id,
+          kind: "remove-leftovers",
+          method: "remove-file",
+          path: leftover,
+          summary: leftover.endsWith(".va.backup") ? `Delete ${leftover}: ${path} matches it byte for byte` : `Delete ${leftover}: ${path} is gone`,
+        });
+      }
     }
-    const dest = join(def.skillRoot(ctx.home), SKILL_NAME);
-    if (skillState(dest).state === "ours") {
-      actions.push({ client: id, kind: "remove-skill", method: "remove-dir", path: dest, summary: `Remove the ${SKILL_NAME} skill from ${dest}` });
-    }
+    actions.push(...skillRemoval(id, join(def.skillRoot(ctx.home), SKILL_NAME)));
   }
-  const agentsSkill = join(ctx.home, ".agents", "skills", SKILL_NAME);
-  if (skillState(agentsSkill).state === "ours") {
-    actions.push({ client: "agents", kind: "remove-skill", method: "remove-dir", path: agentsSkill, summary: `Remove the ${SKILL_NAME} skill from ${agentsSkill}` });
-  }
+  actions.push(...skillRemoval("agents", join(ctx.home, ".agents", "skills", SKILL_NAME)));
   return actions;
+}
+
+/** Removes the skill setup installed at `dest`, or the unfinished copy a killed setup left next to it. */
+function skillRemoval(client: ClientId | "agents", dest: string): SetupAction[] {
+  if (skillState(dest).state === "ours") return [{ client, kind: "remove-skill", method: "remove-dir", path: dest, summary: `Remove the ${SKILL_NAME} skill from ${dest}` }];
+  const tmp = `${dest}.va.tmp`;
+  if (existsSync(join(tmp, MARKER))) return [{ client, kind: "remove-skill", method: "remove-dir", path: tmp, summary: `Remove the unfinished copy of the ${SKILL_NAME} skill at ${tmp}` }];
+  return [];
+}
+
+/**
+ * A record an earlier uninstall left when it was killed after its last change: a backup the file
+ * now matches byte for byte, or the record of a file setup created that is gone. Anything else
+ * may still be the only copy of the person's original, and stays.
+ */
+function leftoverRecord(path: string): string | undefined {
+  const backup = backupPath(path);
+  if (existsSync(backup)) return existsSync(path) && readFileSync(path).equals(readFileSync(backup)) ? backup : undefined;
+  const created = createdPath(path);
+  return existsSync(created) && !existsSync(path) ? created : undefined;
 }
 
 function cliCommands(def: ClientDef, state: Registration["state"], launcher: Launcher): string[][] {
@@ -493,17 +550,30 @@ function parseTomlEntry(block: string): { command?: string; args?: string[] } {
 }
 
 /**
- * Saves the person's file before setup first changes it. A backup is taken once and kept for good, so
- * it must be whole, and it must be the person's: never a file that already holds setup's entry.
+ * Records what the file was before setup first changes it, so uninstall can give it back. For a file
+ * that exists, that is a backup: taken once and kept until uninstall restores it, so it must be whole,
+ * and it must be the person's, never a file that already holds setup's entry. For a file setup is
+ * about to create, it is a record that the file did not exist, with the folders setup makes for it.
  */
-function takeFirstBackup(ctx: SetupContext, action: SetupAction): void {
-  const backup = action.backup;
-  if (!backup || action.client === "agents" || existsSync(backup) || !existsSync(action.path)) return;
-  if (readRegistration(CLIENTS[action.client], ctx).state === "ours") return;
-  // Copy, then rename, so a run killed mid-copy leaves no partial backup for the next run to keep.
-  const tmp = `${backup}.tmp`;
-  copyFileSync(action.path, tmp);
-  renameSync(tmp, backup);
+function takeFirstRecord(ctx: SetupContext, action: SetupAction): void {
+  if (action.kind !== "register-mcp" || action.method === "client-cli") return;
+  const backup = backupPath(action.path);
+  const created = createdPath(action.path);
+  if (existsSync(backup) || existsSync(created)) return;
+  // Write each record to a temp file, then rename it, so a run killed mid-write leaves no partial record for the next run to keep.
+  if (!existsSync(action.path)) {
+    const dir = dirname(linkTarget(action.path));
+    const folders = [...new Set([...missingDirs(dirname(action.path), ctx.home), ...missingDirs(dir, ctx.home)])];
+    mkdirSync(dir, { recursive: true });
+    mkdirSync(dirname(action.path), { recursive: true });
+    const note = { note: `va setup created ${action.path}. va uninstall deletes it, this record, and these folders if they are empty.`, folders };
+    writeFileSync(`${created}.tmp`, JSON.stringify(note, null, 2) + "\n");
+    renameSync(`${created}.tmp`, created);
+    return;
+  }
+  if (readRegistration(CLIENTS[action.client as ClientId], ctx).state === "ours") return;
+  copyFileSync(action.path, `${backup}.tmp`);
+  renameSync(`${backup}.tmp`, backup);
 }
 
 /** The file a path names after following symlinks, even to a file that does not exist yet. */
@@ -528,7 +598,7 @@ function linkTarget(path: string): string {
  * linked, even when the link's target does not exist yet), and give the temp file the old file's
  * permissions (a private config stays private).
  */
-function atomicWrite(path: string, text: string): void {
+function atomicWrite(path: string, text: string | Buffer): void {
   const target = linkTarget(path);
   mkdirSync(dirname(target), { recursive: true });
   const tmp = `${target}.va.tmp`;
@@ -540,10 +610,10 @@ function atomicWrite(path: string, text: string): void {
   renameSync(tmp, target);
 }
 
-/** Adds, replaces, or removes setup's entry, and changes no other byte. */
+/** Adds or replaces setup's entry, and changes no other byte. */
 function editJson(path: string, key: string, entry: unknown): void {
   const text = existsSync(path) ? readFileSync(path, "utf8") : "";
-  atomicWrite(path, entry === undefined ? removeServer(text, key, SERVER_NAME) : setServer(text, key, SERVER_NAME, entry));
+  atomicWrite(path, setServer(text, key, SERVER_NAME, entry));
 }
 
 function tomlBlockText(launcher: Launcher): string[] {
@@ -560,8 +630,18 @@ function tomlBlockText(launcher: Launcher): string[] {
 /** Replaces, adds, or removes setup's table, and changes no other line. */
 function editToml(path: string, replacement: string[] | undefined): void {
   const text = existsSync(path) ? readFileSync(path, "utf8") : "";
+  let next: string;
+  try {
+    next = tomlEdited(text, replacement);
+  } catch (e) {
+    throw new Error(`${path} ${(e as Error).message}`);
+  }
+  if (next !== text) atomicWrite(path, next);
+}
+
+function tomlEdited(text: string, replacement: string[] | undefined): string {
   const scan = scanToml(text);
-  if (scan.problem) throw new Error(`${path} ${scan.problem}`);
+  if (scan.problem) throw new Error(scan.problem);
   // Match the file's line endings. Split on "\n", lines keep their "\r".
   const cr = text.includes("\r\n") ? "\r" : "";
   const ours = (replacement ?? []).map((l) => l + cr);
@@ -577,13 +657,81 @@ function editToml(path: string, replacement: string[] | undefined): void {
     if (replacement && after.length === 0) after.push("");
     next = [...before, ...ours, ...after].join("\n");
   } else {
-    if (!replacement) return;
+    if (!replacement) return text;
     const eol = cr + "\n";
     const lead = text === "" ? "" : (text.endsWith("\n") ? "" : eol) + eol;
     // Each of setup's lines already ends with the file's "\r", if it has one.
     next = text + lead + ours.join("\n") + "\n";
   }
-  atomicWrite(path, next);
+  return next;
+}
+
+/** The config text with setup's entry taken out, and with a servers object setup created, if it is now empty. */
+function withoutEntry(def: ClientDef, text: string, dropServers: boolean): string {
+  return def.format === "json" ? removeServer(text, def.serversKey!, SERVER_NAME, { dropEmptyServers: dropServers }) : tomlEdited(text, undefined);
+}
+
+/** What setup would write into `original`, given the entry `text` holds now. */
+function withEntryFrom(def: ClientDef, original: string, text: string): string | undefined {
+  try {
+    if (def.format === "json") {
+      const found = findServer(readJsonConfig(text).root, def.serversKey!, SERVER_NAME);
+      return "entry" in found && found.entry ? setServer(original, def.serversKey!, SERVER_NAME, nodeValue(found.entry)) : undefined;
+    }
+    const scan = scanToml(text);
+    if (!scan.block) return undefined;
+    const { command, args } = parseTomlEntry(scan.lines.slice(scan.block.start, scan.block.end).join("\n"));
+    return command !== undefined && args !== undefined ? tomlEdited(original, tomlBlockText({ kind: "local", command, args })) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Takes setup's entry out of a config it edited or created, and gives back what was there before when
+ * nothing else changed. Returns the message for the person.
+ */
+function removeEntry(ctx: SetupContext, def: ClientDef, path: string, sweep: string[]): string {
+  const text = readFileSync(path, "utf8");
+  const backup = backupPath(path);
+  const created = createdPath(path);
+  const original = existsSync(backup) ? readFileSync(backup) : undefined;
+  const madeFile = !original && existsSync(created);
+  const originalText = original?.toString("utf8");
+  // A servers object is setup's when the file had none before setup, or setup created the file.
+  const dropServers = madeFile || (originalText !== undefined && def.format === "json" && !hasServers(originalText, def.serversKey!));
+  const next = withoutEntry(def, text, dropServers);
+  // Temp copies a killed setup run left.
+  for (const tmp of [`${backup}.tmp`, `${created}.tmp`]) rmSync(tmp, { force: true });
+  if (madeFile && (def.format === "json" ? next.trim() === "{}" : next.trim() === "")) {
+    rmSync(linkTarget(path), { force: true });
+    sweep.push(...recordedDirs(created, ctx.home));
+    rmSync(created, { force: true });
+    return `removed, and deleted ${path}: setup had created it`;
+  }
+  // Nothing but setup's entry changed since the backup: write the backup's bytes back.
+  const unchanged = originalText !== undefined && (next === originalText || withEntryFrom(def, originalText, text) === text);
+  atomicWrite(path, unchanged ? original! : next);
+  // Delete the backup only once the file on disk matches it byte for byte.
+  if (original && readFileSync(path).equals(original)) {
+    rmSync(backup, { force: true });
+    return `removed; restored ${path} byte for byte and deleted ${backup}`;
+  }
+  // The record stays until the file matches it: here, until the file setup created is gone.
+  if (madeFile) return `removed. Kept ${path}: it holds other settings now`;
+  if (original) return `removed. Kept ${backup}: ${path} changed after setup, so the backup no longer matches it. Delete the backup once you have checked the file`;
+  return "removed";
+}
+
+/** Removes the folders setup created, deepest first, if they are empty now. */
+function removeEmptyDirs(dirs: string[]): void {
+  for (const d of [...new Set(dirs)].sort((a, b) => b.length - a.length)) {
+    try {
+      if (readdirSync(d).length === 0) rmdirSync(d);
+    } catch {
+      // Gone already, or not a folder: leave it.
+    }
+  }
 }
 
 export interface ActionResult {
@@ -621,6 +769,11 @@ function recheck(ctx: SetupContext, action: SetupAction): Recheck {
     }
     return action.method === "client-cli" ? { commands: cliCommands(def, reg.state, ctx.launcher) } : {};
   }
+  if (action.kind === "remove-leftovers") {
+    const config = action.path.replace(/\.va\.(backup|created)$/, "");
+    if (leftoverRecord(config) !== action.path) return { stop: { ok: false, message: `${config} changed after the plan, so ${action.path} was left in place.` } };
+    return {};
+  }
   if (action.kind === "install-skill" && skillState(action.path).state === "foreign" && !action.force) {
     return { stop: { ok: false, message: `After the plan was shown, ${action.path} appeared and setup did not install it. Nothing was changed. Move it, or rerun with --force.` } };
   }
@@ -629,6 +782,8 @@ function recheck(ctx: SetupContext, action: SetupAction): Recheck {
 
 export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionResult[] {
   const results: ActionResult[] = [];
+  // Folders setup created, to remove at the end if nothing else is left in them.
+  const sweep: string[] = [];
   for (const action of actions) {
     if (action.blocked) {
       results.push({ action, ok: false, message: action.blocked });
@@ -640,11 +795,18 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
     }
     const now = recheck(ctx, action);
     if ("stop" in now) {
+      // The entry went after the plan. A record the file now matches is a leftover; delete it as the plan would have.
+      const leftover = action.kind === "remove-mcp" && now.stop.ok ? leftoverRecord(action.path) : undefined;
+      if (leftover) {
+        if (leftover.endsWith(".va.created")) sweep.push(...recordedDirs(leftover, ctx.home));
+        rmSync(leftover, { force: true });
+        now.stop.message += `; deleted ${leftover}`;
+      }
       results.push({ action, ...now.stop });
       continue;
     }
     try {
-      takeFirstBackup(ctx, action);
+      takeFirstRecord(ctx, action);
       switch (action.kind) {
         case "register-mcp": {
           const def = CLIENTS[action.client as ClientId];
@@ -671,27 +833,45 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
           const def = CLIENTS[action.client as ClientId];
           if (action.method === "client-cli") {
             for (const cmd of action.commands ?? []) execFileSync(cmd[0]!, cmd.slice(1), { stdio: ["ignore", "pipe", "pipe"] });
-          } else if (action.method === "edit-json") {
-            editJson(action.path, def.serversKey!, undefined);
+            results.push({ action, ok: true, message: "removed" });
           } else {
-            editToml(action.path, undefined);
+            results.push({ action, ok: true, message: removeEntry(ctx, def, action.path, sweep) });
           }
-          results.push({ action, ok: true, message: "removed" });
+          break;
+        }
+        case "remove-leftovers": {
+          if (action.path.endsWith(".va.created")) sweep.push(...recordedDirs(action.path, ctx.home));
+          rmSync(action.path, { force: true });
+          results.push({ action, ok: true, message: "deleted" });
           break;
         }
         case "install-skill": {
           const src = bundledSkillDir();
           if (!existsSync(src)) throw new Error(`bundled skill missing at ${src}`);
+          // The folders setup makes for the skill go in its marker, so uninstall can remove them. An
+          // update keeps the list from the first install, or from a copy a killed run left.
+          const parent = dirname(action.path);
+          const tmp = `${action.path}.va.tmp`;
+          const folders = [...new Set([...recordedDirs(join(action.path, MARKER), ctx.home), ...recordedDirs(join(tmp, MARKER), ctx.home), ...missingDirs(parent, ctx.home)])];
+          mkdirSync(parent, { recursive: true });
+          // Build the skill in a temp folder, marker first, then rename it into place. A run killed
+          // mid-copy leaves the temp folder, never a skill folder without a marker that later runs
+          // would take for the person's own.
+          rmSync(tmp, { recursive: true, force: true });
+          mkdirSync(tmp);
+          const marker = { package: "verifyanything", version: packageVersion(), installedAt: new Date().toISOString(), folders };
+          writeFileSync(join(tmp, MARKER), JSON.stringify(marker, null, 2) + "\n");
+          cpSync(src, tmp, { recursive: true });
           rmSync(action.path, { recursive: true, force: true });
-          mkdirSync(dirname(action.path), { recursive: true });
-          cpSync(src, action.path, { recursive: true });
-          writeFileSync(join(action.path, MARKER), JSON.stringify({ package: "verifyanything", version: packageVersion(), installedAt: new Date().toISOString() }, null, 2) + "\n");
+          renameSync(tmp, action.path);
           results.push({ action, ok: true, message: "installed" });
           break;
         }
         case "remove-skill": {
           if (!existsSync(join(action.path, MARKER))) throw new Error("not installed by setup; left in place");
+          sweep.push(...recordedDirs(join(action.path, MARKER), ctx.home));
           rmSync(action.path, { recursive: true, force: true });
+          rmSync(`${action.path}.va.tmp`, { recursive: true, force: true });
           results.push({ action, ok: true, message: "removed" });
           break;
         }
@@ -700,5 +880,6 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
       results.push({ action, ok: false, message: (e as Error).message });
     }
   }
+  removeEmptyDirs(sweep);
   return results;
 }
