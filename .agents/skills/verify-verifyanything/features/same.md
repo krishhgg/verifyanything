@@ -33,4 +33,5 @@ Preconditions:
 - Put `--also` before `--`. In 0.1.0, `va same -- <command> --also "<other>"`, the form `va --help` shows, folds `--also "<other>"` into the first command. That command then fails, and the verdict is `inconclusive` with `The command printed nothing to compare`.
 - When every run exits non-zero and prints nothing on stdout, the reason still says the command printed nothing. Read the run lines: `(failed)` marks runs that exited with an error.
 - Output is compared after trailing spaces and blank lines are dropped. Timings and PIDs in output need `--ignore`.
+- The MCP `check_determinism` verdict is `nondeterministic`; the CLI prints it as `not deterministic`.
 - Each comparison is recorded in the repo's current evidence run, so `va same --repo <root>/repo` writes into `<root>/repo/.verify/runs/`.

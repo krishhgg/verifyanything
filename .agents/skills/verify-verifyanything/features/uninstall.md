@@ -18,7 +18,7 @@
 
 Preconditions:
 
-- Setup ran on `<root>/home` for all three agents, and no `claude`, `codex`, or `cursor-agent` command has run against it since. Those CLIs rewrite their own config files.
+- Setup ran on `<root>/home` for all three agents, and no `claude`, `codex`, or `cursor-agent` command and no Blocked step has run against it since. Those change config files. [setup.md](./setup.md) says where in its steps to come here.
 - `<root>/home-before.txt` holds the hashes taken before setup (see [setup.md](./setup.md)).
 
 - **Interactive.** `tmux -L <socket> new-session -d -s uninstall -x 100 -y 40 "cd <root> && VA_HOME=<root>/home node <checkout>/dist/cli.js uninstall; echo EXIT=\$?; sleep 600"`. At `Remove Verify Anything from which agents?` all three rows show `◼` and `(detected, already registered)`. Send `Enter`. The plan has six `change` lines: three `Remove the "verifyanything" MCP server` and three `Remove the verify-anything skill from`. At `Apply these changes?` send `Enter`. `Results` shows six `ok ... removed` lines, then `Done. Restart Claude Code, Codex, Cursor.` and `EXIT=0`.

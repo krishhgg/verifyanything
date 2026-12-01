@@ -22,7 +22,7 @@ Preconditions:
 
 - **Probes.** `NO_COLOR=1 va doctor --repo <root>/repo --home <root>/home` prints the groups `core`, `e2e`, `property`, `formal`, `skills`, and `agents`. Under `core`, `ok  Node.js 20.12+` and `ok  git` must show. Each `--` line is followed by an indented install command.
 - **Agents.** Before setup: `Claude Code  detected, not registered, no skill`, and Codex and Cursor `detected` as well, because the fixture home has their folders. After setup for all three: each shows `registered, skill current`. After editing a file under `<root>/home/.claude/skills/verify-anything/`, Claude Code shows `skill outdated`.
-- **JSON.** `va doctor --repo <root>/repo --home <root>/home --json` has `probes[]` with `id`, `ok`, `detail`, `remedy`, and `clients[]` with `registration` and `skill`.
+- **JSON.** `va doctor --repo <root>/repo --home <root>/home --json` has `probes[]` with `id`, `ok`, and `detail`, plus `remedy` on each probe that is not ok, and `clients[]` with `registration`, `skill` (`ours`, `none`, or `foreign`), and `skillCurrent`.
 - **MCP.** `node .agents/skills/verify-verifyanything/scripts/mcp-call.mjs call doctor '{}' --repo <root>/repo` returns the probes. The MCP tool has no home argument, so its `clients` describe the home of the user running the server.
 - **Proof.** Attach the CLI output with `--feature doctor`.
 

@@ -26,7 +26,7 @@ Preconditions:
 - **Affected.** `sed -i 's/year % 4 === 0;/(year % 4 === 0);/' <root>/repo/src/calendar.js`. `va affected --repo <root>/repo` prints `unit because src/calendar.js`. `va affected --repo <root>/repo --run` also prints `pass unit` and exits 0.
 - **Uncommitted drift.** With that edit uncommitted, `va drift --repo <root>/repo` prints `uncommitted  unit [unit]` and `src/calendar.js`.
 - **Needs review.** Commit the edit with message `Add parentheses`. `va drift --repo <root>/repo` prints `needs review unit [unit]`, `src/calendar.js`, and `<8-char sha> Add parentheses`. `va drift --repo <root>/repo --strict` exits 1.
-- **Back in sync.** `va checks sync unit --repo <root>/repo`, then `va drift --repo <root>/repo` prints `in sync     unit [unit]`. With `failFirst` recorded (run [can-fail.md](./can-fail.md) first), `--strict` exits 0.
+- **Back in sync.** `va checks sync unit --repo <root>/repo`, then `va drift --repo <root>/repo` prints `in sync` and `unit [unit]` on one line. With `failFirst` recorded (run [can-fail.md](./can-fail.md) first), `--strict` exits 0.
 - **Feature maps.** `mkdir -p <root>/repo/.agents/skills/verify-leap/features && printf -- '---\nname: verify-leap\n---\n# Launch\n' > <root>/repo/.agents/skills/verify-leap/SKILL.md`. `va drift --repo <root>/repo` lists, under `Verify skill problems`, `SKILL.md has no Doctor section` and the same for Drive, Evidence, and Cleanup, then `features/README.md index is missing`.
 - **This repo.** `va drift` from the checkout root lists no problems for `.agents/skills/verify-verifyanything`.
 - **Proof.** Attach the transcripts with `--feature affected-and-drift`.
