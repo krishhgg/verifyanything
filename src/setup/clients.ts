@@ -110,8 +110,16 @@ export function clientLabel(id: ClientId | "agents"): string {
   return id === "agents" ? "Other agents (~/.agents/skills)" : CLIENTS[id].label;
 }
 
-function isOurs(entry: unknown): boolean {
-  return JSON.stringify(entry ?? "").includes("verifyanything");
+/**
+ * An entry is ours when its command line runs this package: this exact launcher, or a command or
+ * argument naming verifyanything (npx verifyanything@latest, a global install, an older checkout).
+ * Only the command and its arguments count. A table header, an env value, or a comment that mentions
+ * the name says nothing about who wrote the entry.
+ */
+function isOurs(entry: { command?: unknown; args?: unknown }, launcher: Launcher): boolean {
+  if (sameEntry(entry, { command: launcher.command, args: launcher.args })) return true;
+  const words = [entry.command, ...(Array.isArray(entry.args) ? entry.args : [])];
+  return words.some((w) => typeof w === "string" && w.includes(SERVER_NAME));
 }
 
 function tomlHeader(name: string): RegExp {
@@ -134,8 +142,8 @@ function tomlBlock(text: string, name: string): { start: number; end: number; li
   return { start, end, lines };
 }
 
-function readRegistration(def: ClientDef, home: string): Registration {
-  const path = def.configPath(home);
+function readRegistration(def: ClientDef, ctx: SetupContext): Registration {
+  const path = def.configPath(ctx.home);
   if (!existsSync(path)) return { state: "none" };
   let text: string;
   try {
@@ -153,12 +161,13 @@ function readRegistration(def: ClientDef, home: string): Registration {
     const servers = obj[def.serversKey!] as Record<string, unknown> | undefined;
     const entry = servers?.[SERVER_NAME];
     if (entry === undefined) return { state: "none" };
-    return isOurs(entry) ? { state: "ours", entry } : { state: "foreign", entry };
+    const fields = typeof entry === "object" && entry !== null ? (entry as { command?: unknown; args?: unknown }) : {};
+    return isOurs(fields, ctx.launcher) ? { state: "ours", entry } : { state: "foreign", entry };
   }
   const block = tomlBlock(text, SERVER_NAME);
   if (!block) return { state: "none" };
   const body = block.lines.slice(block.start, block.end).join("\n");
-  return isOurs(body) ? { state: "ours", entry: body } : { state: "foreign", entry: body };
+  return isOurs(parseTomlEntry(body), ctx.launcher) ? { state: "ours", entry: body } : { state: "foreign", entry: body };
 }
 
 function hashDir(dir: string): string {
@@ -206,7 +215,7 @@ export function clientStatus(ctx: SetupContext): ClientStatus[] {
   return CLIENTS_LIST().map((def) => {
     const path = def.detectPaths(ctx.home).find((p) => existsSync(p));
     const bin = ctx.realHome && def.bin ? which(def.bin) : undefined;
-    const reg = readRegistration(def, ctx.home);
+    const reg = readRegistration(def, ctx);
     const skillPath = join(def.skillRoot(ctx.home), SKILL_NAME);
     const skill = skillState(skillPath);
     return {
@@ -257,7 +266,7 @@ export function planSetup(ctx: SetupContext, opts: { clients: ClientId[]; skill:
   for (const id of opts.clients) {
     const def = CLIENTS[id];
     const path = def.configPath(ctx.home);
-    const reg = readRegistration(def, ctx.home);
+    const reg = readRegistration(def, ctx);
     const desired = def.entry(ctx.launcher);
     const useCli = def.id === "claude-code" && ctx.realHome && def.bin !== undefined && which(def.bin) !== undefined;
     const launchText = [ctx.launcher.command, ...ctx.launcher.args].join(" ");
@@ -319,7 +328,7 @@ export function planUninstall(ctx: SetupContext, clients: ClientId[]): SetupActi
   const actions: SetupAction[] = [];
   for (const id of clients) {
     const def = CLIENTS[id];
-    const reg = readRegistration(def, ctx.home);
+    const reg = readRegistration(def, ctx);
     const path = def.configPath(ctx.home);
     if (reg.state === "ours") {
       const useCli = def.id === "claude-code" && ctx.realHome && which(def.bin!) !== undefined;
@@ -345,14 +354,17 @@ export function planUninstall(ctx: SetupContext, clients: ClientId[]): SetupActi
   return actions;
 }
 
+/** Reads command and args from a table setup wrote. Other quoting leaves the field undefined, so the entry counts as not ours. */
 function parseTomlEntry(block: string): { command?: string; args?: string[] } {
-  const cmd = /^\s*command\s*=\s*(".*")\s*$/m.exec(block);
-  const args = /^\s*args\s*=\s*(\[.*\])\s*$/m.exec(block);
-  try {
-    return { command: cmd ? (JSON.parse(cmd[1]!) as string) : undefined, args: args ? (JSON.parse(args[1]!) as string[]) : undefined };
-  } catch {
-    return {};
-  }
+  const field = <T>(re: RegExp): T | undefined => {
+    const m = re.exec(block);
+    try {
+      return m ? (JSON.parse(m[1]!) as T) : undefined;
+    } catch {
+      return undefined;
+    }
+  };
+  return { command: field<string>(/^\s*command\s*=\s*(".*")\s*$/m), args: field<string[]>(/^\s*args\s*=\s*(\[.*\])\s*$/m) };
 }
 
 function atomicWrite(path: string, text: string): void {
@@ -437,7 +449,7 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
           } else {
             editToml(action.path, tomlBlockText(ctx.launcher));
           }
-          const after = readRegistration(def, ctx.home);
+          const after = readRegistration(def, ctx);
           if (after.state !== "ours") throw new Error(`after writing, ${action.path} does not show the server`);
           results.push({ action, ok: true, message: action.backup ? `done (first backup kept at ${action.backup})` : "done" });
           break;
