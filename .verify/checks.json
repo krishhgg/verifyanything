@@ -12,8 +12,9 @@
       ],
       "proves": "survey, plan, fail-first, determinism, drift, report, setup, MCP and CLI behave as specified on temporary repos",
       "failFirst": {
-        "at": "2026-12-01T01:38:42.210Z",
-        "break": "a glob pattern without a slash only matches at the repo root"
+        "commit": "79603049d9e63657f7cfcbca0a0e9c4a6ae1d639",
+        "at": "2026-12-01T10:28:30.223Z",
+        "break": "the restore leaves a file the break created"
       }
     },
     {
@@ -327,9 +328,24 @@
       ],
       "proves": "the TLA+ model of can-fail keeps its properties for one run and reports each known bug and seeded bug as the violation it names",
       "failFirst": {
-        "commit": "34225a14643d08889476f0d922f4332f40a342ab",
-        "at": "2026-12-01T10:20:16.266Z",
+        "commit": "79603049d9e63657f7cfcbca0a0e9c4a6ae1d639",
+        "at": "2026-12-01T10:29:39.370Z",
         "break": "the model stops flagging a restore that overwrites someone else's content"
+      }
+    },
+    {
+      "id": "can-fail-edits",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-edits.test.ts",
+      "covers": [
+        "src/core/canFail.ts",
+        "test/canfail-edits.test.ts"
+      ],
+      "proves": "can-fail keeps a file someone edits during the clean pass or while the break is applied, and plants no break over an edit",
+      "failFirst": {
+        "commit": "79603049d9e63657f7cfcbca0a0e9c4a6ae1d639",
+        "at": "2026-12-01T10:27:19.055Z",
+        "break": "canFail.ts is put back to main, where the restore and the break ignore what the file holds"
       }
     }
   ]
