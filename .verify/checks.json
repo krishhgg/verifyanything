@@ -932,6 +932,24 @@
         "break": "runAndRecord runs the check without looking at the can-fail lock",
         "expect": "AssertionError|expected|instead of rejecting"
       }
+    },
+    {
+      "id": "can-fail-record",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-record.test.ts",
+      "covers": [
+        "src/core/canFail.ts",
+        "src/core/checks.ts",
+        "test/canfail-record.test.ts"
+      ],
+      "proves": "can-fail never stores a fail-first proof on a check whose command changed while it ran the old one",
+      "expect": "AssertionError|expected",
+      "failFirst": {
+        "commit": "c1edca0ca59a0752370b5c57a9a2baf08394e875",
+        "at": "2026-12-01T13:10:40.888Z",
+        "break": "can-fail records the proof without saying which command ran",
+        "expect": "AssertionError|expected"
+      }
     }
   ]
 }
