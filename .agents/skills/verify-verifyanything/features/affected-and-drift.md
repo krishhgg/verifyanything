@@ -36,5 +36,6 @@ Preconditions:
 - Without a base ref, `affected` falls back to uncommitted changes only.
 - Files under `.verify/` count as changed for `affected` until committed, but no check covers them unless its globs say so.
 - A check with no `covers` is always affected and always `unknown` for drift.
+- `va checks sync` also records `syncContent`, a hash of the covered files. After a squash merge drops the sync commit from HEAD's history, drift compares that hash with HEAD: equal is `in sync`, different is `needs review`. A sync recorded before the hash existed is `unknown` until it is synced again.
 - Drift ignores changes under `.verify/`, since every sync rewrites `checks.json`. A check whose covers match no file in the repo is `unknown`, and a single cover that matches nothing is named in the reason.
 - `drift` names commits that touched covered files, newest first, up to 20. It does not judge them; the reader decides whether each change leaves the check describing the code.
