@@ -90,6 +90,32 @@ describe("a skill folder with a symbolic link in it", () => {
   });
 });
 
+describe.skipIf(process.platform === "win32" || process.getuid?.() === 0)("a skills folder the person can write to, under a folder they cannot", () => {
+  it("still installs, updates, and removes the skill", () => {
+    const h = home();
+    // ~/.cursor/skills links to a writable folder inside a shared folder only an administrator can write to.
+    const shared = join(h, "shared");
+    fs.mkdirSync(join(shared, "skills"), { recursive: true });
+    fs.symlinkSync(join(shared, "skills"), join(h, ".cursor", "skills"));
+    fs.chmodSync(shared, 0o555);
+    try {
+      expect(setup(h, ["cursor"]).map((r) => [r.action.kind, r.message])).toEqual([
+        ["register-mcp", "done"],
+        ["install-skill", "installed"],
+      ]);
+      // An older install, so setup replaces it.
+      const marker = JSON.parse(fs.readFileSync(join(skill(h), ".verifyanything.json"), "utf8")) as Record<string, unknown>;
+      fs.writeFileSync(join(skill(h), ".verifyanything.json"), JSON.stringify({ ...marker, version: "0.0.1", hash: undefined }));
+      fs.writeFileSync(join(skill(h), "SKILL.md"), "old\n");
+      expect(setup(h, ["cursor"]).every((r) => r.ok)).toBe(true);
+      expect(uninstall(h, ["cursor"]).every((r) => r.ok)).toBe(true);
+      expect(fs.readdirSync(join(shared, "skills"))).toEqual([]);
+    } finally {
+      fs.chmodSync(shared, 0o755);
+    }
+  });
+});
+
 describe.skipIf(process.platform === "win32")("two setup runs at once", () => {
   const CLI = join(import.meta.dirname, "..", "dist", "cli.js");
   const run = (h: string): Promise<number> =>

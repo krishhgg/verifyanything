@@ -517,19 +517,44 @@ function isEditedCopy(backup: string): boolean {
 }
 
 /**
- * A folder setup builds a new copy in, or moves an old copy to before deleting it. It sits next to
- * the skills folder, not in it, so agents never load a half-built or half-deleted skill, and its name
- * carries this run's process id, so runs at the same time never share one.
+ * The places a work folder can go: a folder setup builds a new copy in, or moves an old copy to before
+ * deleting it. The first sits next to the real skills folder, which may be behind a link, so agents
+ * never load a half-built or half-deleted skill there. The second, inside the skills folder, is for a
+ * skills folder the person can write to under one they cannot. Each name carries this run's process
+ * id, so runs at the same time never share one, and each place is on the skills folder's file system.
  */
-function skillWorkDir(dest: string, kind: "tmp" | "old"): string {
-  // Next to the real skills folder, which may be behind a link, so each rename stays on one file system.
+function skillWorkDirs(dest: string, kind: "tmp" | "old"): [string, string] {
   const root = realpathOr(dirname(dest));
-  return join(dirname(root), `${basename(root)}.${basename(dest)}.va.${kind}-${process.pid}-${randomBytes(4).toString("hex")}`);
+  const tag = `va.${kind}-${process.pid}-${randomBytes(4).toString("hex")}`;
+  return [join(dirname(root), `${basename(root)}.${basename(dest)}.${tag}`), join(root, `${basename(dest)}.${tag}`)];
 }
 
-function workDirPattern(dest: string): RegExp {
-  const esc = (t: string): string => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`^${esc(basename(realpathOr(dirname(dest))))}\\.${esc(basename(dest))}\\.va\\.(?:tmp|old)-(\\d+)-[0-9a-f]{8}$`);
+const NO_WRITE = new Set(["EACCES", "EPERM", "EROFS"]);
+
+/** Makes a work folder next to the skills folder, or inside it when the folder above cannot be written. */
+function makeWorkDir(dest: string): string {
+  const [outside, inside] = skillWorkDirs(dest, "tmp");
+  try {
+    mkdirSync(outside);
+    return outside;
+  } catch (e) {
+    if (!NO_WRITE.has((e as NodeJS.ErrnoException).code ?? "")) throw e;
+    mkdirSync(inside);
+    return inside;
+  }
+}
+
+/** Moves `dir` aside to a work folder, next to the skills folder or inside it, and returns where it went. */
+function moveAside(dir: string, dest: string): string {
+  const [outside, inside] = skillWorkDirs(dest, "old");
+  try {
+    renameSync(dir, outside);
+    return outside;
+  } catch (e) {
+    if (!NO_WRITE.has((e as NodeJS.ErrnoException).code ?? "")) throw e;
+    renameSync(dir, inside);
+    return inside;
+  }
 }
 
 function running(pid: number): boolean {
@@ -542,29 +567,35 @@ function running(pid: number): boolean {
 }
 
 /**
- * Work folders a killed run left for `dest`: from a process that is gone, or from this one, which
- * holds none between actions. Their names say they are setup's, even once a delete took the marker.
+ * Work folders a killed run left for `dest`, in either place: from a process that is gone, or from
+ * this one, which holds none between actions. Their names say they are setup's, even once a delete
+ * took the marker.
  */
 function staleWorkDirs(dest: string): string[] {
-  const parent = dirname(realpathOr(dirname(dest)));
-  const pattern = workDirPattern(dest);
-  let names: string[];
-  try {
-    names = readdirSync(parent);
-  } catch {
-    return [];
-  }
-  return names.flatMap((name) => {
-    const pid = Number(pattern.exec(name)?.[1] ?? NaN);
-    return Number.isNaN(pid) || (pid !== process.pid && running(pid)) ? [] : [join(parent, name)];
+  const root = realpathOr(dirname(dest));
+  const esc = (t: string): string => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const tail = String.raw`\.va\.(?:tmp|old)-(\d+)-[0-9a-f]{8}$`;
+  const places: [string, RegExp][] = [
+    [dirname(root), new RegExp(`^${esc(basename(root))}\\.${esc(basename(dest))}${tail}`)],
+    [root, new RegExp(`^${esc(basename(dest))}${tail}`)],
+  ];
+  return places.flatMap(([dir, pattern]) => {
+    let names: string[];
+    try {
+      names = readdirSync(dir);
+    } catch {
+      return [];
+    }
+    return names.flatMap((name) => {
+      const pid = Number(pattern.exec(name)?.[1] ?? NaN);
+      return Number.isNaN(pid) || (pid !== process.pid && running(pid)) ? [] : [join(dir, name)];
+    });
   });
 }
 
 /** Deletes a folder by moving it aside first, so a kill partway through never leaves part of it at `dir`. */
 function removeDirAside(dir: string, dest: string): void {
-  const old = skillWorkDir(dest, "old");
-  renameSync(dir, old);
-  rmSync(old, { recursive: true, force: true });
+  rmSync(moveAside(dir, dest), { recursive: true, force: true });
 }
 
 /**
@@ -576,10 +607,8 @@ function renameIntoPlace(tmp: string, dest: string): void {
   const old: string[] = [];
   for (let attempt = 0; ; attempt++) {
     if (existsSync(dest)) {
-      const aside = skillWorkDir(dest, "old");
       try {
-        renameSync(dest, aside);
-        old.push(aside);
+        old.push(moveAside(dest, dest));
       } catch (e) {
         // Another run moved it first.
         if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
@@ -1397,8 +1426,7 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
           // Build the skill in a work folder of this run's own, marker first, then rename it into place.
           // A run killed mid-copy leaves that folder, never a skill folder without a marker that later
           // runs would take for the person's own.
-          const tmp = skillWorkDir(action.path, "tmp");
-          mkdirSync(tmp);
+          const tmp = makeWorkDir(action.path);
           // The hash of what setup copies in tells a later run whether the person changed the folder.
           const marker = { package: "verifyanything", version: packageVersion(), installedAt: new Date().toISOString(), hash: hashDir(src), folders };
           writeFileSync(join(tmp, MARKER), JSON.stringify(marker, null, 2) + "\n");
