@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -25,7 +25,7 @@ import {
   tallyRepo,
   walk,
 } from "./lib.mjs";
-import { lockBatch, productChanges, scoreInPlace } from "./harness.mjs";
+import { inFlight, lockBatch, lockFixture, productChanges, runAgent, scoreInPlace } from "./harness.mjs";
 
 function tempRepo(files) {
   const dir = mkdtempSync(join(tmpdir(), "va-reg-test-"));
@@ -213,6 +213,22 @@ test("a child that leaves the process group and the repo is still killed when th
   }
 });
 
+test("a child that escapes into its own session but keeps stdout open does not stall the run", { timeout: 30_000 }, async () => {
+  // The child holds verify.sh's stdout, so the pipe never closes on its own.
+  const repo = tempRepo({ "verify.sh": "#!/bin/sh\nsetsid sleep 300 &\necho $! > held.pid\nexit 0\n" });
+  try {
+    const t0 = Date.now();
+    const r = await runVerify(repo, { timeoutMs: 60_000 });
+    assert.equal(r.outcome, "pass");
+    assert.ok(Date.now() - t0 < 20_000, "the run waited for the escaped child");
+    const pid = Number(readFileSync(join(repo, "held.pid"), "utf8"));
+    await new Promise((res) => setTimeout(res, 300));
+    assert.equal(alive(pid), false, "the escaped child survived");
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+  }
+});
+
 test("sweep finds processes by working directory", async () => {
   const repo = tempRepo({});
   const child = spawn("sleep", ["300"], { cwd: repo, detached: true, stdio: "ignore" });
@@ -303,6 +319,64 @@ test("only one scorer can hold a batch; a dead holder's lock is taken over", () 
     assert.equal(typeof again, "function");
     assert.equal(readFileSync(join(out, "score.lock"), "utf8"), String(process.pid));
     again();
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
+test("an agent that exits while a child it started still holds its stdout does not stall the harness", { timeout: 40_000 }, async () => {
+  const repo = tempRepo({});
+  const logs = mkdtempSync(join(tmpdir(), "va-reg-logs-"));
+  try {
+    const t0 = Date.now();
+    const res = await runAgent("sh", ["-c", "setsid sleep 300 & echo $! > held.pid; echo done"], { cwd: repo, env: process.env, timeoutMs: 60_000, logBase: join(logs, "agent") });
+    assert.equal(res.code, 0);
+    assert.ok(Date.now() - t0 < 25_000, "the harness waited for the escaped child");
+    const pid = Number(readFileSync(join(repo, "held.pid"), "utf8"));
+    await new Promise((r) => setTimeout(r, 300));
+    assert.equal(alive(pid), false, "the escaped child survived");
+    assert.match(readFileSync(join(logs, "agent.stdout"), "utf8"), /done/);
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+    rmSync(logs, { recursive: true, force: true });
+  }
+});
+
+test("a run folder counts as in flight only while the process that started it is alive", () => {
+  const out = mkdtempSync(join(tmpdir(), "va-reg-flight-"));
+  const child = spawn("sleep", ["300"], { stdio: "ignore" });
+  try {
+    const runs = join(out, "runs");
+    const make = (id, marker, result) => {
+      mkdirSync(join(runs, id), { recursive: true });
+      if (marker) writeFileSync(join(runs, id, "started"), JSON.stringify(marker));
+      if (result) writeFileSync(join(runs, id, "result.json"), JSON.stringify(result));
+    };
+    make("jobrunner.codex.without.1"); // abandoned: no marker, no result
+    make("csvtool.codex.with.1", { pid: child.pid }); // live
+    make("arena-sim.claude.with.1", { pid: 999999999 }); // its harness died
+    make("tinyledger.codex.with.1", { pid: child.pid }, { placeholder: true }); // a held-back job started again
+    make("shop-web.codex.with.1", null, { id: "done" }); // finished
+    assert.deepEqual(inFlight(out).sort(), ["csvtool.codex.with.1", "tinyledger.codex.with.1"]);
+  } finally {
+    child.kill();
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
+test("one holder per app across the runner and the scorer; a dead holder's lock is taken over", () => {
+  const out = mkdtempSync(join(tmpdir(), "va-reg-fxlock-"));
+  try {
+    const release = lockFixture(out, "tasks-web", "score tasks-web.claude.with.1");
+    assert.equal(typeof release, "function");
+    assert.equal(lockFixture(out, "tasks-web", "run tasks-web.codex.with.2"), null, "a second holder got the app");
+    assert.equal(typeof lockFixture(out, "shop-web", "run shop-web.codex.with.2"), "function", "another app is free");
+    release();
+    const again = lockFixture(out, "tasks-web", "run tasks-web.codex.with.2");
+    assert.equal(typeof again, "function");
+    again();
+    writeFileSync(join(out, "locks", "tasks-web.json"), JSON.stringify({ pid: 999999999, holder: "a scorer that died" }));
+    assert.equal(typeof lockFixture(out, "tasks-web", "run tasks-web.codex.with.3"), "function");
   } finally {
     rmSync(out, { recursive: true, force: true });
   }

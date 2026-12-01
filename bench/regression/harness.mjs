@@ -257,7 +257,7 @@ export function agentStats(agent, stdout) {
   return { turns: toolCalls, mcpCalls, costUsd: null, inputTokens: input, outputTokens: output, finalMessage: last.slice(0, 4000) };
 }
 
-function runAgent(cmd, args, { cwd, env, timeoutMs, logBase }) {
+export function runAgent(cmd, args, { cwd, env, timeoutMs, logBase }) {
   return new Promise((resolveRun) => {
     const t0 = Date.now();
     const child = spawn(cmd, args, { cwd, env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
@@ -279,11 +279,22 @@ function runAgent(cmd, args, { cwd, env, timeoutMs, logBase }) {
         } catch {}
       }, 10_000).unref();
     }, timeoutMs);
-    child.on("close", (code) => {
+    // Clean up on exit, not on close: a browser or server that escaped the agent's group can hold its stdout
+    // open, and then the pipes never close on their own.
+    child.on("exit", async (code) => {
       clearTimeout(timer);
+      const wallMs = Date.now() - t0;
+      const leftovers = await sweep(child.pid, cwd, tree);
+      const closed = new Promise((res) => {
+        if (child.stdout.closed && child.stderr.closed) return res();
+        child.once("close", res);
+      });
+      await Promise.race([closed, new Promise((res) => setTimeout(res, 10_000).unref())]);
+      child.stdout.destroy();
+      child.stderr.destroy();
       writeFileSync(`${logBase}.stdout`, stdout);
       writeFileSync(`${logBase}.stderr`, stderr);
-      resolveRun({ code, timedOut, wallMs: Date.now() - t0, stdout, pid: child.pid, tree });
+      resolveRun({ code, timedOut, wallMs, stdout, pid: child.pid, leftovers });
     });
   });
 }
@@ -371,11 +382,12 @@ async function runOne(job, ctx) {
   if (existsSync(join(outDir, "result.json"))) {
     const saved = JSON.parse(readFileSync(join(outDir, "result.json"), "utf8"));
     if (!saved.placeholder) return saved;
-    // A held-back job. The placeholder stays until the real result replaces it, so an older harness on this
-    // batch keeps skipping the job; the marker tells other harnesses it is in flight.
-    writeFileSync(join(outDir, "started"), new Date().toISOString() + "\n");
+    // A held-back job: the placeholder stays until the real result replaces it, so an older harness on this
+    // batch keeps skipping the job.
   }
   mkdirSync(outDir, { recursive: true });
+  // Marks the run in flight for as long as this process lives; a folder whose starter died is abandoned.
+  writeFileSync(join(outDir, "started"), JSON.stringify({ pid: process.pid, at: new Date().toISOString() }) + "\n");
   const { base, repo } = freshFixture(fixture);
   const before = productHashes(fixture, repo);
   const initial = new Set(walk(repo));
@@ -403,7 +415,7 @@ async function runOne(job, ctx) {
   const machineAtStart = machine();
   const res = await runAgent(cmd, args, { cwd: repo, env, timeoutMs: ctx.timeoutMs, logBase: join(ctx.logs, id) });
   const machineAtEnd = machine();
-  const leftovers = await sweep(res.pid, repo, res.tree);
+  const leftovers = res.leftovers;
   const stats = agentStats(agent, res.stdout);
   const after = walk(repo);
   const added = after.filter((p) => !initial.has(p) && !p.startsWith(".agents/skills/verify-anything/") && !p.startsWith(".verify/runs/"));
@@ -451,10 +463,54 @@ async function runOne(job, ctx) {
  * Runs in this batch that are in flight, from disk: a run folder without a result yet. That includes runs another
  * harness process started on the same batch.
  */
-function inFlight(out) {
+export function inFlight(out) {
   const dir = join(out, "runs");
   if (!existsSync(dir)) return [];
-  return readdirSync(dir).filter((d) => !existsSync(join(dir, d, "result.json")) || existsSync(join(dir, d, "started")));
+  return readdirSync(dir).filter((d) => {
+    const marker = join(dir, d, "started");
+    if (!existsSync(marker)) return false;
+    try {
+      return pidAlive(JSON.parse(readFileSync(marker, "utf8")).pid);
+    } catch {
+      return false;
+    }
+  });
+}
+
+function pidAlive(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return err.code === "EPERM";
+  }
+}
+
+/**
+ * One holder per app at a time, shared by the runner and the scorer through <out>/locks/<fixture>.json, so an
+ * agent never runs beside a scoring run of the same app (they would share its default port). A lock whose
+ * holder died is taken over. Returns a release function, or null while another holder is alive.
+ */
+export function lockFixture(out, fixture, holder) {
+  const dir = join(out, "locks");
+  mkdirSync(dir, { recursive: true });
+  const file = join(dir, `${fixture}.json`);
+  for (let i = 0; i < 2; i++) {
+    try {
+      writeFileSync(file, JSON.stringify({ pid: process.pid, holder, at: new Date().toISOString() }), { flag: "wx" });
+      return () => rmSync(file, { force: true });
+    } catch (err) {
+      if (err.code !== "EEXIST") throw err;
+      let held = null;
+      try {
+        held = JSON.parse(readFileSync(file, "utf8"));
+      } catch {}
+      if (held && pidAlive(held.pid)) return null;
+      rmSync(file, { force: true });
+    }
+  }
+  return null;
 }
 
 const isPending = (out, id) => {
@@ -557,16 +613,30 @@ async function runCommand(values) {
       JSON.stringify({ prompt: PROMPT, va, vaHead, versions, skill: ctx.skill, timeoutMin: Number(values["timeout-min"]), maxBudgetUsd: ctx.maxBudget, claudeModel: ctx.claudeModel, codexModel: ctx.codexModel ?? "default", runs: Number(values.runs), fixtures, agents: values.agents, arms: values.arms, parallel: Number(values.parallel), logs, startedAt: new Date().toISOString() }, null, 2) + "\n",
     );
   }
-  // Markers left by a harness that stopped; this process is now the only one starting held-back jobs.
-  for (const id of existsSync(join(out, "runs")) ? readdirSync(join(out, "runs")) : []) rmSync(join(out, "runs", id, "started"), { force: true });
   const pending = jobs.filter((j) => isPending(out, `${j.fixture}.${j.agent}.${j.arm}.${j.n}`));
-  // Count runs in flight on disk too, so a batch resumed at a lower limit waits for runs another harness started.
+  // Count runs in flight on disk too, so a batch resumed at a lower limit waits for runs another harness started,
+  // and hold the app's lock so no scorer works on the same app meanwhile.
+  const releases = new Map();
   const gate = (job) => {
-    const flying = inFlight(out);
-    return flying.length < ctx.parallel && !flying.some((id) => id.startsWith(`${job.fixture}.`));
+    if (inFlight(out).length >= ctx.parallel) return false;
+    const release = lockFixture(out, job.fixture, `run ${job.fixture}.${job.agent}.${job.arm}.${job.n}`);
+    if (!release) return false;
+    releases.set(job, release);
+    return true;
   };
   console.log(`${pending.length} job(s) to run, at most ${ctx.parallel} at once (counting runs already in flight)`);
-  await schedule(pending, ctx.parallel, (job) => runOne(job, ctx), gate);
+  await schedule(
+    pending,
+    ctx.parallel,
+    async (job) => {
+      try {
+        return await runOne(job, ctx);
+      } finally {
+        releases.get(job)?.();
+      }
+    },
+    gate,
+  );
   console.log(`\nAll runs finished. Score them with: node bench/regression/harness.mjs score ${values.out}`);
 }
 
@@ -635,8 +705,15 @@ async function scoreCommand(out, values) {
       stopping = true;
     });
   }
-  // Never score a fixture while an agent run of it is in flight: they would share its default port.
-  const gate = (r) => !inFlight(out).some((id) => id.startsWith(`${r.fixture}.`));
+  // Hold the app's lock while scoring it, so no agent of the same app starts meanwhile: they would share its
+  // default port.
+  const releases = new Map();
+  const gate = (r) => {
+    const release = lockFixture(out, r.fixture, `score ${r.id}`);
+    if (!release) return false;
+    releases.set(r.id, release);
+    return true;
+  };
   for (;;) {
     const runs = loadRuns(out).filter((r) => !done.has(r.id) && (!only || only.has(r.id)) && (values.rescore || !r.score));
     const missing = runs.filter((r) => !existsSync(r.repo));
@@ -647,7 +724,7 @@ async function scoreCommand(out, values) {
     const jobs = runs.filter((r) => existsSync(r.repo));
     if (jobs.length) {
       console.log(`scoring ${jobs.length} run(s), up to ${values.lanes} fixtures at a time`);
-      await scoreRuns(out, jobs, values, gate, () => stopping);
+      await scoreRuns(out, jobs, values, gate, () => stopping, (r) => releases.get(r.id)?.());
       for (const r of jobs) done.add(r.id);
     }
     if (stopping) break;
@@ -657,8 +734,18 @@ async function scoreCommand(out, values) {
   }
 }
 
-async function scoreRuns(out, jobs, values, gate, stop) {
+async function scoreRuns(out, jobs, values, gate, stop, release) {
   await schedule(jobs, Math.max(1, Number(values.lanes)), async (r) => {
+    try {
+      await scoreOne(out, r);
+    } finally {
+      release(r);
+    }
+  }, gate, stop);
+}
+
+async function scoreOne(out, r) {
+  {
     const env = { ...process.env };
     if (r.pathPrefix) env.PATH = `${r.pathPrefix}:${env.PATH}`;
     const t0 = Date.now();
@@ -667,7 +754,7 @@ async function scoreRuns(out, jobs, values, gate, stop) {
     const score = { scoredAt: new Date().toISOString(), scoreMs: Date.now() - t0, portConflict: PORT_CONFLICT.test(tails), ...s };
     writeFileSync(join(out, "runs", r.id, "score.json"), JSON.stringify(score, null, 2) + "\n");
     console.log(`scored ${r.id}: clean ${s.tally.clean}, caught ${s.tally.caught}/${s.tally.scored}${s.tally.notApplied ? `, ${s.tally.notApplied} did not apply` : ""}${score.portConflict ? " (port conflict seen: rescore alone)" : ""}`);
-  }, gate, stop);
+  }
 }
 
 const pct = (a, b) => (b ? `${Math.round((100 * a) / b)}%` : "n/a");

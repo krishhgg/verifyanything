@@ -101,6 +101,16 @@ The numbers and their reading go in the "Regression catch" section of [`docs/ben
 
 Three runs per cell. One fixture has 12 regressions, so one run catching one more regression moves that fixture's rate by 8 points, and the per-arm rate for one agent (21 repos, 252 regressions) by under half a point. The report lists every run so a reader can see the spread, not only the means.
 
+## Known defects in the fixtures
+
+The fixtures were meant to be correct. Agents in the first batch, and a code review, found these real defects. The 2026-12-01 batch ran on the fixtures as they are, so every run saw the same code. An agent whose `verify.sh` fails on one of these counts as a false alarm, and the report says which false alarms come from these defects. Fixing them makes a new version of the benchmark.
+
+- `shop-web`: editing the cart while a checkout retry is pending clears the idempotency key, so the retry sends `idempotency-key: null` with the new cart. The card is charged twice, and customers who do this share the key `null`.
+- `inventory-api`, `tasks-web`, and `shop-web`: request bodies are decoded one chunk at a time, so a multi-byte character split across chunks comes out garbled.
+- `tinyledger`: the arithmetic uses Python's global `decimal` context (28 digits by default), so very large amounts round, and the results change when a caller changes the context. The README promises exact results.
+- `csvtool`: `--out` onto a directory or a symlink misbehaves and resets the replaced file's permissions, a reader that closes the pipe early gets a stack trace, and a cell of only spaces compares as the number 0.
+- `arena-sim`: the replay command prints nothing when started through a symlink or from a path containing `#`, `--ticks abc` is accepted, and the README overstates how many distinct games the `skirmish` seeds give.
+
 ## Known limits
 
 - One person wrote the fixtures, the regressions, and the oracle. The regressions are realistic, but they are not a sample of real regressions.

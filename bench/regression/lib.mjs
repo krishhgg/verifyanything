@@ -268,10 +268,20 @@ export function runVerify(repo, { timeoutMs = 600_000, env = process.env, comman
       // The command never started (not executable, or gone).
       if (child.pid === undefined) finish({ outcome: err.code === "EACCES" ? "not-executable" : "missing", code: null, ms: Date.now() - t0, tail: String(err.message), leftovers: 0 });
     });
-    child.on("close", async (code, signal) => {
+    // Clean up on exit, not on close: a child that escaped into its own session can hold stdout open, and the
+    // pipes only close once it is gone. If they still have not closed shortly after, close them ourselves.
+    child.on("exit", async (code, signal) => {
       if (finished) return;
       const ms = Date.now() - t0;
       const leftovers = await sweep(child.pid, repo, tree);
+      const closed = new Promise((res) => {
+        if (child.stdout.closed && child.stderr.closed) return res();
+        child.once("close", res);
+      });
+      const grace = new Promise((res) => setTimeout(res, 5000).unref());
+      await Promise.race([closed, grace]);
+      child.stdout.destroy();
+      child.stderr.destroy();
       const outcome = timedOut ? "timeout" : code === 0 ? "pass" : "fail";
       finish({ outcome, code, signal, ms, tail: out.slice(-4000), leftovers });
     });
