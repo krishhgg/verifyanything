@@ -762,6 +762,22 @@
         "at": "2026-12-01T15:57:11.106Z",
         "break": "a rejected push shows git's raw error again"
       }
+    },
+    {
+      "id": "report-commits",
+      "lane": "unit",
+      "command": "npx vitest run test/report-commits.test.ts",
+      "covers": [
+        "src/core/report.ts",
+        "src/core/evidence.ts",
+        "test/report-commits.test.ts"
+      ],
+      "proves": "Each result records the commit it was saved on, and the report header names the results recorded on a commit other than the one the run started on.",
+      "failFirst": {
+        "commit": "0887f21d77a0c962b801a8e361f73d07cebd9f27",
+        "at": "2026-12-01T16:11:13.896Z",
+        "break": "the header also lists results from the start commit"
+      }
     }
   ]
 }

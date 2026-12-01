@@ -41,6 +41,8 @@ export interface OutputSummary {
 interface EntryBase {
   id: string;
   at: string;
+  /** The commit checked out when the entry was saved. A run can span commits. Notes have none. */
+  head?: string;
 }
 
 export interface CheckEntry extends EntryBase {
@@ -314,6 +316,10 @@ export function listRuns(repoInput: string): string[] {
 }
 
 export function addEntry(run: RunInfo, entry: Entry): void {
+  if (entry.type !== "note" && entry.head === undefined) {
+    const head = headCommit(run.repo);
+    if (head) entry.head = head;
+  }
   // A sequence number keeps entries in the order they were recorded; timestamps alone tie within a millisecond.
   const dir = join(run.dir, "entries");
   const seq = readdirSync(dir).filter((f) => f.endsWith(".json")).length + 1;
