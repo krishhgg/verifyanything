@@ -1400,6 +1400,24 @@
         "break": "setup is main's, which deletes the skill folder in place and builds every copy in one shared staging folder",
         "expect": "has files but no marker"
       }
+    },
+    {
+      "id": "run-close",
+      "lane": "unit",
+      "command": "npx vitest run test/run-close.test.ts",
+      "covers": [
+        "src/core/evidence.ts",
+        "src/core/report.ts",
+        "src/core/determinism.ts",
+        "test/run-close.test.ts"
+      ],
+      "proves": "Nothing lands in a run after report --close wrote its report: notes, artifacts, and va same results go to the next run. --close closes only the run it reports, and a repeated gap or finding is listed once.",
+      "failFirst": {
+        "commit": "bbe171de75aab1ad54aacfd59f31a17ec6c5f542",
+        "at": "2026-12-01T21:56:59.770Z",
+        "break": "close starts a new run whichever run was reported",
+        "expect": "closes only the run it reports"
+      }
     }
   ]
 }
