@@ -172,7 +172,7 @@ node --test bench/agent-ab.test.mjs   # checks the matcher
 
 - It roughly doubles to triples the time to a first answer on small repos where the bugs are visible from the README and a few test runs.
 - `can-fail` has no way to prove a check that fails today and should pass after a fix, which is what bug-hunting produces, and no way to run the break in a copy so product files are never touched. Agents worked around both, and the registry lost the proof.
-- `va same` reports "inconclusive" when the compared command exits non-zero, even when every run prints the same output, so a determinism check that also pins a known defect cannot be confirmed with it.
+- In these runs, `va same` reported "inconclusive" when the compared command exited non-zero, even when every run printed the same output, so a determinism check that also pins a known defect could not be confirmed with it. Since then, `va same --expect-exit <code>` (`expectExit` over MCP) names the exit code every run must end with, and an inconclusive result says which run exited with which code.
 
 ### Limits
 
