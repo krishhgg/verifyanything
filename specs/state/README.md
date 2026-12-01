@@ -39,14 +39,14 @@ Calls are notes (`currentRun`, then `addEntry`), artifacts (`currentRun`, then a
 
 | Config | Expect | What it shows | Status |
 | --- | --- | --- | --- |
-| `RegistryWrites.cfg` | pass | The fixed write path: three processes, one call each, crashes anywhere. | Fix in a follow-up PR |
-| `RegistryWrites.two-calls.cfg` | pass | The same, two processes with two calls each. | Fix in a follow-up PR |
+| `RegistryWrites.cfg` | pass | The fixed write path: three processes, one call each, crashes anywhere. | Fixed in #44 |
+| `RegistryWrites.two-calls.cfg` | pass | The same, two processes with two calls each. | Fixed in #44 |
 | `RegistryWrites.no-lock.cfg` | `NoLostUpdate` | Two processes read the same `checks.json`, and the second save drops the first one's change. | Bug on main, confirmed |
 | `RegistryWrites.direct-write.cfg` | `RegistryReadable` | A process killed while `writeFileSync` writes `checks.json` in place leaves it truncated. | Bug on main |
 | `RegistryWrites.no-breaker.cfg` | `NoLostUpdate` | Breaking a stale lock by reading its dead owner and then deleting the file lets two waiters both get in. | Seeded, to show why the breaker exists |
 | `RegistryWrites.stale-fail-first.cfg` | `FailFirstMatchesCommand` | `register_check` changes a command while `check_can_fail` runs the old one. The old run's proof is then recorded on the new command, which was never seen failing. | Bug on main, still open |
-| `RegistryWrites.fail-first-checks-command.cfg` | pass | The remedy: record fail-first only if the check still has the command that ran. | Needs `canFail.ts` to pass its command |
-| `RunEvidence.cfg` | pass | The fixed run and artifact handling, two processes with three calls each. | Fix in a follow-up PR |
+| `RegistryWrites.fail-first-checks-command.cfg` | pass | The remedy: record fail-first only if the check still has the command that ran. | `recordFailFirst` takes the command in #44; `canFail.ts` must pass it |
+| `RunEvidence.cfg` | pass | The fixed run and artifact handling, two processes with three calls each. | Fixed in #44 |
 | `RunEvidence.racy-current.cfg` | `NoLostEntry` | Two processes find no run and both make one. `CURRENT` names one, and the other's first entry reaches no report. The same happens when a reader catches `CURRENT` half written. | Bug on main |
 | `RunEvidence.artifact-overwrite.cfg` | `UniqueArtifactNames` | Two processes count the same artifacts and copy to the same name. The second copy replaces the first. | Bug on main |
 | `RunEvidence.order-on-main.cfg` | pass | Main today keeps one client's entries in order, because a client's count of entry files only grows. | Confirms main |
