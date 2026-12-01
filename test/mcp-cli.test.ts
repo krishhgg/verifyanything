@@ -196,7 +196,7 @@ describe("publish approval", () => {
     writeFileSync(join(repo, ".env"), "STRIPE_SECRET_KEY=sk_live_abc123\n");
     const secret = va(repo, "attach", ".env", "--label", "Checkout page after coupon");
     expect(secret.code).toBe(1);
-    expect(secret.err).toContain("Refused to keep .env. It looks like a secret because it is named .env.");
+    expect(secret.err).toContain(`Refused to keep ${join(repo, ".env")}. It looks like a secret because it is named .env.`);
     expect(va(repo, "attach", "shot.png", "--label", "Cart").out).toBe("Kept Cart from shot.png as artifacts/01-cart.png.\n");
 
     const preview = va(repo, "publish");
