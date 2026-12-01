@@ -59,100 +59,138 @@ afterEach(() => {
   spawned.mockImplementation(realExecFileSync);
 });
 
-/** cmd.exe runs this line: the outer quotes go, `^x` becomes `x`, and `^^` becomes `^`. */
+/**
+ * The line cmd.exe runs: /s drops the outer quotes and keeps the rest as it is. /d skips AutoRun
+ * commands, and /v:off keeps !NAME! literal even where the registry turns delayed expansion on.
+ */
 const cmdLine = (args: string[]): string => {
-  expect(args.slice(0, 3)).toEqual(["/d", "/s", "/c"]);
-  expect(args).toHaveLength(4);
-  expect(args[3]!.startsWith('"') && args[3]!.endsWith('"')).toBe(true);
-  return args[3]!.slice(1, -1);
+  expect(args.slice(0, 4)).toEqual(["/d", "/v:off", "/s", "/c"]);
+  expect(args).toHaveLength(5);
+  expect(args[4]!.startsWith('"') && args[4]!.endsWith('"')).toBe(true);
+  return args[4]!.slice(1, -1);
 };
 
+/** A lone % as launch writes it. %cd:~,% is an empty slice of the %cd% variable, so it adds nothing and keeps the % from starting a name. */
+const PERCENT = "%%cd:~,%";
+
+/**
+ * What cmd.exe does to a line, in both passes: when it starts the .cmd script, and when the script's
+ * own line passes %* on. Every `"` toggles cmd.exe's quoting, and outside quotes &, |, <, >, (, ), and ^
+ * act. A % outside the form above would start a variable name. The test fails if any of that can happen.
+ */
+function cmdSafe(line: string): void {
+  expect(line).not.toMatch(/[\r\n]/);
+  expect(line.split(PERCENT).join(""), "a % that could start a variable").not.toContain("%");
+  let quoted = false;
+  const outside: string[] = [];
+  for (const c of line) {
+    if (c === '"') quoted = !quoted;
+    else if (!quoted && /[&|<>()^]/.test(c)) outside.push(c);
+  }
+  expect(quoted, "cmd.exe's quotes are balanced").toBe(false);
+  expect(outside, "special characters outside quotes").toEqual([]);
+}
+
+/**
+ * The Microsoft C runtime's parser, which Node and other programs built with it since 2008 use: 2n
+ * backslashes and a quote give n backslashes and a quote mark; 2n + 1 give n and a literal quote. A quote
+ * mark inside quotes followed by another quote gives a literal quote and stays inside quotes.
+ */
+function crtParse(line: string): string[] {
+  const out: string[] = [];
+  let cur: string | undefined;
+  let quoted = false;
+  for (let i = 0; i < line.length; ) {
+    const c = line[i]!;
+    if (c === "\\") {
+      let n = 0;
+      while (line[i] === "\\") (n += 1), (i += 1);
+      cur = (cur ?? "") + "\\".repeat(line[i] === '"' ? Math.floor(n / 2) : n);
+      if (line[i] === '"' && n % 2) (cur += '"'), (i += 1);
+    } else if (c === '"') {
+      cur ??= "";
+      if (quoted && line[i + 1] === '"') (cur += '"'), (i += 2);
+      else (quoted = !quoted), (i += 1);
+    } else if ((c === " " || c === "\t") && !quoted) {
+      if (cur !== undefined) out.push(cur);
+      cur = undefined;
+      i += 1;
+    } else {
+      cur = (cur ?? "") + c;
+      i += 1;
+    }
+  }
+  if (cur !== undefined) out.push(cur);
+  return out;
+}
+
+/** Splits a line into the quoted command path and the arguments after it. */
+function split(line: string): { command: string; rest: string } {
+  const m = /^"([^"]*)" (.*)$/s.exec(line);
+  expect(m, `the command path is quoted: ${line}`).not.toBeNull();
+  return { command: m![1]!.split(PERCENT).join("%"), rest: m![2]! };
+}
+
 describe("launch on Windows", () => {
-  it("runs a .cmd script through cmd.exe, with each argument quoted and escaped for the script's own cmd.exe pass", () => {
+  it("runs a .cmd script through cmd.exe, with the path and every argument in quotes", () => {
     const l = launch("claude", ["mcp", "add", "--scope", "user", "verifyanything", "--", "C:\\Program Files\\nodejs\\node.exe", "C:\\va\\dist\\cli.js", "mcp"]);
     expect(l.file).toBe("C:\\Windows\\system32\\cmd.exe");
     expect(l.windowsVerbatimArguments).toBe(true);
-    // The extensionless `claude` that where lists first is a shell script Windows cannot start.
+    // The extensionless `claude` that where lists first is a shell script Windows cannot start. cmd.exe
+    // ends an unquoted command name at a space, even after ^, so the path with a space is quoted.
     expect(cmdLine(l.args)).toBe(
       [
-        "C:\\Users\\Ada^ Lovelace\\AppData\\Roaming\\npm\\claude.cmd",
-        '^^^"mcp^^^"',
-        '^^^"add^^^"',
-        '^^^"--scope^^^"',
-        '^^^"user^^^"',
-        '^^^"verifyanything^^^"',
-        '^^^"--^^^"',
-        '^^^"C:\\Program^^^ Files\\nodejs\\node.exe^^^"',
-        '^^^"C:\\va\\dist\\cli.js^^^"',
-        '^^^"mcp^^^"',
+        '"C:\\Users\\Ada Lovelace\\AppData\\Roaming\\npm\\claude.cmd"',
+        '"mcp"',
+        '"add"',
+        '"--scope"',
+        '"user"',
+        '"verifyanything"',
+        '"--"',
+        '"C:\\Program Files\\nodejs\\node.exe"',
+        '"C:\\va\\dist\\cli.js"',
+        '"mcp"',
       ].join(" "),
     );
   });
 
-  it("escapes quotes, trailing backslashes, and cmd.exe's special characters so they reach the program unchanged", () => {
-    const line = cmdLine(launch("npm", ['say "hi"', "C:\\dir\\", "a\\\\\"b", "end\\\\", "a\\b", "a&b|c", "100%", "x^y"]).args);
+  it("writes quotes, trailing backslashes, %, and cmd.exe's special characters so they reach the program unchanged", () => {
+    const line = cmdLine(launch("npm", ['say "hi"', "C:\\dir\\", "a\\\\\"b", "end\\\\", "a\\b", "a&b|c", "100%", "%PATH%", "x^y"]).args);
     expect(line).toBe(
       [
-        "C:\\Program^ Files\\nodejs\\npm.cmd",
-        // say \"hi\" in quotes, for the C runtime's parser.
-        '^^^"say^^^ \\^^^"hi\\^^^"^^^"',
+        '"C:\\Program Files\\nodejs\\npm.cmd"',
+        // A quote inside becomes "", which keeps cmd.exe's quote count even.
+        '"say ""hi"""',
         // A trailing backslash doubles, so it does not escape the closing quote.
-        '^^^"C:\\dir\\\\^^^"',
-        // Two backslashes and a quote: five backslashes, then the quote.
-        '^^^"a\\\\\\\\\\^^^"b^^^"',
+        '"C:\\dir\\\\"',
+        // Two backslashes and a quote: four backslashes, then "".
+        '"a\\\\\\\\""b"',
         // Two trailing backslashes become four.
-        '^^^"end\\\\\\\\^^^"',
+        '"end\\\\\\\\"',
         // A backslash before anything else stays as it is.
-        '^^^"a\\b^^^"',
-        '^^^"a^^^&b^^^|c^^^"',
-        '^^^"100^^^%^^^"',
-        '^^^"x^^^^y^^^"',
+        '"a\\b"',
+        '"a&b|c"',
+        '"100%%cd:~,%"',
+        '"%%cd:~,%PATH%%cd:~,%"',
+        '"x^y"',
       ].join(" "),
     );
   });
 
-  it("gives back every argument unchanged after cmd.exe's two passes and the C runtime's parser", () => {
-    // Every special character in the line is escaped, so no quote toggles cmd.exe's quote mode and each
-    // pass just turns ^x into x: once for the cmd.exe that starts npm.cmd, once for npm.cmd's own %* line.
-    const caretPass = (s: string): string => s.replace(/\^(.)/gs, "$1");
-    // The C runtime's rules: 2n backslashes and a quote give n backslashes and toggle quoting; 2n + 1
-    // backslashes and a quote give n backslashes and a literal quote; other backslashes stay as they are.
-    const crtParse = (line: string): string[] => {
-      const out: string[] = [];
-      let cur: string | undefined;
-      let quoted = false;
-      for (let i = 0; i < line.length; ) {
-        const c = line[i]!;
-        if (c === "\\") {
-          let n = 0;
-          while (line[i] === "\\") (n += 1), (i += 1);
-          if (line[i] === '"') {
-            cur = (cur ?? "") + "\\".repeat(Math.floor(n / 2));
-            if (n % 2) (cur += '"'), (i += 1);
-          } else cur = (cur ?? "") + "\\".repeat(n);
-        } else if (c === '"') {
-          cur ??= "";
-          quoted = !quoted;
-          i += 1;
-        } else if ((c === " " || c === "\t") && !quoted) {
-          if (cur !== undefined) out.push(cur);
-          cur = undefined;
-          i += 1;
-        } else {
-          cur = (cur ?? "") + c;
-          i += 1;
-        }
-      }
-      if (cur !== undefined) out.push(cur);
-      return out;
-    };
-    const arg = fc.string({ unit: fc.constantFrom("a", " ", "\\", '"', "&", "|", "%", "^", "!", "(", ")", "<", ">", ";", ",", "*", "?", "`", "\t") });
+  it("refuses a line break, which ends the command in cmd.exe and cannot be escaped", () => {
+    expect(() => launch("npm", ["run", "a\nb"])).toThrow(/line break/);
+    expect(() => launch("npm", ["a\rb"])).toThrow(/line break/);
+  });
+
+  it("keeps every special character inside quotes and gives back every argument unchanged", () => {
+    const arg = fc.string({ unit: fc.constantFrom("a", " ", "\\", '"', "&", "|", "%", "^", "!", "(", ")", "<", ">", ";", ",", "=", "*", "?", "`", "\t") });
     fc.assert(
       fc.property(fc.array(arg, { minLength: 1, maxLength: 4 }), (args) => {
         const line = cmdLine(launch("npm", args).args);
-        const [, command, rest] = /^((?:\^.|[^ ])*) (.*)$/s.exec(line)!;
-        expect(caretPass(command!)).toBe("C:\\Program Files\\nodejs\\npm.cmd");
-        expect(crtParse(caretPass(caretPass(rest!)))).toEqual(args);
+        cmdSafe(line);
+        const { command, rest } = split(line);
+        expect(command).toBe("C:\\Program Files\\nodejs\\npm.cmd");
+        expect(crtParse(rest.split(PERCENT).join("%"))).toEqual(args);
       }),
       { numRuns: 2000 },
     );
@@ -195,7 +233,7 @@ describe("setup with an npm-installed Claude Code on Windows", () => {
     onStart = (file, args) => {
       if (file !== "C:\\Windows\\system32\\cmd.exe") return;
       const cfg = JSON.parse(readFileSync(config, "utf8")) as { mcpServers: Record<string, unknown> };
-      if (cmdLine(args).includes('^^^"add^^^"')) cfg.mcpServers.verifyanything = { type: "stdio", command: launcher.command, args: launcher.args, env: {} };
+      if (cmdLine(args).includes('"mcp" "add"')) cfg.mcpServers.verifyanything = { type: "stdio", command: launcher.command, args: launcher.args, env: {} };
       else delete cfg.mcpServers.verifyanything;
       writeFileSync(config, JSON.stringify(cfg, null, 2));
     };
@@ -207,11 +245,11 @@ describe("setup with an npm-installed Claude Code on Windows", () => {
     expect(applyActions(ctx, plan).map((r) => r.ok)).toEqual([true]);
     expect(started).toHaveLength(1);
     expect(started[0]).toMatchObject({ file: "C:\\Windows\\system32\\cmd.exe", verbatim: true });
-    expect(cmdLine(started[0]!.args)).toMatch(/^C:\\Users\\Ada\^ Lovelace\\AppData\\Roaming\\npm\\claude\.cmd \^\^\^"mcp\^\^\^" \^\^\^"add\^\^\^"/);
+    expect(cmdLine(started[0]!.args)).toMatch(/^"C:\\Users\\Ada Lovelace\\AppData\\Roaming\\npm\\claude\.cmd" "mcp" "add" /);
 
     expect(applyActions(ctx, planUninstall(ctx, ["claude-code"])).map((r) => r.ok)).toEqual([true]);
     expect(started).toHaveLength(2);
-    expect(cmdLine(started[1]!.args)).toMatch(/claude\.cmd \^\^\^"mcp\^\^\^" \^\^\^"remove\^\^\^"/);
+    expect(cmdLine(started[1]!.args)).toMatch(/claude\.cmd" "mcp" "remove" /);
     expect(JSON.parse(readFileSync(config, "utf8")).mcpServers).toEqual({});
   });
 });
