@@ -547,14 +547,23 @@ function frontmatterName(text: string): string | undefined {
 
 /**
  * The .md files a feature map links to, as paths from features/. Reads inline links with or without a
- * title, paths in angle brackets, and reference definitions such as `[search]: search.md`. An anchor is
- * dropped, and web links are left out.
+ * title, paths in angle brackets, and reference links in full (`[Search][search]`), collapsed
+ * (`[search][]`), and shortcut (`[search]`) form. A reference definition counts only when a link uses it,
+ * as Markdown renders it. An anchor is dropped, and web links are left out.
  */
 function linkedMarkdown(readme: string): Set<string> {
-  const targets = [
-    ...[...readme.matchAll(/\]\(\s*(<[^>]*>|[^)\s]+)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)/g)].map((m) => m[1]!),
-    ...[...readme.matchAll(/^ {0,3}\[[^\]]+\]:[ \t]*(<[^>]*>|\S+)/gm)].map((m) => m[1]!),
-  ];
+  const label = (text: string): string => text.trim().replace(/\s+/g, " ").toLowerCase();
+  const definitions = new Map<string, string>();
+  const body = readme.replace(/^ {0,3}\[([^\]]+)\]:[ \t]*(<[^>]*>|\S+).*$/gm, (_, name: string, target: string) => {
+    if (!definitions.has(label(name))) definitions.set(label(name), target);
+    return "";
+  });
+  const targets = [...body.matchAll(/\]\(\s*(<[^>]*>|[^)\s]+)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)/g)].map((m) => m[1]!);
+  // [text][name] and [name][] use the second label, or the text when it is empty; [name] alone uses itself.
+  for (const m of body.matchAll(/\[([^\]]+)\](?:\[([^\]]*)\]|(?![(:[]))/g)) {
+    const target = definitions.get(label(m[2] || m[1]!));
+    if (target) targets.push(target);
+  }
   const linked = new Set<string>();
   for (const target of targets) {
     const path = target.replace(/^<(.*)>$/, "$1").replace(/#.*$/, "");

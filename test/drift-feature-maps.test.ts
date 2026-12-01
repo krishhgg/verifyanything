@@ -52,6 +52,35 @@ describe("feature map links", () => {
     ]);
   });
 
+  it("counts a reference definition only when a link uses it", () => {
+    const repo = makeRepo({
+      ".agents/skills/verify-app/SKILL.md": SKILL,
+      ".agents/skills/verify-app/features/search.md": FEATURE,
+      ".agents/skills/verify-app/features/cart.md": FEATURE,
+      ".agents/skills/verify-app/features/orphan.md": FEATURE,
+      ".agents/skills/verify-app/features/README.md": [
+        "- [Search][search]",
+        "- [Cart][]",
+        "",
+        "[search]: search.md",
+        "[cart]: cart.md",
+        "[old-feature]: deleted-feature.md",
+        "[orphan]: orphan.md",
+        "",
+      ].join("\n"),
+    });
+    expect(issuesOf(repo)).toEqual([".agents/skills/verify-app: features/orphan.md is not listed in features/README.md"]);
+  });
+
+  it("counts a shortcut reference link and matches labels without regard to case", () => {
+    const repo = makeRepo({
+      ".agents/skills/verify-app/SKILL.md": SKILL,
+      ".agents/skills/verify-app/features/search.md": FEATURE,
+      ".agents/skills/verify-app/features/README.md": "See [Search Page].\n\n[search  page]: search.md\n",
+    });
+    expect(issuesOf(repo)).toEqual([]);
+  });
+
   it("leaves web links alone", () => {
     const repo = makeRepo({
       ".agents/skills/verify-app/SKILL.md": SKILL,
