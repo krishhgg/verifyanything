@@ -879,16 +879,23 @@ async function breakAndRun(
   };
   addEntry(run, entry);
 
-  if (verdict === "can-fail" && input.checkId) {
-    recordFailFirst(repo, input.checkId, {
-      commit: isGitRepo(repo) ? headCommit(repo) : undefined,
-      at: entry.at,
-      break: entry.breakDescription,
-      ...(input.expect ? { expect: input.expect } : {}),
-      ...(crash ? { crash } : {}),
-      ...(times > 1 ? { times } : {}),
-    });
-  }
+  // Pass the command that ran: if someone changed the check's command meanwhile, the proof is not its.
+  const recorded =
+    verdict === "can-fail" && input.checkId
+      ? recordFailFirst(
+          repo,
+          input.checkId,
+          {
+            commit: isGitRepo(repo) ? headCommit(repo) : undefined,
+            at: entry.at,
+            break: entry.breakDescription,
+            ...(input.expect ? { expect: input.expect } : {}),
+            ...(crash ? { crash } : {}),
+            ...(times > 1 ? { times } : {}),
+          },
+          { command },
+        )
+      : undefined;
 
   const all = times > 1 ? ` It did so on all ${times} runs of each.` : "";
   const explanations: Record<CanFailVerdict, string> = {
@@ -903,6 +910,7 @@ async function breakAndRun(
     error: `The command could not start: ${clean.spawnError ?? broken?.spawnError}.`,
   };
   let explanation = explanations[verdict];
+  if (recorded === false) explanation += " The check's command changed, or the check was removed, while this ran, so the proof was not recorded. Rerun can-fail on the check as it is now.";
   if (untracked.length) explanation += ` ${untouched(untracked)}`;
   if (prior.problems.length) explanation += ` Before this run: ${prior.problems.join(" ")}`;
   if (!restored) explanation += ` WARNING: ${restoreProblems.join(" ")} Backups are in ${relative(repo, backupDir)}.`;
