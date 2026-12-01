@@ -6,7 +6,7 @@ import { cleanupTemp, tempDir } from "./helpers.js";
 
 // A copy that dies halfway, the way a killed process leaves it: the first half of the bytes is on disk.
 // For a folder copy, the folder exists with its first file and nothing else.
-const crash = vi.hoisted(() => ({ armed: false, dir: false, tamper: false, stagingMode: -1 }));
+const crash = vi.hoisted(() => ({ armed: false, dir: false, garble: false, tamper: false, stagingMode: -1 }));
 vi.mock("node:fs", async (importOriginal) => {
   const real = await importOriginal<typeof import("node:fs")>();
   const copyFileSync: typeof real.copyFileSync = (src, dest, mode) => {
@@ -35,7 +35,16 @@ vi.mock("node:fs", async (importOriginal) => {
     }
     real.cpSync(src, dest, opts);
   };
-  return { ...real, copyFileSync, cpSync, default: { ...real, copyFileSync, cpSync } };
+  // A write that lands wrong, so the readback after it does not find the server.
+  const writeFileSync: typeof real.writeFileSync = (file, data, opts) => {
+    if (crash.garble && String(file).endsWith(".va.tmp")) {
+      crash.garble = false;
+      real.writeFileSync(file, "{ not json", opts);
+      return;
+    }
+    real.writeFileSync(file, data, opts);
+  };
+  return { ...real, copyFileSync, cpSync, writeFileSync, default: { ...real, copyFileSync, cpSync, writeFileSync } };
 });
 
 afterAll(cleanupTemp);
@@ -126,6 +135,20 @@ describe("setup backups", () => {
     expect(fs.readdirSync(join(h, ".cursor")).filter((n) => n.startsWith("skills."))).toEqual([expect.stringMatching(/^skills\.verify-anything\.va\.tmp-\d+-[0-9a-f]{8}$/)]);
     expect(applyActions(ctx, planUninstall(ctx, ["cursor"])).every((r) => r.ok)).toBe(true);
     expect(fs.readdirSync(join(h, ".cursor"))).toEqual([]);
+  });
+
+  it("puts the file back as it was when the readback after a write does not show the server", () => {
+    const h = home();
+    const path = join(h, ".cursor", "mcp.json");
+    const original = JSON.stringify({ mcpServers: { mine: { command: "mine" } } }, null, 2) + "\n";
+    fs.writeFileSync(path, original);
+    const ctx = makeContext({ home: h, launcher: "local" });
+    crash.garble = true;
+    const [result] = applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: false }));
+    expect(result!.ok).toBe(false);
+    expect(result!.message).toContain(`put ${path} back as it was`);
+    expect(result!.message).toContain(cursorBackup(h));
+    expect(fs.readFileSync(path, "utf8")).toBe(original);
   });
 
   it("keeps the person's original as the backup across later runs", () => {

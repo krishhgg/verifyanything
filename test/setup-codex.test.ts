@@ -1,6 +1,7 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { parse as parseToml } from "smol-toml";
 import { applyActions, makeContext, planSetup, planUninstall, SERVER_NAME } from "../src/setup/clients.js";
 import { cleanupTemp, tempDir } from "./helpers.js";
 
@@ -115,5 +116,25 @@ describe("Codex config.toml ending without a newline", () => {
     const { path, ctx } = codexHome(`model = "m"\r\n\r\n[mcp_servers.${SERVER_NAME}]\r\ncommand = "npx"\r\nargs = ["-y", "verifyanything@latest", "mcp"]`);
     expect(setup(ctx).every((r) => r.ok)).toBe(true);
     expect(readFileSync(path, "utf8").replace(/\r\n/g, "")).not.toMatch(/[\r\n]/);
+  });
+});
+
+describe("Codex config.toml with multi-line strings where the scanner must not lose its place", () => {
+  it.each([
+    ["inside a multi-line array", 'notify = [\n  """\nsee [x\n""",\n]\n'],
+    ["after an escaped quote just before three quotes", 'notes = """a\\"""\n"""\n'],
+    ["ending in extra quotes", 'notes = """quoted ""a""""\n'],
+  ])("finds setup's table after a multi-line string %s, and updates it in place", (_, before) => {
+    const text = `${before}\n[mcp_servers.${SERVER_NAME}]\ncommand = "npx"\nargs = ["-y", "verifyanything@latest", "mcp"]\n\n[profiles.z]\nmodel = "q"\n`;
+    const original = parseToml(text) as Record<string, unknown>;
+    const { path, ctx } = codexHome(text);
+    expect(setup(ctx).map((r) => r.message)).toEqual([expect.stringMatching(/^done/)]);
+    const written = readFileSync(path, "utf8");
+    expect(written.match(/^\[mcp_servers\.verifyanything\]/gm)).toHaveLength(1);
+    const after = parseToml(written) as { mcp_servers: Record<string, { command: string }> };
+    expect(after.mcp_servers[SERVER_NAME]!.command).toBe(ctx.launcher.command);
+    expect({ ...after, mcp_servers: undefined }).toEqual({ ...original, mcp_servers: undefined });
+    expect(uninstall(ctx).every((r) => r.ok)).toBe(true);
+    expect(readFileSync(path, "utf8")).not.toContain(SERVER_NAME);
   });
 });
