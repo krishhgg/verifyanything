@@ -3,7 +3,8 @@
 // on the first step whose result differs from what the skill says:
 //   Doctor reports healthy; the fixture comes out the same every time; a can-fail drive from the map
 //   catches its break and restores the file; the MCP helper lists 18 tools and 3 prompts;
-//   `va drift` finds no problem in the skill or its feature map; Cleanup removes only what the fixture made.
+//   `va drift` finds no problem in the skill or its feature map; every scripted check the map names exists;
+//   Cleanup removes only what the fixture made.
 //
 // Usage: npm run build && node scripts/e2e-verify-skill.mjs
 import { spawnSync } from "node:child_process";
@@ -82,6 +83,15 @@ if (r.code !== 0) fail("drift", "exited non-zero", r);
 const problems = JSON.parse(r.out).featureMaps.filter((f) => f.skill.endsWith("verify-verifyanything"));
 if (problems.length) fail("drift", problems.map((p) => p.issue).join("; "));
 ok("va drift finds no problem in the skill or its feature map");
+
+// The feature map names only scripted checks that exist, so a renamed or deleted test cannot hide in it.
+const map = readFileSync(join(SKILL, "features", "README.md"), "utf8");
+const named = [...new Set([...map.matchAll(/`((?:test|scripts)\/[^`\s]+\.(?:ts|mjs|js))`/g)].map((m) => m[1]))];
+if (!named.length) fail("feature map", "features/README.md names no scripted checks");
+// Tests and repo scripts resolve from the repo root; the skill's own helpers, such as scripts/doctor.mjs, from the skill.
+const missing = named.filter((f) => !existsSync(join(ROOT, f)) && !existsSync(join(SKILL, f)));
+if (missing.length) fail("feature map", `features/README.md names scripted checks that do not exist: ${missing.join(", ")}`);
+ok(`the feature map names ${named.length} scripted checks, and each exists`);
 
 // Cleanup removes the fixture and refuses anything else.
 const stranger = mkdtempSync(join(tmpdir(), "va-not-a-fixture-"));
