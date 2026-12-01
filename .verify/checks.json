@@ -1477,6 +1477,23 @@
         "at": "2026-12-01T15:50:28.274Z",
         "break": "the csvtool oracle stops checking min, so the min-starts-zero regression goes uncaught"
       }
+    },
+    {
+      "id": "mcp-cancel",
+      "lane": "unit",
+      "command": "npx vitest run test/mcp-cancel.test.ts",
+      "covers": [
+        "src/core/exec.ts",
+        "src/mcp/server.ts",
+        "test/mcp-cancel.test.ts"
+      ],
+      "proves": "A cancelled MCP tool call, or a client that goes away, stops the command the call started, records nothing for it, and lets can-fail put files back at once.",
+      "failFirst": {
+        "commit": "82a0cb18a68898642576155eda0712ef68d59ec4",
+        "at": "2026-12-01T22:16:17.651Z",
+        "break": "the server keeps running commands after the client leaves",
+        "expect": "stops the running command, and the server exits"
+      }
     }
   ]
 }

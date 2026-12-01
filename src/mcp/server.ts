@@ -12,6 +12,7 @@ import { buildReport, closeLine } from "../core/report.js";
 import { planPublish, publishEvidence } from "../core/publish.js";
 import { runDoctor } from "../core/doctor.js";
 import { gitTopLevel } from "../core/git.js";
+import { withCancel } from "../core/exec.js";
 import { packageVersion } from "../setup/clients.js";
 import { LANES, type Lane, type Survey } from "../core/types.js";
 
@@ -39,6 +40,32 @@ function text(value: string): { content: { type: "text"; text: string }[] } {
 
 function fail(e: unknown): { content: { type: "text"; text: string }[]; isError: true } {
   return { content: [{ type: "text", text: (e as Error).message ?? String(e) }], isError: true };
+}
+
+// Tool calls that run commands stop them when the call is cancelled (notifications/cancelled, sent when
+// the person presses Esc) or when the client goes away. A stopped command records nothing, and can-fail
+// puts the files back before its call ends.
+const leaving = new AbortController();
+let inFlight = 0;
+let onIdle: (() => void) | undefined;
+
+async function cancellable<T>(extra: { signal: AbortSignal }, fn: () => Promise<T>): Promise<T> {
+  inFlight++;
+  try {
+    return await withCancel(AbortSignal.any([extra.signal, leaving.signal]), fn);
+  } finally {
+    inFlight--;
+    if (inFlight === 0) onIdle?.();
+  }
+}
+
+/** Resolves once no cancellable call is running, or after `ms` regardless. */
+function whenIdle(ms: number): Promise<void> {
+  if (inFlight === 0) return Promise.resolve();
+  return new Promise((done) => {
+    onIdle = done;
+    setTimeout(done, ms).unref();
+  });
 }
 
 export function compactSurvey(s: Survey): unknown {
@@ -204,9 +231,9 @@ export function createServer(): McpServer {
         timeoutSeconds: z.number().int().positive().max(MAX_TIMEOUT_SECONDS).optional(),
       },
     },
-    async ({ repo, checkId, command, name, timeoutSeconds }) => {
+    async ({ repo, checkId, command, name, timeoutSeconds }, extra) => {
       try {
-        return json(await runAndRecord(repoOf(repo), { checkId, command, name, timeoutSeconds }));
+        return json(await cancellable(extra, () => runAndRecord(repoOf(repo), { checkId, command, name, timeoutSeconds })));
       } catch (e) {
         return fail(e);
       }
@@ -221,7 +248,7 @@ export function createServer(): McpServer {
         "Find files changed since a base (default origin/HEAD, origin/main, main, or master) plus uncommitted changes, select registered checks whose covers match them (checks with no covers always run), and run them unless run is false.",
       inputSchema: { repo: repoArg, base: z.string().optional(), run: z.boolean().optional().describe("default true") },
     },
-    async ({ repo, base, run }) => {
+    async ({ repo, base, run }, extra) => {
       try {
         const root = repoOf(repo);
         const res = affectedChecks(root, base);
@@ -234,7 +261,8 @@ export function createServer(): McpServer {
         if (run === false) return json(summary);
         const results = [];
         for (const a of res.affected) {
-          const entry = await runAndRecord(root, { checkId: a.check.id });
+          // A cancelled call stops the check it is running and starts no other.
+          const entry = await cancellable(extra, () => runAndRecord(root, { checkId: a.check.id }));
           results.push({
             id: a.check.id,
             passed: entry.result.passed,
@@ -273,10 +301,10 @@ export function createServer(): McpServer {
       },
       annotations: { destructiveHint: false },
     },
-    async (args) => {
+    async (args, extra) => {
       try {
         const { repo, ...input } = args;
-        const res = await checkCanFail(repoOf(repo), input);
+        const res = await cancellable(extra, () => checkCanFail(repoOf(repo), input));
         const e = res.entry;
         return json({ verdict: e.verdict, explanation: res.explanation, brokenFiles: e.brokenFiles, restored: e.restored, crash: e.crash, times: e.times, cleanPasses: e.cleanPasses, brokenPasses: e.brokenPasses, clean: { passed: res.entry.clean.passed, exitCode: res.entry.clean.exitCode, tail: res.entry.clean.passed ? undefined : res.entry.clean.tail }, broken: res.entry.broken && { passed: res.entry.broken.passed, exitCode: res.entry.broken.exitCode, tail: res.entry.broken.tail } });
       } catch (e) {
@@ -320,10 +348,10 @@ export function createServer(): McpServer {
         expectExit: z.number().int().optional().describe("exit code every run must end with; default 0. Set it when the command fails on purpose, such as a script that reproduces a known bug"),
       },
     },
-    async (args) => {
+    async (args, extra) => {
       try {
         const { repo, ...input } = args;
-        const e = await checkDeterminism(repoOf(repo), input);
+        const e = await cancellable(extra, () => checkDeterminism(repoOf(repo), input));
         return json({
           verdict: e.verdict,
           reason: e.reason,
@@ -578,4 +606,16 @@ export async function runMcpServer(): Promise<void> {
   const server = createServer();
   const transport = new StdioServerTransport();
   await server.connect(transport);
+  // The client is gone once stdin ends, or once a reply cannot be written. Stop the commands still
+  // running, wait for can-fail to put files back, and exit, instead of running them to the end.
+  let gone = false;
+  const leave = (): void => {
+    if (gone) return;
+    gone = true;
+    leaving.abort();
+    void whenIdle(30_000).then(() => process.exit(0));
+  };
+  process.stdin.on("end", leave);
+  process.stdin.on("close", leave);
+  process.stdout.on("error", leave);
 }
