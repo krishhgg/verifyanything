@@ -283,7 +283,7 @@ describe("va same records what it compared", () => {
       reason: "Every run exited with code 1 before printing anything to compare. Read its saved stderr to see why.",
     });
     expect(judgeRuns([run("run 1", ["a"]), { ...run("run 2", ["a"]), cut: "stdout" }]).reason).toBe(
-      "The outputs match, but run 2's stdout passed the 16 MB limit and was cut, so the rest was not compared. Compare fewer lines with a match pattern, or have the command write its output to a file and hash that file.",
+      "The outputs match, but run 2's stdout passed the 16 MB limit and was cut, so the rest was not compared. The output is cut before a match pattern applies, so have the command print less, such as one state hash per step, or write its output to a file and hash that file.",
     );
     expect(judgeRuns([run("run 1", ["a"]), run("run 2", ["a"])], { files: [{ path: "out/a.log", problem: "missing" }] }).reason).toBe(
       "out/a.log did not exist after any run, so it was not compared. Check the path.",
@@ -340,6 +340,10 @@ describe("va same only calls compared output deterministic", () => {
     const e = await checkDeterminism(repo, { commands: [big], times: 2 });
     expect(e.verdict).toBe("inconclusive");
     expect(e.reason).toMatch(/^The outputs match, but run 1's stdout passed the 16 MB limit and was cut, so the rest was not compared\./);
+    // A match pattern applies after the cut, so it cannot be the way out, and the reason does not offer it.
+    const matched = await checkDeterminism(repo, { commands: [big], times: 2, match: "^frame ok" });
+    expect(matched.verdict).toBe("inconclusive");
+    expect(matched.reason).toContain("is cut before a match pattern applies, so have the command print less");
   });
 
   it("names a timeout or a failing exit code, not missing output, when runs stop before printing", async () => {

@@ -130,7 +130,7 @@ export function judgeRuns(
   if (cut) {
     return {
       verdict: "inconclusive",
-      reason: `The outputs match, but ${cut.label}'s ${cut.cut} passed the ${OUTPUT_LIMIT / (1024 * 1024)} MB limit and was cut, so the rest was not compared. Compare fewer lines with a match pattern, or have the command write its output to a file and hash that file.`,
+      reason: `The outputs match, but ${cut.label}'s ${cut.cut} passed the ${OUTPUT_LIMIT / (1024 * 1024)} MB limit and was cut, so the rest was not compared. The output is cut before a match pattern applies, so have the command print less, such as one state hash per step, or write its output to a file and hash that file.`,
     };
   }
   const code = first!.exit as number;
