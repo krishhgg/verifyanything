@@ -55,9 +55,9 @@ export function listGitFiles(cwd: string): string[] | undefined {
   return [...new Set(out.split("\0").filter(Boolean))];
 }
 
-/** Paths with uncommitted changes (staged, unstaged, or untracked). */
+/** Paths with uncommitted changes (staged, unstaged, or untracked). A rename lists both the old and the new path. */
 export function dirtyFiles(cwd: string): string[] {
-  const out = git(cwd, ["status", "--porcelain=v1", "-z", "--untracked-files=all"]);
+  const out = git(cwd, ["status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames"]);
   if (!out) return [];
   const entries = out.split("\0").filter(Boolean);
   const files: string[] = [];
@@ -65,23 +65,30 @@ export function dirtyFiles(cwd: string): string[] {
     const entry = entries[i]!;
     const status = entry.slice(0, 2);
     files.push(entry.slice(3));
-    // Renames and copies carry the original path in the next field.
-    if (status.includes("R") || status.includes("C")) i += 1;
+    // Renames and copies carry the original path in the next field. --no-renames should prevent them; keep both if not.
+    if (status.includes("R") || status.includes("C")) {
+      i += 1;
+      if (entries[i] !== undefined) files.push(entries[i]!);
+    }
   }
   return files;
 }
 
-/** Files changed between `from` and `to` (default: working tree). */
+/**
+ * Files changed on this branch since it left `from`, plus uncommitted changes. A rename counts as both paths.
+ * Undefined when git cannot diff, for example when `from` and HEAD share no history.
+ */
 export function changedFilesSince(cwd: string, from: string): string[] | undefined {
-  const committed = git(cwd, ["diff", "--name-only", "-z", `${from}...HEAD`]);
+  const committed = git(cwd, ["diff", "--name-only", "--no-renames", "-z", `${from}...HEAD`]);
   if (committed === undefined) return undefined;
   const files = new Set(committed.split("\0").filter(Boolean));
   for (const f of dirtyFiles(cwd)) files.add(f);
   return [...files].sort();
 }
 
+/** Files that differ between two commits. A rename counts as both paths. */
 export function changedFilesBetween(cwd: string, from: string, to: string): string[] | undefined {
-  const out = git(cwd, ["diff", "--name-only", "-z", from, to]);
+  const out = git(cwd, ["diff", "--name-only", "--no-renames", "-z", from, to]);
   if (out === undefined) return undefined;
   return out.split("\0").filter(Boolean).sort();
 }

@@ -199,7 +199,13 @@ export function affectedChecks(repoInput: string, base?: string): AffectedResult
   let changed: string[];
   if (ref) {
     if (!resolveRef(repo, ref)) throw new Error(`Could not resolve base "${ref}".`);
-    changed = changedFilesSince(repo, ref) ?? [];
+    const since = changedFilesSince(repo, ref);
+    if (!since) {
+      // No merge base, as in a shallow clone: nothing can be ruled out.
+      const because = [`could not compare with ${ref}: no common history (in a shallow clone, fetch more history), so every check runs`];
+      return { base: ref, changed: [], affected: reg.checks.map((check) => ({ check, because })), unaffected: [] };
+    }
+    changed = since;
   } else {
     changed = dirtyFiles(repo);
   }
@@ -253,7 +259,9 @@ export function verificationDrift(repoInput: string): DriftReport {
     if (!check.syncCommit) return { ...base, status: "unknown", reason: "no sync commit recorded; confirm the check describes the code, then set one with `va checks sync`", changedFiles: [], commits: [] };
     if (!resolveRef(repo, check.syncCommit)) return { ...base, status: "unknown", reason: `sync commit ${check.syncCommit.slice(0, 12)} is not in this clone`, changedFiles: [], commits: [] };
     if (check.covers.length === 0) return { ...base, status: "unknown", reason: "the check lists no covered files, so drift cannot be computed", changedFiles: [], commits: [] };
-    const committed = (changedFilesBetween(repo, check.syncCommit, "HEAD") ?? []).filter((f) => matchesAny(f, check.covers));
+    const between = changedFilesBetween(repo, check.syncCommit, "HEAD");
+    if (!between) return { ...base, status: "unknown", reason: `git could not diff ${check.syncCommit.slice(0, 12)} against HEAD`, changedFiles: [], commits: [] };
+    const committed = between.filter((f) => matchesAny(f, check.covers));
     const uncommitted = dirty.filter((f) => matchesAny(f, check.covers));
     const changedFiles = [...new Set([...committed, ...uncommitted])].sort();
     if (changedFiles.length === 0) return { ...base, status: "in-sync", reason: "no covered file changed since the sync commit", changedFiles, commits: [] };

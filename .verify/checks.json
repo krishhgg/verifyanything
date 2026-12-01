@@ -538,6 +538,22 @@
         "at": "2026-12-01T12:43:35.300Z",
         "break": "paths sort with localeCompare, which follows the machine's locale"
       }
+    },
+    {
+      "id": "prop-affected",
+      "lane": "property",
+      "command": "npx vitest run test/properties/affected.test.ts",
+      "covers": [
+        "src/core/checks.ts",
+        "src/core/git.ts",
+        "test/properties/affected.test.ts"
+      ],
+      "proves": "on random edits to real repos, every check whose covers match a touched path (both sides of a rename) is affected and never in sync, empty covers always run, and a base with no common history runs every check",
+      "failFirst": {
+        "commit": "23b35bfed17e29d44e60530fa38619b0db55b3a5",
+        "at": "2026-12-01T10:40:11.785Z",
+        "break": "no common history with the base selects no checks, as before this fix"
+      }
     }
   ]
 }
