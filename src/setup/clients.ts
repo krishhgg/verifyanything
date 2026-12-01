@@ -56,7 +56,8 @@ type Registration =
   | { state: "none" }
   | { state: "ours"; entry: unknown }
   | { state: "foreign"; entry: unknown }
-  | { state: "unreadable"; error: string };
+  | { state: "unreadable"; error: string }
+  | { state: "uneditable"; error: string };
 
 interface ClientDef {
   id: ClientId;
@@ -122,24 +123,132 @@ function isOurs(entry: { command?: unknown; args?: unknown }, launcher: Launcher
   return words.some((w) => typeof w === "string" && w.includes(SERVER_NAME));
 }
 
-function tomlHeader(name: string): RegExp {
-  return new RegExp(`^\\[mcp_servers\\.(?:"${name}"|${name})\\]\\s*$`, "m");
+// Codex config.toml is edited as text, so the person's comments and layout survive. scanToml reads just
+// enough TOML to find setup's table and to see forms of mcp_servers it must not touch.
+const TOML_KEY = String.raw`(?:[A-Za-z0-9_-]+|"(?:[^"\\]|\\.)*"|'[^']*')`;
+const TOML_KEY_PATH = String.raw`${TOML_KEY}(?:\s*\.\s*${TOML_KEY})*`;
+const TOML_HEADER = new RegExp(String.raw`^\s*(\[\[?)\s*(${TOML_KEY_PATH})\s*\]\]?\s*(?:#.*)?$`);
+const TOML_KEY_LINE = new RegExp(String.raw`^\s*(${TOML_KEY_PATH})\s*=(.*)$`);
+
+function tomlKeys(path: string): string[] {
+  return [...path.matchAll(new RegExp(TOML_KEY, "g"))].map(([k]) => {
+    if (k.startsWith("'")) return k.slice(1, -1);
+    if (!k.startsWith('"')) return k;
+    try {
+      return JSON.parse(k) as string;
+    } catch {
+      return k.slice(1, -1);
+    }
+  });
 }
 
-/** Returns [start, end) line indexes of the server table, or undefined. */
-function tomlBlock(text: string, name: string): { start: number; end: number; lines: string[] } | undefined {
-  const lines = text.split("\n");
-  const header = tomlHeader(name);
-  const start = lines.findIndex((l) => header.test(l));
-  if (start === -1) return undefined;
-  let end = start + 1;
-  while (end < lines.length && !/^\s*\[/.test(lines[end]!)) end++;
-  // Include sub-tables such as [mcp_servers.verifyanything.env].
-  while (end < lines.length && new RegExp(`^\\[mcp_servers\\.(?:"${name}"|${name})\\.`).test(lines[end]!)) {
-    end++;
-    while (end < lines.length && !/^\s*\[/.test(lines[end]!)) end++;
+/** The quotes of a multi-line string the value opens and does not close on this line, if any. */
+function openMultiline(value: string): string | undefined {
+  for (let i = 0; i < value.length; i++) {
+    const c = value[i]!;
+    if (c === "#") return undefined;
+    if (c !== '"' && c !== "'") continue;
+    const triple = c.repeat(3);
+    if (value.startsWith(triple, i)) {
+      const close = value.indexOf(triple, i + 3);
+      if (close === -1) return triple;
+      i = close + 2;
+    } else {
+      const end = c === '"' ? /(?:[^"\\]|\\.)*"/y : /[^']*'/y;
+      end.lastIndex = i + 1;
+      i = end.test(value) ? end.lastIndex - 1 : value.length;
+    }
   }
-  return { start, end, lines };
+  return undefined;
+}
+
+/** How far a value opens [ and { brackets, ignoring strings and comments. */
+function bracketDepth(text: string): number {
+  let depth = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]!;
+    if (c === "#") break;
+    if (c === '"' || c === "'") {
+      const end = c === '"' ? /(?:[^"\\]|\\.)*"/y : /[^']*'/y;
+      end.lastIndex = i + 1;
+      i = end.test(text) ? end.lastIndex - 1 : text.length;
+    } else if (c === "[" || c === "{") depth++;
+    else if (c === "]" || c === "}") depth--;
+  }
+  return depth;
+}
+
+type TomlLineKind = "header" | "key" | "value" | "blank" | "comment";
+
+interface TomlScan {
+  lines: string[];
+  /** Setup's [mcp_servers.verifyanything] table and its sub-tables, as [start, end) line indexes. */
+  block?: { start: number; end: number };
+  /** Why setup cannot edit this file safely, if it cannot. */
+  problem?: string;
+}
+
+function scanToml(text: string): TomlScan {
+  const lines = text.split("\n");
+  const kinds: TomlLineKind[] = [];
+  const headers = new Map<number, { path: string[]; array: boolean }>();
+  let table: string[] = [];
+  let problem: string | undefined;
+  let openString: string | undefined;
+  let depth = 0;
+  const underOurs = (path: string[]): boolean => path[0] === "mcp_servers" && path[1] === SERVER_NAME;
+  for (let i = 0; i < lines.length; i++) {
+    // In a CRLF file each line keeps its "\r", and "." in a pattern does not match it.
+    const line = lines[i]!.replace(/\r$/, "");
+    if (openString) {
+      // Inside a multi-line string: nothing here is a key or a header.
+      kinds.push("value");
+      const close = line.indexOf(openString);
+      if (close !== -1) {
+        depth = Math.max(0, depth + bracketDepth(line.slice(close + 3)));
+        openString = undefined;
+      }
+      continue;
+    }
+    if (depth > 0) {
+      // Inside a multi-line array or inline table.
+      kinds.push("value");
+      depth = Math.max(0, depth + bracketDepth(line));
+      continue;
+    }
+    const header = TOML_HEADER.exec(line);
+    if (header) {
+      table = tomlKeys(header[2]!);
+      headers.set(i, { path: table, array: header[1] === "[[" });
+      kinds.push("header");
+      continue;
+    }
+    const key = TOML_KEY_LINE.exec(line);
+    if (key) {
+      kinds.push("key");
+      const full = [...table, ...tomlKeys(key[1]!)];
+      if (full.length === 1 && full[0] === "mcp_servers") problem ??= "sets mcp_servers as an inline table, so setup cannot add a table to it.";
+      if (underOurs(full) && !underOurs(table)) problem ??= `defines mcp_servers.${SERVER_NAME} as an inline table or with dotted keys.`;
+      const value = key[2]!;
+      openString = openMultiline(value);
+      if (!openString) depth = Math.max(0, bracketDepth(value));
+      continue;
+    }
+    kinds.push(/^\s*$/.test(line) ? "blank" : /^\s*#/.test(line) ? "comment" : "value");
+  }
+  const all = [...headers.entries()];
+  const main = all.filter(([, h]) => !h.array && h.path.length === 2 && underOurs(h.path));
+  if (all.some(([, h]) => h.array && (underOurs(h.path) || (h.path.length === 1 && h.path[0] === "mcp_servers")))) problem ??= "uses [[mcp_servers]] arrays of tables.";
+  if (main.length > 1) problem ??= `defines [mcp_servers.${SERVER_NAME}] more than once.`;
+  if (!main.length && all.some(([, h]) => underOurs(h.path))) problem ??= `has [mcp_servers.${SERVER_NAME}.*] tables but no [mcp_servers.${SERVER_NAME}] table.`;
+  if (problem || !main.length) return { lines, problem };
+  const start = main[0]![0];
+  let next = start + 1;
+  while (next < lines.length && !(headers.has(next) && !underOurs(headers.get(next)!.path))) next++;
+  // Blank lines and comments just above the next table belong to that table.
+  let end = next;
+  while (end > start + 1 && (kinds[end - 1] === "blank" || kinds[end - 1] === "comment")) end--;
+  return { lines, block: { start, end } };
 }
 
 function readRegistration(def: ClientDef, ctx: SetupContext): Registration {
@@ -164,9 +273,11 @@ function readRegistration(def: ClientDef, ctx: SetupContext): Registration {
     const fields = typeof entry === "object" && entry !== null ? (entry as { command?: unknown; args?: unknown }) : {};
     return isOurs(fields, ctx.launcher) ? { state: "ours", entry } : { state: "foreign", entry };
   }
-  const block = tomlBlock(text, SERVER_NAME);
+  const scan = scanToml(text);
+  if (scan.problem) return { state: "uneditable", error: scan.problem };
+  const block = scan.block;
   if (!block) return { state: "none" };
-  const body = block.lines.slice(block.start, block.end).join("\n");
+  const body = scan.lines.slice(block.start, block.end).join("\n");
   return isOurs(parseTomlEntry(body), ctx.launcher) ? { state: "ours", entry: body } : { state: "foreign", entry: body };
 }
 
@@ -225,7 +336,7 @@ export function clientStatus(ctx: SetupContext): ClientStatus[] {
       detectedBy: path ?? bin,
       configPath: def.configPath(ctx.home),
       registration: reg.state,
-      registrationError: reg.state === "unreadable" ? reg.error : undefined,
+      registrationError: reg.state === "unreadable" || reg.state === "uneditable" ? reg.error : undefined,
       skillPath,
       skill: skill.state,
       skillCurrent: skill.state === "ours" ? skill.current : undefined,
@@ -282,6 +393,8 @@ export function planSetup(ctx: SetupContext, opts: { clients: ClientId[]; skill:
     };
     if (reg.state === "unreadable") {
       action.blocked = `${path} could not be read (${reg.error}). Fix or move the file, then rerun setup.`;
+    } else if (reg.state === "uneditable") {
+      action.blocked = `${path} ${reg.error} Setup only edits a [mcp_servers.${SERVER_NAME}] table. Add the server by hand, or change that part of the file, then rerun setup.`;
     } else if (reg.state === "foreign" && !opts.force) {
       action.blocked = `${path} already has an MCP server named "${SERVER_NAME}" that setup did not create. Rename or remove it, or rerun with --force to replace it.`;
     }
@@ -418,7 +531,7 @@ function editJson(path: string, key: string, mutate: (servers: Record<string, un
   atomicWrite(path, JSON.stringify(obj, null, 2) + "\n");
 }
 
-function tomlBlockText(launcher: Launcher): string {
+function tomlBlockText(launcher: Launcher): string[] {
   return [
     `[mcp_servers.${SERVER_NAME}]`,
     `command = ${JSON.stringify(launcher.command)}`,
@@ -426,22 +539,34 @@ function tomlBlockText(launcher: Launcher): string {
     "startup_timeout_sec = 30",
     "# Fail-first runs execute your test suite twice; give tools room to finish.",
     "tool_timeout_sec = 1800",
-  ].join("\n");
+  ];
 }
 
-function editToml(path: string, replacement: string | undefined): void {
+/** Replaces, adds, or removes setup's table, and changes no other line. */
+function editToml(path: string, replacement: string[] | undefined): void {
   const text = existsSync(path) ? readFileSync(path, "utf8") : "";
-  const block = tomlBlock(text, SERVER_NAME);
+  const scan = scanToml(text);
+  if (scan.problem) throw new Error(`${path} ${scan.problem}`);
+  // Match the file's line endings. Split on "\n", lines keep their "\r".
+  const cr = text.includes("\r\n") ? "\r" : "";
+  const ours = (replacement ?? []).map((l) => l + cr);
+  const blank = (l: string | undefined): boolean => l !== undefined && /^\s*$/.test(l);
   let next: string;
-  if (block) {
-    const lines = block.lines;
-    const before = lines.slice(0, block.start);
-    const after = lines.slice(block.end);
-    const middle = replacement ? [replacement, ""] : [];
-    next = [...before, ...middle, ...after].join("\n").replace(/\n{3,}/g, "\n\n");
+  if (scan.block) {
+    const before = scan.lines.slice(0, scan.block.start);
+    const after = scan.lines.slice(scan.block.end);
+    // Without the table, a blank line around it would sit next to another one, or start or end the file.
+    if (!replacement && blank(before.at(-1)) && (after.length === 0 || blank(after[0]))) before.pop();
+    else if (!replacement && before.length === 0 && blank(after[0])) after.shift();
+    // Setup's last line carries the file's "\r"; if the table ended the file, end that line fully.
+    if (replacement && after.length === 0) after.push("");
+    next = [...before, ...ours, ...after].join("\n");
   } else {
     if (!replacement) return;
-    next = (text.trimEnd() ? text.trimEnd() + "\n\n" : "") + replacement + "\n";
+    const eol = cr + "\n";
+    const lead = text === "" ? "" : (text.endsWith("\n") ? "" : eol) + eol;
+    // Each of setup's lines already ends with the file's "\r", if it has one.
+    next = text + lead + ours.join("\n") + "\n";
   }
   atomicWrite(path, next);
 }
