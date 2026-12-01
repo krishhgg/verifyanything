@@ -225,6 +225,22 @@
         "at": "2026-12-01T10:52:01.821Z",
         "break": "a process takes the state lock even when another process holds it"
       }
+    },
+    {
+      "id": "state-concurrency",
+      "lane": "unit",
+      "command": "npx vitest run test/concurrent-state.test.ts",
+      "covers": [
+        "src/core/checks.ts",
+        "src/core/evidence.ts",
+        "test/concurrent-state.test.ts"
+      ],
+      "proves": "parallel MCP servers, CLI processes, and worker threads lose no check, note, or artifact, and the state lock recovers from a dead holder and times out on a live one",
+      "failFirst": {
+        "commit": "fdeff713dcbb5884bd84033c4d56e757870140af",
+        "at": "2026-12-01T10:58:00.764Z",
+        "break": "a lock left by a dead process is never broken"
+      }
     }
   ]
 }

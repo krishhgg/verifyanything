@@ -1,4 +1,5 @@
-import { mkdirSync, readFileSync, readdirSync, writeFileSync, existsSync, copyFileSync, statSync } from "node:fs";
+import { closeSync, constants, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
+import { hostname } from "node:os";
 import { join, resolve, relative, extname, basename } from "node:path";
 import { randomBytes } from "node:crypto";
 import { currentBranch, dirtyFiles, headCommit, isGitRepo } from "./git.js";
@@ -96,6 +97,128 @@ export function ensureVerifyDir(repo: string): string {
   return dir;
 }
 
+// Two agents can work in one repo, each with its own MCP server, and a person can run va beside them.
+// Writes that read a shared file, change it, and save it hold the state lock, so no process saves over
+// another's change. specs/state models this protocol.
+
+const STATE_LOCK = "state.lock";
+const LOCK_TIMEOUT_MS = Number(process.env.VA_LOCK_TIMEOUT_MS) || 10_000;
+/** A lock file with no owner written yet is stale after this long. */
+const OWNERLESS_STALE_MS = 5_000;
+const heldLocks = new Set<string>();
+
+function sleepSync(ms: number): void {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+function pidAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    // EPERM: the process exists but belongs to someone else.
+    return (e as NodeJS.ErrnoException).code === "EPERM";
+  }
+}
+
+/** Creates the file only if it does not exist. */
+function createExclusive(path: string, text: string): boolean {
+  let fd: number;
+  try {
+    fd = openSync(path, "wx");
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "EEXIST") return false;
+    throw e;
+  }
+  try {
+    writeSync(fd, text);
+  } finally {
+    closeSync(fd);
+  }
+  return true;
+}
+
+/** A lock is stale when its owner's pid is not running on this host, or it never got an owner. */
+function lockIsStale(path: string): boolean {
+  let text: string;
+  let mtimeMs: number;
+  try {
+    text = readFileSync(path, "utf8");
+    mtimeMs = statSync(path).mtimeMs;
+  } catch {
+    return false; // Gone already: not stale, just free.
+  }
+  let owner: { pid?: unknown; host?: unknown } | undefined;
+  try {
+    owner = JSON.parse(text) as typeof owner;
+  } catch {
+    owner = undefined;
+  }
+  if (typeof owner?.pid !== "number") return Date.now() - mtimeMs > OWNERLESS_STALE_MS;
+  // A lock from another machine on a shared disk cannot be checked, so it is never broken.
+  return owner.host === hostname() && !pidAlive(owner.pid);
+}
+
+/**
+ * Deletes a stale lock. Only the holder of the breaker lock may do it, and it checks again first, so
+ * two waiters cannot both break the lock and both get in (specs/state, no-breaker).
+ */
+function breakStaleLock(path: string, owner: string): void {
+  const breaker = `${path}.breaker`;
+  if (!createExclusive(breaker, owner)) return;
+  try {
+    if (lockIsStale(path)) unlinkSync(path);
+  } finally {
+    unlinkSync(breaker);
+  }
+}
+
+/** Runs fn while holding .verify/runs/state.lock. Nested calls in one process share the lock. */
+export function withStateLock<T>(repoInput: string, fn: () => T): T {
+  const dir = join(ensureVerifyDir(resolve(repoInput)), "runs");
+  const path = join(dir, STATE_LOCK);
+  if (heldLocks.has(path)) return fn();
+  const owner = JSON.stringify({ pid: process.pid, host: hostname(), at: new Date().toISOString() });
+  const deadline = Date.now() + LOCK_TIMEOUT_MS;
+  for (let wait = 1; !createExclusive(path, owner); wait = Math.min(wait * 2, 50)) {
+    if (lockIsStale(path)) breakStaleLock(path, owner);
+    else if (Date.now() > deadline) {
+      throw new Error(`Another va process has held ${path} for over ${Math.round(LOCK_TIMEOUT_MS / 1000)}s. If no agent or va command is working in this repo, delete ${path} and ${path}.breaker, then retry.`);
+    }
+    sleepSync(wait);
+  }
+  heldLocks.add(path);
+  try {
+    return fn();
+  } finally {
+    heldLocks.delete(path);
+    rmSync(path, { force: true });
+  }
+}
+
+/**
+ * Writes a file whole or not at all: a temp file in runs/ (gitignored, so a crash leaves nothing to
+ * commit), then a rename. Readers without the lock see the old file or the new one, never half of one.
+ */
+export function writeFileAtomic(repoInput: string, path: string, text: string): void {
+  const tmp = join(ensureVerifyDir(resolve(repoInput)), "runs", `.${basename(path)}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`);
+  writeFileSync(tmp, text);
+  for (let attempt = 0; ; attempt++) {
+    try {
+      renameSync(tmp, path);
+      return;
+    } catch (e) {
+      // Windows refuses to replace a file another process has open for a moment.
+      const code = (e as NodeJS.ErrnoException).code;
+      if (attempt >= 20 || (code !== "EPERM" && code !== "EBUSY" && code !== "EACCES")) {
+        rmSync(tmp, { force: true });
+        throw e;
+      }
+      sleepSync(10);
+    }
+  }
+}
+
 function runIdNow(): string {
   const d = new Date();
   const pad = (n: number): string => String(n).padStart(2, "0");
@@ -106,11 +229,27 @@ export function newEntryId(): string {
   return `${Date.now().toString(36)}-${randomBytes(3).toString("hex")}`;
 }
 
+/** Starts a fresh run and points CURRENT at it. The run that was current is closed on purpose. */
 export function startRun(repoInput: string): RunInfo {
   const repo = resolve(repoInput);
+  return withStateLock(repo, () => createRun(repo));
+}
+
+function createRun(repo: string): RunInfo {
   const base = ensureVerifyDir(repo);
-  const runId = runIdNow();
-  const dir = join(base, "runs", runId);
+  let runId = runIdNow();
+  let dir = join(base, "runs", runId);
+  // Two runs started in the same second can draw the same id; never share a folder.
+  for (;;) {
+    try {
+      mkdirSync(dir);
+      break;
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
+      runId = runIdNow();
+      dir = join(base, "runs", runId);
+    }
+  }
   mkdirSync(join(dir, "entries"), { recursive: true });
   mkdirSync(join(dir, "output"), { recursive: true });
   mkdirSync(join(dir, "artifacts"), { recursive: true });
@@ -125,7 +264,7 @@ export function startRun(repoInput: string): RunInfo {
     dirtyFiles: git ? dirtyFiles(repo).filter((f) => !f.startsWith(".verify/")).length : 0,
   };
   writeFileSync(join(dir, "run.json"), JSON.stringify(info, null, 2) + "\n");
-  writeFileSync(join(base, "runs", "CURRENT"), runId + "\n");
+  writeFileAtomic(repo, join(base, "runs", "CURRENT"), runId + "\n");
   return info;
 }
 
@@ -136,16 +275,18 @@ export function loadRun(repoInput: string, runId: string): RunInfo | undefined {
   return { ...(JSON.parse(readFileSync(file, "utf8")) as RunInfo), repo, dir: join(repo, VERIFY_DIR, "runs", runId) };
 }
 
+function readCurrentRun(repo: string): RunInfo | undefined {
+  const pointer = join(repo, VERIFY_DIR, "runs", "CURRENT");
+  if (!existsSync(pointer)) return undefined;
+  const id = readFileSync(pointer, "utf8").trim();
+  return id ? loadRun(repo, id) : undefined;
+}
+
 /** The open run that new evidence goes into, started on first use. */
 export function currentRun(repoInput: string): RunInfo {
   const repo = resolve(repoInput);
-  const pointer = join(repo, VERIFY_DIR, "runs", "CURRENT");
-  if (existsSync(pointer)) {
-    const id = readFileSync(pointer, "utf8").trim();
-    const run = id ? loadRun(repo, id) : undefined;
-    if (run) return run;
-  }
-  return startRun(repo);
+  // Look again under the lock: two processes that both find no run must not both make one.
+  return readCurrentRun(repo) ?? withStateLock(repo, () => readCurrentRun(repo) ?? createRun(repo));
 }
 
 export function currentRunId(repoInput: string): string | undefined {
@@ -184,12 +325,27 @@ function slugify(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48) || "output";
 }
 
+/** Writes a new file, never over another run's output. */
+function writeNew(path: string, text: string): boolean {
+  try {
+    writeFileSync(path, text, { flag: "wx" });
+    return true;
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "EEXIST") return false;
+    throw e;
+  }
+}
+
 export function saveOutputs(run: RunInfo, name: string, result: CommandResult): OutputSummary {
-  const stem = `${slugify(name)}-${randomBytes(2).toString("hex")}`;
-  const stdout = join("output", `${stem}.stdout.txt`);
-  const stderr = join("output", `${stem}.stderr.txt`);
   const header = `$ ${result.command}\n# cwd: ${result.cwd}\n# started: ${result.startedAt}\n# exit: ${result.exitCode ?? "none"}${result.signal ? ` signal ${result.signal}` : ""}${result.timedOut ? " (timed out)" : ""}\n\n`;
-  writeFileSync(join(run.dir, stdout), header + result.stdout + (result.stdoutTruncated ? "\n[output truncated]\n" : ""));
+  let stdout: string;
+  let stderr: string;
+  for (;;) {
+    const stem = `${slugify(name)}-${randomBytes(3).toString("hex")}`;
+    stdout = join("output", `${stem}.stdout.txt`);
+    stderr = join("output", `${stem}.stderr.txt`);
+    if (writeNew(join(run.dir, stdout), header + result.stdout + (result.stdoutTruncated ? "\n[output truncated]\n" : ""))) break;
+  }
   writeFileSync(join(run.dir, stderr), result.stderr + (result.stderrTruncated ? "\n[output truncated]\n" : "") + (result.spawnError ? `\n[spawn error] ${result.spawnError}\n` : ""));
   const combined = [result.stdout, result.stderr].filter((s) => s.trim()).join("\n");
   return {
@@ -225,10 +381,20 @@ export function recordArtifact(
   const source = resolve(repo, opts.path);
   if (!existsSync(source) || !statSync(source).isFile()) throw new Error(`No file at ${source}`);
   const run = currentRun(repo);
-  const existing = readdirSync(join(run.dir, "artifacts")).length;
-  const name = `${String(existing + 1).padStart(2, "0")}-${slugify(opts.label)}${extname(source).toLowerCase()}`;
-  const dest = join(run.dir, "artifacts", name);
-  copyFileSync(source, dest);
+  // Number the copy after the files already there. Another process may take that number first, so the
+  // copy refuses to replace a file and moves on to the next number.
+  let name: string;
+  let dest: string;
+  for (let n = readdirSync(join(run.dir, "artifacts")).length + 1; ; n++) {
+    name = `${String(n).padStart(2, "0")}-${slugify(opts.label)}${extname(source).toLowerCase()}`;
+    dest = join(run.dir, "artifacts", name);
+    try {
+      copyFileSync(source, dest, constants.COPYFILE_EXCL);
+      break;
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
+    }
+  }
   const entry: ArtifactEntry = {
     type: "artifact",
     id: newEntryId(),
