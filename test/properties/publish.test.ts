@@ -1,0 +1,190 @@
+// Property tests for publishing evidence: GitHub remote parsing, credentials kept out of output,
+// and planning or pushing that leaves HEAD, the index, the working tree, and local branches alone.
+import fc from "fast-check";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
+import { recordArtifact, recordNote } from "../../src/core/evidence.js";
+import { remoteUrl } from "../../src/core/git.js";
+import { parseGitHubRemote, planPublish, publishEvidence } from "../../src/core/publish.js";
+import { cleanupTemp, git, makeRepo, tempDir, writeFiles } from "../helpers.js";
+
+afterAll(cleanupTemp);
+
+const RUNS = Number(process.env.FC_RUNS ?? 2000);
+const SLOW = Number(process.env.FC_RUNS_SLOW ?? 12);
+
+// GitHub owner names: letters, digits, single hyphens. Repo names: letters, digits, `.`, `-`, `_`, not ending in .git.
+const alnum = fc.constantFrom(..."abcxyzABZ0189");
+const owner = fc
+  .array(fc.oneof({ weight: 5, arbitrary: alnum }, { weight: 1, arbitrary: fc.constant("-") }), { minLength: 1, maxLength: 10 })
+  .map((c) => c.join(""))
+  .filter((s) => /^[A-Za-z0-9](?:-?[A-Za-z0-9])*$/.test(s));
+const repoName = fc
+  .array(fc.oneof({ weight: 5, arbitrary: alnum }, { weight: 1, arbitrary: fc.constantFrom(".", "-", "_") }), { minLength: 1, maxLength: 12 })
+  .map((c) => c.join(""))
+  .filter((s) => s !== "." && s !== ".." && !/\.git$/i.test(s));
+const token = fc.array(alnum, { minLength: 8, maxLength: 20 }).map((c) => `ghp_${c.join("")}`);
+
+const githubForms = (o: string, r: string): string[] => [
+  `git@github.com:${o}/${r}.git`,
+  `git@github.com:${o}/${r}`,
+  `github.com:${o}/${r}.git`,
+  `https://github.com/${o}/${r}.git`,
+  `https://github.com/${o}/${r}`,
+  `https://github.com/${o}/${r}/`,
+  `https://github.com/${o}/${r}.git/`,
+  `http://github.com/${o}/${r}.git`,
+  `https://www.github.com/${o}/${r}`,
+  `https://GitHub.com/${o}/${r}.git`,
+  `ssh://git@github.com/${o}/${r}.git`,
+  `ssh://git@github.com/${o}/${r}`,
+  `ssh://git@ssh.github.com:443/${o}/${r}.git`,
+  `git://github.com/${o}/${r}.git`,
+  `  https://github.com/${o}/${r}.git\n`,
+];
+const otherForms = (o: string, r: string): string[] => [
+  `https://gitlab.com/${o}/${r}.git`,
+  `git@bitbucket.org:${o}/${r}.git`,
+  `https://notgithub.com/${o}/${r}.git`,
+  `git@mygithub.com:${o}/${r}.git`,
+  `https://github.com.evil.example/${o}/${r}.git`,
+  `https://evil.example/github.com/${o}/${r}.git`,
+  `https://github.mycorp.com/${o}/${r}.git`,
+  `git@github.mycorp.com:${o}/${r}.git`,
+  `https://github.com/${o}`,
+  `https://github.com/${o}/${r}/tree/main`,
+  `/srv/git/${o}/${r}.git`,
+  `file:///srv/git/github.com/${o}/${r}.git`,
+];
+
+describe("parseGitHubRemote", () => {
+  it("reads owner and repo from every github.com remote form", () => {
+    fc.assert(
+      fc.property(owner, repoName, token, (o, r, t) => {
+        for (const url of [...githubForms(o, r), `https://x-access-token:${t}@github.com/${o}/${r}.git`, `https://${t}@github.com/${o}/${r}`]) {
+          expect(parseGitHubRemote(url), url).toEqual({ owner: o, repo: r });
+        }
+      }),
+      { numRuns: RUNS },
+    );
+  });
+
+  it("refuses hosts that are not github.com, even when the URL contains github.com", () => {
+    fc.assert(
+      fc.property(owner, repoName, (o, r) => {
+        for (const url of otherForms(o, r)) expect(parseGitHubRemote(url), url).toBeUndefined();
+      }),
+      { numRuns: RUNS },
+    );
+  });
+});
+
+describe("publish output", () => {
+  it("never shows the credentials in a remote URL", () => {
+    fc.assert(
+      fc.property(token, fc.constantFrom("x-access-token:", "oauth2:", ""), fc.constantFrom("github.com", "gitlab.com", "github.mycorp.com"), (t, user, host) => {
+        const repo = makeRepo({ "a.txt": "a\n" });
+        git(repo, "remote", "add", "origin", `https://${user}${t}@${host}/o/r.git`);
+        recordNote(repo, "note", "evidence");
+        const shown = remoteUrl(repo);
+        expect(shown).not.toContain(t);
+        expect(shown).toContain(host);
+        let text: string;
+        try {
+          text = JSON.stringify(planPublish(repo));
+        } catch (e) {
+          text = (e as Error).message;
+        }
+        expect(text).not.toContain(t);
+      }),
+      { numRuns: SLOW },
+    );
+  });
+
+  it("names the host and says what to do when the remote is not github.com", () => {
+    const repo = makeRepo({ "a.txt": "a\n" });
+    git(repo, "remote", "add", "origin", "git@github.mycorp.com:acme/leap.git");
+    recordNote(repo, "note", "evidence");
+    expect(() => planPublish(repo)).toThrow(/github\.mycorp\.com.*github\.com.*by hand/s);
+  });
+
+  it("refuses to plan when there is no evidence run, and writes nothing", () => {
+    const repo = makeRepo({ "a.txt": "a\n" });
+    git(repo, "remote", "add", "origin", "https://github.com/acme/leap.git");
+    expect(() => planPublish(repo)).toThrow(/no evidence/i);
+    expect(existsSync(join(repo, ".verify"))).toBe(false);
+  });
+});
+
+/** Everything a publish must not change: HEAD, the index file, tracked and untracked files, and local refs. */
+function snapshot(repo: string): string {
+  const index = join(repo, ".git", "index");
+  return JSON.stringify({
+    head: git(repo, "rev-parse", "HEAD"),
+    symbolic: git(repo, "rev-parse", "--abbrev-ref", "HEAD"),
+    index: existsSync(index) ? createHash("sha256").update(readFileSync(index)).digest("hex") : "none",
+    status: git(repo, "status", "--porcelain=v1", "--untracked-files=all"),
+    refs: git(repo, "for-each-ref", "--format=%(refname) %(objectname)", "refs/heads", "refs/tags"),
+  });
+}
+
+describe("planning and publishing", () => {
+  const state = fc.record({
+    staged: fc.boolean(),
+    unstaged: fc.boolean(),
+    untracked: fc.boolean(),
+    detached: fc.boolean(),
+    artifacts: fc.array(fc.constantFrom("shot.png", "run.webm", "log.txt"), { maxLength: 3 }),
+  });
+
+  it("never moves HEAD, touches the index or working tree, or changes local branches", () => {
+    fc.assert(
+      fc.property(state, (s) => {
+        const repo = makeRepo({ "src/a.ts": "a\n", "src/b.ts": "b\n", "shot.png": "png", "run.webm": "webm", "log.txt": "log" });
+        const bare = tempDir("va-remote-");
+        git(bare, "init", "-q", "--bare");
+        git(repo, "remote", "add", "origin", "https://github.com/acme/leap.git");
+        git(repo, "config", "remote.origin.pushurl", bare);
+        if (s.detached) git(repo, "checkout", "-q", "--detach");
+        if (s.staged) {
+          writeFiles(repo, { "src/a.ts": "staged\n" });
+          git(repo, "add", "src/a.ts");
+        }
+        if (s.unstaged) writeFiles(repo, { "src/b.ts": "unstaged\n" });
+        if (s.untracked) writeFiles(repo, { "new.txt": "untracked\n" });
+        recordNote(repo, "not-verified", "Safari");
+        s.artifacts.forEach((a, i) => recordArtifact(repo, { path: a, label: `artifact ${i}` }));
+        // Run evidence is gitignored, so the snapshot is taken after it exists.
+        const before = snapshot(repo);
+
+        const plan = planPublish(repo);
+        expect(snapshot(repo)).toBe(before);
+        const res = publishEvidence(repo);
+        expect(snapshot(repo)).toBe(before);
+
+        // The pushed branch holds the report and the artifacts, and nothing else.
+        expect(res.files).toEqual(plan.files);
+        expect(git(bare, "rev-parse", `refs/heads/${plan.branch}`)).toBe(res.commit);
+        expect(git(bare, "ls-tree", "-r", "--name-only", res.commit).split("\n").sort()).toEqual([...plan.files].sort());
+        expect(plan.files.filter((f) => f.startsWith("artifacts/"))).toHaveLength(s.artifacts.length);
+        expect(existsSync(join(repo, ".verify", "runs", plan.runId, ".publish-index"))).toBe(false);
+      }),
+      { numRuns: SLOW },
+    );
+  });
+
+  it("cleans up its temporary index and changes nothing when the push fails", () => {
+    const repo = makeRepo({ "a.txt": "a\n" });
+    git(repo, "remote", "add", "origin", "https://github.com/acme/leap.git");
+    git(repo, "config", "remote.origin.pushurl", join(repo, "does-not-exist.git"));
+    recordNote(repo, "note", "x");
+    const before = snapshot(repo);
+    expect(() => publishEvidence(repo)).toThrow();
+    expect(snapshot(repo)).toBe(before);
+    const runs = join(repo, ".verify", "runs");
+    const id = readFileSync(join(runs, "CURRENT"), "utf8").trim();
+    expect(existsSync(join(runs, id, ".publish-index"))).toBe(false);
+  });
+});
