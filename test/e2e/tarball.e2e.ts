@@ -1,0 +1,143 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { join } from "node:path";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { cleanupTemp, LEAP_REPO, makeRepo, tempDir } from "../helpers.js";
+import { EXISTING_CONFIGS, ROOT, VERSION, hashTree, standInHome } from "./support.js";
+
+// What a person gets from npm: pack the package, install the tarball into an empty prefix, and use only
+// what landed there. Nothing below runs this checkout's dist/ directly.
+
+let tarball = "";
+let shipped: string[] = [];
+let prefix = "";
+let installed = "";
+let npmCache = "";
+
+function sh(cmd: string, args: string[], opts: { cwd?: string; env?: NodeJS.ProcessEnv } = {}): { code: number; out: string; err: string } {
+  const r = spawnSync(cmd, args, { cwd: opts.cwd ?? tempDir("va-e2e-cwd-"), encoding: "utf8", timeout: 170_000, env: { ...process.env, NO_COLOR: "1", ...opts.env } });
+  return { code: r.status ?? -1, out: r.stdout, err: r.stderr };
+}
+
+/** Runs the installed `va` the way a shell would, through the symlink npm put on PATH. */
+function va(args: string[], cwd?: string): { code: number; out: string; err: string } {
+  return sh(join(prefix, "bin", "va"), args, { cwd, env: { PATH: `${join(prefix, "bin")}:${process.env.PATH}` } });
+}
+
+beforeAll(() => {
+  // global-setup.ts already built dist/. --ignore-scripts keeps prepack from rebuilding it under other test files.
+  const dest = tempDir("va-e2e-pack-");
+  const pack = sh("npm", ["pack", "--ignore-scripts", "--json", "--pack-destination", dest], { cwd: ROOT });
+  expect(pack.code, pack.err).toBe(0);
+  const info = (JSON.parse(pack.out) as { filename: string; files: { path: string }[] }[])[0]!;
+  tarball = join(dest, info.filename);
+  shipped = info.files.map((f) => f.path).sort();
+
+  // A private npm cache, so the install and the npx run below leave nothing in the person's cache.
+  npmCache = tempDir("va-e2e-npm-cache-");
+  prefix = tempDir("va-e2e-prefix-");
+  const install = sh("npm", ["install", "--global", "--prefix", prefix, tarball, "--no-audit", "--no-fund"], { env: { npm_config_cache: npmCache } });
+  expect(install.code, install.err).toBe(0);
+  installed = realpathSync(join(prefix, "lib", "node_modules", "verifyanything"));
+});
+afterAll(cleanupTemp);
+
+describe("the packed tarball", () => {
+  it("ships the build, the skill, and the docs, and nothing else", () => {
+    expect(tarball).toMatch(new RegExp(`verifyanything-${VERSION.replace(/\./g, "\\.")}\\.tgz$`));
+    for (const f of shipped) expect(f, f).toMatch(/^(dist\/|skill\/verify-anything\/|README\.md$|LICENSE$|THIRD_PARTY_NOTICES\.md$|package\.json$)/);
+    for (const f of ["dist/cli.js", "dist/mcp/server.js", "dist/setup/clients.js", "skill/verify-anything/SKILL.md", "skill/verify-anything/references/e2e.md", "README.md", "LICENSE"]) {
+      expect(shipped, f).toContain(f);
+    }
+  });
+
+  it("installs both command names, and each runs from PATH", () => {
+    for (const name of ["va", "verifyanything"]) {
+      const r = sh(join(prefix, "bin", name), ["--version"]);
+      expect(r.code, r.err).toBe(0);
+      expect(r.out.trim()).toBe(VERSION);
+    }
+    const help = va(["--help"]);
+    expect(help.out).toContain(`Verify Anything ${VERSION}`);
+    expect(help.out).toContain("va can-fail --check id --edit file --find text --replace text");
+  });
+
+  it("runs the main commands on a repo, from survey to the report", () => {
+    const repo = makeRepo(LEAP_REPO);
+    expect(va(["survey"], repo).out).toContain("npm test");
+
+    const plan = va(["plan", "--write"], repo);
+    expect(plan.code, plan.err).toBe(0);
+    expect(existsSync(join(repo, ".verify", "PLAN.md"))).toBe(true);
+
+    expect(va(["checks", "add", "unit", "--lane", "unit", "--covers", "src/**", "--covers", "test/**", "--sync", "--", "npm", "test"], repo).code).toBe(0);
+    const run = va(["run", "--check", "unit"], repo);
+    expect(run.code, run.out).toBe(0);
+    expect(run.out).toMatch(/^pass unit/);
+
+    const file = join(repo, "src", "leap.js");
+    const before = createHash("sha256").update(readFileSync(file)).digest("hex");
+    const cf = va(["can-fail", "--check", "unit", "--edit", "src/leap.js", "--find", "if (year % 100 === 0) return false;", "--replace", "", "--describe", "the century rule is removed"], repo);
+    expect(cf.code, cf.out + cf.err).toBe(0);
+    expect(cf.out).toContain("can fail unit");
+    expect(createHash("sha256").update(readFileSync(file)).digest("hex")).toBe(before);
+
+    const same = va(["same", "--", "node", "-e", "console.log(6 * 7)"], repo);
+    expect(same.code, same.out).toBe(0);
+    expect(same.out).toMatch(/^deterministic 3 runs produced identical output/);
+
+    expect(va(["drift"], repo).out).toMatch(/in sync\s+unit \[unit\]/);
+
+    const report = va(["report", "--not-verified", "Windows"], repo);
+    expect(report.code, report.err).toBe(0);
+    expect(report.out).toContain("`unit` passes on this code and fails when the century rule is removed (`src/leap.js`).");
+    expect(report.out).toContain("- Windows");
+  });
+
+  it("serves all 18 MCP tools from the installed command", async () => {
+    const repo = makeRepo(LEAP_REPO);
+    const client = new Client({ name: "e2e", version: "0" });
+    await client.connect(new StdioClientTransport({ command: join(prefix, "bin", "va"), args: ["mcp"], cwd: repo, stderr: "ignore" }));
+    try {
+      const tools = (await client.listTools()).tools.map((t) => t.name);
+      expect(tools).toHaveLength(18);
+      const survey = await client.callTool({ name: "survey_repo", arguments: {} });
+      expect(JSON.parse((survey.content as { text: string }[])[0]!.text).root).toBe(repo);
+    } finally {
+      await client.close();
+    }
+  });
+
+  it("sets up an agent from the installed package and uninstalls it cleanly", () => {
+    const home = standInHome();
+    const before = hashTree(home);
+    const setup = va(["setup", "--home", home, "--client", "cursor", "--yes"]);
+    expect(setup.code, setup.out + setup.err).toBe(0);
+
+    // The server entry points at the installed package, not at a checkout.
+    const entry = JSON.parse(readFileSync(join(home, ".cursor", "mcp.json"), "utf8")).mcpServers.verifyanything;
+    expect(entry.args).toEqual([join(installed, "dist", "cli.js"), "mcp"]);
+    // The skill is the one inside the tarball.
+    expect(readFileSync(join(home, ".cursor", "skills", "verify-anything", "SKILL.md"), "utf8")).toBe(readFileSync(join(installed, "skill", "verify-anything", "SKILL.md"), "utf8"));
+
+    const uninstall = va(["uninstall", "--home", home, "--yes"]);
+    expect(uninstall.code, uninstall.out + uninstall.err).toBe(0);
+    const after = hashTree(home);
+    for (const f of Object.keys(EXISTING_CONFIGS)) expect(after[f], f).toBe(before[f]);
+    expect(existsSync(join(home, ".cursor", "skills", "verify-anything"))).toBe(false);
+  });
+
+  it("registers the npx launcher when run through npx, as `npx verifyanything setup` does", () => {
+    const home = standInHome();
+    const r = sh("npm", ["exec", "--yes", `--package=${tarball}`, "--", "verifyanything", "setup", "--home", home, "--client", "cursor", "--no-skill", "--dry-run", "--json"], {
+      env: { npm_config_cache: npmCache, npm_config_update_notifier: "false" },
+    });
+    expect(r.code, r.err).toBe(0);
+    const plan = JSON.parse(r.out) as { status: string; actions: { summary: string }[] };
+    expect(plan.status).toBe("planned");
+    expect(plan.actions[0]!.summary).toBe('Add the "verifyanything" MCP server for Cursor: npx -y verifyanything@latest mcp');
+  });
+});
