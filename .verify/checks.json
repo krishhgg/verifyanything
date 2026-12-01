@@ -193,6 +193,21 @@
         "at": "2026-12-01T10:13:12.242Z",
         "break": "apply acts on the classification the plan saw instead of rereading the file"
       }
+    },
+    {
+      "id": "bench-scoring",
+      "lane": "unit",
+      "command": "npm run build && node --test bench/score.test.mjs",
+      "covers": [
+        "bench/score.mjs",
+        "bench/score.test.mjs"
+      ],
+      "proves": "the benchmark scorer counts surfaces, lane verdicts, and hotspots the way docs/benchmark.md says",
+      "failFirst": {
+        "commit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a",
+        "at": "2026-12-01T10:09:41.149Z",
+        "break": "optional verdicts count as flagged lanes"
+      }
     }
   ]
 }
