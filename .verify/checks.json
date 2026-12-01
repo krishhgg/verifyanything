@@ -241,6 +241,21 @@
         "at": "2026-12-01T10:58:00.764Z",
         "break": "a lock left by a dead process is never broken"
       }
+    },
+    {
+      "id": "setup-properties",
+      "lane": "property",
+      "command": "npx vitest run test/setup-properties.test.ts",
+      "covers": [
+        "src/setup/clients.ts",
+        "test/setup-properties.test.ts"
+      ],
+      "proves": "on generated Claude, Cursor, and Codex configs with other servers, comments, odd formatting, and CRLF, setup adds only its entry, a real parser reads every other value unchanged, setup twice equals once, uninstall gives the rest back, and forms setup cannot edit are left alone",
+      "failFirst": {
+        "commit": "f5ae8ac9204ae0fa1d3cff7c119e163361a73e1a",
+        "at": "2026-12-01T11:13:11.696Z",
+        "break": "the Codex scanner matches CRLF lines with their carriage return"
+      }
     }
   ]
 }
