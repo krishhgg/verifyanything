@@ -1,0 +1,188 @@
+{
+  "at": "2026-12-01T14:17:27.653Z",
+  "fixtures": {
+    "tasks-web": {
+      "ok": true,
+      "oracleClean": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "oracleAfter": "pass",
+      "oracleMissed": [],
+      "notApplied": [],
+      "oracleCleanMs": [
+        17638,
+        18483,
+        17452
+      ],
+      "baselineClean": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "baselineCaught": [],
+      "baselineScored": 12,
+      "oracleFailTails": {},
+      "oracleCleanTails": []
+    },
+    "shop-web": {
+      "ok": true,
+      "oracleClean": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "oracleAfter": "pass",
+      "oracleMissed": [],
+      "notApplied": [],
+      "oracleCleanMs": [
+        17715,
+        14529,
+        19507
+      ],
+      "baselineClean": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "baselineCaught": [
+        "charge-without-tax"
+      ],
+      "baselineScored": 12,
+      "oracleFailTails": {},
+      "oracleCleanTails": []
+    },
+    "inventory-api": {
+      "ok": true,
+      "oracleClean": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "oracleAfter": "pass",
+      "oracleMissed": [],
+      "notApplied": [],
+      "oracleCleanMs": [
+        7734,
+        6110,
+        4479
+      ],
+      "baselineClean": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "baselineCaught": [],
+      "baselineScored": 12,
+      "oracleFailTails": {},
+      "oracleCleanTails": []
+    },
+    "csvtool": {
+      "ok": true,
+      "oracleClean": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "oracleAfter": "pass",
+      "oracleMissed": [],
+      "notApplied": [],
+      "oracleCleanMs": [
+        8352,
+        9458,
+        6579
+      ],
+      "baselineClean": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "baselineCaught": [],
+      "baselineScored": 12,
+      "oracleFailTails": {},
+      "oracleCleanTails": []
+    },
+    "arena-sim": {
+      "ok": true,
+      "oracleClean": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "oracleAfter": "pass",
+      "oracleMissed": [],
+      "notApplied": [],
+      "oracleCleanMs": [
+        3467,
+        3580,
+        2177
+      ],
+      "baselineClean": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "baselineCaught": [
+        "edge-at-99"
+      ],
+      "baselineScored": 12,
+      "oracleFailTails": {},
+      "oracleCleanTails": []
+    },
+    "tinyledger": {
+      "ok": true,
+      "oracleClean": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "oracleAfter": "pass",
+      "oracleMissed": [],
+      "notApplied": [],
+      "oracleCleanMs": [
+        1579,
+        2074,
+        3098
+      ],
+      "baselineClean": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "baselineCaught": [
+        "to-minor-truncates"
+      ],
+      "baselineScored": 12,
+      "oracleFailTails": {},
+      "oracleCleanTails": []
+    },
+    "jobrunner": {
+      "ok": true,
+      "oracleClean": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "oracleAfter": "pass",
+      "oracleMissed": [],
+      "notApplied": [],
+      "oracleCleanMs": [
+        642,
+        572,
+        373
+      ],
+      "baselineClean": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "baselineCaught": [
+        "backoff-doubled"
+      ],
+      "baselineScored": 12,
+      "oracleFailTails": {},
+      "oracleCleanTails": []
+    }
+  }
+}

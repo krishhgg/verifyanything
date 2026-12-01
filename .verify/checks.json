@@ -1454,9 +1454,27 @@
       ],
       "proves": "the regression benchmark's scorer: clean-run verdicts, catches that count only on green repos, timeouts, leftover servers killed, patches applied and restored byte for byte, and in-place scoring of a real fixture",
       "failFirst": {
-        "commit": "4d05f76ad705d6493ec77f4e6c6826a05baa6b70",
-        "at": "2026-12-01T13:16:07.613Z",
-        "break": "a repo whose clean runs failed still gets credit for catching regressions"
+        "commit": "9382c4275112720373e2b98df81936744021c851",
+        "at": "2026-12-01T14:06:06.782Z",
+        "break": "a browser or worker that left the run's process group and folder survives the run"
+      }
+    },
+    {
+      "id": "regression-oracle",
+      "lane": "e2e",
+      "command": "sh -c 'npm ci --prefix bench/regression --silent && node bench/regression/harness.mjs check'",
+      "covers": [
+        "bench/regression/fixtures/**",
+        "bench/regression/hidden/**",
+        "bench/regression/harness.mjs",
+        "bench/regression/lib.mjs",
+        "bench/regression/package.json"
+      ],
+      "proves": "each regression benchmark app passes its hidden oracle 3 times on clean code, and every hidden regression fails it: the regressions are real and visible to a user",
+      "failFirst": {
+        "commit": "e86e741fe3481b2461667edb84f959af8264fed8",
+        "at": "2026-12-01T15:50:28.274Z",
+        "break": "the csvtool oracle stops checking min, so the min-starts-zero regression goes uncaught"
       }
     }
   ]
