@@ -5,7 +5,7 @@
 //    as with a sync commit. The record now carries a hash of the covered files it proved, so drift and
 //    `va checks` can tell whether the proof is about the covered code as it is now.
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { chmodSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { loadRegistry, recordFailFirst, saveRegistry, upsertCheck, verificationDrift } from "../src/core/checks.js";
@@ -119,6 +119,44 @@ describe("fail-first records and the covered content", () => {
     const r = va(repo, "can-fail", "--check", "unit", "--edit", "src/leap.js", "--find", "return year % 4 === 0;", "--replace", "return true;");
     expect(r.code, r.out).toBe(0);
     expect(loadRegistry(repo).checks[0]!.failFirst!.content).toMatch(/^sha256:/);
+    expect(verificationDrift(repo).checks[0]).toMatchObject({ failFirstOn: "current-code" });
+  });
+});
+
+describe("fail-first content, review findings", () => {
+  const prove = (repo: string): boolean => recordFailFirst(repo, "a", { commit: git(repo, "rev-parse", "HEAD"), at: new Date().toISOString(), break: "a is wrong" });
+
+  it("sees a covered submodule moved to another commit without staging it", () => {
+    const sub = makeRepo({ "lib.ts": "one\n" });
+    const first = git(sub, "rev-parse", "HEAD");
+    writeFiles(sub, { "lib.ts": "two\n" });
+    git(sub, "commit", "-qam", "two");
+    const repo = makeRepo({ "src/a.ts": "a\n" });
+    git(repo, "-c", "protocol.file.allow=always", "submodule", "add", "-q", sub, "vendor/lib");
+    git(repo, "commit", "-q", "-m", "add the submodule");
+    upsertCheck(repo, { id: "a", lane: "unit", command: "true", covers: ["vendor/lib"] });
+    expect(prove(repo)).toBe(true);
+    expect(verificationDrift(repo).checks[0]).toMatchObject({ failFirstOn: "current-code" });
+    git(join(repo, "vendor", "lib"), "checkout", "-q", first);
+    expect(verificationDrift(repo).checks[0]).toMatchObject({ failFirstOn: "older-code" });
+  });
+
+  it.skipIf(process.platform === "win32")("is not thrown off by a file name with a newline in it", () => {
+    const repo = makeRepo({ "src/a.ts": "a\n" });
+    upsertCheck(repo, { id: "a", lane: "unit", command: "true", covers: ["src/**"] });
+    writeFiles(repo, { "unrelated\nfile.txt": "x\n", "src/a.ts": "changed\n" });
+    expect(prove(repo)).toBe(true);
+    expect(verificationDrift(repo).checks[0]).toMatchObject({ failFirstOn: "current-code" });
+  });
+
+  it.skipIf(process.platform === "win32")("keeps the index mode when core.filemode is false, so staging a file is not a change", () => {
+    const repo = makeRepo({ "src/a.ts": "a\n" });
+    git(repo, "config", "core.filemode", "false");
+    upsertCheck(repo, { id: "a", lane: "unit", command: "true", covers: ["src/**"] });
+    writeFiles(repo, { "src/a.ts": "changed\n" });
+    chmodSync(join(repo, "src", "a.ts"), 0o755);
+    expect(prove(repo)).toBe(true);
+    git(repo, "add", "src/a.ts");
     expect(verificationDrift(repo).checks[0]).toMatchObject({ failFirstOn: "current-code" });
   });
 });

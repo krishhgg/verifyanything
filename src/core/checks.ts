@@ -458,11 +458,13 @@ export function verificationDrift(repoInput: string): DriftReport {
   // Read once, for the checks whose sync commit a squash merge left behind.
   let headTree: { path: string; mode: string; id: string }[] | undefined;
   let worktree: { path: string; mode: string; id: string }[] | undefined;
+  const proved = reg.checks.filter((c) => c.failFirst?.content && c.covers.length);
   const checks: DriftItem[] = reg.checks.map((check) => {
     const failFirst = check.failFirst ? "seen" : "never";
     let failFirstOn: DriftItem["failFirstOn"];
     if (git && check.failFirst?.content && check.covers.length) {
-      worktree ??= worktreeBlobs(repo) ?? [];
+      // Only the files some proof covers are hashed.
+      worktree ??= worktreeBlobs(repo, (p) => !isVerifyState(p) && proved.some((c) => matchesAny(p, c.covers))) ?? [];
       failFirstOn = workingContent(repo, check.covers, worktree) === check.failFirst.content ? "current-code" : "older-code";
     }
     const base = { id: check.id, lane: check.lane, syncCommit: check.syncCommit, failFirst, ...(failFirstOn ? { failFirstOn } : {}) } as const;
@@ -708,7 +710,7 @@ export function coveredContent(repo: string, ref: string, covers: string[], tree
 /** The covered files on disk now, hashed as coveredContent hashes a commit. Undefined for no covers or outside git. */
 export function workingContent(repo: string, covers: string[], files?: { path: string; mode: string; id: string }[]): string | undefined {
   if (!covers.length) return undefined;
-  const blobs = files ?? worktreeBlobs(resolve(repo));
+  const blobs = files ?? worktreeBlobs(resolve(repo), (p) => !isVerifyState(p) && matchesAny(p, covers));
   return blobs && hashCovered(blobs, covers);
 }
 
