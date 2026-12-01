@@ -123,9 +123,32 @@ This follows the trace validation approach of Cirstea, Kuppe, Merz, and others: 
 
 Trace validation shows that these eight runs are behaviors of the model. It does not show that every run of the code is one.
 
+## Unbounded proof
+
+TLC checks `CanFail.tla` only within the bounds in each config. `CanFailCoreProof.tla` proves the core of the no-lost-content argument with TLAPS for any number of files, runs, and file versions. `node specs/can-fail/prove.mjs` checks the proof (check `formal-can-fail-proof`, lane formal).
+
+The proof is about `CanFailCore.tla`. It keeps these parts of `CanFail.tla`: the journal written before the break, the hash-checked break and restore, recovery of a dead run's journal file by file, kills at any step, and edits at any step. It replaces the generation lock with one atomic step: a run takes the lock only when no live run holds it, and it restores every dead run's journal before it reads a file. `CanFail.tla` checks, within its bounds, that the generation lock in `canFail.ts` behaves that way (`OneHolder`, `RecoverOnlyDead`).
+
+TLAPS proves that `Inv` holds in the initial state and is kept by every step, so it holds in every reachable state. Three properties follow from it:
+
+- `NoLostContent`: once no journal records a break, every file holds the person's version, either the original or their latest edit.
+- `Recoverable`: a file that differs from the person's version holds some run's break. That run's journal records the break and holds the person's version as the snapshot.
+- `SafeRestore`: every write a restore makes, in a run or in recovery, writes the person's version.
+
+`CanFailCore.cfg` also runs the core through TLC with 2 files, 2 runs, and 2 versions. That checks quickly that the spec and the invariant agree before TLAPS runs.
+
+The proof does not cover:
+
+- the generation lock itself, which only TLC checks, within bounds;
+- the gap between the hash check and the rename, because the core treats each write as atomic;
+- liveness, such as whether recovery ever happens; the proof says what holds once it has;
+- the TypeScript, which the crash and trace tests tie to `CanFail.tla`.
+
+`prove.mjs` installs TLAPS 1.5.0 under `~/.cache/verifyanything/` when `tlapm` is not on PATH, and it checks the installer's SHA-256 first. It runs only on Linux x86_64 unless you put your own `tlapm` on PATH. A busy machine can make a prover time out on a step it proves when idle. `TLAPS_STRETCH` multiplies the timeouts; the default is 4.
+
 ## What this does not establish
 
-- TLC checks the model only within the bounds above. It proves nothing about the TypeScript directly.
+- TLC checks the model only within the bounds above. The unbounded proof covers the core, not the generation lock. Neither proves anything about the TypeScript directly.
 - The hash check and the rename are two system calls. An edit between them is lost; `CanFail.check-then-write.cfg` shows the trace.
 - PID reuse is not modeled. A dead run's pid that a new process takes looks alive, so the lock looks held: can-fail refuses and says which pid. It never restores early.
 - A lock held from another machine (a shared network drive) always looks active, because can-fail can't see that machine's processes.
