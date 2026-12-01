@@ -2,7 +2,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { probe, which } from "./exec.js";
-import { clientStatus, makeContext, type ClientStatus } from "../setup/clients.js";
+import { clientStatus, makeContext, skillRoots, type ClientStatus, type SetupContext } from "../setup/clients.js";
 
 export interface Probe {
   id: string;
@@ -45,9 +45,10 @@ export function findTlaJar(home = homeOf()): string | undefined {
   return candidates.find((c) => existsSync(c));
 }
 
-function skillInstalled(name: string, home: string): string | undefined {
-  const roots = [join(home, ".claude", "skills"), join(home, ".cursor", "skills"), join(home, ".codex", "skills"), join(home, ".agents", "skills")];
-  for (const r of roots) if (existsSync(join(r, name, "SKILL.md"))) return join(r, name);
+function skillInstalled(name: string, ctx: SetupContext): string | undefined {
+  const home = ctx.home;
+  // The folders setup installs skills to, which follow $CLAUDE_CONFIG_DIR and $CODEX_HOME on the real home.
+  for (const r of skillRoots(ctx)) if (existsSync(join(r, name, "SKILL.md"))) return join(r, name);
   // Cursor marketplace plugins live in a cache with versioned folders.
   const pluginCache = join(home, ".cursor", "plugins");
   if (existsSync(pluginCache)) {
@@ -75,6 +76,7 @@ function skillInstalled(name: string, home: string): string | undefined {
 export function runDoctor(repoInput?: string, opts: { home?: string } = {}): DoctorReport {
   const repo = repoInput ? resolve(repoInput) : undefined;
   const home = homeOf(opts.home);
+  const ctx = makeContext({ home });
   const probes: Probe[] = [];
   const add = (p: Probe): void => {
     probes.push(p);
@@ -154,7 +156,7 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
     ["statechart", "pstack"],
     ["maintain-verification-skill", "pstack"],
   ] as const) {
-    const at = skillInstalled(name, home);
+    const at = skillInstalled(name, ctx);
     add({
       id: `skill-${name}`,
       area: "skills",
@@ -165,6 +167,6 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
     });
   }
 
-  const clients = clientStatus(makeContext({ home }));
+  const clients = clientStatus(ctx);
   return { repo, probes, clients };
 }

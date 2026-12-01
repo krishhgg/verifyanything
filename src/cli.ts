@@ -17,6 +17,7 @@ import {
   applyActions,
   CLIENT_IDS,
   clientStatus,
+  ignoredAgentVariables,
   makeContext,
   packageVersion,
   planSetup,
@@ -159,6 +160,9 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
   if (!["auto", "npx", "local"].includes(launcher)) die("--launcher must be auto, npx, or local");
   const ctx = makeContext({ home: values.home, launcher });
   const statuses = clientStatus(ctx);
+  const ignored = ignoredAgentVariables(ctx);
+  // Said first, so a person who set CODEX_HOME knows why setup writes into the stand-in home instead.
+  const homeNote = ignored.length ? dim(`${ctx.home} is a stand-in home, so setup ignores ${ignored.join(" and ")} and changes nothing outside it.`) : undefined;
   for (const c of values.client ?? []) if (!CLIENT_IDS.includes(c as ClientId)) die(`Unknown client "${c}". Use one of: ${CLIENT_IDS.join(", ")}.`);
   let clients = new Set<ClientId>((values.client ?? []) as ClientId[]);
   if (values["all-detected"]) for (const s of statuses) if (s.detected) clients.add(s.id);
@@ -168,6 +172,7 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
   if (interactive) {
     const p = await import("@clack/prompts");
     p.intro(uninstall ? "Verify Anything: remove" : "Verify Anything setup");
+    if (homeNote) p.log.info(homeNote);
     const selected = await p.multiselect({
       message: uninstall ? "Remove Verify Anything from which agents?" : "Which agents should get Verify Anything?",
       options: statuses.map((s) => ({
@@ -234,13 +239,15 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
           : actions.length
             ? "Everything is already set up."
             : undefined;
-    out({ status, actions, clients: statuses }, Boolean(values.json), () => [actions.length ? formatSetupPlan(actions) : nothing, ...(next ? ["", next] : [])].join("\n"));
+    out({ status, actions, clients: statuses, ignoredVariables: ignored }, Boolean(values.json), () =>
+      [...(homeNote ? [homeNote, ""] : []), actions.length ? formatSetupPlan(actions) : nothing, ...(next ? ["", next] : [])].join("\n"),
+    );
     if (!values["dry-run"] && pending) process.exitCode = 1;
     return;
   }
   const results = applyActions(ctx, actions);
-  out({ status: results.every((r) => r.ok) ? "applied" : "partial", results }, Boolean(values.json), () =>
-    results.length ? `${formatSetupResults(results)}\n\n${closingLine(results)}` : nothing,
+  out({ status: results.every((r) => r.ok) ? "applied" : "partial", results, ignoredVariables: ignored }, Boolean(values.json), () =>
+    [...(homeNote ? [homeNote, ""] : []), results.length ? `${formatSetupResults(results)}\n\n${closingLine(results)}` : nothing].join("\n"),
   );
   if (!results.every((r) => r.ok)) process.exitCode = 1;
 }

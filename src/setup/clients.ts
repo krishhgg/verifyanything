@@ -161,51 +161,73 @@ interface ClientDef {
   id: ClientId;
   label: string;
   configPath(ctx: SetupContext): string;
-  skillRoot(home: string): string;
+  skillRoot(ctx: SetupContext): string;
   format: "json" | "toml";
   /** JSON path to the servers map. */
   serversKey?: string;
   bin?: string;
-  detectPaths(home: string): string[];
+  detectPaths(ctx: SetupContext): string[];
   entry(launcher: Launcher): unknown;
 }
+
+/**
+ * The folder an agent's own variable names, such as $CODEX_HOME, on the real home only. A stand-in
+ * home ignores it, so a test with --home never touches the config of the person running it.
+ */
+function envDir(ctx: SetupContext, name: "CODEX_HOME" | "CLAUDE_CONFIG_DIR"): string | undefined {
+  const dir = process.env[name];
+  return ctx.realHome && dir ? resolve(dir) : undefined;
+}
+
+/** The agent variables that are set but ignored because setup acts on a stand-in home. */
+export function ignoredAgentVariables(ctx: SetupContext): string[] {
+  return ctx.realHome ? [] : (["CLAUDE_CONFIG_DIR", "CODEX_HOME"] as const).filter((name) => process.env[name]);
+}
+
+/** Where Claude Code keeps its files: $CLAUDE_CONFIG_DIR, or ~/.claude with the config at ~/.claude.json. */
+const claudeDir = (ctx: SetupContext): string => envDir(ctx, "CLAUDE_CONFIG_DIR") ?? join(ctx.home, ".claude");
+/** Where Codex keeps its config and skills: $CODEX_HOME, or ~/.codex. */
+const codexDir = (ctx: SetupContext): string => envDir(ctx, "CODEX_HOME") ?? join(ctx.home, ".codex");
 
 const CLIENTS: Record<ClientId, ClientDef> = {
   "claude-code": {
     id: "claude-code",
     label: "Claude Code",
-    // The claude CLI keeps its config in $CLAUDE_CONFIG_DIR when that is set. A stand-in home ignores
-    // it, so a test with --home never touches the config dir of the person running it.
-    configPath: (ctx) => (ctx.realHome && process.env.CLAUDE_CONFIG_DIR ? join(process.env.CLAUDE_CONFIG_DIR, ".claude.json") : join(ctx.home, ".claude.json")),
-    skillRoot: (h) => join(h, ".claude", "skills"),
+    configPath: (ctx) => join(envDir(ctx, "CLAUDE_CONFIG_DIR") ?? ctx.home, ".claude.json"),
+    skillRoot: (ctx) => join(claudeDir(ctx), "skills"),
     format: "json",
     serversKey: "mcpServers",
     bin: "claude",
-    detectPaths: (h) => [join(h, ".claude"), join(h, ".claude.json")],
+    detectPaths: (ctx) => [claudeDir(ctx), CLIENTS["claude-code"].configPath(ctx)],
     entry: (l) => ({ type: "stdio", command: l.command, args: l.args, env: {} }),
   },
   codex: {
     id: "codex",
     label: "Codex",
-    configPath: (ctx) => join(ctx.home, ".codex", "config.toml"),
-    skillRoot: (h) => join(h, ".codex", "skills"),
+    configPath: (ctx) => join(codexDir(ctx), "config.toml"),
+    skillRoot: (ctx) => join(codexDir(ctx), "skills"),
     format: "toml",
     bin: "codex",
-    detectPaths: (h) => [join(h, ".codex")],
+    detectPaths: (ctx) => [codexDir(ctx)],
     entry: (l) => ({ command: l.command, args: l.args }),
   },
   cursor: {
     id: "cursor",
     label: "Cursor",
     configPath: (ctx) => join(ctx.home, ".cursor", "mcp.json"),
-    skillRoot: (h) => join(h, ".cursor", "skills"),
+    skillRoot: (ctx) => join(ctx.home, ".cursor", "skills"),
     format: "json",
     serversKey: "mcpServers",
     bin: "cursor-agent",
-    detectPaths: (h) => [join(h, ".cursor")],
+    detectPaths: (ctx) => [join(ctx.home, ".cursor")],
     entry: (l) => ({ command: l.command, args: l.args }),
   },
 };
+
+/** The folders each agent loads skills from, setup's own skill folder aside: for doctor to look for other skills. */
+export function skillRoots(ctx: SetupContext): string[] {
+  return [...CLIENT_IDS.map((id) => CLIENTS[id].skillRoot(ctx)), join(ctx.home, ".agents", "skills")];
+}
 
 export function clientLabel(id: ClientId | "agents"): string {
   return id === "agents" ? "Other agents (~/.agents/skills)" : CLIENTS[id].label;
@@ -449,10 +471,10 @@ function missingCommand(def: ClientDef, entry: unknown, ctx: SetupContext): stri
 
 export function clientStatus(ctx: SetupContext): ClientStatus[] {
   return CLIENTS_LIST().map((def) => {
-    const path = def.detectPaths(ctx.home).find((p) => existsSync(p));
+    const path = def.detectPaths(ctx).find((p) => existsSync(p));
     const bin = ctx.realHome && def.bin ? which(def.bin) : undefined;
     const reg = readRegistration(def, ctx);
-    const skillPath = join(def.skillRoot(ctx.home), SKILL_NAME);
+    const skillPath = join(def.skillRoot(ctx), SKILL_NAME);
     const skill = skillState(skillPath);
     return {
       id: def.id,
@@ -618,7 +640,7 @@ export function planSetup(ctx: SetupContext, opts: { clients: ClientId[]; skill:
 
   if (opts.skill) {
     const targets: { client: ClientId | "agents"; root: string }[] = opts.clients.length
-      ? opts.clients.map((id) => ({ client: id, root: CLIENTS[id].skillRoot(ctx.home) }))
+      ? opts.clients.map((id) => ({ client: id, root: CLIENTS[id].skillRoot(ctx) }))
       : [{ client: "agents", root: join(ctx.home, ".agents", "skills") }];
     for (const t of targets) {
       const dest = join(t.root, SKILL_NAME);
@@ -674,7 +696,7 @@ export function planUninstall(ctx: SetupContext, clients: ClientId[]): SetupActi
         });
       }
     }
-    actions.push(...skillRemoval(id, join(def.skillRoot(ctx.home), SKILL_NAME)));
+    actions.push(...skillRemoval(id, join(def.skillRoot(ctx), SKILL_NAME)));
   }
   actions.push(...skillRemoval("agents", join(ctx.home, ".agents", "skills", SKILL_NAME)));
   return actions;
