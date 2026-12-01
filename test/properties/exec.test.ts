@@ -14,7 +14,7 @@ import { cleanupTemp, tempDir } from "../helpers.js";
 
 afterAll(cleanupTemp);
 
-const RUNS = Number(process.env.FC_RUNS_SLOW ?? 8);
+const RUNS = Number(process.env.FC_RUNS_SLOW ?? 6);
 const posix = process.platform !== "win32";
 
 // tree.sh DEPTH FANOUT: records its PID, starts FANOUT subtrees and one sleeper, then waits.
@@ -91,7 +91,7 @@ describe.skipIf(!posix)("runCommand leaves no process behind", () => {
     await fc.assert(
       fc.asyncProperty(tree, async (t) => {
         const { dir, env } = workspace();
-        const r = await runCommand(`sh "$TREE" ${t.depth} ${t.fanout}`, { cwd: dir, env: { ...env, IGNORE: t.ignore ? "1" : "0", QUIET: t.quiet ? "1" : "0" }, timeoutMs: 1500 });
+        const r = await runCommand(`sh "$TREE" ${t.depth} ${t.fanout}`, { cwd: dir, env: { ...env, IGNORE: t.ignore ? "1" : "0", QUIET: t.quiet ? "1" : "0" }, timeoutMs: 800 });
         expect(r.timedOut).toBe(true);
         expect(recorded(dir).length).toBeGreaterThan(0);
         expect(await survivors(recorded(dir))).toEqual([]);

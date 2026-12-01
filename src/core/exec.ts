@@ -40,7 +40,52 @@ function killTree(pid: number): void {
   }
 }
 
-/** Runs a shell command in its own process group and kills the whole group on timeout. */
+// Process groups of commands still running. Each is detached from our own group, so a signal that kills
+// this process does not reach them; we kill them ourselves on the way out.
+const running = new Set<number>();
+const SIGNALS: NodeJS.Signals[] = process.platform === "win32" ? [] : ["SIGINT", "SIGTERM", "SIGHUP"];
+
+function killRunning(): void {
+  for (const pid of running) killTree(pid);
+  running.clear();
+}
+
+function onSignal(signal: NodeJS.Signals): void {
+  killRunning();
+  // With no other listener, die by the signal as Node would have. Otherwise that listener decides (can-fail restores files, then exits).
+  if (process.listenerCount(signal) === 1) {
+    disarm();
+    process.kill(process.pid, signal);
+  }
+}
+
+let armed = false;
+
+/** Listens for exit and signals. Called before spawning: a signal that lands mid-spawn then waits for the PID to be recorded. */
+function arm(): void {
+  if (armed) return;
+  armed = true;
+  process.on("exit", killRunning);
+  for (const s of SIGNALS) process.on(s, onSignal);
+}
+
+function disarm(): void {
+  if (!armed) return;
+  armed = false;
+  process.removeListener("exit", killRunning);
+  for (const s of SIGNALS) process.removeListener(s, onSignal);
+}
+
+function release(pid: number | undefined): void {
+  if (pid !== undefined) running.delete(pid);
+  if (running.size === 0) disarm();
+}
+
+/**
+ * Runs a shell command in its own process group. Nothing it starts outlives it: the group is killed on
+ * timeout, when the shell exits (background children would otherwise hold its output open), and when this
+ * process exits or is killed by SIGINT, SIGTERM, or SIGHUP. A descendant that calls setsid escapes this.
+ */
 export function runCommand(command: string, opts: RunOptions): Promise<CommandResult> {
   const maxBuffer = opts.maxBuffer ?? 16 * 1024 * 1024;
   const startedAt = new Date();
@@ -54,6 +99,7 @@ export function runCommand(command: string, opts: RunOptions): Promise<CommandRe
     let timedOut = false;
     let settled = false;
 
+    arm();
     const child = spawn(command, {
       cwd: opts.cwd,
       env: { ...process.env, CI: process.env.CI ?? "1", ...opts.env },
@@ -82,6 +128,7 @@ export function runCommand(command: string, opts: RunOptions): Promise<CommandRe
       });
     };
 
+    if (child.pid) running.add(child.pid);
     const timer = setTimeout(() => {
       timedOut = true;
       if (child.pid) killTree(child.pid);
@@ -109,17 +156,18 @@ export function runCommand(command: string, opts: RunOptions): Promise<CommandRe
       err.push(chunk);
       errBytes += chunk.length;
     });
-    child.on("error", (e) => finish(null, null, e.message));
+    child.on("error", (e) => {
+      release(child.pid);
+      finish(null, null, e.message);
+    });
+    // Background children that outlive the shell keep its pipes open, so "close" would wait for them.
+    // Kill the group as soon as the shell exits; their output so far stays readable.
+    child.on("exit", () => {
+      if (child.pid && process.platform !== "win32") killTree(child.pid);
+    });
     child.on("close", (code, signal) => {
-      // Children that outlive the shell would keep pipes open; clean up the group.
-      if (child.pid && process.platform !== "win32") {
-        try {
-          process.kill(-child.pid, 0);
-          killTree(child.pid);
-        } catch {
-          // Group already exited.
-        }
-      }
+      if (child.pid && process.platform !== "win32") killTree(child.pid);
+      release(child.pid);
       finish(code, signal);
     });
   });
