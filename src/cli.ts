@@ -109,7 +109,8 @@ Proof
   va note <text> [--kind not-verified|finding|note]   default not-verified, which the report lists as a gap
   va report [--not-verified text]... [--finding text]... [--run id] [--close]   PR-ready Markdown
       --close starts a fresh evidence run after writing the report, if the run reported is the current one.
-  va publish [--remote origin] [--run id] [--yes]   push evidence to a branch so images render in the PR
+  va publish [--remote origin] [--run id] [--yes]   push evidence to a GitHub branch so images render in the PR
+      [--plan fingerprint]  push only if the evidence still matches the plan va publish showed
       Publishing a run again adds a commit on top of the earlier push.
   va new-run                                 start a fresh evidence run
   va restore                                 put files back after an interrupted can-fail
@@ -622,7 +623,7 @@ async function main(argv: string[]): Promise<void> {
       const { values, positionals } = parse(rest, { label: { type: "string" }, feature: { type: "string" }, proves: { type: "string" } }, { positionals: 1 });
       if (!positionals[0] || !values.label) die("Usage: va attach <file> --label <text> [--feature id] [--proves text]");
       const e = recordArtifact(repoFrom(values), { path: resolve(positionals[0]), label: values.label, feature: values.feature, proves: values.proves });
-      out(e, Boolean(values.json), () => `Kept ${bold(e.label)} as ${e.path}.`);
+      out(e, Boolean(values.json), () => `Kept ${bold(e.label)} from ${e.source} as ${e.path}.`);
       return;
     }
     case "note": {
@@ -649,24 +650,26 @@ async function main(argv: string[]): Promise<void> {
       return;
     }
     case "publish": {
-      const { values } = parse(rest, { remote: { type: "string" }, run: { type: "string" }, yes: { type: "boolean", short: "y" } });
+      const { values } = parse(rest, { remote: { type: "string" }, run: { type: "string" }, yes: { type: "boolean", short: "y" }, plan: { type: "string" } });
       const repo = repoFrom(values);
       if (!values.yes) {
         const plan = planPublish(repo, { runId: values.run, remote: values.remote });
+        const size = (n: number): string => (n < 1024 ? `${n} B` : n < 1024 * 1024 ? `${(n / 1024).toFixed(1)} KB` : `${(n / (1024 * 1024)).toFixed(1)} MB`);
         out({ status: "needs_confirmation", plan }, Boolean(values.json), () =>
           [
             `Would push ${plan.files.length} files to ${plan.remote} (${plan.remoteUrl}) as branch ${bold(plan.branch)}${plan.previous ? `, on top of the earlier push (${plan.previous.slice(0, 10)})` : ""}:`,
-            ...plan.files.map((f) => `  ${f}`),
+            "  REPORT.md",
+            ...plan.artifacts.map((a) => `  ${a.file}  from ${a.source}, ${size(a.bytes)}${a.outsideRepo ? yellow(", outside the repo") : ""}`),
             dim(plan.note),
             "",
-            `Rerun with ${bold("--yes")} to push.`,
+            `Rerun with ${bold(`--yes --plan ${plan.fingerprint}`)} to push exactly this.`,
           ].join("\n"),
         );
         // Nothing was pushed yet; exits 1 as setup does when it needs confirmation.
         process.exitCode = 1;
         return;
       }
-      const r = publishEvidence(repo, { runId: values.run, remote: values.remote });
+      const r = publishEvidence(repo, { runId: values.run, remote: values.remote, fingerprint: values.plan });
       const pushed =
         r.status === "unchanged"
           ? `Nothing new since the earlier push. ${r.branch} is still at ${r.commit.slice(0, 10)}.`

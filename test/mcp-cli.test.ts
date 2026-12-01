@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
@@ -178,6 +178,63 @@ describe("CLI", () => {
     expect(git(bare, "show", `verify-evidence/${r.runId}:REPORT.md`)).toContain("Checked again after the first push");
     expect(git(repo, "status", "--porcelain", "--", "src", "test", "package.json")).toBe("");
     expect(git(repo, "rev-parse", "--abbrev-ref", "HEAD")).toBe("main");
+  });
+});
+
+describe("publish approval", () => {
+  function setup(): { repo: string; bare: string } {
+    const repo = makeRepo({ ...LEAP_REPO, "shot.png": "png", "after.png": "after" });
+    const bare = tempDir("va-remote-");
+    git(bare, "init", "-q", "--bare");
+    git(repo, "remote", "add", "origin", "https://github.com/acme/leap.git");
+    git(repo, "config", "remote.origin.pushurl", bare);
+    return { repo, bare };
+  }
+
+  it("va attach refuses a secret, and va publish names each file's source and pushes only the plan it showed", () => {
+    const { repo, bare } = setup();
+    writeFileSync(join(repo, ".env"), "STRIPE_SECRET_KEY=sk_live_abc123\n");
+    const secret = va(repo, "attach", ".env", "--label", "Checkout page after coupon");
+    expect(secret.code).toBe(1);
+    expect(secret.err).toContain("Refused to keep .env. It looks like a secret because it is named .env.");
+    expect(va(repo, "attach", "shot.png", "--label", "Cart").out).toBe("Kept Cart from shot.png as artifacts/01-cart.png.\n");
+
+    const preview = va(repo, "publish");
+    expect(preview.out).toContain("  artifacts/01-cart.png  from shot.png, 3 B\n");
+    const fingerprint = /--yes --plan ([0-9a-f]{12})/.exec(preview.out)?.[1];
+    expect(fingerprint).toBeDefined();
+    va(repo, "attach", "after.png", "--label", "Added after the preview");
+    const stale = va(repo, "publish", "--yes", "--plan", fingerprint!);
+    expect(stale.code).toBe(1);
+    expect(stale.err).toContain("changed since the plan");
+    expect(git(bare, "for-each-ref")).toBe("");
+  });
+
+  it("publish_evidence pushes only with the fingerprint of the plan the person saw", async () => {
+    const { repo, bare } = setup();
+    const client = new Client({ name: "test", version: "0" });
+    await client.connect(new StdioClientTransport({ command: process.execPath, args: [CLI, "mcp"], cwd: repo, stderr: "ignore" }));
+    const call = async (name: string, args: Record<string, unknown>): Promise<{ isError: boolean; text: string }> => {
+      const r = await client.callTool({ name, arguments: args });
+      return { isError: Boolean(r.isError), text: (r.content as { text: string }[])[0]!.text };
+    };
+    try {
+      await call("record_artifact", { path: "shot.png", label: "Cart" });
+      const planned = JSON.parse((await call("publish_evidence", {})).text);
+      expect(planned.plan.artifacts).toEqual([{ file: "artifacts/01-cart.png", label: "Cart", source: "shot.png", bytes: 3 }]);
+      expect(planned.next).toContain(`fingerprint: "${planned.plan.fingerprint}"`);
+
+      const unsigned = await call("publish_evidence", { confirm: true });
+      expect(unsigned).toMatchObject({ isError: true });
+      expect(unsigned.text).toContain("Pass the fingerprint of the plan the person approved");
+      expect(git(bare, "for-each-ref")).toBe("");
+
+      const pushed = await call("publish_evidence", { confirm: true, fingerprint: planned.plan.fingerprint });
+      expect(pushed.isError).toBe(false);
+      expect(pushed.text).toMatch(/^Pushed 2 files to origin/);
+    } finally {
+      await client.close();
+    }
   });
 });
 

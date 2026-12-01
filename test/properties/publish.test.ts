@@ -2,7 +2,7 @@
 // and planning or pushing that leaves HEAD, the index, the working tree, and local branches alone.
 import fc from "fast-check";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { currentRun, recordArtifact, recordNote, startRun } from "../../src/core/evidence.js";
@@ -172,7 +172,7 @@ describe("planning and publishing", () => {
         expect(git(bare, "rev-parse", `refs/heads/${plan.branch}`)).toBe(res.commit);
         expect(git(bare, "ls-tree", "-r", "--name-only", res.commit).split("\n").sort()).toEqual([...plan.files].sort());
         expect(plan.files.filter((f) => f.startsWith("artifacts/"))).toHaveLength(s.artifacts.length);
-        expect(existsSync(join(repo, ".verify", "runs", plan.runId, ".publish-index"))).toBe(false);
+        expect(readdirSync(join(repo, ".verify", "runs", plan.runId)).filter((f) => f.startsWith(".publish-index"))).toEqual([]);
       }),
       { numRuns: SLOW },
     );
@@ -188,7 +188,7 @@ describe("planning and publishing", () => {
     expect(snapshot(repo)).toBe(before);
     const runs = join(repo, ".verify", "runs");
     const id = readFileSync(join(runs, "CURRENT"), "utf8").trim();
-    expect(existsSync(join(runs, id, ".publish-index"))).toBe(false);
+    expect(readdirSync(join(runs, id)).filter((f) => f.startsWith(".publish-index"))).toEqual([]);
   });
 });
 
@@ -229,7 +229,9 @@ describe("planPublish errors and plan", () => {
       remoteUrl: "https://github.com/acme/leap.git",
       branch: `verify-evidence/${currentRun(repo).runId}`,
       files: ["REPORT.md"],
-      note: "Only REPORT.md and recorded artifacts are pushed. Command logs stay local because they can contain secrets.",
+      artifacts: [],
+      fingerprint: expect.stringMatching(/^[0-9a-f]{12}$/),
+      note: "Only REPORT.md and the artifacts listed are pushed. Command logs stay local because they can contain secrets.",
     });
   });
 
@@ -319,3 +321,68 @@ describe("publishing the same run again", () => {
     expect(git(bare, "rev-parse", `refs/heads/${first.branch}`)).toBe(git(other, "rev-parse", "HEAD"));
   });
 });
+
+// Publishing pushes files to GitHub. The plan the person approves must name every file that leaves the
+// machine and where it came from, and a publish must push nothing that plan did not show.
+describe("what the person approves before a push", () => {
+  function remote(repo: string): string {
+    const bare = tempDir("va-remote-");
+    git(bare, "init", "-q", "--bare");
+    git(repo, "remote", "add", "origin", "https://github.com/acme/leap.git");
+    git(repo, "config", "remote.origin.pushurl", bare);
+    return bare;
+  }
+
+  it("refuses to attach files that look like secrets", () => {
+    const repo = makeRepo({ "a.txt": "a\n", ".env.example": "STRIPE_SECRET_KEY=\n", "notes/server.log": "-----BEGIN OPENSSH PRIVATE KEY-----\nFAKE\n-----END OPENSSH PRIVATE KEY-----\n" });
+    const home = tempDir("va-home-");
+    writeFiles(home, { ".aws/credentials": "[default]\naws_secret_access_key=FAKE\n", ".ssh/id_ed25519": "key\n", "deploy.pem": "pem\n" });
+    writeFiles(repo, { ".env": "STRIPE_SECRET_KEY=sk_live_abc123\n", "config/.env.production": "X=1\n" });
+    mkdirSync(join(repo, "docs"));
+    // A repo path that looks like a screenshot but leads to a private key.
+    symlinkSync(join(home, ".ssh", "id_ed25519"), join(repo, "docs", "screenshot.png"));
+    for (const path of [".env", "config/.env.production", join(home, ".aws", "credentials"), join(home, ".ssh", "id_ed25519"), join(home, "deploy.pem"), "docs/screenshot.png", "notes/server.log"]) {
+      expect(() => recordArtifact(repo, { path, label: "Checkout page" }), path).toThrow(/looks like a secret/);
+    }
+    expect(existsSync(join(repo, ".verify")) ? readdirSync(join(currentRun(repo).dir, "artifacts")) : []).toEqual([]);
+    // An example file holds no secret values.
+    expect(recordArtifact(repo, { path: ".env.example", label: "Env template" }).source).toBe(".env.example");
+  });
+
+  it("lists every artifact with the file it came from, resolving links, and only the run's recorded artifacts", () => {
+    const repo = makeRepo({ "shot.png": "png", "docs/.keep": "" });
+    const outside = tempDir("va-outside-");
+    writeFiles(outside, { "home.png": "outside png" });
+    symlinkSync(join(outside, "home.png"), join(repo, "docs", "home.png"));
+    remote(repo);
+    recordArtifact(repo, { path: "shot.png", label: "Cart" });
+    recordArtifact(repo, { path: join(outside, "home.png"), label: "Home" });
+    recordArtifact(repo, { path: "docs/home.png", label: "Home again" });
+    // A file in the folder that no entry recorded, such as one left by a crash, is not pushed.
+    writeFileSync(join(currentRun(repo).dir, "artifacts", "99-stray.txt"), "stray");
+
+    const plan = planPublish(repo);
+    expect(plan.artifacts).toEqual([
+      { file: "artifacts/01-cart.png", label: "Cart", source: "shot.png", bytes: 3 },
+      { file: "artifacts/02-home.png", label: "Home", source: join(outside, "home.png"), bytes: 11, outsideRepo: true },
+      { file: "artifacts/03-home-again.png", label: "Home again", source: join(outside, "home.png"), bytes: 11, outsideRepo: true },
+    ]);
+    expect(plan.files).toEqual(["REPORT.md", "artifacts/01-cart.png", "artifacts/02-home.png", "artifacts/03-home-again.png"]);
+    expect(plan.fingerprint).toMatch(/^[0-9a-f]{12}$/);
+  });
+
+  it("pushes nothing when the evidence changed after the plan was shown", () => {
+    const repo = makeRepo({ "shot.png": "png", "other.png": "other" });
+    const bare = remote(repo);
+    recordArtifact(repo, { path: "shot.png", label: "Cart" });
+    const plan = planPublish(repo);
+    expect(planPublish(repo).fingerprint).toBe(plan.fingerprint);
+    recordArtifact(repo, { path: "other.png", label: "Added after the plan" });
+
+    expect(() => publishEvidence(repo, { fingerprint: plan.fingerprint })).toThrow(/changed since the plan/);
+    expect(git(bare, "for-each-ref")).toBe("");
+    const res = publishEvidence(repo, { fingerprint: planPublish(repo).fingerprint });
+    expect(git(bare, "ls-tree", "-r", "--name-only", res.commit).split("\n")).toEqual(["REPORT.md", "artifacts/01-cart.png", "artifacts/02-added-after-the-plan.png"]);
+  });
+});
+
