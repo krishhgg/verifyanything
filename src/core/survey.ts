@@ -3,6 +3,7 @@ import { MAX_WALK_FILES, listRepoFiles, readJson, readText, basename, dirname, e
 import { currentBranch, dirtyFiles, headCommit, isGitRepo, remoteUrl } from "./git.js";
 import {
   CODE_EXTS,
+  PY_MANIFEST,
   FORMAL_SIGNALS,
   LANGUAGE_BY_EXT,
   MANIFEST_SIGNATURES,
@@ -61,6 +62,51 @@ export function byCodeUnits(a: string, b: string): number {
 /** Whether a path sits where tests and their support live. Not all of these files are tests; see countsAsTest. */
 export function isTestFile(path: string): boolean {
   return TEST_PATH.some((re) => re.test(path));
+}
+
+/**
+ * Words a formal-methods skill uses and other skills do not. "formal" and "Lean" alone are ordinary English: a skill
+ * that keeps PR descriptions formal, or a sentence that starts with Lean, is not a formal check.
+ */
+const FORMAL_SKILL = /\bTLA\+|\bTLC\b|\b[Mm]odel[- ]check(ing|ers?|ed)?\b|\bKani\b|\bDafny\b|\bQuint\b|\bIsabelle\b|\bLean ?4\b|\bMathlib\b|\b[Ff]ormal(ly)? ([Vv]erif\w*|[Mm]ethods?|[Mm]odels?|[Ss]pec\w*|[Pp]roofs?)\b/;
+/**
+ * Whether a test file is named for determinism or a replay, judged by the words of its name: "replay" followed only by
+ * test words. replay.test.ts, test_replay.py, testReplay.py, SimReplay.test.ts, and ReplayTests.cs are; a test of a
+ * ReplayButton is not.
+ */
+function namesReplayTest(path: string): boolean {
+  const base = basename(path);
+  const words = base
+    .slice(0, base.length - extname(base).length)
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+  if (words.some((w) => w.startsWith("determinis"))) return true;
+  const at = words.findIndex((w) => w === "replay" || w === "replays");
+  return at !== -1 && words.slice(at + 1).every((w) => /^(tests?|specs?)$/.test(w));
+}
+
+/**
+ * A Python manifest's text with each comment cut: a # outside quotes, at a line's start or after a space, to the end
+ * of the line. A # inside a string ("Issue # tracker") or a URL (pkg.tar.gz#egg=pkg) stays.
+ */
+function withoutHashComments(text: string): string {
+  return text
+    .split("\n")
+    .map((line) => {
+      let quote: string | undefined;
+      for (let i = 0; i < line.length; i++) {
+        const c = line[i]!;
+        if (quote) {
+          if (c === "\\") i++;
+          else if (c === quote) quote = undefined;
+        } else if (c === '"' || c === "'") quote = c;
+        else if (c === "#" && (i === 0 || /\s/.test(line[i - 1]!))) return line.slice(0, i);
+      }
+      return line;
+    })
+    .join("\n");
 }
 
 /** Folders of data and stand-ins next to tests, including whole sample repos kept as fixtures. */
@@ -486,10 +532,15 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
     unknowns.push("Not a git repository. Fail-first checks against a ref, affected checks, and drift need git.");
   }
 
+  // Alloy shares .als with Ableton Live sets, which are gzip files. Only text that declares Alloy signatures,
+  // predicates, facts, or assertions counts. The pattern stays on one line, so a file of blank lines is linear.
+  const alloyFiles = new Set(files.filter((f) => extname(f) === ".als").slice(0, 200).filter((f) => /^[ \t]*(((abstract|lone|one|some|private|var)[ \t]+)*sig|pred|fact|assert|fun|run|check)\b/m.test(readText(root, f, 256 * 1024) ?? "")));
+
   // Languages
   const langCounts = new Map<string, number>();
   for (const f of files) {
     const lang = LANGUAGE_BY_EXT[extname(f)];
+    if (lang === "Alloy" && !alloyFiles.has(f)) continue;
     if (lang) langCounts.set(lang, (langCounts.get(lang) ?? 0) + 1);
   }
   const languages = [...langCounts.entries()]
@@ -630,8 +681,10 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
   // Other manifests
   for (const m of manifests) {
     if (basename(m) === "package.json") continue;
-    const text = readText(root, m);
-    if (!text) continue;
+    const raw = readText(root, m);
+    if (!raw) continue;
+    // A comment in a Python manifest names no dependency. Cutting it keeps line numbers.
+    const text = PY_MANIFEST.test(m) ? withoutHashComments(raw) : raw;
     for (const sig of MANIFEST_SIGNATURES) {
       if (!sig.file.test(m)) continue;
       const line = findLine(text, sig.pattern);
@@ -954,7 +1007,7 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
   const otherSkills = files.filter((f) => /^\.(agents|cursor|claude|codex)\/skills\/[^/]+\/SKILL\.md$/.test(f) && !verifySkills.includes(f) && !/\/verify-anything\//.test(f));
   for (const s of otherSkills) {
     const text = readText(root, s, 64 * 1024) ?? "";
-    if (/\b(TLA\+|TLC|model.check|Lean|Kani|Dafny|formal)\b/.test(text)) {
+    if (FORMAL_SKILL.test(text)) {
       verification.push({ kind: "observed", claim: `formal verification skill ${dirname(s)}`, evidence: [{ path: s }] });
     }
   }
@@ -979,7 +1032,7 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
     [/\.thy$/, "Isabelle"],
   ];
   for (const [re, label] of formalFiles) {
-    const hits = files.filter((f) => re.test(f));
+    const hits = files.filter((f) => re.test(f) && (label !== "Alloy" || alloyFiles.has(f)));
     if (hits.length) verification.push({ kind: "observed", claim: `${label} (${hits.length} files)`, evidence: hits.slice(0, 3).map((path) => ({ path })) });
   }
   const rustFiles = codeFiles.filter((f) => f.endsWith(".rs")).slice(0, 800);
@@ -996,9 +1049,10 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
   if (visualBaseline) verification.push({ kind: "observed", claim: "screenshot baselines in tests", evidence: [visualBaseline] });
   // Golden files are expected output, but golden screenshots are the scenario lane, not determinism.
   const screenshotDir = visualBaseline ? dirname(visualBaseline.path) : undefined;
-  const determinismTest = testPaths.find((f) => /determinis|replay/i.test(f) || (/golden/i.test(f) && !(screenshotDir !== undefined && f.startsWith(`${screenshotDir}/`))));
+  const determinismTest = testPaths.find((f) => namesReplayTest(f) || (/golden/i.test(f) && !(screenshotDir !== undefined && f.startsWith(`${screenshotDir}/`))));
   if (determinismTest) verification.push({ kind: "inferred", claim: "determinism or replay tests (by file name)", evidence: [{ path: determinismTest }] });
-  const releaseDoc = files.find((f) => /release[-_]?(validation|checklist|qa)\.md$/i.test(f));
+  // A template that is only headings records nothing yet.
+  const releaseDoc = files.find((f) => /release[-_]?(validation|checklist|qa)\.md$/i.test(f) && (readText(root, f) ?? "").split("\n").some((l) => l.trim() !== "" && !/^\s*#/.test(l)));
   if (releaseDoc) verification.push({ kind: "observed", claim: "release validation doc", evidence: [{ path: releaseDoc }] });
 
   // Agent rules

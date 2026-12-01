@@ -243,7 +243,7 @@ export function planVerification(survey: Survey): VerificationPlan {
       : primary
         ? `The primary surface is ${primary}. Unit tests cannot show that a user can reach a feature and see the right result; a verify skill that launches and drives the app can, and it brings back screenshots, video, or transcripts.`
         : "The survey could not find the user-facing surface. Find the entry point first.",
-    evidence: survey.surfaces.find((s) => s.primary)?.evidence ?? [],
+    evidence: [...(survey.verification.find((f) => f.claim.startsWith("verification skill "))?.evidence ?? []), ...(survey.surfaces.find((s) => s.primary)?.evidence ?? [])],
     targets: [skillDir],
     tools: e2eTools(survey, primary),
     steps: existingSkill
@@ -289,7 +289,7 @@ export function planVerification(survey: Survey): VerificationPlan {
 
   // Determinism
   const nd = survey.hotspots.nondeterminism;
-  const replayTests = survey.verification.some((f) => /determinism|replay/.test(f.claim));
+  const replayTests = survey.verification.find((f) => /determinism|replay/.test(f.claim));
   const fakeClock = survey.verification.find((f) => f.claim.startsWith("tests control the clock"));
   const determinismPresent = replayTests || Boolean(fakeClock);
   lanes.push({
@@ -305,7 +305,7 @@ export function planVerification(survey: Survey): VerificationPlan {
         : nd.length
           ? "Some source files read random numbers or the clock. If any of them feed logic you need to replay (simulations, schedulers, generated output), route them through a seed and an injected clock."
           : "No randomness or clock reads found in source files.",
-    evidence: [...(fakeClock?.evidence ?? []), ...nd.slice(0, 4).map((h) => ({ path: h.path, line: h.signals[0]?.line, note: h.signals.map((s) => s.signal).join(", ") }))],
+    evidence: [...(replayTests?.evidence ?? []), ...(fakeClock?.evidence ?? []), ...nd.slice(0, 4).map((h) => ({ path: h.path, line: h.signals[0]?.line, note: h.signals.map((s) => s.signal).join(", ") }))],
     targets: nd.slice(0, 5).map((h) => h.path),
     tools: [
       { name: "a seeded RNG and an injected clock", why: "replace Math.random and Date.now (or the language equivalent) in core logic so a seed and a tick count fully decide the result" },
@@ -324,7 +324,8 @@ export function planVerification(survey: Survey): VerificationPlan {
 
   // Property
   const pure = survey.hotspots.pure;
-  const propertyPresent = survey.testing.frameworks.some((f) => /property-based/.test(f.claim));
+  const propertyFacts = survey.testing.frameworks.filter((f) => /property-based/.test(f.claim));
+  const propertyPresent = propertyFacts.length > 0;
   // Money, dates, parsers, and physics are where unpicked inputs hurt most.
   const HIGH_VALUE = /physics|knockback|damage|money|currency|price|pricing|billing|tax|discount|coupon|cart|total|date|calendar|parse|codec|semver/i;
   const highValuePure = pure.some((h) => HIGH_VALUE.test(h.path) || h.signals.some((s) => HIGH_VALUE.test(s.signal)));
@@ -338,7 +339,10 @@ export function planVerification(survey: Survey): VerificationPlan {
       : pure.length
         ? "Parsers, math, date, and conversion code fail on inputs nobody picked (1900 is not a leap year). A property test states a rule and checks it against thousands of generated inputs."
         : "No parsers, math, or conversion modules stood out.",
-    evidence: pure.slice(0, 4).map((h) => ({ path: h.path, line: h.signals[0]?.line, note: h.signals.map((s) => s.signal).slice(0, 3).join(", ") })),
+    evidence: [
+      ...propertyFacts.flatMap((f) => f.evidence.map((e) => ({ ...e, note: e.note ?? f.claim }))).slice(0, 3),
+      ...pure.slice(0, 4).map((h) => ({ path: h.path, line: h.signals[0]?.line, note: h.signals.map((s) => s.signal).slice(0, 3).join(", ") })),
+    ],
     targets: pure.slice(0, 5).map((h) => h.path),
     tools: [propTool],
     steps: [
@@ -380,7 +384,8 @@ export function planVerification(survey: Survey): VerificationPlan {
 
   // Formal
   const formalHot = survey.hotspots.formal;
-  const formalPresent = survey.verification.some((f) => /TLA\+|Quint|Lean|Dafny|Alloy|Isabelle|Kani|formal verification skill/.test(f.claim));
+  const formalFacts = survey.verification.filter((f) => /TLA\+|Quint|Lean|Dafny|Alloy|Isabelle|Kani|formal verification skill/.test(f.claim));
+  const formalPresent = formalFacts.length > 0;
   const strongFormal = formalHot.filter((h) => h.score >= 14);
   lanes.push({
     lane: "formal",
@@ -391,7 +396,10 @@ export function planVerification(survey: Survey): VerificationPlan {
       : formalHot.length
         ? "This code has locks, retries, queues, state machines, money, crash recovery, or privileged system calls. Those bugs live in orderings nobody clicks through. A model checker visits every reachable state of a small model and returns the exact steps that break a rule."
         : "No concurrency, retry, state machine, or money logic stood out. Types, a few tests, and e2e are enough here.",
-    evidence: formalHot.slice(0, 4).map((h) => ({ path: h.path, line: h.signals[0]?.line, note: [...new Set(h.signals.map((s) => s.signal))].join(", ") })),
+    evidence: [
+      ...formalFacts.flatMap((f) => f.evidence.map((e) => ({ ...e, note: e.note ?? f.claim }))).slice(0, 3),
+      ...formalHot.slice(0, 4).map((h) => ({ path: h.path, line: h.signals[0]?.line, note: [...new Set(h.signals.map((s) => s.signal))].join(", ") })),
+    ],
     targets: formalHot.slice(0, 5).map((h) => h.path),
     tools: formalTools(survey, lang),
     steps: [
@@ -441,7 +449,8 @@ export function planVerification(survey: Survey): VerificationPlan {
   // Release
   const releaseCi = survey.ci.some((c) => c.runs.some((r) => /goreleaser|electron-builder|notarytool|codesign|attest|gh release|npm publish|cargo publish|tauri build/.test(r)) || /release/i.test(c.path));
   const privileged = formalHot.some((h) => h.signals.some((s) => s.signal === "system power and privileges"));
-  const releasePresent = survey.verification.some((f) => f.claim === "release validation doc");
+  const releaseDoc = survey.verification.find((f) => f.claim === "release validation doc");
+  const releasePresent = Boolean(releaseDoc);
   lanes.push({
     lane: "release",
     title: "Release validation",
@@ -453,7 +462,7 @@ export function planVerification(survey: Survey): VerificationPlan {
         : releaseCi
           ? "The repo ships releases. Each one should carry a record of what was validated, plus checksums and provenance on the downloads."
           : "The repo does not appear to ship binaries.",
-    evidence: survey.ci.filter((c) => /release/i.test(c.path)).map((c) => ({ path: c.path })),
+    evidence: [...(releaseDoc?.evidence ?? []), ...survey.ci.filter((c) => /release/i.test(c.path)).map((c) => ({ path: c.path }))],
     targets: ["docs/release-validation.md"],
     tools: [
       { name: "a throwaway VM", why: "run the full suite on a clean OS image you can delete" },

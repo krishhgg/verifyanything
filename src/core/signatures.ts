@@ -140,23 +140,38 @@ export const NPM_TEST_TOOLS: DepSignature[] = [
   { dep: "@stryker-mutator/core", label: "Stryker (mutation testing)" },
 ];
 
+/** Python manifests: pyproject.toml, requirements*.txt, setup.py, setup.cfg, and Pipfile. */
+export const PY_MANIFEST = /(^|\/)(pyproject\.toml|requirements[^/]*\.txt|setup\.py|setup\.cfg|Pipfile)$/;
+
+/**
+ * A Python package named as a dependency entry: `name`, `name>=1`, `"name[extra]"`, `name = "^1"`, `name (>=1)`, or
+ * `name @ https://...`. A word in a description, such as "hypothesis tests" or "a hypothesis (A/B)", is not one.
+ * Package names are case-insensitive.
+ */
+function pyDep(names: string): RegExp {
+  return new RegExp(
+    `(^|["'\\s,[])(${names})(\\[[\\w,\\s-]*\\])?\\s*(==|>=|<=|~=|!=|<|>|=|;|\\(\\s*(==|>=|<=|~=|!=|<|>)|@\\s*[a-z][a-z0-9+.-]*:|["',\\]]|$)`,
+    "im",
+  );
+}
+
 /** Text signatures for non-npm manifests: [manifest file pattern, regex, label, surface?]. */
 export const MANIFEST_SIGNATURES: { file: RegExp; pattern: RegExp; label: string; surface?: SurfaceKind; test?: boolean }[] = [
-  { file: /(^|\/)(pyproject\.toml|requirements[^/]*\.txt|setup\.py|setup\.cfg|Pipfile)$/, pattern: /\bfastapi\b/i, label: "FastAPI", surface: "api" },
-  { file: /(^|\/)(pyproject\.toml|requirements[^/]*\.txt|setup\.py|setup\.cfg|Pipfile)$/, pattern: /\bflask\b/i, label: "Flask", surface: "api" },
-  { file: /(^|\/)(pyproject\.toml|requirements[^/]*\.txt|setup\.py|setup\.cfg|Pipfile)$/, pattern: /\bdjango\b/i, label: "Django", surface: "web-ui" },
-  { file: /(^|\/)(pyproject\.toml|requirements[^/]*\.txt|setup\.py|setup\.cfg|Pipfile)$/, pattern: /\bstarlette\b/i, label: "Starlette", surface: "api" },
-  { file: /(^|\/)(pyproject\.toml|requirements[^/]*\.txt|setup\.py|setup\.cfg|Pipfile)$/, pattern: /\baiohttp\b/i, label: "aiohttp", surface: "api" },
-  { file: /(^|\/)(pyproject\.toml|requirements[^/]*\.txt|setup\.py|setup\.cfg|Pipfile)$/, pattern: /\b(typer|click)\b/i, label: "Typer/Click", surface: "cli" },
-  { file: /(^|\/)(pyproject\.toml|requirements[^/]*\.txt|setup\.py|setup\.cfg|Pipfile)$/, pattern: /\b(textual|rich)\b/i, label: "Textual/Rich (TUI)", surface: "cli" },
-  { file: /(^|\/)(pyproject\.toml|requirements[^/]*\.txt|setup\.py|setup\.cfg|Pipfile)$/, pattern: /\b(pygame|arcade|pyglet)\b/i, label: "Python game library", surface: "game" },
-  { file: /(^|\/)(pyproject\.toml|requirements[^/]*\.txt|setup\.py|setup\.cfg|Pipfile)$/, pattern: /\b(streamlit|gradio)\b/i, label: "Streamlit/Gradio", surface: "web-ui" },
+  { file: PY_MANIFEST, pattern: pyDep("fastapi"), label: "FastAPI", surface: "api" },
+  { file: PY_MANIFEST, pattern: pyDep("flask"), label: "Flask", surface: "api" },
+  { file: PY_MANIFEST, pattern: pyDep("django"), label: "Django", surface: "web-ui" },
+  { file: PY_MANIFEST, pattern: pyDep("starlette"), label: "Starlette", surface: "api" },
+  { file: PY_MANIFEST, pattern: pyDep("aiohttp"), label: "aiohttp", surface: "api" },
+  { file: PY_MANIFEST, pattern: pyDep("typer|click"), label: "Typer/Click", surface: "cli" },
+  { file: PY_MANIFEST, pattern: pyDep("textual|rich"), label: "Textual/Rich (TUI)", surface: "cli" },
+  { file: PY_MANIFEST, pattern: pyDep("pygame|arcade|pyglet"), label: "Python game library", surface: "game" },
+  { file: PY_MANIFEST, pattern: pyDep("streamlit|gradio"), label: "Streamlit/Gradio", surface: "web-ui" },
   // The `mcp` or `fastmcp` package as a dependency entry, not a project named mcp-something.
-  { file: /(^|\/)(pyproject\.toml|requirements[^/]*\.txt|setup\.py|setup\.cfg|Pipfile)$/, pattern: /(^|["'\s,[])(mcp|fastmcp)(\[[\w,\s-]*\])?\s*(==|>=|<=|~=|!=|<|>|=|;|["',\]]|$)/m, label: "MCP Python SDK", surface: "mcp" },
-  { file: /(^|\/)(pyproject\.toml|requirements[^/]*\.txt|setup\.py|setup\.cfg|Pipfile)$/, pattern: /\bpytest\b/i, label: "pytest", test: true },
-  { file: /(^|\/)(pyproject\.toml|requirements[^/]*\.txt|setup\.py|setup\.cfg|Pipfile)$/, pattern: /\bhypothesis\b/i, label: "Hypothesis (property-based)", test: true },
-  { file: /(^|\/)(pyproject\.toml|requirements[^/]*\.txt|setup\.py|setup\.cfg|Pipfile)$/, pattern: /\bplaywright\b/i, label: "Playwright (Python)", test: true },
-  { file: /(^|\/)(pyproject\.toml|requirements[^/]*\.txt|setup\.py|setup\.cfg|Pipfile)$/, pattern: /\bcrosshair-tool\b/i, label: "CrossHair (symbolic checks)", test: true },
+  { file: PY_MANIFEST, pattern: /(^|["'\s,[])(mcp|fastmcp)(\[[\w,\s-]*\])?\s*(==|>=|<=|~=|!=|<|>|=|;|["',\]]|$)/m, label: "MCP Python SDK", surface: "mcp" },
+  { file: PY_MANIFEST, pattern: /\bpytest\b/i, label: "pytest", test: true },
+  { file: PY_MANIFEST, pattern: pyDep("hypothesis"), label: "Hypothesis (property-based)", test: true },
+  { file: PY_MANIFEST, pattern: pyDep("playwright"), label: "Playwright (Python)", test: true },
+  { file: PY_MANIFEST, pattern: pyDep("crosshair-tool"), label: "CrossHair (symbolic checks)", test: true },
   { file: /(^|\/)Cargo\.toml$/, pattern: /^\s*axum\s*=/m, label: "axum", surface: "api" },
   { file: /(^|\/)Cargo\.toml$/, pattern: /^\s*actix-web\s*=/m, label: "Actix Web", surface: "api" },
   { file: /(^|\/)Cargo\.toml$/, pattern: /^\s*rocket\s*=/m, label: "Rocket", surface: "api" },

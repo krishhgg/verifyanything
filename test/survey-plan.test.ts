@@ -103,7 +103,7 @@ describe("survey", () => {
         "}",
       ].join("\n"),
       "Tests/AwakeTests/SessionTests.swift": "import XCTest\n",
-      "docs/release-validation.md": "# Release validation\n",
+      "docs/release-validation.md": "# Release validation\n\n- 1.2.0: ran the suite on a clean macOS 14 VM. Not tested: sleep with the lid closed.\n",
     });
     const s = surveyRepo(repo);
     expect(s.surfaces.find((x) => x.primary)?.kind).toBe("desktop");
@@ -920,6 +920,115 @@ describe("lanes the tests already cover", () => {
         "scenario",
       ),
     ).toBe("present");
+  });
+
+  const LEDGER = {
+    "package.json": JSON.stringify({ name: "flip", dependencies: { express: "4" } }),
+    "src/ledger.ts": [
+      "const m = new Mutex();",
+      "export async function payout(ledger, amount_cents) {",
+      "  for (let retry = 0; retry < 3; retry++) {",
+      "    await m.acquire();",
+      "    const refund = await Promise.all([ledger.settle(amount_cents)]);",
+      "    if (idempotency_key_seen(ledger)) return refund;",
+      "  }",
+      "}",
+      "",
+    ].join("\n"),
+  };
+
+  it("does not take a skill that uses the word formal, or a sentence that starts with Lean, for formal checks", () => {
+    expect(verdict(LEDGER, "formal")).toBe("recommended");
+    const prose = "---\nname: pr-writer\ndescription: Write PR descriptions.\n---\nKeep PR descriptions formal and short.\nLean on the template.\n";
+    expect(verdict({ ...LEDGER, ".claude/skills/pr-writer/SKILL.md": prose }, "formal")).toBe("recommended");
+    const training = "---\nname: train\ndescription: Train the ranking model.\n---\nSave a model checkpoint after each epoch.\n";
+    expect(verdict({ ...LEDGER, ".claude/skills/train/SKILL.md": training }, "formal")).toBe("recommended");
+    const tla = "---\nname: model-payouts\ndescription: Check the payout model with TLC.\n---\nRun the TLA+ model in specs/.\n";
+    expect(verdict({ ...LEDGER, ".claude/skills/model-payouts/SKILL.md": tla }, "formal")).toBe("present");
+  });
+
+  it("does not take a binary file named .als for an Alloy spec", () => {
+    const repo = makeRepo(LEDGER);
+    mkdirSync(join(repo, "sessions"));
+    writeFileSync(join(repo, "sessions/song.als"), Buffer.from([0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00]));
+    const s = surveyRepo(repo);
+    expect(s.languages.map((l) => l.name)).not.toContain("Alloy");
+    expect(planVerification(s).lanes.find((l) => l.lane === "formal")?.verdict).toBe("recommended");
+    expect(verdict({ ...LEDGER, "specs/payout.als": "module payout\nsig Account { balance: Int }\npred pay[a: Account] { a.balance >= 0 }\n" }, "formal")).toBe("present");
+    expect(verdict({ ...LEDGER, "specs/lone.als": "lone sig Bank {}\nrun {} for 3\n" }, "formal")).toBe("present");
+    expect(verdict({ ...LEDGER, "specs/private.als": "private sig Ledger {}\nrun {} for 3\n" }, "formal")).toBe("present");
+    // Reading a crafted .als file stays linear: a file of blank lines must not backtrack from every line.
+    const blank = makeRepo({ ...LEDGER, "specs/blank.als": "\n".repeat(128 * 1024) });
+    const t0 = performance.now();
+    surveyRepo(blank);
+    expect(performance.now() - t0).toBeLessThan(2000);
+  });
+
+  it("takes Hypothesis from a dependency entry, not from the word hypothesis in a description", () => {
+    const files = (deps: string) => ({
+      "pyproject.toml": `[project]\nname = "abtest"\ndescription = "Statistical hypothesis tests for A/B experiments"\ndependencies = ["numpy"]\n# hypothesis is not used yet\n[project.optional-dependencies]\ndev = [${deps}]\n`,
+      "abtest/pricing.py": "def parse_price(s):\n    return round(float(s), 2)\ndef total_price(items):\n    return sum(parse_price(i) for i in items)\n",
+      "tests/test_pricing.py": "def test_total():\n    assert True\n",
+    });
+    expect(verdict(files('"pytest"'), "property")).toBe("recommended");
+    expect(verdict(files('"pytest", "hypothesis>=6"'), "property")).toBe("present");
+    expect(verdict({ ...files('"pytest"'), "requirements-dev.txt": "pytest\nHypothesis[cli]==6.100\n" }, "property")).toBe("present");
+    expect(verdict(files('"pytest", "hypothesis @ https://example.org/hypothesis-6.0-py3-none-any.whl"'), "property")).toBe("present");
+    expect(verdict(files('"pytest", "hypothesis (>=6.0)"'), "property")).toBe("present");
+    // Prose with a parenthesis is still prose.
+    const prose = files('"pytest"');
+    prose["pyproject.toml"] = prose["pyproject.toml"].replace("Statistical hypothesis tests", "Tests of a hypothesis (A/B) and a hypothesis @ scale");
+    expect(verdict(prose, "property")).toBe("recommended");
+  });
+
+  it("reads a dependency after a # inside a quoted string in a Python manifest", () => {
+    const s = surveyRepo(makeRepo({ "setup.py": 'from setuptools import setup\nsetup(name="demo", description="Issue # tracker", install_requires=["fastapi"])  # the API\n', "demo/app.py": "x = 1\n" }));
+    expect(s.frameworks.map((f) => f.claim)).toContain("FastAPI");
+    expect(s.surfaces.map((x) => x.kind)).toContain("api");
+  });
+
+  it("does not read a test in a replay folder, or of a replay button, as a replay test", () => {
+    const files = {
+      "package.json": JSON.stringify({ name: "lanes", scripts: { test: "jest" }, devDependencies: { jest: "29" } }),
+      "src/replay/player.ts": "export function play(x) { return x; }\n",
+      "src/replay/__tests__/player.test.ts": "test('plays', () => { expect(1).toBe(1); });\n",
+      "src/ui/ReplayButton.test.tsx": "test('shows', () => { expect(1).toBe(1); });\n",
+    };
+    expect(verdict(files, "determinism")).not.toBe("present");
+    expect(verdict({ ...files, "src/sim/replay.test.ts": "test('same hash', () => {});\n" }, "determinism")).toBe("present");
+    expect(verdict({ ...files, "Tests/ReplayTests.cs": "public class ReplayTests {}\n" }, "determinism")).toBe("present");
+    expect(verdict({ ...files, "src/test/java/ReplayTest.java": "class ReplayTest {}\n" }, "determinism")).toBe("present");
+    expect(verdict({ ...files, "tests/testReplay.py": "def test_same(): pass\n" }, "determinism")).toBe("present");
+    expect(verdict({ ...files, "src/test/java/TestReplay.java": "class TestReplay {}\n" }, "determinism")).toBe("present");
+    expect(verdict({ ...files, "src/sim/SimReplay.test.ts": "test('same', () => {});\n" }, "determinism")).toBe("present");
+  });
+
+  it("does not count a release checklist that is only a heading", () => {
+    const files = { "package.json": JSON.stringify({ name: "lanes" }), "src/a.ts": "export const a = 1;\n", "docs/release-checklist.md": "# Release checklist\n" };
+    expect(verdict(files, "release")).not.toBe("present");
+    expect(verdict({ ...files, "docs/release-checklist.md": "# Release checklist\n\n- Run the suite on a clean VM.\n" }, "release")).toBe("present");
+  });
+
+  it("cites the file that made each lane present", () => {
+    const plan = planVerification(
+      surveyRepo(
+        makeRepo({
+          ...LEDGER,
+          "package.json": JSON.stringify({ name: "flip", dependencies: { express: "4" }, devDependencies: { "fast-check": "3" } }),
+          ".agents/skills/verify-flip/SKILL.md": "---\nname: verify-flip\n---\n",
+          "specs/Payout.tla": "---- MODULE Payout ----\n====\n",
+          "test/replay.test.ts": "test('same hash', () => {});\n",
+          "docs/release-checklist.md": "# Release checklist\n\n- Run the suite on a clean VM.\n",
+        }),
+      ),
+    );
+    const cited = (lane: string) => plan.lanes.find((l) => l.lane === lane)!.evidence.map((e) => e.path);
+    for (const l of plan.lanes.filter((x) => x.verdict === "present")) expect(l.evidence, l.lane).not.toEqual([]);
+    expect(cited("e2e")).toContain(".agents/skills/verify-flip/SKILL.md");
+    expect(cited("determinism")).toContain("test/replay.test.ts");
+    expect(cited("formal")).toContain("specs/Payout.tla");
+    expect(cited("release")).toContain("docs/release-checklist.md");
+    expect(cited("property")).toContain("package.json");
   });
 
   it("does not count text snapshots as screenshot baselines", () => {
