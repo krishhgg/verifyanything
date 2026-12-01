@@ -1454,9 +1454,10 @@
       ],
       "proves": "the regression benchmark's scorer: clean-run verdicts, catches that count only on green repos, timeouts, leftover servers killed, patches applied and restored byte for byte, and in-place scoring of a real fixture",
       "failFirst": {
-        "commit": "9382c4275112720373e2b98df81936744021c851",
-        "at": "2026-12-01T14:06:06.782Z",
-        "break": "a browser or worker that left the run's process group and folder survives the run"
+        "commit": "5deb5e1c38690a5f8082dbb3c8b71ae054be98c7",
+        "at": "2026-12-01T23:03:36.263Z",
+        "break": "the harness loses its run command, as the lock change did",
+        "expect": "runCommand is not defined"
       }
     },
     {
