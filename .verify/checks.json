@@ -424,6 +424,21 @@
         "at": "2026-12-01T13:55:49.291Z",
         "break": "edited src/core/glob.ts"
       }
+    },
+    {
+      "id": "prop-determinism",
+      "lane": "property",
+      "command": "npx vitest run test/properties/determinism.test.ts",
+      "covers": [
+        "src/core/determinism.ts",
+        "test/properties/determinism.test.ts"
+      ],
+      "proves": "va same reports the verdict and first divergence a plain model predicts, honors ignore and match, and flags a hashed file that changes",
+      "failFirst": {
+        "commit": "08e0539383376a0ffa6221cd5e299eb6f11a7594",
+        "at": "2026-12-01T14:21:08.997Z",
+        "break": "product code put back to origin/main (1 file), tests kept as they are now"
+      }
     }
   ]
 }

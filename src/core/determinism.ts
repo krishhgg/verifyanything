@@ -19,7 +19,8 @@ export interface DeterminismInput {
   timeoutSeconds?: number;
 }
 
-function normalize(text: string, match?: RegExp, ignore: RegExp[] = []): string[] {
+/** The lines a run is compared on: trailing whitespace and ignored lines dropped, then `match` captures or non-blank lines. */
+export function normalizeOutput(text: string, match?: RegExp, ignore: RegExp[] = []): string[] {
   const out: string[] = [];
   for (const raw of text.replace(/\r\n/g, "\n").split("\n")) {
     const line = raw.replace(/\s+$/, "");
@@ -33,6 +34,45 @@ function normalize(text: string, match?: RegExp, ignore: RegExp[] = []): string[
   return out;
 }
 
+export type Divergence = NonNullable<DeterminismEntry["divergence"]>;
+
+/** Where the first run that differs from run 1 parts from it, by compared line (1-based). */
+export function firstDivergence(runs: { label: string; lines: string[] }[]): Divergence | undefined {
+  const first = runs[0];
+  if (!first) return undefined;
+  for (const other of runs.slice(1)) {
+    const n = Math.max(first.lines.length, other.lines.length);
+    for (let i = 0; i < n; i++) {
+      if (first.lines[i] !== other.lines[i]) {
+        return { a: first.label, b: other.label, line: i + 1, aText: first.lines[i] ?? "(no line)", bText: other.lines[i] ?? "(no line)" };
+      }
+    }
+  }
+  return undefined;
+}
+
+export function judgeRuns(
+  runs: { label: string; lines: string[]; passed: boolean }[],
+  opts: { match?: boolean } = {},
+): Pick<DeterminismEntry, "verdict" | "reason" | "divergence"> {
+  const divergence = firstDivergence(runs);
+  const compared = runs[0]?.lines.length ?? 0;
+  // Runs that differ are nondeterministic, even when one of them printed nothing.
+  if (divergence) return { verdict: "nondeterministic", reason: `${divergence.a} and ${divergence.b} differ at compared line ${divergence.line}.`, divergence };
+  if (compared === 0) {
+    const reason = opts.match
+      ? "The match pattern found no lines in any run, so nothing was compared."
+      : "The command printed nothing to compare. Print a state hash per step, or pass files to hash.";
+    return { verdict: "inconclusive", reason };
+  }
+  if (!runs.every((r) => r.passed)) return { verdict: "inconclusive", reason: "The outputs match, but at least one run exited with an error." };
+  return { verdict: "deterministic", reason: `${runs.length} runs produced identical output (${compared} compared lines, digest ${digest(runs[0]!.lines)}).` };
+}
+
+function digest(lines: string[]): string {
+  return createHash("sha256").update(lines.join("\n")).digest("hex").slice(0, 16);
+}
+
 export async function checkDeterminism(repoInput: string, input: DeterminismInput): Promise<DeterminismEntry> {
   const repo = resolve(repoInput);
   if (!input.commands.length) throw new Error("Pass at least one command.");
@@ -44,59 +84,23 @@ export async function checkDeterminism(repoInput: string, input: DeterminismInpu
   const name = input.name ?? input.commands.join(" vs ");
 
   const runs: DeterminismEntry["runs"] = [];
-  const normalized: string[][] = [];
+  const compared: { label: string; lines: string[]; passed: boolean }[] = [];
   for (const [ci, command] of input.commands.entries()) {
     for (let i = 0; i < times; i++) {
       const label = input.commands.length > 1 ? `command ${ci + 1} run ${i + 1}` : `run ${i + 1}`;
       const result = await runCommand(command, { cwd: repo, timeoutMs: (input.timeoutSeconds ?? 600) * 1000 });
-      const lines = normalize(result.stdout + (input.includeStderr ? `\n${result.stderr}` : ""), match, ignore);
+      const lines = normalizeOutput(result.stdout + (input.includeStderr ? `\n${result.stderr}` : ""), match, ignore);
       for (const f of input.files ?? []) {
         const abs = join(repo, f);
         lines.push(existsSync(abs) ? `file ${f} sha256 ${createHash("sha256").update(readFileSync(abs)).digest("hex")}` : `file ${f} missing`);
       }
-      normalized.push(lines);
-      runs.push({
-        label,
-        command,
-        digest: createHash("sha256").update(lines.join("\n")).digest("hex").slice(0, 16),
-        lines: lines.length,
-        result: saveOutputs(run, `${name} ${label}`, result),
-      });
+      const saved = saveOutputs(run, `${name} ${label}`, result);
+      runs.push({ label, command, digest: digest(lines), lines: lines.length, result: saved });
+      compared.push({ label, lines, passed: saved.passed });
     }
   }
 
-  const first = normalized[0]!;
-  let divergence: DeterminismEntry["divergence"];
-  for (let r = 1; r < normalized.length && !divergence; r++) {
-    const other = normalized[r]!;
-    const n = Math.max(first.length, other.length);
-    for (let i = 0; i < n; i++) {
-      if (first[i] !== other[i]) {
-        divergence = { a: runs[0]!.label, b: runs[r]!.label, line: i + 1, aText: first[i] ?? "(no line)", bText: other[i] ?? "(no line)" };
-        break;
-      }
-    }
-  }
-
-  const allPassed = runs.every((r) => r.result.passed);
-  let verdict: DeterminismEntry["verdict"];
-  let reason: string;
-  if (match && first.length === 0) {
-    verdict = "inconclusive";
-    reason = `The match pattern found no lines in the first run, so nothing was compared.`;
-  } else if (first.length === 0 && !(input.files ?? []).length) {
-    verdict = "inconclusive";
-    reason = "The command printed nothing to compare. Print a state hash per step, or pass files to hash.";
-  } else if (divergence) {
-    verdict = "nondeterministic";
-    reason = `${divergence.a} and ${divergence.b} differ at compared line ${divergence.line}.`;
-  } else if (!allPassed) {
-    verdict = "inconclusive";
-    reason = "The outputs match, but at least one run exited with an error.";
-  } else {
-    verdict = "deterministic";
-    reason = `${runs.length} runs produced identical output (${first.length} compared lines, digest ${runs[0]!.digest}).`;
-  }
+  const { verdict, reason, divergence } = judgeRuns(compared, { match: Boolean(match) });
 
   const entry: DeterminismEntry = {
     type: "determinism",
