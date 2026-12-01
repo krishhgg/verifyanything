@@ -616,6 +616,21 @@
         "at": "2026-12-01T12:48:27.520Z",
         "break": "an unknown surface reads 'a project whose user-facing surface is unclear written mostly in JavaScript' again"
       }
+    },
+    {
+      "id": "prop-exec",
+      "lane": "property",
+      "command": "npx vitest run test/properties/exec.test.ts",
+      "covers": [
+        "src/core/exec.ts",
+        "test/properties/exec.test.ts"
+      ],
+      "proves": "for random process trees, nothing a command starts outlives it: on timeout, when the shell exits with background children holding its output, and when the parent is killed by SIGINT, SIGTERM, or SIGHUP (POSIX only)",
+      "failFirst": {
+        "commit": "2dee54649cea4ce3c659f99b7c90a589837bbff2",
+        "at": "2026-12-01T15:08:30.553Z",
+        "break": "edited src/core/exec.ts"
+      }
     }
   ]
 }
