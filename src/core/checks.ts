@@ -17,6 +17,8 @@ export interface FailFirstRecord {
   crash?: string;
   /** Each side ran this many times and agreed every time. */
   times?: number;
+  /** For a repro check: the candidate fix that made it pass. `break` is then "the current code". */
+  fix?: string;
 }
 
 export interface CheckDef {
@@ -33,6 +35,8 @@ export interface CheckDef {
   timeoutSeconds?: number;
   /** A regular expression the output must match when the check fails for the reason it exists. */
   expect?: string;
+  /** A repro check fails on purpose: it reproduces this finding until the bug is fixed. */
+  reproduces?: string;
   /** Last commit at which someone confirmed the check still describes the covered code. */
   syncCommit?: string;
   failFirst?: FailFirstRecord;
@@ -79,6 +83,8 @@ export interface CheckInput {
   timeoutSeconds?: number;
   /** A regular expression for the failure the check exists to report. An empty string clears it. */
   expect?: string;
+  /** The finding this check reproduces, for a check that fails until a bug is fixed. An empty string clears it. */
+  reproduces?: string;
   /** A commit, a ref such as HEAD, or undefined to leave unchanged. */
   syncCommit?: string;
 }
@@ -99,7 +105,9 @@ export function upsertCheck(repoInput: string, input: CheckInput): { check: Chec
     const idx = reg.checks.findIndex((c) => c.id === input.id);
     const prev = idx >= 0 ? reg.checks[idx] : undefined;
     const syncCommit = resolvedSync ?? prev?.syncCommit;
-    const commandChanged = prev && prev.command !== input.command;
+    const reproduces = input.reproduces === "" ? undefined : (input.reproduces ?? prev?.reproduces);
+    // A new command, or a switch between a repro check and a regular one, has not been proven yet.
+    const unproven = prev && (prev.command !== input.command || prev.reproduces !== reproduces);
     const check: CheckDef = {
       id: input.id,
       lane: input.lane,
@@ -111,9 +119,9 @@ export function upsertCheck(repoInput: string, input: CheckInput): { check: Chec
       skill: input.skill ?? prev?.skill,
       timeoutSeconds: input.timeoutSeconds ?? prev?.timeoutSeconds,
       expect: input.expect === "" ? undefined : (input.expect ?? prev?.expect),
+      reproduces,
       syncCommit,
-      // A new command has not been seen failing yet.
-      failFirst: commandChanged ? undefined : prev?.failFirst,
+      failFirst: unproven ? undefined : prev?.failFirst,
     };
     for (const k of Object.keys(check) as (keyof CheckDef)[]) if (check[k] === undefined) delete check[k];
     if (idx >= 0) reg.checks[idx] = check;
@@ -173,11 +181,13 @@ export async function runAndRecord(
   let command = opts.command;
   let lane: string | undefined;
   let timeoutSeconds = opts.timeoutSeconds;
+  let reproduces: string | undefined;
   if (opts.checkId) {
     const check = getCheck(repo, opts.checkId);
     command = check.command;
     lane = check.lane;
     timeoutSeconds ??= check.timeoutSeconds;
+    reproduces = check.reproduces;
   }
   if (!command) throw new Error("Pass a command or a registered check id.");
   assertNoBreakOnDisk(repo);
@@ -196,6 +206,7 @@ export async function runAndRecord(
       lane,
       command: command!,
       result: saveOutputs(run, name, result),
+      ...(reproduces ? { reproduces } : {}),
       ...(run.runId !== startedIn ? { startedIn } : {}),
     }),
   ).entry;

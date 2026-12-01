@@ -71,6 +71,7 @@ Checks (.verify/checks.json)
       [--skill <dir>]      the project-local skill that explains the check
       [--timeout seconds]  default 600
       [--expect regex]     the failure the check exists to report; can-fail requires it in the broken output
+      [--reproduces "<finding>"]  a check that fails until a bug is fixed; can-fail then takes a candidate fix
       --sync records HEAD as the commit the check last matched.
   va checks rm <id>
   va checks sync <id> [--ref HEAD]
@@ -323,6 +324,7 @@ async function main(argv: string[]): Promise<void> {
           skill: { type: "string" },
           timeout: { type: "string" },
           expect: { type: "string" },
+          reproduces: { type: "string" },
           sync: { type: "boolean" },
         });
         const id = positionals[0];
@@ -342,9 +344,13 @@ async function main(argv: string[]): Promise<void> {
           skill: values.skill,
           timeoutSeconds: values.timeout ? Number(values.timeout) : undefined,
           expect: values.expect,
+          reproduces: values.reproduces,
           syncCommit: values.sync ? "HEAD" : undefined,
         });
-        out(res, Boolean(values.json), () => `${res.created ? "Added" : "Updated"} ${bold(res.check.id)}. Next: prove it can fail with ${bold(`va can-fail --check ${res.check.id} --edit <file> --find <text> --replace <text>`)}`);
+        const next = res.check.reproduces
+          ? `prove it reproduces the bug with ${bold(`va can-fail --check ${res.check.id} --edit <file> --find <text> --replace <text>`)}, where the edit is a candidate fix`
+          : `prove it can fail with ${bold(`va can-fail --check ${res.check.id} --edit <file> --find <text> --replace <text>`)}`;
+        out(res, Boolean(values.json), () => `${res.created ? "Added" : "Updated"} ${bold(res.check.id)}. Next: ${next}`);
         return;
       }
       if (sub === "rm" || sub === "remove") {
@@ -375,7 +381,8 @@ async function main(argv: string[]): Promise<void> {
         timeoutSeconds: values.timeout ? Number(values.timeout) : undefined,
       });
       out(e, Boolean(values.json), () => formatCheckEntry(e, currentRunId(repo)));
-      if (!e.result.passed) process.exitCode = 1;
+      // A failing repro check is the bug showing, as expected, not a regression.
+      if (!e.result.passed && !e.reproduces) process.exitCode = 1;
       return;
     }
     case "affected": {
@@ -394,7 +401,7 @@ async function main(argv: string[]): Promise<void> {
         if (!values.json) process.stdout.write(formatCheckEntry(e, currentRunId(repo)) + "\n");
       }
       if (values.json) out({ ...res, results: entries }, true, () => "");
-      if (entries.some((e) => !e.result.passed)) process.exitCode = 1;
+      if (entries.some((e) => !e.result.passed && !e.reproduces)) process.exitCode = 1;
       return;
     }
     case "can-fail": {
@@ -433,7 +440,7 @@ async function main(argv: string[]): Promise<void> {
         times: values.times ? Number(values.times) : undefined,
       });
       out({ ...res.entry, explanation: res.explanation }, Boolean(values.json), () => formatCanFail(res));
-      if (res.entry.verdict !== "can-fail") process.exitCode = 1;
+      if (res.entry.verdict !== "can-fail" && res.entry.verdict !== "reproduces") process.exitCode = 1;
       return;
     }
     case "same": {

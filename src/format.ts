@@ -96,14 +96,20 @@ export function formatChecks(reg: Registry, drift?: DriftReport): string {
     out.push(`  ${c.command}`);
     if (c.covers.length) out.push(dim(`  covers ${c.covers.join(", ")}`));
     if (c.proves) out.push(dim(`  proves: ${c.proves}`));
+    if (c.reproduces) out.push(yellow(`  reproduces: ${c.reproduces}`));
   }
   return out.join("\n");
 }
 
 /** `runId` names the evidence run the output was saved in, so the printed path opens from the repo root. */
 export function formatCheckEntry(e: CheckEntry, runId?: string): string {
+  if (e.reproduces && !e.result.passed) {
+    // A repro check fails on purpose until the bug is fixed.
+    return [`${yellow("reproduces")} ${bold(e.name)}: ${e.reproduces} ${dim(ms(e.result.durationMs))}`, dim(`  output: .verify/runs/${runId ?? "..."}/${e.result.stdout}`)].join("\n");
+  }
   const status = e.result.passed ? green("pass") : red(e.result.timedOut ? "timed out" : `FAIL (exit ${e.result.exitCode ?? e.result.signal})`);
   const out = [`${status} ${bold(e.name)} ${dim(ms(e.result.durationMs))}`];
+  if (e.reproduces) out.push(yellow(`  ${e.name} now passes; the bug looks fixed. Clear \`reproduces\` and re-prove it.`));
   if (!e.result.passed && e.result.tail) out.push(dim(e.result.tail.split("\n").map((l) => `  ${l}`).join("\n")));
   out.push(dim(`  output: .verify/runs/${runId ?? "..."}/${e.result.stdout}`));
   if (e.startedIn && runId) out.push(`  Run ${e.startedIn} was closed while this ran, so this result is in run ${runId}.`);
@@ -120,13 +126,15 @@ export function formatAffected(res: AffectedResult): string {
 
 export function formatCanFail(r: CanFailResult): string {
   const e = r.entry;
-  const head = e.verdict === "can-fail" ? green("can fail") : red(e.verdict);
+  const head = e.verdict === "can-fail" ? green("can fail") : e.verdict === "reproduces" ? green("reproduces") : red(e.verdict);
   const out = [`${head} ${bold(e.name)}`, `  ${r.explanation}`];
   const side = (s: typeof e.clean | undefined, passes: number | undefined): string =>
     !s ? "did not run" : e.times ? `passed ${passes} of ${e.times}` : s.passed ? "pass" : `fail (exit ${s.exitCode})`;
   out.push(dim(`  unbroken: ${side(e.clean, e.cleanPasses)}, broken: ${side(e.broken, e.brokenPasses)}, files restored: ${e.restored ? "yes" : "NO"}`));
   if (e.verdict === "baseline-fails") out.push(dim(e.clean.tail.split("\n").map((l) => `    ${l}`).join("\n")));
-  if ((e.verdict === "wrong-reason" || e.crash) && e.broken) out.push(dim(e.broken.tail.split("\n").slice(0, 12).map((l) => `    ${l}`).join("\n")));
+  // The run that should have failed: the broken one, or for a repro check the one on the current code.
+  const failing = e.reproduces ? e.clean : e.broken;
+  if ((e.verdict === "wrong-reason" || e.crash) && failing) out.push(dim(failing.tail.split("\n").slice(0, 12).map((l) => `    ${l}`).join("\n")));
   return out.join("\n");
 }
 

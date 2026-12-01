@@ -149,6 +149,7 @@ export function createServer(): McpServer {
         skill: z.string().optional().describe("path to a project-local skill that explains the check"),
         timeoutSeconds: z.number().int().positive().optional(),
         expect: z.string().optional().describe("regular expression for the failure this check exists to report, e.g. 'AssertionError|expected .* to'; check_can_fail then requires it in the broken output. Empty string clears it."),
+        reproduces: z.string().optional().describe("for a check that fails until a bug is fixed: the finding, in one sentence. run_check reports its failure as the bug reproducing, and check_can_fail takes a candidate fix as the break. Empty string clears it once the bug is fixed."),
         syncCommit: z.string().optional().describe("HEAD or a commit where the check was confirmed to describe the covered code"),
       },
     },
@@ -240,7 +241,14 @@ export function createServer(): McpServer {
         const results = [];
         for (const a of res.affected) {
           const entry = await runAndRecord(root, { checkId: a.check.id });
-          results.push({ id: a.check.id, passed: entry.result.passed, exitCode: entry.result.exitCode, durationMs: entry.result.durationMs, tail: entry.result.passed ? undefined : entry.result.tail });
+          results.push({
+            id: a.check.id,
+            passed: entry.result.passed,
+            ...(entry.reproduces ? { reproduces: entry.reproduces, note: entry.result.passed ? "now passes; the bug looks fixed. Clear reproduces and re-prove it." : "fails as expected: the bug still reproduces" } : {}),
+            exitCode: entry.result.exitCode,
+            durationMs: entry.result.durationMs,
+            tail: entry.result.passed || entry.reproduces ? undefined : entry.result.tail,
+          });
         }
         return json({ ...summary, results });
       } catch (e) {
@@ -254,7 +262,7 @@ export function createServer(): McpServer {
     {
       title: "Prove a check can fail",
       description:
-        "A check that has never failed proves nothing. Runs the check on the current code, applies a break, runs it again, and restores every touched file byte for byte. Give exactly one break: edits (find/replace in files), patch (unified diff), or againstRef (put tracked product files back to a ref such as main while keeping test files, which shows a bug-fix test fails without the fix; untracked files are left alone and listed). Verdicts: can-fail, never-fails, baseline-fails, inverted, wrong-reason (the broken output does not match expect), flaky (runs disagree; set times to 3 or more for e2e checks). Without expect, a load or compile crash in the broken run is named in the explanation and in crash. On can-fail with a checkId, the registry records it. The working tree is modified during the run, so do not edit files in parallel.",
+        "A check that has never failed proves nothing. Runs the check on the current code, applies a break, runs it again, and restores every touched file byte for byte. Give exactly one break: edits (find/replace in files), patch (unified diff), or againstRef (put tracked product files back to a ref such as main while keeping test files, which shows a bug-fix test fails without the fix; untracked files are left alone and listed). Verdicts: can-fail, never-fails, baseline-fails, inverted, wrong-reason (the broken output does not match expect), flaky (runs disagree; set times to 3 or more for e2e checks). Without expect, a load or compile crash in the broken run is named in the explanation and in crash. For a check registered with reproduces, the break is a candidate fix and the verdicts are reproduces (fails now, passes with the fix), does-not-reproduce, and fix-fails. On can-fail with a checkId, the registry records it. The working tree is modified during the run, so do not edit files in parallel.",
       inputSchema: {
         repo: repoArg,
         checkId: z.string().optional(),

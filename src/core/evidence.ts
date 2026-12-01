@@ -52,11 +52,14 @@ export interface CheckEntry extends EntryBase {
   lane?: string;
   command: string;
   result: OutputSummary;
+  /** The finding a repro check reproduces. A failure is then the bug showing, not a regression. */
+  reproduces?: string;
   /** The run that was current when the command started, when someone closed it before the result was written. */
   startedIn?: string;
 }
 
-export type CanFailVerdict = "can-fail" | "never-fails" | "baseline-fails" | "inverted" | "wrong-reason" | "flaky" | "error";
+/** For a repro check, the break is a candidate fix: reproduces, does-not-reproduce, and fix-fails replace can-fail, never-fails, and baseline-fails. */
+export type CanFailVerdict = "can-fail" | "never-fails" | "baseline-fails" | "inverted" | "wrong-reason" | "flaky" | "reproduces" | "does-not-reproduce" | "fix-fails" | "error";
 
 export interface CanFailEntry extends EntryBase {
   type: "can-fail";
@@ -75,6 +78,8 @@ export interface CanFailEntry extends EntryBase {
   expect?: string;
   /** A load or compile crash in the broken output, quoted. Set only when no `expect` was given. */
   crash?: string;
+  /** The finding a repro check reproduces. The break was a candidate fix. */
+  reproduces?: string;
   /** The run that was current when can-fail started, when someone closed it before the result was written. */
   startedIn?: string;
   /** With againstRef: untracked files left as they are, which may hold part of the change. */
