@@ -8,8 +8,9 @@
 //        [--runs 3] [--parallel 6] [--timeout-min 30] [--va <cli.js>] [--claude-model sonnet] [--codex-model <m>]
 //        [--max-budget-usd 6]
 //        Runs the agents. Each finished repo stays on disk for scoring; its path is in result.json.
-//   node bench/regression/harness.mjs score <dir> [--lanes 4] [--only <run id,...>] [--rescore]
-//        Scores every finished run: ./verify.sh 3 times clean, once per regression, once clean after.
+//   node bench/regression/harness.mjs score <dir> [--lanes 4] [--only <run id,...>] [--rescore] [--follow]
+//        Scores every finished run: ./verify.sh 3 times clean, once per regression, once clean after. Skips
+//        fixtures with an agent run in flight. --follow keeps going until every run in the batch is scored.
 //   node bench/regression/harness.mjs report <dir> [--check <check.json>]
 //        Prints the tables in docs/benchmark.md from saved scores.
 //   node bench/regression/harness.mjs clean <dir>
@@ -582,11 +583,29 @@ const PORT_CONFLICT = /EADDRINUSE|address already in use/i;
 
 async function scoreCommand(out, values) {
   const only = values.only ? new Set(values.only.split(",")) : null;
-  const runs = loadRuns(out).filter((r) => (!only || only.has(r.id)) && (values.rescore || !r.score));
-  const missing = runs.filter((r) => !existsSync(r.repo));
-  for (const r of missing) console.error(`${r.id}: the finished repo ${r.repo} is gone; it cannot be scored.`);
-  const jobs = runs.filter((r) => existsSync(r.repo));
-  console.log(`scoring ${jobs.length} run(s), up to ${values.lanes} fixtures at a time`);
+  const done = new Set();
+  // Never score a fixture while an agent run of it is in flight: they would share its default port.
+  const gate = (r) => !inFlight(out).some((id) => id.startsWith(`${r.fixture}.`));
+  for (;;) {
+    const runs = loadRuns(out).filter((r) => !done.has(r.id) && (!only || only.has(r.id)) && (values.rescore || !r.score));
+    const missing = runs.filter((r) => !existsSync(r.repo));
+    for (const r of missing) {
+      console.error(`${r.id}: the finished repo ${r.repo} is gone; it cannot be scored.`);
+      done.add(r.id);
+    }
+    const jobs = runs.filter((r) => existsSync(r.repo));
+    if (jobs.length) {
+      console.log(`scoring ${jobs.length} run(s), up to ${values.lanes} fixtures at a time`);
+      await scoreRuns(out, jobs, values, gate);
+      for (const r of jobs) done.add(r.id);
+    }
+    const pending = existsSync(join(out, "runs")) ? readdirSync(join(out, "runs")).filter((id) => isPending(out, id)) : [];
+    if (!values.follow || pending.length === 0) break;
+    await new Promise((r) => setTimeout(r, 60_000));
+  }
+}
+
+async function scoreRuns(out, jobs, values, gate) {
   await schedule(jobs, Math.max(1, Number(values.lanes)), async (r) => {
     const env = { ...process.env };
     if (r.pathPrefix) env.PATH = `${r.pathPrefix}:${env.PATH}`;
@@ -596,7 +615,7 @@ async function scoreCommand(out, values) {
     const score = { scoredAt: new Date().toISOString(), scoreMs: Date.now() - t0, portConflict: PORT_CONFLICT.test(tails), ...s };
     writeFileSync(join(out, "runs", r.id, "score.json"), JSON.stringify(score, null, 2) + "\n");
     console.log(`scored ${r.id}: clean ${s.tally.clean}, caught ${s.tally.caught}/${s.tally.scored}${s.tally.notApplied ? `, ${s.tally.notApplied} did not apply` : ""}${score.portConflict ? " (port conflict seen: rescore alone)" : ""}`);
-  });
+  }, gate);
 }
 
 const pct = (a, b) => (b ? `${Math.round((100 * a) / b)}%` : "n/a");
@@ -716,6 +735,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       lanes: { type: "string", default: "4" },
       only: { type: "string" },
       rescore: { type: "boolean", default: false },
+      follow: { type: "boolean", default: false },
       check: { type: "string" },
     },
   });
