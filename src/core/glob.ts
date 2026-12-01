@@ -35,6 +35,38 @@ function braceParts(body: string): string[] {
   return parts;
 }
 
+/**
+ * Splits a comma list of globs, as `va checks add --covers 'src/**,test/**'` takes. A comma inside
+ * `{...}` or a `[...]` class belongs to its glob, so `*.{ts,tsx}` stays one glob.
+ */
+export function splitGlobList(list: string): string[] {
+  const globs: string[] = [];
+  let start = 0;
+  for (let i = 0; i < list.length; i++) {
+    const c = list[i];
+    if (c === "{") {
+      const close = closingBrace(list, i);
+      if (close !== -1) i = close;
+    } else if (c === "[") {
+      // The class's first character is part of it, even `]`. A class never crosses a `/`.
+      let j = i + (list[i + 1] === "!" || list[i + 1] === "^" ? 3 : 2);
+      while (j < list.length && list[j] !== "]" && list[j] !== "/") j += 1;
+      if (list[j] === "]") i = j;
+    } else if (c === ",") {
+      globs.push(list.slice(start, i));
+      start = i + 1;
+    }
+  }
+  globs.push(list.slice(start));
+  return globs.map((g) => g.trim()).filter(Boolean);
+}
+
+/** Whether every `{` in the glob has a closing `}`. An unclosed one is plain text. */
+export function bracesClosed(glob: string): boolean {
+  for (let open = glob.indexOf("{"); open !== -1; open = glob.indexOf("{", open + 1)) if (closingBrace(glob, open) === -1) return false;
+  return true;
+}
+
 /** Expands `{a,b}` alternatives. Braces with no top-level comma, or with no closing brace, stay literal. */
 export function expandBraces(glob: string): string[] {
   for (let open = glob.indexOf("{"); open !== -1; open = glob.indexOf("{", open + 1)) {
