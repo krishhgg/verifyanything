@@ -14,18 +14,19 @@ Each section ends with a recommendation. It is one of three kinds:
 
 | # | Recommendation | Kind | Based on |
 | --- | --- | --- | --- |
-| 1 | Test sequences of operations against a small model (stateful property tests), and check the generator reaches the cases that matter | Skill: `references/property.md` | Hypothesis, fast-check, Hughes, ShardStore, Antithesis |
-| 2 | Use a mutation tool to plant many breaks the agent did not choose, on changed code only, and never gate on the score | Skill: new `references/mutation.md` | Google, Meta, Stryker, PIT |
-| 3 | Pick bounds on purpose, state them, and say what a bounded pass does and does not prove | Skill: `references/formal.md` | Jackson, Newcombe et al., ShardStore |
-| 4 | Tie a model to the code: replay counterexamples, validate traces, and inject crashes | Skill: `references/formal.md` | Cirstea et al., Howard et al., Davis et al., ShardStore |
-| 5 | Treat a flaky check as no evidence, measure flakiness before registering, and re-prove any test a healer agent changed | Skill: `references/e2e.md` | Google, Luo et al., Playwright, TesterArmy e2e |
-| 6 | A check counts only if it fails for the reason it claims, and an agent never edits a test to get a pass | Skill: `SKILL.md` | pstack, TesterArmy e2e, ImpossibleBench |
+| 1 | Test sequences of operations against a small model (stateful property tests), and check the generator reaches the cases that matter | Skill: `references/property.md` ([#7](https://github.com/krishhgg/verifyanything/pull/7)) | Hypothesis, fast-check, Hughes, ShardStore, Antithesis |
+| 2 | Use a mutation tool to plant many breaks the agent did not choose, on changed code only, and never gate on the score | Skill: new `references/mutation.md` ([#11](https://github.com/krishhgg/verifyanything/pull/11)) | Google, Meta, Stryker, PIT |
+| 3 | Pick bounds on purpose, state them, and say what a bounded pass does and does not prove | Skill: `references/formal.md` ([#15](https://github.com/krishhgg/verifyanything/pull/15)) | Jackson, Newcombe et al., ShardStore |
+| 4 | Tie a model to the code: replay counterexamples, validate traces, and inject crashes | Skill: `references/formal.md` ([#20](https://github.com/krishhgg/verifyanything/pull/20)) | Cirstea et al., Howard et al., Davis et al., ShardStore |
+| 5 | Treat a flaky check as no evidence, measure flakiness before registering, and re-prove any test a healer agent changed | Skill: `references/e2e.md` ([#25](https://github.com/krishhgg/verifyanything/pull/25)) | Google, Luo et al., Playwright, TesterArmy e2e |
+| 6 | A check counts only if it fails for the reason it claims, and an agent never edits a test to get a pass | Skill: `SKILL.md` ([#26](https://github.com/krishhgg/verifyanything/pull/26)) | pstack, TesterArmy e2e, ImpossibleBench |
 | 7 | `can-fail --expect <regex>`: the broken run's output must match, so a build error is not counted as a catch | Tool | pstack, TesterArmy e2e, `specs/README.md` |
 | 8 | `can-fail --times <n>` and `run --repeat <n>`: run a check several times and report a flaky result as flaky, not as a pass or a catch | Tool | Google, Luo et al., Meta TestGen-LLM |
 | 9 | `report` lists test and check files changed in the diff, and whether each was re-proven with `can-fail` | Tool | ImpossibleBench, Konstantinou et al. |
 | 10 | `same --against <ref>`: run one command on the base commit in a temporary worktree and on the working tree, and compare (differential testing for refactors) | Tool | McKeeman, Wang et al. |
 | 11 | The plan's property lane names stateful tests when the survey finds stores, caches, or state machines; the unit lane names a mutation tool; the formal lane adds Verus for Rust | Tool: `src/core/plan.ts` | The property, mutation, and formal-spec sections below |
 | 12 | A `bounds` field on formal checks, printed in the report next to the result | Tool | Jackson, Newcombe et al. |
+| 13 | `can-fail --patch` retries with `git apply -p0` when a diff has no `a/` and `b/` prefixes, as `mutmut show` prints them | Tool | The mutation testing section |
 
 ## Lauren Tan's pstack and talks
 
@@ -206,6 +207,7 @@ The current `references/property.md` covers single-call properties well: oracles
 ### Recommendation
 
 - Skill (2): a new `references/mutation.md`, linked from the unit and property lanes. Run the repo's mutation tool on the files the change touched. For each surviving mutant, decide: equivalent (say why), not worth a test (say why), or a gap. For a gap, write the test, then prove it with `va can-fail --check <id> --patch <mutant.diff>`, so the mutant becomes a recorded fail-first proof. Never gate on a mutation score, for the same reason the skill never gates on coverage.
+- Tool (13): `mutmut show <name>` prints a diff with paths like `src/cart/__init__.py`, without the `a/` and `b/` prefixes. `va can-fail --patch` passes it to `git apply`, which strips one path segment and fails with `cart/__init__.py: No such file or directory`. Trying `-p0` when `-p1` fails would accept these diffs. Until then, the skill uses `--edit --find --replace` for mutants.
 - Tool (11): the plan's unit lane could name the mutation tool for the repo's language. The survey already detects Stryker (`src/core/signatures.ts`); PIT, mutmut, and cargo-mutants could be added.
 
 ## Metamorphic and differential testing
@@ -254,7 +256,7 @@ The current `references/property.md` covers single-call properties well: oracles
   - Fix the common causes: wait for a condition, not a time; give each test its own data; do not depend on test order.
   - Never quarantine or skip a check to get a green run; report it.
   - A test changed by a healer agent goes through `va can-fail` again.
-- Tool (8): `va can-fail` runs the clean and the broken version once each. A flaky check can come back `can-fail` by luck. A `--times <n>` option that needs every clean run to pass and every broken run to fail would close that gap, and `va run --repeat <n>` would measure a check's pass rate.
+- Tool (8): `va can-fail` runs the clean and the broken version once each. A flaky check can come back `can-fail` by luck. Seen at commit `86b0d19`: a Playwright check that passes about one run in five, given a break that changes nothing (a trailing space in an unrelated string), came back `can-fail` in 3 of 10 runs, and `va checks` then listed it as `seen failing`. A `--times <n>` option that needs every clean run to pass and every broken run to fail would close that gap, and `va run --repeat <n>` would measure a check's pass rate.
 
 ## Verifying agent-written code
 
