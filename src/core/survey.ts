@@ -182,6 +182,99 @@ function scanSignals(
   return { score, hits, distinct: counts.size };
 }
 
+const JS_EXTS = [".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".mts", ".cts"];
+const SLASH_COMMENTS = new Set([...JS_EXTS, ".java", ".kt", ".kts", ".scala", ".cs", ".swift", ".go", ".rs", ".c", ".h", ".cc", ".cpp", ".hpp", ".m", ".mm", ".dart", ".zig", ".php", ".sol"]);
+const HASH_COMMENTS = new Set([".py", ".rb", ".ex", ".exs"]);
+/** String openers per language, longest first. Unlisted languages get double and single quotes. */
+const QUOTES: Record<string, string[]> = {
+  ".py": ['"""', "'''", '"', "'"],
+  ".go": ['"', "'", "`"],
+  ".rs": ['"'],
+  ".dart": ['"""', "'''", '"', "'"],
+  ...Object.fromEntries(JS_EXTS.map((e) => [e, ['"', "'", "`"]])),
+  ...Object.fromEntries([".java", ".kt", ".kts", ".scala", ".swift", ".cs", ".ex", ".exs"].map((e) => [e, ['"""', '"', "'"]])),
+};
+const MULTILINE_QUOTES = new Set(['"""', "'''", "`"]);
+
+/**
+ * The text with string contents and comments blanked out, line breaks kept, and for each line whether it starts in
+ * code. Test files that check a tool like this one hold other repos' code as strings; only code counts as use.
+ * An unclosed single-line string ends at the line break, so a misread quote cannot hide more than one line.
+ */
+function codeOnly(text: string, ext: string): { code: string; startsInCode: boolean[] } {
+  const out = text.split("");
+  const startsInCode = [true];
+  const opens = QUOTES[ext] ?? ['"', "'"];
+  const slash = SLASH_COMMENTS.has(ext);
+  const hash = HASH_COMMENTS.has(ext);
+  let close: string | undefined;
+  let multiline = false;
+  let escapes = true;
+  let comment: "line" | "block" | undefined;
+  for (let i = 0; i < text.length; ) {
+    const c = text[i]!;
+    if (c === "\n") {
+      if (comment === "line") comment = undefined;
+      if (close && !multiline) close = undefined;
+      startsInCode.push(!close && !comment);
+      i++;
+    } else if (comment === "block" && text.startsWith("*/", i)) {
+      out[i] = out[i + 1] = " ";
+      comment = undefined;
+      i += 2;
+    } else if (comment) {
+      out[i++] = " ";
+    } else if (close) {
+      if (escapes && c === "\\" && text[i + 1] !== "\n") {
+        out[i] = out[i + 1] = " ";
+        i += 2;
+      } else if (text.startsWith(close, i)) {
+        i += close.length;
+        close = undefined;
+      } else out[i++] = " ";
+    } else if (slash && c === "/" && (text[i + 1] === "/" || text[i + 1] === "*")) {
+      comment = text[i + 1] === "/" ? "line" : "block";
+      out[i] = out[i + 1] = " ";
+      i += 2;
+    } else if (hash && c === "#") {
+      comment = "line";
+      out[i++] = " ";
+    } else {
+      const raw = ext === ".rs" && c === "r" && !/\w/.test(text[i - 1] ?? "") ? /^r(#*)"/.exec(text.slice(i, i + 12)) : null;
+      const q = raw ? undefined : opens.find((o) => text.startsWith(o, i));
+      if (raw) {
+        [close, multiline, escapes] = [`"${raw[1]}`, true, false];
+        i += raw[0].length;
+      } else if (q) {
+        [close, multiline, escapes] = [q, MULTILINE_QUOTES.has(q) || ext === ".rs", !(ext === ".go" && q === "`")];
+        i += q.length;
+      } else i++;
+    }
+  }
+  return { code: out.join(""), startsInCode };
+}
+
+/** Tools a test file imports. Each pattern must start a line of code in a file of the tool's own language. */
+const TEST_IMPORTS: { exts: string[]; pattern: RegExp; label: string }[] = [
+  { exts: JS_EXTS, pattern: /^[ \t]*(?:import\b[^;'"]*?\bfrom\s*|import\s*|(?:const|let|var)\s+[^=\n]+=\s*require\(\s*)["'](?:fast-check|@fast-check\/[\w-]+)["']/gm, label: "fast-check (property-based)" },
+  { exts: [".py"], pattern: /^[ \t]*(?:from\s+hypothesis(?:\.\w+)*\s+import\b|import\s+hypothesis\b)/gm, label: "Hypothesis (property-based)" },
+  { exts: [".rs"], pattern: /^[ \t]*(?:use\s+proptest\b|proptest!\s*\{|extern\s+crate\s+proptest\b)/gm, label: "proptest (property-based)" },
+  { exts: [".rs"], pattern: /^[ \t]*(?:use\s+quickcheck\b|#\[quickcheck\]|extern\s+crate\s+quickcheck\b)/gm, label: "quickcheck (property-based)" },
+  { exts: [".go"], pattern: /^[ \t]*(?:import\s+)?(?:\w+\s+)?"pgregory\.net\/rapid"/gm, label: "rapid (property-based)" },
+  { exts: [".go"], pattern: /^[ \t]*(?:import\s+)?(?:\w+\s+)?"github\.com\/leanovate\/gopter[\w/]*"/gm, label: "gopter (property-based)" },
+  { exts: [".go"], pattern: /^[ \t]*(?:import\s+)?(?:\w+\s+)?"testing\/quick"/gm, label: "testing/quick (property-based)" },
+  { exts: [".java", ".kt"], pattern: /^[ \t]*import\s+net\.jqwik\./gm, label: "jqwik (property-based)" },
+  { exts: [".kt"], pattern: /^[ \t]*import\s+io\.kotest\.property\./gm, label: "Kotest property (property-based)" },
+  { exts: [".swift"], pattern: /^import XCTest\b/gm, label: "XCTest" },
+  { exts: [".swift"], pattern: /^import Testing\b/gm, label: "Swift Testing" },
+];
+
+/** Calls a test file makes, matched only in code. */
+const TEST_CALLS: { exts: string[]; pattern: RegExp; label: string }[] = [
+  { exts: JS_EXTS, pattern: /\btoHaveScreenshot\(|\btoMatchSnapshot\(/, label: "screenshot or snapshot assertions" },
+  { exts: [".go"], pattern: /^func Fuzz\w+\(/m, label: "Go native fuzzing" },
+];
+
 export function surveyRepo(rootInput: string): Survey {
   const root = resolve(rootInput);
   const listing = listRepoFiles(root);
@@ -549,26 +642,31 @@ export function surveyRepo(rootInput: string): Survey {
   for (const f of testFiles.slice(0, 800)) {
     const text = readText(root, f, 256 * 1024);
     if (!text) continue;
+    const ext = extname(f);
+    let masked: ReturnType<typeof codeOnly> | undefined;
+    const code = (): ReturnType<typeof codeOnly> => (masked ??= codeOnly(text, ext));
+    // Each pattern runs on the raw text first, so only files that name a tool pay for blanking strings.
+    const inCode = (re: RegExp): number | undefined => (re.test(text) ? findLine(code().code, re) : undefined);
     if (!fakeClock) {
-      const line = findLine(text, FAKE_CLOCK);
+      const line = inCode(FAKE_CLOCK);
       if (line) fakeClock = { path: f, line };
     }
     if (!visualBaseline) {
-      const line = findLine(text, VISUAL_BASELINE);
+      const line = inCode(VISUAL_BASELINE);
       if (line) visualBaseline = { path: f, line };
     }
-    const checks: [RegExp, string][] = [
-      [/\bfc\.(assert|property|asyncProperty)\(/, "fast-check (property-based)"],
-      [/from hypothesis import|import hypothesis/, "Hypothesis (property-based)"],
-      [/proptest!\s*\{|use proptest/, "proptest (property-based)"],
-      [/^import XCTest/m, "XCTest"],
-      [/^import Testing/m, "Swift Testing"],
-      [/\btoHaveScreenshot\(|\btoMatchSnapshot\(/, "screenshot or snapshot assertions"],
-      [/^func Fuzz\w+\(/m, "Go native fuzzing"],
-    ];
-    for (const [re, label] of checks) {
-      const line = findLine(text, re);
-      if (line) addFact(testFrameworks, { kind: "observed", claim: label, evidence: [{ path: f, line }] });
+    for (const t of TEST_IMPORTS) {
+      if (!t.exts.includes(ext)) continue;
+      for (const m of text.matchAll(t.pattern)) {
+        const line = lineOf(text, m.index);
+        if (!code().startsInCode[line - 1]) continue;
+        addFact(testFrameworks, { kind: "observed", claim: t.label, evidence: [{ path: f, line }] });
+        break;
+      }
+    }
+    for (const t of TEST_CALLS) {
+      const line = t.exts.includes(ext) ? inCode(t.pattern) : undefined;
+      if (line) addFact(testFrameworks, { kind: "observed", claim: t.label, evidence: [{ path: f, line }] });
     }
   }
   if (testFiles.some((f) => f.endsWith("_test.go"))) {

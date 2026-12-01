@@ -182,7 +182,7 @@ export const MANIFEST_SIGNATURES: { file: RegExp; pattern: RegExp; label: string
   { file: /(^|\/)(build\.gradle(\.kts)?|pom\.xml)$/, pattern: /com\.android\.application|\bandroid\.application\b/, label: "Android app", surface: "mobile" },
   { file: /(^|\/)(build\.gradle(\.kts)?|pom\.xml)$/, pattern: /jqwik/, label: "jqwik (property-based)", test: true },
   { file: /(^|\/)(build\.gradle(\.kts)?|pom\.xml)$/, pattern: /junit/i, label: "JUnit", test: true },
-  { file: /(^|\/)(build\.gradle(\.kts)?|pom\.xml)$/, pattern: /kotest-property/, label: "Kotest property", test: true },
+  { file: /(^|\/)(build\.gradle(\.kts)?|pom\.xml)$/, pattern: /kotest-property/, label: "Kotest property (property-based)", test: true },
   { file: /(^|\/)mix\.exs$/, pattern: /:phoenix\b/, label: "Phoenix", surface: "web-ui" },
   { file: /(^|\/)mix\.exs$/, pattern: /:stream_data\b/, label: "StreamData (property-based)", test: true },
   { file: /\.csproj$/, pattern: /Microsoft\.AspNetCore|Sdk="Microsoft\.NET\.Sdk\.Web"/, label: "ASP.NET Core", surface: "api" },

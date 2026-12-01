@@ -538,6 +538,85 @@ describe("lanes the tests already cover", () => {
   });
 });
 
+describe("test tools named only in fixture text", () => {
+  // A tool that surveys other repos keeps their code in its own tests as strings. Those strings are not its tests.
+  const SURVEYOR = {
+    "package.json": JSON.stringify({ name: "surveyor", devDependencies: { vitest: "^3" }, scripts: { test: "vitest run" } }),
+    "src/index.ts": "export function survey(root: string) { return root; }\n",
+    "test/survey.test.ts": [
+      'import { expect, it } from "vitest";',
+      "const FIXTURE = {",
+      '  "tests/test_transfer.py": "from hypothesis import given\\n",',
+      '  "test/sum.test.ts": "fc.assert(fc.property(fc.integer(), (n) => n + 0 === n));\\n",',
+      '  "tests/server.rs": "#[tokio::test(start_paused = true)]\\nasync fn f() {}\\n",',
+      "  \"test/home_test.dart\": \"await expectLater(find.byType(App), matchesGoldenFile('home.png'));\\n\",",
+      "};",
+      "const JS = [",
+      '  "jest.useFakeTimers();",',
+      '  "expect(page).toHaveScreenshot();",',
+      '  "expect(tree).toMatchSnapshot();",',
+      '].join("\\n");',
+      "const PY = `",
+      "from hypothesis import given",
+      "import hypothesis",
+      'import fc from "fast-check";',
+      "`;",
+      "it('reads fixtures', () => expect(FIXTURE && JS && PY).toBeTruthy());",
+    ].join("\n"),
+  };
+
+  it("does not list a tool the repo's tests only mention in strings", () => {
+    const s = surveyRepo(makeRepo(SURVEYOR));
+    expect(s.testing.frameworks.map((f) => f.claim)).toEqual(["Vitest"]);
+    expect(s.verification.map((v) => v.claim)).toEqual([]);
+  });
+
+  it("does not mark property, determinism, or scenario lanes present from fixture text", () => {
+    const plan = planVerification(surveyRepo(makeRepo(SURVEYOR)));
+    const verdict = (lane: string) => plan.lanes.find((l) => l.lane === lane)?.verdict;
+    expect(verdict("property")).not.toBe("present");
+    expect(verdict("determinism")).not.toBe("present");
+    expect(verdict("scenario")).not.toBe("present");
+  });
+
+  it("does not take a Python import in a TypeScript test for Hypothesis", () => {
+    const s = surveyRepo(
+      makeRepo({
+        "package.json": JSON.stringify({ name: "ts-only", devDependencies: { vitest: "^3" } }),
+        "test/a.test.ts": "// from hypothesis import given\nfrom hypothesis import given\n",
+      }),
+    );
+    expect(s.testing.frameworks.map((f) => f.claim)).not.toContain("Hypothesis (property-based)");
+  });
+
+  it("still finds property tests from the test files' imports when no manifest names the tool", () => {
+    const claims = (files: Record<string, string>) => surveyRepo(makeRepo(files)).testing.frameworks.map((f) => f.claim);
+    expect(claims({ "pyproject.toml": '[project]\nname = "p"\n', "tests/test_codec.py": "from hypothesis import given, strategies as st\n\n@given(st.text())\ndef test_round_trip(s):\n    assert s == s\n" })).toContain(
+      "Hypothesis (property-based)",
+    );
+    expect(claims({ "package.json": JSON.stringify({ name: "m" }), "test/codec.test.ts": 'import { fc, test } from "@fast-check/vitest";\ntest.prop([fc.string()])("round trip", (s) => s === s);\n' })).toContain(
+      "fast-check (property-based)",
+    );
+    expect(claims({ "package.json": JSON.stringify({ name: "m" }), "test/codec.test.js": 'const fc = require("fast-check");\n' })).toContain("fast-check (property-based)");
+    expect(claims({ "Cargo.toml": '[package]\nname = "c"\n', "src/lib.rs": "pub fn f() {}\n", "tests/prop.rs": "use proptest::prelude::*;\n\nproptest! {\n    #[test]\n    fn ok(x in 0u8..) { prop_assert!(x >= 0); }\n}\n" })).toContain(
+      "proptest (property-based)",
+    );
+    expect(claims({ "go.mod": "module m\n", "m.go": "package m\n", "m_test.go": 'package m\n\nimport (\n\t"testing"\n\t"testing/quick"\n)\n' })).toContain("testing/quick (property-based)");
+  });
+
+  it("still finds fake clocks and screenshot baselines in test code", () => {
+    const s = surveyRepo(
+      makeRepo({
+        "package.json": JSON.stringify({ name: "w", dependencies: { "react-dom": "^19" } }),
+        "src/app.tsx": "export const App = () => null;\n",
+        "test/clock.test.ts": "import { vi } from 'vitest';\nvi.useFakeTimers();\n",
+        "e2e/home.spec.ts": "await expect(page).toHaveScreenshot('home.png');\n",
+      }),
+    );
+    expect(s.verification.map((v) => v.claim)).toEqual(expect.arrayContaining(["tests control the clock (fake timers or a paused clock)", "screenshot baselines in tests"]));
+  });
+});
+
 describe("formal hotspot noise", () => {
   const formal = (files: Record<string, string>) => surveyRepo(makeRepo(files)).hotspots.formal.map((h) => h.path);
 
