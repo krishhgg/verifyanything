@@ -1,0 +1,91 @@
+import { afterAll, describe, expect, it } from "vitest";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { applyActions, makeContext, planSetup, planUninstall, SERVER_NAME } from "../src/setup/clients.js";
+import { cleanupTemp, tempDir } from "./helpers.js";
+
+afterAll(cleanupTemp);
+
+function codexHome(text: string): { path: string; ctx: ReturnType<typeof makeContext> } {
+  const h = tempDir("va-home-");
+  mkdirSync(join(h, ".codex"), { recursive: true });
+  const path = join(h, ".codex", "config.toml");
+  writeFileSync(path, text);
+  return { path, ctx: makeContext({ home: h, launcher: "local" }) };
+}
+
+function setup(ctx: ReturnType<typeof makeContext>) {
+  return applyActions(ctx, planSetup(ctx, { clients: ["codex"], skill: false }));
+}
+
+function uninstall(ctx: ReturnType<typeof makeContext>) {
+  return applyActions(ctx, planUninstall(ctx, ["codex"]));
+}
+
+describe("Codex config.toml", () => {
+  it.each([
+    ["an inline mcp_servers table", 'mcp_servers = { other = { command = "o" } }\n'],
+    ["an inline verifyanything entry", `[mcp_servers]\n${SERVER_NAME} = { command = "mine" }\n`],
+    ["dotted keys", `mcp_servers.${SERVER_NAME}.command = "mine"\n`],
+  ])("leaves the file alone when it holds %s, instead of adding a second definition", (_, text) => {
+    const { path, ctx } = codexHome(text);
+    const plan = planSetup(ctx, { clients: ["codex"], skill: false });
+    expect(plan[0]!.blocked).toMatch(/by hand/);
+    applyActions(ctx, plan);
+    expect(readFileSync(path, "utf8")).toBe(text);
+  });
+
+  it("finds a table header with a trailing comment and never adds a second one", () => {
+    const { path, ctx } = codexHome(`[mcp_servers.${SERVER_NAME}] # my own\ncommand = "mine"\n`);
+    setup(ctx);
+    expect(readFileSync(path, "utf8").match(/^\s*\[mcp_servers\.verifyanything\]/gm)).toHaveLength(1);
+  });
+
+  it("keeps blank lines inside the person's multi-line strings", () => {
+    const text = 'developer_instructions = """\nfirst\n\n\nsecond\n"""\n\n[mcp_servers.aws]\ncommand = "aws"\n';
+    const { path, ctx } = codexHome(text);
+    setup(ctx);
+    expect(readFileSync(path, "utf8")).toContain('"""\nfirst\n\n\nsecond\n"""');
+    uninstall(ctx);
+    expect(readFileSync(path, "utf8")).toBe(text);
+  });
+
+  it("keeps the comment above the table that follows setup's", () => {
+    const { path, ctx } = codexHome('model = "m"\n');
+    setup(ctx);
+    writeFileSync(path, readFileSync(path, "utf8") + '\n# work servers\n[mcp_servers.work]\ncommand = "w"\n');
+    uninstall(ctx);
+    expect(readFileSync(path, "utf8")).toBe('model = "m"\n\n# work servers\n[mcp_servers.work]\ncommand = "w"\n');
+  });
+
+  it.each([
+    ["LF", 'model = "m"\n\n[mcp_servers.aws]\ncommand = "aws"\n'],
+    ["CRLF", 'model = "m"\r\n\r\n[mcp_servers.aws]\r\ncommand = "aws"\r\n'],
+    ["trailing blank lines", 'model = "m"\n\n\n'],
+    ["an empty file", ""],
+  ])("setup then uninstall gives back the same bytes (%s)", (_, text) => {
+    const { path, ctx } = codexHome(text);
+    expect(setup(ctx).every((r) => r.ok)).toBe(true);
+    const during = readFileSync(path, "utf8");
+    if (text.includes("\r\n")) expect(during.replace(/\r\n/g, "")).not.toContain("\n");
+    expect(uninstall(ctx).every((r) => r.ok)).toBe(true);
+    expect(readFileSync(path, "utf8")).toBe(text);
+  });
+
+  it("only adds a final newline to a file that had none", () => {
+    const text = '[mcp_servers.aws]\ncommand = "aws"';
+    const { path, ctx } = codexHome(text);
+    setup(ctx);
+    uninstall(ctx);
+    expect(readFileSync(path, "utf8")).toBe(text + "\n");
+  });
+});
+
+describe("Codex config.toml strings", () => {
+  it("is not fooled by triple quotes inside an ordinary string", () => {
+    const text = `note = "it'''s"\n\n[mcp_servers.${SERVER_NAME}]\ncommand = "mine"\n`;
+    const { path, ctx } = codexHome(text);
+    setup(ctx);
+    expect(readFileSync(path, "utf8").match(/^\[mcp_servers\.verifyanything\]/gm)).toHaveLength(1);
+  });
+});
