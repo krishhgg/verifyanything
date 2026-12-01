@@ -59,19 +59,11 @@ export function listGitFiles(cwd: string): string[] | undefined {
 export function dirtyFiles(cwd: string): string[] {
   const out = git(cwd, ["status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames"]);
   if (!out) return [];
-  const entries = out.split("\0").filter(Boolean);
-  const files: string[] = [];
-  for (let i = 0; i < entries.length; i++) {
-    const entry = entries[i]!;
-    const status = entry.slice(0, 2);
-    files.push(entry.slice(3));
-    // Renames and copies carry the original path in the next field. --no-renames should prevent them; keep both if not.
-    if (status.includes("R") || status.includes("C")) {
-      i += 1;
-      if (entries[i] !== undefined) files.push(entries[i]!);
-    }
-  }
-  return files;
+  // With --no-renames there are no rename or copy entries, so each entry is "XY path".
+  return out
+    .split("\0")
+    .filter(Boolean)
+    .map((entry) => entry.slice(3));
 }
 
 /**
@@ -93,9 +85,9 @@ export function changedFilesBetween(cwd: string, from: string, to: string): stri
   return out.split("\0").filter(Boolean).sort();
 }
 
-/** Files that differ between a ref and the working tree, including untracked ones. */
+/** Files that differ between a ref and the working tree, including untracked ones. A rename counts as both paths. */
 export function filesDifferentFromRef(cwd: string, ref: string): string[] | undefined {
-  const out = git(cwd, ["diff", "--name-only", "-z", ref]);
+  const out = git(cwd, ["diff", "--name-only", "--no-renames", "-z", ref]);
   if (out === undefined) return undefined;
   const files = new Set(out.split("\0").filter(Boolean));
   const untracked = git(cwd, ["ls-files", "-z", "--others", "--exclude-standard"]);
