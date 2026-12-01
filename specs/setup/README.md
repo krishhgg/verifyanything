@@ -1,0 +1,83 @@
+# Setup and uninstall (SetupConfig)
+
+`va setup` adds one MCP server entry to an agent's config file, and `va uninstall` takes it out. People keep other servers, settings, and secrets in those files. This model checks that setup and uninstall never damage them, even when a run crashes or the person edits the file between runs.
+
+Code: `src/setup/clients.ts` (`planSetup`, `planUninstall`, `applyActions`, `editJson`, `editToml`, `atomicWrite`).
+
+Run it with `node scripts/tlc.mjs specs/setup`.
+
+## What is modeled
+
+One config file: `~/.claude.json`, `~/.codex/config.toml`, or `~/.cursor/mcp.json`. The three files differ in syntax, not in protocol, so the model treats a config as a map from server names to entries. The name `verifyanything` is ours. One other name stands for every other entry in the file.
+
+An entry is one of:
+
+- a launcher (`npx` or `local`): setup wrote it. The person never writes one, so a launcher value in the file always came from setup.
+- a person value (`p1`, `p2`): the person, or another tool, wrote it.
+- `Hidden`: the person wrote `verifyanything` in a form a line scanner can miss, such as a Codex inline table or a table header with a trailing comment.
+- absent.
+
+The file can be missing, readable, broken by the person (`malformed`), half written (`partial`), or hold two definitions of our server (`duplicate`).
+
+Actions:
+
+| Action | Code |
+| --- | --- |
+| `Plan(kind, force, launcher)` | `planSetup` or `planUninstall` reads the file and shows the plan. |
+| `ApplyRead` | `applyActions` reads the file, classifies the `verifyanything` entry, and decides whether to change it. |
+| `BackupStart`, `BackupFinish` | the first `.va.backup` copy, through a temp file and a rename |
+| `WriteStart`, `WriteFinish` | `atomicWrite`: write `<config>.va.tmp`, then rename it over the config |
+| `CliRemove`, `CliAdd` | `claude mcp remove` and `claude mcp add`, used for Claude Code on a real home |
+| `Readback` | the check that the file shows the server after writing |
+| `Crash` | the process dies, or the person cancels at the prompt, at any step |
+| `PersonSet`, `PersonDelete`, `PersonBreaks`, `PersonFixes`, `PersonDeletesFile` | the person edits the file, makes a typo, fixes it, or deletes the file |
+
+The person can edit while no run is active and while a run waits at the approval prompt. With `ConcurrentEdits = TRUE` they can also edit in the middle of apply.
+
+## Properties
+
+| Property | Kind | Meaning |
+| --- | --- | --- |
+| `NoClobber` | action | No setup or uninstall step changes another server's entry or a file the person broke. It changes a person's `verifyanything` entry only for `setup --force`. |
+| `SetupTwiceIsOnce` | action | A setup run that follows a setup run with the same arguments leaves the file and the backup exactly as the first run left them. Crashed runs with the same arguments may happen in between. |
+| `UninstallRestores` | action | When uninstall finishes, every entry other than setup's is exactly what uninstall read, and setup's entry is gone. |
+| `BackupIsOriginal` | invariant | `.va.backup` is never a partial copy, and never holds an entry setup wrote. |
+| `ConfigStaysValid` | invariant | Outside a write in progress, the config is never half written and never holds two definitions of our server. |
+
+## Configs
+
+`SetupConfig.cfg` and `SetupConfig.cli.cfg` describe setup with every fix below in place. TLC must find no error in either.
+
+Each other config switches one behavior back on, and its first line names the property TLC must report as broken.
+
+| Config | Expect | What it switches on | Status |
+| --- | --- | --- | --- |
+| `header-ownership` | `NoClobber` | Any `[mcp_servers.verifyanything]` table counts as setup's own. `readRegistration` searched the whole table text, header included, for "verifyanything". Setup replaced a server the person wrote without `--force`. | Bug on main, fixed in #9 |
+| `header-ownership-uninstall` | `UninstallRestores` | The same bug, seen from uninstall: it deleted the person's table. | Bug on main, fixed in #9 |
+| `trust-plan` | `NoClobber` | Apply acts on what the plan saw. An entry added while the person reads the plan gets overwritten. | Bug on main, fixed in #12 |
+| `trust-plan-cli` | `NoClobber` | The same bug on the `claude mcp` path: the planned `remove` deletes the new entry. | Bug on main, fixed in #12 |
+| `miss-hidden` | `ConfigStaysValid` | The scanner misses an inline table or a commented header, and setup appends a second definition. Codex then refuses to load the file. | Bug on main, fixed in #21 |
+| `backup-any-file` | `BackupIsOriginal` | The first backup is taken from whatever the file holds. When setup created the file, uninstall or a launcher change backed up setup's own entry. | Bug on main, fixed in #13 |
+| `direct-backup-copy` | `BackupIsOriginal` | The backup is copied in place. A crash mid-copy leaves a partial backup, and since a backup is only taken when none exists, no later run replaces it. | Bug on main, fixed in #13 |
+| `miss-own-block` | `SetupTwiceIsOnce` | The scanner misses setup's own table, so each run appends another. | Seeded, to prove the property can fail |
+| `direct-write` | `ConfigStaysValid` | The config is written in place instead of through a temp file and a rename. | Seeded, to prove the property can fail |
+| `concurrent-edits` | `NoClobber` | Edits may land while apply runs. An edit made between apply's read and its rename is lost. | Known limit, see below |
+
+## Bounds
+
+Three to four runs (setup, `setup --force`, or uninstall, with either launcher), two to three person edits, one other server name, and crashes at every step. The main config explores about 220,000 distinct states in under ten seconds.
+
+## What this proves, and what it does not
+
+TLC proves the model, not the TypeScript. The tests tie the model to the code: each real bug above has a test in `test/` that failed before its fix.
+
+Not modeled:
+
+- File syntax. The model sees entries, not bytes. JSON is rewritten with two-space indents, so the person's formatting is not kept, though every value is. `test/setup-properties.test.ts` (#52) checks the text level on generated files: other tables, comments, and line endings, read back with real parsers. #21 fixes the text bugs below this model: collapsed blank lines inside multi-line strings, deleted comments, and CRLF handling.
+- File system details. #17 fixes two: the rename replaced a symlinked config with a plain file, and a `0600` config came back readable by others.
+- Edits by another program in the middle of apply. Setup rereads the file just before it writes, but an edit that lands between that read and the rename is lost, as `concurrent-edits` shows. The window is a few milliseconds. Closing it would take a lock that the agents themselves honor.
+- What `claude mcp add` does inside Claude Code. The model assumes it writes `~/.claude.json` whole. Setup takes no backup on that path.
+- Power loss. A crash here is the process dying. Setup does not `fsync`, so after power loss the file system may not keep the rename.
+- Several clients in one run. Each client's file is independent, so one file covers them.
+- The skill directory that setup copies.
+- An entry the person writes by hand that names this package, such as the `npx -y verifyanything@latest mcp` entry in the README. Setup treats it as its own, on purpose, and uninstall removes it.
