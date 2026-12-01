@@ -1375,6 +1375,41 @@ describe("which files the survey reads", () => {
   });
 });
 
+describe("survey time on crafted files", () => {
+  // Files are capped at 512 KB, so a survey of a small repo must stay fast whatever the files hold.
+  const timed = (files: Record<string, string>): { ms: number; survey: Survey } => {
+    const repo = makeRepo(files);
+    const t0 = performance.now();
+    const survey = surveyRepo(repo);
+    return { ms: performance.now() - t0, survey };
+  };
+
+  it("reads a justfile in linear time, and a recipe's name and colon on one line", () => {
+    const { ms } = timed({ justfile: "build:\n    echo hi\n" + "a b\n".repeat(20_000) });
+    expect(ms).toBeLessThan(2000);
+    const many = timed({ justfile: Array.from({ length: 8000 }, (_, i) => `r${i}:\n    echo ${i}\n`).join("") });
+    expect(many.ms).toBeLessThan(2000);
+    const names = timed({ justfile: "build:\n    echo hi\nfoo bar\nbaz: build\n    echo baz\n" }).survey.commands.map((c) => c.name);
+    expect(names).toEqual(expect.arrayContaining(["just:build", "just:baz"]));
+    expect(names).not.toContain("just:foo");
+  });
+
+  it("reads a test file with a long line of slashes that never close in linear time", () => {
+    const { ms, survey } = timed({ "test/a.test.js": "vi.useFakeTimers();\nconst x = " + "(/[".repeat(40_000) + "\n" });
+    expect(ms).toBeLessThan(2000);
+    expect(survey.verification.map((v) => v.claim).join(" ")).toMatch(/tests control the clock/);
+    // Every slash here sits in a character class that closes only at the line's end.
+    const nested = timed({ "test/b.test.js": "const y = (" + "/[".repeat(40_000) + "]\nvi.useFakeTimers();\n" });
+    expect(nested.ms).toBeLessThan(2000);
+    expect(nested.survey.verification.map((v) => v.claim).join(" ")).toMatch(/tests control the clock/);
+  });
+
+  it("reads a regex literal of any length, so a backtick inside it does not open a template string", () => {
+    const { survey } = timed({ "test/a.test.js": "const re = /" + "a".repeat(501) + "`/;\nvi.useFakeTimers();\nexpect(page).toHaveScreenshot();\n" });
+    expect(survey.verification.map((v) => v.claim).join(" ")).toMatch(/tests control the clock/);
+  });
+});
+
 describe("large repos", () => {
   it("lists every file in a git repository with more than 60,000 files", () => {
     const repo = makeRepo({ "package.json": JSON.stringify({ name: "big" }), "src/index.ts": "export const x = 1;\n" });

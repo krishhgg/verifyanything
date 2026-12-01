@@ -170,6 +170,23 @@ function lineOf(text: string, index: number): number {
   return line;
 }
 
+/** lineOf for many matches in one text: the line starts are found once, then each lookup is a binary search. */
+function lineFinder(text: string): (index: number) => number {
+  const starts = [0];
+  for (let i = text.indexOf("\n"); i !== -1; i = text.indexOf("\n", i + 1)) starts.push(i + 1);
+  return (index) => {
+    let lo = 0;
+    let hi = starts.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (starts[mid]! <= index) lo = mid;
+      else hi = mid - 1;
+    }
+    return lo + 1;
+  };
+}
+
+
 function findLine(text: string, pattern: RegExp): number | undefined {
   const m = pattern.exec(text);
   return m ? lineOf(text, m.index) : undefined;
@@ -357,6 +374,8 @@ function codeOnly(text: string, ext: string): { code: string; startsInCode: bool
   let multiline = false;
   let escapes = true;
   let comment: "line" | "block" | undefined;
+  // For a JavaScript regex scan: positions known to reach the line's end unclosed, outside [0] and inside [1] a class.
+  let deadEnd: [Uint8Array, Uint8Array] | undefined;
   for (let i = 0; i < text.length; ) {
     const c = text[i]!;
     if (c === "\n") {
@@ -386,19 +405,32 @@ function codeOnly(text: string, ext: string): { code: string; startsInCode: bool
       comment = "line";
       out[i++] = " ";
     } else if (c === "/" && JS_EXTS.includes(ext) && regexMayStart(out, i)) {
-      // A regex literal: a quote or backtick inside it does not open a string.
+      // A regex literal: a quote or backtick inside it does not open a string. Each step depends only on the position
+      // and whether the scan is inside a character class, so a state once seen to reach the line's end unclosed is
+      // remembered, and a later scan that reaches it stops. A line of slashes that never close then costs linear time.
+      deadEnd ??= [new Uint8Array(text.length + 1), new Uint8Array(text.length + 1)];
       let j = i + 1;
-      let inClass = false;
+      let inClass = 0;
+      let closed = false;
+      const seen: number[] = [];
       for (; j < text.length && text[j] !== "\n"; j++) {
+        if (deadEnd[inClass]![j]) break;
+        seen.push(inClass ? -j - 1 : j);
         if (text[j] === "\\") j++;
-        else if (text[j] === "[") inClass = true;
-        else if (text[j] === "]") inClass = false;
-        else if (text[j] === "/" && !inClass) break;
+        else if (text[j] === "[") inClass = 1;
+        else if (text[j] === "]") inClass = 0;
+        else if (text[j] === "/" && !inClass) {
+          closed = true;
+          break;
+        }
       }
-      if (text[j] === "/") {
+      if (closed) {
         for (let k = i + 1; k < j; k++) out[k] = " ";
         i = j + 1;
-      } else i++;
+      } else {
+        for (const p of seen) deadEnd[p < 0 ? 1 : 0]![p < 0 ? -p - 1 : p] = 1;
+        i++;
+      }
     } else {
       const raw = ext === ".rs" && c === "r" && !/\w/.test(text[i - 1] ?? "") ? /^r(#*)"/.exec(text.slice(i, i + 12)) : null;
       const q = raw ? undefined : opens.find((o) => text.startsWith(o, i));
@@ -913,17 +945,22 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
   const makefile = ["Makefile", "makefile", "GNUmakefile"].find((f) => fileSet.has(f));
   if (makefile) {
     const text = readText(root, makefile) ?? "";
-    for (const m of text.matchAll(/^([A-Za-z0-9][A-Za-z0-9_.-]*)\s*:(?!=)/gm)) {
+    const lineAt = lineFinder(text);
+    // A target and its colon share a line.
+    for (const m of text.matchAll(/^([A-Za-z0-9][A-Za-z0-9_.-]*)[ \t]*:(?!=)/gm)) {
       const name = m[1]!;
       if (commands.some((c) => c.name === `make:${name}`)) continue;
-      commands.push({ name: `make:${name}`, command: `make ${name}`, purpose: classifyScript(name, ""), source: `${makefile}:${lineOf(text, m.index ?? 0)}` });
+      commands.push({ name: `make:${name}`, command: `make ${name}`, purpose: classifyScript(name, ""), source: `${makefile}:${lineAt(m.index ?? 0)}` });
     }
   }
   const justfile = ["justfile", "Justfile", ".justfile"].find((f) => fileSet.has(f));
   if (justfile) {
     const text = readText(root, justfile) ?? "";
-    for (const m of text.matchAll(/^([A-Za-z0-9][A-Za-z0-9_-]*)(\s+[^:=]*)?:(?!=)/gm)) {
-      commands.push({ name: `just:${m[1]}`, command: `just ${m[1]}`, purpose: classifyScript(m[1]!, ""), source: `${justfile}:${lineOf(text, m.index ?? 0)}` });
+    const lineAt = lineFinder(text);
+    // A recipe's name, parameters, and colon share a line. A pattern that crossed lines took `foo bar` on one line
+    // and a colon lines later for a recipe, and backtracked over the rest of the file from every line.
+    for (const m of text.matchAll(/^([A-Za-z0-9][A-Za-z0-9_-]*)([ \t]+[^:=\n]*)?:(?!=)/gm)) {
+      commands.push({ name: `just:${m[1]}`, command: `just ${m[1]}`, purpose: classifyScript(m[1]!, ""), source: `${justfile}:${lineAt(m.index ?? 0)}` });
     }
   }
   if (fileSet.has("Cargo.toml")) {
@@ -972,10 +1009,11 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
       if (line) visualBaseline = { path: f, line };
     }
     let goImports: Set<number> | undefined;
+    let lineAt: ((index: number) => number) | undefined;
     for (const t of TEST_IMPORTS) {
       if (!t.exts.includes(ext)) continue;
       for (const m of text.matchAll(t.pattern)) {
-        const line = lineOf(text, m.index);
+        const line = (lineAt ??= lineFinder(text))(m.index);
         if (!code().startsInCode[line - 1]) continue;
         if (ext === ".go" && !(goImports ??= goImportLines(text)).has(line)) continue;
         addFact(testFrameworks, { kind: "observed", claim: t.label, evidence: [{ path: f, line }] });
