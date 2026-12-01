@@ -393,6 +393,22 @@
         "at": "2026-12-01T11:15:47.156Z",
         "break": "a restore writes the original over a file that no longer holds the break"
       }
+    },
+    {
+      "id": "formal-can-fail-proof",
+      "lane": "formal",
+      "command": "node specs/can-fail/prove.mjs",
+      "covers": [
+        "specs/can-fail/CanFailCore*.tla",
+        "specs/can-fail/prove.mjs"
+      ],
+      "proves": "TLAPS proves that the core of can-fail keeps every file at the person's version or recoverable from a journal, for any number of files, runs, and versions",
+      "failFirst": {
+        "commit": "8ec6da7a8e8455cab36d90a9170e9225d82e728e",
+        "at": "2026-12-01T12:29:47.353Z",
+        "break": "the core restore writes the backup over whatever the file holds"
+      },
+      "timeoutSeconds": 1800
     }
   ]
 }
