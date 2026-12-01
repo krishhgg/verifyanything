@@ -1,0 +1,179 @@
+# Verify Anything
+
+Point your coding agent at any repo. It sets up the checks that prove a change works, runs them, and brings back proof for the PR.
+
+```bash
+npx verifyanything setup
+```
+
+Tests passing is not proof when the agent wrote the tests too. Verify Anything gives your agent the method and the tools to do better:
+
+- a project-local **verify skill** that launches your real app and drives it the way a user does, with screenshots, video, or terminal transcripts as evidence;
+- **deterministic replay**, so "it glitched once" becomes "frame 160, seed 2, here is the state";
+- **property-based tests** and **reference vectors** for logic whose right answer lives outside the code;
+- **formal checks** (TLA+, Kani, Lean) for the orderings nobody clicks through: retries, crashes, locks, money, privileged system calls;
+- **fail-first proof** for every check, because a check you have never seen fail proves nothing;
+- a **PR evidence report** with check results, fail-first proofs, screenshots, and an honest list of what was not verified.
+
+It works on web apps, browser games, APIs, CLIs, desktop apps (Electron, Tauri, native macOS), mobile apps, and libraries, in any language.
+
+## Quick start
+
+### Connect your agent
+
+With Node.js 20.12 or newer installed, run:
+
+```bash
+npx verifyanything setup
+```
+
+Choose your agents (Claude Code, Codex, Cursor), review the exact changes, and approve. Setup adds the `verifyanything` MCP server to each agent and installs the `verify-anything` skill, the method your agent follows. It backs up every config file it edits and changes nothing until you approve. Then restart your agent.
+
+Open a repo and ask:
+
+```text
+Set up verification for this repo and show me the proof.
+```
+
+Later, on any change:
+
+```text
+Verify this change and put the evidence in the PR.
+```
+
+And after a batch of merges:
+
+```text
+Check whether our verification still matches the code.
+```
+
+### Use it from the terminal
+
+Every tool the agent uses is also a command. Install the CLI globally to get `va`:
+
+```bash
+npm install --global verifyanything
+va survey            # what a user touches, how it runs, existing tests, risky code
+va plan --write      # verification lanes with tools and steps, saved to .verify/PLAN.md
+va doctor            # which tools each lane needs, and how to install the rest
+```
+
+Register a check and prove it can fail:
+
+```bash
+va checks add unit --lane unit --covers 'src/**' --sync -- npm test
+va can-fail --check unit --edit src/leap.ts --find "year % 100 === 0" --replace "false" \
+  --describe "the century rule is removed"
+```
+
+```text
+can fail unit
+  The check passes on the current code and fails when the century rule is removed. It can catch this break.
+```
+
+For a bug fix, show the new test fails on the base branch:
+
+```bash
+va can-fail --check unit --against main
+```
+
+Check that a replay is deterministic in two runtimes:
+
+```bash
+va same --match "hash (\w+)" -- npm run replay:node --also "npm run replay:chromium"
+```
+
+Run only the checks a change touches, then write the PR body:
+
+```bash
+va affected --run
+va attach shots/checkout.png --label "Checkout with a coupon" --feature checkout-coupon
+va report --not-verified "Safari was not tested"
+```
+
+`va --help` lists everything. Every command takes `--json`.
+
+## How it works
+
+1. **Survey.** Reads the repo and reports what a user touches, how it launches, which tests and verification already exist, the agent rule files, CI commands, and three kinds of hotspots: code with concurrency, retries, state machines, money, or privileges (formal candidates); code that reads random numbers or the clock (determinism candidates); and pure logic like parsers and math (property-test candidates). Every claim names the file behind it, and guesses are marked as guesses.
+2. **Plan.** Turns the survey into lanes, each with a verdict (present, recommended, optional, skip), the reason, the files, the tool choice, the steps, and the bar for done. It also drafts the Verification section for `AGENTS.md`.
+3. **Build.** Your agent follows the skill to build each lane in the repo: the rules, the verify skill and its feature map, the replay, the properties, the model. Every scripted check goes into `.verify/checks.json` with the files it covers.
+4. **Prove.** `can-fail` runs each check on the current code, plants a break, runs it again, and restores every file byte for byte. Only checks that failed on the break count.
+5. **Report.** Every run's output, screenshots, and videos land in `.verify/runs/` (gitignored). `report` turns them into PR-ready Markdown. `publish` can push the evidence to a separate branch so images render in the PR, after you approve.
+6. **Maintain.** Each check records the commit where it last matched the code. `drift` lists checks whose covered code changed since then, so a stale pass does not pass for proof.
+
+The repo, not the agent thread, carries what the next agent needs: `AGENTS.md`, `.agents/skills/verify-<app>/`, and `.verify/checks.json`. Open a fresh agent for each task and it still verifies the same way.
+
+## Lanes
+
+| If your code is | The plan reaches for | Because |
+| --- | --- | --- |
+| UI and app flows | A verify skill that drives the real app (Playwright, TesterArmy e2e, a PTY, XCUITest) | It uses the app like a user and saves evidence |
+| A game or simulation | Seeded RNG, tick clock, per-frame state hash, a test harness page, named scenarios | Replays turn glitches into reproducible bug reports |
+| Concurrency, retries, state machines, money logic | TLA+ model checking (Kani for Rust, CrossHair for Python) | The bugs live in orderings nobody clicks through |
+| Parsers, math, dates, conversions | Property-based tests (fast-check, Hypothesis, proptest, rapid) | Thousands of generated inputs against one rule |
+| Logic with an outside right answer | Reference docs with sources, and test vectors | The agent writes the code, not the expected values |
+| Simple CRUD | Skip formal | Types, a few tests, and e2e are enough |
+| Releases and system-changing apps | A clean VM, real-world checks, a written validation record, attestations | Some failures only show up on real machines |
+| Coverage % | A hint, never a gate | It counts lines that ran, not behavior checked |
+
+## What it changes
+
+In your agent's config, after you approve: one MCP server entry named `verifyanything`, and one skill directory named `verify-anything`. `va uninstall` removes both and leaves everything else.
+
+In a repo, only what you or your agent ask for: `.verify/` (plan, check registry, and gitignored run evidence), plus whatever lanes the agent builds. Nothing is committed or pushed unless you ask. `can-fail` edits files while it runs and restores them byte for byte; if it is killed mid-run, the next run or `va restore` puts the files back.
+
+## FAQ
+
+<details>
+<summary><strong>Which agents work with it?</strong></summary>
+
+Setup configures Claude Code, Codex, and Cursor. Any agent that supports local MCP servers can use it with this entry:
+
+```json
+{ "mcpServers": { "verifyanything": { "command": "npx", "args": ["-y", "verifyanything@latest", "mcp"] } } }
+```
+
+For agents that read skills but not MCP, run `npx verifyanything setup --yes` with no `--client`. It installs only the skill, to `~/.agents/skills`, and the agent uses the `va` CLI.
+
+</details>
+
+<details>
+<summary><strong>How does it relate to pstack and TesterArmy e2e?</strong></summary>
+
+The method follows Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack) verification skills (`/create-verification-skill`, `/create-formal-verification-skill`, and their maintenance loops) and TesterArmy's [e2e](https://github.com/e2e-inc/e2e) framework. If you have those installed, the skill uses them for the lanes they cover. Verify Anything adds the parts around them: a repo survey and lane plan, a check registry with covered files, fail-first runs that restore your files, determinism comparison across runtimes, drift tracking, and the PR evidence report.
+
+</details>
+
+<details>
+<summary><strong>Do I need Java, Lean, or Playwright installed?</strong></summary>
+
+Only for the lanes you use. `va doctor` shows what each lane needs and the command to install it. The survey, plan, check registry, fail-first runs, determinism checks, drift, and reports need only Node.js and git.
+
+</details>
+
+<details>
+<summary><strong>Does anything leave my machine?</strong></summary>
+
+No. Everything runs locally. `publish` pushes evidence to your own git remote, only when you confirm, and only the report and the artifacts you recorded; command logs stay local because they can contain secrets. Your agent's model provider sees the tool results, under its own data policy.
+
+</details>
+
+## Development
+
+```bash
+npm install
+npm run build
+npm test
+node dist/cli.js --help
+```
+
+To try a local build in your agents: `node dist/cli.js setup` registers this checkout directly.
+
+## Credits
+
+The verification method draws on Lauren Tan's pstack (MIT) and TesterArmy's e2e (Apache-2.0). The setup experience is modeled on [REA](https://github.com/morluto/rea). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## License
+
+[MIT](LICENSE)

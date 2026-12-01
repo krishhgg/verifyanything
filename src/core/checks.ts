@@ -1,0 +1,316 @@
+import { existsSync, readFileSync, writeFileSync, readdirSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { ensureVerifyDir, VERIFY_DIR, currentRun, addEntry, newEntryId, saveOutputs, type CheckEntry } from "./evidence.js";
+import { runCommand } from "./exec.js";
+import { changedFilesBetween, changedFilesSince, commitSubjects, dirtyFiles, headCommit, isGitRepo, resolveRef } from "./git.js";
+import { matchesAny } from "./glob.js";
+import { LANES, type Lane } from "./types.js";
+
+export interface FailFirstRecord {
+  commit?: string;
+  at: string;
+  break: string;
+}
+
+export interface CheckDef {
+  id: string;
+  lane: Lane;
+  command: string;
+  description?: string;
+  /** Globs for the files this check is about. Empty means it always runs. */
+  covers: string[];
+  /** One sentence: what a pass shows. */
+  proves?: string;
+  /** Project-local skill that explains the check, if any. */
+  skill?: string;
+  timeoutSeconds?: number;
+  /** Last commit at which someone confirmed the check still describes the covered code. */
+  syncCommit?: string;
+  failFirst?: FailFirstRecord;
+}
+
+export interface Registry {
+  version: 1;
+  checks: CheckDef[];
+}
+
+const REGISTRY = "checks.json";
+const ID_RE = /^[a-z0-9][a-z0-9._-]{0,63}$/;
+
+function registryPath(repo: string): string {
+  return join(repo, VERIFY_DIR, REGISTRY);
+}
+
+export function loadRegistry(repoInput: string): Registry {
+  const file = registryPath(resolve(repoInput));
+  if (!existsSync(file)) return { version: 1, checks: [] };
+  const parsed = JSON.parse(readFileSync(file, "utf8")) as Partial<Registry>;
+  if (!Array.isArray(parsed.checks)) throw new Error(`${file} has no checks array`);
+  return { version: 1, checks: parsed.checks };
+}
+
+export function saveRegistry(repoInput: string, reg: Registry): void {
+  const repo = resolve(repoInput);
+  ensureVerifyDir(repo);
+  writeFileSync(registryPath(repo), JSON.stringify(reg, null, 2) + "\n");
+}
+
+export interface CheckInput {
+  id: string;
+  lane: Lane;
+  command: string;
+  description?: string;
+  covers?: string[];
+  proves?: string;
+  skill?: string;
+  timeoutSeconds?: number;
+  /** A commit, a ref such as HEAD, or undefined to leave unchanged. */
+  syncCommit?: string;
+}
+
+export function upsertCheck(repoInput: string, input: CheckInput): { check: CheckDef; created: boolean } {
+  const repo = resolve(repoInput);
+  if (!ID_RE.test(input.id)) throw new Error(`Check id "${input.id}" must be lowercase letters, digits, dots, dashes, or underscores.`);
+  if (!LANES.includes(input.lane)) throw new Error(`Unknown lane "${input.lane}". Use one of: ${LANES.join(", ")}.`);
+  if (!input.command.trim()) throw new Error("A check needs a command.");
+  const reg = loadRegistry(repo);
+  const idx = reg.checks.findIndex((c) => c.id === input.id);
+  const prev = idx >= 0 ? reg.checks[idx] : undefined;
+  let syncCommit = prev?.syncCommit;
+  if (input.syncCommit) {
+    const resolved = isGitRepo(repo) ? resolveRef(repo, input.syncCommit) : undefined;
+    if (!resolved) throw new Error(`Could not resolve sync commit "${input.syncCommit}".`);
+    syncCommit = resolved;
+  }
+  const commandChanged = prev && prev.command !== input.command;
+  const check: CheckDef = {
+    id: input.id,
+    lane: input.lane,
+    command: input.command,
+    description: input.description ?? prev?.description,
+    covers: input.covers ?? prev?.covers ?? [],
+    proves: input.proves ?? prev?.proves,
+    skill: input.skill ?? prev?.skill,
+    timeoutSeconds: input.timeoutSeconds ?? prev?.timeoutSeconds,
+    syncCommit,
+    // A new command has not been seen failing yet.
+    failFirst: commandChanged ? undefined : prev?.failFirst,
+  };
+  for (const k of Object.keys(check) as (keyof CheckDef)[]) if (check[k] === undefined) delete check[k];
+  if (idx >= 0) reg.checks[idx] = check;
+  else reg.checks.push(check);
+  saveRegistry(repo, reg);
+  return { check, created: idx < 0 };
+}
+
+export function removeCheck(repoInput: string, id: string): boolean {
+  const reg = loadRegistry(repoInput);
+  const before = reg.checks.length;
+  reg.checks = reg.checks.filter((c) => c.id !== id);
+  if (reg.checks.length === before) return false;
+  saveRegistry(repoInput, reg);
+  return true;
+}
+
+export function getCheck(repoInput: string, id: string): CheckDef {
+  const check = loadRegistry(repoInput).checks.find((c) => c.id === id);
+  if (!check) throw new Error(`No check "${id}" in ${VERIFY_DIR}/${REGISTRY}. List checks with \`va checks\`.`);
+  return check;
+}
+
+export function recordFailFirst(repoInput: string, id: string, record: FailFirstRecord): void {
+  const reg = loadRegistry(repoInput);
+  const check = reg.checks.find((c) => c.id === id);
+  if (!check) return;
+  check.failFirst = record;
+  saveRegistry(repoInput, reg);
+}
+
+export async function runAndRecord(
+  repoInput: string,
+  opts: { command?: string; checkId?: string; name?: string; timeoutSeconds?: number; env?: NodeJS.ProcessEnv },
+): Promise<CheckEntry> {
+  const repo = resolve(repoInput);
+  let command = opts.command;
+  let lane: string | undefined;
+  let timeoutSeconds = opts.timeoutSeconds;
+  if (opts.checkId) {
+    const check = getCheck(repo, opts.checkId);
+    command = check.command;
+    lane = check.lane;
+    timeoutSeconds ??= check.timeoutSeconds;
+  }
+  if (!command) throw new Error("Pass a command or a registered check id.");
+  const run = currentRun(repo);
+  const result = await runCommand(command, { cwd: repo, timeoutMs: (timeoutSeconds ?? 600) * 1000, env: opts.env });
+  const name = opts.name ?? opts.checkId ?? command;
+  const entry: CheckEntry = {
+    type: "check",
+    id: newEntryId(),
+    at: new Date().toISOString(),
+    name,
+    checkId: opts.checkId,
+    lane,
+    command,
+    result: saveOutputs(run, name, result),
+  };
+  addEntry(run, entry);
+  return entry;
+}
+
+export function defaultBase(repo: string): string | undefined {
+  for (const ref of ["origin/HEAD", "origin/main", "origin/master", "main", "master"]) {
+    const sha = resolveRef(repo, ref);
+    if (sha) return ref;
+  }
+  return undefined;
+}
+
+export interface AffectedResult {
+  base?: string;
+  changed: string[];
+  affected: { check: CheckDef; because: string[] }[];
+  unaffected: CheckDef[];
+}
+
+export function affectedChecks(repoInput: string, base?: string): AffectedResult {
+  const repo = resolve(repoInput);
+  const reg = loadRegistry(repo);
+  if (!isGitRepo(repo)) {
+    return { changed: [], affected: reg.checks.map((check) => ({ check, because: ["not a git repo, so every check runs"] })), unaffected: [] };
+  }
+  const ref = base ?? defaultBase(repo);
+  let changed: string[];
+  if (ref) {
+    if (!resolveRef(repo, ref)) throw new Error(`Could not resolve base "${ref}".`);
+    changed = changedFilesSince(repo, ref) ?? [];
+  } else {
+    changed = dirtyFiles(repo);
+  }
+  changed = changed.filter((f) => !f.startsWith(`${VERIFY_DIR}/runs/`));
+  const affected: AffectedResult["affected"] = [];
+  const unaffected: CheckDef[] = [];
+  for (const check of reg.checks) {
+    if (check.covers.length === 0) {
+      affected.push({ check, because: ["covers every file"] });
+      continue;
+    }
+    const hits = changed.filter((f) => matchesAny(f, check.covers));
+    if (hits.length) affected.push({ check, because: hits.slice(0, 10) });
+    else unaffected.push(check);
+  }
+  return { base: ref, changed, affected, unaffected };
+}
+
+export interface DriftItem {
+  id: string;
+  lane: Lane;
+  status: "in-sync" | "needs-review" | "uncommitted" | "unknown";
+  reason: string;
+  syncCommit?: string;
+  changedFiles: string[];
+  commits: { sha: string; subject: string }[];
+  failFirst: "seen" | "never";
+}
+
+export interface FeatureMapIssue {
+  skill: string;
+  issue: string;
+}
+
+export interface DriftReport {
+  head?: string;
+  checks: DriftItem[];
+  featureMaps: FeatureMapIssue[];
+}
+
+export function verificationDrift(repoInput: string): DriftReport {
+  const repo = resolve(repoInput);
+  const reg = loadRegistry(repo);
+  const git = isGitRepo(repo);
+  const head = git ? headCommit(repo) : undefined;
+  const dirty = git ? dirtyFiles(repo) : [];
+  const checks: DriftItem[] = reg.checks.map((check) => {
+    const failFirst = check.failFirst ? "seen" : "never";
+    const base = { id: check.id, lane: check.lane, syncCommit: check.syncCommit, failFirst } as const;
+    if (!git) return { ...base, status: "unknown", reason: "not a git repository", changedFiles: [], commits: [] };
+    if (!check.syncCommit) return { ...base, status: "unknown", reason: "no sync commit recorded; confirm the check describes the code, then set one with `va checks sync`", changedFiles: [], commits: [] };
+    if (!resolveRef(repo, check.syncCommit)) return { ...base, status: "unknown", reason: `sync commit ${check.syncCommit.slice(0, 12)} is not in this clone`, changedFiles: [], commits: [] };
+    if (check.covers.length === 0) return { ...base, status: "unknown", reason: "the check lists no covered files, so drift cannot be computed", changedFiles: [], commits: [] };
+    const committed = (changedFilesBetween(repo, check.syncCommit, "HEAD") ?? []).filter((f) => matchesAny(f, check.covers));
+    const uncommitted = dirty.filter((f) => matchesAny(f, check.covers));
+    const changedFiles = [...new Set([...committed, ...uncommitted])].sort();
+    if (changedFiles.length === 0) return { ...base, status: "in-sync", reason: "no covered file changed since the sync commit", changedFiles, commits: [] };
+    if (committed.length === 0) {
+      return {
+        ...base,
+        status: "uncommitted",
+        reason: `${uncommitted.length} covered file(s) have uncommitted changes. After committing, rerun the check and move its sync commit with \`va checks sync ${check.id}\`.`,
+        changedFiles: changedFiles.slice(0, 30),
+        commits: [],
+      };
+    }
+    const commits = commitSubjects(repo, check.syncCommit, "HEAD", committed).slice(0, 20);
+    return {
+      ...base,
+      status: "needs-review",
+      reason: `${committed.length} covered file(s) changed in commits since the sync commit. Decide whether each change leaves the check describing the code, then rerun and re-sync.`,
+      changedFiles: changedFiles.slice(0, 30),
+      commits,
+    };
+  });
+
+  const featureMaps: FeatureMapIssue[] = [];
+  for (const root of [".agents/skills", ".cursor/skills", ".claude/skills", ".codex/skills"]) {
+    const dir = join(repo, root);
+    if (!existsSync(dir)) continue;
+    for (const skill of readdirSync(dir, { withFileTypes: true })) {
+      if (!skill.isDirectory() || !skill.name.startsWith("verify-") || skill.name === "verify-anything") continue;
+      const skillDir = join(dir, skill.name);
+      const rel = `${root}/${skill.name}`;
+      if (!existsSync(join(skillDir, "SKILL.md"))) {
+        featureMaps.push({ skill: rel, issue: "SKILL.md is missing" });
+        continue;
+      }
+      const skillText = readFileSync(join(skillDir, "SKILL.md"), "utf8");
+      if (!/^---\s*\n[\s\S]*?\bname:\s*\S+[\s\S]*?\n---/.test(skillText)) featureMaps.push({ skill: rel, issue: "SKILL.md has no frontmatter with a name, so agents will not discover it" });
+      for (const section of ["Launch", "Doctor", "Drive", "Evidence", "Cleanup"]) {
+        if (!new RegExp(`^#+\\s+.*\\b${section}\\b`, "mi").test(skillText)) featureMaps.push({ skill: rel, issue: `SKILL.md has no ${section} section` });
+      }
+      const featuresDir = join(skillDir, "features");
+      if (!existsSync(featuresDir)) {
+        featureMaps.push({ skill: rel, issue: "no features/ map" });
+        continue;
+      }
+      const files = readdirSync(featuresDir).filter((f) => f.endsWith(".md") && f !== "README.md");
+      const readmePath = join(featuresDir, "README.md");
+      if (!existsSync(readmePath)) {
+        featureMaps.push({ skill: rel, issue: "features/README.md index is missing" });
+        continue;
+      }
+      const readme = readFileSync(readmePath, "utf8");
+      const linked = new Set([...readme.matchAll(/\]\(\.?\/?([^)#\s]+\.md)\)/g)].map((m) => m[1]!.replace(/^\.\//, "")));
+      for (const f of files) if (!linked.has(f)) featureMaps.push({ skill: rel, issue: `features/${f} is not listed in features/README.md` });
+      for (const l of linked) if (!files.includes(l) && !l.includes("/")) featureMaps.push({ skill: rel, issue: `features/README.md links ${l}, which does not exist` });
+      for (const f of files) {
+        const text = readFileSync(join(featuresDir, f), "utf8");
+        for (const h2 of ["Sub-features", "How to get to it", "Driving it with", "Gotchas"]) {
+          if (!new RegExp(`^##\\s+${h2}`, "m").test(text)) featureMaps.push({ skill: rel, issue: `features/${f} has no "${h2}" section` });
+        }
+      }
+    }
+  }
+  return { head, checks, featureMaps };
+}
+
+export function syncCheck(repoInput: string, id: string, ref = "HEAD"): CheckDef {
+  const repo = resolve(repoInput);
+  const reg = loadRegistry(repo);
+  const check = reg.checks.find((c) => c.id === id);
+  if (!check) throw new Error(`No check "${id}".`);
+  const sha = resolveRef(repo, ref);
+  if (!sha) throw new Error(`Could not resolve "${ref}".`);
+  check.syncCommit = sha;
+  saveRegistry(repo, reg);
+  return check;
+}

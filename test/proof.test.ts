@@ -1,0 +1,217 @@
+import { afterAll, describe, expect, it } from "vitest";
+import { existsSync, readFileSync, writeFileSync, mkdirSync, copyFileSync } from "node:fs";
+import { join } from "node:path";
+import { createHash } from "node:crypto";
+import { checkCanFail, recoverInterruptedBreak } from "../src/core/canFail.js";
+import { checkDeterminism } from "../src/core/determinism.js";
+import { affectedChecks, loadRegistry, runAndRecord, syncCheck, upsertCheck, verificationDrift } from "../src/core/checks.js";
+import { buildReport } from "../src/core/report.js";
+import { currentRun, recordArtifact, recordNote } from "../src/core/evidence.js";
+import { cleanupTemp, git, LEAP_REPO, makeRepo, writeFiles } from "./helpers.js";
+
+afterAll(cleanupTemp);
+
+const sha = (p: string): string => createHash("sha256").update(readFileSync(p)).digest("hex");
+
+describe("check_can_fail", () => {
+  it("proves a test suite catches a planted bug and restores the file byte for byte", async () => {
+    const repo = makeRepo(LEAP_REPO);
+    upsertCheck(repo, { id: "unit", lane: "unit", command: "npm test", covers: ["src/**"] });
+    const before = sha(join(repo, "src/leap.js"));
+    const res = await checkCanFail(repo, {
+      checkId: "unit",
+      description: "the century rule is removed",
+      edits: [{ file: "src/leap.js", find: "  if (year % 100 === 0) return false;\n", replace: "" }],
+    });
+    expect(res.entry.verdict).toBe("can-fail");
+    expect(res.entry.restored).toBe(true);
+    expect(sha(join(repo, "src/leap.js"))).toBe(before);
+    expect(git(repo, "status", "--porcelain", "--", "src")).toBe("");
+    const check = loadRegistry(repo).checks[0]!;
+    expect(check.failFirst?.break).toBe("the century rule is removed");
+    expect(check.failFirst?.commit).toBe(git(repo, "rev-parse", "HEAD"));
+  });
+
+  it("reports never-fails when the break is not covered by the tests", async () => {
+    const repo = makeRepo({ ...LEAP_REPO, "src/unused.js": "export const x = 1;\n" });
+    const res = await checkCanFail(repo, { command: "npm test", edits: [{ file: "src/unused.js", find: "1", replace: "2" }] });
+    expect(res.entry.verdict).toBe("never-fails");
+    expect(res.explanation).toMatch(/does not detect this break/);
+  });
+
+  it("reports baseline-fails when the check already fails", async () => {
+    const repo = makeRepo(LEAP_REPO);
+    const res = await checkCanFail(repo, { command: "exit 3", edits: [{ file: "src/leap.js", find: "400", replace: "401" }] });
+    expect(res.entry.verdict).toBe("baseline-fails");
+  });
+
+  it("applies a unified diff", async () => {
+    const repo = makeRepo(LEAP_REPO);
+    const patch = [
+      "--- a/src/leap.js",
+      "+++ b/src/leap.js",
+      "@@ -1,5 +1,4 @@",
+      " export function isLeapYear(year) {",
+      "-  if (year % 400 === 0) return true;",
+      "   if (year % 100 === 0) return false;",
+      "   return year % 4 === 0;",
+      " }",
+    ].join("\n");
+    const res = await checkCanFail(repo, { command: "npm test", patch });
+    expect(res.entry.verdict).toBe("can-fail");
+    expect(res.entry.brokenFiles).toEqual(["src/leap.js"]);
+    expect(git(repo, "status", "--porcelain", "--", "src", "test")).toBe("");
+  });
+
+  it("shows a bug-fix test fails against the base branch (againstRef)", async () => {
+    const noTests: Record<string, string> = { ...LEAP_REPO, "src/leap.js": "export function isLeapYear(year) {\n  return year % 4 === 0;\n}\n" };
+    delete noTests["test/leap.test.js"];
+    const repo = makeRepo({ ...noTests, "test/smoke.test.js": "import { test } from 'node:test';\ntest('smoke', () => {});\n" });
+    git(repo, "checkout", "-q", "-b", "fix");
+    writeFiles(repo, { "src/leap.js": LEAP_REPO["src/leap.js"]!, "test/leap.test.js": LEAP_REPO["test/leap.test.js"]! });
+    const res = await checkCanFail(repo, { command: "npm test", againstRef: "main" });
+    expect(res.entry.verdict).toBe("can-fail");
+    expect(res.entry.brokenFiles).toEqual(["src/leap.js"]);
+    // The uncommitted fix and new test are still in place.
+    expect(readFileSync(join(repo, "src/leap.js"), "utf8")).toBe(LEAP_REPO["src/leap.js"]);
+    expect(existsSync(join(repo, "test/leap.test.js"))).toBe(true);
+  });
+
+  it("refuses ambiguous edits without touching anything", async () => {
+    const repo = makeRepo(LEAP_REPO);
+    await expect(checkCanFail(repo, { command: "npm test", edits: [{ file: "src/leap.js", find: "return", replace: "throw" }] })).rejects.toThrow(/appears 3 times/);
+    await expect(checkCanFail(repo, { command: "npm test", edits: [{ file: "../outside.js", find: "a", replace: "b" }] })).rejects.toThrow(/outside the repository/);
+    expect(git(repo, "status", "--porcelain", "--", "src")).toBe("");
+  });
+
+  it("restores files left broken by a killed run", () => {
+    const repo = makeRepo(LEAP_REPO);
+    const original = readFileSync(join(repo, "src/leap.js"));
+    const backupDir = join(repo, ".verify", "runs", "x", "can-fail-dead");
+    mkdirSync(backupDir, { recursive: true });
+    copyFileSync(join(repo, "src/leap.js"), join(backupDir, "0.bak"));
+    writeFileSync(join(repo, "src/leap.js"), "broken\n");
+    writeFileSync(
+      join(repo, ".verify", "can-fail.lock"),
+      JSON.stringify({ pid: 999999, startedAt: "", backupDir, snapshots: [{ path: "src/leap.js", existed: true, sha256: createHash("sha256").update(original).digest("hex"), backup: join(backupDir, "0.bak") }] }),
+    );
+    const r = recoverInterruptedBreak(repo);
+    expect(r.recovered).toBe(true);
+    expect(readFileSync(join(repo, "src/leap.js"))).toEqual(original);
+    expect(existsSync(join(repo, ".verify", "can-fail.lock"))).toBe(false);
+  });
+});
+
+describe("check_determinism", () => {
+  it("passes a repeatable command and catches a random one", async () => {
+    const repo = makeRepo(LEAP_REPO);
+    const ok = await checkDeterminism(repo, { commands: ["node -e \"for (let i=0;i<3;i++) console.log('frame', i, 'hash', i*7)\""] });
+    expect(ok.verdict).toBe("deterministic");
+    const bad = await checkDeterminism(repo, { commands: ["node -e \"console.log('frame 0 hash', Math.random())\""], times: 2 });
+    expect(bad.verdict).toBe("nondeterministic");
+    expect(bad.divergence?.line).toBe(1);
+  });
+
+  it("compares two runtimes on matching lines only", async () => {
+    const repo = makeRepo(LEAP_REPO);
+    const e = await checkDeterminism(repo, {
+      commands: ["node -e \"console.log('took', Date.now()); console.log('hash=abc')\"", "node -e \"console.log('elapsed', process.hrtime()); console.log('hash=abc')\""],
+      match: "hash=(\\w+)",
+    });
+    expect(e.verdict).toBe("deterministic");
+    expect(e.runs).toHaveLength(2);
+    const none = await checkDeterminism(repo, { commands: ["echo nothing"], match: "hash=(\\w+)" });
+    expect(none.verdict).toBe("inconclusive");
+  });
+});
+
+describe("checks, affected, drift, report", () => {
+  it("selects affected checks, flags drift, and writes a report", async () => {
+    const repo = makeRepo(LEAP_REPO);
+    upsertCheck(repo, { id: "unit", lane: "unit", command: "npm test", covers: ["src/**", "test/**"], syncCommit: "HEAD" });
+    upsertCheck(repo, { id: "docs", lane: "unit", command: "true", covers: ["docs/**"], syncCommit: "HEAD" });
+    upsertCheck(repo, { id: "always", lane: "unit", command: "true" });
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", "register checks");
+    git(repo, "checkout", "-q", "-b", "feature");
+    writeFiles(repo, { "src/leap.js": LEAP_REPO["src/leap.js"]!.replace("year % 4 === 0", "(year & 3) === 0") });
+    git(repo, "commit", "-qam", "faster leap check");
+
+    const aff = affectedChecks(repo, "main");
+    expect(aff.changed).toEqual(["src/leap.js"]);
+    expect(aff.affected.map((a) => a.check.id).sort()).toEqual(["always", "unit"]);
+    expect(aff.unaffected.map((c) => c.id)).toEqual(["docs"]);
+
+    const drift = verificationDrift(repo);
+    const unit = drift.checks.find((c) => c.id === "unit")!;
+    expect(unit.status).toBe("needs-review");
+    expect(unit.commits[0]?.subject).toBe("faster leap check");
+    expect(unit.failFirst).toBe("never");
+    expect(drift.checks.find((c) => c.id === "docs")!.status).toBe("in-sync");
+    expect(drift.checks.find((c) => c.id === "always")!.status).toBe("unknown");
+    syncCheck(repo, "unit");
+    expect(verificationDrift(repo).checks.find((c) => c.id === "unit")!.status).toBe("in-sync");
+
+    const run = await runAndRecord(repo, { checkId: "unit" });
+    expect(run.result.passed).toBe(true);
+    await runAndRecord(repo, { command: "node -e \"process.exit(4)\"", name: "broken thing" });
+    writeFiles(repo, { "shot.png": "not really a png" });
+    recordArtifact(repo, { path: "shot.png", label: "Leap year result", feature: "leap-check", proves: "1900 shows as a common year" });
+    recordNote(repo, "finding", "2100 was wrong before this change");
+    const report = buildReport(repo, { notVerified: ["Years before 1582 (Julian calendar)"] });
+    expect(report.markdown).toContain("| unit: `npm test` | pass |");
+    expect(report.markdown).toContain("**FAIL** (exit 4)");
+    expect(report.markdown).toContain("![Leap year result](artifacts/01-leap-year-result.png)");
+    expect(report.markdown).toContain("- Years before 1582 (Julian calendar)");
+    expect(report.markdown).toContain("### Findings");
+    expect(existsSync(join(currentRun(repo).dir, "artifacts", "01-leap-year-result.png"))).toBe(true);
+    // Evidence stays out of git.
+    expect(git(repo, "status", "--porcelain", "--", ".verify/runs")).toBe("");
+  });
+
+  it("separates uncommitted changes from committed drift, and labels named runs and videos in the report", async () => {
+    const repo = makeRepo(LEAP_REPO);
+    upsertCheck(repo, { id: "unit", lane: "unit", command: "npm test", covers: ["src/**", "test/**"], syncCommit: "HEAD" });
+    writeFiles(repo, { "test/new.property.test.js": "import { test } from 'node:test';\ntest('p', () => {});\n" });
+    const d = verificationDrift(repo).checks[0]!;
+    expect(d.status).toBe("uncommitted");
+    expect(d.changedFiles).toEqual(["test/new.property.test.js"]);
+    expect(d.reason).toContain("va checks sync unit");
+
+    await runAndRecord(repo, { command: "node -e 0", name: "skill: launch and doctor" });
+    writeFiles(repo, { "run.webm": "video", "after.png": "png" });
+    recordArtifact(repo, { path: "run.webm", label: "Checkout video" });
+    recordArtifact(repo, { path: "after.png", label: "After checkout" });
+    const md = buildReport(repo).markdown;
+    expect(md).toContain("| skill: launch and doctor: `node -e 0` | pass |");
+    expect(md).toMatch(/Video: \[Checkout video\]\(artifacts\/01-checkout-video\.webm\)\n\n\*\*After checkout\*\*/);
+  });
+
+  it("drops the fail-first record when the command changes", () => {
+    const repo = makeRepo(LEAP_REPO);
+    upsertCheck(repo, { id: "unit", lane: "unit", command: "npm test" });
+    const reg = loadRegistry(repo);
+    reg.checks[0]!.failFirst = { at: "now", break: "x" };
+    writeFileSync(join(repo, ".verify", "checks.json"), JSON.stringify(reg));
+    upsertCheck(repo, { id: "unit", lane: "unit", command: "npm test", proves: "leap years" });
+    expect(loadRegistry(repo).checks[0]!.failFirst).toBeDefined();
+    upsertCheck(repo, { id: "unit", lane: "unit", command: "npm test -- --only" });
+    expect(loadRegistry(repo).checks[0]!.failFirst).toBeUndefined();
+    expect(() => upsertCheck(repo, { id: "Bad Id", lane: "unit", command: "x" })).toThrow(/lowercase/);
+  });
+
+  it("finds structural problems in verify skills", () => {
+    const repo = makeRepo({
+      ".agents/skills/verify-app/SKILL.md": "---\nname: verify-app\ndescription: x\n---\n# Launch\n# Doctor\n# Drive\n# Evidence\n",
+      ".agents/skills/verify-app/features/README.md": "- [Search](./search.md)\n- [Gone](./gone.md)\n",
+      ".agents/skills/verify-app/features/search.md": "# Search\n## Sub-features\n## How to get to it (user POV)\n## Driving it with x\n## Gotchas\n",
+      ".agents/skills/verify-app/features/orphan.md": "# Orphan\n",
+    });
+    const issues = verificationDrift(repo).featureMaps.map((f) => f.issue);
+    expect(issues).toContain("SKILL.md has no Cleanup section");
+    expect(issues).toContain("features/orphan.md is not listed in features/README.md");
+    expect(issues).toContain("features/README.md links gone.md, which does not exist");
+    expect(issues).toContain('features/orphan.md has no "Gotchas" section');
+    expect(issues.some((i) => i.startsWith("features/search.md"))).toBe(false);
+  });
+});

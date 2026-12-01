@@ -1,0 +1,52 @@
+{
+  "name": "verifyanything",
+  "version": "0.1.0",
+  "description": "Point your coding agent at any repo. It sets up the checks that prove a change works, runs them, and brings back proof.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Krish Garg",
+  "bin": {
+    "va": "dist/cli.js",
+    "verifyanything": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "skill",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run typecheck && npm test",
+    "prepack": "npm run build"
+  },
+  "keywords": [
+    "verification",
+    "e2e",
+    "formal-verification",
+    "tla+",
+    "property-based-testing",
+    "mcp",
+    "agents",
+    "claude-code",
+    "codex",
+    "cursor"
+  ],
+  "dependencies": {
+    "@clack/prompts": "^1.9.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

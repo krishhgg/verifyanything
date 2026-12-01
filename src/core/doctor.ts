@@ -1,0 +1,169 @@
+import { existsSync, readdirSync } from "node:fs";
+import { homedir } from "node:os";
+import { join, resolve } from "node:path";
+import { probe, which } from "./exec.js";
+import { clientStatus, makeContext, type ClientStatus } from "../setup/clients.js";
+
+export interface Probe {
+  id: string;
+  area: "core" | "e2e" | "determinism" | "property" | "formal" | "skills";
+  label: string;
+  ok: boolean;
+  detail: string;
+  remedy?: string;
+}
+
+export interface DoctorReport {
+  repo?: string;
+  probes: Probe[];
+  clients: ClientStatus[];
+}
+
+function playwrightBrowsersDir(): string {
+  if (process.env.PLAYWRIGHT_BROWSERS_PATH) return process.env.PLAYWRIGHT_BROWSERS_PATH;
+  if (process.platform === "darwin") return join(homedir(), "Library", "Caches", "ms-playwright");
+  if (process.platform === "win32") return join(process.env.LOCALAPPDATA ?? homedir(), "ms-playwright");
+  return join(homedir(), ".cache", "ms-playwright");
+}
+
+export function findTlaJar(): string | undefined {
+  const candidates = [
+    process.env.VA_TLA2TOOLS_JAR,
+    process.env.TLA2TOOLS_JAR,
+    join(homedir(), ".cache", "verifyanything", "tla2tools.jar"),
+    join(homedir(), "tla2tools.jar"),
+    join(homedir(), ".tlaplus", "tla2tools.jar"),
+    "/usr/local/lib/tla2tools.jar",
+    "/usr/share/java/tla2tools.jar",
+    "/opt/tla2tools.jar",
+  ].filter((x): x is string => Boolean(x));
+  return candidates.find((c) => existsSync(c));
+}
+
+function skillInstalled(name: string): string | undefined {
+  const roots = [
+    join(homedir(), ".claude", "skills"),
+    join(homedir(), ".cursor", "skills"),
+    join(homedir(), ".codex", "skills"),
+    join(homedir(), ".agents", "skills"),
+  ];
+  for (const r of roots) if (existsSync(join(r, name, "SKILL.md"))) return join(r, name);
+  // Cursor marketplace plugins live in a cache with versioned folders.
+  const pluginCache = join(homedir(), ".cursor", "plugins");
+  if (existsSync(pluginCache)) {
+    const stack = [pluginCache];
+    let budget = 400;
+    while (stack.length && budget-- > 0) {
+      const dir = stack.pop()!;
+      let entries;
+      try {
+        entries = readdirSync(dir, { withFileTypes: true });
+      } catch {
+        continue;
+      }
+      for (const e of entries) {
+        if (!e.isDirectory()) continue;
+        const abs = join(dir, e.name);
+        if (e.name === name && existsSync(join(abs, "SKILL.md"))) return abs;
+        if (!e.name.startsWith(".")) stack.push(abs);
+      }
+    }
+  }
+  return undefined;
+}
+
+export function runDoctor(repoInput?: string, opts: { home?: string } = {}): DoctorReport {
+  const repo = repoInput ? resolve(repoInput) : undefined;
+  const probes: Probe[] = [];
+  const add = (p: Probe): void => {
+    probes.push(p);
+  };
+
+  const [major = 0, minor = 0] = process.versions.node.split(".").map(Number);
+  const nodeOk = major > 20 || (major === 20 && minor >= 12);
+  add({ id: "node", area: "core", label: "Node.js 20.12+", ok: nodeOk, detail: `Node ${process.versions.node}`, remedy: nodeOk ? undefined : "Install Node.js 20.12 or newer." });
+  const git = probe("git", ["--version"]);
+  add({ id: "git", area: "core", label: "git", ok: git.ok, detail: git.ok ? git.output : "not found", remedy: git.ok ? undefined : "Install git. Fail-first runs, affected checks, and drift need it." });
+
+  // e2e
+  const localBin = (bin: string): string | undefined => {
+    if (!repo) return undefined;
+    const p = join(repo, "node_modules", ".bin", bin);
+    return existsSync(p) ? p : undefined;
+  };
+  const pw = localBin("playwright");
+  add({
+    id: "playwright",
+    area: "e2e",
+    label: "Playwright in this repo",
+    ok: Boolean(pw),
+    detail: pw ? pw : repo ? "not installed in node_modules" : "no repo given",
+    remedy: pw ? undefined : "For a web app: npm init playwright@latest (or use e2e from TesterArmy: npx e2e init).",
+  });
+  const browsersDir = playwrightBrowsersDir();
+  const browsers = existsSync(browsersDir) ? readdirSync(browsersDir).filter((d) => /^(chromium|firefox|webkit)/.test(d)) : [];
+  add({
+    id: "playwright-browsers",
+    area: "e2e",
+    label: "Playwright browsers",
+    ok: browsers.length > 0,
+    detail: browsers.length ? browsers.join(", ") : `none in ${browsersDir}`,
+    remedy: browsers.length ? undefined : "npx playwright install chromium",
+  });
+  const e2eBin = localBin("e2e");
+  add({ id: "e2e", area: "e2e", label: "e2e (TesterArmy) in this repo", ok: Boolean(e2eBin), detail: e2eBin ?? "not installed", remedy: e2eBin ? undefined : "Optional for web and mobile apps: npx e2e init" });
+  const ffmpeg = which("ffmpeg");
+  add({ id: "ffmpeg", area: "e2e", label: "ffmpeg (turn recordings into GIFs)", ok: Boolean(ffmpeg), detail: ffmpeg ?? "not found", remedy: ffmpeg ? undefined : "Optional: install ffmpeg to convert video evidence to GIFs for PRs." });
+
+  // formal
+  const java = probe("java", ["-version"]);
+  add({ id: "java", area: "formal", label: "Java 11+ (runs the TLA+ model checker)", ok: java.ok, detail: java.ok ? java.output.split("\n")[0]! : "not found", remedy: java.ok ? undefined : "Install a JDK 11+ (for example Temurin) to run TLC." });
+  const jar = findTlaJar();
+  add({
+    id: "tla2tools",
+    area: "formal",
+    label: "tla2tools.jar (TLC)",
+    ok: Boolean(jar),
+    detail: jar ?? "not found",
+    remedy: jar ? undefined : "mkdir -p ~/.cache/verifyanything && curl -L -o ~/.cache/verifyanything/tla2tools.jar https://github.com/tlaplus/tlaplus/releases/latest/download/tla2tools.jar",
+  });
+  const lake = which("lake") ?? which("lean");
+  add({ id: "lean", area: "formal", label: "Lean 4", ok: Boolean(lake), detail: lake ?? "not found", remedy: lake ? undefined : "Optional: curl https://elan.lean-lang.org/elan-init.sh -sSf | sh" });
+  const quint = which("quint");
+  add({ id: "quint", area: "formal", label: "Quint", ok: Boolean(quint), detail: quint ?? "not found", remedy: quint ? undefined : "Optional: npm i -g @informalsystems/quint" });
+  if (repo && existsSync(join(repo, "Cargo.toml"))) {
+    const kani = probe("cargo", ["kani", "--version"]);
+    add({ id: "kani", area: "formal", label: "Kani (Rust)", ok: kani.ok, detail: kani.ok ? kani.output : "not installed", remedy: kani.ok ? undefined : "cargo install --locked kani-verifier && cargo kani setup" });
+  }
+
+  // property
+  if (repo && (existsSync(join(repo, "pyproject.toml")) || existsSync(join(repo, "requirements.txt")) || existsSync(join(repo, "setup.py")))) {
+    const hyp = probe("python3", ["-c", "import hypothesis; print(hypothesis.__version__)"]);
+    add({ id: "hypothesis", area: "property", label: "Hypothesis (Python)", ok: hyp.ok, detail: hyp.ok ? `hypothesis ${hyp.output}` : "not importable", remedy: hyp.ok ? undefined : "pip install hypothesis" });
+  }
+  if (repo && existsSync(join(repo, "package.json"))) {
+    const fc = existsSync(join(repo, "node_modules", "fast-check"));
+    add({ id: "fast-check", area: "property", label: "fast-check (JS/TS)", ok: fc, detail: fc ? "installed" : "not installed", remedy: fc ? undefined : "npm i -D fast-check" });
+  }
+
+  // skills
+  for (const [name, source] of [
+    ["create-verification-skill", "pstack or e2e"],
+    ["create-formal-verification-skill", "pstack"],
+    ["statechart", "pstack"],
+    ["maintain-verification-skill", "pstack"],
+  ] as const) {
+    const at = skillInstalled(name);
+    add({
+      id: `skill-${name}`,
+      area: "skills",
+      label: `/${name} (${source})`,
+      ok: Boolean(at),
+      detail: at ?? "not installed",
+      remedy: at ? undefined : "Optional. The verify-anything skill carries the same method; install pstack (Cursor marketplace or a port such as michael-denyer/pstack-claude) to use the original.",
+    });
+  }
+
+  const clients = clientStatus(makeContext({ home: opts.home }));
+  return { repo, probes, clients };
+}

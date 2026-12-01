@@ -1,0 +1,200 @@
+import type { Survey } from "./core/types.js";
+import type { VerificationPlan } from "./core/plan.js";
+import type { DriftReport, Registry, AffectedResult } from "./core/checks.js";
+import type { DoctorReport } from "./core/doctor.js";
+import type { CheckEntry, DeterminismEntry } from "./core/evidence.js";
+import type { CanFailResult } from "./core/canFail.js";
+import type { ActionResult, SetupAction } from "./setup/clients.js";
+import { clientLabel } from "./setup/clients.js";
+
+const useColor = process.stdout.isTTY && !process.env.NO_COLOR;
+const wrap = (open: number, close: number) => (s: string): string => (useColor ? `\x1b[${open}m${s}\x1b[${close}m` : s);
+export const bold = wrap(1, 22);
+export const dim = wrap(2, 22);
+export const red = wrap(31, 39);
+export const green = wrap(32, 39);
+export const yellow = wrap(33, 39);
+export const cyan = wrap(36, 39);
+
+function ms(n: number): string {
+  return n < 1000 ? `${n}ms` : `${(n / 1000).toFixed(1)}s`;
+}
+
+export function formatSurvey(s: Survey): string {
+  const out: string[] = [];
+  out.push(bold(`${s.name}`) + dim(`  ${s.root}`));
+  out.push(`${s.files.total} files${s.files.truncated ? " (truncated)" : ""}. ${s.languages.slice(0, 4).map((l) => `${l.name} ${l.files}`).join(", ") || "no code files"}.${s.packageManager ? ` Package manager: ${s.packageManager}.` : ""}`);
+  if (s.git.isRepo) out.push(dim(`git ${s.git.branch ?? "detached"} @ ${s.git.head?.slice(0, 10)}${s.git.dirtyFiles ? `, ${s.git.dirtyFiles} uncommitted` : ""}${s.git.remote ? `, ${s.git.remote}` : ""}`));
+  out.push("", bold("What a user touches"));
+  if (!s.surfaces.length) out.push("  unknown");
+  for (const surf of s.surfaces) out.push(`  ${surf.primary ? green("primary ") : "        "}${surf.kind.padEnd(10)} ${surf.claim} ${dim(surf.evidence.map((e) => `${e.path}${e.line ? `:${e.line}` : ""}`).slice(0, 2).join(", "))}`);
+  if (s.frameworks.length) out.push("", bold("Frameworks"), "  " + [...new Set(s.frameworks.map((f) => f.claim))].join(", "));
+  const cmds = s.commands.filter((c) => c.purpose !== "other").slice(0, 12);
+  if (cmds.length) {
+    out.push("", bold("Commands"));
+    for (const c of cmds) out.push(`  ${c.purpose.padEnd(9)} ${c.command}`);
+  }
+  out.push("", bold("Tests"), `  ${s.testing.testFiles} test files. ${[...new Set(s.testing.frameworks.map((f) => f.claim))].join(", ") || "No test framework found."}`);
+  out.push("", bold("Existing verification"));
+  if (!s.verification.length) out.push("  none found");
+  for (const v of s.verification) out.push(`  ${v.claim} ${dim(v.evidence.map((e) => e.path).slice(0, 2).join(", "))}`);
+  out.push("", bold("Agent rules"));
+  if (!s.agentRules.length) out.push("  no AGENTS.md or CLAUDE.md");
+  for (const r of s.agentRules) out.push(`  ${r.path}${r.mentionsVerification ? "" : dim("  (says nothing about verification)")}`);
+  if (s.ci.length) {
+    out.push("", bold("CI"));
+    for (const c of s.ci) out.push(`  ${c.path}${c.runs.length ? dim(`  ${c.runs.slice(0, 3).join(" | ")}`) : ""}`);
+  }
+  const hs = (title: string, list: Survey["hotspots"]["formal"]): void => {
+    if (!list.length) return;
+    out.push("", bold(title));
+    for (const h of list.slice(0, 5)) out.push(`  ${h.path} ${dim(`(${[...new Set(h.signals.map((x) => x.signal))].slice(0, 3).join(", ")})`)}`);
+  };
+  hs("Formal candidates (ordering, retries, money, privileges)", s.hotspots.formal);
+  hs("Determinism candidates (random numbers, clocks)", s.hotspots.nondeterminism);
+  hs("Property-test candidates (pure logic)", s.hotspots.pure);
+  if (s.unknowns.length) {
+    out.push("", bold(yellow("Unknowns")));
+    for (const u of s.unknowns) out.push(`  - ${u}`);
+  }
+  return out.join("\n");
+}
+
+const VERDICT_COLOR: Record<string, (s: string) => string> = {
+  present: green,
+  recommended: yellow,
+  optional: cyan,
+  skip: dim,
+};
+
+export function formatPlan(p: VerificationPlan, written?: string): string {
+  const out: string[] = [bold(`Verification plan for ${p.name}`), "", p.summary, ""];
+  for (const l of p.lanes) {
+    const c = VERDICT_COLOR[l.verdict] ?? ((s: string) => s);
+    out.push(`${c(l.verdict.padEnd(12))}${bold(l.lane.padEnd(12))}${l.title}`);
+    if (l.verdict !== "skip") out.push(dim(`            ${l.why}`));
+    if (l.verdict === "recommended" && l.tools[0]) out.push(dim(`            Tool: ${l.tools[0].name}${l.tools[0].setup ? ` (${l.tools[0].setup})` : ""}`));
+  }
+  if (p.unknowns.length) {
+    out.push("", bold(yellow("Unknowns")));
+    for (const u of p.unknowns) out.push(`  - ${u}`);
+  }
+  out.push("");
+  out.push(written ? `Full plan with steps and evidence: ${written}` : dim("Run with --write to save the full plan (steps, evidence, tools, draft AGENTS.md section) to .verify/PLAN.md."));
+  out.push(dim("Next: ask your agent to \"set up verification for this repo\", or run `va plan --json` for the machine-readable plan."));
+  return out.join("\n");
+}
+
+export function formatChecks(reg: Registry, drift?: DriftReport): string {
+  if (!reg.checks.length) return "No checks registered. Add one with: va checks add <id> --lane <lane> --covers 'src/**' -- <command>";
+  const out: string[] = [];
+  for (const c of reg.checks) {
+    const d = drift?.checks.find((x) => x.id === c.id);
+    const ff = c.failFirst ? green("seen failing") : yellow("never seen failing");
+    const sync = d ? (d.status === "in-sync" ? green("in sync") : d.status === "needs-review" ? yellow("needs review") : d.status === "uncommitted" ? yellow("uncommitted changes") : dim("sync unknown")) : "";
+    out.push(`${bold(c.id)} ${dim(`[${c.lane}]`)} ${ff}${sync ? `, ${sync}` : ""}`);
+    out.push(`  ${c.command}`);
+    if (c.covers.length) out.push(dim(`  covers ${c.covers.join(", ")}`));
+    if (c.proves) out.push(dim(`  proves: ${c.proves}`));
+  }
+  return out.join("\n");
+}
+
+export function formatCheckEntry(e: CheckEntry): string {
+  const status = e.result.passed ? green("pass") : red(e.result.timedOut ? "timed out" : `FAIL (exit ${e.result.exitCode ?? e.result.signal})`);
+  const out = [`${status} ${bold(e.name)} ${dim(ms(e.result.durationMs))}`];
+  if (!e.result.passed && e.result.tail) out.push(dim(e.result.tail.split("\n").map((l) => `  ${l}`).join("\n")));
+  out.push(dim(`  output: .verify/runs/.../${e.result.stdout}`));
+  return out.join("\n");
+}
+
+export function formatAffected(res: AffectedResult): string {
+  const out = [`Base: ${res.base ?? "(none found; uncommitted changes only)"}. ${res.changed.length} changed files.`];
+  if (!res.affected.length) out.push("No registered check covers the changed files.");
+  for (const a of res.affected) out.push(`  ${bold(a.check.id)} ${dim(`because ${a.because.slice(0, 3).join(", ")}${a.because.length > 3 ? ", ..." : ""}`)}`);
+  if (res.unaffected.length) out.push(dim(`Not affected: ${res.unaffected.map((c) => c.id).join(", ")}`));
+  return out.join("\n");
+}
+
+export function formatCanFail(r: CanFailResult): string {
+  const e = r.entry;
+  const head = e.verdict === "can-fail" ? green("can fail") : red(e.verdict);
+  const out = [`${head} ${bold(e.name)}`, `  ${r.explanation}`];
+  out.push(dim(`  unbroken: ${e.clean.passed ? "pass" : `fail (exit ${e.clean.exitCode})`}, broken: ${e.broken ? (e.broken.passed ? "pass" : `fail (exit ${e.broken.exitCode})`) : "did not run"}, files restored: ${e.restored ? "yes" : "NO"}`));
+  if (e.verdict === "baseline-fails") out.push(dim(e.clean.tail.split("\n").map((l) => `    ${l}`).join("\n")));
+  return out.join("\n");
+}
+
+export function formatDeterminism(e: DeterminismEntry): string {
+  const head = e.verdict === "deterministic" ? green("deterministic") : e.verdict === "nondeterministic" ? red("not deterministic") : yellow("inconclusive");
+  const out = [`${head} ${e.reason}`];
+  for (const r of e.runs) out.push(dim(`  ${r.label.padEnd(20)} ${r.digest} ${r.lines} lines ${r.result.passed ? "" : "(failed)"}`));
+  if (e.divergence) {
+    out.push(`  ${e.divergence.a}: ${e.divergence.aText}`);
+    out.push(`  ${e.divergence.b}: ${e.divergence.bText}`);
+  }
+  return out.join("\n");
+}
+
+export function formatDrift(d: DriftReport): string {
+  const out: string[] = [];
+  if (!d.checks.length) out.push("No registered checks.");
+  for (const c of d.checks) {
+    const s = c.status === "in-sync" ? green("in sync") : c.status === "needs-review" ? yellow("needs review") : c.status === "uncommitted" ? yellow("uncommitted") : dim("unknown");
+    out.push(`${s.padEnd(12)} ${bold(c.id)} ${dim(`[${c.lane}]`)}${c.failFirst === "never" ? yellow("  never seen failing") : ""}`);
+    out.push(dim(`  ${c.reason}`));
+    for (const f of c.changedFiles.slice(0, 6)) out.push(dim(`    ${f}`));
+    for (const cm of c.commits.slice(0, 4)) out.push(dim(`    ${cm.sha.slice(0, 8)} ${cm.subject}`));
+  }
+  if (d.featureMaps.length) {
+    out.push("", bold("Verify skill problems"));
+    for (const f of d.featureMaps) out.push(`  ${f.skill}: ${f.issue}`);
+  }
+  return out.join("\n");
+}
+
+export function formatDoctor(r: DoctorReport): string {
+  const out: string[] = [];
+  const areas = ["core", "e2e", "determinism", "property", "formal", "skills"] as const;
+  for (const area of areas) {
+    const ps = r.probes.filter((p) => p.area === area);
+    if (!ps.length) continue;
+    out.push(bold(area));
+    for (const p of ps) {
+      out.push(`  ${p.ok ? green("ok  ") : yellow("--  ")}${p.label} ${dim(p.detail)}`);
+      if (!p.ok && p.remedy) out.push(dim(`        ${p.remedy}`));
+    }
+  }
+  out.push(bold("agents"));
+  for (const c of r.clients) {
+    const reg = c.registration === "ours" ? green("registered") : c.registration === "none" ? dim("not registered") : yellow(c.registration);
+    const skill = c.skill === "ours" ? (c.skillCurrent ? green("skill current") : yellow("skill outdated")) : c.skill === "none" ? dim("no skill") : yellow("skill dir not ours");
+    out.push(`  ${c.label.padEnd(12)} ${c.detected ? "detected" : dim("not detected")}, ${reg}, ${skill}`);
+  }
+  const missingAgents = r.clients.filter((c) => c.detected && c.registration !== "ours");
+  if (missingAgents.length) out.push("", `Connect your agents with: ${bold("npx verifyanything setup")}`);
+  return out.join("\n");
+}
+
+export function formatSetupPlan(actions: SetupAction[]): string {
+  const out: string[] = [];
+  for (const a of actions) {
+    const mark = a.blocked ? red("blocked ") : a.upToDate ? dim("current ") : green("change  ");
+    out.push(`${mark}${clientLabel(a.client)}: ${a.summary}`);
+    if (a.commands) for (const c of a.commands) out.push(dim(`          runs: ${c.join(" ")}`));
+    else if (!a.upToDate && !a.blocked && a.kind !== "install-skill" && a.kind !== "remove-skill") out.push(dim(`          edits ${a.path}${a.backup ? `, first backup at ${a.backup}` : ""}`));
+    if (a.blocked) out.push(red(`          ${a.blocked}`));
+  }
+  return out.join("\n");
+}
+
+const KIND_TEXT: Record<SetupAction["kind"], string> = {
+  "register-mcp": "MCP server",
+  "install-skill": "skill",
+  "remove-mcp": "MCP server",
+  "remove-skill": "skill",
+};
+
+export function formatSetupResults(results: ActionResult[]): string {
+  return results.map((r) => `${r.ok ? green("ok   ") : red("fail ")}${clientLabel(r.action.client)} ${KIND_TEXT[r.action.kind]}: ${dim(r.message)}`).join("\n");
+}

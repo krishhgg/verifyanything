@@ -1,0 +1,47 @@
+# Make every run repeatable
+
+When the same inputs always produce the same state, "it glitched once" becomes "frame 160, seed 2, here is the state". Every other lane gets easier: replays become regression tests, captures become stable, and a failing check points at one step.
+
+## Find the sources
+
+Start from the plan's determinism evidence, then search the core logic (simulation, scheduler, generator, reducer) for:
+
+- Randomness: `Math.random`, `crypto.randomUUID`, `random.*`, `rand::thread_rng`, `math/rand`, `arc4random`, `UUID()`.
+- Time: `Date.now`, `new Date()`, `performance.now`, `time.time`, `datetime.now`, `Instant::now`, `time.Now`, frame deltas from `requestAnimationFrame`.
+- Engine-dependent math when the same logic runs in more than one runtime: `Math.sin`, `Math.cos`, `Math.exp`, `Math.pow` can differ in the last bits between engines.
+- Unordered iteration: hash map iteration order in Rust and Go, object key order built from external input.
+- Concurrency: work that completes in a different order run to run.
+
+I/O at the edges (rendering, audio, network) can stay nondeterministic. The logic you replay cannot.
+
+## Make it deterministic
+
+1. **One seeded generator.** Pass it in; do not reach for a global.
+
+   ```ts
+   export function mulberry32(seed: number) {
+     let a = seed >>> 0;
+     return () => {
+       a = (a + 0x6d2b79f5) >>> 0;
+       let t = a;
+       t = Math.imul(t ^ (t >>> 15), t | 1);
+       t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+     };
+   }
+   ```
+
+2. **A tick counter instead of a clock.** Step the simulation a fixed amount per tick (for example 1/60 s) and accumulate real time outside it.
+3. **Deterministic math** for anything shared across runtimes: a polynomial or table-based `sin`/`cos`, or fixed-point arithmetic.
+4. **Stable iteration.** Sort keys before iterating maps whose order matters.
+5. **Ban the raw calls.** Add the rule to AGENTS.md ("no Math.random, no wall clock, no browser Math.sin in the simulation") and enforce it with a lint rule where possible, for example ESLint `no-restricted-properties` for `Math.random` scoped to `src/sim/**`.
+
+## Prove it
+
+1. Write a replay that runs a fixed scenario with a fixed seed and prints one line per step: `frame 12 hash 9f3a1c...`. Hash the whole state, with keys in a fixed order, so any difference shows up.
+2. Run it several times: `va same --times 3 --match "hash (\\w+)" -- npm run replay`.
+3. If it also runs in a browser, compare runtimes in one call: `va same --match "hash (\\w+)" -- npm run replay:node --also "npm run replay:chromium"`. A Playwright script that loads the harness page and prints the same lines from `page.evaluate` is enough for the browser side.
+4. Register it: `va checks add replay --lane determinism --covers 'src/sim/**' --proves "the same seed gives the same state hash every frame in Node and Chromium" --sync -- npm run replay:check`, where `replay:check` compares against a committed baseline of hashes and exits non-zero on the first differing frame.
+5. Show it can fail: `va can-fail --check replay --edit src/sim/step.ts --find "rng()" --replace "Math.random()" --describe "the step uses an unseeded random number"`. It must come back `can-fail`.
+
+When it fails for real, the first differing frame and seed is the bug report. Save that seed as a regression scenario.

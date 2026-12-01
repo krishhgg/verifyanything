@@ -1,0 +1,596 @@
+import { basename as pathBasename, resolve } from "node:path";
+import { listRepoFiles, readJson, readText, basename, dirname, extname } from "./files.js";
+import { currentBranch, dirtyFiles, headCommit, isGitRepo, remoteUrl } from "./git.js";
+import {
+  CODE_EXTS,
+  FORMAL_SIGNALS,
+  LANGUAGE_BY_EXT,
+  MANIFEST_SIGNATURES,
+  NONDETERMINISM_SIGNALS,
+  NPM_FRAMEWORKS,
+  NPM_TEST_TOOLS,
+  PURE_NAME_TOKENS,
+  SURFACE_PRIORITY,
+  type DepSignature,
+} from "./signatures.js";
+import type { Evidence, Fact, Hotspot, RepoCommand, Signal, Surface, SurfaceKind, Survey } from "./types.js";
+
+interface PackageJson {
+  name?: string;
+  main?: string;
+  module?: string;
+  exports?: unknown;
+  bin?: string | Record<string, string>;
+  scripts?: Record<string, string>;
+  dependencies?: Record<string, string>;
+  devDependencies?: Record<string, string>;
+  peerDependencies?: Record<string, string>;
+  engines?: Record<string, string>;
+  workspaces?: unknown;
+  private?: boolean;
+}
+
+const TEST_PATH = [
+  /(^|\/)(__tests__|__test__|tests?|spec|specs|e2e|cypress|playwright|integration_tests)\//i,
+  /\.(test|spec|e2e|cy)\.[a-z]+$/i,
+  /(^|\/)test_[^/]+\.py$/,
+  /_test\.(py|go)$/,
+  /Tests?\.(swift|java|kt|cs)$/,
+  /_spec\.rb$/,
+  /(^|\/)benches?\//,
+];
+
+export function isTestFile(path: string): boolean {
+  return TEST_PATH.some((re) => re.test(path));
+}
+
+function isGeneratedOrMinified(path: string): boolean {
+  return /\.min\.[a-z]+$|\.d\.ts$|\.generated\.|(^|\/)generated\/|\.pb\.go$|_pb2\.py$|(^|\/)migrations\//.test(path);
+}
+
+function depMatches(dep: string, sig: DepSignature): boolean {
+  return sig.dep.endsWith("*") ? dep.startsWith(sig.dep.slice(0, -1)) : dep === sig.dep;
+}
+
+function lineOf(text: string, index: number): number {
+  let line = 1;
+  for (let i = 0; i < index && i < text.length; i++) if (text.charCodeAt(i) === 10) line++;
+  return line;
+}
+
+function findLine(text: string, pattern: RegExp): number | undefined {
+  const m = pattern.exec(text);
+  return m ? lineOf(text, m.index) : undefined;
+}
+
+export function appSlug(name: string): string {
+  return (
+    name
+      .replace(/^@[^/]+\//, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "app"
+  );
+}
+
+function pmRun(pm: string | undefined, script: string): string {
+  switch (pm) {
+    case "pnpm":
+      return `pnpm run ${script}`;
+    case "yarn":
+      return `yarn ${script}`;
+    case "bun":
+      return `bun run ${script}`;
+    default:
+      return script === "test" ? "npm test" : `npm run ${script}`;
+  }
+}
+
+function classifyScript(name: string, body: string): RepoCommand["purpose"] {
+  const n = name.toLowerCase();
+  if (/e2e|playwright|cypress|integration/.test(n) || /\b(playwright test|cypress run|e2e run)\b/.test(body)) return "e2e";
+  if (/^test|:test|^check$/.test(n) || /\b(vitest|jest|mocha|ava|node --test|pytest)\b/.test(body) && /test/.test(n)) return "test";
+  if (/^(dev|serve|watch)(:|$)/.test(n)) return "dev";
+  if (/^(start|preview)(:|$)/.test(n)) return "start";
+  if (/^build(:|$)/.test(n)) return "build";
+  if (/lint|format|prettier|eslint|biome/.test(n)) return "lint";
+  if (/typecheck|type-check|tsc|types/.test(n)) return "typecheck";
+  return "other";
+}
+
+const COMMENT_LINE = /^\s*(\/\/|\/\*|\*|#(?![\[!]|include|define|if|pragma)|--|;;|""")/;
+
+function scanSignals(
+  text: string,
+  signals: { signal: string; pattern: RegExp; weight: number; exts?: string[] }[],
+  ext = "",
+): { score: number; hits: Signal[]; distinct: number } {
+  const lines = text.split("\n");
+  const counts = new Map<string, number>();
+  const hits: Signal[] = [];
+  const active = signals.filter((s) => !s.exts || s.exts.includes(ext));
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]!;
+    if (line.length > 400 || COMMENT_LINE.test(line)) continue;
+    for (const s of active) {
+      if (s.pattern.test(line)) {
+        const c = (counts.get(s.signal) ?? 0) + 1;
+        counts.set(s.signal, c);
+        if (c <= 2) hits.push({ signal: s.signal, line: i + 1, text: line.trim().slice(0, 140) });
+      }
+    }
+  }
+  let score = 0;
+  for (const s of active) score += s.weight * Math.min(counts.get(s.signal) ?? 0, 3);
+  return { score, hits, distinct: counts.size };
+}
+
+export function surveyRepo(rootInput: string): Survey {
+  const root = resolve(rootInput);
+  const listing = listRepoFiles(root);
+  const files = listing.files;
+  const fileSet = new Set(files);
+  const unknowns: string[] = [];
+
+  // Git
+  const gitRepo = isGitRepo(root);
+  const git: Survey["git"] = { isRepo: gitRepo };
+  if (gitRepo) {
+    git.head = headCommit(root);
+    git.branch = currentBranch(root);
+    git.remote = remoteUrl(root);
+    git.dirtyFiles = dirtyFiles(root).length;
+  } else {
+    unknowns.push("Not a git repository. Fail-first checks against a ref, affected checks, and drift need git.");
+  }
+
+  // Languages
+  const langCounts = new Map<string, number>();
+  for (const f of files) {
+    const lang = LANGUAGE_BY_EXT[extname(f)];
+    if (lang) langCounts.set(lang, (langCounts.get(lang) ?? 0) + 1);
+  }
+  const languages = [...langCounts.entries()]
+    .map(([name, count]) => ({ name, files: count }))
+    .sort((a, b) => b.files - a.files);
+
+  // Manifests
+  const manifestPattern =
+    /(^|\/)(package\.json|pyproject\.toml|requirements[^/]*\.txt|setup\.py|Pipfile|Cargo\.toml|go\.mod|Package\.swift|pubspec\.yaml|build\.gradle(\.kts)?|pom\.xml|Gemfile|mix\.exs|composer\.json|deno\.jsonc?|[^/]+\.csproj|[^/]+\.xcodeproj\/project\.pbxproj)$/;
+  const manifests = files
+    .filter((f) => manifestPattern.test(f) && f.split("/").length <= 4)
+    .sort((a, b) => a.split("/").length - b.split("/").length || a.localeCompare(b));
+
+  let packageManager: string | undefined;
+  if (fileSet.has("pnpm-lock.yaml")) packageManager = "pnpm";
+  else if (fileSet.has("yarn.lock")) packageManager = "yarn";
+  else if (fileSet.has("bun.lockb") || fileSet.has("bun.lock")) packageManager = "bun";
+  else if (fileSet.has("package-lock.json") || fileSet.has("package.json")) packageManager = "npm";
+  else if (fileSet.has("uv.lock")) packageManager = "uv";
+  else if (fileSet.has("poetry.lock")) packageManager = "poetry";
+  else if (fileSet.has("Cargo.toml")) packageManager = "cargo";
+  else if (fileSet.has("go.mod")) packageManager = "go";
+
+  const frameworks: Fact[] = [];
+  const testFrameworks: Fact[] = [];
+  const surfaceEvidence = new Map<SurfaceKind, { claims: string[]; evidence: (Evidence & { inferred: boolean })[] }>();
+  const addSurface = (kind: SurfaceKind, claim: string, evidence: Evidence, inferred = false): void => {
+    const cur = surfaceEvidence.get(kind) ?? { claims: [], evidence: [] };
+    if (!cur.claims.includes(claim)) cur.claims.push(claim);
+    if (cur.evidence.length < 12) cur.evidence.push({ ...evidence, inferred });
+    surfaceEvidence.set(kind, cur);
+  };
+  const addFact = (list: Fact[], fact: Fact): void => {
+    const existing = list.find((f) => f.claim === fact.claim);
+    if (existing) {
+      if (existing.evidence.length < 3) existing.evidence.push(...fact.evidence.slice(0, 3 - existing.evidence.length));
+    } else list.push(fact);
+  };
+
+  const commands: RepoCommand[] = [];
+
+  // npm packages
+  const packageJsons = manifests.filter((m) => basename(m) === "package.json").slice(0, 25);
+  let rootPkg: PackageJson | undefined;
+  for (const pj of packageJsons) {
+    const pkg = readJson<PackageJson>(root, pj);
+    if (!pkg) continue;
+    if (pj === "package.json") rootPkg = pkg;
+    const deps = { ...pkg.dependencies, ...pkg.devDependencies, ...pkg.peerDependencies };
+    for (const dep of Object.keys(deps)) {
+      for (const sig of NPM_FRAMEWORKS) {
+        if (depMatches(dep, sig)) {
+          addFact(frameworks, { kind: "observed", claim: sig.label, evidence: [{ path: pj, note: `depends on ${dep}` }] });
+          if (sig.surface) addSurface(sig.surface, `${sig.label} dependency`, { path: pj, note: `depends on ${dep}` });
+        }
+      }
+      for (const sig of NPM_TEST_TOOLS) {
+        if (depMatches(dep, sig)) {
+          addFact(testFrameworks, { kind: "observed", claim: sig.label, evidence: [{ path: pj, note: `depends on ${dep}` }] });
+        }
+      }
+    }
+    if (pkg.bin) addSurface("cli", "package declares a bin", { path: pj, note: "bin field" });
+    if (pkg.engines?.vscode) addSurface("extension", "VS Code extension", { path: pj, note: "engines.vscode" });
+    if ((pkg.main || pkg.module || pkg.exports) && !pkg.private) {
+      addSurface("library", "package exports a module", { path: pj, note: "main/module/exports field" }, true);
+    }
+    const scripts = pkg.scripts ?? {};
+    const prefix = dirname(pj);
+    for (const [name, body] of Object.entries(scripts)) {
+      if (pj !== "package.json" && packageJsons.length > 6) continue;
+      const base = pmRun(packageManager, name);
+      commands.push({
+        name: prefix ? `${prefix}:${name}` : name,
+        command: prefix ? `(cd ${prefix} && ${base})` : base,
+        purpose: classifyScript(name, body),
+        source: `${pj} scripts.${name}: ${body.slice(0, 120)}`,
+      });
+      if (/node --test/.test(body)) {
+        addFact(testFrameworks, { kind: "observed", claim: "node:test", evidence: [{ path: pj, note: `scripts.${name}` }] });
+      }
+    }
+  }
+
+  // Other manifests
+  for (const m of manifests) {
+    if (basename(m) === "package.json") continue;
+    const text = readText(root, m);
+    if (!text) continue;
+    for (const sig of MANIFEST_SIGNATURES) {
+      if (!sig.file.test(m)) continue;
+      const line = findLine(text, sig.pattern);
+      if (line === undefined) continue;
+      const ev: Evidence = { path: m, line, note: sig.label };
+      addFact(sig.test ? testFrameworks : frameworks, { kind: "observed", claim: sig.label, evidence: [ev] });
+      if (sig.surface) addSurface(sig.surface, `${sig.label} in ${basename(m)}`, ev);
+    }
+    if (/pyproject\.toml$/.test(m)) {
+      const line = findLine(text, /^\[(project\.scripts|tool\.poetry\.scripts)\]/m);
+      if (line) addSurface("cli", "Python package declares console scripts", { path: m, line });
+      else addSurface("library", "Python package", { path: m }, true);
+    }
+    if (/setup\.(py|cfg)$/.test(m)) {
+      const line = findLine(text, /console_scripts/);
+      if (line) addSurface("cli", "Python package declares console scripts", { path: m, line });
+    }
+    if (/Cargo\.toml$/.test(m)) {
+      const bin = findLine(text, /^\[\[bin\]\]/m);
+      if (bin) addSurface("cli", "Cargo declares a binary", { path: m, line: bin }, true);
+    }
+    if (/Package\.swift$/.test(m)) {
+      if (/\.macOS\(/.test(text)) addFact(frameworks, { kind: "observed", claim: "Swift package for macOS", evidence: [{ path: m, line: findLine(text, /\.macOS\(/) }] });
+      if (/\.iOS\(/.test(text)) addFact(frameworks, { kind: "observed", claim: "Swift package for iOS", evidence: [{ path: m, line: findLine(text, /\.iOS\(/) }] });
+      if (/\.executableTarget\(/.test(text)) addSurface("cli", "Swift executable target", { path: m, line: findLine(text, /\.executableTarget\(/) }, true);
+      if (/\.library\(/.test(text)) addSurface("library", "Swift library product", { path: m, line: findLine(text, /\.library\(/) }, true);
+    }
+  }
+
+  // Source-level surface signals (bounded scan of likely entry files)
+  const codeFiles = files.filter((f) => CODE_EXTS.has(extname(f)) && !isGeneratedOrMinified(f));
+  const sourceFiles = codeFiles.filter((f) => !isTestFile(f));
+  const swiftFiles = sourceFiles.filter((f) => f.endsWith(".swift")).slice(0, 400);
+  for (const f of swiftFiles) {
+    const text = readText(root, f, 256 * 1024);
+    if (!text) continue;
+    const mac = findLine(text, /\b(import AppKit|NSApplication|NSStatusItem|MenuBarExtra|NSWindow)\b/);
+    if (mac) addSurface("desktop", "macOS app code (AppKit or menu bar)", { path: f, line: mac });
+    const ios = findLine(text, /\b(import UIKit|UIApplication|UIViewController)\b/);
+    if (ios) addSurface("mobile", "iOS app code (UIKit)", { path: f, line: ios });
+  }
+  if (files.some((f) => /\.xcodeproj\/project\.pbxproj$/.test(f))) {
+    const pbx = files.find((f) => /\.xcodeproj\/project\.pbxproj$/.test(f))!;
+    addFact(frameworks, { kind: "observed", claim: "Xcode project", evidence: [{ path: pbx }] });
+  }
+  const goMains = sourceFiles.filter((f) => f.endsWith(".go")).slice(0, 600);
+  for (const f of goMains) {
+    if (!/(^|\/)(main\.go|cmd\/)/.test(f)) continue;
+    const text = readText(root, f, 256 * 1024);
+    if (!text || !/^package main\b/m.test(text)) continue;
+    if (/ListenAndServe|gin\.Default|echo\.New|fiber\.New|chi\.NewRouter/.test(text)) {
+      addSurface("api", "Go main starts an HTTP server", { path: f, line: findLine(text, /ListenAndServe|gin\.Default|echo\.New|fiber\.New|chi\.NewRouter/) });
+    } else {
+      addSurface("cli", "Go main package", { path: f, line: 1 }, true);
+    }
+  }
+  if (fileSet.has("src/main.rs") && !surfaceEvidence.has("api") && !surfaceEvidence.has("desktop") && !surfaceEvidence.has("game")) {
+    addSurface("cli", "Rust binary crate (src/main.rs)", { path: "src/main.rs" }, true);
+  }
+  if (fileSet.has("src/lib.rs")) addSurface("library", "Rust library crate", { path: "src/lib.rs" }, true);
+  for (const f of files.filter((x) => basename(x) === "manifest.json").slice(0, 10)) {
+    const text = readText(root, f);
+    if (text && /"manifest_version"\s*:/.test(text)) addSurface("extension", "browser extension manifest", { path: f, line: findLine(text, /"manifest_version"/) });
+  }
+  const htmlEntry = ["index.html", "public/index.html", "src/index.html", "web/index.html", "static/index.html", "www/index.html"].find((f) => fileSet.has(f));
+  if (htmlEntry && !surfaceEvidence.has("web-ui") && !surfaceEvidence.has("game")) {
+    const html = readText(root, htmlEntry) ?? "";
+    const interactive = findLine(html, /<(button|form|input|select|textarea)\b/i);
+    if (interactive) addSurface("web-ui", "interactive HTML page", { path: htmlEntry, line: interactive });
+    else addSurface("web-ui", "HTML entry page", { path: htmlEntry }, true);
+  }
+  if (!surfaceEvidence.has("api")) {
+    for (const f of sourceFiles.filter((x) => /\.(ts|js|mjs|py)$/.test(x)).slice(0, 1500)) {
+      if (!/(server|app|main|index|api)\.[a-z]+$/.test(f)) continue;
+      const text = readText(root, f, 256 * 1024);
+      if (!text) continue;
+      const line = findLine(text, /\.listen\(\s*(process\.env\.\w+|\d{2,5}|port)|uvicorn\.run\(|Bun\.serve\(|Deno\.serve\(/);
+      if (line) {
+        addSurface("api", "code starts an HTTP server", { path: f, line }, true);
+        break;
+      }
+    }
+  }
+
+  // Surfaces with a primary pick. Evidence near the root counts most; evidence in examples,
+  // test apps, and benchmarks counts little; the package named after the repo counts extra.
+  const rootBase = pathBasename(root).toLowerCase();
+  const rootPkgName = (rootPkg?.name ?? "").replace(/^@[^/]+\//, "").replace(/-(monorepo|workspace|root|repo)$/, "").toLowerCase();
+  const mainPackageDirs = new Set<string>();
+  for (const pj of packageJsons) {
+    if (pj === "package.json") continue;
+    const n = (readJson<PackageJson>(root, pj)?.name ?? "").replace(/^@[^/]+\//, "").toLowerCase();
+    if (n && (n === rootBase || n === rootPkgName)) mainPackageDirs.add(dirname(pj));
+  }
+  const AUX = /(^|\/)(examples?|samples?|demos?|fixtures?|testbeds?|[^/]*-testbed|[^/]*-benchmark|benchmarks?|playground|sandbox|e2e|tests?|spec|docs?|scripts?|tools?|bridge|third_party|vendor)(\/|$)/i;
+  const inMain = (path: string): boolean => [...mainPackageDirs].some((d) => path.startsWith(`${d}/`));
+  const isAux = (path: string): boolean => !inMain(path) && AUX.test(dirname(path));
+  const scoreOf = (kind: SurfaceKind): number => {
+    const seen = new Set<string>();
+    const weights: number[] = [];
+    for (const e of surfaceEvidence.get(kind)!.evidence) {
+      if (seen.has(e.path)) continue;
+      seen.add(e.path);
+      const dir = dirname(e.path);
+      const depth = dir ? dir.split("/").length : 0;
+      let w = 1 / (1 + depth);
+      if (e.inferred) w *= 0.3;
+      if (isAux(e.path)) w *= 0.1;
+      if (inMain(e.path)) w *= 3;
+      weights.push(w);
+    }
+    // The three strongest pieces of evidence decide, so many weak signals cannot outvote one strong one.
+    const score = weights.sort((a, b) => b - a).slice(0, 3).reduce((a, b) => a + b, 0);
+    return kind === "library" ? score * 0.5 : score;
+  };
+  const scores = new Map([...surfaceEvidence.keys()].map((k) => [k, scoreOf(k)] as const));
+  const kinds = [...surfaceEvidence.keys()].sort(
+    (a, b) => scores.get(b)! - scores.get(a)! || SURFACE_PRIORITY.indexOf(a) - SURFACE_PRIORITY.indexOf(b),
+  );
+  const primaryKind = kinds[0];
+  const surfaces: Surface[] = kinds.map((kind) => {
+    const s = surfaceEvidence.get(kind)!;
+    const allAux = s.evidence.every((e) => isAux(e.path));
+    const evidence = s.evidence.slice(0, 4).map(({ inferred: _i, ...e }) => e);
+    return { kind, primary: kind === primaryKind, claim: s.claims.slice(0, 3).join("; ") + (allAux ? " (only in examples, test apps, or tooling)" : ""), evidence };
+  });
+  if (surfaces.length === 0) unknowns.push("Could not tell what a user touches (web UI, CLI, API, app, or library). Read the README and entry points.");
+  const contenders = kinds.filter((k) => k !== primaryKind && scores.get(k)! >= scores.get(primaryKind!)! * 0.6);
+  if (contenders.length) {
+    unknowns.push(`The primary surface (${primaryKind}) was picked from where the evidence sits, and ${contenders.join(", ")} came close. Confirm it from the README.`);
+  }
+
+  // Commands from other build tools
+  const makefile = ["Makefile", "makefile", "GNUmakefile"].find((f) => fileSet.has(f));
+  if (makefile) {
+    const text = readText(root, makefile) ?? "";
+    for (const m of text.matchAll(/^([A-Za-z0-9][A-Za-z0-9_.-]*)\s*:(?!=)/gm)) {
+      const name = m[1]!;
+      if (commands.some((c) => c.name === `make:${name}`)) continue;
+      commands.push({ name: `make:${name}`, command: `make ${name}`, purpose: classifyScript(name, ""), source: `${makefile}:${lineOf(text, m.index ?? 0)}` });
+    }
+  }
+  const justfile = ["justfile", "Justfile", ".justfile"].find((f) => fileSet.has(f));
+  if (justfile) {
+    const text = readText(root, justfile) ?? "";
+    for (const m of text.matchAll(/^([A-Za-z0-9][A-Za-z0-9_-]*)(\s+[^:=]*)?:(?!=)/gm)) {
+      commands.push({ name: `just:${m[1]}`, command: `just ${m[1]}`, purpose: classifyScript(m[1]!, ""), source: `${justfile}:${lineOf(text, m.index ?? 0)}` });
+    }
+  }
+  if (fileSet.has("Cargo.toml")) {
+    commands.push({ name: "cargo:test", command: "cargo test", purpose: "test", source: "Cargo.toml" });
+    commands.push({ name: "cargo:build", command: "cargo build", purpose: "build", source: "Cargo.toml" });
+  }
+  if (fileSet.has("go.mod")) commands.push({ name: "go:test", command: "go test ./...", purpose: "test", source: "go.mod" });
+  if (fileSet.has("Package.swift")) {
+    commands.push({ name: "swift:build", command: "swift build", purpose: "build", source: "Package.swift" });
+    commands.push({ name: "swift:test", command: "swift test", purpose: "test", source: "Package.swift" });
+  }
+  const pyManifest = manifests.find((m) => /pyproject\.toml$|setup\.py$|requirements[^/]*\.txt$/.test(m));
+  if (pyManifest && testFrameworks.some((t) => t.claim === "pytest")) {
+    const runner = packageManager === "uv" ? "uv run pytest" : packageManager === "poetry" ? "poetry run pytest" : "pytest";
+    commands.push({ name: "pytest", command: runner, purpose: "test", source: pyManifest });
+  }
+  if (!commands.some((c) => c.purpose === "dev" || c.purpose === "start") && primaryKind && ["web-ui", "game", "api", "desktop", "mobile"].includes(primaryKind)) {
+    unknowns.push("No dev or start command found. Find how the app launches (README, Dockerfile, Procfile) before writing a verify skill.");
+  }
+
+  // Tests
+  const testFiles = codeFiles.filter(isTestFile);
+  const sampleTestFiles = testFiles.slice(0, 8);
+  for (const f of testFiles.slice(0, 800)) {
+    const text = readText(root, f, 256 * 1024);
+    if (!text) continue;
+    const checks: [RegExp, string][] = [
+      [/\bfc\.(assert|property|asyncProperty)\(/, "fast-check (property-based)"],
+      [/from hypothesis import|import hypothesis/, "Hypothesis (property-based)"],
+      [/proptest!\s*\{|use proptest/, "proptest (property-based)"],
+      [/^import XCTest/m, "XCTest"],
+      [/^import Testing/m, "Swift Testing"],
+      [/\btoHaveScreenshot\(|\btoMatchSnapshot\(/, "screenshot or snapshot assertions"],
+      [/^func Fuzz\w+\(/m, "Go native fuzzing"],
+    ];
+    for (const [re, label] of checks) {
+      const line = findLine(text, re);
+      if (line) addFact(testFrameworks, { kind: "observed", claim: label, evidence: [{ path: f, line }] });
+    }
+  }
+  if (testFiles.some((f) => f.endsWith("_test.go"))) {
+    addFact(testFrameworks, { kind: "observed", claim: "go test", evidence: [{ path: testFiles.find((f) => f.endsWith("_test.go"))! }] });
+  }
+  if (testFiles.length === 0) unknowns.push("No test files found.");
+
+  // Existing verification
+  const verification: Fact[] = [];
+  // verify-anything is this tool's own skill, not a verify skill for the app.
+  const verifySkills = files.filter((f) => /^\.(agents|cursor|claude|codex)\/skills\/verify-[^/]+\/SKILL\.md$/.test(f) && !/\/verify-anything\//.test(f));
+  for (const s of verifySkills) {
+    const featureMap = files.filter((f) => f.startsWith(`${dirname(s)}/features/`) && f.endsWith(".md"));
+    verification.push({
+      kind: "observed",
+      claim: `verification skill ${dirname(s)}${featureMap.length ? ` with ${featureMap.length} feature map files` : " (no feature map)"}`,
+      evidence: [{ path: s }],
+    });
+  }
+  const otherSkills = files.filter((f) => /^\.(agents|cursor|claude|codex)\/skills\/[^/]+\/SKILL\.md$/.test(f) && !verifySkills.includes(f) && !/\/verify-anything\//.test(f));
+  for (const s of otherSkills) {
+    const text = readText(root, s, 64 * 1024) ?? "";
+    if (/\b(TLA\+|TLC|model.check|Lean|Kani|Dafny|formal)\b/.test(text)) {
+      verification.push({ kind: "observed", claim: `formal verification skill ${dirname(s)}`, evidence: [{ path: s }] });
+    }
+  }
+  const configChecks: [RegExp, string][] = [
+    [/(^|\/)playwright\.config\.[a-z]+$/, "Playwright config"],
+    [/(^|\/)e2e\.config\.[a-z]+$/, "e2e (TesterArmy) config"],
+    [/(^|\/)cypress\.config\.[a-z]+$/, "Cypress config"],
+    [/(^|\/)\.maestro\/|(^|\/)maestro\/.*\.ya?ml$/, "Maestro flows"],
+    [/(^|\/)stryker\.conf/, "Stryker mutation testing"],
+  ];
+  for (const [re, label] of configChecks) {
+    const hit = files.find((f) => re.test(f));
+    if (hit) verification.push({ kind: "observed", claim: label, evidence: [{ path: hit }] });
+  }
+  if (fileSet.has(".verify/checks.json")) verification.push({ kind: "observed", claim: "Verify Anything check registry", evidence: [{ path: ".verify/checks.json" }] });
+  const formalFiles: [RegExp, string][] = [
+    [/\.tla$/, "TLA+ specs"],
+    [/\.qnt$/, "Quint specs"],
+    [/(^|\/)lakefile\.(lean|toml)$|\.lean$/, "Lean"],
+    [/\.dfy$/, "Dafny"],
+    [/\.als$/, "Alloy"],
+    [/\.thy$/, "Isabelle"],
+  ];
+  for (const [re, label] of formalFiles) {
+    const hits = files.filter((f) => re.test(f));
+    if (hits.length) verification.push({ kind: "observed", claim: `${label} (${hits.length} files)`, evidence: hits.slice(0, 3).map((path) => ({ path })) });
+  }
+  const rustFiles = codeFiles.filter((f) => f.endsWith(".rs")).slice(0, 800);
+  for (const f of rustFiles) {
+    const text = readText(root, f, 256 * 1024);
+    const line = text ? findLine(text, /#\[kani::proof\]/) : undefined;
+    if (line) {
+      verification.push({ kind: "observed", claim: "Kani proof harnesses", evidence: [{ path: f, line }] });
+      break;
+    }
+  }
+  if (files.some((f) => /^fuzz\/fuzz_targets\//.test(f))) verification.push({ kind: "observed", claim: "cargo-fuzz targets", evidence: [{ path: "fuzz/" }] });
+  const determinismTest = testFiles.find((f) => /determinis|replay|golden/i.test(f));
+  if (determinismTest) verification.push({ kind: "inferred", claim: "determinism or replay tests (by file name)", evidence: [{ path: determinismTest }] });
+  const releaseDoc = files.find((f) => /release[-_]?(validation|checklist|qa)\.md$/i.test(f));
+  if (releaseDoc) verification.push({ kind: "observed", claim: "release validation doc", evidence: [{ path: releaseDoc }] });
+
+  // Agent rules
+  const ruleFiles = files.filter((f) =>
+    /^(AGENTS\.md|CLAUDE\.md|GEMINI\.md|\.cursorrules|\.github\/copilot-instructions\.md|\.cursor\/rules\/[^/]+\.mdc?|\.windsurfrules)$/.test(f),
+  );
+  const agentRules = ruleFiles.map((path) => {
+    const text = readText(root, path, 256 * 1024) ?? "";
+    return { path, mentionsVerification: /\b(verif\w*|evidence|screenshot|proof|e2e|end.to.end)\b/i.test(text) };
+  });
+
+  // CI
+  const ci: Survey["ci"] = [];
+  for (const wf of files.filter((f) => /^\.github\/workflows\/[^/]+\.ya?ml$/.test(f)).slice(0, 20)) {
+    const text = readText(root, wf) ?? "";
+    const runs: string[] = [];
+    const lines = text.split("\n");
+    for (let i = 0; i < lines.length; i++) {
+      const m = /^(\s*)-?\s*run:\s*(.*)$/.exec(lines[i]!);
+      if (!m) continue;
+      const inline = m[2]!.trim();
+      if (inline && !/^[|>][-+]?$/.test(inline)) {
+        runs.push(inline.slice(0, 160));
+        continue;
+      }
+      const indent = m[1]!.length;
+      for (let j = i + 1; j < lines.length; j++) {
+        const l = lines[j]!;
+        if (l.trim() === "") continue;
+        if (l.length - l.trimStart().length <= indent) break;
+        runs.push(l.trim().slice(0, 160));
+        if (runs.length > 40) break;
+      }
+    }
+    ci.push({ path: wf, runs: [...new Set(runs)].slice(0, 25) });
+  }
+  for (const other of [".gitlab-ci.yml", ".circleci/config.yml", "azure-pipelines.yml", "Jenkinsfile", ".buildkite/pipeline.yml"]) {
+    if (fileSet.has(other)) ci.push({ path: other, runs: [] });
+  }
+
+  // Hotspots
+  const isGame = surfaceEvidence.has("game");
+  const scanFiles = sourceFiles.filter((f) => !/\.(vue|svelte|astro)$/.test(f) && !/(^|\/)(scripts?|examples?|docs?|fixtures?|mocks?|__mocks__)\//.test(f)).slice(0, 4000);
+  const formal: Hotspot[] = [];
+  const nondet: Hotspot[] = [];
+  const pure: Hotspot[] = [];
+  const ndSignals = NONDETERMINISM_SIGNALS.filter((s) => isGame || !s.gameOnly);
+  for (const f of scanFiles) {
+    const text = readText(root, f, 300 * 1024);
+    if (!text) continue;
+    const fr = scanSignals(text, FORMAL_SIGNALS, extname(f));
+    const strongSingle = fr.distinct === 1 && fr.score >= 12;
+    if ((fr.score >= 8 && fr.distinct >= 2) || strongSingle) formal.push({ path: f, score: fr.score, signals: fr.hits.slice(0, 6) });
+    const nr = scanSignals(text, ndSignals, extname(f));
+    if (nr.score >= 3) nondet.push({ path: f, score: nr.score, signals: nr.hits.slice(0, 4) });
+    const name = basename(f).toLowerCase();
+    if (!/\.(tsx|jsx)$/.test(f)) {
+      const fileTokens = PURE_NAME_TOKENS.filter((t) => name.includes(t) || dirname(f).toLowerCase().split("/").some((d) => d.startsWith(t)));
+      const exportRe = /^\s*(export\s+(async\s+)?function\s+(\w+)|export\s+const\s+(\w+)\s*=\s*(\([^)]*\)|\w+)\s*=>|def\s+([a-z]\w*)\s*\(|pub\s+fn\s+(\w+)|func\s+([A-Z]\w*)\s*\(|(public\s+)?(static\s+)?func\s+(\w+)\s*\()/;
+      const signals: Signal[] = [];
+      let namedHits = 0;
+      const lines = text.split("\n");
+      for (let i = 0; i < lines.length && signals.length < 8; i++) {
+        const m = exportRe.exec(lines[i]!);
+        if (!m) continue;
+        const fn = m.slice(3).find((g) => g && /^\w+$/.test(g) && !/^(public|static|async)$/.test(g)) ?? "function";
+        const lower = fn.toLowerCase();
+        if (PURE_NAME_TOKENS.some((t) => lower.includes(t))) namedHits++;
+        signals.push({ signal: `function ${fn}`, line: i + 1, text: lines[i]!.trim().slice(0, 140) });
+      }
+      if (signals.length && (fileTokens.length || namedHits)) {
+        pure.push({ path: f, score: fileTokens.length * 3 + namedHits * 2 + Math.min(signals.length, 6), signals: signals.slice(0, 6) });
+      }
+    }
+  }
+  const top = (list: Hotspot[]): Hotspot[] => list.sort((a, b) => b.score - a.score || a.path.localeCompare(b.path)).slice(0, 8);
+
+  const name =
+    rootPkg?.name ??
+    (() => {
+      const cargo = readText(root, "Cargo.toml");
+      const m = cargo && /^\s*name\s*=\s*"([^"]+)"/m.exec(cargo);
+      if (m) return m[1];
+      const py = readText(root, "pyproject.toml");
+      const p = py && /^\s*name\s*=\s*"([^"]+)"/m.exec(py);
+      if (p) return p[1];
+      return undefined;
+    })() ??
+    pathBasename(root);
+
+  return {
+    root,
+    name,
+    git,
+    files: { total: files.length, truncated: listing.truncated },
+    languages: languages.slice(0, 8),
+    packageManager,
+    manifests: manifests.slice(0, 30),
+    frameworks,
+    surfaces,
+    commands: commands.slice(0, 60),
+    testing: { frameworks: testFrameworks, testFiles: testFiles.length, sampleTestFiles },
+    verification,
+    agentRules,
+    ci,
+    hotspots: { formal: top(formal), nondeterminism: top(nondet), pure: top(pure) },
+    unknowns,
+  };
+}

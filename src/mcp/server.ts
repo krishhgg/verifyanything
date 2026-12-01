@@ -1,0 +1,549 @@
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { z } from "zod";
+import { resolve } from "node:path";
+import { surveyRepo } from "../core/survey.js";
+import { planVerification, planToMarkdown } from "../core/plan.js";
+import { affectedChecks, loadRegistry, runAndRecord, syncCheck, upsertCheck, verificationDrift, removeCheck } from "../core/checks.js";
+import { checkCanFail, recoverInterruptedBreak } from "../core/canFail.js";
+import { checkDeterminism } from "../core/determinism.js";
+import { recordArtifact, recordNote, startRun, ensureVerifyDir } from "../core/evidence.js";
+import { buildReport } from "../core/report.js";
+import { planPublish, publishEvidence } from "../core/publish.js";
+import { runDoctor } from "../core/doctor.js";
+import { gitTopLevel } from "../core/git.js";
+import { packageVersion } from "../setup/clients.js";
+import { LANES, type Lane, type Survey } from "../core/types.js";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const INSTRUCTIONS = `Verify Anything sets up and runs the checks that prove a change works in any repository, and collects the proof for the PR.
+
+Typical flows:
+- Set up verification: survey_repo, then plan_verification, then work through the recommended lanes (repo rules, a verify-<app> skill that drives the real app, determinism, property tests, formal checks). Register every scripted check with register_check and prove it can fail with check_can_fail.
+- Verify a change: run_affected_checks, drive the changed feature with the repo's verify skill, record_artifact for screenshots or video, check_can_fail for new tests, then evidence_report for the PR body.
+- Maintain: verification_drift lists checks whose covered code changed since they were last confirmed.
+
+Rules: a check counts only after it has been seen failing; say what was not verified; coverage is a hint, never a gate. The verify-anything skill holds the full method.`;
+
+function repoOf(repo?: string): string {
+  const base = resolve(repo ?? process.cwd());
+  return gitTopLevel(base) ?? base;
+}
+
+function json(value: unknown): { content: { type: "text"; text: string }[] } {
+  return { content: [{ type: "text", text: JSON.stringify(value, null, 1) }] };
+}
+
+function text(value: string): { content: { type: "text"; text: string }[] } {
+  return { content: [{ type: "text", text: value }] };
+}
+
+function fail(e: unknown): { content: { type: "text"; text: string }[]; isError: true } {
+  return { content: [{ type: "text", text: (e as Error).message ?? String(e) }], isError: true };
+}
+
+export function compactSurvey(s: Survey): unknown {
+  return {
+    root: s.root,
+    name: s.name,
+    git: s.git,
+    files: s.files,
+    languages: s.languages,
+    packageManager: s.packageManager,
+    surfaces: s.surfaces,
+    frameworks: s.frameworks.map((f) => `${f.claim} (${f.evidence[0]?.path ?? "?"})`),
+    commands: s.commands.slice(0, 25).map((c) => ({ name: c.name, command: c.command, purpose: c.purpose })),
+    testing: { files: s.testing.testFiles, frameworks: s.testing.frameworks.map((f) => f.claim), samples: s.testing.sampleTestFiles.slice(0, 5) },
+    verification: s.verification.map((f) => `${f.kind === "inferred" ? "(inferred) " : ""}${f.claim}: ${f.evidence.map((e) => e.path).join(", ")}`),
+    agentRules: s.agentRules,
+    ci: s.ci.map((c) => ({ path: c.path, runs: c.runs.slice(0, 8) })),
+    hotspots: {
+      formal: s.hotspots.formal.slice(0, 5).map((h) => ({ path: h.path, score: h.score, signals: h.signals.slice(0, 3).map((x) => `${x.signal} @${x.line}: ${x.text}`) })),
+      nondeterminism: s.hotspots.nondeterminism.slice(0, 5).map((h) => ({ path: h.path, signals: h.signals.slice(0, 3).map((x) => `${x.signal} @${x.line}`) })),
+      pure: s.hotspots.pure.slice(0, 5).map((h) => ({ path: h.path, functions: h.signals.slice(0, 4).map((x) => x.signal.replace(/^function /, "")) })),
+    },
+    unknowns: s.unknowns,
+  };
+}
+
+const repoArg = z.string().optional().describe("Absolute path to the repository. Defaults to the server's working directory.");
+
+export function createServer(): McpServer {
+  const server = new McpServer({ name: "verifyanything", version: packageVersion() }, { instructions: INSTRUCTIONS });
+
+  server.registerTool(
+    "survey_repo",
+    {
+      title: "Survey a repository",
+      description:
+        "Read a repository and report what a user touches (web UI, game, API, CLI, desktop, mobile, library), how it runs, what tests and verification already exist, agent rule files, CI commands, and hotspots: files with concurrency/retry/state/money logic (formal candidates), randomness or clock reads (determinism candidates), and pure logic (property-test candidates). Every claim carries the file that backs it; inferred claims are marked.",
+      inputSchema: { repo: repoArg, detail: z.enum(["summary", "full"]).optional().describe("full returns every signal and command") },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ repo, detail }) => {
+      try {
+        const s = surveyRepo(repoOf(repo));
+        return json(detail === "full" ? s : compactSurvey(s));
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    "plan_verification",
+    {
+      title: "Plan verification lanes",
+      description:
+        "Turn a survey into a verification plan: for each lane (rules, e2e, unit, determinism, property, reference, formal, scenario, release) a verdict (present, recommended, optional, skip), why, the files behind it, tool choices, steps, and the done-when bar. Also returns a draft AGENTS.md Verification section. With write: true, saves .verify/PLAN.md and .verify/plan.json in the repo.",
+      inputSchema: { repo: repoArg, write: z.boolean().optional() },
+    },
+    async ({ repo, write }) => {
+      try {
+        const root = repoOf(repo);
+        const plan = planVerification(surveyRepo(root));
+        if (write) {
+          const dir = ensureVerifyDir(root);
+          writeFileSync(join(dir, "PLAN.md"), planToMarkdown(plan));
+          writeFileSync(join(dir, "plan.json"), JSON.stringify(plan, null, 2) + "\n");
+        }
+        return json(plan);
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    "list_checks",
+    {
+      title: "List registered checks",
+      description: "List the checks in .verify/checks.json with their lane, command, covered files, whether each has been seen failing, and its sync commit.",
+      inputSchema: { repo: repoArg },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ repo }) => {
+      try {
+        return json(loadRegistry(repoOf(repo)));
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    "register_check",
+    {
+      title: "Register or update a check",
+      description:
+        "Add or update a check in .verify/checks.json so every later agent can run it. covers lists globs for the code the check is about (used by run_affected_checks and verification_drift). Set syncCommit to HEAD once you have confirmed the check describes the current code. Changing the command clears its fail-first record.",
+      inputSchema: {
+        repo: repoArg,
+        id: z.string().describe("lowercase id, e.g. unit, replay-determinism, lease-tla"),
+        lane: z.enum(LANES as [Lane, ...Lane[]]),
+        command: z.string().describe("shell command run from the repo root; exit 0 means pass"),
+        description: z.string().optional(),
+        covers: z.array(z.string()).optional().describe("globs such as src/sim/** ; empty means the check always runs"),
+        proves: z.string().optional().describe("one sentence: what a pass shows"),
+        skill: z.string().optional().describe("path to a project-local skill that explains the check"),
+        timeoutSeconds: z.number().int().positive().optional(),
+        syncCommit: z.string().optional().describe("HEAD or a commit where the check was confirmed to describe the covered code"),
+      },
+    },
+    async (args) => {
+      try {
+        const { repo, ...input } = args;
+        return json(upsertCheck(repoOf(repo), input));
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    "remove_check",
+    {
+      title: "Remove a check",
+      description: "Remove a check from .verify/checks.json.",
+      inputSchema: { repo: repoArg, id: z.string() },
+      annotations: { destructiveHint: true },
+    },
+    async ({ repo, id }) => {
+      try {
+        return json({ removed: removeCheck(repoOf(repo), id) });
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    "sync_check",
+    {
+      title: "Mark a check as matching the code",
+      description: "Set a check's sync commit after you confirmed (by reading the covered code and rerunning) that the check still describes it. Do not sync a check you have not rerun.",
+      inputSchema: { repo: repoArg, id: z.string(), ref: z.string().optional().describe("defaults to HEAD") },
+    },
+    async ({ repo, id, ref }) => {
+      try {
+        return json(syncCheck(repoOf(repo), id, ref));
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    "run_check",
+    {
+      title: "Run a check and keep the evidence",
+      description:
+        "Run a registered check (checkId) or any shell command from the repo root. Saves stdout, stderr, exit code, and timing into the current evidence run under .verify/runs/ and returns the result with the output tail.",
+      inputSchema: {
+        repo: repoArg,
+        checkId: z.string().optional(),
+        command: z.string().optional(),
+        name: z.string().optional().describe("label for the report"),
+        timeoutSeconds: z.number().int().positive().optional(),
+      },
+    },
+    async ({ repo, checkId, command, name, timeoutSeconds }) => {
+      try {
+        return json(await runAndRecord(repoOf(repo), { checkId, command, name, timeoutSeconds }));
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    "run_affected_checks",
+    {
+      title: "Run the checks a change touches",
+      description:
+        "Find files changed since a base (default origin/HEAD, origin/main, main, or master) plus uncommitted changes, select registered checks whose covers match them (checks with no covers always run), and run them unless run is false.",
+      inputSchema: { repo: repoArg, base: z.string().optional(), run: z.boolean().optional().describe("default true") },
+    },
+    async ({ repo, base, run }) => {
+      try {
+        const root = repoOf(repo);
+        const res = affectedChecks(root, base);
+        const summary = {
+          base: res.base ?? "(no base found; uncommitted changes only)",
+          changedFiles: res.changed.length,
+          affected: res.affected.map((a) => ({ id: a.check.id, because: a.because })),
+          skipped: res.unaffected.map((c) => c.id),
+        };
+        if (run === false) return json(summary);
+        const results = [];
+        for (const a of res.affected) {
+          const entry = await runAndRecord(root, { checkId: a.check.id });
+          results.push({ id: a.check.id, passed: entry.result.passed, exitCode: entry.result.exitCode, durationMs: entry.result.durationMs, tail: entry.result.passed ? undefined : entry.result.tail });
+        }
+        return json({ ...summary, results });
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    "check_can_fail",
+    {
+      title: "Prove a check can fail",
+      description:
+        "A check that has never failed proves nothing. Runs the check on the current code, applies a break, runs it again, and restores every touched file byte for byte. Give exactly one break: edits (find/replace in files), patch (unified diff), or againstRef (put product files back to a ref such as main while keeping test files, which shows a bug-fix test fails without the fix). Verdicts: can-fail, never-fails, baseline-fails, inverted. On can-fail with a checkId, the registry records it. The working tree is modified during the run, so do not edit files in parallel.",
+      inputSchema: {
+        repo: repoArg,
+        checkId: z.string().optional(),
+        command: z.string().optional(),
+        name: z.string().optional(),
+        description: z.string().optional().describe("the break in plain words, e.g. 'the lease check is removed'"),
+        edits: z.array(z.object({ file: z.string(), find: z.string(), replace: z.string(), all: z.boolean().optional() })).optional(),
+        patch: z.string().optional(),
+        againstRef: z.string().optional(),
+        keep: z.array(z.string()).optional().describe("globs kept at current content with againstRef; defaults to test paths"),
+        timeoutSeconds: z.number().int().positive().optional(),
+      },
+      annotations: { destructiveHint: false },
+    },
+    async (args) => {
+      try {
+        const { repo, ...input } = args;
+        const res = await checkCanFail(repoOf(repo), input);
+        return json({ verdict: res.entry.verdict, explanation: res.explanation, brokenFiles: res.entry.brokenFiles, restored: res.entry.restored, clean: { passed: res.entry.clean.passed, exitCode: res.entry.clean.exitCode, tail: res.entry.clean.passed ? undefined : res.entry.clean.tail }, broken: res.entry.broken && { passed: res.entry.broken.passed, exitCode: res.entry.broken.exitCode, tail: res.entry.broken.tail } });
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    "restore_interrupted_break",
+    {
+      title: "Restore files after an interrupted fail-first run",
+      description: "If a check_can_fail run was killed mid-break, restore the files it changed from its backups.",
+      inputSchema: { repo: repoArg },
+    },
+    async ({ repo }) => {
+      try {
+        return json(recoverInterruptedBreak(repoOf(repo)));
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    "check_determinism",
+    {
+      title: "Check that runs repeat exactly",
+      description:
+        "Run one command several times, or several commands (for example the same replay in Node and in a browser), and compare their output line by line. Use match to compare only lines such as 'frame 12 hash ab12' and ignore to drop timing lines. Reports the first differing line.",
+      inputSchema: {
+        repo: repoArg,
+        commands: z.array(z.string()).min(1),
+        times: z.number().int().positive().optional(),
+        match: z.string().optional().describe("regex; only matching lines (or the first capture group) are compared"),
+        ignore: z.array(z.string()).optional(),
+        files: z.array(z.string()).optional().describe("repo-relative files to hash after each run"),
+        includeStderr: z.boolean().optional(),
+        name: z.string().optional(),
+        timeoutSeconds: z.number().int().positive().optional(),
+      },
+    },
+    async (args) => {
+      try {
+        const { repo, ...input } = args;
+        const e = await checkDeterminism(repoOf(repo), input);
+        return json({ verdict: e.verdict, reason: e.reason, divergence: e.divergence, runs: e.runs.map((r) => ({ label: r.label, digest: r.digest, lines: r.lines, passed: r.result.passed })) });
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    "record_artifact",
+    {
+      title: "Keep a screenshot, video, or transcript as evidence",
+      description: "Copy a file (screenshot, video, GIF, terminal transcript, trace) into the current evidence run with a label, the feature it covers, and what it proves. It appears in evidence_report.",
+      inputSchema: {
+        repo: repoArg,
+        path: z.string().describe("absolute or repo-relative path"),
+        label: z.string(),
+        feature: z.string().optional().describe("feature id from the verify skill's feature map"),
+        proves: z.string().optional().describe("what this artifact shows, in one sentence"),
+      },
+    },
+    async ({ repo, ...rest }) => {
+      try {
+        return json(recordArtifact(repoOf(repo), rest));
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    "record_note",
+    {
+      title: "Record what was not verified, or a finding",
+      description: "Add a line to the evidence run. kind not-verified lists gaps (required before merge); finding records a bug the checks found; note is anything else.",
+      inputSchema: { repo: repoArg, kind: z.enum(["not-verified", "finding", "note"]), text: z.string() },
+    },
+    async ({ repo, kind, text: t }) => {
+      try {
+        return json(recordNote(repoOf(repo), kind, t));
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    "evidence_report",
+    {
+      title: "Write the PR evidence report",
+      description: "Build a Markdown report from the current evidence run: check results, fail-first proofs, determinism results, screenshots and videos, findings, and what was not verified. Writes REPORT.md in the run folder and returns the Markdown for the PR body. close: true starts a fresh run afterwards.",
+      inputSchema: {
+        repo: repoArg,
+        runId: z.string().optional(),
+        notVerified: z.array(z.string()).optional(),
+        findings: z.array(z.string()).optional(),
+        close: z.boolean().optional(),
+      },
+    },
+    async ({ repo, ...opts }) => {
+      try {
+        const r = buildReport(repoOf(repo), opts);
+        return text(`Report written to ${r.path} (${r.entries} entries).\n\n${r.markdown}`);
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    "new_evidence_run",
+    {
+      title: "Start a fresh evidence run",
+      description: "Start a new evidence run so the next report covers only new work.",
+      inputSchema: { repo: repoArg },
+    },
+    async ({ repo }) => {
+      try {
+        return json(startRun(repoOf(repo)));
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    "publish_evidence",
+    {
+      title: "Push evidence so it renders in a PR",
+      description:
+        "Push REPORT.md and the recorded artifacts to a new branch verify-evidence/<run> on the GitHub remote (without touching the working tree), and return the report with image links that render in a PR body. This pushes to a remote: ask the person first and pass confirm: true only after they agree. Without confirm it returns the plan.",
+      inputSchema: { repo: repoArg, runId: z.string().optional(), remote: z.string().optional(), confirm: z.boolean().optional() },
+      annotations: { openWorldHint: true },
+    },
+    async ({ repo, runId, remote, confirm }) => {
+      try {
+        const root = repoOf(repo);
+        if (!confirm) return json({ plan: planPublish(root, { runId, remote }), next: "Ask the person whether to push this branch, then call again with confirm: true." });
+        const r = publishEvidence(root, { runId, remote });
+        return text(`Pushed ${r.files.length} files to ${r.remote} as ${r.branch} (${r.commit.slice(0, 10)}).\n\n${r.markdown}`);
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    "verification_drift",
+    {
+      title: "Find checks that no longer match the code",
+      description:
+        "For each registered check, compare its covered files between its sync commit and now. needs-review means the code under the check changed and the check may describe code that no longer exists; a stale pass looks like proof but is not. Also reports checks never seen failing, and structural problems in verify-* skills and their feature maps.",
+      inputSchema: { repo: repoArg },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ repo }) => {
+      try {
+        return json(verificationDrift(repoOf(repo)));
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    "doctor",
+    {
+      title: "Check which verification tools are ready",
+      description: "Report which tools each lane needs and whether they are installed (Playwright and browsers, e2e, Java and TLC, Lean, Quint, Kani, Hypothesis, fast-check, pstack skills), with the command to fix each gap, plus which agents have Verify Anything registered.",
+      inputSchema: { repo: repoArg },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ repo }) => {
+      try {
+        return json(runDoctor(repoOf(repo)));
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.registerPrompt(
+    "set_up_verification",
+    {
+      title: "Set up verification for this repo",
+      description: "Survey the repo, plan the lanes, and set up the checks with proof that each can fail.",
+      argsSchema: { focus: z.string().optional().describe("an area or bug to start with") },
+    },
+    ({ focus }) => ({
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: [
+              "Set up verification for this repository with Verify Anything.",
+              focus ? `Start with: ${focus}.` : "",
+              "1. Call survey_repo, then plan_verification with write: true. Read the files the plan cites before trusting a lane.",
+              "2. Add the Verification section to AGENTS.md from the plan's rulesSection, keeping only commands that exist.",
+              "3. Build the e2e verify skill for the primary surface (Launch, Doctor, Drive, Evidence, Cleanup, Helpers, plus a feature map), then prove it once end to end and record screenshots or transcripts with record_artifact.",
+              "4. Work through the other recommended lanes in the plan's order. Register each scripted check with register_check (with covers and syncCommit HEAD) and prove it with check_can_fail.",
+              "5. Finish with evidence_report, listing what was not verified. Do not commit or push unless I ask.",
+            ]
+              .filter(Boolean)
+              .join("\n"),
+          },
+        },
+      ],
+    }),
+  );
+
+  server.registerPrompt(
+    "verify_change",
+    {
+      title: "Verify my change and bring back proof",
+      description: "Run the affected checks, drive the changed feature, prove new tests fail first, and write the PR evidence.",
+      argsSchema: { base: z.string().optional().describe("base branch, e.g. main") },
+    },
+    ({ base }) => ({
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: [
+              "Verify the current change with Verify Anything and bring back proof.",
+              `1. Call run_affected_checks${base ? ` with base ${base}` : ""}. Fix or report every failure.`,
+              "2. Drive the changed feature through the repo's verify-<app> skill. Keep screenshots, video, or transcripts with record_artifact, naming the feature and what each shows.",
+              `3. For every new or changed test, call check_can_fail. For a bug fix, use againstRef${base ? ` ${base}` : " with the base branch"} so the test is shown failing without the fix.`,
+              "4. Call evidence_report with notVerified listing what you did not cover. Put the Markdown in the PR body. Ask before publish_evidence pushes anything.",
+            ].join("\n"),
+          },
+        },
+      ],
+    }),
+  );
+
+  server.registerPrompt(
+    "maintain_verification",
+    {
+      title: "Bring verification back in line with the code",
+      description: "Find drifted checks and stale feature maps, update them from the code, and prove they still fail on a break.",
+      argsSchema: {},
+    },
+    () => ({
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: [
+              "Bring this repo's verification back in line with the code using Verify Anything.",
+              "1. Call verification_drift. For each needs-review check, read every change to its covered files since the sync commit and decide: no effect, the check no longer describes the code, the promise changed on purpose (cite the evidence), or the promise may be broken.",
+              "2. Update the check from the code, not from the result. Rerun it. A pass must be re-proven with check_can_fail; a failure must be replayed against the real code to tell drift from a bug.",
+              "3. Fix feature map problems it lists, and drive every mapped feature once live.",
+              "4. sync_check only checks you reran and confirmed. Report per check: in sync, updated, bug, or blocked. Keep verification edits separate from product fixes.",
+            ].join("\n"),
+          },
+        },
+      ],
+    }),
+  );
+
+  return server;
+}
+
+export async function runMcpServer(): Promise<void> {
+  const server = createServer();
+  const transport = new StdioServerTransport();
+  await server.connect(transport);
+}

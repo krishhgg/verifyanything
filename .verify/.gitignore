@@ -1,0 +1,3 @@
+# Evidence from local runs stays out of git. Checks and plans are committed.
+runs/
+can-fail.lock

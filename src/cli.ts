@@ -1,0 +1,475 @@
+#!/usr/bin/env node
+import { parseArgs, type ParseArgsConfig } from "node:util";
+import { readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { surveyRepo } from "./core/survey.js";
+import { planToMarkdown, planVerification } from "./core/plan.js";
+import { affectedChecks, loadRegistry, removeCheck, runAndRecord, syncCheck, upsertCheck, verificationDrift } from "./core/checks.js";
+import { checkCanFail, recoverInterruptedBreak, type Edit } from "./core/canFail.js";
+import { checkDeterminism } from "./core/determinism.js";
+import { ensureVerifyDir, recordArtifact, recordNote, startRun } from "./core/evidence.js";
+import { buildReport } from "./core/report.js";
+import { planPublish, publishEvidence } from "./core/publish.js";
+import { runDoctor } from "./core/doctor.js";
+import { gitTopLevel } from "./core/git.js";
+import { LANES, type Lane } from "./core/types.js";
+import {
+  applyActions,
+  CLIENT_IDS,
+  clientStatus,
+  makeContext,
+  packageVersion,
+  planSetup,
+  planUninstall,
+  type ClientId,
+} from "./setup/clients.js";
+import {
+  bold,
+  dim,
+  formatAffected,
+  formatCanFail,
+  formatCheckEntry,
+  formatChecks,
+  formatDeterminism,
+  formatDoctor,
+  formatDrift,
+  formatPlan,
+  formatSetupPlan,
+  formatSetupResults,
+  formatSurvey,
+  green,
+  red,
+} from "./format.js";
+
+const HELP = `Verify Anything ${packageVersion()}
+Point your coding agent at any repo. It sets up the checks that prove a change works, runs them, and brings back proof.
+
+Connect your agent
+  va setup                 choose agents, review the plan, approve (registers the MCP server and installs the skill)
+  va uninstall             remove what setup added
+  va doctor [repo]         which verification tools are ready, and how to install the rest
+  va mcp                   run the MCP server on stdio (agents start this for you)
+
+Understand a repo
+  va survey [repo]         what a user touches, how it runs, existing tests, risky code
+  va plan [repo] --write   verification lanes with tools and steps, saved to .verify/PLAN.md
+
+Checks (.verify/checks.json)
+  va checks                list checks, whether each was seen failing, and drift
+  va checks add <id> --lane <lane> [--covers glob]... [--proves text] [--sync] -- <command>
+  va checks rm <id>
+  va checks sync <id> [--ref HEAD]
+  va run [--check id] [-- command]           run and keep the output as evidence
+  va affected [--base main] [--run]          checks whose covered files changed
+  va drift [--strict]                        checks whose code changed since they were confirmed
+
+Proof
+  va can-fail --check id --edit file --find text --replace text
+  va can-fail --check id --patch break.diff
+  va can-fail --check id --against main      bug fix: the new test fails on the base code
+  va same [--times 3] [--match regex] -- <command>   [--also "<other command>"]
+  va attach <file> --label text [--feature id] [--proves text]
+  va note <text> [--kind not-verified|finding|note]
+  va report [--not-verified text]... [--close]       PR-ready Markdown
+  va publish [--yes]                         push evidence to a branch so images render in the PR
+  va new-run                                 start a fresh evidence run
+  va restore                                 put files back after an interrupted can-fail
+
+Every command takes --repo <path> (default: the git root of the current directory) and --json.
+Lanes: ${LANES.join(", ")}.
+`;
+
+function die(msg: string, code = 2): never {
+  process.stderr.write(`${red("error")} ${msg}\n`);
+  process.exit(code);
+}
+
+function out(value: unknown, asJson: boolean, human: () => string): void {
+  process.stdout.write((asJson ? JSON.stringify(value, null, 2) : human()) + "\n");
+}
+
+function shellJoin(args: string[]): string {
+  if (args.length === 1) return args[0]!;
+  return args.map((a) => (/^[A-Za-z0-9_./:=@%+,-]+$/.test(a) ? a : `'${a.replace(/'/g, `'\\''`)}'`)).join(" ");
+}
+
+function repoFrom(values: { repo?: string }, positional?: string): string {
+  const base = resolve(values.repo ?? positional ?? process.cwd());
+  return gitTopLevel(base) ?? base;
+}
+
+function parse<T extends NonNullable<ParseArgsConfig["options"]>>(args: string[], options: T) {
+  try {
+    return parseArgs({ args, options: { repo: { type: "string" }, json: { type: "boolean" }, ...options }, allowPositionals: true, strict: true });
+  } catch (e) {
+    die((e as Error).message);
+  }
+}
+
+function splitDashDash(args: string[]): { before: string[]; after: string[] } {
+  const i = args.indexOf("--");
+  return i === -1 ? { before: args, after: [] } : { before: args.slice(0, i), after: args.slice(i + 1) };
+}
+
+async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
+  const { values } = parse(args, {
+    client: { type: "string", multiple: true },
+    "all-detected": { type: "boolean" },
+    skill: { type: "string" },
+    "no-skill": { type: "boolean" },
+    "dry-run": { type: "boolean" },
+    yes: { type: "boolean", short: "y" },
+    force: { type: "boolean" },
+    launcher: { type: "string" },
+    home: { type: "string" },
+  });
+  const launcher = (values.launcher ?? "auto") as "auto" | "npx" | "local";
+  if (!["auto", "npx", "local"].includes(launcher)) die("--launcher must be auto, npx, or local");
+  const ctx = makeContext({ home: values.home, launcher });
+  const statuses = clientStatus(ctx);
+  for (const c of values.client ?? []) if (!CLIENT_IDS.includes(c as ClientId)) die(`Unknown client "${c}". Use one of: ${CLIENT_IDS.join(", ")}.`);
+  let clients = new Set<ClientId>((values.client ?? []) as ClientId[]);
+  if (values["all-detected"]) for (const s of statuses) if (s.detected) clients.add(s.id);
+  let withSkill = !(values["no-skill"] || values.skill === "false");
+  const interactive = process.stdin.isTTY && process.stdout.isTTY && process.stderr.isTTY && !values.json && !values.yes && clients.size === 0 && !values["all-detected"];
+
+  if (interactive) {
+    const p = await import("@clack/prompts");
+    p.intro(uninstall ? "Verify Anything: remove" : "Verify Anything setup");
+    const selected = await p.multiselect({
+      message: uninstall ? "Remove Verify Anything from which agents?" : "Which agents should get Verify Anything?",
+      options: statuses.map((s) => ({
+        value: s.id,
+        label: s.label,
+        hint: [s.detected ? "detected" : "not detected", s.registration === "ours" ? "already registered" : ""].filter(Boolean).join(", "),
+      })),
+      initialValues: statuses.filter((s) => s.registration === "ours").map((s) => s.id),
+      required: false,
+    });
+    if (p.isCancel(selected)) {
+      p.cancel("No changes made.");
+      return;
+    }
+    clients = new Set(selected as ClientId[]);
+    if (!uninstall) {
+      const skillAnswer = await p.confirm({ message: "Also install the verify-anything skill (the method your agent follows)?", initialValue: true });
+      if (p.isCancel(skillAnswer)) {
+        p.cancel("No changes made.");
+        return;
+      }
+      withSkill = skillAnswer;
+    }
+    const actions = uninstall ? planUninstall(ctx, [...clients]) : planSetup(ctx, { clients: [...clients], skill: withSkill, force: values.force });
+    if (!actions.length) {
+      p.outro("Nothing to change.");
+      return;
+    }
+    p.note(formatSetupPlan(actions), "Planned changes");
+    if (actions.every((a) => a.upToDate || a.blocked)) {
+      p.outro(actions.some((a) => a.blocked) ? "Some changes are blocked; see above." : "Everything is already set up.");
+      return;
+    }
+    const ok = await p.confirm({ message: "Apply these changes?", initialValue: true });
+    if (p.isCancel(ok) || !ok) {
+      p.cancel("No changes made.");
+      return;
+    }
+    const results = applyActions(ctx, actions);
+    p.note(formatSetupResults(results), "Results");
+    const labels = [...new Set(results.filter((r) => r.ok && !r.action.upToDate && r.action.client !== "agents").map((r) => statuses.find((s) => s.id === r.action.client)?.label))].filter(Boolean);
+    if (uninstall) p.outro(`Done. Restart ${labels.join(", ") || "your agents"}.`);
+    else
+      p.outro(
+        `Restart ${labels.join(", ") || "your agent"}, open a repo, and ask:\n  "Set up verification for this repo and show me the proof."\nLater, on any change:\n  "Verify this change and put the evidence in the PR."`,
+      );
+    return;
+  }
+
+  if (clients.size === 0 && !uninstall && !withSkill) die("Nothing selected. Pass --client <id> or --all-detected.");
+  const actions = uninstall
+    ? planUninstall(ctx, clients.size ? [...clients] : CLIENT_IDS)
+    : planSetup(ctx, { clients: [...clients], skill: withSkill, force: values.force });
+  if (values["dry-run"] || !values.yes) {
+    const status = values["dry-run"] ? "planned" : "needs_confirmation";
+    out({ status, actions, clients: statuses }, Boolean(values.json), () =>
+      [formatSetupPlan(actions) || "Nothing to change.", "", values["dry-run"] ? dim("Dry run: nothing was written.") : `Rerun with ${bold("--yes")} to apply, or run ${bold("va setup")} in a terminal to choose interactively.`].join("\n"),
+    );
+    if (!values["dry-run"] && actions.some((a) => !a.upToDate && !a.blocked)) process.exitCode = 1;
+    return;
+  }
+  const results = applyActions(ctx, actions);
+  out({ status: results.every((r) => r.ok) ? "applied" : "partial", results }, Boolean(values.json), () => formatSetupResults(results) + "\n\nRestart your agents so they load the change.");
+  if (!results.every((r) => r.ok)) process.exitCode = 1;
+}
+
+async function main(argv: string[]): Promise<void> {
+  const [cmd, ...rest] = argv;
+  switch (cmd) {
+    case undefined:
+    case "help":
+    case "--help":
+    case "-h":
+      process.stdout.write(HELP);
+      return;
+    case "--version":
+    case "-v":
+    case "version":
+      process.stdout.write(packageVersion() + "\n");
+      return;
+    case "mcp": {
+      const { runMcpServer } = await import("./mcp/server.js");
+      await runMcpServer();
+      return;
+    }
+    case "setup":
+      return cmdSetup(rest, false);
+    case "uninstall":
+      return cmdSetup(rest, true);
+    case "doctor": {
+      const { values, positionals } = parse(rest, { home: { type: "string" } });
+      const report = runDoctor(repoFrom(values, positionals[0]), { home: values.home });
+      out(report, Boolean(values.json), () => formatDoctor(report));
+      return;
+    }
+    case "survey": {
+      const { values, positionals } = parse(rest, {});
+      const s = surveyRepo(repoFrom(values, positionals[0]));
+      out(s, Boolean(values.json), () => formatSurvey(s));
+      return;
+    }
+    case "plan": {
+      const { values, positionals } = parse(rest, { write: { type: "boolean" } });
+      const repo = repoFrom(values, positionals[0]);
+      const plan = planVerification(surveyRepo(repo));
+      let written: string | undefined;
+      if (values.write) {
+        const dir = ensureVerifyDir(repo);
+        writeFileSync(join(dir, "PLAN.md"), planToMarkdown(plan));
+        writeFileSync(join(dir, "plan.json"), JSON.stringify(plan, null, 2) + "\n");
+        written = join(dir, "PLAN.md");
+      }
+      out(plan, Boolean(values.json), () => formatPlan(plan, written));
+      return;
+    }
+    case "checks": {
+      const sub = rest[0] && !rest[0].startsWith("-") ? rest[0] : "list";
+      const subArgs = sub === rest[0] ? rest.slice(1) : rest;
+      if (sub === "list") {
+        const { values } = parse(subArgs, {});
+        const repo = repoFrom(values);
+        const reg = loadRegistry(repo);
+        const drift = verificationDrift(repo);
+        out(reg, Boolean(values.json), () => formatChecks(reg, drift));
+        return;
+      }
+      if (sub === "add") {
+        const { before, after } = splitDashDash(subArgs);
+        const { values, positionals } = parse(before, {
+          lane: { type: "string" },
+          covers: { type: "string", multiple: true },
+          proves: { type: "string" },
+          description: { type: "string" },
+          skill: { type: "string" },
+          timeout: { type: "string" },
+          sync: { type: "boolean" },
+        });
+        const id = positionals[0];
+        if (!id) die("Usage: va checks add <id> --lane <lane> -- <command>");
+        if (!after.length) die("Put the command after --, for example: va checks add unit --lane unit -- npm test");
+        const lane = values.lane as Lane | undefined;
+        if (!lane || !LANES.includes(lane)) die(`--lane must be one of: ${LANES.join(", ")}`);
+        const covers = (values.covers ?? []).flatMap((c) => c.split(",")).map((c) => c.trim()).filter(Boolean);
+        const res = upsertCheck(repoFrom(values), {
+          id,
+          lane,
+          command: shellJoin(after),
+          covers,
+          proves: values.proves,
+          description: values.description,
+          skill: values.skill,
+          timeoutSeconds: values.timeout ? Number(values.timeout) : undefined,
+          syncCommit: values.sync ? "HEAD" : undefined,
+        });
+        out(res, Boolean(values.json), () => `${res.created ? "Added" : "Updated"} ${bold(res.check.id)}. Next: prove it can fail with ${bold(`va can-fail --check ${res.check.id} --edit <file> --find <text> --replace <text>`)}`);
+        return;
+      }
+      if (sub === "rm" || sub === "remove") {
+        const { values, positionals } = parse(subArgs, {});
+        if (!positionals[0]) die("Usage: va checks rm <id>");
+        const removed = removeCheck(repoFrom(values), positionals[0]);
+        out({ removed }, Boolean(values.json), () => (removed ? `Removed ${positionals[0]}.` : `No check ${positionals[0]}.`));
+        return;
+      }
+      if (sub === "sync") {
+        const { values, positionals } = parse(subArgs, { ref: { type: "string" } });
+        if (!positionals[0]) die("Usage: va checks sync <id> [--ref HEAD]");
+        const c = syncCheck(repoFrom(values), positionals[0], values.ref ?? "HEAD");
+        out(c, Boolean(values.json), () => `${c.id} now syncs at ${c.syncCommit?.slice(0, 10)}.`);
+        return;
+      }
+      die(`Unknown checks subcommand "${sub}".`);
+    }
+    case "run": {
+      const { before, after } = splitDashDash(rest);
+      const { values } = parse(before, { check: { type: "string" }, name: { type: "string" }, timeout: { type: "string" } });
+      if (!values.check && !after.length) die("Usage: va run --check <id>  or  va run -- <command>");
+      const e = await runAndRecord(repoFrom(values), {
+        checkId: values.check,
+        command: after.length ? shellJoin(after) : undefined,
+        name: values.name,
+        timeoutSeconds: values.timeout ? Number(values.timeout) : undefined,
+      });
+      out(e, Boolean(values.json), () => formatCheckEntry(e));
+      if (!e.result.passed) process.exitCode = 1;
+      return;
+    }
+    case "affected": {
+      const { values } = parse(rest, { base: { type: "string" }, run: { type: "boolean" } });
+      const repo = repoFrom(values);
+      const res = affectedChecks(repo, values.base);
+      if (!values.run) {
+        out(res, Boolean(values.json), () => formatAffected(res));
+        return;
+      }
+      const entries = [];
+      if (!values.json) process.stdout.write(formatAffected(res) + "\n\n");
+      for (const a of res.affected) {
+        const e = await runAndRecord(repo, { checkId: a.check.id });
+        entries.push(e);
+        if (!values.json) process.stdout.write(formatCheckEntry(e) + "\n");
+      }
+      if (values.json) out({ ...res, results: entries }, true, () => "");
+      if (entries.some((e) => !e.result.passed)) process.exitCode = 1;
+      return;
+    }
+    case "can-fail": {
+      const { before, after } = splitDashDash(rest);
+      const { values } = parse(before, {
+        check: { type: "string" },
+        name: { type: "string" },
+        edit: { type: "string" },
+        find: { type: "string" },
+        replace: { type: "string" },
+        all: { type: "boolean" },
+        patch: { type: "string" },
+        against: { type: "string" },
+        keep: { type: "string", multiple: true },
+        describe: { type: "string" },
+        timeout: { type: "string" },
+      });
+      let edits: Edit[] | undefined;
+      if (values.edit) {
+        if (values.find === undefined || values.replace === undefined) die("--edit needs --find and --replace");
+        edits = [{ file: values.edit, find: values.find, replace: values.replace, all: values.all }];
+      }
+      const res = await checkCanFail(repoFrom(values), {
+        checkId: values.check,
+        command: after.length ? shellJoin(after) : undefined,
+        name: values.name,
+        description: values.describe,
+        edits,
+        patch: values.patch ? readFileSync(resolve(values.patch), "utf8") : undefined,
+        againstRef: values.against,
+        keep: values.keep,
+        timeoutSeconds: values.timeout ? Number(values.timeout) : undefined,
+      });
+      out({ ...res.entry, explanation: res.explanation }, Boolean(values.json), () => formatCanFail(res));
+      if (res.entry.verdict !== "can-fail") process.exitCode = 1;
+      return;
+    }
+    case "same": {
+      const { before, after } = splitDashDash(rest);
+      const { values } = parse(before, {
+        times: { type: "string" },
+        match: { type: "string" },
+        ignore: { type: "string", multiple: true },
+        file: { type: "string", multiple: true },
+        also: { type: "string", multiple: true },
+        stderr: { type: "boolean" },
+        name: { type: "string" },
+        timeout: { type: "string" },
+      });
+      const commands = [...(after.length ? [shellJoin(after)] : []), ...(values.also ?? [])];
+      if (!commands.length) die("Usage: va same [--times 3] -- <command>");
+      const e = await checkDeterminism(repoFrom(values), {
+        commands,
+        times: values.times ? Number(values.times) : undefined,
+        match: values.match,
+        ignore: values.ignore,
+        files: values.file,
+        includeStderr: values.stderr,
+        name: values.name,
+        timeoutSeconds: values.timeout ? Number(values.timeout) : undefined,
+      });
+      out(e, Boolean(values.json), () => formatDeterminism(e));
+      if (e.verdict !== "deterministic") process.exitCode = 1;
+      return;
+    }
+    case "attach": {
+      const { values, positionals } = parse(rest, { label: { type: "string" }, feature: { type: "string" }, proves: { type: "string" } });
+      if (!positionals[0] || !values.label) die("Usage: va attach <file> --label <text> [--feature id] [--proves text]");
+      const e = recordArtifact(repoFrom(values), { path: resolve(positionals[0]), label: values.label, feature: values.feature, proves: values.proves });
+      out(e, Boolean(values.json), () => `Kept ${bold(e.label)} as ${e.path}.`);
+      return;
+    }
+    case "note": {
+      const { values, positionals } = parse(rest, { kind: { type: "string" } });
+      const kind = (values.kind ?? "not-verified") as "not-verified" | "finding" | "note";
+      if (!["not-verified", "finding", "note"].includes(kind)) die("--kind must be not-verified, finding, or note");
+      if (!positionals.length) die("Usage: va note <text> [--kind not-verified|finding|note]");
+      const e = recordNote(repoFrom(values), kind, positionals.join(" "));
+      out(e, Boolean(values.json), () => `Noted (${kind}).`);
+      return;
+    }
+    case "report": {
+      const { values } = parse(rest, {
+        "not-verified": { type: "string", multiple: true },
+        finding: { type: "string", multiple: true },
+        close: { type: "boolean" },
+        run: { type: "string" },
+      });
+      const r = buildReport(repoFrom(values), { runId: values.run, notVerified: values["not-verified"], findings: values.finding, close: values.close });
+      out({ path: r.path, markdown: r.markdown, entries: r.entries }, Boolean(values.json), () => `${r.markdown}\n${dim(`Written to ${r.path}`)}`);
+      return;
+    }
+    case "publish": {
+      const { values } = parse(rest, { remote: { type: "string" }, run: { type: "string" }, yes: { type: "boolean", short: "y" } });
+      const repo = repoFrom(values);
+      if (!values.yes) {
+        const plan = planPublish(repo, { runId: values.run, remote: values.remote });
+        out({ status: "needs_confirmation", plan }, Boolean(values.json), () =>
+          [`Would push ${plan.files.length} files to ${plan.remote} (${plan.remoteUrl}) as branch ${bold(plan.branch)}:`, ...plan.files.map((f) => `  ${f}`), dim(plan.note), "", `Rerun with ${bold("--yes")} to push.`].join("\n"),
+        );
+        return;
+      }
+      const r = publishEvidence(repo, { runId: values.run, remote: values.remote });
+      out(r, Boolean(values.json), () => `${green("Pushed")} ${r.branch} (${r.commit.slice(0, 10)}).\n\n${r.markdown}\n${dim(`Written to ${r.reportPath}`)}`);
+      return;
+    }
+    case "drift": {
+      const { values } = parse(rest, { strict: { type: "boolean" } });
+      const d = verificationDrift(repoFrom(values));
+      out(d, Boolean(values.json), () => formatDrift(d));
+      if (values.strict && (d.checks.some((c) => c.status !== "in-sync" || c.failFirst === "never") || d.featureMaps.length)) process.exitCode = 1;
+      return;
+    }
+    case "new-run": {
+      const { values } = parse(rest, {});
+      const run = startRun(repoFrom(values));
+      out(run, Boolean(values.json), () => `Started run ${run.runId}.`);
+      return;
+    }
+    case "restore": {
+      const { values } = parse(rest, {});
+      const r = recoverInterruptedBreak(repoFrom(values));
+      out(r, Boolean(values.json), () => (r.recovered ? `Restored ${r.files.join(", ")}${r.problems.length ? `; problems: ${r.problems.join("; ")}` : ""}.` : "Nothing to restore."));
+      return;
+    }
+    default:
+      die(`Unknown command "${cmd}". Run va --help.`);
+  }
+}
+
+main(process.argv.slice(2)).catch((e: unknown) => {
+  die((e as Error).message ?? String(e), 1);
+});

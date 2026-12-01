@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "tests",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**",
+        "skill/**"
+      ],
+      "proves": "survey, plan, fail-first, determinism, drift, report, setup, MCP and CLI behave as specified on temporary repos",
+      "failFirst": {
+        "at": "2026-12-01T01:38:42.210Z",
+        "break": "a glob pattern without a slash only matches at the repo root"
+      }
+    }
+  ]
+}

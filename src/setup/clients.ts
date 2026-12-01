@@ -1,0 +1,481 @@
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync, copyFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { which } from "../core/exec.js";
+
+export type ClientId = "claude-code" | "codex" | "cursor";
+export const CLIENT_IDS: ClientId[] = ["claude-code", "codex", "cursor"];
+export const SERVER_NAME = "verifyanything";
+export const SKILL_NAME = "verify-anything";
+const MARKER = ".verifyanything.json";
+
+export function packageRoot(): string {
+  // dist/setup/clients.js and src/setup/clients.ts both sit two levels below the package root.
+  return join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+}
+
+export function packageVersion(): string {
+  try {
+    return (JSON.parse(readFileSync(join(packageRoot(), "package.json"), "utf8")) as { version: string }).version;
+  } catch {
+    return "0.0.0";
+  }
+}
+
+export interface Launcher {
+  kind: "npx" | "local";
+  command: string;
+  args: string[];
+}
+
+export function resolveLauncher(mode: "auto" | "npx" | "local" = "auto"): Launcher {
+  const root = packageRoot();
+  const fromNpx = /[\\/]_npx[\\/]/.test(root);
+  if (mode === "npx" || (mode === "auto" && fromNpx)) {
+    return { kind: "npx", command: "npx", args: ["-y", "verifyanything@latest", "mcp"] };
+  }
+  return { kind: "local", command: process.execPath, args: [join(root, "dist", "cli.js"), "mcp"] };
+}
+
+export interface SetupContext {
+  home: string;
+  /** False when running against a stand-in home, so real binaries on PATH are ignored. */
+  realHome: boolean;
+  launcher: Launcher;
+}
+
+export function makeContext(opts: { home?: string; launcher?: "auto" | "npx" | "local" } = {}): SetupContext {
+  const home = opts.home ?? process.env.VA_HOME ?? homedir();
+  return { home, realHome: home === homedir(), launcher: resolveLauncher(opts.launcher) };
+}
+
+type Registration =
+  | { state: "none" }
+  | { state: "ours"; entry: unknown }
+  | { state: "foreign"; entry: unknown }
+  | { state: "unreadable"; error: string };
+
+interface ClientDef {
+  id: ClientId;
+  label: string;
+  configPath(home: string): string;
+  skillRoot(home: string): string;
+  format: "json" | "toml";
+  /** JSON path to the servers map. */
+  serversKey?: string;
+  bin?: string;
+  detectPaths(home: string): string[];
+  entry(launcher: Launcher): unknown;
+}
+
+const CLIENTS: Record<ClientId, ClientDef> = {
+  "claude-code": {
+    id: "claude-code",
+    label: "Claude Code",
+    configPath: (h) => join(h, ".claude.json"),
+    skillRoot: (h) => join(h, ".claude", "skills"),
+    format: "json",
+    serversKey: "mcpServers",
+    bin: "claude",
+    detectPaths: (h) => [join(h, ".claude"), join(h, ".claude.json")],
+    entry: (l) => ({ type: "stdio", command: l.command, args: l.args, env: {} }),
+  },
+  codex: {
+    id: "codex",
+    label: "Codex",
+    configPath: (h) => join(h, ".codex", "config.toml"),
+    skillRoot: (h) => join(h, ".codex", "skills"),
+    format: "toml",
+    bin: "codex",
+    detectPaths: (h) => [join(h, ".codex")],
+    entry: (l) => ({ command: l.command, args: l.args }),
+  },
+  cursor: {
+    id: "cursor",
+    label: "Cursor",
+    configPath: (h) => join(h, ".cursor", "mcp.json"),
+    skillRoot: (h) => join(h, ".cursor", "skills"),
+    format: "json",
+    serversKey: "mcpServers",
+    bin: "cursor-agent",
+    detectPaths: (h) => [join(h, ".cursor")],
+    entry: (l) => ({ command: l.command, args: l.args }),
+  },
+};
+
+export function clientLabel(id: ClientId | "agents"): string {
+  return id === "agents" ? "Other agents (~/.agents/skills)" : CLIENTS[id].label;
+}
+
+function isOurs(entry: unknown): boolean {
+  return JSON.stringify(entry ?? "").includes("verifyanything");
+}
+
+function tomlHeader(name: string): RegExp {
+  return new RegExp(`^\\[mcp_servers\\.(?:"${name}"|${name})\\]\\s*$`, "m");
+}
+
+/** Returns [start, end) line indexes of the server table, or undefined. */
+function tomlBlock(text: string, name: string): { start: number; end: number; lines: string[] } | undefined {
+  const lines = text.split("\n");
+  const header = tomlHeader(name);
+  const start = lines.findIndex((l) => header.test(l));
+  if (start === -1) return undefined;
+  let end = start + 1;
+  while (end < lines.length && !/^\s*\[/.test(lines[end]!)) end++;
+  // Include sub-tables such as [mcp_servers.verifyanything.env].
+  while (end < lines.length && new RegExp(`^\\[mcp_servers\\.(?:"${name}"|${name})\\.`).test(lines[end]!)) {
+    end++;
+    while (end < lines.length && !/^\s*\[/.test(lines[end]!)) end++;
+  }
+  return { start, end, lines };
+}
+
+function readRegistration(def: ClientDef, home: string): Registration {
+  const path = def.configPath(home);
+  if (!existsSync(path)) return { state: "none" };
+  let text: string;
+  try {
+    text = readFileSync(path, "utf8");
+  } catch (e) {
+    return { state: "unreadable", error: (e as Error).message };
+  }
+  if (def.format === "json") {
+    let obj: Record<string, unknown>;
+    try {
+      obj = text.trim() ? (JSON.parse(text) as Record<string, unknown>) : {};
+    } catch (e) {
+      return { state: "unreadable", error: `not valid JSON: ${(e as Error).message}` };
+    }
+    const servers = obj[def.serversKey!] as Record<string, unknown> | undefined;
+    const entry = servers?.[SERVER_NAME];
+    if (entry === undefined) return { state: "none" };
+    return isOurs(entry) ? { state: "ours", entry } : { state: "foreign", entry };
+  }
+  const block = tomlBlock(text, SERVER_NAME);
+  if (!block) return { state: "none" };
+  const body = block.lines.slice(block.start, block.end).join("\n");
+  return isOurs(body) ? { state: "ours", entry: body } : { state: "foreign", entry: body };
+}
+
+function hashDir(dir: string): string {
+  const h = createHash("sha256");
+  const walk = (d: string, prefix: string): void => {
+    for (const name of readdirSync(d).sort()) {
+      if (name === MARKER) continue;
+      const abs = join(d, name);
+      const rel = prefix ? `${prefix}/${name}` : name;
+      if (statSync(abs).isDirectory()) walk(abs, rel);
+      else h.update(rel).update("\0").update(readFileSync(abs)).update("\0");
+    }
+  };
+  walk(dir, "");
+  return h.digest("hex");
+}
+
+export function bundledSkillDir(): string {
+  return join(packageRoot(), "skill", SKILL_NAME);
+}
+
+type SkillState = { state: "none" } | { state: "ours"; current: boolean } | { state: "foreign" };
+
+function skillState(dest: string): SkillState {
+  if (!existsSync(dest)) return { state: "none" };
+  if (!existsSync(join(dest, MARKER))) return { state: "foreign" };
+  const src = bundledSkillDir();
+  return { state: "ours", current: existsSync(src) && hashDir(src) === hashDir(dest) };
+}
+
+export interface ClientStatus {
+  id: ClientId;
+  label: string;
+  detected: boolean;
+  detectedBy?: string;
+  configPath: string;
+  registration: Registration["state"];
+  registrationError?: string;
+  skillPath: string;
+  skill: SkillState["state"];
+  skillCurrent?: boolean;
+}
+
+export function clientStatus(ctx: SetupContext): ClientStatus[] {
+  return CLIENTS_LIST().map((def) => {
+    const path = def.detectPaths(ctx.home).find((p) => existsSync(p));
+    const bin = ctx.realHome && def.bin ? which(def.bin) : undefined;
+    const reg = readRegistration(def, ctx.home);
+    const skillPath = join(def.skillRoot(ctx.home), SKILL_NAME);
+    const skill = skillState(skillPath);
+    return {
+      id: def.id,
+      label: def.label,
+      detected: Boolean(path || bin),
+      detectedBy: path ?? bin,
+      configPath: def.configPath(ctx.home),
+      registration: reg.state,
+      registrationError: reg.state === "unreadable" ? reg.error : undefined,
+      skillPath,
+      skill: skill.state,
+      skillCurrent: skill.state === "ours" ? skill.current : undefined,
+    };
+  });
+}
+
+function CLIENTS_LIST(): ClientDef[] {
+  return CLIENT_IDS.map((id) => CLIENTS[id]);
+}
+
+export interface SetupAction {
+  client: ClientId | "agents";
+  kind: "register-mcp" | "install-skill" | "remove-mcp" | "remove-skill";
+  method: "client-cli" | "edit-json" | "edit-toml" | "copy-dir" | "remove-dir";
+  path: string;
+  summary: string;
+  commands?: string[][];
+  backup?: string;
+  blocked?: string;
+  upToDate?: boolean;
+}
+
+function backupPath(path: string): string {
+  return `${path}.va.backup`;
+}
+
+function sameEntry(a: unknown, b: unknown): boolean {
+  const pick = (x: unknown): string => {
+    const o = (x ?? {}) as { command?: unknown; args?: unknown };
+    return JSON.stringify([o.command, o.args]);
+  };
+  return pick(a) === pick(b);
+}
+
+export function planSetup(ctx: SetupContext, opts: { clients: ClientId[]; skill: boolean; force?: boolean }): SetupAction[] {
+  const actions: SetupAction[] = [];
+  for (const id of opts.clients) {
+    const def = CLIENTS[id];
+    const path = def.configPath(ctx.home);
+    const reg = readRegistration(def, ctx.home);
+    const desired = def.entry(ctx.launcher);
+    const useCli = def.id === "claude-code" && ctx.realHome && def.bin !== undefined && which(def.bin) !== undefined;
+    const launchText = [ctx.launcher.command, ...ctx.launcher.args].join(" ");
+    const action: SetupAction = {
+      client: id,
+      kind: "register-mcp",
+      method: useCli ? "client-cli" : def.format === "json" ? "edit-json" : "edit-toml",
+      path,
+      summary: "",
+    };
+    if (reg.state === "unreadable") {
+      action.blocked = `${path} could not be read (${reg.error}). Fix or move the file, then rerun setup.`;
+    } else if (reg.state === "foreign" && !opts.force) {
+      action.blocked = `${path} already has an MCP server named "${SERVER_NAME}" that setup did not create. Rename or remove it, or rerun with --force to replace it.`;
+    }
+    const verb = reg.state === "none" ? "Add" : "Update";
+    if (reg.state === "ours" && sameEntry(def.format === "json" ? reg.entry : parseTomlEntry(String(reg.entry)), desired)) {
+      action.upToDate = true;
+      action.summary = `${def.label} already runs the "${SERVER_NAME}" MCP server with this launcher.`;
+    } else {
+      action.summary = `${verb} the "${SERVER_NAME}" MCP server for ${def.label}: ${launchText}`;
+    }
+    if (useCli) {
+      action.commands = [];
+      if (reg.state !== "none") action.commands.push([def.bin!, "mcp", "remove", "--scope", "user", SERVER_NAME]);
+      action.commands.push([def.bin!, "mcp", "add", "--scope", "user", SERVER_NAME, "--", ctx.launcher.command, ...ctx.launcher.args]);
+    } else if (existsSync(path)) {
+      action.backup = backupPath(path);
+    }
+    actions.push(action);
+  }
+
+  if (opts.skill) {
+    const targets: { client: ClientId | "agents"; root: string }[] = opts.clients.length
+      ? opts.clients.map((id) => ({ client: id, root: CLIENTS[id].skillRoot(ctx.home) }))
+      : [{ client: "agents", root: join(ctx.home, ".agents", "skills") }];
+    for (const t of targets) {
+      const dest = join(t.root, SKILL_NAME);
+      const st = skillState(dest);
+      const action: SetupAction = {
+        client: t.client,
+        kind: "install-skill",
+        method: "copy-dir",
+        path: dest,
+        summary: st.state === "none" ? `Install the ${SKILL_NAME} skill to ${dest}` : `Replace the installed ${SKILL_NAME} skill at ${dest}`,
+      };
+      if (st.state === "foreign" && !opts.force) action.blocked = `${dest} exists and was not installed by setup. Move it, or rerun with --force.`;
+      if (st.state === "ours" && st.current) {
+        action.upToDate = true;
+        action.summary = `The ${SKILL_NAME} skill at ${dest} is already current.`;
+      }
+      actions.push(action);
+    }
+  }
+  return actions;
+}
+
+export function planUninstall(ctx: SetupContext, clients: ClientId[]): SetupAction[] {
+  const actions: SetupAction[] = [];
+  for (const id of clients) {
+    const def = CLIENTS[id];
+    const reg = readRegistration(def, ctx.home);
+    const path = def.configPath(ctx.home);
+    if (reg.state === "ours") {
+      const useCli = def.id === "claude-code" && ctx.realHome && which(def.bin!) !== undefined;
+      actions.push({
+        client: id,
+        kind: "remove-mcp",
+        method: useCli ? "client-cli" : def.format === "json" ? "edit-json" : "edit-toml",
+        path,
+        summary: `Remove the "${SERVER_NAME}" MCP server from ${def.label}`,
+        commands: useCli ? [[def.bin!, "mcp", "remove", "--scope", "user", SERVER_NAME]] : undefined,
+        backup: useCli ? undefined : backupPath(path),
+      });
+    }
+    const dest = join(def.skillRoot(ctx.home), SKILL_NAME);
+    if (skillState(dest).state === "ours") {
+      actions.push({ client: id, kind: "remove-skill", method: "remove-dir", path: dest, summary: `Remove the ${SKILL_NAME} skill from ${dest}` });
+    }
+  }
+  const agentsSkill = join(ctx.home, ".agents", "skills", SKILL_NAME);
+  if (skillState(agentsSkill).state === "ours") {
+    actions.push({ client: "agents", kind: "remove-skill", method: "remove-dir", path: agentsSkill, summary: `Remove the ${SKILL_NAME} skill from ${agentsSkill}` });
+  }
+  return actions;
+}
+
+function parseTomlEntry(block: string): { command?: string; args?: string[] } {
+  const cmd = /^\s*command\s*=\s*(".*")\s*$/m.exec(block);
+  const args = /^\s*args\s*=\s*(\[.*\])\s*$/m.exec(block);
+  try {
+    return { command: cmd ? (JSON.parse(cmd[1]!) as string) : undefined, args: args ? (JSON.parse(args[1]!) as string[]) : undefined };
+  } catch {
+    return {};
+  }
+}
+
+function atomicWrite(path: string, text: string): void {
+  mkdirSync(dirname(path), { recursive: true });
+  const tmp = `${path}.va.tmp`;
+  writeFileSync(tmp, text);
+  renameSync(tmp, path);
+}
+
+function editJson(path: string, key: string, mutate: (servers: Record<string, unknown>) => void): void {
+  const text = existsSync(path) ? readFileSync(path, "utf8") : "";
+  const obj = (text.trim() ? JSON.parse(text) : {}) as Record<string, unknown>;
+  const servers = (obj[key] ?? {}) as Record<string, unknown>;
+  mutate(servers);
+  obj[key] = servers;
+  atomicWrite(path, JSON.stringify(obj, null, 2) + "\n");
+}
+
+function tomlBlockText(launcher: Launcher): string {
+  return [
+    `[mcp_servers.${SERVER_NAME}]`,
+    `command = ${JSON.stringify(launcher.command)}`,
+    `args = ${JSON.stringify(launcher.args)}`,
+    "startup_timeout_sec = 30",
+    "# Fail-first runs execute your test suite twice; give tools room to finish.",
+    "tool_timeout_sec = 1800",
+  ].join("\n");
+}
+
+function editToml(path: string, replacement: string | undefined): void {
+  const text = existsSync(path) ? readFileSync(path, "utf8") : "";
+  const block = tomlBlock(text, SERVER_NAME);
+  let next: string;
+  if (block) {
+    const lines = block.lines;
+    const before = lines.slice(0, block.start);
+    const after = lines.slice(block.end);
+    const middle = replacement ? [replacement, ""] : [];
+    next = [...before, ...middle, ...after].join("\n").replace(/\n{3,}/g, "\n\n");
+  } else {
+    if (!replacement) return;
+    next = (text.trimEnd() ? text.trimEnd() + "\n\n" : "") + replacement + "\n";
+  }
+  atomicWrite(path, next);
+}
+
+export interface ActionResult {
+  action: SetupAction;
+  ok: boolean;
+  message: string;
+}
+
+export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionResult[] {
+  const results: ActionResult[] = [];
+  for (const action of actions) {
+    if (action.blocked) {
+      results.push({ action, ok: false, message: action.blocked });
+      continue;
+    }
+    if (action.upToDate) {
+      results.push({ action, ok: true, message: "already up to date" });
+      continue;
+    }
+    try {
+      if (action.backup && existsSync(action.path) && !existsSync(action.backup)) copyFileSync(action.path, action.backup);
+      switch (action.kind) {
+        case "register-mcp": {
+          const def = CLIENTS[action.client as ClientId];
+          if (action.method === "client-cli") {
+            for (const cmd of action.commands ?? []) {
+              try {
+                execFileSync(cmd[0]!, cmd.slice(1), { stdio: ["ignore", "pipe", "pipe"] });
+              } catch (e) {
+                // Removing an entry that is not there is fine.
+                if (!cmd.includes("remove")) throw e;
+              }
+            }
+          } else if (action.method === "edit-json") {
+            editJson(action.path, def.serversKey!, (servers) => {
+              servers[SERVER_NAME] = def.entry(ctx.launcher);
+            });
+          } else {
+            editToml(action.path, tomlBlockText(ctx.launcher));
+          }
+          const after = readRegistration(def, ctx.home);
+          if (after.state !== "ours") throw new Error(`after writing, ${action.path} does not show the server`);
+          results.push({ action, ok: true, message: action.backup ? `done (first backup kept at ${action.backup})` : "done" });
+          break;
+        }
+        case "remove-mcp": {
+          const def = CLIENTS[action.client as ClientId];
+          if (action.method === "client-cli") {
+            for (const cmd of action.commands ?? []) execFileSync(cmd[0]!, cmd.slice(1), { stdio: ["ignore", "pipe", "pipe"] });
+          } else if (action.method === "edit-json") {
+            editJson(action.path, def.serversKey!, (servers) => {
+              delete servers[SERVER_NAME];
+            });
+          } else {
+            editToml(action.path, undefined);
+          }
+          results.push({ action, ok: true, message: "removed" });
+          break;
+        }
+        case "install-skill": {
+          const src = bundledSkillDir();
+          if (!existsSync(src)) throw new Error(`bundled skill missing at ${src}`);
+          rmSync(action.path, { recursive: true, force: true });
+          mkdirSync(dirname(action.path), { recursive: true });
+          cpSync(src, action.path, { recursive: true });
+          writeFileSync(join(action.path, MARKER), JSON.stringify({ package: "verifyanything", version: packageVersion(), installedAt: new Date().toISOString() }, null, 2) + "\n");
+          results.push({ action, ok: true, message: "installed" });
+          break;
+        }
+        case "remove-skill": {
+          if (!existsSync(join(action.path, MARKER))) throw new Error("not installed by setup; left in place");
+          rmSync(action.path, { recursive: true, force: true });
+          results.push({ action, ok: true, message: "removed" });
+          break;
+        }
+      }
+    } catch (e) {
+      results.push({ action, ok: false, message: (e as Error).message });
+    }
+  }
+  return results;
+}

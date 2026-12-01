@@ -1,0 +1,147 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { cleanupTemp, git, LEAP_REPO, makeRepo, tempDir } from "./helpers.js";
+
+const ROOT = join(import.meta.dirname, "..");
+const CLI = join(ROOT, "dist", "cli.js");
+
+beforeAll(() => {
+  execFileSync("npm", ["run", "build"], { cwd: ROOT, stdio: "ignore" });
+});
+afterAll(cleanupTemp);
+
+function va(cwd: string, ...args: string[]): { code: number; out: string; err: string } {
+  const r = spawnSync(process.execPath, [CLI, ...args], { cwd, encoding: "utf8", env: { ...process.env, NO_COLOR: "1" } });
+  return { code: r.status ?? -1, out: r.stdout, err: r.stderr };
+}
+
+describe("MCP server", () => {
+  it("lists tools and prompts and runs a fail-first check", async () => {
+    const repo = makeRepo(LEAP_REPO);
+    const client = new Client({ name: "test", version: "0" });
+    await client.connect(new StdioClientTransport({ command: process.execPath, args: [CLI, "mcp"], cwd: repo, stderr: "ignore" }));
+    try {
+      const tools = (await client.listTools()).tools.map((t) => t.name);
+      expect(tools).toEqual(
+        expect.arrayContaining(["survey_repo", "plan_verification", "register_check", "run_check", "run_affected_checks", "check_can_fail", "check_determinism", "record_artifact", "evidence_report", "verification_drift", "publish_evidence", "doctor"]),
+      );
+      const prompts = (await client.listPrompts()).prompts.map((p) => p.name);
+      expect(prompts).toEqual(["set_up_verification", "verify_change", "maintain_verification"]);
+
+      const survey = await client.callTool({ name: "survey_repo", arguments: {} });
+      const s = JSON.parse((survey.content as { text: string }[])[0]!.text);
+      expect(s.root).toBe(repo);
+      expect(s.commands.map((c: { command: string }) => c.command)).toContain("npm test");
+
+      await client.callTool({ name: "register_check", arguments: { id: "unit", lane: "unit", command: "npm test", covers: ["src/**"], syncCommit: "HEAD" } });
+      const cf = await client.callTool({
+        name: "check_can_fail",
+        arguments: { checkId: "unit", description: "every year is a leap year", edits: [{ file: "src/leap.js", find: "return year % 4 === 0;", replace: "return true;" }] },
+      });
+      const cfr = JSON.parse((cf.content as { text: string }[])[0]!.text);
+      expect(cfr.verdict).toBe("can-fail");
+      expect(cfr.restored).toBe(true);
+
+      const report = await client.callTool({ name: "evidence_report", arguments: { notVerified: ["dates before 1582"] } });
+      const text = (report.content as { text: string }[])[0]!.text;
+      expect(text).toContain("`unit` passes on this code and fails when every year is a leap year");
+
+      const bad = await client.callTool({ name: "run_check", arguments: { checkId: "missing" } });
+      expect(bad.isError).toBe(true);
+
+      const publish = await client.callTool({ name: "publish_evidence", arguments: {} });
+      expect(publish.isError).toBe(true);
+      expect((publish.content as { text: string }[])[0]!.text).toMatch(/No git remote/);
+    } finally {
+      await client.close();
+    }
+  });
+});
+
+describe("CLI", () => {
+  it("runs the main commands end to end", () => {
+    const repo = makeRepo(LEAP_REPO);
+    expect(va(repo, "--version").out.trim()).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(va(repo, "survey").out).toContain("npm test");
+    const plan = va(repo, "plan", "--write");
+    expect(plan.code).toBe(0);
+    expect(existsSync(join(repo, ".verify", "PLAN.md"))).toBe(true);
+
+    expect(va(repo, "checks", "add", "unit", "--lane", "unit", "--covers", "src/**,test/**", "--sync", "--", "npm", "test").code).toBe(0);
+    const checks = va(repo, "checks");
+    expect(checks.out).toContain("never seen failing");
+    expect(checks.out).toContain("in sync");
+
+    const cf = va(repo, "can-fail", "--check", "unit", "--edit", "src/leap.js", "--find", "year % 400 === 0", "--replace", "false", "--describe", "the 400-year rule is removed");
+    expect(cf.code).toBe(0);
+    expect(cf.out).toContain("can fail");
+    expect(va(repo, "checks").out).toContain("seen failing");
+
+    const never = va(repo, "can-fail", "--edit", "package.json", "--find", '"version": "1.0.0"', "--replace", '"version": "1.0.1"', "--", "npm test");
+    expect(never.code).toBe(1);
+    expect(never.out).toContain("never-fails");
+
+    const same = va(repo, "same", "--times", "2", "--", "node", "-e", "console.log(42)");
+    expect(same.code).toBe(0);
+    expect(same.out).toContain("deterministic");
+
+    const run = va(repo, "run", "--", "node -e 'process.exit(2)'");
+    expect(run.code).toBe(1);
+    expect(run.out).toContain("FAIL (exit 2)");
+
+    expect(va(repo, "note", "Leap seconds are out of scope").code).toBe(0);
+    const report = va(repo, "report");
+    expect(report.out).toContain("### Seen failing first");
+    expect(report.out).toContain("- Leap seconds are out of scope");
+
+    const affected = va(repo, "affected", "--json");
+    expect(JSON.parse(affected.out).changed).toEqual([".verify/.gitignore", ".verify/PLAN.md", ".verify/checks.json", ".verify/plan.json"]);
+
+    const drift = va(repo, "drift", "--strict");
+    expect(drift.code).toBe(0);
+
+    const unknown = va(repo, "frobnicate");
+    expect(unknown.code).toBe(2);
+    expect(unknown.err).toContain("Unknown command");
+  });
+
+  it("previews setup without writing, then applies with --yes", () => {
+    const home = tempDir("va-home-");
+    const preview = va(home, "setup", "--home", home, "--client", "cursor", "--launcher", "local");
+    expect(preview.code).toBe(1);
+    expect(preview.out).toContain("Rerun with --yes");
+    expect(existsSync(join(home, ".cursor", "mcp.json"))).toBe(false);
+    const dry = va(home, "setup", "--home", home, "--client", "cursor", "--dry-run", "--json");
+    expect(JSON.parse(dry.out).status).toBe("planned");
+    const applied = va(home, "setup", "--home", home, "--client", "cursor", "--launcher", "local", "--yes");
+    expect(applied.code).toBe(0);
+    const cfg = JSON.parse(readFileSync(join(home, ".cursor", "mcp.json"), "utf8"));
+    expect(cfg.mcpServers.verifyanything.args).toEqual([CLI, "mcp"]);
+    const doctor = va(home, "doctor", "--home", home, "--json");
+    const cursor = JSON.parse(doctor.out).clients.find((c: { id: string }) => c.id === "cursor");
+    expect(cursor.registration).toBe("ours");
+    expect(cursor.skill).toBe("ours");
+  });
+
+  it("publishes evidence to a branch without touching the working tree", () => {
+    const repo = makeRepo(LEAP_REPO);
+    const bare = tempDir("va-remote-");
+    git(bare, "init", "-q", "--bare");
+    git(repo, "remote", "add", "origin", "https://github.com/acme/leap.git");
+    git(repo, "config", "remote.origin.pushurl", bare);
+    va(repo, "run", "--", "npm", "test");
+    const preview = va(repo, "publish");
+    expect(preview.out).toContain("verify-evidence/");
+    const pushed = va(repo, "publish", "--yes", "--json");
+    expect(pushed.code).toBe(0);
+    const r = JSON.parse(pushed.out);
+    expect(git(bare, "branch", "--list", "verify-evidence/*")).toContain(r.runId);
+    expect(git(bare, "show", `${r.commit}:REPORT.md`)).toContain("## Verification");
+    expect(git(repo, "status", "--porcelain", "--", "src", "test", "package.json")).toBe("");
+    expect(git(repo, "rev-parse", "--abbrev-ref", "HEAD")).toBe("main");
+  });
+});

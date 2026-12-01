@@ -1,0 +1,195 @@
+import { afterAll, describe, expect, it } from "vitest";
+import { surveyRepo } from "../src/core/survey.js";
+import { planVerification, planToMarkdown } from "../src/core/plan.js";
+import { cleanupTemp, makeRepo } from "./helpers.js";
+
+afterAll(cleanupTemp);
+
+const GAME = {
+  "package.json": JSON.stringify({
+    name: "@acme/smash",
+    private: true,
+    scripts: { dev: "vite", build: "vite build", test: "vitest run", e2e: "playwright test" },
+    dependencies: { "pixi.js": "^8.0.0" },
+    devDependencies: { vite: "^6", vitest: "^3", "@playwright/test": "^1.50.0" },
+  }),
+  "package-lock.json": "{}",
+  "index.html": "<canvas></canvas>",
+  "src/sim/step.ts": [
+    "export function step(state) {",
+    "  const roll = Math.random();",
+    "  state.t = Date.now();",
+    "  requestAnimationFrame(() => {});",
+    "  return { ...state, roll };",
+    "}",
+  ].join("\n"),
+  "src/sim/physics.ts": "export function knockback(damage: number, weight: number) {\n  return damage * 1.2 / weight;\n}\nexport function launchSpeed(kb: number) {\n  return kb * 0.03;\n}\n",
+  "src/sim/math.ts": "export function sin(x: number) { return x; }\nexport function cos(x: number) { return 1 - x; }\n",
+  "tests/step.test.ts": "import { test } from 'vitest';\ntest('x', () => {});\n",
+  "playwright.config.ts": "export default {};\n",
+  "AGENTS.md": "# Rules\nRun npm test.\n",
+};
+
+describe("survey", () => {
+  it("reads a browser game", () => {
+    const repo = makeRepo(GAME);
+    const s = surveyRepo(repo);
+    expect(s.name).toBe("@acme/smash");
+    expect(s.packageManager).toBe("npm");
+    expect(s.surfaces.find((x) => x.primary)?.kind).toBe("game");
+    expect(s.frameworks.map((f) => f.claim)).toContain("PixiJS");
+    expect(s.testing.frameworks.map((f) => f.claim)).toEqual(expect.arrayContaining(["Vitest", "Playwright Test"]));
+    expect(s.commands.find((c) => c.purpose === "dev")?.command).toBe("npm run dev");
+    expect(s.commands.find((c) => c.name === "e2e")?.purpose).toBe("e2e");
+    expect(s.hotspots.nondeterminism[0]?.path).toBe("src/sim/step.ts");
+    expect(s.hotspots.pure.map((h) => h.path)).toContain("src/sim/physics.ts");
+    expect(s.verification.map((v) => v.claim)).toContain("Playwright config");
+    expect(s.agentRules).toEqual([{ path: "AGENTS.md", mentionsVerification: false }]);
+  });
+
+  it("ignores signals in comments", () => {
+    const repo = makeRepo({
+      "package.json": JSON.stringify({ name: "x", dependencies: { express: "^4" } }),
+      "src/server.ts": "// Math.random() is banned here\n// retry with backoff, Mutex, lease\nexport const x = 1;\n",
+    });
+    const s = surveyRepo(repo);
+    expect(s.hotspots.nondeterminism).toEqual([]);
+    expect(s.hotspots.formal).toEqual([]);
+  });
+
+  it("reads a Python API with property tests", () => {
+    const repo = makeRepo({
+      "pyproject.toml": '[project]\nname = "ledger"\ndependencies = ["fastapi", "uvicorn"]\n[project.optional-dependencies]\ntest = ["pytest", "hypothesis"]\n',
+      "ledger/transfer.py": [
+        "import asyncio",
+        "lock = asyncio.Lock()",
+        "async def transfer(src, dst, amount_cents, idempotency_key):",
+        "    async with lock:",
+        "        for attempt in range(retries):",
+        "            await asyncio.gather(debit(src), credit(dst))",
+        "    return ledger",
+        "def refund(invoice): return invoice.subtotal",
+        "def settlement(currency): return currency",
+      ].join("\n"),
+      "tests/test_transfer.py": "from hypothesis import given\n",
+    });
+    const s = surveyRepo(repo);
+    expect(s.surfaces.find((x) => x.primary)?.kind).toBe("api");
+    expect(s.testing.frameworks.map((f) => f.claim)).toEqual(expect.arrayContaining(["pytest", "Hypothesis (property-based)"]));
+    expect(s.commands.find((c) => c.name === "pytest")?.command).toBe("pytest");
+    expect(s.hotspots.formal[0]?.path).toBe("ledger/transfer.py");
+    const plan = planVerification(s);
+    expect(plan.lanes.find((l) => l.lane === "formal")?.verdict).toBe("recommended");
+    expect(plan.lanes.find((l) => l.lane === "property")?.verdict).toBe("present");
+    expect(plan.lanes.find((l) => l.lane === "formal")?.tools.map((t) => t.name)).toContain("CrossHair");
+  });
+
+  it("reads a macOS menu bar app", () => {
+    const repo = makeRepo({
+      "Package.swift": 'let package = Package(name: "Awake", platforms: [.macOS(.v14)], targets: [.executableTarget(name: "Awake"), .testTarget(name: "AwakeTests")])\n',
+      "Sources/Awake/App.swift": "import AppKit\nimport SwiftUI\n@main struct AwakeApp: App { var body: some Scene { MenuBarExtra(\"Awake\") {} } }\n",
+      "Sources/Awake/Session.swift": [
+        "import Foundation",
+        "final class Session {",
+        "  let lock = NSLock()",
+        "  func start() { run(\"sudo pmset -a disablesleep 1\") }",
+        "  func retry() { DispatchQueue.main.async {} }",
+        "  func recover() { run(\"launchctl bootstrap\") }",
+        "}",
+      ].join("\n"),
+      "Tests/AwakeTests/SessionTests.swift": "import XCTest\n",
+      "docs/release-validation.md": "# Release validation\n",
+    });
+    const s = surveyRepo(repo);
+    expect(s.surfaces.find((x) => x.primary)?.kind).toBe("desktop");
+    const plan = planVerification(s);
+    const e2e = plan.lanes.find((l) => l.lane === "e2e")!;
+    expect(e2e.tools.map((t) => t.name).join(" ")).toMatch(/XCUITest|AppleScript/);
+    expect(plan.lanes.find((l) => l.lane === "formal")?.verdict).toBe("recommended");
+    expect(plan.lanes.find((l) => l.lane === "release")?.verdict).toBe("present");
+    expect(plan.lanes.find((l) => l.lane === "rules")?.verdict).toBe("recommended");
+  });
+
+  it("reads a plain Node server with an interactive page as a web app, and finds money logic and idempotency", () => {
+    const repo = makeRepo({
+      "package.json": JSON.stringify({ name: "shop", type: "module", scripts: { start: "node server.js", test: "node --test" } }),
+      "server.js": "import { createServer } from 'node:http';\ncreateServer(() => {}).listen(port, () => {});\n",
+      "public/index.html": "<!doctype html><body><button id=go>Place order</button><script type=module></script></body>\n",
+      "src/cart.js": "export function cartTotal(items, couponPercent) { return 0; }\nexport function formatCents(c) { return ''; }\n",
+      "src/orders.js": [
+        "const orders = new Map();",
+        "export function checkout(idempotencyKey, items) {",
+        "  if (orders.has(idempotencyKey)) return orders.get(idempotencyKey);",
+        "  orders.set(idempotencyKey, items);",
+        "}",
+      ].join("\n"),
+      ".claude/skills/verify-anything/SKILL.md": "---\nname: verify-anything\n---\n",
+    });
+    const s = surveyRepo(repo);
+    expect(s.surfaces.find((x) => x.primary)?.kind).toBe("web-ui");
+    expect(s.verification.map((v) => v.claim).join(" ")).not.toMatch(/verification skill/);
+    expect(s.hotspots.pure.map((h) => h.path)).toContain("src/cart.js");
+    expect(s.hotspots.formal.map((h) => h.path)).toContain("src/orders.js");
+    const plan = planVerification(s);
+    expect(plan.summary).toMatch(/^shop looks like a web app/);
+    expect(plan.lanes.find((l) => l.lane === "e2e")?.verdict).toBe("recommended");
+    expect(plan.lanes.find((l) => l.lane === "property")?.verdict).toBe("recommended");
+    expect(plan.lanes.find((l) => l.lane === "formal")?.verdict).toBe("optional");
+  });
+
+  it("ranks the main package above test apps in a monorepo", () => {
+    const repo = makeRepo({
+      "package.json": JSON.stringify({ name: "tool-monorepo", private: true }),
+      "packages/tool/package.json": JSON.stringify({ name: "tool", bin: { tool: "cli.js" }, dependencies: { commander: "^12" } }),
+      "apps/electron-testbed/package.json": JSON.stringify({ name: "testbed", dependencies: { electron: "^30" } }),
+      "examples/with-next/package.json": JSON.stringify({ name: "ex", dependencies: { next: "15" } }),
+    });
+    const s = surveyRepo(repo);
+    const primary = s.surfaces.find((x) => x.primary)!;
+    expect(primary.kind).toBe("cli");
+    expect(s.surfaces.find((x) => x.kind === "desktop")?.claim).toMatch(/only in examples, test apps, or tooling/);
+  });
+
+  it("works without git", () => {
+    const repo = makeRepo({ "package.json": JSON.stringify({ name: "nogit", bin: { nogit: "cli.js" } }), "cli.js": "console.log(1)\n" }, { git: false });
+    const s = surveyRepo(repo);
+    expect(s.git.isRepo).toBe(false);
+    expect(s.surfaces.find((x) => x.primary)?.kind).toBe("cli");
+    expect(s.unknowns.join(" ")).toMatch(/Not a git repository/);
+  });
+});
+
+describe("plan", () => {
+  it("recommends determinism, e2e, and scenarios for a game and drafts AGENTS.md rules", () => {
+    const plan = planVerification(surveyRepo(makeRepo(GAME)));
+    const verdict = (lane: string) => plan.lanes.find((l) => l.lane === lane)?.verdict;
+    expect(verdict("e2e")).toBe("recommended");
+    expect(verdict("determinism")).toBe("recommended");
+    expect(verdict("scenario")).toBe("recommended");
+    expect(verdict("unit")).toBe("present");
+    expect(verdict("rules")).toBe("recommended");
+    expect(plan.slug).toBe("smash");
+    expect(plan.order[0]).toBe("rules");
+    expect(plan.rulesSection).toContain("npm test");
+    expect(plan.rulesSection).toContain(".agents/skills/verify-smash/SKILL.md");
+    expect(plan.rulesSection).toMatch(/deterministic/);
+    const e2eTools = plan.lanes.find((l) => l.lane === "e2e")!.tools.map((t) => t.name);
+    expect(e2eTools[0]).toMatch(/Playwright, already in the repo/);
+    expect(e2eTools.join(" ")).toMatch(/test harness page/);
+    const md = planToMarkdown(plan);
+    expect(md).toContain("## e2e: Drive the real app the way a user does (recommended)");
+    expect(md).toContain("## Draft AGENTS.md section");
+  });
+
+  it("skips formal for plain CRUD", () => {
+    const repo = makeRepo({
+      "package.json": JSON.stringify({ name: "crud", dependencies: { next: "15", "react-dom": "19" }, scripts: { dev: "next dev", test: "vitest" } }),
+      "app/page.tsx": "export default function Page() { return null }\n",
+      "app/api/items/route.ts": "export async function GET() { return Response.json([]) }\n",
+    });
+    const plan = planVerification(surveyRepo(repo));
+    expect(plan.lanes.find((l) => l.lane === "formal")?.verdict).toBe("skip");
+    expect(plan.lanes.find((l) => l.lane === "e2e")?.verdict).toBe("recommended");
+    expect(plan.lanes.find((l) => l.lane === "unit")?.verdict).toBe("recommended");
+  });
+});
