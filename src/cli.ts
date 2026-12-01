@@ -278,7 +278,8 @@ async function main(argv: string[]): Promise<void> {
         if (!after.length) die("Put the command after --, for example: va checks add unit --lane unit -- npm test");
         const lane = values.lane as Lane | undefined;
         if (!lane || !LANES.includes(lane)) die(`--lane must be one of: ${LANES.join(", ")}`);
-        const covers = (values.covers ?? []).flatMap((c) => c.split(",")).map((c) => c.trim()).filter(Boolean);
+        // Without --covers, an update keeps the check's covered files; only a new check starts with none.
+        const covers = values.covers?.flatMap((c) => c.split(",")).map((c) => c.trim()).filter(Boolean);
         const res = upsertCheck(repoFrom(values), {
           id,
           lane,

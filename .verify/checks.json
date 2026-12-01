@@ -128,6 +128,22 @@
         "at": "2026-12-01T10:42:35.541Z",
         "break": "product code put back to origin/main (2 files), tests kept as they are now"
       }
+    },
+    {
+      "id": "e2e-checks-update",
+      "lane": "e2e",
+      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/cli-checks-update.e2e.ts",
+      "covers": [
+        "src/cli.ts",
+        "src/core/checks.ts",
+        "test/e2e/cli-checks-update.e2e.ts"
+      ],
+      "proves": "va checks add keeps an existing check's covered files unless --covers replaces them",
+      "failFirst": {
+        "commit": "5e19c07a6a38e07eb3fc7e1ffb9a4e8311d9ad8b",
+        "at": "2026-12-01T10:43:51.230Z",
+        "break": "product code put back to origin/main (2 files), tests kept as they are now"
+      }
     }
   ]
 }
