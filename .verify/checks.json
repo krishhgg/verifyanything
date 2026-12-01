@@ -326,11 +326,11 @@
         "src/core/canFail.ts",
         "specs/can-fail/**"
       ],
-      "proves": "the TLA+ model of can-fail keeps its properties for one run and reports each known bug and seeded bug as the violation it names",
+      "proves": "the TLA+ model of can-fail keeps every property with one run, two runs, and two MCP calls in one process, and reports each seeded bug as the violation it names",
       "failFirst": {
-        "commit": "79603049d9e63657f7cfcbca0a0e9c4a6ae1d639",
-        "at": "2026-12-01T10:29:39.370Z",
-        "break": "the model stops flagging a restore that overwrites someone else's content"
+        "commit": "6b35dbb4300f435065423a6965a838645b46dc90",
+        "at": "2026-12-01T10:53:40.580Z",
+        "break": "the model drops the recheck after a run creates a lock generation"
       }
     },
     {
@@ -346,6 +346,21 @@
         "commit": "79603049d9e63657f7cfcbca0a0e9c4a6ae1d639",
         "at": "2026-12-01T10:27:19.055Z",
         "break": "canFail.ts is put back to main, where the restore and the break ignore what the file holds"
+      }
+    },
+    {
+      "id": "can-fail-concurrency",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-concurrency.test.ts",
+      "covers": [
+        "src/core/canFail.ts",
+        "test/canfail-concurrency.test.ts"
+      ],
+      "proves": "two can-fail runs in one repo, in two processes or one, never both hold the lock; a killed run's break is restored before the next run, and va restore refuses while a run is live",
+      "failFirst": {
+        "commit": "b3e6e0a3ebae674967ea34e5fbc0f43b3baa9ecf",
+        "at": "2026-12-01T10:58:19.829Z",
+        "break": "canFail.ts is put back to main, where the lock is one file written after the clean pass"
       }
     }
   ]

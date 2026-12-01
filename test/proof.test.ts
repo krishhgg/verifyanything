@@ -2,6 +2,8 @@ import { afterAll, describe, expect, it } from "vitest";
 import { chmodSync, existsSync, readFileSync, statSync, writeFileSync, mkdirSync, copyFileSync, symlinkSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
+import { spawnSync } from "node:child_process";
+import { hostname } from "node:os";
 import { checkCanFail, recoverInterruptedBreak } from "../src/core/canFail.js";
 import { checkDeterminism } from "../src/core/determinism.js";
 import { affectedChecks, loadRegistry, runAndRecord, syncCheck, upsertCheck, verificationDrift } from "../src/core/checks.js";
@@ -12,6 +14,8 @@ import { cleanupTemp, git, LEAP_REPO, makeRepo, tempDir, writeFiles } from "./he
 afterAll(cleanupTemp);
 
 const sha = (p: string): string => createHash("sha256").update(readFileSync(p)).digest("hex");
+/** The pid of a process that has already exited. */
+const deadPid = (): number => spawnSync(process.execPath, ["-e", ""]).pid!;
 
 describe("check_can_fail", () => {
   it("proves a test suite catches a planted bug and restores the file byte for byte", async () => {
@@ -144,12 +148,16 @@ describe("check_can_fail", () => {
     writeFileSync(join(repo, "src/leap.js"), "broken\n");
     writeFileSync(join(repo, "src/other.js"), "someone's edit\n");
     writeFileSync(join(repo, "src/.leap.js.va-dead.tmp"), "half");
+    mkdirSync(join(repo, ".verify", "can-fail.lock"), { recursive: true });
     writeFileSync(
-      join(repo, ".verify", "can-fail.lock"),
+      join(repo, ".verify", "can-fail.lock", "1.json"),
       JSON.stringify({
+        version: 2,
         id: "dead",
-        pid: 999999,
+        pid: deadPid(),
+        host: hostname(),
         startedAt: "",
+        state: "breaking",
         backupDir,
         snapshots: [
           { path: "src/leap.js", existed: true, sha256: hash(original), backup: join(backupDir, "0.bak"), brokenExists: true, brokenSha256: hash("broken\n") },
@@ -163,7 +171,26 @@ describe("check_can_fail", () => {
     expect(readFileSync(join(repo, "src/other.js"), "utf8")).toBe("someone's edit\n");
     expect(r.problems).toEqual([`src/other.js changed while the break was applied, so it was left as it is. The original is in .verify/runs/x/can-fail-dead/1.bak.`]);
     expect(existsSync(join(repo, "src/.leap.js.va-dead.tmp"))).toBe(false);
-    expect(existsSync(join(repo, ".verify", "can-fail.lock"))).toBe(false);
+    expect(existsSync(join(repo, ".verify", "can-fail.lock", "1.json"))).toBe(false);
+    expect(recoverInterruptedBreak(repo).recovered).toBe(false);
+  });
+
+  it("recovers a lock file left by version 0.1.0 without overwriting files it cannot check", () => {
+    const repo = makeRepo(LEAP_REPO);
+    const original = readFileSync(join(repo, "src/leap.js"));
+    const backupDir = join(repo, ".verify", "runs", "x", "can-fail-old");
+    mkdirSync(backupDir, { recursive: true });
+    copyFileSync(join(repo, "src/leap.js"), join(backupDir, "0.bak"));
+    writeFileSync(join(repo, "src/leap.js"), "broken\n");
+    writeFileSync(
+      join(repo, ".verify", "can-fail.lock"),
+      JSON.stringify({ pid: deadPid(), startedAt: "", backupDir, snapshots: [{ path: "src/leap.js", existed: true, sha256: createHash("sha256").update(original).digest("hex"), backup: join(backupDir, "0.bak") }] }),
+    );
+    const r = recoverInterruptedBreak(repo);
+    expect(r.recovered).toBe(true);
+    expect(r.problems[0]).toMatch(/src\/leap\.js changed while the break was applied, so it was left as it is\. The original is in \.verify\/runs\/x\/can-fail-old\/0\.bak\./);
+    expect(readFileSync(join(repo, "src/leap.js"), "utf8")).toBe("broken\n");
+    expect(statSync(join(repo, ".verify", "can-fail.lock")).isDirectory()).toBe(true);
   });
 });
 

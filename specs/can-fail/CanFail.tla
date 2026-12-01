@@ -2,10 +2,17 @@
 (***************************************************************************)
 (* `va can-fail` as src/core/canFail.ts implements it.                     *)
 (*                                                                         *)
-(* A run snapshots the files its break touches, runs the check, writes    *)
-(* .verify/can-fail.lock, applies the break, runs the check again, puts   *)
-(* the files back, and deletes the lock.  The next run, or `va restore`,  *)
-(* reads a lock left behind by a killed run and puts its files back.      *)
+(* A run takes the lock, restores what killed runs left broken, snapshots *)
+(* the files its break touches, runs the check, records the snapshots in  *)
+(* the lock, applies the break, runs the check again, puts the files      *)
+(* back, and releases the lock.  `va restore` takes the lock, restores,   *)
+(* and releases it.                                                        *)
+(*                                                                         *)
+(* The lock is a series of generation files .verify/can-fail.lock/<n>.json.*)
+(* The highest one is the lock.  A run takes it by creating generation    *)
+(* n+1, which fails if the file exists, and only after it has read        *)
+(* generation n as released or left by a process that is gone.            *)
+(*                                                                         *)
 (* The break is written only over the bytes the snapshot holds, and a     *)
 (* restore writes only over the bytes the break wrote.                    *)
 (*                                                                         *)
@@ -31,9 +38,14 @@ CONSTANTS
     MaxKills,       \* SIGKILLs the environment sends
     MaxInterrupts,  \* SIGINTs or SIGTERMs the environment sends
     \* Seeded bugs.  All FALSE is the code as it is.
-    LockAfterBreak,         \* the lock is written after the break is applied
-    UnlockBeforeRestore,    \* the lock is deleted before the files are restored
-    RecoveryIgnoresOwner,   \* recovery restores files even while the lock's process is alive
+    LockAfterCleanPass,     \* the lock is taken after the clean pass, as the code on main did
+    LockCheckNotAtomic,     \* a generation is written without checking that it is new
+    CreateSkipsRecheck,     \* after creating a generation, the run does not check that it is the highest
+    OwnerCheckByPidOnly,    \* a lock from this process counts as abandoned, as the code on main did
+    TakeoverIgnoresOwner,   \* a run takes over the lock without checking its owner
+    ReleaseDeletesLock,     \* releasing deletes the generation instead of marking it done
+    ReleaseBeforeRestore,   \* the lock is released before the files are restored
+    JournalAfterBreak,      \* the snapshots are recorded in the lock after the break is applied
     RestoreSkipsHashCheck,  \* a restore writes the backup whatever the file holds
     BreakSkipsHashCheck,    \* the break is written whatever the file holds
     CheckThenWrite          \* a restore checks the file and writes it in two steps, with a gap between
@@ -45,6 +57,10 @@ Agents == Runs \cup Restorers
 ProcOf(a) == IF a \in SharedProcess THEN Server ELSE a
 Procs == {ProcOf(a) : a \in Agents}
 
+\* Generation numbers.  The highest one in use rises only when an agent takes the lock, so it stays at most
+\* Cardinality(Agents).  GensBounded checks that the last one is never used, so the bound hides nothing.
+Gens == 1..Cardinality(Agents) + 1
+
 \* File contents.  Every token has the same fields so TLC can compare any two.
 Orig == [k |-> "orig", r |-> Nobody, n |-> 0]
 Absent == [k |-> "absent", r |-> Nobody, n |-> 0]
@@ -54,7 +70,8 @@ Content == {Orig, Absent} \cup {Brk(r) : r \in Runs} \cup {EditC(n) : n \in 1..M
 Start(f) == IF f \in Missing THEN Absent ELSE Orig
 
 NoSnap == [f \in {} |-> Orig]
-NoLock == [owner |-> Nobody, proc |-> Nobody, snaps |-> NoSnap]
+\* A lock generation: who holds it, and once the state is "breaking", the snapshots.
+NoRec == [owner |-> Nobody, proc |-> Nobody, state |-> "none", snaps |-> NoSnap]
 
 \* Steps after which an agent does nothing more.
 Final == {"done", "aborted", "exited", "never"}
@@ -62,39 +79,49 @@ Final == {"done", "aborted", "exited", "never"}
 VARIABLES
     disk,         \* [Files -> Content]: what each file holds now
     truth,        \* ghost [Files -> Content]: the original, or the person's latest edit
-    lock,         \* .verify/can-fail.lock: NoLock or the last lock written
+    locks,        \* [Gens -> record]: the generation files, NoRec where there is none
     pc,           \* [Agents -> step]
     tgt,          \* [Runs -> SUBSET Files]: the files each run's break touches, fixed at the start
     snap,         \* [Runs -> snapshot]: each run's snapshots, held in memory and as backup files
     todo,         \* [Agents -> SUBSET Files]: files left in the loop the agent is in
     armed,        \* [Agents -> Files \cup {Nobody}]: a file a restore checked and will write next (CheckThenWrite)
-    seen,         \* [Agents -> lock]: the lock recovery read
-    deadAtRead,   \* ghost [Agents -> SUBSET Agents]: agents already dead when this agent's recovery read the lock
+    top,          \* [Agents -> 0..Len]: the highest generation the agent listed
+    held,         \* [Agents -> 0..Len]: the generation the agent created, 0 for none
+    recq,         \* [Agents -> SUBSET Gens]: older generations the agent still has to recover
+    cur,          \* [Agents -> 0..Len]: the generation the agent is restoring from
+    seen,         \* [Agents -> record]: that generation's record
+    deadAtList,   \* ghost [Agents -> SUBSET Agents]: agents already dead when this agent last listed the lock
     covered,      \* ghost SUBSET Agents: dead agents that a recovery started after their death has finished for
     down,         \* SUBSET Procs: processes that were killed or have exited
     edits, kills, interrupts,
     clobbered,    \* ghost: a restore overwrote content its run's break did not write
     restoredLive  \* ghost: recovery restored the files of a run that was still running
 
-vars == <<disk, truth, lock, pc, tgt, snap, todo, armed, seen, deadAtRead, covered, down,
-          edits, kills, interrupts, clobbered, restoredLive>>
+vars == <<disk, truth, locks, pc, tgt, snap, todo, armed, top, held, recq, cur, seen, deadAtList,
+          covered, down, edits, kills, interrupts, clobbered, restoredLive>>
 
 DeadNow == {a \in Agents : pc[a] = "dead"}
 Running(a) == pc[a] \notin Final \cup {"idle", "dead"}
 ProcAlive(p) == p \notin down
-AfterRecovery(a) == IF a \in Runs THEN "snapshot" ELSE "done"
+Used == {g \in Gens : locks[g] # NoRec}
+Max(S) == CHOOSE m \in S : \A x \in S : x <= m
+AfterRecovery(a) == IF a \in Restorers THEN "release" ELSE IF LockAfterCleanPass THEN "journal" ELSE "snapshot"
 
 Init ==
     /\ disk = [f \in Files |-> Start(f)]
     /\ truth = disk
-    /\ lock = NoLock
+    /\ locks = [g \in Gens |-> NoRec]
     /\ pc = [a \in Agents |-> "idle"]
     /\ tgt \in [Runs -> SUBSET Files \ {{}}]
     /\ snap = [r \in Runs |-> NoSnap]
     /\ todo = [a \in Agents |-> {}]
     /\ armed = [a \in Agents |-> Nobody]
-    /\ seen = [a \in Agents |-> NoLock]
-    /\ deadAtRead = [a \in Agents |-> {}]
+    /\ top = [a \in Agents |-> 0]
+    /\ held = [a \in Agents |-> 0]
+    /\ recq = [a \in Agents |-> {}]
+    /\ cur = [a \in Agents |-> 0]
+    /\ seen = [a \in Agents |-> NoRec]
+    /\ deadAtList = [a \in Agents |-> {}]
     /\ covered = {}
     /\ down = {}
     /\ edits = 0 /\ kills = 0 /\ interrupts = 0
@@ -102,11 +129,11 @@ Init ==
     /\ restoredLive = FALSE
 
 (***************************************************************************)
-(* restoreSnapshots, canFail.ts:168-199, one file per step.  Line 176:    *)
-(* a file that holds its original needs nothing.  Lines 177-182: a file   *)
+(* restoreSnapshots, canFail.ts:190-222, one file per step.  Line 198: a  *)
+(* file that holds its original needs nothing.  Lines 199-204: a file     *)
 (* that holds anything but this run's break was changed by someone else,  *)
-(* so it is left as it is.  Lines 183-194: otherwise write the backup, or *)
-(* delete a file that did not exist, in one rename (writeWhole, 143-152). *)
+(* so it is left as it is.  Lines 205-216: otherwise write the backup, or *)
+(* delete a file that did not exist, in one rename (writeWhole, 165-175). *)
 (* The model treats the hash check and the rename as one step.  With      *)
 (* CheckThenWrite they are two, which is what the code does: see          *)
 (* CanFail.check-then-write.cfg.                                          *)
@@ -135,134 +162,172 @@ RestoreStep(a, owner, snaps) ==
 LoopDone(a) == todo[a] = {} /\ armed[a] = Nobody
 
 (***************************************************************************)
-(* recoverInterruptedBreak, canFail.ts:212-223.  checkCanFail calls it     *)
-(* first (line 288); so does `va restore` (cli.ts:462-466).               *)
+(* acquireLock, canFail.ts:334-381.  checkCanFail calls it first (line    *)
+(* 464); recoverInterruptedBreak (`va restore`, lines 392-398) calls it   *)
+(* and releases at once.                                                   *)
 (***************************************************************************)
 
-\* Lines 214-220: read the lock, refuse if its process is alive and is not this one, else restore.
-RecoverRead(a) ==
-    /\ pc[a] = "idle"
-    /\ IF lock = NoLock
-         THEN \* Line 215: nothing to restore.
-              /\ pc' = [pc EXCEPT ![a] = AfterRecovery(a)]
-              /\ covered' = covered \cup DeadNow
-              /\ UNCHANGED <<seen, todo, deadAtRead>>
-       ELSE IF ~RecoveryIgnoresOwner /\ lock.proc # ProcOf(a) /\ ProcAlive(lock.proc)
-         THEN \* Lines 217-219: another live process holds the lock.
-              /\ pc' = [pc EXCEPT ![a] = "aborted"]
-              /\ UNCHANGED <<seen, todo, deadAtRead, covered>>
-       ELSE \* Line 216 read the lock; line 220 restores its snapshots.
-              /\ seen' = [seen EXCEPT ![a] = lock]
-              /\ todo' = [todo EXCEPT ![a] = DOMAIN lock.snaps]
-              /\ deadAtRead' = [deadAtRead EXCEPT ![a] = DeadNow]
-              /\ pc' = [pc EXCEPT ![a] = "recover"]
-              /\ UNCHANGED covered
-    /\ UNCHANGED <<disk, truth, lock, tgt, snap, armed, down, edits, kills, interrupts, clobbered, restoredLive>>
+\* ownerActive, lines 270-275.  In this process, the run must still be in activeRuns; otherwise its process must be alive.
+OwnerActive(rec, a) ==
+    /\ ~TakeoverIgnoresOwner
+    /\ rec.state # "done"
+    /\ IF rec.proc = ProcOf(a)
+         THEN ~OwnerCheckByPidOnly /\ Running(rec.owner)
+         ELSE ProcAlive(rec.proc)
 
-\* Line 220: restoreSnapshots on the lock it read.
-RecoverFile(a) ==
+\* Lines 344-345: list the generations.
+List(a) ==
+    /\ \/ pc[a] = "list"
+       \/ pc[a] = "idle" /\ ~(LockAfterCleanPass /\ a \in Runs)
+    /\ top' = [top EXCEPT ![a] = IF Used = {} THEN 0 ELSE Max(Used)]
+    /\ deadAtList' = [deadAtList EXCEPT ![a] = DeadNow]
+    /\ pc' = [pc EXCEPT ![a] = "read"]
+    /\ UNCHANGED <<disk, truth, locks, tgt, snap, todo, armed, held, recq, cur, seen, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
+
+\* Lines 346-350: read the highest generation.  Gone: list again.  Held by an active run: refuse.
+Read(a) ==
+    /\ pc[a] = "read"
+    /\ pc' = [pc EXCEPT ![a] =
+                IF top[a] = 0 THEN "create"
+                ELSE IF locks[top[a]] = NoRec THEN "list"
+                ELSE IF OwnerActive(locks[top[a]], a) THEN "aborted"
+                ELSE "create"]
+    /\ UNCHANGED <<disk, truth, locks, tgt, snap, todo, armed, top, held, recq, cur, seen, deadAtList, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
+
+\* Lines 351-352, createExclusive (283-295): link a complete file to generation n+1.  If it exists, list again.
+Create(a) ==
+    /\ pc[a] = "create"
+    /\ LET n == top[a] + 1 IN
+         IF n \in Gens /\ (LockCheckNotAtomic \/ locks[n] = NoRec)
+           THEN /\ locks' = [locks EXCEPT ![n] = [owner |-> a, proc |-> ProcOf(a), state |-> "running", snaps |-> NoSnap]]
+                /\ held' = [held EXCEPT ![a] = n]
+                /\ pc' = [pc EXCEPT ![a] = "verify"]
+           ELSE /\ pc' = [pc EXCEPT ![a] = "list"]
+                /\ UNCHANGED <<locks, held>>
+    /\ UNCHANGED <<disk, truth, tgt, snap, todo, armed, top, recq, cur, seen, deadAtList, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
+
+\* Lines 353-358: list again.  A newer generation means this one was created late, after a newer run
+\* cleaned up: delete it and start over.  Otherwise the older generations are the ones to recover.
+Verify(a) ==
+    /\ pc[a] = "verify"
+    /\ IF ~CreateSkipsRecheck /\ Max(Used) > held[a]
+         THEN /\ locks' = [locks EXCEPT ![held[a]] = NoRec]
+              /\ held' = [held EXCEPT ![a] = 0]
+              /\ pc' = [pc EXCEPT ![a] = "list"]
+              /\ UNCHANGED recq
+         ELSE /\ recq' = [recq EXCEPT ![a] = {g \in Used : g < held[a]}]
+              /\ pc' = [pc EXCEPT ![a] = "recover"]
+              /\ UNCHANGED <<locks, held>>
+    /\ UNCHANGED <<disk, truth, tgt, snap, todo, armed, top, cur, seen, deadAtList, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
+
+\* Lines 360-373: for each older generation, restore its snapshots if its break may be on disk, then delete it.
+Recover(a) ==
     /\ pc[a] = "recover"
+    /\ IF recq[a] = {}
+         THEN /\ pc' = [pc EXCEPT ![a] = AfterRecovery(a)]
+              /\ covered' = covered \cup deadAtList[a]
+              /\ UNCHANGED <<locks, todo, recq, cur, seen>>
+         ELSE \E g \in recq[a] :
+              IF locks[g].state = "breaking"
+                THEN /\ seen' = [seen EXCEPT ![a] = locks[g]]
+                     /\ cur' = [cur EXCEPT ![a] = g]
+                     /\ todo' = [todo EXCEPT ![a] = DOMAIN locks[g].snaps]
+                     /\ pc' = [pc EXCEPT ![a] = "recfile"]
+                     /\ UNCHANGED <<locks, recq, covered>>
+                ELSE /\ locks' = [locks EXCEPT ![g] = NoRec]
+                     /\ recq' = [recq EXCEPT ![a] = @ \ {g}]
+                     /\ UNCHANGED <<pc, todo, cur, seen, covered>>
+    /\ UNCHANGED <<disk, truth, tgt, snap, armed, top, held, deadAtList, down, edits, kills, interrupts, clobbered, restoredLive>>
+
+\* Line 363: restoreSnapshots on that generation's record.
+RecoverFile(a) ==
+    /\ pc[a] = "recfile"
     /\ RestoreStep(a, seen[a].owner, seen[a].snaps)
     /\ restoredLive' = (restoredLive \/ Running(seen[a].owner))
-    /\ UNCHANGED <<truth, lock, pc, tgt, snap, seen, deadAtRead, covered, down, edits, kills, interrupts>>
+    /\ UNCHANGED <<truth, locks, pc, tgt, snap, top, held, recq, cur, seen, deadAtList, covered, down, edits, kills, interrupts>>
 
-\* Line 221: unlinkSync deletes whatever lock is there now.  If none is, it throws.
-RecoverUnlock(a) ==
-    /\ pc[a] = "recover"
+\* Line 372: delete the generation once its files are restored.
+RecoverDelete(a) ==
+    /\ pc[a] = "recfile"
     /\ LoopDone(a)
-    /\ IF lock = NoLock
-         THEN /\ pc' = [pc EXCEPT ![a] = "aborted"]
-              /\ UNCHANGED <<lock, covered>>
-         ELSE /\ lock' = NoLock
-              /\ covered' = covered \cup deadAtRead[a]
-              /\ pc' = [pc EXCEPT ![a] = AfterRecovery(a)]
-    /\ UNCHANGED <<disk, truth, tgt, snap, todo, armed, seen, deadAtRead, down, edits, kills, interrupts, clobbered, restoredLive>>
+    /\ locks' = [locks EXCEPT ![cur[a]] = NoRec]
+    /\ recq' = [recq EXCEPT ![a] = @ \ {cur[a]}]
+    /\ pc' = [pc EXCEPT ![a] = "recover"]
+    /\ UNCHANGED <<disk, truth, tgt, snap, todo, armed, top, held, cur, seen, deadAtList, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
 
 (***************************************************************************)
-(* checkCanFail, canFail.ts:274-442.                                       *)
+(* breakAndRun, canFail.ts:474-625.                                        *)
 (***************************************************************************)
 
-\* Lines 297-350: read each file the break touches once, work out the break from it, and back it up.
+\* Lines 483-535: read each file the break touches once, work out the break from it, and back it up.
 Snapshot(r) ==
-    /\ pc[r] = "snapshot"
+    /\ \/ pc[r] = "snapshot"
+       \/ pc[r] = "idle" /\ LockAfterCleanPass
     /\ snap' = [snap EXCEPT ![r] = [f \in tgt[r] |-> disk[f]]]
     /\ pc' = [pc EXCEPT ![r] = "clean"]
-    /\ UNCHANGED <<disk, truth, lock, tgt, todo, armed, seen, deadAtRead, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
+    /\ UNCHANGED <<disk, truth, locks, tgt, todo, armed, top, held, recq, cur, seen, deadAtList, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
 
-\* Lines 353-354: the clean pass.  The process waits here; anything else may happen meanwhile.
+\* Lines 538-539: the clean pass.  The process waits here; anything else may happen meanwhile.
 CleanPass(r) ==
     /\ pc[r] = "clean"
-    /\ IF LockAfterBreak
-         THEN /\ pc' = [pc EXCEPT ![r] = "break"]
-              /\ todo' = [todo EXCEPT ![r] = tgt[r]]
-         ELSE /\ pc' = [pc EXCEPT ![r] = "lock"]
-              /\ UNCHANGED todo
-    /\ UNCHANGED <<disk, truth, lock, tgt, snap, armed, seen, deadAtRead, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
+    /\ pc' = [pc EXCEPT ![r] = IF LockAfterCleanPass THEN "list" ELSE IF JournalAfterBreak THEN "break" ELSE "journal"]
+    /\ todo' = [todo EXCEPT ![r] = IF JournalAfterBreak THEN tgt[r] ELSE @]
+    /\ UNCHANGED <<disk, truth, locks, tgt, snap, armed, top, held, recq, cur, seen, deadAtList, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
 
-\* Lines 357-359 write the lock over whatever is there; lines 362-372 install the signal handlers.
-WriteLock(r) ==
-    /\ pc[r] = "lock"
-    /\ lock' = [owner |-> r, proc |-> ProcOf(r), snaps |-> snap[r]]
-    /\ IF LockAfterBreak
-         THEN /\ pc' = [pc EXCEPT ![r] = "broken"]
-              /\ UNCHANGED todo
-         ELSE /\ pc' = [pc EXCEPT ![r] = "break"]
-              /\ todo' = [todo EXCEPT ![r] = tgt[r]]
-    /\ UNCHANGED <<disk, truth, tgt, snap, armed, seen, deadAtRead, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
+\* Line 542: record the snapshots in the lock (a rename over the generation file).  Lines 545-555 install the signal handlers.
+Journal(r) ==
+    /\ pc[r] = "journal"
+    /\ locks' = [locks EXCEPT ![held[r]] = [owner |-> r, proc |-> ProcOf(r), state |-> "breaking", snaps |-> snap[r]]]
+    /\ pc' = [pc EXCEPT ![r] = IF JournalAfterBreak THEN "broken" ELSE "break"]
+    /\ todo' = [todo EXCEPT ![r] = IF JournalAfterBreak THEN @ ELSE tgt[r]]
+    /\ UNCHANGED <<disk, truth, tgt, snap, armed, top, held, recq, cur, seen, deadAtList, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
 
-\* Lines 378-385: write the break one file per step, each only over the bytes the snapshot holds.
-\* Lines 380-382: a file someone changed during the clean pass stops the break; the finally block restores.
+\* Lines 561-568: write the break one file per step, each only over the bytes the snapshot holds.
+\* Lines 563-566: a file someone changed during the clean pass stops the break; the finally block restores.
 ApplyBreak(r) ==
     /\ pc[r] = "break"
     /\ \E f \in todo[r] :
          IF BreakSkipsHashCheck \/ disk[f] = snap[r][f]
            THEN /\ disk' = [disk EXCEPT ![f] = Brk(r)]
                 /\ todo' = [todo EXCEPT ![r] = @ \ {f}]
-                /\ pc' = [pc EXCEPT ![r] = IF todo[r] = {f} THEN (IF LockAfterBreak THEN "lock" ELSE "broken") ELSE "break"]
-           ELSE /\ pc' = [pc EXCEPT ![r] = IF LockAfterBreak THEN "lock" ELSE "restore"]
-                /\ todo' = [todo EXCEPT ![r] = IF LockAfterBreak THEN {} ELSE tgt[r]]
+                /\ pc' = [pc EXCEPT ![r] = IF todo[r] = {f} THEN (IF JournalAfterBreak THEN "journal" ELSE "broken") ELSE "break"]
+           ELSE /\ pc' = [pc EXCEPT ![r] = IF JournalAfterBreak THEN "journal" ELSE "restore"]
+                /\ todo' = [todo EXCEPT ![r] = IF JournalAfterBreak THEN {} ELSE tgt[r]]
                 /\ UNCHANGED disk
-    /\ UNCHANGED <<truth, lock, tgt, snap, armed, seen, deadAtRead, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
+    /\ UNCHANGED <<truth, locks, tgt, snap, armed, top, held, recq, cur, seen, deadAtList, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
 
-\* Lines 386-389: the broken pass.  The process waits here with its signal handlers installed.
+\* Lines 569-572: the broken pass.  The process waits here with its signal handlers installed.
 BrokenPass(r) ==
     /\ pc[r] = "broken"
-    /\ IF UnlockBeforeRestore
-         THEN /\ pc' = [pc EXCEPT ![r] = "unlock"]
-              /\ UNCHANGED todo
-         ELSE /\ pc' = [pc EXCEPT ![r] = "restore"]
-              /\ todo' = [todo EXCEPT ![r] = tgt[r]]
-    /\ UNCHANGED <<disk, truth, lock, tgt, snap, armed, seen, deadAtRead, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
+    /\ pc' = [pc EXCEPT ![r] = IF ReleaseBeforeRestore THEN "release" ELSE "restore"]
+    /\ todo' = [todo EXCEPT ![r] = tgt[r]]
+    /\ UNCHANGED <<disk, truth, locks, tgt, snap, armed, top, held, recq, cur, seen, deadAtList, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
 
-\* Line 391: restoreSnapshots in the finally block.
+\* Line 574: restoreSnapshots in the finally block.
 Restore(r) ==
     /\ pc[r] = "restore"
     /\ RestoreStep(r, r, snap[r])
-    /\ UNCHANGED <<truth, lock, pc, tgt, snap, seen, deadAtRead, covered, down, edits, kills, interrupts, restoredLive>>
+    /\ UNCHANGED <<truth, locks, pc, tgt, snap, top, held, recq, cur, seen, deadAtList, covered, down, edits, kills, interrupts, restoredLive>>
 
 RestoreDone(r) ==
     /\ pc[r] = "restore"
     /\ LoopDone(r)
-    /\ pc' = [pc EXCEPT ![r] = IF UnlockBeforeRestore THEN "done" ELSE "unlock"]
-    /\ UNCHANGED <<disk, truth, lock, tgt, snap, todo, armed, seen, deadAtRead, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
+    /\ pc' = [pc EXCEPT ![r] = IF ReleaseBeforeRestore THEN "done" ELSE "release"]
+    /\ UNCHANGED <<disk, truth, locks, tgt, snap, todo, armed, top, held, recq, cur, seen, deadAtList, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
 
-\* Line 394: unlinkSync deletes whatever lock is there.  If none is, it throws and the run ends with an error.
-Unlock(r) ==
-    /\ pc[r] = "unlock"
-    /\ lock' = NoLock
-    /\ IF UnlockBeforeRestore
-         THEN /\ pc' = [pc EXCEPT ![r] = "restore"]
-              /\ todo' = [todo EXCEPT ![r] = tgt[r]]
-         ELSE /\ pc' = [pc EXCEPT ![r] = IF lock = NoLock THEN "aborted" ELSE "done"]
-              /\ UNCHANGED todo
-    /\ UNCHANGED <<disk, truth, tgt, snap, armed, seen, deadAtRead, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
+\* releaseLock, lines 383-389, called at line 470 (or 396 for `va restore`): mark the generation done.
+Release(a) ==
+    /\ pc[a] = "release"
+    /\ locks' = [locks EXCEPT ![held[a]] = IF ReleaseDeletesLock THEN NoRec ELSE [@ EXCEPT !.state = "done"]]
+    /\ pc' = [pc EXCEPT ![a] = IF ReleaseBeforeRestore /\ a \in Runs THEN "restore" ELSE "done"]
+    /\ UNCHANGED <<disk, truth, tgt, snap, todo, armed, top, held, recq, cur, seen, deadAtList, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
 
 (***************************************************************************)
-(* The SIGINT and SIGTERM handler, canFail.ts:362-370.  It runs only while *)
+(* The SIGINT and SIGTERM handler, canFail.ts:545-553.  It runs only while *)
 (* the process waits on the broken pass: the code between awaits is       *)
 (* synchronous, so Node runs signal handlers only at an await.  It        *)
-(* restores the snapshots, deletes the lock, and exits the process, which *)
-(* also ends any other tool call that process was serving.                *)
+(* restores the snapshots, releases the lock, and exits the process,      *)
+(* which also ends any other tool call that process was serving.          *)
 (***************************************************************************)
 AtAwait(a) == pc[a] \in {"idle", "clean", "broken", "dead"} \cup Final
 
@@ -277,22 +342,22 @@ Interrupt(r) ==
                 ELSE pc[a]]
     /\ todo' = [todo EXCEPT ![r] = tgt[r]]
     /\ interrupts' = interrupts + 1
-    /\ UNCHANGED <<disk, truth, lock, tgt, snap, armed, seen, deadAtRead, covered, down, edits, kills, clobbered, restoredLive>>
+    /\ UNCHANGED <<disk, truth, locks, tgt, snap, armed, top, held, recq, cur, seen, deadAtList, covered, down, edits, kills, clobbered, restoredLive>>
 
-\* Line 363: restoreSnapshots.
+\* Line 546: restoreSnapshots.
 SigRestore(r) ==
     /\ pc[r] = "sigrestore"
     /\ RestoreStep(r, r, snap[r])
-    /\ UNCHANGED <<truth, lock, pc, tgt, snap, seen, deadAtRead, covered, down, edits, kills, interrupts, restoredLive>>
+    /\ UNCHANGED <<truth, locks, pc, tgt, snap, top, held, recq, cur, seen, deadAtList, covered, down, edits, kills, interrupts, restoredLive>>
 
-\* Lines 364-369: delete whatever lock is there, ignore errors, exit.
+\* Lines 547-552: release the lock and exit.
 SigExit(r) ==
     /\ pc[r] = "sigrestore"
     /\ LoopDone(r)
-    /\ lock' = NoLock
+    /\ locks' = [locks EXCEPT ![held[r]] = IF ReleaseDeletesLock THEN NoRec ELSE [@ EXCEPT !.state = "done"]]
     /\ pc' = [pc EXCEPT ![r] = "exited"]
     /\ down' = down \cup {ProcOf(r)}
-    /\ UNCHANGED <<disk, truth, tgt, snap, todo, armed, seen, deadAtRead, covered, edits, kills, interrupts, clobbered, restoredLive>>
+    /\ UNCHANGED <<disk, truth, tgt, snap, todo, armed, top, held, recq, cur, seen, deadAtList, covered, edits, kills, interrupts, clobbered, restoredLive>>
 
 (***************************************************************************)
 (* The environment.                                                        *)
@@ -309,7 +374,7 @@ Kill(p) ==
                 ELSE IF ProcOf(a) = p /\ pc[a] \notin Final THEN "dead"
                 ELSE pc[a]]
     /\ kills' = kills + 1
-    /\ UNCHANGED <<disk, truth, lock, tgt, snap, todo, armed, seen, deadAtRead, covered, edits, interrupts, clobbered, restoredLive>>
+    /\ UNCHANGED <<disk, truth, locks, tgt, snap, todo, armed, top, held, recq, cur, seen, deadAtList, covered, edits, interrupts, clobbered, restoredLive>>
 
 \* The person or another agent saves a file, or puts back its original, while can-fail is busy.
 Edit(f) ==
@@ -319,7 +384,7 @@ Edit(f) ==
          /\ disk' = [disk EXCEPT ![f] = v]
          /\ truth' = [truth EXCEPT ![f] = v]
     /\ edits' = edits + 1
-    /\ UNCHANGED <<lock, pc, tgt, snap, todo, armed, seen, deadAtRead, covered, down, kills, interrupts, clobbered, restoredLive>>
+    /\ UNCHANGED <<locks, pc, tgt, snap, todo, armed, top, held, recq, cur, seen, deadAtList, covered, down, kills, interrupts, clobbered, restoredLive>>
 
 \* Every agent has finished or died.  Stuttering here keeps TLC's deadlock check for real dead ends.
 Finished ==
@@ -328,10 +393,12 @@ Finished ==
 
 Next ==
     \/ Finished
-    \/ \E a \in Agents : RecoverRead(a) \/ RecoverFile(a) \/ RecoverUnlock(a)
+    \/ \E a \in Agents :
+         \/ List(a) \/ Read(a) \/ Create(a) \/ Verify(a) \/ Recover(a) \/ RecoverFile(a) \/ RecoverDelete(a)
+         \/ Release(a)
     \/ \E r \in Runs :
-         \/ Snapshot(r) \/ CleanPass(r) \/ WriteLock(r) \/ ApplyBreak(r)
-         \/ BrokenPass(r) \/ Restore(r) \/ RestoreDone(r) \/ Unlock(r)
+         \/ Snapshot(r) \/ CleanPass(r) \/ Journal(r) \/ ApplyBreak(r)
+         \/ BrokenPass(r) \/ Restore(r) \/ RestoreDone(r)
          \/ Interrupt(r) \/ SigRestore(r) \/ SigExit(r)
     \/ \E p \in Procs : Kill(p)
     \/ \E f \in Files : Edit(f)
@@ -345,11 +412,16 @@ Spec == Init /\ [][Next]_vars
 TypeOK ==
     /\ disk \in [Files -> Content]
     /\ truth \in [Files -> Content]
-    /\ pc \in [Agents -> {"idle", "recover", "snapshot", "clean", "lock", "break", "broken",
-                          "restore", "unlock", "sigrestore", "dead"} \cup Final]
+    /\ \A g \in Gens : locks[g] = NoRec \/ locks[g].state \in {"running", "breaking", "done"}
+    /\ pc \in [Agents -> {"idle", "list", "read", "create", "verify", "recover", "recfile", "snapshot", "clean",
+                          "journal", "break", "broken", "restore", "release", "sigrestore", "dead"} \cup Final]
     /\ armed \in [Agents -> Files \cup {Nobody}]
+    /\ held \in [Agents -> {0} \cup Gens]
     /\ covered \subseteq Agents
     /\ down \subseteq Procs
+
+\* The generation numbers in Gens are enough: the last one is never used.
+GensBounded == locks[Cardinality(Agents) + 1] = NoRec
 
 \* Nothing is running, and a recovery has finished after every run that was killed.
 Quiet == \A a \in Agents : pc[a] \in Final \cup {"idle"} \/ (pc[a] = "dead" /\ a \in covered)
@@ -373,5 +445,9 @@ SafeRecovery == ~clobbered
 
 \* Recovery acts only on the lock of a run that is no longer running.
 RecoverOnlyDead == ~restoredLive
+
+\* At most one running agent holds the lock.  An agent holds it once its recheck finds no newer generation.
+Holds(a) == Running(a) /\ held[a] # 0 /\ pc[a] # "verify"
+OneHolder == \A a, b \in Agents : a # b => ~(Holds(a) /\ Holds(b))
 
 =============================================================================
