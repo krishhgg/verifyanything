@@ -5,7 +5,14 @@ import fc from "fast-check";
 import { marked, type Token, type Tokens } from "marked";
 import { describe, expect, it } from "vitest";
 import type { ArtifactEntry, CanFailEntry, CheckEntry, DeterminismEntry, Entry, NoteEntry, OutputSummary, RunInfo } from "../../src/core/evidence.js";
-import { renderReport } from "../../src/core/report.js";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { afterAll } from "vitest";
+import { currentRun, readEntries, recordNote } from "../../src/core/evidence.js";
+import { buildReport, encodePath, mdCode, mdText, renderReport } from "../../src/core/report.js";
+import { cleanupTemp, makeRepo } from "../helpers.js";
+
+afterAll(cleanupTemp);
 
 const RUNS = Number(process.env.FC_RUNS ?? 300);
 
@@ -323,5 +330,147 @@ describe("renderReport", () => {
       { ...base, type: "artifact", label: "x](http://evil)", path: "artifacts/01-x.p ng)", source: "x", kind: "image", bytes: 1 },
     ];
     checkReport(r, es);
+  });
+});
+
+// Exact output for one run with every kind of entry. The properties above check shape and text;
+// this pins the wording, the durations, and the caps (latest of reruns, four broken files).
+describe("renderReport exact output", () => {
+  const s = (passed: boolean, extra: Partial<OutputSummary> = {}): OutputSummary => ({ ...summary(passed), durationMs: 999, ...extra });
+  const at = base.at;
+  const entries: Entry[] = [
+    { id: "1", at, type: "check", name: "unit", checkId: "unit", command: "npm test", result: s(true) },
+    { id: "2", at, type: "check", name: "unit", checkId: "unit", command: "npm test", result: s(false, { durationMs: 1000 }) },
+    { id: "3", at, type: "check", name: "lint", command: "npm run lint", result: s(false, { exitCode: null, signal: "SIGKILL", timedOut: true, durationMs: 61234 }) },
+    { id: "4", at, type: "check", name: "npm run x", command: "npm run x", result: s(false, { exitCode: null, signal: "SIGTERM" }) },
+    { id: "5", at, type: "check", name: "boot", command: "./boot.sh", result: s(false, { exitCode: null, spawnError: "spawn ENOENT" }) },
+    { id: "6", at, type: "can-fail", name: "unit", checkId: "unit", command: "npm test", verdict: "can-fail", breakDescription: "the century rule is removed", brokenFiles: ["a.js", "b.js", "c.js", "d.js", "e.js"], clean: s(true), restored: true },
+    { id: "7", at, type: "can-fail", name: "npm test", command: "npm test", verdict: "never-fails", breakDescription: "x is 2", brokenFiles: ["x.js"], clean: s(true), restored: true },
+    { id: "8", at, type: "can-fail", name: "e2e", command: "e", verdict: "baseline-fails", breakDescription: "b", brokenFiles: [], clean: s(false), restored: true },
+    { id: "9", at, type: "can-fail", name: "e2e", command: "e", verdict: "inverted", breakDescription: "b", brokenFiles: [], clean: s(false), restored: true },
+    { id: "10", at, type: "can-fail", name: "e2e", command: "e", verdict: "error", breakDescription: "b", brokenFiles: [], clean: s(false), restored: true },
+    { id: "11", at, type: "determinism", name: "r", commands: ["node a", "node b"], runs: [], verdict: "deterministic", reason: "2 runs produced identical output (3 compared lines, digest abc)." },
+    { id: "12", at, type: "determinism", name: "r", commands: ["node a"], runs: [], verdict: "nondeterministic", reason: "x", divergence: { a: "run 1", b: "run 2", line: 4, aText: "hash 1", bText: "hash 2" } },
+    { id: "13", at, type: "determinism", name: "r", commands: ["node a"], runs: [], verdict: "inconclusive", reason: "The command printed nothing to compare." },
+    { id: "14", at, type: "artifact", label: "Checkout", path: "artifacts/01-checkout.png", source: "s", kind: "image", bytes: 1, feature: "checkout", proves: "the coupon applies" },
+    { id: "15", at, type: "artifact", label: "Run", path: "artifacts/02-run.webm", source: "s", kind: "video", bytes: 1 },
+    { id: "16", at, type: "artifact", label: "Log", path: "artifacts\\03-log (1).txt", source: "s", kind: "text", bytes: 1, proves: "it started" },
+    { id: "17", at, type: "note", kind: "finding", text: "2100 was wrong, see http://e.co/a." },
+    { id: "18", at, type: "note", kind: "note", text: "12) not a list" },
+    { id: "19", at, type: "note", kind: "not-verified", text: "Safari (http://e.co/b)" },
+  ];
+  const runInfo = (extra: Partial<RunInfo>): RunInfo => ({ runId: "r1", repo: "/r", dir: "/r", startedAt: at, dirtyFiles: 0, ...extra });
+
+  it("renders every section word for word", () => {
+    expect(renderReport(runInfo({ head: "0123456789abcdef", branch: "main", dirtyFiles: 1 }), entries).split("\n")).toEqual([
+      "## Verification",
+      "",
+      "Commit `0123456789` on `main`, 1 uncommitted file. Run `r1`.",
+      "",
+      "| Check | Result | Time |",
+      "| --- | --- | --- |",
+      "| unit: `npm test` | **FAIL** (exit 1) (2 runs, latest shown) | 1.0s |",
+      "| lint: `npm run lint` | **timed out** | 61.2s |",
+      "| `npm run x` | **FAIL** (exit SIGTERM) | 999ms |",
+      "| boot: `./boot.sh` | **could not start** | 999ms |",
+      "",
+      "### Seen failing first",
+      "",
+      "- `unit` passes on this code and fails when the century rule is removed (`a.js`, `b.js`, `c.js`, `d.js`, ...).",
+      "- **`npm test` did not fail** when x is 2 (`x.js`). It does not detect that break.",
+      "- **`e2e` fails on the unbroken code**, so the fail-first run proves nothing yet.",
+      "- **`e2e` fails on this code and passes when broken.** The check or the break is backwards.",
+      "- `e2e` could not run.",
+      "",
+      "### Repeatable",
+      "",
+      "- `node a` and `node b`: 2 runs produced identical output (3 compared lines, digest abc).",
+      "- **`node a` is not deterministic.** run 1 printed `hash 1` where run 2 printed `hash 2` (compared line 4).",
+      "- `node a`: inconclusive. The command printed nothing to compare.",
+      "",
+      "### Evidence",
+      "",
+      "**Checkout**. feature `checkout`. the coupon applies",
+      "",
+      "![Checkout](artifacts/01-checkout.png)",
+      "",
+      "Video: [Run](artifacts/02-run.webm)",
+      "",
+      "File: [Log](artifacts/03-log%20%281%29.txt). it started",
+      "",
+      "",
+      "### Findings",
+      "",
+      "- 2100 was wrong, see <http://e.co/a>.",
+      "",
+      "### Notes",
+      "",
+      "- 12\\) not a list",
+      "",
+      "### Not verified",
+      "",
+      "- Safari (<http://e.co/b>)",
+      ""
+    ]);
+  });
+
+  it("says when the run is not in a git checkout, and counts uncommitted files in the plural", () => {
+    expect(renderReport(runInfo({ runId: "r2", dirtyFiles: 2 }), [])).toBe(
+      "## Verification\n\nNot a git checkout, 2 uncommitted files. Run `r2`.\n\n### Not verified\n\n- Nothing recorded. Before merging, list what this run did not cover.\n",
+    );
+  });
+
+  it("passes the encoded path to linkFor and keeps the URL it returns", () => {
+    const art = (path: string): Entry[] => [{ id: "a", at, type: "artifact", label: "A", path, source: "s", kind: "image", bytes: 1 }];
+    const link = (md: string): string => /!\[A\]\((.*)\)$/m.exec(md)![1]!;
+    expect(link(renderReport(runInfo({}), art("artifacts/04-a*b'c.png"), (p) => `https://h/x/${p}?raw=true`))).toBe("https://h/x/artifacts/04-a%2Ab%27c.png?raw=true");
+    expect(link(renderReport(runInfo({}), art("artifacts/05.png"), () => "https://h/a b"))).toBe("<https://h/a b>");
+    expect(link(renderReport(runInfo({}), art("artifacts/05.png"), () => "https://h/<x>\\y"))).toBe("https://h/%3Cx%3E%5Cy");
+    expect(encodePath("a\\b c/d(e)")).toBe("a/b%20c/d%28e%29");
+  });
+});
+
+describe("mdText and mdCode edge cases", () => {
+  it.each([
+    ["see http://e.co/a.b", "see <http://e.co/a.b>"],
+    ["(http://e.co/b).", "(<http://e.co/b>)."],
+    ["https://e.co/x?a=1&b=2", "<https://e.co/x?a=1&b=2>"],
+    ["http://.", "http\\://."],
+    ["a 1. b", "a 1. b"],
+    ["1. b", "1\\. b"],
+    ["12) b", "12\\) b"],
+    ["# h", "\\# h"],
+    ["- x", "\\- x"],
+    ["www.e.co", "www\\.e.co"],
+    ["  a \n b  ", "a b"],
+  ])("mdText(%j) is %j", (input, want) => {
+    expect(mdText(input)).toBe(want);
+  });
+
+  it("caps code at 80 characters and shows an empty one as (empty)", () => {
+    expect(mdCode("x".repeat(80))).toBe("`" + "x".repeat(80) + "`");
+    expect(mdCode("x".repeat(81))).toBe("`" + "x".repeat(77) + "...`");
+    expect(mdCode("  ")).toBe("`(empty)`");
+    expect(mdCode("a|b")).toBe("`a|b`");
+    expect(mdCode("a|b", { table: true })).toBe("`a\\|b`");
+    expect(mdCode("a\\|b", { table: true })).toBe("a\\\\\\|b");
+  });
+});
+
+describe("buildReport", () => {
+  it("adds notes, writes REPORT.md, refuses an unknown run, and starts a fresh run when closing", () => {
+    const repo = makeRepo({ "a.txt": "a\n" });
+    recordNote(repo, "note", "first");
+    const before = currentRun(repo);
+    const r = buildReport(repo, { notVerified: ["Safari"], findings: ["2100 was wrong"], close: true });
+    expect(r.path).toBe(join(before.dir, "REPORT.md"));
+    expect(existsSync(r.path)).toBe(true);
+    expect(r.markdown).toContain("### Findings\n\n- 2100 was wrong\n");
+    expect(r.markdown).toContain("### Not verified\n\n- Safari\n");
+    expect(readEntries(before).map((e) => (e.type === "note" ? `${e.kind}: ${e.text}` : e.type))).toEqual(["note: first", "not-verified: Safari", "finding: 2100 was wrong"]);
+    expect(r.entries).toBe(3);
+    expect(currentRun(repo).runId).not.toBe(before.runId);
+    expect(() => buildReport(repo, { runId: "no-such-run" })).toThrow(/No run "no-such-run"/);
+    expect(buildReport(repo, { runId: before.runId }).entries).toBe(3);
   });
 });
