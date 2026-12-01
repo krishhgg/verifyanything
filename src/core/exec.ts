@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { spawn, execFileSync, type ExecFileSyncOptions } from "node:child_process";
 import { win32 } from "node:path";
 
@@ -23,6 +24,25 @@ export interface RunOptions {
   env?: NodeJS.ProcessEnv;
   /** Bytes kept per stream. Output past this is dropped and flagged. */
   maxBuffer?: number;
+  /** Stops the command when it aborts. Defaults to the signal of the surrounding withCancel. */
+  signal?: AbortSignal;
+}
+
+/** Thrown by runCommand when its command was cancelled. The command is stopped, and its result is not evidence. */
+export class CommandCancelled extends Error {
+  constructor() {
+    super("The call was cancelled, so its command was stopped and nothing was recorded.");
+    this.name = "CommandCancelled";
+  }
+}
+
+// The cancel signal of the tool call a command belongs to. An MCP tool call sets it, and every command
+// started inside the call, however deep, stops when the call is cancelled.
+const cancelSignal = new AsyncLocalStorage<AbortSignal>();
+
+/** Runs fn so that every command it starts stops, and throws CommandCancelled, once signal aborts. */
+export function withCancel<T>(signal: AbortSignal | undefined, fn: () => Promise<T>): Promise<T> {
+  return signal ? cancelSignal.run(signal, fn) : fn();
 }
 
 /** Bytes runCommand keeps per stream unless told otherwise. */
@@ -98,7 +118,9 @@ function release(pid: number | undefined): void {
 export function runCommand(command: string, opts: RunOptions): Promise<CommandResult> {
   const maxBuffer = opts.maxBuffer ?? OUTPUT_LIMIT;
   const startedAt = new Date();
-  return new Promise((resolve) => {
+  const signal = opts.signal ?? cancelSignal.getStore();
+  if (signal?.aborted) return Promise.reject(new CommandCancelled());
+  return new Promise((resolve, reject) => {
     const out: Buffer[] = [];
     const err: Buffer[] = [];
     let outBytes = 0;
@@ -106,6 +128,7 @@ export function runCommand(command: string, opts: RunOptions): Promise<CommandRe
     let outTruncated = false;
     let errTruncated = false;
     let timedOut = false;
+    let cancelled = false;
     let settled = false;
 
     arm();
@@ -117,17 +140,23 @@ export function runCommand(command: string, opts: RunOptions): Promise<CommandRe
       stdio: ["ignore", "pipe", "pipe"],
     });
 
-    const finish = (exitCode: number | null, signal: string | null, spawnError?: string): void => {
+    const finish = (exitCode: number | null, exitSignal: string | null, spawnError?: string): void => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      signal?.removeEventListener("abort", onAbort);
+      // Rejected only once the process group is gone, so a caller that restores files does so after it.
+      if (cancelled) {
+        reject(new CommandCancelled());
+        return;
+      }
       resolve({
         command,
         cwd: opts.cwd,
         startedAt: startedAt.toISOString(),
         durationMs: Date.now() - startedAt.getTime(),
         exitCode,
-        signal,
+        signal: exitSignal,
         timedOut,
         spawnError,
         stdout: Buffer.concat(out).toString("utf8"),
@@ -142,6 +171,11 @@ export function runCommand(command: string, opts: RunOptions): Promise<CommandRe
       timedOut = true;
       if (child.pid) killTree(child.pid);
     }, opts.timeoutMs ?? 10 * 60 * 1000);
+    const onAbort = (): void => {
+      cancelled = true;
+      if (child.pid) killTree(child.pid);
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
 
     child.stdout.on("data", (chunk: Buffer) => {
       if (outBytes + chunk.length > maxBuffer) {
