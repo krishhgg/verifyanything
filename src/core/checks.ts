@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve, sep } from "node:path";
+import { join, posix, resolve, sep } from "node:path";
 import { addEntryToCurrentRun, ensureVerifyDir, VERIFY_DIR, currentRun, newEntryId, saveOutputs, withStateLock, writeFileAtomic, type CheckEntry } from "./evidence.js";
 import { runCommand } from "./exec.js";
 import { changedFilesBetween, changedFilesSince, commitSubjects, dirtyFiles, hasRemote, headCommit, isGitRepo, resolveRef } from "./git.js";
@@ -379,7 +379,8 @@ export function verificationDrift(repoInput: string): DriftReport {
       }
       const readme = readFileSync(readmePath, "utf8");
       // A link may end in an anchor: [Search](search.md#filters) lists search.md.
-      const linked = new Set([...readme.matchAll(/\]\(\.?\/?([^)#\s]+\.md)(?:#[^)\s]*)?\)/g)].map((m) => m[1]!.replace(/^\.\//, "")));
+      // Normalize each link from features/, so ./search.md and /search.md are search.md and ../SKILL.md stays outside.
+      const linked = new Set([...readme.matchAll(/\]\(([^)#\s]+\.md)(?:#[^)\s]*)?\)/g)].map((m) => posix.normalize(m[1]!.replace(/^\//, ""))));
       for (const f of files) if (!linked.has(f)) featureMaps.push({ skill: rel, issue: `features/${f} is not listed in features/README.md` });
       for (const l of linked) if (!files.includes(l) && !l.includes("/")) featureMaps.push({ skill: rel, issue: `features/README.md links ${l}, which does not exist` });
       for (const f of files) {

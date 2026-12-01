@@ -308,4 +308,13 @@ describe("checks, affected, drift, report", () => {
     expect(issues).toContain('features/orphan.md has no "Gotchas" section');
     expect(issues.some((i) => i.startsWith("features/search.md"))).toBe(false);
   });
+
+  it("does not count a link out of features/ as a missing feature file", () => {
+    const repo = makeRepo({
+      ".agents/skills/verify-app/SKILL.md": "---\nname: verify-app\ndescription: x\n---\n# Launch\n# Doctor\n# Drive\n# Evidence\n# Cleanup\n",
+      ".agents/skills/verify-app/features/README.md": "- [Search](./search.md#drive)\n\nSee [SKILL.md](../SKILL.md#launch) and [SKILL.md](../SKILL.md).\n",
+      ".agents/skills/verify-app/features/search.md": "# Search\n## Sub-features\n## How to get to it (user POV)\n## Driving it with x\n## Gotchas\n",
+    });
+    expect(verificationDrift(repo).featureMaps).toEqual([]);
+  });
 });
