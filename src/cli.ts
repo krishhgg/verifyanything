@@ -350,7 +350,7 @@ async function main(argv: string[]): Promise<void> {
         const next = res.check.reproduces
           ? `prove it reproduces the bug with ${bold(`va can-fail --check ${res.check.id} --edit <file> --find <text> --replace <text>`)}, where the edit is a candidate fix`
           : `prove it can fail with ${bold(`va can-fail --check ${res.check.id} --edit <file> --find <text> --replace <text>`)}`;
-        out(res, Boolean(values.json), () => `${res.created ? "Added" : "Updated"} ${bold(res.check.id)}. Next: ${next}`);
+        out(res, Boolean(values.json), () => `${res.created ? "Added" : "Updated"} ${bold(res.check.id)}. Next: ${next}${res.warning ? `\n${res.warning}` : ""}`);
         return;
       }
       if (sub === "rm" || sub === "remove") {

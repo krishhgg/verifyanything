@@ -991,6 +991,26 @@
         "break": "the report shows a failing repro check as FAIL",
         "expect": "AssertionError|expected"
       }
+    },
+    {
+      "id": "can-fail-scratch",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-scratch.test.ts",
+      "covers": [
+        "src/core/checks.ts",
+        "src/core/canFail.ts",
+        "src/core/git.ts",
+        "src/cli.ts",
+        "test/canfail-scratch.test.ts"
+      ],
+      "proves": "can-fail and va checks add warn when the repo is under a temp directory with no git remote, and stay quiet once it has a remote",
+      "expect": "AssertionError|expected",
+      "failFirst": {
+        "commit": "56c295f9f41a6549177a39d24f841b82353f2e54",
+        "at": "2026-12-01T13:22:28.722Z",
+        "break": "a temp repo with no remote counts as real",
+        "expect": "AssertionError|expected"
+      }
     }
   ]
 }

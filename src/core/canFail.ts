@@ -7,7 +7,7 @@ import { addEntryToCurrentRun, currentRun, currentRunId, ensureVerifyDir, movedN
 import { passed, runCommand, type CommandResult } from "./exec.js";
 import { fileAtRef, headCommit, isGitRepo, resolveRef, trackedFilesDifferentFromRef, untrackedFiles } from "./git.js";
 import { matchesAny } from "./glob.js";
-import { checkRegExp, getCheck, recordFailFirst } from "./checks.js";
+import { checkRegExp, getCheck, recordFailFirst, scratchCopyWarning } from "./checks.js";
 
 export interface Edit {
   file: string;
@@ -956,6 +956,8 @@ async function breakAndRun(
   if (recorded === false) explanation += " The check's command changed, or the check was removed, while this ran, so the proof was not recorded. Rerun can-fail on the check as it is now.";
   if (untracked.length) explanation += ` ${untouched(untracked)}`;
   if (prior.problems.length) explanation += ` Before this run: ${prior.problems.join(" ")}`;
+  const scratch = scratchCopyWarning(repo);
+  if (scratch) explanation += ` ${scratch}`;
   if (!restored) explanation += ` WARNING: ${restoreProblems.join(" ")} Backups are in ${relative(repo, backupDir)}.`;
   return { entry, explanation };
 }
