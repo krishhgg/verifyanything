@@ -160,6 +160,23 @@
         "at": "2026-12-01T10:46:12.282Z",
         "break": "product code put back to origin/main (2 files), tests kept as they are now"
       }
+    },
+    {
+      "id": "e2e-run-output",
+      "lane": "e2e",
+      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/cli-run-output.e2e.ts",
+      "covers": [
+        "src/cli.ts",
+        "src/format.ts",
+        "src/core/evidence.ts",
+        "test/e2e/cli-run-output.e2e.ts"
+      ],
+      "proves": "the output path va run and va affected --run print opens from the repo root",
+      "failFirst": {
+        "commit": "f03530004b3cdc11ee5ebb223f2e9f5a47cf19fb",
+        "at": "2026-12-01T10:48:01.000Z",
+        "break": "product code put back to origin/main (3 files), tests kept as they are now"
+      }
     }
   ]
 }
