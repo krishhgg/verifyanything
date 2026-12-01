@@ -287,6 +287,20 @@ function codeOnly(text: string, ext: string): { code: string; startsInCode: bool
     } else if (hash && c === "#") {
       comment = "line";
       out[i++] = " ";
+    } else if (c === "/" && JS_EXTS.includes(ext) && regexMayStart(out, i)) {
+      // A regex literal: a quote or backtick inside it does not open a string.
+      let j = i + 1;
+      let inClass = false;
+      for (; j < text.length && text[j] !== "\n"; j++) {
+        if (text[j] === "\\") j++;
+        else if (text[j] === "[") inClass = true;
+        else if (text[j] === "]") inClass = false;
+        else if (text[j] === "/" && !inClass) break;
+      }
+      if (text[j] === "/") {
+        for (let k = i + 1; k < j; k++) out[k] = " ";
+        i = j + 1;
+      } else i++;
     } else {
       const raw = ext === ".rs" && c === "r" && !/\w/.test(text[i - 1] ?? "") ? /^r(#*)"/.exec(text.slice(i, i + 12)) : null;
       const q = raw ? undefined : opens.find((o) => text.startsWith(o, i));
@@ -302,9 +316,41 @@ function codeOnly(text: string, ext: string): { code: string; startsInCode: bool
   return { code: out.join(""), startsInCode };
 }
 
+/** Words after which a slash starts a regex literal rather than a division. */
+const REGEX_AFTER_WORD = new Set(["return", "typeof", "case", "do", "else", "in", "of", "void", "yield", "await", "throw", "delete", "new", "instanceof"]);
+
+/** Whether a slash at `i`, in code already scanned into `out`, can start a regex literal. */
+function regexMayStart(out: string[], i: number): boolean {
+  let k = i - 1;
+  while (k >= 0 && /\s/.test(out[k]!)) k--;
+  if (k < 0) return true;
+  const p = out[k]!;
+  if (/[(,=:[!&|?{};+\-*%<>~^]/.test(p)) return true;
+  if (!/\w/.test(p)) return false;
+  let w = k;
+  while (w > 0 && /\w/.test(out[w - 1]!)) w--;
+  return REGEX_AFTER_WORD.has(out.slice(w, k + 1).join(""));
+}
+
+/** The 1-based lines of a Go file's import declarations. A package path elsewhere is data, not an import. */
+function goImportLines(text: string): Set<number> {
+  const lines = new Set<number>();
+  let block = false;
+  text.split("\n").forEach((line, k) => {
+    if (block) {
+      lines.add(k + 1);
+      if (/^\s*\)/.test(line)) block = false;
+    } else if (/^\s*import\s*\(/.test(line)) {
+      lines.add(k + 1);
+      block = !/\)\s*(\/\/.*)?$/.test(line.replace(/^\s*import\s*\(/, ""));
+    } else if (/^\s*import\s+\S/.test(line)) lines.add(k + 1);
+  });
+  return lines;
+}
+
 /** Tools a test file imports. Each pattern must start a line of code in a file of the tool's own language. */
 const TEST_IMPORTS: { exts: string[]; pattern: RegExp; label: string }[] = [
-  { exts: JS_EXTS, pattern: /^[ \t]*(?:import\b[^;'"]*?\bfrom\s*|import\s*|(?:const|let|var)\s+[^=\n]+=\s*require\(\s*)["'](?:fast-check|@fast-check\/[\w-]+)["']/gm, label: "fast-check (property-based)" },
+  { exts: JS_EXTS, pattern: /^[ \t]*(?:import\b[^;'"]*?\bfrom\s*|import\s*|(?:const|let|var)\s+[^=\n]+=\s*require\(\s*)["'](?:npm:)?(?:fast-check|@fast-check\/[\w-]+)(?:@[^"'/]*)?(?:\/[^"']*)?["']/gm, label: "fast-check (property-based)" },
   { exts: [".py"], pattern: /^[ \t]*(?:from\s+hypothesis(?:\.\w+)*\s+import\b|import\s+hypothesis\b)/gm, label: "Hypothesis (property-based)" },
   { exts: [".rs"], pattern: /^[ \t]*(?:use\s+proptest\b|proptest!\s*\{|extern\s+crate\s+proptest\b)/gm, label: "proptest (property-based)" },
   { exts: [".rs"], pattern: /^[ \t]*(?:use\s+quickcheck\b|#\[quickcheck\]|extern\s+crate\s+quickcheck\b)/gm, label: "quickcheck (property-based)" },
@@ -782,11 +828,13 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
       const line = inCode(VISUAL_BASELINE);
       if (line) visualBaseline = { path: f, line };
     }
+    let goImports: Set<number> | undefined;
     for (const t of TEST_IMPORTS) {
       if (!t.exts.includes(ext)) continue;
       for (const m of text.matchAll(t.pattern)) {
         const line = lineOf(text, m.index);
         if (!code().startsInCode[line - 1]) continue;
+        if (ext === ".go" && !(goImports ??= goImportLines(text)).has(line)) continue;
         addFact(testFrameworks, { kind: "observed", claim: t.label, evidence: [{ path: f, line }] });
         break;
       }
