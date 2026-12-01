@@ -391,15 +391,18 @@ Finished ==
     /\ \A a \in Agents : pc[a] \in Final \cup {"dead"}
     /\ UNCHANGED vars
 
+\* Everything one agent does, including the signal handler its process runs for it.
+AgentNext(a) ==
+    \/ List(a) \/ Read(a) \/ Create(a) \/ Verify(a) \/ Recover(a) \/ RecoverFile(a) \/ RecoverDelete(a)
+    \/ Release(a)
+    \/ /\ a \in Runs
+       /\ \/ Snapshot(a) \/ CleanPass(a) \/ Journal(a) \/ ApplyBreak(a)
+          \/ BrokenPass(a) \/ Restore(a) \/ RestoreDone(a)
+          \/ Interrupt(a) \/ SigRestore(a) \/ SigExit(a)
+
 Next ==
     \/ Finished
-    \/ \E a \in Agents :
-         \/ List(a) \/ Read(a) \/ Create(a) \/ Verify(a) \/ Recover(a) \/ RecoverFile(a) \/ RecoverDelete(a)
-         \/ Release(a)
-    \/ \E r \in Runs :
-         \/ Snapshot(r) \/ CleanPass(r) \/ Journal(r) \/ ApplyBreak(r)
-         \/ BrokenPass(r) \/ Restore(r) \/ RestoreDone(r)
-         \/ Interrupt(r) \/ SigRestore(r) \/ SigExit(r)
+    \/ \E a \in Agents : AgentNext(a)
     \/ \E p \in Procs : Kill(p)
     \/ \E f \in Files : Edit(f)
 
