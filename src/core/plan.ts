@@ -154,6 +154,7 @@ export function planVerification(survey: Survey): VerificationPlan {
   const lanes: LaneRecommendation[] = [];
   const testCmd = firstCommand(survey, ["test"]);
   const devCmd = firstCommand(survey, ["dev", "start"]);
+  const launch = survey.commands.find((c) => c.purpose === "launch");
   const existingSkill = verifySkillDir(survey);
   const skillDir = existingSkill ?? `.agents/skills/verify-${slug}`;
   const isGame = survey.surfaces.some((s) => s.kind === "game");
@@ -202,7 +203,7 @@ export function planVerification(survey: Survey): VerificationPlan {
         ]
       : [
           "Interview the repo, not the user: what a user touches, how it launches from an empty data dir, what can drive it, what evidence it leaves, and whether two instances can run side by side.",
-          `If the checkout does not build or start, fix that or report it precisely first.${devCmd ? ` The dev command looks like \`${devCmd}\`.` : ""}`,
+          `If the checkout does not build or start, fix that or report it precisely first.${devCmd ? ` The dev command looks like \`${devCmd}\`.` : launch ? ` It launches with \`${launch.command}\` (${launch.source}).` : ""}`,
           `Write ${skillDir}/SKILL.md with frontmatter and the sections Launch, Doctor, Drive, Evidence, Cleanup, and Helpers, each using this repo's real commands and selectors.`,
           `Seed ${skillDir}/features/ with a README index and one file per top feature (3 to 5), each with Sub-features, How to get to it (user POV), Driving it with <harness>, and Gotchas.`,
           "Prove the skill once: launch, doctor, drive one feature, capture evidence, clean up, and confirm the evidence survived cleanup.",
@@ -469,7 +470,7 @@ export function planVerification(survey: Survey): VerificationPlan {
   );
 
   const unknowns = [...survey.unknowns];
-  if (!devCmd && primary && !["library", "cli"].includes(primary)) unknowns.push("How to launch the app is unknown; the e2e lane is blocked until it is found.");
+  if (!devCmd && !launch && primary && !["library", "cli"].includes(primary)) unknowns.push("How to launch the app is unknown; the e2e lane is blocked until it is found.");
 
   return {
     repo: survey.root,
