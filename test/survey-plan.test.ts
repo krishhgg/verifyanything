@@ -233,6 +233,7 @@ describe("plan summary", () => {
     "web-ui": "a web app",
     game: "a game",
     api: "an API service",
+    mcp: "an MCP server",
     cli: "a command-line tool",
     desktop: "a desktop app",
     mobile: "a mobile app",
@@ -335,6 +336,77 @@ describe("library surfaces outside npm, Python, and Rust", () => {
         "lib/tool.rb": "module Tool\nend\n",
       }),
     ).toBe("cli");
+  });
+});
+
+describe("MCP servers", () => {
+  const primary = (files: Record<string, string>) => surveyRepo(makeRepo(files)).surfaces.find((x) => x.primary)?.kind;
+
+  it("reads a CLI that runs a stdio MCP server as an MCP server, and plans to drive it with an MCP client", () => {
+    const s = surveyRepo(
+      makeRepo({
+        "package.json": JSON.stringify({ name: "verifyanything", bin: { va: "dist/cli.js" }, dependencies: { "@modelcontextprotocol/sdk": "^1" }, scripts: { build: "tsc" } }),
+        "src/cli.ts": "if (process.argv[2] === 'mcp') await import('./mcp/server.js');\n",
+        // A tool that detects MCP servers names their classes in its own code. That is not a server.
+        "src/core/signatures.ts": "export const SDKS = /^(rmcp|fastmcp) =/;\nexport const START = /McpServer|StdioServerTransport/;\n",
+        "src/mcp/server.ts": [
+          'import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";',
+          'import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";',
+          'const server = new McpServer({ name: "va", version: "1" });',
+          "await server.connect(new StdioServerTransport());",
+        ].join("\n"),
+      }),
+    );
+    expect(s.surfaces.find((x) => x.primary)?.kind).toBe("mcp");
+    expect(s.surfaces.find((x) => x.kind === "mcp")!.evidence.map((e) => e.path)).toEqual(["package.json", "src/mcp/server.ts"]);
+    const plan = planVerification(s);
+    expect(plan.summary).toMatch(/^verifyanything looks like an MCP server/);
+    const e2e = plan.lanes.find((l) => l.lane === "e2e")!;
+    expect(e2e.verdict).toBe("recommended");
+    expect(e2e.tools.map((t) => t.name).join(" ")).toMatch(/MCP client.*MCP Inspector/);
+    expect(e2e.tools.map((t) => `${t.why} ${t.setup ?? ""}`).join(" ")).toMatch(/--method tools\/list/);
+    expect(plan.lanes.find((l) => l.lane === "scenario")?.verdict).toBe("skip");
+  });
+
+  it("reads a server on version 2 of the TypeScript SDK, which ships as @modelcontextprotocol/server", () => {
+    const s = surveyRepo(
+      makeRepo({
+        "package.json": JSON.stringify({ name: "server-memory", bin: { "mcp-server-memory": "dist/index.js" }, dependencies: { "@modelcontextprotocol/server": "^2" } }),
+        "index.ts": 'import { McpServer } from "@modelcontextprotocol/server";\nimport {\n  StdioServerTransport,\n} from "@modelcontextprotocol/server/stdio";\nconst server = new McpServer({ name: "memory", version: "1" });\nawait server.connect(new StdioServerTransport());\n',
+      }),
+    );
+    expect(s.surfaces.find((x) => x.primary)?.kind).toBe("mcp");
+    expect(s.surfaces.find((x) => x.kind === "mcp")!.evidence.map((e) => e.path)).toEqual(["package.json", "index.ts"]);
+  });
+
+  it("reads a package with a bin and an MCP SDK dependency as an MCP server when its server code is not recognized", () => {
+    expect(primary({ "package.json": JSON.stringify({ name: "mcp-server-x", bin: { "mcp-server-x": "dist/index.js" }, dependencies: { "@modelcontextprotocol/sdk": "^1" } }), "src/index.ts": "export {};\n" })).toBe("mcp");
+  });
+
+  it("reads a Python FastMCP server and a Go mcp-go server as MCP servers", () => {
+    expect(
+      primary({
+        "pyproject.toml": '[project]\nname = "arxiv-mcp-server"\ndependencies = ["mcp[cli]>=1.2.0", "httpx>=0.27"]\n\n[project.scripts]\narxiv-mcp-server = "arxiv_mcp_server:main"\n',
+        "src/arxiv_mcp_server/server.py": 'from mcp.server.fastmcp import FastMCP\n\nmcp = FastMCP("arxiv")\n\ndef main():\n    mcp.run(transport="stdio")\n',
+      }),
+    ).toBe("mcp");
+    expect(
+      primary({
+        "go.mod": "module github.com/acme/gh-mcp\n\nrequire (\n\tgithub.com/mark3labs/mcp-go v0.30.0\n\tgithub.com/spf13/cobra v1.8.0\n)\n",
+        "cmd/gh-mcp/main.go": 'package main\n\nimport "github.com/mark3labs/mcp-go/server"\n\nfunc main() {\n\ts := server.NewMCPServer("gh", "1.0")\n\tserver.ServeStdio(s)\n}\n',
+      }),
+    ).toBe("mcp");
+  });
+
+  it("does not read an app that only uses an MCP client, or a package named after MCP, as an MCP server", () => {
+    expect(
+      primary({
+        "package.json": JSON.stringify({ name: "chat", dependencies: { next: "15", "react-dom": "19", "@modelcontextprotocol/sdk": "^1" }, scripts: { dev: "next dev" } }),
+        "app/page.tsx": "export default function Page() { return null; }\n",
+        "lib/tools.ts": 'import { Client } from "@modelcontextprotocol/sdk/client/index.js";\nexport const client = new Client({ name: "chat", version: "1" });\n',
+      }),
+    ).toBe("web-ui");
+    expect(primary({ "pyproject.toml": '[project]\nname = "mcp-tools"\nkeywords = ["llm"]\ndependencies = ["httpx"]\n', "mcp_tools/__init__.py": "def ping():\n    return 1\n" })).toBe("library");
   });
 });
 

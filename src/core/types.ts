@@ -2,6 +2,7 @@ export type SurfaceKind =
   | "web-ui"
   | "game"
   | "api"
+  | "mcp"
   | "cli"
   | "desktop"
   | "mobile"

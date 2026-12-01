@@ -108,6 +108,19 @@ function e2eTools(survey: Survey, surface: SurfaceKind | undefined): ToolChoice[
       tools.push({ name: "HTTP requests against the running service", why: "drive the real endpoints with curl or fetch and keep request, response, and the side effect in the database or queue" });
       tools.push({ name: "e2e (TesterArmy) web() target", why: "starts the service from app.command, waits for the port, and runs fetch-based tests that stop it afterwards", docs: "https://github.com/e2e-inc/e2e" });
       break;
+    case "mcp":
+      tools.push({
+        name: "an MCP client over stdio",
+        why: "start the server with its launch command, list its tools, and call each one with real arguments the way an agent would, keeping every request and response; in TypeScript the SDK's Client with StdioClientTransport, in Python the SDK's ClientSession with stdio_client",
+        docs: "https://modelcontextprotocol.io/docs/develop/build-client",
+      });
+      tools.push({
+        name: "MCP Inspector CLI",
+        why: "lists and calls the server's tools from the shell with no code: npx @modelcontextprotocol/inspector --cli <launch command> --method tools/list",
+        setup: "npx @modelcontextprotocol/inspector --cli <launch command> --method tools/call --tool-name <tool> --tool-arg key=value",
+        docs: "https://github.com/modelcontextprotocol/inspector",
+      });
+      break;
     case "cli":
       tools.push({ name: "a PTY or tmux session per drive", why: "run the built binary the way a user does and keep the command, stdout, stderr, exit code, and files it wrote" });
       tools.push({ name: "asciinema or a saved transcript", why: "a replayable recording of the terminal session for the PR", docs: "https://asciinema.org" });
@@ -428,6 +441,7 @@ export function planVerification(survey: Survey): VerificationPlan {
     "web-ui": "a web app",
     game: "a game",
     api: "an API service",
+    mcp: "an MCP server",
     cli: "a command-line tool",
     desktop: "a desktop app",
     mobile: "a mobile app",
@@ -461,7 +475,8 @@ export function planVerification(survey: Survey): VerificationPlan {
     "- Run the checks: `va affected --run` runs every registered check whose covered files changed. The list lives in `.verify/checks.json`.",
   ];
   if (testCmd) rulesLines.push(`- Tests: \`${testCmd}\``);
-  if (primary && primary !== "library") rulesLines.push(`- Drive the app: follow \`${skillDir}/SKILL.md\` and attach screenshots, video, or terminal transcripts to the PR.`);
+  const evidence = primary === "mcp" ? "the tool calls and their responses" : "screenshots, video, or terminal transcripts";
+  if (primary && primary !== "library") rulesLines.push(`- Drive the app: follow \`${skillDir}/SKILL.md\` and attach ${evidence} to the PR.`);
   if (isGame && nd.length) rulesLines.push("- The simulation stays deterministic: no unseeded random numbers and no wall clock in the core. Randomness comes from the seeded RNG and time from the tick counter.");
   rulesLines.push(
     "- A new check counts only after you have seen it fail on a broken version of the code (`va can-fail`). For a bug fix, the new test fails on the base branch.",
