@@ -43,8 +43,8 @@ describe("va affected with no base to compare with", () => {
     git(tempDir(), "clone", "-q", "--depth", "1", "--branch", "feat", `file://${origin}`, ci);
     const res = affectedChecks(ci);
     expect(res.base).toBeUndefined();
-    expect(res.affected.map((a) => a.check.id)).toEqual(["unit", "docs"]);
-    expect(res.affected[0]!.because[0]).toBe(
+    expect(res.affected.map((a) => a.check.id)).toEqual(["docs", "unit"]);
+    expect(res.affected.find((a) => a.check.id === "unit")!.because[0]).toBe(
       "no base branch to compare with (no origin/HEAD, origin/main, origin/master, main, or master), so every check runs. Pass a base ref to select checks by changed files. A shallow checkout needs the base fetched first, as in git fetch origin main.",
     );
     const run = va(ci, "affected", "--run");
@@ -58,8 +58,8 @@ describe("va affected with no base to compare with", () => {
     git(repo, "commit", "-qam", "break a.ts");
     const res = affectedChecks(repo);
     expect(res.base).toBe("main");
-    expect(res.affected.map((a) => a.check.id)).toEqual(["unit", "docs"]);
-    expect(res.affected[0]!.because[0]).toBe(
+    expect(res.affected.map((a) => a.check.id)).toEqual(["docs", "unit"]);
+    expect(res.affected.find((a) => a.check.id === "unit")!.because[0]).toBe(
       "HEAD is on main, the base itself, so commits on it cannot be told from the base and every check runs. Pass a base ref to compare with an earlier commit, or HEAD to select by uncommitted changes only.",
     );
     expect(va(repo, "affected", "--run").code).toBe(1);

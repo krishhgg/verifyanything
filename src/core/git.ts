@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { statSync } from "node:fs";
-import { resolve } from "node:path";
+import { lstatSync, readlinkSync, statSync } from "node:fs";
+import { join, resolve } from "node:path";
 
 function git(cwd: string, args: string[], opts: { maxBuffer?: number } = {}): string | undefined {
   try {
@@ -180,6 +180,60 @@ export function treeBlobs(cwd: string, ref: string): { path: string; mode: strin
     if (type === "blob" || type === "commit") blobs.push({ path: entry.slice(tab + 1), mode: mode!, id: id! });
   }
   return blobs;
+}
+
+/**
+ * Every file git would track in the working tree that `wanted` keeps, with the mode and blob id `git add`
+ * would record: the index entry for a file that matches it, `git hash-object` for a changed or untracked
+ * one, and the checked-out commit for a submodule. A deleted file is left out. Undefined when git cannot
+ * list the files.
+ */
+export function worktreeBlobs(cwd: string, wanted: (path: string) => boolean = () => true): { path: string; mode: string; id: string }[] | undefined {
+  const staged = git(cwd, ["ls-files", "-s", "-z"]);
+  if (staged === undefined) return undefined;
+  const byPath = new Map<string, { path: string; mode: string; id: string }>();
+  // Each entry is "<mode> <id> <stage>\t<path>". A conflicted file has several stages; the first is kept.
+  for (const entry of staged.split("\0")) {
+    const tab = entry.indexOf("\t");
+    if (tab === -1) continue;
+    const path = entry.slice(tab + 1);
+    const [mode, id] = entry.slice(0, tab).split(" ");
+    if (wanted(path) && !byPath.has(path)) byPath.set(path, { path, mode: mode!, id: id! });
+  }
+  // Without core.filemode, git ignores the executable bit on disk and keeps the mode in the index.
+  const diskModes = process.platform !== "win32" && git(cwd, ["config", "--bool", "core.filemode"])?.trim() !== "false";
+  const changed = new Set([...(git(cwd, ["diff", "--name-only", "--no-renames", "-z"]) ?? "").split("\0").filter(Boolean), ...untrackedFiles(cwd)].filter(wanted));
+  const files: { path: string; mode: string }[] = [];
+  for (const path of changed) {
+    let stat;
+    try {
+      stat = lstatSync(join(cwd, path));
+    } catch {
+      byPath.delete(path);
+      continue;
+    }
+    if (stat.isDirectory()) {
+      // A submodule's entry is the commit it has checked out.
+      const head = byPath.get(path)?.mode === "160000" ? git(join(cwd, path), ["rev-parse", "HEAD"])?.trim() : undefined;
+      if (head) byPath.set(path, { path, mode: "160000", id: head });
+      continue;
+    }
+    if (stat.isSymbolicLink()) {
+      // Git stores a link's target text as its blob.
+      const id = gitOrThrow(cwd, ["hash-object", "--stdin"], readlinkSync(join(cwd, path))).trim();
+      byPath.set(path, { path, mode: "120000", id });
+      continue;
+    }
+    const mode = diskModes ? (stat.mode & 0o111 ? "100755" : "100644") : (byPath.get(path)?.mode ?? "100644");
+    files.push({ path, mode });
+  }
+  // Paths go as arguments, not one per line on stdin, so a name with a newline in it stays one path.
+  for (let i = 0; i < files.length; i += 200) {
+    const batch = files.slice(i, i + 200);
+    const ids = gitOrThrow(cwd, ["hash-object", "--", ...batch.map((f) => f.path)]).trim().split("\n");
+    batch.forEach((f, j) => byPath.set(f.path, { ...f, id: ids[j]! }));
+  }
+  return [...byPath.values()];
 }
 
 export function isAncestor(cwd: string, ancestor: string, descendant: string): boolean {

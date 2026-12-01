@@ -35,6 +35,8 @@ Preconditions:
 ## Gotchas
 
 - A `--repo` path that does not exist, or is a file, is an error that names it. Nothing is created there.
+- Every write keeps `checks.json` sorted by id, so two branches that each add a check change different lines. A file written before that keeps its order until its next write.
+- A can-fail proof records `failFirst.content`, a hash of the covered files on disk when it ran. `va checks` and `va drift` say `seen failing on older code` once the covered files differ from it.
 - On an update, `--covers` replaces the check's globs. It does not add to them. Leave it out to keep them.
 - Flags after `--` belong to the command. `va checks add unit --lane unit -- npm test --json` registers the command `npm test --json`.
 - `--covers` takes one glob per flag or a comma list. A comma inside `{}` stays in its glob, so `--covers 'src/**/*.{ts,tsx}'` is one glob. A glob without a slash, such as `*.js`, matches the file name at any depth.

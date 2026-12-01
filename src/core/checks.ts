@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, posix, resolve, sep } from "node:path";
 import { addEntryToCurrentRun, ensureVerifyDir, VERIFY_DIR, currentRun, newEntryId, saveOutputs, withStateLock, writeFileAtomic, type CheckEntry } from "./evidence.js";
 import { runCommand } from "./exec.js";
-import { changedFilesBetween, changedFilesSince, commitSubjects, currentBranch, dirtyFiles, hasRemote, headCommit, isAncestor, isGitRepo, listGitFiles, resolveRef, treeBlobs } from "./git.js";
+import { changedFilesBetween, changedFilesSince, commitSubjects, currentBranch, dirtyFiles, hasRemote, headCommit, isAncestor, isGitRepo, listGitFiles, resolveRef, treeBlobs, worktreeBlobs } from "./git.js";
 import { bracesClosed, expandBraces, forwardSlashes, matchesAny } from "./glob.js";
 import { assertNoBreakOnDisk } from "./canFail.js";
 import { LANES, type Lane } from "./types.js";
@@ -21,6 +21,11 @@ export interface FailFirstRecord {
   times?: number;
   /** For a repro check: the candidate fix that made it pass. `break` is then "the current code". */
   fix?: string;
+  /**
+   * A hash of the covered files on disk when the proof ran, as `syncContent` hashes them. After a squash
+   * merge drops `commit`, drift compares it with the covered files now.
+   */
+  content?: string;
 }
 
 export interface CheckDef {
@@ -116,7 +121,9 @@ function checkedEntry(file: string, entry: unknown, index: number): CheckDef {
 export function saveRegistry(repoInput: string, reg: Registry): void {
   const repo = resolve(repoInput);
   ensureVerifyDir(repo);
-  writeFileAtomic(repo, registryPath(repo), JSON.stringify(reg, null, 2) + "\n");
+  // Sorted by id, so two branches that each add a check change different lines and merge cleanly.
+  const checks = [...reg.checks].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  writeFileAtomic(repo, registryPath(repo), JSON.stringify({ ...reg, checks }, null, 2) + "\n");
 }
 
 export interface CheckInput {
@@ -309,7 +316,8 @@ export function recordFailFirst(repoInput: string, id: string, record: FailFirst
     const reg = loadRegistry(repoInput);
     const check = reg.checks.find((c) => c.id === id);
     if (!check || (opts.command !== undefined && check.command !== opts.command)) return false;
-    check.failFirst = record;
+    const content = isGitRepo(repoInput) ? workingContent(repoInput, check.covers) : undefined;
+    check.failFirst = content ? { ...record, content } : record;
     saveRegistry(repoInput, reg);
     return true;
   });
@@ -421,6 +429,8 @@ export interface DriftItem {
   changedFiles: string[];
   commits: { sha: string; subject: string }[];
   failFirst: "seen" | "never";
+  /** For a proof that recorded the covered content: whether the covered files on disk are still that content. */
+  failFirstOn?: "current-code" | "older-code";
   /** Covers that match no file in the repo. When all of them match nothing, the status is unknown. */
   unmatchedCovers?: string[];
 }
@@ -447,9 +457,17 @@ export function verificationDrift(repoInput: string): DriftReport {
   const unmatched = unmatchedCoversIn(repo);
   // Read once, for the checks whose sync commit a squash merge left behind.
   let headTree: { path: string; mode: string; id: string }[] | undefined;
+  let worktree: { path: string; mode: string; id: string }[] | undefined;
+  const proved = reg.checks.filter((c) => c.failFirst?.content && c.covers.length);
   const checks: DriftItem[] = reg.checks.map((check) => {
     const failFirst = check.failFirst ? "seen" : "never";
-    const base = { id: check.id, lane: check.lane, syncCommit: check.syncCommit, failFirst } as const;
+    let failFirstOn: DriftItem["failFirstOn"];
+    if (git && check.failFirst?.content && check.covers.length) {
+      // Only the files some proof covers are hashed.
+      worktree ??= worktreeBlobs(repo, (p) => !isVerifyState(p) && proved.some((c) => matchesAny(p, c.covers))) ?? [];
+      failFirstOn = workingContent(repo, check.covers, worktree) === check.failFirst.content ? "current-code" : "older-code";
+    }
+    const base = { id: check.id, lane: check.lane, syncCommit: check.syncCommit, failFirst, ...(failFirstOn ? { failFirstOn } : {}) } as const;
     // Nothing covered changed. That only means in sync when the covers name files that could change.
     const quiet = (reason: string): DriftItem => {
       const dead = unmatched(check.covers);
@@ -686,7 +704,17 @@ function unmatchedCoversIn(repo: string): (covers: string[]) => string[] {
 export function coveredContent(repo: string, ref: string, covers: string[], tree?: { path: string; mode: string; id: string }[]): string | undefined {
   if (!covers.length) return undefined;
   const blobs = tree ?? treeBlobs(repo, ref);
-  if (!blobs) return undefined;
+  return blobs && hashCovered(blobs, covers);
+}
+
+/** The covered files on disk now, hashed as coveredContent hashes a commit. Undefined for no covers or outside git. */
+export function workingContent(repo: string, covers: string[], files?: { path: string; mode: string; id: string }[]): string | undefined {
+  if (!covers.length) return undefined;
+  const blobs = files ?? worktreeBlobs(resolve(repo), (p) => !isVerifyState(p) && matchesAny(p, covers));
+  return blobs && hashCovered(blobs, covers);
+}
+
+function hashCovered(blobs: { path: string; mode: string; id: string }[], covers: string[]): string {
   const hash = createHash("sha256");
   const covered = blobs.filter((b) => !isVerifyState(b.path) && matchesAny(b.path, covers)).sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
   for (const b of covered) hash.update(`${b.path}\0${b.mode} ${b.id}\n`);
