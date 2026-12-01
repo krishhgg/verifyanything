@@ -249,3 +249,80 @@ describe("library surfaces outside npm, Python, and Rust", () => {
     ).toBe("cli");
   });
 });
+
+describe("tooling does not outvote the product", () => {
+  const primary = (files: Record<string, string>) => surveyRepo(makeRepo(files)).surfaces.find((x) => x.primary)?.kind;
+
+  it("keeps a Rust library a library when cargo-fuzz declares its targets as binaries", () => {
+    expect(
+      primary({
+        "Cargo.toml": '[package]\nname = "json"\nversion = "1.0.0"\n',
+        "src/lib.rs": "pub fn parse() {}\n",
+        "fuzz/Cargo.toml": '[package]\nname = "json-fuzz"\n\n[[bin]]\nname = "from_slice"\npath = "fuzz_targets/from_slice.rs"\n',
+        "fuzz/fuzz_targets/from_slice.rs": "fn main() {}\n",
+      }),
+    ).toBe("library");
+  });
+
+  it("ignores dev dependencies at a workspace root and the docs site in www/", () => {
+    expect(
+      primary({
+        "package.json": JSON.stringify({ name: "root", private: true, devDependencies: { express: "^5", "react-dom": "^19", vite: "^7" } }),
+        "pnpm-workspace.yaml": "packages:\n  - packages/*\n  - www\n",
+        "packages/server/package.json": JSON.stringify({ name: "@acme/server", main: "dist/index.js" }),
+        "packages/client/package.json": JSON.stringify({ name: "@acme/client", exports: { ".": "./dist/index.js" } }),
+        "www/package.json": JSON.stringify({ name: "www", private: true, dependencies: { next: "^15", "react-dom": "^19" } }),
+      }),
+    ).toBe("library");
+  });
+
+  it("reads the real packages even when examples outnumber them", () => {
+    const examples = Object.fromEntries(
+      Array.from({ length: 30 }, (_, i) => [`examples/app-${String(i).padStart(2, "0")}/package.json`, JSON.stringify({ name: `ex-${i}`, private: true, dependencies: { next: "^15", express: "^5" } })]),
+    );
+    expect(
+      primary({
+        "package.json": JSON.stringify({ name: "root", private: true }),
+        "pnpm-workspace.yaml": "packages:\n  - packages/*\n",
+        ...examples,
+        "packages/server/package.json": JSON.stringify({ name: "@acme/server", main: "dist/index.js" }),
+        "packages/client/package.json": JSON.stringify({ name: "@acme/client", exports: { ".": "./dist/index.js" } }),
+      }),
+    ).toBe("library");
+  });
+
+  it("reads a published package that lists a framework as a peer dependency as a library for that framework", () => {
+    expect(
+      primary({
+        "package.json": JSON.stringify({ name: "root", private: true }),
+        "pnpm-workspace.yaml": "packages:\n  - packages/*\n",
+        "packages/next/package.json": JSON.stringify({ name: "@acme/next", exports: { ".": "./dist/index.js" }, peerDependencies: { next: "*", "react-dom": "*" }, devDependencies: { next: "^15", "react-dom": "^19" } }),
+        "packages/server/package.json": JSON.stringify({ name: "@acme/server", exports: { ".": "./dist/index.js" }, devDependencies: { express: "^5" } }),
+      }),
+    ).toBe("library");
+  });
+
+  it("keeps an Electron app in a workspace a desktop app, though it sets main and keeps electron in devDependencies", () => {
+    expect(
+      primary({
+        "package.json": JSON.stringify({ name: "marktext-monorepo", private: true, devDependencies: { electron: "^39" } }),
+        "pnpm-workspace.yaml": "packages:\n  - packages/*\n",
+        "packages/desktop/package.json": JSON.stringify({ name: "marktext", main: "./out/main/index.js", devDependencies: { electron: "^39", vue: "^3" } }),
+        "packages/muya/package.json": JSON.stringify({ name: "@muyajs/core", exports: { ".": "./dist/index.js" } }),
+        "packages/website/package.json": JSON.stringify({ name: "marktext-website", private: true, dependencies: { "react-dom": "^19" } }),
+      }),
+    ).toBe("desktop");
+  });
+
+  it("does not let a private tooling package with a bin outvote the published packages", () => {
+    expect(
+      primary({
+        "package.json": JSON.stringify({ name: "@datelib/root", private: true }),
+        "pnpm-workspace.yaml": "packages:\n  - pkgs/*\n",
+        "pkgs/core/package.json": JSON.stringify({ name: "datelib", main: "index.js" }),
+        "pkgs/tz/package.json": JSON.stringify({ name: "@datelib/tz", exports: { ".": "./index.js" } }),
+        "pkgs/dev/package.json": JSON.stringify({ name: "@datelib/dev", private: true, bin: { dev: "cli.js" } }),
+      }),
+    ).toBe("library");
+  });
+});
