@@ -40,6 +40,9 @@ const TEST_PATH = [
   /(^|\/)benches?\//,
 ];
 
+/** Directories that hold examples, test apps, docs sites, and tooling rather than the product. */
+const AUX = /(^|\/)(examples?|samples?|demos?|fixtures?|testbeds?|[^/]*-testbed|[^/]*-benchmark|benchmarks?|playground|sandbox|e2e|tests?|spec|docs?|www|website|fuzz|scripts?|tools?|bridge|third_party|vendor)(\/|$)/i;
+
 export function isTestFile(path: string): boolean {
   return TEST_PATH.some((re) => re.test(path));
 }
@@ -190,16 +193,27 @@ export function surveyRepo(rootInput: string): Survey {
   const commands: RepoCommand[] = [];
 
   // npm packages
-  const packageJsons = manifests.filter((m) => basename(m) === "package.json").slice(0, 25);
+  // Read at most 25 package.json files, product packages before examples and tooling.
+  const packageJsons = manifests
+    .filter((m) => basename(m) === "package.json")
+    .sort((a, b) => Number(AUX.test(dirname(a))) - Number(AUX.test(dirname(b))))
+    .slice(0, 25);
   let rootPkg: PackageJson | undefined;
+  const workspaceRoot =
+    fileSet.has("pnpm-workspace.yaml") || fileSet.has("lerna.json") || Boolean(readJson<PackageJson>(root, "package.json")?.workspaces);
   for (const pj of packageJsons) {
     const pkg = readJson<PackageJson>(root, pj);
     if (!pkg) continue;
     if (pj === "package.json") rootPkg = pkg;
     const deps = { ...pkg.dependencies, ...pkg.devDependencies, ...pkg.peerDependencies };
+    // A workspace root's dev dependencies are tooling shared by its packages, not what the repo ships. A published
+    // package's peer and dev dependencies are what it plugs into or tests against, so they do not say what it is.
+    const published = Boolean(pkg.main || pkg.module || pkg.exports) && !pkg.private;
+    const toolingOnly = (dep: string): boolean =>
+      !(dep in (pkg.dependencies ?? {})) && ((pj === "package.json" && workspaceRoot && dep in (pkg.devDependencies ?? {})) || published);
     for (const dep of Object.keys(deps)) {
       for (const sig of NPM_FRAMEWORKS) {
-        if (depMatches(dep, sig)) {
+        if (depMatches(dep, sig) && !toolingOnly(dep)) {
           addFact(frameworks, { kind: "observed", claim: sig.label, evidence: [{ path: pj, note: `depends on ${dep}` }] });
           if (sig.surface) addSurface(sig.surface, `${sig.label} dependency`, { path: pj, note: `depends on ${dep}` });
         }
@@ -210,7 +224,8 @@ export function surveyRepo(rootInput: string): Survey {
         }
       }
     }
-    if (pkg.bin) addSurface("cli", "package declares a bin", { path: pj, note: "bin field" });
+    // A private package inside a workspace cannot be installed by users, so its bin is usually internal tooling.
+    if (pkg.bin) addSurface("cli", "package declares a bin", { path: pj, note: "bin field" }, Boolean(pkg.private) && pj !== "package.json");
     if (pkg.engines?.vscode) addSurface("extension", "VS Code extension", { path: pj, note: "engines.vscode" });
     if ((pkg.main || pkg.module || pkg.exports) && !pkg.private) {
       addSurface("library", "package exports a module", { path: pj, note: "main/module/exports field" }, true);
@@ -348,13 +363,14 @@ export function surveyRepo(rootInput: string): Survey {
   // test apps, and benchmarks counts little; the package named after the repo counts extra.
   const rootBase = pathBasename(root).toLowerCase();
   const rootPkgName = (rootPkg?.name ?? "").replace(/^@[^/]+\//, "").replace(/-(monorepo|workspace|root|repo)$/, "").toLowerCase();
+  // A root named @acme/root or @acme/monorepo points at the package named acme.
+  const rootScope = /^@([^/]+)\/(root|monorepo|workspace|repo)$/.exec(rootPkg?.name ?? "")?.[1]?.toLowerCase();
   const mainPackageDirs = new Set<string>();
   for (const pj of packageJsons) {
     if (pj === "package.json") continue;
     const n = (readJson<PackageJson>(root, pj)?.name ?? "").replace(/^@[^/]+\//, "").toLowerCase();
-    if (n && (n === rootBase || n === rootPkgName)) mainPackageDirs.add(dirname(pj));
+    if (n && (n === rootBase || n === rootPkgName || n === rootScope)) mainPackageDirs.add(dirname(pj));
   }
-  const AUX = /(^|\/)(examples?|samples?|demos?|fixtures?|testbeds?|[^/]*-testbed|[^/]*-benchmark|benchmarks?|playground|sandbox|e2e|tests?|spec|docs?|scripts?|tools?|bridge|third_party|vendor)(\/|$)/i;
   const inMain = (path: string): boolean => [...mainPackageDirs].some((d) => path.startsWith(`${d}/`));
   const isAux = (path: string): boolean => !inMain(path) && AUX.test(dirname(path));
   const scoreOf = (kind: SurfaceKind): number => {
@@ -376,13 +392,18 @@ export function surveyRepo(rootInput: string): Survey {
     return kind === "library" ? score * 0.5 : score;
   };
   const scores = new Map([...surfaceEvidence.keys()].map((k) => [k, scoreOf(k)] as const));
+  // A surface seen only in examples, test apps, or tooling ranks below any surface seen in the product itself.
+  const onlyAux = new Map([...surfaceEvidence.entries()].map(([k, v]) => [k, v.evidence.every((e) => isAux(e.path))] as const));
   const kinds = [...surfaceEvidence.keys()].sort(
-    (a, b) => scores.get(b)! - scores.get(a)! || SURFACE_PRIORITY.indexOf(a) - SURFACE_PRIORITY.indexOf(b),
+    (a, b) =>
+      Number(onlyAux.get(a)) - Number(onlyAux.get(b)) ||
+      scores.get(b)! - scores.get(a)! ||
+      SURFACE_PRIORITY.indexOf(a) - SURFACE_PRIORITY.indexOf(b),
   );
   const primaryKind = kinds[0];
   const surfaces: Surface[] = kinds.map((kind) => {
     const s = surfaceEvidence.get(kind)!;
-    const allAux = s.evidence.every((e) => isAux(e.path));
+    const allAux = onlyAux.get(kind)!;
     const evidence = s.evidence.slice(0, 4).map(({ inferred: _i, ...e }) => e);
     return { kind, primary: kind === primaryKind, claim: s.claims.slice(0, 3).join("; ") + (allAux ? " (only in examples, test apps, or tooling)" : ""), evidence };
   });
