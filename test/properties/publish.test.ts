@@ -256,3 +256,63 @@ describe("planPublish errors and plan", () => {
     expect(res).not.toHaveProperty("github");
   });
 });
+
+describe("publishing the same run again", () => {
+  function setup(): { repo: string; bare: string } {
+    const repo = makeRepo({ "shot.png": "png", "after.png": "after" });
+    const bare = tempDir("va-remote-");
+    git(bare, "init", "-q", "--bare");
+    git(repo, "remote", "add", "origin", "https://github.com/acme/leap.git");
+    git(repo, "config", "remote.origin.pushurl", bare);
+    recordArtifact(repo, { path: "shot.png", label: "Before" });
+    return { repo, bare };
+  }
+
+  it("adds a commit on top of the earlier push, so links to the earlier commit keep working", () => {
+    const { repo, bare } = setup();
+    const first = publishEvidence(repo);
+    expect(first.status).toBe("created");
+    recordArtifact(repo, { path: "after.png", label: "After" });
+    recordNote(repo, "finding", "found after the first push");
+
+    expect(planPublish(repo).previous).toBe(first.commit);
+    const second = publishEvidence(repo);
+    expect(second).toMatchObject({ status: "updated", previous: first.commit, branch: first.branch });
+    expect(second.commit).not.toBe(first.commit);
+    expect(git(bare, "rev-parse", `refs/heads/${first.branch}`)).toBe(second.commit);
+    expect(git(bare, "rev-parse", `${second.commit}^`)).toBe(first.commit);
+    expect(git(bare, "ls-tree", "-r", "--name-only", second.commit).split("\n")).toEqual(["REPORT.md", "artifacts/01-before.png", "artifacts/02-after.png"]);
+    expect(git(bare, "show", `${second.commit}:REPORT.md`)).toContain("found after the first push");
+    expect(second.markdown).toContain(`https://github.com/acme/leap/blob/${second.commit}/artifacts/02-after.png?raw=true`);
+    // The earlier commit's files are still on the branch's history.
+    expect(git(bare, "show", `${first.commit}:artifacts/01-before.png`)).toBe("png");
+  });
+
+  it("pushes nothing new when the evidence has not changed", () => {
+    const { repo, bare } = setup();
+    const first = publishEvidence(repo);
+    const again = publishEvidence(repo);
+    expect(again).toMatchObject({ status: "unchanged", commit: first.commit, previous: first.commit });
+    expect(git(bare, "rev-list", "--count", `refs/heads/${first.branch}`)).toBe("1");
+  });
+
+  it("stops with the command to run when the remote branch has commits it did not push", () => {
+    const { repo, bare } = setup();
+    const first = publishEvidence(repo);
+    // Someone else's commit lands on the evidence branch.
+    const other = makeRepo({ "x.txt": "x\n" });
+    git(other, "push", "-q", bare, `HEAD:refs/heads/${first.branch}`, "--force");
+    const before = snapshot(repo);
+    let message = "";
+    try {
+      publishEvidence(repo);
+    } catch (e) {
+      message = (e as Error).message;
+    }
+    expect(message).toContain(`${first.branch} on origin has commits this repo did not push`);
+    expect(message).toContain(`git push origin --delete ${first.branch}`);
+    expect(message).not.toMatch(/hint:|Command failed/);
+    expect(snapshot(repo)).toBe(before);
+    expect(git(bare, "rev-parse", `refs/heads/${first.branch}`)).toBe(git(other, "rev-parse", "HEAD"));
+  });
+});

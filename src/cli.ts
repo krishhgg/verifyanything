@@ -98,6 +98,7 @@ Proof
   va report [--not-verified text]... [--finding text]... [--run id] [--close]   PR-ready Markdown
       --close starts a fresh evidence run after writing the report.
   va publish [--remote origin] [--run id] [--yes]   push evidence to a branch so images render in the PR
+      Publishing a run again adds a commit on top of the earlier push.
   va new-run                                 start a fresh evidence run
   va restore                                 put files back after an interrupted can-fail
 
@@ -499,12 +500,22 @@ async function main(argv: string[]): Promise<void> {
       if (!values.yes) {
         const plan = planPublish(repo, { runId: values.run, remote: values.remote });
         out({ status: "needs_confirmation", plan }, Boolean(values.json), () =>
-          [`Would push ${plan.files.length} files to ${plan.remote} (${plan.remoteUrl}) as branch ${bold(plan.branch)}:`, ...plan.files.map((f) => `  ${f}`), dim(plan.note), "", `Rerun with ${bold("--yes")} to push.`].join("\n"),
+          [
+            `Would push ${plan.files.length} files to ${plan.remote} (${plan.remoteUrl}) as branch ${bold(plan.branch)}${plan.previous ? `, on top of the earlier push (${plan.previous.slice(0, 10)})` : ""}:`,
+            ...plan.files.map((f) => `  ${f}`),
+            dim(plan.note),
+            "",
+            `Rerun with ${bold("--yes")} to push.`,
+          ].join("\n"),
         );
         return;
       }
       const r = publishEvidence(repo, { runId: values.run, remote: values.remote });
-      out(r, Boolean(values.json), () => `${green("Pushed")} ${r.branch} (${r.commit.slice(0, 10)}).\n\n${r.markdown}\n${dim(`Written to ${r.reportPath}`)}`);
+      const pushed =
+        r.status === "unchanged"
+          ? `Nothing new since the earlier push. ${r.branch} is still at ${r.commit.slice(0, 10)}.`
+          : `${green("Pushed")} ${r.branch} (${r.commit.slice(0, 10)})${r.previous ? `, on top of the earlier push (${r.previous.slice(0, 10)})` : ""}.`;
+      out(r, Boolean(values.json), () => `${pushed}\n\n${r.markdown}\n${dim(`Written to ${r.reportPath}`)}`);
       return;
     }
     case "drift": {
