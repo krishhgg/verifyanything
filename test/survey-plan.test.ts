@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { listRepoFiles } from "../src/core/files.js";
@@ -6,7 +6,7 @@ import { matchesAny } from "../src/core/glob.js";
 import { surveyRepo } from "../src/core/survey.js";
 import { planVerification, planToMarkdown } from "../src/core/plan.js";
 import type { Survey, SurfaceKind } from "../src/core/types.js";
-import { cleanupTemp, makeRepo } from "./helpers.js";
+import { cleanupTemp, git, makeRepo } from "./helpers.js";
 
 afterAll(cleanupTemp);
 
@@ -1178,6 +1178,91 @@ describe("ordering code that names its locks differently", () => {
         ].join("\n"),
       }),
     ).toEqual(["src/classes/lock-manager.ts"]);
+  });
+});
+
+describe("which files the survey reads", () => {
+  it("leaves out tracked files that are not on disk: an unstaged deletion and a sparse checkout", () => {
+    const files = {
+      "package.json": JSON.stringify({ name: "sp" }),
+      "app/main.py": "x = 1\n",
+      "tests/test_1.py": "def test_x(): pass\n",
+      "tests/test_2.py": "def test_x(): pass\n",
+      "AGENTS.md": "Verify every change with screenshots.\n",
+    };
+    const sparse = makeRepo(files);
+    git(sparse, "sparse-checkout", "set", "--no-cone", "/package.json", "/app/");
+    const s = surveyRepo(sparse);
+    expect(s.testing.testFiles).toBe(0);
+    expect(s.agentRules).toEqual([]);
+    const deleted = makeRepo(files);
+    rmSync(join(deleted, "tests/test_2.py"));
+    expect(surveyRepo(deleted).testing.sampleTestFiles).toEqual(["tests/test_1.py"]);
+  });
+
+  it("reads tracked code in folders named env, build, target, or coverage below the root", () => {
+    const s = surveyRepo(
+      makeRepo({
+        "package.json": JSON.stringify({ name: "envpkg", private: true, workspaces: ["packages/*"], scripts: { test: "vitest run" }, devDependencies: { vitest: "1" } }),
+        "packages/env/package.json": JSON.stringify({ name: "@acme/env", main: "src/index.ts" }),
+        "packages/env/src/parse.ts": "export function parseEnv(text: string) {\n  return text;\n}\n",
+        "packages/env/test/parse.test.ts": "import { test } from 'vitest';\ntest('p', () => {});\n",
+        "src/build/plan.ts": "export const plan = 1;\n",
+        "src/coverage/report.ts": "export const report = 1;\n",
+        "internal/target/pick.go": "package target\n",
+        "scripts/build": "#!/bin/sh\necho build\n",
+      }),
+    );
+    expect(s.files.total).toBe(8);
+    expect(s.testing.testFiles).toBe(1);
+  });
+
+  it("still skips installs, caches, and vendored code anywhere, and build output at the root or beside a manifest", () => {
+    const files = {
+      "go.mod": "module example.com/x\n",
+      "x.go": "package x\n",
+      "vendor/github.com/dep/dep.go": "package dep\n",
+      "dist/bundle.js": "var a = 1;\n",
+      "packages/a/package.json": JSON.stringify({ name: "a" }),
+      "packages/a/index.js": "module.exports = 1;\n",
+      "packages/a/dist/index.js": "module.exports = 1;\n",
+      "packages/a/node_modules/dep/index.js": "module.exports = 1;\n",
+      "packages/a/src/vendor/lib.js": "module.exports = 1;\n",
+      "tools/py/.venv/lib/site.py": "x = 1\n",
+    };
+    const expected = ["go.mod", "packages/a/index.js", "packages/a/package.json", "x.go"];
+    expect(listRepoFiles(makeRepo(files)).files.sort()).toEqual(expected);
+    expect(listRepoFiles(makeRepo(files, { git: false })).files.sort()).toEqual(expected);
+  });
+
+  it("keeps a skip-worktree file that is still on disk", () => {
+    const repo = makeRepo({ "package.json": JSON.stringify({ name: "sw" }), "tests/test_x.py": "def test_x(): pass\n" });
+    git(repo, "update-index", "--skip-worktree", "tests/test_x.py");
+    expect(surveyRepo(repo).testing.testFiles).toBe(1);
+  });
+
+  it("skips a virtualenv beside a requirements file or Pipfile, or any folder holding pyvenv.cfg", () => {
+    const files = {
+      "services/api/requirements.txt": "flask\n",
+      "services/api/app.py": "x = 1\n",
+      "services/api/env/lib/python3.11/site-packages/dep/tests/test_dep.py": "def test_dep(): pass\n",
+      "services/web/Pipfile": "[packages]\n",
+      "services/web/env/lib/site.py": "x = 1\n",
+      "tools/pyenv/pyvenv.cfg": "home = /usr/bin\n",
+      "tools/pyenv/lib/python3.11/site-packages/x/__init__.py": "x = 1\n",
+    };
+    const expected = ["services/api/app.py", "services/api/requirements.txt", "services/web/Pipfile"];
+    expect(listRepoFiles(makeRepo(files, { git: false })).files.sort()).toEqual(expected);
+    expect(listRepoFiles(makeRepo(files)).files.sort()).toEqual(expected);
+  });
+
+  it("says git could not list the files, instead of calling a repository not a repository", () => {
+    const repo = makeRepo({ "package.json": JSON.stringify({ name: "broken-index" }), "src/a.ts": "export const a = 1;\n" });
+    writeFileSync(join(repo, ".git", "index"), "not an index");
+    const s = surveyRepo(repo);
+    expect(s.git.isRepo).toBe(true);
+    expect(s.unknowns.join(" ")).not.toMatch(/not a git repository/);
+    expect(s.unknowns.join(" ")).toMatch(/git could not list/);
   });
 });
 

@@ -464,7 +464,11 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
   const files = listing.files;
   const fileSet = new Set(files);
   const unknowns: string[] = [];
-  if (listing.truncated) {
+  if (listing.gitError) {
+    unknowns.push(
+      `git could not list the files (${listing.gitError}), so the survey walked the folder without .gitignore${listing.truncated ? ` and read only the first ${maxWalk.toLocaleString("en-US")} files` : ""}. Fix the repository (git status shows the problem) and survey again.`,
+    );
+  } else if (listing.truncated) {
     unknowns.push(
       `This folder is not a git repository and has more than ${maxWalk.toLocaleString("en-US")} files, so the survey read only the first ${maxWalk.toLocaleString("en-US")} it found. Run it on the project's own folder or inside its git repository, where it reads every file.`,
     );

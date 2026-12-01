@@ -1248,6 +1248,25 @@
         "break": "loadRegistry returns the entries unchecked, as main did",
         "expect": "not valid JSON|which is not a list|expected undefined to deeply equal \\[\\]"
       }
+    },
+    {
+      "id": "survey-file-listing",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts -t 'which files the survey reads'",
+      "covers": [
+        "src/core/files.ts",
+        "src/core/survey.ts",
+        "src/core/git.ts",
+        "test/survey-plan.test.ts"
+      ],
+      "proves": "the survey reads only files on disk, keeps tracked code in folders named env or build below the root, skips installs and vendored code, and says when git could not list the files",
+      "expect": "expected 2 to be \\+0|expected 1 to be 8|to match /git could not list/|to deeply equal",
+      "failFirst": {
+        "commit": "fa419b558fa5268f2e6549e4c0097fb13fcd6222",
+        "at": "2026-12-01T21:39:03.290Z",
+        "break": "tracked files deleted from disk or outside a sparse checkout stay in the listing",
+        "expect": "expected 2 to be \\+0|expected 1 to be 8|to match /git could not list/|to deeply equal"
+      }
     }
   ]
 }
