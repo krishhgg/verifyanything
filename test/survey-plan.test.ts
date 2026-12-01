@@ -402,3 +402,53 @@ describe("browser extensions with their own UI", () => {
     expect(s.surfaces.find((x) => x.kind === "web-ui")).toBeUndefined();
   });
 });
+
+describe("lanes the tests already cover", () => {
+  const verdict = (files: Record<string, string>, lane: string) => planVerification(surveyRepo(makeRepo(files))).lanes.find((l) => l.lane === lane)?.verdict;
+
+  it("marks determinism present when tests already control the clock", () => {
+    const files = {
+      "Cargo.toml": '[package]\nname = "mini-redis"\n\n[dependencies]\ntokio = "1"\n',
+      "src/lib.rs": "pub mod db;\n",
+      "src/db.rs": "use std::sync::Mutex;\npub struct Db { state: Mutex<()> }\n",
+      "tests/server.rs": "#[tokio::test(start_paused = true)]\nasync fn key_expires() {\n    tokio::time::advance(std::time::Duration::from_secs(1)).await;\n}\n",
+    };
+    expect(surveyRepo(makeRepo(files)).verification.map((v) => v.claim).join(" ")).toMatch(/tests control the clock/);
+    expect(verdict(files, "determinism")).toBe("present");
+  });
+
+  it("marks scenarios present when a Flutter app keeps golden images, without calling them determinism tests", () => {
+    const files = {
+      "pubspec.yaml": "name: gallery\ndependencies:\n  flutter:\n    sdk: flutter\n",
+      "lib/main.dart": "void main() {}\n",
+      "test_goldens/home_test.dart": "void main() {\n  testWidgets('home', (tester) async {\n    await expectLater(find.byType(App), matchesGoldenFile('goldens/home.png'));\n  });\n}\n",
+    };
+    expect(verdict(files, "scenario")).toBe("present");
+    expect(verdict(files, "determinism")).not.toBe("present");
+  });
+
+  it("marks scenarios present when an Android app keeps Roborazzi screenshots", () => {
+    expect(
+      verdict(
+        {
+          "app/build.gradle.kts": 'plugins {\n    id("com.android.application")\n}\n',
+          "app/src/main/kotlin/com/acme/MainActivity.kt": "package com.acme\nclass MainActivity\n",
+          "app/src/test/kotlin/com/acme/NavigationScreenshotTests.kt": "package com.acme\nclass NavigationScreenshotTests {\n  fun capture() { composeTestRule.onRoot().captureRoboImage(\"nav.png\") }\n}\n",
+        },
+        "scenario",
+      ),
+    ).toBe("present");
+  });
+
+  it("does not count text snapshots as screenshot baselines", () => {
+    expect(
+      verdict(
+        {
+          "package.json": JSON.stringify({ name: "shop", dependencies: { "react-dom": "^19" }, scripts: { dev: "vite" } }),
+          "src/App.test.tsx": "test('renders', () => { expect(render(<App />).container).toMatchSnapshot(); });\n",
+        },
+        "scenario",
+      ),
+    ).toBe("optional");
+  });
+});

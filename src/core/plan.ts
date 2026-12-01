@@ -237,19 +237,23 @@ export function planVerification(survey: Survey): VerificationPlan {
 
   // Determinism
   const nd = survey.hotspots.nondeterminism;
-  const determinismPresent = survey.verification.some((f) => /determinism|replay/.test(f.claim));
+  const replayTests = survey.verification.some((f) => /determinism|replay/.test(f.claim));
+  const fakeClock = survey.verification.find((f) => f.claim.startsWith("tests control the clock"));
+  const determinismPresent = replayTests || Boolean(fakeClock);
   lanes.push({
     lane: "determinism",
     title: "Make every run repeatable",
     verdict: determinismPresent ? "present" : isGame && nd.length ? "recommended" : nd.length >= 3 ? "optional" : "skip",
-    why: determinismPresent
+    why: replayTests
       ? "The repo already has determinism or replay tests. Confirm they compare state at every step, not only the final result."
-      : isGame && nd.length
+      : fakeClock
+        ? `Tests already control the clock (${fakeClock.evidence[0]?.path}). Check that every time-dependent path takes the injected clock, and add a seeded replay where the order of events matters.`
+        : isGame && nd.length
         ? "This is a game or simulation and its core reads random numbers or the wall clock. Without determinism, \"it glitched once\" cannot become \"frame 160, seed 2, here is the state\"."
         : nd.length
           ? "Some source files read random numbers or the clock. If any of them feed logic you need to replay (simulations, schedulers, generated output), route them through a seed and an injected clock."
           : "No randomness or clock reads found in source files.",
-    evidence: nd.slice(0, 4).map((h) => ({ path: h.path, line: h.signals[0]?.line, note: h.signals.map((s) => s.signal).join(", ") })),
+    evidence: [...(fakeClock?.evidence ?? []), ...nd.slice(0, 4).map((h) => ({ path: h.path, line: h.signals[0]?.line, note: h.signals.map((s) => s.signal).join(", ") }))],
     targets: nd.slice(0, 5).map((h) => h.path),
     tools: [
       { name: "a seeded RNG and an injected clock", why: "replace Math.random and Date.now (or the language equivalent) in core logic so a seed and a tick count fully decide the result" },
@@ -349,16 +353,19 @@ export function planVerification(survey: Survey): VerificationPlan {
 
   // Scenario
   const visual = primary === "game" || primary === "web-ui" || primary === "mobile";
+  const baselines = survey.verification.find((f) => f.claim === "screenshot baselines in tests");
   lanes.push({
     lane: "scenario",
     title: "Named scenarios captured on every run",
-    verdict: isGame ? "recommended" : visual ? "optional" : "skip",
-    why: isGame
+    verdict: baselines ? "present" : isGame ? "recommended" : visual ? "optional" : "skip",
+    why: baselines
+      ? `Screenshot baselines already exist (${baselines.evidence[0]?.path}). Check that they cover the screens users see most, use fixed seeds and data, and run in CI.`
+      : isGame
       ? "Feel and visuals are hard to unit test. A fixed list of named scenarios captured headless every night, compared against reference frames, catches regressions a person would only notice by playing."
       : visual
         ? "For UI that must not drift visually, capture named screens and compare them against approved baselines."
         : "No visual surface.",
-    evidence: [],
+    evidence: baselines?.evidence ?? [],
     targets: [],
     tools: [
       { name: "Playwright screenshots or toHaveScreenshot", why: "deterministic captures and pixel diffs against approved baselines", docs: "https://playwright.dev/docs/test-snapshots" },
