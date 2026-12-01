@@ -1087,6 +1087,23 @@
         "break": "setup is main's, which rewrites the whole entry on an update",
         "expect": "AssertionError: expected .*(to match object|to be|to deeply equal)"
       }
+    },
+    {
+      "id": "setup-agent-dirs",
+      "lane": "unit",
+      "command": "npx vitest run test/setup-agent-dirs.test.ts",
+      "covers": [
+        "src/setup/clients.ts",
+        "src/core/doctor.ts",
+        "test/setup-agent-dirs.test.ts"
+      ],
+      "proves": "on the real home, setup, uninstall, and doctor use $CODEX_HOME and $CLAUDE_CONFIG_DIR as the agents do, and a stand-in home ignores both",
+      "failFirst": {
+        "commit": "a7f2de691c86572eefee637c2bdd0bdd143be264",
+        "at": "2026-12-01T19:25:56.284Z",
+        "break": "setup and doctor are main's, which use ~/.codex and ~/.claude/skills whatever the variables say",
+        "expect": "ENOENT.*codex-home/config\\.toml"
+      }
     }
   ]
 }

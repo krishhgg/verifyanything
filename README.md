@@ -123,6 +123,8 @@ In your agent's config, after you approve: one MCP server entry named `verifyany
 
 You can add your own settings to that entry, such as env vars or a longer timeout. When you run setup again, it changes only the command that starts the server and keeps your settings. The plan lists the ones it keeps.
 
+If you set `CODEX_HOME` or `CLAUDE_CONFIG_DIR`, setup uses those folders, as Codex and Claude Code do. With `--home`, setup ignores both and changes nothing outside that folder.
+
 Before setup first changes a config file, it saves a copy next to it, named like `mcp.json.va.backup`. If the file did not exist yet, setup leaves a note instead, named like `mcp.json.va.created`.
 
 `va uninstall` takes out what setup added. If nothing else in the file changed, it puts back the saved copy byte for byte, checks it, and then deletes the copy. It also deletes files setup created, and folders setup created if they are empty. If you changed the file after setup, uninstall keeps your changes and the saved copy, and tells you where the copy is.

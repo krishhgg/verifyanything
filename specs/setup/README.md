@@ -8,7 +8,7 @@ Run it with `node scripts/tlc.mjs specs/setup`.
 
 ## What is modeled
 
-One config file: `~/.claude.json`, `~/.codex/config.toml`, or `~/.cursor/mcp.json`. The three files differ in syntax, not in protocol, so the model treats a config as a map from server names to entries. The name `verifyanything` is ours. One other name stands for every other entry in the file.
+One config file: `~/.claude.json` (or `$CLAUDE_CONFIG_DIR/.claude.json`), `~/.codex/config.toml` (or `$CODEX_HOME/config.toml`), or `~/.cursor/mcp.json`. The three files differ in syntax, not in protocol, so the model treats a config as a map from server names to entries. The name `verifyanything` is ours. One other name stands for every other entry in the file.
 
 An entry is one of:
 
