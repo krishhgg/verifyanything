@@ -819,11 +819,11 @@
         "src/setup/clients.ts",
         "test/launch-windows.test.ts"
       ],
-      "proves": "On Windows, npm-installed CLIs such as claude.cmd start through cmd.exe with every argument escaped to arrive unchanged, an .exe starts directly, and setup registers and removes the server through claude.cmd.",
+      "proves": "On Windows, npm-installed CLIs such as claude.cmd start through cmd.exe with the path and every argument quoted, so cmd.exe acts on no special character and each argument arrives unchanged. A line break is refused, an .exe starts directly, and setup registers and removes the server through claude.cmd.",
       "failFirst": {
-        "commit": "52c4a8081c82bae6889eefbbeda6014fac2b09b9",
-        "at": "2026-12-01T17:16:52.223Z",
-        "break": "arguments to a .cmd script are escaped once, so the script's own %* line can read & or | as a command"
+        "commit": "ee8538771afb758b919cbc909f49935011cf210d",
+        "at": "2026-12-01T18:06:51.736Z",
+        "break": "the .cmd path is not quoted, so cmd.exe ends it at the space in C:\\Program Files"
       }
     },
     {

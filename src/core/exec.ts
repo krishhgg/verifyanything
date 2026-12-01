@@ -209,14 +209,20 @@ export interface Launch {
   windowsVerbatimArguments?: boolean;
 }
 
-// cmd.exe's special characters, escaped with ^, as in https://qntm.org/cmd and cross-spawn.
-const CMD_SPECIAL = /([()\][%!^"`<>&|;, *?])/g;
+// cmd.exe reads %NAME% as a variable even inside double quotes or after ^. %cd:~,% is an empty slice of
+// the %cd% variable, so writing each % as %%cd:~,% leaves a lone % that cannot start a name.
+const keepPercent = (s: string): string => s.replace(/%/g, "%%cd:~,%");
 
 /**
- * One argument in double quotes, as the C runtime's parser reads it back: n backslashes before a quote
- * become 2n + 1 and the quote, and n backslashes at the end become 2n, so they do not escape the closing quote.
+ * One argument for a .cmd or .bat script started through cmd.exe. cmd.exe reads that line twice: once
+ * to start the script, and again when the script's own line passes %* on, as npm's .cmd shims do. ^
+ * escapes are used up by the first read, but text inside double quotes stays literal in both, so the
+ * whole argument goes in quotes, and a quote inside becomes "" to keep cmd.exe's quote count even.
+ * Backslashes before a quote and at the end double, so the program's C runtime parser reads the
+ * argument back unchanged; programs built with it since 2008, Node among them, read "" inside quotes as
+ * one quote. This is cross-spawn's approach, and Rust's after BatBadBut (CVE-2024-24576).
  */
-function crtQuote(arg: string): string {
+function cmdArgument(arg: string): string {
   let out = '"';
   let backslashes = 0;
   for (const c of arg) {
@@ -224,35 +230,31 @@ function crtQuote(arg: string): string {
       backslashes += 1;
       continue;
     }
-    out += c === '"' ? `${"\\".repeat(2 * backslashes + 1)}"` : `${"\\".repeat(backslashes)}${c}`;
+    out += c === '"' ? `${"\\".repeat(2 * backslashes)}""` : `${"\\".repeat(backslashes)}${c}`;
     backslashes = 0;
   }
-  return `${out}${"\\".repeat(2 * backslashes)}"`;
-}
-
-/**
- * One argument for a .cmd or .bat script started through cmd.exe: quoted, then escaped twice, once for
- * the cmd.exe that starts the script and once for the line in the script that passes %* on to the
- * program, as npm's .cmd shims do.
- */
-function cmdArgument(arg: string): string {
-  return crtQuote(arg).replace(CMD_SPECIAL, "^$1").replace(CMD_SPECIAL, "^$1");
+  return keepPercent(`${out}${"\\".repeat(2 * backslashes)}"`);
 }
 
 /**
  * How to start a program found on PATH, such as claude, codex, or npm. On Linux and macOS that is the
  * name itself. Windows starts only .exe and .com files by name, and npm installs CLIs as .cmd scripts, so
  * there `launch` finds the file with `where`, starts an .exe or .com by its full path, and runs anything
- * else through cmd.exe with every argument escaped to arrive unchanged. A name it cannot find is left as
- * it is, so the error names it. It looks the name up on this process's PATH, not on a PATH passed to spawn.
+ * else through cmd.exe with the path and every argument quoted to arrive unchanged. A name it cannot find
+ * is left as it is, so the error names it. It looks the name up on this process's PATH, not on a PATH
+ * passed to spawn. A line break in an argument throws: cmd.exe ends the command there, and nothing escapes it.
  */
 export function launch(name: string, args: string[]): Launch {
   if (process.platform !== "win32") return { file: name, args };
   const file = /[\\/]/.test(name) ? name : which(name);
   if (!file) return { file: name, args };
   if (/\.(exe|com)$/i.test(file)) return { file, args };
-  const line = [file.replace(CMD_SPECIAL, "^$1"), ...args.map(cmdArgument)].join(" ");
-  return { file: process.env.ComSpec || "cmd.exe", args: ["/d", "/s", "/c", `"${line}"`], windowsVerbatimArguments: true };
+  const broken = [file, ...args].find((a) => /[\r\n]/.test(a));
+  if (broken !== undefined) throw new Error(`cmd.exe cannot pass on a line break, so ${name} cannot get this argument on Windows: ${JSON.stringify(broken)}`);
+  // cmd.exe ends an unquoted command name at a space even after ^, so the path is quoted too. A path cannot contain ".
+  const line = [`"${keepPercent(file)}"`, ...args.map(cmdArgument)].join(" ");
+  // /d skips AutoRun commands, and /v:off keeps !NAME! literal where the registry turns delayed expansion on.
+  return { file: process.env.ComSpec || "cmd.exe", args: ["/d", "/v:off", "/s", "/c", `"${line}"`], windowsVerbatimArguments: true };
 }
 
 /** Runs a program found on PATH, the way {@link launch} starts it, and returns what execFileSync returns. */
