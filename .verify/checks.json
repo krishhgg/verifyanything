@@ -208,6 +208,23 @@
         "at": "2026-12-01T10:09:41.149Z",
         "break": "optional verdicts count as flagged lanes"
       }
+    },
+    {
+      "id": "formal-state",
+      "lane": "formal",
+      "command": "node scripts/tlc.mjs specs/state",
+      "covers": [
+        "specs/state/**",
+        "src/core/checks.ts",
+        "src/core/evidence.ts",
+        "scripts/tlc.mjs"
+      ],
+      "proves": "TLC finds no way for concurrent processes to lose a check, a fail-first record, an evidence entry, or an artifact under the locked write path, and each seeded bug config still fails",
+      "failFirst": {
+        "commit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a",
+        "at": "2026-12-01T10:52:01.821Z",
+        "break": "a process takes the state lock even when another process holds it"
+      }
     }
   ]
 }
