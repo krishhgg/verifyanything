@@ -1,0 +1,84 @@
+{
+  "node": "v24.19.0",
+  "cpus": 16,
+  "loadAverage": [
+    21.4,
+    24.8,
+    24.6
+  ],
+  "runs": 5,
+  "results": [
+    {
+      "repo": "microsoft/vscode",
+      "sha": "ba809cfe9ec1f8ce58c570ab569331bbbc1c740e",
+      "files": 21302,
+      "truncated": false,
+      "firstMs": 5173,
+      "maxMs": 5730,
+      "medianMs": 5173,
+      "medianSurveyMs": 5169,
+      "medianCpuMs": 4056,
+      "maxRssMB": 145,
+      "runs": 5,
+      "budget": {
+        "ms": 5000,
+        "rssMB": 500
+      },
+      "withinBudget": false
+    },
+    {
+      "repo": "microsoft/TypeScript",
+      "sha": "a2287367ffd18bd8931e94d4d2be06414da73cc8",
+      "files": 60000,
+      "truncated": true,
+      "firstMs": 3729,
+      "maxMs": 4867,
+      "medianMs": 3647,
+      "medianSurveyMs": 3643,
+      "medianCpuMs": 2555,
+      "maxRssMB": 125,
+      "runs": 5,
+      "budget": {
+        "ms": 5000,
+        "rssMB": 500
+      },
+      "withinBudget": true
+    },
+    {
+      "repo": "kubernetes/kubernetes",
+      "sha": "7a108ae989c4bdbfe1b2b66e024ce4c1536eb90e",
+      "files": 26523,
+      "truncated": false,
+      "firstMs": 4613,
+      "maxMs": 4613,
+      "medianMs": 3324,
+      "medianSurveyMs": 3320,
+      "medianCpuMs": 2739,
+      "maxRssMB": 160,
+      "runs": 5,
+      "budget": {
+        "ms": 5000,
+        "rssMB": 500
+      },
+      "withinBudget": true
+    },
+    {
+      "repo": "vercel/next.js",
+      "sha": "ae9be2c959eb5e2227eca619af57d622506db636",
+      "files": 34376,
+      "truncated": false,
+      "firstMs": 4139,
+      "maxMs": 4422,
+      "medianMs": 4139,
+      "medianSurveyMs": 4136,
+      "medianCpuMs": 2958,
+      "maxRssMB": 140,
+      "runs": 5,
+      "budget": {
+        "ms": 5000,
+        "rssMB": 500
+      },
+      "withinBudget": true
+    }
+  ]
+}
