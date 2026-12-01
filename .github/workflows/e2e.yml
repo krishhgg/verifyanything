@@ -43,3 +43,22 @@ jobs:
           name: e2e-evidence-${{ matrix.os }}
           path: e2e-evidence
           if-no-files-found: ignore
+
+  node-versions:
+    # The package supports Node 20.12 and newer. vitest needs Node 22, so this job runs the built CLI
+    # with plain node: survey, plan, and report on fixture repos must print the same bytes on Node 20.12, 22, and 24.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20.12.2
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: node dist/cli.js --version
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/verifyanything/node
+          key: node-builds-${{ runner.os }}-${{ runner.arch }}-v1
+      - run: node scripts/e2e-node-versions.mjs

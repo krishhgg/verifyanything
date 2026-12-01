@@ -94,6 +94,24 @@
         "break": "setup no longer notices it runs from npx and registers a path inside the npx cache"
       },
       "syncCommit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a"
+    },
+    {
+      "id": "node-determinism",
+      "lane": "determinism",
+      "command": "sh -c 'npm run build && node scripts/e2e-node-versions.mjs'",
+      "covers": [
+        "src/**",
+        "scripts/e2e-node-versions.mjs",
+        "package.json"
+      ],
+      "proves": "survey, plan, and report print byte-identical output for four fixture repos on Node 20.12, 22, and 24",
+      "timeoutSeconds": 900,
+      "failFirst": {
+        "commit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a",
+        "at": "2026-12-01T10:36:59.603Z",
+        "break": "the survey header prints the Node version that ran it"
+      },
+      "syncCommit": "82c071dcf04c967d708b8bf8d33bdd8641052e04"
     }
   ]
 }
