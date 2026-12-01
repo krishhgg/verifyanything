@@ -124,23 +124,84 @@ function killGroup(pid, signal) {
   } catch {}
 }
 
-/** Kills what a run left behind: its process group, then anything still running inside the repo. */
-export async function sweep(pid, repo) {
-  killGroup(pid, "SIGTERM");
-  let left = processesUnder(repo);
-  for (const p of left) {
+/** pid -> { ppid, start } for every process, from /proc. `start` is the start time in clock ticks. */
+function processTable() {
+  const table = new Map();
+  let pids = [];
+  try {
+    pids = readdirSync("/proc").filter((p) => /^\d+$/.test(p));
+  } catch {
+    return table;
+  }
+  for (const p of pids) {
     try {
-      process.kill(p, "SIGTERM");
+      const stat = readFileSync(`/proc/${p}/stat`, "utf8");
+      // Fields after the command name, which sits in parentheses and may hold spaces.
+      const rest = stat.slice(stat.lastIndexOf(")") + 2).split(" ");
+      table.set(Number(p), { ppid: Number(rest[1]), start: rest[19] });
     } catch {}
   }
+  return table;
+}
+
+/**
+ * Records the descendants of `root` every `intervalMs` while it runs, so children that leave its process group
+ * or its folder (a browser, a mutation-testing worker) can still be found and killed when the run ends.
+ */
+export function trackTree(root, intervalMs = 2000) {
+  const seen = new Map();
+  const scan = () => {
+    const table = processTable();
+    const children = new Map();
+    for (const [pid, { ppid }] of table) {
+      if (!children.has(ppid)) children.set(ppid, []);
+      children.get(ppid).push(pid);
+    }
+    const stack = [root];
+    while (stack.length) {
+      const pid = stack.pop();
+      for (const c of children.get(pid) ?? []) {
+        if (!seen.has(c)) seen.set(c, table.get(c).start);
+        stack.push(c);
+      }
+    }
+  };
+  scan();
+  const timer = setInterval(scan, intervalMs);
+  timer.unref();
+  return {
+    /** Stops watching and returns the recorded descendants that are still the same processes. */
+    stop() {
+      clearInterval(timer);
+      scan();
+      const table = processTable();
+      return [...seen].filter(([pid, start]) => table.get(pid)?.start === start).map(([pid]) => pid);
+    },
+  };
+}
+
+function killAll(pids, signal) {
+  for (const p of pids) {
+    try {
+      process.kill(p, signal);
+    } catch {}
+  }
+}
+
+/**
+ * Kills what a run left behind: its process group, every descendant `tree` recorded, and anything still
+ * running inside the repo. Returns how many processes had to be killed.
+ */
+export async function sweep(pid, repo, tree) {
+  const tracked = tree ? tree.stop() : [];
+  killGroup(pid, "SIGTERM");
+  let left = [...new Set([...tracked, ...processesUnder(repo)])];
+  killAll(left, "SIGTERM");
   if (left.length) await new Promise((r) => setTimeout(r, 1000));
   killGroup(pid, "SIGKILL");
-  left = processesUnder(repo);
-  for (const p of left) {
-    try {
-      process.kill(p, "SIGKILL");
-    } catch {}
-  }
+  const table = processTable();
+  const still = [...new Set([...tracked.filter((p) => table.has(p)), ...processesUnder(repo)])];
+  killAll(still, "SIGKILL");
   return left.length;
 }
 
@@ -182,6 +243,7 @@ export function runVerify(repo, { timeoutMs = 600_000, env = process.env, comman
     } catch (err) {
       return done({ outcome: err.code === "EACCES" ? "not-executable" : "missing", code: null, ms: 0, tail: String(err.message) });
     }
+    const tree = child.pid ? trackTree(child.pid, 1000) : null;
     let out = "";
     const keep = (d) => {
       out += d;
@@ -209,7 +271,7 @@ export function runVerify(repo, { timeoutMs = 600_000, env = process.env, comman
     child.on("close", async (code, signal) => {
       if (finished) return;
       const ms = Date.now() - t0;
-      const leftovers = await sweep(child.pid, repo);
+      const leftovers = await sweep(child.pid, repo, tree);
       const outcome = timedOut ? "timeout" : code === 0 ? "pass" : "fail";
       finish({ outcome, code, signal, ms, tail: out.slice(-4000), leftovers });
     });

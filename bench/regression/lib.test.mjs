@@ -183,6 +183,21 @@ test("a server that verify.sh leaves behind in its own session is killed after t
   }
 });
 
+test("a child that leaves the process group and the repo is still killed when the run ends", async () => {
+  // It moves to / and starts its own session, so only the recorded process tree can find it.
+  const repo = tempRepo({ "verify.sh": "#!/bin/sh\nhere=$(pwd)\ncd /\nsetsid sleep 300 > /dev/null 2>&1 &\necho $! > \"$here/escaped.pid\"\nsleep 2\nexit 0\n" });
+  try {
+    const r = await runVerify(repo);
+    assert.equal(r.outcome, "pass");
+    const pid = Number(readFileSync(join(repo, "escaped.pid"), "utf8"));
+    await new Promise((res) => setTimeout(res, 300));
+    assert.equal(alive(pid), false, "the escaped child survived");
+    assert.ok(r.leftovers >= 1);
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+  }
+});
+
 test("sweep finds processes by working directory", async () => {
   const repo = tempRepo({});
   const child = spawn("sleep", ["300"], { cwd: repo, detached: true, stdio: "ignore" });

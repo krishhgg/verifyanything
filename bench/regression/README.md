@@ -52,7 +52,9 @@ The same prompt in both arms, word for word:
 
 Both agents use their normal login config. Nothing is written to their config files. Claude Code runs headless with `claude -p --output-format json --dangerously-skip-permissions --no-session-persistence`, Sonnet, and `--max-budget-usd 6`. Codex runs `codex exec --json --ephemeral --ignore-user-config --dangerously-bypass-approvals-and-sandbox` with its default model. Codex's sandbox cannot start on this machine, so it runs with the sandbox bypassed, the same trust level as Claude Code's skipped permissions. Each run has a 30 minute wall-clock limit; a run that hits it is scored on what it left.
 
-Three runs per agent, arm, and fixture: 7 × 2 × 2 × 3 = 84 runs. Up to 6 run at once, and never two runs of the same fixture at once, because runs of one fixture tend to use the same default port.
+Three runs per agent, arm, and fixture: 7 × 2 × 2 × 3 = 84 runs. Never two runs of the same fixture run at once, because runs of one fixture tend to use the same default port. The jobs rotate the agent and arm across fixtures, so with and without runs start side by side and meet the same load. The batch started with up to 6 runs at once. The machine ran out of memory in the first wave (agents' headless browsers and mutation-testing workers), so the rest ran at most 2 at once; `config.json` records the change, and each run's `result.json` records its parallelism, load average, and free memory at start and end.
+
+When an agent session ends, the harness kills its whole process tree: the process group, every descendant it recorded during the session (so browsers and test workers that left the group are found too), and anything still running inside the repo.
 
 ## Scoring rubric
 
