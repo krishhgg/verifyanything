@@ -846,6 +846,20 @@ describe("test tools named only in fixture text", () => {
     );
   });
 
+  it("reads a JSX closing tag as markup, not a regex, and a Go import whose parenthesis is on the next line", () => {
+    const s = surveyRepo(
+      makeRepo({
+        "package.json": JSON.stringify({ name: "w", dependencies: { "react-dom": "^19" } }),
+        "src/app.tsx": "export const App = () => null;\n",
+        "test/app.test.tsx": "import { vi } from 'vitest';\nrender(<div></div>); vi.useFakeTimers(); // freeze the clock\nrender(<p>a</p>); await expect(page).toHaveScreenshot('home.png'); // baseline\n",
+      }),
+    );
+    expect(s.verification.map((v) => v.claim)).toEqual(expect.arrayContaining(["tests control the clock (fake timers or a paused clock)", "screenshot baselines in tests"]));
+
+    const claims = (files: Record<string, string>) => surveyRepo(makeRepo(files)).testing.frameworks.map((f) => f.claim);
+    expect(claims({ "go.mod": "module m\n", "m.go": "package m\n", "m_test.go": 'package m\n\nimport\n(\n\t"testing"\n\t"testing/quick"\n)\n' })).toContain("testing/quick (property-based)");
+  });
+
   it("still finds fake clocks and screenshot baselines in test code", () => {
     const s = surveyRepo(
       makeRepo({
