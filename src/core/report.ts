@@ -143,12 +143,16 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
     for (const [n, c] of latest) {
       const command = mdCode(c.command, { table: true });
       const label = c.checkId ? `${mdText(c.checkId)}: ${command}` : c.name !== c.command ? `${mdText(c.name)}: ${command}` : command;
-      const status = c.result.passed
-        ? "pass"
-        : c.result.timedOut
-          ? "**timed out**"
-          : c.result.spawnError
-            ? "**could not start**"
+      const status = c.reproduces
+        ? c.result.passed
+          ? "pass, **the bug looks fixed**: clear `reproduces` and re-prove it"
+          : "reproduces the bug"
+        : c.result.passed
+          ? "pass"
+          : c.result.timedOut
+            ? "**timed out**"
+            : c.result.spawnError
+              ? "**could not start**"
             : `**FAIL** (exit ${c.result.exitCode ?? c.result.signal})`;
       const tries = attempts.get(n)! > 1 ? ` (${attempts.get(n)} runs, latest shown)` : "";
       out.push(`| ${label} | ${status}${tries} | ${seconds(c.result.durationMs)} |`);
@@ -156,9 +160,23 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
     out.push("");
   }
 
-  if (canFail.length) {
+  // A repro check that failed in this run, or was proven with a fix, is a bug shown, not a failure.
+  const reproduced = new Map<string, string>();
+  for (const c of canFail) if (c.verdict === "reproduces") reproduced.set(c.checkId ?? c.name, `${mdText(c.reproduces ?? "")}. Fails on this code and passes when ${mdText(c.breakDescription)}.`);
+  for (const c of checks) {
+    const who = c.checkId ?? c.name;
+    if (c.reproduces && !c.result.passed && !reproduced.has(who)) reproduced.set(who, `${mdText(c.reproduces)}. Fails on this code.`);
+  }
+  if (reproduced.size) {
+    out.push("### Reproduced bugs", "");
+    for (const [who, text] of reproduced) out.push(`- ${mdCode(who)}: ${text}`);
+    out.push("");
+  }
+
+  const proofs = canFail.filter((c) => c.verdict !== "reproduces");
+  if (proofs.length) {
     out.push("### Seen failing first", "");
-    for (const c of canFail) {
+    for (const c of proofs) {
       const who = mdCode(c.checkId ?? c.name);
       const what = mdText(c.breakDescription);
       const files = c.brokenFiles.length ? ` (${c.brokenFiles.slice(0, 4).map((f) => mdCode(f)).join(", ")}${c.brokenFiles.length > 4 ? ", ..." : ""})` : "";
@@ -169,6 +187,12 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
           break;
         case "wrong-reason":
           out.push(`- **${who} failed for another reason** when ${what}${files}: the output does not match ${mdCode(c.expect ?? "")}.`);
+          break;
+        case "does-not-reproduce":
+          out.push(`- **${who} passes on this code**, so it does not reproduce: ${mdText(c.reproduces ?? "")}.`);
+          break;
+        case "fix-fails":
+          out.push(`- **${who} still fails with the fix** (${what}).`);
           break;
         case "flaky":
           out.push(`- **${who} is flaky.** Unbroken it passed ${c.cleanPasses} of ${c.times} runs, broken ${c.brokenPasses} of ${c.times}.`);
