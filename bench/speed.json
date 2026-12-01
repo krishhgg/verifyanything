@@ -1,0 +1,9 @@
+{
+  "budget": { "ms": 5000, "rssMB": 500 },
+  "repos": [
+    { "repo": "microsoft/vscode", "sha": "ba809cfe9ec1f8ce58c570ab569331bbbc1c740e" },
+    { "repo": "microsoft/TypeScript", "sha": "a2287367ffd18bd8931e94d4d2be06414da73cc8" },
+    { "repo": "kubernetes/kubernetes", "sha": "7a108ae989c4bdbfe1b2b66e024ce4c1536eb90e" },
+    { "repo": "vercel/next.js", "sha": "ae9be2c959eb5e2227eca619af57d622506db636" }
+  ]
+}
