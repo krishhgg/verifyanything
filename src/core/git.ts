@@ -148,17 +148,17 @@ export function commitSubjects(cwd: string, from: string, to: string, paths: str
     });
 }
 
-/** Every file in a commit's tree with its blob id, from `git ls-tree`. Undefined when git cannot read the tree. */
-export function treeBlobs(cwd: string, ref: string): { path: string; id: string }[] | undefined {
+/** Every file in a commit's tree with its mode and blob id, from `git ls-tree`. Undefined when git cannot read the tree. */
+export function treeBlobs(cwd: string, ref: string): { path: string; mode: string; id: string }[] | undefined {
   const out = git(cwd, ["ls-tree", "-r", "-z", "--full-tree", ref]);
   if (out === undefined) return undefined;
-  const blobs: { path: string; id: string }[] = [];
+  const blobs: { path: string; mode: string; id: string }[] = [];
   // Each entry is "<mode> <type> <id>\t<path>".
   for (const entry of out.split("\0")) {
     const tab = entry.indexOf("\t");
     if (tab === -1) continue;
-    const [, type, id] = entry.slice(0, tab).split(" ");
-    if (type === "blob" || type === "commit") blobs.push({ path: entry.slice(tab + 1), id: id! });
+    const [mode, type, id] = entry.slice(0, tab).split(" ");
+    if (type === "blob" || type === "commit") blobs.push({ path: entry.slice(tab + 1), mode: mode!, id: id! });
   }
   return blobs;
 }

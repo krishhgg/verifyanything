@@ -5,7 +5,7 @@
 // before that hash existed has nothing to compare: drift must say the sync commit was lost and how to fix
 // it, never call the check in sync, and never crash.
 import { spawnSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { loadRegistry, syncCheck, upsertCheck, verificationDrift, type DriftItem } from "../src/core/checks.js";
@@ -190,5 +190,38 @@ describe("drift after a squash merge, for covers that match no file", () => {
     git(repo, "merge", "-q", "--squash", "feature");
     git(repo, "commit", "-q", "-m", "Sync a (#1)");
     expect(driftOf(repo)).toMatchObject({ status: "unknown", unmatchedCovers: ["scr/**"] });
+  });
+});
+
+describe("drift after a squash merge, review findings", () => {
+  it("needs review when a covered script loses its executable bit", () => {
+    const repo = makeRepo({ "run.sh": "#!/bin/sh\necho ok\n" });
+    chmodSync(join(repo, "run.sh"), 0o755);
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", "make run.sh executable");
+    upsertCheck(repo, { id: "a", lane: "unit", command: "./run.sh", covers: ["run.sh"] });
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", "register a");
+    git(repo, "checkout", "-q", "-b", "feature");
+    writeFiles(repo, { "run.sh": "#!/bin/sh\necho ok again\n" });
+    git(repo, "commit", "-qam", "change run.sh");
+    syncCheck(repo, "a");
+    git(repo, "commit", "-qam", "sync a");
+    git(repo, "checkout", "-q", "main");
+    git(repo, "merge", "-q", "--squash", "feature");
+    git(repo, "commit", "-q", "-m", "Change run.sh (#1)");
+    expect(driftOf(repo)).toMatchObject({ status: "in-sync", reason: expect.stringContaining("as after a squash merge") });
+    git(repo, "update-index", "--chmod=-x", "run.sh");
+    git(repo, "commit", "-q", "-m", "drop the executable bit");
+    expect(driftOf(repo)).toMatchObject({ status: "needs-review", changedFiles: ["run.sh"] });
+  });
+
+  it("keeps the hash when an update repeats the same covers after the sync commit is gone", () => {
+    const { repo, lost } = squashMerged();
+    collect(repo, lost);
+    const before = loadRegistry(repo).checks[0]!.syncContent;
+    upsertCheck(repo, { id: "a", lane: "unit", command: "true", covers: ["src/**"], description: "now with a description" });
+    expect(loadRegistry(repo).checks[0]!.syncContent).toBe(before);
+    expect(driftOf(repo).status).toBe("in-sync");
   });
 });

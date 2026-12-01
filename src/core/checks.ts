@@ -216,7 +216,9 @@ export function upsertCheck(repoInput: string, input: CheckInput): { check: Chec
     const syncCommit = resolvedSync ?? prev?.syncCommit;
     const covers = input.covers?.map(forwardSlashes) ?? prev?.covers ?? [];
     // Recorded with each sync, and again when the covers change, since it hashes the files they name.
-    const sameSync = !resolvedSync && input.covers === undefined;
+    // Repeating the same covers keeps it: the sync commit may be gone, with nothing left to hash again.
+    const sameCovers = input.covers === undefined || JSON.stringify(covers) === JSON.stringify(prev?.covers ?? []);
+    const sameSync = !resolvedSync && sameCovers;
     const syncContent = sameSync ? prev?.syncContent : syncCommit ? coveredContent(repo, syncCommit, covers) : undefined;
     const reproduces = input.reproduces === "" ? undefined : (input.reproduces ?? prev?.reproduces);
     // A new command, or a switch between a repro check and a regular one, has not been proven yet.
@@ -440,7 +442,7 @@ export function verificationDrift(repoInput: string): DriftReport {
   const dirty = git ? dirtyFiles(repo).filter((f) => !isVerifyState(f)) : [];
   const unmatched = unmatchedCoversIn(repo);
   // Read once, for the checks whose sync commit a squash merge left behind.
-  let headTree: { path: string; id: string }[] | undefined;
+  let headTree: { path: string; mode: string; id: string }[] | undefined;
   const checks: DriftItem[] = reg.checks.map((check) => {
     const failFirst = check.failFirst ? "seen" : "never";
     const base = { id: check.id, lane: check.lane, syncCommit: check.syncCommit, failFirst } as const;
@@ -606,17 +608,18 @@ function unmatchedCoversIn(repo: string): (covers: string[]) => string[] {
 }
 
 /**
- * A sha256 over the sorted path and blob id of every file the covers match at a commit, leaving out
- * .verify/. It names the covered content, so it survives a squash merge that drops the commit itself.
+ * A sha256 over the sorted path, mode, and blob id of every file the covers match at a commit, leaving out
+ * .verify/. It names the covered content, so it survives a squash merge that drops the commit itself. The
+ * mode counts, so a script that loses its executable bit is a change, as it is in a commit diff.
  * Undefined for a check with no covers, or when git cannot read the commit.
  */
-export function coveredContent(repo: string, ref: string, covers: string[], tree?: { path: string; id: string }[]): string | undefined {
+export function coveredContent(repo: string, ref: string, covers: string[], tree?: { path: string; mode: string; id: string }[]): string | undefined {
   if (!covers.length) return undefined;
   const blobs = tree ?? treeBlobs(repo, ref);
   if (!blobs) return undefined;
   const hash = createHash("sha256");
   const covered = blobs.filter((b) => !isVerifyState(b.path) && matchesAny(b.path, covers)).sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
-  for (const b of covered) hash.update(`${b.path}\0${b.id}\n`);
+  for (const b of covered) hash.update(`${b.path}\0${b.mode} ${b.id}\n`);
   return `sha256:${hash.digest("hex")}`;
 }
 
