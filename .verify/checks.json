@@ -500,9 +500,9 @@
       ],
       "proves": "va doctor with --home or VA_HOME looks for skills, the TLC jar, Playwright browsers, and agent configs only in that home, never in the real one",
       "failFirst": {
-        "commit": "2dc4c2c6f4d060a6c32e304ded2e3d6db7fbb7a2",
-        "at": "2026-12-01T13:05:30.591Z",
-        "break": "doctor looks for Claude Code skills in the real home"
+        "commit": "6fb59b896f647aed09fcf4dec947e56d34b06cbf",
+        "at": "2026-12-01T16:05:36.311Z",
+        "break": "doctor looks for the jar in HOME again"
       }
     },
     {
@@ -516,9 +516,9 @@
       ],
       "proves": "setup registers a Node path that survives upgrades for tarball links, Homebrew, Volta, asdf, mise, and fnm, falls back to the versioned path only under nvm, still knows its own entry after Node moves, and doctor names a registered command that is gone and says to rerun setup",
       "failFirst": {
-        "commit": "12e8571d6c11c9ca31fec770f870cd0ea41c1a05",
-        "at": "2026-12-01T13:22:50.167Z",
-        "break": "setup registers the running Node's exact path again"
+        "commit": "6fb59b896f647aed09fcf4dec947e56d34b06cbf",
+        "at": "2026-12-01T16:05:31.143Z",
+        "break": "a shim that starts another Node version counts"
       }
     },
     {
