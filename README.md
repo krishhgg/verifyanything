@@ -83,13 +83,16 @@ Check that a replay is deterministic in two runtimes:
 va same --match "hash (\w+)" -- npm run replay:node --also "npm run replay:chromium"
 ```
 
-Run only the checks a change touches, then write the PR body:
+For each change, start a fresh evidence run, run only the checks the change touches, then write the PR body and close the run:
 
 ```bash
+va new-run
 va affected --run
 va attach shots/checkout.png --label "Checkout with a coupon" --feature checkout-coupon
-va report --not-verified "Safari was not tested"
+va report --not-verified "Safari was not tested" --close
 ```
+
+A run keeps results until it is closed, so starting each change with `va new-run` keeps another commit's results out of its report. To make the images render in the PR, `va publish` shows what it would push to a `verify-evidence/<run>` branch on your github.com repository, and `va publish --yes --plan <fingerprint>` pushes exactly that.
 
 `va --help` lists everything. Every command takes `--json`.
 
@@ -99,7 +102,7 @@ va report --not-verified "Safari was not tested"
 2. **Plan.** Turns the survey into lanes, each with a verdict (present, recommended, optional, skip), the reason, the files, the tool choice, the steps, and the bar for done. It also drafts the Verification section for `AGENTS.md`.
 3. **Build.** Your agent follows the skill to build each lane in the repo: the rules, the verify skill and its feature map, the replay, the properties, the model. Every scripted check goes into `.verify/checks.json` with the files it covers.
 4. **Prove.** `can-fail` runs each check on the current code, plants a break, runs it again, and restores every file byte for byte. Only checks that failed on the break count.
-5. **Report.** Every run's output, screenshots, and videos land in `.verify/runs/` (gitignored). `report` turns them into PR-ready Markdown. `publish` can push the evidence to a separate branch so images render in the PR, after you approve.
+5. **Report.** Every run's output, screenshots, and videos land in `.verify/runs/` (gitignored). `report` turns them into PR-ready Markdown. `publish` can push the evidence to a separate branch of your repository on github.com so images render in the PR, after you approve. It supports github.com remotes only; for other hosts, attach the files by hand.
 6. **Maintain.** Each check records the commit where it last matched the code. `drift` lists checks whose covered code changed since then, so a stale pass does not pass for proof.
 
 The repo, not the agent thread, carries what the next agent needs: `AGENTS.md`, `.agents/skills/verify-<app>/`, and `.verify/checks.json`. Open a fresh agent for each task and it still verifies the same way.
@@ -180,7 +183,7 @@ Only for the lanes you use. `va doctor` shows what each lane needs and the comma
 <details>
 <summary><strong>Does anything leave my machine?</strong></summary>
 
-No. Everything runs locally. `publish` pushes evidence to your own git remote, only when you confirm, and only the report and the artifacts you recorded; command logs stay local because they can contain secrets. Your agent's model provider sees the tool results, under its own data policy.
+No. Everything runs locally. `publish` pushes evidence to your repository on github.com (the only host it supports), only when you confirm, and only the report and the artifacts you recorded; command logs stay local because they can contain secrets. Your agent's model provider sees the tool results, under its own data policy.
 
 </details>
 

@@ -24,11 +24,12 @@ The `verifyanything` MCP server and the `va` CLI do the same things. Use the MCP
 | Prove a check can fail | `check_can_fail` | `va can-fail` |
 | Put files back after a cut-off can-fail | `restore_interrupted_break` | `va restore` |
 | Prove runs repeat exactly | `check_determinism` | `va same` |
+| Start a fresh evidence run for a change | `new_evidence_run` | `va new-run` |
 | Keep a screenshot, video, or transcript | `record_artifact` | `va attach` |
 | Record a gap or a finding | `record_note` | `va note` |
 | Keep a check that shows a bug until it is fixed | `register_check` with `reproduces` | `va checks add <id> --reproduces "<finding>" ...` |
-| PR-ready Markdown of everything above | `evidence_report` | `va report` |
-| Make images render in a PR (pushes a branch; ask first) | `publish_evidence` | `va publish` |
+| PR-ready Markdown of everything above, and close the run | `evidence_report` with `close: true` | `va report --close` |
+| Make images render in a PR (pushes a branch to a github.com remote; show the plan, then confirm with its fingerprint) | `publish_evidence` | `va publish`, then `va publish --yes --plan <fingerprint>` |
 | Checks whose code changed since they were confirmed | `verification_drift` | `va drift` |
 
 Evidence lands in `.verify/runs/<run>/`, which is gitignored. The check registry `.verify/checks.json` and the plan `.verify/PLAN.md` are meant to be committed.
@@ -114,16 +115,18 @@ Start by 25 minutes of 30, or the same share of another budget.
 1. **The gate is green.** Run `./verify.sh` twice. Both must pass. A check that passes once and fails once is flaky: fix the cause or take it out of the gate and report it. Then `git status`: product files show only changes you meant.
 2. **Repo rules.** Add a Verification section to `AGENTS.md` from the plan's `rulesSection`, keeping only commands that exist, with `./verify.sh` first. If the team uses Claude Code and there is no `CLAUDE.md`, add one containing `@AGENTS.md`. See [references/repo-rules.md](references/repo-rules.md).
 3. **The verify skill.** Write down how to launch, drive, and observe the app as `.agents/skills/verify-<app>/`, from what the first drive taught you. With little time left, write Launch, Drive, and Cleanup and say the rest is missing. See [Write the verify skill](references/e2e.md#write-the-verify-skill).
-4. **Evidence.** `evidence_report` with `notVerified` filled in: every lane you skipped, every check not seen failing, every entry point you did not drive.
+4. **Evidence.** `evidence_report` with `notVerified` filled in (every lane you skipped, every check not seen failing, every entry point you did not drive) and `close: true`, so the next task starts a fresh run.
 5. **Tell the person** what landed (files and checks, and which were seen failing), what each lane found, and what remains. Do not commit or push unless asked. If the work stays uncommitted, give them the commands to run after they commit it: `va checks sync <id>` for each check. A check synced before its own files were committed reads `needs-review` in `va drift` once they are.
 
 ## Verify a change
 
-1. `run_affected_checks` (pass `base` if the base branch is not main). Every failure is either fixed or reported; never weakened to pass.
-2. Drive the changed feature through the repo's verify skill (`.agents/skills/verify-*/SKILL.md`). Exercise the real user path, capture the action and the resulting state, and check side effects (files, rows, messages). `record_artifact` each screenshot, video, or transcript with the feature id and one sentence on what it shows. If the repo has no verify skill, build one first ([Write the verify skill](references/e2e.md#write-the-verify-skill)) or say plainly that the change was not driven.
-3. For each new or changed test, `check_can_fail`. For a bug fix, use `againstRef` with the base branch: the new test must fail on the old code and pass on the new. `againstRef` puts back only tracked files, so commit or stage the fix first; the result lists untracked files it left alone. That one line ("the new tests fail on main") is the strongest proof a PR can carry. If the repo has a mutation tool and the change adds unit or property tests, also run it on the changed files and sort every survivor ([references/mutation.md](references/mutation.md)).
-4. If the change touched code that a formal or determinism check covers, rerun that check, and if the change altered what the model describes, update the model from the code (see [references/formal.md](references/formal.md)) before you trust a pass.
-5. `evidence_report` with `notVerified` listing every path you did not drive and every platform you did not run on. Put its Markdown in the PR body. Images in a PR need a URL: offer `publish_evidence`, which pushes a separate `verify-evidence/<run>` branch, and only call it with `confirm: true` after the person agrees.
+1. **Start a clean run.** Call `new_evidence_run` (`va new-run`) before you run anything for this change. A run keeps results until it is closed, so without this the report mixes this change's results with earlier ones. Run the checks on the code as it will be committed. The report names any result recorded on another commit, or with uncommitted changes, on the line under its header; if the code changed after a check ran, rerun it.
+2. `run_affected_checks` (pass `base` if the base branch is not main). Every failure is either fixed or reported; never weakened to pass.
+3. Drive the changed feature through the repo's verify skill (`.agents/skills/verify-*/SKILL.md`). Exercise the real user path, capture the action and the resulting state, and check side effects (files, rows, messages). `record_artifact` each screenshot, video, or transcript with the feature id and one sentence on what it shows. If the repo has no verify skill, build one first ([Write the verify skill](references/e2e.md#write-the-verify-skill)) or say plainly that the change was not driven.
+4. For each new or changed test, `check_can_fail`. For a bug fix, use `againstRef` with the base branch: the new test must fail on the old code and pass on the new. `againstRef` puts back only tracked files, so commit or stage the fix first; the result lists untracked files it left alone. That one line ("the new tests fail on main") is the strongest proof a PR can carry. If the repo has a mutation tool and the change adds unit or property tests, also run it on the changed files and sort every survivor ([references/mutation.md](references/mutation.md)).
+5. If the change touched code that a formal or determinism check covers, rerun that check, and if the change altered what the model describes, update the model from the code (see [references/formal.md](references/formal.md)) before you trust a pass.
+6. `evidence_report` with `notVerified` listing every path you did not drive and every platform you did not run on, and `close: true` (`va report --close`), so the next change starts a fresh run. Put its Markdown in the PR body.
+7. Images in a PR need a URL. Offer `publish_evidence`, which pushes a separate `verify-evidence/<run>` branch. Call it without `confirm` first: it returns the plan, with the remote, the branch, every artifact and the file it came from, and a `fingerprint`. Show the person that plan. Only after they agree, call it again with `confirm: true` and that `fingerprint`; if the evidence changed since, nothing is pushed. From the CLI, `va publish` prints the plan and `va publish --yes --plan <fingerprint>` pushes it. Publishing works only with a github.com remote. For any other host, attach the files in `.verify/runs/<run>/` to the PR by hand.
 
 ## Maintain
 
