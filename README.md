@@ -125,6 +125,8 @@ You can add your own settings to that entry, such as env vars or a longer timeou
 
 If you set `CODEX_HOME` or `CLAUDE_CONFIG_DIR`, setup uses those folders, as Codex and Claude Code do. With `--home`, setup ignores both and changes nothing outside that folder.
 
+If the skill folder holds changes you made, or is a folder of your own, setup leaves it alone unless you pass `--force`. With `--force`, it moves your folder next to the skills folder, named like `skills.verify-anything.va.backup`, where agents do not load it. `va uninstall` puts a folder of your own back.
+
 Before setup first changes a config file, it saves a copy next to it, named like `mcp.json.va.backup`. If the file did not exist yet, setup leaves a note instead, named like `mcp.json.va.created`.
 
 `va uninstall` takes out what setup added. If nothing else in the file changed, it puts back the saved copy byte for byte, checks it, and then deletes the copy. It also deletes files setup created, and folders setup created if they are empty. If you changed the file after setup, uninstall keeps your changes and the saved copy, and tells you where the copy is.
