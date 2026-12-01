@@ -15,7 +15,8 @@
         "commit": "79603049d9e63657f7cfcbca0a0e9c4a6ae1d639",
         "at": "2026-12-01T10:28:30.223Z",
         "break": "the restore leaves a file the break created"
-      }
+      },
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
       "id": "verify-skill",
@@ -34,7 +35,8 @@
         "commit": "365e2393d14996628c9f76899469c25bef9ecdd4",
         "at": "2026-12-01T11:07:28.636Z",
         "break": "the feature map names a scripted check that does not exist"
-      }
+      },
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
       "id": "e2e-setup-pty",
@@ -144,7 +146,8 @@
         "commit": "5e19c07a6a38e07eb3fc7e1ffb9a4e8311d9ad8b",
         "at": "2026-12-01T10:43:51.230Z",
         "break": "product code put back to origin/main (2 files), tests kept as they are now"
-      }
+      },
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
       "id": "e2e-setup-closing",
@@ -177,7 +180,8 @@
         "commit": "f03530004b3cdc11ee5ebb223f2e9f5a47cf19fb",
         "at": "2026-12-01T10:48:01.000Z",
         "break": "product code put back to origin/main (3 files), tests kept as they are now"
-      }
+      },
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
       "id": "formal-setup",
@@ -241,7 +245,8 @@
         "commit": "fdeff713dcbb5884bd84033c4d56e757870140af",
         "at": "2026-12-01T10:58:00.764Z",
         "break": "a lock left by a dead process is never broken"
-      }
+      },
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
       "id": "setup-properties",
@@ -332,7 +337,8 @@
         "commit": "abab7a05a7c76448cabe60643c9b316a68060532",
         "at": "2026-12-01T11:42:30.272Z",
         "break": "the recorded traces say a restore wrote the original over someone's edit"
-      }
+      },
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
       "id": "can-fail-edits",
@@ -347,7 +353,8 @@
         "commit": "79603049d9e63657f7cfcbca0a0e9c4a6ae1d639",
         "at": "2026-12-01T10:27:19.055Z",
         "break": "canFail.ts is put back to main, where the restore and the break ignore what the file holds"
-      }
+      },
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
       "id": "can-fail-concurrency",
@@ -362,7 +369,8 @@
         "commit": "b3e6e0a3ebae674967ea34e5fbc0f43b3baa9ecf",
         "at": "2026-12-01T10:58:19.829Z",
         "break": "canFail.ts is put back to main, where the lock is one file written after the clean pass"
-      }
+      },
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
       "id": "can-fail-crash",
@@ -377,7 +385,8 @@
         "commit": "dcf858ea188fb76d2177e48649960f21fc6f4b63",
         "at": "2026-12-01T12:35:36.348Z",
         "break": "recovery says it restored files whenever a dead run's lock recorded a break"
-      }
+      },
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
       "id": "can-fail-trace",
@@ -393,7 +402,8 @@
         "commit": "8669faf04403c83befe16af99b470a1a3b39957b",
         "at": "2026-12-01T11:15:47.156Z",
         "break": "a restore writes the original over a file that no longer holds the break"
-      }
+      },
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
       "id": "formal-can-fail-proof",
@@ -409,7 +419,8 @@
         "at": "2026-12-01T12:29:47.353Z",
         "break": "the core restore writes the backup over whatever the file holds"
       },
-      "timeoutSeconds": 1800
+      "timeoutSeconds": 1800,
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
       "id": "prop-glob",
@@ -877,7 +888,8 @@
         "at": "2026-12-01T13:01:59.109Z",
         "break": "can-fail ignores runs that disagree and judges by the first run of each side",
         "expect": "AssertionError|expected"
-      }
+      },
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
       "id": "can-fail-patch",
@@ -895,7 +907,8 @@
         "at": "2026-12-01T13:04:13.941Z",
         "break": "can-fail only tries -p1, so a diff without a/ and b/ prefixes does not apply",
         "expect": "AssertionError|expected|does not apply"
-      }
+      },
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
       "id": "can-fail-against",
@@ -913,7 +926,8 @@
         "at": "2026-12-01T13:06:58.564Z",
         "break": "against puts back untracked files too, as before",
         "expect": "AssertionError|expected|outside the repository"
-      }
+      },
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
       "id": "can-fail-run-lock",
@@ -931,7 +945,8 @@
         "at": "2026-12-01T13:09:21.878Z",
         "break": "runAndRecord runs the check without looking at the can-fail lock",
         "expect": "AssertionError|expected|instead of rejecting"
-      }
+      },
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
       "id": "can-fail-record",
@@ -949,7 +964,8 @@
         "at": "2026-12-01T13:10:40.888Z",
         "break": "can-fail records the proof without saying which command ran",
         "expect": "AssertionError|expected"
-      }
+      },
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
       "id": "can-fail-closed-run",
@@ -969,7 +985,8 @@
         "at": "2026-12-01T13:13:43.640Z",
         "break": "can-fail saves its outputs to the run it started in and does not mark the move",
         "expect": "AssertionError|expected"
-      }
+      },
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
       "id": "can-fail-repro",
@@ -990,7 +1007,8 @@
         "at": "2026-12-01T13:20:38.296Z",
         "break": "the report shows a failing repro check as FAIL",
         "expect": "AssertionError|expected"
-      }
+      },
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
       "id": "can-fail-scratch",
@@ -1010,7 +1028,8 @@
         "at": "2026-12-01T13:22:28.722Z",
         "break": "a temp repo with no remote counts as real",
         "expect": "AssertionError|expected"
-      }
+      },
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
       "id": "can-fail-signal",
@@ -1028,7 +1047,8 @@
         "at": "2026-12-01T15:28:48.827Z",
         "break": "canFail.ts is put back to the handler that restores first and exits, before the check is stopped",
         "expect": "AssertionError|expected"
-      }
+      },
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     }
   ]
 }
