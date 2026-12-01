@@ -51,6 +51,11 @@ function killRunning(): void {
   running.clear();
 }
 
+/** Kills the process group of every command still running. can-fail calls it on a signal, before it restores files. */
+export function killRunningCommands(): void {
+  killRunning();
+}
+
 function onSignal(signal: NodeJS.Signals): void {
   killRunning();
   // With no other listener, die by the signal as Node would have. Otherwise that listener decides (can-fail restores files, then exits).

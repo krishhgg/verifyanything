@@ -24,7 +24,7 @@ Writes check hashes in both directions:
 The environment can act between any two steps:
 
 - SIGKILL a process. No handler runs.
-- SIGINT or SIGTERM a process while it waits on the broken pass. The handler restores the files, releases the lock, and exits.
+- SIGINT or SIGTERM a process while it waits on the broken pass. The handler stops the check's process group, waits for the check to exit, restores the files, releases the lock, and exits.
 - Start another run or `va restore`, in its own process or as another tool call in the same MCP server.
 - Edit a file, or put back its original, the way a person or another agent would.
 
@@ -154,5 +154,5 @@ The proof does not cover:
 - A lock held from another machine (a shared network drive) always looks active, because can-fail can't see that machine's processes.
 - IO errors are not modeled: no failed writes and no full disk. In the code, a failed restore marks the generation failed so the next run tries again.
 - A lock file from version 0.1.0 does not record what the break wrote. Recovery restores files that the break deleted and reports the others with their backup path instead of overwriting them.
-- The check command's own writes to the files it breaks count as edits. can-fail leaves them in place.
+- The check command's own writes to the files it breaks count as edits. can-fail leaves them in place. The model cannot tell those writes from a person's, so it does not show why the signal handler stops the check before it restores: a check still running could write the break back over the restored bytes, and the model would count that as a person's latest edit. `test/canfail-signal.test.ts` (check `can-fail-signal`) covers it with a check that ignores SIGINT and SIGTERM and keeps rewriting a covered file.
 - File modes are not modeled. The code copies the mode onto every file it writes.
