@@ -1,26 +1,18 @@
 // Kills the real CLI at every step the model in specs/can-fail names, then recovers and checks every file's
 // sha256. VA_FAULT=<step>[#n] makes `va` SIGKILL itself the nth time it reaches <step>; VA_PAUSE=<step>[#n]@<file>
 // makes it write <file>.paused and wait there. See step() in src/core/canFail.ts.
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { execFileSync, spawn, type ChildProcess } from "node:child_process";
+import { afterAll, describe, expect, it } from "vitest";
+import { spawn, type ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
 
 const ROOT = join(import.meta.dirname, "..");
-// A private build, so this file never reads dist/ while another test file rebuilds it.
-const OUT = join(ROOT, "node_modules", ".cache", `va-test-crash-${process.pid}`);
-const CLI = join(OUT, "cli.js");
+// test/global-setup.ts builds dist/ once before any test file runs.
+const CLI = join(ROOT, "dist", "cli.js");
 
-beforeAll(() => {
-  execFileSync(process.execPath, [join(ROOT, "node_modules", "typescript", "bin", "tsc"), "-p", join(ROOT, "tsconfig.build.json"), "--outDir", OUT], { cwd: ROOT, stdio: "ignore" });
-  writeFileSync(join(OUT, "package.json"), '{ "type": "module" }\n');
-});
-afterAll(() => {
-  rmSync(OUT, { recursive: true, force: true });
-  cleanupTemp();
-});
+afterAll(cleanupTemp);
 
 const ORIGINAL = { "a.txt": "a original\n", "old.txt": "old original\n" };
 const BROKEN = { "a.txt": "a BROKEN\n", "new.txt": "new BROKEN\n" };

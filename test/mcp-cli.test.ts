@@ -1,6 +1,6 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { execSync, spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { afterAll, describe, expect, it } from "vitest";
+import { spawnSync } from "node:child_process";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
@@ -9,10 +9,6 @@ import { cleanupTemp, git, LEAP_REPO, makeRepo, tempDir } from "./helpers.js";
 const ROOT = join(import.meta.dirname, "..");
 const CLI = join(ROOT, "dist", "cli.js");
 
-beforeAll(() => {
-  // Through a shell: on Windows npm is npm.cmd, which only a shell can start.
-  execSync("npm run build", { cwd: ROOT, stdio: "ignore" });
-});
 afterAll(cleanupTemp);
 
 function va(cwd: string, ...args: string[]): { code: number; out: string; err: string } {
@@ -158,5 +154,16 @@ describe("CLI", () => {
     expect(git(bare, "show", `verify-evidence/${r.runId}:REPORT.md`)).toContain("Checked again after the first push");
     expect(git(repo, "status", "--porcelain", "--", "src", "test", "package.json")).toBe("");
     expect(git(repo, "rev-parse", "--abbrev-ref", "HEAD")).toBe("main");
+  });
+});
+
+describe("test build", () => {
+  it("builds dist/ once in the vitest globalSetup, never from a test file", () => {
+    // Two files that rebuild dist/ at once let one import a half-written file.
+    const builds = [/\b(?:execProgram|execFileSync|execSync|spawnSync|spawn)\(\s*(?:["']npm run build["']|["']npm["'],\s*\[\s*["']run["'],\s*["']build["'])/, /tsconfig\.build\.json/];
+    const offenders = readdirSync(join(ROOT, "test"))
+      .filter((f) => f.endsWith(".test.ts"))
+      .filter((f) => builds.some((re) => re.test(readFileSync(join(ROOT, "test", f), "utf8").replace(/\/\/.*$/gm, "").replace(/const builds = .*$/m, ""))));
+    expect(offenders).toEqual([]);
   });
 });

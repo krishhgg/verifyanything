@@ -5,26 +5,18 @@
 // CanFailTrace.tla. To record the traces again after an intended change:
 //
 //   npx vitest run test/canfail-trace.test.ts -u
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { execFileSync, spawn, type ChildProcess } from "node:child_process";
+import { afterAll, describe, expect, it } from "vitest";
+import { spawn, type ChildProcess } from "node:child_process";
 import { appendFileSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
 
 const ROOT = join(import.meta.dirname, "..");
-// A private build, so this file never reads dist/ while another test file rebuilds it.
-const OUT = join(ROOT, "node_modules", ".cache", `va-test-trace-${process.pid}`);
-const CLI = join(OUT, "cli.js");
+// test/global-setup.ts builds dist/ once before any test file runs.
+const CLI = join(ROOT, "dist", "cli.js");
 const SPECS = join("..", "specs", "can-fail");
 
-beforeAll(() => {
-  execFileSync(process.execPath, [join(ROOT, "node_modules", "typescript", "bin", "tsc"), "-p", join(ROOT, "tsconfig.build.json"), "--outDir", OUT], { cwd: ROOT, stdio: "ignore" });
-  writeFileSync(join(OUT, "package.json"), '{ "type": "module" }\n');
-});
-afterAll(() => {
-  rmSync(OUT, { recursive: true, force: true });
-  cleanupTemp();
-});
+afterAll(cleanupTemp);
 
 // Fails when the given file holds the break. With <dir>/<tag>-<pass>-hold present it writes <dir>/<tag>-<pass>
 // and waits before deciding, so the test can act mid-pass.
