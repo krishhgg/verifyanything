@@ -453,9 +453,9 @@
       ],
       "proves": "setup edits JSON configs as text: comments, key order, indentation, line endings, and big numbers survive setup and uninstall, on examples and generated layouts, and a dangling config symlink stays a symlink",
       "failFirst": {
-        "commit": "251262ff60ac38eef1f414c378e636bdd3daa6e3",
-        "at": "2026-12-01T12:28:25.513Z",
-        "break": "uninstall leaves the comma of the member before setup's entry"
+        "commit": "11a36017cb4e509f6e737de6620def4fd29469e8",
+        "at": "2026-12-01T15:55:22.351Z",
+        "break": "edits are written without checking them"
       }
     },
     {
@@ -485,9 +485,9 @@
       ],
       "proves": "uninstall gives back the home setup found: each config byte for byte, backups deleted only after the restore is read back, files and empty folders setup created removed, folders the person had kept, leftovers of a killed run cleaned, and a killed skill copy never mistaken for the person's",
       "failFirst": {
-        "commit": "495ca59334fff47baf26f8c24976c222489f5f7f",
-        "at": "2026-12-01T12:52:14.239Z",
-        "break": "uninstall cuts its entry out instead of writing the backup back"
+        "commit": "11a36017cb4e509f6e737de6620def4fd29469e8",
+        "at": "2026-12-01T15:55:27.207Z",
+        "break": "setup and uninstall treat any staging folder as their own again"
       }
     },
     {

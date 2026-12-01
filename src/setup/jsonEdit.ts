@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { createScanner, getNodeValue, parseTree, printParseErrorCode, SyntaxKind, type Node, type ParseError } from "jsonc-parser";
 
 // Agent configs are edited as text. Setup inserts its entry and uninstall cuts it out again; every
@@ -212,7 +213,11 @@ function removeMember(text: string, obj: Node, prop: Node): string {
   // More JSON shares the member's line.
   if (prev) return apply(text, [{ offset: prev.offset + prev.length, length: end - (prev.offset + prev.length), content: "" }]);
   if (hasNext) return apply(text, [{ offset: start, length: children[1]!.offset - start, content: "" }]);
-  return collapseEmpty(apply(text, [{ offset: from, length: stop - from, content: "" }]), obj.offset);
+  const joined = collapseEmpty(apply(text, [{ offset: from, length: stop - from, content: "" }]), obj.offset);
+  if (!ownLine || !readJsonConfig(joined).problem) return joined;
+  // The line above ends in a // comment, which would swallow the closing braces that follow the
+  // member on its line: keep that line break.
+  return collapseEmpty(apply(text, [{ offset: first, length: stop - first, content: "" }]), obj.offset);
 }
 
 /** `{` followed only by whitespace and `}` becomes `{}`. */
@@ -234,9 +239,15 @@ export function setServer(text: string, serversKey: string, name: string, entry:
   if (!root) return JSON.stringify({ [serversKey]: { [name]: entry } }, null, 2) + "\n";
   const found = findServer(root, serversKey, name);
   if ("problem" in found) throw new Error(found.problem);
-  if (!found.servers) return insertMember(text, root, serversKey, { [name]: entry });
-  if (found.entry) return replaceValue(text, found.servers, found.entry, entry);
-  return insertMember(text, found.servers, name, entry);
+  const out = !found.servers
+    ? insertMember(text, root, serversKey, { [name]: entry })
+    : found.entry
+      ? replaceValue(text, found.servers, found.entry, entry)
+      : insertMember(text, found.servers, name, entry);
+  return checked(text, out, (value) => {
+    const servers = value[serversKey];
+    value[serversKey] = { ...(servers && typeof servers === "object" ? servers : {}), [name]: entry };
+  });
 }
 
 /**
@@ -249,11 +260,34 @@ export function removeServer(text: string, serversKey: string, name: string, opt
   const found = findServer(root, serversKey, name);
   if ("problem" in found) throw new Error(found.problem);
   if (!found.servers || !found.entry) return text;
-  const out = removeMember(text, found.servers, found.entry.parent!);
-  if (!opts.dropEmptyServers) return out;
-  const after = readJsonConfig(out).root!;
-  const servers = members(after, serversKey)[0]!;
-  return spans(out, servers.children![1]!) === "{}" ? removeMember(out, after, servers) : out;
+  let out = removeMember(text, found.servers, found.entry.parent!);
+  const after = readJsonConfig(out).root;
+  const servers = after && members(after, serversKey)[0];
+  if (opts.dropEmptyServers && servers && spans(out, servers.children![1]!) === "{}") out = removeMember(out, after, servers);
+  // A servers object setup created may stay, empty, when a comment inside it keeps it open.
+  return checked(text, out, (value) => delete (value[serversKey] as Record<string, unknown>)[name], opts.dropEmptyServers ? serversKey : undefined);
+}
+
+/**
+ * Returns `after` only if it parses to exactly what `before` holds with `change` applied. A text edit
+ * that would break the file, or change anything else, throws, and the caller writes nothing.
+ */
+export function checked(before: string, after: string, change: (value: Record<string, unknown>) => void, emptyMayGo?: string): string {
+  const value = (text: string): Record<string, unknown> | undefined => {
+    const { root, problem } = readJsonConfig(text);
+    if (problem) return undefined;
+    const v = JSON.parse(JSON.stringify(root ? getNodeValue(root) : {})) as Record<string, unknown>;
+    const e = emptyMayGo === undefined ? undefined : v[emptyMayGo];
+    if (e && typeof e === "object" && Object.keys(e).length === 0) delete v[emptyMayGo!];
+    return v;
+  };
+  const expected = value(before)!;
+  change(expected);
+  const got = value(after);
+  if (!got || !isDeepStrictEqual(got, value(JSON.stringify(expected)))) {
+    throw new Error(`setup could not make this edit as text without changing other settings, so it left the file as it was. Make the change by hand.`);
+  }
+  return after;
 }
 
 /** True when the config has a `<serversKey>` member. */

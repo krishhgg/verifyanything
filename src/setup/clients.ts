@@ -1,6 +1,6 @@
 import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmdirSync, rmSync, statSync, writeFileSync, copyFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { delimiter, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { basename, delimiter, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -550,6 +550,7 @@ export function planSetup(ctx: SetupContext, opts: { clients: ClientId[]; skill:
         force: opts.force,
       };
       if (st.state === "foreign" && !opts.force) action.blocked = `${dest} exists and was not installed by setup. Move it, or rerun with --force.`;
+      else if (stagingIsForeign(dest) && !opts.force) action.blocked = `${dest}.va.tmp exists and setup did not create it. Setup builds the skill in that folder. Move it, or rerun with --force.`;
       if (st.state === "ours" && st.current) {
         action.upToDate = true;
         action.summary = `The ${SKILL_NAME} skill at ${dest} is already current.`;
@@ -595,6 +596,20 @@ export function planUninstall(ctx: SetupContext, clients: ClientId[]): SetupActi
   }
   actions.push(...skillRemoval("agents", join(ctx.home, ".agents", "skills", SKILL_NAME)));
   return actions;
+}
+
+/**
+ * True when `<dest>.va.tmp`, the folder setup builds the skill in, holds something setup did not put
+ * there. A killed run leaves that folder with the marker, which setup writes first, or empty.
+ */
+function stagingIsForeign(dest: string): boolean {
+  const tmp = `${dest}.va.tmp`;
+  if (!existsSync(tmp)) return false;
+  try {
+    return !existsSync(join(tmp, MARKER)) && readdirSync(tmp).length > 0;
+  } catch {
+    return true;
+  }
 }
 
 /** Removes the skill setup installed at `dest`, or the unfinished copy a killed setup left next to it. */
@@ -670,6 +685,13 @@ function takeFirstRecord(ctx: SetupContext, action: SetupAction): void {
 function linkTarget(path: string): string {
   let p = path;
   for (let hops = 0; hops < 40; hops++) {
+    // The system reads a relative link from the folder the link really sits in, so resolve the
+    // folders first: with ~/.cursor -> dotfiles/cursor, "../shared.json" is dotfiles/shared.json.
+    try {
+      p = join(realpathSync(dirname(p)), basename(p));
+    } catch {
+      // The folder does not exist yet: nothing above it is a link to follow.
+    }
     let link: string;
     try {
       if (!lstatSync(p).isSymbolicLink()) return p;
@@ -881,6 +903,9 @@ function recheck(ctx: SetupContext, action: SetupAction): Recheck {
   if (action.kind === "install-skill" && skillState(action.path).state === "foreign" && !action.force) {
     return { stop: { ok: false, message: `After the plan was shown, ${action.path} appeared and setup did not install it. Nothing was changed. Move it, or rerun with --force.` } };
   }
+  if (action.kind === "install-skill" && stagingIsForeign(action.path) && !action.force) {
+    return { stop: { ok: false, message: `After the plan was shown, ${action.path}.va.tmp appeared and setup did not create it. Nothing was changed. Move it, or rerun with --force.` } };
+  }
   return {};
 }
 
@@ -975,7 +1000,7 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
           if (!existsSync(join(action.path, MARKER))) throw new Error("not installed by setup; left in place");
           sweep.push(...recordedDirs(join(action.path, MARKER), ctx.home));
           rmSync(action.path, { recursive: true, force: true });
-          rmSync(`${action.path}.va.tmp`, { recursive: true, force: true });
+          if (!stagingIsForeign(action.path)) rmSync(`${action.path}.va.tmp`, { recursive: true, force: true });
           results.push({ action, ok: true, message: "removed" });
           break;
         }

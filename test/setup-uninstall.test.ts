@@ -183,6 +183,16 @@ describe("uninstall removes the skill folders setup created", () => {
     expect(snapshot(h)).toEqual(before);
   });
 
+  it("leaves a folder named like setup's staging folder alone when setup did not make it", () => {
+    const staging = ".cursor/skills/verify-anything.va.tmp";
+    const h = home({ [`${staging}/notes.md`]: "mine\n" });
+    const results = withSkill(h, ["cursor"]);
+    expect(results.find((r) => r.action.kind === "install-skill")).toMatchObject({ ok: false, message: expect.stringContaining("verify-anything.va.tmp") });
+    expect(readFileSync(join(h, staging, "notes.md"), "utf8")).toBe("mine\n");
+    uninstall(h, ["cursor"]);
+    expect(readFileSync(join(h, staging, "notes.md"), "utf8")).toBe("mine\n");
+  });
+
   it("keeps the folders from the first install when an update replaces the skill", () => {
     const h = home({});
     const before = snapshot(h);
