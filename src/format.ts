@@ -117,7 +117,7 @@ export function formatCheckEntry(e: CheckEntry, runId?: string): string {
 }
 
 export function formatAffected(res: AffectedResult): string {
-  const out = [`Base: ${res.base ?? "(none found; uncommitted changes only)"}. ${res.changed.length} changed files.`];
+  const out = [`Base: ${res.base ?? "(none found)"}. ${res.changed.length} changed files.`];
   if (!res.affected.length) out.push("No registered check covers the changed files.");
   for (const a of res.affected) out.push(`  ${bold(a.check.id)} ${dim(`because ${a.because.slice(0, 3).join(", ")}${a.because.length > 3 ? ", ..." : ""}`)}`);
   if (res.unaffected.length) out.push(dim(`Not affected: ${res.unaffected.map((c) => c.id).join(", ")}`));

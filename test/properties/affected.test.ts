@@ -176,16 +176,18 @@ describe("affected checks, examples", () => {
     expect(by.get("src")).toEqual(res.changed.slice(0, 10));
   });
 
-  it("uses only uncommitted changes when there is no base branch", () => {
+  it("runs every check when there is no base branch, since committed work cannot be told from the base", () => {
     const repo = makeRepo({ "src/a.ts": "a\n" });
     git(repo, "branch", "-m", "trunk");
     upsertCheck(repo, { id: "src", lane: "unit", command: "true", covers: ["src/**"] });
     git(repo, "add", "-A");
     git(repo, "commit", "-q", "-m", "checks");
     expect(defaultBase(repo)).toBeUndefined();
-    expect(affectedChecks(repo)).toMatchObject({ base: undefined, changed: [], affected: [] });
+    expect(affectedChecks(repo)).toMatchObject({ base: undefined, changed: [], affected: [{ check: { id: "src" }, because: [expect.stringMatching(/^no base branch to compare with/)] }] });
+    // Passing HEAD as the base selects by uncommitted changes only.
+    expect(affectedChecks(repo, "HEAD")).toMatchObject({ base: "HEAD", changed: [], affected: [] });
     writeFiles(repo, { "src/a.ts": "b\n" });
-    expect(affectedChecks(repo)).toMatchObject({ base: undefined, changed: ["src/a.ts"], affected: [{ because: ["src/a.ts"] }] });
+    expect(affectedChecks(repo, "HEAD")).toMatchObject({ base: "HEAD", changed: ["src/a.ts"], affected: [{ because: ["src/a.ts"] }] });
   });
 
   it("picks the default base in order: origin/HEAD, origin/main, origin/master, main, master", () => {

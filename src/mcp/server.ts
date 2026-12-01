@@ -266,7 +266,7 @@ export function createServer(): McpServer {
         const root = repoOf(repo);
         const res = affectedChecks(root, base);
         const summary = {
-          base: res.base ?? "(no base found; uncommitted changes only)",
+          base: res.base ?? "(none found)",
           changedFiles: res.changed.length,
           affected: res.affected.map((a) => ({ id: a.check.id, because: a.because })),
           skipped: res.unaffected.map((c) => c.id),
