@@ -659,9 +659,9 @@
       ],
       "proves": "the survey counts test files, not the helpers, setup files, configs, fixtures, and benchmarks next to them",
       "failFirst": {
-        "commit": "46c8b1a624ab3272945e8f3fd7aef74b986c5818",
-        "at": "2026-12-01T13:03:42.760Z",
-        "break": "every file in a test folder counts as a test, as on main"
+        "commit": "3e665174f339ab7c03466307b207f4b715b2a356",
+        "at": "2026-12-01T15:19:21.597Z",
+        "break": "testRoot no longer knows tests_<kind> folders"
       }
     }
   ]

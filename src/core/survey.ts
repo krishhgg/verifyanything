@@ -74,13 +74,14 @@ const JS_TEST_NAME = /\.(test|spec|e2e|cy)\.[a-z]+$/i;
  * suites such as Ginkgo keep specs in plain .go files, and Rust test crates keep tests in submodules.
  */
 const TEST_NAME: Record<string, RegExp> = {
-  ".py": /^test_[^/]*\.py$|_test\.py$/,
+  // pytest collects test_*.py and *_test.py; unittest discovers test*.py.
+  ".py": /^test[^/]*\.py$|_test\.py$/,
   ".rb": /(_spec|_test)\.rb$|^test_[^/]*\.rb$/,
   ".dart": /_test\.dart$/,
   ".exs": /_test\.exs$/,
   ".php": /Test\.php$/,
 };
-const TEST_DIR_SEGMENT = /(^|\/)(__tests__|__test__|tests?|spec|specs|e2e|cypress|playwright|integration_tests)\//i;
+const TEST_DIR_SEGMENT = /(^|\/)(__tests__|__test__|tests?|tests?_[^/]+|spec|specs|e2e|cypress|playwright|integration_tests)\//i;
 
 /** The path up to the first test folder, such as packages/a/test/. */
 function testRoot(path: string): string | undefined {
@@ -681,7 +682,7 @@ export function surveyRepo(rootInput: string): Survey {
   // Tests
   // Helpers and setup files are read for test tools (a global fake clock lives in a setup file) but are not counted.
   const testPaths = codeFiles.filter((f) => isTestFile(f) && !TEST_DATA_DIR.test(f));
-  const suffixRoots = new Set(testPaths.filter((f) => JS_TEST_NAME.test(f)).map(testRoot).filter((r): r is string => r !== undefined));
+  const suffixRoots = new Set(testPaths.filter((f) => JS_EXTS.includes(extname(f)) && JS_TEST_NAME.test(f)).map(testRoot).filter((r): r is string => r !== undefined));
   const testFiles = testPaths.filter((f) => countsAsTest(f, suffixRoots));
   const sampleTestFiles = testFiles.slice(0, 8);
   // Tests that already pin time, or already compare screenshots, are the determinism and scenario lanes in part.

@@ -552,6 +552,25 @@ describe("what counts as a test file", () => {
       }),
     ).toEqual(["AppTests/HistoryTests.swift", "Tests/AppTests/Session.swift", "m_test.go", "spec/models/user_spec.rb", "src/test/java/com/acme/ParserTest.java", "tests/api.rs", "tests/api_test.py", "tests/test_api.py"]);
   });
+
+  it("keeps unittest names, tests_<kind> folders, and plain JavaScript next to another language's .test files", () => {
+    expect(
+      tests({
+        "pyproject.toml": '[project]\nname = "p"\n',
+        "p/api.py": t,
+        // unittest discovers test*.py, with or without an underscore.
+        "tests/testLogin.py": t,
+        "tests/test.py": t,
+        "go.mod": "module m\n",
+        "m.go": "package m\n",
+        // A Ginkgo suite in plain .go files.
+        "tests_integration/api.go": "package integration\n",
+        // A C++ file named .test.cpp says nothing about how the JavaScript tests beside it are named.
+        "test/addon.js": t,
+        "test/native.test.cpp": t,
+      }),
+    ).toEqual(["test/addon.js", "test/native.test.cpp", "tests/test.py", "tests/testLogin.py", "tests_integration/api.go"]);
+  });
 });
 
 describe("lanes the tests already cover", () => {
