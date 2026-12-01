@@ -549,3 +549,39 @@ describe("reference vectors", () => {
     ).toBe("optional");
   });
 });
+
+describe("ordering code that names its locks differently", () => {
+  const formal = (files: Record<string, string>) => surveyRepo(makeRepo(files)).hotspots.formal.map((h) => h.path);
+
+  it("finds row locks and transactions in a Rails or Django model", () => {
+    expect(
+      formal({
+        "app/models/sync.rb": ["class Sync < ApplicationRecord", "  def perform", "    with_lock do", "      account.lock!", "      transaction { finalize }", "    end", "  rescue ActiveRecord::Deadlocked", "    retry", "  end", "end"].join("\n"),
+        "hc/api/alerts.py": [
+          "def claim(flip):",
+          "    try:",
+          "        with transaction.atomic():",
+          "            q = Flip.objects.select_for_update(skip_locked=True)",
+          "            return q.first()",
+          "    except OperationalError:",
+          "        return retry(claim, flip, backoff=2)",
+        ].join("\n"),
+      }),
+    ).toEqual(expect.arrayContaining(["app/models/sync.rb", "hc/api/alerts.py"]));
+  });
+
+  it("finds distributed lock tokens and stalled-job recovery", () => {
+    expect(
+      formal({
+        "src/classes/lock-manager.ts": [
+          "export class LockManager {",
+          "  async extendLocks(jobIds: string[], lockToken: string, lockDuration: number) {",
+          "    const stalledJobs = await this.scripts.moveStalledJobsToWait();",
+          "    return this.scripts.extendLock(jobIds, lockToken, lockDuration);",
+          "  }",
+          "}",
+        ].join("\n"),
+      }),
+    ).toEqual(["src/classes/lock-manager.ts"]);
+  });
+});
