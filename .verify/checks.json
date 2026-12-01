@@ -2,290 +2,6 @@
   "version": 1,
   "checks": [
     {
-      "id": "tests",
-      "lane": "unit",
-      "command": "npm test",
-      "covers": [
-        "src/**",
-        "test/**",
-        "skill/**"
-      ],
-      "proves": "survey, plan, fail-first, determinism, drift, report, setup, MCP and CLI behave as specified on temporary repos",
-      "failFirst": {
-        "commit": "79603049d9e63657f7cfcbca0a0e9c4a6ae1d639",
-        "at": "2026-12-01T10:28:30.223Z",
-        "break": "the restore leaves a file the break created"
-      },
-      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
-    },
-    {
-      "id": "verify-skill",
-      "lane": "e2e",
-      "command": "node scripts/e2e-verify-skill.mjs",
-      "covers": [
-        ".agents/skills/verify-verifyanything/**",
-        "scripts/e2e-verify-skill.mjs",
-        "src/cli.ts",
-        "src/core/checks.ts",
-        "src/core/canFail.ts",
-        "src/mcp/**"
-      ],
-      "proves": "the verify-verifyanything skill's helpers work as it says: doctor, a repeatable fixture, a can-fail drive from the map, the MCP helper, a well-formed feature map that names only scripted checks that exist, and a cleanup that removes only fixtures",
-      "failFirst": {
-        "commit": "365e2393d14996628c9f76899469c25bef9ecdd4",
-        "at": "2026-12-01T11:07:28.636Z",
-        "break": "the feature map names a scripted check that does not exist"
-      },
-      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
-    },
-    {
-      "id": "e2e-setup-pty",
-      "lane": "e2e",
-      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/setup-pty.e2e.ts",
-      "covers": [
-        "src/setup/**",
-        "src/cli.ts",
-        "src/format.ts",
-        "skill/**",
-        "test/e2e/setup-pty.e2e.ts",
-        "test/e2e/pty*",
-        "test/e2e/support.ts"
-      ],
-      "proves": "interactive setup and uninstall in a real terminal show the plan, write each agent's config in a stand-in home, keep every byte of other config, and change nothing on no or Ctrl-C",
-      "failFirst": {
-        "commit": "353728ccbbf84d609f48538ed1d08751b669c5ad",
-        "at": "2026-12-01T20:36:50.479Z",
-        "break": "uninstall is main's, which removes the ~/.agents skill whatever --client names",
-        "expect": "Other agents|expected false to be true"
-      },
-      "syncCommit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a"
-    },
-    {
-      "id": "e2e-clients",
-      "lane": "e2e",
-      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/clients.e2e.ts",
-      "covers": [
-        "src/setup/**",
-        "src/mcp/**",
-        "src/cli.ts",
-        "test/e2e/clients.e2e.ts",
-        "test/e2e/support.ts"
-      ],
-      "proves": "Claude Code, Codex, and Cursor read the config va setup wrote in a stand-in home, start or parse the server from it, and stop listing it after uninstall",
-      "failFirst": {
-        "commit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a",
-        "at": "2026-12-01T10:23:14.022Z",
-        "break": "setup registers the CLI without the mcp subcommand, so agents start the help text instead of the server"
-      },
-      "syncCommit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a"
-    },
-    {
-      "id": "e2e-tarball",
-      "lane": "e2e",
-      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/tarball.e2e.ts",
-      "covers": [
-        "package.json",
-        "src/**",
-        "skill/**",
-        "scripts/chmod-bin.mjs",
-        "test/e2e/tarball.e2e.ts",
-        "test/e2e/support.ts"
-      ],
-      "proves": "the packed tarball ships only the build, the skill, and the docs, installs both commands, runs survey through report and the MCP server from the install, sets up and uninstalls from the installed package, and registers the npx launcher when run through npx",
-      "failFirst": {
-        "commit": "cfabffd601ee38dda0d7dee6787168465e62db5f",
-        "at": "2026-12-01T20:26:24.818Z",
-        "break": "setup is main's, which tells an npx user to run va setup",
-        "expect": "npx verifyanything setup in a terminal|To connect Claude Code, Codex, Cursor"
-      },
-      "syncCommit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a"
-    },
-    {
-      "id": "node-determinism",
-      "lane": "determinism",
-      "command": "sh -c 'npm run build && node scripts/e2e-node-versions.mjs'",
-      "covers": [
-        "src/**",
-        "scripts/e2e-node-versions.mjs",
-        "package.json"
-      ],
-      "proves": "survey, plan, and report print byte-identical output for four fixture repos on Node 20.12, 22, and 24",
-      "timeoutSeconds": 900,
-      "failFirst": {
-        "commit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a",
-        "at": "2026-12-01T10:36:59.603Z",
-        "break": "the survey header prints the Node version that ran it"
-      },
-      "syncCommit": "82c071dcf04c967d708b8bf8d33bdd8641052e04"
-    },
-    {
-      "id": "e2e-same-also",
-      "lane": "e2e",
-      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/cli-same-also.e2e.ts",
-      "covers": [
-        "src/cli.ts",
-        "src/core/determinism.ts",
-        "test/e2e/cli-same-also.e2e.ts"
-      ],
-      "proves": "va same takes --also before -- and after the command, the form va --help shows, and leaves an --also inside the command alone",
-      "failFirst": {
-        "commit": "4db1ef11d49124a0658bc7ae82c3fb2a3de26c5d",
-        "at": "2026-12-01T10:42:35.541Z",
-        "break": "product code put back to origin/main (2 files), tests kept as they are now"
-      }
-    },
-    {
-      "id": "e2e-checks-update",
-      "lane": "e2e",
-      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/cli-checks-update.e2e.ts",
-      "covers": [
-        "src/cli.ts",
-        "src/core/checks.ts",
-        "test/e2e/cli-checks-update.e2e.ts"
-      ],
-      "proves": "va checks add keeps an existing check's covered files unless --covers replaces them",
-      "failFirst": {
-        "commit": "5e19c07a6a38e07eb3fc7e1ffb9a4e8311d9ad8b",
-        "at": "2026-12-01T10:43:51.230Z",
-        "break": "product code put back to origin/main (2 files), tests kept as they are now"
-      },
-      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
-    },
-    {
-      "id": "e2e-setup-closing",
-      "lane": "e2e",
-      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/cli-setup-closing.e2e.ts",
-      "covers": [
-        "src/cli.ts",
-        "src/setup/**",
-        "test/e2e/cli-setup-closing.e2e.ts"
-      ],
-      "proves": "va setup and va uninstall end with what to do now: restart after a change, nothing after no change, fix and rerun after a failure",
-      "failFirst": {
-        "commit": "5d5c62d0d67cf6ef65e5c4085d9677b724acec95",
-        "at": "2026-12-01T20:21:42.161Z",
-        "break": "setup is main's, which asks to restart agents after a skill-only setup",
-        "expect": "No agent selected, so no agent gets the MCP server"
-      }
-    },
-    {
-      "id": "e2e-run-output",
-      "lane": "e2e",
-      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/cli-run-output.e2e.ts",
-      "covers": [
-        "src/cli.ts",
-        "src/format.ts",
-        "src/core/evidence.ts",
-        "test/e2e/cli-run-output.e2e.ts"
-      ],
-      "proves": "the output path va run and va affected --run print opens from the repo root",
-      "failFirst": {
-        "commit": "f03530004b3cdc11ee5ebb223f2e9f5a47cf19fb",
-        "at": "2026-12-01T10:48:01.000Z",
-        "break": "product code put back to origin/main (3 files), tests kept as they are now"
-      },
-      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
-    },
-    {
-      "id": "formal-setup",
-      "lane": "formal",
-      "command": "node scripts/tlc.mjs specs/setup",
-      "covers": [
-        "specs/setup/**",
-        "src/setup/clients.ts",
-        "scripts/tlc.mjs"
-      ],
-      "proves": "TLC finds no way for setup or uninstall to change another server's entry, back up a file setup wrote, or leave a broken config, and each seeded bug config still fails",
-      "failFirst": {
-        "commit": "fb6b61055477973ab89b2e88a2cfd917f9dcac1d",
-        "at": "2026-12-01T13:41:34.444Z",
-        "break": "the claude CLI path takes no backup"
-      }
-    },
-    {
-      "id": "bench-scoring",
-      "lane": "unit",
-      "command": "npm run build && node --test bench/score.test.mjs",
-      "covers": [
-        "bench/score.mjs",
-        "bench/score.test.mjs"
-      ],
-      "proves": "the benchmark scorer counts surfaces, lane verdicts, and hotspots the way docs/benchmark.md says",
-      "failFirst": {
-        "commit": "9f8cff5044c80343968dd51aae7ca03ea4ae1ecc",
-        "at": "2026-12-01T12:30:00.141Z",
-        "break": "optional verdicts count as flagged lanes"
-      }
-    },
-    {
-      "id": "formal-state",
-      "lane": "formal",
-      "command": "node scripts/tlc.mjs specs/state",
-      "covers": [
-        "specs/state/**",
-        "src/core/checks.ts",
-        "src/core/evidence.ts",
-        "src/core/canFail.ts",
-        "src/core/report.ts",
-        "scripts/tlc.mjs"
-      ],
-      "proves": "TLC finds no way for concurrent processes to lose a check, a fail-first record, an evidence entry, or an artifact under the locked write path, or to write a check result into a run after va report --close wrote its report, and each seeded bug config still fails",
-      "failFirst": {
-        "commit": "6dd7ac5c6136ce2f8d3ebe86657e52a188216839",
-        "at": "2026-12-01T18:52:52.955Z",
-        "break": "a check result is written to the run it read when it started, without the lock",
-        "expect": "RunEvidence\\.results\\.cfg.*ReportHasEveryResult"
-      }
-    },
-    {
-      "id": "state-concurrency",
-      "lane": "unit",
-      "command": "npx vitest run test/concurrent-state.test.ts",
-      "covers": [
-        "src/core/checks.ts",
-        "src/core/evidence.ts",
-        "test/concurrent-state.test.ts"
-      ],
-      "proves": "parallel MCP servers, CLI processes, and worker threads lose no check, note, or artifact, and the state lock recovers from a dead holder and times out on a live one",
-      "failFirst": {
-        "commit": "fdeff713dcbb5884bd84033c4d56e757870140af",
-        "at": "2026-12-01T10:58:00.764Z",
-        "break": "a lock left by a dead process is never broken"
-      },
-      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
-    },
-    {
-      "id": "setup-properties",
-      "lane": "property",
-      "command": "npx vitest run test/setup-properties.test.ts",
-      "covers": [
-        "src/setup/clients.ts",
-        "src/setup/jsonEdit.ts",
-        "test/setup-properties.test.ts"
-      ],
-      "proves": "on generated Claude, Cursor, and Codex configs with other servers, comments, odd formatting, and CRLF, setup adds only its entry, a real parser reads every other value unchanged, setup twice equals once, uninstall gives the rest back, and forms setup cannot edit are left alone",
-      "failFirst": {
-        "commit": "251262ff60ac38eef1f414c378e636bdd3daa6e3",
-        "at": "2026-12-01T12:28:33.284Z",
-        "break": "setup writes LF line breaks into a CRLF JSON config"
-      }
-    },
-    {
-      "id": "tlc-runner",
-      "lane": "unit",
-      "command": "npx vitest run test/tlc-runner.test.ts",
-      "covers": [
-        "scripts/tlc.mjs",
-        "test/tlc-runner.test.ts"
-      ],
-      "proves": "the TLC runner reads each config's expectation, names the broken property, and reports the final state count",
-      "failFirst": {
-        "commit": "6167d575c8c995c42820b804b992558ac5c2c713",
-        "at": "2026-12-01T12:05:41.992Z",
-        "break": "the runner reports the first progress count instead of the final one"
-      }
-    },
-    {
       "id": "ab-scoring",
       "lane": "unit",
       "command": "npm run build && node --test bench/agent-ab.test.mjs",
@@ -302,17 +18,22 @@
       }
     },
     {
-      "id": "bench-imports",
+      "id": "affected-base",
       "lane": "unit",
-      "command": "npm run build && node --test bench/imports.test.mjs",
+      "command": "npx vitest run test/affected-base.test.ts",
       "covers": [
-        "bench/*.mjs"
+        "src/core/checks.ts",
+        "src/format.ts",
+        "test/affected-base.test.ts"
       ],
-      "proves": "every run-time load of the build in bench/ goes through distModule, which passes import() a file URL instead of a path that Windows reads as a URL scheme",
+      "proves": "va affected runs every check when it has no base to compare with, as in a shallow CI checkout or on main with no remote, so committed breaks are never skipped",
+      "expect": "expected \\[\\] to deeply equal \\[ 'unit', 'docs' \\]",
+      "syncCommit": "528ba9c1e1c355115d3d841b076bb142cc43e075",
       "failFirst": {
-        "commit": "9f8cff5044c80343968dd51aae7ca03ea4ae1ecc",
-        "at": "2026-12-01T12:29:35.365Z",
-        "break": "distModule returns a plain path, as the scripts passed before"
+        "commit": "528ba9c1e1c355115d3d841b076bb142cc43e075",
+        "at": "2026-12-01T22:23:42.224Z",
+        "break": "affected counts only uncommitted changes on the base branch itself, as main did",
+        "expect": "expected \\[\\] to deeply equal \\[ 'unit', 'docs' \\]"
       }
     },
     {
@@ -331,34 +52,71 @@
       }
     },
     {
-      "id": "formal-can-fail",
-      "lane": "formal",
-      "command": "node scripts/tlc.mjs specs/can-fail",
+      "id": "bench-imports",
+      "lane": "unit",
+      "command": "npm run build && node --test bench/imports.test.mjs",
+      "covers": [
+        "bench/*.mjs"
+      ],
+      "proves": "every run-time load of the build in bench/ goes through distModule, which passes import() a file URL instead of a path that Windows reads as a URL scheme",
+      "failFirst": {
+        "commit": "9f8cff5044c80343968dd51aae7ca03ea4ae1ecc",
+        "at": "2026-12-01T12:29:35.365Z",
+        "break": "distModule returns a plain path, as the scripts passed before"
+      }
+    },
+    {
+      "id": "bench-scoring",
+      "lane": "unit",
+      "command": "npm run build && node --test bench/score.test.mjs",
+      "covers": [
+        "bench/score.mjs",
+        "bench/score.test.mjs"
+      ],
+      "proves": "the benchmark scorer counts surfaces, lane verdicts, and hotspots the way docs/benchmark.md says",
+      "failFirst": {
+        "commit": "9f8cff5044c80343968dd51aae7ca03ea4ae1ecc",
+        "at": "2026-12-01T12:30:00.141Z",
+        "break": "optional verdicts count as flagged lanes"
+      }
+    },
+    {
+      "id": "can-fail-against",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-against.test.ts",
       "covers": [
         "src/core/canFail.ts",
-        "specs/can-fail/**"
+        "src/core/git.ts",
+        "test/canfail-against.test.ts"
       ],
-      "proves": "the TLA+ model of can-fail keeps every property with one run, two runs, and two MCP calls in one process, and reports each seeded bug as the violation it names",
+      "proves": "can-fail --against puts back only tracked files that differ from the ref, leaves untracked files and outside symlinks alone, and lists untracked product files",
+      "expect": "AssertionError|expected|outside the repository",
       "failFirst": {
-        "commit": "abab7a05a7c76448cabe60643c9b316a68060532",
-        "at": "2026-12-01T11:42:30.272Z",
-        "break": "the recorded traces say a restore wrote the original over someone's edit"
+        "commit": "b81a4bee75726dcafa3df87cd39b08d41e4d2a1b",
+        "at": "2026-12-01T13:06:58.564Z",
+        "break": "against puts back untracked files too, as before",
+        "expect": "AssertionError|expected|outside the repository"
       },
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
-      "id": "can-fail-edits",
+      "id": "can-fail-closed-run",
       "lane": "unit",
-      "command": "npx vitest run test/canfail-edits.test.ts",
+      "command": "npx vitest run test/canfail-closed-run.test.ts",
       "covers": [
         "src/core/canFail.ts",
-        "test/canfail-edits.test.ts"
+        "src/core/checks.ts",
+        "src/core/evidence.ts",
+        "src/core/report.ts",
+        "test/canfail-closed-run.test.ts"
       ],
-      "proves": "can-fail keeps a file someone edits during the clean pass or while the break is applied, and plants no break over an edit",
+      "proves": "a check or can-fail result that finishes after va report --close goes to the new run, marked with the run it started in, never into the closed run after its report",
+      "expect": "AssertionError|expected",
       "failFirst": {
-        "commit": "79603049d9e63657f7cfcbca0a0e9c4a6ae1d639",
-        "at": "2026-12-01T10:27:19.055Z",
-        "break": "canFail.ts is put back to main, where the restore and the break ignore what the file holds"
+        "commit": "a313c9428eab477580251864495d0464838168b7",
+        "at": "2026-12-01T13:13:43.640Z",
+        "break": "can-fail saves its outputs to the run it started in and does not mark the move",
+        "expect": "AssertionError|expected"
       },
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
@@ -395,494 +153,39 @@
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
-      "id": "can-fail-trace",
+      "id": "can-fail-edits",
       "lane": "unit",
-      "command": "npx vitest run test/canfail-trace.test.ts",
+      "command": "npx vitest run test/canfail-edits.test.ts",
       "covers": [
         "src/core/canFail.ts",
-        "test/canfail-trace.test.ts",
-        "specs/can-fail/CanFailTraces*"
+        "test/canfail-edits.test.ts"
       ],
-      "proves": "real va processes in eight scenarios take exactly the steps recorded in specs/can-fail/CanFailTraces.tla, which npm run formal checks against the model",
+      "proves": "can-fail keeps a file someone edits during the clean pass or while the break is applied, and plants no break over an edit",
       "failFirst": {
-        "commit": "8669faf04403c83befe16af99b470a1a3b39957b",
-        "at": "2026-12-01T11:15:47.156Z",
-        "break": "a restore writes the original over a file that no longer holds the break"
+        "commit": "79603049d9e63657f7cfcbca0a0e9c4a6ae1d639",
+        "at": "2026-12-01T10:27:19.055Z",
+        "break": "canFail.ts is put back to main, where the restore and the break ignore what the file holds"
       },
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
-      "id": "formal-can-fail-proof",
-      "lane": "formal",
-      "command": "node specs/can-fail/prove.mjs",
-      "covers": [
-        "specs/can-fail/CanFailCore*.tla",
-        "specs/can-fail/prove.mjs"
-      ],
-      "proves": "TLAPS proves that the core of can-fail keeps every file at the person's version or recoverable from a journal, for any number of files, runs, and versions",
-      "failFirst": {
-        "commit": "8ec6da7a8e8455cab36d90a9170e9225d82e728e",
-        "at": "2026-12-01T12:29:47.353Z",
-        "break": "the core restore writes the backup over whatever the file holds"
-      },
-      "timeoutSeconds": 1800,
-      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
-    },
-    {
-      "id": "prop-glob",
-      "lane": "property",
-      "command": "npx vitest run test/properties/glob.test.ts",
-      "covers": [
-        "src/core/glob.ts",
-        "test/properties/glob.test.ts"
-      ],
-      "proves": "covers globs match exactly when minimatch (dot: true) does, never throw, and keep the basename and trailing-slash rules",
-      "failFirst": {
-        "commit": "4b55704b0d67b5138ca8183422403b4051806db2",
-        "at": "2026-12-01T13:55:49.291Z",
-        "break": "edited src/core/glob.ts"
-      }
-    },
-    {
-      "id": "prop-determinism",
-      "lane": "property",
-      "command": "npx vitest run test/properties/determinism.test.ts",
-      "covers": [
-        "src/core/determinism.ts",
-        "test/properties/determinism.test.ts"
-      ],
-      "proves": "va same reports the verdict and first divergence a plain model predicts, honors ignore and match, and flags a hashed file that changes",
-      "failFirst": {
-        "commit": "ffdd87a8f183485762e390e74d2b4fa7e4582fed",
-        "at": "2026-12-01T19:10:22.349Z",
-        "break": "va same compares trailing whitespace",
-        "expect": "reports the verdict and the first divergence"
-      }
-    },
-    {
-      "id": "setup-json-text",
-      "lane": "property",
-      "command": "npx vitest run test/setup-json-text.test.ts",
-      "covers": [
-        "src/setup/jsonEdit.ts",
-        "src/setup/clients.ts",
-        "test/setup-json-text.test.ts",
-        "package.json"
-      ],
-      "proves": "setup edits JSON configs as text: comments, key order, indentation, line endings, and big numbers survive setup and uninstall, on examples and generated layouts, and a dangling config symlink stays a symlink",
-      "failFirst": {
-        "commit": "11a36017cb4e509f6e737de6620def4fd29469e8",
-        "at": "2026-12-01T15:55:22.351Z",
-        "break": "edits are written without checking them"
-      }
-    },
-    {
-      "id": "prop-report",
-      "lane": "property",
-      "command": "npx vitest run test/properties/report.test.ts",
-      "covers": [
-        "src/core/report.ts",
-        "test/properties/report.test.ts"
-      ],
-      "proves": "no label, command, note, or file name can change the report's Markdown structure, every entry appears with its text, and artifact links point at the file with and without linkFor",
-      "failFirst": {
-        "commit": "8b052f025e9823f217101ba651fd818460bfc29c",
-        "at": "2026-12-01T21:55:08.012Z",
-        "break": "credentials are not masked",
-        "expect": "never shows a credential"
-      }
-    },
-    {
-      "id": "setup-uninstall",
+      "id": "can-fail-patch",
       "lane": "unit",
-      "command": "npx vitest run test/setup-uninstall.test.ts test/setup-backup.test.ts",
+      "command": "npx vitest run test/canfail-patch.test.ts",
       "covers": [
-        "src/setup/clients.ts",
-        "src/setup/jsonEdit.ts",
-        "test/setup-uninstall.test.ts",
-        "test/setup-backup.test.ts"
-      ],
-      "proves": "uninstall gives back the home setup found: each config byte for byte, backups deleted only after the restore is read back, files and empty folders setup created removed, folders the person had kept, leftovers of a killed run cleaned, and a killed skill copy never mistaken for the person's",
-      "failFirst": {
-        "commit": "353728ccbbf84d609f48538ed1d08751b669c5ad",
-        "at": "2026-12-01T20:36:24.004Z",
-        "break": "uninstall is main's, which removes the ~/.agents skill whatever --client names",
-        "expect": "agents remove-skill"
-      }
-    },
-    {
-      "id": "setup-doctor",
-      "lane": "unit",
-      "command": "npx vitest run test/setup-doctor.test.ts",
-      "covers": [
-        "src/core/doctor.ts",
-        "test/setup-doctor.test.ts"
-      ],
-      "proves": "va doctor with --home or VA_HOME looks for skills, the TLC jar, Playwright browsers, and agent configs only in that home, never in the real one",
-      "failFirst": {
-        "commit": "f2478de67e23bfa8d831ea5a41c52c1207d1b37b",
-        "at": "2026-12-01T23:17:35.127Z",
-        "break": "doctor is main's, which passes any Java that exits 0 and does not warn about a bare npx",
-        "expect": "Java 11|commandOffSystemPath|to match object"
-      }
-    },
-    {
-      "id": "setup-launcher",
-      "lane": "unit",
-      "command": "npx vitest run test/setup-launcher.test.ts",
-      "covers": [
-        "src/setup/clients.ts",
-        "src/format.ts",
-        "test/setup-launcher.test.ts"
-      ],
-      "proves": "setup registers a Node path that survives upgrades for tarball links, Homebrew, Volta, asdf, mise, and fnm, falls back to the versioned path only under nvm, still knows its own entry after Node moves, and doctor names a registered command that is gone and says to rerun setup",
-      "failFirst": {
-        "commit": "6fb59b896f647aed09fcf4dec947e56d34b06cbf",
-        "at": "2026-12-01T16:05:31.143Z",
-        "break": "a shim that starts another Node version counts"
-      }
-    },
-    {
-      "id": "survey-sort",
-      "lane": "unit",
-      "command": "npx vitest run test/survey-plan.test.ts -t 'every locale'",
-      "covers": [
-        "src/core/survey.ts",
-        "src/core/plan.ts",
-        "src/core/files.ts",
-        "test/survey-plan.test.ts"
-      ],
-      "proves": "survey output sorts paths in the same order under every locale",
-      "syncCommit": "4d05f76ad705d6493ec77f4e6c6826a05baa6b70",
-      "failFirst": {
-        "commit": "4d05f76ad705d6493ec77f4e6c6826a05baa6b70",
-        "at": "2026-12-01T12:43:35.300Z",
-        "break": "paths sort with localeCompare, which follows the machine's locale"
-      }
-    },
-    {
-      "id": "prop-affected",
-      "lane": "property",
-      "command": "npx vitest run test/properties/affected.test.ts",
-      "covers": [
-        "src/core/checks.ts",
-        "src/core/git.ts",
-        "test/properties/affected.test.ts"
-      ],
-      "proves": "on random edits to real repos, every check whose covers match a touched path (both sides of a rename) is affected and never in sync, empty covers always run, and a base with no common history runs every check",
-      "failFirst": {
-        "commit": "ffdd87a8f183485762e390e74d2b4fa7e4582fed",
-        "at": "2026-12-01T19:09:53.207Z",
-        "break": "git status reports staged renames as one entry, so the old path is not counted as changed",
-        "expect": "selects every check|never calls a check in sync"
-      }
-    },
-    {
-      "id": "git-helpers",
-      "lane": "unit",
-      "command": "npx vitest run test/properties/git.test.ts",
-      "covers": [
-        "src/core/git.ts",
-        "test/properties/git.test.ts"
-      ],
-      "proves": "each git helper trims, sorts, counts both sides of a rename, reads large files, and returns undefined or [] instead of throwing outside a repo",
-      "failFirst": {
-        "commit": "91eebd676d4eecc82b457e2e0341bf46be55ba43",
-        "at": "2026-12-01T14:39:17.232Z",
-        "break": "product code put back to c1ce4bc37798eb5f0c09834556f9d4105ef1add2 (2 files), tests kept as they are now"
-      }
-    },
-    {
-      "id": "cli-help",
-      "lane": "unit",
-      "command": "npx vitest run test/cli-help.test.ts",
-      "covers": [
+        "src/core/canFail.ts",
         "src/cli.ts",
-        "test/cli-help.test.ts"
+        "test/canfail-patch.test.ts"
       ],
-      "proves": "va help lists every flag each command parses, so agents can find --describe and the rest",
+      "proves": "can-fail applies a diff with or without a/ and b/ prefixes, and says plainly when a patch is empty or does not apply",
+      "expect": "AssertionError|expected|does not apply",
       "failFirst": {
-        "commit": "4d05f76ad705d6493ec77f4e6c6826a05baa6b70",
-        "at": "2026-12-01T12:46:10.395Z",
-        "break": "the help drops --describe from can-fail again"
-      }
-    },
-    {
-      "id": "prop-publish",
-      "lane": "property",
-      "command": "npx vitest run test/properties/publish.test.ts",
-      "covers": [
-        "src/core/publish.ts",
-        "src/core/git.ts",
-        "test/properties/publish.test.ts"
-      ],
-      "proves": "every github.com remote form parses to its owner and repo, other hosts are refused by name, credentials never reach output, and planning or publishing leaves HEAD, the index, files, and local branches unchanged",
-      "failFirst": {
-        "commit": "ffdd87a8f183485762e390e74d2b4fa7e4582fed",
-        "at": "2026-12-01T19:11:15.403Z",
-        "break": "publishing stages the report in the repo's own index",
-        "expect": "never moves HEAD"
-      }
-    },
-    {
-      "id": "plan-summary",
-      "lane": "unit",
-      "command": "npx vitest run test/survey-plan.test.ts -t 'plan summary'",
-      "covers": [
-        "src/core/plan.ts",
-        "src/core/types.ts",
-        "test/survey-plan.test.ts"
-      ],
-      "proves": "the plan summary reads as whole sentences for every surface kind, with and without a known language",
-      "failFirst": {
-        "commit": "4d05f76ad705d6493ec77f4e6c6826a05baa6b70",
-        "at": "2026-12-01T12:48:27.520Z",
-        "break": "an unknown surface reads 'a project whose user-facing surface is unclear written mostly in JavaScript' again"
-      }
-    },
-    {
-      "id": "prop-exec",
-      "lane": "property",
-      "command": "npx vitest run test/properties/exec.test.ts",
-      "covers": [
-        "src/core/exec.ts",
-        "test/properties/exec.test.ts"
-      ],
-      "proves": "for random process trees, nothing a command starts outlives it: on timeout, when the shell exits with background children holding its output, and when the parent is killed by SIGINT, SIGTERM, or SIGHUP (POSIX only)",
-      "failFirst": {
-        "commit": "ffdd87a8f183485762e390e74d2b4fa7e4582fed",
-        "at": "2026-12-01T19:07:42.320Z",
-        "break": "a timeout or exit kills only the shell, not its process group",
-        "expect": "kills the whole tree on timeout"
-      }
-    },
-    {
-      "id": "survey-test-tools",
-      "lane": "unit",
-      "command": "npx vitest run test/survey-plan.test.ts -t 'fixture text'",
-      "covers": [
-        "src/core/survey.ts",
-        "src/core/signatures.ts",
-        "src/core/plan.ts",
-        "test/survey-plan.test.ts"
-      ],
-      "proves": "test tools, fake clocks, and screenshot baselines count only from code and imports in the tool's own language, not from strings in test fixtures",
-      "failFirst": {
-        "commit": "6484d50817cbb93bf71292e56eab638259d6795b",
-        "at": "2026-12-01T16:18:13.175Z",
-        "break": "import alone on its line is not read again"
-      }
-    },
-    {
-      "id": "survey-test-count",
-      "lane": "unit",
-      "command": "npx vitest run test/survey-plan.test.ts -t 'counts as a test file'",
-      "covers": [
-        "src/core/survey.ts",
-        "test/survey-plan.test.ts"
-      ],
-      "proves": "the survey counts test files, not the helpers, setup files, configs, fixtures, and benchmarks next to them",
-      "failFirst": {
-        "commit": "3e665174f339ab7c03466307b207f4b715b2a356",
-        "at": "2026-12-01T15:19:21.597Z",
-        "break": "testRoot no longer knows tests_<kind> folders"
-      }
-    },
-    {
-      "id": "survey-launch",
-      "lane": "unit",
-      "command": "npx vitest run test/survey-plan.test.ts -t launches",
-      "covers": [
-        "src/core/survey.ts",
-        "src/core/plan.ts",
-        "src/core/types.ts",
-        "test/survey-plan.test.ts"
-      ],
-      "proves": "the survey reports how a CLI launches from a bin, console script, Cargo binary, or Go main package, nearest the root first, and stops asking for a dev command",
-      "failFirst": {
-        "commit": "9b1e34983b7ebe99d379206416e0e8f422a5b066",
-        "at": "2026-12-01T15:23:59.628Z",
-        "break": "single-quoted script entries are dropped again"
-      }
-    },
-    {
-      "id": "survey-large",
-      "lane": "unit",
-      "command": "npx vitest run test/survey-plan.test.ts -t 'large repos'",
-      "covers": [
-        "src/core/files.ts",
-        "src/core/survey.ts",
-        "test/survey-plan.test.ts"
-      ],
-      "proves": "the survey lists every file in a git repository past 60,000 files, and says what it skipped when a folder outside git is too large to walk",
-      "failFirst": {
-        "commit": "c44e5e6679226a96a2dbd05489848e65594b65b5",
-        "at": "2026-12-01T13:21:34.510Z",
-        "break": "the git listing stops at 60,000 files again"
-      }
-    },
-    {
-      "id": "setup-claude-cli",
-      "lane": "unit",
-      "command": "npx vitest run test/setup-claude-cli.test.ts",
-      "covers": [
-        "src/setup/clients.ts",
-        "src/format.ts",
-        "test/setup-claude-cli.test.ts"
-      ],
-      "proves": "with Claude Code on a real home, setup backs up ~/.claude.json, or $CLAUDE_CONFIG_DIR/.claude.json when set, before claude mcp add, reads back the file the CLI wrote, and uninstall deletes the backup only when the file matches it",
-      "failFirst": {
-        "commit": "eb7b7583353f2cfd0f9bc0390171b1eb03d6aeb1",
-        "at": "2026-12-01T19:27:54.046Z",
-        "break": "setup is main's, which runs claude mcp remove and add on an update",
-        "expect": "FAIL .*keeps the env"
-      }
-    },
-    {
-      "id": "survey-mcp",
-      "lane": "unit",
-      "command": "npx vitest run test/survey-plan.test.ts -t 'MCP servers'",
-      "covers": [
-        "src/core/survey.ts",
-        "src/core/signatures.ts",
-        "src/core/plan.ts",
-        "src/core/types.ts",
-        "test/survey-plan.test.ts"
-      ],
-      "proves": "MCP servers in TypeScript, Python, and Go read as an mcp surface from their SDK dependency and the code that starts the server, apps that only use an MCP client do not, and the plan drives them with an MCP client",
-      "failFirst": {
-        "commit": "dc9d466bc7cbc8bad92c134a167ee0bc8959b272",
-        "at": "2026-12-01T13:32:07.021Z",
-        "break": "the MCP SDK marks an API service again, as on main"
-      }
-    },
-    {
-      "id": "evidence-paths",
-      "lane": "unit",
-      "command": "npx vitest run test/evidence-paths.test.ts",
-      "covers": [
-        "src/core/evidence.ts",
-        "src/core/report.ts",
-        "src/core/publish.ts",
-        "test/evidence-paths.test.ts"
-      ],
-      "proves": "Evidence stores run paths and artifact sources with / on every OS, and report and published links never contain a backslash.",
-      "failFirst": {
-        "commit": "6ec8b93835a1028a811de25c6b087663a3f4fb74",
-        "at": "2026-12-01T15:29:19.590Z",
-        "break": "any repo file whose name starts with two dots is treated as outside the repo"
-      }
-    },
-    {
-      "id": "publish-again",
-      "lane": "unit",
-      "command": "npx vitest run test/properties/publish.test.ts -t 'same run again'",
-      "covers": [
-        "src/core/publish.ts",
-        "test/properties/publish.test.ts"
-      ],
-      "proves": "Publishing a run again adds a commit on top of the earlier push, pushes nothing when the evidence has not changed, and stops with the delete command when the remote branch has commits it did not push.",
-      "failFirst": {
-        "commit": "9ddf40ac9c48049951a98fbb2e2508f08071b02a",
-        "at": "2026-12-01T15:57:11.106Z",
-        "break": "a rejected push shows git's raw error again"
-      }
-    },
-    {
-      "id": "report-commits",
-      "lane": "unit",
-      "command": "npx vitest run test/report-commits.test.ts",
-      "covers": [
-        "src/core/report.ts",
-        "src/core/evidence.ts",
-        "test/report-commits.test.ts"
-      ],
-      "proves": "Each result records the commit and whether the tree had uncommitted changes when it was saved. The report header names the commit checked out, and every result recorded on another commit or with uncommitted changes.",
-      "failFirst": {
-        "commit": "78985872a6d4afb82e2ead427d6c010a401b8b22",
-        "at": "2026-12-01T22:02:22.007Z",
-        "break": "the header names where the run started, not the commit checked out",
-        "expect": "names the commit and branch checked out now"
-      }
-    },
-    {
-      "id": "same-exit-code",
-      "lane": "property",
-      "command": "npx vitest run test/properties/determinism.test.ts -t 'exit code|in words'",
-      "covers": [
-        "src/core/determinism.ts",
-        "test/properties/determinism.test.ts"
-      ],
-      "proves": "va same counts matching output as deterministic only when every run ends with the expected exit code, and names the codes when they do not.",
-      "failFirst": {
-        "commit": "c4732579e79d28416233153d9cca50ce3917819d",
-        "at": "2026-12-01T16:26:49.071Z",
-        "break": "different exit codes go unnoticed"
-      }
-    },
-    {
-      "id": "covers-backslash",
-      "lane": "unit",
-      "command": "npx vitest run test/covers-backslash.test.ts",
-      "covers": [
-        "src/core/glob.ts",
-        "src/core/checks.ts",
-        "test/covers-backslash.test.ts"
-      ],
-      "proves": "A cover typed with \\ on Windows, such as src\\**, is stored with / and selects its check for a changed file.",
-      "failFirst": {
-        "commit": "52c4a8081c82bae6889eefbbeda6014fac2b09b9",
-        "at": "2026-12-01T17:16:26.923Z",
-        "break": "covers typed with a backslash are stored and matched as typed, as on main"
-      }
-    },
-    {
-      "id": "windows-launch",
-      "lane": "unit",
-      "command": "npx vitest run test/launch-windows.test.ts",
-      "covers": [
-        "src/core/exec.ts",
-        "src/setup/clients.ts",
-        "test/launch-windows.test.ts"
-      ],
-      "proves": "On Windows, npm-installed CLIs such as claude.cmd start through cmd.exe with the path and every argument quoted, so cmd.exe acts on no special character and each argument arrives unchanged. A line break is refused, an .exe starts directly, and setup registers and removes the server through claude.cmd.",
-      "failFirst": {
-        "commit": "ee8538771afb758b919cbc909f49935011cf210d",
-        "at": "2026-12-01T18:06:51.736Z",
-        "break": "the .cmd path is not quoted, so cmd.exe ends it at the space in C:\\Program Files"
-      }
-    },
-    {
-      "id": "windows-spawn-scan",
-      "lane": "unit",
-      "command": "npx vitest run test/windows-spawn.test.ts",
-      "covers": [
-        "src/**",
-        "test/**",
-        "bench/*.mjs",
-        "scripts/**"
-      ],
-      "proves": "No code, test, bench, or script passes npm, npx, claude, codex, or cursor-agent by bare name with an argument list; they start through launch or execProgram.",
-      "failFirst": {
-        "commit": "52c4a8081c82bae6889eefbbeda6014fac2b09b9",
-        "at": "2026-12-01T17:17:03.047Z",
-        "break": "a test starts npm by bare name again"
-      }
-    },
-    {
-      "id": "same-rows",
-      "lane": "unit",
-      "command": "npx vitest run test/same-rows.test.ts",
-      "covers": [
-        "src/format.ts",
-        "test/same-rows.test.ts"
-      ],
-      "proves": "Each va same row says how the run ended, and a run that exits with the expected code is never called failed.",
-      "failFirst": {
-        "commit": "1281b520c81b558054c3f4238b4a124f71d85ac2",
-        "at": "2026-12-01T17:53:34.994Z",
-        "break": "rows ignore --expect-exit, so a run that exits 3 as expected reads as a failure"
-      }
+        "commit": "805cedef87c85ade9e245f5390801e6b2f1ac6d2",
+        "at": "2026-12-01T13:04:13.941Z",
+        "break": "can-fail only tries -p1, so a diff without a/ and b/ prefixes does not apply",
+        "expect": "AssertionError|expected|does not apply"
+      },
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
       "id": "can-fail-reason",
@@ -907,63 +210,6 @@
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
-      "id": "can-fail-patch",
-      "lane": "unit",
-      "command": "npx vitest run test/canfail-patch.test.ts",
-      "covers": [
-        "src/core/canFail.ts",
-        "src/cli.ts",
-        "test/canfail-patch.test.ts"
-      ],
-      "proves": "can-fail applies a diff with or without a/ and b/ prefixes, and says plainly when a patch is empty or does not apply",
-      "expect": "AssertionError|expected|does not apply",
-      "failFirst": {
-        "commit": "805cedef87c85ade9e245f5390801e6b2f1ac6d2",
-        "at": "2026-12-01T13:04:13.941Z",
-        "break": "can-fail only tries -p1, so a diff without a/ and b/ prefixes does not apply",
-        "expect": "AssertionError|expected|does not apply"
-      },
-      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
-    },
-    {
-      "id": "can-fail-against",
-      "lane": "unit",
-      "command": "npx vitest run test/canfail-against.test.ts",
-      "covers": [
-        "src/core/canFail.ts",
-        "src/core/git.ts",
-        "test/canfail-against.test.ts"
-      ],
-      "proves": "can-fail --against puts back only tracked files that differ from the ref, leaves untracked files and outside symlinks alone, and lists untracked product files",
-      "expect": "AssertionError|expected|outside the repository",
-      "failFirst": {
-        "commit": "b81a4bee75726dcafa3df87cd39b08d41e4d2a1b",
-        "at": "2026-12-01T13:06:58.564Z",
-        "break": "against puts back untracked files too, as before",
-        "expect": "AssertionError|expected|outside the repository"
-      },
-      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
-    },
-    {
-      "id": "can-fail-run-lock",
-      "lane": "unit",
-      "command": "npx vitest run test/canfail-run-lock.test.ts",
-      "covers": [
-        "src/core/canFail.ts",
-        "src/core/checks.ts",
-        "test/canfail-run-lock.test.ts"
-      ],
-      "proves": "va run, va affected --run, and a same-process run_check refuse while a can-fail run has a break on disk, and after a killed run until va restore",
-      "expect": "AssertionError|expected|instead of rejecting",
-      "failFirst": {
-        "commit": "212b4b8e5174b106a1b2bd53f7bba8c1822436d8",
-        "at": "2026-12-01T13:09:21.878Z",
-        "break": "runAndRecord runs the check without looking at the can-fail lock",
-        "expect": "AssertionError|expected|instead of rejecting"
-      },
-      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
-    },
-    {
       "id": "can-fail-record",
       "lane": "unit",
       "command": "npx vitest run test/canfail-record.test.ts",
@@ -978,27 +224,6 @@
         "commit": "c1edca0ca59a0752370b5c57a9a2baf08394e875",
         "at": "2026-12-01T13:10:40.888Z",
         "break": "can-fail records the proof without saying which command ran",
-        "expect": "AssertionError|expected"
-      },
-      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
-    },
-    {
-      "id": "can-fail-closed-run",
-      "lane": "unit",
-      "command": "npx vitest run test/canfail-closed-run.test.ts",
-      "covers": [
-        "src/core/canFail.ts",
-        "src/core/checks.ts",
-        "src/core/evidence.ts",
-        "src/core/report.ts",
-        "test/canfail-closed-run.test.ts"
-      ],
-      "proves": "a check or can-fail result that finishes after va report --close goes to the new run, marked with the run it started in, never into the closed run after its report",
-      "expect": "AssertionError|expected",
-      "failFirst": {
-        "commit": "a313c9428eab477580251864495d0464838168b7",
-        "at": "2026-12-01T13:13:43.640Z",
-        "break": "can-fail saves its outputs to the run it started in and does not mark the move",
         "expect": "AssertionError|expected"
       },
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
@@ -1022,6 +247,25 @@
         "at": "2026-12-01T13:20:38.296Z",
         "break": "the report shows a failing repro check as FAIL",
         "expect": "AssertionError|expected"
+      },
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
+    },
+    {
+      "id": "can-fail-run-lock",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-run-lock.test.ts",
+      "covers": [
+        "src/core/canFail.ts",
+        "src/core/checks.ts",
+        "test/canfail-run-lock.test.ts"
+      ],
+      "proves": "va run, va affected --run, and a same-process run_check refuse while a can-fail run has a break on disk, and after a killed run until va restore",
+      "expect": "AssertionError|expected|instead of rejecting",
+      "failFirst": {
+        "commit": "212b4b8e5174b106a1b2bd53f7bba8c1822436d8",
+        "at": "2026-12-01T13:09:21.878Z",
+        "break": "runAndRecord runs the check without looking at the can-fail lock",
+        "expect": "AssertionError|expected|instead of rejecting"
       },
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
@@ -1066,6 +310,131 @@
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
+      "id": "can-fail-trace",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-trace.test.ts",
+      "covers": [
+        "src/core/canFail.ts",
+        "test/canfail-trace.test.ts",
+        "specs/can-fail/CanFailTraces*"
+      ],
+      "proves": "real va processes in eight scenarios take exactly the steps recorded in specs/can-fail/CanFailTraces.tla, which npm run formal checks against the model",
+      "failFirst": {
+        "commit": "8669faf04403c83befe16af99b470a1a3b39957b",
+        "at": "2026-12-01T11:15:47.156Z",
+        "break": "a restore writes the original over a file that no longer holds the break"
+      },
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
+    },
+    {
+      "id": "cli-args",
+      "lane": "unit",
+      "command": "npx vitest run test/cli-args.test.ts",
+      "covers": [
+        "src/cli.ts",
+        "src/core/checks.ts",
+        "src/mcp/server.ts",
+        "test/cli-args.test.ts"
+      ],
+      "proves": "the CLI refuses words a command does not take, --check with a command, and timeouts or counts out of range, and its exit codes and --json errors follow one rule",
+      "expect": "Unexpected argument|must be a whole number|expected 0 to be 2|expected 1 to be 2",
+      "syncCommit": "d39f2aba2cc4fa2e02ff748cdde8c88a388b2c1d",
+      "failFirst": {
+        "commit": "d39f2aba2cc4fa2e02ff748cdde8c88a388b2c1d",
+        "at": "2026-12-01T22:20:04.261Z",
+        "break": "numeric flags are passed through unchecked, as main did",
+        "expect": "Unexpected argument|must be a whole number|expected 0 to be 2|expected 1 to be 2"
+      }
+    },
+    {
+      "id": "cli-help",
+      "lane": "unit",
+      "command": "npx vitest run test/cli-help.test.ts",
+      "covers": [
+        "src/cli.ts",
+        "test/cli-help.test.ts"
+      ],
+      "proves": "va help lists every flag each command parses, so agents can find --describe and the rest",
+      "failFirst": {
+        "commit": "4d05f76ad705d6493ec77f4e6c6826a05baa6b70",
+        "at": "2026-12-01T12:46:10.395Z",
+        "break": "the help drops --describe from can-fail again"
+      }
+    },
+    {
+      "id": "covers-backslash",
+      "lane": "unit",
+      "command": "npx vitest run test/covers-backslash.test.ts",
+      "covers": [
+        "src/core/glob.ts",
+        "src/core/checks.ts",
+        "test/covers-backslash.test.ts"
+      ],
+      "proves": "A cover typed with \\ on Windows, such as src\\**, is stored with / and selects its check for a changed file.",
+      "failFirst": {
+        "commit": "52c4a8081c82bae6889eefbbeda6014fac2b09b9",
+        "at": "2026-12-01T17:16:26.923Z",
+        "break": "covers typed with a backslash are stored and matched as typed, as on main"
+      }
+    },
+    {
+      "id": "covers-split",
+      "lane": "unit",
+      "command": "npx vitest run test/covers-split.test.ts",
+      "covers": [
+        "src/core/glob.ts",
+        "src/core/checks.ts",
+        "src/cli.ts",
+        "test/covers-split.test.ts"
+      ],
+      "proves": "a brace glob in --covers stays one glob that va affected and va drift select, and checks add refuses covers that can never match a repo path and warns about covers that match no file",
+      "expect": "src/\\*\\*/\\*\\.\\{ts",
+      "syncCommit": "bc987600707ed8cbb332dffea6fef372db846d79",
+      "failFirst": {
+        "commit": "bc987600707ed8cbb332dffea6fef372db846d79",
+        "at": "2026-12-01T21:12:40.122Z",
+        "break": "checks add splits --covers on every comma again, as main did",
+        "expect": "src/\\*\\*/\\*\\.\\{ts"
+      }
+    },
+    {
+      "id": "drift-covers",
+      "lane": "unit",
+      "command": "npx vitest run test/drift-covers.test.ts",
+      "covers": [
+        "src/core/checks.ts",
+        "test/drift-covers.test.ts"
+      ],
+      "proves": "drift reaches in sync for a check covering ** or *.json once its sync is committed, and calls a check whose covers match no file unknown instead of in sync",
+      "expect": "expected 'uncommitted' to be 'in-sync'|expected 'in-sync' to be 'unknown'",
+      "syncCommit": "de981ad67edcb48375aec1225f80f2941d6bcab2",
+      "failFirst": {
+        "commit": "de981ad67edcb48375aec1225f80f2941d6bcab2",
+        "at": "2026-12-01T22:04:02.280Z",
+        "break": "drift calls a check whose covers match no file in sync, as main did",
+        "expect": "expected 'in-sync' to be 'unknown'"
+      }
+    },
+    {
+      "id": "drift-feature-maps",
+      "lane": "unit",
+      "command": "npx vitest run test/drift-feature-maps.test.ts",
+      "covers": [
+        "src/core/checks.ts",
+        "test/drift-feature-maps.test.ts"
+      ],
+      "proves": "va drift reads every Markdown link form in a feature map, reports an empty skill name and a dangling skill symlink, and holds formal skills only to their frontmatter",
+      "expect": "is not listed in features/README.md|has no frontmatter with a name|links to \\.\\./\\.\\./|has no (Launch|Doctor|Drive|Evidence|Cleanup) section|expected \\[\\] to deeply equal|expected \\[ .* \\] to deeply equal \\[\\]",
+      "syncCommit": "48f8eac4d0d0a6f5297623e193251c59029678dd",
+      "syncContent": "sha256:71f3158f1defd58c157f90f1f03f5622dff289ce2c5ce3d142ccddf8c2578cfc",
+      "failFirst": {
+        "commit": "48f8eac4d0d0a6f5297623e193251c59029678dd",
+        "at": "2026-12-01T23:03:30.699Z",
+        "break": "feature maps ignore reference-style links again, as main did",
+        "expect": "is not listed in features/README.md|has no frontmatter with a name|links to \\.\\./\\.\\./|has no (Launch|Doctor|Drive|Evidence|Cleanup) section|expected \\[\\] to deeply equal|expected \\[ .* \\] to deeply equal \\[\\]"
+      }
+    },
+    {
       "id": "drift-squash",
       "lane": "unit",
       "command": "npx vitest run test/drift-squash.test.ts",
@@ -1083,37 +452,347 @@
       }
     },
     {
-      "id": "setup-update",
+      "id": "drift-squash-content",
       "lane": "unit",
-      "command": "npx vitest run test/setup-update.test.ts",
+      "command": "npx vitest run test/drift-squash.test.ts test/mcp-maintain-prompt.test.ts",
       "covers": [
-        "src/setup/clients.ts",
-        "src/setup/jsonEdit.ts",
-        "test/setup-update.test.ts"
+        "src/core/checks.ts",
+        "src/core/git.ts",
+        "src/mcp/server.ts",
+        "test/drift-squash.test.ts",
+        "test/mcp-maintain-prompt.test.ts"
       ],
-      "proves": "rerunning setup to a new launcher keeps the env vars, keys, comments, and Codex sub-tables the person added to setup's entry",
+      "proves": "a check synced on a PR branch is in sync after a squash merge when its covered files are unchanged, needs review when they changed, and maintain_verification says what to do for every drift status",
+      "expect": "to match object \\{ status: 'in-sync'|expected 'unknown' to be 'in-sync'|to contain 'unknown:'",
+      "syncCommit": "6b78a536c849477a226aa6e53f5e54b59ee7cfc7",
+      "syncContent": "sha256:c93750940491e19e2a539992804849043a6bcd592bd867009117fe221fedfc67",
       "failFirst": {
-        "commit": "eb7b7583353f2cfd0f9bc0390171b1eb03d6aeb1",
-        "at": "2026-12-01T19:27:45.237Z",
-        "break": "setup is main's, which rewrites the whole entry on an update",
-        "expect": "AssertionError: expected .*(to match object|to be|to deeply equal)"
+        "commit": "a881e284a2d1fc3f4025d91217bb48cf2946112c",
+        "at": "2026-12-01T22:16:05.023Z",
+        "break": "drift ignores the content hash after a squash merge, as main did",
+        "expect": "to match object \\{ status: 'in-sync'|expected 'unknown' to be 'in-sync'|to contain 'unknown:'"
       }
     },
     {
-      "id": "setup-agent-dirs",
-      "lane": "unit",
-      "command": "npx vitest run test/setup-agent-dirs.test.ts",
+      "id": "e2e-checks-update",
+      "lane": "e2e",
+      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/cli-checks-update.e2e.ts",
       "covers": [
-        "src/setup/clients.ts",
-        "src/core/doctor.ts",
-        "test/setup-agent-dirs.test.ts"
+        "src/cli.ts",
+        "src/core/checks.ts",
+        "test/e2e/cli-checks-update.e2e.ts"
       ],
-      "proves": "on the real home, setup, uninstall, and doctor use $CODEX_HOME and $CLAUDE_CONFIG_DIR as the agents do, and a stand-in home ignores both",
+      "proves": "va checks add keeps an existing check's covered files unless --covers replaces them",
       "failFirst": {
-        "commit": "a7f2de691c86572eefee637c2bdd0bdd143be264",
-        "at": "2026-12-01T19:25:56.284Z",
-        "break": "setup and doctor are main's, which use ~/.codex and ~/.claude/skills whatever the variables say",
-        "expect": "ENOENT.*codex-home/config\\.toml"
+        "commit": "5e19c07a6a38e07eb3fc7e1ffb9a4e8311d9ad8b",
+        "at": "2026-12-01T10:43:51.230Z",
+        "break": "product code put back to origin/main (2 files), tests kept as they are now"
+      },
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
+    },
+    {
+      "id": "e2e-clients",
+      "lane": "e2e",
+      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/clients.e2e.ts",
+      "covers": [
+        "src/setup/**",
+        "src/mcp/**",
+        "src/cli.ts",
+        "test/e2e/clients.e2e.ts",
+        "test/e2e/support.ts"
+      ],
+      "proves": "Claude Code, Codex, and Cursor read the config va setup wrote in a stand-in home, start or parse the server from it, and stop listing it after uninstall",
+      "failFirst": {
+        "commit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a",
+        "at": "2026-12-01T10:23:14.022Z",
+        "break": "setup registers the CLI without the mcp subcommand, so agents start the help text instead of the server"
+      },
+      "syncCommit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a"
+    },
+    {
+      "id": "e2e-run-output",
+      "lane": "e2e",
+      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/cli-run-output.e2e.ts",
+      "covers": [
+        "src/cli.ts",
+        "src/format.ts",
+        "src/core/evidence.ts",
+        "test/e2e/cli-run-output.e2e.ts"
+      ],
+      "proves": "the output path va run and va affected --run print opens from the repo root",
+      "failFirst": {
+        "commit": "f03530004b3cdc11ee5ebb223f2e9f5a47cf19fb",
+        "at": "2026-12-01T10:48:01.000Z",
+        "break": "product code put back to origin/main (3 files), tests kept as they are now"
+      },
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
+    },
+    {
+      "id": "e2e-same-also",
+      "lane": "e2e",
+      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/cli-same-also.e2e.ts",
+      "covers": [
+        "src/cli.ts",
+        "src/core/determinism.ts",
+        "test/e2e/cli-same-also.e2e.ts"
+      ],
+      "proves": "va same takes --also before -- and after the command, the form va --help shows, and leaves an --also inside the command alone",
+      "failFirst": {
+        "commit": "4db1ef11d49124a0658bc7ae82c3fb2a3de26c5d",
+        "at": "2026-12-01T10:42:35.541Z",
+        "break": "product code put back to origin/main (2 files), tests kept as they are now"
+      }
+    },
+    {
+      "id": "e2e-setup-closing",
+      "lane": "e2e",
+      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/cli-setup-closing.e2e.ts",
+      "covers": [
+        "src/cli.ts",
+        "src/setup/**",
+        "test/e2e/cli-setup-closing.e2e.ts"
+      ],
+      "proves": "va setup and va uninstall end with what to do now: restart after a change, nothing after no change, fix and rerun after a failure",
+      "failFirst": {
+        "commit": "5d5c62d0d67cf6ef65e5c4085d9677b724acec95",
+        "at": "2026-12-01T20:21:42.161Z",
+        "break": "setup is main's, which asks to restart agents after a skill-only setup",
+        "expect": "No agent selected, so no agent gets the MCP server"
+      }
+    },
+    {
+      "id": "e2e-setup-pty",
+      "lane": "e2e",
+      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/setup-pty.e2e.ts",
+      "covers": [
+        "src/setup/**",
+        "src/cli.ts",
+        "src/format.ts",
+        "skill/**",
+        "test/e2e/setup-pty.e2e.ts",
+        "test/e2e/pty*",
+        "test/e2e/support.ts"
+      ],
+      "proves": "interactive setup and uninstall in a real terminal show the plan, write each agent's config in a stand-in home, keep every byte of other config, and change nothing on no or Ctrl-C",
+      "failFirst": {
+        "commit": "353728ccbbf84d609f48538ed1d08751b669c5ad",
+        "at": "2026-12-01T20:36:50.479Z",
+        "break": "uninstall is main's, which removes the ~/.agents skill whatever --client names",
+        "expect": "Other agents|expected false to be true"
+      },
+      "syncCommit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a"
+    },
+    {
+      "id": "e2e-tarball",
+      "lane": "e2e",
+      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/tarball.e2e.ts",
+      "covers": [
+        "package.json",
+        "src/**",
+        "skill/**",
+        "scripts/chmod-bin.mjs",
+        "test/e2e/tarball.e2e.ts",
+        "test/e2e/support.ts"
+      ],
+      "proves": "the packed tarball ships only the build, the skill, and the docs, installs both commands, runs survey through report and the MCP server from the install, sets up and uninstalls from the installed package, and registers the npx launcher when run through npx",
+      "failFirst": {
+        "commit": "cfabffd601ee38dda0d7dee6787168465e62db5f",
+        "at": "2026-12-01T20:26:24.818Z",
+        "break": "setup is main's, which tells an npx user to run va setup",
+        "expect": "npx verifyanything setup in a terminal|To connect Claude Code, Codex, Cursor"
+      },
+      "syncCommit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a"
+    },
+    {
+      "id": "evidence-paths",
+      "lane": "unit",
+      "command": "npx vitest run test/evidence-paths.test.ts",
+      "covers": [
+        "src/core/evidence.ts",
+        "src/core/report.ts",
+        "src/core/publish.ts",
+        "test/evidence-paths.test.ts"
+      ],
+      "proves": "Evidence stores run paths and artifact sources with / on every OS, and report and published links never contain a backslash.",
+      "failFirst": {
+        "commit": "6ec8b93835a1028a811de25c6b087663a3f4fb74",
+        "at": "2026-12-01T15:29:19.590Z",
+        "break": "any repo file whose name starts with two dots is treated as outside the repo"
+      }
+    },
+    {
+      "id": "formal-can-fail",
+      "lane": "formal",
+      "command": "node scripts/tlc.mjs specs/can-fail",
+      "covers": [
+        "src/core/canFail.ts",
+        "specs/can-fail/**"
+      ],
+      "proves": "the TLA+ model of can-fail keeps every property with one run, two runs, and two MCP calls in one process, and reports each seeded bug as the violation it names",
+      "failFirst": {
+        "commit": "abab7a05a7c76448cabe60643c9b316a68060532",
+        "at": "2026-12-01T11:42:30.272Z",
+        "break": "the recorded traces say a restore wrote the original over someone's edit"
+      },
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
+    },
+    {
+      "id": "formal-can-fail-proof",
+      "lane": "formal",
+      "command": "node specs/can-fail/prove.mjs",
+      "covers": [
+        "specs/can-fail/CanFailCore*.tla",
+        "specs/can-fail/prove.mjs"
+      ],
+      "proves": "TLAPS proves that the core of can-fail keeps every file at the person's version or recoverable from a journal, for any number of files, runs, and versions",
+      "failFirst": {
+        "commit": "8ec6da7a8e8455cab36d90a9170e9225d82e728e",
+        "at": "2026-12-01T12:29:47.353Z",
+        "break": "the core restore writes the backup over whatever the file holds"
+      },
+      "timeoutSeconds": 1800,
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
+    },
+    {
+      "id": "formal-setup",
+      "lane": "formal",
+      "command": "node scripts/tlc.mjs specs/setup",
+      "covers": [
+        "specs/setup/**",
+        "src/setup/clients.ts",
+        "scripts/tlc.mjs"
+      ],
+      "proves": "TLC finds no way for setup or uninstall to change another server's entry, back up a file setup wrote, or leave a broken config, and each seeded bug config still fails",
+      "failFirst": {
+        "commit": "fb6b61055477973ab89b2e88a2cfd917f9dcac1d",
+        "at": "2026-12-01T13:41:34.444Z",
+        "break": "the claude CLI path takes no backup"
+      }
+    },
+    {
+      "id": "formal-state",
+      "lane": "formal",
+      "command": "node scripts/tlc.mjs specs/state",
+      "covers": [
+        "specs/state/**",
+        "src/core/checks.ts",
+        "src/core/evidence.ts",
+        "src/core/canFail.ts",
+        "src/core/report.ts",
+        "scripts/tlc.mjs"
+      ],
+      "proves": "TLC finds no way for concurrent processes to lose a check, a fail-first record, an evidence entry, or an artifact under the locked write path, or to write a check result into a run after va report --close wrote its report, and each seeded bug config still fails",
+      "failFirst": {
+        "commit": "6dd7ac5c6136ce2f8d3ebe86657e52a188216839",
+        "at": "2026-12-01T18:52:52.955Z",
+        "break": "a check result is written to the run it read when it started, without the lock",
+        "expect": "RunEvidence\\.results\\.cfg.*ReportHasEveryResult"
+      }
+    },
+    {
+      "id": "git-helpers",
+      "lane": "unit",
+      "command": "npx vitest run test/properties/git.test.ts",
+      "covers": [
+        "src/core/git.ts",
+        "test/properties/git.test.ts"
+      ],
+      "proves": "each git helper trims, sorts, counts both sides of a rename, reads large files, and returns undefined or [] instead of throwing outside a repo",
+      "failFirst": {
+        "commit": "91eebd676d4eecc82b457e2e0341bf46be55ba43",
+        "at": "2026-12-01T14:39:17.232Z",
+        "break": "product code put back to c1ce4bc37798eb5f0c09834556f9d4105ef1add2 (2 files), tests kept as they are now"
+      }
+    },
+    {
+      "id": "mcp-cancel",
+      "lane": "unit",
+      "command": "npx vitest run test/mcp-cancel.test.ts",
+      "covers": [
+        "src/core/exec.ts",
+        "src/mcp/server.ts",
+        "test/mcp-cancel.test.ts"
+      ],
+      "proves": "A cancelled MCP tool call, or a client that goes away, stops the command the call started, records nothing for it, and lets can-fail put files back at once.",
+      "failFirst": {
+        "commit": "82a0cb18a68898642576155eda0712ef68d59ec4",
+        "at": "2026-12-01T22:16:17.651Z",
+        "break": "the server keeps running commands after the client leaves",
+        "expect": "stops the running command, and the server exits"
+      }
+    },
+    {
+      "id": "node-determinism",
+      "lane": "determinism",
+      "command": "sh -c 'npm run build && node scripts/e2e-node-versions.mjs'",
+      "covers": [
+        "src/**",
+        "scripts/e2e-node-versions.mjs",
+        "package.json"
+      ],
+      "proves": "survey, plan, and report print byte-identical output for four fixture repos on Node 20.12, 22, and 24",
+      "timeoutSeconds": 900,
+      "failFirst": {
+        "commit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a",
+        "at": "2026-12-01T10:36:59.603Z",
+        "break": "the survey header prints the Node version that ran it"
+      },
+      "syncCommit": "82c071dcf04c967d708b8bf8d33bdd8641052e04"
+    },
+    {
+      "id": "output-bounds",
+      "lane": "unit",
+      "command": "npx vitest run test/properties/exec.test.ts test/properties/determinism.test.ts test/mcp-cli.test.ts -t 'stays short|stay short|cuts the differing'",
+      "covers": [
+        "src/core/exec.ts",
+        "src/core/determinism.ts",
+        "src/core/evidence.ts",
+        "src/mcp/server.ts",
+        "test/properties/exec.test.ts",
+        "test/properties/determinism.test.ts",
+        "test/mcp-cli.test.ts"
+      ],
+      "proves": "Output tails stay a few KB however long a line is, and a differing line is cut to the part around the difference, so run_check, run_affected_checks, and check_determinism return short results.",
+      "failFirst": {
+        "commit": "635ab90e8a0581310ef832ffe24a81f550eb349a",
+        "at": "2026-12-01T22:12:06.095Z",
+        "break": "differing lines are kept whole",
+        "expect": "cuts the differing lines"
+      }
+    },
+    {
+      "id": "plan-present-evidence",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts -t 'lanes the tests already cover'",
+      "covers": [
+        "src/core/survey.ts",
+        "src/core/signatures.ts",
+        "src/core/plan.ts",
+        "test/survey-plan.test.ts"
+      ],
+      "proves": "a lane is marked present only from a fact that means it, and cites the file behind that fact",
+      "expect": "expected 'present'|not to be 'present'|to not deeply equal \\[\\]|to not include 'Alloy'",
+      "failFirst": {
+        "commit": "e3085787a2f7f7e65c6aaa205ef37fe5bfa99497",
+        "at": "2026-12-01T21:25:48.363Z",
+        "break": "any skill that says formal or Lean counts as a formal verification skill",
+        "expect": "expected 'present'|not to be 'present'|to not deeply equal \\[\\]|to not include 'Alloy'"
+      }
+    },
+    {
+      "id": "plan-summary",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts -t 'plan summary'",
+      "covers": [
+        "src/core/plan.ts",
+        "src/core/types.ts",
+        "test/survey-plan.test.ts"
+      ],
+      "proves": "the plan summary reads as whole sentences for every surface kind, with and without a known language",
+      "failFirst": {
+        "commit": "4d05f76ad705d6493ec77f4e6c6826a05baa6b70",
+        "at": "2026-12-01T12:48:27.520Z",
+        "break": "an unknown surface reads 'a project whose user-facing surface is unclear written mostly in JavaScript' again"
       }
     },
     {
@@ -1141,80 +820,6 @@
       }
     },
     {
-      "id": "survey-command-quoting",
-      "lane": "unit",
-      "command": "npx vitest run test/survey-plan.test.ts test/plan-steps.test.ts -t 'shell would split|names hold spaces|shell would act on'",
-      "covers": [
-        "src/core/survey.ts",
-        "src/core/plan.ts",
-        "src/cli.ts",
-        "test/survey-plan.test.ts",
-        "test/plan-steps.test.ts"
-      ],
-      "proves": "commands the survey and plan print run in bash when names hold spaces, and never include a name a shell would act on",
-      "expect": "not to match /evil/|Cannot find module|to deeply equal ArrayContaining",
-      "failFirst": {
-        "commit": "7b7617477d318a646ef6b8169dfa7ea17bc3bc9b",
-        "at": "2026-12-01T20:18:09.655Z",
-        "break": "a folder or script name with & or ; goes into a command",
-        "expect": "not to match /evil/|Cannot find module|to deeply equal ArrayContaining"
-      }
-    },
-    {
-      "id": "setup-skill-backup",
-      "lane": "unit",
-      "command": "npx vitest run test/setup-skill-backup.test.ts",
-      "covers": [
-        "src/setup/clients.ts",
-        "src/format.ts",
-        "test/setup-skill-backup.test.ts"
-      ],
-      "proves": "setup never deletes the person's work in a skill folder: it refuses a folder with their changes, or with --force moves it to a backup outside the skills folder, and uninstall puts a folder of their own back",
-      "failFirst": {
-        "commit": "f79d6831cf2a5416f593a13049ed7659d7d8773b",
-        "at": "2026-12-01T20:48:32.551Z",
-        "break": "setup is main's, which deletes the skill folder it replaces with no copy",
-        "expect": "ENOENT.*team-notes\\.md"
-      }
-    },
-    {
-      "id": "same-unread",
-      "lane": "property",
-      "command": "npx vitest run test/properties/determinism.test.ts -t 'only calls compared'",
-      "covers": [
-        "src/core/determinism.ts",
-        "src/core/exec.ts",
-        "test/properties/determinism.test.ts"
-      ],
-      "proves": "va same calls matching output deterministic only when it compared all of it. A listed file missing after every run or never written, or output cut at the 16 MB limit, makes it inconclusive, and a run that stopped before printing is named as the cause.",
-      "failFirst": {
-        "commit": "248375f0f735c6a8021ddfea7e811dd80e5c8699",
-        "at": "2026-12-01T21:13:46.033Z",
-        "break": "a command that crashed before printing is blamed for printing nothing",
-        "expect": "Every run exited with code 1 before printing anything"
-      }
-    },
-    {
-      "id": "covers-split",
-      "lane": "unit",
-      "command": "npx vitest run test/covers-split.test.ts",
-      "covers": [
-        "src/core/glob.ts",
-        "src/core/checks.ts",
-        "src/cli.ts",
-        "test/covers-split.test.ts"
-      ],
-      "proves": "a brace glob in --covers stays one glob that va affected and va drift select, and checks add refuses covers that can never match a repo path and warns about covers that match no file",
-      "expect": "src/\\*\\*/\\*\\.\\{ts",
-      "syncCommit": "bc987600707ed8cbb332dffea6fef372db846d79",
-      "failFirst": {
-        "commit": "bc987600707ed8cbb332dffea6fef372db846d79",
-        "at": "2026-12-01T21:12:40.122Z",
-        "break": "checks add splits --covers on every comma again, as main did",
-        "expect": "src/\\*\\*/\\*\\.\\{ts"
-      }
-    },
-    {
       "id": "plan-write",
       "lane": "unit",
       "command": "npx vitest run test/plan-write.test.ts",
@@ -1235,282 +840,115 @@
       }
     },
     {
-      "id": "registry-load",
-      "lane": "unit",
-      "command": "npx vitest run test/registry-load.test.ts",
-      "covers": [
-        "src/core/checks.ts",
-        "test/registry-load.test.ts"
-      ],
-      "proves": "a hand-edited checks.json with no covers, covers that are not a list, or broken JSON gives a message naming the file, the check, and the fix, never a TypeError",
-      "expect": "not valid JSON|which is not a list|expected undefined to deeply equal \\[\\]",
-      "syncCommit": "02cddab585f3c57d9509b2b043a5ca2d2e1f7fd4",
-      "failFirst": {
-        "commit": "02cddab585f3c57d9509b2b043a5ca2d2e1f7fd4",
-        "at": "2026-12-01T21:22:20.032Z",
-        "break": "loadRegistry returns the entries unchecked, as main did",
-        "expect": "not valid JSON|which is not a list|expected undefined to deeply equal \\[\\]"
-      }
-    },
-    {
-      "id": "survey-file-listing",
-      "lane": "unit",
-      "command": "npx vitest run test/survey-plan.test.ts -t 'which files the survey reads'",
-      "covers": [
-        "src/core/files.ts",
-        "src/core/survey.ts",
-        "src/core/git.ts",
-        "test/survey-plan.test.ts"
-      ],
-      "proves": "the survey reads only files on disk, keeps tracked code in folders named env or build below the root, skips installs and vendored code, and says when git could not list the files",
-      "expect": "expected 2 to be \\+0|expected 1 to be 8|to match /git could not list/|to deeply equal",
-      "failFirst": {
-        "commit": "fa419b558fa5268f2e6549e4c0097fb13fcd6222",
-        "at": "2026-12-01T21:39:03.290Z",
-        "break": "tracked files deleted from disk or outside a sparse checkout stay in the listing",
-        "expect": "expected 2 to be \\+0|expected 1 to be 8|to match /git could not list/|to deeply equal"
-      }
-    },
-    {
-      "id": "plan-present-evidence",
-      "lane": "unit",
-      "command": "npx vitest run test/survey-plan.test.ts -t 'lanes the tests already cover'",
-      "covers": [
-        "src/core/survey.ts",
-        "src/core/signatures.ts",
-        "src/core/plan.ts",
-        "test/survey-plan.test.ts"
-      ],
-      "proves": "a lane is marked present only from a fact that means it, and cites the file behind that fact",
-      "expect": "expected 'present'|not to be 'present'|to not deeply equal \\[\\]|to not include 'Alloy'",
-      "failFirst": {
-        "commit": "e3085787a2f7f7e65c6aaa205ef37fe5bfa99497",
-        "at": "2026-12-01T21:25:48.363Z",
-        "break": "any skill that says formal or Lean counts as a formal verification skill",
-        "expect": "expected 'present'|not to be 'present'|to not deeply equal \\[\\]|to not include 'Alloy'"
-      }
-    },
-    {
-      "id": "drift-covers",
-      "lane": "unit",
-      "command": "npx vitest run test/drift-covers.test.ts",
-      "covers": [
-        "src/core/checks.ts",
-        "test/drift-covers.test.ts"
-      ],
-      "proves": "drift reaches in sync for a check covering ** or *.json once its sync is committed, and calls a check whose covers match no file unknown instead of in sync",
-      "expect": "expected 'uncommitted' to be 'in-sync'|expected 'in-sync' to be 'unknown'",
-      "syncCommit": "de981ad67edcb48375aec1225f80f2941d6bcab2",
-      "failFirst": {
-        "commit": "de981ad67edcb48375aec1225f80f2941d6bcab2",
-        "at": "2026-12-01T22:04:02.280Z",
-        "break": "drift calls a check whose covers match no file in sync, as main did",
-        "expect": "expected 'in-sync' to be 'unknown'"
-      }
-    },
-    {
-      "id": "survey-linear",
-      "lane": "unit",
-      "command": "npx vitest run test/survey-plan.test.ts -t 'survey time on crafted files'",
-      "covers": [
-        "src/core/survey.ts",
-        "test/survey-plan.test.ts"
-      ],
-      "proves": "a crafted justfile or test file is surveyed in linear time, and a justfile recipe is read from one line",
-      "expect": "to be less than 2000|not to contain",
-      "failFirst": {
-        "commit": "99f34df7f29f784a1cee39b03db67ceb454789cb",
-        "at": "2026-12-01T21:39:44.717Z",
-        "break": "the justfile pattern crosses lines again",
-        "expect": "to be less than 2000|not to contain"
-      }
-    },
-    {
-      "id": "survey-words",
-      "lane": "unit",
-      "command": "npx vitest run test/survey-plan.test.ts -t 'only look like pure logic|browser extensions with their own UI'",
-      "covers": [
-        "src/core/survey.ts",
-        "src/core/plan.ts",
-        "src/core/signatures.ts",
-        "test/survey-plan.test.ts"
-      ],
-      "proves": "file and function names count as date, tax, or parser logic only by whole words, and a fixture's extension manifest does not make the root package an extension",
-      "expect": "to deeply equal \\[\\]|to be 'web-ui'|to be 'recommended'|to be 'optional'",
-      "failFirst": {
-        "commit": "0a01441586ef829d4742220fa72c61a8c2a640db",
-        "at": "2026-12-01T20:34:25.652Z",
-        "break": "names match date, tax, and time tokens anywhere, so update.ts reads as date logic",
-        "expect": "to deeply equal \\[\\]|to be 'web-ui'|to be 'recommended'|to be 'optional'"
-      }
-    },
-    {
-      "id": "cli-args",
-      "lane": "unit",
-      "command": "npx vitest run test/cli-args.test.ts",
-      "covers": [
-        "src/cli.ts",
-        "src/core/checks.ts",
-        "src/mcp/server.ts",
-        "test/cli-args.test.ts"
-      ],
-      "proves": "the CLI refuses words a command does not take, --check with a command, and timeouts or counts out of range, and its exit codes and --json errors follow one rule",
-      "expect": "Unexpected argument|must be a whole number|expected 0 to be 2|expected 1 to be 2",
-      "syncCommit": "d39f2aba2cc4fa2e02ff748cdde8c88a388b2c1d",
-      "failFirst": {
-        "commit": "d39f2aba2cc4fa2e02ff748cdde8c88a388b2c1d",
-        "at": "2026-12-01T22:20:04.261Z",
-        "break": "numeric flags are passed through unchecked, as main did",
-        "expect": "Unexpected argument|must be a whole number|expected 0 to be 2|expected 1 to be 2"
-      }
-    },
-    {
-      "id": "drift-squash-content",
-      "lane": "unit",
-      "command": "npx vitest run test/drift-squash.test.ts test/mcp-maintain-prompt.test.ts",
+      "id": "prop-affected",
+      "lane": "property",
+      "command": "npx vitest run test/properties/affected.test.ts",
       "covers": [
         "src/core/checks.ts",
         "src/core/git.ts",
-        "src/mcp/server.ts",
-        "test/drift-squash.test.ts",
-        "test/mcp-maintain-prompt.test.ts"
+        "test/properties/affected.test.ts"
       ],
-      "proves": "a check synced on a PR branch is in sync after a squash merge when its covered files are unchanged, needs review when they changed, and maintain_verification says what to do for every drift status",
-      "expect": "to match object \\{ status: 'in-sync'|expected 'unknown' to be 'in-sync'|to contain 'unknown:'",
-      "syncCommit": "6b78a536c849477a226aa6e53f5e54b59ee7cfc7",
-      "syncContent": "sha256:c93750940491e19e2a539992804849043a6bcd592bd867009117fe221fedfc67",
+      "proves": "on random edits to real repos, every check whose covers match a touched path (both sides of a rename) is affected and never in sync, empty covers always run, and a base with no common history runs every check",
       "failFirst": {
-        "commit": "a881e284a2d1fc3f4025d91217bb48cf2946112c",
-        "at": "2026-12-01T22:16:05.023Z",
-        "break": "drift ignores the content hash after a squash merge, as main did",
-        "expect": "to match object \\{ status: 'in-sync'|expected 'unknown' to be 'in-sync'|to contain 'unknown:'"
+        "commit": "ffdd87a8f183485762e390e74d2b4fa7e4582fed",
+        "at": "2026-12-01T19:09:53.207Z",
+        "break": "git status reports staged renames as one entry, so the old path is not counted as changed",
+        "expect": "selects every check|never calls a check in sync"
       }
     },
     {
-      "id": "setup-skill-crash",
-      "lane": "unit",
-      "command": "npx vitest run test/setup-skill-crash.test.ts",
+      "id": "prop-determinism",
+      "lane": "property",
+      "command": "npx vitest run test/properties/determinism.test.ts",
       "covers": [
-        "src/setup/clients.ts",
-        "test/setup-skill-crash.test.ts"
+        "src/core/determinism.ts",
+        "test/properties/determinism.test.ts"
       ],
-      "proves": "a run killed while it deletes or replaces the skill folder leaves setup's whole folder or none, runs at the same time never leave a partial copy, and a link in the folder does not stop setup, uninstall, or doctor",
+      "proves": "va same reports the verdict and first divergence a plain model predicts, honors ignore and match, and flags a hashed file that changes",
       "failFirst": {
-        "commit": "65f279581fc5c6ffaf82c30cba828c5fdc715c15",
-        "at": "2026-12-01T21:26:53.804Z",
-        "break": "setup is main's, which deletes the skill folder in place and builds every copy in one shared staging folder",
-        "expect": "has files but no marker"
+        "commit": "ffdd87a8f183485762e390e74d2b4fa7e4582fed",
+        "at": "2026-12-01T19:10:22.349Z",
+        "break": "va same compares trailing whitespace",
+        "expect": "reports the verdict and the first divergence"
       }
     },
     {
-      "id": "run-close",
-      "lane": "unit",
-      "command": "npx vitest run test/run-close.test.ts",
+      "id": "prop-exec",
+      "lane": "property",
+      "command": "npx vitest run test/properties/exec.test.ts",
       "covers": [
-        "src/core/evidence.ts",
+        "src/core/exec.ts",
+        "test/properties/exec.test.ts"
+      ],
+      "proves": "for random process trees, nothing a command starts outlives it: on timeout, when the shell exits with background children holding its output, and when the parent is killed by SIGINT, SIGTERM, or SIGHUP (POSIX only)",
+      "failFirst": {
+        "commit": "ffdd87a8f183485762e390e74d2b4fa7e4582fed",
+        "at": "2026-12-01T19:07:42.320Z",
+        "break": "a timeout or exit kills only the shell, not its process group",
+        "expect": "kills the whole tree on timeout"
+      }
+    },
+    {
+      "id": "prop-glob",
+      "lane": "property",
+      "command": "npx vitest run test/properties/glob.test.ts",
+      "covers": [
+        "src/core/glob.ts",
+        "test/properties/glob.test.ts"
+      ],
+      "proves": "covers globs match exactly when minimatch (dot: true) does, never throw, and keep the basename and trailing-slash rules",
+      "failFirst": {
+        "commit": "4b55704b0d67b5138ca8183422403b4051806db2",
+        "at": "2026-12-01T13:55:49.291Z",
+        "break": "edited src/core/glob.ts"
+      }
+    },
+    {
+      "id": "prop-publish",
+      "lane": "property",
+      "command": "npx vitest run test/properties/publish.test.ts",
+      "covers": [
+        "src/core/publish.ts",
+        "src/core/git.ts",
+        "test/properties/publish.test.ts"
+      ],
+      "proves": "every github.com remote form parses to its owner and repo, other hosts are refused by name, credentials never reach output, and planning or publishing leaves HEAD, the index, files, and local branches unchanged",
+      "failFirst": {
+        "commit": "ffdd87a8f183485762e390e74d2b4fa7e4582fed",
+        "at": "2026-12-01T19:11:15.403Z",
+        "break": "publishing stages the report in the repo's own index",
+        "expect": "never moves HEAD"
+      }
+    },
+    {
+      "id": "prop-report",
+      "lane": "property",
+      "command": "npx vitest run test/properties/report.test.ts",
+      "covers": [
         "src/core/report.ts",
-        "src/core/determinism.ts",
-        "test/run-close.test.ts"
+        "test/properties/report.test.ts"
       ],
-      "proves": "Nothing lands in a run after report --close wrote its report: notes, artifacts, and va same results go to the next run. --close closes only the run it reports, and a repeated gap or finding is listed once.",
+      "proves": "no label, command, note, or file name can change the report's Markdown structure, every entry appears with its text, and artifact links point at the file with and without linkFor",
       "failFirst": {
-        "commit": "bbe171de75aab1ad54aacfd59f31a17ec6c5f542",
-        "at": "2026-12-01T21:56:59.770Z",
-        "break": "close starts a new run whichever run was reported",
-        "expect": "closes only the run it reports"
+        "commit": "8b052f025e9823f217101ba651fd818460bfc29c",
+        "at": "2026-12-01T21:55:08.012Z",
+        "break": "credentials are not masked",
+        "expect": "never shows a credential"
       }
     },
     {
-      "id": "output-bounds",
+      "id": "publish-again",
       "lane": "unit",
-      "command": "npx vitest run test/properties/exec.test.ts test/properties/determinism.test.ts test/mcp-cli.test.ts -t 'stays short|stay short|cuts the differing'",
+      "command": "npx vitest run test/properties/publish.test.ts -t 'same run again'",
       "covers": [
-        "src/core/exec.ts",
-        "src/core/determinism.ts",
-        "src/core/evidence.ts",
-        "src/mcp/server.ts",
-        "test/properties/exec.test.ts",
-        "test/properties/determinism.test.ts",
-        "test/mcp-cli.test.ts"
+        "src/core/publish.ts",
+        "test/properties/publish.test.ts"
       ],
-      "proves": "Output tails stay a few KB however long a line is, and a differing line is cut to the part around the difference, so run_check, run_affected_checks, and check_determinism return short results.",
+      "proves": "Publishing a run again adds a commit on top of the earlier push, pushes nothing when the evidence has not changed, and stops with the delete command when the remote branch has commits it did not push.",
       "failFirst": {
-        "commit": "635ab90e8a0581310ef832ffe24a81f550eb349a",
-        "at": "2026-12-01T22:12:06.095Z",
-        "break": "differing lines are kept whole",
-        "expect": "cuts the differing lines"
-      }
-    },
-    {
-      "id": "regression-scoring",
-      "lane": "unit",
-      "command": "node --test bench/regression/lib.test.mjs",
-      "covers": [
-        "bench/regression/lib.mjs",
-        "bench/regression/harness.mjs",
-        "bench/regression/lib.test.mjs",
-        "bench/regression/fixtures/jobrunner/**",
-        "bench/regression/hidden/patches/jobrunner/**",
-        "bench/regression/hidden/regressions.json"
-      ],
-      "proves": "the regression benchmark's scorer: clean-run verdicts, catches that count only on green repos, timeouts, leftover servers killed, patches applied and restored byte for byte, and in-place scoring of a real fixture",
-      "failFirst": {
-        "commit": "5deb5e1c38690a5f8082dbb3c8b71ae054be98c7",
-        "at": "2026-12-01T23:03:36.263Z",
-        "break": "the harness loses its run command, as the lock change did",
-        "expect": "runCommand is not defined"
-      }
-    },
-    {
-      "id": "regression-oracle",
-      "lane": "e2e",
-      "command": "sh -c 'npm ci --prefix bench/regression --silent && node bench/regression/harness.mjs check'",
-      "covers": [
-        "bench/regression/fixtures/**",
-        "bench/regression/hidden/**",
-        "bench/regression/harness.mjs",
-        "bench/regression/lib.mjs",
-        "bench/regression/package.json"
-      ],
-      "proves": "each regression benchmark app passes its hidden oracle 3 times on clean code, and every hidden regression fails it: the regressions are real and visible to a user",
-      "failFirst": {
-        "commit": "e86e741fe3481b2461667edb84f959af8264fed8",
-        "at": "2026-12-01T15:50:28.274Z",
-        "break": "the csvtool oracle stops checking min, so the min-starts-zero regression goes uncaught"
-      }
-    },
-    {
-      "id": "mcp-cancel",
-      "lane": "unit",
-      "command": "npx vitest run test/mcp-cancel.test.ts",
-      "covers": [
-        "src/core/exec.ts",
-        "src/mcp/server.ts",
-        "test/mcp-cancel.test.ts"
-      ],
-      "proves": "A cancelled MCP tool call, or a client that goes away, stops the command the call started, records nothing for it, and lets can-fail put files back at once.",
-      "failFirst": {
-        "commit": "82a0cb18a68898642576155eda0712ef68d59ec4",
-        "at": "2026-12-01T22:16:17.651Z",
-        "break": "the server keeps running commands after the client leaves",
-        "expect": "stops the running command, and the server exits"
-      }
-    },
-    {
-      "id": "setup-codex-scan",
-      "lane": "unit",
-      "command": "npx vitest run test/setup-codex.test.ts test/setup-backup.test.ts",
-      "covers": [
-        "src/setup/clients.ts",
-        "test/setup-codex.test.ts",
-        "test/setup-backup.test.ts"
-      ],
-      "proves": "setup finds its Codex table after multi-line strings anywhere in config.toml, never appends a second one, and puts the file back when its own write does not read back",
-      "failFirst": {
-        "commit": "d653e5170575457375ee4a7895771956c566a047",
-        "at": "2026-12-01T23:05:09.364Z",
-        "break": "setup is main's, whose scanner loses its place in a multi-line string inside an array, and which leaves a write that did not read back",
-        "expect": "does not show the server|put .* back as it was"
+        "commit": "9ddf40ac9c48049951a98fbb2e2508f08071b02a",
+        "at": "2026-12-01T15:57:11.106Z",
+        "break": "a rejected push shows git's raw error again"
       }
     },
     {
@@ -1534,6 +972,102 @@
       }
     },
     {
+      "id": "publish-push",
+      "lane": "unit",
+      "command": "npx vitest run test/properties/publish.test.ts -t 'where publish pushes'",
+      "covers": [
+        "src/core/publish.ts",
+        "src/core/evidence.ts",
+        "test/properties/publish.test.ts",
+        "test/helpers.ts"
+      ],
+      "proves": "publish plans, pushes, and links against the push URL, runs git with no prompt and ssh in batch mode, and runs one publish of a run at a time.",
+      "failFirst": {
+        "commit": "20f408e5f5f873a9142797869784bac9aee5c0ab",
+        "at": "2026-12-01T22:10:28.615Z",
+        "break": "two publishes of one run run at once",
+        "expect": "one publish of a run at a time"
+      }
+    },
+    {
+      "id": "registry-load",
+      "lane": "unit",
+      "command": "npx vitest run test/registry-load.test.ts",
+      "covers": [
+        "src/core/checks.ts",
+        "test/registry-load.test.ts"
+      ],
+      "proves": "a hand-edited checks.json with no covers, covers that are not a list, or broken JSON gives a message naming the file, the check, and the fix, never a TypeError",
+      "expect": "not valid JSON|which is not a list|expected undefined to deeply equal \\[\\]",
+      "syncCommit": "02cddab585f3c57d9509b2b043a5ca2d2e1f7fd4",
+      "failFirst": {
+        "commit": "02cddab585f3c57d9509b2b043a5ca2d2e1f7fd4",
+        "at": "2026-12-01T21:22:20.032Z",
+        "break": "loadRegistry returns the entries unchecked, as main did",
+        "expect": "not valid JSON|which is not a list|expected undefined to deeply equal \\[\\]"
+      }
+    },
+    {
+      "id": "registry-order",
+      "lane": "unit",
+      "command": "npx vitest run test/registry-order.test.ts",
+      "covers": [
+        "src/core/checks.ts",
+        "src/core/git.ts",
+        "src/format.ts",
+        "test/registry-order.test.ts"
+      ],
+      "proves": "checks.json stays sorted by id so independent check additions merge cleanly, and a fail-first proof records the covered content so drift and va checks say when it is about older code",
+      "expect": "to deeply equal \\[ 'alpha', 'beta', 'mid', 'zeta' \\]|Auto-merging|CONFLICT|to match object \\{ failFirst: 'seen'|failFirstOn|to match /\\^sha256",
+      "syncCommit": "e19728ad532d4be5f4d5c7b0edb9187c401c41bc",
+      "syncContent": "sha256:0e494cc7ef7a12e07c3c7d9f1928c0806c847f6a1986110a6e7659dc44fe9c97",
+      "failFirst": {
+        "commit": "e19728ad532d4be5f4d5c7b0edb9187c401c41bc",
+        "at": "2026-12-01T23:49:11.760Z",
+        "break": "checks.json keeps insertion order, as main did",
+        "expect": "to deeply equal \\[ 'alpha', 'beta', 'mid', 'zeta' \\]|Auto-merging|CONFLICT|to match object \\{ failFirst: 'seen'|failFirstOn|to match /\\^sha256",
+        "content": "sha256:0e494cc7ef7a12e07c3c7d9f1928c0806c847f6a1986110a6e7659dc44fe9c97"
+      }
+    },
+    {
+      "id": "regression-oracle",
+      "lane": "e2e",
+      "command": "sh -c 'npm ci --prefix bench/regression --silent && node bench/regression/harness.mjs check'",
+      "covers": [
+        "bench/regression/fixtures/**",
+        "bench/regression/hidden/**",
+        "bench/regression/harness.mjs",
+        "bench/regression/lib.mjs",
+        "bench/regression/package.json"
+      ],
+      "proves": "each regression benchmark app passes its hidden oracle 3 times on clean code, and every hidden regression fails it: the regressions are real and visible to a user",
+      "failFirst": {
+        "commit": "e86e741fe3481b2461667edb84f959af8264fed8",
+        "at": "2026-12-01T15:50:28.274Z",
+        "break": "the csvtool oracle stops checking min, so the min-starts-zero regression goes uncaught"
+      }
+    },
+    {
+      "id": "regression-scoring",
+      "lane": "unit",
+      "command": "node --test bench/regression/lib.test.mjs",
+      "covers": [
+        "bench/regression/lib.mjs",
+        "bench/regression/harness.mjs",
+        "bench/regression/lib.test.mjs",
+        "bench/regression/fixtures/jobrunner/**",
+        "bench/regression/hidden/patches/jobrunner/**",
+        "bench/regression/hidden/regressions.json"
+      ],
+      "proves": "the regression benchmark's scorer: clean-run verdicts, catches that count only on green repos, timeouts, leftover servers killed, patches applied and restored byte for byte, and in-place scoring of a real fixture",
+      "failFirst": {
+        "commit": "5deb5e1c38690a5f8082dbb3c8b71ae054be98c7",
+        "at": "2026-12-01T23:03:36.263Z",
+        "break": "the harness loses its run command, as the lock change did",
+        "expect": "runCommand is not defined"
+      }
+    },
+    {
       "id": "repo-path",
       "lane": "unit",
       "command": "npx vitest run test/repo-path.test.ts",
@@ -1554,40 +1088,285 @@
       }
     },
     {
-      "id": "publish-push",
+      "id": "report-commits",
       "lane": "unit",
-      "command": "npx vitest run test/properties/publish.test.ts -t 'where publish pushes'",
+      "command": "npx vitest run test/report-commits.test.ts",
       "covers": [
-        "src/core/publish.ts",
+        "src/core/report.ts",
         "src/core/evidence.ts",
-        "test/properties/publish.test.ts",
-        "test/helpers.ts"
+        "test/report-commits.test.ts"
       ],
-      "proves": "publish plans, pushes, and links against the push URL, runs git with no prompt and ssh in batch mode, and runs one publish of a run at a time.",
+      "proves": "Each result records the commit and whether the tree had uncommitted changes when it was saved. The report header names the commit checked out, and every result recorded on another commit or with uncommitted changes.",
       "failFirst": {
-        "commit": "20f408e5f5f873a9142797869784bac9aee5c0ab",
-        "at": "2026-12-01T22:10:28.615Z",
-        "break": "two publishes of one run run at once",
-        "expect": "one publish of a run at a time"
+        "commit": "78985872a6d4afb82e2ead427d6c010a401b8b22",
+        "at": "2026-12-01T22:02:22.007Z",
+        "break": "the header names where the run started, not the commit checked out",
+        "expect": "names the commit and branch checked out now"
       }
     },
     {
-      "id": "affected-base",
+      "id": "run-close",
       "lane": "unit",
-      "command": "npx vitest run test/affected-base.test.ts",
+      "command": "npx vitest run test/run-close.test.ts",
       "covers": [
-        "src/core/checks.ts",
-        "src/format.ts",
-        "test/affected-base.test.ts"
+        "src/core/evidence.ts",
+        "src/core/report.ts",
+        "src/core/determinism.ts",
+        "test/run-close.test.ts"
       ],
-      "proves": "va affected runs every check when it has no base to compare with, as in a shallow CI checkout or on main with no remote, so committed breaks are never skipped",
-      "expect": "expected \\[\\] to deeply equal \\[ 'unit', 'docs' \\]",
-      "syncCommit": "528ba9c1e1c355115d3d841b076bb142cc43e075",
+      "proves": "Nothing lands in a run after report --close wrote its report: notes, artifacts, and va same results go to the next run. --close closes only the run it reports, and a repeated gap or finding is listed once.",
       "failFirst": {
-        "commit": "528ba9c1e1c355115d3d841b076bb142cc43e075",
-        "at": "2026-12-01T22:23:42.224Z",
-        "break": "affected counts only uncommitted changes on the base branch itself, as main did",
-        "expect": "expected \\[\\] to deeply equal \\[ 'unit', 'docs' \\]"
+        "commit": "bbe171de75aab1ad54aacfd59f31a17ec6c5f542",
+        "at": "2026-12-01T21:56:59.770Z",
+        "break": "close starts a new run whichever run was reported",
+        "expect": "closes only the run it reports"
+      }
+    },
+    {
+      "id": "same-exit-code",
+      "lane": "property",
+      "command": "npx vitest run test/properties/determinism.test.ts -t 'exit code|in words'",
+      "covers": [
+        "src/core/determinism.ts",
+        "test/properties/determinism.test.ts"
+      ],
+      "proves": "va same counts matching output as deterministic only when every run ends with the expected exit code, and names the codes when they do not.",
+      "failFirst": {
+        "commit": "c4732579e79d28416233153d9cca50ce3917819d",
+        "at": "2026-12-01T16:26:49.071Z",
+        "break": "different exit codes go unnoticed"
+      }
+    },
+    {
+      "id": "same-rows",
+      "lane": "unit",
+      "command": "npx vitest run test/same-rows.test.ts",
+      "covers": [
+        "src/format.ts",
+        "test/same-rows.test.ts"
+      ],
+      "proves": "Each va same row says how the run ended, and a run that exits with the expected code is never called failed.",
+      "failFirst": {
+        "commit": "1281b520c81b558054c3f4238b4a124f71d85ac2",
+        "at": "2026-12-01T17:53:34.994Z",
+        "break": "rows ignore --expect-exit, so a run that exits 3 as expected reads as a failure"
+      }
+    },
+    {
+      "id": "same-unread",
+      "lane": "property",
+      "command": "npx vitest run test/properties/determinism.test.ts -t 'only calls compared'",
+      "covers": [
+        "src/core/determinism.ts",
+        "src/core/exec.ts",
+        "test/properties/determinism.test.ts"
+      ],
+      "proves": "va same calls matching output deterministic only when it compared all of it. A listed file missing after every run or never written, or output cut at the 16 MB limit, makes it inconclusive, and a run that stopped before printing is named as the cause.",
+      "failFirst": {
+        "commit": "248375f0f735c6a8021ddfea7e811dd80e5c8699",
+        "at": "2026-12-01T21:13:46.033Z",
+        "break": "a command that crashed before printing is blamed for printing nothing",
+        "expect": "Every run exited with code 1 before printing anything"
+      }
+    },
+    {
+      "id": "setup-agent-dirs",
+      "lane": "unit",
+      "command": "npx vitest run test/setup-agent-dirs.test.ts",
+      "covers": [
+        "src/setup/clients.ts",
+        "src/core/doctor.ts",
+        "test/setup-agent-dirs.test.ts"
+      ],
+      "proves": "on the real home, setup, uninstall, and doctor use $CODEX_HOME and $CLAUDE_CONFIG_DIR as the agents do, and a stand-in home ignores both",
+      "failFirst": {
+        "commit": "a7f2de691c86572eefee637c2bdd0bdd143be264",
+        "at": "2026-12-01T19:25:56.284Z",
+        "break": "setup and doctor are main's, which use ~/.codex and ~/.claude/skills whatever the variables say",
+        "expect": "ENOENT.*codex-home/config\\.toml"
+      }
+    },
+    {
+      "id": "setup-claude-cli",
+      "lane": "unit",
+      "command": "npx vitest run test/setup-claude-cli.test.ts",
+      "covers": [
+        "src/setup/clients.ts",
+        "src/format.ts",
+        "test/setup-claude-cli.test.ts"
+      ],
+      "proves": "with Claude Code on a real home, setup backs up ~/.claude.json, or $CLAUDE_CONFIG_DIR/.claude.json when set, before claude mcp add, reads back the file the CLI wrote, and uninstall deletes the backup only when the file matches it",
+      "failFirst": {
+        "commit": "eb7b7583353f2cfd0f9bc0390171b1eb03d6aeb1",
+        "at": "2026-12-01T19:27:54.046Z",
+        "break": "setup is main's, which runs claude mcp remove and add on an update",
+        "expect": "FAIL .*keeps the env"
+      }
+    },
+    {
+      "id": "setup-codex-scan",
+      "lane": "unit",
+      "command": "npx vitest run test/setup-codex.test.ts test/setup-backup.test.ts",
+      "covers": [
+        "src/setup/clients.ts",
+        "test/setup-codex.test.ts",
+        "test/setup-backup.test.ts"
+      ],
+      "proves": "setup finds its Codex table after multi-line strings anywhere in config.toml, never appends a second one, and puts the file back when its own write does not read back",
+      "failFirst": {
+        "commit": "d653e5170575457375ee4a7895771956c566a047",
+        "at": "2026-12-01T23:05:09.364Z",
+        "break": "setup is main's, whose scanner loses its place in a multi-line string inside an array, and which leaves a write that did not read back",
+        "expect": "does not show the server|put .* back as it was"
+      }
+    },
+    {
+      "id": "setup-doctor",
+      "lane": "unit",
+      "command": "npx vitest run test/setup-doctor.test.ts",
+      "covers": [
+        "src/core/doctor.ts",
+        "test/setup-doctor.test.ts"
+      ],
+      "proves": "va doctor with --home or VA_HOME looks for skills, the TLC jar, Playwright browsers, and agent configs only in that home, never in the real one",
+      "failFirst": {
+        "commit": "f2478de67e23bfa8d831ea5a41c52c1207d1b37b",
+        "at": "2026-12-01T23:17:35.127Z",
+        "break": "doctor is main's, which passes any Java that exits 0 and does not warn about a bare npx",
+        "expect": "Java 11|commandOffSystemPath|to match object"
+      }
+    },
+    {
+      "id": "setup-json-text",
+      "lane": "property",
+      "command": "npx vitest run test/setup-json-text.test.ts",
+      "covers": [
+        "src/setup/jsonEdit.ts",
+        "src/setup/clients.ts",
+        "test/setup-json-text.test.ts",
+        "package.json"
+      ],
+      "proves": "setup edits JSON configs as text: comments, key order, indentation, line endings, and big numbers survive setup and uninstall, on examples and generated layouts, and a dangling config symlink stays a symlink",
+      "failFirst": {
+        "commit": "11a36017cb4e509f6e737de6620def4fd29469e8",
+        "at": "2026-12-01T15:55:22.351Z",
+        "break": "edits are written without checking them"
+      }
+    },
+    {
+      "id": "setup-launcher",
+      "lane": "unit",
+      "command": "npx vitest run test/setup-launcher.test.ts",
+      "covers": [
+        "src/setup/clients.ts",
+        "src/format.ts",
+        "test/setup-launcher.test.ts"
+      ],
+      "proves": "setup registers a Node path that survives upgrades for tarball links, Homebrew, Volta, asdf, mise, and fnm, falls back to the versioned path only under nvm, still knows its own entry after Node moves, and doctor names a registered command that is gone and says to rerun setup",
+      "failFirst": {
+        "commit": "6fb59b896f647aed09fcf4dec947e56d34b06cbf",
+        "at": "2026-12-01T16:05:31.143Z",
+        "break": "a shim that starts another Node version counts"
+      }
+    },
+    {
+      "id": "setup-properties",
+      "lane": "property",
+      "command": "npx vitest run test/setup-properties.test.ts",
+      "covers": [
+        "src/setup/clients.ts",
+        "src/setup/jsonEdit.ts",
+        "test/setup-properties.test.ts"
+      ],
+      "proves": "on generated Claude, Cursor, and Codex configs with other servers, comments, odd formatting, and CRLF, setup adds only its entry, a real parser reads every other value unchanged, setup twice equals once, uninstall gives the rest back, and forms setup cannot edit are left alone",
+      "failFirst": {
+        "commit": "251262ff60ac38eef1f414c378e636bdd3daa6e3",
+        "at": "2026-12-01T12:28:33.284Z",
+        "break": "setup writes LF line breaks into a CRLF JSON config"
+      }
+    },
+    {
+      "id": "setup-skill-backup",
+      "lane": "unit",
+      "command": "npx vitest run test/setup-skill-backup.test.ts",
+      "covers": [
+        "src/setup/clients.ts",
+        "src/format.ts",
+        "test/setup-skill-backup.test.ts"
+      ],
+      "proves": "setup never deletes the person's work in a skill folder: it refuses a folder with their changes, or with --force moves it to a backup outside the skills folder, and uninstall puts a folder of their own back",
+      "failFirst": {
+        "commit": "f79d6831cf2a5416f593a13049ed7659d7d8773b",
+        "at": "2026-12-01T20:48:32.551Z",
+        "break": "setup is main's, which deletes the skill folder it replaces with no copy",
+        "expect": "ENOENT.*team-notes\\.md"
+      }
+    },
+    {
+      "id": "setup-skill-crash",
+      "lane": "unit",
+      "command": "npx vitest run test/setup-skill-crash.test.ts",
+      "covers": [
+        "src/setup/clients.ts",
+        "test/setup-skill-crash.test.ts"
+      ],
+      "proves": "a run killed while it deletes or replaces the skill folder leaves setup's whole folder or none, runs at the same time never leave a partial copy, and a link in the folder does not stop setup, uninstall, or doctor",
+      "failFirst": {
+        "commit": "65f279581fc5c6ffaf82c30cba828c5fdc715c15",
+        "at": "2026-12-01T21:26:53.804Z",
+        "break": "setup is main's, which deletes the skill folder in place and builds every copy in one shared staging folder",
+        "expect": "has files but no marker"
+      }
+    },
+    {
+      "id": "setup-uninstall",
+      "lane": "unit",
+      "command": "npx vitest run test/setup-uninstall.test.ts test/setup-backup.test.ts",
+      "covers": [
+        "src/setup/clients.ts",
+        "src/setup/jsonEdit.ts",
+        "test/setup-uninstall.test.ts",
+        "test/setup-backup.test.ts"
+      ],
+      "proves": "uninstall gives back the home setup found: each config byte for byte, backups deleted only after the restore is read back, files and empty folders setup created removed, folders the person had kept, leftovers of a killed run cleaned, and a killed skill copy never mistaken for the person's",
+      "failFirst": {
+        "commit": "353728ccbbf84d609f48538ed1d08751b669c5ad",
+        "at": "2026-12-01T20:36:24.004Z",
+        "break": "uninstall is main's, which removes the ~/.agents skill whatever --client names",
+        "expect": "agents remove-skill"
+      }
+    },
+    {
+      "id": "setup-update",
+      "lane": "unit",
+      "command": "npx vitest run test/setup-update.test.ts",
+      "covers": [
+        "src/setup/clients.ts",
+        "src/setup/jsonEdit.ts",
+        "test/setup-update.test.ts"
+      ],
+      "proves": "rerunning setup to a new launcher keeps the env vars, keys, comments, and Codex sub-tables the person added to setup's entry",
+      "failFirst": {
+        "commit": "eb7b7583353f2cfd0f9bc0390171b1eb03d6aeb1",
+        "at": "2026-12-01T19:27:45.237Z",
+        "break": "setup is main's, which rewrites the whole entry on an update",
+        "expect": "AssertionError: expected .*(to match object|to be|to deeply equal)"
+      }
+    },
+    {
+      "id": "setup-windows-launcher",
+      "lane": "unit",
+      "command": "npx vitest run test/setup-windows-launcher.test.ts",
+      "covers": [
+        "src/setup/clients.ts",
+        "test/setup-windows-launcher.test.ts"
+      ],
+      "proves": "on Windows, setup registers npx and other .cmd or .bat launchers as cmd /c, and the ownership check, update, uninstall, and doctor read the command inside cmd /c",
+      "failFirst": {
+        "commit": "946b4f075ba131fc5ac09a60038847f2bb6869ae",
+        "at": "2026-12-01T23:28:58.890Z",
+        "break": "setup is main's, which writes bare npx on Windows",
+        "expect": "command: 'cmd'|to be 'cmd'|cmd /c npx"
       }
     },
     {
@@ -1611,38 +1390,281 @@
       "syncContent": "sha256:86fa6bfce1c7c6f67d3ac167fa77be00b713d13ef8eb8331da7add8ec4b2929a"
     },
     {
-      "id": "setup-windows-launcher",
+      "id": "state-concurrency",
       "lane": "unit",
-      "command": "npx vitest run test/setup-windows-launcher.test.ts",
+      "command": "npx vitest run test/concurrent-state.test.ts",
       "covers": [
-        "src/setup/clients.ts",
-        "test/setup-windows-launcher.test.ts"
+        "src/core/checks.ts",
+        "src/core/evidence.ts",
+        "test/concurrent-state.test.ts"
       ],
-      "proves": "on Windows, setup registers npx and other .cmd or .bat launchers as cmd /c, and the ownership check, update, uninstall, and doctor read the command inside cmd /c",
+      "proves": "parallel MCP servers, CLI processes, and worker threads lose no check, note, or artifact, and the state lock recovers from a dead holder and times out on a live one",
       "failFirst": {
-        "commit": "946b4f075ba131fc5ac09a60038847f2bb6869ae",
-        "at": "2026-12-01T23:28:58.890Z",
-        "break": "setup is main's, which writes bare npx on Windows",
-        "expect": "command: 'cmd'|to be 'cmd'|cmd /c npx"
+        "commit": "fdeff713dcbb5884bd84033c4d56e757870140af",
+        "at": "2026-12-01T10:58:00.764Z",
+        "break": "a lock left by a dead process is never broken"
+      },
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
+    },
+    {
+      "id": "survey-command-quoting",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts test/plan-steps.test.ts -t 'shell would split|names hold spaces|shell would act on'",
+      "covers": [
+        "src/core/survey.ts",
+        "src/core/plan.ts",
+        "src/cli.ts",
+        "test/survey-plan.test.ts",
+        "test/plan-steps.test.ts"
+      ],
+      "proves": "commands the survey and plan print run in bash when names hold spaces, and never include a name a shell would act on",
+      "expect": "not to match /evil/|Cannot find module|to deeply equal ArrayContaining",
+      "failFirst": {
+        "commit": "7b7617477d318a646ef6b8169dfa7ea17bc3bc9b",
+        "at": "2026-12-01T20:18:09.655Z",
+        "break": "a folder or script name with & or ; goes into a command",
+        "expect": "not to match /evil/|Cannot find module|to deeply equal ArrayContaining"
       }
     },
     {
-      "id": "drift-feature-maps",
+      "id": "survey-file-listing",
       "lane": "unit",
-      "command": "npx vitest run test/drift-feature-maps.test.ts",
+      "command": "npx vitest run test/survey-plan.test.ts -t 'which files the survey reads'",
       "covers": [
-        "src/core/checks.ts",
-        "test/drift-feature-maps.test.ts"
+        "src/core/files.ts",
+        "src/core/survey.ts",
+        "src/core/git.ts",
+        "test/survey-plan.test.ts"
       ],
-      "proves": "va drift reads every Markdown link form in a feature map, reports an empty skill name and a dangling skill symlink, and holds formal skills only to their frontmatter",
-      "expect": "is not listed in features/README.md|has no frontmatter with a name|links to \\.\\./\\.\\./|has no (Launch|Doctor|Drive|Evidence|Cleanup) section|expected \\[\\] to deeply equal|expected \\[ .* \\] to deeply equal \\[\\]",
-      "syncCommit": "48f8eac4d0d0a6f5297623e193251c59029678dd",
-      "syncContent": "sha256:71f3158f1defd58c157f90f1f03f5622dff289ce2c5ce3d142ccddf8c2578cfc",
+      "proves": "the survey reads only files on disk, keeps tracked code in folders named env or build below the root, skips installs and vendored code, and says when git could not list the files",
+      "expect": "expected 2 to be \\+0|expected 1 to be 8|to match /git could not list/|to deeply equal",
       "failFirst": {
-        "commit": "48f8eac4d0d0a6f5297623e193251c59029678dd",
-        "at": "2026-12-01T23:03:30.699Z",
-        "break": "feature maps ignore reference-style links again, as main did",
-        "expect": "is not listed in features/README.md|has no frontmatter with a name|links to \\.\\./\\.\\./|has no (Launch|Doctor|Drive|Evidence|Cleanup) section|expected \\[\\] to deeply equal|expected \\[ .* \\] to deeply equal \\[\\]"
+        "commit": "fa419b558fa5268f2e6549e4c0097fb13fcd6222",
+        "at": "2026-12-01T21:39:03.290Z",
+        "break": "tracked files deleted from disk or outside a sparse checkout stay in the listing",
+        "expect": "expected 2 to be \\+0|expected 1 to be 8|to match /git could not list/|to deeply equal"
+      }
+    },
+    {
+      "id": "survey-large",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts -t 'large repos'",
+      "covers": [
+        "src/core/files.ts",
+        "src/core/survey.ts",
+        "test/survey-plan.test.ts"
+      ],
+      "proves": "the survey lists every file in a git repository past 60,000 files, and says what it skipped when a folder outside git is too large to walk",
+      "failFirst": {
+        "commit": "c44e5e6679226a96a2dbd05489848e65594b65b5",
+        "at": "2026-12-01T13:21:34.510Z",
+        "break": "the git listing stops at 60,000 files again"
+      }
+    },
+    {
+      "id": "survey-launch",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts -t launches",
+      "covers": [
+        "src/core/survey.ts",
+        "src/core/plan.ts",
+        "src/core/types.ts",
+        "test/survey-plan.test.ts"
+      ],
+      "proves": "the survey reports how a CLI launches from a bin, console script, Cargo binary, or Go main package, nearest the root first, and stops asking for a dev command",
+      "failFirst": {
+        "commit": "9b1e34983b7ebe99d379206416e0e8f422a5b066",
+        "at": "2026-12-01T15:23:59.628Z",
+        "break": "single-quoted script entries are dropped again"
+      }
+    },
+    {
+      "id": "survey-linear",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts -t 'survey time on crafted files'",
+      "covers": [
+        "src/core/survey.ts",
+        "test/survey-plan.test.ts"
+      ],
+      "proves": "a crafted justfile or test file is surveyed in linear time, and a justfile recipe is read from one line",
+      "expect": "to be less than 2000|not to contain",
+      "failFirst": {
+        "commit": "99f34df7f29f784a1cee39b03db67ceb454789cb",
+        "at": "2026-12-01T21:39:44.717Z",
+        "break": "the justfile pattern crosses lines again",
+        "expect": "to be less than 2000|not to contain"
+      }
+    },
+    {
+      "id": "survey-mcp",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts -t 'MCP servers'",
+      "covers": [
+        "src/core/survey.ts",
+        "src/core/signatures.ts",
+        "src/core/plan.ts",
+        "src/core/types.ts",
+        "test/survey-plan.test.ts"
+      ],
+      "proves": "MCP servers in TypeScript, Python, and Go read as an mcp surface from their SDK dependency and the code that starts the server, apps that only use an MCP client do not, and the plan drives them with an MCP client",
+      "failFirst": {
+        "commit": "dc9d466bc7cbc8bad92c134a167ee0bc8959b272",
+        "at": "2026-12-01T13:32:07.021Z",
+        "break": "the MCP SDK marks an API service again, as on main"
+      }
+    },
+    {
+      "id": "survey-sort",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts -t 'every locale'",
+      "covers": [
+        "src/core/survey.ts",
+        "src/core/plan.ts",
+        "src/core/files.ts",
+        "test/survey-plan.test.ts"
+      ],
+      "proves": "survey output sorts paths in the same order under every locale",
+      "syncCommit": "4d05f76ad705d6493ec77f4e6c6826a05baa6b70",
+      "failFirst": {
+        "commit": "4d05f76ad705d6493ec77f4e6c6826a05baa6b70",
+        "at": "2026-12-01T12:43:35.300Z",
+        "break": "paths sort with localeCompare, which follows the machine's locale"
+      }
+    },
+    {
+      "id": "survey-test-count",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts -t 'counts as a test file'",
+      "covers": [
+        "src/core/survey.ts",
+        "test/survey-plan.test.ts"
+      ],
+      "proves": "the survey counts test files, not the helpers, setup files, configs, fixtures, and benchmarks next to them",
+      "failFirst": {
+        "commit": "3e665174f339ab7c03466307b207f4b715b2a356",
+        "at": "2026-12-01T15:19:21.597Z",
+        "break": "testRoot no longer knows tests_<kind> folders"
+      }
+    },
+    {
+      "id": "survey-test-tools",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts -t 'fixture text'",
+      "covers": [
+        "src/core/survey.ts",
+        "src/core/signatures.ts",
+        "src/core/plan.ts",
+        "test/survey-plan.test.ts"
+      ],
+      "proves": "test tools, fake clocks, and screenshot baselines count only from code and imports in the tool's own language, not from strings in test fixtures",
+      "failFirst": {
+        "commit": "6484d50817cbb93bf71292e56eab638259d6795b",
+        "at": "2026-12-01T16:18:13.175Z",
+        "break": "import alone on its line is not read again"
+      }
+    },
+    {
+      "id": "survey-words",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts -t 'only look like pure logic|browser extensions with their own UI'",
+      "covers": [
+        "src/core/survey.ts",
+        "src/core/plan.ts",
+        "src/core/signatures.ts",
+        "test/survey-plan.test.ts"
+      ],
+      "proves": "file and function names count as date, tax, or parser logic only by whole words, and a fixture's extension manifest does not make the root package an extension",
+      "expect": "to deeply equal \\[\\]|to be 'web-ui'|to be 'recommended'|to be 'optional'",
+      "failFirst": {
+        "commit": "0a01441586ef829d4742220fa72c61a8c2a640db",
+        "at": "2026-12-01T20:34:25.652Z",
+        "break": "names match date, tax, and time tokens anywhere, so update.ts reads as date logic",
+        "expect": "to deeply equal \\[\\]|to be 'web-ui'|to be 'recommended'|to be 'optional'"
+      }
+    },
+    {
+      "id": "tests",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**",
+        "skill/**"
+      ],
+      "proves": "survey, plan, fail-first, determinism, drift, report, setup, MCP and CLI behave as specified on temporary repos",
+      "failFirst": {
+        "commit": "79603049d9e63657f7cfcbca0a0e9c4a6ae1d639",
+        "at": "2026-12-01T10:28:30.223Z",
+        "break": "the restore leaves a file the break created"
+      },
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
+    },
+    {
+      "id": "tlc-runner",
+      "lane": "unit",
+      "command": "npx vitest run test/tlc-runner.test.ts",
+      "covers": [
+        "scripts/tlc.mjs",
+        "test/tlc-runner.test.ts"
+      ],
+      "proves": "the TLC runner reads each config's expectation, names the broken property, and reports the final state count",
+      "failFirst": {
+        "commit": "6167d575c8c995c42820b804b992558ac5c2c713",
+        "at": "2026-12-01T12:05:41.992Z",
+        "break": "the runner reports the first progress count instead of the final one"
+      }
+    },
+    {
+      "id": "verify-skill",
+      "lane": "e2e",
+      "command": "node scripts/e2e-verify-skill.mjs",
+      "covers": [
+        ".agents/skills/verify-verifyanything/**",
+        "scripts/e2e-verify-skill.mjs",
+        "src/cli.ts",
+        "src/core/checks.ts",
+        "src/core/canFail.ts",
+        "src/mcp/**"
+      ],
+      "proves": "the verify-verifyanything skill's helpers work as it says: doctor, a repeatable fixture, a can-fail drive from the map, the MCP helper, a well-formed feature map that names only scripted checks that exist, and a cleanup that removes only fixtures",
+      "failFirst": {
+        "commit": "365e2393d14996628c9f76899469c25bef9ecdd4",
+        "at": "2026-12-01T11:07:28.636Z",
+        "break": "the feature map names a scripted check that does not exist"
+      },
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
+    },
+    {
+      "id": "windows-launch",
+      "lane": "unit",
+      "command": "npx vitest run test/launch-windows.test.ts",
+      "covers": [
+        "src/core/exec.ts",
+        "src/setup/clients.ts",
+        "test/launch-windows.test.ts"
+      ],
+      "proves": "On Windows, npm-installed CLIs such as claude.cmd start through cmd.exe with the path and every argument quoted, so cmd.exe acts on no special character and each argument arrives unchanged. A line break is refused, an .exe starts directly, and setup registers and removes the server through claude.cmd.",
+      "failFirst": {
+        "commit": "ee8538771afb758b919cbc909f49935011cf210d",
+        "at": "2026-12-01T18:06:51.736Z",
+        "break": "the .cmd path is not quoted, so cmd.exe ends it at the space in C:\\Program Files"
+      }
+    },
+    {
+      "id": "windows-spawn-scan",
+      "lane": "unit",
+      "command": "npx vitest run test/windows-spawn.test.ts",
+      "covers": [
+        "src/**",
+        "test/**",
+        "bench/*.mjs",
+        "scripts/**"
+      ],
+      "proves": "No code, test, bench, or script passes npm, npx, claude, codex, or cursor-agent by bare name with an argument list; they start through launch or execProgram.",
+      "failFirst": {
+        "commit": "52c4a8081c82bae6889eefbbeda6014fac2b09b9",
+        "at": "2026-12-01T17:17:03.047Z",
+        "break": "a test starts npm by bare name again"
       }
     }
   ]
