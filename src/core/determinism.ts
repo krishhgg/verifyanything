@@ -57,6 +57,21 @@ export function normalizeOutput(text: string, match?: RegExp, ignore: RegExp[] =
 
 export type Divergence = NonNullable<DeterminismEntry["divergence"]>;
 
+// A differing line can be megabytes long. The divergence keeps the part around the first differing
+// character: a little before it, so the report's 80-character code span shows the difference.
+const BEFORE_DIFF = 30;
+const DIFF_WINDOW = 160;
+
+/** Two differing lines cut to the window around their first differing character, and that character's column (1-based) when cut. */
+function clipPair(a: string, b: string): { aText: string; bText: string; column?: number } {
+  if (a.length <= DIFF_WINDOW && b.length <= DIFF_WINDOW) return { aText: a, bText: b };
+  let col = 0;
+  while (col < a.length && col < b.length && a[col] === b[col]) col++;
+  const start = Math.max(0, col - BEFORE_DIFF);
+  const cut = (s: string): string => `${start > 0 ? "..." : ""}${s.slice(start, start + DIFF_WINDOW)}${s.length > start + DIFF_WINDOW ? "..." : ""}`;
+  return { aText: cut(a), bText: cut(b), column: col + 1 };
+}
+
 /** Where the first run that differs from run 1 parts from it, by compared line (1-based). */
 export function firstDivergence(runs: { label: string; lines: string[] }[]): Divergence | undefined {
   const first = runs[0];
@@ -65,7 +80,7 @@ export function firstDivergence(runs: { label: string; lines: string[] }[]): Div
     const n = Math.max(first.lines.length, other.lines.length);
     for (let i = 0; i < n; i++) {
       if (first.lines[i] !== other.lines[i]) {
-        return { a: first.label, b: other.label, line: i + 1, aText: first.lines[i] ?? "(no line)", bText: other.lines[i] ?? "(no line)" };
+        return { a: first.label, b: other.label, line: i + 1, ...clipPair(first.lines[i] ?? "(no line)", other.lines[i] ?? "(no line)") };
       }
     }
   }
@@ -104,7 +119,7 @@ export function judgeRuns(
   const divergence = firstDivergence(runs);
   const compared = runs[0]?.lines.length ?? 0;
   // Runs that differ are nondeterministic, even when one of them printed nothing.
-  if (divergence) return { verdict: "nondeterministic", reason: `${divergence.a} and ${divergence.b} differ at compared line ${divergence.line}.`, divergence };
+  if (divergence) return { verdict: "nondeterministic", reason: `${divergence.a} and ${divergence.b} differ at compared line ${divergence.line}${divergence.column ? `, character ${divergence.column}` : ""}.`, divergence };
   const stopped = runs.find((r) => typeof r.exit === "string");
   if (stopped) {
     return {
