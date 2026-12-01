@@ -51,9 +51,9 @@
       ],
       "proves": "interactive setup and uninstall in a real terminal show the plan, write each agent's config in a stand-in home, keep every byte of other config, and change nothing on no or Ctrl-C",
       "failFirst": {
-        "commit": "12e8571d6c11c9ca31fec770f870cd0ea41c1a05",
-        "at": "2026-12-01T13:23:04.779Z",
-        "break": "setup registers the running Node's exact path again"
+        "commit": "fb6b61055477973ab89b2e88a2cfd917f9dcac1d",
+        "at": "2026-12-01T13:41:52.864Z",
+        "break": "setup runs claude mcp add without a backup again"
       },
       "syncCommit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a"
     },
@@ -190,9 +190,9 @@
       ],
       "proves": "TLC finds no way for setup or uninstall to change another server's entry, back up a file setup wrote, or leave a broken config, and each seeded bug config still fails",
       "failFirst": {
-        "commit": "495ca59334fff47baf26f8c24976c222489f5f7f",
-        "at": "2026-12-01T12:51:19.516Z",
-        "break": "uninstall deletes the backup without checking the file matches it"
+        "commit": "fb6b61055477973ab89b2e88a2cfd917f9dcac1d",
+        "at": "2026-12-01T13:41:34.444Z",
+        "break": "the claude CLI path takes no backup"
       }
     },
     {
@@ -695,6 +695,22 @@
         "commit": "c44e5e6679226a96a2dbd05489848e65594b65b5",
         "at": "2026-12-01T13:21:34.510Z",
         "break": "the git listing stops at 60,000 files again"
+      }
+    },
+    {
+      "id": "setup-claude-cli",
+      "lane": "unit",
+      "command": "npx vitest run test/setup-claude-cli.test.ts",
+      "covers": [
+        "src/setup/clients.ts",
+        "src/format.ts",
+        "test/setup-claude-cli.test.ts"
+      ],
+      "proves": "with Claude Code on a real home, setup backs up ~/.claude.json, or $CLAUDE_CONFIG_DIR/.claude.json when set, before claude mcp add, reads back the file the CLI wrote, and uninstall deletes the backup only when the file matches it",
+      "failFirst": {
+        "commit": "fb6b61055477973ab89b2e88a2cfd917f9dcac1d",
+        "at": "2026-12-01T13:39:00.819Z",
+        "break": "setup runs claude mcp add without a backup again"
       }
     }
   ]

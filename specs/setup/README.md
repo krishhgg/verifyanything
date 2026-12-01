@@ -29,7 +29,7 @@ Actions:
 | `ApplyRead` | `applyActions` reads the file, classifies the `verifyanything` entry, and decides whether to change it. |
 | `BackupStart`, `BackupFinish` | `takeFirstRecord`: the first `.va.backup` copy or `.va.created` note, through a temp file and a rename |
 | `WriteStart`, `WriteFinish` | `atomicWrite`: write `<config>.va.tmp`, then rename it over the config |
-| `CliRemove`, `CliAdd` | `claude mcp remove` and `claude mcp add`, used for Claude Code on a real home |
+| `CliRemove`, `CliAdd` | `claude mcp remove` and `claude mcp add`, used for Claude Code on a real home, after the backup. The CLI creates and owns `~/.claude.json`, so this path writes no `.va.created` note. |
 | `CheckRestore` | `removeEntry`: uninstall reads the file back and deletes the record only if the file matches it |
 | `Readback` | the check that the file shows the server after writing |
 | `Crash` | the process dies, or the person cancels at the prompt, at any step |
@@ -46,9 +46,10 @@ The person can edit while no run is active and while a run waits at the approval
 | `NoClobber` | action | No setup or uninstall step changes another server's entry or a file the person broke. It changes a person's `verifyanything` entry only for `setup --force`. |
 | `SetupTwiceIsOnce` | action | A setup run that follows a setup run with the same arguments leaves the file and the backup exactly as the first run left them. Crashed runs with the same arguments may happen in between. |
 | `UninstallRestores` | action | When uninstall finishes, every entry other than setup's is exactly what uninstall read. Setup's entry is gone, or replaced by the person's entry that `setup --force` had replaced. |
-| `UninstallGivesBack` | action | When the person changed nothing but setup's entry, uninstall leaves the file exactly as setup found it, and deletes a file setup created. |
+| `UninstallGivesBack` | action | When the person changed nothing but setup's entry, uninstall leaves the file exactly as setup found it, and deletes a file setup created. Through the claude CLI this holds when setup found no entry under `verifyanything`: `claude mcp remove` cannot put back an entry `setup --force` replaced, so the backup keeps it. |
 | `RecordDroppedOnlyWhenRestored` | action | Setup deletes a backup or record only in a step that leaves the file equal to it, so the original always survives in the file or in the backup. |
 | `NoLeftoverRecord` | action | A finished uninstall leaves no backup or record that the file already matches. |
+| `BackupBeforeChange` | action | Setup changes a file the person wrote only once a whole backup of it exists, on both paths. |
 | `BackupIsOriginal` | invariant | `.va.backup` is never a partial copy, and never holds an entry setup wrote. `.va.created` only ever records a missing file. |
 | `ConfigStaysValid` | invariant | Outside a write in progress, the config is never half written and never holds two definitions of our server. |
 
@@ -67,6 +68,7 @@ Each other config switches one behavior back on, and its first line names the pr
 | `miss-hidden` | `ConfigStaysValid` | The scanner misses an inline table or a commented header, and setup appends a second definition. Codex then refuses to load the file. | Bug on main, fixed in #21 |
 | `backup-any-file` | `BackupIsOriginal` | The first backup is taken from whatever the file holds. When setup created the file, uninstall or a launcher change backed up setup's own entry. Now that setup records a file it creates, TLC reaches this only after the person deletes that record. | Bug on main, fixed in #13 |
 | `direct-backup-copy` | `BackupIsOriginal` | The backup is copied in place. A crash mid-copy leaves a partial backup, and since a backup is only taken when none exists, no later run replaces it. | Bug on main, fixed in #13 |
+| `cli-no-backup` | `BackupBeforeChange` | Claude Code on a real home ran `claude mcp add` with no backup of `~/.claude.json`, though the README promised a backup of every config setup edits. | Bug on main, fixed here |
 | `no-restore` | `UninstallGivesBack` | Uninstall cuts its entry out and keeps the backup for good. A config came back reformatted, with a `"mcpServers": {}` setup had added, and the backups and files setup created stayed behind. | Bug on main, fixed here |
 | `restore-always` | `NoClobber` | Uninstall writes the backup back even when the person changed other entries after setup. | Seeded, to prove the property can fail |
 | `drop-unverified` | `RecordDroppedOnlyWhenRestored` | Uninstall deletes the backup without checking that the file matches it. | Seeded, to prove the property can fail |
@@ -88,7 +90,7 @@ Not modeled:
 - File syntax. The model sees entries, not bytes. Setup edits both JSON and TOML as text, so comments, key order, indentation, line endings, and number spelling stay as the person wrote them. `test/setup-properties.test.ts` (#52) checks the text level on generated files: other tables, comments, and line endings, read back with real parsers. `test/setup-json-text.test.ts` checks JSON edits on generated layouts with comments and trailing commas, and that taking setup's entry out gives back the original text. #21 fixes the TOML text bugs below this model: collapsed blank lines inside multi-line strings, deleted comments, and CRLF handling.
 - File system details. #17 fixes two: the rename replaced a symlinked config with a plain file, and a `0600` config came back readable by others. A symlink whose target does not exist yet also stays a symlink: setup creates the target.
 - Edits by another program in the middle of apply. Setup rereads the file just before it writes, but an edit that lands between that read and the rename is lost, as `concurrent-edits` shows. The window is a few milliseconds. Closing it would take a lock that the agents themselves honor.
-- What `claude mcp add` does inside Claude Code. The model assumes it writes `~/.claude.json` whole. Setup takes no backup on that path.
+- What `claude mcp add` does inside Claude Code. The model assumes it writes `~/.claude.json` (or `$CLAUDE_CONFIG_DIR/.claude.json`) whole. Claude Code also rewrites that file for its own state, so after uninstall it rarely matches the backup byte for byte; then uninstall keeps the backup and says where it is.
 - Power loss. A crash here is the process dying. Setup does not `fsync`, so after power loss the file system may not keep the rename.
 - Several clients in one run. Each client's file is independent, so one file covers them.
 - Folders. Setup lists the folders it creates in `.va.created` and in the skill's `.verifyanything.json`, and uninstall removes them only if they are empty. `test/setup-uninstall.test.ts` checks that a home comes back with the same files, bytes, and folders. A run killed between making a folder and writing that list leaves the empty folder behind.

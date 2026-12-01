@@ -201,8 +201,10 @@ export function formatSetupPlan(actions: SetupAction[]): string {
   for (const a of actions) {
     const mark = a.blocked ? red("blocked ") : a.upToDate ? dim("current ") : green("change  ");
     out.push(`${mark}${clientLabel(a.client)}: ${a.summary}`);
-    if (a.commands) for (const c of a.commands) out.push(dim(`          runs: ${c.join(" ")}`));
-    else if (!a.upToDate && !a.blocked && (a.kind === "register-mcp" || a.kind === "remove-mcp")) out.push(dim(`          ${fileChange(a)}`));
+    if (a.commands) {
+      if (!a.upToDate && !a.blocked && a.backup) out.push(dim(a.kind === "register-mcp" ? `          first backup of ${a.path} at ${a.backup}` : `          then deletes ${a.backup} if ${a.path} matches it`));
+      for (const c of a.commands) out.push(dim(`          runs: ${c.join(" ")}`));
+    } else if (!a.upToDate && !a.blocked && (a.kind === "register-mcp" || a.kind === "remove-mcp")) out.push(dim(`          ${fileChange(a)}`));
     if (a.blocked) out.push(red(`          ${a.blocked}`));
   }
   return out.join("\n");

@@ -257,3 +257,31 @@ describe("the command setup registers, after a Node upgrade", () => {
     expect(server.stdout).toContain('"serverInfo"');
   });
 });
+
+describe("setup through the real claude CLI", () => {
+  // HOME is a temp folder, so setup takes its real-home path and runs `claude mcp add`. HOME and
+  // CLAUDE_CONFIG_DIR both point into the temp folder, so the real ~/.claude.json is never touched.
+  it.skipIf(!has("claude"))("backs up the config claude mcp add rewrites, and uninstall deletes the backup once the file matches it (needs the claude CLI)", () => {
+    const home = tempDir("va-e2e-claude-home-");
+    const dir = join(home, "claude-config");
+    mkdirSync(dir);
+    const config = join(dir, ".claude.json");
+    const env = { HOME: home, CLAUDE_CONFIG_DIR: dir, VA_HOME: undefined };
+    // Claude Code writes the file first, as on any machine where it has run.
+    const seed = spawnSync("claude", ["mcp", "add", "--scope", "user", "other", "--", "other-server"], { cwd: home, encoding: "utf8", env: { ...process.env, ...env } });
+    expect(seed.status, seed.stdout + seed.stderr).toBe(0);
+    const original = readFileSync(config, "utf8");
+
+    const setup = va(["setup", "--client", "claude-code", "--no-skill", "--yes"], { env });
+    expect(setup.code, setup.out + setup.err).toBe(0);
+    expect(setup.out).toContain(`first backup kept at ${config}.va.backup`);
+    expect(readFileSync(`${config}.va.backup`, "utf8")).toBe(original);
+    expect(JSON.parse(readFileSync(config, "utf8")).mcpServers.verifyanything.args).toEqual([CLI, "mcp"]);
+    expect(existsSync(join(home, ".claude.json"))).toBe(false);
+
+    const removed = va(["uninstall", "--client", "claude-code", "--yes"], { env });
+    expect(removed.code, removed.out + removed.err).toBe(0);
+    expect(readFileSync(config, "utf8")).toBe(original);
+    expect(existsSync(`${config}.va.backup`)).toBe(false);
+  });
+});
