@@ -240,7 +240,7 @@ export const NONDETERMINISM_SIGNALS: { signal: string; pattern: RegExp; weight: 
   { signal: "unordered iteration", pattern: /\bHashMap<|\bHashSet<|\bfor\s+\w+\s*,\s*\w+\s*:=\s*range\s+\w+\s*\{/, weight: 1 },
 ];
 
-/** Filename tokens that suggest pure logic worth property testing. */
+/** Filename tokens that suggest pure logic worth property testing. Each must start a word of the name. */
 export const PURE_NAME_TOKENS = [
   "parse",
   "parser",
@@ -282,6 +282,7 @@ export const PURE_NAME_TOKENS = [
   "knockback",
   "damage",
   "total",
+  "subtotal",
   "tax",
   "discount",
   "coupon",

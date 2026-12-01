@@ -1,4 +1,4 @@
-import { appSlug } from "./survey.js";
+import { appSlug, hasWordStarting } from "./survey.js";
 import { lstatSync } from "node:fs";
 import { join } from "node:path";
 import { VERIFY_DIR, ensureVerifyDir, writeFileAtomic } from "./evidence.js";
@@ -327,8 +327,9 @@ export function planVerification(survey: Survey): VerificationPlan {
   const propertyFacts = survey.testing.frameworks.filter((f) => /property-based/.test(f.claim));
   const propertyPresent = propertyFacts.length > 0;
   // Money, dates, parsers, and physics are where unpicked inputs hurt most.
-  const HIGH_VALUE = /physics|knockback|damage|money|currency|price|pricing|billing|tax|discount|coupon|cart|total|date|calendar|parse|codec|semver/i;
-  const highValuePure = pure.some((h) => HIGH_VALUE.test(h.path) || h.signals.some((s) => HIGH_VALUE.test(s.signal)));
+  // Whole words: checkForUpdate is not date logic and syntax.ts is not tax logic.
+  const HIGH_VALUE = ["physics", "knockback", "damage", "money", "currency", "price", "pricing", "billing", "tax", "discount", "coupon", "cart", "total", "subtotal", "date", "calendar", "parse", "codec", "semver"];
+  const highValuePure = pure.some((h) => hasWordStarting(h.path, HIGH_VALUE) || h.signals.some((s) => hasWordStarting(s.signal, HIGH_VALUE)));
   const propTool = (lang ? PROPERTY_TOOLS[lang] : undefined) ?? PROPERTY_TOOLS.TypeScript!;
   lanes.push({
     lane: "property",
@@ -357,7 +358,8 @@ export function planVerification(survey: Survey): VerificationPlan {
   // Reference: a game is not enough on its own; its rules may be its own. Cited specs and money, date, physics,
   // and parsing code are.
   const specs = survey.frameworks.find((f) => f.claim.startsWith("cites published specs"));
-  const referenceFiles = pure.filter((h) => /physics|knockback|damage|money|currency|price|date|calendar|parse|codec|semver/i.test(h.path)).map((h) => h.path);
+  // SQL a tool generates has a right answer outside the code: what each database accepts.
+  const referenceFiles = pure.filter((h) => hasWordStarting(h.path, ["physics", "knockback", "damage", "money", "currency", "price", "date", "calendar", "parse", "codec", "semver", "sql"])).map((h) => h.path);
   const needsReference = Boolean(specs) || referenceFiles.length > 0;
   lanes.push({
     lane: "reference",

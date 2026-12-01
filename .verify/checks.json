@@ -1322,6 +1322,25 @@
         "break": "the justfile pattern crosses lines again",
         "expect": "to be less than 2000|not to contain"
       }
+    },
+    {
+      "id": "survey-words",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts -t 'only look like pure logic|browser extensions with their own UI'",
+      "covers": [
+        "src/core/survey.ts",
+        "src/core/plan.ts",
+        "src/core/signatures.ts",
+        "test/survey-plan.test.ts"
+      ],
+      "proves": "file and function names count as date, tax, or parser logic only by whole words, and a fixture's extension manifest does not make the root package an extension",
+      "expect": "to deeply equal \\[\\]|to be 'web-ui'|to be 'recommended'|to be 'optional'",
+      "failFirst": {
+        "commit": "0a01441586ef829d4742220fa72c61a8c2a640db",
+        "at": "2026-12-01T20:34:25.652Z",
+        "break": "names match date, tax, and time tokens anywhere, so update.ts reads as date logic",
+        "expect": "to deeply equal \\[\\]|to be 'web-ui'|to be 'recommended'|to be 'optional'"
+      }
     }
   ]
 }

@@ -786,6 +786,32 @@ describe("how a command-line tool launches", () => {
 });
 
 describe("browser extensions with their own UI", () => {
+  it("keeps a web app a web app when an extension manifest sits in a test fixture", () => {
+    const s = surveyRepo(
+      makeRepo({
+        "package.json": JSON.stringify({ name: "webext", scripts: { dev: "next dev" }, dependencies: { next: "14", react: "18", "react-dom": "18" } }),
+        "app/page.tsx": "export default function Page() { return <button>Hi</button>; }\n",
+        "e2e/fixtures/sample-ext/manifest.json": JSON.stringify({ manifest_version: 3, name: "x", version: "1" }),
+      }),
+    );
+    expect(s.surfaces.find((x) => x.primary)?.kind).toBe("web-ui");
+    expect(s.surfaces.map((x) => x.kind)).not.toContain("extension");
+  });
+
+  it("counts an extension manifest toward the package it sits in, not the root package", () => {
+    const s = surveyRepo(
+      makeRepo({
+        "package.json": JSON.stringify({ name: "site", private: true, workspaces: ["packages/*"], scripts: { dev: "next dev" }, dependencies: { next: "14", "react-dom": "18" } }),
+        "app/page.tsx": "export default function Page() { return <button>Hi</button>; }\n",
+        "packages/ext/package.json": JSON.stringify({ name: "ext", private: true, dependencies: { preact: "10" } }),
+        "packages/ext/manifest.json": JSON.stringify({ manifest_version: 3, name: "x", version: "1" }),
+      }),
+    );
+    expect(s.surfaces.find((x) => x.primary)?.kind).toBe("web-ui");
+    expect(s.surfaces.find((x) => x.kind === "extension")?.claim).toMatch(/Preact UI inside a browser extension/);
+    expect(s.surfaces.find((x) => x.kind === "extension")?.claim).not.toMatch(/Next\.js/);
+  });
+
   it("reads a UI framework inside a browser extension as part of the extension", () => {
     const s = surveyRepo(
       makeRepo({
@@ -797,6 +823,49 @@ describe("browser extensions with their own UI", () => {
     );
     expect(s.surfaces.find((x) => x.primary)?.kind).toBe("extension");
     expect(s.surfaces.find((x) => x.kind === "web-ui")).toBeUndefined();
+  });
+});
+
+describe("names that only look like pure logic", () => {
+  const lanes = (files: Record<string, string>) => {
+    const plan = planVerification(surveyRepo(makeRepo(files)));
+    return (name: string) => plan.lanes.find((l) => l.lane === name)!;
+  };
+
+  it("does not read update, syntax, runtime, or background as date, tax, time, or rounding logic", () => {
+    const lane = lanes({
+      "package.json": JSON.stringify({ name: "upd", bin: { upd: "src/cli.js" }, dependencies: { commander: "12" } }),
+      "src/update.ts": 'export function checkForUpdate(current) { return fetch("https://example.com/latest").then((r) => r.text()); }\n',
+      "src/syntax.ts": "export function highlight(src) { return src.split(' '); }\n",
+      "src/runtime.ts": "export function boot() { return 1; }\n",
+      "src/background.ts": "export function paint() { return 1; }\n",
+    });
+    expect(lane("property").targets).toEqual([]);
+    expect(lane("property").verdict).not.toBe("recommended");
+    expect(lane("reference").verdict).toBe("optional");
+  });
+
+  it("recommends reference vectors for code that generates SQL, whose right answer is what each database accepts", () => {
+    const lane = lanes({
+      "package.json": JSON.stringify({ name: "draw", dependencies: { "react-dom": "18" } }),
+      "src/utils/exportSQL/generic.js": "export function generateSchema(diagram) { return diagram.tables.map((t) => `CREATE TABLE ${t.name}`).join(';'); }\n",
+      "src/utils/validateSchema.js": "export function jsonDiagramIsValid(d) { return Boolean(d.tables); }\n",
+    });
+    expect(lane("reference").verdict).toBe("recommended");
+    expect(lane("reference").targets).toEqual(["src/utils/exportSQL/generic.js"]);
+  });
+
+  it("still reads date, tax, and parser code as pure logic", () => {
+    const lane = lanes({
+      "package.json": JSON.stringify({ name: "shop" }),
+      "src/dateUtils.ts": "export function addDays(d, n) { return d + n; }\n",
+      "src/taxes.ts": "export function computeTax(cents) { return Math.round(cents * 0.2); }\n",
+      "src/config.ts": "export function parseConfig(text) { return JSON.parse(text); }\n",
+      "src/subtotal.ts": "export function subtotal(items) { return items.reduce((a, b) => a + b, 0); }\n",
+    });
+    expect(lane("property").verdict).toBe("recommended");
+    expect([...lane("property").targets].sort()).toEqual(["src/config.ts", "src/dateUtils.ts", "src/subtotal.ts", "src/taxes.ts"]);
+    expect(lane("reference").targets).toContain("src/dateUtils.ts");
   });
 });
 
