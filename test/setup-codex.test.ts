@@ -109,3 +109,11 @@ describe("Codex config.toml with CRLF line endings", () => {
     expect(readFileSync(path, "utf8")).toBe(text);
   });
 });
+
+describe("Codex config.toml ending without a newline", () => {
+  it("replaces setup's last table without leaving a lone carriage return", () => {
+    const { path, ctx } = codexHome(`model = "m"\r\n\r\n[mcp_servers.${SERVER_NAME}]\r\ncommand = "npx"\r\nargs = ["-y", "verifyanything@latest", "mcp"]`);
+    expect(setup(ctx).every((r) => r.ok)).toBe(true);
+    expect(readFileSync(path, "utf8").replace(/\r\n/g, "")).not.toMatch(/[\r\n]/);
+  });
+});

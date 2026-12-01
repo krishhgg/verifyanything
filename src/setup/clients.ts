@@ -558,6 +558,8 @@ function editToml(path: string, replacement: string[] | undefined): void {
     // Without the table, a blank line around it would sit next to another one, or start or end the file.
     if (!replacement && blank(before.at(-1)) && (after.length === 0 || blank(after[0]))) before.pop();
     else if (!replacement && before.length === 0 && blank(after[0])) after.shift();
+    // Setup's last line carries the file's "\r"; if the table ended the file, end that line fully.
+    if (replacement && after.length === 0) after.push("");
     next = [...before, ...ours, ...after].join("\n");
   } else {
     if (!replacement) return;
