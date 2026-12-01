@@ -164,6 +164,23 @@ describe("a skill folder setup did not install, replaced with --force", () => {
     expect(readlinkSync(skill(h))).toBe("../../.agents/skills/verify-anything");
   });
 
+  it.skipIf(process.platform === "win32")("keeps a relative link right when the skills folder is itself a link", () => {
+    const h = home();
+    // ~/.cursor/skills is a link into a shared folder, and the person's skill sits next to it there.
+    const shared = join(h, "shared");
+    mkdirSync(join(shared, "skills"), { recursive: true });
+    mkdirSync(join(shared, "ownskill"));
+    writeFileSync(join(shared, "ownskill", "SKILL.md"), "my own skill\n");
+    symlinkSync(join(shared, "skills"), join(h, ".cursor", "skills"));
+    symlinkSync("../ownskill", skill(h));
+
+    expect(setup(h, ["cursor"], true).results.map((r) => r.ok)).toEqual([true]);
+    expect(readFileSync(join(backup(h), "SKILL.md"), "utf8")).toBe("my own skill\n");
+    uninstall(h, ["cursor"]);
+    expect(readlinkSync(skill(h))).toBe("../ownskill");
+    expect(readFileSync(join(skill(h), "SKILL.md"), "utf8")).toBe("my own skill\n");
+  });
+
   it("counts a dangling link where the backup goes as a copy in the way", () => {
     const h = home();
     mkdirSync(skill(h), { recursive: true });

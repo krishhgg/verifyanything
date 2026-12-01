@@ -493,7 +493,9 @@ function moveEntry(from: string, to: string): void {
     return;
   }
   const text = readlinkSync(from);
-  symlinkSync(isAbsolute(text) ? text : relative(dirname(to), resolve(dirname(from), text)) || ".", to, "dir");
+  // The system reads a relative link from the folder it really sits in, which may be behind a link itself.
+  const target = resolve(realpathOr(dirname(from)), text);
+  symlinkSync(isAbsolute(text) ? text : relative(realpathOr(dirname(to)), target) || ".", to, "dir");
   unlinkSync(from);
 }
 
