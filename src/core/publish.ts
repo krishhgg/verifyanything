@@ -104,25 +104,41 @@ function remoteUrls(repo: string, remote: string): { fetch?: string; push: strin
   return { fetch: get([])[0], push: get(["--push", "--all"]) };
 }
 
+/** git's own setting, or undefined. */
+function gitConfig(repo: string, key: string): string | undefined {
+  try {
+    return execFileSync("git", ["config", "--get", key], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * The flag that stops an ssh program from prompting, chosen the way git picks the ssh variant: from
+ * GIT_SSH_VARIANT or ssh.variant, else from the program's name. OpenSSH takes -o BatchMode=yes, PuTTY's
+ * plink takes -batch, and a "simple" ssh takes no options, so it gets none.
+ */
+function batchFlag(command: string, variant: string | undefined): string | undefined {
+  const program = (/^\s*(?:"([^"]+)"|'([^']+)'|(\S+))/.exec(command) ?? []).slice(1).find(Boolean) ?? "";
+  const name = program.split(/[\\/]/).pop()!.toLowerCase().replace(/\.exe$/, "");
+  const kind = variant && variant !== "auto" ? variant.toLowerCase() : ["plink", "putty", "tortoiseplink"].includes(name) ? name : "ssh";
+  if (kind === "simple") return undefined;
+  return ["plink", "putty", "tortoiseplink"].includes(kind) ? "-batch" : "-o BatchMode=yes";
+}
+
 /**
  * The environment for git push. publish runs inside an MCP server that no one can answer, so git must
  * never wait on a prompt: no terminal prompt for a user name or password, no Git Credential Manager
  * window, and ssh in batch mode, which fails instead of asking for a passphrase or a new host key. A
- * credential helper or a key in ssh-agent still works. The person's own ssh command is kept, with
- * BatchMode added; a GIT_SSH program, which may not take -o, is left alone.
+ * credential helper or a key in ssh-agent still works. The person's own ssh command is kept, with the
+ * batch flag its variant takes added; a GIT_SSH program, which may not take options, is left alone.
  */
 export function gitPushEnv(repo: string, base: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = { ...base, GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "never" };
-  if (base.GIT_SSH_COMMAND) env.GIT_SSH_COMMAND = `${base.GIT_SSH_COMMAND} -o BatchMode=yes`;
-  else if (!base.GIT_SSH) {
-    let configured = "";
-    try {
-      configured = execFileSync("git", ["config", "--get", "core.sshCommand"], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
-    } catch {
-      // Not set.
-    }
-    env.GIT_SSH_COMMAND = `${configured || "ssh"} -o BatchMode=yes`;
-  }
+  if (!base.GIT_SSH_COMMAND && base.GIT_SSH) return env;
+  const command = base.GIT_SSH_COMMAND || gitConfig(repo, "core.sshCommand") || "ssh";
+  const flag = batchFlag(command, base.GIT_SSH_VARIANT || gitConfig(repo, "ssh.variant"));
+  env.GIT_SSH_COMMAND = flag ? `${command} ${flag}` : command;
   return env;
 }
 
@@ -210,7 +226,7 @@ function snapshot(repo: string, runId: string | undefined, remote: string): Snap
   const report = renderReport(run, entries, undefined, subject);
   const branch = `verify-evidence/${run.runId}`;
   const fingerprint = sha256(
-    JSON.stringify([remote, url, branch, sha256(report), ...artifacts.map((a) => [a.file, a.source, sha256(readFileSync(join(run.dir, a.file)))])]),
+    JSON.stringify([remote, shown, branch, sha256(report), ...artifacts.map((a) => [a.file, a.source, sha256(readFileSync(join(run.dir, a.file)))])]),
   ).slice(0, 12);
   const previous = previousPush(repo, run.dir);
   const plan: PublishPlan = {
@@ -239,10 +255,13 @@ export function planPublish(repoInput: string, opts: { runId?: string; remote?: 
  */
 export function publishEvidence(repoInput: string, opts: { runId?: string; remote?: string; fingerprint?: string } = {}): PublishResult {
   const repo = resolve(repoInput);
-  const first = snapshot(repo, opts.runId, opts.remote ?? "origin");
+  // Pick the run once: a new run started meanwhile must not be published under this run's lock.
+  const runId = opts.runId ?? currentRunId(repo);
+  const run = runId ? loadRun(repo, runId) : undefined;
+  if (!run) return publishLocked(repo, opts); // Says what is missing.
   // One publish of a run at a time: two would race to build and push the branch.
-  return withFileLock(join(first.run.dir, ".publish.lock"), `Another publish of run ${first.run.runId} is running. Wait for it to finish, then publish again if anything changed.`, () =>
-    publishLocked(repo, opts),
+  return withFileLock(join(run.dir, ".publish.lock"), `Another publish of run ${run.runId} is running. Wait for it to finish, then publish again if anything changed.`, () =>
+    publishLocked(repo, { ...opts, runId: run.runId }),
   );
 }
 

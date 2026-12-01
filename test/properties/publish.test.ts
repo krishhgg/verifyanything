@@ -429,6 +429,24 @@ describe("where publish pushes, and asking for nothing", () => {
     expect(gitPushEnv(repo, {}).GIT_SSH_COMMAND).toBe("ssh -F /etc/team_ssh -o BatchMode=yes");
     // GIT_SSH names a program, such as plink, that may not take -o. It is left alone.
     expect(gitPushEnv(repo, { GIT_SSH: "plink" })).not.toHaveProperty("GIT_SSH_COMMAND");
+    // PuTTY's plink takes -batch, not -o, whether git learns the variant from the name or from ssh.variant.
+    expect(gitPushEnv(repo, { GIT_SSH_COMMAND: "plink -P 2222" }).GIT_SSH_COMMAND).toBe("plink -P 2222 -batch");
+    expect(gitPushEnv(repo, { GIT_SSH_COMMAND: '"C:/Program Files/PuTTY/plink.exe"' }).GIT_SSH_COMMAND).toBe('"C:/Program Files/PuTTY/plink.exe" -batch');
+    expect(gitPushEnv(repo, { GIT_SSH_COMMAND: "my-ssh", GIT_SSH_VARIANT: "putty" }).GIT_SSH_COMMAND).toBe("my-ssh -batch");
+    git(repo, "config", "ssh.variant", "plink");
+    expect(gitPushEnv(repo, {}).GIT_SSH_COMMAND).toBe("ssh -F /etc/team_ssh -batch");
+    // A simple ssh takes no options at all, so nothing is added.
+    expect(gitPushEnv(repo, { GIT_SSH_COMMAND: "my-ssh", GIT_SSH_VARIANT: "simple" }).GIT_SSH_COMMAND).toBe("my-ssh");
+  });
+
+  it("needs a new approval when the push destination changes after the plan", () => {
+    const repo = makeRepo({ "a.txt": "a\n" });
+    const bare = fakeGitHub(repo);
+    recordNote(repo, "note", "x");
+    const plan = planPublish(repo);
+    git(repo, "remote", "set-url", "--push", "origin", "git@github.com:acme/other.git");
+    expect(() => publishEvidence(repo, { fingerprint: plan.fingerprint })).toThrow(/changed since the plan/);
+    expect(git(bare, "for-each-ref")).toBe("");
   });
 
   it("stops at once when ssh would ask for a passphrase or a host key, and says how to sign in", () => {
