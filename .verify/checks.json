@@ -1418,6 +1418,27 @@
         "break": "close starts a new run whichever run was reported",
         "expect": "closes only the run it reports"
       }
+    },
+    {
+      "id": "output-bounds",
+      "lane": "unit",
+      "command": "npx vitest run test/properties/exec.test.ts test/properties/determinism.test.ts test/mcp-cli.test.ts -t 'stays short|stay short|cuts the differing'",
+      "covers": [
+        "src/core/exec.ts",
+        "src/core/determinism.ts",
+        "src/core/evidence.ts",
+        "src/mcp/server.ts",
+        "test/properties/exec.test.ts",
+        "test/properties/determinism.test.ts",
+        "test/mcp-cli.test.ts"
+      ],
+      "proves": "Output tails stay a few KB however long a line is, and a differing line is cut to the part around the difference, so run_check, run_affected_checks, and check_determinism return short results.",
+      "failFirst": {
+        "commit": "635ab90e8a0581310ef832ffe24a81f550eb349a",
+        "at": "2026-12-01T22:12:06.095Z",
+        "break": "differing lines are kept whole",
+        "expect": "cuts the differing lines"
+      }
     }
   ]
 }
