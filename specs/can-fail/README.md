@@ -72,6 +72,7 @@ Every config has 2 files (one absent at the start) and at most 1 interrupt.
 
 - `test/canfail-edits.test.ts` (check `can-fail-edits`) edits a file during the clean pass and during the broken pass of a real run. Both times the edit survives. On main both tests fail: the restore writes the original over the edit.
 - `test/canfail-concurrency.test.ts` (check `can-fail-concurrency`) starts two real CLI runs in one repo and kills one. It also runs two runs in one process, as two MCP tool calls would. A killed run's break is restored before the next run starts, and `va restore` refuses while a run is live. On main, the first test ends with `b.txt` holding the break after `va restore` says "Nothing to restore", and the second ends with `ENOENT` on the lock.
+- `test/canfail-trace.test.ts` (check `can-fail-trace`) records the steps real processes take and keeps them in `CanFailTraces.tla`, which `npm run formal` checks against the model. See "Trace validation" below.
 - `test/canfail-crash.test.ts` (check `can-fail-crash`) kills the real CLI with SIGKILL at each of the 19 steps of a run and the 11 steps of a recovery; see the table below. The break edits one file, deletes one, and creates one. After each kill, every file holds its original bytes or the break's. After the next `va restore` or can-fail run, every file has its original sha256, no temporary file is left, and every lock generation is released. It also interrupts a run with SIGTERM, kills the handler halfway, and replays the race behind `CanFail.create-skips-recheck.cfg` with real processes.
 - `test/proof.test.ts` covers recovery from a lock generation left by a killed run and from a lock file left by version 0.1.0. Recovery restores a file that holds the break and leaves a file someone changed since. It also covers a patch that creates and deletes files, and a file's mode surviving the break and the restore.
 
@@ -96,6 +97,31 @@ Every config has 2 files (one absent at the start) and at most 1 interrupt.
 | `signal-file` | `SigRestore` |
 | `released` | `Release` or `SigExit` |
 | `temp-written` | inside one file write. The model writes a file in one step; the code writes a temporary file and renames it, and this step falls between the two. |
+
+## Trace validation
+
+The code writes every step it takes to `trace.ndjson` in the run's backup directory under `.verify/runs/`. `va restore` writes `restore-<id>.trace.ndjson` in the current run's directory. Each line is a step from the table above, with the file it acted on and, for a restore, what it found: the break, the original, or something else.
+
+`CanFailTrace.tla` asks TLC whether a trace is a behavior of `CanFail`. The agent that wrote the trace takes exactly the traced steps, in order. Between them, every other agent may act and other processes may be killed. That agent may also take the few steps the code does not log, such as ending the restore loop. A person's edits are observed: the test that records a trace is the only editor, and it appends an `edit` line at the moment it edits. Edits therefore happen only where the trace has them. `TraceNotFinished` is violated exactly when TLC matches the whole trace, so each trace config expects that violation. A trace the model cannot produce leaves TLC with nothing to report, and the run fails.
+
+This follows the trace validation approach of Cirstea, Kuppe, Merz, and others: constrain the spec to the trace and let TLC search for the unlogged steps. A checker written in TypeScript would be a second copy of the transition relation and could drift from the spec. This way the traces are checked against the same `CanFail.tla` that TLC checks for the properties.
+
+`test/canfail-trace.test.ts` (check `can-fail-trace`, lane unit) runs eight scenarios with real `va` processes. It renders their traces into `CanFailTraces.tla` and one `CanFailTraces.<scenario>.cfg` each, and fails if they differ from the committed files:
+
+| Scenario | What the process does |
+| --- | --- |
+| `run` | A run whose patch edits, deletes, and creates a file. |
+| `killed` | The same run, killed after its broken pass. |
+| `restore-after-kill` | `va restore` after that kill. |
+| `interrupted` | SIGTERM during the broken pass. |
+| `edit-during-break` | Someone edits the file while the break is applied; the restore keeps the edit. |
+| `edit-during-clean-pass` | Someone edits the file during the clean pass; the break stops. |
+| `refused` | A second run while the first holds the lock. |
+| `backed-off` | The lock race from `CanFail.create-skips-recheck.cfg`, replayed with three processes. |
+
+`npm run formal` then checks each recorded trace against the model. A change to the steps the code takes fails the unit test first. Recording the new traces with `npx vitest run test/canfail-trace.test.ts -u` makes the formal check judge them.
+
+Trace validation shows that these eight runs are behaviors of the model. It does not show that every run of the code is one.
 
 ## What this does not establish
 

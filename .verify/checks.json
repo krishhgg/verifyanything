@@ -328,9 +328,9 @@
       ],
       "proves": "the TLA+ model of can-fail keeps every property with one run, two runs, and two MCP calls in one process, and reports each seeded bug as the violation it names",
       "failFirst": {
-        "commit": "6b35dbb4300f435065423a6965a838645b46dc90",
-        "at": "2026-12-01T10:53:40.580Z",
-        "break": "the model drops the recheck after a run creates a lock generation"
+        "commit": "abab7a05a7c76448cabe60643c9b316a68060532",
+        "at": "2026-12-01T11:42:30.272Z",
+        "break": "the recorded traces say a restore wrote the original over someone's edit"
       }
     },
     {
@@ -376,6 +376,22 @@
         "commit": "95874a9173006830624b9e3af204db34ad0465ce",
         "at": "2026-12-01T11:03:53.860Z",
         "break": "recovery skips lock generations left mid-break"
+      }
+    },
+    {
+      "id": "can-fail-trace",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-trace.test.ts",
+      "covers": [
+        "src/core/canFail.ts",
+        "test/canfail-trace.test.ts",
+        "specs/can-fail/CanFailTraces*"
+      ],
+      "proves": "real va processes in eight scenarios take exactly the steps recorded in specs/can-fail/CanFailTraces.tla, which npm run formal checks against the model",
+      "failFirst": {
+        "commit": "8669faf04403c83befe16af99b470a1a3b39957b",
+        "at": "2026-12-01T11:15:47.156Z",
+        "break": "a restore writes the original over a file that no longer holds the break"
       }
     }
   ]

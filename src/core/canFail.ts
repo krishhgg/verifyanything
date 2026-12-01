@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
-import { chmodSync, copyFileSync, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, chmodSync, copyFileSync, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { hostname, tmpdir } from "node:os";
 import { basename, dirname, join, resolve, relative, isAbsolute } from "node:path";
 import { execFileSync } from "node:child_process";
-import { addEntry, currentRun, ensureVerifyDir, newEntryId, saveOutputs, VERIFY_DIR, type CanFailEntry, type CanFailVerdict } from "./evidence.js";
+import { addEntry, currentRun, currentRunId, ensureVerifyDir, newEntryId, saveOutputs, VERIFY_DIR, type CanFailEntry, type CanFailVerdict } from "./evidence.js";
 import { runCommand } from "./exec.js";
 import { fileAtRef, filesDifferentFromRef, headCommit, isGitRepo, resolveRef } from "./git.js";
 import { matchesAny } from "./glob.js";
@@ -116,15 +116,45 @@ function pidAlive(pid: number): boolean {
   }
 }
 
+interface TraceEvent {
+  step: string;
+  /** The file a per-file step acted on. */
+  file?: string;
+  /** What a restore found: the break (and put the original back), the original already, or something else. */
+  outcome?: "restored" | "original" | "kept" | "error";
+  /** A lock generation number. */
+  n?: number;
+  /** The files the break touches. */
+  files?: string[];
+}
+
+/**
+ * The steps one can-fail run or `va restore` takes, one JSON line each, in the order it takes them. Each step
+ * is an action in specs/can-fail/CanFail.tla; test/canfail-trace.test.ts checks real traces against it.
+ */
+class Trace {
+  constructor(readonly file?: string) {}
+
+  record(event: TraceEvent): void {
+    if (!this.file) return;
+    try {
+      appendFileSync(this.file, JSON.stringify(event) + "\n");
+    } catch {
+      // The trace is evidence about the run, not part of its state.
+    }
+  }
+}
+
 const stepCounts = new Map<string, number>();
 
 /**
- * Test-only hooks at the steps the model in specs/can-fail names. VA_FAULT=<step>[#n] kills this process
+ * Records a step in the trace, then runs the test-only hooks at it. VA_FAULT=<step>[#n] kills this process
  * with SIGKILL the nth time it reaches <step>, so no handler or finally block runs, as with kill -9.
  * VA_PAUSE=<step>[#n]@<file> writes <file>.paused and waits at that step until <file> exists. Neither is set
  * in normal use.
  */
-function step(name: string): void {
+function step(name: string, trace?: Trace, detail: Omit<TraceEvent, "step"> = {}): void {
+  trace?.record({ step: name, ...detail });
   const count = (stepCounts.get(name) ?? 0) + 1;
   stepCounts.set(name, count);
   const at = (spec: string): boolean => {
@@ -215,17 +245,22 @@ interface RestoreResult {
  * Puts back each file that still holds the break. A file that holds anything else was changed by someone
  * else while the break was applied: it is left as it is, and the original stays in the backup.
  */
-function restoreSnapshots(repo: string, id: string, snapshots: Snapshot[], phase: "recover" | "restore" | "signal"): RestoreResult {
+function restoreSnapshots(repo: string, id: string, snapshots: Snapshot[], phase: "recover" | "restore" | "signal", trace?: Trace): RestoreResult {
   const conflicts: string[] = [];
   const errors: string[] = [];
   for (const s of snapshots) {
     const abs = join(repo, s.path);
+    let outcome: TraceEvent["outcome"] = "error";
     try {
       rmSync(tempFor(abs, id), { force: true });
       const now = hashOf(abs);
-      if (now === s.sha256) continue;
+      if (now === s.sha256) {
+        outcome = "original";
+        continue;
+      }
       const holdsBreak = s.brokenExists ? now !== undefined && now === s.brokenSha256 : now === undefined;
       if (!holdsBreak) {
+        outcome = "kept";
         conflicts.push(
           `${s.path} changed while the break was applied, so it was left as it is. ${s.existed && s.backup ? `The original is in ${relative(repo, s.backup)}.` : "It did not exist before the run."}`,
         );
@@ -233,6 +268,7 @@ function restoreSnapshots(repo: string, id: string, snapshots: Snapshot[], phase
       }
       if (!s.existed) {
         rmSync(abs, { force: true });
+        outcome = "restored";
         continue;
       }
       const bytes = readFileSync(s.backup!);
@@ -242,10 +278,11 @@ function restoreSnapshots(repo: string, id: string, snapshots: Snapshot[], phase
       }
       writeWhole(abs, bytes, id, s.mode);
       if (hashOf(abs) !== s.sha256) errors.push(`${s.path} did not restore byte for byte`);
+      else outcome = "restored";
     } catch (e) {
       errors.push(`${s.path}: ${(e as Error).message}`);
     } finally {
-      step(`${phase}-file`);
+      step(`${phase}-file`, trace, { file: s.path, outcome });
     }
   }
   return { ok: !conflicts.length && !errors.length, conflicts, errors };
@@ -261,6 +298,7 @@ export interface RecoveryResult {
 }
 
 interface HeldLock {
+  trace: Trace;
   dir: string;
   gen: number;
   record: LockRecord;
@@ -361,7 +399,7 @@ function recoverLegacy(repo: string, out: RecoveryResult): void {
  * Takes the lock for run `id`, or throws if another run holds it. Then restores what runs that were killed
  * left broken, oldest lock generations last, and deletes their generations.
  */
-function acquireLock(repo: string, id: string): HeldLock {
+function acquireLock(repo: string, id: string, trace: Trace): HeldLock {
   const recovery: RecoveryResult = { recovered: false, files: [], problems: [], retry: false };
   recoverLegacy(repo, recovery);
   if (recovery.retry) throw new Error(`Files from an interrupted run could not be restored: ${recovery.problems.join("; ")}`);
@@ -373,29 +411,32 @@ function acquireLock(repo: string, id: string): HeldLock {
     for (let attempt = 0; attempt < 50; attempt++) {
       const gens = generations(dir);
       const top = gens.at(-1) ?? 0;
-      step("listed");
+      step("listed", trace, { n: top });
       if (top > 0) {
         const holder = readGeneration(dir, top);
         if (!holder) continue; // a newer run deleted it; look again
-        if (ownerActive(holder)) throw busy(holder);
+        if (ownerActive(holder)) {
+          step("refused", trace);
+          throw busy(holder);
+        }
       }
-      step("read");
+      step("read", trace);
       const path = join(dir, `${top + 1}.json`);
       if (!createExclusive(path, record)) continue; // another run took it first
-      step("created");
+      step("created", trace, { n: top + 1 });
       // A run that listed before a newer run cleaned up can create an old generation again. Only the highest counts.
       const after = generations(dir);
       if ((after.at(-1) ?? 0) > top + 1) {
         rmSync(path, { force: true });
-        step("backed-off");
+        step("backed-off", trace);
         continue;
       }
-      step("rechecked");
-      const lock: HeldLock = { dir, gen: top + 1, record, recovery };
+      step("rechecked", trace);
+      const lock: HeldLock = { trace, dir, gen: top + 1, record, recovery };
       for (const g of after.filter((g) => g < lock.gen).reverse()) {
         const old = readGeneration(dir, g);
         if (old && (old.state === "breaking" || old.state === "failed") && old.snapshots) {
-          const res = restoreSnapshots(repo, old.id, old.snapshots, "recover");
+          const res = restoreSnapshots(repo, old.id, old.snapshots, "recover", trace);
           recovery.recovered = true;
           recovery.files.push(...old.snapshots.map((s) => s.path));
           recovery.problems.push(...res.conflicts, ...res.errors);
@@ -405,7 +446,7 @@ function acquireLock(repo: string, id: string): HeldLock {
           }
         }
         rmSync(join(dir, `${g}.json`), { force: true });
-        step("deleted-generation");
+        step("deleted-generation", trace, { n: g });
       }
       return lock;
     }
@@ -419,7 +460,7 @@ function acquireLock(repo: string, id: string): HeldLock {
 function releaseLock(lock: HeldLock, state: "done" | "failed"): void {
   try {
     writeGeneration(lock, { state });
-    step("released");
+    step("released", lock.trace);
   } finally {
     activeRuns.delete(lock.record.id);
   }
@@ -429,7 +470,11 @@ function releaseLock(lock: HeldLock, state: "done" | "failed"): void {
 export function recoverInterruptedBreak(repoInput: string): RecoveryResult {
   const repo = resolve(repoInput);
   ensureVerifyDir(repo);
-  const lock = acquireLock(repo, `restore-${newEntryId()}`);
+  const id = `restore-${newEntryId()}`;
+  // Trace into the current evidence run if there is one; `va restore` does not start a run of its own.
+  const runId = currentRunId(repo);
+  const trace = new Trace(runId && existsSync(join(repo, VERIFY_DIR, "runs", runId)) ? join(repo, VERIFY_DIR, "runs", runId, `${id}.trace.ndjson`) : undefined);
+  const lock = acquireLock(repo, id, trace);
   releaseLock(lock, "done");
   return lock.recovery;
 }
@@ -497,23 +542,34 @@ export async function checkCanFail(repoInput: string, input: CanFailInput): Prom
   if (!command) throw new Error("Pass a command or a registered check id.");
 
   ensureVerifyDir(repo);
+  const run = currentRun(repo);
+  const id = newEntryId();
+  const backupDir = join(run.dir, `can-fail-${id}`);
+  mkdirSync(backupDir, { recursive: true });
   // Hold the lock for the whole run, so no other run's break is on disk during either pass.
-  const lock = acquireLock(repo, newEntryId());
+  const lock = acquireLock(repo, id, new Trace(join(backupDir, "trace.ndjson")));
   const held: { state: "done" | "failed" } = { state: "done" };
   try {
     if (lock.recovery.retry) throw new Error(`Files from an interrupted run could not be restored: ${lock.recovery.problems.join("; ")}`);
-    return await breakAndRun(repo, input, command, timeoutSeconds, lock, held);
+    return await breakAndRun(repo, input, command, timeoutSeconds, lock, held, run, backupDir);
   } finally {
     releaseLock(lock, held.state);
   }
 }
 
-async function breakAndRun(repo: string, input: CanFailInput, command: string, timeoutSeconds: number | undefined, lock: HeldLock, held: { state: "done" | "failed" }): Promise<CanFailResult> {
+async function breakAndRun(
+  repo: string,
+  input: CanFailInput,
+  command: string,
+  timeoutSeconds: number | undefined,
+  lock: HeldLock,
+  held: { state: "done" | "failed" },
+  run: ReturnType<typeof currentRun>,
+  backupDir: string,
+): Promise<CanFailResult> {
   const id = lock.record.id;
+  const trace = lock.trace;
   const prior = lock.recovery;
-  const run = currentRun(repo);
-  const backupDir = join(run.dir, `can-fail-${id}`);
-  mkdirSync(backupDir, { recursive: true });
   const name = input.name ?? input.checkId ?? command;
   const timeoutMs = (timeoutSeconds ?? 600) * 1000;
 
@@ -570,20 +626,21 @@ async function breakAndRun(repo: string, input: CanFailInput, command: string, t
     writeFileSync(backup, bytes);
     return { path: w.path, existed: true, sha256: sha(bytes), backup, mode: statSync(abs).mode & 0o7777, brokenExists, brokenSha256 };
   });
-  step("snapshot");
+  step("snapshot", trace, { files: writes.map((w) => w.path) });
 
   // 1. Clean run.
   const cleanResult = await runCommand(command, { cwd: repo, timeoutMs });
   const clean = saveOutputs(run, `${name} (unbroken)`, cleanResult);
-  step("clean-pass");
+  step("clean-pass", trace);
 
   // 2. Break, run, restore. The lock records the snapshots before any file changes.
   writeGeneration(lock, { state: "breaking", backupDir, snapshots });
-  step("journal");
+  step("journal", trace);
   let restored = false;
   let restoreProblems: string[] = [];
   const onSignal = (signal: NodeJS.Signals): void => {
-    const res = restoreSnapshots(repo, id, snapshots, "signal");
+    step("interrupted", trace);
+    const res = restoreSnapshots(repo, id, snapshots, "signal", trace);
     try {
       releaseLock(lock, res.errors.length ? "failed" : "done");
     } catch {
@@ -602,19 +659,19 @@ async function breakAndRun(repo: string, input: CanFailInput, command: string, t
       const abs = join(repo, w.path);
       if (hashOf(abs) !== snapshots[i]!.sha256) {
         changedFirst = w.path;
-        step("break-stopped");
+        step("break-stopped", trace, { file: w.path });
         break;
       }
       writeWhole(abs, w.content, id, snapshots[i]!.mode);
-      step("break-file");
+      step("break-file", trace, { file: w.path });
     }
     if (!changedFirst) {
       const brokenResult = await runCommand(command, { cwd: repo, timeoutMs });
       broken = saveOutputs(run, `${name} (broken)`, brokenResult);
-      step("broken-pass");
+      step("broken-pass", trace);
     }
   } finally {
-    const res = restoreSnapshots(repo, id, snapshots, "restore");
+    const res = restoreSnapshots(repo, id, snapshots, "restore", trace);
     restored = res.ok;
     restoreProblems = [...res.conflicts, ...res.errors];
     if (res.errors.length) held.state = "failed";
