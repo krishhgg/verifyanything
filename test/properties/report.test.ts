@@ -231,13 +231,14 @@ function checkReport(r: RunInfo, es: Entry[], linkFor?: (p: string) => string): 
   expect(headings).toEqual(expectedSections(es));
   const intro = section(tokens, "Verification");
 
-  // Checks: one row per check name, latest result, label intact.
+  // Checks: one row per check (its id, or its command), latest result, label intact.
   const checks = es.filter((e): e is CheckEntry => e.type === "check");
   const latest = new Map<string, CheckEntry>();
   const count = new Map<string, number>();
   for (const c of checks) {
-    latest.set(c.name, c);
-    count.set(c.name, (count.get(c.name) ?? 0) + 1);
+    const key = c.checkId !== undefined ? `id ${c.checkId}` : `command ${c.command}`;
+    latest.set(key, c);
+    count.set(key, (count.get(key) ?? 0) + 1);
   }
   const tables = intro.filter((t) => t.type === "table") as Tokens.Table[];
   expect(tables).toHaveLength(checks.length ? 1 : 0);
@@ -432,6 +433,28 @@ describe("renderReport exact output", () => {
     expect(lines([art("video", "it plays")])).toContain("Video: [A](artifacts/01-a.x). it plays");
     expect(lines([art("other")])).toContain("File: [A](artifacts/01-a.x)");
     expect(lines([art("other", "it logs")])).toContain("File: [A](artifacts/01-a.x). it logs");
+  });
+
+  it("keeps a row for each command when two share a label, so a failure stays visible", () => {
+    const head = runInfo({ runId: "r4", head: "0123456789abcdef" });
+    const failing: Entry = { id: "a", at, type: "check", name: "unit tests", command: "npx vitest checkout", result: s(false), head: "0123456789abcdef" };
+    const passing: Entry = { id: "b", at, type: "check", name: "unit tests", command: "npx vitest cart", result: s(true), head: "0123456789abcdef" };
+    expect(renderReport(head, [failing, passing]).split("\n").filter((l) => l.startsWith("| unit"))).toEqual([
+      "| unit tests: `npx vitest checkout` | **FAIL** (exit 1) | 999ms |",
+      "| unit tests: `npx vitest cart` | pass | 999ms |",
+    ]);
+    // A rerun of one command under a new label is still one check: the latest result shows.
+    const rerun: Entry = { ...failing, id: "c", name: "checkout", result: s(true) };
+    expect(renderReport(head, [failing, passing, rerun]).split("\n").filter((l) => l.startsWith("| "))).toEqual([
+      "| Check | Result | Time |",
+      "| checkout: `npx vitest checkout` | pass (2 runs, latest shown) | 999ms |",
+      "| unit tests: `npx vitest cart` | pass | 999ms |",
+    ]);
+    // The header names each command recorded on another commit, even when they share a label.
+    const moved = (e: Entry, head: string): Entry => ({ ...e, head });
+    expect(renderReport(head, [moved(failing, "1111111111aa"), moved(passing, "2222222222bb")]).split("\n")[3]).toBe(
+      "Recorded on other commits: `unit tests` on `1111111111`; `unit tests` on `2222222222`.",
+    );
   });
 
   it("passes the encoded path to linkFor and keeps the URL it returns", () => {
