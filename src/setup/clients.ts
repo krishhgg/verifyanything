@@ -670,6 +670,21 @@ export interface ClientStatus {
   skillEdited?: boolean;
   /** The registered command or script, when setup's entry names one that no longer exists. */
   commandMissing?: string;
+  /**
+   * A bare command, such as npx, that is not in the system folders an app opened from the Dock or a
+   * desktop menu searches. A terminal finds it; such an app may not.
+   */
+  commandOffSystemPath?: string;
+}
+
+/** The folders an app opened outside a terminal searches for a bare command (the macOS Dock's PATH). */
+const SYSTEM_PATH = ["/usr/bin", "/bin", "/usr/sbin", "/sbin"];
+
+function offSystemPath(def: ClientDef, entry: unknown): string | undefined {
+  if (process.platform === "win32") return undefined;
+  const { command } = def.format === "json" ? ((entry ?? {}) as { command?: unknown }) : parseTomlEntry(String(entry));
+  if (typeof command !== "string" || isAbsolute(command) || command.includes("/")) return undefined;
+  return SYSTEM_PATH.some((dir) => existsSync(join(dir, command))) ? undefined : command;
 }
 
 /** The command and script setup's entry runs, if one of them is a path that is gone. */
@@ -703,6 +718,7 @@ export function clientStatus(ctx: SetupContext): ClientStatus[] {
       skillCurrent: skill.state === "ours" ? skill.current : undefined,
       skillEdited: skill.state === "ours" ? skill.edited : undefined,
       commandMissing: reg.state === "ours" ? missingCommand(def, reg.entry, ctx) : undefined,
+      commandOffSystemPath: reg.state === "ours" ? offSystemPath(def, reg.entry) : undefined,
     };
   });
 }

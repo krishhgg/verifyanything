@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
@@ -73,6 +74,21 @@ function skillInstalled(name: string, ctx: SetupContext): string | undefined {
   return undefined;
 }
 
+/**
+ * The Java on PATH and its major version. `java -version` prints to stderr: `openjdk version "21.0.2"`,
+ * or `java version "1.8.0_392"` for Java 8 and older, whose major version is the second number.
+ */
+function javaVersion(): { line: string; major: number } | undefined {
+  const r = spawnSync("java", ["-version"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 8000 });
+  if (r.error || r.status !== 0) return undefined;
+  const text = `${r.stderr ?? ""}\n${r.stdout ?? ""}`;
+  const line = text.split("\n").find((l) => /version\s+"/.test(l))?.trim() ?? text.trim().split("\n")[0]!.trim();
+  const m = /version\s+"(\d+)(?:\.(\d+))?/.exec(text);
+  if (!m) return { line, major: 0 };
+  const first = Number(m[1]);
+  return { line, major: first === 1 ? Number(m[2] ?? 0) : first };
+}
+
 export function runDoctor(repoInput?: string, opts: { home?: string } = {}): DoctorReport {
   const repo = repoInput ? resolve(repoInput) : undefined;
   const home = homeOf(opts.home);
@@ -119,8 +135,16 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
   add({ id: "ffmpeg", area: "e2e", label: "ffmpeg (turn recordings into GIFs)", ok: Boolean(ffmpeg), detail: ffmpeg ?? "not found", remedy: ffmpeg ? undefined : "Optional: install ffmpeg to convert video evidence to GIFs for PRs." });
 
   // formal
-  const java = probe("java", ["-version"]);
-  add({ id: "java", area: "formal", label: "Java 11+ (runs the TLA+ model checker)", ok: java.ok, detail: java.ok ? java.output.split("\n")[0]! : "not found", remedy: java.ok ? undefined : "Install a JDK 11+ (for example Temurin) to run TLC." });
+  const java = javaVersion();
+  const javaOk = java !== undefined && java.major >= 11;
+  add({
+    id: "java",
+    area: "formal",
+    label: "Java 11+ (runs the TLA+ model checker)",
+    ok: javaOk,
+    detail: java?.line ?? "not found",
+    remedy: javaOk ? undefined : java ? "TLC needs Java 11 or newer. Install a newer JDK (for example Temurin) and put it first on PATH." : "Install a JDK 11 or newer (for example Temurin) to run TLC.",
+  });
   const jar = findTlaJar(home);
   add({
     id: "tla2tools",
