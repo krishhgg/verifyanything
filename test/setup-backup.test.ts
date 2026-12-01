@@ -95,7 +95,9 @@ describe("setup backups", () => {
     const ctx = makeContext({ home: h, launcher: "local" });
     crash.dir = true;
     applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: true }));
-    expect(fs.readdirSync(join(h, ".cursor", "skills"))).toEqual(["verify-anything.va.tmp"]);
+    // The unfinished copy sits next to the skills folder, where agents do not load it.
+    expect(fs.readdirSync(join(h, ".cursor", "skills"))).toEqual([]);
+    expect(fs.readdirSync(join(h, ".cursor")).filter((n) => n.startsWith("skills."))).toEqual([expect.stringMatching(/^skills\.verify-anything\.va\.tmp-\d+-[0-9a-f]{8}$/)]);
     expect(applyActions(ctx, planUninstall(ctx, ["cursor"])).every((r) => r.ok)).toBe(true);
     expect(fs.readdirSync(join(h, ".cursor"))).toEqual([]);
   });

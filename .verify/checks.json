@@ -1384,6 +1384,22 @@
         "break": "drift ignores the content hash after a squash merge, as main did",
         "expect": "to match object \\{ status: 'in-sync'|expected 'unknown' to be 'in-sync'|to contain 'unknown:'"
       }
+    },
+    {
+      "id": "setup-skill-crash",
+      "lane": "unit",
+      "command": "npx vitest run test/setup-skill-crash.test.ts",
+      "covers": [
+        "src/setup/clients.ts",
+        "test/setup-skill-crash.test.ts"
+      ],
+      "proves": "a run killed while it deletes or replaces the skill folder leaves setup's whole folder or none, runs at the same time never leave a partial copy, and a link in the folder does not stop setup, uninstall, or doctor",
+      "failFirst": {
+        "commit": "65f279581fc5c6ffaf82c30cba828c5fdc715c15",
+        "at": "2026-12-01T21:26:53.804Z",
+        "break": "setup is main's, which deletes the skill folder in place and builds every copy in one shared staging folder",
+        "expect": "has files but no marker"
+      }
     }
   ]
 }
