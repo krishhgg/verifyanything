@@ -547,3 +547,34 @@ test("the score command scores a finished run and writes its score", { timeout: 
     rmSync(base, { recursive: true, force: true });
   }
 });
+
+/** A scored run as `run` and `score` leave it, catching the first `catches` of the fixture's regressions. */
+function fakeRun(out, { fixture = "jobrunner", agent, arm, n = 1, catches }) {
+  const ids = JSON.parse(readFileSync(new URL("./hidden/regressions.json", import.meta.url), "utf8")).fixtures[fixture].map((r) => r.id);
+  const id = `${fixture}.${agent}.${arm}.${n}`;
+  const dir = join(out, "runs", id);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "result.json"), JSON.stringify({ id, fixture, agent, arm, n, repo: join(out, "gone"), wallMs: 60_000, turns: 10, checks: 1, checksProven: 1, filesAdded: 3, verifyExists: true, productChanged: [] }));
+  const regressions = ids.map((x, i) => ({ id: x, applied: true, outcome: i < catches ? "fail" : "pass", stillPatched: true, restored: true }));
+  const tally = { clean: "ok", caught: catches, scored: ids.length, notApplied: 0, caughtIds: ids.slice(0, catches) };
+  writeFileSync(join(dir, "score.json"), JSON.stringify({ tally, regressions, cleanMs: [1000, 1000, 1000], cleanOutcomes: ["pass", "pass", "pass"], after: { outcome: "pass" } }));
+}
+
+test("the report compares a batch with a baseline batch's arms, with intervals", async () => {
+  const base = mkdtempSync(join(tmpdir(), "va-reg-report-"));
+  try {
+    const now = join(base, "v2");
+    const before = join(base, "v1");
+    fakeRun(now, { agent: "claude", arm: "with", catches: 12 });
+    fakeRun(before, { agent: "claude", arm: "with", catches: 6 });
+    fakeRun(before, { agent: "claude", arm: "without", catches: 3 });
+    const r = await harness(["report", now, "--baseline", before, "--baseline-label", "v1"]);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /\| claude\/with v1 \| 1 \| 6\/12 \(50%\)/);
+    assert.match(r.out, /\| claude\/without v1 \| 1 \| 3\/12 \(25%\)/);
+    assert.match(r.out, /\| claude \| with minus with v1 \| \+50 points/);
+    assert.match(r.out, /\| claude \| with minus without v1 \| \+75 points/);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
