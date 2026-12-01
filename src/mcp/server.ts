@@ -1,7 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { resolve } from "node:path";
 import { surveyRepo } from "../core/survey.js";
 import { planVerification, writePlan } from "../core/plan.js";
 import { affectedChecks, loadRegistry, MAX_TIMEOUT_SECONDS, runAndRecord, syncCheck, upsertCheck, verificationDrift, removeCheck } from "../core/checks.js";
@@ -11,7 +10,7 @@ import { recordArtifact, recordNote, startRun } from "../core/evidence.js";
 import { buildReport, closeLine } from "../core/report.js";
 import { planPublish, publishEvidence } from "../core/publish.js";
 import { runDoctor } from "../core/doctor.js";
-import { gitTopLevel } from "../core/git.js";
+import { gitTopLevel, repoRoot } from "../core/git.js";
 import { withCancel } from "../core/exec.js";
 import { packageVersion } from "../setup/clients.js";
 import { LANES, type Lane, type Survey } from "../core/types.js";
@@ -25,9 +24,23 @@ Typical flows:
 
 Rules: a check counts only after it has been seen failing; say what was not verified; coverage is a hint, never a gate. The verify-anything skill holds the full method.`;
 
-function repoOf(repo?: string): string {
-  const base = resolve(repo ?? process.cwd());
-  return gitTopLevel(base) ?? base;
+const PASS_REPO = "Pass the repository's absolute path as repo.";
+
+/**
+ * The repo a tool acts on. A path that is not a folder is an error, never an empty repo. Without a repo
+ * argument the server's own folder is used only when it is inside a git repository: agents often start
+ * the server in a home folder, and a tool would then write .verify/ there.
+ */
+function repoOf(repo?: string, opts: { anyFolder?: boolean } = {}): string {
+  try {
+    if (repo !== undefined || opts.anyFolder) return repoRoot(repo ?? process.cwd());
+  } catch (e) {
+    throw new Error(`${(e as Error).message} ${PASS_REPO}`);
+  }
+  const cwd = process.cwd();
+  const top = gitTopLevel(cwd);
+  if (!top) throw new Error(`The server runs in ${cwd}, which is not in a git repository. ${PASS_REPO}`);
+  return top;
 }
 
 function json(value: unknown): { content: { type: "text"; text: string }[] } {
@@ -518,7 +531,7 @@ export function createServer(): McpServer {
     },
     async ({ repo }) => {
       try {
-        return json(runDoctor(repoOf(repo)));
+        return json(runDoctor(repoOf(repo, { anyFolder: true })));
       } catch (e) {
         return fail(e);
       }

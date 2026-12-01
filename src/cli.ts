@@ -11,7 +11,7 @@ import { currentRunId, recordArtifact, recordNote, startRun } from "./core/evide
 import { buildReport, closeLine } from "./core/report.js";
 import { planPublish, publishEvidence } from "./core/publish.js";
 import { runDoctor } from "./core/doctor.js";
-import { gitTopLevel } from "./core/git.js";
+import { repoRoot } from "./core/git.js";
 import { splitGlobList } from "./core/glob.js";
 import { LANES, type Lane } from "./core/types.js";
 import {
@@ -138,8 +138,11 @@ function shellJoin(args: string[]): string {
 }
 
 function repoFrom(values: { repo?: string }, positional?: string): string {
-  const base = resolve(values.repo ?? positional ?? process.cwd());
-  return gitTopLevel(base) ?? base;
+  try {
+    return repoRoot(values.repo ?? positional ?? process.cwd());
+  } catch (e) {
+    die(`${(e as Error).message} Pass --repo <path to the repo>, or run va from inside it.`);
+  }
 }
 
 /**
