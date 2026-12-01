@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join, posix, resolve, sep } from "node:path";
 import { addEntryToCurrentRun, ensureVerifyDir, VERIFY_DIR, currentRun, newEntryId, saveOutputs, withStateLock, writeFileAtomic, type CheckEntry } from "./evidence.js";
 import { runCommand } from "./exec.js";
-import { changedFilesBetween, changedFilesSince, commitSubjects, dirtyFiles, hasRemote, headCommit, isGitRepo, resolveRef } from "./git.js";
+import { changedFilesBetween, changedFilesSince, commitSubjects, dirtyFiles, hasRemote, headCommit, isAncestor, isGitRepo, resolveRef } from "./git.js";
 import { forwardSlashes, matchesAny } from "./glob.js";
 import { assertNoBreakOnDisk } from "./canFail.js";
 import { LANES, type Lane } from "./types.js";
@@ -322,7 +322,14 @@ export function verificationDrift(repoInput: string): DriftReport {
     const base = { id: check.id, lane: check.lane, syncCommit: check.syncCommit, failFirst } as const;
     if (!git) return { ...base, status: "unknown", reason: "not a git repository", changedFiles: [], commits: [] };
     if (!check.syncCommit) return { ...base, status: "unknown", reason: "no sync commit recorded; confirm the check describes the code, then set one with `va checks sync`", changedFiles: [], commits: [] };
-    if (!resolveRef(repo, check.syncCommit)) return { ...base, status: "unknown", reason: `sync commit ${check.syncCommit.slice(0, 12)} is not in this clone`, changedFiles: [], commits: [] };
+    // A squash merge or rebase copies a PR branch's commits, so a sync commit recorded on the branch is
+    // left out of HEAD's history, and dropped from the clone once the branch is deleted. Diffing against it
+    // would compare unrelated trees, so drift is unknown until the check is rerun and synced again.
+    const resync = `Rerun the check, then record a new sync commit with \`va checks sync ${check.id}\`.`;
+    const left = "A squash merge or rebase leaves behind the commit the check was synced on";
+    const short = check.syncCommit.slice(0, 12);
+    if (!resolveRef(repo, check.syncCommit)) return { ...base, status: "unknown", reason: `sync commit ${short} is not in this clone. ${left}, and a shallow clone may not have it. ${resync}`, changedFiles: [], commits: [] };
+    if (!isAncestor(repo, check.syncCommit, "HEAD")) return { ...base, status: "unknown", reason: `sync commit ${short} is not in the history of HEAD. ${left}. ${resync}`, changedFiles: [], commits: [] };
     if (check.covers.length === 0) return { ...base, status: "unknown", reason: "the check lists no covered files, so drift cannot be computed", changedFiles: [], commits: [] };
     const between = changedFilesBetween(repo, check.syncCommit, "HEAD");
     if (!between) return { ...base, status: "unknown", reason: `git could not diff ${check.syncCommit.slice(0, 12)} against HEAD`, changedFiles: [], commits: [] };
