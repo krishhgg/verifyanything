@@ -1439,6 +1439,25 @@
         "break": "differing lines are kept whole",
         "expect": "cuts the differing lines"
       }
+    },
+    {
+      "id": "regression-scoring",
+      "lane": "unit",
+      "command": "node --test bench/regression/lib.test.mjs",
+      "covers": [
+        "bench/regression/lib.mjs",
+        "bench/regression/harness.mjs",
+        "bench/regression/lib.test.mjs",
+        "bench/regression/fixtures/jobrunner/**",
+        "bench/regression/hidden/patches/jobrunner/**",
+        "bench/regression/hidden/regressions.json"
+      ],
+      "proves": "the regression benchmark's scorer: clean-run verdicts, catches that count only on green repos, timeouts, leftover servers killed, patches applied and restored byte for byte, and in-place scoring of a real fixture",
+      "failFirst": {
+        "commit": "4d05f76ad705d6493ec77f4e6c6826a05baa6b70",
+        "at": "2026-12-01T13:16:07.613Z",
+        "break": "a repo whose clean runs failed still gets credit for catching regressions"
+      }
     }
   ]
 }

@@ -1,0 +1,13 @@
+diff --git a/src/queue.js b/src/queue.js
+index 0072c53..21d3462 100644
+--- a/src/queue.js
++++ b/src/queue.js
+@@ -63,7 +63,7 @@ export function createQueue(options = {}) {
+ 
+     fail(jobId, token, error) {
+       const job = jobs.get(jobId);
+-      if (!job || job.status !== "running" || job.lease.token !== token) return false;
++      if (!job || job.status !== "running") return false;
+       job.lease = null;
+       job.error = String(error);
+       if (job.attempts < maxAttempts) {

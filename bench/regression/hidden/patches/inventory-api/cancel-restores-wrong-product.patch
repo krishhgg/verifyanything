@@ -1,0 +1,13 @@
+diff --git a/src/inventory.js b/src/inventory.js
+index 37dfa23..7f3bc0b 100644
+--- a/src/inventory.js
++++ b/src/inventory.js
+@@ -40,7 +40,7 @@ export function createInventory() {
+       const order = orders.get(id);
+       if (!order) return { error: "not-found" };
+       if (order.status === "cancelled") return { error: "already-cancelled" };
+-      const product = products.find((p) => p.id === order.productId);
++      const product = products.find((p) => p.id === order.id);
+       product.stock += order.qty;
+       order.status = "cancelled";
+       return { order: { ...order } };

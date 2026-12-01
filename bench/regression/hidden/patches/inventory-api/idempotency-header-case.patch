@@ -1,0 +1,13 @@
+diff --git a/src/app.js b/src/app.js
+index dd51ef9..ce023f2 100644
+--- a/src/app.js
++++ b/src/app.js
+@@ -56,7 +56,7 @@ export function createApp(inventory = createInventory()) {
+     if (path === "/orders" && req.method === "POST") {
+       const body = await readJson(req);
+       if (!body || !isInt(body.productId) || !isInt(body.qty) || body.qty < 1) return send(res, 400, { error: "productId and a qty of at least 1 are required" });
+-      const key = req.headers["idempotency-key"];
++      const key = req.headers["Idempotency-Key"];
+       if (!key) {
+         const result = await placeOrder(body);
+         return send(res, result.status, result.body);

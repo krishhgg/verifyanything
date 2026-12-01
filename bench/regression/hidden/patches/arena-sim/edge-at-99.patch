@@ -1,0 +1,13 @@
+diff --git a/src/sim.js b/src/sim.js
+index c3c5598..555db92 100644
+--- a/src/sim.js
++++ b/src/sim.js
+@@ -22,7 +22,7 @@ function spawn(world) {
+   }
+ }
+ 
+-const clamp = (v) => Math.max(0, Math.min(ARENA, v));
++const clamp = (v) => Math.max(0, Math.min(ARENA - 1, v));
+ const distance = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+ 
+ function nearestEnemy(world, fighter) {

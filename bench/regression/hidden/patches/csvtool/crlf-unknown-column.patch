@@ -1,0 +1,14 @@
+diff --git a/src/csv.js b/src/csv.js
+index 2c30b6a..229f196 100644
+--- a/src/csv.js
++++ b/src/csv.js
+@@ -32,9 +32,6 @@ export function parseCsv(text) {
+       row.push(field);
+       field = "";
+       i += 1;
+-    } else if (c === "\r" && text[i + 1] === "\n") {
+-      endRow();
+-      i += 2;
+     } else if (c === "\n") {
+       endRow();
+       i += 1;

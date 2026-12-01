@@ -1,0 +1,14 @@
+diff --git a/tinyledger/money.py b/tinyledger/money.py
+index 9345a16..445b943 100644
+--- a/tinyledger/money.py
++++ b/tinyledger/money.py
+@@ -42,8 +42,7 @@ def format_money(minor: int, currency: str) -> str:
+     sign = "-" if minor < 0 else ""
+     if places == 0:
+         return f"{sign}{abs(minor)} {currency}"
+-    major, rest = divmod(abs(minor), 10**places)
+-    return f"{sign}{major}.{rest:0{places}d} {currency}"
++    return f"{sign}{abs(minor) / 10**places:.{places}f} {currency}"
+ 
+ 
+ def split(amount: int, parts: int) -> list[int]:

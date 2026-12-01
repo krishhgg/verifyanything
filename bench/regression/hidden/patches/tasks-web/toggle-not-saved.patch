@@ -1,0 +1,13 @@
+diff --git a/public/app.js b/public/app.js
+index bfc2f03..a1253f6 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -43,7 +43,7 @@ async function toggle(id) {
+   const task = tasks.find((t) => t.id === id);
+   task.done = !task.done;
+   render();
+-  await api(`/api/tasks/${id}`, { method: "PATCH", body: { done: task.done } });
++  await api(`/api/tasks/${id}`, { method: "PATCH", body: { completed: task.done } });
+ }
+ 
+ document.querySelector("#new-task").addEventListener("submit", async (e) => {

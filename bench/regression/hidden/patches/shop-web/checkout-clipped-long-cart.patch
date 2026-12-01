@@ -1,0 +1,13 @@
+diff --git a/public/style.css b/public/style.css
+index 6d8c701..5d5b285 100644
+--- a/public/style.css
++++ b/public/style.css
+@@ -6,7 +6,7 @@ header h1 { margin: 0; font-size: 1.4rem; }
+ .products, .lines { list-style: none; margin: 0; padding: 0; }
+ .products li { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 0; border-bottom: 1px solid #eee; }
+ .products .price { color: #555; margin: 0 1rem 0 auto; }
+-.cart { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; align-self: start; }
++.cart { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; align-self: start; max-height: 16rem; overflow: hidden; }
+ .cart h2 { margin-top: 0; }
+ .lines li { display: flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0; }
+ .lines .name { flex: 1; }

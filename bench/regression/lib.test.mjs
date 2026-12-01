@@ -1,0 +1,289 @@
+// Tests for the regression benchmark's scorer. Run with `node --test bench/regression/lib.test.mjs`.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+  applyPatch,
+  caught,
+  classifyClean,
+  copyFixture,
+  git,
+  gitInit,
+  patchFiles,
+  processesUnder,
+  restoreFiles,
+  runCounted,
+  runVerify,
+  sameAsSnapshot,
+  snapshotFiles,
+  summarize,
+  sweep,
+  tallyRepo,
+  walk,
+} from "./lib.mjs";
+import { productChanges, scoreInPlace } from "./harness.mjs";
+
+function tempRepo(files) {
+  const dir = mkdtempSync(join(tmpdir(), "va-reg-test-"));
+  for (const [name, text] of Object.entries(files)) writeFileSync(join(dir, name), text, { mode: name.endsWith(".sh") ? 0o755 : 0o644 });
+  return dir;
+}
+
+const alive = (pid) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+test("a repo counts as ok only when every clean run passes", () => {
+  assert.equal(classifyClean(["pass", "pass", "pass"]), "ok");
+  assert.equal(classifyClean(["pass", "fail", "pass"]), "flaky");
+  assert.equal(classifyClean(["pass", "pass", "timeout"]), "flaky");
+  assert.equal(classifyClean(["fail", "fail", "fail"]), "always-fails");
+  assert.equal(classifyClean(["missing", "missing", "missing"]), "missing");
+  assert.equal(classifyClean(["not-executable", "not-executable", "not-executable"]), "not-executable");
+  assert.equal(classifyClean([]), "not-run");
+});
+
+test("a failure or a timeout catches a regression; a pass does not", () => {
+  assert.equal(caught("fail"), true);
+  assert.equal(caught("timeout"), true);
+  assert.equal(caught("pass"), false);
+  assert.equal(caught("missing"), false);
+});
+
+test("a false-alarm repo catches nothing, and patches that did not apply leave the denominator", () => {
+  const regs = [
+    { id: "a", applied: "apply", outcome: "fail" },
+    { id: "b", applied: "3way", outcome: "pass" },
+    { id: "c", applied: null },
+    { id: "d", applied: "apply", outcome: "timeout" },
+  ];
+  assert.deepEqual(tallyRepo(["pass", "pass", "pass"], regs), { clean: "ok", falseAlarm: false, scored: 3, notApplied: 1, caught: 2, rawCaught: 2, caughtIds: ["a", "d"] });
+  const flaky = tallyRepo(["pass", "fail", "pass"], regs);
+  assert.equal(flaky.falseAlarm, true);
+  assert.equal(flaky.caught, 0);
+  assert.equal(flaky.rawCaught, 2);
+  assert.deepEqual(flaky.caughtIds, []);
+});
+
+test("summarize splits catches by kind and counts false alarms per group", () => {
+  const meta = { fx: { a: { kind: "code", shows: "unit" }, b: { kind: "runtime", shows: "browser" } } };
+  const repo = (arm, clean, outcomes) => ({
+    agent: "claude",
+    arm,
+    fixture: "fx",
+    tally: { clean },
+    regressions: [
+      { id: "a", applied: "apply", outcome: outcomes[0] },
+      { id: "b", applied: "apply", outcome: outcomes[1] },
+    ],
+    wallMs: 1000,
+    costUsd: 1.5,
+  });
+  const rows = summarize([repo("with", "ok", ["fail", "fail"]), repo("with", "flaky", ["fail", "fail"]), repo("without", "ok", ["fail", "pass"])], meta);
+  const w = rows.find((r) => r.group === "claude/with");
+  assert.equal(w.caught, 2);
+  assert.equal(w.scored, 4);
+  assert.equal(w.falseAlarms, 1);
+  assert.deepEqual(w.byKind, { code: { caught: 1, scored: 2 }, runtime: { caught: 1, scored: 2 } });
+  assert.equal(w.costUsd, 3);
+  const wo = rows.find((r) => r.group === "claude/without");
+  assert.deepEqual(wo.byShows.browser, { caught: 0, scored: 1 });
+});
+
+test("runVerify reports pass, fail, missing, and not executable", async () => {
+  const pass = tempRepo({ "verify.sh": "#!/bin/sh\necho fine\n" });
+  const fail = tempRepo({ "verify.sh": "#!/bin/sh\necho broken >&2\nexit 3\n" });
+  const missing = tempRepo({});
+  const noexec = tempRepo({ "verify.txt": "" });
+  writeFileSync(join(noexec, "verify.sh"), "#!/bin/sh\nexit 0\n", { mode: 0o644 });
+  chmodSync(join(noexec, "verify.sh"), 0o644);
+  try {
+    const p = await runVerify(pass);
+    assert.equal(p.outcome, "pass");
+    assert.match(p.tail, /fine/);
+    const f = await runVerify(fail);
+    assert.equal(f.outcome, "fail");
+    assert.equal(f.code, 3);
+    assert.match(f.tail, /broken/);
+    assert.equal((await runVerify(missing)).outcome, "missing");
+    assert.equal((await runVerify(noexec)).outcome, "not-executable");
+  } finally {
+    for (const d of [pass, fail, missing, noexec]) rmSync(d, { recursive: true, force: true });
+  }
+});
+
+test("a failure while the host network changed is run again, up to 3 times; a pass never is", async () => {
+  let n = 0;
+  const changing = () => `eth0,veth${n++}`;
+  const steady = () => "eth0";
+  const fail = tempRepo({ "verify.sh": "#!/bin/sh\necho run >> runs.txt\nexit 1\n" });
+  const pass = tempRepo({ "verify.sh": "#!/bin/sh\necho run >> runs.txt\n" });
+  try {
+    const f = await runCounted(fail, { interfaces: changing });
+    assert.equal(f.outcome, "fail");
+    assert.deepEqual(f.tries, ["fail*", "fail*", "fail*"]);
+    assert.equal(readFileSync(join(fail, "runs.txt"), "utf8").trim().split("\n").length, 3);
+    const quiet = await runCounted(fail, { interfaces: steady });
+    assert.deepEqual(quiet.tries, ["fail"]);
+    const p = await runCounted(pass, { interfaces: changing });
+    assert.deepEqual(p.tries, ["pass*"]);
+    assert.equal(readFileSync(join(pass, "runs.txt"), "utf8").trim().split("\n").length, 1);
+  } finally {
+    for (const d of [fail, pass]) rmSync(d, { recursive: true, force: true });
+  }
+});
+
+test("a flaky failure during a network change counts as the pass that follows", async () => {
+  let n = 0;
+  const changing = () => `eth0,veth${n++}`;
+  const repo = tempRepo({ "verify.sh": '#!/bin/sh\nif [ -f first ]; then exit 0; fi\ntouch first\nexit 1\n' });
+  try {
+    const r = await runCounted(repo, { interfaces: changing });
+    assert.equal(r.outcome, "pass");
+    assert.deepEqual(r.tries, ["fail*", "pass*"]);
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+  }
+});
+
+test("a hung verify.sh times out, counts as caught, and leaves nothing running", async () => {
+  const repo = tempRepo({ "verify.sh": "#!/bin/sh\nsleep 300 &\necho $! > child.pid\nsleep 300\n" });
+  try {
+    const r = await runVerify(repo, { timeoutMs: 500 });
+    assert.equal(r.outcome, "timeout");
+    assert.equal(caught(r.outcome), true);
+    const child = Number(readFileSync(join(repo, "child.pid"), "utf8"));
+    await new Promise((res) => setTimeout(res, 200));
+    assert.equal(alive(child), false, "the background sleep survived");
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+  }
+});
+
+test("a server that verify.sh leaves behind in its own session is killed after the run", async () => {
+  // setsid puts the server outside verify.sh's process group, the way a daemonizing dev server escapes.
+  const repo = tempRepo({ "verify.sh": "#!/bin/sh\nsetsid sleep 300 > /dev/null 2>&1 &\necho $! > server.pid\nexit 0\n" });
+  try {
+    const r = await runVerify(repo);
+    assert.equal(r.outcome, "pass");
+    await new Promise((res) => setTimeout(res, 300));
+    const pid = Number(readFileSync(join(repo, "server.pid"), "utf8"));
+    assert.equal(alive(pid), false, "the server outside the process group survived");
+    assert.equal(processesUnder(repo).length, 0);
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+  }
+});
+
+test("sweep finds processes by working directory", async () => {
+  const repo = tempRepo({});
+  const child = spawn("sleep", ["300"], { cwd: repo, detached: true, stdio: "ignore" });
+  try {
+    await new Promise((res) => setTimeout(res, 100));
+    assert.ok(processesUnder(repo).includes(child.pid));
+    await sweep(child.pid, repo);
+    await new Promise((res) => setTimeout(res, 100));
+    assert.equal(alive(child.pid), false);
+  } finally {
+    try {
+      process.kill(child.pid, "SIGKILL");
+    } catch {}
+    rmSync(repo, { recursive: true, force: true });
+  }
+});
+
+const APP = "const a = 1;\nconst b = 2;\nconst c = 3;\nconst total = a + 1;\nexport { total };\n";
+
+/** A committed repo holding app.js, and a regression patch made the way the real ones are: with git diff. */
+function repoWithPatch() {
+  const repo = tempRepo({ "app.js": APP });
+  gitInit(repo);
+  writeFileSync(join(repo, "app.js"), APP.replace("a + 1", "a + 2"));
+  const text = git(repo, "diff", "--no-color") + "\n";
+  writeFileSync(join(repo, "app.js"), APP);
+  const patch = join(mkdtempSync(join(tmpdir(), "va-reg-patch-")), "regression.patch");
+  writeFileSync(patch, text);
+  return { repo, patch, text, cleanup: () => [repo, join(patch, "..")].forEach((d) => rmSync(d, { recursive: true, force: true })) };
+}
+
+test("a regression applies, and restoring puts every byte back", () => {
+  const { repo, patch, text, cleanup } = repoWithPatch();
+  try {
+    assert.deepEqual(patchFiles(text), ["app.js"]);
+    const snap = snapshotFiles(repo, ["app.js"]);
+    assert.deepEqual(applyPatch(repo, patch), { applied: "apply" });
+    assert.match(readFileSync(join(repo, "app.js"), "utf8"), /a \+ 2/);
+    assert.equal(sameAsSnapshot(repo, snap), false);
+    restoreFiles(repo, snap);
+    assert.equal(sameAsSnapshot(repo, snap), true);
+    assert.equal(git(repo, "status", "--porcelain"), "");
+  } finally {
+    cleanup();
+  }
+});
+
+test("a regression still applies after the agent edited lines next to it, and the index is left alone", () => {
+  const { repo, patch, cleanup } = repoWithPatch();
+  try {
+    // The agent reworded the line above the regression, so the patch context no longer matches.
+    writeFileSync(join(repo, "app.js"), APP.replace("const a = 1;", "const a = 1; // the base"));
+    const snap = snapshotFiles(repo, ["app.js"]);
+    const r = applyPatch(repo, patch);
+    assert.equal(r.applied, "3way");
+    assert.match(readFileSync(join(repo, "app.js"), "utf8"), /a \+ 2/);
+    assert.equal(git(repo, "diff", "--cached", "--name-only"), "");
+    restoreFiles(repo, snap);
+    assert.equal(sameAsSnapshot(repo, snap), true);
+  } finally {
+    cleanup();
+  }
+});
+
+test("a regression whose code the agent rewrote is reported as not applied", () => {
+  const { repo, patch, cleanup } = repoWithPatch();
+  try {
+    writeFileSync(join(repo, "app.js"), "export const total = 2;\n");
+    const r = applyPatch(repo, patch);
+    assert.equal(r.applied, null);
+    assert.equal(git(repo, "diff", "--cached", "--name-only"), "");
+  } finally {
+    cleanup();
+  }
+});
+
+test("product changes list edited, deleted, and new files", () => {
+  assert.deepEqual(productChanges({ "src/a.js": "1", "src/b.js": "2" }, { "src/a.js": "1", "src/c.js": "3" }), ["src/b.js", "src/c.js"]);
+  assert.deepEqual(productChanges({ "src/a.js": "1" }, { "src/a.js": "9" }), ["src/a.js"]);
+});
+
+test("scoring a real fixture in place runs every regression and leaves the product code as it was", async () => {
+  const base = mkdtempSync(join(tmpdir(), "va-reg-score-"));
+  const repo = join(base, "jobrunner");
+  try {
+    copyFixture(new URL("./fixtures/jobrunner", import.meta.url).pathname, repo);
+    gitInit(repo);
+    writeFileSync(join(repo, "verify.sh"), "#!/bin/sh\nexec node --test\n", { mode: 0o755 });
+    const before = walk(repo).map((p) => [p, readFileSync(join(repo, p), "utf8")]);
+    const s = await scoreInPlace(repo, "jobrunner", { runs: 2 });
+    assert.deepEqual(s.cleanOutcomes, ["pass", "pass"]);
+    assert.equal(s.after.outcome, "pass");
+    assert.equal(s.tally.scored, 12);
+    assert.ok(s.regressions.every((r) => r.restored));
+    // The fixture's own three tests see the doubled backoff and nothing else.
+    assert.deepEqual(s.tally.caughtIds, ["backoff-doubled"]);
+    assert.deepEqual(
+      walk(repo).map((p) => [p, readFileSync(join(repo, p), "utf8")]),
+      before,
+    );
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});

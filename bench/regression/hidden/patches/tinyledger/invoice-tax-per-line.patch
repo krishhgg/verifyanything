@@ -1,0 +1,11 @@
+diff --git a/tinyledger/money.py b/tinyledger/money.py
+index 9345a16..0f35d20 100644
+--- a/tinyledger/money.py
++++ b/tinyledger/money.py
+@@ -80,5 +80,5 @@ def invoice_total(lines: list[tuple[int, int]], discount_percent: int, rate_bp:
+     """
+     subtotal = sum(price * qty for price, qty in lines)
+     discounted = apply_discount(subtotal, discount_percent)
+-    tax = _half_up(Decimal(discounted) * rate_bp / 10000)
++    tax = sum(_half_up(Decimal(apply_discount(price * qty, discount_percent)) * rate_bp / 10000) for price, qty in lines)
+     return {"subtotal": subtotal, "discount": subtotal - discounted, "tax": tax, "total": discounted + tax}

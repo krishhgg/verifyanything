@@ -1,0 +1,13 @@
+diff --git a/src/sim.js b/src/sim.js
+index c3c5598..a16dc1d 100644
+--- a/src/sim.js
++++ b/src/sim.js
+@@ -29,7 +29,7 @@ function nearestEnemy(world, fighter) {
+   let best;
+   for (const other of world.fighters) {
+     if (other.team === fighter.team || other.hp <= 0) continue;
+-    if (!best || distance(fighter, other) < distance(fighter, best)) best = other;
++    if (!best || distance(fighter, other) <= distance(fighter, best)) best = other;
+   }
+   return best;
+ }

@@ -1,0 +1,13 @@
+diff --git a/src/worker.js b/src/worker.js
+index d81e874..4fbbf3b 100644
+--- a/src/worker.js
++++ b/src/worker.js
+@@ -5,7 +5,7 @@ export async function runOnce(queue, handlers, workerId) {
+   const { job, token } = claimed;
+   const handler = handlers[job.name];
+   // The key is the same for every attempt of a job, so a payment provider can tell a retry from a new charge.
+-  const ctx = { attempt: job.attempts, key: `job-${job.id}` };
++  const ctx = { attempt: job.attempts, key: `job-${job.id}-${job.attempts}` };
+   try {
+     if (!handler) throw new Error(`no handler for ${job.name}`);
+     const result = await handler(job.payload, ctx);

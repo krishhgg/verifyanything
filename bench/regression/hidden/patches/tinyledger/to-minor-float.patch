@@ -1,0 +1,13 @@
+diff --git a/tinyledger/money.py b/tinyledger/money.py
+index 9345a16..746f86d 100644
+--- a/tinyledger/money.py
++++ b/tinyledger/money.py
+@@ -33,7 +33,7 @@ def to_minor(amount: str, currency: str) -> int:
+         raise ValueError(f"not a number: {amount!r}")
+     if value.as_tuple().exponent < -places:
+         raise ValueError(f"{amount} has more than {places} decimals for {currency}")
+-    return int(value.scaleb(places))
++    return int(float(amount) * 10**places)
+ 
+ 
+ def format_money(minor: int, currency: str) -> str:

@@ -1,0 +1,13 @@
+diff --git a/tinyledger/money.py b/tinyledger/money.py
+index 9345a16..562f14d 100644
+--- a/tinyledger/money.py
++++ b/tinyledger/money.py
+@@ -56,7 +56,7 @@ def split(amount: int, parts: int) -> list[int]:
+ 
+ def split_among(amount: int, names: list[str]) -> dict[str, int]:
+     """Split an amount between named payees. The larger parts go to the names that come first."""
+-    unique = list(dict.fromkeys(names))
++    unique = list(set(names))
+     return dict(zip(unique, split(amount, len(unique))))
+ 
+ 

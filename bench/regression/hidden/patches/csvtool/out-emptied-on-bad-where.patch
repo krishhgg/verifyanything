@@ -1,0 +1,16 @@
+diff --git a/src/cli.js b/src/cli.js
+index 6fd3220..0cfd809 100644
+--- a/src/cli.js
++++ b/src/cli.js
+@@ -56,9 +56,10 @@ export function run(args) {
+   } catch (err) {
+     return { code: 1, stdout: "", stderr: `csvtool: cannot read ${file}: ${err.code ?? err.message}\n` };
+   }
++  const out = flag(args, "--out");
++  if (out) writeFileSync(out, "");
+   const [header = [], ...rows] = parseCsv(text);
+   const result = compute(command, args, header, rows);
+-  const out = flag(args, "--out");
+   if (out && result.code === 0) {
+     writeAtomic(out, result.stdout);
+     return { code: 0, stdout: "", stderr: "" };

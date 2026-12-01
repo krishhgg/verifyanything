@@ -1,0 +1,13 @@
+diff --git a/src/where.js b/src/where.js
+index 1e8b39f..462839b 100644
+--- a/src/where.js
++++ b/src/where.js
+@@ -18,7 +18,7 @@ const asNumber = (s) => (s !== "" && !Number.isNaN(Number(s)) ? Number(s) : unde
+ function compare(cell, op, raw) {
+   const x = asNumber(cell);
+   const y = asNumber(raw);
+-  const [a, b] = x !== undefined && y !== undefined ? [x, y] : [cell, raw];
++  const [a, b] = [cell, raw];
+   switch (op) {
+     case "=": return a === b;
+     case "!=": return a !== b;

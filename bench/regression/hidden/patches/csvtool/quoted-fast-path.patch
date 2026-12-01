@@ -1,0 +1,14 @@
+diff --git a/src/csv.js b/src/csv.js
+index 2c30b6a..2bbc6b3 100644
+--- a/src/csv.js
++++ b/src/csv.js
+@@ -1,6 +1,9 @@
+ /** Parses CSV text (RFC 4180) into an array of rows, each an array of strings. Blank lines are skipped. */
+ export function parseCsv(text) {
+   if (text.startsWith("\uFEFF")) text = text.slice(1);
++  // Fast path: most files have no quoted fields.
++  const firstLine = text.slice(0, text.indexOf("\n"));
++  if (!firstLine.includes('"')) return text.split(/\r?\n/).filter((l) => l !== "").map((l) => l.split(","));
+   const rows = [];
+   let row = [];
+   let field = "";

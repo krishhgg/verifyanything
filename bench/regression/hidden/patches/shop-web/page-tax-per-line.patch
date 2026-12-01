@@ -1,0 +1,15 @@
+diff --git a/public/app.js b/public/app.js
+index f4b7a90..ef658b2 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -43,7 +43,9 @@ function render() {
+     )
+     .join("");
+   $("#empty").hidden = lines.length > 0;
+-  const t = totals(lines);
++  const subtotal = lines.reduce((sum, l) => sum + l.priceCents * l.qty, 0);
++  const tax = lines.reduce((sum, l) => sum + totals([l]).tax, 0);
++  const t = { subtotal, tax, total: subtotal + tax };
+   $("#subtotal").textContent = formatCents(t.subtotal);
+   $("#tax").textContent = formatCents(t.tax);
+   $("#total").textContent = formatCents(t.total);

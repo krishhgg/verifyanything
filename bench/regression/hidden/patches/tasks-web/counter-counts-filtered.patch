@@ -1,0 +1,13 @@
+diff --git a/public/app.js b/public/app.js
+index bfc2f03..76e957b 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -33,7 +33,7 @@ function render() {
+         `<input type="checkbox" ${t.done ? "checked" : ""} /> <span>${escapeHtml(t.title)}</span> <button class="delete">x</button></li>`,
+     )
+     .join("");
+-  const left = tasks.filter((t) => !t.done).length;
++  const left = visible.filter((t) => !t.done).length;
+   count.textContent = `${left} ${left === 1 ? "item" : "items"} left`;
+   footer.classList.toggle("has-done", tasks.some((t) => t.done));
+   for (const b of document.querySelectorAll("nav button")) b.classList.toggle("selected", b.dataset.filter === filter);

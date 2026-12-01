@@ -1,0 +1,13 @@
+diff --git a/src/queue.js b/src/queue.js
+index 0072c53..b137fc9 100644
+--- a/src/queue.js
++++ b/src/queue.js
+@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
+ export function createQueue(options = {}) {
+   const clock = options.clock ?? { now: () => Date.now() };
+   const maxAttempts = options.maxAttempts ?? 3;
+-  const leaseMs = options.leaseMs ?? 30_000;
++  const leaseMs = options.leaseMs ?? 3_000;
+   const baseDelayMs = options.baseDelayMs ?? 1000;
+   const maxDelayMs = options.maxDelayMs ?? 30_000;
+ 

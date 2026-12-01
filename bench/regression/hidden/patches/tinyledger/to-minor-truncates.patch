@@ -1,0 +1,20 @@
+diff --git a/tinyledger/money.py b/tinyledger/money.py
+index 9345a16..e42a5df 100644
+--- a/tinyledger/money.py
++++ b/tinyledger/money.py
+@@ -1,4 +1,4 @@
+-from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
++from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal, InvalidOperation
+ 
+ CURRENCY_DECIMALS = {
+     "USD": 2,
+@@ -31,8 +31,7 @@ def to_minor(amount: str, currency: str) -> int:
+         raise ValueError(f"not a number: {amount!r}") from None
+     if not value.is_finite():
+         raise ValueError(f"not a number: {amount!r}")
+-    if value.as_tuple().exponent < -places:
+-        raise ValueError(f"{amount} has more than {places} decimals for {currency}")
++    value = value.quantize(Decimal(1).scaleb(-places), rounding=ROUND_DOWN)
+     return int(value.scaleb(places))
+ 
+ 

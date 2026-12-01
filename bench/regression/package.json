@@ -1,0 +1,9 @@
+{
+  "name": "verifyanything-bench-regression",
+  "private": true,
+  "description": "Browser driver for the hidden oracle checks of the regression benchmark. Install with npm ci --prefix bench/regression.",
+  "type": "module",
+  "devDependencies": {
+    "playwright-core": "1.65.1"
+  }
+}

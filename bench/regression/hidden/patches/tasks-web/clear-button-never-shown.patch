@@ -1,0 +1,13 @@
+diff --git a/public/app.js b/public/app.js
+index bfc2f03..3d420e6 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -35,7 +35,7 @@ function render() {
+     .join("");
+   const left = tasks.filter((t) => !t.done).length;
+   count.textContent = `${left} ${left === 1 ? "item" : "items"} left`;
+-  footer.classList.toggle("has-done", tasks.some((t) => t.done));
++  list.classList.toggle("has-done", tasks.some((t) => t.done));
+   for (const b of document.querySelectorAll("nav button")) b.classList.toggle("selected", b.dataset.filter === filter);
+ }
+ 

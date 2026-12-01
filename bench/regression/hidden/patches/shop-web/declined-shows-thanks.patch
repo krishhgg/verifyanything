@@ -1,0 +1,13 @@
+diff --git a/public/app.js b/public/app.js
+index f4b7a90..fa879e3 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -94,7 +94,7 @@ async function checkout() {
+     if (attempt < 3) await pause(200);
+   }
+   const body = res ? await res.json().catch(() => ({})) : {};
+-  if (res && (res.status === 200 || res.status === 201)) {
++  if (res && res.status < 500) {
+     setStatus(`Thank you! Order #${body.id} is paid: ${formatCents(body.total)}.`);
+     cart = { lines: [], key: null };
+     saveCart();

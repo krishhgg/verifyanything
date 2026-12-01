@@ -1,0 +1,13 @@
+diff --git a/src/sim.js b/src/sim.js
+index c3c5598..2dfa86e 100644
+--- a/src/sim.js
++++ b/src/sim.js
+@@ -55,7 +55,7 @@ export function step(world) {
+     target.hp -= damage;
+     const away = Math.sign(target.x - f.x) || 1;
+     target.x = clamp(target.x + away * f.knockback);
+-    f.cooldown = f.attackEvery;
++    f.cooldown = f.attackEvery - 1;
+   }
+ 
+   world.fighters = world.fighters.filter((f) => f.hp > 0);

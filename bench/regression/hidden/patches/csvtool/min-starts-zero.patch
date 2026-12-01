@@ -1,0 +1,13 @@
+diff --git a/src/stats.js b/src/stats.js
+index 995f23d..d651cb0 100644
+--- a/src/stats.js
++++ b/src/stats.js
+@@ -1,7 +1,7 @@
+ /** Count, sum, mean, min, and max of a list of numbers. */
+ export function stats(values) {
+   let sum = 0;
+-  let min = Infinity;
++  let min = 0;
+   let max = -Infinity;
+   for (const v of values) {
+     sum += v;

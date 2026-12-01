@@ -1,0 +1,14 @@
+diff --git a/src/app.js b/src/app.js
+index dd51ef9..709d56a 100644
+--- a/src/app.js
++++ b/src/app.js
+@@ -49,8 +49,7 @@ export function createApp(inventory = createInventory()) {
+     }
+ 
+     if ((m = /^\/products\/(\d+)$/.exec(path)) && req.method === "GET") {
+-      const product = inventory.getProduct(Number(m[1]));
+-      return product ? send(res, 200, product) : send(res, 404, { error: "no such product" });
++      return send(res, 200, inventory.getProduct(Number(m[1])));
+     }
+ 
+     if (path === "/orders" && req.method === "POST") {

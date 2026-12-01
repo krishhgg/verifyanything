@@ -1,0 +1,25 @@
+diff --git a/src/sim.js b/src/sim.js
+index c3c5598..27e58cf 100644
+--- a/src/sim.js
++++ b/src/sim.js
+@@ -10,15 +10,15 @@ export function createWorld(seed, fighters) {
+     rng: createRng(seed),
+     fighters: fighters.map((f) => ({ ...DEFAULTS, ...f })).sort((a, b) => a.id - b.id),
+   };
+-  spawn(world);
++  spawn(world, createRng(world.seed));
+   return world;
+ }
+ 
+-/** Fighters without a position start on a random cell in their team's half, drawn from the world's generator. */
+-function spawn(world) {
++/** Fighters without a position start on a random cell in their team's half, from a generator of their own. */
++function spawn(world, rng) {
+   for (const f of world.fighters) {
+-    if (f.x === undefined) f.x = f.team === "red" ? Math.floor(world.rng() * 50) : 51 + Math.floor(world.rng() * 50);
+-    if (f.y === undefined) f.y = 45 + Math.floor(world.rng() * 11);
++    if (f.x === undefined) f.x = f.team === "red" ? Math.floor(rng() * 50) : 51 + Math.floor(rng() * 50);
++    if (f.y === undefined) f.y = 45 + Math.floor(rng() * 11);
+   }
+ }
+ 

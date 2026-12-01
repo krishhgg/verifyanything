@@ -1,0 +1,16 @@
+diff --git a/src/api.js b/src/api.js
+index 8a7cc63..debb356 100644
+--- a/src/api.js
++++ b/src/api.js
+@@ -17,9 +17,8 @@ export async function handleApi(store, req, res) {
+ 
+   if (url.pathname === "/api/tasks" && req.method === "POST") {
+     const { title } = await readBody(req);
+-    const trimmed = typeof title === "string" ? title.trim() : "";
+-    if (trimmed.length === 0) return send(res, 400, { error: "title is required" });
+-    return send(res, 201, store.add(trimmed));
++    if (typeof title !== "string" || title.length === 0) return send(res, 400, { error: "title is required" });
++    return send(res, 201, store.add(title.trim()));
+   }
+ 
+   if (url.pathname === "/api/tasks" && req.method === "DELETE" && url.searchParams.get("done") === "true") {

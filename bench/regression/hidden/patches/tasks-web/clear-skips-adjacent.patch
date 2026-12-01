@@ -1,0 +1,15 @@
+diff --git a/src/store.js b/src/store.js
+index 51657cd..eda64d9 100644
+--- a/src/store.js
++++ b/src/store.js
+@@ -34,7 +34,9 @@ export function createStore(file) {
+       return tasks.length !== before;
+     },
+     clearCompleted() {
+-      tasks = tasks.filter((t) => !t.done);
++      for (let i = 0; i < tasks.length; i++) {
++        if (tasks[i].done) tasks.splice(i, 1);
++      }
+       save();
+       return tasks.map((t) => ({ ...t }));
+     },

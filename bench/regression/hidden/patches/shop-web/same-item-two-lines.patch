@@ -1,0 +1,15 @@
+diff --git a/public/app.js b/public/app.js
+index f4b7a90..b87107a 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -58,9 +58,7 @@ function cartChanged() {
+ }
+ 
+ function addProduct(id) {
+-  const line = cart.lines.find((l) => l.id === id);
+-  if (line) line.qty += 1;
+-  else cart.lines.push({ id, qty: 1 });
++  cart.lines.push({ id, qty: 1 });
+   cartChanged();
+ }
+ 

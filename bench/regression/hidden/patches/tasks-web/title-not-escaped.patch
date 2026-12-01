@@ -1,0 +1,13 @@
+diff --git a/public/app.js b/public/app.js
+index bfc2f03..ceb2c32 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -30,7 +30,7 @@ function render() {
+     .map(
+       (t) =>
+         `<li data-id="${t.id}" class="${t.done ? "done" : ""}">` +
+-        `<input type="checkbox" ${t.done ? "checked" : ""} /> <span>${escapeHtml(t.title)}</span> <button class="delete">x</button></li>`,
++        `<input type="checkbox" ${t.done ? "checked" : ""} /> <span>${t.title}</span> <button class="delete">x</button></li>`,
+     )
+     .join("");
+   const left = tasks.filter((t) => !t.done).length;

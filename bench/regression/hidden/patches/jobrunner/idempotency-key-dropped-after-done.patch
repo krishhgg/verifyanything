@@ -1,0 +1,12 @@
+diff --git a/src/queue.js b/src/queue.js
+index 0072c53..7e81bab 100644
+--- a/src/queue.js
++++ b/src/queue.js
+@@ -58,6 +58,7 @@ export function createQueue(options = {}) {
+       job.status = "done";
+       job.result = result;
+       job.lease = null;
++      for (const [k, id] of byKey) if (id === jobId) byKey.delete(k);
+       return true;
+     },
+ 

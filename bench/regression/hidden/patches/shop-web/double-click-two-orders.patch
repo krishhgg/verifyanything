@@ -1,0 +1,16 @@
+diff --git a/src/shop.js b/src/shop.js
+index f83c761..3caa762 100644
+--- a/src/shop.js
++++ b/src/shop.js
+@@ -42,10 +42,7 @@ export function createShop(gateway) {
+     /** Places an order once per idempotency key. Retries and concurrent calls with the same key get the same order. */
+     async checkout(key, items) {
+       if (completed.has(key)) return { status: 200, body: completed.get(key) };
+-      if (inFlight.has(key)) return inFlight.get(key);
+-      const attempt = place(key, items).finally(() => inFlight.delete(key));
+-      inFlight.set(key, attempt);
+-      const result = await attempt;
++      const result = await place(key, items);
+       if (result.status === 201) completed.set(key, result.body);
+       return result;
+     },
