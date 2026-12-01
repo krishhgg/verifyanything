@@ -52,13 +52,13 @@ Each other config switches one behavior back on, and its first line names the pr
 
 | Config | Expect | What it switches on | Status |
 | --- | --- | --- | --- |
-| `header-ownership` | `NoClobber` | Any `[mcp_servers.verifyanything]` table counts as setup's own. `readRegistration` searched the whole table text, header included, for "verifyanything". Setup replaced a server the person wrote without `--force`. | Real bug in Codex setup |
-| `header-ownership-uninstall` | `UninstallRestores` | The same bug, seen from uninstall: it deleted the person's table. | Real bug in Codex setup |
-| `trust-plan` | `NoClobber` | Apply acts on what the plan saw. An entry added while the person reads the plan gets overwritten. | Real bug |
-| `trust-plan-cli` | `NoClobber` | The same bug on the `claude mcp` path: the planned `remove` deletes the new entry. | Real bug |
-| `miss-hidden` | `ConfigStaysValid` | The scanner misses an inline table or a commented header, and setup appends a second definition. Codex then refuses to load the file. | Real bug in Codex setup |
-| `backup-any-file` | `BackupIsOriginal` | The first backup is taken from whatever the file holds. When setup created the file, uninstall or a launcher change backed up setup's own entry. | Real bug |
-| `direct-backup-copy` | `BackupIsOriginal` | The backup is copied in place. A crash mid-copy leaves a partial backup, and since a backup is only taken when none exists, no later run replaces it. | Real bug |
+| `header-ownership` | `NoClobber` | Any `[mcp_servers.verifyanything]` table counts as setup's own. `readRegistration` searched the whole table text, header included, for "verifyanything". Setup replaced a server the person wrote without `--force`. | Bug on main, fixed in #9 |
+| `header-ownership-uninstall` | `UninstallRestores` | The same bug, seen from uninstall: it deleted the person's table. | Bug on main, fixed in #9 |
+| `trust-plan` | `NoClobber` | Apply acts on what the plan saw. An entry added while the person reads the plan gets overwritten. | Bug on main, fixed in #12 |
+| `trust-plan-cli` | `NoClobber` | The same bug on the `claude mcp` path: the planned `remove` deletes the new entry. | Bug on main, fixed in #12 |
+| `miss-hidden` | `ConfigStaysValid` | The scanner misses an inline table or a commented header, and setup appends a second definition. Codex then refuses to load the file. | Bug on main, fixed in #21 |
+| `backup-any-file` | `BackupIsOriginal` | The first backup is taken from whatever the file holds. When setup created the file, uninstall or a launcher change backed up setup's own entry. | Bug on main, fixed in #13 |
+| `direct-backup-copy` | `BackupIsOriginal` | The backup is copied in place. A crash mid-copy leaves a partial backup, and since a backup is only taken when none exists, no later run replaces it. | Bug on main, fixed in #13 |
 | `miss-own-block` | `SetupTwiceIsOnce` | The scanner misses setup's own table, so each run appends another. | Seeded, to prove the property can fail |
 | `direct-write` | `ConfigStaysValid` | The config is written in place instead of through a temp file and a rename. | Seeded, to prove the property can fail |
 | `concurrent-edits` | `NoClobber` | Edits may land while apply runs. An edit made between apply's read and its rename is lost. | Known limit, see below |
@@ -73,7 +73,8 @@ TLC proves the model, not the TypeScript. The tests tie the model to the code: e
 
 Not modeled:
 
-- File syntax. The model sees entries, not bytes. JSON is rewritten with two-space indents, so the person's formatting is not kept, though every value is. The property tests in `test/` check the text level: other tables, comments, and line endings in real-looking files.
+- File syntax. The model sees entries, not bytes. JSON is rewritten with two-space indents, so the person's formatting is not kept, though every value is. `test/setup-properties.test.ts` (#52) checks the text level on generated files: other tables, comments, and line endings, read back with real parsers. #21 fixes the text bugs below this model: collapsed blank lines inside multi-line strings, deleted comments, and CRLF handling.
+- File system details. #17 fixes two: the rename replaced a symlinked config with a plain file, and a `0600` config came back readable by others.
 - Edits by another program in the middle of apply. Setup rereads the file just before it writes, but an edit that lands between that read and the rename is lost, as `concurrent-edits` shows. The window is a few milliseconds. Closing it would take a lock that the agents themselves honor.
 - What `claude mcp add` does inside Claude Code. The model assumes it writes `~/.claude.json` whole. Setup takes no backup on that path.
 - Power loss. A crash here is the process dying. Setup does not `fsync`, so after power loss the file system may not keep the rename.
