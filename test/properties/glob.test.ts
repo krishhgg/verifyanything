@@ -104,6 +104,10 @@ describe("matchesGlob agrees with minimatch on the promised syntax", () => {
     ["a/b/c", "a//b/c", true],
     ["a/b", "**//**", true],
     ["src/a/b/c.ts", "src/**/**/*.ts", true],
+    ["b", "[^a]", true],
+    ["a", "[^a]", false],
+    ["c", "{a,{b,x},c}", true],
+    ["x", "x[z-a]", false],
   ])("%s vs %s is %s", (p, g, want) => {
     expect(oracle(p, g)).toBe(want);
     expect(matchesGlob(p, g)).toBe(want);
