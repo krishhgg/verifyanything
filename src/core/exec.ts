@@ -43,7 +43,7 @@ function killTree(pid: number): void {
 // Process groups of commands still running. Each is detached from our own group, so a signal that kills
 // this process does not reach them; we kill them ourselves on the way out.
 const running = new Set<number>();
-const SIGNALS: NodeJS.Signals[] = process.platform === "win32" ? [] : ["SIGINT", "SIGTERM", "SIGHUP"];
+const signals = (): NodeJS.Signals[] => (process.platform === "win32" ? [] : ["SIGINT", "SIGTERM", "SIGHUP"]);
 
 function killRunning(): void {
   for (const pid of running) killTree(pid);
@@ -66,14 +66,14 @@ function arm(): void {
   if (armed) return;
   armed = true;
   process.on("exit", killRunning);
-  for (const s of SIGNALS) process.on(s, onSignal);
+  for (const s of signals()) process.on(s, onSignal);
 }
 
 function disarm(): void {
   if (!armed) return;
   armed = false;
   process.removeListener("exit", killRunning);
-  for (const s of SIGNALS) process.removeListener(s, onSignal);
+  for (const s of signals()) process.removeListener(s, onSignal);
 }
 
 function release(pid: number | undefined): void {

@@ -250,6 +250,13 @@ describe.skipIf(!posix)("runCommand output and result", () => {
     );
   }, 120_000);
 
+  it("keeps output that exactly fills maxBuffer without calling it truncated", async () => {
+    const r = await runCommand(`${writer(1, 10)} && ${writer(2, 10)}`, { cwd: tempDir(), maxBuffer: 10 });
+    expect(r).toMatchObject({ stdout: "abcdefghij", stderr: "abcdefghij", stdoutTruncated: false, stderrTruncated: false });
+    const over = await runCommand(`${writer(1, 11)} && ${writer(2, 11)}`, { cwd: tempDir(), maxBuffer: 10 });
+    expect(over).toMatchObject({ stdout: "abcdefghij", stderr: "abcdefghij", stdoutTruncated: true, stderrTruncated: true });
+  });
+
   it("reports exit codes, timing, and whether the run passed", async () => {
     const started = Date.now();
     const r = await runCommand("echo out; echo err >&2; exit 3", { cwd: tempDir() });
@@ -307,6 +314,7 @@ describe("tail, which, and probe", () => {
 
   it.skipIf(!posix)("which finds a program on PATH and nothing for a missing one", () => {
     const sh = which("sh");
+    expect(sh).toMatch(/\/sh$/);
     expect(sh && existsSync(sh)).toBe(true);
     expect(sh).toBe(sh!.trim());
     expect(which("no-such-program-va-test")).toBeUndefined();
