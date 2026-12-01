@@ -36,3 +36,4 @@ Preconditions:
 - Error messages name CLI commands (`va checks`) even over MCP. The MCP equivalent is the tool with the matching name.
 - In `claude -p`, MCP tools need `--allowedTools mcp__verifyanything` (or approval). Without it the calls are denied and the agent falls back to reading files.
 - The server writes logs to stderr. `mcp-call.mjs` passes them through, so stray lines on stderr are not tool output.
+- A `repo` argument that does not exist, or is a file, returns an error that ends `Pass the repository's absolute path as repo.` Without `repo`, a server started outside a git repository refuses every tool except `doctor` with the same advice.

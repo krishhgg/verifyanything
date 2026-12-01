@@ -34,6 +34,7 @@ Preconditions:
 
 ## Gotchas
 
+- A `--repo` path that does not exist, or is a file, is an error that names it. Nothing is created there.
 - On an update, `--covers` replaces the check's globs. It does not add to them. Leave it out to keep them.
 - Flags after `--` belong to the command. `va checks add unit --lane unit -- npm test --json` registers the command `npm test --json`.
 - `--covers` takes one glob per flag or a comma list. A comma inside `{}` stays in its glob, so `--covers 'src/**/*.{ts,tsx}'` is one glob. A glob without a slash, such as `*.js`, matches the file name at any depth.

@@ -1,4 +1,6 @@
 import { execFileSync } from "node:child_process";
+import { statSync } from "node:fs";
+import { resolve } from "node:path";
 
 function git(cwd: string, args: string[], opts: { maxBuffer?: number } = {}): string | undefined {
   try {
@@ -29,6 +31,23 @@ export function isGitRepo(cwd: string): boolean {
 
 export function gitTopLevel(cwd: string): string | undefined {
   return git(cwd, ["rev-parse", "--show-toplevel"])?.trim() || undefined;
+}
+
+/**
+ * The repo root for a path someone gave: the git top level when the path is inside a repository, or the
+ * folder itself. Throws when the path does not exist or is a file, so a typo is never read as an empty
+ * repo, and nothing gets written under it.
+ */
+export function repoRoot(path: string): string {
+  const base = resolve(path);
+  let folder: boolean;
+  try {
+    folder = statSync(base).isDirectory();
+  } catch {
+    throw new Error(`No folder at ${base}.`);
+  }
+  if (!folder) throw new Error(`${base} is a file, not a folder.`);
+  return gitTopLevel(base) ?? base;
 }
 
 export function headCommit(cwd: string): string | undefined {
