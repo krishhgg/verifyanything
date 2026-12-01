@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync, copyFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, writeFileSync, copyFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -392,11 +392,21 @@ function takeFirstBackup(ctx: SetupContext, action: SetupAction): void {
   renameSync(tmp, backup);
 }
 
+/**
+ * Writes the whole file or nothing: a temp file next to it, then a rename. The rename replaces the
+ * file it lands on, so write to the file a symlink points at (configs kept in a dotfiles repo stay
+ * linked), and give the temp file the old file's permissions (a private config stays private).
+ */
 function atomicWrite(path: string, text: string): void {
-  mkdirSync(dirname(path), { recursive: true });
-  const tmp = `${path}.va.tmp`;
-  writeFileSync(tmp, text);
-  renameSync(tmp, path);
+  const target = existsSync(path) ? realpathSync(path) : path;
+  mkdirSync(dirname(target), { recursive: true });
+  const tmp = `${target}.va.tmp`;
+  const mode = existsSync(target) ? statSync(target).mode & 0o7777 : undefined;
+  // Create the temp file with the final permissions, so secrets are never readable by others, even briefly.
+  rmSync(tmp, { force: true });
+  writeFileSync(tmp, text, mode === undefined ? {} : { mode });
+  if (mode !== undefined) chmodSync(tmp, mode);
+  renameSync(tmp, target);
 }
 
 function editJson(path: string, key: string, mutate: (servers: Record<string, unknown>) => void): void {
