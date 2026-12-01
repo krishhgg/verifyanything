@@ -1531,6 +1531,26 @@
         "break": "a publish ignores the plan it was given",
         "expect": "changed since the plan"
       }
+    },
+    {
+      "id": "repo-path",
+      "lane": "unit",
+      "command": "npx vitest run test/repo-path.test.ts",
+      "covers": [
+        "src/core/git.ts",
+        "src/cli.ts",
+        "src/mcp/server.ts",
+        "test/repo-path.test.ts"
+      ],
+      "proves": "a mistyped or file repo path is an error from the CLI and every MCP tool, nothing is created there, and the MCP server asks for repo when it runs outside a git repository",
+      "expect": "expected \\+?0 to be 2|expected false to be true|No folder at",
+      "syncCommit": "28bea272e00d68518991e9c3e202ce4ac2c481bc",
+      "failFirst": {
+        "commit": "28bea272e00d68518991e9c3e202ce4ac2c481bc",
+        "at": "2026-12-01T22:22:25.218Z",
+        "break": "a repo path that does not exist is read as an empty repo, as main did",
+        "expect": "expected \\+?0 to be 2|expected false to be true|No folder at"
+      }
     }
   ]
 }
