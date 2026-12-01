@@ -1,8 +1,9 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, linkSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { cleanupTemp } from "../helpers.js";
+import { cleanupTemp, tempDir } from "../helpers.js";
+import { stableNodePath } from "../../src/setup/clients.js";
 import { CLI, EXISTING_CONFIGS, evidenceDir, has, hashTree, standInHome, va } from "./support.js";
 import { KEY, runInPty, type PtyStep } from "./pty.js";
 
@@ -72,13 +73,13 @@ describe("interactive setup in a real terminal", () => {
     const claude = JSON.parse(readFileSync(join(home, ".claude.json"), "utf8"));
     expect(claude.numStartups).toBe(4);
     expect(claude.mcpServers.other).toEqual({ type: "stdio", command: "other-server", args: [], env: {} });
-    expect(claude.mcpServers.verifyanything).toEqual({ type: "stdio", command: process.execPath, args: [CLI, "mcp"], env: {} });
+    expect(claude.mcpServers.verifyanything).toEqual({ type: "stdio", command: stableNodePath(), args: [CLI, "mcp"], env: {} });
     const toml = readFileSync(join(home, ".codex", "config.toml"), "utf8");
     expect(toml.startsWith(EXISTING_CONFIGS[".codex/config.toml"]!)).toBe(true);
-    expect(toml).toContain(`[mcp_servers.verifyanything]\ncommand = ${JSON.stringify(process.execPath)}\nargs = ${JSON.stringify([CLI, "mcp"])}`);
+    expect(toml).toContain(`[mcp_servers.verifyanything]\ncommand = ${JSON.stringify(stableNodePath())}\nargs = ${JSON.stringify([CLI, "mcp"])}`);
     const cursor = JSON.parse(readFileSync(join(home, ".cursor", "mcp.json"), "utf8"));
     expect(Object.keys(cursor.mcpServers)).toEqual(["other", "verifyanything"]);
-    expect(cursor.mcpServers.verifyanything).toEqual({ command: process.execPath, args: [CLI, "mcp"] });
+    expect(cursor.mcpServers.verifyanything).toEqual({ command: stableNodePath(), args: [CLI, "mcp"] });
 
     // Each backup holds the file as it was before setup.
     for (const f of CONFIG_FILES) {
@@ -217,5 +218,42 @@ describe("interactive uninstall in a real terminal", () => {
     expect(r.code).toBe(0);
     expect(r.out).toContain(`restored ${join(home, ".claude.json")} byte for byte`);
     expect(hashTree(home)).toEqual(before);
+  });
+});
+
+describe("the command setup registers, after a Node upgrade", () => {
+  // A Volta-style install in a temp folder: each Node version in its own folder, and a shim that
+  // runs the current one. Setup runs from the old version, then the upgrade deletes that version.
+  it.skipIf(process.platform === "win32")("still starts the server once the old Node is gone, with no node on PATH", () => {
+    const volta = join(tempDir("va-e2e-volta-"), ".volta");
+    const install = (version: string): string => {
+      const bin = join(volta, "tools", "image", "node", version, "bin");
+      mkdirSync(bin, { recursive: true });
+      try {
+        linkSync(process.execPath, join(bin, "node"));
+      } catch {
+        copyFileSync(process.execPath, join(bin, "node"));
+        chmodSync(join(bin, "node"), 0o755);
+      }
+      writeFileSync(join(volta, "current"), version);
+      return join(bin, "node");
+    };
+    const old = install("24.0.0");
+    mkdirSync(join(volta, "bin"));
+    writeFileSync(join(volta, "bin", "node"), `#!/bin/sh\nexec "${volta}/tools/image/node/$(cat "${volta}/current")/bin/node" "$@"\n`, { mode: 0o755 });
+
+    const home = standInHome();
+    const setup = spawnSync(old, [CLI, "setup", "--home", home, "--client", "cursor", "--no-skill", "--yes"], { encoding: "utf8", env: { ...process.env, VOLTA_HOME: volta, NO_COLOR: "1" } });
+    expect(setup.status, setup.stdout + setup.stderr).toBe(0);
+    const entry = JSON.parse(readFileSync(join(home, ".cursor", "mcp.json"), "utf8")).mcpServers.verifyanything as { command: string; args: string[] };
+
+    install("25.0.0");
+    rmSync(join(volta, "tools", "image", "node", "24.0.0"), { recursive: true });
+
+    // Start the server as an agent would, from an app whose PATH has no node on it.
+    const initialize = { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "e2e", version: "1" } } };
+    const server = spawnSync(entry.command, entry.args, { input: JSON.stringify(initialize) + "\n", encoding: "utf8", timeout: 30_000, env: { PATH: "/usr/bin:/bin", HOME: home } });
+    expect(server.error, `${entry.command}: ${server.error?.message}`).toBeUndefined();
+    expect(server.stdout).toContain('"serverInfo"');
   });
 });

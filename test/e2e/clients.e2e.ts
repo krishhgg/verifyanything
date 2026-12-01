@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { spawnSync } from "node:child_process";
 import { cleanupTemp, tempDir } from "../helpers.js";
 import { CLI, has, standInHome, va } from "./support.js";
+import { stableNodePath } from "../../src/setup/clients.js";
 
 // Each agent CLI reads the config that `va setup` wrote into a stand-in home and starts the server
 // from it. None of these commands needs a login. HOME always points at the stand-in, so nothing
@@ -62,7 +63,7 @@ describe("real agent CLIs read the config setup wrote", () => {
     expect(get.code, get.out + get.err).toBe(0);
     const entry = JSON.parse(get.out) as { enabled: boolean; transport: { type: string; command: string; args: string[] }; startup_timeout_sec: number; tool_timeout_sec: number };
     expect(entry.enabled).toBe(true);
-    expect(entry.transport).toMatchObject({ type: "stdio", command: process.execPath, args: [CLI, "mcp"] });
+    expect(entry.transport).toMatchObject({ type: "stdio", command: stableNodePath(), args: [CLI, "mcp"] });
     expect(entry.startup_timeout_sec).toBe(30);
     expect(entry.tool_timeout_sec).toBe(1800);
     expect(run("codex", ["mcp", "get", "other", "--json"], env).code).toBe(0);

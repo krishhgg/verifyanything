@@ -1,0 +1,116 @@
+import { afterAll, describe, expect, it } from "vitest";
+import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { formatDoctor } from "../src/format.js";
+import { clientStatus, resolveLauncher, SERVER_NAME, type NodeInstall, type SetupContext } from "../src/setup/clients.js";
+import { cleanupTemp, tempDir } from "./helpers.js";
+
+// Setup used to register process.execPath: an absolute path with the Node version in it, which goes
+// away when a version manager or Homebrew upgrades Node. It now registers the stable path the
+// installer keeps pointing at the current Node, when there is one.
+
+afterAll(cleanupTemp);
+
+function file(path: string): string {
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, "");
+  return path;
+}
+
+function link(path: string, target: string): string {
+  mkdirSync(dirname(path), { recursive: true });
+  symlinkSync(target, path);
+  return path;
+}
+
+const launch = (node: NodeInstall) => resolveLauncher("local", node).command;
+
+describe.skipIf(process.platform === "win32")("the Node path setup registers", () => {
+  it("is the link on PATH that runs this Node, for a tarball or Homebrew install", () => {
+    const h = tempDir("va-node-");
+    const exec = file(join(h, ".local", "lib", "nodejs", "node-v24.1.0-linux-x64", "bin", "node"));
+    const bin = link(join(h, ".local", "bin", "node"), exec);
+    // A different Node earlier on PATH is not this one.
+    file(join(h, "other", "node"));
+    expect(launch({ execPath: exec, home: h, platform: "linux", env: { PATH: [join(h, "other"), join(h, ".local", "bin")].join(":") } })).toBe(bin);
+
+    const cellar = file(join(h, "homebrew", "Cellar", "node", "24.1.0", "bin", "node"));
+    const brewBin = link(join(h, "homebrew", "bin", "node"), cellar);
+    expect(launch({ execPath: cellar, home: h, platform: "darwin", env: { PATH: join(h, "homebrew", "bin") } })).toBe(brewBin);
+  });
+
+  it("is Homebrew's opt link when the brew bin folder is not on PATH", () => {
+    const h = tempDir("va-node-");
+    const cellar = file(join(h, "homebrew", "Cellar", "node@22", "22.9.0", "bin", "node"));
+    const opt = link(join(h, "homebrew", "opt", "node@22"), join(h, "homebrew", "Cellar", "node@22", "22.9.0"));
+    expect(launch({ execPath: cellar, home: h, platform: "darwin", env: { PATH: "/usr/bin" } })).toBe(join(opt, "bin", "node"));
+  });
+
+  it("is the version manager's shim for Volta, asdf, mise, and fnm", () => {
+    const h = tempDir("va-node-");
+    const cases: [string, string][] = [
+      [join(h, ".volta", "tools", "image", "node", "24.1.0", "bin", "node"), join(h, ".volta", "bin", "node")],
+      [join(h, ".asdf", "installs", "nodejs", "24.1.0", "bin", "node"), join(h, ".asdf", "shims", "node")],
+      [join(h, ".local", "share", "mise", "installs", "node", "24.1.0", "bin", "node"), join(h, ".local", "share", "mise", "shims", "node")],
+      [join(h, ".local", "share", "fnm", "node-versions", "v24.1.0", "installation", "bin", "node"), join(h, ".local", "share", "fnm", "aliases", "default", "bin", "node")],
+    ];
+    for (const [exec, shim] of cases) {
+      file(exec);
+      file(shim);
+      expect(launch({ execPath: exec, home: h, platform: "linux", env: { PATH: "/usr/bin" } }), exec).toBe(shim);
+    }
+  });
+
+  it("honors the version managers' own folder variables", () => {
+    const h = tempDir("va-node-");
+    const volta = join(h, "tools", "volta");
+    const exec = file(join(volta, "tools", "image", "node", "24.1.0", "bin", "node"));
+    const shim = file(join(volta, "bin", "node"));
+    expect(launch({ execPath: exec, home: h, platform: "linux", env: { PATH: "", VOLTA_HOME: volta } })).toBe(shim);
+  });
+
+  it("stays the versioned path under nvm, which keeps no stable one, and a path with no version stays as it is", () => {
+    const h = tempDir("va-node-");
+    const nvm = file(join(h, ".nvm", "versions", "node", "v24.1.0", "bin", "node"));
+    expect(launch({ execPath: nvm, home: h, platform: "linux", env: { PATH: join(h, ".nvm", "versions", "node", "v24.1.0", "bin") } })).toBe(nvm);
+    const plain = file(join(h, "usr", "bin", "node"));
+    expect(launch({ execPath: plain, home: h, platform: "linux", env: { PATH: "" } })).toBe(plain);
+  });
+});
+
+function ctxWith(home: string, command: string, cli = join("/opt", "tools", "dist", "cli.js")): SetupContext {
+  return { home, realHome: false, launcher: { kind: "local", command, args: [cli, "mcp"] } };
+}
+
+describe("after Node moves", () => {
+  it("still knows its own entry when only the Node path changed", () => {
+    const h = tempDir("va-node-");
+    const cli = join("/opt", "tools", "dist", "cli.js");
+    mkdirSync(join(h, ".cursor"));
+    writeFileSync(join(h, ".cursor", "mcp.json"), JSON.stringify({ mcpServers: { [SERVER_NAME]: { command: "/old/versions/node/v20.0.0/bin/node", args: [cli, "mcp"] } } }));
+    expect(clientStatus(ctxWith(h, "/usr/local/bin/node", cli)).find((s) => s.id === "cursor")!.registration).toBe("ours");
+  });
+
+  it("doctor reports a registered command that no longer exists, and says to rerun setup", () => {
+    const h = tempDir("va-node-");
+    const cli = file(join(h, "pkg", "dist", "cli.js"));
+    mkdirSync(join(h, ".cursor"));
+    const gone = join(h, ".nvm", "versions", "node", "v20.0.0", "bin", "node");
+    writeFileSync(join(h, ".cursor", "mcp.json"), JSON.stringify({ mcpServers: { [SERVER_NAME]: { command: gone, args: [cli, "mcp"] } } }));
+    mkdirSync(join(h, ".codex"));
+    // A global install that an nvm upgrade left behind with the old version.
+    const goneScript = join(h, "lib", "node_modules", "verifyanything", "dist", "cli.js");
+    writeFileSync(join(h, ".codex", "config.toml"), `[mcp_servers.${SERVER_NAME}]\ncommand = ${JSON.stringify(process.execPath)}\nargs = ${JSON.stringify([goneScript, "mcp"])}\n`);
+
+    const clients = clientStatus(ctxWith(h, process.execPath, cli));
+    const cursor = clients.find((s) => s.id === "cursor")!;
+    expect(cursor.registration).toBe("ours");
+    expect(cursor.commandMissing).toBe(gone);
+    expect(clients.find((s) => s.id === "codex")!.commandMissing).toBe(goneScript);
+    expect(clients.find((s) => s.id === "claude-code")!.commandMissing).toBeUndefined();
+
+    const text = formatDoctor({ probes: [], clients });
+    expect(text).toContain(`Cursor       detected, registered, but ${gone} no longer exists`);
+    expect(text).toContain("Rerun npx verifyanything setup to register a command that works.");
+  });
+});

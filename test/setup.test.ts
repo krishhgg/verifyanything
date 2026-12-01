@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { applyActions, clientStatus, makeContext, planSetup, planUninstall, SERVER_NAME } from "../src/setup/clients.js";
+import { applyActions, clientStatus, makeContext, planSetup, planUninstall, SERVER_NAME, stableNodePath } from "../src/setup/clients.js";
 import { cleanupTemp, tempDir } from "./helpers.js";
 
 afterAll(cleanupTemp);
@@ -47,7 +47,7 @@ describe("setup", () => {
     const claude = JSON.parse(readFileSync(join(home, ".claude.json"), "utf8"));
     expect(claude.numStartups).toBe(4);
     expect(claude.mcpServers.other).toEqual({ command: "other" });
-    expect(claude.mcpServers[SERVER_NAME].command).toBe(process.execPath);
+    expect(claude.mcpServers[SERVER_NAME].command).toBe(stableNodePath());
     expect(claude.mcpServers[SERVER_NAME].args.at(-1)).toBe("mcp");
     expect(existsSync(join(home, ".claude.json.va.backup"))).toBe(true);
 
