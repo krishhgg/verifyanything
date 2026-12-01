@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Makes a throwaway world to drive Verify Anything in:
 //   <root>/repo        a small git repo (src/calendar.js, a leap-year function, and a passing `node --test` suite)
-//   <root>/origin.git  a bare repo that stands in for GitHub; pushes to the repo's origin land here
+//   <root>/origin.git  a bare repo that stands in for GitHub; the repo's origin fetches from and pushes to it
+//   <root>/ssh         stands in for ssh to github.com, so git@github.com:example/leap.git reaches origin.git
 //   <root>/home        a stand-in home with existing Claude Code, Codex, and Cursor configs
 //
 // Usage:
@@ -10,13 +11,13 @@
 //
 // Remove it with cleanup.mjs <root>. Every commit uses fixed dates, so the repo's HEAD is the same on every run.
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const MARKER = ".va-verify-fixture";
-export const FAKE_REMOTE = "https://github.com/example/leap.git";
+export const FAKE_REMOTE = "git@github.com:example/leap.git";
 
 const REPO_FILES = {
   "package.json": JSON.stringify({ name: "leap", version: "1.0.0", type: "module", exports: "./src/calendar.js", scripts: { test: "node --test" } }, null, 2) + "\n",
@@ -97,11 +98,21 @@ export function makeFixture() {
   git(repo, "add", "-A");
   git(repo, "commit", "-q", "-m", "Add isLeapYear with tests");
 
-  // The remote looks like GitHub (publish only pushes to GitHub remotes), but pushes go to the local bare repo.
+  // publish pushes only to github.com, and checks the URL a push really goes to. So origin is a real
+  // github.com URL, and core.sshCommand points at a stand-in for ssh that runs git's command against the
+  // local bare repo instead of the network. The last argument git passes is the command, such as
+  // git-receive-pack 'example/leap.git'.
   git(root, "init", "-q", "--bare", "-b", "main", origin);
+  const ssh = join(root, "ssh");
+  writeFileSync(
+    ssh,
+    `#!/bin/sh\n# Stands in for ssh to github.com: runs the git command it was given against ${origin}.\nfor a; do last="$a"; done\ncase "$last" in\n  git-receive-pack*) exec git receive-pack "${origin}" ;;\n  git-upload-pack*) exec git upload-pack "${origin}" ;;\n  git-upload-archive*) exec git upload-archive "${origin}" ;;\nesac\necho "fixture ssh: unexpected command: $last" >&2\nexit 1\n`,
+  );
+  chmodSync(ssh, 0o755);
   git(repo, "remote", "add", "origin", FAKE_REMOTE);
-  git(repo, "config", `url.${origin}.pushInsteadOf`, FAKE_REMOTE);
+  git(repo, "config", "core.sshCommand", ssh);
   git(repo, "push", "-q", "origin", "main");
+  git(repo, "fetch", "-q", "origin");
 
   write(home, HOME_FILES);
   mkdirSync(join(home, ".claude"), { recursive: true });
