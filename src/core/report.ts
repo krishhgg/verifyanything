@@ -133,6 +133,14 @@ export interface ReportSubject {
   dirtyFiles: number;
 }
 
+/**
+ * The code a run's report vouches for. The open run's report names the code checked out now, which is what
+ * the PR shows. A closed run's report keeps describing where that run started.
+ */
+export function reportSubject(repo: string, run: RunInfo): ReportSubject {
+  return run.runId === currentRunId(repo) ? checkedOut(repo) : run;
+}
+
 /** The commit, branch, and uncommitted files checked out now. */
 export function checkedOut(repo: string): ReportSubject {
   if (!isGitRepo(repo)) return { dirtyFiles: 0 };
@@ -378,10 +386,7 @@ function writeReport(repo: string, opts: ReportOptions): BuiltReport {
   for (const text of opts.notVerified ?? []) note("not-verified", text);
   for (const text of opts.findings ?? []) note("finding", text);
   const entries = readEntries(run);
-  // The open run's report vouches for the code checked out now, which is what the PR shows. A closed run's
-  // report keeps describing where that run started.
-  const subject = run.runId === currentRunId(repo) ? checkedOut(repo) : run;
-  const markdown = renderReport(run, entries, opts.linkFor, subject);
+  const markdown = renderReport(run, entries, opts.linkFor, reportSubject(repo, run));
   const path = join(run.dir, "REPORT.md");
   writeFileSync(path, markdown);
   // Close closes the run it reports. An older run is closed already, and the current one stays open.

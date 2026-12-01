@@ -4,7 +4,7 @@ import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from "node:
 import { isAbsolute, join, resolve } from "node:path";
 import { currentRunId, loadRun, readEntries, type ArtifactEntry, type Entry, type RunInfo } from "./evidence.js";
 import { isGitRepo, remoteUrl } from "./git.js";
-import { renderReport } from "./report.js";
+import { renderReport, reportSubject, type ReportSubject } from "./report.js";
 
 // Hosts that serve github.com repositories. ssh.github.com is GitHub's SSH over port 443.
 const GITHUB_HOSTS = new Set(["github.com", "www.github.com", "ssh.github.com"]);
@@ -104,6 +104,8 @@ interface Snapshot {
   entries: Entry[];
   /** REPORT.md as pushed, with links relative to the run folder. */
   report: string;
+  /** The code the report vouches for, kept so the published copy names the same commit. */
+  subject: ReportSubject;
 }
 
 function sha256(data: string | Buffer): string {
@@ -132,7 +134,8 @@ function snapshot(repo: string, runId: string | undefined, remote: string): Snap
   const artifacts: PlannedArtifact[] = entries
     .filter((e): e is ArtifactEntry => e.type === "artifact" && existsSync(join(run.dir, e.path)))
     .map((a) => ({ file: a.path, label: a.label, source: a.source, bytes: statSync(join(run.dir, a.path)).size, ...(isAbsolute(a.source) ? { outsideRepo: true as const } : {}) }));
-  const report = renderReport(run, entries);
+  const subject = reportSubject(repo, run);
+  const report = renderReport(run, entries, undefined, subject);
   const branch = `verify-evidence/${run.runId}`;
   const fingerprint = sha256(
     JSON.stringify([remote, url, branch, sha256(report), ...artifacts.map((a) => [a.file, a.source, sha256(readFileSync(join(run.dir, a.file)))])]),
@@ -149,7 +152,7 @@ function snapshot(repo: string, runId: string | undefined, remote: string): Snap
     note: "Only REPORT.md and the artifacts listed are pushed. Command logs stay local because they can contain secrets.",
     ...(previous ? { previous } : {}),
   };
-  return { plan, run, github, entries, report };
+  return { plan, run, github, entries, report, subject };
 }
 
 export function planPublish(repoInput: string, opts: { runId?: string; remote?: string } = {}): PublishPlan {
@@ -163,7 +166,7 @@ export function planPublish(repoInput: string, opts: { runId?: string; remote?: 
  */
 export function publishEvidence(repoInput: string, opts: { runId?: string; remote?: string; fingerprint?: string } = {}): PublishResult {
   const repo = resolve(repoInput);
-  const { plan, run, github, entries, report } = snapshot(repo, opts.runId, opts.remote ?? "origin");
+  const { plan, run, github, entries, report, subject } = snapshot(repo, opts.runId, opts.remote ?? "origin");
   if (opts.fingerprint !== undefined && opts.fingerprint !== plan.fingerprint) {
     throw new Error(
       `The evidence changed since the plan ${opts.fingerprint} was shown, so nothing was pushed. Show the person the new plan (${plan.fingerprint}) and publish with it once they agree.`,
@@ -196,7 +199,7 @@ export function publishEvidence(repoInput: string, opts: { runId?: string; remot
     const status: PublishResult["status"] = !prev ? "created" : unchanged ? "unchanged" : "updated";
     const base = `https://github.com/${github.owner}/${github.repo}/blob/${commit}`;
     // The same entries the pushed REPORT.md was made from, so every link points at a file in the commit.
-    const markdown = renderReport(run, entries, (p) => `${base}/${p}?raw=true`);
+    const markdown = renderReport(run, entries, (p) => `${base}/${p}?raw=true`, subject);
     const publishedPath = join(run.dir, "REPORT.published.md");
     writeFileSync(publishedPath, markdown);
     return { ...plan, status, commit, markdown, reportPath: publishedPath };
