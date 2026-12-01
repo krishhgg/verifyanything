@@ -1,0 +1,2172 @@
+{
+  "corpus": 1,
+  "summary": {
+    "repos": 40,
+    "surfaceStrict": 25,
+    "surfaceLenient": 26,
+    "lanes": {
+      "tp": 81,
+      "fp": 7,
+      "fn": 36,
+      "precision": 0.9204545454545454,
+      "recall": 0.6923076923076923,
+      "softNoise": 17
+    },
+    "perLane": {
+      "e2e": {
+        "tp": 27,
+        "fp": 0,
+        "fn": 2
+      },
+      "determinism": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 9
+      },
+      "property": {
+        "tp": 20,
+        "fp": 2,
+        "fn": 2
+      },
+      "reference": {
+        "tp": 8,
+        "fp": 1,
+        "fn": 9
+      },
+      "formal": {
+        "tp": 11,
+        "fp": 3,
+        "fn": 4
+      },
+      "scenario": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 8
+      },
+      "release": {
+        "tp": 13,
+        "fp": 1,
+        "fn": 2
+      }
+    },
+    "hotspots": {
+      "reported": 102,
+      "hits": 29,
+      "precision": 0.28431372549019607,
+      "expectedGlobs": 101,
+      "globsFound": 29,
+      "recall": 0.2871287128712871,
+      "reposWithNoneExpectedButReported": 4
+    }
+  },
+  "results": [
+    {
+      "repo": "vercel/commerce",
+      "category": "web",
+      "surface": {
+        "expected": "web-ui",
+        "alsoOk": [],
+        "got": "web-ui",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "recommended",
+        "unit": "recommended",
+        "determinism": "skip",
+        "property": "recommended",
+        "reference": "optional",
+        "formal": "skip",
+        "scenario": "optional",
+        "release": "skip"
+      },
+      "lanes": {
+        "tp": [
+          "e2e"
+        ],
+        "fp": [
+          "property"
+        ],
+        "fn": [],
+        "softNoise": []
+      },
+      "hotspots": {
+        "expected": [],
+        "reported": [],
+        "hits": [],
+        "falsePositives": [],
+        "globsFound": []
+      },
+      "ms": 68
+    },
+    {
+      "repo": "drawdb-io/drawdb",
+      "category": "web",
+      "surface": {
+        "expected": "web-ui",
+        "alsoOk": [],
+        "got": "web-ui",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "recommended",
+        "unit": "recommended",
+        "determinism": "optional",
+        "property": "recommended",
+        "reference": "recommended",
+        "formal": "skip",
+        "scenario": "optional",
+        "release": "skip"
+      },
+      "lanes": {
+        "tp": [
+          "e2e",
+          "property",
+          "reference"
+        ],
+        "fp": [],
+        "fn": [
+          "scenario"
+        ],
+        "softNoise": [
+          "determinism"
+        ]
+      },
+      "hotspots": {
+        "expected": [],
+        "reported": [],
+        "hits": [],
+        "falsePositives": [],
+        "globsFound": []
+      },
+      "ms": 220
+    },
+    {
+      "repo": "maybe-finance/maybe",
+      "category": "web",
+      "surface": {
+        "expected": "web-ui",
+        "alsoOk": [],
+        "got": "web-ui",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "skip",
+        "property": "recommended",
+        "reference": "recommended",
+        "formal": "optional",
+        "scenario": "optional",
+        "release": "skip"
+      },
+      "lanes": {
+        "tp": [
+          "e2e",
+          "property",
+          "reference"
+        ],
+        "fp": [],
+        "fn": [
+          "formal"
+        ],
+        "softNoise": []
+      },
+      "hotspots": {
+        "expected": [
+          "app/models/sync.rb",
+          "app/models/concerns/syncable.rb",
+          "app/models/*/syncer.rb",
+          "app/models/transfer/creator.rb",
+          "app/models/family/auto_transfer_matchable.rb",
+          "app/models/balance/materializer.rb"
+        ],
+        "reported": [
+          "app/models/provider/synth.rb"
+        ],
+        "hits": [],
+        "falsePositives": [
+          "app/models/provider/synth.rb"
+        ],
+        "globsFound": []
+      },
+      "ms": 282
+    },
+    {
+      "repo": "healthchecks/healthchecks",
+      "category": "web",
+      "surface": {
+        "expected": "web-ui",
+        "alsoOk": [
+          "api"
+        ],
+        "got": "web-ui",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "optional",
+        "property": "recommended",
+        "reference": "recommended",
+        "formal": "recommended",
+        "scenario": "optional",
+        "release": "recommended"
+      },
+      "lanes": {
+        "tp": [
+          "e2e",
+          "property",
+          "reference",
+          "formal"
+        ],
+        "fp": [],
+        "fn": [
+          "determinism"
+        ],
+        "softNoise": []
+      },
+      "hotspots": {
+        "expected": [
+          "hc/api/management/commands/sendalerts.py",
+          "hc/api/management/commands/sendreports.py",
+          "hc/api/models.py",
+          "hc/api/transports.py"
+        ],
+        "reported": [
+          "hc/test.py",
+          "hc/accounts/decorators.py"
+        ],
+        "hits": [],
+        "falsePositives": [
+          "hc/test.py",
+          "hc/accounts/decorators.py"
+        ],
+        "globsFound": []
+      },
+      "ms": 188
+    },
+    {
+      "repo": "gabrielecirulli/2048",
+      "category": "game",
+      "surface": {
+        "expected": "game",
+        "alsoOk": [],
+        "got": "web-ui",
+        "strict": false,
+        "lenient": false
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "recommended",
+        "unit": "recommended",
+        "determinism": "skip",
+        "property": "skip",
+        "reference": "optional",
+        "formal": "skip",
+        "scenario": "optional",
+        "release": "skip"
+      },
+      "lanes": {
+        "tp": [
+          "e2e"
+        ],
+        "fp": [],
+        "fn": [
+          "determinism",
+          "property",
+          "scenario"
+        ],
+        "softNoise": [
+          "reference"
+        ]
+      },
+      "hotspots": {
+        "expected": [],
+        "reported": [],
+        "hits": [],
+        "falsePositives": [],
+        "globsFound": []
+      },
+      "ms": 34
+    },
+    {
+      "repo": "BKcore/HexGL",
+      "category": "game",
+      "surface": {
+        "expected": "game",
+        "alsoOk": [],
+        "got": "web-ui",
+        "strict": false,
+        "lenient": false
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "recommended",
+        "unit": "recommended",
+        "determinism": "optional",
+        "property": "skip",
+        "reference": "optional",
+        "formal": "skip",
+        "scenario": "optional",
+        "release": "skip"
+      },
+      "lanes": {
+        "tp": [
+          "e2e"
+        ],
+        "fp": [],
+        "fn": [
+          "determinism",
+          "scenario"
+        ],
+        "softNoise": [
+          "reference"
+        ]
+      },
+      "hotspots": {
+        "expected": [],
+        "reported": [],
+        "hits": [],
+        "falsePositives": [],
+        "globsFound": []
+      },
+      "ms": 79
+    },
+    {
+      "repo": "hajimehoshi/go-inovation",
+      "category": "game",
+      "surface": {
+        "expected": "game",
+        "alsoOk": [],
+        "got": "game",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "recommended",
+        "unit": "recommended",
+        "determinism": "recommended",
+        "property": "optional",
+        "reference": "recommended",
+        "formal": "skip",
+        "scenario": "recommended",
+        "release": "skip"
+      },
+      "lanes": {
+        "tp": [
+          "e2e",
+          "determinism",
+          "scenario"
+        ],
+        "fp": [],
+        "fn": [
+          "release"
+        ],
+        "softNoise": []
+      },
+      "hotspots": {
+        "expected": [],
+        "reported": [],
+        "hits": [],
+        "falsePositives": [],
+        "globsFound": []
+      },
+      "ms": 58
+    },
+    {
+      "repo": "fishfolk/jumpy",
+      "category": "game",
+      "surface": {
+        "expected": "game",
+        "alsoOk": [],
+        "got": "cli",
+        "strict": false,
+        "lenient": false
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "recommended",
+        "unit": "recommended",
+        "determinism": "skip",
+        "property": "recommended",
+        "reference": "recommended",
+        "formal": "optional",
+        "scenario": "skip",
+        "release": "recommended"
+      },
+      "lanes": {
+        "tp": [
+          "e2e",
+          "release"
+        ],
+        "fp": [
+          "reference"
+        ],
+        "fn": [
+          "determinism",
+          "scenario"
+        ],
+        "softNoise": []
+      },
+      "hotspots": {
+        "expected": [
+          "src/ui/main_menu/player_select.rs",
+          "src/ui/main_menu/map_select.rs",
+          "src/ui/network_game.rs"
+        ],
+        "reported": [
+          "src/core/elements.rs",
+          "src/core/physics/collisions.rs",
+          "src/ui/main_menu.rs",
+          "src/ui/main_menu/map_select.rs",
+          "src/ui/main_menu/player_select.rs"
+        ],
+        "hits": [
+          "src/ui/main_menu/map_select.rs",
+          "src/ui/main_menu/player_select.rs"
+        ],
+        "falsePositives": [
+          "src/core/elements.rs",
+          "src/core/physics/collisions.rs",
+          "src/ui/main_menu.rs"
+        ],
+        "globsFound": [
+          "src/ui/main_menu/player_select.rs",
+          "src/ui/main_menu/map_select.rs"
+        ]
+      },
+      "ms": 167
+    },
+    {
+      "repo": "hagopj13/node-express-boilerplate",
+      "category": "api",
+      "surface": {
+        "expected": "api",
+        "alsoOk": [],
+        "got": "api",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "skip",
+        "property": "skip",
+        "reference": "optional",
+        "formal": "skip",
+        "scenario": "skip",
+        "release": "skip"
+      },
+      "lanes": {
+        "tp": [
+          "e2e"
+        ],
+        "fp": [],
+        "fn": [],
+        "softNoise": [
+          "reference"
+        ]
+      },
+      "hotspots": {
+        "expected": [],
+        "reported": [],
+        "hits": [],
+        "falsePositives": [],
+        "globsFound": []
+      },
+      "ms": 68
+    },
+    {
+      "repo": "nsidnev/fastapi-realworld-example-app",
+      "category": "api",
+      "surface": {
+        "expected": "api",
+        "alsoOk": [],
+        "got": "api",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "skip",
+        "property": "recommended",
+        "reference": "optional",
+        "formal": "skip",
+        "scenario": "skip",
+        "release": "skip"
+      },
+      "lanes": {
+        "tp": [
+          "e2e"
+        ],
+        "fp": [
+          "property"
+        ],
+        "fn": [
+          "reference"
+        ],
+        "softNoise": []
+      },
+      "hotspots": {
+        "expected": [],
+        "reported": [],
+        "hits": [],
+        "falsePositives": [],
+        "globsFound": []
+      },
+      "ms": 59
+    },
+    {
+      "repo": "gothinkster/golang-gin-realworld-example-app",
+      "category": "api",
+      "surface": {
+        "expected": "api",
+        "alsoOk": [],
+        "got": "api",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "skip",
+        "property": "recommended",
+        "reference": "optional",
+        "formal": "skip",
+        "scenario": "skip",
+        "release": "skip"
+      },
+      "lanes": {
+        "tp": [
+          "e2e"
+        ],
+        "fp": [],
+        "fn": [
+          "reference"
+        ],
+        "softNoise": []
+      },
+      "hotspots": {
+        "expected": [],
+        "reported": [],
+        "hits": [],
+        "falsePositives": [],
+        "globsFound": []
+      },
+      "ms": 47
+    },
+    {
+      "repo": "sharkdp/fd",
+      "category": "cli",
+      "surface": {
+        "expected": "cli",
+        "alsoOk": [],
+        "got": "cli",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "skip",
+        "property": "recommended",
+        "reference": "optional",
+        "formal": "recommended",
+        "scenario": "skip",
+        "release": "present"
+      },
+      "lanes": {
+        "tp": [
+          "e2e",
+          "property",
+          "release"
+        ],
+        "fp": [],
+        "fn": [],
+        "softNoise": []
+      },
+      "hotspots": {
+        "expected": [
+          "src/walk.rs",
+          "src/exec/command.rs"
+        ],
+        "reported": [
+          "src/walk.rs"
+        ],
+        "hits": [
+          "src/walk.rs"
+        ],
+        "falsePositives": [],
+        "globsFound": [
+          "src/walk.rs"
+        ]
+      },
+      "ms": 65
+    },
+    {
+      "repo": "junegunn/fzf",
+      "category": "cli",
+      "surface": {
+        "expected": "cli",
+        "alsoOk": [],
+        "got": "cli",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "optional",
+        "property": "recommended",
+        "reference": "optional",
+        "formal": "recommended",
+        "scenario": "skip",
+        "release": "recommended"
+      },
+      "lanes": {
+        "tp": [
+          "e2e",
+          "property",
+          "formal",
+          "release"
+        ],
+        "fp": [],
+        "fn": [],
+        "softNoise": []
+      },
+      "hotspots": {
+        "expected": [
+          "src/core.go",
+          "src/util/eventbox.go",
+          "src/matcher.go",
+          "src/reader.go",
+          "src/chunklist.go",
+          "src/terminal.go"
+        ],
+        "reported": [
+          "src/terminal.go",
+          "src/reader.go",
+          "src/matcher.go",
+          "src/core.go",
+          "src/proxy.go",
+          "src/tui/light.go",
+          "src/util/atomicbool.go"
+        ],
+        "hits": [
+          "src/terminal.go",
+          "src/reader.go",
+          "src/matcher.go",
+          "src/core.go"
+        ],
+        "falsePositives": [
+          "src/proxy.go",
+          "src/tui/light.go",
+          "src/util/atomicbool.go"
+        ],
+        "globsFound": [
+          "src/core.go",
+          "src/matcher.go",
+          "src/reader.go",
+          "src/terminal.go"
+        ]
+      },
+      "ms": 131
+    },
+    {
+      "repo": "charmbracelet/glow",
+      "category": "cli",
+      "surface": {
+        "expected": "cli",
+        "alsoOk": [],
+        "got": "cli",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "optional",
+        "property": "recommended",
+        "reference": "optional",
+        "formal": "skip",
+        "scenario": "skip",
+        "release": "recommended"
+      },
+      "lanes": {
+        "tp": [
+          "e2e",
+          "release"
+        ],
+        "fp": [],
+        "fn": [],
+        "softNoise": [
+          "determinism"
+        ]
+      },
+      "hotspots": {
+        "expected": [],
+        "reported": [],
+        "hits": [],
+        "falsePositives": [],
+        "globsFound": []
+      },
+      "ms": 64
+    },
+    {
+      "repo": "sindresorhus/np",
+      "category": "cli",
+      "surface": {
+        "expected": "cli",
+        "alsoOk": [],
+        "got": "cli",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "skip",
+        "property": "recommended",
+        "reference": "optional",
+        "formal": "recommended",
+        "scenario": "skip",
+        "release": "skip"
+      },
+      "lanes": {
+        "tp": [
+          "e2e",
+          "formal"
+        ],
+        "fp": [],
+        "fn": [],
+        "softNoise": []
+      },
+      "hotspots": {
+        "expected": [
+          "source/index.js",
+          "source/npm/handle-npm-error.js",
+          "source/git-util.js"
+        ],
+        "reported": [
+          "source/index.js",
+          "source/package-manager/index.js"
+        ],
+        "hits": [
+          "source/index.js"
+        ],
+        "falsePositives": [
+          "source/package-manager/index.js"
+        ],
+        "globsFound": [
+          "source/index.js"
+        ]
+      },
+      "ms": 91
+    },
+    {
+      "repo": "httpie/cli",
+      "category": "cli",
+      "surface": {
+        "expected": "cli",
+        "alsoOk": [],
+        "got": null,
+        "strict": false,
+        "lenient": false
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "optional",
+        "unit": "present",
+        "determinism": "skip",
+        "property": "recommended",
+        "reference": "recommended",
+        "formal": "skip",
+        "scenario": "skip",
+        "release": "recommended"
+      },
+      "lanes": {
+        "tp": [
+          "property",
+          "reference",
+          "release"
+        ],
+        "fp": [],
+        "fn": [
+          "e2e"
+        ],
+        "softNoise": []
+      },
+      "hotspots": {
+        "expected": [],
+        "reported": [],
+        "hits": [],
+        "falsePositives": [],
+        "globsFound": []
+      },
+      "ms": 110
+    },
+    {
+      "repo": "electron/fiddle",
+      "category": "desktop",
+      "surface": {
+        "expected": "desktop",
+        "alsoOk": [],
+        "got": "desktop",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "present",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "optional",
+        "property": "recommended",
+        "reference": "optional",
+        "formal": "optional",
+        "scenario": "skip",
+        "release": "recommended"
+      },
+      "lanes": {
+        "tp": [
+          "e2e",
+          "property",
+          "release"
+        ],
+        "fp": [],
+        "fn": [
+          "formal"
+        ],
+        "softNoise": []
+      },
+      "hotspots": {
+        "expected": [
+          "packages/core/src/lock.ts",
+          "packages/core/src/installer.ts",
+          "packages/core/src/fs-util.ts",
+          "packages/app/src/main/persistence/json-store.ts",
+          "packages/app/src/main/documents/drafts.ts",
+          "packages/app/src/main/run/process.ts"
+        ],
+        "reported": [
+          "packages/core/src/lock.ts",
+          "packages/app/src/main/test-driver/page.ts"
+        ],
+        "hits": [
+          "packages/core/src/lock.ts"
+        ],
+        "falsePositives": [
+          "packages/app/src/main/test-driver/page.ts"
+        ],
+        "globsFound": [
+          "packages/core/src/lock.ts"
+        ]
+      },
+      "ms": 315
+    },
+    {
+      "repo": "clash-verge-rev/clash-verge-rev",
+      "category": "desktop",
+      "surface": {
+        "expected": "desktop",
+        "alsoOk": [],
+        "got": "desktop",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "present",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "optional",
+        "property": "recommended",
+        "reference": "recommended",
+        "formal": "recommended",
+        "scenario": "skip",
+        "release": "recommended"
+      },
+      "lanes": {
+        "tp": [
+          "e2e",
+          "property",
+          "formal",
+          "release"
+        ],
+        "fp": [],
+        "fn": [
+          "determinism"
+        ],
+        "softNoise": []
+      },
+      "hotspots": {
+        "expected": [
+          "src-tauri/src/core/manager/*.rs",
+          "src-tauri/src/core/runstate/*.rs",
+          "src-tauri/src/core/sysopt.rs",
+          "src-tauri/src/core/service.rs",
+          "src-tauri/src/core/proxy_control.rs",
+          "src-tauri/src/core/timer.rs",
+          "crates/clash-verge-draft/src/lib.rs",
+          "crates/clash-verge-task/src/*.rs"
+        ],
+        "reported": [
+          "src-tauri/src/core/proxy_control.rs",
+          "src-tauri/src/core/service.rs",
+          "src-tauri/src/feat/window.rs",
+          "src-tauri/src/utils/server.rs",
+          "src-tauri/src/core/timer.rs",
+          "src-tauri/src/core/manager/mod.rs",
+          "src-tauri/src/core/runstate/mod.rs",
+          "crates/clash-verge-draft/src/lib.rs"
+        ],
+        "hits": [
+          "src-tauri/src/core/proxy_control.rs",
+          "src-tauri/src/core/service.rs",
+          "src-tauri/src/core/timer.rs",
+          "src-tauri/src/core/manager/mod.rs",
+          "src-tauri/src/core/runstate/mod.rs",
+          "crates/clash-verge-draft/src/lib.rs"
+        ],
+        "falsePositives": [
+          "src-tauri/src/feat/window.rs",
+          "src-tauri/src/utils/server.rs"
+        ],
+        "globsFound": [
+          "src-tauri/src/core/manager/*.rs",
+          "src-tauri/src/core/runstate/*.rs",
+          "src-tauri/src/core/service.rs",
+          "src-tauri/src/core/proxy_control.rs",
+          "src-tauri/src/core/timer.rs",
+          "crates/clash-verge-draft/src/lib.rs"
+        ]
+      },
+      "ms": 429
+    },
+    {
+      "repo": "rxhanson/Rectangle",
+      "category": "desktop",
+      "surface": {
+        "expected": "desktop",
+        "alsoOk": [],
+        "got": "desktop",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "skip",
+        "property": "recommended",
+        "reference": "optional",
+        "formal": "recommended",
+        "scenario": "skip",
+        "release": "recommended"
+      },
+      "lanes": {
+        "tp": [
+          "e2e",
+          "property",
+          "release"
+        ],
+        "fp": [],
+        "fn": [],
+        "softNoise": [
+          "reference"
+        ]
+      },
+      "hotspots": {
+        "expected": [
+          "Rectangle/WindowAnimation/WindowAnimator.swift"
+        ],
+        "reported": [
+          "Rectangle/Managers/TitleBarManager.swift",
+          "Rectangle/WindowAnimation/WindowAnimator.swift",
+          "Rectangle/Managers/NewWindowActionManager.swift",
+          "Rectangle/WindowAnimation/WindowAnimationLookup.swift",
+          "Rectangle/General/LaunchOnLogin.swift",
+          "Rectangle/Managers/WindowManager.swift",
+          "Rectangle/WindowAnimation/DirectWindowAnimator.swift",
+          "Rectangle/General/MouseButtonShortcut.swift"
+        ],
+        "hits": [
+          "Rectangle/WindowAnimation/WindowAnimator.swift"
+        ],
+        "falsePositives": [
+          "Rectangle/Managers/TitleBarManager.swift",
+          "Rectangle/Managers/NewWindowActionManager.swift",
+          "Rectangle/WindowAnimation/WindowAnimationLookup.swift",
+          "Rectangle/General/LaunchOnLogin.swift",
+          "Rectangle/Managers/WindowManager.swift",
+          "Rectangle/WindowAnimation/DirectWindowAnimator.swift",
+          "Rectangle/General/MouseButtonShortcut.swift"
+        ],
+        "globsFound": [
+          "Rectangle/WindowAnimation/WindowAnimator.swift"
+        ]
+      },
+      "ms": 231
+    },
+    {
+      "repo": "exelban/stats",
+      "category": "desktop",
+      "surface": {
+        "expected": "desktop",
+        "alsoOk": [],
+        "got": "desktop",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "optional",
+        "property": "recommended",
+        "reference": "optional",
+        "formal": "recommended",
+        "scenario": "skip",
+        "release": "recommended"
+      },
+      "lanes": {
+        "tp": [
+          "e2e",
+          "formal",
+          "release"
+        ],
+        "fp": [],
+        "fn": [],
+        "softNoise": [
+          "determinism"
+        ]
+      },
+      "hotspots": {
+        "expected": [
+          "SMC/Helper/main.swift",
+          "Kit/plugins/Updater.swift",
+          "Kit/scripts/updater.sh",
+          "Kit/helpers.swift",
+          "Kit/plugins/SystemStats.swift"
+        ],
+        "reported": [
+          "Kit/helpers.swift",
+          "Kit/plugins/SystemStats.swift",
+          "Modules/Net/readers.swift",
+          "Kit/plugins/Charts.swift",
+          "SMC/Helper/main.swift",
+          "Modules/Disk/readers.swift",
+          "Kit/module/widget.swift",
+          "Modules/CPU/readers.swift"
+        ],
+        "hits": [
+          "Kit/helpers.swift",
+          "Kit/plugins/SystemStats.swift",
+          "SMC/Helper/main.swift"
+        ],
+        "falsePositives": [
+          "Modules/Net/readers.swift",
+          "Kit/plugins/Charts.swift",
+          "Modules/Disk/readers.swift",
+          "Kit/module/widget.swift",
+          "Modules/CPU/readers.swift"
+        ],
+        "globsFound": [
+          "SMC/Helper/main.swift",
+          "Kit/helpers.swift",
+          "Kit/plugins/SystemStats.swift"
+        ]
+      },
+      "ms": 275
+    },
+    {
+      "repo": "bluesky-social/social-app",
+      "category": "mobile",
+      "surface": {
+        "expected": "mobile",
+        "alsoOk": [
+          "web-ui"
+        ],
+        "got": "mobile",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "present",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "optional",
+        "property": "recommended",
+        "reference": "recommended",
+        "formal": "recommended",
+        "scenario": "optional",
+        "release": "recommended"
+      },
+      "lanes": {
+        "tp": [
+          "e2e",
+          "formal",
+          "release"
+        ],
+        "fp": [],
+        "fn": [],
+        "softNoise": [
+          "determinism"
+        ]
+      },
+      "hotspots": {
+        "expected": [
+          "src/state/messages/convo/agent.ts",
+          "src/state/messages/events/agent.ts",
+          "src/state/session/index.tsx",
+          "src/state/session/session-core.ts"
+        ],
+        "reported": [
+          "src/state/session/create-account.ts",
+          "bskyogcard/src/cluster.ts",
+          "src/ageAssurance/data.tsx",
+          "src/lib/hooks/useNavigationDeduped.ts",
+          "src/screens/Atmosphere/data/exploreData.ts",
+          "src/state/persisted/util.ts",
+          "src/view/com/composer/select-language/PostLanguageSelect.tsx",
+          "src/view/shell/bottom-bar/BottomBar.tsx"
+        ],
+        "hits": [],
+        "falsePositives": [
+          "src/state/session/create-account.ts",
+          "bskyogcard/src/cluster.ts",
+          "src/ageAssurance/data.tsx",
+          "src/lib/hooks/useNavigationDeduped.ts",
+          "src/screens/Atmosphere/data/exploreData.ts",
+          "src/state/persisted/util.ts",
+          "src/view/com/composer/select-language/PostLanguageSelect.tsx",
+          "src/view/shell/bottom-bar/BottomBar.tsx"
+        ],
+        "globsFound": []
+      },
+      "ms": 1374
+    },
+    {
+      "repo": "flutter/gallery",
+      "category": "mobile",
+      "surface": {
+        "expected": "mobile",
+        "alsoOk": [
+          "web-ui",
+          "desktop"
+        ],
+        "got": "mobile",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "skip",
+        "property": "skip",
+        "reference": "optional",
+        "formal": "skip",
+        "scenario": "optional",
+        "release": "recommended"
+      },
+      "lanes": {
+        "tp": [
+          "e2e"
+        ],
+        "fp": [
+          "release"
+        ],
+        "fn": [
+          "scenario"
+        ],
+        "softNoise": [
+          "reference"
+        ]
+      },
+      "hotspots": {
+        "expected": [],
+        "reported": [],
+        "hits": [],
+        "falsePositives": [],
+        "globsFound": []
+      },
+      "ms": 161
+    },
+    {
+      "repo": "Dimillian/IceCubesApp",
+      "category": "mobile",
+      "surface": {
+        "expected": "mobile",
+        "alsoOk": [
+          "desktop"
+        ],
+        "got": "mobile",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "present",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "optional",
+        "property": "recommended",
+        "reference": "optional",
+        "formal": "recommended",
+        "scenario": "optional",
+        "release": "skip"
+      },
+      "lanes": {
+        "tp": [
+          "e2e"
+        ],
+        "fp": [],
+        "fn": [
+          "release"
+        ],
+        "softNoise": [
+          "determinism"
+        ]
+      },
+      "hotspots": {
+        "expected": [
+          "Packages/Env/Sources/Env/StreamWatcher.swift"
+        ],
+        "reported": [
+          "Packages/AppAccount/Sources/AppAccount/AppAccountsSelectorView.swift",
+          "IceCubesApp/App/Tabs/NotificationTab.swift",
+          "Packages/MediaUI/Sources/MediaUI/MediaUIAttachmentVideoView.swift",
+          "Packages/MediaUI/Sources/MediaUI/MediaUIView.swift"
+        ],
+        "hits": [],
+        "falsePositives": [
+          "Packages/AppAccount/Sources/AppAccount/AppAccountsSelectorView.swift",
+          "IceCubesApp/App/Tabs/NotificationTab.swift",
+          "Packages/MediaUI/Sources/MediaUI/MediaUIAttachmentVideoView.swift",
+          "Packages/MediaUI/Sources/MediaUI/MediaUIView.swift"
+        ],
+        "globsFound": []
+      },
+      "ms": 252
+    },
+    {
+      "repo": "android/nowinandroid",
+      "category": "mobile",
+      "surface": {
+        "expected": "mobile",
+        "alsoOk": [],
+        "got": null,
+        "strict": false,
+        "lenient": false
+      },
+      "verdicts": {
+        "rules": "present",
+        "e2e": "optional",
+        "unit": "present",
+        "determinism": "skip",
+        "property": "skip",
+        "reference": "optional",
+        "formal": "skip",
+        "scenario": "skip",
+        "release": "recommended"
+      },
+      "lanes": {
+        "tp": [],
+        "fp": [],
+        "fn": [
+          "e2e",
+          "scenario"
+        ],
+        "softNoise": [
+          "reference"
+        ]
+      },
+      "hotspots": {
+        "expected": [
+          "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/SyncUtilities.kt",
+          "sync/work/src/main/kotlin/com/google/samples/apps/nowinandroid/sync/workers/SyncWorker.kt"
+        ],
+        "reported": [],
+        "hits": [],
+        "falsePositives": [],
+        "globsFound": []
+      },
+      "ms": 291
+    },
+    {
+      "repo": "darkreader/darkreader",
+      "category": "extension",
+      "surface": {
+        "expected": "extension",
+        "alsoOk": [],
+        "got": "extension",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "optional",
+        "property": "recommended",
+        "reference": "optional",
+        "formal": "skip",
+        "scenario": "skip",
+        "release": "recommended"
+      },
+      "lanes": {
+        "tp": [
+          "e2e",
+          "property",
+          "release"
+        ],
+        "fp": [],
+        "fn": [
+          "reference",
+          "scenario"
+        ],
+        "softNoise": []
+      },
+      "hotspots": {
+        "expected": [
+          "src/utils/state-manager.ts",
+          "src/utils/promise-barrier.ts",
+          "src/background/tab-manager.ts",
+          "src/background/user-storage.ts",
+          "src/background/extension.ts"
+        ],
+        "reported": [],
+        "hits": [],
+        "falsePositives": [],
+        "globsFound": []
+      },
+      "ms": 215
+    },
+    {
+      "repo": "refined-github/refined-github",
+      "category": "extension",
+      "surface": {
+        "expected": "extension",
+        "alsoOk": [],
+        "got": "web-ui",
+        "strict": false,
+        "lenient": false
+      },
+      "verdicts": {
+        "rules": "present",
+        "e2e": "present",
+        "unit": "present",
+        "determinism": "optional",
+        "property": "recommended",
+        "reference": "recommended",
+        "formal": "recommended",
+        "scenario": "optional",
+        "release": "recommended"
+      },
+      "lanes": {
+        "tp": [
+          "e2e",
+          "property",
+          "release"
+        ],
+        "fp": [
+          "formal"
+        ],
+        "fn": [],
+        "softNoise": [
+          "determinism"
+        ]
+      },
+      "hotspots": {
+        "expected": [],
+        "reported": [
+          "source/feature-manager.tsx",
+          "source/github-events/on-field-keydown.tsx",
+          "source/github-helpers/search-query.ts"
+        ],
+        "hits": [],
+        "falsePositives": [
+          "source/feature-manager.tsx",
+          "source/github-events/on-field-keydown.tsx",
+          "source/github-helpers/search-query.ts"
+        ],
+        "globsFound": []
+      },
+      "ms": 167
+    },
+    {
+      "repo": "date-fns/date-fns",
+      "category": "library",
+      "surface": {
+        "expected": "library",
+        "alsoOk": [],
+        "got": "cli",
+        "strict": false,
+        "lenient": false
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "optional",
+        "property": "recommended",
+        "reference": "recommended",
+        "formal": "skip",
+        "scenario": "skip",
+        "release": "skip"
+      },
+      "lanes": {
+        "tp": [
+          "property",
+          "reference"
+        ],
+        "fp": [],
+        "fn": [],
+        "softNoise": []
+      },
+      "hotspots": {
+        "expected": [],
+        "reported": [],
+        "hits": [],
+        "falsePositives": [],
+        "globsFound": []
+      },
+      "ms": 556
+    },
+    {
+      "repo": "dateutil/dateutil",
+      "category": "library",
+      "surface": {
+        "expected": "library",
+        "alsoOk": [],
+        "got": "library",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "optional",
+        "unit": "present",
+        "determinism": "skip",
+        "property": "present",
+        "reference": "recommended",
+        "formal": "recommended",
+        "scenario": "skip",
+        "release": "skip"
+      },
+      "lanes": {
+        "tp": [
+          "property",
+          "reference"
+        ],
+        "fp": [
+          "formal"
+        ],
+        "fn": [],
+        "softNoise": []
+      },
+      "hotspots": {
+        "expected": [],
+        "reported": [
+          "src/dateutil/tz/_tzfile.py"
+        ],
+        "hits": [],
+        "falsePositives": [
+          "src/dateutil/tz/_tzfile.py"
+        ],
+        "globsFound": []
+      },
+      "ms": 68
+    },
+    {
+      "repo": "serde-rs/json",
+      "category": "library",
+      "surface": {
+        "expected": "library",
+        "alsoOk": [],
+        "got": "cli",
+        "strict": false,
+        "lenient": false
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "skip",
+        "property": "recommended",
+        "reference": "recommended",
+        "formal": "skip",
+        "scenario": "skip",
+        "release": "skip"
+      },
+      "lanes": {
+        "tp": [
+          "property",
+          "reference"
+        ],
+        "fp": [],
+        "fn": [],
+        "softNoise": []
+      },
+      "hotspots": {
+        "expected": [],
+        "reported": [],
+        "hits": [],
+        "falsePositives": [],
+        "globsFound": []
+      },
+      "ms": 72
+    },
+    {
+      "repo": "shopspring/decimal",
+      "category": "library",
+      "surface": {
+        "expected": "library",
+        "alsoOk": [],
+        "got": null,
+        "strict": false,
+        "lenient": false
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "optional",
+        "unit": "present",
+        "determinism": "skip",
+        "property": "recommended",
+        "reference": "optional",
+        "formal": "skip",
+        "scenario": "skip",
+        "release": "skip"
+      },
+      "lanes": {
+        "tp": [
+          "property"
+        ],
+        "fp": [],
+        "fn": [
+          "reference"
+        ],
+        "softNoise": []
+      },
+      "hotspots": {
+        "expected": [],
+        "reported": [],
+        "hits": [],
+        "falsePositives": [],
+        "globsFound": []
+      },
+      "ms": 52
+    },
+    {
+      "repo": "google/gson",
+      "category": "library",
+      "surface": {
+        "expected": "library",
+        "alsoOk": [],
+        "got": null,
+        "strict": false,
+        "lenient": false
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "optional",
+        "unit": "present",
+        "determinism": "skip",
+        "property": "skip",
+        "reference": "optional",
+        "formal": "recommended",
+        "scenario": "skip",
+        "release": "skip"
+      },
+      "lanes": {
+        "tp": [],
+        "fp": [
+          "formal"
+        ],
+        "fn": [
+          "property",
+          "reference"
+        ],
+        "softNoise": []
+      },
+      "hotspots": {
+        "expected": [],
+        "reported": [
+          "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
+          "gson/src/main/java/com/google/gson/GsonBuilder.java",
+          "gson/src/main/java/com/google/gson/stream/JsonWriter.java"
+        ],
+        "hits": [],
+        "falsePositives": [
+          "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
+          "gson/src/main/java/com/google/gson/GsonBuilder.java",
+          "gson/src/main/java/com/google/gson/stream/JsonWriter.java"
+        ],
+        "globsFound": []
+      },
+      "ms": 131
+    },
+    {
+      "repo": "RubyMoney/money",
+      "category": "library",
+      "surface": {
+        "expected": "library",
+        "alsoOk": [],
+        "got": null,
+        "strict": false,
+        "lenient": false
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "optional",
+        "unit": "present",
+        "determinism": "skip",
+        "property": "recommended",
+        "reference": "recommended",
+        "formal": "optional",
+        "scenario": "skip",
+        "release": "skip"
+      },
+      "lanes": {
+        "tp": [
+          "property",
+          "reference"
+        ],
+        "fp": [],
+        "fn": [],
+        "softNoise": [
+          "formal"
+        ]
+      },
+      "hotspots": {
+        "expected": [],
+        "reported": [
+          "lib/money/currency.rb"
+        ],
+        "hits": [],
+        "falsePositives": [
+          "lib/money/currency.rb"
+        ],
+        "globsFound": []
+      },
+      "ms": 55
+    },
+    {
+      "repo": "psf/requests",
+      "category": "library",
+      "surface": {
+        "expected": "library",
+        "alsoOk": [],
+        "got": "library",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "optional",
+        "unit": "present",
+        "determinism": "skip",
+        "property": "recommended",
+        "reference": "optional",
+        "formal": "skip",
+        "scenario": "skip",
+        "release": "skip"
+      },
+      "lanes": {
+        "tp": [],
+        "fp": [],
+        "fn": [
+          "reference"
+        ],
+        "softNoise": []
+      },
+      "hotspots": {
+        "expected": [],
+        "reported": [],
+        "hits": [],
+        "falsePositives": [],
+        "globsFound": []
+      },
+      "ms": 70
+    },
+    {
+      "repo": "excalidraw/excalidraw",
+      "category": "monorepo",
+      "surface": {
+        "expected": "web-ui",
+        "alsoOk": [
+          "library"
+        ],
+        "got": "web-ui",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "present",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "optional",
+        "property": "recommended",
+        "reference": "optional",
+        "formal": "optional",
+        "scenario": "optional",
+        "release": "recommended"
+      },
+      "lanes": {
+        "tp": [
+          "e2e",
+          "property"
+        ],
+        "fp": [],
+        "fn": [
+          "formal",
+          "scenario"
+        ],
+        "softNoise": [
+          "reference"
+        ]
+      },
+      "hotspots": {
+        "expected": [
+          "packages/excalidraw/data/reconcile.ts",
+          "excalidraw-app/collab/Collab.tsx",
+          "excalidraw-app/collab/Portal.tsx",
+          "excalidraw-app/data/firebase.ts",
+          "packages/element/src/fractionalIndex.ts",
+          "packages/element/src/store.ts"
+        ],
+        "reported": [
+          "packages/element/src/elbowArrow.ts",
+          "packages/excalidraw/components/Spinner.tsx",
+          "packages/excalidraw/components/Stats/utils.ts",
+          "packages/excalidraw/snapping.ts"
+        ],
+        "hits": [],
+        "falsePositives": [
+          "packages/element/src/elbowArrow.ts",
+          "packages/excalidraw/components/Spinner.tsx",
+          "packages/excalidraw/components/Stats/utils.ts",
+          "packages/excalidraw/snapping.ts"
+        ],
+        "globsFound": []
+      },
+      "ms": 477
+    },
+    {
+      "repo": "immich-app/immich",
+      "category": "monorepo",
+      "surface": {
+        "expected": "web-ui",
+        "alsoOk": [
+          "mobile"
+        ],
+        "got": "web-ui",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "present",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "optional",
+        "property": "recommended",
+        "reference": "recommended",
+        "formal": "recommended",
+        "scenario": "optional",
+        "release": "recommended"
+      },
+      "lanes": {
+        "tp": [
+          "e2e",
+          "formal",
+          "release"
+        ],
+        "fp": [],
+        "fn": [],
+        "softNoise": [
+          "determinism"
+        ]
+      },
+      "hotspots": {
+        "expected": [
+          "server/src/cores/storage.core.ts",
+          "server/src/services/storage-template.service.ts",
+          "server/src/repositories/database.repository.ts",
+          "server/src/repositories/job.repository.ts",
+          "server/src/services/queue.service.ts",
+          "server/src/services/sync.service.ts",
+          "server/src/services/database-backup.service.ts",
+          "mobile/lib/domain/services/sync_stream.service.dart"
+        ],
+        "reported": [
+          "server/src/repositories/job.repository.ts",
+          "native/crates/codecs/src/avif.rs",
+          "native/crates/native_core_ffi/src/decode.rs",
+          "mobile/android/app/src/main/kotlin/app/alextran/immich/images/RemoteImagesImpl.kt",
+          "mobile/ios/Runner/Utility/Mutex.swift",
+          "packages/cli/src/commands/asset.ts",
+          "server/src/repositories/server-info.repository.ts",
+          "mobile/android/app/src/main/kotlin/app/alextran/immich/core/HttpClientManager.kt"
+        ],
+        "hits": [
+          "server/src/repositories/job.repository.ts"
+        ],
+        "falsePositives": [
+          "native/crates/codecs/src/avif.rs",
+          "native/crates/native_core_ffi/src/decode.rs",
+          "mobile/android/app/src/main/kotlin/app/alextran/immich/images/RemoteImagesImpl.kt",
+          "mobile/ios/Runner/Utility/Mutex.swift",
+          "packages/cli/src/commands/asset.ts",
+          "server/src/repositories/server-info.repository.ts",
+          "mobile/android/app/src/main/kotlin/app/alextran/immich/core/HttpClientManager.kt"
+        ],
+        "globsFound": [
+          "server/src/repositories/job.repository.ts"
+        ]
+      },
+      "ms": 917
+    },
+    {
+      "repo": "trpc/trpc",
+      "category": "monorepo",
+      "surface": {
+        "expected": "library",
+        "alsoOk": [],
+        "got": "web-ui",
+        "strict": false,
+        "lenient": false
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "optional",
+        "property": "recommended",
+        "reference": "optional",
+        "formal": "optional",
+        "scenario": "optional",
+        "release": "recommended"
+      },
+      "lanes": {
+        "tp": [
+          "property"
+        ],
+        "fp": [],
+        "fn": [
+          "reference",
+          "formal"
+        ],
+        "softNoise": [
+          "scenario"
+        ]
+      },
+      "hotspots": {
+        "expected": [
+          "packages/client/src/links/wsLink/wsClient/*.ts",
+          "packages/server/src/adapters/ws.ts",
+          "packages/client/src/internals/dataLoader.ts",
+          "packages/client/src/links/httpSubscriptionLink.ts",
+          "packages/client/src/links/retryLink.ts",
+          "packages/server/src/unstable-core-do-not-import/stream/sse.ts",
+          "packages/server/src/unstable-core-do-not-import/stream/jsonl.ts",
+          "packages/server/src/unstable-core-do-not-import/stream/utils/mergeAsyncIterables.ts"
+        ],
+        "reported": [
+          "packages/server/src/unstable-core-do-not-import/http/resolveResponse.ts",
+          "packages/server/src/unstable-core-do-not-import/stream/sse.ts"
+        ],
+        "hits": [
+          "packages/server/src/unstable-core-do-not-import/stream/sse.ts"
+        ],
+        "falsePositives": [
+          "packages/server/src/unstable-core-do-not-import/http/resolveResponse.ts"
+        ],
+        "globsFound": [
+          "packages/server/src/unstable-core-do-not-import/stream/sse.ts"
+        ]
+      },
+      "ms": 455
+    },
+    {
+      "repo": "tokio-rs/mini-redis",
+      "category": "concurrency",
+      "surface": {
+        "expected": "api",
+        "alsoOk": [
+          "cli",
+          "library"
+        ],
+        "got": "cli",
+        "strict": false,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "skip",
+        "property": "recommended",
+        "reference": "optional",
+        "formal": "recommended",
+        "scenario": "skip",
+        "release": "skip"
+      },
+      "lanes": {
+        "tp": [
+          "e2e",
+          "property",
+          "formal"
+        ],
+        "fp": [],
+        "fn": [
+          "determinism",
+          "reference"
+        ],
+        "softNoise": []
+      },
+      "hotspots": {
+        "expected": [
+          "src/db.rs",
+          "src/server.rs"
+        ],
+        "reported": [
+          "src/server.rs",
+          "src/db.rs"
+        ],
+        "hits": [
+          "src/server.rs",
+          "src/db.rs"
+        ],
+        "falsePositives": [],
+        "globsFound": [
+          "src/db.rs",
+          "src/server.rs"
+        ]
+      },
+      "ms": 60
+    },
+    {
+      "repo": "hibiken/asynq",
+      "category": "concurrency",
+      "surface": {
+        "expected": "library",
+        "alsoOk": [],
+        "got": "cli",
+        "strict": false,
+        "lenient": false
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "optional",
+        "property": "recommended",
+        "reference": "optional",
+        "formal": "recommended",
+        "scenario": "skip",
+        "release": "skip"
+      },
+      "lanes": {
+        "tp": [
+          "formal"
+        ],
+        "fp": [],
+        "fn": [
+          "determinism"
+        ],
+        "softNoise": [
+          "reference"
+        ]
+      },
+      "hotspots": {
+        "expected": [
+          "internal/rdb/rdb.go",
+          "processor.go",
+          "heartbeat.go",
+          "recoverer.go",
+          "syncer.go",
+          "aggregator.go"
+        ],
+        "reported": [
+          "internal/base/base.go",
+          "processor.go",
+          "internal/testbroker/testbroker.go",
+          "client.go",
+          "internal/rdb/rdb.go",
+          "tools/asynq/cmd/task.go",
+          "x/rate/semaphore.go",
+          "scheduler.go"
+        ],
+        "hits": [
+          "processor.go",
+          "internal/rdb/rdb.go"
+        ],
+        "falsePositives": [
+          "internal/base/base.go",
+          "internal/testbroker/testbroker.go",
+          "client.go",
+          "tools/asynq/cmd/task.go",
+          "x/rate/semaphore.go",
+          "scheduler.go"
+        ],
+        "globsFound": [
+          "internal/rdb/rdb.go",
+          "processor.go"
+        ]
+      },
+      "ms": 110
+    },
+    {
+      "repo": "taskforcesh/bullmq",
+      "category": "concurrency",
+      "surface": {
+        "expected": "library",
+        "alsoOk": [],
+        "got": "library",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "optional",
+        "unit": "present",
+        "determinism": "optional",
+        "property": "present",
+        "reference": "recommended",
+        "formal": "recommended",
+        "scenario": "skip",
+        "release": "recommended"
+      },
+      "lanes": {
+        "tp": [
+          "formal"
+        ],
+        "fp": [],
+        "fn": [
+          "determinism"
+        ],
+        "softNoise": []
+      },
+      "hotspots": {
+        "expected": [
+          "src/classes/worker.ts",
+          "src/classes/lock-manager.ts",
+          "src/commands/moveToActive-11.lua",
+          "src/commands/moveToFinished-14.lua",
+          "src/commands/moveStalledJobsToWait-9.lua",
+          "src/commands/extendLock*.lua",
+          "src/commands/retryJob-11.lua"
+        ],
+        "reported": [
+          "rust/src/queue_events.rs",
+          "rust/src/worker.rs",
+          "golang/worker.go",
+          "rust/src/redis_connection.rs",
+          "golang/job.go",
+          "python/bullmq/types/job_options.py",
+          "dotnet/src/BullMQ/PostgresBackend.cs",
+          "elixir/lib/bullmq/backends/postgres.ex"
+        ],
+        "hits": [],
+        "falsePositives": [
+          "rust/src/queue_events.rs",
+          "rust/src/worker.rs",
+          "golang/worker.go",
+          "rust/src/redis_connection.rs",
+          "golang/job.go",
+          "python/bullmq/types/job_options.py",
+          "dotnet/src/BullMQ/PostgresBackend.cs",
+          "elixir/lib/bullmq/backends/postgres.ex"
+        ],
+        "globsFound": []
+      },
+      "ms": 411
+    },
+    {
+      "repo": "etcd-io/raft",
+      "category": "concurrency",
+      "surface": {
+        "expected": "library",
+        "alsoOk": [],
+        "got": "cli",
+        "strict": false,
+        "lenient": false
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "optional",
+        "property": "recommended",
+        "reference": "optional",
+        "formal": "present",
+        "scenario": "skip",
+        "release": "skip"
+      },
+      "lanes": {
+        "tp": [
+          "property",
+          "formal"
+        ],
+        "fp": [],
+        "fn": [
+          "determinism",
+          "reference"
+        ],
+        "softNoise": []
+      },
+      "hotspots": {
+        "expected": [
+          "raft.go",
+          "log.go",
+          "log_unstable.go",
+          "node.go",
+          "rawnode.go",
+          "quorum/*.go",
+          "tracker/*.go",
+          "confchange/*.go"
+        ],
+        "reported": [
+          "doc.go",
+          "raft.go",
+          "confchange/confchange.go",
+          "read_only.go",
+          "tracker/tracker.go",
+          "rafttest/node.go"
+        ],
+        "hits": [
+          "raft.go",
+          "confchange/confchange.go",
+          "tracker/tracker.go",
+          "rafttest/node.go"
+        ],
+        "falsePositives": [
+          "doc.go",
+          "read_only.go"
+        ],
+        "globsFound": [
+          "raft.go",
+          "node.go",
+          "tracker/*.go",
+          "confchange/*.go"
+        ]
+      },
+      "ms": 87
+    }
+  ]
+}
