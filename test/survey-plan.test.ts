@@ -387,3 +387,18 @@ describe("manifests the survey used to skip", () => {
     ).toBe("mobile");
   });
 });
+
+describe("browser extensions with their own UI", () => {
+  it("reads a UI framework inside a browser extension as part of the extension", () => {
+    const s = surveyRepo(
+      makeRepo({
+        "package.json": JSON.stringify({ name: "refined-thing", private: true, devDependencies: { svelte: "^5", vite: "^7" } }),
+        "source/manifest.json": JSON.stringify({ manifest_version: 3, name: "Refined Thing", content_scripts: [] }),
+        "source/options.svelte": "<script>let x = 1;</script>\n",
+        "safari/Refined Thing/MainScreen.swift": "import AppKit\nfinal class MainScreen: NSWindow {}\n",
+      }),
+    );
+    expect(s.surfaces.find((x) => x.primary)?.kind).toBe("extension");
+    expect(s.surfaces.find((x) => x.kind === "web-ui")).toBeUndefined();
+  });
+});
