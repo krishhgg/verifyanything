@@ -1,0 +1,39 @@
+name: e2e
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    strategy:
+      # Each OS's result is evidence on its own; one failing should not cancel the other.
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, node: 24 }
+          - { os: macos-latest, node: 24 }
+    runs-on: ${{ matrix.os }}
+    env:
+      VA_E2E_EVIDENCE: ${{ github.workspace }}/e2e-evidence
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      # asciinema replays the setup recording in the pty test. Without it that one assertion is skipped.
+      - run: pipx install asciinema==2.4.0
+      - run: npm ci
+      - run: npx vitest run --config test/e2e/vitest.config.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-evidence-${{ matrix.os }}
+          path: e2e-evidence
+          if-no-files-found: ignore
