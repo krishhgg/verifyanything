@@ -26,6 +26,7 @@ Prefer a tool the repo's developers can install and run. Tell the person why you
 - Every variable and action in the model points at code a reviewer can open (`file:function`). Use this repo's names.
 - What the code does atomically is one step in the model, and nothing more. Splitting or merging steps changes which orderings exist.
 - Model the failures that happen in production: process crash at any point, timer firing late, message lost or duplicated, network dropping. Leaving one out can hide the bug. A model without a crash step cannot find a crash bug.
+- A crash can land between any two writes. If the code writes a temp file and then renames it, the model has a crash step between the two, and recovery starts from what the crash left: durable state kept, memory lost. If the code chooses what reaches disk (flush or not), the crash step chooses too.
 
 ## A TLA+ starting point
 
@@ -129,6 +130,58 @@ Then drop the break and confirm the check passes again. When the check is regist
 ## Findings stay findings
 
 When the current code breaks the property, report it with the counterexample in the code's terms. Do not weaken the property or the model to make it pass, and do not change product code unless the person asks. Before reporting, replay the trace against the real code step by step. If a step cannot happen in the code, the model is wrong: fix the model and say what was wrong.
+
+## Check the model against the code
+
+A pass is evidence about the model. Of their own TLA+ models, Amazon's engineers wrote: "How do we know that the executable code correctly implements the verified design? The answer is we do not know." Three checks move the evidence onto the code, cheapest first:
+
+1. **Replay every counterexample** against the real code, one step per action (above).
+2. **Break the real code,** not only the model, and confirm the check catches it ([Prove it before you hand off](#prove-it-before-you-hand-off)).
+3. **Check real runs against the model (trace validation).** Run the code, log each action it takes, and have TLC check that the spec can produce exactly that run. A model that passes its own invariants can still fail here, when the code does something the model never allows. Do this when the code runs a protocol you can log: workers, retries, leases, replication, crash recovery.
+
+For trace validation:
+
+- Log one line per model action, at the point where the action takes effect (after the write, under the same lock), with the new value of every model variable. Logging every variable means each line allows at most one next state, so a mismatch is exact.
+- Every kind of line must map to an action in the spec. If the code logs something the spec has no action for, such as a claim that finds the job already taken, either the log is too broad or the model is missing an action. Fix whichever is wrong, and say which.
+- Have the test harness write the log as TLA+ values in a generated module, as below. (The trace specs in [tlaplus/Examples](https://github.com/tlaplus/Examples/tree/master/specifications/ewd998) read newline-delimited JSON with the CommunityModules `Json` module instead, and accept partial logs through a `POSTCONDITION`, which TLC 1.7.4 does not support.)
+- Get logs from the runs that matter: existing integration tests, a soak run, and runs where the harness kills the process at random points and restarts it. A log with no crash says nothing about the crash and recovery actions.
+
+A trace spec for a model `Claim` with one variable `owner` and one action `Claim(w)`:
+
+```tla
+---- MODULE ClaimTrace ----
+EXTENDS Claim, ClaimLog, Naturals, Sequences
+VARIABLE i                      \* the next log line to match
+
+TraceInit == Init /\ i = 1
+
+\* Each step is the logged action, and it reaches the logged state.
+Step == /\ i <= Len(TraceLog)
+        /\ Claim(TraceLog[i].worker)
+        /\ owner' = TraceLog[i].owner
+        /\ i' = i + 1
+
+\* Once every line matched, stutter so TLC does not report a deadlock.
+Done == i > Len(TraceLog) /\ UNCHANGED <<vars, i>>
+
+TraceSpec == TraceInit /\ [][Step \/ Done]_<<vars, i>>
+====
+```
+
+`ClaimLog.tla`, written by the harness from one run:
+
+```tla
+---- MODULE ClaimLog ----
+TraceLog == << [worker |-> "w1", owner |-> {"w1"}],
+               [worker |-> "w2", owner |-> {"w1", "w2"}] >>
+====
+```
+
+`ClaimTrace.cfg` is `SPECIFICATION TraceSpec`, the same `CONSTANT` lines as the model's config, and `CHECK_DEADLOCK TRUE`. TLC exits 0 with `No error has been found.` when the spec can produce every line. It reports `Deadlock reached.` when it cannot, and the last state it prints has `i` set to the first log line the spec cannot produce. In this example, the model says a claim is one atomic step, and it passes its invariant that at most one worker owns the job. The real code reads, awaits, then writes, so two concurrent claims both succeed, and trace validation stops at line 2. The model did not describe the code.
+
+Register the harness and the TLC run as one command, and prove it with a break in the code, not the log: `va can-fail --check claim-trace --edit src/claim.ts --find "if (db.owner.size === 0) take(worker);" --replace "const free = db.owner.size === 0; await tick(); if (free) take(worker);" --describe "a claim reads, yields, then writes"`.
+
+When the model is far more abstract than the code, so the code has nothing to log that matches the model's variables, generate tests from the model instead. MongoDB found trace checking "impractical for testing that the Server conformed to a highly abstract specification", while generating tests from a model was "highly successful" for its Realm Sync product. `tlc2.TLC -dump dot,actionlabels states.dot ...` writes the state graph; turn each path through it into a test that drives the code through the same actions and checks the state after each one.
 
 ## Honest scope
 
