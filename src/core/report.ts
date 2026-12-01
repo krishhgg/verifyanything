@@ -82,6 +82,36 @@ function destination(url: string): string {
   return /[\s()]/.test(safe) ? `<${safe}>` : safe;
 }
 
+/** "a", "a and b", "a, b, and c", or the first four and how many more. */
+function listOf(items: string[]): string {
+  if (items.length > 4) return `${items.slice(0, 4).join(", ")}, and ${items.length - 4} more`;
+  if (items.length < 3) return items.join(" and ");
+  return `${items.slice(0, -1).join(", ")}, and ${items.at(-1)}`;
+}
+
+/**
+ * The header line that names results recorded on a commit other than the one the run started on,
+ * grouped by commit. A check counts by its latest result, as in the table. Undefined when there are none.
+ */
+function otherCommits(run: RunInfo, entries: Entry[]): string | undefined {
+  const latestCheck = new Map<string, { head?: string; name: string }>();
+  const rest: { head?: string; name: string }[][] = [[], [], []];
+  for (const e of entries) {
+    if (e.type === "check") latestCheck.set(e.name, { head: e.head, name: mdCode(e.checkId ?? e.name) });
+    else if (e.type === "can-fail") rest[0]!.push({ head: e.head, name: `${mdCode(e.checkId ?? e.name)} fail-first` });
+    else if (e.type === "determinism") rest[1]!.push({ head: e.head, name: `${mdCode(e.name)} repeat runs` });
+    else if (e.type === "artifact") rest[2]!.push({ head: e.head, name: mdLabel(e.label) || "(no label)" });
+  }
+  const byCommit = new Map<string, string[]>();
+  for (const r of [...latestCheck.values(), ...rest.flat()]) {
+    if (!r.head || r.head === run.head) continue;
+    byCommit.set(r.head, [...(byCommit.get(r.head) ?? []), r.name]);
+  }
+  if (!byCommit.size) return undefined;
+  const groups = [...byCommit].map(([head, names]) => `${listOf(names)} on ${mdCode(head.slice(0, 10))}`);
+  return `Recorded on ${byCommit.size === 1 ? "another commit" : "other commits"}: ${groups.join("; ")}.`;
+}
+
 export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string) => string = (p) => p): string {
   const out: string[] = ["## Verification", ""];
   const where = [
@@ -90,7 +120,10 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
     run.dirtyFiles ? `, ${run.dirtyFiles} uncommitted file${run.dirtyFiles === 1 ? "" : "s"}` : "",
     `. Run ${mdCode(run.runId)}.`,
   ].join("");
-  out.push(where, "");
+  out.push(where);
+  const elsewhere = otherCommits(run, entries);
+  if (elsewhere) out.push(elsewhere);
+  out.push("");
 
   const checks = entries.filter((e): e is Extract<Entry, { type: "check" }> => e.type === "check");
   const canFail = entries.filter((e): e is Extract<Entry, { type: "can-fail" }> => e.type === "can-fail");
