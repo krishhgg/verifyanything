@@ -73,6 +73,8 @@ export interface CanFailEntry extends EntryBase {
   expect?: string;
   /** A load or compile crash in the broken output, quoted. Set only when no `expect` was given. */
   crash?: string;
+  /** With againstRef: untracked files left as they are, which may hold part of the change. */
+  untracked?: string[];
   /** How many times each side ran, when more than once. */
   times?: number;
   cleanPasses?: number;

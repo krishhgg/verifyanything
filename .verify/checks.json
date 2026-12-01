@@ -896,6 +896,24 @@
         "break": "can-fail only tries -p1, so a diff without a/ and b/ prefixes does not apply",
         "expect": "AssertionError|expected|does not apply"
       }
+    },
+    {
+      "id": "can-fail-against",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-against.test.ts",
+      "covers": [
+        "src/core/canFail.ts",
+        "src/core/git.ts",
+        "test/canfail-against.test.ts"
+      ],
+      "proves": "can-fail --against puts back only tracked files that differ from the ref, leaves untracked files and outside symlinks alone, and lists untracked product files",
+      "expect": "AssertionError|expected|outside the repository",
+      "failFirst": {
+        "commit": "b81a4bee75726dcafa3df87cd39b08d41e4d2a1b",
+        "at": "2026-12-01T13:06:58.564Z",
+        "break": "against puts back untracked files too, as before",
+        "expect": "AssertionError|expected|outside the repository"
+      }
     }
   ]
 }
