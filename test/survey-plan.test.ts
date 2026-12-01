@@ -1,4 +1,7 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
+import { listRepoFiles } from "../src/core/files.js";
 import { surveyRepo } from "../src/core/survey.js";
 import { planVerification, planToMarkdown } from "../src/core/plan.js";
 import type { Survey, SurfaceKind } from "../src/core/types.js";
@@ -894,5 +897,28 @@ describe("ordering code that names its locks differently", () => {
         ].join("\n"),
       }),
     ).toEqual(["src/classes/lock-manager.ts"]);
+  });
+});
+
+describe("large repos", () => {
+  it("lists every file in a git repository with more than 60,000 files", () => {
+    const repo = makeRepo({ "package.json": JSON.stringify({ name: "big" }), "src/index.ts": "export const x = 1;\n" });
+    // Untracked files are listed too, which saves committing 60,000 files.
+    for (let d = 0; d < 61; d++) {
+      mkdirSync(join(repo, "data", String(d)), { recursive: true });
+      for (let f = 0; f < 1000; f++) writeFileSync(join(repo, "data", String(d), `${f}.txt`), "");
+    }
+    const s = surveyRepo(repo);
+    expect(s.files).toEqual({ total: 61_002, truncated: false });
+    expect(s.unknowns.join(" ")).not.toMatch(/stopped/);
+  });
+
+  it("says what it skipped when a folder outside git is too large to walk", () => {
+    const dir = makeRepo({ "package.json": JSON.stringify({ name: "loose" }), "a.ts": "", "b.ts": "", "c.ts": "" }, { git: false });
+    expect(listRepoFiles(dir, 2)).toMatchObject({ truncated: true, viaGit: false, files: expect.any(Array) });
+    const s = surveyRepo(dir, { maxWalkFiles: 2 });
+    expect(s.files).toEqual({ total: 2, truncated: true });
+    expect(s.unknowns.join(" ")).toMatch(/not a git repository and has more than 2 files.*read only the first 2/i);
+    expect(surveyRepo(dir).files).toEqual({ total: 4, truncated: false });
   });
 });
