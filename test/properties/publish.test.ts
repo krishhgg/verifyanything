@@ -14,6 +14,9 @@ afterAll(cleanupTemp);
 
 const RUNS = Number(process.env.FC_RUNS ?? 2000);
 const SLOW = Number(process.env.FC_RUNS_SLOW ?? 12);
+// The SLOW properties build real repos and push to a bare remote, a few dozen git calls per case.
+// A loaded machine slows that a lot.
+const PROPERTY_TIMEOUT = 300_000;
 
 // GitHub owner names: letters, digits, single hyphens. Repo names: letters, digits, `.`, `-`, `_`, not ending in .git.
 const alnum = fc.constantFrom(..."abcxyzABZ0189");
@@ -101,7 +104,7 @@ describe("publish output", () => {
       }),
       { numRuns: SLOW },
     );
-  });
+  }, PROPERTY_TIMEOUT);
 
   it("names the host and says what to do when the remote is not github.com", () => {
     const repo = makeRepo({ "a.txt": "a\n" });
@@ -173,7 +176,7 @@ describe("planning and publishing", () => {
       }),
       { numRuns: SLOW },
     );
-  });
+  }, PROPERTY_TIMEOUT);
 
   it("cleans up its temporary index and changes nothing when the push fails", () => {
     const repo = makeRepo({ "a.txt": "a\n" });

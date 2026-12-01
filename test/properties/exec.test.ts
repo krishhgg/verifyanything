@@ -3,12 +3,18 @@
 // PID must be gone. Covered: a timeout, a shell that exits while background children still hold its output,
 // and the parent process being killed by a signal. Not covered: a descendant that calls setsid to leave the
 // process group. POSIX only; Windows uses taskkill and is not run here.
+//
+// No test here depends on how fast the machine is. Each waits for the processes to report that they are up,
+// or for a file the test creates, and fires runCommand's timeout itself through a fake setTimeout. The
+// sleepers outlive every timeout, so a run that returns before its timeout returned because the shell exited.
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import * as nodeModule from "node:module";
 import { join } from "node:path";
+// Real timers for waiting, even while a test fakes the global setTimeout that runCommand uses.
+import { setTimeout as delay } from "node:timers/promises";
 import fc from "fast-check";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { passed, probe, runCommand, tail, which } from "../../src/core/exec.js";
 import { cleanupTemp, tempDir } from "../helpers.js";
 
@@ -28,7 +34,7 @@ if [ "$d" -gt 0 ]; then
     i=$((i+1))
   done
 fi
-sleep 30 &
+sleep 600 &
 echo $! >> "$PIDS"
 echo "node $$ up"
 wait
@@ -59,22 +65,39 @@ function alive(pid: number): boolean {
   }
 }
 
+// A killed process can take a moment to be reaped. The sleepers live ten minutes, so one still here after 30s was never killed.
 async function survivors(pids: number[]): Promise<number[]> {
-  const deadline = Date.now() + 5000;
+  const deadline = Date.now() + 30_000;
   let left = pids.filter(alive);
   while (left.length && Date.now() < deadline) {
-    await new Promise((r) => setTimeout(r, 50));
+    await delay(50);
     left = left.filter(alive);
   }
   for (const pid of left) process.kill(pid, "SIGKILL");
   return left;
 }
 
-async function until(cond: () => boolean, ms = 10_000): Promise<void> {
+/** Kills what a failed run left behind, so a failing test does not leave sleepers running. */
+async function reapOnThrow<T>(dir: string, body: () => Promise<T>): Promise<T> {
+  try {
+    return await body();
+  } catch (e) {
+    for (const pid of recorded(dir)) {
+      try {
+        process.kill(pid, "SIGKILL");
+      } catch {
+        // Already gone.
+      }
+    }
+    throw e;
+  }
+}
+
+async function until(cond: () => boolean, ms = 60_000): Promise<void> {
   const deadline = Date.now() + ms;
   while (!cond()) {
     if (Date.now() > deadline) throw new Error("timed out waiting");
-    await new Promise((r) => setTimeout(r, 25));
+    await delay(25);
   }
 }
 
@@ -87,35 +110,52 @@ const tree = fc.record({
 const nodes = (t: { depth: number; fanout: number }): number => Array.from({ length: t.depth + 1 }, (_, i) => t.fanout ** i).reduce((a, b) => a + b, 0);
 
 describe.skipIf(!posix)("runCommand leaves no process behind", () => {
+  // The test fires the timeout itself: once every process in the tree is up, or at once, while the shell
+  // may still be starting it.
   it("kills the whole tree on timeout", async () => {
     await fc.assert(
-      fc.asyncProperty(tree, async (t) => {
+      fc.asyncProperty(tree, fc.boolean(), async (t, whenUp) => {
         const { dir, env } = workspace();
-        const r = await runCommand(`sh "$TREE" ${t.depth} ${t.fanout}`, { cwd: dir, env: { ...env, IGNORE: t.ignore ? "1" : "0", QUIET: t.quiet ? "1" : "0" }, timeoutMs: 800 });
-        expect(r.timedOut).toBe(true);
-        expect(recorded(dir).length).toBeGreaterThan(0);
-        expect(await survivors(recorded(dir))).toEqual([]);
+        await reapOnThrow(dir, async () => {
+          vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+          let run: ReturnType<typeof runCommand>;
+          try {
+            run = runCommand(`sh "$TREE" ${t.depth} ${t.fanout}`, { cwd: dir, env: { ...env, IGNORE: t.ignore ? "1" : "0", QUIET: t.quiet ? "1" : "0" }, timeoutMs: 800 });
+            try {
+              if (whenUp) await until(() => recorded(dir).length >= 2 * nodes(t));
+            } finally {
+              vi.advanceTimersByTime(800);
+            }
+          } finally {
+            vi.useRealTimers();
+          }
+          const r = await run;
+          expect(r.timedOut).toBe(true);
+          if (whenUp) expect(recorded(dir)).toHaveLength(2 * nodes(t));
+          expect(await survivors(recorded(dir))).toEqual([]);
+        });
       }),
       { numRuns: RUNS, endOnFailure: true },
     );
   }, 120_000);
 
+  // The sleepers outlive the timeout, so a run that waited for them to close its output would time out.
   it("returns when the shell exits, even while background children hold its output, and kills them", async () => {
     await fc.assert(
       fc.asyncProperty(tree, async (t) => {
         const { dir, env } = workspace();
-        const started = Date.now();
-        const r = await runCommand(`sh "$TREE" ${t.depth} ${t.fanout} & until [ $(wc -l < "$PIDS" 2>/dev/null || echo 0) -ge ${2 * nodes(t)} ]; do sleep 0.05; done; echo done`, {
-          cwd: dir,
-          env: { ...env, IGNORE: t.ignore ? "1" : "0", QUIET: t.quiet ? "1" : "0" },
-          timeoutMs: 8000,
+        await reapOnThrow(dir, async () => {
+          const r = await runCommand(`sh "$TREE" ${t.depth} ${t.fanout} & until [ $(wc -l < "$PIDS" 2>/dev/null || echo 0) -ge ${2 * nodes(t)} ]; do sleep 0.05; done; echo done`, {
+            cwd: dir,
+            env: { ...env, IGNORE: t.ignore ? "1" : "0", QUIET: t.quiet ? "1" : "0" },
+            timeoutMs: 30_000,
+          });
+          expect(r.timedOut).toBe(false);
+          expect(r.exitCode).toBe(0);
+          expect(r.stdout).toContain("done");
+          expect(recorded(dir)).toHaveLength(2 * nodes(t));
+          expect(await survivors(recorded(dir))).toEqual([]);
         });
-        expect(r.timedOut).toBe(false);
-        expect(r.exitCode).toBe(0);
-        expect(r.stdout).toContain("done");
-        expect(Date.now() - started).toBeLessThan(5000);
-        expect(recorded(dir)).toHaveLength(2 * nodes(t));
-        expect(await survivors(recorded(dir))).toEqual([]);
       }),
       { numRuns: RUNS, endOnFailure: true },
     );
@@ -135,17 +175,23 @@ describe.skipIf(!posix)("runCommand leaves no process behind", () => {
             `import { runCommand } from "./exec.mjs";`,
             // can-fail installs its own handler that restores files and exits; model that case too.
             otherListener ? `process.once(${JSON.stringify(signal)}, () => process.exit(99));` : "",
-            `await runCommand('sh "$TREE" ${t.depth} ${t.fanout}', { cwd: process.cwd(), timeoutMs: 60000 });`,
+            // Longer than the wait for the tree below, so only the signal ends this run.
+            `await runCommand('sh "$TREE" ${t.depth} ${t.fanout}', { cwd: process.cwd(), timeoutMs: 300000 });`,
           ].join("\n"),
         );
         const parent = spawn(process.execPath, ["--no-warnings", "parent.mjs"], { cwd: dir, env: { ...process.env, ...env, IGNORE: t.ignore ? "1" : "0", QUIET: t.quiet ? "1" : "0" }, stdio: "ignore" });
         const exited = new Promise<{ code: number | null; signal: string | null }>((res) => parent.on("exit", (code, sig) => res({ code, signal: sig })));
-        await until(() => recorded(dir).length >= 2 * nodes(t));
-        parent.kill(signal);
-        const how = await exited;
-        // Without another listener the parent still dies by the signal, as it would without ours.
-        expect(how).toEqual(otherListener ? { code: 99, signal: null } : { code: null, signal });
-        expect(await survivors(recorded(dir))).toEqual([]);
+        await reapOnThrow(dir, async () => {
+          try {
+            await until(() => recorded(dir).length >= 2 * nodes(t));
+          } finally {
+            parent.kill(signal);
+          }
+          const how = await exited;
+          // Without another listener the parent still dies by the signal, as it would without ours.
+          expect(how).toEqual(otherListener ? { code: 99, signal: null } : { code: null, signal });
+          expect(await survivors(recorded(dir))).toEqual([]);
+        });
       }),
       { numRuns: RUNS, endOnFailure: true },
     );
@@ -178,13 +224,18 @@ describe.skipIf(!posix)("exit and signal listeners", () => {
   }
 
   it("listens only while commands run, once however many run at a time", async () => {
+    // Each command waits for a file the test creates, so b is still running when a ends.
+    const dir = tempDir();
+    const waitFor = (name: string): string => `until [ -e ${name} ]; do sleep 0.01; done`;
     const before = counts();
-    const a = runCommand("sleep 0.2", { cwd: tempDir() });
-    const b = runCommand("sleep 0.5", { cwd: tempDir() });
+    const a = runCommand(waitFor("a-go"), { cwd: dir });
+    const b = runCommand(waitFor("b-go"), { cwd: dir });
     expect(counts()).toEqual(before.map((n) => n + 1));
-    await a;
+    writeFileSync(join(dir, "a-go"), "");
+    expect((await a).exitCode).toBe(0);
     expect(counts()).toEqual(before.map((n) => n + 1));
-    await b;
+    writeFileSync(join(dir, "b-go"), "");
+    expect((await b).exitCode).toBe(0);
     expect(counts()).toEqual(before);
   });
 
@@ -271,7 +322,8 @@ describe.skipIf(!posix)("runCommand output and result", () => {
   });
 
   it("gives the command no stdin, so a command that reads it ends at once", async () => {
-    const r = await runCommand("cat; echo done", { cwd: tempDir(), timeoutMs: 5000 });
+    // With stdin open, cat would wait until the timeout.
+    const r = await runCommand("cat; echo done", { cwd: tempDir(), timeoutMs: 30_000 });
     expect(r).toMatchObject({ timedOut: false, exitCode: 0, stdout: "done\n" });
   });
 
