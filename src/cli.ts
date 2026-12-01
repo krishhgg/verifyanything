@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 import { parseArgs, type ParseArgsConfig } from "node:util";
-import { readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { surveyRepo } from "./core/survey.js";
-import { planToMarkdown, planVerification } from "./core/plan.js";
+import { planVerification, writePlan } from "./core/plan.js";
 import { affectedChecks, loadRegistry, removeCheck, runAndRecord, syncCheck, upsertCheck, verificationDrift } from "./core/checks.js";
 import { checkCanFail, recoverInterruptedBreak, type Edit } from "./core/canFail.js";
 import { checkDeterminism } from "./core/determinism.js";
-import { currentRunId, ensureVerifyDir, recordArtifact, recordNote, startRun } from "./core/evidence.js";
+import { currentRunId, recordArtifact, recordNote, startRun } from "./core/evidence.js";
 import { buildReport } from "./core/report.js";
 import { planPublish, publishEvidence } from "./core/publish.js";
 import { runDoctor } from "./core/doctor.js";
@@ -358,10 +358,11 @@ async function main(argv: string[]): Promise<void> {
       const plan = planVerification(surveyRepo(repo));
       let written: string | undefined;
       if (values.write) {
-        const dir = ensureVerifyDir(repo);
-        writeFileSync(join(dir, "PLAN.md"), planToMarkdown(plan));
-        writeFileSync(join(dir, "plan.json"), JSON.stringify(plan, null, 2) + "\n");
-        written = join(dir, "PLAN.md");
+        try {
+          written = writePlan(repo, plan);
+        } catch (e) {
+          die((e as Error).message);
+        }
       }
       out(plan, Boolean(values.json), () => formatPlan(plan, written));
       return;
