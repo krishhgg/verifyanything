@@ -4,7 +4,7 @@ Verify Anything's bundled skill (`skill/verify-anything/`) restates, in its own 
 
 ## pstack
 
-Lauren Tan's pstack skills, in particular `create-verification-skill`, `maintain-verification-skill`, `create-formal-verification-skill`, and `maintain-formal-verification-skill`. Source: https://github.com/cursor/plugins/tree/main/pstack
+Lauren Tan's pstack skills, in particular `create-verification-skill`, `maintain-verification-skill`, `create-formal-verification-skill`, `maintain-formal-verification-skill`, and `tdd` (a failing test must fail for the intended reason). Source: https://github.com/cursor/plugins/tree/main/pstack
 
 ```
 MIT License

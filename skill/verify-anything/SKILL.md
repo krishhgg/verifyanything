@@ -69,6 +69,8 @@ Checks rot when code changes under them. A stale formal check keeps passing whil
 ## The proof bar
 
 - A check counts only after you have seen it fail on a broken version of the code. "A check that you have never seen fail proves nothing." (pstack)
+- It must fail for the reason it claims. `check_can_fail` decides from exit codes, so a break that stops the code from compiling, loading, or finishing (a syntax error, a missing import, a hang until the timeout) comes back `can-fail` while proving only that the check runs. Read `broken.tail` in the result, or the output file it names, and confirm the failure is the assertion, property, or invariant the check is for. If it is not, pick a break that leaves the code running and changes only the behavior.
+- Never delete, skip, or loosen an existing test or check to get a pass, and never special-case the code to satisfy one test. If a test is wrong, say why in its own commit, and prove the changed test again with `check_can_fail`.
 - Exercise the real user path. Internal setters, test-only endpoints, and mocks of things the product does not isolate do not count. When the safe path is a dry run or test mode, observe what it actually skips instead of trusting its name.
 - Check against something the agent did not write: a spec, test vectors, a standard library oracle, a recorded baseline, a reference doc with source links.
 - Findings stay findings. When the current code breaks a property, report it with the counterexample in the code's own words. Do not weaken the check, the model, or the journey until it passes.
