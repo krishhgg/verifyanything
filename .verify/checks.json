@@ -177,6 +177,22 @@
         "at": "2026-12-01T10:48:01.000Z",
         "break": "product code put back to origin/main (3 files), tests kept as they are now"
       }
+    },
+    {
+      "id": "formal-setup",
+      "lane": "formal",
+      "command": "node scripts/tlc.mjs specs/setup",
+      "covers": [
+        "specs/setup/**",
+        "src/setup/clients.ts",
+        "scripts/tlc.mjs"
+      ],
+      "proves": "TLC finds no way for setup or uninstall to change another server's entry, back up a file setup wrote, or leave a broken config, and each seeded bug config still fails",
+      "failFirst": {
+        "commit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a",
+        "at": "2026-12-01T10:13:12.242Z",
+        "break": "apply acts on the classification the plan saw instead of rereading the file"
+      }
     }
   ]
 }
