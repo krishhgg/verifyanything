@@ -447,6 +447,7 @@ describe("renderReport exact output", () => {
     const rerun: Entry = { ...failing, id: "c", name: "checkout", result: s(true) };
     expect(renderReport(head, [failing, passing, rerun]).split("\n").filter((l) => l.startsWith("| "))).toEqual([
       "| Check | Result | Time |",
+      "| --- | --- | --- |",
       "| checkout: `npx vitest checkout` | pass (2 runs, latest shown) | 999ms |",
       "| unit tests: `npx vitest cart` | pass | 999ms |",
     ]);
