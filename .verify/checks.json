@@ -55,6 +55,25 @@
         "break": "answering no at Apply these changes? applies the changes anyway"
       },
       "syncCommit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a"
+    },
+    {
+      "id": "e2e-clients",
+      "lane": "e2e",
+      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/clients.e2e.ts",
+      "covers": [
+        "src/setup/**",
+        "src/mcp/**",
+        "src/cli.ts",
+        "test/e2e/clients.e2e.ts",
+        "test/e2e/support.ts"
+      ],
+      "proves": "Claude Code, Codex, and Cursor read the config va setup wrote in a stand-in home, start or parse the server from it, and stop listing it after uninstall",
+      "failFirst": {
+        "commit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a",
+        "at": "2026-12-01T10:23:14.022Z",
+        "break": "setup registers the CLI without the mcp subcommand, so agents start the help text instead of the server"
+      },
+      "syncCommit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a"
     }
   ]
 }
