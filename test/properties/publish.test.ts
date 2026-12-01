@@ -1,11 +1,12 @@
 // Property tests for publishing evidence: GitHub remote parsing, credentials kept out of output,
 // and planning or pushing that leaves HEAD, the index, the working tree, and local branches alone.
 import fc from "fast-check";
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { currentRun, recordArtifact, recordNote, startRun } from "../../src/core/evidence.js";
+import { currentRun, recordArtifact, recordNote, startRun, withStateLock } from "../../src/core/evidence.js";
 import { redactUrl, remoteUrl } from "../../src/core/git.js";
 import { parseGitHubRemote, planPublish, publishEvidence } from "../../src/core/publish.js";
 import { cleanupTemp, git, makeRepo, tempDir, writeFiles } from "../helpers.js";
@@ -369,6 +370,21 @@ describe("what the person approves before a push", () => {
     ]);
     expect(plan.files).toEqual(["REPORT.md", "artifacts/01-cart.png", "artifacts/02-home.png", "artifacts/03-home-again.png"]);
     expect(plan.fingerprint).toMatch(/^[0-9a-f]{12}$/);
+  });
+
+  it("reads the run's entries under the state lock, never half of one being written", () => {
+    const repo = makeRepo({ "a.txt": "a\n" });
+    remote(repo);
+    recordNote(repo, "note", "x");
+    const run = currentRun(repo);
+    const cli = join(import.meta.dirname, "..", "..", "dist", "cli.js");
+    // A writer holds the lock and has written half of an entry file.
+    const r = withStateLock(repo, () => {
+      writeFileSync(join(run.dir, "entries", "000099-half.json"), '{"type": "note", "kind"');
+      return spawnSync(process.execPath, [cli, "publish", "--json"], { cwd: repo, encoding: "utf8", env: { ...process.env, VA_LOCK_TIMEOUT_MS: "800" } });
+    });
+    expect(r.stderr).not.toMatch(/JSON/);
+    expect(r.stderr).toMatch(/state\.lock/);
   });
 
   it("pushes nothing when the evidence changed after the plan was shown", () => {

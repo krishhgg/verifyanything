@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
-import { currentRunId, loadRun, readEntries, type ArtifactEntry, type Entry, type RunInfo } from "./evidence.js";
+import { currentRunId, loadRun, readEntries, withStateLock, type ArtifactEntry, type Entry, type RunInfo } from "./evidence.js";
 import { isGitRepo, remoteUrl } from "./git.js";
 import { renderReport, reportSubject, type ReportSubject } from "./report.js";
 
@@ -130,7 +130,9 @@ function snapshot(repo: string, runId: string | undefined, remote: string): Snap
   }
   // The run's own records say what to push and where each file came from. A file in the folder that no
   // entry recorded is never pushed.
-  const entries = readEntries(run);
+  // Under the state lock: another process writes an entry file while holding it, so a read without it can
+  // catch a file half written.
+  const entries = withStateLock(repo, () => readEntries(run));
   const artifacts: PlannedArtifact[] = entries
     .filter((e): e is ArtifactEntry => e.type === "artifact" && existsSync(join(run.dir, e.path)))
     .map((a) => ({ file: a.path, label: a.label, source: a.source, bytes: statSync(join(run.dir, a.path)).size, ...(isAbsolute(a.source) ? { outsideRepo: true as const } : {}) }));
