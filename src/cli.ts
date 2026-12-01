@@ -389,8 +389,21 @@ async function main(argv: string[]): Promise<void> {
         name: { type: "string" },
         timeout: { type: "string" },
       });
-      const commands = [...(after.length ? [shellJoin(after)] : []), ...(values.also ?? [])];
-      if (!commands.length) die("Usage: va same [--times 3] -- <command>");
+      // The help shows `va same -- <command> --also "<other>"`, so --also pairs at the end of the command belong to va.
+      let command = after;
+      const trailingAlso: string[] = [];
+      for (;;) {
+        const last = command.at(-1);
+        if (last?.startsWith("--also=")) {
+          trailingAlso.unshift(last.slice("--also=".length));
+          command = command.slice(0, -1);
+        } else if (command.length >= 3 && command.at(-2) === "--also") {
+          trailingAlso.unshift(last!);
+          command = command.slice(0, -2);
+        } else break;
+      }
+      const commands = [...(command.length ? [shellJoin(command)] : []), ...(values.also ?? []), ...trailingAlso];
+      if (!commands.length) die("Usage: va same [--times 3] -- <command> [--also \"<other command>\"]");
       const e = await checkDeterminism(repoFrom(values), {
         commands,
         times: values.times ? Number(values.times) : undefined,

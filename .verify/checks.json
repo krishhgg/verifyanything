@@ -112,6 +112,22 @@
         "break": "the survey header prints the Node version that ran it"
       },
       "syncCommit": "82c071dcf04c967d708b8bf8d33bdd8641052e04"
+    },
+    {
+      "id": "e2e-same-also",
+      "lane": "e2e",
+      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/cli-same-also.e2e.ts",
+      "covers": [
+        "src/cli.ts",
+        "src/core/determinism.ts",
+        "test/e2e/cli-same-also.e2e.ts"
+      ],
+      "proves": "va same takes --also before -- and after the command, the form va --help shows, and leaves an --also inside the command alone",
+      "failFirst": {
+        "commit": "4db1ef11d49124a0658bc7ae82c3fb2a3de26c5d",
+        "at": "2026-12-01T10:42:35.541Z",
+        "break": "product code put back to origin/main (2 files), tests kept as they are now"
+      }
     }
   ]
 }
