@@ -529,16 +529,31 @@ function skillWorkDirs(dest: string, kind: "tmp" | "old"): [string, string] {
   return [join(dirname(root), `${basename(root)}.${basename(dest)}.${tag}`), join(root, `${basename(dest)}.${tag}`)];
 }
 
-const NO_WRITE = new Set(["EACCES", "EPERM", "EROFS"]);
+/** Errors that send a work folder inside the skills folder: the folder above cannot be written, or is another file system. */
+const USE_INSIDE = new Set(["EACCES", "EPERM", "EROFS", "EXDEV"]);
 
-/** Makes a work folder next to the skills folder, or inside it when the folder above cannot be written. */
+/** Whether the skills folder is its own mount point, so the folder above it is another file system. */
+function skillsMounted(dest: string): boolean {
+  const root = realpathOr(dirname(dest));
+  try {
+    return statSync(root).dev !== statSync(dirname(root)).dev;
+  } catch {
+    return false;
+  }
+}
+
+/** Makes a work folder next to the skills folder, or inside it when the folder above cannot be used. */
 function makeWorkDir(dest: string): string {
   const [outside, inside] = skillWorkDirs(dest, "tmp");
+  if (skillsMounted(dest)) {
+    mkdirSync(inside);
+    return inside;
+  }
   try {
     mkdirSync(outside);
     return outside;
   } catch (e) {
-    if (!NO_WRITE.has((e as NodeJS.ErrnoException).code ?? "")) throw e;
+    if (!USE_INSIDE.has((e as NodeJS.ErrnoException).code ?? "")) throw e;
     mkdirSync(inside);
     return inside;
   }
@@ -547,11 +562,15 @@ function makeWorkDir(dest: string): string {
 /** Moves `dir` aside to a work folder, next to the skills folder or inside it, and returns where it went. */
 function moveAside(dir: string, dest: string): string {
   const [outside, inside] = skillWorkDirs(dest, "old");
+  if (skillsMounted(dest)) {
+    renameSync(dir, inside);
+    return inside;
+  }
   try {
     renameSync(dir, outside);
     return outside;
   } catch (e) {
-    if (!NO_WRITE.has((e as NodeJS.ErrnoException).code ?? "")) throw e;
+    if (!USE_INSIDE.has((e as NodeJS.ErrnoException).code ?? "")) throw e;
     renameSync(dir, inside);
     return inside;
   }

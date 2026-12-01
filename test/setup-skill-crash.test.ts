@@ -11,7 +11,7 @@ import { cleanupTemp, tempDir } from "./helpers.js";
 // own. Here rmSync dies after deleting the marker, as a kill at that moment does: on ext4 readdir
 // lists .verifyanything.json first, so a recursive delete takes it first.
 
-const kill = vi.hoisted(() => ({ armed: false }));
+const kill = vi.hoisted(() => ({ armed: false, mount: undefined as string | undefined }));
 vi.mock("node:fs", async (importOriginal) => {
   const real = await importOriginal<typeof import("node:fs")>();
   const rmSync: typeof real.rmSync = (path, opts) => {
@@ -23,7 +23,18 @@ vi.mock("node:fs", async (importOriginal) => {
     }
     real.rmSync(path, opts);
   };
-  return { ...real, rmSync, default: { ...real, rmSync } };
+  // A skills folder that is its own mount point: a different device from the folder above it, and a
+  // rename across that boundary fails as it does between file systems.
+  const inMount = (p: unknown): boolean => kill.mount !== undefined && (String(p) === kill.mount || String(p).startsWith(`${kill.mount}/`));
+  const statSync = ((p: string, opts?: object) => {
+    const st = real.statSync(p, opts as never) as import("node:fs").Stats;
+    return inMount(real.realpathSync(p)) ? Object.assign(Object.create(Object.getPrototypeOf(st) as object), st, { dev: st.dev + 1 }) : st;
+  }) as typeof real.statSync;
+  const renameSync: typeof real.renameSync = (from, to) => {
+    if (inMount(from) !== inMount(to)) throw Object.assign(new Error(`EXDEV: cross-device link not permitted, rename '${String(from)}' -> '${String(to)}'`), { code: "EXDEV" });
+    real.renameSync(from, to);
+  };
+  return { ...real, rmSync, statSync, renameSync, default: { ...real, rmSync, statSync, renameSync } };
 });
 
 afterAll(cleanupTemp);
@@ -112,6 +123,30 @@ describe.skipIf(process.platform === "win32" || process.getuid?.() === 0)("a ski
       expect(fs.readdirSync(join(shared, "skills"))).toEqual([]);
     } finally {
       fs.chmodSync(shared, 0o755);
+    }
+  });
+});
+
+describe("a skills folder that is its own mount point", () => {
+  it("keeps the work folders on its file system, so install, update, and uninstall work", () => {
+    const h = home();
+    fs.mkdirSync(join(h, ".cursor", "skills"), { recursive: true });
+    kill.mount = fs.realpathSync(join(h, ".cursor", "skills"));
+    try {
+      expect(setup(h, ["cursor"]).map((r) => [r.action.kind, r.message])).toEqual([
+        ["register-mcp", "done"],
+        ["install-skill", "installed"],
+      ]);
+      const marker = JSON.parse(fs.readFileSync(join(skill(h), ".verifyanything.json"), "utf8")) as Record<string, unknown>;
+      fs.writeFileSync(join(skill(h), ".verifyanything.json"), JSON.stringify({ ...marker, version: "0.0.1", hash: undefined }));
+      fs.writeFileSync(join(skill(h), "SKILL.md"), "old\n");
+      expect(setup(h, ["cursor"]).map((r) => r.message)).toEqual(["already up to date", "installed"]);
+      expect(uninstall(h, ["cursor"]).every((r) => r.ok)).toBe(true);
+      // The skills folder was there before setup, so it stays, empty.
+      expect(fs.readdirSync(join(h, ".cursor"))).toEqual(["skills"]);
+      expect(fs.readdirSync(join(h, ".cursor", "skills"))).toEqual([]);
+    } finally {
+      kill.mount = undefined;
     }
   });
 });
