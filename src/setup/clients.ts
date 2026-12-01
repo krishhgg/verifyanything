@@ -878,6 +878,11 @@ export function planSetup(ctx: SetupContext, opts: { clients: ClientId[]; skill:
         action.summary = `The ${SKILL_NAME} skill at ${dest} is already current.`;
       }
       actions.push(action);
+      // An install clears the copies killed runs left. When there is no install to run, clear them here,
+      // since one inside the skills folder is a second copy of the skill to an agent.
+      if (action.upToDate || action.blocked) {
+        for (const path of staleWorkDirs(dest)) actions.push({ client: t.client, kind: "remove-skill", method: "remove-dir", path, summary: `Remove the unfinished copy of the ${SKILL_NAME} skill a killed run left at ${path}` });
+      }
     }
   }
   return actions;

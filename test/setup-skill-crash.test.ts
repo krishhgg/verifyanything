@@ -80,6 +80,9 @@ describe("a run killed while it deletes the skill folder", () => {
     wholeOrGone(skill(h));
 
     expect(setup(h, ["cursor"]).every((r) => r.ok)).toBe(true);
+    // The next setup clears the copy the killed run left, though the skill itself is current.
+    const leftovers = (dir: string) => fs.readdirSync(dir).filter((n) => /\.va\.(tmp|old)-/.test(n));
+    expect([...leftovers(join(h, ".cursor")), ...leftovers(join(h, ".cursor", "skills"))]).toEqual([]);
     expect(clientStatus(ctx(h)).find((s) => s.id === "cursor")).toMatchObject({ skill: "ours", skillCurrent: true });
     expect(uninstall(h, ["cursor"]).every((r) => r.ok)).toBe(true);
     expect(fs.readdirSync(join(h, ".cursor"))).toEqual([]);
