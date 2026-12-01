@@ -970,6 +970,26 @@
         "break": "can-fail saves its outputs to the run it started in and does not mark the move",
         "expect": "AssertionError|expected"
       }
+    },
+    {
+      "id": "can-fail-repro",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-repro.test.ts",
+      "covers": [
+        "src/core/canFail.ts",
+        "src/core/checks.ts",
+        "src/cli.ts",
+        "src/format.ts",
+        "test/canfail-repro.test.ts"
+      ],
+      "proves": "a repro check is proven by failing on the current code and passing with a candidate fix, and va run and va affected --run show its failure as the bug reproducing",
+      "expect": "AssertionError|expected",
+      "failFirst": {
+        "commit": "98173f513adaa7da757301fb754b115d43a29107",
+        "at": "2026-12-01T13:18:27.163Z",
+        "break": "can-fail ignores reproduces and judges a repro check like a regular one",
+        "expect": "AssertionError|expected"
+      }
     }
   ]
 }

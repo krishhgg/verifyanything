@@ -1,0 +1,93 @@
+import { afterAll, describe, expect, it } from "vitest";
+import { spawnSync } from "node:child_process";
+import { join } from "node:path";
+import { checkCanFail } from "../src/core/canFail.js";
+import { loadRegistry, runAndRecord, upsertCheck } from "../src/core/checks.js";
+import { cleanupTemp, git, makeRepo } from "./helpers.js";
+
+afterAll(cleanupTemp);
+
+// halve() rounds down, and the test that found the bug expects it to round to the nearest even number.
+const BUGGY = {
+  "f.js": "exports.half = (x) => Math.floor(x / 2);\n",
+  "t.js": "const assert = require('node:assert');\nconst { half } = require('./f.js');\nassert.strictEqual(half(5), 3);\n",
+};
+const FIX = [{ file: "f.js", find: "Math.floor(x / 2)", replace: "Math.ceil(x / 2)" }];
+const FINDING = "half(5) returns 2, not 3";
+
+function va(cwd: string, ...args: string[]): { code: number | null; out: string; err: string } {
+  const r = spawnSync(process.execPath, [join(import.meta.dirname, "..", "dist", "cli.js"), ...args], { cwd, encoding: "utf8", env: { ...process.env, NO_COLOR: "1" } });
+  return { code: r.status, out: r.stdout, err: r.stderr };
+}
+
+describe("repro checks", () => {
+  it("are proven by failing on the current code and passing with a candidate fix", async () => {
+    const repo = makeRepo(BUGGY);
+    upsertCheck(repo, { id: "half-rounding", lane: "unit", command: "node t.js", reproduces: FINDING });
+    const res = await checkCanFail(repo, { checkId: "half-rounding", edits: FIX, description: "half rounds up" });
+    expect(res.entry.verdict).toBe("reproduces");
+    expect(res.entry.reproduces).toBe(FINDING);
+    expect(res.explanation).toMatch(/fails on the current code and passes when half rounds up\. It reproduces the bug: half\(5\) returns 2, not 3\./);
+    expect(res.entry.restored).toBe(true);
+    expect(git(repo, "status", "--porcelain", "--", "f.js")).toBe("");
+    const ff = loadRegistry(repo).checks[0]!.failFirst!;
+    expect(ff.fix).toBe("half rounds up");
+    expect(ff.break).toBe("the current code");
+  });
+
+  it("returns fix-fails when the candidate fix does not make the check pass", async () => {
+    const repo = makeRepo(BUGGY);
+    upsertCheck(repo, { id: "half-rounding", lane: "unit", command: "node t.js", reproduces: FINDING });
+    const res = await checkCanFail(repo, { checkId: "half-rounding", edits: [{ file: "f.js", find: "Math.floor", replace: "Math.trunc" }] });
+    expect(res.entry.verdict).toBe("fix-fails");
+    expect(loadRegistry(repo).checks[0]!.failFirst).toBeUndefined();
+  });
+
+  it("returns does-not-reproduce when the check passes on the current code", async () => {
+    const repo = makeRepo({ ...BUGGY, "t.js": "const assert = require('node:assert');\nconst { half } = require('./f.js');\nassert.strictEqual(half(4), 2);\n" });
+    upsertCheck(repo, { id: "half-rounding", lane: "unit", command: "node t.js", reproduces: FINDING });
+    const res = await checkCanFail(repo, { checkId: "half-rounding", edits: FIX });
+    expect(res.entry.verdict).toBe("does-not-reproduce");
+  });
+
+  it("show as reproducing, not failing, in va run and va affected --run", () => {
+    const repo = makeRepo(BUGGY);
+    expect(va(repo, "checks", "add", "half-rounding", "--lane", "unit", "--reproduces", FINDING, "--", "node", "t.js").code).toBe(0);
+    expect(loadRegistry(repo).checks[0]!.reproduces).toBe(FINDING);
+    const run = va(repo, "run", "--check", "half-rounding");
+    expect(run.code).toBe(0);
+    expect(run.out).toMatch(/^reproduces half-rounding: half\(5\) returns 2, not 3/);
+    expect(run.out).not.toMatch(/FAIL/);
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", "register");
+    git(repo, "checkout", "-q", "-b", "work");
+    // Touch a file so the check is affected.
+    va(repo, "checks", "add", "half-rounding", "--lane", "unit", "--covers", "f.js", "--", "node", "t.js");
+    spawnSync("sh", ["-c", "echo '// note' >> f.js"], { cwd: repo });
+    const affected = va(repo, "affected", "--base", "main", "--run");
+    expect(affected.code).toBe(0);
+    expect(affected.out).toMatch(/reproduces half-rounding/);
+  });
+
+  it("flag a repro check that starts passing", async () => {
+    const repo = makeRepo({ ...BUGGY, "f.js": "exports.half = (x) => Math.ceil(x / 2);\n" });
+    upsertCheck(repo, { id: "half-rounding", lane: "unit", command: "node t.js", reproduces: FINDING });
+    const entry = await runAndRecord(repo, { checkId: "half-rounding" });
+    expect(entry.result.passed).toBe(true);
+    expect(entry.reproduces).toBe(FINDING);
+    const run = va(repo, "run", "--check", "half-rounding");
+    expect(run.code).toBe(0);
+    expect(run.out).toMatch(/half-rounding now passes; the bug looks fixed\. Clear `reproduces` and re-prove it\./);
+  });
+
+  it("lose their proof when reproduces is cleared, so the check is proven again as a regular one", async () => {
+    const repo = makeRepo(BUGGY);
+    upsertCheck(repo, { id: "half-rounding", lane: "unit", command: "node t.js", reproduces: FINDING });
+    await checkCanFail(repo, { checkId: "half-rounding", edits: FIX });
+    expect(loadRegistry(repo).checks[0]!.failFirst).toBeDefined();
+    upsertCheck(repo, { id: "half-rounding", lane: "unit", command: "node t.js", reproduces: "" });
+    const check = loadRegistry(repo).checks[0]!;
+    expect(check.reproduces).toBeUndefined();
+    expect(check.failFirst).toBeUndefined();
+  });
+});
