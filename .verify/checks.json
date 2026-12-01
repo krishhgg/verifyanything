@@ -420,9 +420,9 @@
       ],
       "proves": "covers globs match exactly when minimatch (dot: true) does, never throw, and keep the basename and trailing-slash rules",
       "failFirst": {
-        "commit": "595d668b8a20cea76ed617ad85b3cbbea98bf232",
-        "at": "2026-12-01T12:35:05.591Z",
-        "break": "Windows-style backslash paths are not normalized"
+        "commit": "4b55704b0d67b5138ca8183422403b4051806db2",
+        "at": "2026-12-01T13:55:49.291Z",
+        "break": "edited src/core/glob.ts"
       }
     }
   ]
