@@ -1,8 +1,7 @@
 // Scoring for bench/accuracy.mjs, kept apart so bench/score.test.mjs can check it without the corpus.
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { distModule } from "./common.mjs";
 
-const { matchesGlob } = await import(join(dirname(fileURLToPath(import.meta.url)), "..", "dist", "core", "glob.js"));
+const { matchesGlob } = await import(distModule("glob.js"));
 
 export const JUDGED_LANES = ["e2e", "determinism", "property", "reference", "formal", "scenario", "release"];
 export const FLAGGED = new Set(["recommended", "present"]);

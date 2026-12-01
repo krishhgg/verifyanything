@@ -2,22 +2,21 @@
 // Scores `va survey` and `va plan` against the hand labels in bench/corpus.json.
 // Usage: node bench/accuracy.mjs [--corpus bench/heldout.json] [--only owner/name,...] [--json out.json] [--no-fetch] [--quiet]
 // Needs `npm run build` first. Clones live in $VA_BENCH_CACHE (default ~/.cache/verifyanything-bench).
-import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { DIST_CORE, checkout, distModule } from "./common.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dist = join(here, "..", "dist", "core");
-if (!existsSync(join(dist, "survey.js"))) {
+if (!existsSync(join(DIST_CORE, "survey.js"))) {
   console.error("dist/ is missing. Run `npm run build` first.");
   process.exit(2);
 }
-const { surveyRepo } = await import(join(dist, "survey.js"));
-const { planVerification } = await import(join(dist, "plan.js"));
-const { JUDGED_LANES, scoreRepo, summarize } = await import(join(here, "score.mjs"));
+const { surveyRepo } = await import(distModule("survey.js"));
+const { planVerification } = await import(distModule("plan.js"));
+const { JUDGED_LANES, scoreRepo, summarize } = await import("./score.mjs");
 
 const { values } = parseArgs({
   options: {
@@ -33,26 +32,6 @@ const cache = process.env.VA_BENCH_CACHE ?? join(homedir(), ".cache", "verifyany
 const corpus = JSON.parse(readFileSync(values.corpus ?? join(here, "corpus.json"), "utf8"));
 const only = values.only ? new Set(values.only.split(",")) : undefined;
 const entries = corpus.repos.filter((r) => !only || only.has(r.repo));
-
-function git(cwd, ...args) {
-  return execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
-}
-
-/** A shallow checkout of the pinned commit. Fetches only when the clone is missing or at another commit. */
-function checkout(repo, sha, { fetch = true } = {}) {
-  const dir = join(cache, "corpus", ...repo.split("/"));
-  const head = existsSync(join(dir, ".git")) ? git(dir, "rev-parse", "HEAD") : undefined;
-  if (head === sha) return dir;
-  if (!fetch) throw new Error(`${repo} is not checked out at ${sha.slice(0, 12)} in ${dir}. Run without --no-fetch.`);
-  if (!head) {
-    mkdirSync(dir, { recursive: true });
-    git(dir, "init", "-q");
-    git(dir, "remote", "add", "origin", `https://github.com/${repo}.git`);
-  }
-  git(dir, "fetch", "-q", "--depth", "1", "origin", sha);
-  git(dir, "checkout", "-q", "--detach", sha);
-  return dir;
-}
 
 const pct = (n, d) => (d === 0 ? "n/a" : `${((100 * n) / d).toFixed(1)}%`);
 
@@ -81,7 +60,7 @@ const results = [];
 for (const label of entries) {
   let dir;
   try {
-    dir = checkout(label.repo, label.sha, { fetch: !values["no-fetch"] });
+    dir = checkout(join(cache, "corpus", ...label.repo.split("/")), label.repo, label.sha, { fetch: !values["no-fetch"] });
   } catch (err) {
     console.error(`${label.repo}: could not check out ${label.sha.slice(0, 12)}: ${err.message.split("\n")[0]}`);
     process.exitCode = 1;
