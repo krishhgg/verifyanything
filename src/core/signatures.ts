@@ -157,7 +157,7 @@ export const MANIFEST_SIGNATURES: { file: RegExp; pattern: RegExp; label: string
   { file: /(^|\/)Cargo\.toml$/, pattern: /^\s*warp\s*=/m, label: "warp", surface: "api" },
   { file: /(^|\/)Cargo\.toml$/, pattern: /^\s*clap\s*=/m, label: "clap", surface: "cli" },
   { file: /(^|\/)Cargo\.toml$/, pattern: /^\s*ratatui\s*=/m, label: "ratatui (TUI)", surface: "cli" },
-  { file: /(^|\/)Cargo\.toml$/, pattern: /^\s*(bevy|macroquad|ggez)\s*=/m, label: "Rust game engine", surface: "game" },
+  { file: /(^|\/)Cargo\.toml$/, pattern: /^\s*(bevy|bones_framework|macroquad|ggez|fyrox|notan|comfy|tetra|piston_window)\s*=/m, label: "Rust game engine", surface: "game" },
   { file: /(^|\/)Cargo\.toml$/, pattern: /^\s*tauri\s*=/m, label: "Tauri", surface: "desktop" },
   { file: /(^|\/)Cargo\.toml$/, pattern: /^\s*(egui|eframe|iced|gtk4?|slint)\s*=/m, label: "Rust GUI toolkit", surface: "desktop" },
   { file: /(^|\/)Cargo\.toml$/, pattern: /^\s*(leptos|yew|dioxus)\s*=/m, label: "Rust web UI", surface: "web-ui" },

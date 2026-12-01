@@ -343,6 +343,21 @@ export function surveyRepo(rootInput: string): Survey {
     const text = readText(root, f);
     if (text && /"manifest_version"\s*:/.test(text)) addSurface("extension", "browser extension manifest", { path: f, line: findLine(text, /"manifest_version"/) });
   }
+  // A game written without an engine dependency: modules named for the game plus a frame loop or a canvas.
+  if (!surfaceEvidence.has("game")) {
+    const webCode = sourceFiles.filter((f) => /\.(js|mjs|ts|jsx|tsx)$/.test(f) && !/(^|\/)(examples?|samples?|demos?|docs?|scripts?|tools?|libs?|vendor)\//.test(f));
+    const named = webCode.find((f) => /(^|[\/_.-])game(play|[_-]?(manager|loop|state|engine|logic))?([\/_.-]|$)/i.test(f));
+    if (named) {
+      for (const f of webCode.slice(0, 1500)) {
+        const text = readText(root, f, 256 * 1024);
+        const line = text ? findLine(text, /\brequestAnimationFrame\s*\(|\.getContext\(\s*["'](2d|webgl2?)["']/) : undefined;
+        if (line === undefined) continue;
+        addSurface("game", "game modules and a frame loop, with no engine dependency", { path: named }, true);
+        addSurface("game", "game modules and a frame loop, with no engine dependency", { path: f, line }, true);
+        break;
+      }
+    }
+  }
   const htmlEntry = ["index.html", "public/index.html", "src/index.html", "web/index.html", "static/index.html", "www/index.html"].find((f) => fileSet.has(f));
   if (htmlEntry && !surfaceEvidence.has("web-ui") && !surfaceEvidence.has("game")) {
     const html = readText(root, htmlEntry) ?? "";
