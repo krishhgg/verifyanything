@@ -1230,6 +1230,24 @@
         "break": "plan --write follows a committed .verify link out of the repo",
         "expect": "not to contain|is a symbolic link|export IMPORTANT|to be true"
       }
+    },
+    {
+      "id": "registry-load",
+      "lane": "unit",
+      "command": "npx vitest run test/registry-load.test.ts",
+      "covers": [
+        "src/core/checks.ts",
+        "test/registry-load.test.ts"
+      ],
+      "proves": "a hand-edited checks.json with no covers, covers that are not a list, or broken JSON gives a message naming the file, the check, and the fix, never a TypeError",
+      "expect": "not valid JSON|which is not a list|expected undefined to deeply equal \\[\\]",
+      "syncCommit": "02cddab585f3c57d9509b2b043a5ca2d2e1f7fd4",
+      "failFirst": {
+        "commit": "02cddab585f3c57d9509b2b043a5ca2d2e1f7fd4",
+        "at": "2026-12-01T21:22:20.032Z",
+        "break": "loadRegistry returns the entries unchecked, as main did",
+        "expect": "not valid JSON|which is not a list|expected undefined to deeply equal \\[\\]"
+      }
     }
   ]
 }
