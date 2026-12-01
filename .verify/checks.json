@@ -914,6 +914,24 @@
         "break": "against puts back untracked files too, as before",
         "expect": "AssertionError|expected|outside the repository"
       }
+    },
+    {
+      "id": "can-fail-run-lock",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-run-lock.test.ts",
+      "covers": [
+        "src/core/canFail.ts",
+        "src/core/checks.ts",
+        "test/canfail-run-lock.test.ts"
+      ],
+      "proves": "va run, va affected --run, and a same-process run_check refuse while a can-fail run has a break on disk, and after a killed run until va restore",
+      "expect": "AssertionError|expected|instead of rejecting",
+      "failFirst": {
+        "commit": "212b4b8e5174b106a1b2bd53f7bba8c1822436d8",
+        "at": "2026-12-01T13:09:21.878Z",
+        "break": "runAndRecord runs the check without looking at the can-fail lock",
+        "expect": "AssertionError|expected|instead of rejecting"
+      }
     }
   ]
 }

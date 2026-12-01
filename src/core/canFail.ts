@@ -566,6 +566,45 @@ function releaseLock(lock: HeldLock, state: "done" | "failed"): void {
   }
 }
 
+/**
+ * Throws when a check run now could see a can-fail break: a live run holds the lock, or a run that was
+ * killed or failed to restore left its break on disk. `va run` and `va affected --run` call this first.
+ */
+export function assertNoBreakOnDisk(repoInput: string): void {
+  const repo = resolve(repoInput);
+  const dir = lockDir(repo);
+  let isFile: boolean;
+  try {
+    isFile = lstatSync(dir).isFile();
+  } catch {
+    return; // no lock: no can-fail run has touched this repo
+  }
+  const describe = (r: { pid: number; host?: string; startedAt?: string }): string =>
+    `pid ${r.pid}${r.host && r.host !== hostname() ? ` on ${r.host}` : ""}${r.startedAt ? `, started ${r.startedAt}` : ""}`;
+  if (isFile) {
+    const legacy = JSON.parse(readFileSync(dir, "utf8")) as LegacyLock;
+    if (legacy.pid !== process.pid && pidAlive(legacy.pid)) throw new Error(`A can-fail run (${describe(legacy)}) has a break on disk in this repo, so this check would run against it. Wait for it to finish, then rerun.`);
+    throw new Error(`A can-fail run (${describe(legacy)}) was interrupted and may have left its break in ${legacy.snapshots.map((s) => s.path).join(", ")}. Run va restore, then rerun.`);
+  }
+  const holdingBreak = (snapshots: Snapshot[]): string[] =>
+    snapshots
+      .filter((s) => {
+        const now = hashOf(join(repo, s.path));
+        return now !== s.sha256 && (s.brokenExists ? now === s.brokenSha256 : now === undefined);
+      })
+      .map((s) => s.path);
+  for (const gen of generations(dir).reverse()) {
+    const r = readGeneration(dir, gen);
+    if (!r || r.state === "done") continue;
+    if (ownerActive(r)) {
+      if (r.state === "breaking") throw new Error(`A can-fail run (${describe(r)}) has a break on disk in this repo, so this check would run against it. Wait for it to finish, then rerun.`);
+      throw new Error(`A can-fail run (${describe(r)}) is about to plant a break in this repo, so this check could run against it. Wait for it to finish, then rerun.`);
+    }
+    const left = (r.state === "breaking" || r.state === "failed") && r.snapshots ? holdingBreak(r.snapshots) : [];
+    if (left.length) throw new Error(`A can-fail run (${describe(r)}) was interrupted and left its break in ${left.join(", ")}. Run va restore, then rerun.`);
+  }
+}
+
 /** Restores files left broken by a can-fail run that was killed before it could clean up. */
 export function recoverInterruptedBreak(repoInput: string): RecoveryResult {
   const repo = resolve(repoInput);

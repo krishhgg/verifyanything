@@ -4,6 +4,7 @@ import { ensureVerifyDir, VERIFY_DIR, currentRun, addEntry, newEntryId, saveOutp
 import { runCommand } from "./exec.js";
 import { changedFilesBetween, changedFilesSince, commitSubjects, dirtyFiles, headCommit, isGitRepo, resolveRef } from "./git.js";
 import { forwardSlashes, matchesAny } from "./glob.js";
+import { assertNoBreakOnDisk } from "./canFail.js";
 import { LANES, type Lane } from "./types.js";
 
 export interface FailFirstRecord {
@@ -179,6 +180,7 @@ export async function runAndRecord(
     timeoutSeconds ??= check.timeoutSeconds;
   }
   if (!command) throw new Error("Pass a command or a registered check id.");
+  assertNoBreakOnDisk(repo);
   const run = currentRun(repo);
   const result = await runCommand(command, { cwd: repo, timeoutMs: (timeoutSeconds ?? 600) * 1000, env: opts.env });
   const name = opts.name ?? opts.checkId ?? command;

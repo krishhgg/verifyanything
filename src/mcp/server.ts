@@ -200,7 +200,7 @@ export function createServer(): McpServer {
     {
       title: "Run a check and keep the evidence",
       description:
-        "Run a registered check (checkId) or any shell command from the repo root. Saves stdout, stderr, exit code, and timing into the current evidence run under .verify/runs/ and returns the result with the output tail.",
+        "Run a registered check (checkId) or any shell command from the repo root. Saves stdout, stderr, exit code, and timing into the current evidence run under .verify/runs/ and returns the result with the output tail. Refuses while a check_can_fail run may have a break on disk; wait for it, or call restore_interrupted_break if it was killed.",
       inputSchema: {
         repo: repoArg,
         checkId: z.string().optional(),
