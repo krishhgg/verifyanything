@@ -596,9 +596,9 @@
       ],
       "proves": "every github.com remote form parses to its owner and repo, other hosts are refused by name, credentials never reach output, and planning or publishing leaves HEAD, the index, files, and local branches unchanged",
       "failFirst": {
-        "commit": "2f5090fe24a458ba87a0a838205ad1f79886193f",
-        "at": "2026-12-01T10:47:08.016Z",
-        "break": "planning starts a run when there is none, as before this fix"
+        "commit": "d292c7a57954e16e5564f8f1f67a05df5ee0c415",
+        "at": "2026-12-01T12:34:58.792Z",
+        "break": "only http and ftp URLs are redacted, so git+https tokens and ssh passwords show"
       }
     }
   ]
