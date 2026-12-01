@@ -12,6 +12,8 @@ import { cleanupTemp, git, makeRepo, writeFiles } from "../helpers.js";
 afterAll(cleanupTemp);
 
 const RUNS = Number(process.env.FC_RUNS_SLOW ?? 20);
+// Each run builds a real repo with a few dozen git calls, which a loaded machine slows a lot.
+const PROPERTY_TIMEOUT = 300_000;
 
 const EXISTING = ["src/a.ts", "src/sim/b.ts", "src/sim/c.ts", "docs/x.md", "test/a.test.ts", "lib/u v.js", "ünï/code.ts", "README.md"];
 const ADDED = ["src/new.ts", "src/sim/new.ts", "docs/new.md", "other/new.txt"];
@@ -53,31 +55,34 @@ function setUp(p: Plan): { repo: string; touched: Map<string, Stage> } {
     mkdirSync(dirname(join(repo, f)), { recursive: true });
     writeFileSync(join(repo, f), text);
   };
+  // Each stage edits the working tree, then stages exactly the paths it touched with one git add -A, which
+  // records a modify, delete, or rename in the index as git add, git rm, or git mv would.
   for (const want of ["committed", "staged", "unstaged"] as const) {
+    const paths: string[] = [];
+    const touch = (f: string): void => {
+      touched.set(f, want);
+      paths.push(f);
+    };
     p.existing.forEach(({ kind, stage: s }, i) => {
       const f = EXISTING[i]!;
       if (kind === "none" || s !== want) return;
-      if (kind === "modify") {
-        write(f, readFileSync(join(repo, f), "utf8") + "edit\n");
-        if (s !== "unstaged") git(repo, "add", "--", f);
-      } else if (kind === "delete") {
-        if (s === "unstaged") rmSync(join(repo, f));
-        else git(repo, "rm", "-q", "--", f);
-      } else {
-        if (s === "unstaged") renameSync(join(repo, f), join(repo, moved(f)));
-        else git(repo, "mv", "--", f, moved(f));
-        touched.set(moved(f), s);
+      if (kind === "modify") write(f, readFileSync(join(repo, f), "utf8") + "edit\n");
+      else if (kind === "delete") rmSync(join(repo, f));
+      else {
+        renameSync(join(repo, f), join(repo, moved(f)));
+        touch(moved(f));
       }
-      touched.set(f, s);
+      touch(f);
     });
     p.added.forEach(({ add, stage: s }, i) => {
       const f = ADDED[i]!;
       if (!add || s !== want) return;
       write(f, body(f));
-      if (s !== "unstaged") git(repo, "add", "--", f);
-      touched.set(f, s);
+      touch(f);
     });
-    if (want === "committed" && git(repo, "diff", "--cached", "--name-only")) git(repo, "commit", "-q", "-m", "feature work");
+    if (want === "unstaged" || paths.length === 0) continue;
+    git(repo, "add", "-A", "--", ...paths);
+    if (want === "committed") git(repo, "commit", "-q", "-m", "feature work");
   }
   return { repo, touched };
 }
@@ -100,7 +105,7 @@ describe("affected checks", () => {
       }),
       { numRuns: RUNS },
     );
-  });
+  }, PROPERTY_TIMEOUT);
 
   it("runs every check when the base shares no history with HEAD, as in a shallow clone", () => {
     const repo = makeRepo({ "src/sim/b.ts": body("b") });
@@ -137,7 +142,7 @@ describe("drift", () => {
       }),
       { numRuns: RUNS },
     );
-  });
+  }, PROPERTY_TIMEOUT);
 });
 
 describe("affected checks, examples", () => {

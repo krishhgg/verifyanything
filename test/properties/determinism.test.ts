@@ -15,6 +15,8 @@ afterAll(cleanupTemp);
 
 const RUNS = Number(process.env.FC_RUNS_SLOW ?? 25);
 const FAST = Number(process.env.FC_RUNS ?? 2000);
+// The properties below start the runner two or three times per case. A loaded machine slows that a lot.
+const PROPERTY_TIMEOUT = 120_000;
 
 const RUNNER = `const fs = require("fs");
 const n = Number(fs.existsSync(".counter") ? fs.readFileSync(".counter", "utf8") : "0") + 1;
@@ -22,6 +24,14 @@ fs.writeFileSync(".counter", String(n));
 process.stdout.write(fs.readFileSync("out/" + n + ".txt"));
 if (fs.existsSync("files/" + n + ".bin")) fs.copyFileSync("files/" + n + ".bin", "state.bin");
 `;
+
+// The same runner in sh, which starts in a fraction of Node's time. Windows has no sh, so it runs the Node one.
+const RUNNER_SH = `n=$(( $(cat .counter 2>/dev/null || echo 0) + 1 ))
+printf %s "$n" > .counter
+cat "out/$n.txt"
+if [ -f "files/$n.bin" ]; then cp "files/$n.bin" state.bin; fi
+`;
+const RUN = process.platform === "win32" ? "node runner.cjs" : "sh runner.sh";
 
 function stage(repo: string, outputs: string[], files?: string[]): void {
   for (const d of ["out", "files"]) rmSync(join(repo, d), { recursive: true, force: true });
@@ -66,7 +76,7 @@ const runOutputs = text.chain((first) =>
 );
 
 describe("va same compares runs the way it documents", () => {
-  const repo = makeRepo({ "runner.cjs": RUNNER }, { git: false });
+  const repo = makeRepo({ "runner.cjs": RUNNER, "runner.sh": RUNNER_SH }, { git: false });
 
   it("reports the verdict and the first divergence the model predicts", async () => {
     await fc.assert(
@@ -74,7 +84,7 @@ describe("va same compares runs the way it documents", () => {
         const match = mode === "match" || mode === "both" ? MATCH : undefined;
         const ignore = mode === "ignore" || mode === "both" ? [IGNORE] : undefined;
         stage(repo, outputs);
-        const e = await checkDeterminism(repo, { commands: ["node runner.cjs"], times: outputs.length, match, ignore });
+        const e = await checkDeterminism(repo, { commands: [RUN], times: outputs.length, match, ignore });
 
         const lines = outputs.map((o) => model(o, match ? new RegExp(match) : undefined, (ignore ?? []).map((r) => new RegExp(r))));
         const differs = lines.findIndex((l) => JSON.stringify(l) !== JSON.stringify(lines[0]));
@@ -93,13 +103,13 @@ describe("va same compares runs the way it documents", () => {
       }),
       { numRuns: RUNS },
     );
-  });
+  }, PROPERTY_TIMEOUT);
 
   it("hashes the listed files after each run and flags a file that changes", async () => {
     await fc.assert(
       fc.asyncProperty(fc.array(fc.constantFrom("v1", "v2", "v1\n"), { minLength: 2, maxLength: 3 }), async (contents) => {
         stage(repo, contents.map(() => "same output\n"), contents);
-        const e = await checkDeterminism(repo, { commands: ["node runner.cjs"], times: contents.length, files: ["state.bin", "never-written.bin"] });
+        const e = await checkDeterminism(repo, { commands: [RUN], times: contents.length, files: ["state.bin", "never-written.bin"] });
         const differs = contents.findIndex((c) => c !== contents[0]);
         if (differs === -1) {
           expect(e.verdict).toBe("deterministic");
@@ -113,16 +123,16 @@ describe("va same compares runs the way it documents", () => {
       }),
       { numRuns: 10 },
     );
-  });
+  }, PROPERTY_TIMEOUT);
 
   it("calls runs that differ only because the first printed nothing nondeterministic", async () => {
     stage(repo, ["", "frame 1\n"]);
-    const plain = await checkDeterminism(repo, { commands: ["node runner.cjs"], times: 2 });
+    const plain = await checkDeterminism(repo, { commands: [RUN], times: 2 });
     expect(plain.verdict).toBe("nondeterministic");
     expect(plain.divergence).toMatchObject({ line: 1, aText: "(no line)", bText: "frame 1" });
 
     stage(repo, ["frame 1\n", "hash=abc\n"]);
-    const matched = await checkDeterminism(repo, { commands: ["node runner.cjs"], times: 2, match: MATCH });
+    const matched = await checkDeterminism(repo, { commands: [RUN], times: 2, match: MATCH });
     expect(matched.verdict).toBe("nondeterministic");
     expect(matched.divergence).toMatchObject({ line: 1, aText: "(no line)", bText: "abc" });
   });
