@@ -142,6 +142,12 @@ describe("CLI", () => {
     const r = JSON.parse(pushed.out);
     expect(git(bare, "branch", "--list", "verify-evidence/*")).toContain(r.runId);
     expect(git(bare, "show", `${r.commit}:REPORT.md`)).toContain("## Verification");
+    va(repo, "note", "Checked again after the first push");
+    const again = va(repo, "publish", "--yes");
+    expect(again.err).toBe("");
+    expect(again.code).toBe(0);
+    expect(again.out).toContain(`on top of the earlier push (${r.commit.slice(0, 10)})`);
+    expect(git(bare, "show", `verify-evidence/${r.runId}:REPORT.md`)).toContain("Checked again after the first push");
     expect(git(repo, "status", "--porcelain", "--", "src", "test", "package.json")).toBe("");
     expect(git(repo, "rev-parse", "--abbrev-ref", "HEAD")).toBe("main");
   });

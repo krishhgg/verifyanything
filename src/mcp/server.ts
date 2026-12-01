@@ -406,7 +406,7 @@ export function createServer(): McpServer {
     {
       title: "Push evidence so it renders in a PR",
       description:
-        "Push REPORT.md and the recorded artifacts to a new branch verify-evidence/<run> on the GitHub remote (without touching the working tree), and return the report with image links that render in a PR body. This pushes to a remote: ask the person first and pass confirm: true only after they agree. Without confirm it returns the plan.",
+        "Push REPORT.md and the recorded artifacts to the branch verify-evidence/<run> on the GitHub remote (without touching the working tree), and return the report with image links that render in a PR body. Publishing the same run again adds a commit on top, so earlier links keep working. This pushes to a remote: ask the person first and pass confirm: true only after they agree. Without confirm it returns the plan.",
       inputSchema: { repo: repoArg, runId: z.string().optional(), remote: z.string().optional(), confirm: z.boolean().optional() },
       annotations: { openWorldHint: true },
     },
@@ -415,7 +415,11 @@ export function createServer(): McpServer {
         const root = repoOf(repo);
         if (!confirm) return json({ plan: planPublish(root, { runId, remote }), next: "Ask the person whether to push this branch, then call again with confirm: true." });
         const r = publishEvidence(root, { runId, remote });
-        return text(`Pushed ${r.files.length} files to ${r.remote} as ${r.branch} (${r.commit.slice(0, 10)}).\n\n${r.markdown}`);
+        const pushed =
+          r.status === "unchanged"
+            ? `Nothing new since the earlier push. ${r.branch} on ${r.remote} is still at ${r.commit.slice(0, 10)}.`
+            : `Pushed ${r.files.length} files to ${r.remote} as ${r.branch} (${r.commit.slice(0, 10)})${r.previous ? `, on top of the earlier push (${r.previous.slice(0, 10)})` : ""}.`;
+        return text(`${pushed}\n\n${r.markdown}`);
       } catch (e) {
         return fail(e);
       }
