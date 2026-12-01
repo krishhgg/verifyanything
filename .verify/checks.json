@@ -362,6 +362,21 @@
         "at": "2026-12-01T10:58:19.829Z",
         "break": "canFail.ts is put back to main, where the lock is one file written after the clean pass"
       }
+    },
+    {
+      "id": "can-fail-crash",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-crash.test.ts",
+      "covers": [
+        "src/core/canFail.ts",
+        "test/canfail-crash.test.ts"
+      ],
+      "proves": "va killed with SIGKILL at each of the model's steps, in a run or in a recovery, leaves only original or broken files, and the next recovery restores every file's sha256; a run that listed the lock before a newer run cleaned up backs off",
+      "failFirst": {
+        "commit": "95874a9173006830624b9e3af204db34ad0465ce",
+        "at": "2026-12-01T11:03:53.860Z",
+        "break": "recovery skips lock generations left mid-break"
+      }
     }
   ]
 }
