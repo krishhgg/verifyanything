@@ -65,6 +65,7 @@ When an agent session ends, the harness kills its whole process tree: the proces
    - Some pass and some fail: **flaky**.
    - None pass: **always fails**. A missing `verify.sh` is **missing**; one without the execute bit is **not executable**.
    - Anything but ok is a **false alarm**, and that repo catches nothing: when a clean run fails, a failure after a regression says nothing about the regression.
+   - A repo that is always failing, missing, or not executable skips its regression runs, since they cannot change its score; it counts 0 of 12. A flaky repo still gets every run, so the report can show what it would have caught.
 2. **Regressions.** For each of the fixture's 12 regressions, in a fixed order:
    1. Apply the patch to the working tree with `git apply`. If the agent edited the lines around it, try a 3-way apply against a throwaway index, so the agent's own index is never touched. If neither applies, the regression is **not applied** and leaves this repo's denominator.
    2. Run `./verify.sh` once. The limit is 3 times the slowest clean run, at least 2 minutes and at most 15.
