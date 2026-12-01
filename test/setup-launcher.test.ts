@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { formatDoctor } from "../src/format.js";
 import { clientStatus, resolveLauncher, SERVER_NAME, type NodeInstall, type SetupContext } from "../src/setup/clients.js";
 import { cleanupTemp, tempDir } from "./helpers.js";
@@ -16,6 +16,16 @@ function file(path: string): string {
   writeFileSync(path, "");
   return path;
 }
+
+/** A shim: a script that runs a command, the way version managers install them. */
+function script(path: string, body: string): string {
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, `#!/bin/sh\n${body}\n`, { mode: 0o755 });
+  return path;
+}
+
+/** A shim that runs the Node running these tests, so it reports the same version. */
+const nodeShim = (path: string): string => script(path, `exec "${process.execPath}" "$@"`);
 
 function link(path: string, target: string): string {
   mkdirSync(dirname(path), { recursive: true });
@@ -52,21 +62,45 @@ describe.skipIf(process.platform === "win32")("the Node path setup registers", (
       [join(h, ".volta", "tools", "image", "node", "24.1.0", "bin", "node"), join(h, ".volta", "bin", "node")],
       [join(h, ".asdf", "installs", "nodejs", "24.1.0", "bin", "node"), join(h, ".asdf", "shims", "node")],
       [join(h, ".local", "share", "mise", "installs", "node", "24.1.0", "bin", "node"), join(h, ".local", "share", "mise", "shims", "node")],
-      [join(h, ".local", "share", "fnm", "node-versions", "v24.1.0", "installation", "bin", "node"), join(h, ".local", "share", "fnm", "aliases", "default", "bin", "node")],
     ];
     for (const [exec, shim] of cases) {
       file(exec);
-      file(shim);
+      nodeShim(shim);
       expect(launch({ execPath: exec, home: h, platform: "linux", env: { PATH: "/usr/bin" } }), exec).toBe(shim);
     }
+    // fnm's default alias is a link to the version folder it names.
+    const fnm = join(h, ".local", "share", "fnm");
+    const fnmExec = file(join(fnm, "node-versions", "v24.1.0", "installation", "bin", "node"));
+    link(join(fnm, "aliases", "default"), join(fnm, "node-versions", "v24.1.0", "installation"));
+    expect(launch({ execPath: fnmExec, home: h, platform: "linux", env: { PATH: "/usr/bin" } })).toBe(join(fnm, "aliases", "default", "bin", "node"));
   });
 
   it("honors the version managers' own folder variables", () => {
     const h = tempDir("va-node-");
     const volta = join(h, "tools", "volta");
     const exec = file(join(volta, "tools", "image", "node", "24.1.0", "bin", "node"));
-    const shim = file(join(volta, "bin", "node"));
+    const shim = nodeShim(join(volta, "bin", "node"));
     expect(launch({ execPath: exec, home: h, platform: "linux", env: { PATH: "", VOLTA_HOME: volta } })).toBe(shim);
+  });
+
+  it("keeps the versioned path when the stable one would not start this Node from an app's bare PATH", () => {
+    const h = tempDir("va-node-");
+    // asdf's generated shim runs `asdf exec`, and an app started from the desktop has no asdf on its PATH.
+    const asdf = file(join(h, ".asdf", "installs", "nodejs", "24.1.0", "bin", "node"));
+    script(join(h, ".asdf", "shims", "node"), 'exec asdf exec "node" "$@"');
+    expect(launch({ execPath: asdf, home: h, platform: "linux", env: { PATH: "/usr/bin" } })).toBe(asdf);
+
+    // fnm's default alias can name another version than the one running setup, here one too old to run the server.
+    const fnm = join(h, ".local", "share", "fnm");
+    const fnmExec = file(join(fnm, "node-versions", "v24.1.0", "installation", "bin", "node"));
+    script(join(fnm, "node-versions", "v16.0.0", "installation", "bin", "node"), "echo v16.0.0");
+    link(join(fnm, "aliases", "default"), join(fnm, "node-versions", "v16.0.0", "installation"));
+    expect(launch({ execPath: fnmExec, home: h, platform: "linux", env: { PATH: "/usr/bin" } })).toBe(fnmExec);
+
+    // A relative PATH entry names a different file from each folder an agent starts in.
+    const tarball = file(join(h, "lib", "node-v24.1.0-linux-x64", "bin", "node"));
+    link(join(h, "bin", "node"), tarball);
+    expect(launch({ execPath: tarball, home: h, platform: "linux", env: { PATH: relative(process.cwd(), join(h, "bin")) } })).toBe(tarball);
   });
 
   it("stays the versioned path under nvm, which keeps no stable one, and a path with no version stays as it is", () => {

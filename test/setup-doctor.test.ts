@@ -47,9 +47,11 @@ describe.skipIf(process.platform === "win32")("doctor with a stand-in home", () 
     const standIn = tempDir("va-doctor-empty-");
 
     const empty = runDoctor(undefined, { home: standIn });
-    for (const id of ["skill-statechart", "skill-create-verification-skill", "tla2tools", "playwright-browsers"]) {
+    for (const id of ["skill-statechart", "skill-create-verification-skill", "playwright-browsers"]) {
       expect(probe(empty, id).ok, `${id}: ${probe(empty, id).detail}`).toBe(false);
     }
+    // A machine may have a system-wide jar (/usr/local/lib, /usr/share/java, /opt). Only HOME's must not count.
+    expect(probe(empty, "tla2tools").detail).not.toContain(real);
 
     const tools = homeWithTools();
     const found = runDoctor(undefined, { home: tools });

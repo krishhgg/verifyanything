@@ -145,7 +145,7 @@ For agents that read skills but not MCP, run `npx verifyanything setup --yes` wi
 <details>
 <summary><strong>Which Node starts the server, and what happens when I upgrade Node?</strong></summary>
 
-Setup writes a full path to Node into each agent's config, so the server starts even from an app that cannot find `node` by itself, such as one opened from the Dock. It picks a path that keeps working after an upgrade: Homebrew's `bin/node`, the shim from Volta, asdf, mise, or fnm, or the link a Node installer puts on your PATH.
+Setup writes a full path to Node into each agent's config, so the server starts even from an app that cannot find `node` by itself, such as one opened from the Dock. It picks a path that keeps working after an upgrade: Homebrew's `bin/node`, the shim from Volta, asdf, mise, or fnm, or the link a Node installer puts on your PATH. Setup first runs that shim the way an app would, with only the system folders on PATH. If the shim cannot start, or starts a different Node version, setup writes the exact path of the Node you ran it with. An asdf shim that needs `asdf` on PATH, or an fnm default set to another version, gets that exact path.
 
 The trade-off: a plain `node` would follow upgrades, but apps opened outside a terminal often cannot find it. The exact path of the running Node starts from anywhere, but an upgrade deletes it. Older versions of setup wrote that path.
 

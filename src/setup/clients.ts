@@ -38,6 +38,8 @@ export interface NodeInstall {
   env: NodeJS.ProcessEnv;
   home: string;
   platform: NodeJS.Platform;
+  /** The version execPath runs, such as v24.1.0. Defaults to this process's. */
+  version?: string;
 }
 
 function thisNode(): NodeInstall {
@@ -89,17 +91,41 @@ export function stableNodePath(n: NodeInstall = thisNode()): string {
   if (!versioned(exec)) return exec;
   const real = realpathOr(exec);
   for (const dir of (n.env.PATH ?? "").split(delimiter)) {
-    if (!dir) continue;
+    // A relative entry names a different file from each folder an agent starts in.
+    if (!dir || !isAbsolute(dir)) continue;
     const candidate = join(dir, n.platform === "win32" ? "node.exe" : "node");
     if (!versioned(candidate) && existsSync(candidate) && realpathOr(candidate) === real) return candidate;
   }
   const brew = /^(.*)[\\/]Cellar[\\/]([^\\/]+)[\\/]/.exec(exec);
   if (brew) {
     const opt = join(brew[1]!, "opt", brew[2]!, "bin", "node");
-    if (existsSync(opt)) return opt;
+    if (existsSync(opt) && startsThisNode(opt, n)) return opt;
   }
-  for (const m of managerShims(n)) if (under(exec, m.versions) && existsSync(m.shim)) return m.shim;
+  for (const m of managerShims(n)) if (under(exec, m.versions) && existsSync(m.shim) && startsThisNode(m.shim, n)) return m.shim;
   return exec;
+}
+
+/**
+ * Whether `candidate` runs this same Node when an agent starts it from the desktop, where PATH holds
+ * only the system folders. A link to this binary does. A shim must be tried: asdf's runs `asdf exec`,
+ * which that PATH does not have, and fnm's default alias may name an older Node than the one running
+ * setup. On Windows the shims are programs, not scripts, so they are taken as they are.
+ */
+function startsThisNode(candidate: string, n: NodeInstall): boolean {
+  if (realpathOr(candidate) === realpathOr(n.execPath)) return true;
+  if (n.platform === "win32") return true;
+  try {
+    const out = execFileSync(candidate, ["-p", "process.version"], {
+      cwd: n.home,
+      env: { PATH: "/usr/bin:/bin", HOME: n.home },
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+      timeout: 15_000,
+    });
+    return out.trim() === (n.version ?? process.version);
+  } catch {
+    return false;
+  }
 }
 
 export function resolveLauncher(mode: "auto" | "npx" | "local" = "auto", node: NodeInstall = thisNode()): Launcher {
