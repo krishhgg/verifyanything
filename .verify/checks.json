@@ -1342,6 +1342,26 @@
         "break": "names match date, tax, and time tokens anywhere, so update.ts reads as date logic",
         "expect": "to deeply equal \\[\\]|to be 'web-ui'|to be 'recommended'|to be 'optional'"
       }
+    },
+    {
+      "id": "cli-args",
+      "lane": "unit",
+      "command": "npx vitest run test/cli-args.test.ts",
+      "covers": [
+        "src/cli.ts",
+        "src/core/checks.ts",
+        "src/mcp/server.ts",
+        "test/cli-args.test.ts"
+      ],
+      "proves": "the CLI refuses words a command does not take, --check with a command, and timeouts or counts out of range, and its exit codes and --json errors follow one rule",
+      "expect": "Unexpected argument|must be a whole number|expected 0 to be 2|expected 1 to be 2",
+      "syncCommit": "d39f2aba2cc4fa2e02ff748cdde8c88a388b2c1d",
+      "failFirst": {
+        "commit": "d39f2aba2cc4fa2e02ff748cdde8c88a388b2c1d",
+        "at": "2026-12-01T22:20:04.261Z",
+        "break": "numeric flags are passed through unchecked, as main did",
+        "expect": "Unexpected argument|must be a whole number|expected 0 to be 2|expected 1 to be 2"
+      }
     }
   ]
 }
