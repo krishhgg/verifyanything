@@ -1511,6 +1511,26 @@
         "break": "setup is main's, whose scanner loses its place in a multi-line string inside an array, and which leaves a write that did not read back",
         "expect": "does not show the server|put .* back as it was"
       }
+    },
+    {
+      "id": "publish-approval",
+      "lane": "unit",
+      "command": "npx vitest run test/properties/publish.test.ts test/mcp-cli.test.ts -t approv",
+      "covers": [
+        "src/core/evidence.ts",
+        "src/core/publish.ts",
+        "src/mcp/server.ts",
+        "src/cli.ts",
+        "test/properties/publish.test.ts",
+        "test/mcp-cli.test.ts"
+      ],
+      "proves": "Attach refuses files that look like secrets, the publish plan names every artifact with the file it came from, and a publish given a plan's fingerprint pushes nothing if the evidence changed since.",
+      "failFirst": {
+        "commit": "8d271bc09650c9a97f0ab2b8500cf825a91f5566",
+        "at": "2026-12-01T21:59:12.037Z",
+        "break": "a publish ignores the plan it was given",
+        "expect": "changed since the plan"
+      }
     }
   ]
 }

@@ -1,9 +1,10 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
-import { currentRunId, loadRun } from "./evidence.js";
+import { createHash, randomBytes } from "node:crypto";
+import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { isAbsolute, join, resolve } from "node:path";
+import { currentRunId, loadRun, readEntries, withStateLock, type ArtifactEntry, type Entry, type RunInfo } from "./evidence.js";
 import { isGitRepo, remoteUrl } from "./git.js";
-import { buildReport } from "./report.js";
+import { renderReport, reportSubject, type ReportSubject } from "./report.js";
 
 // Hosts that serve github.com repositories. ssh.github.com is GitHub's SSH over port 443.
 const GITHUB_HOSTS = new Set(["github.com", "www.github.com", "ssh.github.com"]);
@@ -31,12 +32,28 @@ export function parseGitHubRemote(url: string): { owner: string; repo: string } 
   return m ? { owner: m[1]!, repo: m[2]! } : undefined;
 }
 
+/** One artifact a publish pushes, and the file it was copied from. */
+export interface PlannedArtifact {
+  /** The path pushed, relative to the run folder. */
+  file: string;
+  label: string;
+  /** The file the bytes came from: repo-relative, or absolute when it is outside the repo. */
+  source: string;
+  bytes: number;
+  /** Set when the source is outside the repo, so the person can check it is meant to be shared. */
+  outsideRepo?: true;
+}
+
 export interface PublishPlan {
   runId: string;
   remote: string;
   remoteUrl: string;
   branch: string;
+  /** Every file the push adds: REPORT.md, then each artifact. */
   files: string[];
+  artifacts: PlannedArtifact[];
+  /** Names this exact plan. A publish given it pushes nothing if the evidence changed since. */
+  fingerprint: string;
   note: string;
   /** The commit an earlier publish of this run pushed. Publishing again adds a commit on top of it. */
   previous?: string;
@@ -79,7 +96,23 @@ function pushError(e: unknown, remote: string, branch: string): unknown {
   );
 }
 
-function planFor(repo: string, runId: string | undefined, remote: string): PublishPlan & { dir: string; github: { owner: string; repo: string } } {
+/** A plan and the evidence it was made from, so a publish pushes exactly what the plan showed. */
+interface Snapshot {
+  plan: PublishPlan;
+  run: RunInfo;
+  github: { owner: string; repo: string };
+  entries: Entry[];
+  /** REPORT.md as pushed, with links relative to the run folder. */
+  report: string;
+  /** The code the report vouches for, kept so the published copy names the same commit. */
+  subject: ReportSubject;
+}
+
+function sha256(data: string | Buffer): string {
+  return createHash("sha256").update(data).digest("hex");
+}
+
+function snapshot(repo: string, runId: string | undefined, remote: string): Snapshot {
   if (!isGitRepo(repo)) throw new Error("Publishing evidence needs a git repository with a GitHub remote.");
   // Planning must not write anything, so it never starts a run.
   const id = runId ?? currentRunId(repo);
@@ -95,44 +128,62 @@ function planFor(repo: string, runId: string | undefined, remote: string): Publi
       `Remote "${remote}" points at ${where}, not github.com, and publishing supports github.com only. Upload the files in ${run.dir} by hand, or pass a github.com remote.`,
     );
   }
-  const artifactsDir = join(run.dir, "artifacts");
-  const artifacts = existsSync(artifactsDir) ? readdirSync(artifactsDir).map((f) => `artifacts/${f}`) : [];
+  // The run's own records say what to push and where each file came from. A file in the folder that no
+  // entry recorded is never pushed.
+  // Under the state lock: another process writes an entry file while holding it, so a read without it can
+  // catch a file half written.
+  const entries = withStateLock(repo, () => readEntries(run));
+  const artifacts: PlannedArtifact[] = entries
+    .filter((e): e is ArtifactEntry => e.type === "artifact" && existsSync(join(run.dir, e.path)))
+    .map((a) => ({ file: a.path, label: a.label, source: a.source, bytes: statSync(join(run.dir, a.path)).size, ...(isAbsolute(a.source) ? { outsideRepo: true as const } : {}) }));
+  const subject = reportSubject(repo, run);
+  const report = renderReport(run, entries, undefined, subject);
+  const branch = `verify-evidence/${run.runId}`;
+  const fingerprint = sha256(
+    JSON.stringify([remote, url, branch, sha256(report), ...artifacts.map((a) => [a.file, a.source, sha256(readFileSync(join(run.dir, a.file)))])]),
+  ).slice(0, 12);
   const previous = previousPush(repo, run.dir);
-  return {
+  const plan: PublishPlan = {
     runId: run.runId,
-    dir: run.dir,
-    github,
     remote,
     remoteUrl: url,
-    branch: `verify-evidence/${run.runId}`,
-    files: ["REPORT.md", ...artifacts],
-    note: "Only REPORT.md and recorded artifacts are pushed. Command logs stay local because they can contain secrets.",
+    branch,
+    files: ["REPORT.md", ...artifacts.map((a) => a.file)],
+    artifacts,
+    fingerprint,
+    note: "Only REPORT.md and the artifacts listed are pushed. Command logs stay local because they can contain secrets.",
     ...(previous ? { previous } : {}),
   };
+  return { plan, run, github, entries, report, subject };
 }
 
 export function planPublish(repoInput: string, opts: { runId?: string; remote?: string } = {}): PublishPlan {
-  const { dir: _dir, github: _github, ...plan } = planFor(resolve(repoInput), opts.runId, opts.remote ?? "origin");
-  return plan;
+  return snapshot(resolve(repoInput), opts.runId, opts.remote ?? "origin").plan;
 }
 
 /**
  * Pushes the report and artifacts to the run's evidence branch without touching the working tree, then
  * rewrites links to point at the pushed commit. Publishing the same run again adds a commit on top.
+ * With `fingerprint`, it pushes only if the evidence still matches the plan that carried it.
  */
-export function publishEvidence(repoInput: string, opts: { runId?: string; remote?: string } = {}): PublishResult {
+export function publishEvidence(repoInput: string, opts: { runId?: string; remote?: string; fingerprint?: string } = {}): PublishResult {
   const repo = resolve(repoInput);
-  const plan = planFor(repo, opts.runId, opts.remote ?? "origin");
-  // Write a fresh local report first so the pushed copy is current.
-  buildReport(repo, { runId: plan.runId });
-  const indexFile = join(plan.dir, ".publish-index");
-  rmSync(indexFile, { force: true });
+  const { plan, run, github, entries, report, subject } = snapshot(repo, opts.runId, opts.remote ?? "origin");
+  if (opts.fingerprint !== undefined && opts.fingerprint !== plan.fingerprint) {
+    throw new Error(
+      `The evidence changed since the plan ${opts.fingerprint} was shown, so nothing was pushed. Show the person the new plan (${plan.fingerprint}) and publish with it once they agree.`,
+    );
+  }
+  // The local copy matches what is pushed.
+  writeFileSync(join(run.dir, "REPORT.md"), report);
+  const indexFile = join(run.dir, `.publish-index-${process.pid}-${randomBytes(4).toString("hex")}`);
   const env = { ...process.env, GIT_INDEX_FILE: indexFile };
   try {
-    for (const rel of plan.files) {
-      const blob = execFileSync("git", ["hash-object", "-w", join(plan.dir, rel)], { cwd: repo, encoding: "utf8" }).trim();
+    const add = (rel: string, blob: string): void => {
       execFileSync("git", ["update-index", "--add", "--cacheinfo", `100644,${blob},${rel}`], { cwd: repo, env });
-    }
+    };
+    add("REPORT.md", execFileSync("git", ["hash-object", "-w", "--stdin"], { cwd: repo, input: report, encoding: "utf8" }).trim());
+    for (const a of plan.artifacts) add(a.file, execFileSync("git", ["hash-object", "-w", join(run.dir, a.file)], { cwd: repo, encoding: "utf8" }).trim());
     const tree = execFileSync("git", ["write-tree"], { cwd: repo, env, encoding: "utf8" }).trim();
     // A run published before gets a new commit on top of the earlier one, so links into the earlier
     // commit keep working and the push is a fast-forward. Nothing new means nothing to commit.
@@ -146,16 +197,14 @@ export function publishEvidence(repoInput: string, opts: { runId?: string; remot
     } catch (e) {
       throw pushError(e, plan.remote, plan.branch);
     }
-    writeFileSync(join(plan.dir, PUBLISHED), JSON.stringify({ remote: plan.remote, branch: plan.branch, commit }, null, 2) + "\n");
+    writeFileSync(join(run.dir, PUBLISHED), JSON.stringify({ remote: plan.remote, branch: plan.branch, commit }, null, 2) + "\n");
     const status: PublishResult["status"] = !prev ? "created" : unchanged ? "unchanged" : "updated";
-    const base = `https://github.com/${plan.github.owner}/${plan.github.repo}/blob/${commit}`;
-    const report = buildReport(repo, { runId: plan.runId, linkFor: (p) => `${base}/${p}?raw=true` });
-    const publishedPath = join(plan.dir, "REPORT.published.md");
-    writeFileSync(publishedPath, report.markdown);
-    // Restore the local copy with relative links.
-    buildReport(repo, { runId: plan.runId });
-    const { dir: _dir, github: _github, ...rest } = plan;
-    return { ...rest, status, commit, markdown: report.markdown, reportPath: publishedPath };
+    const base = `https://github.com/${github.owner}/${github.repo}/blob/${commit}`;
+    // The same entries the pushed REPORT.md was made from, so every link points at a file in the commit.
+    const markdown = renderReport(run, entries, (p) => `${base}/${p}?raw=true`, subject);
+    const publishedPath = join(run.dir, "REPORT.published.md");
+    writeFileSync(publishedPath, markdown);
+    return { ...plan, status, commit, markdown, reportPath: publishedPath };
   } finally {
     rmSync(indexFile, { force: true });
   }

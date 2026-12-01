@@ -378,7 +378,7 @@ export function createServer(): McpServer {
     "record_artifact",
     {
       title: "Keep a screenshot, video, or transcript as evidence",
-      description: "Copy a file (screenshot, video, GIF, terminal transcript, trace) into the current evidence run with a label, the feature it covers, and what it proves. It appears in evidence_report.",
+      description: "Copy a file (screenshot, video, GIF, terminal transcript, trace) into the current evidence run with a label, the feature it covers, and what it proves. It appears in evidence_report, and publish_evidence can push it to GitHub. Refuses files that look like secrets: .env files, keys, credentials, and anything in folders such as .ssh or .aws.",
       inputSchema: {
         repo: repoArg,
         path: z.string().describe("absolute or repo-relative path"),
@@ -457,15 +457,28 @@ export function createServer(): McpServer {
     {
       title: "Push evidence so it renders in a PR",
       description:
-        "Push REPORT.md and the recorded artifacts to the branch verify-evidence/<run> on the GitHub remote (without touching the working tree), and return the report with image links that render in a PR body. Publishing the same run again adds a commit on top, so earlier links keep working. This pushes to a remote: ask the person first and pass confirm: true only after they agree. Without confirm it returns the plan.",
-      inputSchema: { repo: repoArg, runId: z.string().optional(), remote: z.string().optional(), confirm: z.boolean().optional() },
+        "Push REPORT.md and the recorded artifacts to the branch verify-evidence/<run> on the GitHub remote (without touching the working tree), and return the report with image links that render in a PR body. Publishing the same run again adds a commit on top, so earlier links keep working. This pushes to a remote. Without confirm it returns the plan: the remote, the branch, every artifact with the file it came from, and a fingerprint. Show the person that plan, and only after they agree call again with confirm: true and the plan's fingerprint. If the evidence changed since, nothing is pushed.",
+      inputSchema: {
+        repo: repoArg,
+        runId: z.string().optional(),
+        remote: z.string().optional(),
+        confirm: z.boolean().optional(),
+        fingerprint: z.string().optional().describe("the fingerprint of the plan the person approved; required with confirm"),
+      },
       annotations: { openWorldHint: true },
     },
-    async ({ repo, runId, remote, confirm }) => {
+    async ({ repo, runId, remote, confirm, fingerprint }) => {
       try {
         const root = repoOf(repo);
-        if (!confirm) return json({ plan: planPublish(root, { runId, remote }), next: "Ask the person whether to push this branch, then call again with confirm: true." });
-        const r = publishEvidence(root, { runId, remote });
+        if (!confirm) {
+          const plan = planPublish(root, { runId, remote });
+          return json({
+            plan,
+            next: `Show the person the remote, the branch, and every artifact with its source. If they agree, call again with confirm: true and fingerprint: "${plan.fingerprint}".`,
+          });
+        }
+        if (!fingerprint) return fail(new Error("Pass the fingerprint of the plan the person approved. Call publish_evidence without confirm to get the plan, and show it to them first."));
+        const r = publishEvidence(root, { runId, remote, fingerprint });
         const pushed =
           r.status === "unchanged"
             ? `Nothing new since the earlier push. ${r.branch} on ${r.remote} is still at ${r.commit.slice(0, 10)}.`

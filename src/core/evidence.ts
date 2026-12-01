@@ -1,4 +1,4 @@
-import { closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
+import { closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
 import { hostname } from "node:os";
 import { join, resolve, relative, extname, basename, isAbsolute, posix, sep } from "node:path";
 import { randomBytes } from "node:crypto";
@@ -117,7 +117,7 @@ export interface ArtifactEntry extends EntryBase {
   label: string;
   /** Relative to the run directory, separated by `/`. */
   path: string;
-  /** Repo-relative and separated by `/`, or absolute for a file outside the repo. */
+  /** The file the bytes came from, after following links: repo-relative and separated by `/`, or absolute for a file outside the repo. */
   source: string;
   kind: "image" | "video" | "text" | "other";
   bytes: number;
@@ -452,26 +452,56 @@ export function artifactKind(path: string): ArtifactEntry["kind"] {
   return "other";
 }
 
+// Files that hold credentials by name or by folder. Evidence can be pushed to GitHub, so it never keeps them.
+const SECRET_NAME = /^(?:\.env(?:\..+)?|\.netrc|_netrc|\.npmrc|\.pypirc|\.git-credentials|\.pgpass|\.htpasswd|credentials|id_(?:rsa|dsa|ecdsa|ed25519)(?:_sk)?|.+\.(?:pem|key|p12|pfx|jks|keystore|ppk|gpg))$/i;
+const EXAMPLE_NAME = /\.(?:example|sample|template|dist)$/i;
+const SECRET_FOLDERS = new Set([".ssh", ".aws", ".gnupg", ".kube", ".docker", ".azure", "gcloud", ".git"]);
+const PRIVATE_KEY = /-----BEGIN [A-Z0-9 ]*PRIVATE KEY[A-Z ]*-----/;
+
+/** Why a file looks like it holds a secret, or undefined. Reads at most the first 64 KB. */
+function secretReason(real: string): string | undefined {
+  const name = basename(real);
+  if (SECRET_NAME.test(name) && !EXAMPLE_NAME.test(name)) return `it is named ${name}`;
+  const folder = real.split(sep).slice(0, -1).find((part) => SECRET_FOLDERS.has(part));
+  if (folder) return `it is inside a ${folder} folder`;
+  const fd = openSync(real, "r");
+  try {
+    const head = Buffer.alloc(64 * 1024);
+    const n = readSync(fd, head, 0, head.length, 0);
+    if (PRIVATE_KEY.test(head.subarray(0, n).toString("latin1"))) return "it holds a private key";
+  } finally {
+    closeSync(fd);
+  }
+  return undefined;
+}
+
 export function recordArtifact(
   repoInput: string,
   opts: { path: string; label: string; feature?: string; proves?: string },
 ): ArtifactEntry {
   const repo = resolve(repoInput);
-  const source = resolve(repo, opts.path);
-  if (!existsSync(source) || !statSync(source).isFile()) throw new Error(`No file at ${source}`);
+  const given = resolve(repo, opts.path);
+  if (!existsSync(given) || !statSync(given).isFile()) throw new Error(`No file at ${given}`);
+  // A link is judged, copied, and recorded by the file it leads to, so a repo path cannot hide where the bytes came from.
+  const real = realpathSync(given);
+  const shown = real === given ? opts.path : `${opts.path} (a link to ${real})`;
+  const secret = secretReason(real);
+  if (secret) {
+    throw new Error(`Refused to keep ${shown}. It looks like a secret because ${secret}. Evidence can be pushed to GitHub, so attach a screenshot or log that shows the result instead.`);
+  }
   // Copy first, outside the state lock, since a video can take a while. Then, holding the lock, move the
   // copy into the run that is current at that moment, so report --close cannot close the run in between.
   const staged = join(ensureVerifyDir(repo), "runs", `.artifact-${process.pid}-${randomBytes(4).toString("hex")}.tmp`);
-  copyFileSync(source, staged);
+  copyFileSync(real, staged);
   try {
-    const rel = relative(repo, source);
+    const rel = relative(realpathSync(repo), real);
     const outside = isAbsolute(rel) || rel === ".." || rel.startsWith(`..${sep}`);
     return addEntryToCurrentRun(repo, (run): ArtifactEntry => {
       // Number the copy after the files already there. Every writer holds the lock, so the name is free.
       let name: string;
       let dest: string;
       for (let n = readdirSync(join(run.dir, "artifacts")).length + 1; ; n++) {
-        name = `${String(n).padStart(2, "0")}-${slugify(opts.label)}${extname(source).toLowerCase()}`;
+        name = `${String(n).padStart(2, "0")}-${slugify(opts.label)}${extname(real).toLowerCase()}`;
         dest = join(run.dir, "artifacts", name);
         if (!existsSync(dest)) break;
       }
@@ -483,8 +513,8 @@ export function recordArtifact(
         label: opts.label,
         path: posix.join("artifacts", name),
         // A file outside the repo keeps its absolute path, which only means something on this machine.
-        source: outside ? source : storedPath(rel),
-        kind: artifactKind(source),
+        source: outside ? real : storedPath(rel),
+        kind: artifactKind(real),
         bytes: statSync(dest).size,
         feature: opts.feature,
         proves: opts.proves,
