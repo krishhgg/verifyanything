@@ -33,7 +33,7 @@ Read each surviving mutant next to the code and put it in one group. Write down 
      --describe "free shipping starts above 100 instead of at 100"
    ```
 
-   Before the new test this comes back `never-fails`. After it, `can-fail`, and the registry records the mutant as the check's fail-first proof. Use `--edit`, not a diff the tool prints. `--edit` works on files with uncommitted changes and restores them byte for byte. A printed diff may not apply: `mutmut show` prints paths without the `a/` and `b/` prefixes that `git apply` expects.
+   Before the new test this comes back `never-fails`. After it, `can-fail`, and the registry records the mutant as the check's fail-first proof. `--edit` works on files with uncommitted changes and restores them byte for byte. A diff the tool prints works too: save it to a file and pass `--patch <file>`. can-fail applies a diff with `a/` and `b/` prefixes, and one without them, such as `mutmut show` prints.
 3. Rerun the mutation tool on the file. The mutant now shows as killed.
 
 ## Do not gate on the score

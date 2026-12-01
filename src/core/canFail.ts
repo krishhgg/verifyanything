@@ -573,7 +573,7 @@ export function recoverInterruptedBreak(repoInput: string): RecoveryResult {
 }
 
 /** What `git apply` makes of each touched file, worked out in a scratch copy so the repo is not touched. */
-function patchedContents(repo: string, patchFile: string, paths: string[]): Map<string, Buffer | undefined> {
+function patchedContents(repo: string, patchFile: string, paths: string[], strip: number): Map<string, Buffer | undefined> {
   const scratch = realpathSync(mkdtempSync(join(tmpdir(), "va-patch-")));
   try {
     for (const p of paths) {
@@ -582,7 +582,7 @@ function patchedContents(repo: string, patchFile: string, paths: string[]): Map<
       copyFileSync(join(repo, p), join(scratch, p));
     }
     try {
-      execFileSync("git", ["apply", "--whitespace=nowarn", patchFile], {
+      execFileSync("git", ["apply", `-p${strip}`, "--whitespace=nowarn", patchFile], {
         cwd: scratch,
         stdio: ["ignore", "pipe", "pipe"],
         // Keep git from finding a repository above the scratch directory.
@@ -598,8 +598,25 @@ function patchedContents(repo: string, patchFile: string, paths: string[]): Map<
   }
 }
 
-function touchedByPatch(repo: string, patchFile: string): string[] {
-  const out = execFileSync("git", ["apply", "--numstat", "-z", patchFile], { cwd: repo, encoding: "utf8" });
+/**
+ * How many leading path parts to strip: 1 for a git diff (a/ and b/ prefixes), 0 for a diff without them,
+ * such as `mutmut show` prints. Throws git's own -p1 error when neither applies.
+ */
+function stripLevel(repo: string, patchFile: string): number {
+  let firstError = "";
+  for (const strip of [1, 0]) {
+    try {
+      execFileSync("git", ["apply", "--check", `-p${strip}`, "--whitespace=nowarn", patchFile], { cwd: repo, stdio: ["ignore", "pipe", "pipe"] });
+      return strip;
+    } catch (e) {
+      firstError ||= (e as { stderr?: Buffer }).stderr?.toString().trim() || "unknown error";
+    }
+  }
+  throw new Error(`The patch does not apply: ${firstError}`);
+}
+
+function touchedByPatch(repo: string, patchFile: string, strip: number): string[] {
+  const out = execFileSync("git", ["apply", `-p${strip}`, "--numstat", "-z", patchFile], { cwd: repo, encoding: "utf8" });
   // Each record: added \t deleted \t path \0 (renames: added \t deleted \t \0 old \0 new \0)
   const parts = out.split("\0").filter(Boolean);
   const files: string[] = [];
@@ -623,8 +640,9 @@ export interface CanFailResult {
 
 export async function checkCanFail(repoInput: string, input: CanFailInput): Promise<CanFailResult> {
   const repo = resolve(repoInput);
-  const modes = [input.edits?.length ? "edits" : undefined, input.patch ? "patch" : undefined, input.againstRef ? "againstRef" : undefined].filter(Boolean);
+  const modes = [input.edits?.length ? "edits" : undefined, input.patch !== undefined ? "patch" : undefined, input.againstRef ? "againstRef" : undefined].filter(Boolean);
   if (modes.length !== 1) throw new Error("Describe exactly one break: edits, a patch, or againstRef.");
+  if (input.patch !== undefined && !input.patch.trim()) throw new Error("The patch is empty. Pass a unified diff that changes at least one file.");
   let command = input.command;
   let timeoutSeconds = input.timeoutSeconds;
   let expect = input.expect || undefined;
@@ -694,13 +712,14 @@ async function breakAndRun(
     }
     writes = [...byFile.entries()].map(([path, text]) => ({ path, content: Buffer.from(text, "utf8") }));
     description ??= `edited ${writes.map((w) => w.path).join(", ")}`;
-  } else if (input.patch) {
+  } else if (input.patch !== undefined) {
     if (!isGitRepo(repo)) throw new Error("Applying a patch needs a git repository. Use edits instead.");
     const patchFile = join(backupDir, "break.patch");
     writeFileSync(patchFile, input.patch.endsWith("\n") ? input.patch : input.patch + "\n");
-    const paths = touchedByPatch(repo, patchFile).map((path) => safeRepoPath(repo, path));
+    const strip = stripLevel(repo, patchFile);
+    const paths = touchedByPatch(repo, patchFile, strip).map((path) => safeRepoPath(repo, path));
     for (const p of paths) current(p);
-    const after = patchedContents(repo, patchFile, paths);
+    const after = patchedContents(repo, patchFile, paths, strip);
     writes = paths.map((path) => ({ path, content: after.get(path) }));
     description ??= `applied a patch to ${writes.map((w) => w.path).join(", ")}`;
   } else if (input.againstRef) {
