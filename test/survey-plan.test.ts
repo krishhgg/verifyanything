@@ -326,3 +326,37 @@ describe("tooling does not outvote the product", () => {
     ).toBe("library");
   });
 });
+
+describe("games without an engine dependency", () => {
+  const primary = (files: Record<string, string>) => surveyRepo(makeRepo(files)).surfaces.find((x) => x.primary)?.kind;
+
+  it("reads a plain JavaScript browser game as a game", () => {
+    expect(
+      primary({
+        "index.html": '<!doctype html><div class="game-container"></div><script src="js/application.js"></script>\n',
+        "js/game_manager.js": "function GameManager(size) { this.score = 0; }\nGameManager.prototype.move = function (direction) {};\n",
+        "js/html_actuator.js": "HTMLActuator.prototype.actuate = function (grid) {\n  window.requestAnimationFrame(function () {});\n};\n",
+        "js/keyboard_input_manager.js": 'document.addEventListener("keydown", function (event) {});\n',
+      }),
+    ).toBe("game");
+  });
+
+  it("reads a Rust game on the bones engine as a game", () => {
+    expect(
+      primary({
+        "Cargo.toml": '[package]\nname = "jumpy"\n\n[dependencies]\nbones_framework = { git = "https://github.com/fishfolk/bones" }\nbevy_tasks = "0.11"\n',
+        "src/main.rs": "fn main() {}\n",
+      }),
+    ).toBe("game");
+  });
+
+  it("keeps a web app with a game-controller icon a web app", () => {
+    expect(
+      primary({
+        "package.json": JSON.stringify({ name: "social", dependencies: { "react-dom": "^19" } }),
+        "src/icons/GameController.tsx": "export function GameController() { return null; }\n",
+        "src/lib/anim.ts": "export const tick = () => requestAnimationFrame(() => {});\n",
+      }),
+    ).toBe("web-ui");
+  });
+});
