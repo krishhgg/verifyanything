@@ -23,6 +23,7 @@
     "build": "tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
+    "formal": "node scripts/tlc.mjs specs",
     "test:watch": "vitest",
     "check": "npm run typecheck && npm test",
     "prepack": "npm run build"
