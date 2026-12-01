@@ -159,7 +159,7 @@ export function surveyRepo(rootInput: string): Survey {
 
   // Manifests
   const manifestPattern =
-    /(^|\/)(package\.json|pyproject\.toml|requirements[^/]*\.txt|setup\.py|Pipfile|Cargo\.toml|go\.mod|Package\.swift|pubspec\.yaml|build\.gradle(\.kts)?|pom\.xml|Gemfile|mix\.exs|composer\.json|deno\.jsonc?|[^/]+\.gemspec|[^/]+\.csproj|[^/]+\.xcodeproj\/project\.pbxproj)$/;
+    /(^|\/)(package\.json|pyproject\.toml|requirements[^/]*\.txt|setup\.py|setup\.cfg|Pipfile|Cargo\.toml|go\.mod|Package\.swift|pubspec\.yaml|build\.gradle(\.kts)?|pom\.xml|Gemfile|mix\.exs|composer\.json|deno\.jsonc?|[^/]+\.gemspec|[^/]+\.csproj|[^/]+\.xcodeproj\/project\.pbxproj)$/;
   const manifests = files
     .filter((f) => manifestPattern.test(f) && f.split("/").length <= 4)
     .sort((a, b) => a.split("/").length - b.split("/").length || a.localeCompare(b));
@@ -356,6 +356,16 @@ export function surveyRepo(rootInput: string): Survey {
         addSurface("game", "game modules and a frame loop, with no engine dependency", { path: f, line }, true);
         break;
       }
+    }
+  }
+  // An Android app declares a launcher activity, whatever its Gradle plugins are called.
+  if (!surfaceEvidence.has("mobile")) {
+    for (const f of files.filter((x) => x.endsWith("AndroidManifest.xml") && !isTestFile(x)).slice(0, 50)) {
+      const text = readText(root, f);
+      const line = text ? findLine(text, /android\.intent\.category\.LAUNCHER/) : undefined;
+      if (line === undefined) continue;
+      addSurface("mobile", "Android app with a launcher activity", { path: f, line });
+      break;
     }
   }
   const htmlEntry = ["index.html", "public/index.html", "src/index.html", "web/index.html", "static/index.html", "www/index.html"].find((f) => fileSet.has(f));

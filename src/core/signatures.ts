@@ -179,7 +179,7 @@ export const MANIFEST_SIGNATURES: { file: RegExp; pattern: RegExp; label: string
   { file: /(^|\/)pubspec\.yaml$/, pattern: /^\s*flutter:/m, label: "Flutter", surface: "mobile" },
   { file: /(^|\/)Package\.swift$/, pattern: /swift-testing|\.testTarget/, label: "Swift test target", test: true },
   { file: /(^|\/)(build\.gradle(\.kts)?|pom\.xml)$/, pattern: /spring-boot/, label: "Spring Boot", surface: "api" },
-  { file: /(^|\/)(build\.gradle(\.kts)?|pom\.xml)$/, pattern: /com\.android\.application/, label: "Android app", surface: "mobile" },
+  { file: /(^|\/)(build\.gradle(\.kts)?|pom\.xml)$/, pattern: /com\.android\.application|\bandroid\.application\b/, label: "Android app", surface: "mobile" },
   { file: /(^|\/)(build\.gradle(\.kts)?|pom\.xml)$/, pattern: /jqwik/, label: "jqwik (property-based)", test: true },
   { file: /(^|\/)(build\.gradle(\.kts)?|pom\.xml)$/, pattern: /junit/i, label: "JUnit", test: true },
   { file: /(^|\/)(build\.gradle(\.kts)?|pom\.xml)$/, pattern: /kotest-property/, label: "Kotest property", test: true },

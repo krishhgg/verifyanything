@@ -360,3 +360,30 @@ describe("games without an engine dependency", () => {
     ).toBe("web-ui");
   });
 });
+
+describe("manifests the survey used to skip", () => {
+  const primary = (files: Record<string, string>) => surveyRepo(makeRepo(files)).surfaces.find((x) => x.primary)?.kind;
+
+  it("reads console scripts declared in setup.cfg as a CLI", () => {
+    expect(
+      primary({
+        "setup.py": "from setuptools import setup\nsetup()\n",
+        "setup.cfg": "[metadata]\nname = httpie\n\n[options.entry_points]\nconsole_scripts =\n    http = httpie.__main__:main\n",
+        "httpie/__main__.py": "def main():\n    return 0\n",
+      }),
+    ).toBe("cli");
+  });
+
+  it("reads an Android app that applies the app plugin through a version-catalog alias", () => {
+    expect(
+      primary({
+        "settings.gradle.kts": 'include(":app")\n',
+        "build.gradle.kts": "plugins {\n    alias(libs.plugins.android.application) apply false\n}\n",
+        "app/build.gradle.kts": "plugins {\n    alias(libs.plugins.nowinandroid.android.application)\n}\n",
+        "app/src/main/AndroidManifest.xml":
+          '<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n<application><activity android:name=".MainActivity">\n<intent-filter>\n<action android:name="android.intent.action.MAIN" />\n<category android:name="android.intent.category.LAUNCHER" />\n</intent-filter></activity></application></manifest>\n',
+        "app/src/main/kotlin/com/acme/MainActivity.kt": "package com.acme\nclass MainActivity\n",
+      }),
+    ).toBe("mobile");
+  });
+});
