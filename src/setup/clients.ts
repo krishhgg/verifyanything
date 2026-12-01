@@ -198,7 +198,8 @@ function scanToml(text: string): TomlScan {
   let depth = 0;
   const underOurs = (path: string[]): boolean => path[0] === "mcp_servers" && path[1] === SERVER_NAME;
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i]!;
+    // In a CRLF file each line keeps its "\r", and "." in a pattern does not match it.
+    const line = lines[i]!.replace(/\r$/, "");
     if (openString) {
       // Inside a multi-line string: nothing here is a key or a header.
       kinds.push("value");
@@ -554,8 +555,9 @@ function editToml(path: string, replacement: string[] | undefined): void {
   if (scan.block) {
     const before = scan.lines.slice(0, scan.block.start);
     const after = scan.lines.slice(scan.block.end);
-    // Without the table, the blank line setup put above it would sit next to another blank line or end the file.
+    // Without the table, a blank line around it would sit next to another one, or start or end the file.
     if (!replacement && blank(before.at(-1)) && (after.length === 0 || blank(after[0]))) before.pop();
+    else if (!replacement && before.length === 0 && blank(after[0])) after.shift();
     next = [...before, ...ours, ...after].join("\n");
   } else {
     if (!replacement) return;

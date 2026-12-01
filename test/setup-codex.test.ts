@@ -89,3 +89,22 @@ describe("Codex config.toml strings", () => {
     expect(readFileSync(path, "utf8").match(/^\[mcp_servers\.verifyanything\]/gm)).toHaveLength(1);
   });
 });
+
+describe("Codex config.toml with CRLF line endings", () => {
+  it("keeps a table whose header has a trailing comment when it replaces setup's table", () => {
+    const after = '[mcp_servers.db]  # my database\r\ncommand = "db"\r\n';
+    const { path, ctx } = codexHome(`[mcp_servers.${SERVER_NAME}]\r\ncommand = "npx"\r\nargs = ["-y", "verifyanything@latest", "mcp"]\r\n\r\n${after}`);
+    expect(setup(ctx).every((r) => r.ok)).toBe(true);
+    expect(readFileSync(path, "utf8")).toContain(after);
+    uninstall(ctx);
+    expect(readFileSync(path, "utf8")).toBe(after);
+  });
+
+  it("refuses an inline mcp_servers table", () => {
+    const text = 'mcp_servers = { aws = { command = "aws" } }\r\n';
+    const { path, ctx } = codexHome(text);
+    expect(planSetup(ctx, { clients: ["codex"], skill: false })[0]!.blocked).toMatch(/by hand/);
+    setup(ctx);
+    expect(readFileSync(path, "utf8")).toBe(text);
+  });
+});
