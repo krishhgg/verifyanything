@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, readlinkSync, realpathSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, posix, resolve, sep } from "node:path";
 import { addEntryToCurrentRun, ensureVerifyDir, VERIFY_DIR, currentRun, newEntryId, saveOutputs, withStateLock, writeFileAtomic, type CheckEntry } from "./evidence.js";
@@ -534,49 +534,106 @@ export function verificationDrift(repoInput: string): DriftReport {
     };
   });
 
-  const featureMaps: FeatureMapIssue[] = [];
+  const featureMaps = verifySkillIssues(repo, reg.checks);
+  return { head, checks, featureMaps };
+}
+
+/** The frontmatter `name` of a skill file, or undefined when it has none or it is empty. */
+function frontmatterName(text: string): string | undefined {
+  const block = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(text)?.[1];
+  const value = block === undefined ? undefined : /^name:[ \t]*(.*)$/m.exec(block)?.[1];
+  return value?.trim().replace(/^(["'])(.*)\1$/, "$2").trim() || undefined;
+}
+
+/**
+ * The .md files a feature map links to, as paths from features/. Reads inline links with or without a
+ * title, paths in angle brackets, and reference definitions such as `[search]: search.md`. An anchor is
+ * dropped, and web links are left out.
+ */
+function linkedMarkdown(readme: string): Set<string> {
+  const targets = [
+    ...[...readme.matchAll(/\]\(\s*(<[^>]*>|[^)\s]+)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)/g)].map((m) => m[1]!),
+    ...[...readme.matchAll(/^ {0,3}\[[^\]]+\]:[ \t]*(<[^>]*>|\S+)/gm)].map((m) => m[1]!),
+  ];
+  const linked = new Set<string>();
+  for (const target of targets) {
+    const path = target.replace(/^<(.*)>$/, "$1").replace(/#.*$/, "");
+    if (!path.endsWith(".md") || /^[a-z][a-z0-9+.-]*:/i.test(path)) continue;
+    // From features/, ./search.md and /search.md are search.md, and ../SKILL.md stays outside.
+    linked.add(posix.normalize(path.replace(/^\//, "")));
+  }
+  return linked;
+}
+
+/**
+ * Problems in the repo's verify skills and their feature maps. A verify-* folder is an e2e verify skill,
+ * held to the Launch, Doctor, Drive, Evidence, and Cleanup sections and a features/ map, unless it is a
+ * formal skill: named verify-<area>-formal, as references/formal.md teaches, or named by a check in another
+ * lane. A symlinked folder is followed, and one whose target is gone is reported.
+ */
+function verifySkillIssues(repo: string, checks: CheckDef[]): FeatureMapIssue[] {
+  const real = (path: string): string | undefined => {
+    try {
+      return realpathSync(path);
+    } catch {
+      return undefined;
+    }
+  };
+  const otherLanes = new Set(
+    checks
+      .filter((c) => c.skill && c.lane !== "e2e")
+      .map((c) => real(join(repo, c.skill!.endsWith(".md") ? posix.dirname(forwardSlashes(c.skill!)) : c.skill!)))
+      .filter(Boolean),
+  );
+  const issues: FeatureMapIssue[] = [];
   for (const root of [".agents/skills", ".cursor/skills", ".claude/skills", ".codex/skills"]) {
     const dir = join(repo, root);
     if (!existsSync(dir)) continue;
-    for (const skill of readdirSync(dir, { withFileTypes: true })) {
-      if (!skill.isDirectory() || !skill.name.startsWith("verify-") || skill.name === "verify-anything") continue;
-      const skillDir = join(dir, skill.name);
-      const rel = `${root}/${skill.name}`;
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (!entry.name.startsWith("verify-") || entry.name === "verify-anything") continue;
+      const skillDir = join(dir, entry.name);
+      const rel = `${root}/${entry.name}`;
+      if (entry.isSymbolicLink()) {
+        const target = real(skillDir);
+        if (!target) {
+          issues.push({ skill: rel, issue: `links to ${readlinkSync(skillDir)}, which does not exist, so agents cannot load the skill` });
+          continue;
+        }
+        if (!statSync(target).isDirectory()) continue;
+      } else if (!entry.isDirectory()) continue;
       if (!existsSync(join(skillDir, "SKILL.md"))) {
-        featureMaps.push({ skill: rel, issue: "SKILL.md is missing" });
+        issues.push({ skill: rel, issue: "SKILL.md is missing" });
         continue;
       }
       const skillText = readFileSync(join(skillDir, "SKILL.md"), "utf8");
-      if (!/^---\s*\n[\s\S]*?\bname:\s*\S+[\s\S]*?\n---/.test(skillText)) featureMaps.push({ skill: rel, issue: "SKILL.md has no frontmatter with a name, so agents will not discover it" });
+      if (!frontmatterName(skillText)) issues.push({ skill: rel, issue: "SKILL.md has no frontmatter with a name, so agents will not discover it" });
+      if (entry.name.endsWith("-formal") || otherLanes.has(real(skillDir))) continue;
       for (const section of ["Launch", "Doctor", "Drive", "Evidence", "Cleanup"]) {
-        if (!new RegExp(`^#+\\s+.*\\b${section}\\b`, "mi").test(skillText)) featureMaps.push({ skill: rel, issue: `SKILL.md has no ${section} section` });
+        if (!new RegExp(`^#+\\s+.*\\b${section}\\b`, "mi").test(skillText)) issues.push({ skill: rel, issue: `SKILL.md has no ${section} section` });
       }
       const featuresDir = join(skillDir, "features");
       if (!existsSync(featuresDir)) {
-        featureMaps.push({ skill: rel, issue: "no features/ map" });
+        issues.push({ skill: rel, issue: "no features/ map" });
         continue;
       }
       const files = readdirSync(featuresDir).filter((f) => f.endsWith(".md") && f !== "README.md");
       const readmePath = join(featuresDir, "README.md");
       if (!existsSync(readmePath)) {
-        featureMaps.push({ skill: rel, issue: "features/README.md index is missing" });
+        issues.push({ skill: rel, issue: "features/README.md index is missing" });
         continue;
       }
-      const readme = readFileSync(readmePath, "utf8");
-      // A link may end in an anchor: [Search](search.md#filters) lists search.md.
-      // Normalize each link from features/, so ./search.md and /search.md are search.md and ../SKILL.md stays outside.
-      const linked = new Set([...readme.matchAll(/\]\(([^)#\s]+\.md)(?:#[^)\s]*)?\)/g)].map((m) => posix.normalize(m[1]!.replace(/^\//, ""))));
-      for (const f of files) if (!linked.has(f)) featureMaps.push({ skill: rel, issue: `features/${f} is not listed in features/README.md` });
-      for (const l of linked) if (!files.includes(l) && !l.includes("/")) featureMaps.push({ skill: rel, issue: `features/README.md links ${l}, which does not exist` });
+      const linked = linkedMarkdown(readFileSync(readmePath, "utf8"));
+      for (const f of files) if (!linked.has(f)) issues.push({ skill: rel, issue: `features/${f} is not listed in features/README.md` });
+      for (const l of [...linked].sort()) if (!files.includes(l) && !l.includes("/")) issues.push({ skill: rel, issue: `features/README.md links ${l}, which does not exist` });
       for (const f of files) {
         const text = readFileSync(join(featuresDir, f), "utf8");
         for (const h2 of ["Sub-features", "How to get to it", "Driving it with", "Gotchas"]) {
-          if (!new RegExp(`^##\\s+${h2}`, "m").test(text)) featureMaps.push({ skill: rel, issue: `features/${f} has no "${h2}" section` });
+          if (!new RegExp(`^##\\s+${h2}`, "m").test(text)) issues.push({ skill: rel, issue: `features/${f} has no "${h2}" section` });
         }
       }
     }
   }
-  return { head, checks, featureMaps };
+  return issues;
 }
 
 /** A path under .verify/: checks.json, evidence runs, the plan. va writes these, so they are not code a check covers. */

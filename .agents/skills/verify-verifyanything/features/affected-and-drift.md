@@ -35,6 +35,7 @@ Preconditions:
 
 - With no base branch to compare with, or on the base branch itself with no remote, `affected` selects every check and says why. `--base HEAD` selects by uncommitted changes only.
 - Files under `.verify/` count as changed for `affected` until committed, but no check covers them unless its globs say so.
+- Drift reads feature-map links with a title, in angle brackets, or as reference definitions (`[search]: search.md`). It follows a symlinked skill folder and reports one whose target is gone. A `verify-<area>-formal` folder, or one a non-e2e check names in `--skill`, is a formal skill: drift checks only its SKILL.md frontmatter.
 - A check with no `covers` is always affected and always `unknown` for drift.
 - `va checks sync` also records `syncContent`, a hash of the covered files. After a squash merge drops the sync commit from HEAD's history, drift compares that hash with HEAD: equal is `in sync`, different is `needs review`. A sync recorded before the hash existed is `unknown` until it is synced again.
 - Drift ignores changes under `.verify/`, since every sync rewrites `checks.json`. A check whose covers match no file in the repo is `unknown`, and a single cover that matches nothing is named in the reason.
