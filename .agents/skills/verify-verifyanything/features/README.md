@@ -29,7 +29,7 @@ These run the built CLI the way the recipes do. Each has an entry in `.verify/ch
 
 | Check | Id | What it drives | Needs |
 | --- | --- | --- | --- |
-| `test/e2e/setup-pty.e2e.ts` | `e2e-setup-pty` | Interactive `va setup` and `va uninstall` in a real terminal against a stand-in home, through yes, no, Ctrl-C, a second run, and uninstall. One `it.fails` test marks the known bug that uninstall reformats JSON written in another style. | `python3`. `asciinema` for the recording; without it that assertion is skipped. |
+| `test/e2e/setup-pty.e2e.ts` | `e2e-setup-pty` | Interactive `va setup` and `va uninstall` in a real terminal against a stand-in home, through yes, no, Ctrl-C, `--dry-run`, `--no-skill`, a second run, and uninstall, which leaves every config byte for byte as it was, a hand-formatted one too, with no backup left. | `python3`. `asciinema` for the recording; without it that assertion is skipped. |
 | `test/e2e/clients.e2e.ts` | `e2e-clients` | Real Claude Code, Codex, and Cursor CLIs read the config setup wrote, start or parse the server, and stop listing it after uninstall. | `claude`, `codex`, `cursor-agent` on `PATH`. A missing one skips its test. CI installs them on Linux only. |
 | `test/e2e/tarball.e2e.ts` | `e2e-tarball` | Packs the package, installs it into an empty prefix, and runs survey through report, the MCP server, setup, and uninstall from that install. Also checks that `npx verifyanything setup` registers the npx launcher. | `npm` |
 | `scripts/e2e-node-versions.mjs` | `node-determinism` | Survey, plan, and report print the same bytes on Node 20.12, 22, and 24 for four fixture repos. | Downloads Node builds into `~/.cache/verifyanything/node` (or `$VA_NODE_CACHE`) on the first run. |
