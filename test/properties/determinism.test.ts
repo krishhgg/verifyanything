@@ -2,11 +2,13 @@
 // and the verdict and divergence must match a plain model of the documented comparison:
 // split lines (CRLF or LF), drop trailing whitespace, drop lines matching an ignore regex,
 // keep only the capture of lines matching `match` (or drop blank lines without it), then compare runs.
+import { createHash } from "node:crypto";
 import fc from "fast-check";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { checkDeterminism, firstDivergence, judgeRuns, normalizeOutput } from "../../src/core/determinism.js";
+import { currentRun, readEntries } from "../../src/core/evidence.js";
 import { cleanupTemp, makeRepo } from "../helpers.js";
 
 afterAll(cleanupTemp);
@@ -186,5 +188,51 @@ describe("the comparison itself", () => {
       }),
       { numRuns: FAST },
     );
+  });
+});
+
+describe("va same records what it compared", () => {
+  const repo = makeRepo({ "runner.cjs": RUNNER }, { git: false });
+  const digestOf = (lines: string[]): string => createHash("sha256").update(lines.join("\n")).digest("hex").slice(0, 16);
+
+  it("labels runs per command, hashes files, names the comparison, and saves the entry", async () => {
+    stage(repo, ["a\n"]);
+    const e = await checkDeterminism(repo, {
+      commands: ['node -e "console.log(1); console.error(2)"', 'node -e "console.log(1); console.error(2)"'],
+      includeStderr: true,
+      files: ["runner.cjs", "nope.bin"],
+    });
+    const fileLine = `file runner.cjs sha256 ${createHash("sha256").update(RUNNER).digest("hex")}`;
+    const lines = ["1", "2", fileLine, "file nope.bin missing"];
+    expect(e.type).toBe("determinism");
+    expect(e.name).toBe('node -e "console.log(1); console.error(2)" vs node -e "console.log(1); console.error(2)"');
+    expect(e.runs.map((r) => [r.label, r.digest, r.lines, r.result.passed])).toEqual([
+      ["command 1 run 1", digestOf(lines), 4, true],
+      ["command 2 run 1", digestOf(lines), 4, true],
+    ]);
+    expect(e.verdict).toBe("deterministic");
+    expect(e.reason).toBe(`2 runs produced identical output (4 compared lines, digest ${digestOf(lines)}).`);
+    expect(readEntries(currentRun(repo)).some((x) => x.id === e.id)).toBe(true);
+
+    const named = await checkDeterminism(repo, { commands: ["echo x"], times: 2, name: "replay" });
+    expect(named.name).toBe("replay");
+    expect(named.runs.map((r) => r.label)).toEqual(["run 1", "run 2"]);
+    expect(named.runs.map((r) => r.command)).toEqual(["echo x", "echo x"]);
+  });
+
+  it("refuses inputs that cannot compare anything", async () => {
+    await expect(checkDeterminism(repo, { commands: [] })).rejects.toThrow("Pass at least one command.");
+    await expect(checkDeterminism(repo, { commands: ["echo x"], times: 1 })).rejects.toThrow("Need at least two runs to compare. Raise times or pass a second command.");
+    await expect(checkDeterminism(repo, { commands: ["echo a", "echo b"], times: 0 })).rejects.toThrow(/at least two runs/);
+  });
+
+  it("explains each verdict in words", () => {
+    const run = (label: string, lines: string[], passed = true) => ({ label, lines, passed });
+    expect(judgeRuns([])).toEqual({ verdict: "inconclusive", reason: "The command printed nothing to compare. Print a state hash per step, or pass files to hash." });
+    expect(judgeRuns([run("run 1", []), run("run 2", [])], { match: true }).reason).toBe("The match pattern found no lines in any run, so nothing was compared.");
+    expect(judgeRuns([run("run 1", ["a"]), run("run 2", ["a"], false)]).reason).toBe("The outputs match, but at least one run exited with an error.");
+    expect(judgeRuns([run("run 1", ["a"]), run("run 2", ["b"])]).reason).toBe("run 1 and run 2 differ at compared line 1.");
+    expect(judgeRuns([run("run 1", ["a", "b"]), run("run 2", ["a", "b"])]).reason).toBe(`2 runs produced identical output (2 compared lines, digest ${digestOf(["a", "b"])}).`);
+    expect(firstDivergence([])).toBeUndefined();
   });
 });
