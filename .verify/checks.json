@@ -627,9 +627,9 @@
       ],
       "proves": "for random process trees, nothing a command starts outlives it: on timeout, when the shell exits with background children holding its output, and when the parent is killed by SIGINT, SIGTERM, or SIGHUP (POSIX only)",
       "failFirst": {
-        "commit": "5ece7f1b30b662dbfac62874adae64703d6871f0",
-        "at": "2026-12-01T11:11:15.149Z",
-        "break": "the parent swallows a signal it should die by"
+        "commit": "2dee54649cea4ce3c659f99b7c90a589837bbff2",
+        "at": "2026-12-01T15:08:30.553Z",
+        "break": "edited src/core/exec.ts"
       }
     }
   ]
