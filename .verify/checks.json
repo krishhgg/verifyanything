@@ -28,13 +28,14 @@
       ],
       "proves": "va affected runs every check when it has no base to compare with, as in a shallow CI checkout or on main with no remote, so committed breaks are never skipped",
       "expect": "expected \\[\\] to deeply equal \\[ 'unit', 'docs' \\]",
-      "syncCommit": "528ba9c1e1c355115d3d841b076bb142cc43e075",
+      "syncCommit": "f09ba71eff33d2b4b5ec31c78b24aa0ba33204cd",
       "failFirst": {
         "commit": "528ba9c1e1c355115d3d841b076bb142cc43e075",
         "at": "2026-12-01T22:23:42.224Z",
         "break": "affected counts only uncommitted changes on the base branch itself, as main did",
         "expect": "expected \\[\\] to deeply equal \\[ 'unit', 'docs' \\]"
-      }
+      },
+      "syncContent": "sha256:c3e4626b2bbb446c045b2780ff2f2e11cd3efaba2803dd110d663873c1cb15f8"
     },
     {
       "id": "bench-cache",
@@ -338,13 +339,14 @@
       ],
       "proves": "the CLI refuses words a command does not take, --check with a command, and timeouts or counts out of range, and its exit codes and --json errors follow one rule",
       "expect": "Unexpected argument|must be a whole number|expected 0 to be 2|expected 1 to be 2",
-      "syncCommit": "d39f2aba2cc4fa2e02ff748cdde8c88a388b2c1d",
+      "syncCommit": "f09ba71eff33d2b4b5ec31c78b24aa0ba33204cd",
       "failFirst": {
         "commit": "d39f2aba2cc4fa2e02ff748cdde8c88a388b2c1d",
         "at": "2026-12-01T22:20:04.261Z",
         "break": "numeric flags are passed through unchecked, as main did",
         "expect": "Unexpected argument|must be a whole number|expected 0 to be 2|expected 1 to be 2"
-      }
+      },
+      "syncContent": "sha256:8a74b8f530a72a6304e32181e78144bac4da9448c33e2b6221d2f85f5840ce8e"
     },
     {
       "id": "cli-help",
@@ -389,13 +391,14 @@
       ],
       "proves": "a brace glob in --covers stays one glob that va affected and va drift select, and checks add refuses covers that can never match a repo path and warns about covers that match no file",
       "expect": "src/\\*\\*/\\*\\.\\{ts",
-      "syncCommit": "bc987600707ed8cbb332dffea6fef372db846d79",
+      "syncCommit": "f09ba71eff33d2b4b5ec31c78b24aa0ba33204cd",
       "failFirst": {
         "commit": "bc987600707ed8cbb332dffea6fef372db846d79",
         "at": "2026-12-01T21:12:40.122Z",
         "break": "checks add splits --covers on every comma again, as main did",
         "expect": "src/\\*\\*/\\*\\.\\{ts"
-      }
+      },
+      "syncContent": "sha256:68cef41b25aa4646ac2e82333462bece8c84bce43dadce38b83e80898c83c400"
     },
     {
       "id": "drift-covers",
@@ -407,13 +410,14 @@
       ],
       "proves": "drift reaches in sync for a check covering ** or *.json once its sync is committed, and calls a check whose covers match no file unknown instead of in sync",
       "expect": "expected 'uncommitted' to be 'in-sync'|expected 'in-sync' to be 'unknown'",
-      "syncCommit": "de981ad67edcb48375aec1225f80f2941d6bcab2",
+      "syncCommit": "f09ba71eff33d2b4b5ec31c78b24aa0ba33204cd",
       "failFirst": {
         "commit": "de981ad67edcb48375aec1225f80f2941d6bcab2",
         "at": "2026-12-01T22:04:02.280Z",
         "break": "drift calls a check whose covers match no file in sync, as main did",
         "expect": "expected 'in-sync' to be 'unknown'"
-      }
+      },
+      "syncContent": "sha256:da9e1e18745e073010b7ce4a3ed042fbaf6eca3a0ae90f7189fb01bee9bff8ec"
     },
     {
       "id": "drift-feature-maps",
@@ -999,13 +1003,14 @@
       ],
       "proves": "a hand-edited checks.json with no covers, covers that are not a list, or broken JSON gives a message naming the file, the check, and the fix, never a TypeError",
       "expect": "not valid JSON|which is not a list|expected undefined to deeply equal \\[\\]",
-      "syncCommit": "02cddab585f3c57d9509b2b043a5ca2d2e1f7fd4",
+      "syncCommit": "f09ba71eff33d2b4b5ec31c78b24aa0ba33204cd",
       "failFirst": {
         "commit": "02cddab585f3c57d9509b2b043a5ca2d2e1f7fd4",
         "at": "2026-12-01T21:22:20.032Z",
         "break": "loadRegistry returns the entries unchecked, as main did",
         "expect": "not valid JSON|which is not a list|expected undefined to deeply equal \\[\\]"
-      }
+      },
+      "syncContent": "sha256:74e0ca23c90d08c563438952ce76289c6ec819642ac1ebb98cc59b3810bc580c"
     },
     {
       "id": "registry-order",
@@ -1079,13 +1084,14 @@
       ],
       "proves": "a mistyped or file repo path is an error from the CLI and every MCP tool, nothing is created there, and the MCP server asks for repo when it runs outside a git repository",
       "expect": "expected \\+?0 to be 2|expected false to be true|No folder at",
-      "syncCommit": "28bea272e00d68518991e9c3e202ce4ac2c481bc",
+      "syncCommit": "f09ba71eff33d2b4b5ec31c78b24aa0ba33204cd",
       "failFirst": {
         "commit": "28bea272e00d68518991e9c3e202ce4ac2c481bc",
         "at": "2026-12-01T22:22:25.218Z",
         "break": "a repo path that does not exist is read as an empty repo, as main did",
         "expect": "expected \\+?0 to be 2|expected false to be true|No folder at"
-      }
+      },
+      "syncContent": "sha256:b64595dcebd79b219ff7885e0fa1643d11deedcddf7ecdc513cb571563fc72c1"
     },
     {
       "id": "report-commits",
