@@ -167,6 +167,8 @@ describe("check_can_fail", () => {
     );
     const r = recoverInterruptedBreak(repo);
     expect(r.recovered).toBe(true);
+    // Only the file recovery put back is reported as restored; the edited one is reported as a problem.
+    expect(r.files).toEqual(["src/leap.js"]);
     expect(readFileSync(join(repo, "src/leap.js"))).toEqual(original);
     expect(readFileSync(join(repo, "src/other.js"), "utf8")).toBe("someone's edit\n");
     expect(r.problems).toEqual([`src/other.js changed while the break was applied, so it was left as it is. The original is in .verify/runs/x/can-fail-dead/1.bak.`]);

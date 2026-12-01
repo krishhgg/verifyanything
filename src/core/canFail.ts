@@ -235,6 +235,8 @@ function writeWhole(abs: string, content: Buffer | undefined, id: string, mode?:
 interface RestoreResult {
   /** Every file holds its original bytes. */
   ok: boolean;
+  /** Files that held the break and now hold their original bytes again. */
+  restored: string[];
   /** Files someone changed while the break was applied. They are left as they are. */
   conflicts: string[];
   /** Restores that failed and can be retried. The lock stays until they succeed. */
@@ -248,6 +250,7 @@ interface RestoreResult {
 function restoreSnapshots(repo: string, id: string, snapshots: Snapshot[], phase: "recover" | "restore" | "signal", trace?: Trace): RestoreResult {
   const conflicts: string[] = [];
   const errors: string[] = [];
+  const restored: string[] = [];
   for (const s of snapshots) {
     const abs = join(repo, s.path);
     let outcome: TraceEvent["outcome"] = "error";
@@ -282,10 +285,11 @@ function restoreSnapshots(repo: string, id: string, snapshots: Snapshot[], phase
     } catch (e) {
       errors.push(`${s.path}: ${(e as Error).message}`);
     } finally {
+      if (outcome === "restored") restored.push(s.path);
       step(`${phase}-file`, trace, { file: s.path, outcome });
     }
   }
-  return { ok: !conflicts.length && !errors.length, conflicts, errors };
+  return { ok: !conflicts.length && !errors.length, restored, conflicts, errors };
 }
 
 export interface RecoveryResult {
@@ -385,9 +389,9 @@ function recoverLegacy(repo: string, out: RecoveryResult): void {
     throw new Error(`Another can-fail run (pid ${legacy.pid}) is changing files in this repo. Wait for it to finish.`);
   }
   const res = restoreSnapshots(repo, legacy.id ?? "", legacy.snapshots, "recover");
-  out.recovered = true;
-  out.files.push(...legacy.snapshots.map((s) => s.path));
+  out.files.push(...res.restored);
   out.problems.push(...res.conflicts, ...res.errors);
+  out.recovered = out.files.length > 0 || out.problems.length > 0;
   if (res.errors.length) {
     out.retry = true;
     return;
@@ -437,9 +441,9 @@ function acquireLock(repo: string, id: string, trace: Trace): HeldLock {
         const old = readGeneration(dir, g);
         if (old && (old.state === "breaking" || old.state === "failed") && old.snapshots) {
           const res = restoreSnapshots(repo, old.id, old.snapshots, "recover", trace);
-          recovery.recovered = true;
-          recovery.files.push(...old.snapshots.map((s) => s.path));
+          recovery.files.push(...res.restored);
           recovery.problems.push(...res.conflicts, ...res.errors);
+          recovery.recovered = recovery.files.length > 0 || recovery.problems.length > 0;
           if (res.errors.length) {
             recovery.retry = true;
             continue; // keep it, so the next run tries again

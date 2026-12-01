@@ -373,9 +373,9 @@
       ],
       "proves": "va killed with SIGKILL at each of the model's steps, in a run or in a recovery, leaves only original or broken files, and the next recovery restores every file's sha256; a run that listed the lock before a newer run cleaned up backs off",
       "failFirst": {
-        "commit": "95874a9173006830624b9e3af204db34ad0465ce",
-        "at": "2026-12-01T11:03:53.860Z",
-        "break": "recovery skips lock generations left mid-break"
+        "commit": "dcf858ea188fb76d2177e48649960f21fc6f4b63",
+        "at": "2026-12-01T12:35:36.348Z",
+        "break": "recovery says it restored files whenever a dead run's lock recorded a break"
       }
     },
     {
