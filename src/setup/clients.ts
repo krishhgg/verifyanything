@@ -542,19 +542,22 @@ function skillsMounted(dest: string): boolean {
   }
 }
 
-/** Makes a work folder next to the skills folder, or inside it when the folder above cannot be used. */
+/**
+ * Makes a work folder next to the skills folder, or inside it when the folder above cannot be used.
+ * Only this account can open it, so no one else can put files or links in the copy while setup builds it.
+ */
 function makeWorkDir(dest: string): string {
   const [outside, inside] = skillWorkDirs(dest, "tmp");
   if (skillsMounted(dest)) {
-    mkdirSync(inside);
+    mkdirSync(inside, { mode: 0o700 });
     return inside;
   }
   try {
-    mkdirSync(outside);
+    mkdirSync(outside, { mode: 0o700 });
     return outside;
   } catch (e) {
     if (!USE_INSIDE.has((e as NodeJS.ErrnoException).code ?? "")) throw e;
-    mkdirSync(inside);
+    mkdirSync(inside, { mode: 0o700 });
     return inside;
   }
 }
@@ -1455,6 +1458,11 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
           const marker = { package: "verifyanything", version: packageVersion(), installedAt: new Date().toISOString(), hash: hashDir(src), folders };
           writeFileSync(join(tmp, MARKER), JSON.stringify(marker, null, 2) + "\n");
           cpSync(src, tmp, { recursive: true });
+          // Install only what the bundle holds: a file or link that got into the copy some other way stays out.
+          if (hashDir(tmp) !== marker.hash) {
+            rmSync(tmp, { recursive: true, force: true });
+            throw new Error(`the copy of the skill setup built did not match the bundle at ${src}, so setup did not install it. Rerun setup.`);
+          }
           if (backup) moveEntry(action.path, backup);
           renameIntoPlace(tmp, action.path);
           results.push({ action, ok: true, message: backup ? `installed; your copy is at ${backup}` : "installed" });

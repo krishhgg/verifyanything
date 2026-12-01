@@ -6,7 +6,7 @@ import { cleanupTemp, tempDir } from "./helpers.js";
 
 // A copy that dies halfway, the way a killed process leaves it: the first half of the bytes is on disk.
 // For a folder copy, the folder exists with its first file and nothing else.
-const crash = vi.hoisted(() => ({ armed: false, dir: false }));
+const crash = vi.hoisted(() => ({ armed: false, dir: false, tamper: false, stagingMode: -1 }));
 vi.mock("node:fs", async (importOriginal) => {
   const real = await importOriginal<typeof import("node:fs")>();
   const copyFileSync: typeof real.copyFileSync = (src, dest, mode) => {
@@ -19,6 +19,14 @@ vi.mock("node:fs", async (importOriginal) => {
     real.copyFileSync(src, dest, mode);
   };
   const cpSync: typeof real.cpSync = (src, dest, opts) => {
+    crash.stagingMode = real.statSync(dest as string).mode & 0o777;
+    if (crash.tamper) {
+      // Someone else writes into the staging folder while setup copies the skill into it.
+      crash.tamper = false;
+      real.cpSync(src, dest, opts);
+      real.writeFileSync(`${dest as string}/planted.md`, "not from the bundle\n");
+      return;
+    }
     if (crash.dir) {
       crash.dir = false;
       real.mkdirSync(dest as string, { recursive: true });
@@ -88,6 +96,24 @@ describe("setup backups", () => {
     expect(fs.existsSync(join(skill, "references"))).toBe(true);
     expect(applyActions(ctx, planUninstall(ctx, ["cursor"])).every((r) => r.ok)).toBe(true);
     expect(fs.readdirSync(join(h, ".cursor"))).toEqual([]);
+  });
+
+  it.skipIf(process.platform === "win32")("builds the skill in a folder only this account can open", () => {
+    const h = home();
+    const ctx = makeContext({ home: h, launcher: "local" });
+    applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: true }));
+    expect(crash.stagingMode.toString(8)).toBe("700");
+  });
+
+  it("does not install a staged copy that differs from the bundle, and leaves nothing behind", () => {
+    const h = home();
+    const ctx = makeContext({ home: h, launcher: "local" });
+    crash.tamper = true;
+    const result = applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: true })).find((r) => r.action.kind === "install-skill")!;
+    expect(result.ok).toBe(false);
+    expect(result.message).toMatch(/did not match the bundle/);
+    expect(fs.existsSync(join(h, ".cursor", "skills", "verify-anything"))).toBe(false);
+    expect(fs.readdirSync(join(h, ".cursor")).filter((n) => n.includes(".va."))).toEqual(["mcp.json.va.created"]);
   });
 
   it("removes the unfinished copy a killed setup left, and the folder it made", () => {
