@@ -34,6 +34,27 @@
         "at": "2026-12-01T10:25:22.108Z",
         "break": "cleanup deletes a directory fixture.mjs did not make"
       }
+    },
+    {
+      "id": "e2e-setup-pty",
+      "lane": "e2e",
+      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/setup-pty.e2e.ts",
+      "covers": [
+        "src/setup/**",
+        "src/cli.ts",
+        "src/format.ts",
+        "skill/**",
+        "test/e2e/setup-pty.e2e.ts",
+        "test/e2e/pty*",
+        "test/e2e/support.ts"
+      ],
+      "proves": "interactive setup and uninstall in a real terminal show the plan, write each agent's config in a stand-in home, keep every byte of other config, and change nothing on no or Ctrl-C",
+      "failFirst": {
+        "commit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a",
+        "at": "2026-12-01T10:19:09.505Z",
+        "break": "answering no at Apply these changes? applies the changes anyway"
+      },
+      "syncCommit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a"
     }
   ]
 }
