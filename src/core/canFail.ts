@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync, unlinkSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { chmodSync, copyFileSync, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { hostname, tmpdir } from "node:os";
 import { basename, dirname, join, resolve, relative, isAbsolute } from "node:path";
 import { execFileSync } from "node:child_process";
 import { addEntry, currentRun, ensureVerifyDir, newEntryId, saveOutputs, VERIFY_DIR, type CanFailEntry, type CanFailVerdict } from "./evidence.js";
@@ -71,15 +71,36 @@ interface Snapshot {
   brokenSha256?: string;
 }
 
-interface LockFile {
+/**
+ * One generation of the can-fail lock: .verify/can-fail.lock/<n>.json. The highest generation is the lock.
+ * A run takes it by creating generation n+1, which only one process can do, and only once generation n is
+ * done or its owner is gone. Generations are never reused while they are the highest, so a run that read
+ * an old generation can never take a newer one by mistake.
+ */
+interface LockRecord {
+  version: 2;
+  /** The can-fail run that holds this generation. */
   id: string;
   pid: number;
+  host: string;
   startedAt: string;
-  backupDir: string;
+  /** running: no break yet. breaking: the break may be on disk. done: released. failed: released, but a restore failed. */
+  state: "running" | "breaking" | "done" | "failed";
+  backupDir?: string;
+  snapshots?: Snapshot[];
+}
+
+/** The lock a 0.1.0 run left: one file at .verify/can-fail.lock. */
+interface LegacyLock {
+  id?: string;
+  pid: number;
   snapshots: Snapshot[];
 }
 
 const LOCK = "can-fail.lock";
+
+/** Runs in this process that hold or are taking the lock. Two MCP tool calls share a pid; this tells them apart. */
+const activeRuns = new Set<string>();
 
 function sha(buf: Buffer): string {
   return createHash("sha256").update(buf).digest("hex");
@@ -89,8 +110,9 @@ function pidAlive(pid: number): boolean {
   try {
     process.kill(pid, 0);
     return true;
-  } catch {
-    return false;
+  } catch (e) {
+    // EPERM: the process exists but belongs to another user.
+    return (e as NodeJS.ErrnoException).code === "EPERM";
   }
 }
 
@@ -208,18 +230,171 @@ export interface RecoveryResult {
   retry: boolean;
 }
 
+interface HeldLock {
+  dir: string;
+  gen: number;
+  record: LockRecord;
+  /** What taking the lock restored from runs that were killed. */
+  recovery: RecoveryResult;
+}
+
+function lockDir(repo: string): string {
+  return join(repo, VERIFY_DIR, LOCK);
+}
+
+function generations(dir: string): number[] {
+  return readdirSync(dir)
+    .map((f) => /^(\d+)\.json$/.exec(f)?.[1])
+    .filter((g): g is string => g !== undefined)
+    .map(Number)
+    .sort((a, b) => a - b);
+}
+
+function readGeneration(dir: string, gen: number): LockRecord | undefined {
+  const path = join(dir, `${gen}.json`);
+  let text: string;
+  try {
+    text = readFileSync(path, "utf8");
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    throw e;
+  }
+  try {
+    return JSON.parse(text) as LockRecord;
+  } catch {
+    throw new Error(`Can't read the can-fail lock ${path}. If no can-fail run is active in this repo, delete it and rerun.`);
+  }
+}
+
+/** Whether the run that holds a lock generation may still be changing files. */
+function ownerActive(r: LockRecord): boolean {
+  if (r.state === "done" || r.state === "failed") return false;
+  if (r.host !== hostname()) return true; // can't see processes on another machine
+  if (r.pid === process.pid) return activeRuns.has(r.id);
+  return pidAlive(r.pid);
+}
+
+function busy(r: LockRecord): Error {
+  const where = r.host === hostname() ? `pid ${r.pid}` : `pid ${r.pid} on ${r.host}`;
+  return new Error(`Another can-fail run (${where}) is changing files in this repo. Wait for it to finish.`);
+}
+
+/** Creates the file with this content only if it does not exist yet. The content appears all at once. */
+function createExclusive(path: string, record: LockRecord): boolean {
+  const tmp = `${path}.${record.id}.tmp`;
+  writeFileSync(tmp, JSON.stringify(record, null, 2));
+  try {
+    linkSync(tmp, path);
+    return true;
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "EEXIST") return false;
+    throw e;
+  } finally {
+    rmSync(tmp, { force: true });
+  }
+}
+
+function writeGeneration(lock: HeldLock, patch: Partial<LockRecord>): void {
+  lock.record = { ...lock.record, ...patch };
+  const path = join(lock.dir, `${lock.gen}.json`);
+  const tmp = `${path}.${lock.record.id}.tmp`;
+  writeFileSync(tmp, JSON.stringify(lock.record, null, 2));
+  renameSync(tmp, path);
+}
+
+/** Recovers a 0.1.0 lock file. It does not record what the break wrote, so files that changed are only reported. */
+function recoverLegacy(repo: string, out: RecoveryResult): void {
+  const path = lockDir(repo);
+  let isFile = false;
+  try {
+    isFile = lstatSync(path).isFile();
+  } catch {
+    return;
+  }
+  if (!isFile) return;
+  const legacy = JSON.parse(readFileSync(path, "utf8")) as LegacyLock;
+  if (legacy.pid !== process.pid && pidAlive(legacy.pid)) {
+    throw new Error(`Another can-fail run (pid ${legacy.pid}) is changing files in this repo. Wait for it to finish.`);
+  }
+  const res = restoreSnapshots(repo, legacy.id ?? "", legacy.snapshots);
+  out.recovered = true;
+  out.files.push(...legacy.snapshots.map((s) => s.path));
+  out.problems.push(...res.conflicts, ...res.errors);
+  if (res.errors.length) {
+    out.retry = true;
+    return;
+  }
+  rmSync(path, { force: true });
+}
+
+/**
+ * Takes the lock for run `id`, or throws if another run holds it. Then restores what runs that were killed
+ * left broken, oldest lock generations last, and deletes their generations.
+ */
+function acquireLock(repo: string, id: string): HeldLock {
+  const recovery: RecoveryResult = { recovered: false, files: [], problems: [], retry: false };
+  recoverLegacy(repo, recovery);
+  if (recovery.retry) throw new Error(`Files from an interrupted run could not be restored: ${recovery.problems.join("; ")}`);
+  const dir = lockDir(repo);
+  mkdirSync(dir, { recursive: true });
+  const record: LockRecord = { version: 2, id, pid: process.pid, host: hostname(), startedAt: new Date().toISOString(), state: "running" };
+  activeRuns.add(id);
+  try {
+    for (let attempt = 0; attempt < 50; attempt++) {
+      const gens = generations(dir);
+      const top = gens.at(-1) ?? 0;
+      if (top > 0) {
+        const holder = readGeneration(dir, top);
+        if (!holder) continue; // a newer run deleted it; look again
+        if (ownerActive(holder)) throw busy(holder);
+      }
+      const path = join(dir, `${top + 1}.json`);
+      if (!createExclusive(path, record)) continue; // another run took it first
+      // A run that listed before a newer run cleaned up can create an old generation again. Only the highest counts.
+      const after = generations(dir);
+      if ((after.at(-1) ?? 0) > top + 1) {
+        rmSync(path, { force: true });
+        continue;
+      }
+      const lock: HeldLock = { dir, gen: top + 1, record, recovery };
+      for (const g of after.filter((g) => g < lock.gen).reverse()) {
+        const old = readGeneration(dir, g);
+        if (old && (old.state === "breaking" || old.state === "failed") && old.snapshots) {
+          const res = restoreSnapshots(repo, old.id, old.snapshots);
+          recovery.recovered = true;
+          recovery.files.push(...old.snapshots.map((s) => s.path));
+          recovery.problems.push(...res.conflicts, ...res.errors);
+          if (res.errors.length) {
+            recovery.retry = true;
+            continue; // keep it, so the next run tries again
+          }
+        }
+        rmSync(join(dir, `${g}.json`), { force: true });
+      }
+      return lock;
+    }
+    throw new Error("Other can-fail runs keep taking the lock in this repo. Wait for them to finish, then run can-fail again.");
+  } catch (e) {
+    activeRuns.delete(id);
+    throw e;
+  }
+}
+
+function releaseLock(lock: HeldLock, state: "done" | "failed"): void {
+  try {
+    writeGeneration(lock, { state });
+  } finally {
+    activeRuns.delete(lock.record.id);
+  }
+}
+
 /** Restores files left broken by a can-fail run that was killed before it could clean up. */
 export function recoverInterruptedBreak(repoInput: string): RecoveryResult {
   const repo = resolve(repoInput);
-  const lockPath = join(repo, VERIFY_DIR, LOCK);
-  if (!existsSync(lockPath)) return { recovered: false, files: [], problems: [], retry: false };
-  const lock = JSON.parse(readFileSync(lockPath, "utf8")) as LockFile;
-  if (lock.pid !== process.pid && pidAlive(lock.pid)) {
-    throw new Error(`Another can-fail run (pid ${lock.pid}) is changing files in this repo. Wait for it to finish.`);
-  }
-  const res = restoreSnapshots(repo, lock.id ?? "", lock.snapshots);
-  if (!res.errors.length) unlinkSync(lockPath);
-  return { recovered: true, files: lock.snapshots.map((s) => s.path), problems: [...res.conflicts, ...res.errors], retry: res.errors.length > 0 };
+  ensureVerifyDir(repo);
+  const lock = acquireLock(repo, `restore-${newEntryId()}`);
+  releaseLock(lock, "done");
+  return lock.recovery;
 }
 
 /** What `git apply` makes of each touched file, worked out in a scratch copy so the repo is not touched. */
@@ -285,11 +460,21 @@ export async function checkCanFail(repoInput: string, input: CanFailInput): Prom
   if (!command) throw new Error("Pass a command or a registered check id.");
 
   ensureVerifyDir(repo);
-  const prior = recoverInterruptedBreak(repo);
-  if (prior.retry) throw new Error(`Files from an interrupted run could not be restored: ${prior.problems.join("; ")}`);
+  // Hold the lock for the whole run, so no other run's break is on disk during either pass.
+  const lock = acquireLock(repo, newEntryId());
+  const held: { state: "done" | "failed" } = { state: "done" };
+  try {
+    if (lock.recovery.retry) throw new Error(`Files from an interrupted run could not be restored: ${lock.recovery.problems.join("; ")}`);
+    return await breakAndRun(repo, input, command, timeoutSeconds, lock, held);
+  } finally {
+    releaseLock(lock, held.state);
+  }
+}
 
+async function breakAndRun(repo: string, input: CanFailInput, command: string, timeoutSeconds: number | undefined, lock: HeldLock, held: { state: "done" | "failed" }): Promise<CanFailResult> {
+  const id = lock.record.id;
+  const prior = lock.recovery;
   const run = currentRun(repo);
-  const id = newEntryId();
   const backupDir = join(run.dir, `can-fail-${id}`);
   mkdirSync(backupDir, { recursive: true });
   const name = input.name ?? input.checkId ?? command;
@@ -353,18 +538,16 @@ export async function checkCanFail(repoInput: string, input: CanFailInput): Prom
   const cleanResult = await runCommand(command, { cwd: repo, timeoutMs });
   const clean = saveOutputs(run, `${name} (unbroken)`, cleanResult);
 
-  // 2. Break, run, restore.
-  const lockPath = join(repo, VERIFY_DIR, LOCK);
-  const lock: LockFile = { id, pid: process.pid, startedAt: new Date().toISOString(), backupDir, snapshots };
-  writeFileSync(lockPath, JSON.stringify(lock, null, 2));
+  // 2. Break, run, restore. The lock records the snapshots before any file changes.
+  writeGeneration(lock, { state: "breaking", backupDir, snapshots });
   let restored = false;
   let restoreProblems: string[] = [];
   const onSignal = (signal: NodeJS.Signals): void => {
     const res = restoreSnapshots(repo, id, snapshots);
     try {
-      if (!res.errors.length) unlinkSync(lockPath);
+      releaseLock(lock, res.errors.length ? "failed" : "done");
     } catch {
-      // already gone
+      // The next run recovers from the lock as it is.
     }
     process.exit(signal === "SIGINT" ? 130 : 143);
   };
@@ -391,7 +574,7 @@ export async function checkCanFail(repoInput: string, input: CanFailInput): Prom
     const res = restoreSnapshots(repo, id, snapshots);
     restored = res.ok;
     restoreProblems = [...res.conflicts, ...res.errors];
-    if (!res.errors.length) unlinkSync(lockPath);
+    if (res.errors.length) held.state = "failed";
     process.removeListener("SIGINT", onSignal);
     process.removeListener("SIGTERM", onSignal);
   }
