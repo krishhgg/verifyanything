@@ -1552,6 +1552,24 @@
         "break": "a repo path that does not exist is read as an empty repo, as main did",
         "expect": "expected \\+?0 to be 2|expected false to be true|No folder at"
       }
+    },
+    {
+      "id": "publish-push",
+      "lane": "unit",
+      "command": "npx vitest run test/properties/publish.test.ts -t 'where publish pushes'",
+      "covers": [
+        "src/core/publish.ts",
+        "src/core/evidence.ts",
+        "test/properties/publish.test.ts",
+        "test/helpers.ts"
+      ],
+      "proves": "publish plans, pushes, and links against the push URL, runs git with no prompt and ssh in batch mode, and runs one publish of a run at a time.",
+      "failFirst": {
+        "commit": "20f408e5f5f873a9142797869784bac9aee5c0ab",
+        "at": "2026-12-01T22:10:28.615Z",
+        "break": "two publishes of one run run at once",
+        "expect": "one publish of a run at a time"
+      }
     }
   ]
 }

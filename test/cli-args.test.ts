@@ -8,7 +8,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { loadRegistry, upsertCheck } from "../src/core/checks.js";
-import { cleanupTemp, git, makeRepo, tempDir } from "./helpers.js";
+import { cleanupTemp, git, makeRepo, tempDir, fakeGitHub } from "./helpers.js";
 
 afterAll(cleanupTemp);
 
@@ -134,12 +134,9 @@ describe("exit codes and --json", () => {
 
   it("exits 1 when publish needs confirmation, as setup does", () => {
     const repo = makeRepo({ "a.txt": "a\n" });
-    // Publishing takes only github.com remotes. Planning reads the URL and pushes nothing; the push URL is
-    // a local bare repo all the same, so nothing could leave the machine.
-    const bare = tempDir("va-bare-");
-    git(bare, "init", "-q", "--bare");
-    git(repo, "remote", "add", "origin", "https://github.com/acme/demo.git");
-    git(repo, "config", `url.${bare}.pushInsteadOf`, "https://github.com/acme/demo.git");
+    // Publishing takes only github.com remotes, and checks where the push goes. Planning pushes nothing;
+    // this github.com remote's pushes land in a local bare repo all the same, so nothing could leave the machine.
+    fakeGitHub(repo, { ownerRepo: "acme/demo" });
     expect(va(repo, ["note", "hello"]).code).toBe(0);
     const r = va(repo, ["publish", "--json"]);
     expect(r.code).toBe(1);
