@@ -1,0 +1,75 @@
+// can-fail must never overwrite a file that someone edits while it runs.
+// Model: specs/can-fail (properties NoLostContent and SafeRecovery, config CanFail.edit-during-run.cfg).
+import { afterAll, describe, expect, it } from "vitest";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { checkCanFail } from "../src/core/canFail.js";
+import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
+
+afterAll(cleanupTemp);
+
+// A check that pauses so the test can act mid-pass. It writes <tag>-clean or <tag>-broken when a pass starts,
+// waits while <tag>-<pass>-hold exists, then fails if the file holds the break.
+const GATE = `
+const fs = require("node:fs"), path = require("node:path");
+const [dir, file, tag] = process.argv.slice(2);
+const read = () => { try { return fs.readFileSync(file, "utf8"); } catch { return ""; } };
+const pass = read().includes("BROKEN") ? "broken" : "clean";
+fs.writeFileSync(path.join(dir, tag + "-" + pass), "");
+const hold = path.join(dir, tag + "-" + pass + "-hold");
+const until = Date.now() + 30000;
+while (fs.existsSync(hold) && Date.now() < until) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
+process.exit(read().includes("BROKEN") ? 1 : 0);
+`;
+
+function gate(): { dir: string; command: (file: string, tag: string) => string; hold: (name: string) => void; release: (name: string) => void; reached: (name: string) => Promise<void> } {
+  const dir = tempDir("va-gate-");
+  writeFileSync(join(dir, "gate.cjs"), GATE);
+  return {
+    dir,
+    command: (file, tag) => `node "${join(dir, "gate.cjs")}" "${dir}" ${file} ${tag}`,
+    hold: (name) => writeFileSync(join(dir, `${name}-hold`), ""),
+    release: (name) => rmSync(join(dir, `${name}-hold`), { force: true }),
+    reached: async (name) => {
+      const until = Date.now() + 30_000;
+      while (!existsSync(join(dir, name))) {
+        if (Date.now() > until) throw new Error(`timed out waiting for ${name}`);
+        await new Promise((r) => setTimeout(r, 20));
+      }
+    },
+  };
+}
+
+describe("can-fail with a file edited mid-run", () => {
+  it("keeps an edit made while the break is applied", async () => {
+    const repo = makeRepo({ "a.txt": "original\n" });
+    const g = gate();
+    g.hold("A-broken");
+    const run = checkCanFail(repo, { command: g.command("a.txt", "A"), edits: [{ file: "a.txt", find: "original", replace: "BROKEN" }] });
+    await g.reached("A-broken");
+    writeFileSync(join(repo, "a.txt"), "the person's edit\n");
+    g.release("A-broken");
+    const res = await run;
+    expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("the person's edit\n");
+    expect(res.entry.restored).toBe(false);
+    expect(res.explanation).toMatch(/a\.txt changed while the break was applied/);
+  });
+
+  it("keeps an edit made during the clean pass and plants no break", async () => {
+    const repo = makeRepo({ "a.txt": "original\n" });
+    const g = gate();
+    g.hold("A-clean");
+    const run = checkCanFail(repo, { command: g.command("a.txt", "A"), edits: [{ file: "a.txt", find: "original", replace: "BROKEN" }] });
+    await g.reached("A-clean");
+    writeFileSync(join(repo, "a.txt"), "the person's edit\n");
+    g.release("A-clean");
+    const message = await run.then(
+      () => "finished",
+      (e: Error) => e.message,
+    );
+    expect(message).toMatch(/^a\.txt changed while the clean pass ran, so no break was left in place\./);
+    expect(message).not.toMatch(/while the break was applied/);
+    expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("the person's edit\n");
+    expect(existsSync(join(g.dir, "A-broken"))).toBe(false);
+  });
+});
