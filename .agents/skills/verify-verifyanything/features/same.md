@@ -1,0 +1,36 @@
+# Repeatable runs
+
+`va same` runs a command several times, or several commands once each, and says whether their output is identical. It points at the first line that differs. People use it to show a replay, a build, or a report is deterministic, including across runtimes.
+
+## Sub-features
+
+- `same-repeat` runs one command `--times N` (default 3) and compares the runs.
+- `same-across` compares different commands, one run each, with `--also "<command>"`.
+- `same-filter` compares only lines matching `--match <regex>` (its first group if it has one), drops lines matching `--ignore <regex>`, and can hash files with `--file <path>`.
+- `same-verdicts` reports `deterministic`, `not deterministic` with the first differing line, or `inconclusive`, and exits 0 only for deterministic.
+
+## How to get to it (user POV)
+
+- `va same -- <command>`, `va same --times 5 -- <command>`.
+- `va same --also "<command 2>" -- <command 1>`.
+- MCP `check_determinism`.
+
+## Driving it with the CLI
+
+Preconditions:
+
+- A fresh root.
+
+- **Deterministic.** `NO_COLOR=1 va same --repo <root>/repo -- node -e "console.log(require('crypto').createHash('sha256').update('seed-2').digest('hex'))"` prints `deterministic 3 runs produced identical output (1 compared lines, digest bb4a0ad1178994f4).` and three run lines with that digest. Exit 0.
+- **Not deterministic.** `va same --repo <root>/repo -- node -e "console.log(Math.random())"` prints `not deterministic run 1 and run 2 differ at compared line 1.` followed by both values. Exit 1.
+- **Across commands.** `va same --repo <root>/repo --also "node -p 'require(\"./package.json\").name'" -- node -e "console.log('leap')"` prints `deterministic 2 runs produced identical output`. The run lines are labelled `command 1 run 1` and `command 2 run 1`.
+- **Match.** `va same --repo <root>/repo --match "^ℹ pass (\d+)" -- npm test` compares only the pass count and prints `deterministic`. A pattern that matches nothing prints `inconclusive The match pattern found no lines in the first run, so nothing was compared.` and exits 1.
+- **MCP.** `mcp-call.mjs call check_determinism '{"commands":["node -e \"console.log(1)\""],"times":2}' --repo <root>/repo` returns `"verdict": "deterministic"`.
+- **Proof.** Attach the transcripts with `--feature same`.
+
+## Gotchas
+
+- Put `--also` before `--`. In 0.1.0, `va same -- <command> --also "<other>"`, the form `va --help` shows, folds `--also "<other>"` into the first command. That command then fails, and the verdict is `inconclusive` with `The command printed nothing to compare`.
+- When every run exits non-zero and prints nothing on stdout, the reason still says the command printed nothing. Read the run lines: `(failed)` marks runs that exited with an error.
+- Output is compared after trailing spaces and blank lines are dropped. Timings and PIDs in output need `--ignore`.
+- Each comparison is recorded in the repo's current evidence run, so `va same --repo <root>/repo` writes into `<root>/repo/.verify/runs/`.

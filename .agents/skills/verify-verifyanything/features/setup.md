@@ -1,0 +1,45 @@
+# Connect agents
+
+A person runs `va setup` (usually `npx verifyanything setup`), picks agents from a list, reviews the exact changes, and approves. Setup adds an MCP server named `verifyanything` to each chosen agent's config, copies the `verify-anything` skill into each agent's skills folder, backs up every file it edits, and keeps every byte of config that is not its own. A second run changes nothing.
+
+## Sub-features
+
+- `setup-interactive` picks agents and the skill in a terminal, shows the plan, and applies it after a yes.
+- `setup-cancel` makes no change when the person answers no or presses Ctrl-C.
+- `setup-flags` applies the same plan without prompts: `--client <id>` (repeatable), `--all-detected`, `--no-skill`, `--yes`.
+- `setup-plan-only` shows the plan and exits 1 without `--yes`; `--dry-run` shows it and exits 0. Neither writes anything.
+- `setup-skill-only` with no client installs only the skill, to `~/.agents/skills/verify-anything`.
+- `setup-idempotent` reports every action as `current` on a second run.
+- `setup-blocked` refuses to replace a `verifyanything` entry it did not create, or a config it cannot parse, unless `--force`.
+- `setup-clients-read` proves each real agent CLI reads and starts the server setup wrote.
+
+## How to get to it (user POV)
+
+- `npx verifyanything setup` or `va setup` in a terminal.
+- `va setup --client claude-code --client codex --client cursor --yes` in a script or from an agent.
+- `va setup --dry-run --json` to see the plan as data.
+
+## Driving it with tmux and the CLI
+
+Preconditions:
+
+- A fresh root. `<root>/home` has its original configs. Save their hashes first: `(cd <root>/home && find . -type f | sort | xargs sha256sum) > <root>/home-before.txt`.
+
+- **Interactive.** Start setup in tmux under asciinema, as in [SKILL.md](../SKILL.md#drive). Wait for `Which agents should get Verify Anything?`. The list shows `Claude Code (detected)` because `<root>/home/.claude` exists; hints for other rows show only when that row is focused. Send `Space Down Space Down Space Enter` to pick all three. At `Also install the verify-anything skill` send `Enter` (yes). The `Planned changes` box lists six `change` lines: three `Add the "verifyanything" MCP server` lines, each with `edits <root>/home/<file>, first backup at <file>.va.backup`, and three `Install the verify-anything skill to <root>/home/.<agent>/skills/verify-anything`. At `Apply these changes?` send `Enter`. `Results` shows six `ok` lines and the pane ends with `EXIT=0`.
+- **Files written.** `<root>/home/.claude.json` still has `numStartups: 4` and `mcpServers.other`, plus `mcpServers.verifyanything` with `"command": "<path to node>"` and `"args": ["<checkout>/dist/cli.js", "mcp"]`. `<root>/home/.codex/config.toml` still starts with `model = "gpt-5"` and `[mcp_servers.other]`, then has a `[mcp_servers.verifyanything]` table with `tool_timeout_sec = 1800`. `<root>/home/.cursor/mcp.json` has both servers. Each edited file has a `.va.backup` next to it that matches its hash in `home-before.txt`. Each `skills/verify-anything/` has `SKILL.md`, `references/`, and a `.verifyanything.json` marker.
+- **Second run.** `va setup --home <root>/home --client claude-code --client codex --client cursor --yes` prints six `ok` lines ending in `already up to date`, and no file hash changes.
+- **Plan only.** On a home where Cursor is not set up yet, `va setup --home <root>/home --client cursor --no-skill` (no `--yes`) prints `change  Cursor: Add the "verifyanything" MCP server ...` and `Rerun with --yes to apply`, and exits 1. When Cursor is already set up it prints `current` and exits 0. With `--dry-run` it prints `Dry run: nothing was written.` and exits 0. Hashes do not change either way.
+- **Blocked.** Write `{"mcpServers":{"verifyanything":{"command":"someone-else"}}}` to `<root>/home/.cursor/mcp.json`, then `va setup --home <root>/home --client cursor --no-skill --yes`. It prints `fail` with `already has an MCP server named "verifyanything" that setup did not create`, exits 1, and the file is unchanged. `--force` replaces it.
+- **Claude Code reads it.** `HOME=<root>/home CLAUDE_CONFIG_DIR=<root>/home claude mcp get verifyanything` prints `Status: ✔ Connected`. No login needed. Claude Code rewrites `.claude.json` when it runs, so take hashes for the uninstall check before this step.
+- **Codex reads it.** `HOME=<root>/home CODEX_HOME=<root>/home/.codex codex mcp get verifyanything` prints `enabled: true`, the command, `startup_timeout_sec: 30`, and `tool_timeout_sec: 1800`. No login needed. `codex mcp list` only parses the config; it does not start the server.
+- **Cursor reads it.** `HOME=<root>/home cursor-agent mcp list` prints `verifyanything: ready`, and `HOME=<root>/home cursor-agent mcp list-tools verifyanything` lists 18 tools. No login needed. The fixture's `other` server shows `Connection failed` because `other-server` does not exist.
+- **Proof.** Attach the `.cast` file, the final pane text, and the readback output with `--feature setup`.
+
+## Gotchas
+
+- Without `--home` or `VA_HOME`, setup edits your real agent configs. Every command here carries one.
+- With a stand-in home, setup ignores agent binaries on `PATH` and edits files directly. With your real home and `claude` installed, it runs `claude mcp add --scope user` instead. That branch is not driven here.
+- The plan box wraps long paths over several lines. Search the pane with `capture-pane -J` so wrapped lines join.
+- The launcher is the absolute path of the Node binary that ran setup. If that Node is removed later (a version manager upgrade), the agent cannot start the server.
+- Setup creates empty `skills/` folders under `.codex` and `.cursor`. Uninstall leaves them.
+- After `--yes`, setup ends with `Restart your agents so they load the change.` even when every line is `already up to date` or `fail`. Read the result lines, not the last line.
