@@ -6,12 +6,13 @@ import fc from "fast-check";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { checkDeterminism } from "../../src/core/determinism.js";
+import { checkDeterminism, firstDivergence, judgeRuns, normalizeOutput } from "../../src/core/determinism.js";
 import { cleanupTemp, makeRepo } from "../helpers.js";
 
 afterAll(cleanupTemp);
 
 const RUNS = Number(process.env.FC_RUNS_SLOW ?? 25);
+const FAST = Number(process.env.FC_RUNS ?? 2000);
 
 const RUNNER = `const fs = require("fs");
 const n = Number(fs.existsSync(".counter") ? fs.readFileSync(".counter", "utf8") : "0") + 1;
@@ -122,5 +123,68 @@ describe("va same compares runs the way it documents", () => {
     const matched = await checkDeterminism(repo, { commands: ["node runner.cjs"], times: 2, match: MATCH });
     expect(matched.verdict).toBe("nondeterministic");
     expect(matched.divergence).toMatchObject({ line: 1, aText: "(no line)", bText: "abc" });
+  });
+});
+
+describe("the comparison itself", () => {
+  const lines = fc.array(fc.constantFrom("a", "b", "c", "(no line)"), { maxLength: 6 });
+  const labelled = (ls: string[][]) => ls.map((l, i) => ({ label: `run ${i + 1}`, lines: l, passed: true }));
+
+  it("is reflexive: copies of one output never diverge", () => {
+    fc.assert(
+      fc.property(lines, fc.integer({ min: 2, max: 4 }), (l, n) => {
+        const runs = labelled(Array.from({ length: n }, () => [...l]));
+        expect(firstDivergence(runs)).toBeUndefined();
+        expect(judgeRuns(runs).verdict).toBe(l.length ? "deterministic" : "inconclusive");
+      }),
+      { numRuns: FAST },
+    );
+  });
+
+  it("finds the first run that differs and the first line where it does", () => {
+    fc.assert(
+      fc.property(fc.array(lines, { minLength: 2, maxLength: 4 }), (ls) => {
+        const runs = labelled(ls);
+        const d = firstDivergence(runs);
+        const j = ls.findIndex((l) => JSON.stringify(l) !== JSON.stringify(ls[0]));
+        if (j === -1) {
+          expect(d).toBeUndefined();
+          return;
+        }
+        let k = 0;
+        while (k < Math.max(ls[0]!.length, ls[j]!.length) && ls[0]![k] === ls[j]![k]) k += 1;
+        expect(d).toEqual({ a: "run 1", b: `run ${j + 1}`, line: k + 1, aText: ls[0]![k] ?? "(no line)", bText: ls[j]![k] ?? "(no line)" });
+        expect(judgeRuns(runs).verdict).toBe("nondeterministic");
+      }),
+      { numRuns: FAST },
+    );
+  });
+
+  it("a failed run makes matching outputs inconclusive, never deterministic", () => {
+    fc.assert(
+      fc.property(lines, fc.integer({ min: 2, max: 4 }), fc.nat(), (l, n, bad) => {
+        const runs = labelled(Array.from({ length: n }, () => [...l]));
+        runs[bad % n]!.passed = false;
+        expect(judgeRuns(runs).verdict).toBe("inconclusive");
+      }),
+      { numRuns: FAST },
+    );
+  });
+
+  it("ignored lines, blank lines, trailing spaces, and CRLF never change what is compared", () => {
+    const ignore = [/^took \d+ms$/, /^pid \d+$/];
+    const noise = fc.constantFrom("took 3ms", "pid 41", "", "   ");
+    const real = fc.constantFrom("a", "hash=1", "frame 2 hash=9", "x y");
+    fc.assert(
+      fc.property(fc.array(real, { maxLength: 6 }), fc.array(fc.tuple(fc.nat(), noise), { maxLength: 6 }), fc.boolean(), fc.boolean(), (base, inserts, crlf, trailing) => {
+        const noisy: string[] = [...base];
+        for (const [at, n] of inserts) noisy.splice(at % (noisy.length + 1), 0, n);
+        const text = noisy.map((l) => (trailing ? `${l} \t` : l)).join(crlf ? "\r\n" : "\n");
+        expect(normalizeOutput(text, undefined, ignore)).toEqual(base);
+        const m = /hash=(\d+)/;
+        expect(normalizeOutput(text, m, ignore)).toEqual(base.flatMap((l) => (m.exec(l) ? [m.exec(l)![1]!] : [])));
+      }),
+      { numRuns: FAST },
+    );
   });
 });

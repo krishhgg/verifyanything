@@ -424,6 +424,21 @@
         "at": "2026-12-01T13:55:49.291Z",
         "break": "edited src/core/glob.ts"
       }
+    },
+    {
+      "id": "prop-determinism",
+      "lane": "property",
+      "command": "npx vitest run test/properties/determinism.test.ts",
+      "covers": [
+        "src/core/determinism.ts",
+        "test/properties/determinism.test.ts"
+      ],
+      "proves": "va same reports the verdict and first divergence a plain model predicts, honors ignore and match, and flags a hashed file that changes",
+      "failFirst": {
+        "commit": "a1321bfb9bad5ba0dce545d0e818b2afbd267a9b",
+        "at": "2026-12-01T10:15:19.092Z",
+        "break": "runs where the first printed nothing are called inconclusive, as before this fix"
+      }
     }
   ]
 }
