@@ -103,19 +103,60 @@ function classifyScript(name: string, body: string): RepoCommand["purpose"] {
 }
 
 const COMMENT_LINE = /^\s*(\/\/|\/\*|\*|#(?![\[!]|include|define|if|pragma)|--|;;|""")/;
+// Imports name a library; they do not use it. Multi-line imports are skipped to their closing line.
+const IMPORT_LINE = /^\s*(import\b|export\s+(\*|\{[^}]*\})\s+from\b|from\s+[\w.]+\s+import\b|(pub\s+)?use\s+[\w:]|require\s*[("']|(const|let|var)\s+[\w{}, ]+=\s*require\s*\(|#include\b|using\s+[\w.]+\s*;|extern\s+crate\b)/;
+const TRIPLE_QUOTE = /"""|'''/g;
+
+/** Lines that are code: not comments, docstrings, or imports. */
+function codeLines(text: string): { line: string; index: number }[] {
+  const out: { line: string; index: number }[] = [];
+  const lines = text.split("\n");
+  let block: "comment" | "docstring" | "import" | undefined;
+  let importEnd = /;/;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]!;
+    const t = line.trim();
+    if (block === "comment") {
+      if (t.includes("*/")) block = undefined;
+      continue;
+    }
+    if (block === "docstring") {
+      if ((t.match(TRIPLE_QUOTE) ?? []).length % 2 === 1) block = undefined;
+      continue;
+    }
+    if (block === "import") {
+      if (importEnd.test(t)) block = undefined;
+      continue;
+    }
+    if (t.startsWith("/*") && !t.includes("*/")) {
+      block = "comment";
+      continue;
+    }
+    if (/^[rbuf]?("""|''')/i.test(t) && (t.match(TRIPLE_QUOTE) ?? []).length % 2 === 1) {
+      block = "docstring";
+      continue;
+    }
+    if (IMPORT_LINE.test(line)) {
+      if (/^(import|export)\b.*\{[^}]*$/.test(t)) [block, importEnd] = ["import", /\}/];
+      else if (/^import\s*\($/.test(t)) [block, importEnd] = ["import", /^\)/];
+      else if (/^(pub\s+)?use\b/.test(t) && !t.endsWith(";")) [block, importEnd] = ["import", /;\s*$/];
+      continue;
+    }
+    if (line.length > 400 || COMMENT_LINE.test(line)) continue;
+    out.push({ line, index: i });
+  }
+  return out;
+}
 
 function scanSignals(
   text: string,
   signals: { signal: string; pattern: RegExp; weight: number; exts?: string[] }[],
   ext = "",
 ): { score: number; hits: Signal[]; distinct: number } {
-  const lines = text.split("\n");
   const counts = new Map<string, number>();
   const hits: Signal[] = [];
   const active = signals.filter((s) => !s.exts || s.exts.includes(ext));
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i]!;
-    if (line.length > 400 || COMMENT_LINE.test(line)) continue;
+  for (const { line, index: i } of codeLines(text)) {
     for (const s of active) {
       if (s.pattern.test(line)) {
         const c = (counts.get(s.signal) ?? 0) + 1;
@@ -625,7 +666,11 @@ export function surveyRepo(rootInput: string): Survey {
 
   // Hotspots
   const isGame = surfaceEvidence.has("game");
-  const scanFiles = sourceFiles.filter((f) => !/\.(vue|svelte|astro)$/.test(f) && !/(^|\/)(scripts?|examples?|docs?|fixtures?|mocks?|__mocks__)\//.test(f)).slice(0, 4000);
+  // Test support (test brokers, drivers, helpers) and tooling hold no product orderings.
+  const TEST_SUPPORT = /(^|\/)(test[\w-]*|[\w-]*[-_]tests?|testing|mocks?|__mocks__|fakes?)\/|(^|\/)(tests?|testing|testutils?|conftest)\.[a-z]+$/i;
+  const scanFiles = sourceFiles
+    .filter((f) => !/\.(vue|svelte|astro)$/.test(f) && !/(^|\/)(scripts?|examples?|docs?|fixtures?|tools?)\//.test(f) && !TEST_SUPPORT.test(f))
+    .slice(0, 4000);
   const formal: Hotspot[] = [];
   const nondet: Hotspot[] = [];
   const pure: Hotspot[] = [];

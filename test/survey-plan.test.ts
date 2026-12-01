@@ -452,3 +452,64 @@ describe("lanes the tests already cover", () => {
     ).toBe("optional");
   });
 });
+
+describe("formal hotspot noise", () => {
+  const formal = (files: Record<string, string>) => surveyRepo(makeRepo(files)).hotspots.formal.map((h) => h.path);
+
+  it("ignores imports, block comments, and docstrings", () => {
+    expect(
+      formal({
+        "src/main/java/com/acme/Adapters.java": [
+          "import java.util.concurrent.atomic.AtomicInteger;",
+          "import java.util.concurrent.atomic.AtomicLong;",
+          "import java.util.Currency;",
+          "public final class Adapters {}",
+        ].join("\n"),
+        "doc.go": ["/*", "Package raft keeps a replicated state machine in sync with a leader.", "A retry with backoff and a lease keep the log consistent; quorum and consensus decide.", "*/", "package raft"].join("\n"),
+        "lib/tz.py": ['"""', "Retry with exponential backoff, take the lock, and use idempotency keys.", "A ledger refund is a state machine.", '"""', "def offset():", "    return 0"].join("\n"),
+        "src/session.ts": ["import { networkRetry } from './retry'", "import { Mutex } from 'async-mutex'", "export const x = 1"].join("\n"),
+      }),
+    ).toEqual([]);
+  });
+
+  it("ignores array dedupe helpers, UI-thread hops, prop names, and package lockfiles", () => {
+    expect(
+      formal({
+        "src/util.ts": ["export function dedupeBy(items, key) { return items }", "const deduped = dedupArray(langs)", "export const dedupe = useDedupe()"].join("\n"),
+        "App/MediaView.swift": [
+          "DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { self.show() }",
+          "DispatchQueue.main.async { self.hide() }",
+          "DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { self.fade() }",
+        ].join("\n"),
+        "src/Spinner.tsx": ["export const Spinner = ({ synchronized = false }) => null", "type Props = { synchronized?: boolean }", "export type AtomicUnit = Record<string, true>"].join("\n"),
+        "source/package-manager.js": ["export function findLockfile(dir) { return lockfile }", "const lockfile = 'package-lock.json'"].join("\n"),
+      }),
+    ).toEqual([]);
+  });
+
+  it("skips test-support folders", () => {
+    expect(
+      formal({
+        "internal/testbroker/broker.go": ["package testbroker", "type Broker struct { mu sync.Mutex }", "func (b *Broker) Enqueue() { b.mu.Lock(); retry() }", "func retry() { backoff() }"].join("\n"),
+        "hc/test.py": ['session["sudo"] = "active"', "self.client.post('/sudo')", "outbox = mail.outbox"].join("\n"),
+      }),
+    ).toEqual([]);
+  });
+
+  it("still finds real lock, lease, and retry code", () => {
+    expect(
+      formal({
+        "processor.go": [
+          "package asynq",
+          "type processor struct { mu sync.Mutex; leases map[string]time.Time }",
+          "func (p *processor) exec() {",
+          "  p.mu.Lock()",
+          "  defer p.mu.Unlock()",
+          "  for attempt := 0; attempt < retries; attempt++ { backoff(attempt) }",
+          "  go func() { p.heartbeat() }()",
+          "}",
+        ].join("\n"),
+      }),
+    ).toEqual(["processor.go"]);
+  });
+});

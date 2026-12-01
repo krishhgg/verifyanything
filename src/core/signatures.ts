@@ -192,13 +192,13 @@ export const MANIFEST_SIGNATURES: { file: RegExp; pattern: RegExp; label: string
 
 /** Signals that a file holds logic where ordering, retries, money, or privileges matter. */
 export const FORMAL_SIGNALS: { signal: string; pattern: RegExp; weight: number; exts?: string[] }[] = [
-  { signal: "locks and shared state", pattern: /\b(Mutex|RwLock|Semaphore|ReentrantLock|synchronized|NSLock|os_unfair_lock|threading\.Lock|asyncio\.Lock|sync\.Mutex|flock|lockfile)\b/, weight: 4 },
-  { signal: "atomics", pattern: /\b(Atomic[A-Z]\w*|atomic\.\w+|std::atomic|compareAndSwap|compare_exchange)\b/, weight: 4 },
-  { signal: "concurrent tasks", pattern: /\b(Promise\.(all|race|any|allSettled)|asyncio\.(gather|create_task)|tokio::spawn|thread::spawn|go func|DispatchQueue|Task\.detached|withTaskGroup|ThreadPoolExecutor|Worker\()\b/, weight: 3 },
+  { signal: "locks and shared state", pattern: /\b(Mutex|RwLock|Semaphore|ReentrantLock|NSLock|os_unfair_lock|threading\.Lock|asyncio\.Lock|sync\.Mutex|flock)\b|\bsynchronized\b(?!\s*[=:?,)])/, weight: 4 },
+  { signal: "atomics", pattern: /\b(Atomic(Bool|Boolean|Int|Integer|Long|LongArray|Reference|Ptr|Cell|Value|U8|U16|U32|U64|Usize|I8|I16|I32|I64|Isize|Uint32|Uint64|Int32|Int64)|atomic\.\w+|std::atomic|compareAndSwap|compare_exchange)\b/, weight: 4 },
+  { signal: "concurrent tasks", pattern: /\b(Promise\.(all|race|any|allSettled)|asyncio\.(gather|create_task)|tokio::spawn|thread::spawn|go func|DispatchQueue(?!\.main\b)|Task\.detached|withTaskGroup|ThreadPoolExecutor|Worker\()\b/, weight: 3 },
   { signal: "channels and queues", pattern: /\b(chan\s+\w|mpsc::|crossbeam|BlockingQueue|asyncio\.Queue|job queue|enqueue|dequeue|bullmq|sqs)\b/i, weight: 3 },
-  { signal: "retries and timeouts", pattern: /\b(retry|retries|backoff|exponential|deadline|lease|heartbeat|circuit.?breaker)\b/i, weight: 3 },
+  { signal: "retries and timeouts", pattern: /\b(retry|retries|backoff|exponential|lease|heartbeat|circuit.?breaker)\b|\bdeadline\b(?!\s*:)/i, weight: 3 },
   { signal: "state machine", pattern: /\b(state.?machine|statechart|createMachine|useMachine|FSM|transitionTo)\b|\btransitions\s*[:=]/i, weight: 3 },
-  { signal: "exactly-once and idempotency", pattern: /\b(idempoten\w*|exactly.once|at.least.once|dedup\w*|outbox|saga|two.phase|quorum|consensus|optimistic.lock|version.conflict)\b/i, weight: 4 },
+  { signal: "exactly-once and idempotency", pattern: /\b(idempoten\w*|exactly.once|at.least.once|deduplication.?id|outbox|saga|two.phase|quorum|optimistic.lock|version.conflict)\b/i, weight: 4 },
   { signal: "money", pattern: /\b(ledger|refund|payout|invoice|subtotal|currency|amount_?cents|chargeback|settlement|account_?balance)\b/i, weight: 3 },
   { signal: "system power and privileges", pattern: /\b(sudo|pmset|launchctl|launchd|setuid|systemctl|IOPMAssertion|caffeinate|SMAppService|polkit)\b/, weight: 4 },
   { signal: "crash recovery", pattern: /\b(fsync|fdatasync|write.?ahead|crash.?recovery|journaling|compensating)\b|\brollback\s*\(|\bROLLBACK\b/i, weight: 2 },
