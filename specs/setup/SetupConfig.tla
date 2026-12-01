@@ -9,12 +9,15 @@
 (* A config is a map from server names to entries. VA is our server name,  *)
 (* "verifyanything". An entry is one of:                                  *)
 (*   - a launcher name ("npx" or "local"): setup wrote this entry;        *)
+(*   - a tuned launcher ("npx+s", "local+s"): setup's entry with a setting *)
+(*     the person added to it, such as env vars or a longer timeout;      *)
 (*   - a person value ("p1", "p2"): the person or another tool wrote it;  *)
 (*   - Hidden: the person wrote VA in a form a line scanner can miss, such *)
 (*     as an inline table or a header with a trailing comment (Codex);    *)
 (*   - Absent: no entry.                                                   *)
-(* The person never writes a launcher value, so every launcher value in    *)
-(* the file was put there by setup. The properties rely on that.          *)
+(* The person never writes a launcher value, and tunes only an entry       *)
+(* setup wrote, so every launcher value in the file, tuned or not, started *)
+(* as setup's. The properties rely on that.                               *)
 (*                                                                         *)
 (* Setup records what the file was before its first change: a backup of   *)
 (* the file, or, for a file it creates, a note that there was none.  The  *)
@@ -22,7 +25,7 @@
 (* Uninstall writes that original back when nothing else changed, and     *)
 (* drops the record once the file matches it.                              *)
 (*                                                                         *)
-(* Each Bug* constant switches on one bug. Seven are bugs setup had; four *)
+(* Each Bug* constant switches on one bug. Nine are bugs setup had; four  *)
 (* are seeded to prove a property can fail (see README.md). The main      *)
 (* config sets them all to FALSE. Each <bug>.cfg sets one to TRUE and     *)
 (* names the property TLC must report as broken.                           *)
@@ -45,7 +48,9 @@ CONSTANTS
     BugRestoreAlways,    \* uninstall writes the backup back even when other entries changed
     BugDropUnverified,   \* uninstall deletes the backup without checking the file matches it
     BugNoLeftoverCleanup,\* uninstall ignores a backup a killed uninstall left behind
-    BugCliNoBackup       \* `claude mcp add` runs without a backup of ~/.claude.json first
+    BugCliNoBackup,      \* `claude mcp add` runs without a backup of ~/.claude.json first
+    BugReplaceEntry,     \* an update writes setup's whole entry, dropping the person's settings
+    BugCliReadd          \* an update through the claude CLI runs `claude mcp remove`, then `add`
 
 ASSUME Method \in {"edit", "cli"}
 ASSUME MaxRuns \in Nat /\ MaxEdits \in Nat
@@ -57,7 +62,15 @@ Absent == "absent"
 Hidden == "hidden"
 PersonValues == {"p1", "p2"}
 Launchers == {"npx", "local"}
-Values == {Absent, Hidden} \cup PersonValues \cup Launchers
+\* Setup's entry with a setting the person added to it.
+Tune(l) == IF l = "npx" THEN "npx+s" ELSE "local+s"
+Tuned == {Tune(l) : l \in Launchers}
+\* Every entry that started as setup's.
+SetupValues == Launchers \cup Tuned
+LauncherOf(v) == IF v \in {"npx", "npx+s"} THEN "npx" ELSE "local"
+\* Setup's entry pointed at launcher l, with the person's setting if it had one.
+Relaunch(v, l) == IF v \in Tuned THEN Tune(l) ELSE l
+Values == {Absent, Hidden} \cup PersonValues \cup SetupValues
 
 \* A file is missing, readable ("ok"), or broken. "malformed" is the person's typo.
 \* "partial" is a write cut short. "duplicate" has two definitions of VA, which
@@ -98,7 +111,7 @@ Classify(f) ==
     ELSE IF f.kind # "ok" THEN "unreadable"
     ELSE LET v == f.cfg[VA] IN
         IF v = Absent THEN "none"
-        ELSE IF v \in Launchers THEN (IF BugMissOwnBlock THEN "none" ELSE "ours")
+        ELSE IF v \in SetupValues THEN (IF BugMissOwnBlock THEN "none" ELSE "ours")
         ELSE IF v = Hidden THEN (IF BugMissHidden THEN "none" ELSE "hidden")
         ELSE IF BugHeaderOwnership THEN "ours" ELSE "foreign"
 
@@ -140,6 +153,13 @@ PersonDelete(n) ==
     /\ file.kind = "ok"
     /\ file.cfg[n] # Absent
     /\ PersonWrites([file EXCEPT !.cfg[n] = Absent])
+
+\* The person adds a setting to setup's entry, such as env vars with a PATH.
+PersonTunes ==
+    /\ CanEdit
+    /\ file.kind = "ok"
+    /\ file.cfg[VA] \in Launchers
+    /\ PersonWrites([file EXCEPT !.cfg[VA] = Tune(@)])
 
 PersonBreaks == CanEdit /\ file.kind = "ok" /\ PersonWrites([file EXCEPT !.kind = "malformed"])
 PersonFixes == CanEdit /\ file.kind = "malformed" /\ PersonWrites([file EXCEPT !.kind = "ok"])
@@ -204,7 +224,7 @@ ApplyRead ==
            cls == Classify(view)
            broken == file.kind \notin {"missing", "ok"}
            blocked == run.kind = "setup" /\ (cls \in {"unreadable", "hidden"} \/ (cls = "foreign" /\ ~run.force))
-           upToDate == run.kind = "setup" /\ cls = "ours" /\ view.cfg[VA] = run.launcher
+           upToDate == run.kind = "setup" /\ cls = "ours" /\ LauncherOf(view.cfg[VA]) = run.launcher
            nothingToDo == run.kind = "uninstall" /\ cls # "ours"
        IN IF broken \/ blocked \/ upToDate \/ nothingToDo
           THEN /\ Finish
@@ -254,18 +274,28 @@ Restorable ==
     /\ orig.state = "whole"
     /\ (BugRestoreAlways \/ \A n \in Others : seen.cfg[n] = orig.file.cfg[n])
 
-\* The file apply writes, computed from what it read.
+\* The file apply writes, computed from what it read. An update of setup's own
+\* entry changes its command and args and keeps the rest (relaunch in
+\* clients.ts); any other write puts setup's whole entry in place.
 NewFile ==
     IF run.kind = "uninstall"
     THEN IF Restorable THEN orig.file ELSE [kind |-> "ok", cfg |-> [seen.cfg EXCEPT ![VA] = Absent]]
-    ELSE IF seen.cfg[VA] = Hidden \/ (BugMissOwnBlock /\ seen.cfg[VA] \in Launchers)
+    ELSE IF seen.cfg[VA] = Hidden \/ (BugMissOwnBlock /\ seen.cfg[VA] \in SetupValues)
     \* The scanner did not see the existing definition, so it appends a second one.
     THEN [kind |-> "duplicate", cfg |-> seen.cfg]
+    ELSE IF seenClass = "ours" /\ ~BugReplaceEntry
+    THEN [kind |-> "ok", cfg |-> [seen.cfg EXCEPT ![VA] = Relaunch(@, run.launcher)]]
     ELSE [kind |-> "ok", cfg |-> [seen.cfg EXCEPT ![VA] = run.launcher]]
+
+\* Through the claude CLI, setup adds an entry with `claude mcp add` and removes
+\* one with `claude mcp remove`. It updates its own entry by editing the file,
+\* since the CLI cannot change an entry in place.
+CliUpdate == run.kind = "setup" /\ seenClass = "ours" /\ ~BugCliReadd
+UsesCli == Method = "cli" /\ ~CliUpdate
 
 WriteStart ==
     /\ pc = "backedUp"
-    /\ Method = "edit"
+    /\ ~UsesCli
     /\ pc' = "writing"
     \* In place, the file is half written until the write ends. With a temp
     \* file, the config is untouched until the rename.
@@ -284,7 +314,7 @@ WriteFinish ==
 \* after the backup.
 CliRemove ==
     /\ pc = "backedUp"
-    /\ Method = "cli"
+    /\ UsesCli
     /\ file' = IF seenClass = "none" THEN file ELSE [file EXCEPT !.cfg[VA] = Absent]
     /\ pc' = IF run.kind = "setup" THEN "removed" ELSE "written"
     /\ done' = ""
@@ -340,7 +370,7 @@ Next ==
     \/ ToolStep
     \/ \E n \in Names, v \in PersonValues \cup {Hidden} : PersonSet(n, v)
     \/ \E n \in Names : PersonDelete(n)
-    \/ PersonBreaks \/ PersonFixes \/ PersonDeletesFile \/ PersonDeletesBackup
+    \/ PersonTunes \/ PersonBreaks \/ PersonFixes \/ PersonDeletesFile \/ PersonDeletesBackup
     \/ Idle
 
 Spec == Init /\ [][Next]_vars
@@ -372,8 +402,8 @@ SetupTwiceIsOnce ==
 UninstallRestores ==
     [][(done' = "uninstall" /\ seen.kind = "ok") =>
         /\ \A n \in Others : file'.cfg[n] = seen.cfg[n]
-        /\ IF seen.cfg[VA] \in Launchers
-           THEN file'.cfg[VA] \in {Absent, orig.file.cfg[VA]} \ Launchers
+        /\ IF seen.cfg[VA] \in SetupValues
+           THEN file'.cfg[VA] \in {Absent, orig.file.cfg[VA]} \ SetupValues
            ELSE file'.cfg[VA] = seen.cfg[VA]]_vars
 
 \* 6. When the person changed nothing but setup's entry, uninstall leaves the
@@ -389,8 +419,14 @@ UninstallGivesBack ==
 
 \* 9. Setup changes a file the person wrote only once a whole backup of it exists.
 BackupBeforeChange ==
-    [][(ToolStep /\ run.kind = "setup" /\ file' # file /\ seen.kind = "ok" /\ seen.cfg[VA] \notin Launchers)
+    [][(ToolStep /\ run.kind = "setup" /\ file' # file /\ seen.kind = "ok" /\ seen.cfg[VA] \notin SetupValues)
         => backup.state = "whole"]_vars
+
+\* 10. No setup step drops a setting the person added to setup's entry. Setup
+\*     takes no backup of a file that already holds its entry, so the setting
+\*     has no other copy. Only uninstall, which removes the entry, takes it out.
+KeepsSettings ==
+    [][(ToolStep /\ run.kind = "setup" /\ file.kind = "ok" /\ file.cfg[VA] \in Tuned) => file'.cfg[VA] \in Tuned]_vars
 
 \* 7. A record goes only when the file matches it, so the person's original
 \*    always survives somewhere: in the file or in the backup.
@@ -406,7 +442,7 @@ NoLeftoverRecord ==
 \*    it only counts once the run stops there.
 BackupIsOriginal ==
     /\ pc # "backingUp" => backup.state # "partial"
-    /\ backup.state = "whole" => (backup.file.kind \in {"ok", "missing"} /\ backup.file.cfg[VA] \notin Launchers)
+    /\ backup.state = "whole" => (backup.file.kind \in {"ok", "missing"} /\ backup.file.cfg[VA] \notin SetupValues)
 
 \* 5. A run never leaves a half-written config or two definitions of VA.
 ConfigStaysValid ==

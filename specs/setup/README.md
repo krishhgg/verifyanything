@@ -13,6 +13,7 @@ One config file: `~/.claude.json`, `~/.codex/config.toml`, or `~/.cursor/mcp.jso
 An entry is one of:
 
 - a launcher (`npx` or `local`): setup wrote it. The person never writes one, so a launcher value in the file always came from setup.
+- a tuned launcher (`npx+s` or `local+s`): setup's entry with a setting the person added to it, such as env vars or a longer timeout.
 - a person value (`p1`, `p2`): the person, or another tool, wrote it.
 - `Hidden`: the person wrote `verifyanything` in a form a line scanner can miss, such as a Codex inline table or a table header with a trailing comment.
 - absent.
@@ -29,11 +30,13 @@ Actions:
 | `ApplyRead` | `applyActions` reads the file, classifies the `verifyanything` entry, and decides whether to change it. |
 | `BackupStart`, `BackupFinish` | `takeFirstRecord`: the first `.va.backup` copy or `.va.created` note, through a temp file and a rename |
 | `WriteStart`, `WriteFinish` | `atomicWrite`: write `<config>.va.tmp`, then rename it over the config |
-| `CliRemove`, `CliAdd` | `claude mcp remove` and `claude mcp add`, used for Claude Code on a real home, after the backup. The CLI creates and owns `~/.claude.json`, so this path writes no `.va.created` note. |
+| `CliRemove`, `CliAdd` | `claude mcp remove` and `claude mcp add`, used for Claude Code on a real home, after the backup. The CLI creates and owns `~/.claude.json`, so this path writes no `.va.created` note. The CLI cannot change an entry in place, so an update of setup's own entry edits the file (`relaunch`), as on the edit path. |
 | `CheckRestore` | `removeEntry`: uninstall reads the file back and deletes the record only if the file matches it |
 | `Readback` | the check that the file shows the server after writing |
 | `Crash` | the process dies, or the person cancels at the prompt, at any step |
-| `PersonSet`, `PersonDelete`, `PersonBreaks`, `PersonFixes`, `PersonDeletesFile`, `PersonDeletesBackup` | the person edits the file, makes a typo, fixes it, deletes the file, or deletes the backup |
+| `PersonSet`, `PersonDelete`, `PersonTunes`, `PersonBreaks`, `PersonFixes`, `PersonDeletesFile`, `PersonDeletesBackup` | the person edits the file, adds a setting to setup's entry, makes a typo, fixes it, deletes the file, or deletes the backup |
+
+An update of setup's own entry to a new launcher changes the command and args and keeps the rest of the entry (`relaunch`, with `updateServer` for JSON and `tomlRelaunched` for TOML). Any other write puts setup's whole entry in place.
 
 Uninstall writes the record's original back when every other entry is as the record has it (`removeEntry`), and for a missing original it deletes the file. Otherwise it cuts out setup's entry and keeps the record. When `ApplyRead` finds nothing to remove but a record the file already matches, a killed uninstall left it, and uninstall deletes it (`leftoverRecord`).
 
@@ -50,6 +53,7 @@ The person can edit while no run is active and while a run waits at the approval
 | `RecordDroppedOnlyWhenRestored` | action | Setup deletes a backup or record only in a step that leaves the file equal to it, so the original always survives in the file or in the backup. |
 | `NoLeftoverRecord` | action | A finished uninstall leaves no backup or record that the file already matches. |
 | `BackupBeforeChange` | action | Setup changes a file the person wrote only once a whole backup of it exists, on both paths. |
+| `KeepsSettings` | action | No setup step drops a setting the person added to setup's entry. Setup backs up only a file without its entry, so the setting has no other copy. Uninstall removes the entry, setting and all. |
 | `BackupIsOriginal` | invariant | `.va.backup` is never a partial copy, and never holds an entry setup wrote. `.va.created` only ever records a missing file. |
 | `ConfigStaysValid` | invariant | Outside a write in progress, the config is never half written and never holds two definitions of our server. |
 
@@ -68,6 +72,8 @@ Each other config switches one behavior back on, and its first line names the pr
 | `miss-hidden` | `ConfigStaysValid` | The scanner misses an inline table or a commented header, and setup appends a second definition. Codex then refuses to load the file. | Bug on main, fixed in #21 |
 | `backup-any-file` | `BackupIsOriginal` | The first backup is taken from whatever the file holds. When setup created the file, uninstall or a launcher change backed up setup's own entry. Now that setup records a file it creates, TLC reaches this only after the person deletes that record. | Bug on main, fixed in #13 |
 | `direct-backup-copy` | `BackupIsOriginal` | The backup is copied in place. A crash mid-copy leaves a partial backup, and since a backup is only taken when none exists, no later run replaces it. | Bug on main, fixed in #13 |
+| `replace-entry` | `KeepsSettings` | An update writes setup's whole entry from a template. Rerunning setup after a Node upgrade, as `va doctor` advises, dropped the env vars and other settings the person had added to the entry. | Bug on main, fixed here |
+| `cli-readd` | `KeepsSettings` | The same bug through the claude CLI: an update ran `claude mcp remove` and `claude mcp add`. | Bug on main, fixed here |
 | `cli-no-backup` | `BackupBeforeChange` | Claude Code on a real home ran `claude mcp add` with no backup of `~/.claude.json`, though the README promised a backup of every config setup edits. | Bug on main, fixed here |
 | `no-restore` | `UninstallGivesBack` | Uninstall cuts its entry out and keeps the backup for good. A config came back reformatted, with a `"mcpServers": {}` setup had added, and the backups and files setup created stayed behind. | Bug on main, fixed here |
 | `restore-always` | `NoClobber` | Uninstall writes the backup back even when the person changed other entries after setup. | Seeded, to prove the property can fail |
@@ -79,7 +85,7 @@ Each other config switches one behavior back on, and its first line names the pr
 
 ## Bounds
 
-Three to four runs (setup, `setup --force`, or uninstall, with either launcher), two to three person edits, one other server name, and crashes at every step. The main config explores about 330,000 distinct states in about ten seconds.
+Three to four runs (setup, `setup --force`, or uninstall, with either launcher), two to three person edits, one other server name, and crashes at every step. The main config explores about 411,000 distinct states in about 30 seconds.
 
 ## What this proves, and what it does not
 
@@ -87,6 +93,7 @@ TLC proves the model, not the TypeScript. The tests tie the model to the code: e
 
 Not modeled:
 
+- What a setting is. The model knows only that the person added one to setup's entry. `test/setup-update.test.ts` checks the bytes: an update changes only the command and args lines or values, adds setup's own settings the entry lacks, and keeps the person's keys, values, comments, and Codex sub-tables such as `[mcp_servers.verifyanything.env]`.
 - File syntax. The model sees entries, not bytes. Setup edits both JSON and TOML as text, so comments, key order, indentation, line endings, and number spelling stay as the person wrote them. `test/setup-properties.test.ts` (#52) checks the text level on generated files: other tables, comments, and line endings, read back with real parsers. `test/setup-json-text.test.ts` checks JSON edits on generated layouts with comments and trailing commas, and that taking setup's entry out gives back the original text. #21 fixes the TOML text bugs below this model: collapsed blank lines inside multi-line strings, deleted comments, and CRLF handling.
 - File system details. #17 fixes two: the rename replaced a symlinked config with a plain file, and a `0600` config came back readable by others. A symlink whose target does not exist yet also stays a symlink: setup creates the target. A relative link is read from the folder it really sits in, as the system reads it, even when that folder is itself a link.
 - Edits by another program in the middle of apply. Setup rereads the file just before it writes, but an edit that lands between that read and the rename is lost, as `concurrent-edits` shows. The window is a few milliseconds. Closing it would take a lock that the agents themselves honor.

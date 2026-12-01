@@ -121,6 +121,8 @@ The repo, not the agent thread, carries what the next agent needs: `AGENTS.md`, 
 
 In your agent's config, after you approve: one MCP server entry named `verifyanything`, and one skill folder named `verify-anything`. Setup edits the config as text, so your comments, order, and spacing stay as they were.
 
+You can add your own settings to that entry, such as env vars or a longer timeout. When you run setup again, it changes only the command that starts the server and keeps your settings. The plan lists the ones it keeps.
+
 Before setup first changes a config file, it saves a copy next to it, named like `mcp.json.va.backup`. If the file did not exist yet, setup leaves a note instead, named like `mcp.json.va.created`.
 
 `va uninstall` takes out what setup added. If nothing else in the file changed, it puts back the saved copy byte for byte, checks it, and then deletes the copy. It also deletes files setup created, and folders setup created if they are empty. If you changed the file after setup, uninstall keeps your changes and the saved copy, and tells you where the copy is.
@@ -149,7 +151,7 @@ Setup writes a full path to Node into each agent's config, so the server starts 
 
 The trade-off: a plain `node` would follow upgrades, but apps opened outside a terminal often cannot find it. The exact path of the running Node starts from anywhere, but an upgrade deletes it. Older versions of setup wrote that path.
 
-nvm keeps no path that survives an upgrade, so with nvm setup writes the path of the Node version you ran it with. That keeps working until you remove that version. Then `va doctor` shows `registered, but <path> no longer exists`. Run `npx verifyanything setup` again to fix it.
+nvm keeps no path that survives an upgrade, so with nvm setup writes the path of the Node version you ran it with. That keeps working until you remove that version. Then `va doctor` shows `registered, but <path> no longer exists`. Run `npx verifyanything setup` again to fix it. Setup changes only the command in the entry, and keeps any env vars or other settings you added to it.
 
 If you ran `npx verifyanything setup`, the config runs `npx -y verifyanything@latest mcp`. That follows upgrades, but the app must be able to find `npx`.
 

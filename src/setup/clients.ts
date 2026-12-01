@@ -4,8 +4,9 @@ import { basename, delimiter, dirname, isAbsolute, join, relative, resolve, sep 
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
+import { isDeepStrictEqual } from "node:util";
 import { execProgram, which } from "../core/exec.js";
-import { findServer, hasServers, nodeValue, readJsonConfig, removeServer, setServer } from "./jsonEdit.js";
+import { findServer, hasServers, nodeValue, readJsonConfig, removeServer, setServer, updateServer } from "./jsonEdit.js";
 
 export type ClientId = "claude-code" | "codex" | "cursor";
 export const CLIENT_IDS: ClientId[] = ["claude-code", "codex", "cursor"];
@@ -283,8 +284,16 @@ type TomlLineKind = "header" | "key" | "value" | "blank" | "comment";
 
 interface TomlScan {
   lines: string[];
-  /** Setup's [mcp_servers.verifyanything] table and its sub-tables, as [start, end) line indexes. */
-  block?: { start: number; end: number };
+  kinds: TomlLineKind[];
+  /** The key each key line sets, relative to its table. */
+  keys: Map<number, string[]>;
+  /**
+   * Setup's [mcp_servers.verifyanything] table and its sub-tables, as [start, end) line indexes. The
+   * table's own keys end at `main`, where its first sub-table starts.
+   */
+  block?: { start: number; main: number; end: number };
+  /** The [mcp_servers.verifyanything.*] sub-tables in the block, by line. */
+  subTables?: Map<number, string[]>;
   /** Why setup cannot edit this file safely, if it cannot. */
   problem?: string;
 }
@@ -292,6 +301,7 @@ interface TomlScan {
 function scanToml(text: string): TomlScan {
   const lines = text.split("\n");
   const kinds: TomlLineKind[] = [];
+  const keys = new Map<number, string[]>();
   const headers = new Map<number, { path: string[]; array: boolean }>();
   let table: string[] = [];
   let problem: string | undefined;
@@ -327,7 +337,8 @@ function scanToml(text: string): TomlScan {
     const key = TOML_KEY_LINE.exec(line);
     if (key) {
       kinds.push("key");
-      const full = [...table, ...tomlKeys(key[1]!)];
+      keys.set(i, tomlKeys(key[1]!));
+      const full = [...table, ...keys.get(i)!];
       if (full.length === 1 && full[0] === "mcp_servers") problem ??= "sets mcp_servers as an inline table, so setup cannot add a table to it.";
       if (underOurs(full) && !underOurs(table)) problem ??= `defines mcp_servers.${SERVER_NAME} as an inline table or with dotted keys.`;
       const value = key[2]!;
@@ -342,14 +353,16 @@ function scanToml(text: string): TomlScan {
   if (all.some(([, h]) => h.array && (underOurs(h.path) || (h.path.length === 1 && h.path[0] === "mcp_servers")))) problem ??= "uses [[mcp_servers]] arrays of tables.";
   if (main.length > 1) problem ??= `defines [mcp_servers.${SERVER_NAME}] more than once.`;
   if (!main.length && all.some(([, h]) => underOurs(h.path))) problem ??= `has [mcp_servers.${SERVER_NAME}.*] tables but no [mcp_servers.${SERVER_NAME}] table.`;
-  if (problem || !main.length) return { lines, problem };
+  if (problem || !main.length) return { lines, kinds, keys, problem };
   const start = main[0]![0];
   let next = start + 1;
   while (next < lines.length && !(headers.has(next) && !underOurs(headers.get(next)!.path))) next++;
   // Blank lines and comments just above the next table belong to that table.
   let end = next;
   while (end > start + 1 && (kinds[end - 1] === "blank" || kinds[end - 1] === "comment")) end--;
-  return { lines, block: { start, end } };
+  const subTables = new Map([...headers.entries()].filter(([i]) => i > start && i < end).map(([i, h]) => [i, h.path.slice(2)]));
+  const own = Math.min(end, ...subTables.keys());
+  return { lines, kinds, keys, block: { start, main: own, end }, subTables };
 }
 
 function readRegistration(def: ClientDef, ctx: SetupContext): Registration {
@@ -375,7 +388,8 @@ function readRegistration(def: ClientDef, ctx: SetupContext): Registration {
   if (scan.problem) return { state: "uneditable", error: scan.problem };
   const block = scan.block;
   if (!block) return { state: "none" };
-  const body = scan.lines.slice(block.start, block.end).join("\n");
+  // Only the table's own keys: a sub-table such as [mcp_servers.verifyanything.env] may hold any key.
+  const body = scan.lines.slice(block.start, block.main).join("\n");
   return isOurs(parseTomlEntry(body), ctx.launcher) ? { state: "ours", entry: body } : { state: "foreign", entry: body };
 }
 
@@ -475,6 +489,8 @@ export interface SetupAction {
   upToDate?: boolean;
   /** --force: replace an entry or skill folder setup did not create. */
   force?: boolean;
+  /** Settings the person added to setup's entry, which an update keeps. */
+  keeps?: string[];
 }
 
 function backupPath(path: string): string {
@@ -507,6 +523,38 @@ function recordedDirs(record: string, home: string): string[] {
   }
 }
 
+/** Whether setup registers this client through its own CLI: Claude Code on a real home with `claude` installed. */
+function usesCli(def: ClientDef, ctx: SetupContext): boolean {
+  return def.id === "claude-code" && ctx.realHome && def.bin !== undefined && which(def.bin) !== undefined;
+}
+
+/**
+ * The settings in setup's entry that setup did not write: keys the person added, or changed from the
+ * value setup writes. An update changes only the command and args, so it keeps all of them.
+ */
+function keptSettings(def: ClientDef, reg: Registration, ctx: SetupContext): string[] {
+  if (reg.state !== "ours") return [];
+  if (def.format === "json") {
+    const entry = (reg.entry ?? {}) as Record<string, unknown>;
+    const template = def.entry(ctx.launcher) as Record<string, unknown>;
+    // Parsed objects have no prototype, so compare plain copies.
+    const plain = (v: unknown): unknown => JSON.parse(JSON.stringify(v ?? null));
+    return Object.keys(entry).filter((k) => k !== "command" && k !== "args" && !(k in template && isDeepStrictEqual(plain(entry[k]), plain(template[k]))));
+  }
+  const text = readFileSync(def.configPath(ctx), "utf8");
+  const scan = scanToml(text);
+  if (!scan.block) return [];
+  const ours = new Set(tomlBlockText(ctx.launcher));
+  const out: string[] = [];
+  for (let i = scan.block.start + 1; i < scan.block.main; i++) {
+    const key = scan.keys.get(i);
+    if (!key || (key.length === 1 && (key[0] === "command" || key[0] === "args"))) continue;
+    if (!ours.has(scan.lines[i]!.trim())) out.push(key.join("."));
+  }
+  for (const path of scan.subTables?.values() ?? []) out.push(path.join("."));
+  return [...new Set(out)];
+}
+
 function sameEntry(a: unknown, b: unknown): boolean {
   const pick = (x: unknown): string => {
     const o = (x ?? {}) as { command?: unknown; args?: unknown };
@@ -522,7 +570,10 @@ export function planSetup(ctx: SetupContext, opts: { clients: ClientId[]; skill:
     const path = def.configPath(ctx);
     const reg = readRegistration(def, ctx);
     const desired = def.entry(ctx.launcher);
-    const useCli = def.id === "claude-code" && ctx.realHome && def.bin !== undefined && which(def.bin) !== undefined;
+    const cliAvailable = usesCli(def, ctx);
+    // An update edits setup's entry in place, so it can keep the person's settings. `claude mcp add`
+    // cannot replace an entry; remove and add would drop them.
+    const useCli = cliAvailable && reg.state !== "ours";
     const launchText = [ctx.launcher.command, ...ctx.launcher.args].join(" ");
     const action: SetupAction = {
       client: id,
@@ -548,12 +599,17 @@ export function planSetup(ctx: SetupContext, opts: { clients: ClientId[]; skill:
       action.summary = `${def.label} already runs the "${SERVER_NAME}" MCP server with this launcher.`;
     } else {
       action.summary = `${verb} the "${SERVER_NAME}" MCP server for ${def.label}: ${launchText}`;
+      const keeps = keptSettings(def, reg, ctx);
+      if (keeps.length) {
+        action.keeps = keeps;
+        action.summary += `. Keeps the settings you added: ${keeps.join(", ")}`;
+      }
     }
     if (useCli) action.commands = cliCommands(def, reg.state, ctx.launcher);
     if (existsSync(path) && (reg.state !== "ours" || existsSync(backupPath(path)))) {
       // A file that already holds setup's entry is not the person's original, so it is never backed up.
       action.backup = backupPath(path);
-    } else if (!existsSync(path) && !useCli) {
+    } else if (!existsSync(path) && !cliAvailable) {
       // The claude CLI creates and owns ~/.claude.json, so on that path setup never deletes it.
       action.created = createdPath(path);
     }
@@ -692,7 +748,7 @@ function takeFirstRecord(ctx: SetupContext, action: SetupAction): void {
   // Write each record to a temp file, then rename it, so a run killed mid-write leaves no partial record for the next run to keep.
   if (!existsSync(action.path)) {
     // The claude CLI creates and owns ~/.claude.json: no note, so uninstall never deletes it.
-    if (action.method === "client-cli") return;
+    if (usesCli(CLIENTS[action.client as ClientId], ctx)) return;
     const dir = dirname(linkTarget(action.path));
     const folders = [...new Set([...missingDirs(dirname(action.path), ctx.home), ...missingDirs(dir, ctx.home)])];
     mkdirSync(dir, { recursive: true });
@@ -754,15 +810,94 @@ function editJson(path: string, key: string, entry: unknown): void {
   atomicWrite(path, setServer(text, key, SERVER_NAME, entry));
 }
 
+/**
+ * Points setup's existing entry at a new launcher. It sets the command and args, adds the settings
+ * setup writes that the entry lacks, and keeps every other byte, so the person's settings stay.
+ */
+function relaunch(def: ClientDef, path: string, launcher: Launcher): void {
+  const text = readFileSync(path, "utf8");
+  let next: string;
+  try {
+    const { command, args, ...defaults } = def.entry(launcher) as Record<string, unknown>;
+    next = def.format === "json" ? updateServer(text, def.serversKey!, SERVER_NAME, { command, args }, defaults) : tomlRelaunched(text, launcher);
+  } catch (e) {
+    throw new Error(`${path} ${(e as Error).message}`);
+  }
+  if (next !== text) atomicWrite(path, next);
+}
+
+/**
+ * The text with the command and args lines of setup's table set to `launcher`, and the settings setup
+ * writes added where the table lacks them. Every other line stays, the person's settings included.
+ */
+function tomlRelaunched(text: string, launcher: Launcher): string {
+  const scan = scanToml(text);
+  if (scan.problem) throw new Error(scan.problem);
+  if (!scan.block) throw new Error(`has no [mcp_servers.${SERVER_NAME}] table to update.`);
+  const { start, main } = scan.block;
+  const cr = text.includes("\r\n") ? "\r" : "";
+  const lines = [...scan.lines];
+  const wanted: Record<string, string> = { command: JSON.stringify(launcher.command), args: JSON.stringify(launcher.args) };
+  const spans: { key: string; from: number; to: number }[] = [];
+  const present = new Set<string>();
+  for (let i = start + 1; i < main; i++) {
+    const key = scan.keys.get(i);
+    if (key?.length === 1) present.add(key[0]!);
+    if (key?.length !== 1 || !(key[0]! in wanted)) continue;
+    // A value that spans lines, such as an args array the person wrapped, goes with its key.
+    let to = i + 1;
+    while (to < main && scan.kinds[to] === "value") to++;
+    spans.push({ key: key[0]!, from: i, to });
+  }
+  // Setup's other settings the table lacks go after its last key, before any blank lines and sub-tables.
+  let end = main;
+  while (end > start + 1 && (scan.kinds[end - 1] === "blank" || scan.kinds[end - 1] === "comment")) end--;
+  insertLines(lines, end, TOML_SETTINGS.filter(([k]) => !present.has(k)).flatMap(([, l]) => l), cr);
+  // Bottom up, so the indexes above each edit stay right.
+  for (const { key, from, to } of spans.sort((a, b) => b.from - a.from)) {
+    const line = lines[from]!.replace(/\r$/, "");
+    const indent = /^\s*/.exec(line)![0];
+    // A comment after a one-line value stays on its line.
+    const comment = to === from + 1 ? trailingComment(line.slice(line.indexOf("=") + 1)) : "";
+    const eol = lines[to - 1]!.endsWith("\r") ? "\r" : "";
+    lines.splice(from, to - from, `${indent}${key} = ${wanted[key]}${comment}${eol}`);
+  }
+  // A command or args the table lacks goes right under its header.
+  insertLines(lines, start + 1, Object.keys(wanted).filter((k) => !present.has(k)).map((k) => `${k} = ${wanted[k]}`), cr);
+  return lines.join("\n");
+}
+
+/** Inserts whole lines before line `at`, ending each the way the file ends its lines. */
+function insertLines(lines: string[], at: number, add: string[], cr: string): void {
+  if (!add.length) return;
+  // Past the last line of a file with no final newline: that line gets one, and the new last line does not.
+  const atEnd = at === lines.length;
+  if (atEnd && at > 0 && cr && !lines[at - 1]!.endsWith("\r")) lines[at - 1] += cr;
+  lines.splice(at, 0, ...add.map((l, i) => l + (atEnd && i === add.length - 1 ? "" : cr)));
+}
+
+/** The comment that ends a one-line TOML value, with the spaces before it, or "". */
+function trailingComment(value: string): string {
+  for (let i = 0; i < value.length; i++) {
+    const c = value[i]!;
+    if (c === "#") return value.slice(value.slice(0, i).trimEnd().length);
+    if (c === '"' || c === "'") {
+      const end = c === '"' ? /(?:[^"\\]|\\.)*"/y : /[^']*'/y;
+      end.lastIndex = i + 1;
+      i = end.test(value) ? end.lastIndex - 1 : value.length;
+    }
+  }
+  return "";
+}
+
+/** The settings setup writes into its Codex table after command and args, by key, with a comment that goes with one. */
+const TOML_SETTINGS: [string, string[]][] = [
+  ["startup_timeout_sec", ["startup_timeout_sec = 30"]],
+  ["tool_timeout_sec", ["# Fail-first runs execute your test suite twice; give tools room to finish.", "tool_timeout_sec = 1800"]],
+];
+
 function tomlBlockText(launcher: Launcher): string[] {
-  return [
-    `[mcp_servers.${SERVER_NAME}]`,
-    `command = ${JSON.stringify(launcher.command)}`,
-    `args = ${JSON.stringify(launcher.args)}`,
-    "startup_timeout_sec = 30",
-    "# Fail-first runs execute your test suite twice; give tools room to finish.",
-    "tool_timeout_sec = 1800",
-  ];
+  return [`[mcp_servers.${SERVER_NAME}]`, `command = ${JSON.stringify(launcher.command)}`, `args = ${JSON.stringify(launcher.args)}`, ...TOML_SETTINGS.flatMap(([, lines]) => lines)];
 }
 
 /** Replaces, adds, or removes setup's table, and changes no other line. */
@@ -791,6 +926,8 @@ function tomlEdited(text: string, replacement: string[] | undefined): string {
     // Without the table, a blank line around it would sit next to another one, or start or end the file.
     if (!replacement && blank(before.at(-1)) && (after.length === 0 || blank(after[0]))) before.pop();
     else if (!replacement && before.length === 0 && blank(after[0])) after.shift();
+    // The table ended a file with no final newline: so does the line now last, without its "\r".
+    if (!replacement && after.length === 0 && before.length) before.push(before.pop()!.replace(/\r$/, ""));
     // Setup's last line carries the file's "\r"; if the table ended the file, end that line fully.
     if (replacement && after.length === 0) after.push("");
     next = [...before, ...ours, ...after].join("\n");
@@ -818,7 +955,7 @@ function withEntryFrom(def: ClientDef, original: string, text: string): string |
     }
     const scan = scanToml(text);
     if (!scan.block) return undefined;
-    const { command, args } = parseTomlEntry(scan.lines.slice(scan.block.start, scan.block.end).join("\n"));
+    const { command, args } = parseTomlEntry(scan.lines.slice(scan.block.start, scan.block.main).join("\n"));
     return command !== undefined && args !== undefined ? tomlEdited(original, tomlBlockText({ kind: "local", command, args })) : undefined;
   } catch {
     return undefined;
@@ -892,7 +1029,7 @@ export interface ActionResult {
   message: string;
 }
 
-type Recheck = { stop: { ok: boolean; message: string } } | { commands?: string[][] };
+type Recheck = { stop: { ok: boolean; message: string } } | { reg?: Registration };
 
 /**
  * The person may take minutes to approve a plan, and may edit the files meanwhile. Decide again from
@@ -919,7 +1056,7 @@ function recheck(ctx: SetupContext, action: SetupAction): Recheck {
     if (reg.state === "ours" && sameEntry(def.format === "json" ? reg.entry : parseTomlEntry(String(reg.entry)), def.entry(ctx.launcher))) {
       return { stop: { ok: true, message: "already up to date" } };
     }
-    return action.method === "client-cli" ? { commands: cliCommands(def, reg.state, ctx.launcher) } : {};
+    return { reg };
   }
   if (action.kind === "remove-leftovers") {
     const config = action.path.replace(/\.va\.(backup|created)$/, "");
@@ -965,8 +1102,12 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
       switch (action.kind) {
         case "register-mcp": {
           const def = CLIENTS[action.client as ClientId];
-          if (action.method === "client-cli") {
-            for (const cmd of now.commands ?? action.commands ?? []) {
+          // Decided from the file as it is now, which may differ from what the plan saw.
+          const state = now.reg?.state ?? "none";
+          if (state === "ours") {
+            relaunch(def, action.path, ctx.launcher);
+          } else if (usesCli(def, ctx)) {
+            for (const cmd of cliCommands(def, state, ctx.launcher)) {
               try {
                 execProgram(cmd[0]!, cmd.slice(1), { stdio: ["ignore", "pipe", "pipe"] });
               } catch (e) {
@@ -974,7 +1115,7 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
                 if (!cmd.includes("remove")) throw e;
               }
             }
-          } else if (action.method === "edit-json") {
+          } else if (def.format === "json") {
             editJson(action.path, def.serversKey!, def.entry(ctx.launcher));
           } else {
             editToml(action.path, tomlBlockText(ctx.launcher));

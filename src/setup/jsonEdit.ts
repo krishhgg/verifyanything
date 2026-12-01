@@ -251,6 +251,35 @@ export function setServer(text: string, serversKey: string, name: string, entry:
 }
 
 /**
+ * Sets the `fields` of the `<serversKey>.<name>` object, adds the `defaults` it lacks, and keeps every
+ * other member: an update to a new launcher must not drop the env vars or other settings the person
+ * added to the entry.
+ */
+export function updateServer(text: string, serversKey: string, name: string, fields: Record<string, unknown>, defaults: Record<string, unknown> = {}): string {
+  const lookup = (t: string): Node => {
+    const { root, problem } = readJsonConfig(t);
+    if (problem) throw new Error(problem);
+    const found = findServer(root, serversKey, name);
+    if ("problem" in found) throw new Error(found.problem);
+    if (!found.entry || found.entry.type !== "object") throw new Error(`has no "${name}" server object to update.`);
+    return found.entry;
+  };
+  const missing = Object.entries(defaults).filter(([k]) => !members(lookup(text), k).length);
+  const set = { ...Object.fromEntries(missing), ...fields };
+  let out = text;
+  for (const [key, value] of Object.entries(set)) {
+    const entry = lookup(out);
+    const props = members(entry, key);
+    if (props.length > 1) throw new Error(`has "${key}" more than once in the "${name}" server.`);
+    const prop = props[0]?.children?.[1];
+    out = prop ? replaceValue(out, entry, prop, value) : insertMember(out, entry, key, value);
+  }
+  return checked(text, out, (value) => {
+    Object.assign((value[serversKey] as Record<string, Record<string, unknown>>)[name]!, set);
+  });
+}
+
+/**
  * Removes `<serversKey>.<name>`, if present. With `dropEmptyServers`, a servers object left with
  * nothing in it, not even a comment, goes too: setup created it.
  */
