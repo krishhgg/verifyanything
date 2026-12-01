@@ -1,4 +1,4 @@
-import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmdirSync, rmSync, statSync, writeFileSync, copyFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmdirSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync, copyFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, delimiter, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -450,9 +450,20 @@ function readMarker(dir: string): { version?: unknown; hash?: unknown } {
   }
 }
 
+/** Whether anything is at `path`, a link that points nowhere included. */
+function present(path: string): boolean {
+  try {
+    lstatSync(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function skillState(dest: string): SkillState {
-  if (!existsSync(dest)) return { state: "none" };
-  if (!existsSync(join(dest, MARKER))) return { state: "foreign" };
+  if (!present(dest)) return { state: "none" };
+  // Setup never makes a link, so a link there is the person's, wherever it points.
+  if (lstatSync(dest).isSymbolicLink() || !existsSync(join(dest, MARKER))) return { state: "foreign" };
   const src = bundledSkillDir();
   const here = hashDir(dest);
   const current = existsSync(src) && hashDir(src) === here;
@@ -470,6 +481,20 @@ function skillState(dest: string): SkillState {
 function skillBackupPath(dest: string): string {
   const root = dirname(dest);
   return join(dirname(root), `${basename(root)}.${basename(dest)}.va.backup`);
+}
+
+/**
+ * Moves a folder, or a link to one. A relative link is rewritten so it still points at the same
+ * folder from its new place, so a moved link can be moved back and read the same.
+ */
+function moveEntry(from: string, to: string): void {
+  if (!lstatSync(from).isSymbolicLink()) {
+    renameSync(from, to);
+    return;
+  }
+  const text = readlinkSync(from);
+  symlinkSync(isAbsolute(text) ? text : relative(dirname(to), resolve(dirname(from), text)) || ".", to, "dir");
+  unlinkSync(from);
 }
 
 /** Whether replacing the skill folder would delete the person's work: their own folder, or their edits. */
@@ -535,8 +560,8 @@ function CLIENTS_LIST(): ClientDef[] {
 
 export interface SetupAction {
   client: ClientId | "agents";
-  kind: "register-mcp" | "install-skill" | "remove-mcp" | "remove-skill" | "remove-leftovers";
-  method: "client-cli" | "edit-json" | "edit-toml" | "copy-dir" | "remove-dir" | "remove-file";
+  kind: "register-mcp" | "install-skill" | "remove-mcp" | "remove-skill" | "restore-skill" | "remove-leftovers";
+  method: "client-cli" | "edit-json" | "edit-toml" | "copy-dir" | "remove-dir" | "move-dir" | "remove-file";
   path: string;
   summary: string;
   commands?: string[][];
@@ -701,7 +726,7 @@ export function planSetup(ctx: SetupContext, opts: { clients: ClientId[]; skill:
       if (holdsWork(st)) action.backup = backup;
       if (st.state === "foreign" && !opts.force) action.blocked = `${dest} exists and was not installed by setup. Move it, or rerun with --force to move it to ${backup}.`;
       else if (holdsWork(st) && !opts.force) action.blocked = `${dest} has changes made after setup installed it. Move what you want to keep, or rerun with --force to move your copy to ${backup}.`;
-      else if (holdsWork(st) && existsSync(backup)) action.blocked = `${backup} holds a copy from an earlier run, so setup cannot keep one there. Move it, then rerun.`;
+      else if (holdsWork(st) && present(backup)) action.blocked = `${backup} holds a copy from an earlier run, so setup cannot keep one there. Move it, then rerun.`;
       else if (stagingIsForeign(dest) && !opts.force) action.blocked = `${dest}.va.tmp exists and setup did not create it. Setup builds the skill in that folder. Move it, or rerun with --force.`;
       if (st.state === "ours" && st.current) {
         action.upToDate = true;
@@ -778,23 +803,32 @@ function stagingIsForeign(dest: string): boolean {
   }
 }
 
-/** Removes the skill setup installed at `dest`, or the unfinished copy a killed setup left next to it. */
+/**
+ * Removes the skill setup installed at `dest`, or the unfinished copy a killed setup left next to it,
+ * and puts back a folder of the person's that a killed run had moved aside.
+ */
 function skillRemoval(client: ClientId | "agents", dest: string): SetupAction[] {
+  const actions: SetupAction[] = [];
   const st = skillState(dest);
+  const backup = skillBackupPath(dest);
   if (st.state === "ours") {
-    const backup = skillBackupPath(dest);
     // Uninstall takes out setup's folder whole. Say so when the person changed it.
     const what = st.edited ? `the ${SKILL_NAME} skill from ${dest}, with the changes made in it after setup installed it` : `the ${SKILL_NAME} skill from ${dest}`;
-    const summary = !existsSync(backup)
+    const summary = !present(backup)
       ? `Remove ${what}`
       : existsSync(join(backup, MARKER))
         ? `Remove ${what}. Your edited copy at ${backup} stays`
         : `Remove ${what}, and put back your own folder from ${backup}`;
-    return [{ client, kind: "remove-skill", method: "remove-dir", path: dest, summary }];
+    actions.push({ client, kind: "remove-skill", method: "remove-dir", path: dest, summary });
+    return actions;
   }
   const tmp = `${dest}.va.tmp`;
-  if (existsSync(join(tmp, MARKER))) return [{ client, kind: "remove-skill", method: "remove-dir", path: tmp, summary: `Remove the unfinished copy of the ${SKILL_NAME} skill at ${tmp}` }];
-  return [];
+  if (existsSync(join(tmp, MARKER))) actions.push({ client, kind: "remove-skill", method: "remove-dir", path: tmp, summary: `Remove the unfinished copy of the ${SKILL_NAME} skill at ${tmp}` });
+  // A run killed after it moved the person's folder aside, before its own copy was in place.
+  if (st.state === "none" && present(backup) && !existsSync(join(backup, MARKER))) {
+    actions.push({ client, kind: "restore-skill", method: "move-dir", path: dest, summary: `Put back your own folder at ${dest} from ${backup}` });
+  }
+  return actions;
 }
 
 /**
@@ -1257,14 +1291,14 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
           // would take for the person's own.
           // The person's own folder, or setup's with their edits, moves to a backup instead of being deleted.
           const backup = holdsWork(skillState(action.path)) ? skillBackupPath(action.path) : undefined;
-          if (backup && existsSync(backup)) throw new Error(`${backup} holds a copy from an earlier run, so setup cannot keep one there. Nothing was changed. Move it, then rerun.`);
+          if (backup && present(backup)) throw new Error(`${backup} holds a copy from an earlier run, so setup cannot keep one there. Nothing was changed. Move it, then rerun.`);
           rmSync(tmp, { recursive: true, force: true });
           mkdirSync(tmp);
           // The hash of what setup copies in tells a later run whether the person changed the folder.
           const marker = { package: "verifyanything", version: packageVersion(), installedAt: new Date().toISOString(), hash: hashDir(src), folders };
           writeFileSync(join(tmp, MARKER), JSON.stringify(marker, null, 2) + "\n");
           cpSync(src, tmp, { recursive: true });
-          if (backup) renameSync(action.path, backup);
+          if (backup) moveEntry(action.path, backup);
           else rmSync(action.path, { recursive: true, force: true });
           renameSync(tmp, action.path);
           results.push({ action, ok: true, message: backup ? `installed; your copy is at ${backup}` : "installed" });
@@ -1276,14 +1310,23 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
           rmSync(action.path, { recursive: true, force: true });
           if (!stagingIsForeign(action.path)) rmSync(`${action.path}.va.tmp`, { recursive: true, force: true });
           // A folder of the person's that setup --force replaced goes back. A copy of setup's skill with
-          // their edits stays where it is: it is theirs to keep or delete.
+          // their edits stays where it is: it is theirs to keep or delete. An unfinished copy has neither.
           const backup = skillBackupPath(action.path);
           let message = "removed";
-          if (existsSync(backup) && !existsSync(join(backup, MARKER))) {
-            renameSync(backup, action.path);
+          if (action.path.endsWith(".va.tmp")) {
+            // Nothing to put back for a staging folder; restore-skill handles a displaced folder.
+          } else if (present(backup) && !existsSync(join(backup, MARKER))) {
+            moveEntry(backup, action.path);
             message = `removed, and put back your own folder from ${backup}`;
-          } else if (existsSync(backup)) message = `removed; kept your edited copy at ${backup}. Delete it once you have what you need from it`;
+          } else if (present(backup)) message = `removed; kept your edited copy at ${backup}. Delete it once you have what you need from it`;
           results.push({ action, ok: true, message });
+          break;
+        }
+        case "restore-skill": {
+          const backup = skillBackupPath(action.path);
+          if (present(action.path)) throw new Error(`${action.path} exists again, so your folder stays at ${backup}`);
+          moveEntry(backup, action.path);
+          results.push({ action, ok: true, message: `put back your own folder from ${backup}` });
           break;
         }
       }

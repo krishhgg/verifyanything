@@ -248,6 +248,7 @@ const KIND_TEXT: Record<SetupAction["kind"], string> = {
   "install-skill": "skill",
   "remove-mcp": "MCP server",
   "remove-skill": "skill",
+  "restore-skill": "skill",
   "remove-leftovers": "leftover files",
 };
 

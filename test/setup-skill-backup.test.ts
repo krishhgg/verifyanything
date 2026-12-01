@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from "vitest";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, renameSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { applyActions, clientStatus, makeContext, planSetup, planUninstall, type ClientId } from "../src/setup/clients.js";
 import { cleanupTemp, tempDir } from "./helpers.js";
@@ -25,10 +25,18 @@ const setup = (h: string, clients: ClientId[], force = false) => {
 };
 const uninstall = (h: string, clients: ClientId[]) => {
   const ctx = makeContext({ home: h, launcher: "local" });
-  return applyActions(ctx, planUninstall(ctx, clients)).filter((r) => r.action.kind === "remove-skill");
+  return applyActions(ctx, planUninstall(ctx, clients)).filter((r) => r.action.kind === "remove-skill" || r.action.kind === "restore-skill");
 };
 
 const skill = (h: string) => join(h, ".cursor", "skills", "verify-anything");
+const lstatExists = (p: string): boolean => {
+  try {
+    lstatSync(p);
+    return true;
+  } catch {
+    return false;
+  }
+};
 const backup = (h: string) => join(h, ".cursor", "skills.verify-anything.va.backup");
 
 describe("a skill folder with the person's edits", () => {
@@ -112,6 +120,53 @@ describe("a skill folder setup did not install, replaced with --force", () => {
     expect(readFileSync(join(skill(h), "notes.md"), "utf8")).toBe("mine\n");
     expect(existsSync(join(skill(h), ".verifyanything.json"))).toBe(false);
     expect(existsSync(backup(h))).toBe(false);
+  });
+
+  it.skipIf(process.platform === "win32")("keeps a relative link pointing at the same folder in the backup, and uninstall puts the link back", () => {
+    const h = home();
+    const own = join(h, "ownskill");
+    mkdirSync(own);
+    writeFileSync(join(own, "SKILL.md"), "my own skill\n");
+    mkdirSync(join(h, ".cursor", "skills"), { recursive: true });
+    symlinkSync("../../ownskill", skill(h));
+
+    expect(setup(h, ["cursor"], true).results.map((r) => r.ok)).toEqual([true]);
+    expect(readFileSync(join(backup(h), "SKILL.md"), "utf8")).toBe("my own skill\n");
+    expect(readFileSync(join(own, "SKILL.md"), "utf8")).toBe("my own skill\n");
+
+    const [removed] = uninstall(h, ["cursor"]);
+    expect(removed!.message).toContain("put back your own folder");
+    expect(readlinkSync(skill(h))).toBe("../../ownskill");
+    expect(lstatExists(backup(h))).toBe(false);
+  });
+
+  it("counts a dangling link where the backup goes as a copy in the way", () => {
+    const h = home();
+    mkdirSync(skill(h), { recursive: true });
+    writeFileSync(join(skill(h), "SKILL.md"), "my own skill\n");
+    symlinkSync(join(h, "gone"), backup(h));
+    const { plan } = setup(h, ["cursor"], true);
+    expect(plan[0]!.blocked).toContain(backup(h));
+    expect(readFileSync(join(skill(h), "SKILL.md"), "utf8")).toBe("my own skill\n");
+  });
+
+  it("puts the person's folder back on uninstall when a run died after moving it to the backup", () => {
+    const h = home();
+    mkdirSync(skill(h), { recursive: true });
+    writeFileSync(join(skill(h), "SKILL.md"), "my own skill\n");
+    // What --force leaves when it is killed after moving the folder and before the new copy is in place:
+    // the folder in the backup, and setup's unfinished copy in the staging folder.
+    renameSync(skill(h), backup(h));
+    const staging = `${skill(h)}.va.tmp`;
+    mkdirSync(staging);
+    writeFileSync(join(staging, ".verifyanything.json"), JSON.stringify({ package: "verifyanything", folders: [] }));
+    expect(uninstall(h, ["cursor"]).map((r) => [r.action.kind, r.ok])).toEqual([
+      ["remove-skill", true],
+      ["restore-skill", true],
+    ]);
+    expect(existsSync(staging)).toBe(false);
+    expect(readFileSync(join(skill(h), "SKILL.md"), "utf8")).toBe("my own skill\n");
+    expect(lstatExists(backup(h))).toBe(false);
   });
 
   it("is refused when a backup from an earlier run is in the way, so neither copy is lost", () => {
