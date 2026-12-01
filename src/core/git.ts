@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { statSync } from "node:fs";
-import { resolve } from "node:path";
+import { lstatSync, readlinkSync, statSync } from "node:fs";
+import { join, resolve } from "node:path";
 
 function git(cwd: string, args: string[], opts: { maxBuffer?: number } = {}): string | undefined {
   try {
@@ -180,6 +180,51 @@ export function treeBlobs(cwd: string, ref: string): { path: string; mode: strin
     if (type === "blob" || type === "commit") blobs.push({ path: entry.slice(tab + 1), mode: mode!, id: id! });
   }
   return blobs;
+}
+
+/**
+ * Every file git would track in the working tree, with the mode and blob id `git add` would record: the
+ * index entry for a file that matches it, and `git hash-object` for a changed or untracked one. A deleted
+ * file is left out. Undefined when git cannot list the files.
+ */
+export function worktreeBlobs(cwd: string): { path: string; mode: string; id: string }[] | undefined {
+  const staged = git(cwd, ["ls-files", "-s", "-z"]);
+  if (staged === undefined) return undefined;
+  const byPath = new Map<string, { path: string; mode: string; id: string }>();
+  // Each entry is "<mode> <id> <stage>\t<path>". A conflicted file has several stages; the first is kept.
+  for (const entry of staged.split("\0")) {
+    const tab = entry.indexOf("\t");
+    if (tab === -1) continue;
+    const path = entry.slice(tab + 1);
+    const [mode, id] = entry.slice(0, tab).split(" ");
+    if (!byPath.has(path)) byPath.set(path, { path, mode: mode!, id: id! });
+  }
+  const changed = new Set([...(git(cwd, ["diff", "--name-only", "--no-renames", "-z"]) ?? "").split("\0").filter(Boolean), ...untrackedFiles(cwd)]);
+  const files: { path: string; mode: string }[] = [];
+  for (const path of changed) {
+    let stat;
+    try {
+      stat = lstatSync(join(cwd, path));
+    } catch {
+      byPath.delete(path);
+      continue;
+    }
+    if (stat.isDirectory()) continue;
+    if (stat.isSymbolicLink()) {
+      // Git stores a link's target text as its blob.
+      const id = gitOrThrow(cwd, ["hash-object", "--stdin"], readlinkSync(join(cwd, path))).trim();
+      byPath.set(path, { path, mode: "120000", id });
+      continue;
+    }
+    // Windows has no executable bit, so git keeps the mode it has.
+    const mode = process.platform === "win32" ? (byPath.get(path)?.mode ?? "100644") : stat.mode & 0o111 ? "100755" : "100644";
+    files.push({ path, mode });
+  }
+  if (files.length) {
+    const ids = gitOrThrow(cwd, ["hash-object", "--stdin-paths"], files.map((f) => f.path).join("\n") + "\n").trim().split("\n");
+    files.forEach((f, i) => byPath.set(f.path, { ...f, id: ids[i]! }));
+  }
+  return [...byPath.values()];
 }
 
 export function isAncestor(cwd: string, ancestor: string, descendant: string): boolean {

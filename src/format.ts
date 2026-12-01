@@ -90,7 +90,7 @@ export function formatChecks(reg: Registry, drift?: DriftReport): string {
   const out: string[] = [];
   for (const c of reg.checks) {
     const d = drift?.checks.find((x) => x.id === c.id);
-    const ff = c.failFirst ? green("seen failing") : yellow("never seen failing");
+    const ff = !c.failFirst ? yellow("never seen failing") : d?.failFirstOn === "older-code" ? yellow("seen failing on older code") : green("seen failing");
     const sync = d ? (d.status === "in-sync" ? green("in sync") : d.status === "needs-review" ? yellow("needs review") : d.status === "uncommitted" ? yellow("uncommitted changes") : dim("sync unknown")) : "";
     out.push(`${bold(c.id)} ${dim(`[${c.lane}]`)} ${ff}${sync ? `, ${sync}` : ""}`);
     out.push(`  ${c.command}`);
@@ -166,7 +166,8 @@ export function formatDrift(d: DriftReport): string {
   if (!d.checks.length) out.push("No registered checks.");
   for (const c of d.checks) {
     const s = c.status === "in-sync" ? green("in sync") : c.status === "needs-review" ? yellow("needs review") : c.status === "uncommitted" ? yellow("uncommitted") : dim("unknown");
-    out.push(`${s.padEnd(12)} ${bold(c.id)} ${dim(`[${c.lane}]`)}${c.failFirst === "never" ? yellow("  never seen failing") : ""}`);
+    const proof = c.failFirst === "never" ? yellow("  never seen failing") : c.failFirstOn === "older-code" ? yellow("  seen failing on older code") : "";
+    out.push(`${s.padEnd(12)} ${bold(c.id)} ${dim(`[${c.lane}]`)}${proof}`);
     out.push(dim(`  ${c.reason}`));
     for (const f of c.changedFiles.slice(0, 6)) out.push(dim(`    ${f}`));
     for (const cm of c.commits.slice(0, 4)) out.push(dim(`    ${cm.sha.slice(0, 8)} ${cm.subject}`));
