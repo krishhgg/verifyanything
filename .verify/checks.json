@@ -631,6 +631,23 @@
         "at": "2026-12-01T15:08:30.553Z",
         "break": "edited src/core/exec.ts"
       }
+    },
+    {
+      "id": "survey-test-tools",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts -t 'fixture text'",
+      "covers": [
+        "src/core/survey.ts",
+        "src/core/signatures.ts",
+        "src/core/plan.ts",
+        "test/survey-plan.test.ts"
+      ],
+      "proves": "test tools, fake clocks, and screenshot baselines count only from code and imports in the tool's own language, not from strings in test fixtures",
+      "failFirst": {
+        "commit": "4d05f76ad705d6493ec77f4e6c6826a05baa6b70",
+        "at": "2026-12-01T12:53:30.043Z",
+        "break": "tool names in strings count again"
+      }
     }
   ]
 }
