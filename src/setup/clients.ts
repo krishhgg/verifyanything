@@ -129,6 +129,11 @@ function startsThisNode(candidate: string, n: NodeInstall): boolean {
   }
 }
 
+/** The command a person typed to run this CLI: `npx verifyanything` when npx started it, `va` otherwise. */
+export function cliName(): string {
+  return /[\\/]_npx[\\/]/.test(packageRoot()) ? "npx verifyanything" : "va";
+}
+
 export function resolveLauncher(mode: "auto" | "npx" | "local" = "auto", node: NodeInstall = thisNode()): Launcher {
   const root = packageRoot();
   const fromNpx = /[\\/]_npx[\\/]/.test(root);

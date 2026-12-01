@@ -42,6 +42,21 @@ describe("the last line of setup and uninstall says what happened", () => {
     expect(r.out).toBe("Nothing to remove.\n");
   });
 
+  it("says no agent got the server after setup installs only the skill, and how to connect the agents it found", () => {
+    const home = standInHome();
+    const plan = va(["setup", "--home", home]);
+    expect(plan.code).toBe(1);
+    expect(plan.out).toContain("No agent selected, so no agent gets the MCP server. To connect Claude Code, Codex, Cursor, rerun with --all-detected, or pick one with --client <id>.");
+
+    const r = va(["setup", "--home", home, "--yes"]);
+    expect(r.code).toBe(0);
+    expect(r.out).not.toContain(RESTART);
+    expect(r.out.trimEnd().split("\n").slice(-2)).toEqual([
+      "The skill is in ~/.agents/skills, for agents that read skills from there.",
+      "No agent selected, so no agent gets the MCP server. To connect Claude Code, Codex, Cursor, rerun with --all-detected, or pick one with --client <id>.",
+    ]);
+  });
+
   it("does not ask for --yes when there is nothing to apply", () => {
     const home = standInHome();
     va(["setup", "--home", home, "--client", "cursor", "--yes"]);

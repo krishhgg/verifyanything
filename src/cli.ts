@@ -16,6 +16,7 @@ import { LANES, type Lane } from "./core/types.js";
 import {
   applyActions,
   CLIENT_IDS,
+  cliName,
   clientStatus,
   ignoredAgentVariables,
   makeContext,
@@ -24,6 +25,7 @@ import {
   planUninstall,
   type ActionResult,
   type ClientId,
+  type ClientStatus,
 } from "./setup/clients.js";
 import {
   bold,
@@ -167,6 +169,8 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
   let clients = new Set<ClientId>((values.client ?? []) as ClientId[]);
   if (values["all-detected"]) for (const s of statuses) if (s.detected) clients.add(s.id);
   let withSkill = !(values["no-skill"] || values.skill === "false");
+  const skillChosen = values["no-skill"] || values.skill !== undefined;
+  const command = `${cliName()} ${uninstall ? "uninstall" : "setup"}`;
   const interactive = process.stdin.isTTY && process.stdout.isTTY && process.stderr.isTTY && !values.json && !values.yes && clients.size === 0 && !values["all-detected"];
 
   if (interactive) {
@@ -180,7 +184,8 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
         label: s.label,
         hint: [s.detected ? "detected" : "not detected", s.registration === "ours" ? "already registered" : ""].filter(Boolean).join(", "),
       })),
-      initialValues: statuses.filter((s) => s.registration === "ours").map((s) => s.id),
+      // Setup starts with every agent found on this machine selected, so Enter connects them.
+      initialValues: statuses.filter((s) => s.registration === "ours" || (!uninstall && s.detected)).map((s) => s.id),
       required: false,
     });
     if (p.isCancel(selected)) {
@@ -188,7 +193,7 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
       return;
     }
     clients = new Set(selected as ClientId[]);
-    if (!uninstall) {
+    if (!uninstall && !skillChosen) {
       const skillAnswer = await p.confirm({ message: "Also install the verify-anything skill (the method your agent follows)?", initialValue: true });
       if (p.isCancel(skillAnswer)) {
         p.cancel("No changes made.");
@@ -202,6 +207,10 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
       return;
     }
     p.note(formatSetupPlan(actions), "Planned changes");
+    if (values["dry-run"]) {
+      p.outro("Dry run: nothing was written.");
+      return;
+    }
     if (actions.every((a) => a.upToDate || a.blocked)) {
       p.outro(actions.some((a) => a.blocked) ? "Some changes are blocked; see above." : "Everything is already set up.");
       return;
@@ -213,11 +222,22 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
     }
     const results = applyActions(ctx, actions);
     p.note(formatSetupResults(results), "Results");
+    const failed = failedLine(results);
     const labels = [...new Set(results.filter((r) => r.ok && !r.action.upToDate && r.action.client !== "agents").map((r) => statuses.find((s) => s.id === r.action.client)?.label))].filter(Boolean);
-    if (uninstall) p.outro(`Done. Restart ${labels.join(", ") || "your agents"}.`);
+    const connected = results.some((r) => r.ok && r.action.kind === "register-mcp");
+    if (uninstall) p.outro([failed, `Done. Restart ${labels.join(", ") || "your agents"}.`].filter(Boolean).join("\n"));
+    else if (!connected)
+      p.outro(
+        [failed, agentsSkillLine(results), `No agent got the MCP server. To connect one, run ${command} again and press Space on the agent before Enter.`].filter(Boolean).join("\n"),
+      );
     else
       p.outro(
-        `Restart ${labels.join(", ") || "your agent"}, open a repo, and ask:\n  "Set up verification for this repo and show me the proof."\nLater, on any change:\n  "Verify this change and put the evidence in the PR."`,
+        [
+          failed,
+          `Restart ${labels.join(", ") || "your agent"}, open a repo, and ask:\n  "Set up verification for this repo and show me the proof."\nLater, on any change:\n  "Verify this change and put the evidence in the PR."`,
+        ]
+          .filter(Boolean)
+          .join("\n"),
       );
     return;
   }
@@ -233,32 +253,55 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
     const next = values["dry-run"]
       ? dim("Dry run: nothing was written.")
       : pending
-        ? `Rerun with ${bold("--yes")} to apply, or run ${bold(uninstall ? "va uninstall" : "va setup")} in a terminal to choose interactively.`
+        ? `Rerun with ${bold("--yes")} to apply, or run ${bold(command)} in a terminal to choose interactively.`
         : actions.some((a) => a.blocked)
           ? "Nothing can change until the blocked lines above are fixed."
           : actions.length
             ? "Everything is already set up."
             : undefined;
+    // With no agent named, setup only installs the skill for other agents. Say how to connect the ones it found.
+    const noAgent = !uninstall && clients.size === 0 ? pickAgentLine(statuses) : undefined;
     out({ status, actions, clients: statuses, ignoredVariables: ignored }, Boolean(values.json), () =>
-      [...(homeNote ? [homeNote, ""] : []), actions.length ? formatSetupPlan(actions) : nothing, ...(next ? ["", next] : [])].join("\n"),
+      [...(homeNote ? [homeNote, ""] : []), actions.length ? formatSetupPlan(actions) : nothing, ...(noAgent ? ["", noAgent] : []), ...(next ? ["", next] : [])].join("\n"),
     );
     if (!values["dry-run"] && pending) process.exitCode = 1;
     return;
   }
   const results = applyActions(ctx, actions);
   out({ status: results.every((r) => r.ok) ? "applied" : "partial", results, ignoredVariables: ignored }, Boolean(values.json), () =>
-    [...(homeNote ? [homeNote, ""] : []), results.length ? `${formatSetupResults(results)}\n\n${closingLine(results)}` : nothing].join("\n"),
+    [...(homeNote ? [homeNote, ""] : []), results.length ? `${formatSetupResults(results)}\n\n${closingLine(results, uninstall, statuses)}` : nothing].join("\n"),
   );
   if (!results.every((r) => r.ok)) process.exitCode = 1;
 }
 
-/** The last thing setup or uninstall prints: what to do now, based on what actually happened. */
-function closingLine(results: ActionResult[]): string {
+function failedLine(results: ActionResult[]): string | undefined {
   const failed = results.filter((r) => !r.ok).length;
-  const lines: string[] = [];
-  if (failed) lines.push(failed === 1 ? "1 change failed. Fix what the fail line says, then rerun." : `${failed} changes failed. Fix what the fail lines say, then rerun.`);
-  if (results.some((r) => r.ok && !r.action.upToDate)) lines.push("Restart your agents so they load the change.");
-  return lines.join("\n") || "Everything is already set up.";
+  if (!failed) return undefined;
+  return failed === 1 ? "1 change failed. Fix what the fail line says, then rerun." : `${failed} changes failed. Fix what the fail lines say, then rerun.`;
+}
+
+/** Said when setup installed the skill to ~/.agents/skills, which only agents that read that folder use. */
+function agentsSkillLine(results: ActionResult[]): string | undefined {
+  return results.some((r) => r.ok && !r.action.upToDate && r.action.client === "agents" && r.action.kind === "install-skill")
+    ? "The skill is in ~/.agents/skills, for agents that read skills from there."
+    : undefined;
+}
+
+/** How to connect an agent, for a setup run that named none. */
+function pickAgentLine(statuses: ClientStatus[]): string {
+  const found = statuses.filter((s) => s.detected).map((s) => s.label);
+  return found.length
+    ? `No agent selected, so no agent gets the MCP server. To connect ${found.join(", ")}, rerun with ${bold("--all-detected")}, or pick one with ${bold("--client <id>")}.`
+    : `No agent selected, so no agent gets the MCP server. To connect one, rerun with ${bold(`--client ${CLIENT_IDS.join("|")}`)}.`;
+}
+
+/** The last thing setup or uninstall prints: what to do now, based on what actually happened. */
+function closingLine(results: ActionResult[], uninstall: boolean, statuses: ClientStatus[]): string {
+  const lines = [failedLine(results)];
+  const changed = results.filter((r) => r.ok && !r.action.upToDate);
+  if (!uninstall && changed.length && !changed.some((r) => r.action.client !== "agents")) lines.push(agentsSkillLine(results), pickAgentLine(statuses));
+  else if (changed.length) lines.push("Restart your agents so they load the change.");
+  return lines.filter(Boolean).join("\n") || "Everything is already set up.";
 }
 
 async function main(argv: string[]): Promise<void> {

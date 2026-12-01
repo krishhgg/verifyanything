@@ -53,9 +53,10 @@
       ],
       "proves": "interactive setup and uninstall in a real terminal show the plan, write each agent's config in a stand-in home, keep every byte of other config, and change nothing on no or Ctrl-C",
       "failFirst": {
-        "commit": "fb6b61055477973ab89b2e88a2cfd917f9dcac1d",
-        "at": "2026-12-01T13:41:52.864Z",
-        "break": "setup runs claude mcp add without a backup again"
+        "commit": "5d5c62d0d67cf6ef65e5c4085d9677b724acec95",
+        "at": "2026-12-01T20:21:28.810Z",
+        "break": "setup is main's: --dry-run and --no-skill are ignored in a terminal, and no detected agent starts selected",
+        "expect": "Dry run: nothing was written|No agent got the MCP server|◼ Codex"
       },
       "syncCommit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a"
     },
@@ -92,9 +93,10 @@
       ],
       "proves": "the packed tarball ships only the build, the skill, and the docs, installs both commands, runs survey through report and the MCP server from the install, sets up and uninstalls from the installed package, and registers the npx launcher when run through npx",
       "failFirst": {
-        "commit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a",
-        "at": "2026-12-01T10:29:37.654Z",
-        "break": "setup no longer notices it runs from npx and registers a path inside the npx cache"
+        "commit": "cfabffd601ee38dda0d7dee6787168465e62db5f",
+        "at": "2026-12-01T20:26:24.818Z",
+        "break": "setup is main's, which tells an npx user to run va setup",
+        "expect": "npx verifyanything setup in a terminal|To connect Claude Code, Codex, Cursor"
       },
       "syncCommit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a"
     },
@@ -160,9 +162,10 @@
       ],
       "proves": "va setup and va uninstall end with what to do now: restart after a change, nothing after no change, fix and rerun after a failure",
       "failFirst": {
-        "commit": "529f1459f9a8b16b7a90d4c35b764bf791142b23",
-        "at": "2026-12-01T10:46:12.282Z",
-        "break": "product code put back to origin/main (2 files), tests kept as they are now"
+        "commit": "5d5c62d0d67cf6ef65e5c4085d9677b724acec95",
+        "at": "2026-12-01T20:21:42.161Z",
+        "break": "setup is main's, which asks to restart agents after a skill-only setup",
+        "expect": "No agent selected, so no agent gets the MCP server"
       }
     },
     {

@@ -24,14 +24,11 @@ function configHashes(home: string): Record<string, string> {
   return Object.fromEntries(CONFIG_FILES.map((f) => [f, all[f]!]));
 }
 
-// Pick all three agents, keep the skill, approve.
+// All three agents are detected, so they start selected: keep them, keep the skill, approve.
 const SETUP_ALL: PtyStep[] = [
   { expect: "Which agents should get Verify Anything?" },
-  { send: KEY.space },
-  { send: KEY.down },
-  { send: KEY.space },
-  { send: KEY.down },
-  { send: KEY.space },
+  { expect: "◼ Claude Code" },
+  { expect: "◼ Codex" },
   { expect: "◼ Cursor" },
   { send: KEY.enter },
   { expect: "Also install the verify-anything skill" },
@@ -96,7 +93,7 @@ describe("interactive setup in a real terminal", () => {
     const lines = readFileSync(cast, "utf8").trimEnd().split("\n");
     expect(JSON.parse(lines[0]!)).toMatchObject({ version: 2, width: 300, height: 50 });
     const events = lines.slice(1).map((l) => JSON.parse(l) as [number, string, string]);
-    expect(events.filter((e) => e[1] === "i").map((e) => e[2])).toEqual([" ", "\x1b[B", " ", "\x1b[B", " ", "\r", "\r", "\r"]);
+    expect(events.filter((e) => e[1] === "i").map((e) => e[2])).toEqual(["\r", "\r", "\r"]);
     if (has("asciinema")) {
       const replay = spawnSync("asciinema", ["cat", cast], { encoding: "utf8" });
       expect(replay.status).toBe(0);
@@ -112,7 +109,6 @@ describe("interactive setup in a real terminal", () => {
       env: terminalEnv(home),
       steps: [
         { expect: "Which agents should get Verify Anything?" },
-        { send: KEY.space },
         { send: KEY.enter },
         { expect: "Also install the verify-anything skill" },
         { send: KEY.enter },
@@ -125,6 +121,71 @@ describe("interactive setup in a real terminal", () => {
     expect(r.error, r.screen).toBeNull();
     expect(r.exitCode).toBe(0);
     expect(hashTree(home)).toEqual(before);
+  });
+
+  it("asks the questions and shows the plan for --dry-run, but never asks to apply it and writes nothing", () => {
+    const home = standInHome();
+    const before = hashTree(home);
+    const r = runInPty({
+      argv: [process.execPath, CLI, "setup", "--dry-run"],
+      env: terminalEnv(home),
+      cols: 300,
+      steps: [
+        { expect: "Which agents should get Verify Anything?" },
+        { send: KEY.enter },
+        { expect: "Also install the verify-anything skill" },
+        { send: KEY.enter },
+        { expect: "Dry run: nothing was written." },
+      ],
+    });
+    expect(r.error, r.screen).toBeNull();
+    expect(r.exitCode).toBe(0);
+    expect(r.screen).toContain("Planned changes");
+    expect(r.screen).not.toContain("Apply these changes?");
+    expect(hashTree(home)).toEqual(before);
+  });
+
+  it("does not ask about the skill, or install it, with --no-skill", () => {
+    const home = standInHome();
+    const r = runInPty({
+      argv: [process.execPath, CLI, "setup", "--no-skill"],
+      env: terminalEnv(home),
+      cols: 300,
+      steps: [
+        { expect: "Which agents should get Verify Anything?" },
+        { send: KEY.enter },
+        { expect: "Apply these changes?" },
+        { send: KEY.enter },
+        { expect: "Restart Claude Code, Codex, Cursor" },
+      ],
+    });
+    expect(r.error, r.screen).toBeNull();
+    expect(r.screen).not.toContain("Also install the verify-anything skill");
+    expect(r.screen).not.toMatch(/skill/i);
+    for (const dir of [".claude/skills", ".codex/skills", ".cursor/skills", ".agents"]) expect(existsSync(join(home, dir)), dir).toBe(false);
+  });
+
+  it("says no agent got the server, instead of asking to restart one, when the person selects none", () => {
+    // A home with no agent folders: nothing is detected, so nothing starts selected.
+    const home = tempDir("va-e2e-bare-home-");
+    const r = runInPty({
+      argv: [process.execPath, CLI, "setup"],
+      env: terminalEnv(home),
+      cols: 300,
+      steps: [
+        { expect: "Which agents should get Verify Anything?" },
+        { send: KEY.enter },
+        { expect: "Also install the verify-anything skill" },
+        { send: KEY.enter },
+        { expect: "Apply these changes?" },
+        { send: KEY.enter },
+        { expect: "No agent got the MCP server." },
+      ],
+    });
+    expect(r.error, r.screen).toBeNull();
+    expect(r.screen).toContain("The skill is in ~/.agents/skills");
+    expect(r.screen).toContain("press Space on the agent before Enter");
+    expect(r.screen).not.toContain("Restart your agent");
   });
 
   it("changes nothing when the person presses Ctrl-C at the first prompt", () => {
@@ -201,6 +262,23 @@ describe("interactive uninstall in a real terminal", () => {
     for (const dir of [".claude/skills", ".codex/skills", ".cursor/skills"]) expect(existsSync(join(home, dir)), dir).toBe(false);
     expect(existsSync(foreign)).toBe(true);
     expect(readFileSync(join(home, "keep.txt"), "utf8")).toBe("not ours\n");
+  });
+
+  it("shows the plan for uninstall --dry-run and removes nothing", () => {
+    const home = standInHome();
+    expect(va(["setup", "--home", home, "--all-detected", "--yes"]).code).toBe(0);
+    const before = hashTree(home);
+    const r = runInPty({
+      argv: [process.execPath, CLI, "uninstall", "--dry-run"],
+      env: terminalEnv(home),
+      cols: 300,
+      steps: [{ expect: "Remove Verify Anything from which agents?" }, { expect: "◼ Cursor" }, { send: KEY.enter }, { expect: "Dry run: nothing was written." }],
+    });
+    expect(r.error, r.screen).toBeNull();
+    expect(r.exitCode).toBe(0);
+    expect(r.screen).toContain("Remove the \"verifyanything\" MCP server from Cursor");
+    expect(r.screen).not.toContain("Apply these changes?");
+    expect(hashTree(home)).toEqual(before);
   });
 
   it("asks for --yes or va uninstall, not va setup, to apply an uninstall plan", () => {
