@@ -302,6 +302,17 @@ describe("tooling does not outvote the product", () => {
     ).toBe("library");
   });
 
+  it("keeps an Electron app in a workspace a desktop app, though it sets main and keeps electron in devDependencies", () => {
+    expect(
+      primary({
+        "package.json": JSON.stringify({ name: "marktext-monorepo", private: true, devDependencies: { electron: "^39" } }),
+        "pnpm-workspace.yaml": "packages:\n  - packages/*\n",
+        "packages/desktop/package.json": JSON.stringify({ name: "marktext", main: "./out/main/index.js", devDependencies: { electron: "^39", vue: "^3" } }),
+        "packages/muya/package.json": JSON.stringify({ name: "@muyajs/core", exports: { ".": "./dist/index.js" } }),
+      }),
+    ).toBe("desktop");
+  });
+
   it("does not let a private tooling package with a bin outvote the published packages", () => {
     expect(
       primary({

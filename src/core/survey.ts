@@ -208,7 +208,8 @@ export function surveyRepo(rootInput: string): Survey {
     const deps = { ...pkg.dependencies, ...pkg.devDependencies, ...pkg.peerDependencies };
     // A workspace root's dev dependencies are tooling shared by its packages, not what the repo ships. A published
     // package's peer and dev dependencies are what it plugs into or tests against, so they do not say what it is.
-    const published = Boolean(pkg.main || pkg.module || pkg.exports) && !pkg.private;
+    // main alone does not mark a published library: Electron apps set it and keep electron in devDependencies.
+    const published = Boolean(pkg.module || pkg.exports) && !pkg.private;
     const toolingOnly = (dep: string): boolean =>
       !(dep in (pkg.dependencies ?? {})) && ((pj === "package.json" && workspaceRoot && dep in (pkg.devDependencies ?? {})) || published);
     for (const dep of Object.keys(deps)) {
