@@ -43,6 +43,11 @@ interface EntryBase {
   at: string;
   /** The commit checked out when the entry was saved. A run can span commits. Notes have none. */
   head?: string;
+  /**
+   * How many files had uncommitted changes, outside .verify/, when the entry was saved. Absent when there
+   * were none. A result with uncommitted changes is not evidence for `head` alone.
+   */
+  dirty?: number;
 }
 
 export interface CheckEntry extends EntryBase {
@@ -297,11 +302,16 @@ function createRun(repo: string): RunInfo {
     startedAt: new Date().toISOString(),
     head: git ? headCommit(repo) : undefined,
     branch: git ? currentBranch(repo) : undefined,
-    dirtyFiles: git ? dirtyFiles(repo).filter((f) => !f.startsWith(".verify/")).length : 0,
+    dirtyFiles: git ? uncommittedFiles(repo) : 0,
   };
   writeFileSync(join(dir, "run.json"), JSON.stringify(info, null, 2) + "\n");
   writeFileAtomic(repo, join(base, "runs", "CURRENT"), runId + "\n");
   return info;
+}
+
+/** How many files have uncommitted changes, leaving out the evidence under .verify/. 0 outside git. */
+export function uncommittedFiles(repo: string): number {
+  return dirtyFiles(repo).filter((f) => !f.startsWith(".verify/")).length;
 }
 
 export function loadRun(repoInput: string, runId: string): RunInfo | undefined {
@@ -361,9 +371,15 @@ export function movedNote(startedIn: string | undefined, runId: string): string 
 }
 
 export function addEntry(run: RunInfo, entry: Entry): void {
-  if (entry.type !== "note" && entry.head === undefined) {
-    const head = headCommit(run.repo);
-    if (head) entry.head = head;
+  if (entry.type !== "note") {
+    if (entry.head === undefined) {
+      const head = headCommit(run.repo);
+      if (head) entry.head = head;
+    }
+    if (entry.dirty === undefined && entry.head !== undefined) {
+      const dirty = uncommittedFiles(run.repo);
+      if (dirty) entry.dirty = dirty;
+    }
   }
   // A sequence number keeps entries in the order they were recorded; timestamps alone tie within a millisecond.
   const dir = join(run.dir, "entries");
