@@ -115,7 +115,7 @@ Stop a process you started in the background by the PID you recorded, never by n
 
 ## Helpers
 
-All four live in `scripts/`, are executable, and print what to do when they fail.
+All five live in `scripts/`, are executable, and print what to do when they fail.
 
 | Script | What it does |
 | --- | --- |
@@ -123,3 +123,4 @@ All four live in `scripts/`, are executable, and print what to do when they fail
 | `fixture.mjs [--json]` | Makes a new root with `repo/`, `origin.git/`, and `home/`. Prints the root, or `{"root","repo","origin","home"}` with `--json`. |
 | `mcp-call.mjs list\|call <tool> '<json>' [--repo DIR] [--bin PATH]` | Starts the MCP server on stdio and sends one request. `--bin` drives another build, such as a packed install's `bin/va`. Exit 1 when the tool returns an error. |
 | `cleanup.mjs <root>` | Stops the run's tmux server and removes the root. |
+| `skill-links.mjs [dir ...]` | Checks the Markdown in `skill/verify-anything` and this skill: every relative link and `#anchor` resolves, and the bundled skill's Tools table names only MCP tools the server registers. Registered as the `skill-links` check. Run it after you edit either skill. |

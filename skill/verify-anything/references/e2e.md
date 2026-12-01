@@ -1,8 +1,84 @@
-# Build a verify skill that drives the real app
+# Drive the real app
 
-A verify skill is a project-local skill that any agent can follow to launch the app, check that it is worth driving, use a feature the way a user does, and keep evidence. It is the difference between "tests pass" and "here is the app doing it". The method follows Lauren Tan's pstack `/create-verification-skill` and TesterArmy's e2e generator of the same name.
+An end-to-end check starts the app the way a user does and uses it the way a user does. It catches what unit tests cannot: a server that no longer starts with its defaults, data lost on restart, a button a person cannot see. This reference has three parts: the first drive, which belongs in the gate within minutes; the run-time checks that come next; and the verify skill, which tells the next agent how to drive the app by hand. The method follows Lauren Tan's pstack `/create-verification-skill` and TesterArmy's e2e generator of the same name.
 
-## 1. Interview the repo, not the person
+## The first drive
+
+One script that starts the app, does the main thing a user does, checks the result, and stops the app. Keep it under a minute; it runs on every change, and a proof runs it six times.
+
+1. **Start it the way the README says.** Use the documented command (`npm start`, `python -m app`, the built binary) with the default settings: no `PORT`, no test flags, no env overrides the README does not tell users to set. If the default port can be taken on this machine, check it is free first and fail with a clear message, rather than moving to another port. A check that always overrides the port never notices that the default start is broken.
+2. **Wait until it is usable, not just running.** Poll the page, the health route, or the prompt until it answers with real content, with a deadline (30 seconds is plenty for most apps). Then fail with the last thing you saw.
+3. **Do the main action through the real interface.** Click the button in the browser, call the endpoint over HTTP, run the command in a terminal. Use what the README promises: add an item, check out, convert a file.
+4. **Check what the user sees and what was stored.** Assert the exact text, count, or total on screen or in the response. Then read the side effect back through a second path: reload the page, `GET` the record, read the file written.
+5. **Stop what you started**, by the PID you recorded, also when the check fails (`trap` in shell, `finally` in code).
+
+Starting points by surface:
+
+| Surface | First drive |
+| --- | --- |
+| Web app | Start the server, then Playwright (the repo's own copy if it has one, otherwise `@playwright/test` as a dev dependency) loads the page, does the action, and asserts the result and that the key control is on screen ([below](#key-controls-on-screen)). |
+| HTTP API | Start the server, then `fetch` or `curl` the main endpoints, including one bad request, and read the side effect back with a second call. |
+| CLI | Run the built binary on a real input file, check stdout, the exit code, and the file written. Then one bad input and its exit code. |
+| Library | A scratch consumer that imports the built package and calls the public API the way the README shows. |
+| Game or simulation | Run the documented replay or scenario command and compare its output against a recorded baseline. |
+
+Register it with `register_check --lane e2e`, add it to the gate, and prove it with `check_can_fail`, `times: 3`, and `expect` set to the assertion a user would see fail, using a break a user would notice: a handler that no longer saves, a renamed button.
+
+## Run-time behavior
+
+After the first drive, these find the regressions unit tests miss most often. Add each as its own check, or as steps in the drive script when the app is already running.
+
+### The real entry point
+
+- **Defaults.** At least one check starts the app with no overrides at all, as above.
+- **Restart.** Start the app, create data, stop it, and start it again on the same data. Check that everything is still there, then change an old item and add a new one, and check both.
+- **Fresh install.** From a copy with only the tracked files (`git worktree add --detach <tmp>` or `git clone . <tmp>`), run the documented install and start commands, and do the first action. This catches a missing dependency, a file that exists only on your machine, and a data directory that is never created.
+- **Empty state.** Start with no data directory, no config file, and an empty database, the way a new user starts.
+- **Exit codes and files.** For a CLI, check the exit code of a success, a user error, and a missing file, and that an interrupted write leaves no half-written file.
+
+### Key controls on screen
+
+A browser test can click a button that a person cannot see. Playwright scrolls any box, even one with `overflow: hidden`, to reach an element before it clicks, so `toBeVisible()`, `toBeInViewport()` after a scroll, and `click()` all pass on a Save button that the layout clips away. Check what a person can do instead:
+
+- List the controls a user must reach: the main call to action, the submit button, the navigation, the close button on a dialog.
+- Check each at a desktop and a phone viewport, for example 1280 × 800 and 390 × 844.
+- Fill the page the way real use does first: several items, long names, an error message showing.
+- For each control, scroll the page only, as a person does, then confirm the topmost element at the control's centre is the control:
+
+```ts
+import { expect, type Locator } from "@playwright/test";
+
+// A person can see and press it: after scrolling the page to it, nothing clips or covers its centre.
+const onScreen = (locator: Locator) =>
+  locator.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    window.scrollBy(0, r.top + r.height / 2 - innerHeight / 2);
+    const b = el.getBoundingClientRect();
+    const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+    return b.width > 0 && b.height > 0 && hit !== null && el.contains(hit);
+  });
+
+for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+  await page.setViewportSize(viewport);
+  const save = page.getByRole("button", { name: "Save" });
+  expect(await onScreen(save), `Save is clipped or covered at ${viewport.width}px`).toBe(true);
+}
+```
+
+Then press each control and check the result, as in the first drive.
+
+### Under load and over time
+
+- **Concurrent requests.** Send the same request several times at once (`Promise.all` of 10 `fetch` calls), and check the invariant the README promises: a count that never goes below zero, one side effect per idempotency key, no lost update.
+- **Retries and timeouts.** If the app retries, make the dependency fail once and check the retry happens once, with the same key.
+- **Time.** If behavior depends on time (expiry, leases, backoff), drive it with the app's own clock setting or a short configured interval, never a long sleep.
+- **Errors.** Send a bad input through the real interface and check the error the user sees and that the app keeps serving.
+
+## Write the verify skill
+
+A verify skill is a project-local skill that any agent can follow to launch the app, check that it is worth driving, use a feature the way a user does, and keep evidence. The gate catches regressions on its own; the skill lets the next agent prove a change by hand and add checks without starting over. Write it from what your drives already taught you.
+
+### 1. Interview the repo, not the person
 
 Answer these from the code. Ask the person only what you cannot observe.
 
@@ -17,7 +93,7 @@ Answer these from the code. Ask the person only what you cannot observe.
 
 If a `verify-<app>` skill already exists, read it before writing. Keep its files, add what the map lacks, and change a file only where the app contradicts it.
 
-## 2. Drive recipes by surface
+### 2. Drive recipes by surface
 
 | Surface | Drive with | Evidence |
 | --- | --- | --- |
@@ -34,7 +110,7 @@ If a `verify-<app>` skill already exists, read it before writing. Keep its files
 
 Prefer stable handles: ARIA roles and accessible names, labels, `data-testid`, route paths, prompt strings. Avoid coordinates and tab order unless the surface is a canvas, where the harness provides exact positions.
 
-## 3. Write the skill
+### 3. Write the skill
 
 Write `.agents/skills/verify-<app>/SKILL.md`. If the repo has `.claude/skills/`, add a relative symlink `.claude/skills/verify-<app>` pointing at `../../.agents/skills/verify-<app>` so Claude Code finds it too. Use [verify-skill-template.md](verify-skill-template.md) as the shape. Every section says what the interview found; no placeholders survive.
 
@@ -46,7 +122,9 @@ Write `.agents/skills/verify-<app>/SKILL.md`. If the repo has `.claude/skills/`,
 - **Cleanup.** Stop what this run started, never by process name. Remove scratch state. Never remove evidence, and name where it lives.
 - **Helpers.** Any script the skill ships is executable, and the skill body shows how to call it. When agents keep writing throwaway scripts to click through the app, build a small control CLI instead: a few composable commands, `--json` output, `--dry-run` on anything destructive, and errors that say what to do.
 
-## 4. Seed the feature map
+With little time left, write Launch, Drive, and Cleanup from the first drive's script, and say in the skill which sections are missing.
+
+### 4. Seed the feature map
 
 Create `features/README.md` and one file per user-facing feature, starting with the top three to five from routes, navigation, commands, or docs. Follow [feature-map-example/](feature-map-example/). Each feature file has exactly these H2 sections, written from the user's point of view:
 
@@ -57,23 +135,23 @@ Create `features/README.md` and one file per user-facing feature, starting with 
 
 If the seed data lacks a precondition a journey needs, the journey reports a failure and the reason goes in `Gotchas`. Never weaken a journey to make it pass. A proof that drives one convenient entry point is incomplete when the map lists others.
 
-## 5. Prove the skill once
+### 5. Prove the skill once
 
 Follow it end to end as the next agent would: Launch, Doctor, drive one mapped feature, capture evidence with `record_artifact`, Cleanup, then confirm the evidence still exists at its named location. A cleanup that eats the proof fails this step. Run Cleanup after every failed attempt too, so broken runs do not strand ports and processes. A skill that was never executed is a draft.
 
 If you proved it in a stand-in (a container instead of a fresh VM, a local stack instead of staging), list every setup step the stand-in did that the real target will not. Those stay unverified until a run on the real target.
 
-Register any scripted drive (a smoke spec, a replay, a harness script) with `register_check --lane e2e`, then `check_can_fail` it with a break a user would notice, such as a renamed button or a handler that no longer saves. Measure it for flakiness first (next section), then pass `times: 3` or more to `check_can_fail`. Every unbroken run must pass and every broken run must fail; a check that comes back `flaky` is not proven. Set `expect` to the failure a user would see (the assertion on the missing button or the unsaved row), so a break that crashes the app at startup comes back `wrong-reason` instead of passing as proof.
+Register any scripted drive (a smoke spec, a replay, a harness script) with `register_check --lane e2e`, add it to the gate, then `check_can_fail` it with a break a user would notice, `times: 3`, and `expect` set to the failure a user would see.
 
 ## Flaky checks
 
 A flaky check passes and fails on the same code. Its result is not evidence either way: a pass can be luck, and a failure can be noise. At Google, about 84% of the pass-to-fail transitions in CI involved a flaky test, so people learn to ignore red, and real bugs go with it.
 
 - **A pass that needed a retry is not a pass.** Collect evidence with retries off (`--retries 0` in Playwright and TesterArmy e2e). Where CI retries, add `--fail-on-flaky-tests` (Playwright 1.52 and later) so a pass on retry fails the run, or report every test the runner marks flaky.
-- **Measure before you register.** In Luo et al.'s study of flaky tests, 78% were flaky from the day they were written. Run a new check ten times before `register_check`: `npx playwright test tests/checkout.spec.ts --repeat-each 10 --retries 0`, or `npx e2e run <file> --repeat-each 10 --retries 0`. Ten passes out of ten is the bar. Nine is a flaky check.
+- **Measure before you register.** In Luo et al.'s study of flaky tests, 78% were flaky from the day they were written. A proof with `times: 3` runs the check six times. For a check you suspect, run it ten times first: `npx playwright test tests/checkout.spec.ts --repeat-each 10 --retries 0`, or `npx e2e run <file> --repeat-each 10 --retries 0`. Ten passes out of ten is the bar. Nine is a flaky check.
 - **Find the cause; do not add a sleep.** The most common causes are a fixed delay where the test should wait for a condition, concurrency, and dependence on test order. Wait for the element or value you are about to use (`await expect(locator).toBeVisible()`, `await expect.poll(() => read()).toBe(want)`), give each test its own data, and make each test pass when run alone.
 - **An agent judgment is not a check.** A step that asks a model whether the screen looks right can answer differently next run. Pair it with an exact assertion, and register only runs that call no model, or that replay recorded steps with e2e's `--strict-cache`.
-- **Never quarantine, skip, or retry a check into green.** Google warns that quarantining "could easily mask a real race condition or some other bug in the code." Report a flaky check as a finding with its pass rate (`record_note`), and do not count it as evidence.
+- **Never quarantine, skip, or retry a check into green.** Google warns that quarantining "could easily mask a real race condition or some other bug in the code." Take a flaky check out of the gate, report it as a finding with its pass rate (`record_note`), and do not count it as evidence.
 - **Re-prove a test a healer agent changed.** Playwright's healer replays a failing test, patches locators, waits, or data, and "Re-runs the test until it passes or until guardrails stop the loop." A healed test can pass for the wrong reason, so run `check_can_fail` on it again with the break it is meant to catch. The healer can also mark a test skipped "if the healer believes that functionality is broken." A skipped test is a claim that the app is broken: reproduce it and report it, and do not count it as passing.
 
 ## Converting video to a GIF for a PR

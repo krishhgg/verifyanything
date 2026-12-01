@@ -4,16 +4,21 @@ A feature map rots the moment the app changes, and a formal model can keep passi
 
 ## Edit scope
 
-Edit only verification: verify skills and their feature maps, models, harnesses, property files, and `.verify/checks.json`. Never edit product code during a maintenance pass unless the person asks. A behavior the map describes that the app no longer does is either drift (fix the map) or a regression (report it, do not paper over it in docs).
+Edit only verification: the gate script (`verify.sh`), verify skills and their feature maps, models, harnesses, property files, and `.verify/checks.json`. Never edit product code during a maintenance pass unless the person asks. A behavior the map describes that the app no longer does is either drift (fix the map) or a regression (report it, do not paper over it in docs).
 
 ## Pass
 
 1. **Find what is stale.** Run `verification_drift` (`va drift`). For each check it reports one of:
    - `in-sync`: no covered file changed since the sync commit.
-   - `needs-review`: covered files changed. It lists the files and commits.
-   - `unknown`: no sync commit or no covers. Read the check and set them once you have confirmed it.
-     A sync commit missing from HEAD's history or from the clone is `unknown` too. A squash merge or rebase of the branch it was synced on causes this. Rerun the check, and once it describes the code, `sync_check` it at the current commit.
-   It also lists checks never seen failing and structural problems in verify skills (missing sections, feature files not in the index, links to missing files).
+   - `needs-review`: covered files changed in commits since the sync commit. It lists the files and commits.
+   - `uncommitted`: covered files changed, but only in the working tree, so there are no commits to read yet. Review the diff instead (`git diff -- <files>`). Once the change is committed, rerun the check and `sync_check` it.
+   - `unknown`: no sync commit, no covers, or no cover that matches a file. Read the check, fix its covers if the code moved, and set a sync commit once you have confirmed it describes the code.
+
+   A squash merge or rebase leaves the sync commit out of HEAD's history. Drift then compares the covered files with their content at the sync: the same content reads `in-sync`, changed content `needs-review`, and a check synced before drift kept that content reads `unknown`. Rerun such a check, and once it describes the code, `sync_check` it at the current commit.
+
+   A check registered with a sync commit before its own files were committed reads `needs-review` once they are, and lists its own files. Confirm the commit only adds the check, rerun it, and sync it.
+
+   Drift also names covers that match no file, checks never seen failing, and structural problems in verify skills (missing sections, feature files not in the index, links to missing files).
 2. **Run each check as it is,** before changing anything, and record the result. A pass here does not mean the code is correct; it means the old description still holds. A failure can be drift or a bug. Do not decide which yet.
 3. **Read every change to covered code** since the sync commit, including commit messages. Look for moved code too: a covered function renamed, split, or moved is still covered. Look for new code that touches the guarded state. Classify each change:
    - **No effect** on what the verification describes. Check this against the model or harness, not the commit message.
