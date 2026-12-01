@@ -90,6 +90,15 @@ function listOf(items: string[]): string {
 }
 
 /**
+ * What makes two check results the same check: its registered id, or else its label and its command
+ * together. Two commands can share a label, and one command can run under two labels; grouping by either
+ * alone would hide one result behind another.
+ */
+function checkKey(c: { checkId?: string; name: string; command: string }): string {
+  return c.checkId !== undefined ? `id ${c.checkId}` : `run ${JSON.stringify([c.name, c.command])}`;
+}
+
+/**
  * The header line that names results recorded on a commit other than the one the run started on,
  * grouped by commit. A check counts by its latest result, as in the table. Undefined when there are none.
  */
@@ -97,7 +106,7 @@ function otherCommits(run: RunInfo, entries: Entry[]): string | undefined {
   const latestCheck = new Map<string, { head?: string; name: string }>();
   const rest: { head?: string; name: string }[][] = [[], [], []];
   for (const e of entries) {
-    if (e.type === "check") latestCheck.set(e.name, { head: e.head, name: mdCode(e.checkId ?? e.name) });
+    if (e.type === "check") latestCheck.set(checkKey(e), { head: e.head, name: mdCode(e.checkId ?? e.name) });
     else if (e.type === "can-fail") rest[0]!.push({ head: e.head, name: `${mdCode(e.checkId ?? e.name)} fail-first` });
     else if (e.type === "determinism") rest[1]!.push({ head: e.head, name: `${mdCode(e.name)} repeat runs` });
     else if (e.type === "artifact") rest[2]!.push({ head: e.head, name: mdLabel(e.label) || "(no label)" });
@@ -132,12 +141,12 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
   const notes = entries.filter((e): e is Extract<Entry, { type: "note" }> => e.type === "note");
 
   if (checks.length) {
-    // Latest result per check name wins; earlier attempts are listed as reruns.
+    // Latest result per check wins; earlier attempts are listed as reruns.
     const latest = new Map<string, (typeof checks)[number]>();
     const attempts = new Map<string, number>();
     for (const c of checks) {
-      latest.set(c.name, c);
-      attempts.set(c.name, (attempts.get(c.name) ?? 0) + 1);
+      latest.set(checkKey(c), c);
+      attempts.set(checkKey(c), (attempts.get(checkKey(c)) ?? 0) + 1);
     }
     out.push("| Check | Result | Time |", "| --- | --- | --- |");
     for (const [n, c] of latest) {
