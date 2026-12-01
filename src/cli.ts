@@ -98,7 +98,7 @@ Proof
       --keep: files --against leaves as they are now (default: test files).
   va same [--times 3] [--match regex] -- <command>   [--also "<other command>"]
       [--ignore regex]...  drop matching lines (timings, PIDs) before comparing
-      [--file path]...     also compare these files after each run
+      [--file path]...     also compare these files, which the command writes, after each run
       [--stderr]           compare stderr too
       [--expect-exit code]  the exit code every run must end with (default 0), for a command that fails on purpose
       [--name text] [--timeout seconds]

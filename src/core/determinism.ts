@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { addEntry, currentRun, newEntryId, saveOutputs, type DeterminismEntry } from "./evidence.js";
-import { runCommand } from "./exec.js";
+import { OUTPUT_LIMIT, runCommand } from "./exec.js";
 
 export interface DeterminismInput {
   commands: string[];
@@ -30,6 +30,14 @@ export interface ComparedRun {
   lines: string[];
   /** The exit code, or why there is none: "timed out", "was killed by SIGKILL", "could not start". */
   exit: number | string;
+  /** The compared stream that passed the output limit and was cut: "stdout", "stderr", or both. */
+  cut?: string;
+}
+
+/** A listed file the runs did not let the comparison read: missing after every run, or never written by one. */
+export interface FileProblem {
+  path: string;
+  problem: "missing" | "unchanged";
 }
 
 /** The lines a run is compared on: trailing whitespace and ignored lines dropped, then `match` captures or non-blank lines. */
@@ -64,32 +72,68 @@ export function firstDivergence(runs: { label: string; lines: string[] }[]): Div
   return undefined;
 }
 
+/** "a", "a and b", or "a, b, and c". */
+function listOf(items: string[]): string {
+  return items.length < 3 ? items.join(" and ") : `${items.slice(0, -1).join(", ")}, and ${items.at(-1)}`;
+}
+
+/** Why listed files were not compared, or undefined when every one was. */
+function filesReason(files: FileProblem[]): string | undefined {
+  const missing = files.filter((f) => f.problem === "missing").map((f) => f.path);
+  if (missing.length) {
+    return `${listOf(missing)} did not exist after any run, so ${missing.length === 1 ? "it was" : "they were"} not compared. Check the ${missing.length === 1 ? "path" : "paths"}.`;
+  }
+  const unchanged = files.filter((f) => f.problem === "unchanged").map((f) => f.path);
+  if (unchanged.length) {
+    const one = unchanged.length === 1;
+    return `${listOf(unchanged)} did not change during any run, so ${one ? "it was" : "they were"} not compared. The command may not write ${one ? "it" : "them"}. Check the ${one ? "path" : "paths"}.`;
+  }
+  return undefined;
+}
+
 /**
  * The verdict for a set of runs. Different output is nondeterministic. Matching output counts as
- * deterministic only when every run ended with the expected exit code: a run that fails, times out, or
- * is killed may stop before the part being compared, so matching output then proves nothing.
+ * deterministic only when the comparison saw all of it and every run ended with the expected exit code.
+ * A run that fails, times out, or is killed may stop before the part being compared; output cut at the
+ * size limit, or a listed file no run wrote, was never compared. Matching output then proves nothing.
  */
 export function judgeRuns(
   runs: ComparedRun[],
-  opts: { match?: boolean; expectExit?: number } = {},
+  opts: { match?: boolean; expectExit?: number; files?: FileProblem[] } = {},
 ): Pick<DeterminismEntry, "verdict" | "reason" | "divergence" | "unexpectedExit"> {
   const divergence = firstDivergence(runs);
   const compared = runs[0]?.lines.length ?? 0;
   // Runs that differ are nondeterministic, even when one of them printed nothing.
   if (divergence) return { verdict: "nondeterministic", reason: `${divergence.a} and ${divergence.b} differ at compared line ${divergence.line}.`, divergence };
+  const stopped = runs.find((r) => typeof r.exit === "string");
+  if (stopped) {
+    return {
+      verdict: "inconclusive",
+      reason: compared === 0 ? `${stopped.label} ${stopped.exit} before printing anything to compare.` : `The outputs match, but ${stopped.label} ${stopped.exit}, so its output may be cut short.`,
+    };
+  }
+  const first = runs[0];
+  const other = runs.find((r) => r.exit !== first?.exit);
+  if (first && other) return { verdict: "inconclusive", reason: `The outputs match, but ${first.label} exited with code ${first.exit} and ${other.label} exited with code ${other.exit}.` };
+  const files = filesReason(opts.files ?? []);
+  if (files) return { verdict: "inconclusive", reason: files };
+  const expectExit = opts.expectExit ?? 0;
   if (compared === 0) {
+    // A command that failed before printing needs fixing, not a different expected exit code.
+    if (first && first.exit !== expectExit) return { verdict: "inconclusive", reason: `Every run exited with code ${first.exit} before printing anything to compare. Read its saved stderr to see why.` };
     const reason = opts.match
       ? "The match pattern found no lines in any run, so nothing was compared."
       : "The command printed nothing to compare. Print a state hash per step, or pass files to hash.";
     return { verdict: "inconclusive", reason };
   }
-  const stopped = runs.find((r) => typeof r.exit === "string");
-  if (stopped) return { verdict: "inconclusive", reason: `The outputs match, but ${stopped.label} ${stopped.exit}, so its output may be cut short.` };
-  const first = runs[0]!;
-  const other = runs.find((r) => r.exit !== first.exit);
-  if (other) return { verdict: "inconclusive", reason: `The outputs match, but ${first.label} exited with code ${first.exit} and ${other.label} exited with code ${other.exit}.` };
-  const code = first.exit as number;
-  const expectExit = opts.expectExit ?? 0;
+  const cut = runs.find((r) => r.cut);
+  if (cut) {
+    return {
+      verdict: "inconclusive",
+      reason: `The outputs match, but ${cut.label}'s ${cut.cut} passed the ${OUTPUT_LIMIT / (1024 * 1024)} MB limit and was cut, so the rest was not compared. The output is cut before a match pattern applies, so have the command print less, such as one state hash per step, or write its output to a file and hash that file.`,
+    };
+  }
+  const code = first!.exit as number;
   if (code !== expectExit) {
     return {
       verdict: "inconclusive",
@@ -98,7 +142,7 @@ export function judgeRuns(
     };
   }
   const exited = code === 0 ? "" : ` and each exited with code ${code}, as expected`;
-  return { verdict: "deterministic", reason: `${runs.length} runs produced identical output${exited} (${compared} compared lines, digest ${digest(first.lines)}).` };
+  return { verdict: "deterministic", reason: `${runs.length} runs produced identical output${exited} (${compared} compared lines, digest ${digest(first!.lines)}).` };
 }
 
 /** How a run ended, as judgeRuns reads it. */
@@ -113,6 +157,22 @@ function digest(lines: string[]): string {
   return createHash("sha256").update(lines.join("\n")).digest("hex").slice(0, 16);
 }
 
+/**
+ * A listed file's identity and timestamps, or undefined when it does not exist. Any write changes the
+ * change time, so a file whose state never moves was not written by the command.
+ */
+function fileState(repo: string, path: string): string | undefined {
+  let s;
+  try {
+    s = statSync(join(repo, path));
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT" || (e as NodeJS.ErrnoException).code === "ENOTDIR") return undefined;
+    throw e;
+  }
+  if (s.isDirectory()) throw new Error(`${path} is a folder, not a file. List the files inside it instead.`);
+  return `${s.ino}:${s.size}:${s.mtimeMs}:${s.ctimeMs}`;
+}
+
 export async function checkDeterminism(repoInput: string, input: DeterminismInput): Promise<DeterminismEntry> {
   const repo = resolve(repoInput);
   if (!input.commands.length) throw new Error("Pass at least one command.");
@@ -123,6 +183,11 @@ export async function checkDeterminism(repoInput: string, input: DeterminismInpu
   const ignore = (input.ignore ?? []).map((r) => new RegExp(r));
   const run = currentRun(repo);
   const name = input.name ?? input.commands.join(" vs ");
+  const files = input.files ?? [];
+  // Each listed file's state before the first run, then after the latest one.
+  const last = new Map(files.map((f) => [f, fileState(repo, f)]));
+  const seen = new Set<string>();
+  const written = new Set<string>();
 
   const runs: DeterminismEntry["runs"] = [];
   const compared: ComparedRun[] = [];
@@ -131,17 +196,24 @@ export async function checkDeterminism(repoInput: string, input: DeterminismInpu
       const label = input.commands.length > 1 ? `command ${ci + 1} run ${i + 1}` : `run ${i + 1}`;
       const result = await runCommand(command, { cwd: repo, timeoutMs: (input.timeoutSeconds ?? 600) * 1000 });
       const lines = normalizeOutput(result.stdout + (input.includeStderr ? `\n${result.stderr}` : ""), match, ignore);
-      for (const f of input.files ?? []) {
-        const abs = join(repo, f);
-        lines.push(existsSync(abs) ? `file ${f} sha256 ${createHash("sha256").update(readFileSync(abs)).digest("hex")}` : `file ${f} missing`);
+      for (const f of files) {
+        const state = fileState(repo, f);
+        if (state !== undefined) seen.add(f);
+        if (state !== last.get(f)) written.add(f);
+        last.set(f, state);
+        lines.push(state === undefined ? `file ${f} missing` : `file ${f} sha256 ${createHash("sha256").update(readFileSync(join(repo, f))).digest("hex")}`);
       }
       const saved = saveOutputs(run, `${name} ${label}`, result);
       runs.push({ label, command, digest: digest(lines), lines: lines.length, result: saved });
-      compared.push({ label, lines, exit: exitOf(saved) });
+      const cut = [result.stdoutTruncated ? "stdout" : "", input.includeStderr && result.stderrTruncated ? "stderr" : ""].filter(Boolean).join(" and ");
+      compared.push({ label, lines, exit: exitOf(saved), ...(cut ? { cut } : {}) });
     }
   }
 
-  const { verdict, reason, divergence, unexpectedExit } = judgeRuns(compared, { match: Boolean(match), expectExit: input.expectExit });
+  const fileProblems: FileProblem[] = files.flatMap((path): FileProblem[] =>
+    !seen.has(path) ? [{ path, problem: "missing" }] : !written.has(path) ? [{ path, problem: "unchanged" }] : [],
+  );
+  const { verdict, reason, divergence, unexpectedExit } = judgeRuns(compared, { match: Boolean(match), expectExit: input.expectExit, files: fileProblems });
 
   const entry: DeterminismEntry = {
     type: "determinism",

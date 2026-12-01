@@ -1173,6 +1173,23 @@
         "break": "setup is main's, which deletes the skill folder it replaces with no copy",
         "expect": "ENOENT.*team-notes\\.md"
       }
+    },
+    {
+      "id": "same-unread",
+      "lane": "property",
+      "command": "npx vitest run test/properties/determinism.test.ts -t 'only calls compared'",
+      "covers": [
+        "src/core/determinism.ts",
+        "src/core/exec.ts",
+        "test/properties/determinism.test.ts"
+      ],
+      "proves": "va same calls matching output deterministic only when it compared all of it. A listed file missing after every run or never written, or output cut at the 16 MB limit, makes it inconclusive, and a run that stopped before printing is named as the cause.",
+      "failFirst": {
+        "commit": "248375f0f735c6a8021ddfea7e811dd80e5c8699",
+        "at": "2026-12-01T21:13:46.033Z",
+        "break": "a command that crashed before printing is blamed for printing nothing",
+        "expect": "Every run exited with code 1 before printing anything"
+      }
     }
   ]
 }
