@@ -2,7 +2,7 @@ import type { Survey } from "./core/types.js";
 import type { VerificationPlan } from "./core/plan.js";
 import type { DriftReport, Registry, AffectedResult } from "./core/checks.js";
 import type { DoctorReport } from "./core/doctor.js";
-import type { CheckEntry, DeterminismEntry } from "./core/evidence.js";
+import type { CheckEntry, DeterminismEntry, OutputSummary } from "./core/evidence.js";
 import type { CanFailResult } from "./core/canFail.js";
 import type { ActionResult, SetupAction } from "./setup/clients.js";
 import { clientLabel } from "./setup/clients.js";
@@ -126,10 +126,22 @@ export function formatCanFail(r: CanFailResult): string {
   return out.join("\n");
 }
 
+/** How one `va same` run ended, for its row. Empty for the usual case: exit 0 when 0 was expected. */
+function runEnd(r: OutputSummary, expectExit: number): string {
+  if (r.spawnError) return "could not start";
+  if (r.timedOut) return "timed out";
+  if (r.exitCode === null) return r.signal ? `killed by ${r.signal}` : "ended without an exit code";
+  if (r.exitCode !== expectExit) return `exit ${r.exitCode}, expected ${expectExit}`;
+  return r.exitCode === 0 ? "" : `exit ${r.exitCode}, as expected`;
+}
+
 export function formatDeterminism(e: DeterminismEntry): string {
   const head = e.verdict === "deterministic" ? green("deterministic") : e.verdict === "nondeterministic" ? red("not deterministic") : yellow("inconclusive");
   const out = [`${head} ${e.reason}`];
-  for (const r of e.runs) out.push(dim(`  ${r.label.padEnd(20)} ${r.digest} ${r.lines} lines ${r.result.passed ? "" : "(failed)"}`));
+  for (const r of e.runs) {
+    const end = runEnd(r.result, e.expectExit ?? 0);
+    out.push(dim(`  ${r.label.padEnd(20)} ${r.digest} ${r.lines} lines${end ? ` ${end}` : ""}`));
+  }
   if (e.divergence) {
     out.push(`  ${e.divergence.a}: ${e.divergence.aText}`);
     out.push(`  ${e.divergence.b}: ${e.divergence.bText}`);
