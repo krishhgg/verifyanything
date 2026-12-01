@@ -1011,6 +1011,24 @@
         "break": "a temp repo with no remote counts as real",
         "expect": "AssertionError|expected"
       }
+    },
+    {
+      "id": "can-fail-signal",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-signal.test.ts",
+      "covers": [
+        "src/core/canFail.ts",
+        "src/core/exec.ts",
+        "test/canfail-signal.test.ts"
+      ],
+      "proves": "SIGINT or SIGTERM during the broken pass stops the check and waits for it before the restore, so a check that keeps rewriting a covered file cannot undo the restore",
+      "expect": "AssertionError|expected",
+      "failFirst": {
+        "commit": "ccaafbdcd6021084f376001ede567244dd426b7c",
+        "at": "2026-12-01T15:28:48.827Z",
+        "break": "canFail.ts is put back to the handler that restores first and exits, before the check is stopped",
+        "expect": "AssertionError|expected"
+      }
     }
   ]
 }

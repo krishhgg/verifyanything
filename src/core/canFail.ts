@@ -4,7 +4,7 @@ import { hostname, tmpdir } from "node:os";
 import { basename, dirname, join, resolve, relative, isAbsolute } from "node:path";
 import { execFileSync } from "node:child_process";
 import { addEntryToCurrentRun, currentRun, currentRunId, ensureVerifyDir, movedNote, newEntryId, saveOutputs, VERIFY_DIR, type CanFailEntry, type CanFailVerdict } from "./evidence.js";
-import { passed, runCommand, type CommandResult } from "./exec.js";
+import { killRunningCommands, passed, runCommand, type CommandResult } from "./exec.js";
 import { fileAtRef, headCommit, isGitRepo, resolveRef, trackedFilesDifferentFromRef, untrackedFiles } from "./git.js";
 import { matchesAny } from "./glob.js";
 import { checkRegExp, getCheck, recordFailFirst, scratchCopyWarning } from "./checks.js";
@@ -827,18 +827,31 @@ async function breakAndRun(
   step("journal", trace);
   let restored = false;
   let restoreProblems: string[] = [];
+  // On SIGINT or SIGTERM during the broken pass, stop the check and wait for it to exit before restoring.
+  // A check still running could write over the bytes the restore puts back.
+  let interrupted = false;
+  let running: Promise<Pass> | undefined;
   const onSignal = (signal: NodeJS.Signals): void => {
+    if (interrupted) return; // a second signal while stopping changes nothing
+    interrupted = true;
     step("interrupted", trace);
-    const res = restoreSnapshots(repo, id, snapshots, "signal", trace);
-    try {
-      releaseLock(lock, res.errors.length ? "failed" : "done");
-    } catch {
-      // The next run recovers from the lock as it is.
-    }
-    process.exit(signal === "SIGINT" ? 130 : 143);
+    killRunningCommands();
+    const stopped = running ? running.then(() => undefined, () => undefined) : Promise.resolve();
+    // A descendant that left the process group can hold the pipes open; do not wait on it forever.
+    void Promise.race([stopped, new Promise((r) => setTimeout(r, 10_000))]).then(() => {
+      const res = restoreSnapshots(repo, id, snapshots, "signal", trace);
+      try {
+        releaseLock(lock, res.errors.length ? "failed" : "done");
+      } catch {
+        // The next run recovers from the lock as it is.
+      }
+      process.exit(signal === "SIGINT" ? 130 : 143);
+    });
   };
-  process.once("SIGINT", onSignal);
-  process.once("SIGTERM", onSignal);
+  // process.on, not once: while the handler waits, it must stay registered, so exec.ts sees another
+  // listener and does not re-raise the signal and kill this process before the restore.
+  process.on("SIGINT", onSignal);
+  process.on("SIGTERM", onSignal);
   const brokenRuns: Pass[] = [];
   let changedFirst: string | undefined;
   try {
@@ -855,7 +868,12 @@ async function breakAndRun(
       step("break-file", trace, { file: w.path });
     }
     if (!changedFirst) {
-      for (let i = 0; i < times; i++) brokenRuns.push(await pass("broken", i));
+      for (let i = 0; i < times; i++) {
+        running = pass("broken", i);
+        brokenRuns.push(await running);
+        // The signal handler restores and exits. Stop here, so nothing else runs or restores twice.
+        if (interrupted) await new Promise(() => {});
+      }
       step("broken-pass", trace);
     }
   } finally {
