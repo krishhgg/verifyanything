@@ -978,6 +978,7 @@
       "covers": [
         "src/core/canFail.ts",
         "src/core/checks.ts",
+        "src/core/report.ts",
         "src/cli.ts",
         "src/format.ts",
         "test/canfail-repro.test.ts"
@@ -985,9 +986,9 @@
       "proves": "a repro check is proven by failing on the current code and passing with a candidate fix, and va run and va affected --run show its failure as the bug reproducing",
       "expect": "AssertionError|expected",
       "failFirst": {
-        "commit": "98173f513adaa7da757301fb754b115d43a29107",
-        "at": "2026-12-01T13:18:27.163Z",
-        "break": "can-fail ignores reproduces and judges a repro check like a regular one",
+        "commit": "3f7730572d4aaf710d0a49cb56e0edd0f339681a",
+        "at": "2026-12-01T13:20:38.296Z",
+        "break": "the report shows a failing repro check as FAIL",
         "expect": "AssertionError|expected"
       }
     }

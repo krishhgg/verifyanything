@@ -129,7 +129,7 @@ Then drop the break and confirm the check passes again. When the check is regist
 
 ## Findings stay findings
 
-When the current code breaks the property, report it with the counterexample in the code's terms. Do not weaken the property or the model to make it pass, and do not change product code unless the person asks. Before reporting, replay the trace against the real code step by step. If a step cannot happen in the code, the model is wrong: fix the model and say what was wrong.
+When the current code breaks the property, report it with the counterexample in the code's terms. Do not weaken the property or the model to make it pass, and do not change product code unless the person asks. Before reporting, replay the trace against the real code step by step. If a step cannot happen in the code, the model is wrong: fix the model and say what was wrong. Once the replay is a test that fails on the real code, register it with `reproduces` and prove it with a candidate fix (see "Prove a finding" in SKILL.md), so the finding stays proven until someone fixes it.
 
 ## Check the model against the code
 

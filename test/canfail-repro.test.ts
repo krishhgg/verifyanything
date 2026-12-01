@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { checkCanFail } from "../src/core/canFail.js";
 import { loadRegistry, runAndRecord, upsertCheck } from "../src/core/checks.js";
+import { buildReport } from "../src/core/report.js";
 import { cleanupTemp, git, makeRepo } from "./helpers.js";
 
 afterAll(cleanupTemp);
@@ -89,5 +90,46 @@ describe("repro checks", () => {
     const check = loadRegistry(repo).checks[0]!;
     expect(check.reproduces).toBeUndefined();
     expect(check.failFirst).toBeUndefined();
+  });
+});
+
+describe("repro checks in the report", () => {
+  it("lists reproduced bugs in their own section and not as failures", async () => {
+    const repo = makeRepo(BUGGY);
+    upsertCheck(repo, { id: "half-rounding", lane: "unit", command: "node t.js", reproduces: FINDING });
+    await checkCanFail(repo, { checkId: "half-rounding", edits: FIX, description: "half rounds up" });
+    await runAndRecord(repo, { checkId: "half-rounding" });
+    const md = buildReport(repo).markdown;
+    expect(md).toMatch(/\| half-rounding: `node t\.js` \| reproduces the bug \|/);
+    expect(md).not.toMatch(/FAIL/);
+    expect(md).toContain("### Reproduced bugs\n\n- `half-rounding`: half(5) returns 2, not 3. Fails on this code and passes when half rounds up.\n");
+    expect(md).not.toMatch(/### Seen failing first/);
+  });
+
+  it("flags a repro check that now passes", async () => {
+    const repo = makeRepo({ ...BUGGY, "f.js": "exports.half = (x) => Math.ceil(x / 2);\n" });
+    upsertCheck(repo, { id: "half-rounding", lane: "unit", command: "node t.js", reproduces: FINDING });
+    await runAndRecord(repo, { checkId: "half-rounding" });
+    const md = buildReport(repo).markdown;
+    expect(md).toMatch(/\| half-rounding: `node t\.js` \| pass, \*\*the bug looks fixed\*\*: clear `reproduces` and re-prove it \|/);
+    expect(md).not.toMatch(/### Reproduced bugs/);
+  });
+
+  it("keeps a finding's text as text: it cannot add a section or a link", async () => {
+    const repo = makeRepo(BUGGY);
+    upsertCheck(repo, { id: "half-rounding", lane: "unit", command: "node t.js", reproduces: "half rounds down\n### Injected\n[click](https://evil.example)" });
+    await runAndRecord(repo, { checkId: "half-rounding" });
+    const md = buildReport(repo).markdown;
+    expect(md).not.toMatch(/^### Injected/m);
+    expect(md).not.toMatch(/\]\(https/);
+    expect(md).toContain("### Reproduced bugs");
+  });
+
+  it("shows a repro proof that failed in the fail-first section", async () => {
+    const repo = makeRepo(BUGGY);
+    upsertCheck(repo, { id: "half-rounding", lane: "unit", command: "node t.js", reproduces: FINDING });
+    await checkCanFail(repo, { checkId: "half-rounding", edits: [{ file: "f.js", find: "Math.floor", replace: "Math.trunc" }], description: "half truncates" });
+    const md = buildReport(repo).markdown;
+    expect(md).toMatch(/\*\*`half-rounding` still fails with the fix\*\* \(half truncates\)\./);
   });
 });

@@ -25,6 +25,7 @@ The `verifyanything` MCP server and the `va` CLI do the same things. Use the MCP
 | Prove runs repeat exactly | `check_determinism` | `va same` |
 | Keep a screenshot, video, or transcript | `record_artifact` | `va attach` |
 | Record a gap or a finding | `record_note` | `va note` |
+| Keep a check that shows a bug until it is fixed | `register_check` with `reproduces` | `va checks add <id> --reproduces "<finding>" ...` |
 | PR-ready Markdown of everything above | `evidence_report` | `va report` |
 | Make images render in a PR (pushes a branch; ask first) | `publish_evidence` | `va publish` |
 | Checks whose code changed since they were confirmed | `verification_drift` | `va drift` |
@@ -75,6 +76,7 @@ Checks rot when code changes under them. A stale formal check keeps passing whil
 - Exercise the real user path. Internal setters, test-only endpoints, and mocks of things the product does not isolate do not count. When the safe path is a dry run or test mode, observe what it actually skips instead of trusting its name.
 - Check against something the agent did not write: a spec, test vectors, a standard library oracle, a recorded baseline, a reference doc with source links.
 - Findings stay findings. When the current code breaks a property, report it with the counterexample in the code's own words. Do not weaken the check, the model, or the journey until it passes.
+- Prove a finding the way you prove a check. A test you wrote that fails on the current code because of the bug is a repro check: `register_check` it with `reproduces` set to the finding in one sentence, then `check_can_fail` with a candidate fix as the break (edits or a patch that fixes the bug, restored afterwards). The verdict must be `reproduces`: it fails now and passes with the fix. `does-not-reproduce` means it passes now; `fix-fails` means the fix, or the check, is wrong. Until the bug is fixed, `run_check` and `run_affected_checks` report it as reproducing, not failing, and the report lists it under "Reproduced bugs". Once it passes, clear `reproduces` (an empty string) and prove it again as a regular check.
 - Say what is verified, under which bounds and assumptions, and what is not. A pass covers the examples, bound, or model it ran, never the whole system.
 - Coverage percentage is a hint, never a gate. It counts lines that ran, not behavior that something checked.
 - Evidence survives cleanup. Kill only processes you started, never by name.
