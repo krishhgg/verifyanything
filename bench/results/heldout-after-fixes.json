@@ -1,0 +1,718 @@
+{
+  "corpus": 1,
+  "summary": {
+    "repos": 12,
+    "surfaceStrict": 11,
+    "surfaceLenient": 11,
+    "lanes": {
+      "tp": 35,
+      "fp": 1,
+      "fn": 8,
+      "precision": 0.9722222222222222,
+      "recall": 0.813953488372093,
+      "softNoise": 4
+    },
+    "perLane": {
+      "e2e": {
+        "tp": 9,
+        "fp": 0,
+        "fn": 0
+      },
+      "determinism": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 2
+      },
+      "property": {
+        "tp": 9,
+        "fp": 0,
+        "fn": 1
+      },
+      "reference": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 2
+      },
+      "formal": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      "scenario": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2
+      },
+      "release": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 1
+      }
+    },
+    "hotspots": {
+      "reported": 29,
+      "hits": 13,
+      "precision": 0.4482758620689655,
+      "expectedGlobs": 46,
+      "globsFound": 12,
+      "recall": 0.2608695652173913,
+      "reposWithNoneExpectedButReported": 0
+    }
+  },
+  "results": [
+    {
+      "repo": "Hextris/hextris",
+      "category": "game",
+      "surface": {
+        "expected": "game",
+        "alsoOk": [],
+        "got": "web-ui",
+        "strict": false,
+        "lenient": false
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "recommended",
+        "unit": "recommended",
+        "determinism": "optional",
+        "property": "skip",
+        "reference": "optional",
+        "formal": "skip",
+        "scenario": "optional",
+        "release": "skip"
+      },
+      "lanes": {
+        "tp": [
+          "e2e"
+        ],
+        "fp": [],
+        "fn": [
+          "determinism",
+          "property",
+          "scenario"
+        ],
+        "softNoise": [
+          "reference"
+        ]
+      },
+      "hotspots": {
+        "expected": [],
+        "reported": [],
+        "hits": [],
+        "falsePositives": [],
+        "globsFound": []
+      },
+      "ms": 65
+    },
+    {
+      "repo": "linkwarden/linkwarden",
+      "category": "web",
+      "surface": {
+        "expected": "web-ui",
+        "alsoOk": [
+          "mobile"
+        ],
+        "got": "web-ui",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "present",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "present",
+        "property": "recommended",
+        "reference": "recommended",
+        "formal": "recommended",
+        "scenario": "optional",
+        "release": "recommended"
+      },
+      "lanes": {
+        "tp": [
+          "e2e",
+          "property",
+          "formal",
+          "release"
+        ],
+        "fp": [],
+        "fn": [],
+        "softNoise": []
+      },
+      "hotspots": {
+        "expected": [
+          "apps/web/lib/api/billing/syncStoreSubscription.ts",
+          "apps/web/lib/api/billing/handleStripeSubscription.ts",
+          "apps/web/pages/api/v1/webhooks/*.ts",
+          "apps/worker/lib/getLinkBatchFairly.ts",
+          "apps/worker/workers/linkProcessing.ts"
+        ],
+        "reported": [
+          "apps/mobile/lib/cache.ts",
+          "apps/mobile/lib/offlineSync.ts",
+          "packages/prisma/seed.js"
+        ],
+        "hits": [],
+        "falsePositives": [
+          "apps/mobile/lib/cache.ts",
+          "apps/mobile/lib/offlineSync.ts",
+          "packages/prisma/seed.js"
+        ],
+        "globsFound": []
+      },
+      "ms": 314
+    },
+    {
+      "repo": "gothinkster/node-express-realworld-example-app",
+      "category": "api",
+      "surface": {
+        "expected": "api",
+        "alsoOk": [],
+        "got": "api",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "skip",
+        "property": "skip",
+        "reference": "optional",
+        "formal": "skip",
+        "scenario": "skip",
+        "release": "skip"
+      },
+      "lanes": {
+        "tp": [
+          "e2e"
+        ],
+        "fp": [],
+        "fn": [
+          "reference"
+        ],
+        "softNoise": []
+      },
+      "hotspots": {
+        "expected": [],
+        "reported": [],
+        "hits": [],
+        "falsePositives": [],
+        "globsFound": []
+      },
+      "ms": 33
+    },
+    {
+      "repo": "BurntSushi/ripgrep",
+      "category": "cli",
+      "surface": {
+        "expected": "cli",
+        "alsoOk": [
+          "library"
+        ],
+        "got": "cli",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "optional",
+        "property": "recommended",
+        "reference": "recommended",
+        "formal": "recommended",
+        "scenario": "skip",
+        "release": "present"
+      },
+      "lanes": {
+        "tp": [
+          "e2e",
+          "property",
+          "reference",
+          "formal",
+          "release"
+        ],
+        "fp": [],
+        "fn": [],
+        "softNoise": [
+          "determinism"
+        ]
+      },
+      "hotspots": {
+        "expected": [
+          "crates/ignore/src/walk.rs",
+          "crates/core/main.rs"
+        ],
+        "reported": [
+          "crates/core/main.rs",
+          "crates/ignore/src/walk.rs",
+          "crates/core/messages.rs"
+        ],
+        "hits": [
+          "crates/core/main.rs",
+          "crates/ignore/src/walk.rs"
+        ],
+        "falsePositives": [
+          "crates/core/messages.rs"
+        ],
+        "globsFound": [
+          "crates/ignore/src/walk.rs",
+          "crates/core/main.rs"
+        ]
+      },
+      "ms": 172
+    },
+    {
+      "repo": "jesseduffield/lazygit",
+      "category": "cli",
+      "surface": {
+        "expected": "cli",
+        "alsoOk": [],
+        "got": "cli",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "present",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "optional",
+        "property": "recommended",
+        "reference": "recommended",
+        "formal": "recommended",
+        "scenario": "skip",
+        "release": "recommended"
+      },
+      "lanes": {
+        "tp": [
+          "e2e",
+          "property",
+          "formal",
+          "release"
+        ],
+        "fp": [],
+        "fn": [],
+        "softNoise": []
+      },
+      "hotspots": {
+        "expected": [
+          "pkg/tasks/*.go",
+          "pkg/gocui/gui.go",
+          "pkg/gocui/task_manager.go",
+          "pkg/gui/background.go",
+          "pkg/gui/controllers/helpers/refresh_helper.go",
+          "pkg/commands/oscommands/cmd_obj_runner.go"
+        ],
+        "reported": [
+          "pkg/gocui/gui.go",
+          "pkg/tasks/tasks.go",
+          "pkg/gui/gui.go",
+          "pkg/commands/oscommands/cmd_obj_runner.go",
+          "pkg/commands/oscommands/cmd_obj.go",
+          "pkg/gui/controllers/helpers/refresh_helper.go",
+          "pkg/tasks/read_request_queue.go"
+        ],
+        "hits": [
+          "pkg/gocui/gui.go",
+          "pkg/tasks/tasks.go",
+          "pkg/commands/oscommands/cmd_obj_runner.go",
+          "pkg/gui/controllers/helpers/refresh_helper.go",
+          "pkg/tasks/read_request_queue.go"
+        ],
+        "falsePositives": [
+          "pkg/gui/gui.go",
+          "pkg/commands/oscommands/cmd_obj.go"
+        ],
+        "globsFound": [
+          "pkg/tasks/*.go",
+          "pkg/gocui/gui.go",
+          "pkg/gui/controllers/helpers/refresh_helper.go",
+          "pkg/commands/oscommands/cmd_obj_runner.go"
+        ]
+      },
+      "ms": 444
+    },
+    {
+      "repo": "marktext/marktext",
+      "category": "desktop",
+      "surface": {
+        "expected": "desktop",
+        "alsoOk": [],
+        "got": "desktop",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "present",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "present",
+        "property": "recommended",
+        "reference": "recommended",
+        "formal": "recommended",
+        "scenario": "skip",
+        "release": "recommended"
+      },
+      "lanes": {
+        "tp": [
+          "e2e",
+          "property",
+          "reference",
+          "formal",
+          "release"
+        ],
+        "fp": [
+          "determinism"
+        ],
+        "fn": [
+          "scenario"
+        ],
+        "softNoise": []
+      },
+      "hotspots": {
+        "expected": [
+          "packages/desktop/src/main/applicationState/checkpointService.ts",
+          "packages/desktop/src/main/applicationState/atomicJsonFile.ts",
+          "packages/desktop/src/main/applicationState/closeCoordinator.ts",
+          "packages/desktop/src/main/applicationState/sessionHost.ts",
+          "packages/desktop/src/main/applicationState/storage.ts",
+          "packages/desktop/src/main/applicationState/documentRegistry.ts",
+          "packages/desktop/src/main/filesystem/documentWrites.ts",
+          "packages/desktop/src/main/filesystem/watcher.ts"
+        ],
+        "reported": [
+          "packages/muya/src/config/emojis.ts"
+        ],
+        "hits": [],
+        "falsePositives": [
+          "packages/muya/src/config/emojis.ts"
+        ],
+        "globsFound": []
+      },
+      "ms": 486
+    },
+    {
+      "repo": "p0deje/Maccy",
+      "category": "desktop",
+      "surface": {
+        "expected": "desktop",
+        "alsoOk": [],
+        "got": "desktop",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "skip",
+        "property": "recommended",
+        "reference": "optional",
+        "formal": "skip",
+        "scenario": "skip",
+        "release": "skip"
+      },
+      "lanes": {
+        "tp": [
+          "e2e",
+          "property"
+        ],
+        "fp": [],
+        "fn": [
+          "release"
+        ],
+        "softNoise": [
+          "reference"
+        ]
+      },
+      "hotspots": {
+        "expected": [],
+        "reported": [],
+        "hits": [],
+        "falsePositives": [],
+        "globsFound": []
+      },
+      "ms": 87
+    },
+    {
+      "repo": "nextcloud/talk-android",
+      "category": "mobile",
+      "surface": {
+        "expected": "mobile",
+        "alsoOk": [],
+        "got": "mobile",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "present",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "optional",
+        "property": "skip",
+        "reference": "recommended",
+        "formal": "recommended",
+        "scenario": "optional",
+        "release": "recommended"
+      },
+      "lanes": {
+        "tp": [
+          "e2e",
+          "formal",
+          "release"
+        ],
+        "fp": [],
+        "fn": [],
+        "softNoise": []
+      },
+      "hotspots": {
+        "expected": [
+          "app/src/main/java/com/nextcloud/talk/chat/data/network/OfflineFirstChatRepository.kt",
+          "app/src/main/java/com/nextcloud/talk/chat/data/network/ChatMessageSyncer.kt",
+          "app/src/main/java/com/nextcloud/talk/jobs/SendMessageWorker.kt",
+          "app/src/main/java/com/nextcloud/talk/webrtc/WebSocketInstance.kt",
+          "app/src/main/java/com/nextcloud/talk/call/e2ee/CallEncryption.kt",
+          "app/src/main/java/com/nextcloud/talk/data/source/local/DatabaseKeyManager.kt",
+          "app/src/main/java/com/nextcloud/talk/data/source/local/SqlCipherRekeyer.kt"
+        ],
+        "reported": [
+          "app/src/main/java/com/nextcloud/talk/activities/CallActivity.kt",
+          "app/src/main/java/com/nextcloud/talk/chat/viewmodels/ChatViewModel.kt",
+          "app/src/main/java/com/nextcloud/talk/logger/LoggerImpl.kt",
+          "app/src/main/java/com/nextcloud/talk/call/components/TextureViewRenderer.kt",
+          "app/src/main/java/com/nextcloud/talk/chat/ChatActivity.kt",
+          "app/src/main/java/com/nextcloud/talk/conversationlist/data/network/OfflineFirstConversationsRepository.kt",
+          "app/src/main/java/com/nextcloud/talk/call/CallParticipantListNotifier.java",
+          "app/src/main/java/com/nextcloud/talk/call/e2ee/CallEncryption.kt"
+        ],
+        "hits": [
+          "app/src/main/java/com/nextcloud/talk/call/e2ee/CallEncryption.kt"
+        ],
+        "falsePositives": [
+          "app/src/main/java/com/nextcloud/talk/activities/CallActivity.kt",
+          "app/src/main/java/com/nextcloud/talk/chat/viewmodels/ChatViewModel.kt",
+          "app/src/main/java/com/nextcloud/talk/logger/LoggerImpl.kt",
+          "app/src/main/java/com/nextcloud/talk/call/components/TextureViewRenderer.kt",
+          "app/src/main/java/com/nextcloud/talk/chat/ChatActivity.kt",
+          "app/src/main/java/com/nextcloud/talk/conversationlist/data/network/OfflineFirstConversationsRepository.kt",
+          "app/src/main/java/com/nextcloud/talk/call/CallParticipantListNotifier.java"
+        ],
+        "globsFound": [
+          "app/src/main/java/com/nextcloud/talk/call/e2ee/CallEncryption.kt"
+        ]
+      },
+      "ms": 647
+    },
+    {
+      "repo": "gorhill/uBlock",
+      "category": "extension",
+      "surface": {
+        "expected": "extension",
+        "alsoOk": [],
+        "got": "extension",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "recommended",
+        "unit": "present",
+        "determinism": "optional",
+        "property": "recommended",
+        "reference": "recommended",
+        "formal": "skip",
+        "scenario": "skip",
+        "release": "recommended"
+      },
+      "lanes": {
+        "tp": [
+          "e2e",
+          "property",
+          "reference",
+          "release"
+        ],
+        "fp": [],
+        "fn": [],
+        "softNoise": [
+          "determinism"
+        ]
+      },
+      "hotspots": {
+        "expected": [
+          "src/js/start.js",
+          "src/js/storage.js",
+          "src/js/cachestorage.js",
+          "platform/common/vapi-network.js",
+          "platform/firefox/vapi-background-ext.js"
+        ],
+        "reported": [],
+        "hits": [],
+        "falsePositives": [],
+        "globsFound": []
+      },
+      "ms": 390
+    },
+    {
+      "repo": "sindresorhus/ky",
+      "category": "library",
+      "surface": {
+        "expected": "library",
+        "alsoOk": [],
+        "got": "library",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "optional",
+        "unit": "present",
+        "determinism": "skip",
+        "property": "recommended",
+        "reference": "recommended",
+        "formal": "recommended",
+        "scenario": "skip",
+        "release": "skip"
+      },
+      "lanes": {
+        "tp": [
+          "property",
+          "reference"
+        ],
+        "fp": [],
+        "fn": [],
+        "softNoise": []
+      },
+      "hotspots": {
+        "expected": [
+          "source/core/Ky.ts",
+          "source/utils/timeout.ts"
+        ],
+        "reported": [
+          "source/core/Ky.ts"
+        ],
+        "hits": [
+          "source/core/Ky.ts"
+        ],
+        "falsePositives": [],
+        "globsFound": [
+          "source/core/Ky.ts"
+        ]
+      },
+      "ms": 67
+    },
+    {
+      "repo": "google/uuid",
+      "category": "library",
+      "surface": {
+        "expected": "library",
+        "alsoOk": [],
+        "got": "library",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "optional",
+        "unit": "present",
+        "determinism": "skip",
+        "property": "recommended",
+        "reference": "recommended",
+        "formal": "skip",
+        "scenario": "skip",
+        "release": "skip"
+      },
+      "lanes": {
+        "tp": [
+          "property",
+          "reference"
+        ],
+        "fp": [],
+        "fn": [],
+        "softNoise": []
+      },
+      "hotspots": {
+        "expected": [
+          "time.go",
+          "version7.go",
+          "version4.go"
+        ],
+        "reported": [],
+        "hits": [],
+        "falsePositives": [],
+        "globsFound": []
+      },
+      "ms": 42
+    },
+    {
+      "repo": "hashicorp/raft",
+      "category": "concurrency",
+      "surface": {
+        "expected": "library",
+        "alsoOk": [],
+        "got": "library",
+        "strict": true,
+        "lenient": true
+      },
+      "verdicts": {
+        "rules": "recommended",
+        "e2e": "optional",
+        "unit": "present",
+        "determinism": "optional",
+        "property": "recommended",
+        "reference": "optional",
+        "formal": "recommended",
+        "scenario": "skip",
+        "release": "skip"
+      },
+      "lanes": {
+        "tp": [
+          "property",
+          "formal"
+        ],
+        "fp": [],
+        "fn": [
+          "determinism",
+          "reference"
+        ],
+        "softNoise": []
+      },
+      "hotspots": {
+        "expected": [
+          "raft.go",
+          "replication.go",
+          "commitment.go",
+          "configuration.go",
+          "snapshot.go",
+          "api.go",
+          "file_snapshot.go",
+          "net_transport.go"
+        ],
+        "reported": [
+          "raft.go",
+          "api.go",
+          "replication.go",
+          "state.go",
+          "net_transport.go",
+          "observer.go"
+        ],
+        "hits": [
+          "raft.go",
+          "api.go",
+          "replication.go",
+          "net_transport.go"
+        ],
+        "falsePositives": [
+          "state.go",
+          "observer.go"
+        ],
+        "globsFound": [
+          "raft.go",
+          "replication.go",
+          "api.go",
+          "net_transport.go"
+        ]
+      },
+      "ms": 62
+    }
+  ]
+}
