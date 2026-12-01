@@ -316,6 +316,21 @@
         "at": "2026-12-01T12:29:36.124Z",
         "break": "checkout runs git rev-parse HEAD on any cached clone, as before"
       }
+    },
+    {
+      "id": "formal-can-fail",
+      "lane": "formal",
+      "command": "node scripts/tlc.mjs specs/can-fail",
+      "covers": [
+        "src/core/canFail.ts",
+        "specs/can-fail/**"
+      ],
+      "proves": "the TLA+ model of can-fail keeps its properties for one run and reports each known bug and seeded bug as the violation it names",
+      "failFirst": {
+        "commit": "34225a14643d08889476f0d922f4332f40a342ab",
+        "at": "2026-12-01T10:20:16.266Z",
+        "break": "the model stops flagging a restore that overwrites someone else's content"
+      }
     }
   ]
 }
