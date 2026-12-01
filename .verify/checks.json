@@ -74,6 +74,26 @@
         "break": "setup registers the CLI without the mcp subcommand, so agents start the help text instead of the server"
       },
       "syncCommit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a"
+    },
+    {
+      "id": "e2e-tarball",
+      "lane": "e2e",
+      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/tarball.e2e.ts",
+      "covers": [
+        "package.json",
+        "src/**",
+        "skill/**",
+        "scripts/chmod-bin.mjs",
+        "test/e2e/tarball.e2e.ts",
+        "test/e2e/support.ts"
+      ],
+      "proves": "the packed tarball ships only the build, the skill, and the docs, installs both commands, runs survey through report and the MCP server from the install, sets up and uninstalls from the installed package, and registers the npx launcher when run through npx",
+      "failFirst": {
+        "commit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a",
+        "at": "2026-12-01T10:29:37.654Z",
+        "break": "setup no longer notices it runs from npx and registers a path inside the npx cache"
+      },
+      "syncCommit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a"
     }
   ]
 }
