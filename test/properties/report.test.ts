@@ -9,7 +9,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll } from "vitest";
 import { currentRun, readEntries, recordNote } from "../../src/core/evidence.js";
-import { buildReport, encodePath, mdCode, mdText, renderReport } from "../../src/core/report.js";
+import { buildReport, encodePath, maskSecrets, mdCode, mdText, renderReport } from "../../src/core/report.js";
 import { cleanupTemp, makeRepo } from "../helpers.js";
 
 afterAll(cleanupTemp);
@@ -124,8 +124,8 @@ const run: fc.Arbitrary<RunInfo> = fc.record({
   dirtyFiles: fc.nat(3),
 });
 
-// What the report promises to show for a piece of user text: one line, whitespace collapsed.
-const flat = (s: string): string => s.replace(/\s+/g, " ").trim();
+// What the report promises to show for a piece of user text: one line, whitespace collapsed, credentials masked.
+const flat = (s: string): string => maskSecrets(s).replace(/\s+/g, " ").trim();
 // Commands and other code go in a code span: one line, at most 80 characters, backticks shown as quotes.
 function codeText(s: string): string {
   const chars = [...flat(s)];
@@ -517,3 +517,72 @@ describe("buildReport", () => {
     expect(buildReport(repo, { runId: before.runId }).entries).toBe(3);
   });
 });
+
+// The report can be pushed to GitHub and pasted into a PR. Commands, output lines, and notes can carry
+// credentials, so the report masks them. The logs under output/ keep the full text and stay local.
+describe("credentials in the report", () => {
+  const SECRETS = ["hunter2", "sk_live_abc123def456", "ghp_ABCDEFGHIJKLMNOPQRSTUV1234", "AKIAABCDEFGHIJKLMNOP", "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.c2lnbmF0dXJl", "s3cr3t-value"];
+  const carrying = fc.constantFrom(
+    "env DATABASE_URL=postgres://app:hunter2@db.internal/app npm test",
+    "STRIPE_SECRET_KEY=sk_live_abc123def456 npm test",
+    "gh auth login --with-token ghp_ABCDEFGHIJKLMNOPQRSTUV1234",
+    "AWS_ACCESS_KEY_ID=AKIAABCDEFGHIJKLMNOP aws s3 ls",
+    "curl -H 'Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.c2lnbmF0dXJl' https://api.e.co",
+    "deploy --password s3cr3t-value",
+    '{"api_key": "s3cr3t-value"}',
+    "2026-01-01T00:00:00Z connected to https://user:hunter2@db.e.co",
+  );
+  const s = (passed: boolean): OutputSummary => summary(passed);
+
+  it("never shows a credential from a command, an output line, or a note", () => {
+    fc.assert(
+      fc.property(carrying, carrying, carrying, (command, line, note) => {
+        const es: Entry[] = [
+          { ...base, type: "check", name: "unit", command, result: s(false) },
+          { ...base, type: "determinism", name: "r", commands: [command], runs: [], verdict: "nondeterministic", reason: "x", divergence: { a: "run 1", b: "run 2", line: 1, aText: line, bText: line } },
+          { ...base, type: "note", kind: "finding", text: note },
+        ];
+        const md = renderReport({ runId: "r", repo: "/r", dir: "/r", startedAt: base.at, dirtyFiles: 0 }, es);
+        for (const secret of SECRETS) expect(md).not.toContain(secret);
+      }),
+      { numRuns: 200 },
+    );
+  });
+
+  it.each([
+    ["env DATABASE_URL=postgres://app:hunter2@db.internal/app true", "env DATABASE_URL=postgres://***@db.internal/app true"],
+    ["STRIPE_SECRET_KEY=sk_live_abc123def456 npm test", "STRIPE_SECRET_KEY=*** npm test"],
+    ["deploy --token ghp_ABCDEFGHIJKLMNOPQRSTUV1234 --env prod", "deploy --token *** --env prod"],
+    ["curl -H 'Authorization: Bearer abc.def' https://e.co", "curl -H 'Authorization: Bearer ***' https://e.co"],
+    ["AKIAABCDEFGHIJKLMNOP", "***"],
+    // Case does not matter in a header, and an unquoted shell value runs to the next space.
+    ['curl -H "authorization: bearer hunter2" https://e.co', 'curl -H "authorization: bearer ***" https://e.co'],
+    ["env PASSWORD=abc,def&x true", "env PASSWORD=*** true"],
+    ['{"api_key": "s3cr3t", "user": "bob"}', '{"api_key": "***", "user": "bob"}'],
+    // Not credentials: an ssh login with no password, ordinary assignments, and paths.
+    ["git clone ssh://git@github.com/o/r.git", "git clone ssh://git@github.com/o/r.git"],
+    ["author=bob PWD=/home/x npm test", "author=bob PWD=/home/x npm test"],
+    ["npm run test:unit -- --reporter=dot", "npm run test:unit -- --reporter=dot"],
+    ["Use a token from the settings page", "Use a token from the settings page"],
+    ["curl -H 'Authorization: token ghp_ABCDEFGHIJKLMNOPQRSTUV1234'", "curl -H 'Authorization: *** ***'"],
+  ])("maskSecrets(%j) is %j", (input, want) => {
+    expect(maskSecrets(input)).toBe(want);
+  });
+
+  it("takes linear time on long runs of punctuation-separated words", () => {
+    for (const text of ["a-".repeat(16000), "a.".repeat(16000), `x://${"a".repeat(64000)}`, "-".repeat(64000)]) {
+      const started = performance.now();
+      maskSecrets(text);
+      expect(performance.now() - started, text.slice(0, 10)).toBeLessThan(250);
+    }
+  });
+
+  it("masks credentials in a pushed report end to end", () => {
+    const repo = makeRepo({ "a.txt": "a\n" });
+    recordNote(repo, "finding", "the job logs postgres://app:hunter2@db.internal on start");
+    const md = buildReport(repo).markdown;
+    expect(md).toContain("\\*\\*\\*@db.internal");
+    expect(md).not.toContain("hunter2");
+  });
+});
+
