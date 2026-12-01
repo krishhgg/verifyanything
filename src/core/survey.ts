@@ -192,6 +192,14 @@ export function surveyRepo(rootInput: string): Survey {
 
   const commands: RepoCommand[] = [];
 
+  // Browser extension manifests, found first so a UI framework inside an extension counts toward the extension.
+  const extensionManifests: { path: string; line?: number }[] = [];
+  for (const f of files.filter((x) => basename(x) === "manifest.json").slice(0, 10)) {
+    const text = readText(root, f);
+    if (text && /"manifest_version"\s*:/.test(text)) extensionManifests.push({ path: f, line: findLine(text, /"manifest_version"/) });
+  }
+  const insideExtension = (pkgDir: string): boolean => extensionManifests.some((m) => !pkgDir || m.path.startsWith(`${pkgDir}/`));
+
   // npm packages
   // Read at most 25 package.json files, product packages before examples and tooling.
   const packageJsons = manifests
@@ -219,7 +227,9 @@ export function surveyRepo(rootInput: string): Survey {
         if (depMatches(dep, sig) && !toolingOnly(dep)) {
           addFact(frameworks, { kind: "observed", claim: sig.label, evidence: [{ path: pj, note: `depends on ${dep}` }] });
           if (sig.surface === "web-ui" && shell) addSurface(shell.surface!, `${sig.label} UI inside ${shell.label}`, { path: pj, note: `depends on ${dep}` });
-          else if (sig.surface) addSurface(sig.surface, `${sig.label} dependency`, { path: pj, note: `depends on ${dep}` });
+          else if (sig.surface === "web-ui" && insideExtension(dirname(pj))) {
+            addSurface("extension", `${sig.label} UI inside a browser extension`, { path: pj, note: `depends on ${dep}` });
+          } else if (sig.surface) addSurface(sig.surface, `${sig.label} dependency`, { path: pj, note: `depends on ${dep}` });
         }
       }
       for (const sig of NPM_TEST_TOOLS) {
@@ -339,10 +349,7 @@ export function surveyRepo(rootInput: string): Survey {
     addSurface("cli", "Rust binary crate (src/main.rs)", { path: "src/main.rs" }, true);
   }
   if (fileSet.has("src/lib.rs")) addSurface("library", "Rust library crate", { path: "src/lib.rs" }, true);
-  for (const f of files.filter((x) => basename(x) === "manifest.json").slice(0, 10)) {
-    const text = readText(root, f);
-    if (text && /"manifest_version"\s*:/.test(text)) addSurface("extension", "browser extension manifest", { path: f, line: findLine(text, /"manifest_version"/) });
-  }
+  for (const m of extensionManifests) addSurface("extension", "browser extension manifest", m);
   // A game written without an engine dependency: modules named for the game plus a frame loop or a canvas.
   if (!surfaceEvidence.has("game")) {
     const webCode = sourceFiles.filter((f) => /\.(js|mjs|ts|jsx|tsx)$/.test(f) && !/(^|\/)(examples?|samples?|demos?|docs?|scripts?|tools?|libs?|vendor)\//.test(f));
