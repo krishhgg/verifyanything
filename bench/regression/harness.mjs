@@ -95,10 +95,13 @@ export async function scoreInPlace(repo, fixture, { command = "./verify.sh", arg
       log(`${r.id}: patch did not apply`);
       continue;
     }
+    const patched = snapshotFiles(repo, r.files);
     const v = await runCounted(repo, { command, args, env, timeoutMs });
+    // A verify.sh that resets the working tree would test the clean code instead of the regression.
+    const stillPatched = sameAsSnapshot(repo, patched);
     restoreFiles(repo, snap);
     const restored = sameAsSnapshot(repo, snap);
-    regressions.push({ id: r.id, applied: ap.applied, outcome: v.outcome, tries: v.tries, code: v.code, ms: v.ms, leftovers: v.leftovers, restored, tail: v.tail.slice(-1500) });
+    regressions.push({ id: r.id, applied: ap.applied, outcome: v.outcome, tries: v.tries, code: v.code, ms: v.ms, leftovers: v.leftovers, stillPatched, restored, tail: v.tail.slice(-1500) });
     log(`${r.id}: ${v.outcome} in ${(v.ms / 1000).toFixed(1)} s${v.tries.length > 1 ? ` (tries ${v.tries.join(" ")})` : ""}`);
     if (!restored) throw new Error(`could not restore ${r.files.join(", ")} in ${repo} after ${r.id}`);
   }
@@ -582,11 +585,27 @@ function reportCommand(out, values) {
       p(`| ${fx} | ${reg.id} | ${reg.kind} | ${reg.shows} | ${cells.join(" | ")} |`);
     }
   }
+  p();
+  p("Per run:");
+  for (const r of repos) {
+    const missed = r.regressions.filter((x) => x.applied && !r.tally.caughtIds.includes(x.id)).map((x) => x.id);
+    const cost = r.costUsd != null ? `$${r.costUsd.toFixed(2)}` : r.inputTokens != null ? `${Math.round(r.inputTokens / 1000)}k in` : "";
+    p(
+      `- ${r.id}: ${r.tally.clean}${r.tally.clean === "ok" ? "" : ` (${r.score.cleanOutcomes.join(",")})`}, caught ${r.tally.caught}/${r.tally.scored}` +
+        `${r.tally.notApplied ? `, ${r.tally.notApplied} not applied` : ""}${missed.length && r.tally.clean === "ok" ? `, missed ${missed.join(" ")}` : ""}` +
+        `; ${Math.round(r.wallMs / 1000)} s, ${cost}; checks ${r.checksProven}/${r.checks}${r.productChanged?.length ? `; product changed: ${r.productChanged.join(" ")}` : ""}${r.timedOut ? "; agent timed out" : ""}`,
+    );
+  }
   if (values.check && existsSync(values.check)) {
     const c = JSON.parse(readFileSync(values.check, "utf8"));
     p();
     p("Reference rows from `check`: the hidden oracle and each fixture's own tests.");
     for (const [fx, x] of Object.entries(c.fixtures)) p(`- ${fx}: oracle ${x.ok ? "catches all" : "FAILED"}; existing tests catch ${x.baselineCaught.length}/${x.baselineScored} (${x.baselineCaught.join(", ") || "none"})`);
+  }
+  const undone = runs.flatMap((r) => r.score.regressions.filter((x) => x.applied && x.stillPatched === false).map((x) => `${r.id}/${x.id}`));
+  if (undone.length) {
+    p();
+    p(`verify.sh undid the regression before it was tested in: ${undone.join(", ")}. Those runs tested clean code.`);
   }
   const conflicts = runs.filter((r) => r.score.portConflict).map((r) => r.id);
   if (conflicts.length) {

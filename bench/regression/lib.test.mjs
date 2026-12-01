@@ -276,7 +276,7 @@ test("scoring a real fixture in place runs every regression and leaves the produ
     assert.deepEqual(s.cleanOutcomes, ["pass", "pass"]);
     assert.equal(s.after.outcome, "pass");
     assert.equal(s.tally.scored, 12);
-    assert.ok(s.regressions.every((r) => r.restored));
+    assert.ok(s.regressions.every((r) => r.restored && r.stillPatched));
     // The fixture's own three tests see the doubled backoff and nothing else.
     assert.deepEqual(s.tally.caughtIds, ["backoff-doubled"]);
     assert.deepEqual(

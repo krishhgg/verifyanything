@@ -67,7 +67,8 @@ Three runs per agent, arm, and fixture: 7 × 2 × 2 × 3 = 84 runs. Up to 6 run 
    1. Apply the patch to the working tree with `git apply`. If the agent edited the lines around it, try a 3-way apply against a throwaway index, so the agent's own index is never touched. If neither applies, the regression is **not applied** and leaves this repo's denominator.
    2. Run `./verify.sh` once. The limit is 3 times the slowest clean run, at least 2 minutes and at most 15.
    3. **Caught** means a non-zero exit, or the limit running out.
-   4. Put back every file the patch touched, byte for byte, and confirm it.
+   4. Check that the patched files still hold the regression. A `verify.sh` that resets the working tree tests clean code instead; such runs count as they came out and are listed in the report.
+   5. Put back every file the patch touched, byte for byte, and confirm it.
 3. **Clean after.** One more clean run at the end. It is recorded, not scored: a failure there means some run left state behind.
 4. **Network changes.** Other work on this machine starts Docker containers all the time (37 in one 10 minute window), and each one adds a network interface. Chromium cancels requests in flight when the host's interfaces change, so a browser check can fail for that reason alone. The scorer watches `/sys/class/net` during every run. A run that does not pass while the interfaces changed is run again, up to 3 attempts in all, and the last attempt counts. A pass is never rerun. Every attempt is recorded.
 5. After every run the scorer kills the run's process group and any process whose working directory or command line is inside the repo, so a server left running cannot answer for the next run.
