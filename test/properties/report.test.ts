@@ -555,6 +555,10 @@ describe("credentials in the report", () => {
     ["deploy --token ghp_ABCDEFGHIJKLMNOPQRSTUV1234 --env prod", "deploy --token *** --env prod"],
     ["curl -H 'Authorization: Bearer abc.def' https://e.co", "curl -H 'Authorization: Bearer ***' https://e.co"],
     ["AKIAABCDEFGHIJKLMNOP", "***"],
+    // Case does not matter in a header, and an unquoted shell value runs to the next space.
+    ['curl -H "authorization: bearer hunter2" https://e.co', 'curl -H "authorization: bearer ***" https://e.co'],
+    ["env PASSWORD=abc,def&x true", "env PASSWORD=*** true"],
+    ['{"api_key": "s3cr3t", "user": "bob"}', '{"api_key": "***", "user": "bob"}'],
     // Not credentials: an ssh login with no password, ordinary assignments, and paths.
     ["git clone ssh://git@github.com/o/r.git", "git clone ssh://git@github.com/o/r.git"],
     ["author=bob PWD=/home/x npm test", "author=bob PWD=/home/x npm test"],
@@ -563,6 +567,14 @@ describe("credentials in the report", () => {
     ["curl -H 'Authorization: token ghp_ABCDEFGHIJKLMNOPQRSTUV1234'", "curl -H 'Authorization: *** ***'"],
   ])("maskSecrets(%j) is %j", (input, want) => {
     expect(maskSecrets(input)).toBe(want);
+  });
+
+  it("takes linear time on long runs of punctuation-separated words", () => {
+    for (const text of ["a-".repeat(16000), "a.".repeat(16000), `x://${"a".repeat(64000)}`, "-".repeat(64000)]) {
+      const started = performance.now();
+      maskSecrets(text);
+      expect(performance.now() - started, text.slice(0, 10)).toBeLessThan(250);
+    }
   });
 
   it("masks credentials in a pushed report end to end", () => {
