@@ -47,32 +47,57 @@ Point your coding agent at any repo. It sets up the checks that prove a change w
 
 Connect your agent
   va setup                 choose agents, review the plan, approve (registers the MCP server and installs the skill)
+      [--client claude-code|codex|cursor]... [--all-detected]   which agents, without the questions
+      [--no-skill]         register the MCP server only (same as --skill false)
+      [--dry-run]          show the plan and write nothing
+      [--yes]              apply without asking (-y)
+      [--force]            replace an MCP entry or skill folder that setup did not create
+      [--launcher auto|npx|local]   how agents start the server (default auto)
+      [--home <dir>]       act on this folder as the home directory instead of yours (or set VA_HOME)
   va uninstall             remove what setup added
-  va doctor [repo]         which verification tools are ready, and how to install the rest
+      [--client <id>]... [--all-detected] [--dry-run] [--yes] [--home <dir>]
+  va doctor [repo] [--home <dir>]   which verification tools are ready, and how to install the rest
   va mcp                   run the MCP server on stdio (agents start this for you)
+  va --version             print the version
 
 Understand a repo
   va survey [repo]         what a user touches, how it runs, existing tests, risky code
-  va plan [repo] --write   verification lanes with tools and steps, saved to .verify/PLAN.md
+  va plan [repo] [--write]   verification lanes with tools and steps; --write saves .verify/PLAN.md
 
 Checks (.verify/checks.json)
   va checks                list checks, whether each was seen failing, and drift
   va checks add <id> --lane <lane> [--covers glob]... [--proves text] [--sync] -- <command>
+      [--description text]   a note kept with the check in the registry
+      [--skill <dir>]      the project-local skill that explains the check
+      [--timeout seconds]  default 600
+      --sync records HEAD as the commit the check last matched.
   va checks rm <id>
   va checks sync <id> [--ref HEAD]
   va run [--check id] [-- command]           run and keep the output as evidence
+      [--name text]        the label the report shows (default: the check id or the command)
+      [--timeout seconds]  default 600
   va affected [--base main] [--run]          checks whose covered files changed
-  va drift [--strict]                        checks whose code changed since they were confirmed
+  va drift [--strict]                        checks whose code changed since they were confirmed; --strict exits 1
 
 Proof
-  va can-fail --check id --edit file --find text --replace text
+  va can-fail --check id --edit file --find text --replace text [--all]
   va can-fail --check id --patch break.diff
-  va can-fail --check id --against main      bug fix: the new test fails on the base code
+  va can-fail --check id --against main [--keep glob]...   bug fix: the new test fails on the base code
+      [--describe text]    what the break does, in plain words; the proof record and the report show it
+      [--name text] [--timeout seconds]
+      -- <command> in place of --check runs a command that is not registered.
+      --all replaces every match of --find instead of requiring exactly one.
+      --keep: files --against leaves as they are now (default: test files).
   va same [--times 3] [--match regex] -- <command>   [--also "<other command>"]
+      [--ignore regex]...  drop matching lines (timings, PIDs) before comparing
+      [--file path]...     also compare these files after each run
+      [--stderr]           compare stderr too
+      [--name text] [--timeout seconds]
   va attach <file> --label text [--feature id] [--proves text]
   va note <text> [--kind not-verified|finding|note]
-  va report [--not-verified text]... [--close]       PR-ready Markdown
-  va publish [--yes]                         push evidence to a branch so images render in the PR
+  va report [--not-verified text]... [--finding text]... [--run id] [--close]   PR-ready Markdown
+      --close starts a fresh evidence run after writing the report.
+  va publish [--remote origin] [--run id] [--yes]   push evidence to a branch so images render in the PR
   va new-run                                 start a fresh evidence run
   va restore                                 put files back after an interrupted can-fail
 
