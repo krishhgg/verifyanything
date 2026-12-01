@@ -730,6 +730,23 @@
         "at": "2026-12-01T13:32:07.021Z",
         "break": "the MCP SDK marks an API service again, as on main"
       }
+    },
+    {
+      "id": "evidence-paths",
+      "lane": "unit",
+      "command": "npx vitest run test/evidence-paths.test.ts",
+      "covers": [
+        "src/core/evidence.ts",
+        "src/core/report.ts",
+        "src/core/publish.ts",
+        "test/evidence-paths.test.ts"
+      ],
+      "proves": "Evidence stores run paths and artifact sources with / on every OS, and report and published links never contain a backslash.",
+      "failFirst": {
+        "commit": "6ec8b93835a1028a811de25c6b087663a3f4fb74",
+        "at": "2026-12-01T15:29:19.590Z",
+        "break": "any repo file whose name starts with two dots is treated as outside the repo"
+      }
     }
   ]
 }
