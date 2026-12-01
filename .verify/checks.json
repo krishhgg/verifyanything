@@ -796,11 +796,12 @@
         "src/core/evidence.ts",
         "test/report-commits.test.ts"
       ],
-      "proves": "Each result records the commit it was saved on, and the report header names the results recorded on a commit other than the one the run started on.",
+      "proves": "Each result records the commit and whether the tree had uncommitted changes when it was saved. The report header names the commit checked out, and every result recorded on another commit or with uncommitted changes.",
       "failFirst": {
-        "commit": "0887f21d77a0c962b801a8e361f73d07cebd9f27",
-        "at": "2026-12-01T16:11:13.896Z",
-        "break": "the header also lists results from the start commit"
+        "commit": "78985872a6d4afb82e2ead427d6c010a401b8b22",
+        "at": "2026-12-01T22:02:22.007Z",
+        "break": "the header names where the run started, not the commit checked out",
+        "expect": "names the commit and branch checked out now"
       }
     },
     {
