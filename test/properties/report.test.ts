@@ -231,12 +231,12 @@ function checkReport(r: RunInfo, es: Entry[], linkFor?: (p: string) => string): 
   expect(headings).toEqual(expectedSections(es));
   const intro = section(tokens, "Verification");
 
-  // Checks: one row per check (its id, or its command), latest result, label intact.
+  // Checks: one row per check (its id, or else its label and command), latest result, label intact.
   const checks = es.filter((e): e is CheckEntry => e.type === "check");
   const latest = new Map<string, CheckEntry>();
   const count = new Map<string, number>();
   for (const c of checks) {
-    const key = c.checkId !== undefined ? `id ${c.checkId}` : `command ${c.command}`;
+    const key = c.checkId !== undefined ? `id ${c.checkId}` : `run ${c.name}\u0000${c.command}`;
     latest.set(key, c);
     count.set(key, (count.get(key) ?? 0) + 1);
   }
@@ -443,13 +443,18 @@ describe("renderReport exact output", () => {
       "| unit tests: `npx vitest checkout` | **FAIL** (exit 1) | 999ms |",
       "| unit tests: `npx vitest cart` | pass | 999ms |",
     ]);
-    // A rerun of one command under a new label is still one check: the latest result shows.
-    const rerun: Entry = { ...failing, id: "c", name: "checkout", result: s(true) };
+    // A rerun of the same command under the same label is one check: the latest result shows.
+    const rerun: Entry = { ...failing, id: "c", result: s(true) };
     expect(renderReport(head, [failing, passing, rerun]).split("\n").filter((l) => l.startsWith("| "))).toEqual([
       "| Check | Result | Time |",
       "| --- | --- | --- |",
-      "| checkout: `npx vitest checkout` | pass (2 runs, latest shown) | 999ms |",
+      "| unit tests: `npx vitest checkout` | pass (2 runs, latest shown) | 999ms |",
       "| unit tests: `npx vitest cart` | pass | 999ms |",
+    ]);
+    // A registered check is one check whatever label a run gave it.
+    const registered = (id: string, name: string, passed: boolean): Entry => ({ id, at, type: "check", name, checkId: "unit", command: "npm test", result: s(passed) });
+    expect(renderReport(head, [registered("d", "unit", false), registered("e", "unit (retry)", true)]).split("\n").filter((l) => l.startsWith("| unit"))).toEqual([
+      "| unit: `npm test` | pass (2 runs, latest shown) | 999ms |",
     ]);
     // The header names each command recorded on another commit, even when they share a label.
     const moved = (e: Entry, head: string): Entry => ({ ...e, head });

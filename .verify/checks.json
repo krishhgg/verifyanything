@@ -486,8 +486,8 @@
       ],
       "proves": "no label, command, note, or file name can change the report's Markdown structure, every entry appears with its text, and artifact links point at the file with and without linkFor",
       "failFirst": {
-        "commit": "63abc47662d00354fe1f8f91a76399eb8143f961",
-        "at": "2026-12-01T21:45:10.960Z",
+        "commit": "5e67becf0447da99f771195f0fa925df7b417349",
+        "at": "2026-12-01T21:48:34.343Z",
         "break": "results are grouped by their label",
         "expect": "keeps a row for each command"
       }
