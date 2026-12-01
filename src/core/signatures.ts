@@ -202,6 +202,8 @@ export const FORMAL_SIGNALS: { signal: string; pattern: RegExp; weight: number; 
   { signal: "money", pattern: /\b(ledger|refund|payout|invoice|subtotal|currency|amount_?cents|chargeback|settlement|account_?balance)\b/i, weight: 3 },
   { signal: "system power and privileges", pattern: /\b(sudo|pmset|launchctl|launchd|setuid|systemctl|IOPMAssertion|caffeinate|SMAppService|polkit)\b/, weight: 4 },
   { signal: "crash recovery", pattern: /\b(fsync|fdatasync|write.?ahead|crash.?recovery|journaling|compensating)\b|\brollback\s*\(|\bROLLBACK\b/i, weight: 2 },
+  { signal: "database locks and transactions", pattern: /\b(select_for_update|skip_locked|for update|skip locked|pg_(try_)?advisory_\w+|advisory_?lock\w*|with_lock|transaction\.atomic|isolation_?level)\b|\.lock!/i, weight: 4 },
+  { signal: "distributed locks", pattern: /\b(lock_?(key|token|duration|ttl|timeout)s?|(acquire|release|extend|renew)_?locks?|stalled_?jobs?|visibility_?timeout)\b/i, weight: 4 },
   { signal: "unsafe memory", pattern: /\bunsafe\s*\{|(?<![.\w])(memcpy|malloc|realloc|free)\s*\(|\b(reinterpret_cast|UnsafeMutablePointer|UnsafeMutableRawPointer)\b/, weight: 3, exts: [".c", ".h", ".cc", ".cpp", ".hpp", ".rs", ".swift", ".m", ".mm", ".zig"] },
 ];
 
