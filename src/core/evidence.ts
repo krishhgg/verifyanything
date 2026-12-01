@@ -217,6 +217,23 @@ function breakStaleLock(path: string, owner: string): void {
   }
 }
 
+/**
+ * Runs fn while holding a lock file of its own, such as one publish per run. It never waits: a live
+ * holder makes it throw `busy`. A lock whose owner died is taken over.
+ */
+export function withFileLock<T>(path: string, busy: string, fn: () => T): T {
+  const owner = JSON.stringify({ pid: process.pid, host: hostname(), at: new Date().toISOString() });
+  if (!createExclusive(path, owner)) {
+    if (lockIsStale(path)) breakStaleLock(path, owner);
+    if (!createExclusive(path, owner)) throw new Error(busy);
+  }
+  try {
+    return fn();
+  } finally {
+    rmSync(path, { force: true });
+  }
+}
+
 /** Runs fn while holding .verify/runs/state.lock. Nested calls in one process share the lock. */
 export function withStateLock<T>(repoInput: string, fn: () => T): T {
   const dir = join(ensureVerifyDir(resolve(repoInput)), "runs");

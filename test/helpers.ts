@@ -80,3 +80,24 @@ export const LEAP_REPO: Record<string, string> = {
     "",
   ].join("\n"),
 };
+
+/**
+ * A github.com remote whose pushes land in a local bare repo, with no network. The remote is
+ * git@github.com:<owner>/<repo>.git, and the repo's core.sshCommand is a script that runs the git command
+ * it is given in a folder holding the bare repo, instead of connecting. `ssh` replaces that script, for
+ * tests of how publish talks to ssh. Returns the bare repo.
+ */
+export function fakeGitHub(repo: string, opts: { ownerRepo?: string; remote?: string; ssh?: string } = {}): string {
+  const ownerRepo = opts.ownerRepo ?? "acme/leap";
+  const root = tempDir("va-github-");
+  const bare = join(root, `${ownerRepo}.git`);
+  mkdirSync(bare, { recursive: true });
+  git(bare, "init", "-q", "--bare");
+  const ssh = join(root, "ssh");
+  const run = `for a; do last="$a"; done\ncd "$(dirname "$0")" && exec sh -c "$(printf %s "$last" | sed 's/^git-/git /')"\n`;
+  writeFileSync(ssh, `#!/bin/sh\n# Stands in for ssh to github.com: runs the git command it was given against the repos in this folder.\n${opts.ssh ?? run}`, { mode: 0o755 });
+  git(repo, "remote", "add", opts.remote ?? "origin", `git@github.com:${ownerRepo}.git`);
+  git(repo, "config", "core.sshCommand", ssh);
+  return bare;
+}
+

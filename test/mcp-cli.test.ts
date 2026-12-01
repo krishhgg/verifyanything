@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { cleanupTemp, git, LEAP_REPO, makeRepo, tempDir } from "./helpers.js";
+import { fakeGitHub, cleanupTemp, git, LEAP_REPO, makeRepo, tempDir } from "./helpers.js";
 
 const ROOT = join(import.meta.dirname, "..");
 const CLI = join(ROOT, "dist", "cli.js");
@@ -158,10 +158,7 @@ describe("CLI", () => {
 
   it("publishes evidence to a branch without touching the working tree", () => {
     const repo = makeRepo(LEAP_REPO);
-    const bare = tempDir("va-remote-");
-    git(bare, "init", "-q", "--bare");
-    git(repo, "remote", "add", "origin", "https://github.com/acme/leap.git");
-    git(repo, "config", "remote.origin.pushurl", bare);
+    const bare = fakeGitHub(repo);
     va(repo, "run", "--", "npm", "test");
     const preview = va(repo, "publish");
     expect(preview.out).toContain("verify-evidence/");
@@ -184,10 +181,7 @@ describe("CLI", () => {
 describe("publish approval", () => {
   function setup(): { repo: string; bare: string } {
     const repo = makeRepo({ ...LEAP_REPO, "shot.png": "png", "after.png": "after" });
-    const bare = tempDir("va-remote-");
-    git(bare, "init", "-q", "--bare");
-    git(repo, "remote", "add", "origin", "https://github.com/acme/leap.git");
-    git(repo, "config", "remote.origin.pushurl", bare);
+    const bare = fakeGitHub(repo);
     return { repo, bare };
   }
 

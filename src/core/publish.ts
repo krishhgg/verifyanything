@@ -2,8 +2,8 @@ import { execFileSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
-import { currentRunId, loadRun, readEntries, withStateLock, type ArtifactEntry, type Entry, type RunInfo } from "./evidence.js";
-import { isGitRepo, remoteUrl } from "./git.js";
+import { currentRunId, loadRun, readEntries, withFileLock, withStateLock, type ArtifactEntry, type Entry, type RunInfo } from "./evidence.js";
+import { isGitRepo, redactUrl } from "./git.js";
 import { renderReport, reportSubject, type ReportSubject } from "./report.js";
 
 // Hosts that serve github.com repositories. ssh.github.com is GitHub's SSH over port 443.
@@ -55,6 +55,8 @@ export interface PublishPlan {
   /** Names this exact plan. A publish given it pushes nothing if the evidence changed since. */
   fingerprint: string;
   note: string;
+  /** Set when the remote pushes to another repository than it fetches from. */
+  warning?: string;
   /** The commit an earlier publish of this run pushed. Publishing again adds a commit on top of it. */
   previous?: string;
 }
@@ -87,13 +89,65 @@ function previousPush(repo: string, runDir: string): string | undefined {
   }
 }
 
-/** git's rejection of a push that is not a fast-forward, as a message that says what to do. Other errors pass through. */
-function pushError(e: unknown, remote: string, branch: string): unknown {
-  const stderr = String((e as { stderr?: unknown }).stderr ?? "");
-  if (!/\[rejected\]|non-fast-forward|fetch first/.test(stderr)) return e;
-  return new Error(
-    `${branch} on ${remote} has commits this repo did not push, so publish stopped instead of replacing them. To replace that branch, run git push ${remote} --delete ${branch}, then publish again.`,
-  );
+/** A remote's URLs, with insteadOf rules applied: where git fetches from, and every URL a push goes to. */
+function remoteUrls(repo: string, remote: string): { fetch?: string; push: string[] } {
+  const get = (args: string[]): string[] => {
+    try {
+      return execFileSync("git", ["remote", "get-url", ...args, remote], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })
+        .split("\n")
+        .map((u) => u.trim())
+        .filter(Boolean);
+    } catch {
+      return [];
+    }
+  };
+  return { fetch: get([])[0], push: get(["--push", "--all"]) };
+}
+
+/**
+ * The environment for git push. publish runs inside an MCP server that no one can answer, so git must
+ * never wait on a prompt: no terminal prompt for a user name or password, no Git Credential Manager
+ * window, and ssh in batch mode, which fails instead of asking for a passphrase or a new host key. A
+ * credential helper or a key in ssh-agent still works. The person's own ssh command is kept, with
+ * BatchMode added; a GIT_SSH program, which may not take -o, is left alone.
+ */
+export function gitPushEnv(repo: string, base: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = { ...base, GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "never" };
+  if (base.GIT_SSH_COMMAND) env.GIT_SSH_COMMAND = `${base.GIT_SSH_COMMAND} -o BatchMode=yes`;
+  else if (!base.GIT_SSH) {
+    let configured = "";
+    try {
+      configured = execFileSync("git", ["config", "--get", "core.sshCommand"], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+    } catch {
+      // Not set.
+    }
+    env.GIT_SSH_COMMAND = `${configured || "ssh"} -o BatchMode=yes`;
+  }
+  return env;
+}
+
+/** How long a push may take before publish gives up on it. */
+const PUSH_TIMEOUT_MS = 10 * 60 * 1000;
+
+/** A failed push as a message that says what to do. Credentials in URLs in git's output are masked. */
+export function pushFailure(stderr: string, remote: string, branch: string): Error {
+  if (/\[rejected\]|non-fast-forward|fetch first/.test(stderr)) {
+    return new Error(
+      `${branch} on ${remote} has commits this repo did not push, so publish stopped instead of replacing them. To replace that branch, run git push ${remote} --delete ${branch}, then publish again.`,
+    );
+  }
+  const said = stderr
+    .split("\n")
+    .map((l) => l.replace(/[a-z][a-z0-9+.-]*:\/\/[^\s'"]+/gi, (u) => redactUrl(u)).trim())
+    .filter((l) => l && !/^(hint|remote):/i.test(l))
+    .slice(-3)
+    .join(" ");
+  if (/terminal prompts disabled|could not read (Username|Password)|Permission denied|Host key verification failed|Authentication failed|publickey|passphrase/i.test(stderr)) {
+    return new Error(
+      `git could not sign in to ${remote}, and publish never waits for a prompt. Run git push ${remote} once in a terminal to sign in, or set up a credential helper or ssh-agent, then publish again. git said: ${said}`,
+    );
+  }
+  return new Error(`git push to ${remote} failed: ${said || "no output"}`);
 }
 
 /** A plan and the evidence it was made from, so a publish pushes exactly what the plan showed. */
@@ -119,15 +173,31 @@ function snapshot(repo: string, runId: string | undefined, remote: string): Snap
   if (!id) throw new Error("No evidence to publish yet. Record some first with va run, va attach, or va note.");
   const run = loadRun(repo, id);
   if (!run) throw new Error(`No run "${id}".`);
-  const url = remoteUrl(repo, remote);
-  if (!url) throw new Error(`No git remote named "${remote}".`);
-  const github = parseGitHubRemote(url);
-  if (!github) {
-    const where = remoteHost(url)?.host ?? url;
+  // A push goes to the push URLs, which can differ from the fetch URL. The plan, the github.com check,
+  // and the links all follow the push.
+  const urls = remoteUrls(repo, remote);
+  if (!urls.push.length) throw new Error(`No git remote named "${remote}".`);
+  const shown = urls.push.map((u) => redactUrl(u));
+  const targets = urls.push.map((u) => parseGitHubRemote(u));
+  const notGitHub = urls.push.findIndex((_, i) => !targets[i]);
+  if (notGitHub !== -1) {
+    const u = urls.push[notGitHub]!;
+    const where = u === urls.fetch ? remoteHost(u)?.host ?? shown[notGitHub] : shown[notGitHub];
     throw new Error(
-      `Remote "${remote}" points at ${where}, not github.com, and publishing supports github.com only. Upload the files in ${run.dir} by hand, or pass a github.com remote.`,
+      `Remote "${remote}" ${u === urls.fetch ? "points at" : "pushes to"} ${where}, not github.com, and publishing supports github.com only. Upload the files in ${run.dir} by hand, or pass a github.com remote.`,
     );
   }
+  const name = (g: { owner: string; repo: string }): string => `${g.owner}/${g.repo}`.toLowerCase();
+  if (new Set(targets.map((g) => name(g!))).size > 1) {
+    throw new Error(`Remote "${remote}" pushes to more than one repository (${shown.join(", ")}). Pass a remote that pushes to one GitHub repository.`);
+  }
+  const github = targets[0]!;
+  const url = shown[0]!;
+  const fetched = urls.fetch ? parseGitHubRemote(urls.fetch) : undefined;
+  const warning =
+    fetched && name(fetched) !== name(github)
+      ? `${remote} fetches from ${fetched.owner}/${fetched.repo} but pushes to ${github.owner}/${github.repo}. The evidence goes to ${github.owner}/${github.repo}, and the links point there.`
+      : undefined;
   // The run's own records say what to push and where each file came from. A file in the folder that no
   // entry recorded is never pushed.
   // Under the state lock: another process writes an entry file while holding it, so a read without it can
@@ -153,6 +223,7 @@ function snapshot(repo: string, runId: string | undefined, remote: string): Snap
     fingerprint,
     note: "Only REPORT.md and the artifacts listed are pushed. Command logs stay local because they can contain secrets.",
     ...(previous ? { previous } : {}),
+    ...(warning ? { warning } : {}),
   };
   return { plan, run, github, entries, report, subject };
 }
@@ -168,6 +239,14 @@ export function planPublish(repoInput: string, opts: { runId?: string; remote?: 
  */
 export function publishEvidence(repoInput: string, opts: { runId?: string; remote?: string; fingerprint?: string } = {}): PublishResult {
   const repo = resolve(repoInput);
+  const first = snapshot(repo, opts.runId, opts.remote ?? "origin");
+  // One publish of a run at a time: two would race to build and push the branch.
+  return withFileLock(join(first.run.dir, ".publish.lock"), `Another publish of run ${first.run.runId} is running. Wait for it to finish, then publish again if anything changed.`, () =>
+    publishLocked(repo, opts),
+  );
+}
+
+function publishLocked(repo: string, opts: { runId?: string; remote?: string; fingerprint?: string }): PublishResult {
   const { plan, run, github, entries, report, subject } = snapshot(repo, opts.runId, opts.remote ?? "origin");
   if (opts.fingerprint !== undefined && opts.fingerprint !== plan.fingerprint) {
     throw new Error(
@@ -193,9 +272,17 @@ export function publishEvidence(repoInput: string, opts: { runId?: string; remot
       ? prev
       : execFileSync("git", ["commit-tree", tree, ...(prev ? ["-p", prev] : []), "-m", `Verification evidence for run ${plan.runId}`], { cwd: repo, encoding: "utf8" }).trim();
     try {
-      execFileSync("git", ["push", plan.remote, `${commit}:refs/heads/${plan.branch}`], { cwd: repo, stdio: ["ignore", "pipe", "pipe"] });
+      execFileSync("git", ["push", plan.remote, `${commit}:refs/heads/${plan.branch}`], {
+        cwd: repo,
+        env: gitPushEnv(repo),
+        stdio: ["ignore", "pipe", "pipe"],
+        timeout: PUSH_TIMEOUT_MS,
+        killSignal: "SIGKILL",
+      });
     } catch (e) {
-      throw pushError(e, plan.remote, plan.branch);
+      const err = e as { stderr?: unknown; signal?: unknown };
+      if (err.signal === "SIGKILL") throw new Error(`git push to ${plan.remote} did not finish in ${PUSH_TIMEOUT_MS / 60000} minutes, so publish stopped it. Check the network and the remote, then publish again.`);
+      throw pushFailure(String(err.stderr ?? ""), plan.remote, plan.branch);
     }
     writeFileSync(join(run.dir, PUBLISHED), JSON.stringify({ remote: plan.remote, branch: plan.branch, commit }, null, 2) + "\n");
     const status: PublishResult["status"] = !prev ? "created" : unchanged ? "unchanged" : "updated";

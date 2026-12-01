@@ -11,7 +11,7 @@ import { checkDeterminism } from "../src/core/determinism.js";
 import { currentRun, readEntries, recordArtifact } from "../src/core/evidence.js";
 import { publishEvidence } from "../src/core/publish.js";
 import { buildReport } from "../src/core/report.js";
-import { cleanupTemp, git, makeRepo, tempDir } from "./helpers.js";
+import { fakeGitHub, cleanupTemp, git, makeRepo, tempDir } from "./helpers.js";
 
 vi.mock("node:path", async (importOriginal) => {
   const p = await importOriginal<typeof import("node:path")>();
@@ -76,10 +76,7 @@ describe("evidence paths on Windows", () => {
 
   it("are pushed and linked with / when evidence is published", () => {
     const repo = makeRepo({ "shots/a.png": "png" });
-    const bare = tempDir("va-remote-");
-    git(bare, "init", "-q", "--bare");
-    git(repo, "remote", "add", "origin", "https://github.com/acme/leap.git");
-    git(repo, "config", "remote.origin.pushurl", bare);
+    const bare = fakeGitHub(repo);
     recordArtifact(repo, { path: "shots/a.png", label: "Shot" });
 
     const res = publishEvidence(repo);

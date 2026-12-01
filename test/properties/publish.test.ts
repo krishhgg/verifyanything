@@ -1,15 +1,15 @@
 // Property tests for publishing evidence: GitHub remote parsing, credentials kept out of output,
 // and planning or pushing that leaves HEAD, the index, the working tree, and local branches alone.
 import fc from "fast-check";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { currentRun, recordArtifact, recordNote, startRun, withStateLock } from "../../src/core/evidence.js";
 import { redactUrl, remoteUrl } from "../../src/core/git.js";
-import { parseGitHubRemote, planPublish, publishEvidence } from "../../src/core/publish.js";
-import { cleanupTemp, git, makeRepo, tempDir, writeFiles } from "../helpers.js";
+import { gitPushEnv, parseGitHubRemote, planPublish, publishEvidence, pushFailure } from "../../src/core/publish.js";
+import { fakeGitHub, cleanupTemp, git, makeRepo, tempDir, writeFiles } from "../helpers.js";
 
 afterAll(cleanupTemp);
 
@@ -147,10 +147,7 @@ describe("planning and publishing", () => {
     fc.assert(
       fc.property(state, (s) => {
         const repo = makeRepo({ "src/a.ts": "a\n", "src/b.ts": "b\n", "shot.png": "png", "run.webm": "webm", "log.txt": "log" });
-        const bare = tempDir("va-remote-");
-        git(bare, "init", "-q", "--bare");
-        git(repo, "remote", "add", "origin", "https://github.com/acme/leap.git");
-        git(repo, "config", "remote.origin.pushurl", bare);
+        const bare = fakeGitHub(repo);
         if (s.detached) git(repo, "checkout", "-q", "--detach");
         if (s.staged) {
           writeFiles(repo, { "src/a.ts": "staged\n" });
@@ -181,8 +178,8 @@ describe("planning and publishing", () => {
 
   it("cleans up its temporary index and changes nothing when the push fails", () => {
     const repo = makeRepo({ "a.txt": "a\n" });
-    git(repo, "remote", "add", "origin", "https://github.com/acme/leap.git");
-    git(repo, "config", "remote.origin.pushurl", join(repo, "does-not-exist.git"));
+    // The remote is on github.com, but the repository is gone, so the push fails.
+    rmSync(fakeGitHub(repo), { recursive: true, force: true });
     recordNote(repo, "note", "x");
     const before = snapshot(repo);
     expect(() => publishEvidence(repo)).toThrow();
@@ -238,10 +235,7 @@ describe("planPublish errors and plan", () => {
 
   it("publishes an older run by id, links images to the pushed commit, and keeps the local report's relative links", () => {
     const repo = makeRepo({ "shot.png": "png" });
-    const bare = tempDir("va-remote-");
-    git(bare, "init", "-q", "--bare");
-    git(repo, "remote", "add", "origin", "https://github.com/acme/leap.git");
-    git(repo, "config", "remote.origin.pushurl", bare);
+    const bare = fakeGitHub(repo);
     recordArtifact(repo, { path: "shot.png", label: "Old shot" });
     const old = currentRun(repo);
     startRun(repo);
@@ -266,10 +260,7 @@ describe("planPublish errors and plan", () => {
 describe("publishing the same run again", () => {
   function setup(): { repo: string; bare: string } {
     const repo = makeRepo({ "shot.png": "png", "after.png": "after" });
-    const bare = tempDir("va-remote-");
-    git(bare, "init", "-q", "--bare");
-    git(repo, "remote", "add", "origin", "https://github.com/acme/leap.git");
-    git(repo, "config", "remote.origin.pushurl", bare);
+    const bare = fakeGitHub(repo);
     recordArtifact(repo, { path: "shot.png", label: "Before" });
     return { repo, bare };
   }
@@ -327,10 +318,7 @@ describe("publishing the same run again", () => {
 // machine and where it came from, and a publish must push nothing that plan did not show.
 describe("what the person approves before a push", () => {
   function remote(repo: string): string {
-    const bare = tempDir("va-remote-");
-    git(bare, "init", "-q", "--bare");
-    git(repo, "remote", "add", "origin", "https://github.com/acme/leap.git");
-    git(repo, "config", "remote.origin.pushurl", bare);
+    const bare = fakeGitHub(repo);
     return bare;
   }
 
@@ -399,6 +387,88 @@ describe("what the person approves before a push", () => {
     expect(git(bare, "for-each-ref")).toBe("");
     const res = publishEvidence(repo, { fingerprint: planPublish(repo).fingerprint });
     expect(git(bare, "ls-tree", "-r", "--name-only", res.commit).split("\n")).toEqual(["REPORT.md", "artifacts/01-cart.png", "artifacts/02-added-after-the-plan.png"]);
+  });
+});
+
+// The plan names where the push goes, and the links point at the repository that receives the commit.
+// git asks for nothing: an MCP server has no one to answer a prompt, and a prompt would stall it.
+describe("where publish pushes, and asking for nothing", () => {
+  const CLI = join(import.meta.dirname, "..", "..", "dist", "cli.js");
+
+  it("plans and links against the push URL, and says when it differs from the fetch URL", () => {
+    const repo = makeRepo({ "shot.png": "png" });
+    const fork = fakeGitHub(repo, { ownerRepo: "me/app-fork" });
+    git(repo, "remote", "set-url", "origin", "https://github.com/upstream/app.git");
+    git(repo, "remote", "set-url", "--push", "origin", "git@github.com:me/app-fork.git");
+    recordArtifact(repo, { path: "shot.png", label: "Home" });
+    const plan = planPublish(repo);
+    expect(plan.remoteUrl).toBe("git@github.com:me/app-fork.git");
+    expect(plan.warning).toBe("origin fetches from upstream/app but pushes to me/app-fork. The evidence goes to me/app-fork, and the links point there.");
+    const res = publishEvidence(repo, { fingerprint: plan.fingerprint });
+    expect(git(fork, "rev-parse", `refs/heads/${plan.branch}`)).toBe(res.commit);
+    expect(res.markdown).toContain(`https://github.com/me/app-fork/blob/${res.commit}/artifacts/01-home.png?raw=true`);
+  });
+
+  it("refuses a push URL that is not on github.com, or several that name different repositories", () => {
+    const repo = makeRepo({ "a.txt": "a\n" });
+    recordNote(repo, "note", "x");
+    git(repo, "remote", "add", "origin", "https://github.com/acme/leap.git");
+    git(repo, "remote", "set-url", "--push", "origin", "https://x-access-token:SECRET123@gitlab.com/acme/leap.git");
+    expect(() => planPublish(repo)).toThrow(/^Remote "origin" pushes to https:\/\/\*\*\*@gitlab\.com\/acme\/leap\.git, not github\.com/);
+    git(repo, "remote", "set-url", "--push", "origin", "git@github.com:acme/leap.git");
+    git(repo, "remote", "set-url", "--add", "--push", "origin", "git@github.com:acme/other.git");
+    expect(() => planPublish(repo)).toThrow(/pushes to more than one repository/);
+  });
+
+  it("runs git with no terminal prompt and ssh in batch mode, keeping the person's own ssh command", () => {
+    const repo = makeRepo({ "a.txt": "a\n" });
+    const env = gitPushEnv(repo, { PATH: "/bin" });
+    expect(env).toMatchObject({ GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "never", GIT_SSH_COMMAND: "ssh -o BatchMode=yes" });
+    expect(gitPushEnv(repo, { GIT_SSH_COMMAND: "ssh -i ~/.ssh/work" }).GIT_SSH_COMMAND).toBe("ssh -i ~/.ssh/work -o BatchMode=yes");
+    git(repo, "config", "core.sshCommand", "ssh -F /etc/team_ssh");
+    expect(gitPushEnv(repo, {}).GIT_SSH_COMMAND).toBe("ssh -F /etc/team_ssh -o BatchMode=yes");
+    // GIT_SSH names a program, such as plink, that may not take -o. It is left alone.
+    expect(gitPushEnv(repo, { GIT_SSH: "plink" })).not.toHaveProperty("GIT_SSH_COMMAND");
+  });
+
+  it("stops at once when ssh would ask for a passphrase or a host key, and says how to sign in", () => {
+    const repo = makeRepo({ "a.txt": "a\n" });
+    // Without BatchMode=yes this ssh waits, as a prompt would. With it, ssh gives up as real ssh does.
+    fakeGitHub(repo, { ssh: 'case " $* " in *" BatchMode=yes "*) echo "git@github.com: Permission denied (publickey)." >&2; exit 255;; esac\nsleep 60\n' });
+    recordNote(repo, "note", "x");
+    const started = Date.now();
+    expect(() => publishEvidence(repo)).toThrow(/git could not sign in to origin, and publish never waits for a prompt/);
+    expect(Date.now() - started).toBeLessThan(20_000);
+  }, 30_000);
+
+  it("never shows a credential from git's error", () => {
+    const stderr = "fatal: unable to access 'https://x-access-token:ghs_SECRET@github.com/acme/leap.git/': The requested URL returned error: 500";
+    const message = pushFailure(stderr, "origin", "verify-evidence/r1").message;
+    expect(message).not.toContain("ghs_SECRET");
+    expect(message).toContain("https://***@github.com/acme/leap.git/");
+  });
+
+  it("runs one publish of a run at a time: a second one stops and says why, and the first pushes every file", async () => {
+    const repo = makeRepo(Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`s${i}.txt`, `shot ${i}`])));
+    // A slow push, as over a real network.
+    const bare = fakeGitHub(repo, { ssh: 'for a; do last="$a"; done\nsleep 2\ncd "$(dirname "$0")" && exec sh -c "$(printf %s "$last" | sed \'s/^git-/git /\')"\n' });
+    for (let i = 0; i < 20; i++) recordArtifact(repo, { path: `s${i}.txt`, label: `shot ${i}` });
+    const publish = (): Promise<{ code: number | null; err: string }> =>
+      new Promise((done) => {
+        const p = spawn(process.execPath, [CLI, "publish", "--yes"], { cwd: repo, env: { ...process.env, NO_COLOR: "1" } });
+        let err = "";
+        p.stderr.on("data", (d: Buffer) => (err += d.toString()));
+        p.on("close", (code) => done({ code, err }));
+      });
+    const first = publish();
+    await new Promise((r) => setTimeout(r, 800));
+    const second = await publish();
+    const a = await first;
+    expect(a).toMatchObject({ code: 0, err: "" });
+    expect(second.code).toBe(1);
+    expect(second.err).toMatch(/Another publish of run \S+ is running/);
+    const branch = git(bare, "for-each-ref", "--format=%(refname)", "refs/heads/verify-evidence");
+    expect(git(bare, "ls-tree", "-r", "--name-only", branch).split("\n")).toHaveLength(21);
   });
 });
 

@@ -663,6 +663,7 @@ async function main(argv: string[]): Promise<void> {
             `Would push ${plan.files.length} files to ${plan.remote} (${plan.remoteUrl}) as branch ${bold(plan.branch)}${plan.previous ? `, on top of the earlier push (${plan.previous.slice(0, 10)})` : ""}:`,
             "  REPORT.md",
             ...plan.artifacts.map((a) => `  ${a.file}  from ${a.source}, ${size(a.bytes)}${a.outsideRepo ? yellow(", outside the repo") : ""}`),
+            ...(plan.warning ? [yellow(plan.warning)] : []),
             dim(plan.note),
             "",
             `Rerun with ${bold(`--yes --plan ${plan.fingerprint}`)} to push exactly this.`,
