@@ -244,7 +244,7 @@ function cmdArgument(arg: string): string {
  * name itself. Windows starts only .exe and .com files by name, and npm installs CLIs as .cmd scripts, so
  * there `launch` finds the file with `where`, starts an .exe or .com by its full path, and runs anything
  * else through cmd.exe with every argument escaped to arrive unchanged. A name it cannot find is left as
- * it is, so the error names it.
+ * it is, so the error names it. It looks the name up on this process's PATH, not on a PATH passed to spawn.
  */
 export function launch(name: string, args: string[]): Launch {
   if (process.platform !== "win32") return { file: name, args };
