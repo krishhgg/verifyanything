@@ -106,6 +106,7 @@ export function formatCheckEntry(e: CheckEntry, runId?: string): string {
   const out = [`${status} ${bold(e.name)} ${dim(ms(e.result.durationMs))}`];
   if (!e.result.passed && e.result.tail) out.push(dim(e.result.tail.split("\n").map((l) => `  ${l}`).join("\n")));
   out.push(dim(`  output: .verify/runs/${runId ?? "..."}/${e.result.stdout}`));
+  if (e.startedIn && runId) out.push(`  Run ${e.startedIn} was closed while this ran, so this result is in run ${runId}.`);
   return out.join("\n");
 }
 

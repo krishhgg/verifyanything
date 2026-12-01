@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { ensureVerifyDir, VERIFY_DIR, currentRun, addEntry, newEntryId, saveOutputs, withStateLock, writeFileAtomic, type CheckEntry } from "./evidence.js";
+import { addEntryToCurrentRun, ensureVerifyDir, VERIFY_DIR, currentRun, newEntryId, saveOutputs, withStateLock, writeFileAtomic, type CheckEntry } from "./evidence.js";
 import { runCommand } from "./exec.js";
 import { changedFilesBetween, changedFilesSince, commitSubjects, dirtyFiles, headCommit, isGitRepo, resolveRef } from "./git.js";
 import { forwardSlashes, matchesAny } from "./glob.js";
@@ -181,21 +181,24 @@ export async function runAndRecord(
   }
   if (!command) throw new Error("Pass a command or a registered check id.");
   assertNoBreakOnDisk(repo);
-  const run = currentRun(repo);
+  const startedIn = currentRun(repo).runId;
   const result = await runCommand(command, { cwd: repo, timeoutMs: (timeoutSeconds ?? 600) * 1000, env: opts.env });
   const name = opts.name ?? opts.checkId ?? command;
-  const entry: CheckEntry = {
-    type: "check",
-    id: newEntryId(),
-    at: new Date().toISOString(),
-    name,
-    checkId: opts.checkId,
-    lane,
-    command,
-    result: saveOutputs(run, name, result),
-  };
-  addEntry(run, entry);
-  return entry;
+  // The run may have been closed while the command ran; the result goes to the run that is current now.
+  return addEntryToCurrentRun(
+    repo,
+    (run): CheckEntry => ({
+      type: "check",
+      id: newEntryId(),
+      at: new Date().toISOString(),
+      name,
+      checkId: opts.checkId,
+      lane,
+      command: command!,
+      result: saveOutputs(run, name, result),
+      ...(run.runId !== startedIn ? { startedIn } : {}),
+    }),
+  ).entry;
 }
 
 export function defaultBase(repo: string): string | undefined {

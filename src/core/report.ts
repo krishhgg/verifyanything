@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { addEntry, currentRun, loadRun, newEntryId, readEntries, startRun, type Entry, type RunInfo } from "./evidence.js";
+import { addEntry, currentRun, loadRun, newEntryId, readEntries, startRun, withStateLock, type Entry, type RunInfo } from "./evidence.js";
 
 export interface ReportOptions {
   runId?: string;
@@ -242,6 +242,12 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
 
 export function buildReport(repoInput: string, opts: ReportOptions = {}): { markdown: string; path: string; run: RunInfo; entries: number } {
   const repo = resolve(repoInput);
+  // Closing holds the state lock from reading the entries to starting the next run, so a check that
+  // finishes meanwhile writes its entry to the next run, never to this one after its report.
+  return opts.close ? withStateLock(repo, () => writeReport(repo, opts)) : writeReport(repo, opts);
+}
+
+function writeReport(repo: string, opts: ReportOptions): { markdown: string; path: string; run: RunInfo; entries: number } {
   const run = opts.runId ? loadRun(repo, opts.runId) : currentRun(repo);
   if (!run) throw new Error(`No run "${opts.runId}".`);
   const note = (kind: "not-verified" | "finding", text: string): void =>
