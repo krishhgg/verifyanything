@@ -778,6 +778,21 @@
         "at": "2026-12-01T16:11:13.896Z",
         "break": "the header also lists results from the start commit"
       }
+    },
+    {
+      "id": "same-exit-code",
+      "lane": "property",
+      "command": "npx vitest run test/properties/determinism.test.ts -t 'exit code|in words'",
+      "covers": [
+        "src/core/determinism.ts",
+        "test/properties/determinism.test.ts"
+      ],
+      "proves": "va same counts matching output as deterministic only when every run ends with the expected exit code, and names the codes when they do not.",
+      "failFirst": {
+        "commit": "c4732579e79d28416233153d9cca50ce3917819d",
+        "at": "2026-12-01T16:26:49.071Z",
+        "break": "different exit codes go unnoticed"
+      }
     }
   ]
 }

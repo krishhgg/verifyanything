@@ -300,7 +300,7 @@ export function createServer(): McpServer {
     {
       title: "Check that runs repeat exactly",
       description:
-        "Run one command several times, or several commands (for example the same replay in Node and in a browser), and compare their output line by line. Use match to compare only lines such as 'frame 12 hash ab12' and ignore to drop timing lines. Reports the first differing line.",
+        "Run one command several times, or several commands (for example the same replay in Node and in a browser), and compare their output line by line. Use match to compare only lines such as 'frame 12 hash ab12' and ignore to drop timing lines. Reports the first differing line. Matching output counts only when every run exits with expectExit (default 0).",
       inputSchema: {
         repo: repoArg,
         commands: z.array(z.string()).min(1),
@@ -311,13 +311,20 @@ export function createServer(): McpServer {
         includeStderr: z.boolean().optional(),
         name: z.string().optional(),
         timeoutSeconds: z.number().int().positive().optional(),
+        expectExit: z.number().int().optional().describe("exit code every run must end with; default 0. Set it when the command fails on purpose, such as a script that reproduces a known bug"),
       },
     },
     async (args) => {
       try {
         const { repo, ...input } = args;
         const e = await checkDeterminism(repoOf(repo), input);
-        return json({ verdict: e.verdict, reason: e.reason, divergence: e.divergence, runs: e.runs.map((r) => ({ label: r.label, digest: r.digest, lines: r.lines, passed: r.result.passed })) });
+        return json({
+          verdict: e.verdict,
+          reason: e.reason,
+          divergence: e.divergence,
+          runs: e.runs.map((r) => ({ label: r.label, digest: r.digest, lines: r.lines, exitCode: r.result.exitCode, passed: r.result.passed })),
+          ...(e.unexpectedExit !== undefined ? { next: `If exit code ${e.unexpectedExit} is expected, call again with expectExit: ${e.unexpectedExit}.` } : {}),
+        });
       } catch (e) {
         return fail(e);
       }

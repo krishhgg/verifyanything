@@ -130,7 +130,7 @@ describe("va same compares runs the way it documents", () => {
 
 describe("the comparison itself", () => {
   const lines = fc.array(fc.constantFrom("a", "b", "c", "(no line)"), { maxLength: 6 });
-  const labelled = (ls: string[][]) => ls.map((l, i) => ({ label: `run ${i + 1}`, lines: l, passed: true }));
+  const labelled = (ls: string[][]) => ls.map((l, i): { label: string; lines: string[]; exit: number | string } => ({ label: `run ${i + 1}`, lines: l, exit: 0 }));
 
   it("is reflexive: copies of one output never diverge", () => {
     fc.assert(
@@ -162,11 +162,28 @@ describe("the comparison itself", () => {
     );
   });
 
-  it("a failed run makes matching outputs inconclusive, never deterministic", () => {
+  it("matching outputs are deterministic only when every run ends with the expected exit code", () => {
+    const code = fc.constantFrom(0, 1, 3);
     fc.assert(
-      fc.property(lines, fc.integer({ min: 2, max: 4 }), fc.nat(), (l, n, bad) => {
+      fc.property(lines.filter((l) => l.length > 0), fc.array(code, { minLength: 2, maxLength: 4 }), code, (l, codes, expectExit) => {
+        const runs = codes.map((c, i) => ({ label: `run ${i + 1}`, lines: [...l], exit: c }));
+        const { verdict, reason } = judgeRuns(runs, { expectExit });
+        const allExpected = codes.every((c) => c === expectExit);
+        expect(verdict).toBe(allExpected ? "deterministic" : "inconclusive");
+        // An inconclusive result names the exit codes that made it so.
+        const j = codes.findIndex((c) => c !== codes[0]);
+        if (j !== -1) expect(reason).toBe(`The outputs match, but run 1 exited with code ${codes[0]} and run ${j + 1} exited with code ${codes[j]}.`);
+        else if (!allExpected) expect(reason).toContain(`exited with code ${codes[0]}, not ${expectExit}.`);
+      }),
+      { numRuns: FAST },
+    );
+  });
+
+  it("a run that timed out, was killed, or could not start makes matching outputs inconclusive, never deterministic", () => {
+    fc.assert(
+      fc.property(lines, fc.integer({ min: 2, max: 4 }), fc.nat(), fc.constantFrom("timed out", "was killed by SIGKILL", "could not start"), (l, n, bad, why) => {
         const runs = labelled(Array.from({ length: n }, () => [...l]));
-        runs[bad % n]!.passed = false;
+        runs[bad % n]!.exit = why;
         expect(judgeRuns(runs).verdict).toBe("inconclusive");
       }),
       { numRuns: FAST },
@@ -220,6 +237,25 @@ describe("va same records what it compared", () => {
     expect(named.runs.map((r) => r.command)).toEqual(["echo x", "echo x"]);
   });
 
+  it("names the exit code when every run fails the same way, and accepts it when it is expected", async () => {
+    const failing = 'node -e "console.log(\'state 42\'); process.exit(3)"';
+    const plain = await checkDeterminism(repo, { commands: [failing], times: 2 });
+    expect(plain).toMatchObject({ verdict: "inconclusive", unexpectedExit: 3 });
+    expect(plain.reason).toMatch(/^Every run printed the same output and exited with code 3, not 0\./);
+
+    const expected = await checkDeterminism(repo, { commands: [failing], times: 2, expectExit: 3 });
+    expect(expected).toMatchObject({ verdict: "deterministic", expectExit: 3 });
+    expect(expected.reason).toMatch(/^2 runs produced identical output and each exited with code 3, as expected \(/);
+    expect(expected).not.toHaveProperty("unexpectedExit");
+
+    // Same output, different exit codes: the first run exits 0 and the second exits 1.
+    rmSync(join(repo, ".flip"), { force: true });
+    const flip = 'node -e "const fs = require(\'fs\'); const n = fs.existsSync(\'.flip\') ? 1 : 0; fs.writeFileSync(\'.flip\', \'\'); console.log(\'same\'); process.exit(n)"';
+    const mixed = await checkDeterminism(repo, { commands: [flip], times: 2 });
+    expect(mixed).toMatchObject({ verdict: "inconclusive", reason: "The outputs match, but run 1 exited with code 0 and run 2 exited with code 1." });
+    expect(mixed).not.toHaveProperty("unexpectedExit");
+  });
+
   it("blames the match pattern when it finds nothing to compare", async () => {
     const e = await checkDeterminism(repo, { commands: ["echo frame 1"], times: 2, match: "hash=(\\w+)" });
     expect(e).toMatchObject({ verdict: "inconclusive", reason: "The match pattern found no lines in any run, so nothing was compared." });
@@ -232,10 +268,20 @@ describe("va same records what it compared", () => {
   });
 
   it("explains each verdict in words", () => {
-    const run = (label: string, lines: string[], passed = true) => ({ label, lines, passed });
+    const run = (label: string, lines: string[], exit: number | string = 0) => ({ label, lines, exit });
     expect(judgeRuns([])).toEqual({ verdict: "inconclusive", reason: "The command printed nothing to compare. Print a state hash per step, or pass files to hash." });
     expect(judgeRuns([run("run 1", []), run("run 2", [])], { match: true }).reason).toBe("The match pattern found no lines in any run, so nothing was compared.");
-    expect(judgeRuns([run("run 1", ["a"]), run("run 2", ["a"], false)]).reason).toBe("The outputs match, but at least one run exited with an error.");
+    expect(judgeRuns([run("run 1", ["a"]), run("run 2", ["a"], "timed out")]).reason).toBe("The outputs match, but run 2 timed out, so its output may be cut short.");
+    expect(judgeRuns([run("run 1", ["a"]), run("run 2", ["a"], 1)]).reason).toBe("The outputs match, but run 1 exited with code 0 and run 2 exited with code 1.");
+    expect(judgeRuns([run("run 1", ["a"], 3), run("run 2", ["a"], 3)])).toEqual({
+      verdict: "inconclusive",
+      reason: "Every run printed the same output and exited with code 3, not 0. A run that ends with an unexpected exit code may stop before the part being compared.",
+      unexpectedExit: 3,
+    });
+    expect(judgeRuns([run("run 1", ["a"], 3), run("run 2", ["a"], 3)], { expectExit: 3 })).toEqual({
+      verdict: "deterministic",
+      reason: `2 runs produced identical output and each exited with code 3, as expected (1 compared lines, digest ${digestOf(["a"])}).`,
+    });
     expect(judgeRuns([run("run 1", ["a"]), run("run 2", ["b"])]).reason).toBe("run 1 and run 2 differ at compared line 1.");
     expect(judgeRuns([run("run 1", ["a", "b"]), run("run 2", ["a", "b"])]).reason).toBe(`2 runs produced identical output (2 compared lines, digest ${digestOf(["a", "b"])}).`);
     expect(firstDivergence([])).toBeUndefined();
