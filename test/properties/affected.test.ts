@@ -135,7 +135,10 @@ describe("drift", () => {
           if (covers.length === 0) return expect(item.status).toBe("unknown");
           const hits = [...touched].filter(([f]) => matchesAny(f, covers));
           const committed = hits.some(([, s]) => s === "committed");
-          const expected = committed ? "needs-review" : hits.length ? "uncommitted" : "in-sync";
+          // A check whose covers match no file in the repo cannot be called in sync: nothing it names can change.
+          const files = git(repo, "ls-files", "-z", "--cached", "--others", "--exclude-standard").split("\0").filter(Boolean);
+          const live = covers.some((c) => files.some((f) => matchesAny(f, [c])));
+          const expected = committed ? "needs-review" : hits.length ? "uncommitted" : live ? "in-sync" : "unknown";
           expect(item.status, `c${i} covers ${JSON.stringify(covers)}, touched ${JSON.stringify([...touched])}`).toBe(expected);
           expect(item.changedFiles).toEqual(hits.map(([f]) => f).sort().slice(0, 30));
         });

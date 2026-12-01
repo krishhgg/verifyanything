@@ -1287,6 +1287,24 @@
         "break": "any skill that says formal or Lean counts as a formal verification skill",
         "expect": "expected 'present'|not to be 'present'|to not deeply equal \\[\\]|to not include 'Alloy'"
       }
+    },
+    {
+      "id": "drift-covers",
+      "lane": "unit",
+      "command": "npx vitest run test/drift-covers.test.ts",
+      "covers": [
+        "src/core/checks.ts",
+        "test/drift-covers.test.ts"
+      ],
+      "proves": "drift reaches in sync for a check covering ** or *.json once its sync is committed, and calls a check whose covers match no file unknown instead of in sync",
+      "expect": "expected 'uncommitted' to be 'in-sync'|expected 'in-sync' to be 'unknown'",
+      "syncCommit": "de981ad67edcb48375aec1225f80f2941d6bcab2",
+      "failFirst": {
+        "commit": "de981ad67edcb48375aec1225f80f2941d6bcab2",
+        "at": "2026-12-01T22:04:02.280Z",
+        "break": "drift calls a check whose covers match no file in sync, as main did",
+        "expect": "expected 'in-sync' to be 'unknown'"
+      }
     }
   ]
 }

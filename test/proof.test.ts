@@ -221,7 +221,7 @@ describe("check_determinism", () => {
 
 describe("checks, affected, drift, report", () => {
   it("selects affected checks, flags drift, and writes a report", async () => {
-    const repo = makeRepo(LEAP_REPO);
+    const repo = makeRepo({ ...LEAP_REPO, "docs/leap.md": "# Leap years\n" });
     upsertCheck(repo, { id: "unit", lane: "unit", command: "npm test", covers: ["src/**", "test/**"], syncCommit: "HEAD" });
     upsertCheck(repo, { id: "docs", lane: "unit", command: "true", covers: ["docs/**"], syncCommit: "HEAD" });
     upsertCheck(repo, { id: "always", lane: "unit", command: "true" });
