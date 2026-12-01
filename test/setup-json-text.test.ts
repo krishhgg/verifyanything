@@ -1,9 +1,9 @@
 import { afterAll, describe, expect, it } from "vitest";
-import { existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import fc from "fast-check";
-import { parse as parseJsonc } from "jsonc-parser";
-import { removeServer, setServer } from "../src/setup/jsonEdit.js";
+import { parse as parseJsonc, type ParseError } from "jsonc-parser";
+import { checked, removeServer, setServer } from "../src/setup/jsonEdit.js";
 import { applyActions, makeContext, planSetup, planUninstall, SERVER_NAME, type ClientId } from "../src/setup/clients.js";
 import { cleanupTemp, tempDir } from "./helpers.js";
 
@@ -110,6 +110,47 @@ describe("setup edits JSON configs as text", () => {
     expect(readlinkSync(link)).toBe(target);
     expect(existsSync(target)).toBe(true);
     expect(JSON.parse(readFileSync(target, "utf8")).mcpServers[SERVER_NAME].args.at(-1)).toBe("mcp");
+  });
+
+  it.skipIf(process.platform === "win32")("reads a relative config link from the folder it really sits in, when that folder is itself a link", () => {
+    // ~/.cursor -> dotfiles/cursor, and dotfiles/cursor/mcp.json -> ../shared.json. The system reads
+    // dotfiles/shared.json; ~/shared.json is an unrelated file setup must not touch.
+    for (const existing of [true, false]) {
+      const h = home();
+      const dot = join(h, "dotfiles", "cursor");
+      mkdirSync(dot, { recursive: true });
+      rmSync(join(h, ".cursor"), { recursive: true });
+      symlinkSync(dot, join(h, ".cursor"));
+      symlinkSync("../shared.json", join(dot, "mcp.json"));
+      const shared = join(h, "dotfiles", "shared.json");
+      if (existing) writeFileSync(shared, '{"theme":"dark"}\n');
+      writeFileSync(join(h, "shared.json"), "not a config\n");
+      const ctx = makeContext({ home: h, launcher: "local" });
+
+      expect(applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: false })).every((r) => r.ok)).toBe(true);
+      expect(readFileSync(join(h, "shared.json"), "utf8")).toBe("not a config\n");
+      expect(JSON.parse(readFileSync(shared, "utf8")).mcpServers).toHaveProperty(SERVER_NAME);
+      expect(lstatSync(join(dot, "mcp.json")).isSymbolicLink()).toBe(true);
+    }
+  });
+
+  it("writes an edit only when its text parses back to the old value with only setup's change", () => {
+    const add = (v: Record<string, unknown>) => {
+      v.mcpServers = { verifyanything: { command: "va" } };
+    };
+    expect(checked('{"a": 1}', '{"a": 1, "mcpServers": {"verifyanything": {"command": "va"}}}', add)).toContain("verifyanything");
+    // Text that no longer parses, or that changed another value, is refused.
+    expect(() => checked('{"a": 1}', '{"a": 1, "mcpServers": {"verifyanything": {"command": "va"}}', add)).toThrow(/left the file as it was/);
+    expect(() => checked('{"a": 1}', '{"a": 2, "mcpServers": {"verifyanything": {"command": "va"}}}', add)).toThrow(/left the file as it was/);
+  });
+
+  it("never leaves a config it cannot read: a line comment does not swallow the braces after the entry", () => {
+    const text = '{ "mcpServers": { // keep\n  "verifyanything": {"command":"verifyanything"}} }\n';
+    const out = removeServer(text, "mcpServers", "verifyanything");
+    const errors: ParseError[] = [];
+    expect(parseJsonc(out, errors, { allowTrailingComma: true })).toEqual({ mcpServers: {} });
+    expect(errors).toEqual([]);
+    expect(out).toContain("// keep");
   });
 });
 
