@@ -129,6 +129,19 @@ function findLine(text: string, pattern: RegExp): number | undefined {
   return m ? lineOf(text, m.index) : undefined;
 }
 
+/** Text with no character any shell acts on, spaces aside. */
+const PLAIN_NAME = /^[A-Za-z0-9 _./:=@+,-]+$/;
+
+/**
+ * A folder, file, script, or binary name as one shell word, or undefined when the name holds a character any shell
+ * acts on. Those names never go into a command: va runs a stored command in sh or cmd.exe, and cmd.exe ignores single
+ * quotes, so a folder a contributor names x&node evil.js would run a program. A space is quoted.
+ */
+export function commandWord(name: string): string | undefined {
+  if (!PLAIN_NAME.test(name)) return undefined;
+  return name.includes(" ") ? `'${name}'` : name;
+}
+
 export function appSlug(name: string): string {
   return (
     name
@@ -139,6 +152,7 @@ export function appSlug(name: string): string {
   );
 }
 
+/** `script` is a word from commandWord. */
 function pmRun(pm: string | undefined, script: string): string {
   switch (pm) {
     case "pnpm":
@@ -150,6 +164,42 @@ function pmRun(pm: string | undefined, script: string): string {
     default:
       return script === "test" ? "npm test" : `npm run ${script}`;
   }
+}
+
+const NPM_INIT_TEST = /^echo\s+\\?["']?Error: no test specified\\?["']?\s*&&\s*exit 1$/;
+
+/** Documentation and images: files a test does not run. */
+const DOC_OR_MEDIA = new Set([".md", ".mdx", ".markdown", ".rst", ".adoc", ".txt", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".ico", ".pdf"]);
+/** Root files that hold no code: licenses, notices, and git and editor settings. */
+const ROOT_NOISE = /^((LICEN[CS]E|COPYING|NOTICE|AUTHORS|CONTRIBUTORS|CODEOWNERS|PATENTS)([._-].*)?|\.(gitignore|gitattributes|gitmodules|git-blame-ignore-revs|mailmap|editorconfig|prettierignore|eslintignore|dockerignore|npmignore))$/i;
+/** Folders of CI and editor settings. They count only when they hold code. */
+const SETTINGS_DIR = /^\.(github|gitlab|circleci|buildkite|vscode|idea|devcontainer|husky|changeset)$/;
+
+/**
+ * See Survey.codeGlobs. A folder counts unless every file in it is documentation or an image, since tests can run
+ * scripts, SQL, and data the survey does not read as code. Root files count by extension, or by name when they
+ * have none, leaving out docs, licenses, and git and editor settings.
+ */
+function codeGlobsOf(files: string[], isManifest: (f: string) => boolean): string[] {
+  const dirs = new Set<string>();
+  const rootGlobs = new Set<string>();
+  for (const f of files) {
+    const slash = f.indexOf("/");
+    const ext = extname(f);
+    if (slash === -1) {
+      if ((DOC_OR_MEDIA.has(ext) && !isManifest(f)) || ROOT_NOISE.test(f)) continue;
+      // The extension as written: extname lowercases it, and covers match case.
+      rootGlobs.add(ext ? `*${f.slice(f.length - ext.length)}` : f);
+      continue;
+    }
+    const dir = f.slice(0, slash);
+    if (CODE_EXTS.has(ext) || isTestFile(f) || TEST_DATA_DIR.test(f) || (!DOC_OR_MEDIA.has(ext) && !SETTINGS_DIR.test(dir))) dirs.add(dir);
+  }
+  // Names go into a command an agent pastes into bash, zsh, PowerShell, or cmd.exe, and into globs, which have no
+  // escape. Only plain names qualify: a folder named `x&node evil.js& rem x` would run a command in cmd.exe.
+  if ([...dirs, ...rootGlobs].some((n) => !/^[A-Za-z0-9_.@+-]+$/.test(n.replace(/^\*(?=\.)/, "")))) return [];
+  const byName = (a: string, b: string): number => byCodeUnits(a, b);
+  return [...[...dirs].sort(byName).map((d) => `${d}/**`), ...[...rootGlobs].sort(byName)];
 }
 
 function classifyScript(name: string, body: string): RepoCommand["purpose"] {
@@ -541,7 +591,9 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
         const built = fileSet.has(path) ? "" : "; build first";
         // A bin runs under the interpreter its shebang names (bun, deno, tsx), not always Node.
         const runtime = fileSet.has(path) ? shebangCommand(readText(root, path, 4096) ?? "") : undefined;
-        const command = runtime ? `${runtime} ${path}` : /\.[cm]?js$/.test(path) ? `node ${path}` : `./${path}`;
+        const pathWord = commandWord(/\.[cm]?js$/.test(path) || runtime ? path : `./${path}`);
+        if (pathWord === undefined || (runtime !== undefined && !PLAIN_NAME.test(runtime))) continue;
+        const command = runtime ? `${runtime} ${pathWord}` : /\.[cm]?js$/.test(path) ? `node ${pathWord}` : pathWord;
         addLaunch(pj, `bin:${bin}`, command, `${pj} bin.${bin} = ${target}${built}`);
       }
     }
@@ -553,10 +605,15 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
     const prefix = dirname(pj);
     for (const [name, body] of Object.entries(scripts)) {
       if (pj !== "package.json" && packageJsons.length > 6) continue;
-      const base = pmRun(packageManager, name);
+      // npm init's placeholder fails on purpose; it is not a test suite.
+      if (NPM_INIT_TEST.test(body.trim())) continue;
+      const script = commandWord(name);
+      const dir = prefix ? commandWord(prefix) : "";
+      if (script === undefined || dir === undefined) continue;
+      const base = pmRun(packageManager, script);
       commands.push({
         name: prefix ? `${prefix}:${name}` : name,
-        command: prefix ? `(cd ${prefix} && ${base})` : base,
+        command: prefix ? `(cd ${dir} && ${base})` : base,
         purpose: classifyScript(name, body),
         source: `${pj} scripts.${name}: ${body.slice(0, 120)}`,
       });
@@ -601,17 +658,20 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
       const dir = dirname(m);
       const crate = tomlTables(text, "[package]")[0]?.match(/^\s*name\s*=\s*["']([^"']+)["']/m)?.[1];
       // A crate below the root runs by its manifest path: -p only finds packages of a workspace at the root.
-      const manifestFlag = dir ? ` --manifest-path ${m}` : "";
+      const manifestWord = dir ? commandWord(m) : "";
+      const manifestFlag = manifestWord ? ` --manifest-path ${manifestWord}` : "";
       const bins = tomlTables(text, "[[bin]]").flatMap((block) => {
         const name = /^\s*name\s*=\s*["']([^"']+)["']/m.exec(block)?.[1];
         const features = [.../^\s*required-features\s*=\s*\[([^\]]*)\]/m.exec(block)?.[1]?.matchAll(/["']([^"']+)["']/g) ?? []].map((f) => f[1]!);
         return name ? [{ name, features }] : [];
       });
-      for (const b of bins.slice(0, 3)) {
-        const featureFlag = b.features.length ? ` --features ${b.features.join(",")}` : "";
-        addLaunch(m, `cargo:${b.name}`, `cargo run${manifestFlag} --bin ${b.name}${featureFlag} --`, `${m} [[bin]] ${b.name}`);
+      for (const b of manifestWord === undefined ? [] : bins.slice(0, 3)) {
+        const binWord = commandWord(b.name);
+        const features = b.features.length ? commandWord(b.features.join(",")) : "";
+        if (binWord === undefined || features === undefined) continue;
+        addLaunch(m, `cargo:${b.name}`, `cargo run${manifestFlag} --bin ${binWord}${features ? ` --features ${features}` : ""} --`, `${m} [[bin]] ${b.name}`);
       }
-      if (!bins.length && fileSet.has([dir, "src/main.rs"].filter(Boolean).join("/")) && (!dir || crate)) {
+      if (manifestWord !== undefined && !bins.length && fileSet.has([dir, "src/main.rs"].filter(Boolean).join("/")) && (!dir || crate)) {
         addLaunch(m, `cargo:${crate ?? "main"}`, `cargo run${manifestFlag} --`, `${m} with ${[dir, "src/main.rs"].filter(Boolean).join("/")}`);
       }
     }
@@ -649,7 +709,8 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
     if (!/(^|\/)(main\.go|cmd\/)/.test(f)) continue;
     const text = readText(root, f, 256 * 1024);
     if (!text || !/^package main\b/m.test(text)) continue;
-    addLaunch(f, `go:${dirname(f) || "."}`, `go run ${dirname(f) ? `./${dirname(f)}` : "."}`, `${f} package main`);
+    const goDir = dirname(f) ? commandWord(`./${dirname(f)}`) : ".";
+    if (goDir !== undefined) addLaunch(f, `go:${dirname(f) || "."}`, `go run ${goDir}`, `${f} package main`);
     if (/ListenAndServe|gin\.Default|echo\.New|fiber\.New|chi\.NewRouter/.test(text)) {
       addSurface("api", "Go main starts an HTTP server", { path: f, line: findLine(text, /ListenAndServe|gin\.Default|echo\.New|fiber\.New|chi\.NewRouter/) });
     } else {
@@ -1051,6 +1112,7 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
     surfaces,
     commands: [...launches.sort((a, b) => a.depth - b.depth).slice(0, 5).map(({ depth: _d, ...c }) => c), ...commands].slice(0, 60),
     testing: { frameworks: testFrameworks, testFiles: testFiles.length, sampleTestFiles },
+    codeGlobs: codeGlobsOf(files, (f) => manifestPattern.test(f)),
     verification,
     agentRules,
     ci,

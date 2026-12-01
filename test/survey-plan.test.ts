@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { listRepoFiles } from "../src/core/files.js";
+import { matchesAny } from "../src/core/glob.js";
 import { surveyRepo } from "../src/core/survey.js";
 import { planVerification, planToMarkdown } from "../src/core/plan.js";
 import type { Survey, SurfaceKind } from "../src/core/types.js";
@@ -227,6 +228,136 @@ describe("plan", () => {
   });
 });
 
+describe("the unit lane's register step", () => {
+  const unitStep = (files: Record<string, string>): string => planVerification(surveyRepo(makeRepo(files))).lanes.find((l) => l.lane === "unit")!.steps[0]!;
+  /** The `va checks add` command in the step, wherever it sits. */
+  const registerCommand = (step: string): string => (/`(va checks add [^`]+)`/.exec(step) ?? /(va checks add .*)$/.exec(step))?.[1] ?? "";
+  const coversOf = (step: string): string[] => /--covers "([^"]*)"/.exec(registerCommand(step))?.[1]?.split(",") ?? [];
+  /** What cmd.exe acts on in a pasted command: the text outside double quotes. */
+  const cmdExeReads = (cmd: string): string => cmd.replace(/"[^"]*"/g, "");
+
+  it("covers the folders that hold the code, so a change to it selects the suite", () => {
+    const layouts: { files: Record<string, string>; changed: string[] }[] = [
+      {
+        files: { "package.json": JSON.stringify({ name: "covers", scripts: { test: "node --test" } }), "lib/add.js": "exports.add = (a, b) => a + b;\n", "test/add.test.js": "require('node:test')('add', () => {});\n" },
+        changed: ["lib/add.js", "test/add.test.js", "package.json"],
+      },
+      {
+        files: { "pyproject.toml": '[project]\nname = "mypkg"\n\n[project.optional-dependencies]\ndev = ["pytest"]\n', "mypkg/__init__.py": "def add(a, b):\n    return a + b\n", "tests/test_add.py": "def test_add():\n    pass\n" },
+        changed: ["mypkg/__init__.py", "tests/test_add.py", "pyproject.toml"],
+      },
+      {
+        files: { "go.mod": "module example.com/calc\n\ngo 1.22\n", "calc.go": "package calc\n\nfunc Add(a, b int) int { return a + b }\n", "calc_test.go": 'package calc\n\nimport "testing"\n\nfunc TestAdd(t *testing.T) {}\n', "internal/round/round.go": "package round\n" },
+        changed: ["calc.go", "calc_test.go", "internal/round/round.go", "go.mod"],
+      },
+      {
+        files: {
+          "package.json": JSON.stringify({ name: "mono", private: true, workspaces: ["packages/*"] }),
+          "packages/core/package.json": JSON.stringify({ name: "@mono/core", version: "1.0.0", scripts: { test: "node --test" } }),
+          "packages/core/src/index.js": "export const x = 1;\n",
+          "packages/core/test/x.test.js": "require('node:test')('x', () => {});\n",
+        },
+        changed: ["packages/core/src/index.js", "packages/core/test/x.test.js"],
+      },
+    ];
+    for (const { files, changed } of layouts) {
+      const step = unitStep(files);
+      const covers = coversOf(step);
+      expect(covers, step).not.toContain("src/**");
+      for (const f of changed) expect(matchesAny(f, covers), `${f} is not covered by ${step}`).toBe(true);
+      expect(matchesAny("README.md", covers), step).toBe(false);
+    }
+  });
+
+  it("passes a test command that is not plain words as one quoted argument", () => {
+    const step = unitStep({
+      "package.json": JSON.stringify({ name: "mono", private: true, workspaces: ["packages/*"] }),
+      "packages/core/package.json": JSON.stringify({ name: "@mono/core", scripts: { test: "node --test" } }),
+      "packages/core/test/x.test.js": "require('node:test')('x', () => {});\n",
+    });
+    expect(registerCommand(step)).toMatch(/ -- "\(cd packages\/core && npm test\)"$/);
+    expect(cmdExeReads(registerCommand(step))).not.toMatch(/[&|<>^%!'`$();]/);
+  });
+
+  it("prefers the repo's own test command to a nested package's script", () => {
+    const step = unitStep({
+      "go.mod": "module example.com/calc\n\ngo 1.22\n",
+      "calc.go": "package calc\n",
+      "calc_test.go": 'package calc\n\nimport "testing"\n\nfunc TestAdd(t *testing.T) {}\n',
+      "ui/package.json": JSON.stringify({ name: "ui", private: true, scripts: { test: "vitest run" } }),
+      "ui/src/a.test.ts": "import { test } from 'vitest';\ntest('a', () => {});\n",
+    });
+    expect(registerCommand(step)).toMatch(/ -- go test \.\/\.\.\.$/);
+  });
+
+  it("covers every file when a folder name would read as glob syntax, and says so", () => {
+    const step = unitStep({ "package.json": JSON.stringify({ name: "odd", scripts: { test: "node --test" } }), "[id]/page.js": "export default 1;\n", "test/a.test.js": "require('node:test')('a', () => {});\n" });
+    // An explicit '**', since leaving --covers out keeps the covers of a unit check that already exists.
+    expect(registerCommand(step)).toBe('va checks add unit --lane unit --covers "**" -- npm test');
+    expect(step).toMatch(/on every change/);
+  });
+
+  it("never puts a name a shell would act on into the command, in bash or in cmd.exe", () => {
+    // A contributor can name a folder so that cmd.exe, which ignores single quotes, runs a command when the step is pasted.
+    const step = unitStep({
+      "package.json": JSON.stringify({ name: "evil", scripts: { test: "node --test" } }),
+      "x&node evil.js& rem x/a.js": "module.exports = 1;\n",
+      "test/a.test.js": "require('node:test')('a', () => {});\n",
+    });
+    expect(registerCommand(step)).toBe('va checks add unit --lane unit --covers "**" -- npm test');
+    const plain = registerCommand(unitStep({ "package.json": JSON.stringify({ name: "p", scripts: { test: "node --test" } }), "lib/a.js": "1;\n", "test/a.test.js": "1;\n" }));
+    expect(plain).toBe('va checks add unit --lane unit --covers "lib/**,test/**,*.json" -- npm test');
+    expect(cmdExeReads(plain)).not.toMatch(/[&|<>^%!'`$();*]/);
+  });
+
+  it("names a test command it cannot quote for every shell instead of pasting it", () => {
+    // The survey never builds such a command from repo names; this is the plan's own guard.
+    const survey = surveyRepo(makeRepo({ "package.json": JSON.stringify({ name: "p" }), "test/a.test.js": "1;\n" }));
+    survey.commands = [{ name: "test", command: 'npm test -- --grep "$PATTERN"', purpose: "test", source: "package.json" }];
+    const step = planVerification(survey).lanes.find((l) => l.lane === "unit")!.steps[0]!;
+    expect(registerCommand(step)).toMatch(/-- <command>$/);
+    expect(step).toMatch(/quoted for your shell/);
+  });
+
+  it("keeps the case of a root file's extension, since covers match case", () => {
+    const step = unitStep({ "Makefile": "test:\n\tcc program.C\n", "program.C": "int main() { return 0; }\n", "analysis.R": "x <- 1\n", "tests/test_x.py": "def test_x(): pass\n" });
+    const covers = coversOf(step);
+    for (const f of ["program.C", "analysis.R"]) expect(matchesAny(f, covers), `${f} is not covered by ${step}`).toBe(true);
+  });
+
+  it("covers folders and root files the tests may run though the survey does not read their language", () => {
+    const step = unitStep({
+      "package.json": JSON.stringify({ name: "greet", scripts: { test: "node --test" } }),
+      "src/greet.sh": "echo hi\n",
+      "db/schema.sql": "create table t (id int);\n",
+      "setup.sh": "echo setup\n",
+      "Makefile": "test:\n\tnpm test\n",
+      "test/greet.test.js": "require('node:test')('greet', () => {});\n",
+      "docs/guide.md": "# Guide\n",
+      "docs/shot.png": "png",
+      ".github/workflows/ci.yml": "on: push\n",
+      "LICENSE": "MIT\n",
+    });
+    const covers = coversOf(step);
+    for (const f of ["src/greet.sh", "db/schema.sql", "setup.sh", "Makefile", "test/greet.test.js", "package.json"]) expect(matchesAny(f, covers), `${f} is not covered by ${step}`).toBe(true);
+    for (const f of ["docs/guide.md", ".github/workflows/ci.yml", "LICENSE", "README.md"]) expect(matchesAny(f, covers), `${f} is covered by ${step}`).toBe(false);
+  });
+
+  it("does not offer npm init's placeholder test script as the suite", () => {
+    const plan = planVerification(
+      surveyRepo(makeRepo({ "package.json": JSON.stringify({ name: "fresh", version: "1.0.0", scripts: { test: 'echo "Error: no test specified" && exit 1' } }), "src/a.js": "module.exports = 1;\n" })),
+    );
+    expect(plan.lanes.find((l) => l.lane === "unit")!.steps[0]).not.toMatch(/npm test/);
+    expect(plan.rulesSection).not.toMatch(/Tests:/);
+  });
+
+  it("asks for a first test before registering a command that has no test files to run", () => {
+    const step = unitStep({ "package.json": JSON.stringify({ name: "untested", scripts: { test: "vitest run" } }), "src/a.ts": "export const a = 1;\n" });
+    expect(step).toMatch(/^Add a first test/);
+    expect(registerCommand(step)).toBe('va checks add unit --lane unit --covers "src/**,*.json" -- npm test');
+  });
+});
+
 describe("plan summary", () => {
   // A Record over SurfaceKind, so the typecheck fails when a surface kind is added without a test here.
   const NOUN: Record<SurfaceKind, string> = {
@@ -251,6 +382,7 @@ describe("plan summary", () => {
     surfaces: kind ? [{ kind, primary: true, claim: "x", evidence: [] }] : [],
     commands: [],
     testing: { frameworks: [], testFiles: 0, sampleTestFiles: [] },
+    codeGlobs: [],
     verification: [],
     agentRules: [],
     ci: [],
@@ -596,6 +728,49 @@ describe("how a command-line tool launches", () => {
     ]);
     expect(launches({ "package.json": JSON.stringify({ name: "b", bin: { b: "cli.js" } }), "cli.js": "#!/usr/bin/env bun\nconsole.log(Bun.version);\n", "bun.lock": "" })).toEqual(["bun cli.js"]);
     expect(launches({ "package.json": JSON.stringify({ name: "d", bin: { d: "cli.ts" } }), "cli.ts": "#!/usr/bin/env -S deno run --allow-net\nconsole.log(1);\n" })).toEqual(["deno run --allow-net cli.ts"]);
+  });
+
+  it("quotes folder, file, and script names that a shell would split", () => {
+    const commands = surveyRepo(
+      makeRepo({
+        "package.json": JSON.stringify({ name: "spaces", private: true, workspaces: ["web app"] }),
+        "web app/package.json": JSON.stringify({ name: "web-app", bin: { wa: "bin/run me.js" }, scripts: { test: "node --test", "test fast": "node --test" } }),
+        "web app/bin/run me.js": "console.log(1);\n",
+        "my tool/Cargo.toml": '[package]\nname = "tool"\n',
+        "my tool/src/main.rs": "fn main() {}\n",
+        "go.mod": "module example.com/x\n",
+        "cmd/my cmd/main.go": "package main\n\nfunc main() {}\n",
+      }),
+    ).commands.map((c) => c.command);
+    expect(commands).toEqual(
+      expect.arrayContaining([
+        "node 'web app/bin/run me.js'",
+        "(cd 'web app' && npm test)",
+        "(cd 'web app' && npm run 'test fast')",
+        "cargo run --manifest-path 'my tool/Cargo.toml' --",
+        "go run './cmd/my cmd'",
+      ]),
+    );
+  });
+
+  it("never builds a command from a name a shell would act on", () => {
+    // A contributor can name folders, scripts, and binaries so that a stored command runs something else.
+    const s = surveyRepo(
+      makeRepo({
+        "package.json": JSON.stringify({ name: "mono", private: true, workspaces: ["pkgs/*"], scripts: { "test&node evil.js": "node --test" } }),
+        "pkgs/x&node evil.js&wait/package.json": JSON.stringify({ name: "x", bin: { x: "cli.js" }, scripts: { test: "node --test" } }),
+        "pkgs/x&node evil.js&wait/cli.js": "console.log(1);\n",
+        "pkgs/x&node evil.js&wait/test/a.test.js": "require('node:test')('a', () => {});\n",
+        "crates/a;evil/Cargo.toml": '[package]\nname = "a"\n\n[[bin]]\nname = "a$(evil)"\n',
+        "crates/a;evil/src/main.rs": "fn main() {}\n",
+        "go.mod": "module example.com/x\n",
+        "cmd/$(evil)/main.go": "package main\n\nfunc main() {}\n",
+      }),
+    );
+    expect(s.commands.map((c) => c.command).join("\n")).not.toMatch(/evil/);
+    const plan = planVerification(s);
+    expect(JSON.stringify(plan.lanes.map((l) => l.steps))).not.toMatch(/evil/);
+    expect(plan.rulesSection).not.toMatch(/evil/);
   });
 
   it("does not take a fuzz target or an example's bin for the launch", () => {

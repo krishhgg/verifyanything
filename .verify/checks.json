@@ -1108,6 +1108,50 @@
         "break": "setup and doctor are main's, which use ~/.codex and ~/.claude/skills whatever the variables say",
         "expect": "ENOENT.*codex-home/config\\.toml"
       }
+    },
+    {
+      "id": "plan-unit-step",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts test/plan-steps.test.ts -t 'register step|pasted into bash'",
+      "covers": [
+        "src/core/survey.ts",
+        "src/core/plan.ts",
+        "src/core/files.ts",
+        "src/core/types.ts",
+        "src/core/checks.ts",
+        "src/core/glob.ts",
+        "src/cli.ts",
+        "test/survey-plan.test.ts",
+        "test/plan-steps.test.ts"
+      ],
+      "proves": "the plan's unit step registers a check that covers where the code is and runs as written in bash",
+      "expect": "not to include 'src/\\*\\*'|No registered check covers the changed files",
+      "failFirst": {
+        "commit": "6d0dbb4fe8b7c18ab3da132fff7a5741c2fb5d1a",
+        "at": "2026-12-01T19:49:20.289Z",
+        "break": "the unit step covers src/** whatever the layout",
+        "expect": "not to include 'src/\\*\\*'|No registered check covers the changed files"
+      }
+    },
+    {
+      "id": "survey-command-quoting",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts test/plan-steps.test.ts -t 'shell would split|names hold spaces|shell would act on'",
+      "covers": [
+        "src/core/survey.ts",
+        "src/core/plan.ts",
+        "src/cli.ts",
+        "test/survey-plan.test.ts",
+        "test/plan-steps.test.ts"
+      ],
+      "proves": "commands the survey and plan print run in bash when names hold spaces, and never include a name a shell would act on",
+      "expect": "not to match /evil/|Cannot find module|to deeply equal ArrayContaining",
+      "failFirst": {
+        "commit": "7b7617477d318a646ef6b8169dfa7ea17bc3bc9b",
+        "at": "2026-12-01T20:18:09.655Z",
+        "break": "a folder or script name with & or ; goes into a command",
+        "expect": "not to match /evil/|Cannot find module|to deeply equal ArrayContaining"
+      }
     }
   ]
 }
