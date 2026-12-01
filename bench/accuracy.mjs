@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Scores `va survey` and `va plan` against the hand labels in bench/corpus.json.
-// Usage: node bench/accuracy.mjs [--only owner/name,...] [--json out.json] [--no-fetch] [--quiet]
+// Usage: node bench/accuracy.mjs [--corpus bench/heldout.json] [--only owner/name,...] [--json out.json] [--no-fetch] [--quiet]
 // Needs `npm run build` first. Clones live in $VA_BENCH_CACHE (default ~/.cache/verifyanything-bench).
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -21,6 +21,7 @@ const { JUDGED_LANES, scoreRepo, summarize } = await import(join(here, "score.mj
 
 const { values } = parseArgs({
   options: {
+    corpus: { type: "string" },
     only: { type: "string" },
     json: { type: "string" },
     "no-fetch": { type: "boolean", default: false },
@@ -29,7 +30,7 @@ const { values } = parseArgs({
 });
 
 const cache = process.env.VA_BENCH_CACHE ?? join(homedir(), ".cache", "verifyanything-bench");
-const corpus = JSON.parse(readFileSync(join(here, "corpus.json"), "utf8"));
+const corpus = JSON.parse(readFileSync(values.corpus ?? join(here, "corpus.json"), "utf8"));
 const only = values.only ? new Set(values.only.split(",")) : undefined;
 const entries = corpus.repos.filter((r) => !only || only.has(r.repo));
 
