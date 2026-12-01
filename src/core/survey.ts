@@ -205,6 +205,24 @@ export function commandWord(name: string): string | undefined {
   return name.includes(" ") ? `'${name}'` : name;
 }
 
+/**
+ * The words in a path or a name, lowercased: split at anything that is not a letter or digit and at camelCase
+ * boundaries. checkForUpdate gives check, for, update; src/dateUtils.ts gives src, date, utils, ts.
+ */
+export function wordsOf(text: string): string[] {
+  return text
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+}
+
+/** Whether a word in `text` starts with one of `tokens`. "date" finds dateUtils and dates, not update or candidate. */
+export function hasWordStarting(text: string, tokens: readonly string[]): boolean {
+  return wordsOf(text).some((w) => tokens.some((t) => w.startsWith(t)));
+}
+
 export function appSlug(name: string): string {
   return (
     name
@@ -625,11 +643,16 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
 
   // Browser extension manifests, found first so a UI framework inside an extension counts toward the extension.
   const extensionManifests: { path: string; line?: number }[] = [];
-  for (const f of files.filter((x) => basename(x) === "manifest.json").slice(0, 10)) {
+  // A manifest in a test fixture or an example is not the product.
+  for (const f of files.filter((x) => basename(x) === "manifest.json" && !isTestFile(x) && !TEST_DATA_DIR.test(x) && !AUX.test(dirname(x))).slice(0, 10)) {
     const text = readText(root, f);
     if (text && /"manifest_version"\s*:/.test(text)) extensionManifests.push({ path: f, line: findLine(text, /"manifest_version"/) });
   }
-  const insideExtension = (pkgDir: string): boolean => extensionManifests.some((m) => !pkgDir || m.path.startsWith(`${pkgDir}/`));
+  // A manifest belongs to the nearest package.json folder above it, so one in packages/ext does not make the root
+  // package an extension.
+  const packageDirs = manifests.filter((m) => basename(m) === "package.json").map(dirname);
+  const ownerOf = (path: string): string => packageDirs.filter((d) => !d || path.startsWith(`${d}/`)).sort((a, b) => b.length - a.length)[0] ?? "";
+  const insideExtension = (pkgDir: string): boolean => extensionManifests.some((m) => ownerOf(m.path) === pkgDir);
 
   // npm packages
   // Read at most 25 package.json files, product packages before examples and tooling.
@@ -1159,7 +1182,8 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
     if (nr.score >= 3) nondet.push({ path: f, score: nr.score, signals: nr.hits.slice(0, 4) });
     const name = basename(f).toLowerCase();
     if (!/\.(tsx|jsx)$/.test(f)) {
-      const fileTokens = PURE_NAME_TOKENS.filter((t) => name.includes(t) || dirname(f).toLowerCase().split("/").some((d) => d.startsWith(t)));
+      // Whole words only: update.ts is not date logic and syntax.ts is not tax logic.
+      const fileTokens = PURE_NAME_TOKENS.filter((t) => hasWordStarting(basename(f), [t]) || dirname(f).toLowerCase().split("/").some((d) => d.startsWith(t)));
       const exportRe = /^\s*(export\s+(async\s+)?function\s+(\w+)|export\s+const\s+(\w+)\s*=\s*(\([^)]*\)|\w+)\s*=>|def\s+([a-z]\w*)\s*\(|pub\s+fn\s+(\w+)|func\s+([A-Z]\w*)\s*\(|(public\s+)?(static\s+)?func\s+(\w+)\s*\()/;
       const signals: Signal[] = [];
       let namedHits = 0;
@@ -1168,8 +1192,7 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
         const m = exportRe.exec(lines[i]!);
         if (!m) continue;
         const fn = m.slice(3).find((g) => g && /^\w+$/.test(g) && !/^(public|static|async)$/.test(g)) ?? "function";
-        const lower = fn.toLowerCase();
-        if (PURE_NAME_TOKENS.some((t) => lower.includes(t))) namedHits++;
+        if (hasWordStarting(fn, PURE_NAME_TOKENS)) namedHits++;
         signals.push({ signal: `function ${fn}`, line: i + 1, text: lines[i]!.trim().slice(0, 140) });
       }
       if (signals.length && (fileTokens.length || namedHits)) {
