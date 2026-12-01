@@ -294,7 +294,8 @@ export function planSetup(ctx: SetupContext, opts: { clients: ClientId[]; skill:
     }
     if (useCli) {
       action.commands = cliCommands(def, reg.state, ctx.launcher);
-    } else if (existsSync(path)) {
+    } else if (existsSync(path) && (reg.state !== "ours" || existsSync(backupPath(path)))) {
+      // A file that already holds setup's entry is not the person's original, so it is never backed up.
       action.backup = backupPath(path);
     }
     actions.push(action);
@@ -341,7 +342,8 @@ export function planUninstall(ctx: SetupContext, clients: ClientId[]): SetupActi
         path,
         summary: `Remove the "${SERVER_NAME}" MCP server from ${def.label}`,
         commands: useCli ? [[def.bin!, "mcp", "remove", "--scope", "user", SERVER_NAME]] : undefined,
-        backup: useCli ? undefined : backupPath(path),
+        // The file holds setup's entry, so uninstall only points at a backup an earlier setup took.
+        backup: useCli || !existsSync(backupPath(path)) ? undefined : backupPath(path),
       });
     }
     const dest = join(def.skillRoot(ctx.home), SKILL_NAME);
@@ -374,6 +376,20 @@ function parseTomlEntry(block: string): { command?: string; args?: string[] } {
     }
   };
   return { command: field<string>(/^\s*command\s*=\s*(".*")\s*$/m), args: field<string[]>(/^\s*args\s*=\s*(\[.*\])\s*$/m) };
+}
+
+/**
+ * Saves the person's file before setup first changes it. A backup is taken once and kept for good, so
+ * it must be whole, and it must be the person's: never a file that already holds setup's entry.
+ */
+function takeFirstBackup(ctx: SetupContext, action: SetupAction): void {
+  const backup = action.backup;
+  if (!backup || action.client === "agents" || existsSync(backup) || !existsSync(action.path)) return;
+  if (readRegistration(CLIENTS[action.client], ctx).state === "ours") return;
+  // Copy, then rename, so a run killed mid-copy leaves no partial backup for the next run to keep.
+  const tmp = `${backup}.tmp`;
+  copyFileSync(action.path, tmp);
+  renameSync(tmp, backup);
 }
 
 function atomicWrite(path: string, text: string): void {
@@ -478,7 +494,7 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
       continue;
     }
     try {
-      if (action.backup && existsSync(action.path) && !existsSync(action.backup)) copyFileSync(action.path, action.backup);
+      takeFirstBackup(ctx, action);
       switch (action.kind) {
         case "register-mcp": {
           const def = CLIENTS[action.client as ClientId];
@@ -500,7 +516,7 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
           }
           const after = readRegistration(def, ctx);
           if (after.state !== "ours") throw new Error(`after writing, ${action.path} does not show the server`);
-          results.push({ action, ok: true, message: action.backup ? `done (first backup kept at ${action.backup})` : "done" });
+          results.push({ action, ok: true, message: action.backup && existsSync(action.backup) ? `done (first backup kept at ${action.backup})` : "done" });
           break;
         }
         case "remove-mcp": {
