@@ -52,6 +52,8 @@ export interface CheckEntry extends EntryBase {
   lane?: string;
   command: string;
   result: OutputSummary;
+  /** The run that was current when the command started, when someone closed it before the result was written. */
+  startedIn?: string;
 }
 
 export type CanFailVerdict = "can-fail" | "never-fails" | "baseline-fails" | "inverted" | "wrong-reason" | "flaky" | "error";
@@ -73,6 +75,8 @@ export interface CanFailEntry extends EntryBase {
   expect?: string;
   /** A load or compile crash in the broken output, quoted. Set only when no `expect` was given. */
   crash?: string;
+  /** The run that was current when can-fail started, when someone closed it before the result was written. */
+  startedIn?: string;
   /** With againstRef: untracked files left as they are, which may hold part of the change. */
   untracked?: string[];
   /** How many times each side ran, when more than once. */
@@ -329,6 +333,26 @@ export function listRuns(repoInput: string): string[] {
     .filter((d) => d.isDirectory())
     .map((d) => d.name)
     .sort();
+}
+
+/**
+ * Writes an entry, built by `make`, to the run that is current at write time. The state lock covers the
+ * choice and the write, so `va report --close` cannot close the run in between. Work that ran a command
+ * for a while calls this at the end rather than writing to the run it started in.
+ */
+export function addEntryToCurrentRun<E extends Entry>(repoInput: string, make: (run: RunInfo) => E): { run: RunInfo; entry: E } {
+  const repo = resolve(repoInput);
+  return withStateLock(repo, () => {
+    const run = currentRun(repo);
+    const entry = make(run);
+    addEntry(run, entry);
+    return { run, entry };
+  });
+}
+
+/** The line to print when a result went to a newer run than the one it started in. */
+export function movedNote(startedIn: string | undefined, runId: string): string | undefined {
+  return startedIn ? `Run ${startedIn} was closed while this ran, so this result is in run ${runId}.` : undefined;
 }
 
 export function addEntry(run: RunInfo, entry: Entry): void {

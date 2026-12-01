@@ -950,6 +950,26 @@
         "break": "can-fail records the proof without saying which command ran",
         "expect": "AssertionError|expected"
       }
+    },
+    {
+      "id": "can-fail-closed-run",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-closed-run.test.ts",
+      "covers": [
+        "src/core/canFail.ts",
+        "src/core/checks.ts",
+        "src/core/evidence.ts",
+        "src/core/report.ts",
+        "test/canfail-closed-run.test.ts"
+      ],
+      "proves": "a check or can-fail result that finishes after va report --close goes to the new run, marked with the run it started in, never into the closed run after its report",
+      "expect": "AssertionError|expected",
+      "failFirst": {
+        "commit": "a313c9428eab477580251864495d0464838168b7",
+        "at": "2026-12-01T13:13:43.640Z",
+        "break": "can-fail saves its outputs to the run it started in and does not mark the move",
+        "expect": "AssertionError|expected"
+      }
     }
   ]
 }

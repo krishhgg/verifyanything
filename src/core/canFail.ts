@@ -3,8 +3,8 @@ import { appendFileSync, chmodSync, copyFileSync, existsSync, linkSync, lstatSyn
 import { hostname, tmpdir } from "node:os";
 import { basename, dirname, join, resolve, relative, isAbsolute } from "node:path";
 import { execFileSync } from "node:child_process";
-import { addEntry, currentRun, currentRunId, ensureVerifyDir, newEntryId, saveOutputs, VERIFY_DIR, type CanFailEntry, type CanFailVerdict, type OutputSummary } from "./evidence.js";
-import { runCommand, type CommandResult } from "./exec.js";
+import { addEntryToCurrentRun, currentRun, currentRunId, ensureVerifyDir, movedNote, newEntryId, saveOutputs, VERIFY_DIR, type CanFailEntry, type CanFailVerdict } from "./evidence.js";
+import { passed, runCommand, type CommandResult } from "./exec.js";
 import { fileAtRef, headCommit, isGitRepo, resolveRef, trackedFilesDifferentFromRef, untrackedFiles } from "./git.js";
 import { matchesAny } from "./glob.js";
 import { checkRegExp, getCheck, recordFailFirst } from "./checks.js";
@@ -336,20 +336,20 @@ function untouched(files: string[]): string {
   return `Not touched: ${shown} (untracked). If ${one ? "it is" : "they are"} part of the change, commit or stage ${one ? "it" : "them"} (git add) and rerun.`;
 }
 
-/** One run of the check: what the evidence keeps, and its whole output for matching. */
+/** One run of the check. Its output is saved to the evidence run only when the entry is written. */
 interface Pass {
-  summary: OutputSummary;
+  label: string;
+  result: CommandResult;
+  passed: boolean;
+  /** stdout and stderr, for matching. */
   output: string;
-}
-
-function outputOf(result: CommandResult): string {
-  return `${result.stdout}\n${result.stderr}`;
 }
 
 interface Judgement {
   verdict: CanFailVerdict;
-  clean: OutputSummary;
-  broken: OutputSummary;
+  /** The runs the entry shows as clean and broken. */
+  clean: Pass;
+  broken: Pass;
   crash?: string;
   cleanPasses: number;
   brokenPasses: number;
@@ -361,13 +361,13 @@ interface Judgement {
  */
 function judge(cleanRuns: Pass[], brokenRuns: Pass[], expect: string | undefined): Judgement {
   const n = cleanRuns.length;
-  const cleanPasses = cleanRuns.filter((r) => r.summary.passed).length;
-  const brokenPasses = brokenRuns.filter((r) => r.summary.passed).length;
+  const cleanPasses = cleanRuns.filter((r) => r.passed).length;
+  const brokenPasses = brokenRuns.filter((r) => r.passed).length;
   const pick = (runs: Pass[], odd: (r: Pass) => boolean): Pass => runs.find(odd) ?? runs[0]!;
-  const clean = pick(cleanRuns, (r) => !r.summary.passed);
-  let broken = pick(brokenRuns, (r) => r.summary.passed);
-  const result = (verdict: CanFailVerdict, crash?: string): Judgement => ({ verdict, clean: clean.summary, broken: broken.summary, crash, cleanPasses, brokenPasses });
-  if ([...cleanRuns, ...brokenRuns].some((r) => r.summary.spawnError)) return result("error");
+  const clean = pick(cleanRuns, (r) => !r.passed);
+  let broken = pick(brokenRuns, (r) => r.passed);
+  const result = (verdict: CanFailVerdict, crash?: string): Judgement => ({ verdict, clean, broken, crash, cleanPasses, brokenPasses });
+  if ([...cleanRuns, ...brokenRuns].some((r) => r.result.spawnError)) return result("error");
   if ((cleanPasses !== 0 && cleanPasses !== n) || (brokenPasses !== 0 && brokenPasses !== n)) return result("flaky");
   if (cleanPasses === 0) return result(brokenPasses === 0 ? "baseline-fails" : "inverted");
   if (brokenPasses === n) return result("never-fails");
@@ -802,7 +802,7 @@ async function breakAndRun(
   const times = input.times ?? 1;
   const pass = async (side: "unbroken" | "broken", i: number): Promise<Pass> => {
     const result = await runCommand(command, { cwd: repo, timeoutMs });
-    return { summary: saveOutputs(run, times > 1 ? `${name} (${side} ${i + 1} of ${times})` : `${name} (${side})`, result), output: outputOf(result) };
+    return { label: times > 1 ? `${name} (${side} ${i + 1} of ${times})` : `${name} (${side})`, result, passed: passed(result), output: `${result.stdout}\n${result.stderr}` };
   };
   const cleanRuns: Pass[] = [];
   for (let i = 0; i < times; i++) cleanRuns.push(await pass("unbroken", i));
@@ -858,26 +858,33 @@ async function breakAndRun(
     throw new Error(`${changedFirst} changed while the clean pass ran, so no break was left in place. Rerun can-fail once nothing else is editing it.${others.length ? ` ${others.join(" ")}` : ""}`);
   }
 
-  const { verdict, clean, broken, crash, cleanPasses, brokenPasses } = judge(cleanRuns, brokenRuns, input.expect);
-  const entry: CanFailEntry = {
-    type: "can-fail",
-    id,
-    at: new Date().toISOString(),
-    name,
-    checkId: input.checkId,
-    command,
-    verdict,
-    breakDescription: description ?? "unspecified break",
-    brokenFiles: writes.map((w) => w.path),
-    ...(untracked.length ? { untracked: untracked.slice(0, 50) } : {}),
-    clean,
-    broken,
-    restored,
-    expect: input.expect,
-    crash,
-    ...(times > 1 ? { times, cleanPasses, brokenPasses } : {}),
-  };
-  addEntry(run, entry);
+  const judged = judge(cleanRuns, brokenRuns, input.expect);
+  const { verdict, crash, cleanPasses, brokenPasses } = judged;
+  // The run it started in may have been closed meanwhile; outputs and the entry go to the run current now.
+  const { run: wrote, entry } = addEntryToCurrentRun(repo, (target): CanFailEntry => {
+    const saved = new Map([...cleanRuns, ...brokenRuns].map((p) => [p, saveOutputs(target, p.label, p.result)]));
+    return {
+      type: "can-fail",
+      id,
+      at: new Date().toISOString(),
+      name,
+      checkId: input.checkId,
+      command,
+      verdict,
+      breakDescription: description ?? "unspecified break",
+      brokenFiles: writes.map((w) => w.path),
+      ...(untracked.length ? { untracked: untracked.slice(0, 50) } : {}),
+      clean: saved.get(judged.clean)!,
+      broken: saved.get(judged.broken)!,
+      restored,
+      expect: input.expect,
+      crash,
+      ...(times > 1 ? { times, cleanPasses, brokenPasses } : {}),
+      ...(target.runId !== run.runId ? { startedIn: run.runId } : {}),
+    };
+  });
+  const clean = entry.clean;
+  const broken = entry.broken;
 
   // Pass the command that ran: if someone changed the check's command meanwhile, the proof is not its.
   const recorded =
@@ -910,6 +917,8 @@ async function breakAndRun(
     error: `The command could not start: ${clean.spawnError ?? broken?.spawnError}.`,
   };
   let explanation = explanations[verdict];
+  const moved = movedNote(entry.startedIn, wrote.runId);
+  if (moved) explanation += ` ${moved}`;
   if (recorded === false) explanation += " The check's command changed, or the check was removed, while this ran, so the proof was not recorded. Rerun can-fail on the check as it is now.";
   if (untracked.length) explanation += ` ${untouched(untracked)}`;
   if (prior.problems.length) explanation += ` Before this run: ${prior.problems.join(" ")}`;
