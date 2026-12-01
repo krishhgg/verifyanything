@@ -319,7 +319,7 @@ export function createServer(): McpServer {
         times: z.number().int().positive().optional(),
         match: z.string().optional().describe("regex; only matching lines (or the first capture group) are compared"),
         ignore: z.array(z.string()).optional(),
-        files: z.array(z.string()).optional().describe("repo-relative files to hash after each run"),
+        files: z.array(z.string()).optional().describe("repo-relative files the command writes, hashed after each run; a file missing after every run, or never written, makes the verdict inconclusive"),
         includeStderr: z.boolean().optional(),
         name: z.string().optional(),
         timeoutSeconds: z.number().int().positive().optional(),
@@ -334,7 +334,16 @@ export function createServer(): McpServer {
           verdict: e.verdict,
           reason: e.reason,
           divergence: e.divergence,
-          runs: e.runs.map((r) => ({ label: r.label, digest: r.digest, lines: r.lines, exitCode: r.result.exitCode, passed: r.result.passed })),
+          runs: e.runs.map((r) => ({
+            label: r.label,
+            digest: r.digest,
+            lines: r.lines,
+            exitCode: r.result.exitCode,
+            passed: r.result.passed,
+            ...(r.result.timedOut ? { timedOut: true } : {}),
+            ...(r.result.signal ? { signal: r.result.signal } : {}),
+            ...(r.result.spawnError ? { spawnError: r.result.spawnError } : {}),
+          })),
           ...(e.unexpectedExit !== undefined ? { next: `If exit code ${e.unexpectedExit} is expected, call again with expectExit: ${e.unexpectedExit}.` } : {}),
         });
       } catch (e) {

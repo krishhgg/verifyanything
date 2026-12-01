@@ -112,7 +112,8 @@ describe("va same compares runs the way it documents", () => {
         const e = await checkDeterminism(repo, { commands: [RUN], times: contents.length, files: ["state.bin", "never-written.bin"] });
         const differs = contents.findIndex((c) => c !== contents[0]);
         if (differs === -1) {
-          expect(e.verdict).toBe("deterministic");
+          // state.bin matched, but a listed file that never existed was not compared.
+          expect(e).toMatchObject({ verdict: "inconclusive", reason: "never-written.bin did not exist after any run, so it was not compared. Check the path." });
           return;
         }
         expect(e.verdict).toBe("nondeterministic");
@@ -224,21 +225,18 @@ describe("va same records what it compared", () => {
 
   it("labels runs per command, hashes files, names the comparison, and saves the entry", async () => {
     stage(repo, ["a\n"]);
-    const e = await checkDeterminism(repo, {
-      commands: ['node -e "console.log(1); console.error(2)"', 'node -e "console.log(1); console.error(2)"'],
-      includeStderr: true,
-      files: ["runner.cjs", "nope.bin"],
-    });
-    const fileLine = `file runner.cjs sha256 ${createHash("sha256").update(RUNNER).digest("hex")}`;
-    const lines = ["1", "2", fileLine, "file nope.bin missing"];
+    const command = `node -e "require('fs').writeFileSync('state.txt', 'state'); console.log(1); console.error(2)"`;
+    const e = await checkDeterminism(repo, { commands: [command, command], includeStderr: true, files: ["state.txt"] });
+    const fileLine = `file state.txt sha256 ${createHash("sha256").update("state").digest("hex")}`;
+    const lines = ["1", "2", fileLine];
     expect(e.type).toBe("determinism");
-    expect(e.name).toBe('node -e "console.log(1); console.error(2)" vs node -e "console.log(1); console.error(2)"');
+    expect(e.name).toBe(`${command} vs ${command}`);
     expect(e.runs.map((r) => [r.label, r.digest, r.lines, r.result.passed])).toEqual([
-      ["command 1 run 1", digestOf(lines), 4, true],
-      ["command 2 run 1", digestOf(lines), 4, true],
+      ["command 1 run 1", digestOf(lines), 3, true],
+      ["command 2 run 1", digestOf(lines), 3, true],
     ]);
     expect(e.verdict).toBe("deterministic");
-    expect(e.reason).toBe(`2 runs produced identical output (4 compared lines, digest ${digestOf(lines)}).`);
+    expect(e.reason).toBe(`2 runs produced identical output (3 compared lines, digest ${digestOf(lines)}).`);
     expect(readEntries(currentRun(repo)).some((x) => x.id === e.id)).toBe(true);
 
     const named = await checkDeterminism(repo, { commands: ["echo x"], times: 2, name: "replay" });
@@ -279,6 +277,20 @@ describe("va same records what it compared", () => {
 
   it("explains each verdict in words", () => {
     const run = (label: string, lines: string[], exit: number | string = 0) => ({ label, lines, exit });
+    expect(judgeRuns([run("run 1", []), run("run 2", [], "timed out")]).reason).toBe("run 2 timed out before printing anything to compare.");
+    expect(judgeRuns([run("run 1", [], 1), run("run 2", [], 1)])).toEqual({
+      verdict: "inconclusive",
+      reason: "Every run exited with code 1 before printing anything to compare. Read its saved stderr to see why.",
+    });
+    expect(judgeRuns([run("run 1", ["a"]), { ...run("run 2", ["a"]), cut: "stdout" }]).reason).toBe(
+      "The outputs match, but run 2's stdout passed the 16 MB limit and was cut, so the rest was not compared. Compare fewer lines with a match pattern, or have the command write its output to a file and hash that file.",
+    );
+    expect(judgeRuns([run("run 1", ["a"]), run("run 2", ["a"])], { files: [{ path: "out/a.log", problem: "missing" }] }).reason).toBe(
+      "out/a.log did not exist after any run, so it was not compared. Check the path.",
+    );
+    expect(judgeRuns([run("run 1", ["a"]), run("run 2", ["a"])], { files: [{ path: "a.txt", problem: "unchanged" }, { path: "b.txt", problem: "unchanged" }] }).reason).toBe(
+      "a.txt and b.txt did not change during any run, so they were not compared. The command may not write them. Check the paths.",
+    );
     expect(judgeRuns([])).toEqual({ verdict: "inconclusive", reason: "The command printed nothing to compare. Print a state hash per step, or pass files to hash." });
     expect(judgeRuns([run("run 1", []), run("run 2", [])], { match: true }).reason).toBe("The match pattern found no lines in any run, so nothing was compared.");
     expect(judgeRuns([run("run 1", ["a"]), run("run 2", ["a"], "timed out")]).reason).toBe("The outputs match, but run 2 timed out, so its output may be cut short.");
@@ -295,5 +307,53 @@ describe("va same records what it compared", () => {
     expect(judgeRuns([run("run 1", ["a"]), run("run 2", ["b"])]).reason).toBe("run 1 and run 2 differ at compared line 1.");
     expect(judgeRuns([run("run 1", ["a", "b"]), run("run 2", ["a", "b"])]).reason).toBe(`2 runs produced identical output (2 compared lines, digest ${digestOf(["a", "b"])}).`);
     expect(firstDivergence([])).toBeUndefined();
+  });
+});
+
+// A verdict of deterministic is a claim about what was compared. Output the comparison never saw (a
+// listed file that never existed or was never written, output past the size limit) must make the
+// verdict inconclusive, and a run that stopped early must be named as the cause.
+describe("va same only calls compared output deterministic", () => {
+  const repo = makeRepo({}, { git: false });
+  // Writes a new value to output/replay.log on every run.
+  const replay = `node -e "require('fs').mkdirSync('output', { recursive: true }); require('fs').writeFileSync('output/replay.log', String(Math.random()))"`;
+
+  it("calls it inconclusive when a listed file is missing after every run", async () => {
+    const e = await checkDeterminism(repo, { commands: [replay], times: 2, files: ["out/replay.log"] });
+    expect(e).toMatchObject({ verdict: "inconclusive", reason: "out/replay.log did not exist after any run, so it was not compared. Check the path." });
+    // The right path shows the same command is not deterministic.
+    expect((await checkDeterminism(repo, { commands: [replay], times: 2, files: ["output/replay.log"] })).verdict).toBe("nondeterministic");
+  });
+
+  it("calls it inconclusive when no run wrote a listed file", async () => {
+    writeFileSync(join(repo, "stale.txt"), "old\n");
+    const e = await checkDeterminism(repo, { commands: [replay], times: 2, files: ["stale.txt"] });
+    expect(e).toMatchObject({
+      verdict: "inconclusive",
+      reason: "stale.txt did not change during any run, so it was not compared. The command may not write it. Check the path.",
+    });
+  });
+
+  it("calls it inconclusive when output passed the size limit, even if the runs differ after it", async () => {
+    // 17 MB of the same lines, then a line that differs on every run.
+    const big = `node -e "process.stdout.write(('frame ok hash 0123456789abcdef\\\\n').repeat(17 * 1024 * 1024 / 31)); console.log(Math.random())"`;
+    const e = await checkDeterminism(repo, { commands: [big], times: 2 });
+    expect(e.verdict).toBe("inconclusive");
+    expect(e.reason).toMatch(/^The outputs match, but run 1's stdout passed the 16 MB limit and was cut, so the rest was not compared\./);
+  });
+
+  it("names a timeout or a failing exit code, not missing output, when runs stop before printing", async () => {
+    const slow = await checkDeterminism(repo, { commands: [`node -e "setTimeout(() => console.log('frame 1'), 20000)"`], times: 2, timeoutSeconds: 1 });
+    expect(slow).toMatchObject({ verdict: "inconclusive", reason: "run 1 timed out before printing anything to compare." });
+
+    const crash = await checkDeterminism(repo, { commands: [`node -e "console.error('Error: Cannot find module replay.js'); process.exit(1)"`], times: 2 });
+    expect(crash).toMatchObject({ verdict: "inconclusive", reason: "Every run exited with code 1 before printing anything to compare. Read its saved stderr to see why." });
+    // Expecting exit code 1 would not help: the command printed nothing.
+    expect(crash).not.toHaveProperty("unexpectedExit");
+  });
+
+  it("names a folder passed as a file", async () => {
+    mkdirSync(join(repo, "outdir"), { recursive: true });
+    await expect(checkDeterminism(repo, { commands: ["echo a"], times: 2, files: ["outdir"] })).rejects.toThrow("outdir is a folder, not a file. List the files inside it instead.");
   });
 });

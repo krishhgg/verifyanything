@@ -25,6 +25,9 @@ export interface RunOptions {
   maxBuffer?: number;
 }
 
+/** Bytes runCommand keeps per stream unless told otherwise. */
+export const OUTPUT_LIMIT = 16 * 1024 * 1024;
+
 export function passed(result: CommandResult): boolean {
   return result.exitCode === 0 && !result.timedOut && !result.spawnError;
 }
@@ -93,7 +96,7 @@ function release(pid: number | undefined): void {
  * process exits or is killed by SIGINT, SIGTERM, or SIGHUP. A descendant that calls setsid escapes this.
  */
 export function runCommand(command: string, opts: RunOptions): Promise<CommandResult> {
-  const maxBuffer = opts.maxBuffer ?? 16 * 1024 * 1024;
+  const maxBuffer = opts.maxBuffer ?? OUTPUT_LIMIT;
   const startedAt = new Date();
   return new Promise((resolve) => {
     const out: Buffer[] = [];
