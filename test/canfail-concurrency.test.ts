@@ -1,25 +1,17 @@
 // Two can-fail runs in one repo: two agents, or two check_can_fail calls to one MCP server.
 // Model: specs/can-fail (properties OneBreakAtATime, PassesIsolated, NoLostContent, RecoverOnlyDead).
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { execFileSync, spawn, spawnSync, type ChildProcess } from "node:child_process";
+import { afterAll, describe, expect, it } from "vitest";
+import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { checkCanFail } from "../src/core/canFail.js";
 import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
 
 const ROOT = join(import.meta.dirname, "..");
-// A private build, so this file never reads dist/ while another test file rebuilds it.
-const OUT = join(ROOT, "node_modules", ".cache", `va-test-concurrency-${process.pid}`);
-const CLI = join(OUT, "cli.js");
+// test/global-setup.ts builds dist/ once before any test file runs.
+const CLI = join(ROOT, "dist", "cli.js");
 
-beforeAll(() => {
-  execFileSync(process.execPath, [join(ROOT, "node_modules", "typescript", "bin", "tsc"), "-p", join(ROOT, "tsconfig.build.json"), "--outDir", OUT], { cwd: ROOT, stdio: "ignore" });
-  writeFileSync(join(OUT, "package.json"), '{ "type": "module" }\n');
-});
-afterAll(() => {
-  rmSync(OUT, { recursive: true, force: true });
-  cleanupTemp();
-});
+afterAll(cleanupTemp);
 
 // A check that pauses so the test can act mid-pass. It writes <tag>-clean or <tag>-broken when a pass starts,
 // waits while <tag>-<pass>-hold exists, then fails if the file holds the break.
