@@ -151,13 +151,15 @@ For agents that read skills but not MCP, run `npx verifyanything setup --yes` wi
 <details>
 <summary><strong>Which Node starts the server, and what happens when I upgrade Node?</strong></summary>
 
-Setup writes a full path to Node into each agent's config, so the server starts even from an app that cannot find `node` by itself, such as one opened from the Dock. It picks a path that keeps working after an upgrade: Homebrew's `bin/node`, the shim from Volta, asdf, mise, or fnm, or the link a Node installer puts on your PATH. Setup first runs that shim the way an app would, with only the system folders on PATH. If the shim cannot start, or starts a different Node version, setup writes the exact path of the Node you ran it with. An asdf shim that needs `asdf` on PATH, or an fnm default set to another version, gets that exact path.
+It depends on how you ran setup.
+
+If you ran `npx verifyanything setup`, as in the Quick start, the config runs `npx -y verifyanything@latest mcp`. That follows upgrades, but the agent app must be able to find `npx`. An app opened from the Dock or a desktop menu often searches only the system folders, such as `/usr/bin`. `va doctor` warns when `npx` is not there.
+
+If you installed the CLI (`npm install --global verifyanything`) and ran `va setup`, setup writes a full path to Node into each agent's config, so the server starts even from an app that cannot find `node` by itself. It picks a path that keeps working after an upgrade: Homebrew's `bin/node`, the shim from Volta, asdf, mise, or fnm, or the link a Node installer puts on your PATH. Setup first runs that shim the way an app would, with only the system folders on PATH. If the shim cannot start, or starts a different Node version, setup writes the exact path of the Node you ran it with. An asdf shim that needs `asdf` on PATH, or an fnm default set to another version, gets that exact path.
 
 The trade-off: a plain `node` would follow upgrades, but apps opened outside a terminal often cannot find it. The exact path of the running Node starts from anywhere, but an upgrade deletes it. Older versions of setup wrote that path.
 
-nvm keeps no path that survives an upgrade, so with nvm setup writes the path of the Node version you ran it with. That keeps working until you remove that version. Then `va doctor` shows `registered, but <path> no longer exists`. Run `npx verifyanything setup` again to fix it. Setup changes only the command in the entry, and keeps any env vars or other settings you added to it.
-
-If you ran `npx verifyanything setup`, the config runs `npx -y verifyanything@latest mcp`. That follows upgrades, but the app must be able to find `npx`.
+nvm keeps no path that survives an upgrade, so with nvm setup writes the path of the Node version you ran it with. That keeps working until you remove that version. Then `va doctor` shows `registered, but <path> no longer exists`. Run `va setup` again to fix it. Setup changes only the command in the entry, and keeps any env vars or other settings you added to it.
 
 </details>
 

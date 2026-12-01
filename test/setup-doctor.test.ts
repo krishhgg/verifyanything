@@ -2,6 +2,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { runDoctor } from "../src/core/doctor.js";
+import { formatDoctor } from "../src/format.js";
 import { cleanupTemp, tempDir } from "./helpers.js";
 
 // `va doctor --home H` and VA_HOME=H look only in H, the way setup does. HOME points at a second
@@ -9,11 +10,11 @@ import { cleanupTemp, tempDir } from "./helpers.js";
 
 afterAll(cleanupTemp);
 
-const ENV = ["HOME", "VA_HOME", "VA_TLA2TOOLS_JAR", "TLA2TOOLS_JAR", "PLAYWRIGHT_BROWSERS_PATH", "LOCALAPPDATA"] as const;
+const ENV = ["HOME", "PATH", "VA_HOME", "VA_TLA2TOOLS_JAR", "TLA2TOOLS_JAR", "PLAYWRIGHT_BROWSERS_PATH", "LOCALAPPDATA"] as const;
 let saved: Partial<Record<(typeof ENV)[number], string>> = {};
 beforeEach(() => {
   saved = Object.fromEntries(ENV.map((k) => [k, process.env[k]]));
-  for (const k of ENV) delete process.env[k];
+  for (const k of ENV) if (k !== "PATH") delete process.env[k];
 });
 afterEach(() => {
   for (const k of ENV) {
@@ -69,5 +70,51 @@ describe.skipIf(process.platform === "win32")("doctor with a stand-in home", () 
     expect(probe(r, "skill-statechart").detail).toBe(join(tools, ".claude", "skills", "statechart"));
     expect(probe(r, "tla2tools").detail).toBe(join(tools, ".cache", "verifyanything", "tla2tools.jar"));
     expect(r.clients.map((c) => c.configPath)).toEqual([join(tools, ".claude.json"), join(tools, ".codex", "config.toml"), join(tools, ".cursor", "mcp.json")]);
+  });
+});
+
+describe.skipIf(process.platform === "win32")("doctor's Java check", () => {
+  /** A `java` on PATH that prints a version to stderr, as the real one does, and exits 0. */
+  function fakeJava(version: string): void {
+    const bin = tempDir("va-doctor-java-");
+    writeFileSync(join(bin, "java"), `#!/bin/sh\necho 'openjdk version "${version}" 2024-01-16' >&2\nexit 0\n`, { mode: 0o755 });
+    process.env.PATH = `${bin}:/usr/bin:/bin`;
+    process.env.HOME = tempDir("va-doctor-empty-");
+  }
+
+  it("flags Java 8 as too old for TLC, and shows the version it found", () => {
+    fakeJava("1.8.0_392");
+    const java = probe(runDoctor(), "java");
+    expect(java).toMatchObject({ ok: false, detail: 'openjdk version "1.8.0_392" 2024-01-16' });
+    expect(java.remedy).toMatch(/11 or newer/);
+  });
+
+  it("passes Java 21, and shows the version", () => {
+    fakeJava("21.0.2");
+    expect(probe(runDoctor(), "java")).toMatchObject({ ok: true, detail: 'openjdk version "21.0.2" 2024-01-16' });
+  });
+});
+
+describe.skipIf(process.platform === "win32")("doctor's check of the command an agent starts", () => {
+  function registered(command: string): string {
+    const home = tempDir("va-doctor-cmd-");
+    mkdirSync(join(home, ".cursor"), { recursive: true });
+    writeFileSync(join(home, ".cursor", "mcp.json"), JSON.stringify({ mcpServers: { verifyanything: { command, args: ["-y", "verifyanything@latest", "mcp"] } } }));
+    process.env.HOME = tempDir("va-doctor-empty-");
+    return home;
+  }
+
+  it("warns when a bare command is not in the system folders an app opened from the Dock sees", () => {
+    const home = registered("npx-not-in-system-folders");
+    const r = runDoctor(undefined, { home });
+    expect(r.clients.find((c) => c.id === "cursor")).toMatchObject({ registration: "ours", commandOffSystemPath: "npx-not-in-system-folders" });
+    const text = formatDoctor(r);
+    expect(text).toContain("npx-not-in-system-folders is not in /usr/bin or /bin");
+    expect(text).toContain("npm install --global verifyanything && va setup");
+  });
+
+  it("says nothing for a command in the system folders", () => {
+    const r = runDoctor(undefined, { home: registered("sh") });
+    expect(r.clients.find((c) => c.id === "cursor")!.commandOffSystemPath).toBeUndefined();
   });
 });

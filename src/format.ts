@@ -211,6 +211,11 @@ export function formatDoctor(r: DoctorReport): string {
           : yellow("skill dir not ours");
     out.push(`  ${c.label.padEnd(12)} ${c.detected ? "detected" : dim("not detected")}, ${reg}, ${skill}`);
     if (c.commandMissing) out.push(dim(`        Rerun ${"npx verifyanything setup"} to register a command that works.`));
+    else if (c.commandOffSystemPath && c.registration === "ours")
+      out.push(
+        dim(`        ${c.commandOffSystemPath} is not in /usr/bin or /bin, so an agent opened from the Dock or a desktop menu may not find it.`),
+        dim(`        To register a full path instead: npm install --global verifyanything && va setup`),
+      );
   }
   const missingAgents = r.clients.filter((c) => c.detected && (c.registration !== "ours" || c.commandMissing));
   if (missingAgents.length) out.push("", `Connect your agents with: ${bold("npx verifyanything setup")}`);

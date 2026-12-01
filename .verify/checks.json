@@ -520,9 +520,10 @@
       ],
       "proves": "va doctor with --home or VA_HOME looks for skills, the TLC jar, Playwright browsers, and agent configs only in that home, never in the real one",
       "failFirst": {
-        "commit": "6fb59b896f647aed09fcf4dec947e56d34b06cbf",
-        "at": "2026-12-01T16:05:36.311Z",
-        "break": "doctor looks for the jar in HOME again"
+        "commit": "f2478de67e23bfa8d831ea5a41c52c1207d1b37b",
+        "at": "2026-12-01T23:17:35.127Z",
+        "break": "doctor is main's, which passes any Java that exits 0 and does not warn about a bare npx",
+        "expect": "Java 11|commandOffSystemPath|to match object"
       }
     },
     {
