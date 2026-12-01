@@ -569,6 +569,21 @@
         "at": "2026-12-01T14:39:17.232Z",
         "break": "product code put back to c1ce4bc37798eb5f0c09834556f9d4105ef1add2 (2 files), tests kept as they are now"
       }
+    },
+    {
+      "id": "cli-help",
+      "lane": "unit",
+      "command": "npx vitest run test/cli-help.test.ts",
+      "covers": [
+        "src/cli.ts",
+        "test/cli-help.test.ts"
+      ],
+      "proves": "va help lists every flag each command parses, so agents can find --describe and the rest",
+      "failFirst": {
+        "commit": "4d05f76ad705d6493ec77f4e6c6826a05baa6b70",
+        "at": "2026-12-01T12:46:10.395Z",
+        "break": "the help drops --describe from can-fail again"
+      }
     }
   ]
 }
