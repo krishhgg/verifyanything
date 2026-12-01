@@ -21,9 +21,10 @@ const SECRET_NAME = String.raw`[A-Za-z0-9_.-]*(?:token|secret|passw(?:or)?d|api[
 const SECRETS: [RegExp, string | ((...m: string[]) => string)][] = [
   // user:password@ or token@ in a URL. An ssh login with no password names an account, not a secret.
   [/\b([a-z][a-z0-9+.-]*:\/\/)([^\s/@]+)@/gi, (whole, scheme, userinfo) => (/^(?:git\+)?ssh:/i.test(scheme!) && !userinfo!.includes(":") ? whole! : `${scheme}***@`)],
-  [/\b(Bearer|Basic|token)(\s+)[A-Za-z0-9._~+/=-]{4,}/g, "$1$2***"],
+  [/\b(Bearer|Basic)(\s+)[A-Za-z0-9._~+/=-]{4,}/g, "$1$2***"],
   [new RegExp(String.raw`(--?(?:token|password|passwd|secret|api-?key|access-?key)(?:\s+|=))("[^"]*"|'[^']*'|[^\s"']+)`, "gi"), "$1***"],
-  [new RegExp(String.raw`\b(${SECRET_NAME})(["']?\s*[=:]\s*)("[^"]*"|'[^']*'|[^\s"',;&]+)`, "gi"), "$1$2***"],
+  // The value is masked unless the Bearer or Basic rule above already masked it.
+  [new RegExp(String.raw`\b(${SECRET_NAME})(["']?\s*[=:]\s*)(?!\*\*\*|(?:Bearer|Basic)\s)("[^"]*"|'[^']*'|[^\s"',;&]+)`, "gi"), "$1$2***"],
   [/\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{8,}|sk-[A-Za-z0-9_-]{20,}|xox[abposr]-[A-Za-z0-9-]{10,}|(?:AKIA|ASIA)[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]+)/g, "***"],
 ];
 

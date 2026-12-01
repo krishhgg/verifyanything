@@ -559,6 +559,8 @@ describe("credentials in the report", () => {
     ["git clone ssh://git@github.com/o/r.git", "git clone ssh://git@github.com/o/r.git"],
     ["author=bob PWD=/home/x npm test", "author=bob PWD=/home/x npm test"],
     ["npm run test:unit -- --reporter=dot", "npm run test:unit -- --reporter=dot"],
+    ["Use a token from the settings page", "Use a token from the settings page"],
+    ["curl -H 'Authorization: token ghp_ABCDEFGHIJKLMNOPQRSTUV1234'", "curl -H 'Authorization: *** ***'"],
   ])("maskSecrets(%j) is %j", (input, want) => {
     expect(maskSecrets(input)).toBe(want);
   });
