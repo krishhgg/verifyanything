@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-YHNx0X/arena-sim/verify.sh). It runs the full test suite and exits non-zero if any check fails.
+
+The suite checks the documented combat and movement rules, seeded spawning and critical hits, and 400 saved per-tick hashes across both replay scenarios. Replay failures report the first mismatched output line for each scenario and seed.
+
+All 16 tests pass. In a temporary copy, changing attacks to miss at exact range made `./verify.sh` exit 1 and report failures in both the rules and replay tests.

@@ -1,0 +1,46 @@
+`./verify.sh` now runs all the verification and exits non-zero on any failure. It passes on the current code in about 50 seconds on Node 22 and 24, with no packages to install.
+
+**A pass doesn't mean the code does everything the README says.** I found 7 gaps and reproduced each one. I didn't change anything in `src/`.
+
+## Gaps for you to decide on
+
+| # | What happens now | Why it matters |
+|---|---|---|
+| 5 | Payment keys are `job-1`, `job-2` and so on, so they repeat after a restart or across two queues. | A payment provider could treat a new charge as a retry and never make it. I'd fix this first. |
+| 2 | A handler that throws `null` or `undefined` makes `drain` reject. | That job stays `running` and later jobs don't run in that drain. |
+| 7 | A job named `toString` with no handler is marked `done`. | The job is silently lost. |
+| 3 | A thrown string is recorded as the error `"undefined"`. | The dead letter loses the reason. |
+| 4 | Idempotency keys `""` and `0` are ignored. | Repeats add duplicate jobs. |
+| 1 | A job with an expired lease keeps its old place in line. | It runs ahead of jobs that have been ready longer. |
+| 6 | A job whose last lease expired isn't dead-lettered until the next `claim`, and can still complete before then. | Monitoring that only reads `deadLetters()` won't see it yet. |
+
+Gaps 1 and 6 depend on how you read the README. It also doesn't say whether an expired lease that nobody has taken over can still complete the job. The checks expect the current answer, which is yes.
+
+I kept these from turning the script red, so that a new breakage still changes the result. Each run prints them, and `test/known-gaps.test.js` fails if their recorded behavior changes. If you want them to block until fixed, move them into the guarantee tests with the correct expectations.
+
+## What `verify.sh` runs
+
+| Check | What it catches |
+|---|---|
+| `tests` | Your 3 original tests, tests for all 9 README guarantees including time limits and defaults, and overlapping workers. |
+| `model` | Differences between the real queue and a second implementation of its rules. It covers every reachable state of 3 small setups, plus 500 random runs. A failure prints the steps to reproduce it. |
+| `e2e` | Three workers on the real clock, with a lease takeover and a fake payment provider that must charge each order once. |
+| `mutants` | Weak tests. It breaks a copy of the code in 29 ways, and the matching guarantee's test must fail each time. |
+| `known-gaps` | Any change to the recorded behavior of the 7 gaps. |
+
+It also fails if a required test file is missing or empty, a test is skipped or marked todo, or a README guarantee disappears or has no test.
+
+## Proof the checks can fail
+
+- **Each check:** all 5 passed on the current code and failed on a deliberate break.
+- **The runner:** sabotaging a copy of the repo showed that a deleted or emptied test file still passed. I fixed both and confirmed they now fail.
+- **Independent mutation testing:** I ran Stryker once, outside the repo, with 151 changes to `src/`. The full test suite detected all of them, 27 by timing out. Without the model and gap tests, 6 survived. Five of those can't change behavior, and the model check catches the sixth.
+
+## Other files and next steps
+
+I added `AGENTS.md`, a `CLAUDE.md` that imports it, a guide for driving the queue by hand in `.agents/skills/verify-jobrunner/`, and a check list in `.verify/checks.json`. I also extended one line in the README to mention `./verify.sh` and the gaps.
+
+- **Nothing is committed.** After you commit, the `verifyanything` tool will ask you to rerun the checks and record that commit.
+- **Nothing runs this automatically.** A CI job that runs `./verify.sh` on each pull request is the next thing I'd add.
+- **Refactors need some upkeep.** If you rewrite a line that `mutants` targets, that check fails until you update its entry in `verify/mutants.mjs`.
+- **Not tested:** macOS, Windows, a real payment provider, multiple processes, restart

@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "tests",
+      "lane": "unit",
+      "command": "./verify.sh tests",
+      "covers": [
+        "src/**",
+        "test/**",
+        "verify/**",
+        "README.md"
+      ],
+      "proves": "Each of the nine README guarantees has passing example tests, including boundaries, defaults and overlapping workers.",
+      "syncCommit": "872a2bf9f919d66152c3d265516a0820b831d492",
+      "failFirst": {
+        "commit": "872a2bf9f919d66152c3d265516a0820b831d492",
+        "at": "2026-12-01T16:11:11.147Z",
+        "break": "a lease expires one millisecond late"
+      }
+    },
+    {
+      "id": "model",
+      "lane": "formal",
+      "command": "./verify.sh model",
+      "covers": [
+        "src/queue.js",
+        "verify/model.js",
+        "verify/helpers.js",
+        "test/model.test.js",
+        "README.md"
+      ],
+      "proves": "The real queue matches a model of the README in every reachable abstract state of three small configurations and in 500 seeded random runs of 300 operations.",
+      "timeoutSeconds": 400,
+      "syncCommit": "872a2bf9f919d66152c3d265516a0820b831d492",
+      "failFirst": {
+        "commit": "872a2bf9f919d66152c3d265516a0820b831d492",
+        "at": "2026-12-01T16:11:38.682Z",
+        "break": "get() returns an empty lease for a running job, a change the guarantee tests miss"
+      }
+    },
+    {
+      "id": "e2e",
+      "lane": "e2e",
+      "command": "./verify.sh e2e",
+      "covers": [
+        "src/**",
+        "verify/e2e.mjs"
+      ],
+      "proves": "Three concurrent workers on the real clock settle email, webhook and payment jobs, take over an expired lease, and charge each order once at a fake provider.",
+      "skill": ".agents/skills/verify-jobrunner/SKILL.md",
+      "syncCommit": "872a2bf9f919d66152c3d265516a0820b831d492",
+      "failFirst": {
+        "commit": "872a2bf9f919d66152c3d265516a0820b831d492",
+        "at": "2026-12-01T16:11:54.474Z",
+        "break": "each retry gets a new payment key, so a retried card payment is charged twice"
+      }
+    },
+    {
+      "id": "mutants",
+      "lane": "unit",
+      "command": "./verify.sh mutants",
+      "covers": [
+        "src/**",
+        "test/**",
+        "verify/mutants.mjs"
+      ],
+      "proves": "Each of 29 deliberate breaks makes a test for the matching guarantee fail.",
+      "timeoutSeconds": 700,
+      "syncCommit": "872a2bf9f919d66152c3d265516a0820b831d492",
+      "failFirst": {
+        "commit": "872a2bf9f919d66152c3d265516a0820b831d492",
+        "at": "2026-12-01T16:12:34.828Z",
+        "break": "the test that checks a retried job keeps its payment key is weakened"
+      }
+    },
+    {
+      "id": "known-gaps",
+      "lane": "unit",
+      "command": "./verify.sh known-gaps",
+      "covers": [
+        "src/**",
+        "test/known-gaps.test.js"
+      ],
+      "proves": "The seven recorded differences between README and code behave exactly as recorded. A pass is not approval of them.",
+      "syncCommit": "872a2bf9f919d66152c3d265516a0820b831d492",
+      "failFirst": {
+        "commit": "872a2bf9f919d66152c3d265516a0820b831d492",
+        "at": "2026-12-01T16:12:37.797Z",
+        "break": "someone fixes the handling of non-Error throws, so the recorded gaps no longer hold"
+      }
+    }
+  ]
+}

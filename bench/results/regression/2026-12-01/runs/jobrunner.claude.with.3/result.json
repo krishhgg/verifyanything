@@ -1,0 +1,46 @@
+{
+  "id": "jobrunner.claude.with.3",
+  "fixture": "jobrunner",
+  "agent": "claude",
+  "arm": "with",
+  "n": 3,
+  "repo": "/tmp/w-fTOo0O/jobrunner",
+  "base": "/tmp/w-fTOo0O",
+  "pathPrefix": "/tmp/w-fTOo0O/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 120255,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 49.6,
+    "freeMemMb": 7293,
+    "availableMemMb": 7293
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 47.9,
+    "freeMemMb": 10160,
+    "availableMemMb": 10160
+  },
+  "leftoverProcesses": 0,
+  "turns": 25,
+  "costUsd": 0.38175290000000006,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 5,
+  "checks": 1,
+  "checksProven": 0,
+  "checkList": [
+    {
+      "id": "guarantees",
+      "lane": "unit",
+      "command": "./verify.sh",
+      "proven": false
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

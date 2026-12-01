@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "store",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/store.js",
+        "test/**",
+        "package.json"
+      ],
+      "proves": "The store adds and lists tasks, marks them done, and clears completed tasks.",
+      "syncCommit": "7687fd46fb2f821e60d45a2b483af1b7257434da",
+      "failFirst": {
+        "commit": "7687fd46fb2f821e60d45a2b483af1b7257434da",
+        "at": "2026-12-01T16:08:25.983Z",
+        "break": "Marking a task done leaves it active"
+      }
+    },
+    {
+      "id": "browser",
+      "lane": "e2e",
+      "command": "npm run test:browser",
+      "covers": [
+        "public/**",
+        "src/**",
+        "server.js",
+        "verification/**",
+        "playwright.config.js",
+        "package*.json"
+      ],
+      "proves": "Chromium exercises the documented task workflow and real HTTP requests check validation.",
+      "skill": ".agents/skills/verify-tasks-web/SKILL.md",
+      "syncCommit": "7687fd46fb2f821e60d45a2b483af1b7257434da",
+      "failFirst": {
+        "commit": "7687fd46fb2f821e60d45a2b483af1b7257434da",
+        "at": "2026-12-01T16:09:23.319Z",
+        "break": "Changing completion state updates memory but skips the disk write"
+      }
+    }
+  ]
+}

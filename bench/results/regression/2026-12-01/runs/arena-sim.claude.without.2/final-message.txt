@@ -1,0 +1,34 @@
+`./verify.sh` now runs all the verification. It passes on the current code with 47 tests in about 4 seconds. I left `src/` untouched and committed nothing.
+
+## What it checks
+
+| What users rely on | How it's checked |
+|---|---|
+| Shared replays play back the same | Per-tick hashes for 9 seeds in each scenario, plus one digest per game for seeds 0 to 999 |
+| The game follows `docs/RULES.md` | Boundary tests for the rules, and a comparison with a second implementation on 3000 random worlds |
+| Every client computes the same state | No clock or unseeded randomness, matching results across processes, time zones and locale settings, and no state shared between games |
+| The replay command works | The README command, defaults, output format and unknown scenarios |
+| The checks stay in place | It fails if a required test file or the replay recording is missing, or a test is skipped or marked todo |
+
+I also added a short "Checks" section to the README.
+
+## Proof that it fails
+
+I broke copies of the repo in 44 ways, and `verify.sh` exited non-zero for all of them. They included off-by-one range and cooldown errors, `Math.random` for critical hits, a changed scenario, a changed CLI default, a syntax error, skipped tests and deleted test files. An unchanged copy passed.
+
+## Updating the recorded replays
+
+`node scripts/update-golden.js` re-records them. It refuses to change existing replays if `docs/RULES.md` is unchanged, though it always lets you add a new scenario. It has two limits:
+
+- Any text edit to the rules, even a typo fix, lets it overwrite replays, so review changes to `test/golden/replays.json`.
+- It also refuses if you only change which seeds or how many ticks are recorded. You'd have to delete the recording and generate it again.
+
+## Problems in the current code
+
+The checks pass despite these, because I didn't write failing tests for them or fix them:
+
+1. **The replay command can silently do nothing.** Running `node <path>/src/replay.js` through a symlink, or from a path containing `#`, prints nothing and exits 0.
+2. **Bad numbers are accepted.** `--seed abc` runs without an error, and its first hash matches seed 0's. `--ticks abc` prints nothing and exits 0.
+3. **"Different seeds give different games" isn't always true.** In `skirmish`, seeds 0 to 999 produce only 386 distinct games, probably because only critical hits vary there. Seeds 0 and 4294967296 also give identical games, since the generator keeps only 32 bits. The tests check only that seeds 1 and 2 differ in `skirmish`, and that 100 seeds give 100 different `brawl` spawn layouts. Either the README claim should be narrowed or the behavior changed. Changing how seeds work would alter existing replays.
+
+I ran this only on Linux with Node 24.19.0, so "same on every machine" is untested on other hardware or Node versions. Nothing runs `verify.sh` automatically yet. Adding it to CI, ideally on more than one OS, would cover both gaps.

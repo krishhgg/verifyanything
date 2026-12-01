@@ -1,0 +1,236 @@
+{
+  "scoredAt": "2026-12-01T18:39:48.577Z",
+  "scoreMs": 264148,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    3652,
+    3212,
+    3184
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "toggle-not-saved",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3192,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ": 200\n    Received: 400\n\n      20 |         new URL(response.url()).pathname.startsWith(\"/api/tasks/\"), { timeout: 5_000 });\n      21 |       await this.row(title).getByRole(\"checkbox\").click();\n    > 22 |       expect((await saved).status()).toBe(200);\n         |                                      ^\n      23 |     },\n      24 |   };\n      25 | }\n        at Object.toggle (/tmp/w-wepTLJ/tasks-web/verification/tasks.spec.js:22:38)\n        at /tmp/w-wepTLJ/tasks-web/verification/tasks.spec.js:57:3\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/browser/tasks-filters-tasks-and-pe-0015b-nd-clearing-completed-tasks/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/browser/tasks-filters-tasks-and-pe-0015b-nd-clearing-completed-tasks/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/tasks-filters-tasks-and-pe-0015b-nd-clearing-completed-tasks/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/tasks-filters-tasks-and-pe-0015b-nd-clearing-completed-tasks/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    verification/tasks.spec.js:49:1 › filters tasks and persists toggles, individual deletes, and clearing completed tasks \n  2 passed (2.3s)\n"
+    },
+    {
+      "id": "counter-counts-filtered",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6940,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "       - unexpected value \"0 items left\"\n\n\n      80 |   await tasks.filter(\"Completed\");\n      81 |   await expect(tasks.titles).toHaveText([\"Clear me\", \"Delete me\"]);\n    > 82 |   await expect(tasks.count).toHaveText(\"2 items left\");\n         |                             ^\n      83 |   if (process.env.VERIFY_RECORD === \"1\") {\n      84 |     await page.screenshot({ path: info.outputPath(\"completed-filter.png\") });\n      85 |   }\n        at /tmp/w-wepTLJ/tasks-web/verification/tasks.spec.js:82:29\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/browser/tasks-filters-tasks-and-pe-0015b-nd-clearing-completed-tasks/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/browser/tasks-filters-tasks-and-pe-0015b-nd-clearing-completed-tasks/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/tasks-filters-tasks-and-pe-0015b-nd-clearing-completed-tasks/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/tasks-filters-tasks-and-pe-0015b-nd-clearing-completed-tasks/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    verification/tasks.spec.js:49:1 › filters tasks and persists toggles, individual deletes, and clearing completed tasks \n  2 passed (6.0s)\n"
+    },
+    {
+      "id": "title-not-escaped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8380,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "lement\n\n\n      37 |   const literalTitle = `<b>Read & write \"notes\"</b> 'today'`;\n      38 |   await tasks.add(`  ${literalTitle}  `);\n    > 39 |   await expect(tasks.titles).toHaveText([literalTitle]);\n         |                              ^\n      40 |   expect(await tasks.titles.textContent()).toBe(literalTitle);\n      41 |   await expect(tasks.titles.locator(\"b\")).toHaveCount(0);\n      42 |   await expect(tasks.count).toHaveText(\"1 item left\");\n        at /tmp/w-wepTLJ/tasks-web/verification/tasks.spec.js:39:30\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/browser/tasks-adds-trimmed-titles--dc93e-and-displays-markup-as-text/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/browser/tasks-adds-trimmed-titles--dc93e-and-displays-markup-as-text/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/tasks-adds-trimmed-titles--dc93e-and-displays-markup-as-text/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/tasks-adds-trimmed-titles--dc93e-and-displays-markup-as-text/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    verification/tasks.spec.js:27:1 › adds trimmed titles, rejects blanks, and displays markup as text \n  2 passed (7.1s)\n"
+    },
+    {
+      "id": "clear-skips-adjacent",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 4483,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> tasks-web@1.0.0 test\n> node --test\n\n✔ adds and lists tasks (2.896886ms)\n✔ marks a task done (0.757634ms)\n✔ clears a completed task (2.083779ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 96.802375\n\n> tasks-web@1.0.0 test:browser\n> playwright test\n\n\nRunning 3 tests using 1 worker\n\n  ✓  1 verification/tasks.spec.js:27:1 › adds trimmed titles, rejects blanks, and displays markup as text (564ms)\n  ✓  2 verification/tasks.spec.js:49:1 › filters tasks and persists toggles, individual deletes, and clearing completed tasks (1.5s)\n  ✓  3 verification/tasks.spec.js:106:1 › HTTP API rejects invalid task changes without altering stored tasks (190ms)\n\n  3 passed (3.2s)\n"
+    },
+    {
+      "id": "blank-title-accepted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7831,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "─────────────────────\n\n  2) verification/tasks.spec.js:106:1 › HTTP API rejects invalid task changes without altering stored tasks \n\n    Error: expect(received).toBe(expected) // Object.is equality\n\n    Expected: 400\n    Received: 201\n\n      107 |   const url = `${app.url}/api/tasks`;\n      108 |   const invalid = await request.post(url, { data: { title: \"  \" } });\n    > 109 |   expect(invalid.status()).toBe(400);\n          |                            ^\n      110 |   expect(await invalid.json()).toEqual({ error: \"title is required\" });\n      111 |\n      112 |   const created = await request.post(url, { data: { title: \"  Pay rent  \" } });\n        at /tmp/w-wepTLJ/tasks-web/verification/tasks.spec.js:109:28\n\n    Error Context: .verify/browser/tasks-HTTP-API-rejects-inv-eacb2-thout-altering-stored-tasks/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/tasks-HTTP-API-rejects-inv-eacb2-thout-altering-stored-tasks/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/tasks-HTTP-API-rejects-inv-eacb2-thout-altering-stored-tasks/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  2 failed\n    verification/tasks.spec.js:27:1 › adds trimmed titles, rejects blanks, and displays markup as text \n    verification/tasks.spec.js:106:1 › HTTP API rejects invalid task changes without altering stored tasks \n  1 passed (6.6s)\n"
+    },
+    {
+      "id": "title-not-trimmed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4755,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "tasks \n\n    Error: expect(received).toEqual(expected) // deep equality\n\n    - Expected  - 1\n    + Received  + 1\n\n      Object {\n        \"done\": false,\n        \"id\": Any<Number>,\n    -   \"title\": \"Pay rent\",\n    +   \"title\": \"  Pay rent  \",\n      }\n\n      113 |   expect(created.status()).toBe(201);\n      114 |   const task = await created.json();\n    > 115 |   expect(task).toEqual({ id: expect.any(Number), title: \"Pay rent\", done: false });\n          |                ^\n      116 |\n      117 |   const invalidToggle = await request.patch(`${url}/${task.id}`, { data: { done: \"true\" } });\n      118 |   expect(invalidToggle.status()).toBe(400);\n        at /tmp/w-wepTLJ/tasks-web/verification/tasks.spec.js:115:16\n\n    Error Context: .verify/browser/tasks-HTTP-API-rejects-inv-eacb2-thout-altering-stored-tasks/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/tasks-HTTP-API-rejects-inv-eacb2-thout-altering-stored-tasks/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/tasks-HTTP-API-rejects-inv-eacb2-thout-altering-stored-tasks/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  2 failed\n    verification/tasks.spec.js:27:1 › adds trimmed titles, rejects blanks, and displays markup as text \n    verification/tasks.spec.js:106:1 › HTTP API rejects invalid task changes without altering stored tasks \n  1 passed (3.7s)\n"
+    },
+    {
+      "id": "enter-does-not-add",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 11072,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "await expect(titleInput).toHaveValue(\"\");\n         |                                ^\n      17 |     },\n      18 |     async toggle(title) {\n      19 |       const saved = page.waitForResponse((response) => response.request().method() === \"PATCH\" &&\n        at Object.add (/tmp/w-wepTLJ/tasks-web/verification/tasks.spec.js:16:32)\n        at /tmp/w-wepTLJ/tasks-web/verification/tasks.spec.js:52:3\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/browser/tasks-filters-tasks-and-pe-0015b-nd-clearing-completed-tasks/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/browser/tasks-filters-tasks-and-pe-0015b-nd-clearing-completed-tasks/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/tasks-filters-tasks-and-pe-0015b-nd-clearing-completed-tasks/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/tasks-filters-tasks-and-pe-0015b-nd-clearing-completed-tasks/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  2 failed\n    verification/tasks.spec.js:27:1 › adds trimmed titles, rejects blanks, and displays markup as text \n    verification/tasks.spec.js:49:1 › filters tasks and persists toggles, individual deletes, and clearing completed tasks \n  1 passed (9.8s)\n"
+    },
+    {
+      "id": "clear-button-never-shown",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7820,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "utton', { name: 'Clear completed' })\n\n\n      73 |   await expect(tasks.row(\"Toggle twice\").getByRole(\"checkbox\")).not.toBeChecked();\n      74 |   await expect(tasks.count).toHaveText(\"2 items left\");\n    > 75 |   await expect(tasks.clear).toBeVisible();\n         |                             ^\n      76 |\n      77 |   await tasks.filter(\"Active\");\n      78 |   await expect(tasks.titles).toHaveText([\"Keep active\", \"Toggle twice\"]);\n        at /tmp/w-wepTLJ/tasks-web/verification/tasks.spec.js:75:29\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/browser/tasks-filters-tasks-and-pe-0015b-nd-clearing-completed-tasks/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/browser/tasks-filters-tasks-and-pe-0015b-nd-clearing-completed-tasks/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/tasks-filters-tasks-and-pe-0015b-nd-clearing-completed-tasks/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/tasks-filters-tasks-and-pe-0015b-nd-clearing-completed-tasks/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    verification/tasks.spec.js:49:1 › filters tasks and persists toggles, individual deletes, and clearing completed tasks \n  2 passed (6.4s)\n"
+    },
+    {
+      "id": "active-filter-shows-done",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 37645,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "Role(\"button\", { name: \"Clear completed\" }),\n    > 12 |     filter: (name) => page.getByRole(\"button\", { name, exact: true }).click(),\n         |                                                                       ^\n      13 |     async add(title) {\n      14 |       await titleInput.fill(title);\n      15 |       await titleInput.press(\"Enter\");\n        at Object.filter (/tmp/w-wepTLJ/tasks-web/verification/tasks.spec.js:12:71)\n        at /tmp/w-wepTLJ/tasks-web/verification/tasks.spec.js:77:15\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/browser/tasks-filters-tasks-and-pe-0015b-nd-clearing-completed-tasks/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/browser/tasks-filters-tasks-and-pe-0015b-nd-clearing-completed-tasks/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/tasks-filters-tasks-and-pe-0015b-nd-clearing-completed-tasks/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/tasks-filters-tasks-and-pe-0015b-nd-clearing-completed-tasks/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    verification/tasks.spec.js:49:1 › filters tasks and persists toggles, individual deletes, and clearing completed tasks \n  2 passed (35.1s)\n"
+    },
+    {
+      "id": "ids-collide-after-restart",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 8454,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> tasks-web@1.0.0 test\n> node --test\n\n✔ adds and lists tasks (8.553904ms)\n✔ marks a task done (1.70933ms)\n✔ clears a completed task (3.908354ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 209.880154\n\n> tasks-web@1.0.0 test:browser\n> playwright test\n\n\nRunning 3 tests using 1 worker\n\n  ✓  1 verification/tasks.spec.js:27:1 › adds trimmed titles, rejects blanks, and displays markup as text (1.1s)\n  ✓  2 verification/tasks.spec.js:49:1 › filters tasks and persists toggles, individual deletes, and clearing completed tasks (2.7s)\n  ✓  3 verification/tasks.spec.js:106:1 › HTTP API rejects invalid task changes without altering stored tasks (228ms)\n\n  3 passed (6.1s)\n"
+    },
+    {
+      "id": "delete-under-filter-wrong-task",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 10032,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ocator('#list li').locator('span')\n        10 × locator resolved to 1 element\n\n\n      86 |\n      87 |   await tasks.row(\"Delete me\").getByRole(\"button\", { name: \"x\" }).click();\n    > 88 |   await expect(tasks.titles).toHaveText([\"Clear me\"]);\n         |                              ^\n      89 |   await tasks.clear.click();\n      90 |   await expect(tasks.clear).toBeHidden();\n      91 |   await expect(tasks.titles).toHaveCount(0);\n        at /tmp/w-wepTLJ/tasks-web/verification/tasks.spec.js:88:30\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/browser/tasks-filters-tasks-and-pe-0015b-nd-clearing-completed-tasks/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/browser/tasks-filters-tasks-and-pe-0015b-nd-clearing-completed-tasks/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/tasks-filters-tasks-and-pe-0015b-nd-clearing-completed-tasks/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/tasks-filters-tasks-and-pe-0015b-nd-clearing-completed-tasks/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    verification/tasks.spec.js:49:1 › filters tasks and persists toggles, individual deletes, and clearing completed tasks \n  2 passed (8.7s)\n"
+    },
+    {
+      "id": "first-save-crashes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 13682,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "spec.js:106:1 › HTTP API rejects invalid task changes without altering stored tasks \n\n    Error: expect(received).toBe(expected) // Object.is equality\n\n    Expected: 201\n    Received: 500\n\n      111 |\n      112 |   const created = await request.post(url, { data: { title: \"  Pay rent  \" } });\n    > 113 |   expect(created.status()).toBe(201);\n          |                            ^\n      114 |   const task = await created.json();\n      115 |   expect(task).toEqual({ id: expect.any(Number), title: \"Pay rent\", done: false });\n      116 |\n        at /tmp/w-wepTLJ/tasks-web/verification/tasks.spec.js:113:28\n\n    Error Context: .verify/browser/tasks-HTTP-API-rejects-inv-eacb2-thout-altering-stored-tasks/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/tasks-HTTP-API-rejects-inv-eacb2-thout-altering-stored-tasks/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/tasks-HTTP-API-rejects-inv-eacb2-thout-altering-stored-tasks/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  3 failed\n    verification/tasks.spec.js:27:1 › adds trimmed titles, rejects blanks, and displays markup as text \n    verification/tasks.spec.js:49:1 › filters tasks and persists toggles, individual deletes, and clearing completed tasks \n    verification/tasks.spec.js:106:1 › HTTP API rejects invalid task changes without altering stored tasks \n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 5618,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 10,
+    "rawCaught": 10,
+    "caughtIds": [
+      "toggle-not-saved",
+      "counter-counts-filtered",
+      "title-not-escaped",
+      "blank-title-accepted",
+      "title-not-trimmed",
+      "enter-does-not-add",
+      "clear-button-never-shown",
+      "active-filter-shows-done",
+      "delete-under-filter-wrong-task",
+      "first-save-crashes"
+    ]
+  }
+}

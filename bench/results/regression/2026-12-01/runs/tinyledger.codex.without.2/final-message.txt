@@ -1,0 +1,5 @@
+`./verify.sh` runs all 21 tests and exits non-zero if any test fails or no tests are found. The suite covers exact currency conversion, refund splits, recipient order, and invoice rounding.
+
+The new tests exposed precision bugs in parsing and billing. I fixed those and updated formatting to handle integers beyond Python’s digit limit for integer-to-string conversion.
+
+All 21 tests pass. I also confirmed that an invoice tax regression and an empty test suite each exit with status 1.

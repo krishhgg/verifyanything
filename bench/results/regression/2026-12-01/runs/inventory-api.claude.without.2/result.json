@@ -1,0 +1,39 @@
+{
+  "id": "inventory-api.claude.without.2",
+  "fixture": "inventory-api",
+  "agent": "claude",
+  "arm": "without",
+  "n": 2,
+  "repo": "/tmp/w-pGh620/inventory-api",
+  "base": "/tmp/w-pGh620",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 837472,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 51,
+    "freeMemMb": 7178,
+    "availableMemMb": 7178
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 42.4,
+    "freeMemMb": 8405,
+    "availableMemMb": 8405
+  },
+  "leftoverProcesses": 0,
+  "turns": 24,
+  "costUsd": 0.6231009,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 5,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

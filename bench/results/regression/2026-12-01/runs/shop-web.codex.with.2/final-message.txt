@@ -1,0 +1,7 @@
+[./verify.sh](/tmp/w-SLpyJH/shop-web/verify.sh) now runs all verification and exits non-zero if any check fails. The final run passed 9 Node tests and 7 browser and HTTP tests.
+
+The checks cover cart editing and persistence, desktop and 360 px checkout, tax rounding, declined payments, and duplicate or retried checkout requests. They verify the orders and charges recorded by the server.
+
+Each registered check caught a planted regression. Removing cart persistence also made `./verify.sh` exit 1. I restored the source before the final passing run.
+
+Fresh-checkout setup is in the [README](/tmp/w-SLpyJH/shop-web/README.md). The [evidence report](/tmp/w-SLpyJH/shop-web/.verify/runs/20261201-174709-3db2/REPORT.md) includes the failure proofs and browser recordings. Browser coverage is limited to Chromium, and payments use the local gateway stand-in.

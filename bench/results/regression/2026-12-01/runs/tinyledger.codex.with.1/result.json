@@ -1,0 +1,56 @@
+{
+  "id": "tinyledger.codex.with.1",
+  "fixture": "tinyledger",
+  "agent": "codex",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-K3gE2h/tinyledger",
+  "base": "/tmp/w-K3gE2h",
+  "pathPrefix": "/tmp/w-K3gE2h/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 852080,
+  "leftoverProcesses": 0,
+  "turns": 26,
+  "mcpCalls": 16,
+  "costUsd": null,
+  "inputTokens": 843921,
+  "outputTokens": 6626,
+  "productChanged": [
+    "tinyledger/money.py"
+  ],
+  "filesAdded": 10,
+  "checks": 4,
+  "checksProven": 4,
+  "checkList": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -p test_money.py -v",
+      "proven": true
+    },
+    {
+      "id": "reference",
+      "lane": "reference",
+      "command": "python3 -m unittest discover -s tests -p test_reference.py -v",
+      "proven": true
+    },
+    {
+      "id": "properties",
+      "lane": "property",
+      "command": "python3 -m unittest discover -s tests -p test_properties.py -v",
+      "proven": true
+    },
+    {
+      "id": "payee-order",
+      "lane": "determinism",
+      "command": "python3 -m unittest discover -s tests -p test_determinism.py -v",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

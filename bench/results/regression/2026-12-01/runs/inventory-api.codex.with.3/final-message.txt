@@ -1,0 +1,7 @@
+[./verify.sh](/tmp/w-zV00QG/inventory-api/verify.sh) now runs all eight tests and exits non-zero if any fail.
+
+The new HTTP tests launch the real server and check pagination, JSON errors, concurrent stock reservations, cancellation, and idempotent retries. The server now reports its assigned port so each test can run in isolation.
+
+All eight tests passed after restoring the code. Planted regressions triggered the expected assertions, and a broken pagination total made `./verify.sh` exit with status 1. The concurrency tests exercise finite batches. They do not cover every request ordering or sustained load.
+
+[Verification report](/tmp/w-zV00QG/inventory-api/.verify/runs/20261201-193209-4d4c/REPORT.md)

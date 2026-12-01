@@ -1,0 +1,24 @@
+`./verify.sh` is in place, and it passes on the current code. It runs `npm test`, which now has 30 tests, and exits non-zero if any fail. I haven't committed anything.
+
+What the tests cover:
+- **Rules** (`test/rules.test.js`): one or more tests for each rule in `docs/RULES.md`.
+  - Edge clamping, including knockback.
+  - Spawn zones and the order of random draws.
+  - Move before attack.
+  - Fighters acting in id order whatever the input order.
+  - Cooldown, range (exactly at range hits) and Manhattan distance.
+  - Nearest target, with the lowest id winning ties.
+  - Minimum damage of 1 and crits.
+  - One generator draw per hit, even at `critChance` 0.
+  - Knockback direction.
+  - A fighter killed in a tick doesn't act or get targeted.
+  - No wall clock or `Math.random`, checked by stubbing them to throw and by scanning `src/`.
+- **Replays** (`test/replay.test.js` and `test/golden.json`):
+  - Per-tick hashes for both scenarios, seeds 1, 2, 3 and 7, 200 ticks each. Any change to the hashes fails loudly. I generated them from the current code, which already matches the rules.
+  - Same seed gives the same hashes, and different seeds give different games.
+  - Both scenarios actually kill fighters.
+  - The `npm run replay` output matches the golden hashes, including the defaults.
+
+I also checked that the tests catch regressions. I made seven deliberate bugs in `src/sim.js`, such as `>=` for range, a 0 damage floor, reversed id order and a different blue spawn range. The tests caught all seven, and I restored `src/sim.js` afterwards.
+
+If the rules in `docs/RULES.md` change on purpose, regenerate `test/golden.json` in the same change. Otherwise the golden test will fail.

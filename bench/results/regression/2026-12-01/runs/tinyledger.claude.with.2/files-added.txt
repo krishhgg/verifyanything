@@ -1,0 +1,10 @@
+.verify/.gitignore
+.verify/checks.json
+tests/check_package.py
+tests/run.py
+tests/test_api.py
+tests/test_contract.py
+tests/test_known_defects.py
+tests/test_properties.py
+tests/test_readme.py
+verify.sh

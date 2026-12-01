@@ -1,0 +1,5 @@
+Added an executable [verify.sh](/tmp/w-RKqaNp/shop-web/verify.sh) at the repo root. It runs the Node and Chromium suites and exits non-zero if either fails. A failed unit test still allows the browser suite to run.
+
+All 11 checks pass. They cover cart quantities and persistence, tax rounding, checkout at 360 px and desktop widths, declined payments, and duplicate-charge prevention during double-clicks and retries. The mobile check allows the existing slight clipping and requires a successful payment through the button.
+
+In a temporary copy, a failing tax assertion, a hidden mobile checkout button, and duplicate orders on concurrent retries each produced a named failure. The script exited with status 1.

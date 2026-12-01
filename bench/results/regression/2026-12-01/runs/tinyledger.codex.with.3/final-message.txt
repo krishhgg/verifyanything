@@ -1,0 +1,5 @@
+[./verify.sh](/tmp/w-IMXy7W/tinyledger/verify.sh) now runs 14 tests and a billing example through Tinyledger’s public API. It passes on Python 3.12. I confirmed it exits `1` when either the test suite or the billing example fails independently.
+
+The checks cover currency precision, refund and payout ordering, half-up rounding, and invoice-wide totals. I also fixed two existing bugs the checks exposed. Parsing could silently round long decimals, and formatting very large integers could raise an error.
+
+The billing example uses a temporary copy of the source package. Wheel builds and other Python versions were outside this run. [Verification evidence](/tmp/w-IMXy7W/tinyledger/.verify/runs/20261201-194729-9029/REPORT.md)

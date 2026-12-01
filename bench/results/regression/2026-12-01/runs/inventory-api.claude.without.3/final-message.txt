@@ -1,0 +1,20 @@
+`./verify.sh` at the repo root now runs everything and exits non-zero on any failure. It currently passes, with 19 tests green.
+
+It does two things:
+1. It runs `node --check` on every source and test file.
+2. It runs `npm test`.
+
+I added `test/contract.test.js`, which checks each promise in the README against a real HTTP server:
+- **Products:** creating one, bad bodies (400), pagination (defaults, cap of 100, `total`, bad `limit`/`offset`) and 404s.
+- **Orders:** body validation, 404, 409, and stock never going below zero under 30 concurrent orders.
+- **Cancel:** stock goes back to the right product, a second cancel returns 409 and changes nothing, and concurrent cancels restore stock once.
+- **`Idempotency-Key`:** a replay returns 200 with the same order, 8 concurrent duplicates place one order, and a failed request (404 or 409) keeps its key usable.
+- **Basics:** JSON error responses, and `npm start` actually listening on `PORT`.
+
+To check that the tests catch real breakage, I broke the code four ways and ran `./verify.sh` after each. It exited 1 every time:
+- Moved the stock reservation to after the ledger wait, which reopens the overselling race.
+- Removed the stock restore on cancel.
+- Removed the cap of 100 on `limit`.
+- Stopped releasing the idempotency key after a failed request.
+
+I restored `src` after each one, and `git status` shows only the two new files. Nothing is committed.

@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "store",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/store.js",
+        "test/**",
+        "package.json"
+      ],
+      "proves": "The store adds and lists tasks, marks them done, and clears completed tasks.",
+      "timeoutSeconds": 120,
+      "syncCommit": "2128100833017eb3610bf75b7467b2229adbae8d",
+      "failFirst": {
+        "commit": "2128100833017eb3610bf75b7467b2229adbae8d",
+        "at": "2026-12-01T14:31:38.472Z",
+        "break": "Clearing completed tasks keeps the completed tasks instead of the active tasks."
+      }
+    },
+    {
+      "id": "browser",
+      "lane": "e2e",
+      "command": "npm run test:e2e",
+      "covers": [
+        "public/**",
+        "src/**",
+        "server.js",
+        "e2e/**",
+        "playwright.config.js",
+        "package*.json"
+      ],
+      "proves": "Chromium can run the documented task workflows against the real server and recover saved tasks after a restart.",
+      "skill": ".agents/skills/verify-tasks-web/SKILL.md",
+      "timeoutSeconds": 120,
+      "syncCommit": "2128100833017eb3610bf75b7467b2229adbae8d",
+      "failFirst": {
+        "commit": "2128100833017eb3610bf75b7467b2229adbae8d",
+        "at": "2026-12-01T14:32:52.432Z",
+        "break": "The API saves the untrimmed title after validation."
+      }
+    }
+  ]
+}

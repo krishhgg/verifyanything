@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "verify",
+      "lane": "unit",
+      "command": "./verify.sh",
+      "covers": [
+        "src/**",
+        "test/**",
+        "verify/**",
+        "docs/RULES.md",
+        "README.md",
+        "package.json",
+        "verify.sh"
+      ],
+      "proves": "The simulation follows docs/RULES.md on the tested inputs, recorded replays and the replay command are unchanged, and src/ reads no clock or unseeded randomness.",
+      "timeoutSeconds": 660,
+      "syncCommit": "953642f392c8484342a651cb2226a73bbbed633f",
+      "failFirst": {
+        "commit": "953642f392c8484342a651cb2226a73bbbed633f",
+        "at": "2026-12-01T15:40:34.836Z",
+        "break": "distance ties go to the highest id instead of the lowest"
+      }
+    }
+  ]
+}

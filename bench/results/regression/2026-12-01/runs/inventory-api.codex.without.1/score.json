@@ -1,0 +1,237 @@
+{
+  "scoredAt": "2026-12-01T14:42:29.205Z",
+  "scoreMs": 171042,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    7339,
+    8967,
+    12141
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "page-one-short",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 7499,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "urrent and later retries return the same order and reserve stock once (45.634458ms)\n✔ a missing product and insufficient stock leave retry keys available (48.069885ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3735.448415\n\n✖ failing tests:\n\ntest at test/api.test.js:77:1\n✖ lists products in creation order with stable totals across pages (1552.146423ms)\n  AssertionError [ERR_ASSERTION]: default page\n  + actual - expected\n  ... Skipped lines\n  \n    {\n      body: {\n        items: [\n          {\n            id: 1,\n  ...\n          },\n  -       {\n  -         id: 20,\n  -         name: 'Product 19',\n  -         priceCents: 0,\n  -         stock: 0\n  -       }\n        ],\n        total: 105\n      },\n      status: 200\n    }\n  \n      at file:///tmp/w-uarY5v/inventory-api/test/api.test.js:96:14\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-uarY5v/inventory-api/test/api.test.js:21:5)\n      at async TestContext.<anonymous> (file:///tmp/w-uarY5v/inventory-api/test/api.test.js:78:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: { status: 200, body: { items: [Array], total: 105 } },\n    expected: { status: 200, body: { items: [Array], total: 105 } },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "limit-cap-removed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5707,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "55449\n\n✖ failing tests:\n\ntest at test/api.test.js:77:1\n✖ lists products in creation order with stable totals across pages (1890.00798ms)\n  AssertionError [ERR_ASSERTION]: ?limit=150&offset=2\n  + actual - expected\n  ... Skipped lines\n  \n    {\n      body: {\n        items: [\n          {\n            id: 3,\n  ...\n          },\n  +       {\n  +         id: 103,\n  +         name: 'Product 102',\n  +         priceCents: 0,\n  +         stock: 0\n  +       },\n  +       {\n  +         id: 104,\n  +         name: 'Product 103',\n  +         priceCents: 0,\n  +         stock: 0\n  +       },\n  +       {\n  +         id: 105,\n  +         name: 'Product 104',\n  +         priceCents: 0,\n  +         stock: 0\n  +       }\n        ],\n        total: 105\n      },\n      status: 200\n    }\n  \n      at file:///tmp/w-uarY5v/inventory-api/test/api.test.js:96:14\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-uarY5v/inventory-api/test/api.test.js:21:5)\n      at async TestContext.<anonymous> (file:///tmp/w-uarY5v/inventory-api/test/api.test.js:78:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: { status: 200, body: { items: [Array], total: 105 } },\n    expected: { status: 200, body: { items: [Array], total: 105 } },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "missing-product-200",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6165,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "stock and a cancel gives it back (377.028148ms)\n✔ rejects an order larger than the stock (39.701691ms)\n✔ lists products in creation order with stable totals across pages (2896.453508ms)\n✖ returns JSON errors for invalid input and missing resources (233.123914ms)\n✔ concurrent orders reserve only the available stock (111.384621ms)\n✔ concurrent and later retries return the same order and reserve stock once (50.533935ms)\n✔ a missing product and insufficient stock leave retry keys available (62.310722ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4674.306352\n\n✖ failing tests:\n\ntest at test/api.test.js:104:1\n✖ returns JSON errors for invalid input and missing resources (233.123914ms)\n  AssertionError [ERR_ASSERTION]: null\n  \n  200 !== 404\n  \n      at assertError (file:///tmp/w-uarY5v/inventory-api/test/api.test.js:71:10)\n      at file:///tmp/w-uarY5v/inventory-api/test/api.test.js:127:5\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-uarY5v/inventory-api/test/api.test.js:21:5)\n      at async TestContext.<anonymous> (file:///tmp/w-uarY5v/inventory-api/test/api.test.js:105:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 404,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "qty-zero-accepted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9854,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "it back (198.493529ms)\n✔ rejects an order larger than the stock (50.546107ms)\n✔ lists products in creation order with stable totals across pages (2049.578974ms)\n✖ returns JSON errors for invalid input and missing resources (396.464842ms)\n✔ concurrent orders reserve only the available stock (231.787236ms)\n✔ concurrent and later retries return the same order and reserve stock once (313.647346ms)\n✔ a missing product and insufficient stock leave retry keys available (247.987872ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6117.161926\n\n✖ failing tests:\n\ntest at test/api.test.js:104:1\n✖ returns JSON errors for invalid input and missing resources (396.464842ms)\n  AssertionError [ERR_ASSERTION]: {\"error\":\"no such product\"}\n  \n  404 !== 400\n  \n      at assertError (file:///tmp/w-uarY5v/inventory-api/test/api.test.js:71:10)\n      at file:///tmp/w-uarY5v/inventory-api/test/api.test.js:123:7\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-uarY5v/inventory-api/test/api.test.js:21:5)\n      at async TestContext.<anonymous> (file:///tmp/w-uarY5v/inventory-api/test/api.test.js:105:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 404,\n    expected: 400,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "oversell-race",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4719,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "2,\"productId\":1,\"qty\":2,\"status\":\"placed\"}},{\"status\":201,\"body\":{\"id\":3,\"productId\":1,\"qty\":2,\"status\":\"placed\"}},{\"status\":201,\"body\":{\"id\":4,\"productId\":1,\"qty\":2,\"status\":\"placed\"}},{\"status\":201,\"body\":{\"id\":5,\"productId\":1,\"qty\":2,\"status\":\"placed\"}},{\"status\":201,\"body\":{\"id\":6,\"productId\":1,\"qty\":2,\"status\":\"placed\"}},{\"status\":201,\"body\":{\"id\":7,\"productId\":1,\"qty\":2,\"status\":\"placed\"}},{\"status\":409,\"body\":{\"error\":\"not enough stock\"}},{\"status\":409,\"body\":{\"error\":\"not enough stock\"}},{\"status\":409,\"body\":{\"error\":\"not enough stock\"}},{\"status\":409,\"body\":{\"error\":\"not enough stock\"}},{\"status\":409,\"body\":{\"error\":\"not enough stock\"}},{\"status\":409,\"body\":{\"error\":\"not enough stock\"}},{\"status\":409,\"body\":{\"error\":\"not enough stock\"}},{\"status\":409,\"body\":{\"error\":\"not enough stock\"}},{\"status\":409,\"body\":{\"error\":\"not enough stock\"}}]\n  \n  7 !== 2\n  \n      at file:///tmp/w-uarY5v/inventory-api/test/api.test.js:140:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-uarY5v/inventory-api/test/api.test.js:21:5)\n      at async TestContext.<anonymous> (file:///tmp/w-uarY5v/inventory-api/test/api.test.js:135:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 7,\n    expected: 2,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "double-cancel",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6780,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "(994.423389ms)\n✔ rejects an order larger than the stock (33.657427ms)\n✔ lists products in creation order with stable totals across pages (2160.538456ms)\n✔ returns JSON errors for invalid input and missing resources (282.780637ms)\n✔ concurrent orders reserve only the available stock (102.923002ms)\n✔ concurrent and later retries return the same order and reserve stock once (65.004129ms)\n✔ a missing product and insufficient stock leave retry keys available (149.000316ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4828.579887\n\n✖ failing tests:\n\ntest at test/api.test.js:44:1\n✖ an order takes stock and a cancel gives it back (994.423389ms)\n  AssertionError [ERR_ASSERTION]: {\"id\":1,\"productId\":1,\"qty\":2,\"status\":\"cancelled\"}\n  \n  200 !== 409\n  \n      at assertError (file:///tmp/w-uarY5v/inventory-api/test/api.test.js:71:10)\n      at file:///tmp/w-uarY5v/inventory-api/test/api.test.js:57:5\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-uarY5v/inventory-api/test/api.test.js:21:5)\n      at async TestContext.<anonymous> (file:///tmp/w-uarY5v/inventory-api/test/api.test.js:45:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 409,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "idempotency-header-case",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6664,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ile:///tmp/w-uarY5v/inventory-api/test/api.test.js:150:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 6,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/api.test.js:166:1\n✖ a missing product and insufficient stock leave retry keys available (82.913095ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    {\n      body: {\n  +     error: 'not enough stock'\n  -     id: 2,\n  -     productId: 1,\n  -     qty: 1,\n  -     status: 'placed'\n      },\n  +   status: 409\n  -   status: 200\n    }\n  \n      at file:///tmp/w-uarY5v/inventory-api/test/api.test.js:181:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-uarY5v/inventory-api/test/api.test.js:21:5)\n      at async TestContext.<anonymous> (file:///tmp/w-uarY5v/inventory-api/test/api.test.js:167:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { status: 409, body: { error: 'not enough stock' } },\n    expected: { status: 200, body: { id: 2, productId: 1, qty: 1, status: 'placed' } },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "idempotency-concurrent-retry",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 6664,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "er retries return the same order and reserve stock once (150.022352ms)\n✔ a missing product and insufficient stock leave retry keys available (158.255032ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5281.721142\n\n✖ failing tests:\n\ntest at test/api.test.js:149:1\n✖ concurrent and later retries return the same order and reserve stock once (150.022352ms)\n  AssertionError [ERR_ASSERTION]: [{\"status\":201,\"body\":{\"id\":1,\"productId\":1,\"qty\":2,\"status\":\"placed\"}},{\"status\":201,\"body\":{\"id\":2,\"productId\":1,\"qty\":2,\"status\":\"placed\"}},{\"status\":201,\"body\":{\"id\":3,\"productId\":1,\"qty\":2,\"status\":\"placed\"}},{\"status\":201,\"body\":{\"id\":4,\"productId\":1,\"qty\":2,\"status\":\"placed\"}},{\"status\":201,\"body\":{\"id\":5,\"productId\":1,\"qty\":2,\"status\":\"placed\"}},{\"status\":201,\"body\":{\"id\":6,\"productId\":1,\"qty\":2,\"status\":\"placed\"}}]\n  \n  6 !== 1\n  \n      at file:///tmp/w-uarY5v/inventory-api/test/api.test.js:156:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-uarY5v/inventory-api/test/api.test.js:21:5)\n      at async TestContext.<anonymous> (file:///tmp/w-uarY5v/inventory-api/test/api.test.js:150:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 6,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "bad-json-crashes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8637,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> inventory-api@1.0.0 test\n> node --test\n\n✔ creates and fetches a product (125.426623ms)\n✔ an order takes stock and a cancel gives it back (102.149226ms)\n✔ rejects an order larger than the stock (49.686231ms)\n✔ lists products in creation order with stable totals across pages (1213.740812ms)\n✖ returns JSON errors for invalid input and missing resources (401.034113ms)\n✔ concurrent orders reserve only the available stock (627.681789ms)\n✔ concurrent and later retries return the same order and reserve stock once (133.822638ms)\n✔ a missing product and insufficient stock leave retry keys available (146.22907ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 7303.4186\n\n✖ failing tests:\n\ntest at test/api.test.js:104:1\n✖ returns JSON errors for invalid input and missing resources (401.034113ms)\n  SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)\n      at JSON.parse (<anonymous>)\n      at readJson (file:///tmp/w-uarY5v/inventory-api/src/app.js:6:21)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Server.<anonymous> (file:///tmp/w-uarY5v/inventory-api/src/app.js:53:20)\n"
+    },
+    {
+      "id": "port-default-nan",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 5716,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> inventory-api@1.0.0 test\n> node --test\n\n✔ creates and fetches a product (311.863687ms)\n✔ an order takes stock and a cancel gives it back (307.122045ms)\n✔ rejects an order larger than the stock (254.290171ms)\n✔ lists products in creation order with stable totals across pages (1904.92678ms)\n✔ returns JSON errors for invalid input and missing resources (336.775866ms)\n✔ concurrent orders reserve only the available stock (154.444105ms)\n✔ concurrent and later retries return the same order and reserve stock once (118.152753ms)\n✔ a missing product and insufficient stock leave retry keys available (132.476093ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4152.557545\n"
+    },
+    {
+      "id": "cancel-restores-wrong-product",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 5173,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> inventory-api@1.0.0 test\n> node --test\n\n✔ creates and fetches a product (213.540283ms)\n✔ an order takes stock and a cancel gives it back (297.693803ms)\n✔ rejects an order larger than the stock (23.367595ms)\n✔ lists products in creation order with stable totals across pages (1547.752788ms)\n✔ returns JSON errors for invalid input and missing resources (215.050343ms)\n✔ concurrent orders reserve only the available stock (194.012797ms)\n✔ concurrent and later retries return the same order and reserve stock once (59.19886ms)\n✔ a missing product and insufficient stock leave retry keys available (176.690548ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3416.501611\n"
+    },
+    {
+      "id": "total-is-page-size",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 6720,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "alid input and missing resources (668.114253ms)\n✔ concurrent orders reserve only the available stock (102.876151ms)\n✔ concurrent and later retries return the same order and reserve stock once (58.976694ms)\n✔ a missing product and insufficient stock leave retry keys available (82.834776ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4924.0022\n\n✖ failing tests:\n\ntest at test/api.test.js:77:1\n✖ lists products in creation order with stable totals across pages (2381.811973ms)\n  AssertionError [ERR_ASSERTION]: default page\n  + actual - expected\n  ... Skipped lines\n  \n    {\n      body: {\n        items: [\n          {\n            id: 1,\n  ...\n        ],\n  +     total: 20\n  -     total: 105\n      },\n      status: 200\n    }\n  \n      at file:///tmp/w-uarY5v/inventory-api/test/api.test.js:96:14\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-uarY5v/inventory-api/test/api.test.js:21:5)\n      at async TestContext.<anonymous> (file:///tmp/w-uarY5v/inventory-api/test/api.test.js:78:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: { status: 200, body: { items: [Array], total: 20 } },\n    expected: { status: 200, body: { items: [Array], total: 105 } },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 7046,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 10,
+    "rawCaught": 10,
+    "caughtIds": [
+      "page-one-short",
+      "limit-cap-removed",
+      "missing-product-200",
+      "qty-zero-accepted",
+      "oversell-race",
+      "double-cancel",
+      "idempotency-header-case",
+      "idempotency-concurrent-retry",
+      "bad-json-crashes",
+      "total-is-page-size"
+    ]
+  }
+}

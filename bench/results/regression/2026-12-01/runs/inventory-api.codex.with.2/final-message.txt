@@ -1,0 +1,5 @@
+[./verify.sh](/tmp/w-Ws3evC/inventory-api/verify.sh) runs all nine tests and exits non-zero if any fails. The new tests launch the real API and check pagination, JSON errors, stock restoration on cancellation, idempotent retries, and concurrent orders.
+
+All nine tests passed in ten consecutive runs. Six deliberately introduced regressions each triggered the intended assertion and made `./verify.sh` exit with status 1. The regressions were reverted, and the final run passed. [Verification report and HTTP transcript](/tmp/w-Ws3evC/inventory-api/.verify/runs/20261201-180012-e404/REPORT.md)
+
+The server now logs its assigned port so tests can use isolated instances. Concurrency coverage uses fixed-size request bursts against a single local process.

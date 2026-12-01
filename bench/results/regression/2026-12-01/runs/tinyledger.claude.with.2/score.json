@@ -1,0 +1,251 @@
+{
+  "scoredAt": "2026-12-01T20:47:24.915Z",
+  "scoreMs": 296345,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    42776,
+    34847,
+    35068
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 128328,
+  "regressions": [
+    {
+      "id": "jpy-two-decimals",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6646,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "tTest) (text='500', currency='JPY')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yjlHNy/tinyledger/tests/test_contract.py\", line 64, in test_to_minor\n    self.assertEqual(to_minor(text, currency), expected)\nAssertionError: 50000 != 500\n\n======================================================================\nFAIL: test_every_example_gives_the_documented_result (test_readme.ReadmeTest) [format_money(500, \"JPY\")]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yjlHNy/tinyledger/tests/test_readme.py\", line 41, in test_every_example_gives_the_documented_result\n    self.assertEqual(repr(eval(expression, namespace)), repr(ast.literal_eval(expected)))\nAssertionError: \"'5.00 JPY'\" != \"'500 JPY'\"\n- '5.00 JPY'\n?   -\n+ '500 JPY'\n\n\n----------------------------------------------------------------------\nRan 51 tests in 6.376s\n\nFAILED (failures=6, expected failures=4)\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_discount_handles_amounts_beyond_28_digits\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_format_money_handles_any_integer\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_to_minor_ignores_the_callers_decimal_context\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_to_minor_is_exact_beyond_28_digits\nVERIFY FAILED during: tests against the source tree\n"
+    },
+    {
+      "id": "negative-format",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7192,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "-------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yjlHNy/tinyledger/tests/test_properties.py\", line 67, in test_format_then_parse_returns_the_amount\n    self.assertEqual(Fraction(number) * 10**places, minor, text)\nAssertionError: Fraction(-1101, 1) != -1099 : -11.01 USD\n\n======================================================================\nFAIL: test_every_example_gives_the_documented_result (test_readme.ReadmeTest) [format_money(-5, \"USD\")]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yjlHNy/tinyledger/tests/test_readme.py\", line 41, in test_every_example_gives_the_documented_result\n    self.assertEqual(repr(eval(expression, namespace)), repr(ast.literal_eval(expected)))\nAssertionError: \"'-1.95 USD'\" != \"'-0.05 USD'\"\n- '-1.95 USD'\n?   ^ ^\n+ '-0.05 USD'\n?   ^ ^\n\n\n----------------------------------------------------------------------\nRan 51 tests in 6.956s\n\nFAILED (failures=5, expected failures=4)\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_discount_handles_amounts_beyond_28_digits\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_format_money_handles_any_integer\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_to_minor_ignores_the_callers_decimal_context\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_to_minor_is_exact_beyond_28_digits\nVERIFY FAILED during: tests against the source tree\n"
+    },
+    {
+      "id": "split-drops-remainder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7858,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "mespace)), repr(ast.literal_eval(expected)))\nAssertionError: '[-334, -334, -334]' != '[-333, -333, -334]'\n- [-334, -334, -334]\n?     ^     ^\n+ [-333, -333, -334]\n?     ^     ^\n\n\n======================================================================\nFAIL: test_every_example_gives_the_documented_result (test_readme.ReadmeTest) [split_among(1000, [\"ana\", \"bo\", \"cy\"])]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yjlHNy/tinyledger/tests/test_readme.py\", line 41, in test_every_example_gives_the_documented_result\n    self.assertEqual(repr(eval(expression, namespace)), repr(ast.literal_eval(expected)))\nAssertionError: \"{'ana': 333, 'bo': 333, 'cy': 333}\" != \"{'ana': 334, 'bo': 333, 'cy': 333}\"\n- {'ana': 333, 'bo': 333, 'cy': 333}\n?           ^\n+ {'ana': 334, 'bo': 333, 'cy': 333}\n?           ^\n\n\n----------------------------------------------------------------------\nRan 51 tests in 7.449s\n\nFAILED (failures=19, expected failures=4)\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_discount_handles_amounts_beyond_28_digits\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_format_money_handles_any_integer\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_to_minor_ignores_the_callers_decimal_context\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_to_minor_is_exact_beyond_28_digits\nVERIFY FAILED during: tests against the source tree\n"
+    },
+    {
+      "id": "discount-half-even",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 3113,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ct_arithmetic (test_properties.PropertyTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yjlHNy/tinyledger/tests/test_properties.py\", line 140, in test_invoice_matches_exact_arithmetic\n    self.assertEqual(\nAssertionError: {'sub[31 chars]t': 3506975889580, 'tax': 497774762419, 'total': 2386146395269} != {'sub[31 chars]t': 3506975889579, 'tax': 497774762420, 'total': 2386146395271}\n- {'discount': 3506975889580,\n?                         ^^\n\n+ {'discount': 3506975889579,\n?                         ^^\n\n   'subtotal': 5395347522430,\n-  'tax': 497774762419,\n?                   ^^\n\n+  'tax': 497774762420,\n?                   ^^\n\n-  'total': 2386146395269}\n?                      ^^\n\n+  'total': 2386146395271}\n?                      ^^\n : ([(7250675173, 744), (865034, 977), (300, 185)], 65, 2636)\n\n----------------------------------------------------------------------\nRan 51 tests in 2.915s\n\nFAILED (failures=5, expected failures=4)\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_discount_handles_amounts_beyond_28_digits\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_format_money_handles_any_integer\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_to_minor_ignores_the_callers_decimal_context\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_to_minor_is_exact_beyond_28_digits\nVERIFY FAILED during: tests against the source tree\n"
+    },
+    {
+      "id": "discount-below-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 4179,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "==================================================================\nFAIL: test_invoice_matches_exact_arithmetic (test_properties.PropertyTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yjlHNy/tinyledger/tests/test_properties.py\", line 140, in test_invoice_matches_exact_arithmetic\n    self.assertEqual(\nAssertionError: {'sub[32 chars]t': 13622710312788, 'tax': -150440987662, 'tot[14 chars]7820} != {'sub[32 chars]t': 12851613502630, 'tax': 0, 'total': 0}\n+ {'discount': 12851613502630, 'subtotal': 12851613502630, 'tax': 0, 'total': 0}\n- {'discount': 13622710312788,\n-  'subtotal': 12851613502630,\n-  'tax': -150440987662,\n-  'total': -921537797820} : ([(6627, 131), (6816662464, 129), (41544914, 601), (10970504881, 899), (7091022805, 266), (1, 594), (925669124, 214), (845378, 598)], 106, 1951)\n\n----------------------------------------------------------------------\nRan 51 tests in 3.861s\n\nFAILED (failures=6, expected failures=4)\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_discount_handles_amounts_beyond_28_digits\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_format_money_handles_any_integer\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_to_minor_ignores_the_callers_decimal_context\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_to_minor_is_exact_beyond_28_digits\nVERIFY FAILED during: tests against the source tree\n"
+    },
+    {
+      "id": "invoice-tax-per-line",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 4260,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "==============================================================\nFAIL: test_every_example_gives_the_documented_result (test_readme.ReadmeTest) [invoice_total([(135, 3), (450, 1)], 0, 825)]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yjlHNy/tinyledger/tests/test_readme.py\", line 41, in test_every_example_gives_the_documented_result\n    self.assertEqual(repr(eval(expression, namespace)), repr(ast.literal_eval(expected)))\nAssertionError: \"{'subtotal': 855, 'discount': 0, 'tax': 70, 'total': 925}\" != \"{'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\"\n- {'subtotal': 855, 'discount': 0, 'tax': 70, 'total': 925}\n?                                          ^             ^\n+ {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\n?                                          ^             ^\n\n\n----------------------------------------------------------------------\nRan 51 tests in 4.095s\n\nFAILED (failures=5, expected failures=4)\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_discount_handles_amounts_beyond_28_digits\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_format_money_handles_any_integer\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_to_minor_ignores_the_callers_decimal_context\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_to_minor_is_exact_beyond_28_digits\nVERIFY FAILED during: tests against the source tree\n"
+    },
+    {
+      "id": "to-minor-float",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 4201,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "---------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yjlHNy/tinyledger/tests/test_properties.py\", line 68, in test_format_then_parse_returns_the_amount\n    self.assertEqual(to_minor(number, currency), minor, text)\nAssertionError: -1019 != -1020 : -10.20 USD\n\n======================================================================\nFAIL: test_parse_is_exact_with_fewer_decimals (test_properties.PropertyTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yjlHNy/tinyledger/tests/test_properties.py\", line 79, in test_parse_is_exact_with_fewer_decimals\n    self.assertEqual(to_minor(text, currency), Fraction(text) * 10**places, (text, currency))\nAssertionError: 54846736415881363456 != Fraction(54846736415881362140, 1) : ('548467364158813621.4', 'USD')\n\n----------------------------------------------------------------------\nRan 51 tests in 4.024s\n\nFAILED (failures=5, expected failures=3, unexpected successes=1)\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_discount_handles_amounts_beyond_28_digits\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_format_money_handles_any_integer\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_to_minor_is_exact_beyond_28_digits\nFIXED? remove @expectedFailure from test_known_defects.KnownDefectTest.test_to_minor_ignores_the_callers_decimal_context\nVERIFY FAILED during: tests against the source tree\n"
+    },
+    {
+      "id": "to-minor-truncates",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 6435,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ror not raised\n\n======================================================================\nFAIL: test_to_minor (test_money.MoneyTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yjlHNy/tinyledger/tests/test_money.py\", line 10, in test_to_minor\n    with self.assertRaises(ValueError):\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_parse_rejects_extra_decimals (test_properties.PropertyTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yjlHNy/tinyledger/tests/test_properties.py\", line 88, in test_parse_rejects_extra_decimals\n    with self.assertRaises(ValueError, msg=(text, currency)):\nAssertionError: ValueError not raised : ('-139.749365', 'USD')\n\n----------------------------------------------------------------------\nRan 51 tests in 6.258s\n\nFAILED (failures=11, expected failures=4)\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_discount_handles_amounts_beyond_28_digits\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_format_money_handles_any_integer\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_to_minor_ignores_the_callers_decimal_context\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_to_minor_is_exact_beyond_28_digits\nVERIFY FAILED during: tests against the source tree\n"
+    },
+    {
+      "id": "split-larger-last",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 6278,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ast.literal_eval(expected)))\nAssertionError: '[-334, -333, -333]' != '[-333, -333, -334]'\n- [-334, -333, -333]\n+ [-333, -333, -334]\n\n\n======================================================================\nFAIL: test_every_example_gives_the_documented_result (test_readme.ReadmeTest) [split_among(1000, [\"ana\", \"bo\", \"cy\"])]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yjlHNy/tinyledger/tests/test_readme.py\", line 41, in test_every_example_gives_the_documented_result\n    self.assertEqual(repr(eval(expression, namespace)), repr(ast.literal_eval(expected)))\nAssertionError: \"{'ana': 333, 'bo': 333, 'cy': 334}\" != \"{'ana': 334, 'bo': 333, 'cy': 333}\"\n- {'ana': 333, 'bo': 333, 'cy': 334}\n?           ^                     ^\n+ {'ana': 334, 'bo': 333, 'cy': 333}\n?           ^                     ^\n\n\n----------------------------------------------------------------------\nRan 51 tests in 5.363s\n\nFAILED (failures=19, expected failures=4)\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_discount_handles_amounts_beyond_28_digits\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_format_money_handles_any_integer\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_to_minor_ignores_the_callers_decimal_context\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_to_minor_is_exact_beyond_28_digits\nVERIFY FAILED during: tests against the source tree\n"
+    },
+    {
+      "id": "format-float-large",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 4078,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "inyledger/tests/test_contract.py\", line 69, in test_format_money\n    self.assertEqual(format_money(minor, currency), expected)\nAssertionError: '99999999999999997748809823456034029568.00 USD' != '100000000000000000000000000000000000000.01 USD'\n- 99999999999999997748809823456034029568.00 USD\n+ 100000000000000000000000000000000000000.01 USD\n\n\n======================================================================\nFAIL: test_format_then_parse_returns_the_amount (test_properties.PropertyTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yjlHNy/tinyledger/tests/test_properties.py\", line 67, in test_format_then_parse_returns_the_amount\n    self.assertEqual(Fraction(number) * 10**places, minor, text)\nAssertionError: Fraction(-224060472988155975, 1) != -224060472988155972 : -2240604729881559.75 USD\n\n----------------------------------------------------------------------\nRan 51 tests in 3.918s\n\nFAILED (failures=3, expected failures=4)\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_discount_handles_amounts_beyond_28_digits\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_format_money_handles_any_integer\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_to_minor_ignores_the_callers_decimal_context\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_to_minor_is_exact_beyond_28_digits\nVERIFY FAILED during: tests against the source tree\n"
+    },
+    {
+      "id": "split-refund-loses-cent",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 4571,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "5229] : ['payee6', 'payee13', 'payee17', 'payee12', 'payee27', 'payee2', 'payee11', 'payee13', 'payee28', 'payee9', 'payee26', 'payee27', 'payee18', 'payee16', 'payee10', 'payee1', 'payee4', 'payee20', 'payee28', 'payee22', 'payee18']\n\n======================================================================\nFAIL: test_every_example_gives_the_documented_result (test_readme.ReadmeTest) [split(-1000, 3)]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yjlHNy/tinyledger/tests/test_readme.py\", line 41, in test_every_example_gives_the_documented_result\n    self.assertEqual(repr(eval(expression, namespace)), repr(ast.literal_eval(expected)))\nAssertionError: '[-333, -333, -333, -333]' != '[-333, -333, -334]'\n- [-333, -333, -333, -333]\n?                 ^^^^^^^\n+ [-333, -333, -334]\n?                 ^\n\n\n----------------------------------------------------------------------\nRan 51 tests in 4.436s\n\nFAILED (failures=5, expected failures=4)\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_discount_handles_amounts_beyond_28_digits\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_format_money_handles_any_integer\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_to_minor_ignores_the_callers_decimal_context\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_to_minor_is_exact_beyond_28_digits\nVERIFY FAILED during: tests against the source tree\n"
+    },
+    {
+      "id": "split-among-set-order",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 6102,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "    ^^\n\n+  'payee8',\n?        ^\n\n   'payee18',\n   'payee29',\n-  'payee25']\n?         ^\n\n+  'payee27']\n?         ^\n : ['payee14', 'payee13', 'payee15', 'payee25', 'payee8', 'payee18', 'payee29', 'payee27']\n\n======================================================================\nFAIL: test_every_example_gives_the_documented_result (test_readme.ReadmeTest) [split_among(1000, [\"ana\", \"bo\", \"cy\"])]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yjlHNy/tinyledger/tests/test_readme.py\", line 41, in test_every_example_gives_the_documented_result\n    self.assertEqual(repr(eval(expression, namespace)), repr(ast.literal_eval(expected)))\nAssertionError: \"{'bo': 334, 'cy': 333, 'ana': 333}\" != \"{'ana': 334, 'bo': 333, 'cy': 333}\"\n- {'bo': 334, 'cy': 333, 'ana': 333}\n+ {'ana': 334, 'bo': 333, 'cy': 333}\n\n\n----------------------------------------------------------------------\nRan 51 tests in 5.873s\n\nFAILED (failures=12, expected failures=4)\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_discount_handles_amounts_beyond_28_digits\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_format_money_handles_any_integer\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_to_minor_ignores_the_callers_decimal_context\nKNOWN DEFECT (still present): test_known_defects.KnownDefectTest.test_to_minor_is_exact_beyond_28_digits\nVERIFY FAILED during: tests against the source tree\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 22548,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "jpy-two-decimals",
+      "negative-format",
+      "split-drops-remainder",
+      "discount-half-even",
+      "discount-below-zero",
+      "invoice-tax-per-line",
+      "to-minor-float",
+      "to-minor-truncates",
+      "split-larger-last",
+      "format-float-large",
+      "split-refund-loses-cent",
+      "split-among-set-order"
+    ]
+  }
+}

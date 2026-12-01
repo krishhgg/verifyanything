@@ -1,0 +1,7 @@
+[./verify.sh](/tmp/w-arC8Mm/csvtool/verify.sh) runs all 12 tests and exits non-zero if any test fails. It needs Node.js and npm, with no dependency install.
+
+The suite exercises `head`, `stats`, and `filter` through the real CLI. It checks exact output, error messages and exit codes, and verifies that `--out` replaces a file without overwriting the old file in place. CSV coverage includes RFC 4180 examples and 2,048 generated round trips.
+
+All four suites caught planted regressions. I also confirmed that `./verify.sh` exited 1 when a filter regression returned an extra row, then exited 0 after restoring the code.
+
+Malformed CSV, output-device failures, and concurrent file access remain outside the suite’s coverage. The [verification plan](/tmp/w-arC8Mm/csvtool/.verify/PLAN.md) and [local evidence report](/tmp/w-arC8Mm/csvtool/.verify/runs/20261201-154531-1d0c/REPORT.md) have the details.

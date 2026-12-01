@@ -1,0 +1,252 @@
+{
+  "scoredAt": "2026-12-01T14:39:37.985Z",
+  "scoreMs": 919813,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    17458,
+    16516,
+    34261
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "quoted-fast-path",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 26278,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ernal/test_runner/test:1522:19) {\n    [cause]: AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n    + actual - expected\n    \n      [\n        [\n          'x',\n          'y'\n        ],\n        [\n    +     '\"\"\"\"'\n    -     '\\n',\n    -     ''\n        ]\n      ]\n    \n        at file:///tmp/w-VX4RVV/csvtool/test/property.test.js:114:14\n        at Property.predicate (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:1379:99)\n        at Property.run (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:1348:24)\n        at propertyExecution (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2589:23)\n        at run (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2685:91)\n        at runIt (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2582:15)\n        at check (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2701:14)\n        at Module.assert (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2706:14)\n        at check (file:///tmp/w-VX4RVV/csvtool/test/property.test.js:13:48)\n        at TestContext.<anonymous> (file:///tmp/w-VX4RVV/csvtool/test/property.test.js:112:5) {\n      generatedMessage: true,\n      code: 'ERR_ASSERTION',\n      actual: [ [Array], [Array] ],\n      expected: [ [Array], [Array] ],\n      operator: 'deepStrictEqual',\n      diff: 'simple'\n    }\n  }\nverify: FAIL: tests failed (node --test exit 1)\n"
+    },
+    {
+      "id": "head-one-extra",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 34289,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "   at Test.postRun (node:internal/test_runner/test:1522:19) {\n    [cause]: AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n    + actual - expected\n    \n      [\n        [\n          'x',\n          'y'\n        ],\n    +   [\n    +     '',\n    +     ''\n    +   ]\n      ]\n    \n        at file:///tmp/w-VX4RVV/csvtool/test/property.test.js:114:14\n        at Property.predicate (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:1379:99)\n        at Property.run (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:1348:24)\n        at propertyExecution (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2589:23)\n        at run (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2685:91)\n        at runIt (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2582:15)\n        at check (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2701:14)\n        at Module.assert (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2706:14)\n        at check (file:///tmp/w-VX4RVV/csvtool/test/property.test.js:13:48)\n        at TestContext.<anonymous> (file:///tmp/w-VX4RVV/csvtool/test/property.test.js:112:5) {\n      generatedMessage: true,\n      code: 'ERR_ASSERTION',\n      actual: [ [Array], [Array] ],\n      expected: [ [Array] ],\n      operator: 'deepStrictEqual',\n      diff: 'simple'\n    }\n  }\nverify: FAIL: tests failed (node --test exit 1)\n"
+    },
+    {
+      "id": "min-starts-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 31136,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ") {\n    [cause]: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n    + actual - expected\n    \n    + 'count 1\\nsum 1\\nmean 1\\nmin 0\\nmax 1\\n'\n    - 'count 1\\nsum 1\\nmean 1\\nmin 1\\nmax 1\\n'\n                                   ^\n    \n        at file:///tmp/w-VX4RVV/csvtool/test/property.test.js:106:14\n        at Property.predicate (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:1379:99)\n        at Property.run (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:1348:24)\n        at propertyExecution (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2589:23)\n        at run (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2685:91)\n        at runIt (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2582:15)\n        at check (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2701:14)\n        at Module.assert (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2706:14)\n        at check (file:///tmp/w-VX4RVV/csvtool/test/property.test.js:13:48)\n        at TestContext.<anonymous> (file:///tmp/w-VX4RVV/csvtool/test/property.test.js:101:5) {\n      generatedMessage: true,\n      code: 'ERR_ASSERTION',\n      actual: 'count 1\\nsum 1\\nmean 1\\nmin 0\\nmax 1\\n',\n      expected: 'count 1\\nsum 1\\nmean 1\\nmin 1\\nmax 1\\n',\n      operator: 'strictEqual',\n      diff: 'simple'\n    }\n  }\nverify: FAIL: tests failed (node --test exit 1)\n"
+    },
+    {
+      "id": "missing-file-exit-0",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 28454,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ",\n    actual: \"node:events:487\\n      throw er; // Unhandled 'error' event\\n      ^\\n\\nError: write EPIPE\\n    at WriteWrap.onWriteComplete [as oncomplete] (node:internal/stream_base_commons:87:19)\\nEmitted 'error' event on Socket instance at:\\n    at emitErrorNT (node:internal/streams/destroy:170:8)\\n    at emitErrorCloseNT (node:internal/streams/destroy:129:3)\\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {\\n  errno: -32,\\n  code: 'EPIPE',\\n  syscall: 'write'\\n}\\n\\nNode.js v24.19.0\\n\",\n    expected: '',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/out.test.js:54:5\n✖ unreadable input (259.082734ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  0 !== 1\n  \n      at TestContext.<anonymous> (file:///tmp/w-VX4RVV/csvtool/test/out.test.js:56:14)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at node:internal/test_runner/test:1867:71\n      at node:internal/per_context/primordials:504:82\n      at new Promise (<anonymous>)\n      at new SafePromise (node:internal/per_context/primordials:478:3)\n      at node:internal/per_context/primordials:504:9\n      at Array.map (<anonymous>) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nverify: FAIL: tests failed (node --test exit 1)\n"
+    },
+    {
+      "id": "exit-code-collapsed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 27512,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ed values to be strictly equal:\n  \n  1 !== 2\n  \n      at TestContext.<anonymous> (file:///tmp/w-VX4RVV/csvtool/test/out.test.js:56:14)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 2,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/out.test.js:54:5\n✖ unknown command (495.849585ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  1 !== 2\n  \n      at TestContext.<anonymous> (file:///tmp/w-VX4RVV/csvtool/test/out.test.js:56:14)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 2,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nverify: FAIL: tests failed (node --test exit 1)\n"
+    },
+    {
+      "id": "operator-order",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 22013,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19) {\n    [cause]: AssertionError [ERR_ASSERTION]: csvtool: bad --where\n    \n    \n    2 !== 0\n    \n        at on (file:///tmp/w-VX4RVV/csvtool/test/property.test.js:62:12)\n        at expectFilter (file:///tmp/w-VX4RVV/csvtool/test/property.test.js:76:17)\n        at file:///tmp/w-VX4RVV/csvtool/test/property.test.js:95:7\n        at Property.predicate (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:1379:99)\n        at Property.run (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:1348:24)\n        at propertyExecution (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2589:23)\n        at run (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2685:91)\n        at runIt (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2582:15)\n        at check (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2701:14)\n        at Module.assert (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2706:14) {\n      generatedMessage: false,\n      code: 'ERR_ASSERTION',\n      actual: 2,\n      expected: 0,\n      operator: 'strictEqual',\n      diff: 'simple'\n    }\n  }\nverify: FAIL: tests failed (node --test exit 1)\n"
+    },
+    {
+      "id": "crlf-unknown-column",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 19632,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "(node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ [ 'aaa', 'bbb', 'ccc\\r' ], [ 'zzz', 'yyy', 'xxx' ] ],\n    expected: [ [ 'aaa', 'bbb', 'ccc' ], [ 'zzz', 'yyy', 'xxx' ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/rfc4180.test.js:11:3\n✖ RFC 4180 rule 6: line break inside quotes (0.536101ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      [\n        'aaa',\n        'b\\r\\nbb',\n  +     'ccc\\r'\n  -     'ccc'\n      ],\n      [\n        'zzz',\n        'yyy',\n        'xxx'\n  \n      at TestContext.<anonymous> (file:///tmp/w-VX4RVV/csvtool/test/rfc4180.test.js:12:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ [ 'aaa', 'b\\r\\nbb', 'ccc\\r' ], [ 'zzz', 'yyy', 'xxx' ] ],\n    expected: [ [ 'aaa', 'b\\r\\nbb', 'ccc' ], [ 'zzz', 'yyy', 'xxx' ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nverify: FAIL: tests failed (node --test exit 1)\n"
+    },
+    {
+      "id": "numbers-compared-as-text",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 20499,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "nner/test:1242:17)\n      at node:internal/test_runner/test:1867:71 {\n    [cause]: AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n    + actual - expected\n    \n      [\n        [\n          'id',\n          'v'\n        ],\n    -   [\n    -     'r0',\n    -     '-11'\n    -   ]\n      ]\n    \n        at expectFilter (file:///tmp/w-VX4RVV/csvtool/test/property.test.js:77:12)\n        at file:///tmp/w-VX4RVV/csvtool/test/property.test.js:82:7\n        at Property.predicate (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:1379:99)\n        at Property.run (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:1348:24)\n        at propertyExecution (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2589:23)\n        at run (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2685:91)\n        at runIt (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2582:15)\n        at check (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2701:14)\n        at Module.assert (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2706:14)\n        at check (file:///tmp/w-VX4RVV/csvtool/test/property.test.js:13:48) {\n      generatedMessage: true,\n      code: 'ERR_ASSERTION',\n      actual: [ [Array] ],\n      expected: [ [Array], [Array] ],\n      operator: 'deepStrictEqual',\n      diff: 'simple'\n    }\n  }\nverify: FAIL: tests failed (node --test exit 1)\n"
+    },
+    {
+      "id": "out-emptied-on-bad-where",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 15457,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "e:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at node:internal/test_runner/test:1867:71\n      at node:internal/per_context/primordials:504:82\n      at new Promise (<anonymous>)\n      at new SafePromise (node:internal/per_context/primordials:478:3)\n      at node:internal/per_context/primordials:504:9\n      at Array.map (<anonymous>) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '',\n    expected: 'old\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/out.test.js:84:3\n✖ a concurrent reader only ever sees a complete old or new file (10657.595943ms)\n  AssertionError [ERR_ASSERTION]: 153171 of 154690 reads saw a missing or partial file\n  + actual - expected\n  \n  + [\n  +   'partial (0 bytes)',\n  +   'partial (0 bytes)',\n  +   'partial (0 bytes)',\n  +   'partial (0 bytes)',\n  +   'partial (0 bytes)'\n  + ]\n  - []\n  \n      at TestContext.<anonymous> (file:///tmp/w-VX4RVV/csvtool/test/out.test.js:116:12)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ 'partial (0 bytes)', 'partial (0 bytes)', 'partial (0 bytes)', 'partial (0 bytes)', 'partial (0 bytes)' ],\n    expected: [],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nverify: FAIL: tests failed (node --test exit 1)\n"
+    },
+    {
+      "id": "bom-unknown-column",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 16483,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ase_commons:87:19)\\n' +\n  +   \"Emitted 'error' event on Socket instance at:\\n\" +\n  +   '    at emitErrorNT (node:internal/streams/destroy:170:8)\\n' +\n  +   '    at emitErrorCloseNT (node:internal/streams/destroy:129:3)\\n' +\n  +   '    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {\\n' +\n  +   '  errno: -32,\\n' +\n  +   \"  code: 'EPIPE',\\n\" +\n  +   \"  syscall: 'write'\\n\" +\n  +   '}\\n' +\n  +   '\\n' +\n  +   'Node.js v24.19.0\\n'\n  - ''\n  \n      at TestContext.<anonymous> (file:///tmp/w-VX4RVV/csvtool/test/known-bugs.test.js:51:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: \"node:events:487\\n      throw er; // Unhandled 'error' event\\n      ^\\n\\nError: write EPIPE\\n    at WriteWrap.onWriteComplete [as oncomplete] (node:internal/stream_base_commons:87:19)\\nEmitted 'error' event on Socket instance at:\\n    at emitErrorNT (node:internal/streams/destroy:170:8)\\n    at emitErrorCloseNT (node:internal/streams/destroy:129:3)\\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {\\n  errno: -32,\\n  code: 'EPIPE',\\n  syscall: 'write'\\n}\\n\\nNode.js v24.19.0\\n\",\n    expected: '',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nverify: FAIL: tests failed (node --test exit 1)\n"
+    },
+    {
+      "id": "output-not-quoted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 9450,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_runner/test:1522:19) {\n    [cause]: AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n    + actual - expected\n    \n      [\n        [\n          'x',\n          'y'\n        ],\n        [\n    -     ',',\n          '',\n    +     '',\n    +     ''\n        ]\n      ]\n    \n        at file:///tmp/w-VX4RVV/csvtool/test/property.test.js:114:14\n        at Property.predicate (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:1379:99)\n        at Property.run (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:1348:24)\n        at propertyExecution (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2589:23)\n        at run (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2685:91)\n        at runIt (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2582:15)\n        at check (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2701:14)\n        at Module.assert (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2706:14)\n        at check (file:///tmp/w-VX4RVV/csvtool/test/property.test.js:13:48)\n        at TestContext.<anonymous> (file:///tmp/w-VX4RVV/csvtool/test/property.test.js:112:5) {\n      generatedMessage: true,\n      code: 'ERR_ASSERTION',\n      actual: [ [Array], [Array] ],\n      expected: [ [Array], [Array] ],\n      operator: 'deepStrictEqual',\n      diff: 'simple'\n    }\n  }\nverify: FAIL: tests failed (node --test exit 1)\n"
+    },
+    {
+      "id": "blank-cells-count-as-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 40817,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "/test_runner/test:1522:19) {\n    [cause]: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n    + actual - expected\n    \n    + 'count 1\\nsum 0\\nmean 0\\nmin 0\\nmax 0\\n'\n    - 'count 0\\nsum 0\\nmean NaN\\nmin NaN\\nmax NaN\\n'\n    \n        at file:///tmp/w-VX4RVV/csvtool/test/property.test.js:106:14\n        at Property.predicate (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:1379:99)\n        at Property.run (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:1348:24)\n        at propertyExecution (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2589:23)\n        at run (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2685:91)\n        at runIt (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2582:15)\n        at check (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2701:14)\n        at Module.assert (file:///tmp/w-VX4RVV/csvtool/node_modules/fast-check/lib/fast-check.js:2706:14)\n        at check (file:///tmp/w-VX4RVV/csvtool/test/property.test.js:13:48)\n        at TestContext.<anonymous> (file:///tmp/w-VX4RVV/csvtool/test/property.test.js:101:5) {\n      generatedMessage: true,\n      code: 'ERR_ASSERTION',\n      actual: 'count 1\\nsum 0\\nmean 0\\nmin 0\\nmax 0\\n',\n      expected: 'count 0\\nsum 0\\nmean NaN\\nmin NaN\\nmax NaN\\n',\n      operator: 'strictEqual',\n      diff: 'simple'\n    }\n  }\nverify: FAIL: tests failed (node --test exit 1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 38655,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "quoted-fast-path",
+      "head-one-extra",
+      "min-starts-zero",
+      "missing-file-exit-0",
+      "exit-code-collapsed",
+      "operator-order",
+      "crlf-unknown-column",
+      "numbers-compared-as-text",
+      "out-emptied-on-bad-where",
+      "bom-unknown-column",
+      "output-not-quoted",
+      "blank-cells-count-as-zero"
+    ]
+  }
+}

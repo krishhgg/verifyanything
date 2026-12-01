@@ -1,0 +1,5 @@
+.verify/.gitignore
+.verify/checks.json
+AGENTS.md
+test/guarantees.test.js
+verify.sh

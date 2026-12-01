@@ -1,0 +1,4 @@
+test/golden.json
+test/replay.test.js
+test/rules.test.js
+verify.sh

@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "verify",
+      "lane": "e2e",
+      "command": "./verify.sh",
+      "covers": [],
+      "proves": "Every test passes, none is skipped, and only the six listed known bugs are marked todo.",
+      "skill": ".agents/skills/verify-csvtool/SKILL.md",
+      "timeoutSeconds": 600,
+      "syncCommit": "02883ee47517d647653e2a77f6d8e40bde684fb5",
+      "failFirst": {
+        "commit": "02883ee47517d647653e2a77f6d8e40bde684fb5",
+        "at": "2026-12-01T14:13:01.096Z",
+        "break": ">= in --where behaves like >"
+      }
+    },
+    {
+      "id": "cli-contract",
+      "lane": "e2e",
+      "command": "node --test test/contract.test.js test/out.test.js test/install.test.js",
+      "covers": [
+        "src/**",
+        "bin/**",
+        "package.json",
+        "README.md"
+      ],
+      "proves": "The real and the installed command behave as the README says for the listed cases, including --out.",
+      "timeoutSeconds": 400,
+      "syncCommit": "02883ee47517d647653e2a77f6d8e40bde684fb5",
+      "failFirst": {
+        "commit": "02883ee47517d647653e2a77f6d8e40bde684fb5",
+        "at": "2026-12-01T14:12:00.460Z",
+        "break": "--out writes straight into the target instead of renaming a temporary file"
+      }
+    },
+    {
+      "id": "property",
+      "lane": "property",
+      "command": "node --test test/property.test.js",
+      "covers": [
+        "src/**"
+      ],
+      "proves": "On 2000 seeded cases per property, CSV reading and writing agree with Python's csv module and filter, stats, and head match their rules.",
+      "timeoutSeconds": 300,
+      "syncCommit": "02883ee47517d647653e2a77f6d8e40bde684fb5",
+      "failFirst": {
+        "commit": "02883ee47517d647653e2a77f6d8e40bde684fb5",
+        "at": "2026-12-01T14:12:31.062Z",
+        "break": "formatRow no longer quotes fields containing a carriage return"
+      }
+    },
+    {
+      "id": "rfc4180",
+      "lane": "reference",
+      "command": "node --test test/rfc4180.test.js",
+      "covers": [
+        "src/csv.js"
+      ],
+      "proves": "The parser reads the examples in RFC 4180 section 2 as the rules describe.",
+      "syncCommit": "02883ee47517d647653e2a77f6d8e40bde684fb5",
+      "failFirst": {
+        "commit": "02883ee47517d647653e2a77f6d8e40bde684fb5",
+        "at": "2026-12-01T14:12:31.986Z",
+        "break": "a doubled quote inside a quoted field no longer yields a quote"
+      }
+    }
+  ]
+}

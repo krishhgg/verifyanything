@@ -1,0 +1,40 @@
+{
+  "id": "jobrunner.codex.without.2",
+  "fixture": "jobrunner",
+  "agent": "codex",
+  "arm": "without",
+  "n": 2,
+  "repo": "/tmp/w-QKO2dI/jobrunner",
+  "base": "/tmp/w-QKO2dI",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 122989,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 51.3,
+    "freeMemMb": 8663,
+    "availableMemMb": 8663
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 44.9,
+    "freeMemMb": 7048,
+    "availableMemMb": 7048
+  },
+  "leftoverProcesses": 0,
+  "turns": 6,
+  "mcpCalls": 0,
+  "costUsd": null,
+  "inputTokens": 249348,
+  "outputTokens": 4209,
+  "productChanged": [],
+  "filesAdded": 1,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

@@ -1,0 +1,5 @@
+`./verify.sh` runs all 19 tests, prints each test’s result, and exits non-zero on failure. It requires only Python 3.10 or newer.
+
+The suite checks exact currency conversion and formatting, refund splits and payee order, half-up rounding, and invoice-wide discount and tax calculations. The new tests exposed precision bugs in parsing and percentage calculations and a formatting limit for very large integers. I fixed all three.
+
+All tests pass. In temporary copies, reversing split order, changing tie rounding, and taxing the subtotal before discount each caused `./verify.sh` to exit with status 1.

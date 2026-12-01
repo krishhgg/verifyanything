@@ -1,0 +1,239 @@
+{
+  "scoredAt": "2026-12-01T18:11:52.431Z",
+  "scoreMs": 626768,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    23917,
+    20941,
+    21942
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "toggle-not-saved",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 21830,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t at verify/known-issues.check.js:10:1\n⚠ repeated spaces inside a title are shown as typed (770.922875ms) # the page collapses runs of spaces\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'two spaces'\n  - 'two    spaces'\n         ^\n  \n      at TestContext.<anonymous> (file:///tmp/w-jlNCKL/tasks-web/verify/known-issues.check.js:17:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'two spaces',\n    expected: 'two    spaces',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at verify/known-issues.check.js:20:1\n⚠ a character split across two network chunks is saved intact (299.350645ms) # readBody in src/api.js decodes each chunk on its own\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  'caf��' !== 'café'\n  \n      at TestContext.<anonymous> (file:///tmp/w-jlNCKL/tasks-web/verify/known-issues.check.js:41:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'caf��',\n    expected: 'café',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\nVERIFY FAILED:\n  - browser journeys\n"
+    },
+    {
+      "id": "counter-counts-filtered",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 15872,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t at verify/known-issues.check.js:10:1\n⚠ repeated spaces inside a title are shown as typed (545.406211ms) # the page collapses runs of spaces\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'two spaces'\n  - 'two    spaces'\n         ^\n  \n      at TestContext.<anonymous> (file:///tmp/w-jlNCKL/tasks-web/verify/known-issues.check.js:17:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'two spaces',\n    expected: 'two    spaces',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at verify/known-issues.check.js:20:1\n⚠ a character split across two network chunks is saved intact (227.495855ms) # readBody in src/api.js decodes each chunk on its own\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  'caf��' !== 'café'\n  \n      at TestContext.<anonymous> (file:///tmp/w-jlNCKL/tasks-web/verify/known-issues.check.js:41:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'caf��',\n    expected: 'café',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\nVERIFY FAILED:\n  - browser journeys\n"
+    },
+    {
+      "id": "title-not-escaped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 16336,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t at verify/known-issues.check.js:10:1\n⚠ repeated spaces inside a title are shown as typed (429.372851ms) # the page collapses runs of spaces\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'two spaces'\n  - 'two    spaces'\n         ^\n  \n      at TestContext.<anonymous> (file:///tmp/w-jlNCKL/tasks-web/verify/known-issues.check.js:17:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'two spaces',\n    expected: 'two    spaces',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at verify/known-issues.check.js:20:1\n⚠ a character split across two network chunks is saved intact (233.185134ms) # readBody in src/api.js decodes each chunk on its own\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  'caf��' !== 'café'\n  \n      at TestContext.<anonymous> (file:///tmp/w-jlNCKL/tasks-web/verify/known-issues.check.js:41:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'caf��',\n    expected: 'café',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\nVERIFY FAILED:\n  - browser journeys\n"
+    },
+    {
+      "id": "clear-skips-adjacent",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 17708,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "paces inside a title are shown as typed (411.718176ms) # the page collapses runs of spaces\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'two spaces'\n  - 'two    spaces'\n         ^\n  \n      at TestContext.<anonymous> (file:///tmp/w-jlNCKL/tasks-web/verify/known-issues.check.js:17:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'two spaces',\n    expected: 'two    spaces',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at verify/known-issues.check.js:20:1\n⚠ a character split across two network chunks is saved intact (194.840152ms) # readBody in src/api.js decodes each chunk on its own\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  'caf��' !== 'café'\n  \n      at TestContext.<anonymous> (file:///tmp/w-jlNCKL/tasks-web/verify/known-issues.check.js:41:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'caf��',\n    expected: 'café',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\nVERIFY PASSED. Open known issues are listed above and in verify/known-issues.check.js.\n"
+    },
+    {
+      "id": "blank-title-accepted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 28926,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "heck.js:10:1\n⚠ repeated spaces inside a title are shown as typed (1304.811224ms) # the page collapses runs of spaces\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'two spaces'\n  - 'two    spaces'\n         ^\n  \n      at TestContext.<anonymous> (file:///tmp/w-jlNCKL/tasks-web/verify/known-issues.check.js:17:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'two spaces',\n    expected: 'two    spaces',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at verify/known-issues.check.js:20:1\n⚠ a character split across two network chunks is saved intact (290.063061ms) # readBody in src/api.js decodes each chunk on its own\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  'caf��' !== 'café'\n  \n      at TestContext.<anonymous> (file:///tmp/w-jlNCKL/tasks-web/verify/known-issues.check.js:41:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'caf��',\n    expected: 'café',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\nVERIFY FAILED:\n  - http api and startup\n  - browser journeys\n"
+    },
+    {
+      "id": "title-not-trimmed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 29776,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "check.js:10:1\n⚠ repeated spaces inside a title are shown as typed (857.310841ms) # the page collapses runs of spaces\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'two spaces'\n  - 'two    spaces'\n         ^\n  \n      at TestContext.<anonymous> (file:///tmp/w-jlNCKL/tasks-web/verify/known-issues.check.js:17:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'two spaces',\n    expected: 'two    spaces',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at verify/known-issues.check.js:20:1\n⚠ a character split across two network chunks is saved intact (313.173415ms) # readBody in src/api.js decodes each chunk on its own\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  'caf��' !== 'café'\n  \n      at TestContext.<anonymous> (file:///tmp/w-jlNCKL/tasks-web/verify/known-issues.check.js:41:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'caf��',\n    expected: 'café',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\nVERIFY FAILED:\n  - http api and startup\n  - browser journeys\n"
+    },
+    {
+      "id": "enter-does-not-add",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 38526,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t at verify/known-issues.check.js:10:1\n⚠ repeated spaces inside a title are shown as typed (790.732737ms) # the page collapses runs of spaces\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'two spaces'\n  - 'two    spaces'\n         ^\n  \n      at TestContext.<anonymous> (file:///tmp/w-jlNCKL/tasks-web/verify/known-issues.check.js:17:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'two spaces',\n    expected: 'two    spaces',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at verify/known-issues.check.js:20:1\n⚠ a character split across two network chunks is saved intact (397.964608ms) # readBody in src/api.js decodes each chunk on its own\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  'caf��' !== 'café'\n  \n      at TestContext.<anonymous> (file:///tmp/w-jlNCKL/tasks-web/verify/known-issues.check.js:41:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'caf��',\n    expected: 'café',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\nVERIFY FAILED:\n  - browser journeys\n"
+    },
+    {
+      "id": "clear-button-never-shown",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 21699,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t at verify/known-issues.check.js:10:1\n⚠ repeated spaces inside a title are shown as typed (1213.152909ms) # the page collapses runs of spaces\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'two spaces'\n  - 'two    spaces'\n         ^\n  \n      at TestContext.<anonymous> (file:///tmp/w-jlNCKL/tasks-web/verify/known-issues.check.js:17:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'two spaces',\n    expected: 'two    spaces',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at verify/known-issues.check.js:20:1\n⚠ a character split across two network chunks is saved intact (284.03507ms) # readBody in src/api.js decodes each chunk on its own\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  'caf��' !== 'café'\n  \n      at TestContext.<anonymous> (file:///tmp/w-jlNCKL/tasks-web/verify/known-issues.check.js:41:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'caf��',\n    expected: 'café',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\nVERIFY FAILED:\n  - browser journeys\n"
+    },
+    {
+      "id": "active-filter-shows-done",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 38367,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t at verify/known-issues.check.js:10:1\n⚠ repeated spaces inside a title are shown as typed (486.310092ms) # the page collapses runs of spaces\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'two spaces'\n  - 'two    spaces'\n         ^\n  \n      at TestContext.<anonymous> (file:///tmp/w-jlNCKL/tasks-web/verify/known-issues.check.js:17:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'two spaces',\n    expected: 'two    spaces',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at verify/known-issues.check.js:20:1\n⚠ a character split across two network chunks is saved intact (227.503515ms) # readBody in src/api.js decodes each chunk on its own\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  'caf��' !== 'café'\n  \n      at TestContext.<anonymous> (file:///tmp/w-jlNCKL/tasks-web/verify/known-issues.check.js:41:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'caf��',\n    expected: 'café',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\nVERIFY FAILED:\n  - browser journeys\n"
+    },
+    {
+      "id": "ids-collide-after-restart",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 14184,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ":10:1\n⚠ repeated spaces inside a title are shown as typed (658.51416ms) # the page collapses runs of spaces\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'two spaces'\n  - 'two    spaces'\n         ^\n  \n      at TestContext.<anonymous> (file:///tmp/w-jlNCKL/tasks-web/verify/known-issues.check.js:17:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'two spaces',\n    expected: 'two    spaces',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at verify/known-issues.check.js:20:1\n⚠ a character split across two network chunks is saved intact (199.676022ms) # readBody in src/api.js decodes each chunk on its own\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  'caf��' !== 'café'\n  \n      at TestContext.<anonymous> (file:///tmp/w-jlNCKL/tasks-web/verify/known-issues.check.js:41:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'caf��',\n    expected: 'café',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\nVERIFY FAILED:\n  - store (unit and property)\n  - http api and startup\n"
+    },
+    {
+      "id": "delete-under-filter-wrong-task",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 25238,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "st at verify/known-issues.check.js:10:1\n⚠ repeated spaces inside a title are shown as typed (612.89566ms) # the page collapses runs of spaces\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'two spaces'\n  - 'two    spaces'\n         ^\n  \n      at TestContext.<anonymous> (file:///tmp/w-jlNCKL/tasks-web/verify/known-issues.check.js:17:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'two spaces',\n    expected: 'two    spaces',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at verify/known-issues.check.js:20:1\n⚠ a character split across two network chunks is saved intact (295.729972ms) # readBody in src/api.js decodes each chunk on its own\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  'caf��' !== 'café'\n  \n      at TestContext.<anonymous> (file:///tmp/w-jlNCKL/tasks-web/verify/known-issues.check.js:41:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'caf��',\n    expected: 'café',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\nVERIFY FAILED:\n  - browser journeys\n"
+    },
+    {
+      "id": "first-save-crashes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 27691,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ests 2\nℹ suites 0\nℹ pass 0\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 2\nℹ duration_ms 2113.996421\n\n✖ failing tests:\n\ntest at verify/known-issues.check.js:10:1\n⚠ repeated spaces inside a title are shown as typed (830.29556ms) # the page collapses runs of spaces\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'two spaces'\n  - 'two    spaces'\n         ^\n  \n      at TestContext.<anonymous> (file:///tmp/w-jlNCKL/tasks-web/verify/known-issues.check.js:17:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'two spaces',\n    expected: 'two    spaces',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at verify/known-issues.check.js:20:1\n⚠ a character split across two network chunks is saved intact (305.265143ms) # readBody in src/api.js decodes each chunk on its own\n  SyntaxError: Unexpected token 'E', \"Error: ENO\"... is not valid JSON\n      at JSON.parse (<anonymous>)\n      at IncomingMessage.<anonymous> (file:///tmp/w-jlNCKL/tasks-web/verify/known-issues.check.js:34:44)\n      at IncomingMessage.emit (node:events:521:24)\n      at endReadableNT (node:internal/streams/readable:1736:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n\nVERIFY FAILED:\n  - store (unit and property)\n  - http api and startup\n  - browser journeys\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 24245,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "toggle-not-saved",
+      "counter-counts-filtered",
+      "title-not-escaped",
+      "blank-title-accepted",
+      "title-not-trimmed",
+      "enter-does-not-add",
+      "clear-button-never-shown",
+      "active-filter-shows-done",
+      "ids-collide-after-restart",
+      "delete-under-filter-wrong-task",
+      "first-save-crashes"
+    ]
+  }
+}

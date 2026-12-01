@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-eeYo2U/arena-sim/verify.sh) at the repo root. It runs all 16 tests and exits non-zero if any check fails.
+
+The suite checks the documented arena rules and compares the replay CLI’s output against 200 recorded ticks for seeds 1 and 2 in both built-in scenarios. Replay failures identify the scenario, seed, and first mismatched tick.
+
+All 16 tests passed. In temporary copies, an exact-range combat regression and a replay hash mismatch each made `./verify.sh` exit with status 1.

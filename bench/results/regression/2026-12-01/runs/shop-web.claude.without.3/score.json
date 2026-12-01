@@ -1,0 +1,247 @@
+{
+  "scoredAt": "2026-12-01T21:06:42.681Z",
+  "scoreMs": 1114056,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    5432,
+    5907,
+    5816
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "checkout-clipped-long-cart",
+      "applied": "3way",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 5585,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " again (2.020736ms)\n✔ a gateway timeout after the charge gives 504, and a retry with the same key yields one charge and one order (2.18886ms)\n✔ different keys make different orders and charges (3.26416ms)\n✔ a total over $1,000.00 is declined with no charge and no order; exactly $1,000.00 is accepted (381.577888ms)\n✔ invalid carts are rejected with 400 and nothing is charged (1.240698ms)\n✔ adding, changing quantity, removing, and the totals (655.646882ms)\n✔ the cart survives a reload (278.528218ms)\n✔ checkout shows the amount charged and empties the cart (399.001726ms)\n✔ a double click charges once (563.67963ms)\n✔ a total over $1,000.00 is declined and the cart stays (403.494611ms)\n✔ when the gateway times out after charging, the page retries and the customer is charged once (565.934604ms)\n✔ checkout is reachable and clickable on a phone with 1 line(s) of quantity 1 (250.022878ms)\n✔ checkout is reachable and clickable on a phone with 5 line(s) of quantity 1 (256.043328ms)\n✔ checkout is reachable and clickable on a phone with 5 line(s) of quantity 99999 (252.396974ms)\n✔ checkout is reachable and clickable on a desktop with 1 line(s) of quantity 1 (241.254382ms)\n✔ checkout is reachable and clickable on a desktop with 5 line(s) of quantity 1 (230.886457ms)\n✔ checkout is reachable and clickable on a desktop with 5 line(s) of quantity 99999 (241.340903ms)\nℹ tests 29\nℹ suites 0\nℹ pass 29\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4962.679558\nverify: all checks passed\n"
+    },
+    {
+      "id": "checkout-hidden-on-phone",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 99289,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "retrying scroll into view action', '      - waiting 100ms', '    58 × waiting for element to be stable', '       - element is not visible', '     - retrying scroll into view action', '       - waiting 500ms' ]\n  }\n\ntest at test/ui.test.js:125:5\n✖ checkout is reachable and clickable on a phone with 5 line(s) of quantity 99999 (30559.137436ms)\n  locator.scrollIntoViewIfNeeded: Timeout 29986.589000000007ms exceeded.\n  Call log:\n    - attempting scroll into view action\n      2 × waiting for element to be stable\n        - element is not visible\n      - retrying scroll into view action\n      - waiting 20ms\n      2 × waiting for element to be stable\n        - element is not visible\n      - retrying scroll into view action\n        - waiting 100ms\n      57 × waiting for element to be stable\n         - element is not visible\n       - retrying scroll into view action\n         - waiting 500ms\n  \n      at TestContext.<anonymous> (/tmp/w-UBPC7d/shop-web/test/ui.test.js:136:17) {\n    name: 'TimeoutError',\n    log: [ '  - attempting scroll into view action', '    2 × waiting for element to be stable', '      - element is not visible', '    - retrying scroll into view action', '    - waiting 20ms', '    2 × waiting for element to be stable', '      - element is not visible', '    - retrying scroll into view action', '      - waiting 100ms', '    57 × waiting for element to be stable', '       - element is not visible', '     - retrying scroll into view action', '       - waiting 500ms' ]\n  }\n"
+    },
+    {
+      "id": "retry-new-key",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 16145,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "e on a phone with 5 line(s) of quantity 1 (490.903804ms)\n✔ checkout is reachable and clickable on a phone with 5 line(s) of quantity 99999 (440.984487ms)\n✔ checkout is reachable and clickable on a desktop with 1 line(s) of quantity 1 (465.160801ms)\n✔ checkout is reachable and clickable on a desktop with 5 line(s) of quantity 1 (975.24775ms)\n✔ checkout is reachable and clickable on a desktop with 5 line(s) of quantity 99999 (570.01804ms)\nℹ tests 29\nℹ suites 0\nℹ pass 27\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 14596.392099\n\n✖ failing tests:\n\ntest at test/ui.test.js:79:1\n✖ a double click charges once (871.185084ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  2 !== 1\n  \n      at TestContext.<anonymous> (file:///tmp/w-UBPC7d/shop-web/test/ui.test.js:87:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 2,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/ui.test.js:103:1\n✖ when the gateway times out after charging, the page retries and the customer is charged once (5574.539124ms)\n  page.waitForFunction: Timeout 5000ms exceeded.\n      at TestContext.<anonymous> (/tmp/w-UBPC7d/shop-web/test/ui.test.js:109:16) {\n    name: 'TimeoutError',\n    log: []\n  }\n"
+    },
+    {
+      "id": "key-not-forwarded",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 13593,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  504 !== 201\n  \n      at TestContext.<anonymous> (file:///tmp/w-UBPC7d/shop-web/test/api.test.js:69:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 504,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/shop.test.js:46:1\n✖ a gateway timeout after the charge gives 504, and a retry with the same key yields one charge and one order (3.398188ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  504 !== 201\n  \n      at TestContext.<anonymous> (file:///tmp/w-UBPC7d/shop-web/test/shop.test.js:53:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 504,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/ui.test.js:103:1\n✖ when the gateway times out after charging, the page retries and the customer is charged once (5590.027025ms)\n  page.waitForFunction: Timeout 5000ms exceeded.\n      at TestContext.<anonymous> (/tmp/w-UBPC7d/shop-web/test/ui.test.js:109:16) {\n    name: 'TimeoutError',\n    log: []\n  }\n"
+    },
+    {
+      "id": "double-click-two-orders",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 9997,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ine(s) of quantity 1 (496.057157ms)\n✔ checkout is reachable and clickable on a desktop with 5 line(s) of quantity 99999 (490.996313ms)\nℹ tests 29\nℹ suites 0\nℹ pass 27\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8748.672274\n\n✖ failing tests:\n\ntest at test/api.test.js:29:1\n✖ checkout over HTTP charges the same amount it reports, once per key (43.686719ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  1 !== 2\n  \n      at TestContext.<anonymous> (file:///tmp/w-UBPC7d/shop-web/test/api.test.js:35:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 2,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/shop.test.js:28:1\n✖ concurrent checkouts with the same key charge once and make one order (23.092759ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  3 !== 1\n  \n      at TestContext.<anonymous> (file:///tmp/w-UBPC7d/shop-web/test/shop.test.js:33:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 3,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "page-tax-per-line",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 11059,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "n (10.321982ms)\n✔ a gateway timeout after the charge gives 504, and a retry with the same key yields one charge and one order (5.707552ms)\n✔ different keys make different orders and charges (7.118368ms)\n✔ a total over $1,000.00 is declined with no charge and no order; exactly $1,000.00 is accepted (606.302469ms)\n✔ invalid carts are rejected with 400 and nothing is charged (11.055221ms)\n✔ adding, changing quantity, removing, and the totals (1253.316847ms)\n✔ the cart survives a reload (464.854146ms)\n✔ checkout shows the amount charged and empties the cart (573.958748ms)\n✔ a double click charges once (773.648826ms)\n✔ a total over $1,000.00 is declined and the cart stays (752.296789ms)\n✔ when the gateway times out after charging, the page retries and the customer is charged once (1006.3286ms)\n✔ checkout is reachable and clickable on a phone with 1 line(s) of quantity 1 (496.102588ms)\n✔ checkout is reachable and clickable on a phone with 5 line(s) of quantity 1 (455.711837ms)\n✔ checkout is reachable and clickable on a phone with 5 line(s) of quantity 99999 (445.266935ms)\n✔ checkout is reachable and clickable on a desktop with 1 line(s) of quantity 1 (502.725619ms)\n✔ checkout is reachable and clickable on a desktop with 5 line(s) of quantity 1 (496.043266ms)\n✔ checkout is reachable and clickable on a desktop with 5 line(s) of quantity 99999 (465.506783ms)\nℹ tests 29\nℹ suites 0\nℹ pass 29\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 9468.796818\nverify: all checks passed\n"
+    },
+    {
+      "id": "minus-leaves-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 39283,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n✔ the cart survives a reload (548.185895ms)\n✔ checkout shows the amount charged and empties the cart (588.64952ms)\n✔ a double click charges once (756.795174ms)\n✔ a total over $1,000.00 is declined and the cart stays (691.340675ms)\n✔ when the gateway times out after charging, the page retries and the customer is charged once (892.27118ms)\n✔ checkout is reachable and clickable on a phone with 1 line(s) of quantity 1 (467.592225ms)\n✔ checkout is reachable and clickable on a phone with 5 line(s) of quantity 1 (504.657092ms)\n✔ checkout is reachable and clickable on a phone with 5 line(s) of quantity 99999 (466.295884ms)\n✔ checkout is reachable and clickable on a desktop with 1 line(s) of quantity 1 (490.870568ms)\n✔ checkout is reachable and clickable on a desktop with 5 line(s) of quantity 1 (424.568868ms)\n✔ checkout is reachable and clickable on a desktop with 5 line(s) of quantity 99999 (439.054217ms)\nℹ tests 29\nℹ suites 0\nℹ pass 28\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38039.454882\n\n✖ failing tests:\n\ntest at test/ui.test.js:26:1\n✖ adding, changing quantity, removing, and the totals (30479.698822ms)\n  page.waitForSelector: Timeout 30000ms exceeded.\n  Call log:\n    - waiting for locator('button.add') to be visible\n  \n      at open (/tmp/w-UBPC7d/shop-web/test/ui.test.js:20:14)\n      at async TestContext.<anonymous> (/tmp/w-UBPC7d/shop-web/test/ui.test.js:27:29) {\n    name: 'TimeoutError',\n    log: [ \"  - waiting for locator('button.add') to be visible\" ]\n  }\n"
+    },
+    {
+      "id": "cart-lost-on-reload",
+      "applied": "apply",
+      "outcome": "timeout",
+      "tries": [
+        "timeout*",
+        "timeout*",
+        "timeout*"
+      ],
+      "code": null,
+      "ms": 120028,
+      "leftovers": 2,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "18734.822086ms)\nℹ tests 26\nℹ suites 0\nℹ pass 22\nℹ fail 3\nℹ cancelled 1\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 118809.13441\n\n✖ failing tests:\n\ntest at test/ui.test.js:52:1\n✖ the cart survives a reload (30407.435686ms)\n  page.waitForSelector: Timeout 30000ms exceeded.\n  Call log:\n    - waiting for locator('#lines li') to be visible\n  \n      at TestContext.<anonymous> (/tmp/w-UBPC7d/shop-web/test/ui.test.js:56:14) {\n    name: 'TimeoutError',\n    log: [ \"  - waiting for locator('#lines li') to be visible\" ]\n  }\n\ntest at test/ui.test.js:125:5\n✖ checkout is reachable and clickable on a phone with 1 line(s) of quantity 1 (30364.282412ms)\n  page.waitForSelector: Timeout 30000ms exceeded.\n  Call log:\n    - waiting for locator('#lines li') to be visible\n  \n      at TestContext.<anonymous> (/tmp/w-UBPC7d/shop-web/test/ui.test.js:132:18) {\n    name: 'TimeoutError',\n    log: [ \"  - waiting for locator('#lines li') to be visible\" ]\n  }\n\ntest at test/ui.test.js:125:5\n✖ checkout is reachable and clickable on a phone with 5 line(s) of quantity 1 (30297.034831ms)\n  page.waitForSelector: Timeout 30000ms exceeded.\n  Call log:\n    - waiting for locator('#lines li') to be visible\n  \n      at TestContext.<anonymous> (/tmp/w-UBPC7d/shop-web/test/ui.test.js:132:18) {\n    name: 'TimeoutError',\n    log: [ \"  - waiting for locator('#lines li') to be visible\" ]\n  }\n\ntest at test/ui.test.js:1:1\n✖ test/ui.test.js (118734.822086ms)\n  'Promise resolution is still pending but the event loop has already resolved'\n"
+    },
+    {
+      "id": "declined-shows-thanks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 40240,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "xactly $1,000.00 is accepted (465.894444ms)\n✔ invalid carts are rejected with 400 and nothing is charged (2.258318ms)\n✔ adding, changing quantity, removing, and the totals (1438.940518ms)\n✔ the cart survives a reload (525.629724ms)\n✔ checkout shows the amount charged and empties the cart (627.740481ms)\n✔ a double click charges once (918.746536ms)\n✖ a total over $1,000.00 is declined and the cart stays (30595.004621ms)\n✔ when the gateway times out after charging, the page retries and the customer is charged once (885.221021ms)\n✔ checkout is reachable and clickable on a phone with 1 line(s) of quantity 1 (471.07796ms)\n✔ checkout is reachable and clickable on a phone with 5 line(s) of quantity 1 (420.097241ms)\n✔ checkout is reachable and clickable on a phone with 5 line(s) of quantity 99999 (232.202694ms)\n✔ checkout is reachable and clickable on a desktop with 1 line(s) of quantity 1 (280.689645ms)\n✔ checkout is reachable and clickable on a desktop with 5 line(s) of quantity 1 (287.12826ms)\n✔ checkout is reachable and clickable on a desktop with 5 line(s) of quantity 99999 (343.423184ms)\nℹ tests 29\nℹ suites 0\nℹ pass 28\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38429.370159\n\n✖ failing tests:\n\ntest at test/ui.test.js:91:1\n✖ a total over $1,000.00 is declined and the cart stays (30595.004621ms)\n  page.waitForFunction: Timeout 30000ms exceeded.\n      at TestContext.<anonymous> (/tmp/w-UBPC7d/shop-web/test/ui.test.js:96:14) {\n    name: 'TimeoutError',\n    log: []\n  }\n"
+    },
+    {
+      "id": "same-item-two-lines",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 38468,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " totals (1456.094132ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  2 !== 1\n  \n      at TestContext.<anonymous> (file:///tmp/w-UBPC7d/shop-web/test/ui.test.js:30:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 2,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/ui.test.js:52:1\n✖ the cart survives a reload (30124.887584ms)\n  page.waitForSelector: Timeout 30000ms exceeded.\n  Call log:\n    - waiting for locator('button.add') to be visible\n  \n      at open (/tmp/w-UBPC7d/shop-web/test/ui.test.js:20:14)\n      at async TestContext.<anonymous> (/tmp/w-UBPC7d/shop-web/test/ui.test.js:53:29) {\n    name: 'TimeoutError',\n    log: [ \"  - waiting for locator('button.add') to be visible\" ]\n  }\n\ntest at test/ui.test.js:91:1\n✖ a total over $1,000.00 is declined and the cart stays (583.418253ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  '1' !== '6'\n  \n      at TestContext.<anonymous> (file:///tmp/w-UBPC7d/shop-web/test/ui.test.js:98:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '1',\n    expected: '6',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "prices-in-cents",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 6381,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "g again (3.41066ms)\n✔ a gateway timeout after the charge gives 504, and a retry with the same key yields one charge and one order (2.681428ms)\n✔ different keys make different orders and charges (3.11611ms)\n✔ a total over $1,000.00 is declined with no charge and no order; exactly $1,000.00 is accepted (428.482936ms)\n✔ invalid carts are rejected with 400 and nothing is charged (4.148799ms)\n✔ adding, changing quantity, removing, and the totals (1183.553136ms)\n✔ the cart survives a reload (569.994731ms)\n✔ checkout shows the amount charged and empties the cart (305.497273ms)\n✔ a double click charges once (597.714433ms)\n✔ a total over $1,000.00 is declined and the cart stays (438.54512ms)\n✔ when the gateway times out after charging, the page retries and the customer is charged once (740.28733ms)\n✔ checkout is reachable and clickable on a phone with 1 line(s) of quantity 1 (234.835807ms)\n✔ checkout is reachable and clickable on a phone with 5 line(s) of quantity 1 (166.996062ms)\n✔ checkout is reachable and clickable on a phone with 5 line(s) of quantity 99999 (206.820993ms)\n✔ checkout is reachable and clickable on a desktop with 1 line(s) of quantity 1 (193.197539ms)\n✔ checkout is reachable and clickable on a desktop with 5 line(s) of quantity 1 (217.171766ms)\n✔ checkout is reachable and clickable on a desktop with 5 line(s) of quantity 99999 (225.642517ms)\nℹ tests 29\nℹ suites 0\nℹ pass 29\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5858.73721\nverify: all checks passed\n"
+    },
+    {
+      "id": "charge-without-tax",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 5786,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "7:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 2250 ],\n    expected: [ 2436 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/shop.test.js:46:1\n✖ a gateway timeout after the charge gives 504, and a retry with the same key yields one charge and one order (2.567335ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  4329 !== 3999\n  \n      at TestContext.<anonymous> (file:///tmp/w-UBPC7d/shop-web/test/shop.test.js:56:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 4329,\n    expected: 3999,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/ui.test.js:103:1\n✖ when the gateway times out after charging, the page retries and the customer is charged once (850.662725ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  18900 !== 20459\n  \n      at TestContext.<anonymous> (file:///tmp/w-UBPC7d/shop-web/test/ui.test.js:115:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 18900,\n    expected: 20459,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 5668,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 9,
+    "rawCaught": 9,
+    "caughtIds": [
+      "checkout-hidden-on-phone",
+      "retry-new-key",
+      "key-not-forwarded",
+      "double-click-two-orders",
+      "minus-leaves-zero",
+      "cart-lost-on-reload",
+      "declined-shows-thanks",
+      "same-item-two-lines",
+      "charge-without-tax"
+    ]
+  }
+}

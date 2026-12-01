@@ -1,0 +1,242 @@
+{
+  "scoredAt": "2026-12-01T16:44:55.535Z",
+  "scoreMs": 278845,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    7287,
+    5811,
+    7754
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "jpy-two-decimals",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 16742,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ok   split(1000, 3) = [334, 333, 333]\nok   split_among = {'ana': 334, 'bo': 333, 'cy': 333}\nok   invoice_total = {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\nconsumer passed\n$ uv venv --python /usr/bin/python3 /tmp/tinyledger-verify-gzwhb2h6/venv1\nUsing CPython 3.12.3 interpreter at: /usr/bin/python3\nCreating virtual environment at: venv1\nActivate with: source venv1/bin/activate\n$ uv pip install --python /tmp/tinyledger-verify-gzwhb2h6/venv1/bin/python /tmp/tinyledger-verify-gzwhb2h6/dist/tinyledger-0.3.0-py3-none-any.whl\nUsing Python 3.12.3 environment at: venv1\nResolved 1 package in 6ms\nInstalled 1 package in 7ms\n + tinyledger==0.3.0 (from file:///tmp/tinyledger-verify-gzwhb2h6/dist/tinyledger-0.3.0-py3-none-any.whl)\n$ /tmp/tinyledger-verify-gzwhb2h6/venv1/bin/python -I /tmp/tinyledger-verify-gzwhb2h6/consumer.py\npython 3.12.3\nimported from /tmp/tinyledger-verify-gzwhb2h6/venv1/lib/python3.12/site-packages/tinyledger/__init__.py\nok   installed outside the repo = True\nok   Requires-Python = '>=3.10'\nok   runtime dependencies = []\nok   to_minor(\"19.99\", \"USD\") = 1999\nok   apply_discount(1999, 15) = 1699\nok   add_tax(1699, 825) = 1839\nok   format_money(1839) = '18.39 USD'\nok   split(1000, 3) = [334, 333, 333]\nok   split_among = {'ana': 334, 'bo': 333, 'cy': 333}\nok   invoice_total = {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\nconsumer passed\n-- ok: clean install\n\nVERIFY FAILED (4): test_contract.py test_readme.py test_reference.py test_properties.py\n"
+    },
+    {
+      "id": "negative-format",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 13040,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ") = '18.39 USD'\nok   split(1000, 3) = [334, 333, 333]\nok   split_among = {'ana': 334, 'bo': 333, 'cy': 333}\nok   invoice_total = {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\nconsumer passed\n$ uv venv --python /usr/bin/python3 /tmp/tinyledger-verify-skh__zke/venv1\nUsing CPython 3.12.3 interpreter at: /usr/bin/python3\nCreating virtual environment at: venv1\nActivate with: source venv1/bin/activate\n$ uv pip install --python /tmp/tinyledger-verify-skh__zke/venv1/bin/python /tmp/tinyledger-verify-skh__zke/dist/tinyledger-0.3.0-py3-none-any.whl\nUsing Python 3.12.3 environment at: venv1\nResolved 1 package in 7ms\nInstalled 1 package in 29ms\n + tinyledger==0.3.0 (from file:///tmp/tinyledger-verify-skh__zke/dist/tinyledger-0.3.0-py3-none-any.whl)\n$ /tmp/tinyledger-verify-skh__zke/venv1/bin/python -I /tmp/tinyledger-verify-skh__zke/consumer.py\npython 3.12.3\nimported from /tmp/tinyledger-verify-skh__zke/venv1/lib/python3.12/site-packages/tinyledger/__init__.py\nok   installed outside the repo = True\nok   Requires-Python = '>=3.10'\nok   runtime dependencies = []\nok   to_minor(\"19.99\", \"USD\") = 1999\nok   apply_discount(1999, 15) = 1699\nok   add_tax(1699, 825) = 1839\nok   format_money(1839) = '18.39 USD'\nok   split(1000, 3) = [334, 333, 333]\nok   split_among = {'ana': 334, 'bo': 333, 'cy': 333}\nok   invoice_total = {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\nconsumer passed\n-- ok: clean install\n\nVERIFY FAILED (3): test_readme.py test_reference.py test_properties.py\n"
+    },
+    {
+      "id": "split-drops-remainder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 11152,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ting virtual environment at: venv0\nActivate with: source venv0/bin/activate\n$ uv pip install --python /tmp/tinyledger-verify-r3dxo1is/venv0/bin/python /tmp/tinyledger-verify-r3dxo1is/dist/tinyledger-0.3.0-py3-none-any.whl\nUsing Python 3.10.21 environment at: venv0\nResolved 1 package in 2ms\nPrepared 1 package in 21ms\nInstalled 1 package in 1ms\n + tinyledger==0.3.0 (from file:///tmp/tinyledger-verify-r3dxo1is/dist/tinyledger-0.3.0-py3-none-any.whl)\n$ /tmp/tinyledger-verify-r3dxo1is/venv0/bin/python -I /tmp/tinyledger-verify-r3dxo1is/consumer.py\npython 3.10.21\nimported from /tmp/tinyledger-verify-r3dxo1is/venv0/lib/python3.10/site-packages/tinyledger/__init__.py\nok   installed outside the repo = True\nok   Requires-Python = '>=3.10'\nok   runtime dependencies = []\nok   to_minor(\"19.99\", \"USD\") = 1999\nok   apply_discount(1999, 15) = 1699\nok   add_tax(1699, 825) = 1839\nok   format_money(1839) = '18.39 USD'\nFAIL split(1000, 3) = [333, 333, 333], expected [334, 333, 333]\nFAIL split_among = {'ana': 333, 'bo': 333, 'cy': 333}, expected {'ana': 334, 'bo': 333, 'cy': 333}\nok   invoice_total = {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\nconsumer failed: split(1000, 3), split_among\nclean install failed: Command '['/tmp/tinyledger-verify-r3dxo1is/venv0/bin/python', '-I', '/tmp/tinyledger-verify-r3dxo1is/consumer.py']' returned non-zero exit status 1.\n-- FAIL: clean install\n\nVERIFY FAILED (5): test_readme.py test_reference.py test_properties.py test_determinism.py clean install\n"
+    },
+    {
+      "id": "discount-half-even",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 11221,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "8.39 USD'\nok   split(1000, 3) = [334, 333, 333]\nok   split_among = {'ana': 334, 'bo': 333, 'cy': 333}\nok   invoice_total = {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\nconsumer passed\n$ uv venv --python /usr/bin/python3 /tmp/tinyledger-verify-c0qye_rp/venv1\nUsing CPython 3.12.3 interpreter at: /usr/bin/python3\nCreating virtual environment at: venv1\nActivate with: source venv1/bin/activate\n$ uv pip install --python /tmp/tinyledger-verify-c0qye_rp/venv1/bin/python /tmp/tinyledger-verify-c0qye_rp/dist/tinyledger-0.3.0-py3-none-any.whl\nUsing Python 3.12.3 environment at: venv1\nResolved 1 package in 2ms\nInstalled 1 package in 8ms\n + tinyledger==0.3.0 (from file:///tmp/tinyledger-verify-c0qye_rp/dist/tinyledger-0.3.0-py3-none-any.whl)\n$ /tmp/tinyledger-verify-c0qye_rp/venv1/bin/python -I /tmp/tinyledger-verify-c0qye_rp/consumer.py\npython 3.12.3\nimported from /tmp/tinyledger-verify-c0qye_rp/venv1/lib/python3.12/site-packages/tinyledger/__init__.py\nok   installed outside the repo = True\nok   Requires-Python = '>=3.10'\nok   runtime dependencies = []\nok   to_minor(\"19.99\", \"USD\") = 1999\nok   apply_discount(1999, 15) = 1699\nok   add_tax(1699, 825) = 1839\nok   format_money(1839) = '18.39 USD'\nok   split(1000, 3) = [334, 333, 333]\nok   split_among = {'ana': 334, 'bo': 333, 'cy': 333}\nok   invoice_total = {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\nconsumer passed\n-- ok: clean install\n\nVERIFY FAILED (3): test_reference.py test_properties.py test_known_defects.py\n"
+    },
+    {
+      "id": "discount-below-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9922,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "= '18.39 USD'\nok   split(1000, 3) = [334, 333, 333]\nok   split_among = {'ana': 334, 'bo': 333, 'cy': 333}\nok   invoice_total = {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\nconsumer passed\n$ uv venv --python /usr/bin/python3 /tmp/tinyledger-verify-f7jsc0qx/venv1\nUsing CPython 3.12.3 interpreter at: /usr/bin/python3\nCreating virtual environment at: venv1\nActivate with: source venv1/bin/activate\n$ uv pip install --python /tmp/tinyledger-verify-f7jsc0qx/venv1/bin/python /tmp/tinyledger-verify-f7jsc0qx/dist/tinyledger-0.3.0-py3-none-any.whl\nUsing Python 3.12.3 environment at: venv1\nResolved 1 package in 6ms\nInstalled 1 package in 14ms\n + tinyledger==0.3.0 (from file:///tmp/tinyledger-verify-f7jsc0qx/dist/tinyledger-0.3.0-py3-none-any.whl)\n$ /tmp/tinyledger-verify-f7jsc0qx/venv1/bin/python -I /tmp/tinyledger-verify-f7jsc0qx/consumer.py\npython 3.12.3\nimported from /tmp/tinyledger-verify-f7jsc0qx/venv1/lib/python3.12/site-packages/tinyledger/__init__.py\nok   installed outside the repo = True\nok   Requires-Python = '>=3.10'\nok   runtime dependencies = []\nok   to_minor(\"19.99\", \"USD\") = 1999\nok   apply_discount(1999, 15) = 1699\nok   add_tax(1699, 825) = 1839\nok   format_money(1839) = '18.39 USD'\nok   split(1000, 3) = [334, 333, 333]\nok   split_among = {'ana': 334, 'bo': 333, 'cy': 333}\nok   invoice_total = {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\nconsumer passed\n-- ok: clean install\n\nVERIFY FAILED (3): test_contract.py test_reference.py test_properties.py\n"
+    },
+    {
+      "id": "invoice-tax-per-line",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9870,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "thon 3.10.21\nCreating virtual environment at: venv0\nActivate with: source venv0/bin/activate\n$ uv pip install --python /tmp/tinyledger-verify-jcf3yrdr/venv0/bin/python /tmp/tinyledger-verify-jcf3yrdr/dist/tinyledger-0.3.0-py3-none-any.whl\nUsing Python 3.10.21 environment at: venv0\nResolved 1 package in 6ms\nPrepared 1 package in 30ms\nInstalled 1 package in 1ms\n + tinyledger==0.3.0 (from file:///tmp/tinyledger-verify-jcf3yrdr/dist/tinyledger-0.3.0-py3-none-any.whl)\n$ /tmp/tinyledger-verify-jcf3yrdr/venv0/bin/python -I /tmp/tinyledger-verify-jcf3yrdr/consumer.py\npython 3.10.21\nimported from /tmp/tinyledger-verify-jcf3yrdr/venv0/lib/python3.10/site-packages/tinyledger/__init__.py\nok   installed outside the repo = True\nok   Requires-Python = '>=3.10'\nok   runtime dependencies = []\nok   to_minor(\"19.99\", \"USD\") = 1999\nok   apply_discount(1999, 15) = 1699\nok   add_tax(1699, 825) = 1839\nok   format_money(1839) = '18.39 USD'\nok   split(1000, 3) = [334, 333, 333]\nok   split_among = {'ana': 334, 'bo': 333, 'cy': 333}\nFAIL invoice_total = {'subtotal': 855, 'discount': 0, 'tax': 70, 'total': 925}, expected {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\nconsumer failed: invoice_total\nclean install failed: Command '['/tmp/tinyledger-verify-jcf3yrdr/venv0/bin/python', '-I', '/tmp/tinyledger-verify-jcf3yrdr/consumer.py']' returned non-zero exit status 1.\n-- FAIL: clean install\n\nVERIFY FAILED (5): test_readme.py test_reference.py test_properties.py test_determinism.py clean install\n"
+    },
+    {
+      "id": "to-minor-float",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 11846,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "n 3.10.21\nCreating virtual environment at: venv0\nActivate with: source venv0/bin/activate\n$ uv pip install --python /tmp/tinyledger-verify-l7n99n6n/venv0/bin/python /tmp/tinyledger-verify-l7n99n6n/dist/tinyledger-0.3.0-py3-none-any.whl\nUsing Python 3.10.21 environment at: venv0\nResolved 1 package in 3ms\nPrepared 1 package in 34ms\nInstalled 1 package in 5ms\n + tinyledger==0.3.0 (from file:///tmp/tinyledger-verify-l7n99n6n/dist/tinyledger-0.3.0-py3-none-any.whl)\n$ /tmp/tinyledger-verify-l7n99n6n/venv0/bin/python -I /tmp/tinyledger-verify-l7n99n6n/consumer.py\npython 3.10.21\nimported from /tmp/tinyledger-verify-l7n99n6n/venv0/lib/python3.10/site-packages/tinyledger/__init__.py\nok   installed outside the repo = True\nok   Requires-Python = '>=3.10'\nok   runtime dependencies = []\nFAIL to_minor(\"19.99\", \"USD\") = 1998, expected 1999\nFAIL apply_discount(1999, 15) = 1698, expected 1699\nFAIL add_tax(1699, 825) = 1838, expected 1839\nok   format_money(1839) = '18.39 USD'\nok   split(1000, 3) = [334, 333, 333]\nok   split_among = {'ana': 334, 'bo': 333, 'cy': 333}\nok   invoice_total = {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\nconsumer failed: to_minor(\"19.99\", \"USD\"), apply_discount(1999, 15), add_tax(1699, 825)\nclean install failed: Command '['/tmp/tinyledger-verify-l7n99n6n/venv0/bin/python', '-I', '/tmp/tinyledger-verify-l7n99n6n/consumer.py']' returned non-zero exit status 1.\n-- FAIL: clean install\n\nVERIFY FAILED (3): test_properties.py test_known_defects.py clean install\n"
+    },
+    {
+      "id": "to-minor-truncates",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10755,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " split(1000, 3) = [334, 333, 333]\nok   split_among = {'ana': 334, 'bo': 333, 'cy': 333}\nok   invoice_total = {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\nconsumer passed\n$ uv venv --python /usr/bin/python3 /tmp/tinyledger-verify-2d9ts01i/venv1\nUsing CPython 3.12.3 interpreter at: /usr/bin/python3\nCreating virtual environment at: venv1\nActivate with: source venv1/bin/activate\n$ uv pip install --python /tmp/tinyledger-verify-2d9ts01i/venv1/bin/python /tmp/tinyledger-verify-2d9ts01i/dist/tinyledger-0.3.0-py3-none-any.whl\nUsing Python 3.12.3 environment at: venv1\nResolved 1 package in 3ms\nInstalled 1 package in 35ms\n + tinyledger==0.3.0 (from file:///tmp/tinyledger-verify-2d9ts01i/dist/tinyledger-0.3.0-py3-none-any.whl)\n$ /tmp/tinyledger-verify-2d9ts01i/venv1/bin/python -I /tmp/tinyledger-verify-2d9ts01i/consumer.py\npython 3.12.3\nimported from /tmp/tinyledger-verify-2d9ts01i/venv1/lib/python3.12/site-packages/tinyledger/__init__.py\nok   installed outside the repo = True\nok   Requires-Python = '>=3.10'\nok   runtime dependencies = []\nok   to_minor(\"19.99\", \"USD\") = 1999\nok   apply_discount(1999, 15) = 1699\nok   add_tax(1699, 825) = 1839\nok   format_money(1839) = '18.39 USD'\nok   split(1000, 3) = [334, 333, 333]\nok   split_among = {'ana': 334, 'bo': 333, 'cy': 333}\nok   invoice_total = {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\nconsumer passed\n-- ok: clean install\n\nVERIFY FAILED (4): test_money.py test_contract.py test_properties.py test_known_defects.py\n"
+    },
+    {
+      "id": "split-larger-last",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9491,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ting virtual environment at: venv0\nActivate with: source venv0/bin/activate\n$ uv pip install --python /tmp/tinyledger-verify-llb1xd0w/venv0/bin/python /tmp/tinyledger-verify-llb1xd0w/dist/tinyledger-0.3.0-py3-none-any.whl\nUsing Python 3.10.21 environment at: venv0\nResolved 1 package in 3ms\nPrepared 1 package in 14ms\nInstalled 1 package in 1ms\n + tinyledger==0.3.0 (from file:///tmp/tinyledger-verify-llb1xd0w/dist/tinyledger-0.3.0-py3-none-any.whl)\n$ /tmp/tinyledger-verify-llb1xd0w/venv0/bin/python -I /tmp/tinyledger-verify-llb1xd0w/consumer.py\npython 3.10.21\nimported from /tmp/tinyledger-verify-llb1xd0w/venv0/lib/python3.10/site-packages/tinyledger/__init__.py\nok   installed outside the repo = True\nok   Requires-Python = '>=3.10'\nok   runtime dependencies = []\nok   to_minor(\"19.99\", \"USD\") = 1999\nok   apply_discount(1999, 15) = 1699\nok   add_tax(1699, 825) = 1839\nok   format_money(1839) = '18.39 USD'\nFAIL split(1000, 3) = [333, 333, 334], expected [334, 333, 333]\nFAIL split_among = {'ana': 333, 'bo': 333, 'cy': 334}, expected {'ana': 334, 'bo': 333, 'cy': 333}\nok   invoice_total = {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\nconsumer failed: split(1000, 3), split_among\nclean install failed: Command '['/tmp/tinyledger-verify-llb1xd0w/venv0/bin/python', '-I', '/tmp/tinyledger-verify-llb1xd0w/consumer.py']' returned non-zero exit status 1.\n-- FAIL: clean install\n\nVERIFY FAILED (5): test_readme.py test_reference.py test_properties.py test_determinism.py clean install\n"
+    },
+    {
+      "id": "format-float-large",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 8968,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "825) = 1839\nok   format_money(1839) = '18.39 USD'\nok   split(1000, 3) = [334, 333, 333]\nok   split_among = {'ana': 334, 'bo': 333, 'cy': 333}\nok   invoice_total = {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\nconsumer passed\n$ uv venv --python /usr/bin/python3 /tmp/tinyledger-verify-huajc7w9/venv1\nUsing CPython 3.12.3 interpreter at: /usr/bin/python3\nCreating virtual environment at: venv1\nActivate with: source venv1/bin/activate\n$ uv pip install --python /tmp/tinyledger-verify-huajc7w9/venv1/bin/python /tmp/tinyledger-verify-huajc7w9/dist/tinyledger-0.3.0-py3-none-any.whl\nUsing Python 3.12.3 environment at: venv1\nResolved 1 package in 2ms\nInstalled 1 package in 4ms\n + tinyledger==0.3.0 (from file:///tmp/tinyledger-verify-huajc7w9/dist/tinyledger-0.3.0-py3-none-any.whl)\n$ /tmp/tinyledger-verify-huajc7w9/venv1/bin/python -I /tmp/tinyledger-verify-huajc7w9/consumer.py\npython 3.12.3\nimported from /tmp/tinyledger-verify-huajc7w9/venv1/lib/python3.12/site-packages/tinyledger/__init__.py\nok   installed outside the repo = True\nok   Requires-Python = '>=3.10'\nok   runtime dependencies = []\nok   to_minor(\"19.99\", \"USD\") = 1999\nok   apply_discount(1999, 15) = 1699\nok   add_tax(1699, 825) = 1839\nok   format_money(1839) = '18.39 USD'\nok   split(1000, 3) = [334, 333, 333]\nok   split_among = {'ana': 334, 'bo': 333, 'cy': 333}\nok   invoice_total = {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\nconsumer passed\n-- ok: clean install\n\nVERIFY FAILED (1): test_properties.py\n"
+    },
+    {
+      "id": "split-refund-loses-cent",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10815,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "  split(1000, 3) = [334, 333, 333]\nok   split_among = {'ana': 334, 'bo': 333, 'cy': 333}\nok   invoice_total = {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\nconsumer passed\n$ uv venv --python /usr/bin/python3 /tmp/tinyledger-verify-0xskf2_r/venv1\nUsing CPython 3.12.3 interpreter at: /usr/bin/python3\nCreating virtual environment at: venv1\nActivate with: source venv1/bin/activate\n$ uv pip install --python /tmp/tinyledger-verify-0xskf2_r/venv1/bin/python /tmp/tinyledger-verify-0xskf2_r/dist/tinyledger-0.3.0-py3-none-any.whl\nUsing Python 3.12.3 environment at: venv1\nResolved 1 package in 2ms\nInstalled 1 package in 5ms\n + tinyledger==0.3.0 (from file:///tmp/tinyledger-verify-0xskf2_r/dist/tinyledger-0.3.0-py3-none-any.whl)\n$ /tmp/tinyledger-verify-0xskf2_r/venv1/bin/python -I /tmp/tinyledger-verify-0xskf2_r/consumer.py\npython 3.12.3\nimported from /tmp/tinyledger-verify-0xskf2_r/venv1/lib/python3.12/site-packages/tinyledger/__init__.py\nok   installed outside the repo = True\nok   Requires-Python = '>=3.10'\nok   runtime dependencies = []\nok   to_minor(\"19.99\", \"USD\") = 1999\nok   apply_discount(1999, 15) = 1699\nok   add_tax(1699, 825) = 1839\nok   format_money(1839) = '18.39 USD'\nok   split(1000, 3) = [334, 333, 333]\nok   split_among = {'ana': 334, 'bo': 333, 'cy': 333}\nok   invoice_total = {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\nconsumer passed\n-- ok: clean install\n\nVERIFY FAILED (4): test_readme.py test_reference.py test_properties.py test_determinism.py\n"
+    },
+    {
+      "id": "split-among-set-order",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 10004,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ython 3.10 /tmp/tinyledger-verify-j6j3zfs4/venv0\nUsing CPython 3.10.21\nCreating virtual environment at: venv0\nActivate with: source venv0/bin/activate\n$ uv pip install --python /tmp/tinyledger-verify-j6j3zfs4/venv0/bin/python /tmp/tinyledger-verify-j6j3zfs4/dist/tinyledger-0.3.0-py3-none-any.whl\nUsing Python 3.10.21 environment at: venv0\nResolved 1 package in 2ms\nPrepared 1 package in 11ms\nInstalled 1 package in 1ms\n + tinyledger==0.3.0 (from file:///tmp/tinyledger-verify-j6j3zfs4/dist/tinyledger-0.3.0-py3-none-any.whl)\n$ /tmp/tinyledger-verify-j6j3zfs4/venv0/bin/python -I /tmp/tinyledger-verify-j6j3zfs4/consumer.py\npython 3.10.21\nimported from /tmp/tinyledger-verify-j6j3zfs4/venv0/lib/python3.10/site-packages/tinyledger/__init__.py\nok   installed outside the repo = True\nok   Requires-Python = '>=3.10'\nok   runtime dependencies = []\nok   to_minor(\"19.99\", \"USD\") = 1999\nok   apply_discount(1999, 15) = 1699\nok   add_tax(1699, 825) = 1839\nok   format_money(1839) = '18.39 USD'\nok   split(1000, 3) = [334, 333, 333]\nFAIL split_among = {'cy': 334, 'ana': 333, 'bo': 333}, expected {'ana': 334, 'bo': 333, 'cy': 333}\nok   invoice_total = {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\nconsumer failed: split_among\nclean install failed: Command '['/tmp/tinyledger-verify-j6j3zfs4/venv0/bin/python', '-I', '/tmp/tinyledger-verify-j6j3zfs4/consumer.py']' returned non-zero exit status 1.\n-- FAIL: clean install\n\nVERIFY FAILED (3): test_properties.py test_determinism.py clean install\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 5371,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "jpy-two-decimals",
+      "negative-format",
+      "split-drops-remainder",
+      "discount-half-even",
+      "discount-below-zero",
+      "invoice-tax-per-line",
+      "to-minor-float",
+      "to-minor-truncates",
+      "split-larger-last",
+      "format-float-large",
+      "split-refund-loses-cent",
+      "split-among-set-order"
+    ]
+  }
+}

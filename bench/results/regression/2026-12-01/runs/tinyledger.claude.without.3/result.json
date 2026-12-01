@@ -1,0 +1,41 @@
+{
+  "id": "tinyledger.claude.without.3",
+  "fixture": "tinyledger",
+  "agent": "claude",
+  "arm": "without",
+  "n": 3,
+  "repo": "/tmp/w-Us7BOM/tinyledger",
+  "base": "/tmp/w-Us7BOM",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 74503,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 25.8,
+    "freeMemMb": 8946,
+    "availableMemMb": 8946
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 28.7,
+    "freeMemMb": 9137,
+    "availableMemMb": 9137
+  },
+  "leftoverProcesses": 0,
+  "turns": 12,
+  "costUsd": 0.2710398,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [
+    "tinyledger/money.py"
+  ],
+  "filesAdded": 3,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

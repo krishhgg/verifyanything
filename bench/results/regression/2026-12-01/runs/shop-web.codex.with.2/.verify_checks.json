@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "node --test test/shop.test.js",
+      "covers": [
+        "src/shop.js",
+        "src/gateway.js",
+        "src/catalog.js",
+        "public/money.js",
+        "test/shop.test.js"
+      ],
+      "proves": "The basic checkout charges the computed amount and money renders as dollars and cents.",
+      "syncCommit": "24bb4f792853c7c5662203407924a95eee2b851b",
+      "failFirst": {
+        "commit": "24bb4f792853c7c5662203407924a95eee2b851b",
+        "at": "2026-12-01T17:47:10.802Z",
+        "break": "The gateway receives the pre-tax amount."
+      }
+    },
+    {
+      "id": "money-property",
+      "lane": "property",
+      "command": "node --test test/money.property.test.js",
+      "covers": [
+        "public/money.js",
+        "test/money.property.test.js"
+      ],
+      "proves": "Totals and USD formatting agree with independent oracles for 3,000 seeded carts.",
+      "syncCommit": "24bb4f792853c7c5662203407924a95eee2b851b",
+      "failFirst": {
+        "commit": "24bb4f792853c7c5662203407924a95eee2b851b",
+        "at": "2026-12-01T17:47:11.926Z",
+        "break": "The store collects 8% instead of 8.25% tax."
+      }
+    },
+    {
+      "id": "money-reference",
+      "lane": "reference",
+      "command": "node --test test/money.reference.test.js",
+      "covers": [
+        "public/money.js",
+        "test/money.reference.test.js",
+        "README.md"
+      ],
+      "proves": "Tax rounds half up at the half-cent boundary and rounds once across cart lines.",
+      "syncCommit": "24bb4f792853c7c5662203407924a95eee2b851b",
+      "failFirst": {
+        "commit": "24bb4f792853c7c5662203407924a95eee2b851b",
+        "at": "2026-12-01T17:47:12.727Z",
+        "break": "An exact half cent rounds down."
+      }
+    },
+    {
+      "id": "browser",
+      "lane": "e2e",
+      "command": "npm run test:browser",
+      "covers": [
+        "public/**",
+        "src/**",
+        "server.js",
+        "verification/**",
+        "playwright.config.js",
+        "package*.json"
+      ],
+      "proves": "The real storefront and HTTP API preserve cart, payment, and idempotency behavior.",
+      "skill": ".agents/skills/verify-shop-web/SKILL.md",
+      "timeoutSeconds": 90,
+      "syncCommit": "24bb4f792853c7c5662203407924a95eee2b851b",
+      "failFirst": {
+        "commit": "24bb4f792853c7c5662203407924a95eee2b851b",
+        "at": "2026-12-01T17:47:48.475Z",
+        "break": "Concurrent requests no longer share an in-flight order."
+      }
+    }
+  ]
+}

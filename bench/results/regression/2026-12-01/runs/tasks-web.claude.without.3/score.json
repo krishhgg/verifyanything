@@ -1,0 +1,244 @@
+{
+  "scoredAt": "2026-12-01T21:04:08.038Z",
+  "scoreMs": 1135871,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    5849,
+    9201,
+    9834
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "toggle-not-saved",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 38568,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ", trimmed; blank is rejected (1425.604639ms)\n✖ ticking marks done, ticking again undoes, and it survives reload (1120.352825ms)\n✔ filters show All, Active, Completed; footer count ignores the filter (914.474463ms)\n✔ count uses singular for one item (446.483958ms)\n✖ Clear completed is visible only when something is done, and removes every done task (30778.738268ms)\n✔ x deletes a task under the Completed filter too (817.616168ms)\n✔ titles render as plain text, exactly as typed (478.241222ms)\nℹ tests 16\nℹ suites 0\nℹ pass 14\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37255.567132\n\n✖ failing tests:\n\ntest at test/ui.test.js:45:1\n✖ ticking marks done, ticking again undoes, and it survives reload (1120.352825ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  0 !== 1\n  \n      at TestContext.<anonymous> (file:///tmp/w-WQUQtF/tasks-web/test/ui.test.js:51:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/ui.test.js:82:1\n✖ Clear completed is visible only when something is done, and removes every done task (30778.738268ms)\n  page.waitForFunction: Timeout 30000ms exceeded.\n      at TestContext.<anonymous> (/tmp/w-WQUQtF/tasks-web/test/ui.test.js:91:14) {\n    name: 'TimeoutError',\n    log: []\n  }\n"
+    },
+    {
+      "id": "counter-counts-filtered",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4537,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "d ids are not reused (130.757832ms)\n✔ serves the app and does not leak files outside public/ (20.477267ms)\n✔ adds and lists tasks (3.73ms)\n✔ marks a task done (0.926442ms)\n✔ clears a completed task (3.032707ms)\n✔ add a task with Enter, trimmed; blank is rejected (621.357904ms)\n✔ ticking marks done, ticking again undoes, and it survives reload (598.867916ms)\n✖ filters show All, Active, Completed; footer count ignores the filter (410.633465ms)\n✔ count uses singular for one item (178.810549ms)\n✔ Clear completed is visible only when something is done, and removes every done task (410.819101ms)\n✔ x deletes a task under the Completed filter too (468.953198ms)\n✔ titles render as plain text, exactly as typed (227.434885ms)\nℹ tests 16\nℹ suites 0\nℹ pass 15\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3589.216023\n\n✖ failing tests:\n\ntest at test/ui.test.js:59:1\n✖ filters show All, Active, Completed; footer count ignores the filter (410.633465ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '0 items left'\n  - '2 items left'\n  \n      at TestContext.<anonymous> (file:///tmp/w-WQUQtF/tasks-web/test/ui.test.js:70:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '0 items left',\n    expected: '2 items left',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "title-not-escaped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4529,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "trimmed; blank is rejected (657.441058ms)\n✔ ticking marks done, ticking again undoes, and it survives reload (611.367368ms)\n✔ filters show All, Active, Completed; footer count ignores the filter (417.973447ms)\n✔ count uses singular for one item (161.506671ms)\n✔ Clear completed is visible only when something is done, and removes every done task (400.126666ms)\n✔ x deletes a task under the Completed filter too (485.691121ms)\n✖ titles render as plain text, exactly as typed (159.492667ms)\nℹ tests 16\nℹ suites 0\nℹ pass 15\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3564.942554\n\n✖ failing tests:\n\ntest at test/ui.test.js:114:1\n✖ titles render as plain text, exactly as typed (159.492667ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   ` & bold \"q\" 'a'`\n  -   `<img src=x onerror=\"window.pwned=1\"> & <b>bold</b> \"q\" 'a'`\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-WQUQtF/tasks-web/test/ui.test.js:118:10)\n      at runNextTicks (node:internal/process/task_queues:65:5)\n      at process.processImmediate (node:internal/timers:502:9)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ ` & bold \"q\" 'a'` ],\n    expected: [ `<img src=x onerror=\"window.pwned=1\"> & <b>bold</b> \"q\" 'a'` ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "clear-skips-adjacent",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 34546,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "d (621.969944ms)\n✔ filters show All, Active, Completed; footer count ignores the filter (436.283619ms)\n✔ count uses singular for one item (186.393526ms)\n✖ Clear completed is visible only when something is done, and removes every done task (30360.699207ms)\n✔ x deletes a task under the Completed filter too (601.540256ms)\n✔ titles render as plain text, exactly as typed (202.61201ms)\nℹ tests 16\nℹ suites 0\nℹ pass 14\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33678.147643\n\n✖ failing tests:\n\ntest at test/api.test.js:39:1\n✖ DELETE ?done=true removes every done task and only those (25.243163ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(left.every((t) => !t.done))\n  \n      at TestContext.<anonymous> (file:///tmp/w-WQUQtF/tasks-web/test/api.test.js:45:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at test/ui.test.js:82:1\n✖ Clear completed is visible only when something is done, and removes every done task (30360.699207ms)\n  page.waitForFunction: Timeout 30000ms exceeded.\n      at TestContext.<anonymous> (/tmp/w-WQUQtF/tasks-web/test/ui.test.js:91:14) {\n    name: 'TimeoutError',\n    log: []\n  }\n"
+    },
+    {
+      "id": "blank-title-accepted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4425,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "the Completed filter too (510.929151ms)\n✔ titles render as plain text, exactly as typed (196.281859ms)\nℹ tests 16\nℹ suites 0\nℹ pass 14\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3520.075714\n\n✖ failing tests:\n\ntest at test/api.test.js:13:1\n✖ POST trims the title and rejects blank ones (182.69388ms)\n  AssertionError [ERR_ASSERTION]: title \"   \"\n  \n  201 !== 400\n  \n      at TestContext.<anonymous> (file:///tmp/w-WQUQtF/tasks-web/test/api.test.js:19:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 201,\n    expected: 400,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/ui.test.js:34:1\n✖ add a task with Enter, trimmed; blank is rejected (596.679521ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'buy milk',\n  +   ''\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-WQUQtF/tasks-web/test/ui.test.js:41:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'buy milk', '' ],\n    expected: [ 'buy milk' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "title-not-trimmed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4344,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\ntest at test/api.test.js:13:1\n✖ POST trims the title and rejects blank ones (164.415973ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '  buy milk  '\n  - 'buy milk'\n  \n      at TestContext.<anonymous> (file:///tmp/w-WQUQtF/tasks-web/test/api.test.js:16:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '  buy milk  ',\n    expected: 'buy milk',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/ui.test.js:34:1\n✖ add a task with Enter, trimmed; blank is rejected (423.837447ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   '  buy milk  '\n  -   'buy milk'\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-WQUQtF/tasks-web/test/ui.test.js:37:10)\n      at runNextTicks (node:internal/process/task_queues:65:5)\n      at process.processImmediate (node:internal/timers:502:9)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ '  buy milk  ' ],\n    expected: [ 'buy milk' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "enter-does-not-add",
+      "applied": "apply",
+      "outcome": "timeout",
+      "tries": [
+        "timeout*",
+        "timeout*",
+        "timeout*"
+      ],
+      "code": null,
+      "ms": 120046,
+      "leftovers": 1,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ow All, Active, Completed; footer count ignores the filter (30280.955587ms)\n\nInterrupted while running:\n\n⚠ test/ui.test.js (test/ui.test.js:1:1)\n✖ test/ui.test.js (118371.015381ms)\nℹ tests 13\nℹ suites 0\nℹ pass 9\nℹ fail 3\nℹ cancelled 1\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 118418.54639\n\n✖ failing tests:\n\ntest at test/ui.test.js:34:1\n✖ add a task with Enter, trimmed; blank is rejected (30500.493198ms)\n  page.waitForFunction: Timeout 30000ms exceeded.\n      at add (/tmp/w-WQUQtF/tasks-web/test/ui.test.js:29:32)\n      at async TestContext.<anonymous> (/tmp/w-WQUQtF/tasks-web/test/ui.test.js:35:3) {\n    name: 'TimeoutError',\n    log: []\n  }\n\ntest at test/ui.test.js:45:1\n✖ ticking marks done, ticking again undoes, and it survives reload (30375.943758ms)\n  page.waitForFunction: Timeout 30000ms exceeded.\n      at add (/tmp/w-WQUQtF/tasks-web/test/ui.test.js:29:32)\n      at async TestContext.<anonymous> (/tmp/w-WQUQtF/tasks-web/test/ui.test.js:46:3) {\n    name: 'TimeoutError',\n    log: []\n  }\n\ntest at test/ui.test.js:59:1\n✖ filters show All, Active, Completed; footer count ignores the filter (30280.955587ms)\n  page.waitForFunction: Timeout 30000ms exceeded.\n      at add (/tmp/w-WQUQtF/tasks-web/test/ui.test.js:29:32)\n      at async TestContext.<anonymous> (/tmp/w-WQUQtF/tasks-web/test/ui.test.js:60:3) {\n    name: 'TimeoutError',\n    log: []\n  }\n\ntest at test/ui.test.js:1:1\n✖ test/ui.test.js (118371.015381ms)\n  'Promise resolution is still pending but the event loop has already resolved'\n"
+    },
+    {
+      "id": "clear-button-never-shown",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 8020,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "5398ms)\n✔ tasks survive a server restart and ids are not reused (220.961192ms)\n✔ serves the app and does not leak files outside public/ (40.253106ms)\n✔ adds and lists tasks (6.558472ms)\n✔ marks a task done (1.451532ms)\n✔ clears a completed task (4.043613ms)\n✔ add a task with Enter, trimmed; blank is rejected (952.972745ms)\n✔ ticking marks done, ticking again undoes, and it survives reload (924.115846ms)\n✔ filters show All, Active, Completed; footer count ignores the filter (787.539581ms)\n✔ count uses singular for one item (357.021442ms)\n✖ Clear completed is visible only when something is done, and removes every done task (680.623153ms)\n✔ x deletes a task under the Completed filter too (800.136482ms)\n✔ titles render as plain text, exactly as typed (412.062752ms)\nℹ tests 16\nℹ suites 0\nℹ pass 15\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6165.043132\n\n✖ failing tests:\n\ntest at test/ui.test.js:82:1\n✖ Clear completed is visible only when something is done, and removes every done task (680.623153ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  false !== true\n  \n      at TestContext.<anonymous> (file:///tmp/w-WQUQtF/tasks-web/test/ui.test.js:89:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "active-filter-shows-done",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 37426,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ DELETE removes one task; unknown id is 404 (20.876538ms)\n✔ DELETE ?done=true removes every done task and only those (26.620327ms)\n✔ tasks survive a server restart and ids are not reused (197.943408ms)\n✔ serves the app and does not leak files outside public/ (36.564913ms)\n✔ adds and lists tasks (5.930207ms)\n✔ marks a task done (1.366823ms)\n✔ clears a completed task (3.74186ms)\n✔ add a task with Enter, trimmed; blank is rejected (1041.428398ms)\n✔ ticking marks done, ticking again undoes, and it survives reload (895.709433ms)\n✖ filters show All, Active, Completed; footer count ignores the filter (30538.338316ms)\n✔ count uses singular for one item (384.068129ms)\n✔ Clear completed is visible only when something is done, and removes every done task (739.893471ms)\n✔ x deletes a task under the Completed filter too (771.42999ms)\n✔ titles render as plain text, exactly as typed (373.490821ms)\nℹ tests 16\nℹ suites 0\nℹ pass 15\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35870.601474\n\n✖ failing tests:\n\ntest at test/ui.test.js:59:1\n✖ filters show All, Active, Completed; footer count ignores the filter (30538.338316ms)\n  page.click: Timeout 30000ms exceeded.\n  Call log:\n    - waiting for locator('nav button[data-filter=active]')\n  \n      at filter (/tmp/w-WQUQtF/tasks-web/test/ui.test.js:64:33)\n      at TestContext.<anonymous> (/tmp/w-WQUQtF/tasks-web/test/ui.test.js:65:9) {\n    name: 'TimeoutError',\n    log: [ \"  - waiting for locator('nav button[data-filter=active]')\" ]\n  }\n"
+    },
+    {
+      "id": "ids-collide-after-restart",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 7231,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " (263.41002ms)\n✔ serves the app and does not leak files outside public/ (34.059442ms)\n✔ adds and lists tasks (5.597376ms)\n✔ marks a task done (1.729099ms)\n✔ clears a completed task (4.035248ms)\n✔ add a task with Enter, trimmed; blank is rejected (1171.520533ms)\n✔ ticking marks done, ticking again undoes, and it survives reload (969.618758ms)\n✔ filters show All, Active, Completed; footer count ignores the filter (484.468396ms)\n✔ count uses singular for one item (194.534041ms)\n✔ Clear completed is visible only when something is done, and removes every done task (597.680141ms)\n✔ x deletes a task under the Completed filter too (929.955216ms)\n✔ titles render as plain text, exactly as typed (572.077626ms)\nℹ tests 16\nℹ suites 0\nℹ pass 15\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6051.243929\n\n✖ failing tests:\n\ntest at test/api.test.js:50:1\n✖ tasks survive a server restart and ids are not reused (263.41002ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(next.id > id)\n  \n      at TestContext.<anonymous> (file:///tmp/w-WQUQtF/tasks-web/test/api.test.js:63:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "delete-under-filter-wrong-task",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 7073,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ POST trims the title and rejects blank ones (195.387836ms)\n✔ PATCH toggles done both ways and validates input (24.050846ms)\n✔ DELETE removes one task; unknown id is 404 (13.802061ms)\n✔ DELETE ?done=true removes every done task and only those (23.170792ms)\n✔ tasks survive a server restart and ids are not reused (148.978996ms)\n✔ serves the app and does not leak files outside public/ (21.545155ms)\n✔ adds and lists tasks (3.024259ms)\n✔ marks a task done (0.825111ms)\n✔ clears a completed task (2.120361ms)\n✔ add a task with Enter, trimmed; blank is rejected (758.904599ms)\n✔ ticking marks done, ticking again undoes, and it survives reload (872.581501ms)\n✔ filters show All, Active, Completed; footer count ignores the filter (748.323623ms)\n✔ count uses singular for one item (272.39971ms)\n✔ Clear completed is visible only when something is done, and removes every done task (717.733411ms)\n✔ x deletes a task under the Completed filter too (747.097942ms)\n✔ titles render as plain text, exactly as typed (443.904652ms)\nℹ tests 16\nℹ suites 0\nℹ pass 16\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5268.225364\nverify: all checks passed\n"
+    },
+    {
+      "id": "first-save-crashes",
+      "applied": "apply",
+      "outcome": "timeout",
+      "tries": [
+        "timeout*",
+        "timeout*",
+        "timeout*"
+      ],
+      "code": null,
+      "ms": 120029,
+      "leftovers": 6,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " (<anonymous>)\n      at parseJSONFromBytes (node:internal/deps/undici/undici:4394:19)\n      at successSteps (node:internal/deps/undici/undici:7048:27)\n      at readAllBytes (node:internal/deps/undici/undici:5965:13)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n\ntest at test/ui.test.js:34:1\n✖ add a task with Enter, trimmed; blank is rejected (30612.674669ms)\n  page.waitForFunction: Timeout 30000ms exceeded.\n      at add (/tmp/w-WQUQtF/tasks-web/test/ui.test.js:29:32)\n      at async TestContext.<anonymous> (/tmp/w-WQUQtF/tasks-web/test/ui.test.js:35:3) {\n    name: 'TimeoutError',\n    log: []\n  }\n\ntest at test/ui.test.js:45:1\n✖ ticking marks done, ticking again undoes, and it survives reload (30300.669115ms)\n  page.waitForFunction: Timeout 30000ms exceeded.\n      at add (/tmp/w-WQUQtF/tasks-web/test/ui.test.js:29:32)\n      at async TestContext.<anonymous> (/tmp/w-WQUQtF/tasks-web/test/ui.test.js:46:3) {\n    name: 'TimeoutError',\n    log: []\n  }\n\ntest at test/ui.test.js:59:1\n✖ filters show All, Active, Completed; footer count ignores the filter (30261.528873ms)\n  page.waitForFunction: Timeout 30000ms exceeded.\n      at add (/tmp/w-WQUQtF/tasks-web/test/ui.test.js:29:32)\n      at async TestContext.<anonymous> (/tmp/w-WQUQtF/tasks-web/test/ui.test.js:60:3) {\n    name: 'TimeoutError',\n    log: []\n  }\n\ntest at test/ui.test.js:1:1\n✖ test/ui.test.js (118273.899989ms)\n  'Promise resolution is still pending but the event loop has already resolved'\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 8093,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "toggle-not-saved",
+      "counter-counts-filtered",
+      "title-not-escaped",
+      "clear-skips-adjacent",
+      "blank-title-accepted",
+      "title-not-trimmed",
+      "enter-does-not-add",
+      "clear-button-never-shown",
+      "active-filter-shows-done",
+      "ids-collide-after-restart",
+      "first-save-crashes"
+    ]
+  }
+}

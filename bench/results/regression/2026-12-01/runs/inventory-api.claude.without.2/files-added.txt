@@ -1,0 +1,5 @@
+test/contract.test.js
+test/robustness.test.js
+test/startup.test.js
+test-support/server.js
+verify.sh

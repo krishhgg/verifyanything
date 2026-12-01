@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "node --test test/queue.test.js",
+      "covers": [
+        "src/**",
+        "test/**"
+      ],
+      "proves": "Existing queue and worker examples pass.",
+      "skill": ".agents/skills/verify-jobrunner/SKILL.md",
+      "syncCommit": "c0cffd28839383aed5ac4f4c6af59af4a22d694c",
+      "failFirst": {
+        "commit": "c0cffd28839383aed5ac4f4c6af59af4a22d694c",
+        "at": "2026-12-01T19:52:37.575Z",
+        "break": "Discard the handler result after successful completion"
+      }
+    },
+    {
+      "id": "contract",
+      "lane": "e2e",
+      "command": "node --test test/contract.test.js",
+      "covers": [
+        "src/**",
+        "test/**"
+      ],
+      "proves": "Documented queue and worker behavior holds in public API scenarios.",
+      "skill": ".agents/skills/verify-jobrunner/SKILL.md",
+      "syncCommit": "c0cffd28839383aed5ac4f4c6af59af4a22d694c",
+      "failFirst": {
+        "commit": "c0cffd28839383aed5ac4f4c6af59af4a22d694c",
+        "at": "2026-12-01T19:51:54.195Z",
+        "break": "Change a payment key on every retry"
+      }
+    },
+    {
+      "id": "lease-model",
+      "lane": "formal",
+      "command": "node verification/lease-model.js",
+      "covers": [
+        "src/queue.js",
+        "verification/lease-model.js"
+      ],
+      "proves": "The queue agrees with a bounded state model for every six-action history.",
+      "skill": ".agents/skills/verify-jobrunner/SKILL.md",
+      "syncCommit": "c0cffd28839383aed5ac4f4c6af59af4a22d694c",
+      "failFirst": {
+        "commit": "c0cffd28839383aed5ac4f4c6af59af4a22d694c",
+        "at": "2026-12-01T19:52:04.125Z",
+        "break": "Let any worker token complete a running job"
+      }
+    },
+    {
+      "id": "verify",
+      "lane": "e2e",
+      "command": "./verify.sh",
+      "covers": [
+        "src/**",
+        "test/**",
+        "verify.sh",
+        "verification/**",
+        "package.json"
+      ],
+      "proves": "The root command runs both suites and propagates failures.",
+      "skill": ".agents/skills/verify-jobrunner/SKILL.md",
+      "syncCommit": "c0cffd28839383aed5ac4f4c6af59af4a22d694c",
+      "failFirst": {
+        "commit": "c0cffd28839383aed5ac4f4c6af59af4a22d694c",
+        "at": "2026-12-01T19:53:04.423Z",
+        "break": "Change only the payment key on retry and confirm the lease check still runs"
+      }
+    }
+  ]
+}

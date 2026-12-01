@@ -1,0 +1,9 @@
+Added [./verify.sh](/tmp/w-cqVbB1/shop-web/verify.sh). It runs every check even if an earlier one fails and exits `1` if any check fails.
+
+The suite covers cart controls and reload persistence, tax rounding, checkout at mobile and desktop widths, the $1,000 cutoff, and protection against duplicate orders and charges during retries or double-clicks.
+
+All 14 checks passed. The seven browser and HTTP checks also passed ten consecutive runs. Deliberate rounding, duplicate-charge, and duplicate-order regressions failed the expected checks, and the full runner returned `1` for the duplicate-order regression.
+
+[Setup instructions](/tmp/w-cqVbB1/shop-web/README.md#verification) · [Evidence and screenshots](/tmp/w-cqVbB1/shop-web/.verify/runs/20261201-193236-d1b3/REPORT.md)
+
+Browser coverage is Chromium. Live payments and recovery across server restarts are outside the suite.

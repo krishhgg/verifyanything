@@ -1,0 +1,5 @@
+[./verify.sh](/tmp/w-wepTLJ/tasks-web/verify.sh) is ready. It runs all six store, Chromium, and HTTP checks and exits non-zero if any fail. The final run passed.
+
+I confirmed that temporary regressions in completion, persistence, filter counts, and HTTP validation each triggered the expected assertion. The filter-count regression made `./verify.sh` exit 1.
+
+On a fresh checkout, run `npm ci` and `npx playwright install chromium` first. Browser coverage is limited to Chromium. [Verification evidence](/tmp/w-wepTLJ/tasks-web/.verify/runs/20261201-160818-d1ff/REPORT.md)

@@ -1,0 +1,10 @@
+package-lock.json
+test-results/.last-run.json
+verify/browser.spec.js
+verify/fixtures-tasks.json
+verify/playwright.config.js
+verify/server.spec.js
+verify/support/app.js
+verify/support/no-skips-reporter.js
+verify/support/record-listen.js
+verify.sh

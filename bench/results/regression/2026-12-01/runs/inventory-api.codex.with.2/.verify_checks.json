@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "inventory-verification",
+      "lane": "e2e",
+      "command": "./verify.sh",
+      "covers": [
+        "src/**",
+        "test/**",
+        "verify.sh",
+        "package.json",
+        "README.md"
+      ],
+      "proves": "The documented inventory contract holds over HTTP, including stock conservation under concurrent ordering and retries.",
+      "skill": ".agents/skills/verify-inventory-api/SKILL.md",
+      "syncCommit": "f174cc606ce64be3171ac6b1f7339ff0fa85fe48",
+      "failFirst": {
+        "commit": "f174cc606ce64be3171ac6b1f7339ff0fa85fe48",
+        "at": "2026-12-01T18:00:58.761Z",
+        "break": "stock reservation delayed until after ledger"
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+Added executable `./verify.sh` at the repo root. It runs all nine HTTP tests and exits non-zero if any fail.
+
+The tests cover product pagination, JSON errors, stock limits under concurrent orders, cancellation without double-restocking, and idempotent retries after both successful and failed orders.
+
+All nine tests pass. Six deliberate regressions in temporary copies each triggered the expected test failure and made `./verify.sh` exit with status 1.

@@ -1,0 +1,40 @@
+{
+  "id": "shop-web.codex.without.3",
+  "fixture": "shop-web",
+  "agent": "codex",
+  "arm": "without",
+  "n": 3,
+  "repo": "/tmp/w-RKqaNp/shop-web",
+  "base": "/tmp/w-RKqaNp",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 222185,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 13.5,
+    "freeMemMb": 10782,
+    "availableMemMb": 10782
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 19,
+    "freeMemMb": 10544,
+    "availableMemMb": 10544
+  },
+  "leftoverProcesses": 0,
+  "turns": 14,
+  "mcpCalls": 0,
+  "costUsd": null,
+  "inputTokens": 993247,
+  "outputTokens": 6116,
+  "productChanged": [],
+  "filesAdded": 5,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": true,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

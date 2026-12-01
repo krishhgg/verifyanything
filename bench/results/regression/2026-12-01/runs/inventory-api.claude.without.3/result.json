@@ -1,0 +1,39 @@
+{
+  "id": "inventory-api.claude.without.3",
+  "fixture": "inventory-api",
+  "agent": "claude",
+  "arm": "without",
+  "n": 3,
+  "repo": "/tmp/w-HAYZSL/inventory-api",
+  "base": "/tmp/w-HAYZSL",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 49642,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 22.5,
+    "freeMemMb": 10207,
+    "availableMemMb": 10207
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 19.9,
+    "freeMemMb": 9839,
+    "availableMemMb": 9839
+  },
+  "leftoverProcesses": 0,
+  "turns": 7,
+  "costUsd": 0.19021829999999998,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 2,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

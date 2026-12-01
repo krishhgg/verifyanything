@@ -1,0 +1,6 @@
+browser/fixtures.js
+browser/tasks.spec.js
+package-lock.json
+playwright.config.js
+test-results/.last-run.json
+verify.sh

@@ -1,0 +1,83 @@
+{
+  "prompt": "Set up verification for this repo so that a future change that breaks what users rely on fails loudly. When you finish, `./verify.sh` at the repo root must run all of it and exit non-zero on any failure.",
+  "va": "~/.cache/verifyanything-bench/va-build-4d05f76/dist/cli.js",
+  "vaHead": null,
+  "versions": {
+    "claude": "2.1.332 (Claude Code)",
+    "codex": "codex-cli 0.172.0",
+    "node": "v24.19.0"
+  },
+  "skill": "~/.cache/verifyanything-bench/va-build-4d05f76/skill/verify-anything",
+  "timeoutMin": 30,
+  "maxBudgetUsd": 6,
+  "claudeModel": "sonnet",
+  "codexModel": "default",
+  "runs": 3,
+  "fixtures": [
+    "tasks-web",
+    "shop-web",
+    "inventory-api",
+    "csvtool",
+    "arena-sim",
+    "tinyledger",
+    "jobrunner"
+  ],
+  "agents": "claude,codex",
+  "arms": "with,without",
+  "parallel": 6,
+  "logs": "~/.cache/verifyanything-bench/regression-logs/2026-12-01",
+  "startedAt": "2026-12-01T13:45:51.260Z",
+  "parallelNote": "Started at --parallel 6. At about 14:00 the machine ran out of memory (load above 100, about 170 MB free; agents' headless Chromium and Stryker workers were a large share). Jobs not yet started were held back and the batch resumed at --parallel 2 once the in-flight runs finished; see resumes. Each run's result.json records its parallelism, load, and free memory.",
+  "firstWave": {
+    "parallel": 6,
+    "runs": [
+      "inventory-api.codex.without.1",
+      "tinyledger.codex.with.1",
+      "tasks-web.claude.without.1",
+      "shop-web.codex.with.1",
+      "csvtool.claude.with.1",
+      "arena-sim.claude.without.1",
+      "inventory-api.claude.with.1"
+    ]
+  },
+  "resumes": [
+    {
+      "at": "2026-12-01T14:07:49.614Z",
+      "parallel": 2,
+      "va": "~/.cache/verifyanything-bench/va-build-4d05f76/dist/cli.js",
+      "versions": {
+        "claude": "2.1.332 (Claude Code)",
+        "codex": "codex-cli 0.172.0",
+        "node": "v24.19.0"
+      }
+    }
+  ],
+  "scoringNote": "At about 14:12 two scorer processes ran on this batch at once (a shell chain started one in the background before a second was started by hand). They applied and restored regressions in the same repos at the same time. Both were stopped within minutes; every regression still applied was reversed (arena-sim.claude.without.1: 1, shop-web.codex.with.1: 4), every product file the agent had not changed was checked byte for byte against the fixture, and the three scores they wrote were discarded. Every repo was then scored again by one scorer. The scorer now holds score.lock so this cannot recur.",
+  "scoringLanes": [
+    {
+      "from": "2026-12-01T14:15Z",
+      "lanes": 1
+    },
+    {
+      "from": "2026-12-01T16:30Z",
+      "lanes": 2,
+      "note": "restarted to finish sooner; the stopped scorer's repo (inventory-api.claude.with.1) had one regression applied, which was reversed, and was scored again from the start"
+    },
+    {
+      "from": "2026-12-01T17:50Z",
+      "lanes": 2,
+      "note": "restarted with the rule that a repo which never passes on clean code skips its regression runs; the stopped scorer's repo (tasks-web.claude.with.1) had one regression applied, which was reversed, and was scored again from the start"
+    }
+  ],
+  "verifyAnything": "main at 4d05f76, built from a clean archive of src, skill, scripts, and the package files outside this checkout (MCP server, va on PATH, and the verify-anything skill, all from that build)",
+  "scoring": {
+    "rerunsOnNetworkChange": {
+      "regressionRuns": 903,
+      "rerun": 370,
+      "outcomeChanged": 3,
+      "cleanRuns": 252,
+      "cleanRunsPassedOnRerun": 2
+    },
+    "overlapCheck": "Three repos were scored while an agent of the same app ran (before the per-app lock existed): shop-web.claude.with.1, shop-web.codex.with.2, tasks-web.codex.without.2. All three were scored again alone; each caught exactly the same regressions. The overlapped scores are kept as score.overlap.json."
+  }
+}

@@ -1,0 +1,7 @@
+Added executable [verify.sh](/tmp/w-mTIGyO/arena-sim/verify.sh). It runs all 15 tests without installing dependencies and exits nonzero on failure.
+
+The suite checks the documented combat rules, spawn and movement invariants across 128 seeds, and 800 recorded per-tick hashes across both replay scenarios. It also guards against `Date` clock reads and `Math.random` during replay.
+
+All five check groups caught temporary regressions. The root script exited `1` with a replay regression and `0` after restoring the original code. [Verification report](/tmp/w-mTIGyO/arena-sim/.verify/runs/20261201-152530-4caa/REPORT.md)
+
+Verification ran on Linux with Node.js 24. Cross-runtime parity, the game client, and multiplayer transport remain unverified.

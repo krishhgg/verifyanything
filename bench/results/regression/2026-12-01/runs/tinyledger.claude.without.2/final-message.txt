@@ -1,0 +1,42 @@
+`./verify.sh` now runs all the checks and exits non-zero if any step fails. It passes on the current library in about 8 seconds, though 5 known defects are marked as expected failures. I haven't committed anything.
+
+## What it checks
+
+| Check | What breaks it |
+|---|---|
+| Tests on Python 3.10, 3.11, 3.12 and 3.13 | A README rule stops holding: parsing, formatting, splitting, rounding or invoice order |
+| Public API | A changed export, signature, import path or currency table |
+| README example | Any result that differs from its comment, or a public function with no example |
+| README's test command | `python3 -m unittest discover -s tests` stops passing |
+| Package build and contents | The build fails, a module is missing from the wheel, or the name, Python floor or dependencies change |
+| Installed wheel on 3.10 and 3.13 | The code works from the checkout but not once installed |
+| Test runner guards | A skipped test, a required test file that runs nothing, or an expected failure outside the defects file |
+
+To confirm it catches breakage, I made 40 deliberate breakages in copies of the repo, such as banker's rounding, per-line tax, sorted payee names and a new dependency. `./verify.sh` failed on all 40 and passed on an unchanged copy.
+
+I added four test files, `verify.sh`, two helper scripts in `tools/` and a short README note. I didn't change the library or the original tests.
+
+## Defects you should know about
+
+These break the README's rules today:
+
+1. **`to_minor` silently returns the wrong number** for amounts over 28 digits. `"123456789012345678901234567.89"` USD gives `12345678901234567890123456790` instead of `...789`.
+2. **`add_tax` and `apply_discount` are off by one** at around 10^27 and 10^28 minor units. Larger amounts raise `InvalidOperation`, and so does `invoice_total`.
+3. **`format_money` raises `ValueError`** past 4300 digits, although the README says any size works.
+
+The tests in `tests/test_known_defects.py` state the correct behavior. Every test run through `verify.sh` lists them. When you fix one, the run fails until you remove its `expectedFailure` marker. Such a marker accepts any error, so it won't notice a defect getting worse. If you'd rather have the run fail until they're fixed, delete the markers. The first one is the one I'd fix first, because it gives no error, though amounts that large are unlikely in billing.
+
+## Decisions for you
+
+I didn't lock these in either way, since the README doesn't settle them:
+
+- A negative invoice, such as a refund, comes out with a total of 0, while `split` does handle refunds.
+- `to_minor` accepts the float `12.5`, despite "No floats anywhere in the public API". It also accepts `"1e2"` and `" 1_000 "`.
+- `to_minor("1e1000000", "USD")` raises `decimal.Overflow` instead of `ValueError`.
+
+I did lock in some current behavior that the README doesn't spell out. Negative tax ties round away from zero, `"1.230"` is rejected for USD, and `split_among` with no names raises `ValueError`. Exact signatures, including type hints, are fixed too.
+
+## Limits
+
+- **Running it:** nothing runs it automatically, as I didn't add CI. It needs `uv`, the four Python versions and `setuptools>=68` from uv's cache or a package index. It passed on this machine; I didn't try a clean or offline one.
+- **Editing the tests:** someone can still weaken the checks by changing or removing individual tests, so review changes to `tests/`, `tools/` and `verify.sh` with care.

@@ -1,0 +1,8 @@
+e2e/shop.spec.js
+package-lock.json
+support/fixtures.js
+support/record-port.js
+support/shop-server.js
+test/api.test.js
+test/money.test.js
+verify.sh

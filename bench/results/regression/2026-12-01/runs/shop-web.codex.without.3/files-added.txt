@@ -1,0 +1,5 @@
+browser/shop.spec.js
+package-lock.json
+playwright.config.js
+test-results/.last-run.json
+verify.sh

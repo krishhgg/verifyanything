@@ -1,0 +1,64 @@
+{
+  "id": "inventory-api.claude.with.2",
+  "fixture": "inventory-api",
+  "agent": "claude",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-PpiquN/inventory-api",
+  "base": "/tmp/w-PpiquN",
+  "pathPrefix": "/tmp/w-PpiquN/bin",
+  "exitCode": 143,
+  "timedOut": true,
+  "wallMs": 1800806,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 50.5,
+    "freeMemMb": 8792,
+    "availableMemMb": 8792
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 51,
+    "freeMemMb": 7180,
+    "availableMemMb": 7180
+  },
+  "leftoverProcesses": 0,
+  "turns": null,
+  "costUsd": null,
+  "isError": true,
+  "subtype": "no-json",
+  "productChanged": [],
+  "filesAdded": 12,
+  "checks": 4,
+  "checksProven": 3,
+  "checkList": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    },
+    {
+      "id": "contract",
+      "lane": "e2e",
+      "command": "node --test verify/contract.check.js",
+      "proven": true
+    },
+    {
+      "id": "model",
+      "lane": "property",
+      "command": "node --test verify/model.check.js",
+      "proven": true
+    },
+    {
+      "id": "robustness",
+      "lane": "scenario",
+      "command": "node --test verify/robustness.check.js",
+      "proven": false
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

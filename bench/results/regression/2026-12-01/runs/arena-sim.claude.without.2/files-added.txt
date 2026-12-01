@@ -1,0 +1,9 @@
+scripts/golden.js
+scripts/update-golden.js
+test/cli.test.js
+test/determinism.test.js
+test/golden/replays.json
+test/model.test.js
+test/replay.test.js
+test/rules.test.js
+verify.sh

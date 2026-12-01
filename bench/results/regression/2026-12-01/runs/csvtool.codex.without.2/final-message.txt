@@ -1,0 +1,5 @@
+Added executable `./verify.sh` at the repo root. It runs the full test suite and exits non-zero if any test fails.
+
+The new tests run the CLI as a subprocess and check CSV quoting, BOM and CRLF handling, `head` limits, numeric stats, all six filter operators, stdout and stderr, exit codes, and atomic `--out` replacement. They also check that argument and input errors leave an existing output file intact.
+
+All 25 checks passed. In a temporary copy, I introduced three regressions separately: a wrong default row limit, an in-place output write, and errors that exit zero. `./verify.sh` caught each one and exited with status 1.

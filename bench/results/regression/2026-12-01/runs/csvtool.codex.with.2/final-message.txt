@@ -1,0 +1,7 @@
+[./verify.sh](/tmp/w-gDozMC/csvtool/verify.sh) runs all 15 tests with Node.js and exits non-zero if any test fails. No package installation is needed.
+
+The suite drives `head`, `stats`, and `filter` through the real CLI and checks stdout, stderr, exit codes, and `--out` behavior. It also tests 400 CSV round-trip combinations and four RFC 4180 reference cases.
+
+Each of the four suites caught a deliberate regression. The root script exited `1` when `--out` was changed to overwrite a file in place, then exited `0` after the original code was restored.
+
+Verification ran on Linux with Node.js 24. Other platforms, concurrent writers, and crash durability remain unverified. [Evidence report](/tmp/w-gDozMC/csvtool/.verify/runs/20261201-175937-2927/REPORT.md)

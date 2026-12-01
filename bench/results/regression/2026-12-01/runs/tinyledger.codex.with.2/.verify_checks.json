@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "examples",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -p test_money.py -v",
+      "covers": [
+        "tinyledger/**",
+        "tests/test_money.py",
+        "README.md"
+      ],
+      "proves": "The original money examples still return the expected values.",
+      "syncCommit": "f4cb2d98f8468ec998a893321ecd257036492539",
+      "failFirst": {
+        "commit": "f4cb2d98f8468ec998a893321ecd257036492539",
+        "at": "2026-12-01T18:46:34.760Z",
+        "break": "Tax truncates instead of rounding half up."
+      }
+    },
+    {
+      "id": "public-contract",
+      "lane": "reference",
+      "command": "python3 -m unittest discover -s tests -p test_contract.py -v",
+      "covers": [
+        "tinyledger/**",
+        "tests/test_contract.py",
+        "README.md"
+      ],
+      "proves": "Public API calls follow the README rules for currency precision, payee order, rounding and invoice totals.",
+      "syncCommit": "f4cb2d98f8468ec998a893321ecd257036492539",
+      "failFirst": {
+        "commit": "f4cb2d98f8468ec998a893321ecd257036492539",
+        "at": "2026-12-01T18:46:35.018Z",
+        "break": "Invoices tax the subtotal before discount."
+      }
+    },
+    {
+      "id": "money-properties",
+      "lane": "property",
+      "command": "python3 -m unittest discover -s tests -p test_properties.py -v",
+      "covers": [
+        "tinyledger/**",
+        "tests/test_properties.py",
+        "README.md"
+      ],
+      "proves": "Bounded integer cases conserve money, round-trip, and agree with an exact rational rounding oracle.",
+      "syncCommit": "f4cb2d98f8468ec998a893321ecd257036492539",
+      "failFirst": {
+        "commit": "f4cb2d98f8468ec998a893321ecd257036492539",
+        "at": "2026-12-01T18:46:37.898Z",
+        "break": "Uneven splits discard the remainder."
+      }
+    }
+  ]
+}

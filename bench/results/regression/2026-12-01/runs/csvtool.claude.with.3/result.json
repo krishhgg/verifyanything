@@ -1,0 +1,39 @@
+{
+  "id": "csvtool.claude.with.3",
+  "fixture": "csvtool",
+  "agent": "claude",
+  "arm": "with",
+  "n": 3,
+  "repo": "/tmp/w-zRtDHR/csvtool",
+  "base": "/tmp/w-zRtDHR",
+  "pathPrefix": "/tmp/w-zRtDHR/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 94237,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 21.1,
+    "freeMemMb": 8622,
+    "availableMemMb": 8622
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 20.9,
+    "freeMemMb": 8515,
+    "availableMemMb": 8515
+  },
+  "leftoverProcesses": 0,
+  "turns": 11,
+  "costUsd": 0.22829960000000002,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 2,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

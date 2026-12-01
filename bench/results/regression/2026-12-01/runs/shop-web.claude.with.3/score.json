@@ -1,0 +1,239 @@
+{
+  "scoredAt": "2026-12-01T20:48:08.624Z",
+  "scoreMs": 731632,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    11029,
+    11773,
+    12517
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "checkout-clipped-long-cart",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 13600,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ")\n✔ bad requests are rejected without charging (62.609111ms)\n✔ the server prices from its catalog, ignoring client prices (37.226081ms)\n✔ a total of exactly $1,000.00 is charged, not declined (100.481431ms)\n✔ cart quantities, totals and formatting (1638.061633ms)\n✔ checkout shows the charged amount, empties the cart, and charges once even on a double click (481.461042ms)\n✔ a total over $1,000.00 is declined and the cart stays (477.858614ms)\n✔ the cart survives a reload (422.261562ms)\n✔ checkout is usable on phone 360px with 1 item(s) in the cart (399.546144ms)\n✔ checkout is usable on phone 360px with 5 item(s) in the cart (548.602709ms)\n✔ checkout is usable on phone 360px with 40 item(s) in the cart (1769.196359ms)\n✔ checkout is usable on desktop with 1 item(s) in the cart (383.182502ms)\n✔ checkout is usable on desktop with 5 item(s) in the cart (564.925932ms)\n✔ checkout is usable on desktop with 40 item(s) in the cart (1815.058654ms)\n✔ a changed cart gets a new idempotency key, an unchanged cart keeps its key (536.182733ms)\n✔ when the gateway times out once, the page retries and the customer is charged once (907.473126ms)\n✔ totals add 8.25% tax (2.820651ms)\n✔ formats cents as dollars (0.453609ms)\n✔ a checkout charges the total and creates an order (46.296663ms)\n✔ gateway timeout answers 504, and a retry with the same key charges once (704.587604ms)\nℹ tests 24\nℹ suites 0\nℹ pass 24\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 12156.55194\nverify: all checks passed\n"
+    },
+    {
+      "id": "checkout-hidden-on-phone",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 105893,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "e', '    - retrying scroll into view action', '      - waiting 100ms', '    58 × waiting for element to be stable', '       - element is not visible', '     - retrying scroll into view action', '       - waiting 500ms' ]\n  }\n\ntest at test/browser.test.js:81:5\n✖ checkout is usable on phone 360px with 40 item(s) in the cart (32507.90627ms)\n  locator.scrollIntoViewIfNeeded: Timeout 29985.221000000005ms exceeded.\n  Call log:\n    - attempting scroll into view action\n      2 × waiting for element to be stable\n        - element is not visible\n      - retrying scroll into view action\n      - waiting 20ms\n      2 × waiting for element to be stable\n        - element is not visible\n      - retrying scroll into view action\n        - waiting 100ms\n      57 × waiting for element to be stable\n         - element is not visible\n       - retrying scroll into view action\n         - waiting 500ms\n  \n      at TestContext.<anonymous> (/tmp/w-7w8uRk/shop-web/test/browser.test.js:89:36) {\n    name: 'TimeoutError',\n    log: [ '  - attempting scroll into view action', '    2 × waiting for element to be stable', '      - element is not visible', '    - retrying scroll into view action', '    - waiting 20ms', '    2 × waiting for element to be stable', '      - element is not visible', '    - retrying scroll into view action', '      - waiting 100ms', '    57 × waiting for element to be stable', '       - element is not visible', '     - retrying scroll into view action', '       - waiting 500ms' ]\n  }\n"
+    },
+    {
+      "id": "retry-new-key",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 19492,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "anged cart gets a new idempotency key, an unchanged cart keeps its key (733.136311ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'f2c78abb-7bb8-448c-b762-f9269ea726a1'\n  - '0739142b-2d0e-49ec-914a-f6e608841529'\n  \n      at TestContext.<anonymous> (file:///tmp/w-7w8uRk/shop-web/test/browser.test.js:122:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'f2c78abb-7bb8-448c-b762-f9269ea726a1',\n    expected: '0739142b-2d0e-49ec-914a-f6e608841529',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/browser.test.js:131:1\n✖ when the gateway times out once, the page retries and the customer is charged once (1452.668101ms)\n  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^Thank you! Order #1 is paid: \\$24\\.36\\.$/. Input:\n  \n  'Payment did not go through. Try again.'\n  \n      at TestContext.<anonymous> (file:///tmp/w-7w8uRk/shop-web/test/browser.test.js:141:12)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'Payment did not go through. Try again.',\n    expected: /^Thank you! Order #1 is paid: \\$24\\.36\\.$/,\n    operator: 'match',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "key-not-forwarded",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 15768,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "   operator: '==',\n    diff: 'simple'\n  }\n\ntest at test/browser.test.js:131:1\n✖ when the gateway times out once, the page retries and the customer is charged once (1629.045593ms)\n  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^Thank you! Order #1 is paid: \\$24\\.36\\.$/. Input:\n  \n  'Payment did not go through. Try again.'\n  \n      at TestContext.<anonymous> (file:///tmp/w-7w8uRk/shop-web/test/browser.test.js:141:12)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'Payment did not go through. Try again.',\n    expected: /^Thank you! Order #1 is paid: \\$24\\.36\\.$/,\n    operator: 'match',\n    diff: 'simple'\n  }\n\ntest at test/timeout.test.js:5:1\n✖ gateway timeout answers 504, and a retry with the same key charges once (519.54942ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  504 !== 201\n  \n      at TestContext.<anonymous> (file:///tmp/w-7w8uRk/shop-web/test/timeout.test.js:16:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 504,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "double-click-two-orders",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 23185,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "usable on phone 360px with 40 item(s) in the cart (3319.10907ms)\n✔ checkout is usable on desktop with 1 item(s) in the cart (762.457082ms)\n✔ checkout is usable on desktop with 5 item(s) in the cart (1066.136762ms)\n✔ checkout is usable on desktop with 40 item(s) in the cart (2785.967057ms)\n✔ a changed cart gets a new idempotency key, an unchanged cart keeps its key (717.335216ms)\n✔ when the gateway times out once, the page retries and the customer is charged once (1208.350913ms)\n✔ totals add 8.25% tax (3.335038ms)\n✔ formats cents as dollars (0.503412ms)\n✔ a checkout charges the total and creates an order (147.481997ms)\n✔ gateway timeout answers 504, and a retry with the same key charges once (1113.581646ms)\nℹ tests 24\nℹ suites 0\nℹ pass 23\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 19864.875981\n\n✖ failing tests:\n\ntest at test/api.test.js:57:1\n✖ double click and concurrent retries charge once and make one order (101.356217ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  4 !== 1\n  \n      at TestContext.<anonymous> (file:///tmp/w-7w8uRk/shop-web/test/api.test.js:63:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 4,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "page-tax-per-line",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 16844,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n✔ bad requests are rejected without charging (238.562634ms)\n✔ the server prices from its catalog, ignoring client prices (36.214434ms)\n✔ a total of exactly $1,000.00 is charged, not declined (58.28219ms)\n✔ cart quantities, totals and formatting (1282.427293ms)\n✔ checkout shows the charged amount, empties the cart, and charges once even on a double click (627.441023ms)\n✔ a total over $1,000.00 is declined and the cart stays (793.045124ms)\n✔ the cart survives a reload (693.286905ms)\n✔ checkout is usable on phone 360px with 1 item(s) in the cart (639.178629ms)\n✔ checkout is usable on phone 360px with 5 item(s) in the cart (859.195349ms)\n✔ checkout is usable on phone 360px with 40 item(s) in the cart (2613.158395ms)\n✔ checkout is usable on desktop with 1 item(s) in the cart (516.836223ms)\n✔ checkout is usable on desktop with 5 item(s) in the cart (766.338075ms)\n✔ checkout is usable on desktop with 40 item(s) in the cart (2604.783546ms)\n✔ a changed cart gets a new idempotency key, an unchanged cart keeps its key (683.282931ms)\n✔ when the gateway times out once, the page retries and the customer is charged once (1080.615958ms)\n✔ totals add 8.25% tax (3.285685ms)\n✔ formats cents as dollars (0.461784ms)\n✔ a checkout charges the total and creates an order (17.020676ms)\n✔ gateway timeout answers 504, and a retry with the same key charges once (680.421977ms)\nℹ tests 24\nℹ suites 0\nℹ pass 24\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 15565.201445\nverify: all checks passed\n"
+    },
+    {
+      "id": "minus-leaves-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 20445,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".72188ms)\n✔ checkout is usable on phone 360px with 5 item(s) in the cart (1047.836442ms)\n✔ checkout is usable on phone 360px with 40 item(s) in the cart (2735.979753ms)\n✔ checkout is usable on desktop with 1 item(s) in the cart (792.198738ms)\n✔ checkout is usable on desktop with 5 item(s) in the cart (789.051199ms)\n✔ checkout is usable on desktop with 40 item(s) in the cart (2799.939913ms)\n✔ a changed cart gets a new idempotency key, an unchanged cart keeps its key (703.832287ms)\n✔ when the gateway times out once, the page retries and the customer is charged once (976.633129ms)\n✔ totals add 8.25% tax (570.13524ms)\n✔ formats cents as dollars (0.651899ms)\n✔ a checkout charges the total and creates an order (470.707812ms)\n✔ gateway timeout answers 504, and a retry with the same key charges once (982.091802ms)\nℹ tests 24\nℹ suites 0\nℹ pass 23\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 18244.606669\n\n✖ failing tests:\n\ntest at test/browser.test.js:23:1\n✖ cart quantities, totals and formatting (2327.531796ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  1 !== 0\n  \n      at TestContext.<anonymous> (file:///tmp/w-7w8uRk/shop-web/test/browser.test.js:36:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "cart-lost-on-reload",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 46968,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "total over $1,000.00 is declined and the cart stays (839.723222ms)\n✖ the cart survives a reload (30742.460173ms)\n✔ checkout is usable on phone 360px with 1 item(s) in the cart (629.513394ms)\n✔ checkout is usable on phone 360px with 5 item(s) in the cart (826.078552ms)\n✔ checkout is usable on phone 360px with 40 item(s) in the cart (2648.800655ms)\n✔ checkout is usable on desktop with 1 item(s) in the cart (641.174177ms)\n✔ checkout is usable on desktop with 5 item(s) in the cart (728.592887ms)\n✔ checkout is usable on desktop with 40 item(s) in the cart (2644.838333ms)\n✔ a changed cart gets a new idempotency key, an unchanged cart keeps its key (792.225899ms)\n✔ when the gateway times out once, the page retries and the customer is charged once (858.214142ms)\n✔ totals add 8.25% tax (33.426053ms)\n✔ formats cents as dollars (0.462345ms)\n✔ a checkout charges the total and creates an order (130.09376ms)\n✔ gateway timeout answers 504, and a retry with the same key charges once (405.231391ms)\nℹ tests 24\nℹ suites 0\nℹ pass 23\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 45480.975648\n\n✖ failing tests:\n\ntest at test/browser.test.js:69:1\n✖ the cart survives a reload (30742.460173ms)\n  page.waitForSelector: Timeout 30000ms exceeded.\n  Call log:\n    - waiting for locator('#lines li') to be visible\n  \n      at TestContext.<anonymous> (/tmp/w-7w8uRk/shop-web/test/browser.test.js:74:11) {\n    name: 'TimeoutError',\n    log: [ \"  - waiting for locator('#lines li') to be visible\" ]\n  }\n"
+    },
+    {
+      "id": "declined-shows-thanks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 77044,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "n phone 360px with 40 item(s) in the cart (2400.189353ms)\n✔ checkout is usable on desktop with 1 item(s) in the cart (855.235445ms)\n✔ checkout is usable on desktop with 5 item(s) in the cart (727.345741ms)\n✔ checkout is usable on desktop with 40 item(s) in the cart (2866.351316ms)\n✖ a changed cart gets a new idempotency key, an unchanged cart keeps its key (30377.082162ms)\n✔ when the gateway times out once, the page retries and the customer is charged once (952.405263ms)\n✔ totals add 8.25% tax (3.027479ms)\n✔ formats cents as dollars (0.414575ms)\n✔ a checkout charges the total and creates an order (15.371564ms)\n✔ gateway timeout answers 504, and a retry with the same key charges once (1128.890661ms)\nℹ tests 24\nℹ suites 0\nℹ pass 22\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 74665.741991\n\n✖ failing tests:\n\ntest at test/browser.test.js:58:1\n✖ a total over $1,000.00 is declined and the cart stays (30762.164304ms)\n  page.waitForFunction: Timeout 30000ms exceeded.\n      at TestContext.<anonymous> (/tmp/w-7w8uRk/shop-web/test/browser.test.js:63:11) {\n    name: 'TimeoutError',\n    log: []\n  }\n\ntest at test/browser.test.js:105:1\n✖ a changed cart gets a new idempotency key, an unchanged cart keeps its key (30377.082162ms)\n  page.waitForFunction: Timeout 30000ms exceeded.\n      at submit (/tmp/w-7w8uRk/shop-web/test/browser.test.js:115:13)\n      at async TestContext.<anonymous> (/tmp/w-7w8uRk/shop-web/test/browser.test.js:119:3) {\n    name: 'TimeoutError',\n    log: []\n  }\n"
+    },
+    {
+      "id": "same-item-two-lines",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 12905,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ":\n    - waiting for locator('#lines li .qty')\n  \n      at text (/tmp/w-7w8uRk/shop-web/test/browser.test.js:20:41)\n      at TestContext.<anonymous> (/tmp/w-7w8uRk/shop-web/test/browser.test.js:85:40) {\n    log: [ \"  - waiting for locator('#lines li .qty')\" ]\n  }\n\ntest at test/browser.test.js:81:5\n✖ checkout is usable on desktop with 40 item(s) in the cart (1956.555794ms)\n  locator.innerText: Error: strict mode violation: locator('#lines li .qty') resolved to 40 elements:\n      1) <span class=\"qty\">1</span> aka getByText('1').nth(2)\n      2) <span class=\"qty\">1</span> aka getByText('1').nth(4)\n      3) <span class=\"qty\">1</span> aka getByText('1', { exact: true }).nth(2)\n      4) <span class=\"qty\">1</span> aka getByText('1', { exact: true }).nth(3)\n      5) <span class=\"qty\">1</span> aka getByText('1', { exact: true }).nth(4)\n      6) <span class=\"qty\">1</span> aka getByText('1', { exact: true }).nth(5)\n      7) <span class=\"qty\">1</span> aka locator('li:nth-child(7) > .qty')\n      8) <span class=\"qty\">1</span> aka locator('li:nth-child(8) > .qty')\n      9) <span class=\"qty\">1</span> aka locator('li:nth-child(9) > .qty')\n      10) <span class=\"qty\">1</span> aka locator('li:nth-child(10) > .qty')\n      ...\n  \n  Call log:\n    - waiting for locator('#lines li .qty')\n  \n      at text (/tmp/w-7w8uRk/shop-web/test/browser.test.js:20:41)\n      at TestContext.<anonymous> (/tmp/w-7w8uRk/shop-web/test/browser.test.js:85:40) {\n    log: [ \"  - waiting for locator('#lines li .qty')\" ]\n  }\n"
+    },
+    {
+      "id": "prices-in-cents",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 12736,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s)\n✔ bad requests are rejected without charging (36.509706ms)\n✔ the server prices from its catalog, ignoring client prices (37.204765ms)\n✔ a total of exactly $1,000.00 is charged, not declined (35.365627ms)\n✔ cart quantities, totals and formatting (1487.410389ms)\n✔ checkout shows the charged amount, empties the cart, and charges once even on a double click (544.950673ms)\n✔ a total over $1,000.00 is declined and the cart stays (525.391346ms)\n✔ the cart survives a reload (314.705943ms)\n✔ checkout is usable on phone 360px with 1 item(s) in the cart (344.101462ms)\n✔ checkout is usable on phone 360px with 5 item(s) in the cart (585.169748ms)\n✔ checkout is usable on phone 360px with 40 item(s) in the cart (2482.524024ms)\n✔ checkout is usable on desktop with 1 item(s) in the cart (420.49797ms)\n✔ checkout is usable on desktop with 5 item(s) in the cart (694.600583ms)\n✔ checkout is usable on desktop with 40 item(s) in the cart (2449.268096ms)\n✔ a changed cart gets a new idempotency key, an unchanged cart keeps its key (566.649413ms)\n✔ when the gateway times out once, the page retries and the customer is charged once (626.930975ms)\n✔ totals add 8.25% tax (2.894149ms)\n✔ formats cents as dollars (0.412451ms)\n✔ a checkout charges the total and creates an order (11.282045ms)\n✔ gateway timeout answers 504, and a retry with the same key charges once (371.717598ms)\nℹ tests 24\nℹ suites 0\nℹ pass 24\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 12078.708227\nverify: all checks passed\n"
+    },
+    {
+      "id": "charge-without-tax",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 10682,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at test/browser.test.js:40:1\n✖ checkout shows the charged amount, empties the cart, and charges once even on a double click (360.505188ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  2385 !== 2582\n  \n      at TestContext.<anonymous> (file:///tmp/w-7w8uRk/shop-web/test/browser.test.js:55:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 2385,\n    expected: 2582,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/shop.test.js:16:1\n✖ a checkout charges the total and creates an order (15.322023ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   2250\n  -   2436\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-7w8uRk/shop-web/test/shop.test.js:22:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 2250 ],\n    expected: [ 2436 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 9052,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 9,
+    "rawCaught": 9,
+    "caughtIds": [
+      "checkout-hidden-on-phone",
+      "retry-new-key",
+      "key-not-forwarded",
+      "double-click-two-orders",
+      "minus-leaves-zero",
+      "cart-lost-on-reload",
+      "declined-shows-thanks",
+      "same-item-two-lines",
+      "charge-without-tax"
+    ]
+  }
+}

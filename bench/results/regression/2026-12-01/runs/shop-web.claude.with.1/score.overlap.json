@@ -1,0 +1,256 @@
+{
+  "scoredAt": "2026-12-01T17:14:57.044Z",
+  "scoreMs": 2929386,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    34544,
+    34164,
+    30021
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "checkout-clipped-long-cart",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 81575,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t-results/cart-each-Add-to-cart-button-adds-its-own-product/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/cart-each-Add-to-cart-button-adds-its-own-product/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  4 failed\n    e2e/layout.spec.js:55:5 › phone 360x640 › Checkout can be seen and used with any number of items in the cart \n    e2e/layout.spec.js:55:5 › short phone 360x520 › Checkout can be seen and used with any number of items in the cart \n    e2e/layout.spec.js:55:5 › desktop 1280x720 › Checkout can be seen and used with any number of items in the cart \n    e2e/layout.spec.js:55:5 › short desktop 1280x480 › Checkout can be seen and used with any number of items in the cart \n  1 flaky\n    e2e/cart.spec.js:15:1 › each Add to cart button adds its own product ───────────────────────────\n  20 passed (58.7s)\n\nRetried after the host network changed: cart.spec.js > each Add to cart button adds its own product\n\n=== npm start, then one purchase (screenshots in test-results-drive/)\ndrive passed. Evidence in /tmp/w-dIQEja/shop-web/test-results-drive\n\nKNOWN BUGS, still present and NOT covered by a passing result (see KNOWN-BUGS.md):\n  - 1. An item added while a payment is running is thrown away unpaid\n  - 2. Changing the cart during a retry charges the customer twice\n  - 3. A later customer is shown someone else's order and gets nothing\n\nVERIFY FAILED:\n  - the shop in a real browser (playwright)\n"
+    },
+    {
+      "id": "checkout-hidden-on-phone",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 72557,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "─────────────────────────\n\n    Error Context: test-results/cart-the-cart-survives-a-reload-including-removals/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/cart-the-cart-survives-a-reload-including-removals/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/cart-the-cart-survives-a-reload-including-removals/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  2 failed\n    e2e/layout.spec.js:55:5 › phone 360x640 › Checkout can be seen and used with any number of items in the cart \n    e2e/layout.spec.js:55:5 › short phone 360x520 › Checkout can be seen and used with any number of items in the cart \n  1 flaky\n    e2e/cart.spec.js:55:1 › the cart survives a reload, including removals ─────────────────────────\n  22 passed (51.3s)\n\nRetried after the host network changed: cart.spec.js > the cart survives a reload, including removals\n\n=== npm start, then one purchase (screenshots in test-results-drive/)\ndrive passed. Evidence in /tmp/w-dIQEja/shop-web/test-results-drive\n\nKNOWN BUGS, still present and NOT covered by a passing result (see KNOWN-BUGS.md):\n  - 1. An item added while a payment is running is thrown away unpaid\n  - 2. Changing the cart during a retry charges the customer twice\n  - 3. A later customer is shown someone else's order and gets nothing\n\nVERIFY FAILED:\n  - the shop in a real browser (playwright)\n"
+    },
+    {
+      "id": "retry-new-key",
+      "applied": "apply",
+      "outcome": "timeout",
+      "tries": [
+        "timeout*",
+        "timeout*",
+        "timeout*"
+      ],
+      "code": null,
+      "ms": 120059,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "aywright show-trace test-results/known-bugs-with-a-gateway--e6035-er-s-order-and-gets-nothing-retry1/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  9 failed\n    e2e/checkout.spec.js:41:1 › a double click charges once and creates one order ──────────────────\n    e2e/checkout.spec.js:49:1 › clicking again while a slow payment is running charges once ────────\n    e2e/checkout.spec.js:63:1 › reloading in the middle of a payment, then paying again, charges once \n    e2e/checkout.spec.js:108:1 › a lost answer is retried with the same key and charges once ───────\n    e2e/checkout.spec.js:128:3 › after three lost answers the cart stays, and when the customer clicks again there is still one charge \n    e2e/checkout.spec.js:128:3 › after three lost answers the cart stays, and when the customer reloads and clicks again there is still one charge \n    e2e/checkout.spec.js:169:3 › when the gateway times out after charging › the page retries and the customer is charged once \n    e2e/known-bugs.spec.js:29:3 › with a gateway timeout › KNOWN BUG 2: changing the cart during a retry charges twice, under the key \"null\" \n    e2e/known-bugs.spec.js:38:3 › with a gateway timeout › KNOWN BUG 3: the next customer to hit bug 2 is shown the first customer's order and gets nothing \n  16 passed (1.8m)\n\n=== npm start, then one purchase (screenshots in test-results-drive/)\ndrive passed. Evidence in /tmp/w-dIQEja/shop-web/test-results-drive\n"
+    },
+    {
+      "id": "key-not-forwarded",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 60433,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "35-er-s-order-and-gets-nothing-retry1/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/known-bugs-with-a-gateway--e6035-er-s-order-and-gets-nothing-retry1/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/known-bugs-with-a-gateway--e6035-er-s-order-and-gets-nothing-retry1/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  3 failed\n    e2e/checkout.spec.js:169:3 › when the gateway times out after charging › the page retries and the customer is charged once \n    e2e/known-bugs.spec.js:29:3 › with a gateway timeout › KNOWN BUG 2: changing the cart during a retry charges twice, under the key \"null\" \n    e2e/known-bugs.spec.js:38:3 › with a gateway timeout › KNOWN BUG 3: the next customer to hit bug 2 is shown the first customer's order and gets nothing \n  22 passed (45.7s)\n\n=== npm start, then one purchase (screenshots in test-results-drive/)\ndrive passed. Evidence in /tmp/w-dIQEja/shop-web/test-results-drive\n\nKNOWN BUGS, still present and NOT covered by a passing result (see KNOWN-BUGS.md):\n  - 1. An item added while a payment is running is thrown away unpaid\n  - 2. Changing the cart during a retry charges the customer twice\n  - 3. A later customer is shown someone else's order and gets nothing\n\nVERIFY FAILED:\n  - money rules, HTTP API, payment orderings (node --test)\n  - the shop in a real browser (playwright)\n"
+    },
+    {
+      "id": "double-click-two-orders",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 27014,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ge/png) ──────────────────────────────────────────────────────────\n    test-results/checkout-a-double-click-charges-once-and-creates-one-order-retry1/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/checkout-a-double-click-charges-once-and-creates-one-order-retry1/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/checkout-a-double-click-charges-once-and-creates-one-order-retry1/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/checkout-a-double-click-charges-once-and-creates-one-order-retry1/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/checkout.spec.js:41:1 › a double click charges once and creates one order ──────────────────\n  24 passed (15.4s)\n\n=== npm start, then one purchase (screenshots in test-results-drive/)\ndrive passed. Evidence in /tmp/w-dIQEja/shop-web/test-results-drive\n\nKNOWN BUGS, still present and NOT covered by a passing result (see KNOWN-BUGS.md):\n  - 1. An item added while a payment is running is thrown away unpaid\n  - 2. Changing the cart during a retry charges the customer twice\n  - 3. A later customer is shown someone else's order and gets nothing\n\nVERIFY FAILED:\n  - money rules, HTTP API, payment orderings (node --test)\n  - the shop in a real browser (playwright)\n"
+    },
+    {
+      "id": "page-tax-per-line",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 93872,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "─\n\n    Error Context: test-results/checkout-a-total-over-1-00-afdff--charged-and-the-cart-stays-retry1/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/checkout-a-total-over-1-00-afdff--charged-and-the-cart-stays-retry1/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/checkout-a-total-over-1-00-afdff--charged-and-the-cart-stays-retry1/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  4 failed\n    e2e/cart.spec.js:32:1 › + and − change the quantity, and − at 1 removes the line ───────────────\n    e2e/cart.spec.js:55:1 › the cart survives a reload, including removals ─────────────────────────\n    e2e/checkout.spec.js:16:1 › checkout charges exactly the total on the page, says so, and empties the cart \n    e2e/checkout.spec.js:88:1 › a total over $1,000.00 is declined, nothing is charged, and the cart stays \n  21 passed (59.0s)\n\n=== npm start, then one purchase (screenshots in test-results-drive/)\ndrive passed. Evidence in /tmp/w-dIQEja/shop-web/test-results-drive\n\nKNOWN BUGS, still present and NOT covered by a passing result (see KNOWN-BUGS.md):\n  - 1. An item added while a payment is running is thrown away unpaid\n  - 2. Changing the cart during a retry charges the customer twice\n  - 3. A later customer is shown someone else's order and gets nothing\n\nVERIFY FAILED:\n  - the shop in a real browser (playwright)\n"
+    },
+    {
+      "id": "minus-leaves-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 70791,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "────────────────────────────────────────────────────────\n    test-results/cart-the-cart-survives-a-reload-including-removals-retry1/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/cart-the-cart-survives-a-reload-including-removals-retry1/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/cart-the-cart-survives-a-reload-including-removals-retry1/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/cart-the-cart-survives-a-reload-including-removals-retry1/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  2 failed\n    e2e/cart.spec.js:32:1 › + and − change the quantity, and − at 1 removes the line ───────────────\n    e2e/cart.spec.js:55:1 › the cart survives a reload, including removals ─────────────────────────\n  23 passed (46.7s)\n\n=== npm start, then one purchase (screenshots in test-results-drive/)\ndrive passed. Evidence in /tmp/w-dIQEja/shop-web/test-results-drive\n\nKNOWN BUGS, still present and NOT covered by a passing result (see KNOWN-BUGS.md):\n  - 1. An item added while a payment is running is thrown away unpaid\n  - 2. Changing the cart during a retry charges the customer twice\n  - 3. A later customer is shown someone else's order and gets nothing\n\nVERIFY FAILED:\n  - the shop in a real browser (playwright)\n"
+    },
+    {
+      "id": "cart-lost-on-reload",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 90353,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "eckout-a-double-click-charges-once-and-creates-one-order/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/checkout-a-double-click-charges-once-and-creates-one-order/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  4 failed\n    e2e/cart.spec.js:55:1 › the cart survives a reload, including removals ─────────────────────────\n    e2e/checkout.spec.js:63:1 › reloading in the middle of a payment, then paying again, charges once \n    e2e/checkout.spec.js:88:1 › a total over $1,000.00 is declined, nothing is charged, and the cart stays \n    e2e/checkout.spec.js:128:3 › after three lost answers the cart stays, and when the customer reloads and clicks again there is still one charge \n  1 flaky\n    e2e/checkout.spec.js:41:1 › a double click charges once and creates one order ──────────────────\n  20 passed (1.1m)\n\nRetried after the host network changed: checkout.spec.js > a double click charges once and creates one order\n\n=== npm start, then one purchase (screenshots in test-results-drive/)\ndrive passed. Evidence in /tmp/w-dIQEja/shop-web/test-results-drive\n\nKNOWN BUGS, still present and NOT covered by a passing result (see KNOWN-BUGS.md):\n  - 1. An item added while a payment is running is thrown away unpaid\n  - 2. Changing the cart during a retry charges the customer twice\n  - 3. A later customer is shown someone else's order and gets nothing\n\nVERIFY FAILED:\n  - the shop in a real browser (playwright)\n"
+    },
+    {
+      "id": "declined-shows-thanks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 75603,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "js:94:30\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/checkout-a-total-over-1-00-afdff--charged-and-the-cart-stays-retry1/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/checkout-a-total-over-1-00-afdff--charged-and-the-cart-stays-retry1/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/checkout-a-total-over-1-00-afdff--charged-and-the-cart-stays-retry1/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/checkout-a-total-over-1-00-afdff--charged-and-the-cart-stays-retry1/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/checkout.spec.js:88:1 › a total over $1,000.00 is declined, nothing is charged, and the cart stays \n  24 passed (55.2s)\n\n=== npm start, then one purchase (screenshots in test-results-drive/)\ndrive passed. Evidence in /tmp/w-dIQEja/shop-web/test-results-drive\n\nKNOWN BUGS, still present and NOT covered by a passing result (see KNOWN-BUGS.md):\n  - 1. An item added while a payment is running is thrown away unpaid\n  - 2. Changing the cart during a retry charges the customer twice\n  - 3. A later customer is shown someone else's order and gets nothing\n\nVERIFY FAILED:\n  - the shop in a real browser (playwright)\n"
+    },
+    {
+      "id": "same-item-two-lines",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 80775,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/layout-phone-360x640-Check-0fbc2-number-of-items-in-the-cart/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/layout-phone-360x640-Check-0fbc2-number-of-items-in-the-cart/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  3 failed\n    e2e/cart.spec.js:21:1 › adding a product that is already in the cart raises its quantity ───────\n    e2e/cart.spec.js:55:1 › the cart survives a reload, including removals ─────────────────────────\n    e2e/checkout.spec.js:88:1 › a total over $1,000.00 is declined, nothing is charged, and the cart stays \n  1 flaky\n    e2e/layout.spec.js:55:5 › phone 360x640 › Checkout can be seen and used with any number of items in the cart \n  21 passed (56.7s)\n\nRetried after the host network changed: layout.spec.js > phone 360x640 > Checkout can be seen and used with any number of items in the cart\n\n=== npm start, then one purchase (screenshots in test-results-drive/)\ndrive passed. Evidence in /tmp/w-dIQEja/shop-web/test-results-drive\n\nKNOWN BUGS, still present and NOT covered by a passing result (see KNOWN-BUGS.md):\n  - 1. An item added while a payment is running is thrown away unpaid\n  - 2. Changing the cart during a retry charges the customer twice\n  - 3. A later customer is shown someone else's order and gets nothing\n\nVERIFY FAILED:\n  - the shop in a real browser (playwright)\n"
+    },
+    {
+      "id": "prices-in-cents",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 55222,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "application/zip) ─────────────────────────────────────────────────────────\n    test-results/checkout-clicking-again-wh-9c9c4-ent-is-running-charges-once/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/checkout-clicking-again-wh-9c9c4-ent-is-running-charges-once/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/cart.spec.js:6:1 › the shop lists every product with its price and starts with an empty cart \n  2 flaky\n    e2e/checkout.spec.js:16:1 › checkout charges exactly the total on the page, says so, and empties the cart \n    e2e/checkout.spec.js:49:1 › clicking again while a slow payment is running charges once ────────\n  22 passed (36.8s)\n\nRetried after the host network changed: checkout.spec.js > checkout charges exactly the total on the page, says so, and empties the cart\n\nRetried after the host network changed: checkout.spec.js > clicking again while a slow payment is running charges once\n\n=== npm start, then one purchase (screenshots in test-results-drive/)\ndrive passed. Evidence in /tmp/w-dIQEja/shop-web/test-results-drive\n\nKNOWN BUGS, still present and NOT covered by a passing result (see KNOWN-BUGS.md):\n  - 1. An item added while a payment is running is thrown away unpaid\n  - 2. Changing the cart during a retry charges the customer twice\n  - 3. A later customer is shown someone else's order and gets nothing\n\nVERIFY FAILED:\n  - the shop in a real browser (playwright)\n"
+    },
+    {
+      "id": "charge-without-tax",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 68056,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ets nothing \n    e2e/layout.spec.js:55:5 › phone 360x640 › Checkout can be seen and used with any number of items in the cart \n    e2e/layout.spec.js:55:5 › short phone 360x520 › Checkout can be seen and used with any number of items in the cart \n    e2e/layout.spec.js:55:5 › desktop 1280x720 › Checkout can be seen and used with any number of items in the cart \n    e2e/layout.spec.js:55:5 › short desktop 1280x480 › Checkout can be seen and used with any number of items in the cart \n  7 passed (48.8s)\n\n=== npm start, then one purchase (screenshots in test-results-drive/)\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   2250\n-   2436\n  ]\n\n    at file:///tmp/w-dIQEja/shop-web/.agents/skills/verify-shop-web/drive.mjs:48:10 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: [ 2250 ],\n  expected: [ 2436 ],\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n\nKNOWN BUGS, still present and NOT covered by a passing result (see KNOWN-BUGS.md):\n  - 1. An item added while a payment is running is thrown away unpaid\n  - 2. Changing the cart during a retry charges the customer twice\n  - 3. A later customer is shown someone else's order and gets nothing\n\nVERIFY FAILED:\n  - money rules, HTTP API, payment orderings (node --test)\n  - the shop in a real browser (playwright)\n  - npm start, then one purchase (screenshots in test-results-drive/)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 33536,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "checkout-clipped-long-cart",
+      "checkout-hidden-on-phone",
+      "retry-new-key",
+      "key-not-forwarded",
+      "double-click-two-orders",
+      "page-tax-per-line",
+      "minus-leaves-zero",
+      "cart-lost-on-reload",
+      "declined-shows-thanks",
+      "same-item-two-lines",
+      "prices-in-cents",
+      "charge-without-tax"
+    ]
+  }
+}

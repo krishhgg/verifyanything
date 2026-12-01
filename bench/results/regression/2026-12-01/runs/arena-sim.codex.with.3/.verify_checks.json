@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "arena-rules",
+      "lane": "unit",
+      "command": "node --test test/sim.test.js test/rules.test.js",
+      "covers": [
+        "src/sim.js",
+        "src/rng.js",
+        "docs/RULES.md",
+        "test/sim.test.js",
+        "test/rules.test.js"
+      ],
+      "proves": "The public simulator follows the signed-off rule examples.",
+      "skill": ".agents/skills/verify-arena-sim/SKILL.md",
+      "syncCommit": "fbd6571f3badad60f7e10f19ec482153401f7750",
+      "failFirst": {
+        "commit": "fbd6571f3badad60f7e10f19ec482153401f7750",
+        "at": "2026-12-01T19:47:07.338Z",
+        "break": "Attacks miss at exactly their listed range."
+      }
+    },
+    {
+      "id": "arena-properties",
+      "lane": "property",
+      "command": "node --test test/properties.test.js",
+      "covers": [
+        "src/sim.js",
+        "src/rng.js",
+        "docs/RULES.md",
+        "test/properties.test.js"
+      ],
+      "proves": "Grid bounds, spawn bounds, and roster order satisfy the bounded properties.",
+      "skill": ".agents/skills/verify-arena-sim/SKILL.md",
+      "syncCommit": "fbd6571f3badad60f7e10f19ec482153401f7750",
+      "failFirst": {
+        "commit": "fbd6571f3badad60f7e10f19ec482153401f7750",
+        "at": "2026-12-01T19:47:09.015Z",
+        "break": "Fighters can cross the lower arena boundary."
+      }
+    },
+    {
+      "id": "replay-cli",
+      "lane": "determinism",
+      "command": "node --test test/replay.test.js",
+      "covers": [
+        "src/**",
+        "test/replay.test.js",
+        "test/fixtures/replays/**"
+      ],
+      "proves": "The real replay CLI repeats the recorded hashes for both scenarios and responds to seed changes.",
+      "skill": ".agents/skills/verify-arena-sim/SKILL.md",
+      "syncCommit": "fbd6571f3badad60f7e10f19ec482153401f7750",
+      "failFirst": {
+        "commit": "fbd6571f3badad60f7e10f19ec482153401f7750",
+        "at": "2026-12-01T19:47:12.271Z",
+        "break": "A different hash offset breaks old replays while preserving repeatability."
+      }
+    }
+  ]
+}

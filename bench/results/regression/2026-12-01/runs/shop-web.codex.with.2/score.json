@@ -1,0 +1,246 @@
+{
+  "scoredAt": "2026-12-01T21:18:09.668Z",
+  "scoreMs": 686987,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    6353,
+    7083,
+    6952
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "checkout-clipped-long-cart",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 6413,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "3000 generated carts (36.609626ms)\n✔ README rounding rule for [] cents (2.84259ms)\n✔ README rounding rule for [199] cents (0.386381ms)\n✔ README rounding rule for [200] cents (0.248674ms)\n✔ README rounding rule for [201] cents (0.266999ms)\n✔ README rounding rule for [100, 100] cents (0.210574ms)\n✔ totals add 8.25% tax (2.219165ms)\n✔ formats cents as dollars (0.319798ms)\n✔ a checkout charges the total and creates an order (5.613825ms)\nℹ tests 9\nℹ suites 0\nℹ pass 9\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 176.91243\n\n> shop-web@1.0.0 test:browser\n> playwright test\n\n\nRunning 7 tests using 1 worker\n\n  ✓  1 verification/shop.spec.js:21:1 › edit and reload the cart, then pay the displayed total (988ms)\n  ✓  2 verification/shop.spec.js:55:3 › phone checkout › checkout stays reachable with every product in the cart (649ms)\n  ✓  3 verification/shop.spec.js:70:3 › phone checkout › a declined payment preserves the cart and creates no order or charge (706ms)\n  ✓  4 verification/shop.spec.js:90:3 › gateway response lost after charging › the browser retries with the same key and the card is charged once (640ms)\n  ✓  5 verification/shop.spec.js:108:1 › concurrent and later HTTP retries return one order and one charge (184ms)\n  ✓  6 verification/shop.spec.js:125:1 › the server accepts exactly $1000 and declines a cart over the limit (181ms)\n  ✓  7 verification/shop.spec.js:141:1 › missing keys and invalid cart lines are rejected without side effects (127ms)\n\n  7 passed (4.9s)\n"
+    },
+    {
+      "id": "checkout-hidden-on-phone",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 49931,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "}).tap();\n         |                                                          ^\n      78 |     await expect(page.getByRole(\"status\")).toContainText(\"Payment declined.\");\n      79 |     await expect(page.locator(\"#lines .qty\")).toHaveText(\"5\");\n      80 |     await expect(read(request, \"/api/orders\")).resolves.toEqual([]);\n        at /tmp/w-SLpyJH/shop-web/verification/shop.spec.js:77:58\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/browser/shop-phone-checkout-a-decl-53e63--creates-no-order-or-charge/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/browser/shop-phone-checkout-a-decl-53e63--creates-no-order-or-charge/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/shop-phone-checkout-a-decl-53e63--creates-no-order-or-charge/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/shop-phone-checkout-a-decl-53e63--creates-no-order-or-charge/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  2 failed\n    verification/shop.spec.js:55:3 › phone checkout › checkout stays reachable with every product in the cart \n    verification/shop.spec.js:70:3 › phone checkout › a declined payment preserves the cart and creates no order or charge \n  5 passed (48.4s)\n"
+    },
+    {
+      "id": "retry-new-key",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 26110,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "d: $24.36.\");\n          |                                            ^\n       99 |     expect(attempts.map((response) => response.status())).toEqual([504, 201]);\n      100 |     const keys = attempts.map((response) => response.request().headers()[\"idempotency-key\"]);\n      101 |     expect(keys[0]).toBeTruthy();\n        at /tmp/w-SLpyJH/shop-web/verification/shop.spec.js:98:44\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/browser/shop-gateway-response-lost-cd776-nd-the-card-is-charged-once/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/browser/shop-gateway-response-lost-cd776-nd-the-card-is-charged-once/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/shop-gateway-response-lost-cd776-nd-the-card-is-charged-once/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/shop-gateway-response-lost-cd776-nd-the-card-is-charged-once/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  2 failed\n    verification/shop.spec.js:21:1 › edit and reload the cart, then pay the displayed total ────────\n    verification/shop.spec.js:90:3 › gateway response lost after charging › the browser retries with the same key and the card is charged once \n  5 passed (22.6s)\n"
+    },
+    {
+      "id": "key-not-forwarded",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 19975,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "lick();\n    >  98 |     await expect(page.getByRole(\"status\")).toHaveText(\"Thank you! Order #1 is paid: $24.36.\");\n          |                                            ^\n       99 |     expect(attempts.map((response) => response.status())).toEqual([504, 201]);\n      100 |     const keys = attempts.map((response) => response.request().headers()[\"idempotency-key\"]);\n      101 |     expect(keys[0]).toBeTruthy();\n        at /tmp/w-SLpyJH/shop-web/verification/shop.spec.js:98:44\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/browser/shop-gateway-response-lost-cd776-nd-the-card-is-charged-once/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/browser/shop-gateway-response-lost-cd776-nd-the-card-is-charged-once/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/shop-gateway-response-lost-cd776-nd-the-card-is-charged-once/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/shop-gateway-response-lost-cd776-nd-the-card-is-charged-once/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    verification/shop.spec.js:90:3 › gateway response lost after charging › the browser retries with the same key and the card is charged once \n  6 passed (16.5s)\n"
+    },
+    {
+      "id": "double-click-two-orders",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 40635,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "          Object {\n            \"id\": \"lamp\",\n            \"name\": \"Desk lamp\",\n            \"priceCents\": 2250,\n\n      116 |   for (const response of responses) await expect(response).toBeOK();\n      117 |   const order = await responses[0].json();\n    > 118 |   expect(await responses[1].json()).toEqual(order);\n          |                                     ^\n      119 |   const retry = await submit();\n      120 |   expect(retry.status()).toBe(200);\n      121 |   expect(await retry.json()).toEqual(order);\n        at /tmp/w-SLpyJH/shop-web/verification/shop.spec.js:118:37\n\n    Error Context: .verify/browser/shop-concurrent-and-later--4c8a3-rn-one-order-and-one-charge/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/shop-concurrent-and-later--4c8a3-rn-one-order-and-one-charge/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/shop-concurrent-and-later--4c8a3-rn-one-order-and-one-charge/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  3 failed\n    verification/shop.spec.js:21:1 › edit and reload the cart, then pay the displayed total ────────\n    verification/shop.spec.js:90:3 › gateway response lost after charging › the browser retries with the same key and the card is charged once \n    verification/shop.spec.js:108:1 › concurrent and later HTTP retries return one order and one charge \n  4 passed (38.1s)\n"
+    },
+    {
+      "id": "page-tax-per-line",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 15108,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "000 generated carts (148.849588ms)\n✔ README rounding rule for [] cents (3.427311ms)\n✔ README rounding rule for [199] cents (0.559646ms)\n✔ README rounding rule for [200] cents (0.291274ms)\n✔ README rounding rule for [201] cents (0.325738ms)\n✔ README rounding rule for [100, 100] cents (0.588329ms)\n✔ totals add 8.25% tax (3.450444ms)\n✔ formats cents as dollars (0.496087ms)\n✔ a checkout charges the total and creates an order (30.920759ms)\nℹ tests 9\nℹ suites 0\nℹ pass 9\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 484.814521\n\n> shop-web@1.0.0 test:browser\n> playwright test\n\n\nRunning 7 tests using 1 worker\n\n  ✓  1 verification/shop.spec.js:21:1 › edit and reload the cart, then pay the displayed total (2.8s)\n  ✓  2 verification/shop.spec.js:55:3 › phone checkout › checkout stays reachable with every product in the cart (1.5s)\n  ✓  3 verification/shop.spec.js:70:3 › phone checkout › a declined payment preserves the cart and creates no order or charge (2.0s)\n  ✓  4 verification/shop.spec.js:90:3 › gateway response lost after charging › the browser retries with the same key and the card is charged once (2.0s)\n  ✓  5 verification/shop.spec.js:108:1 › concurrent and later HTTP retries return one order and one charge (393ms)\n  ✓  6 verification/shop.spec.js:125:1 › the server accepts exactly $1000 and declines a cart over the limit (358ms)\n  ✓  7 verification/shop.spec.js:141:1 › missing keys and invalid cart lines are rejected without side effects (444ms)\n\n  7 passed (12.1s)\n"
+    },
+    {
+      "id": "minus-leaves-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 18130,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n\n\n      32 |   await add(page, \"Gel pen\");\n      33 |   await page.getByRole(\"button\", { name: \"One fewer Gel pen\" }).click();\n    > 34 |   await expect(page.locator(\"#lines li\")).toHaveCount(1);\n         |                                           ^\n      35 |   await expect(page.locator(\"#subtotal\")).toHaveText(\"$9.00\");\n      36 |   await expect(page.locator(\"#tax\")).toHaveText(\"$0.74\");\n      37 |   await expect(page.locator(\"#total\")).toHaveText(\"$9.74\");\n        at /tmp/w-SLpyJH/shop-web/verification/shop.spec.js:34:43\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/browser/shop-edit-and-reload-the-cart-then-pay-the-displayed-total/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/browser/shop-edit-and-reload-the-cart-then-pay-the-displayed-total/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/shop-edit-and-reload-the-cart-then-pay-the-displayed-total/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/shop-edit-and-reload-the-cart-then-pay-the-displayed-total/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    verification/shop.spec.js:21:1 › edit and reload the cart, then pay the displayed total ────────\n  6 passed (15.5s)\n"
+    },
+    {
+      "id": "cart-lost-on-reload",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 26271,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "  - waiting for locator('#lines .qty')\n\n\n      81 |     await expect(read(request, \"/api/charges\")).resolves.toEqual([]);\n      82 |     await page.reload();\n    > 83 |     await expect(page.locator(\"#lines .qty\")).toHaveText(\"5\");\n         |                                               ^\n      84 |   });\n      85 | });\n      86 |\n        at /tmp/w-SLpyJH/shop-web/verification/shop.spec.js:83:47\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/browser/shop-phone-checkout-a-decl-53e63--creates-no-order-or-charge/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/browser/shop-phone-checkout-a-decl-53e63--creates-no-order-or-charge/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/shop-phone-checkout-a-decl-53e63--creates-no-order-or-charge/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/shop-phone-checkout-a-decl-53e63--creates-no-order-or-charge/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  2 failed\n    verification/shop.spec.js:21:1 › edit and reload the cart, then pay the displayed total ────────\n    verification/shop.spec.js:70:3 › phone checkout › a declined payment preserves the cart and creates no order or charge \n  5 passed (23.0s)\n"
+    },
+    {
+      "id": "declined-shows-thanks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 16941,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "page.getByRole(\"button\", { name: \"Checkout\" }).tap();\n    > 78 |     await expect(page.getByRole(\"status\")).toContainText(\"Payment declined.\");\n         |                                            ^\n      79 |     await expect(page.locator(\"#lines .qty\")).toHaveText(\"5\");\n      80 |     await expect(read(request, \"/api/orders\")).resolves.toEqual([]);\n      81 |     await expect(read(request, \"/api/charges\")).resolves.toEqual([]);\n        at /tmp/w-SLpyJH/shop-web/verification/shop.spec.js:78:44\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/browser/shop-phone-checkout-a-decl-53e63--creates-no-order-or-charge/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/browser/shop-phone-checkout-a-decl-53e63--creates-no-order-or-charge/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/shop-phone-checkout-a-decl-53e63--creates-no-order-or-charge/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/shop-phone-checkout-a-decl-53e63--creates-no-order-or-charge/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    verification/shop.spec.js:70:3 › phone checkout › a declined payment preserves the cart and creates no order or charge \n  6 passed (14.2s)\n"
+    },
+    {
+      "id": "same-item-two-lines",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 12304,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "e, \"Notebook\");\n      27 |   const notebook = page.locator(\"#lines li\").filter({ hasText: \"Notebook\" });\n    > 28 |   await expect(notebook.locator(\".qty\")).toHaveText(\"2\");\n         |                                          ^\n      29 |   await page.getByRole(\"button\", { name: \"One more Notebook\" }).click();\n      30 |   await expect(notebook.locator(\".qty\")).toHaveText(\"3\");\n      31 |   await page.getByRole(\"button\", { name: \"One fewer Notebook\" }).click();\n        at /tmp/w-SLpyJH/shop-web/verification/shop.spec.js:28:42\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/browser/shop-edit-and-reload-the-cart-then-pay-the-displayed-total/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/browser/shop-edit-and-reload-the-cart-then-pay-the-displayed-total/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/shop-edit-and-reload-the-cart-then-pay-the-displayed-total/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/shop-edit-and-reload-the-cart-then-pay-the-displayed-total/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    verification/shop.spec.js:21:1 › edit and reload the cart, then pay the displayed total ────────\n  6 passed (10.0s)\n"
+    },
+    {
+      "id": "prices-in-cents",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 8796,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "0 generated carts (129.928406ms)\n✔ README rounding rule for [] cents (3.759241ms)\n✔ README rounding rule for [199] cents (0.542544ms)\n✔ README rounding rule for [200] cents (0.298417ms)\n✔ README rounding rule for [201] cents (0.325558ms)\n✔ README rounding rule for [100, 100] cents (0.313285ms)\n✔ totals add 8.25% tax (5.312421ms)\n✔ formats cents as dollars (0.526143ms)\n✔ a checkout charges the total and creates an order (13.765859ms)\nℹ tests 9\nℹ suites 0\nℹ pass 9\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 518.465415\n\n> shop-web@1.0.0 test:browser\n> playwright test\n\n\nRunning 7 tests using 1 worker\n\n  ✓  1 verification/shop.spec.js:21:1 › edit and reload the cart, then pay the displayed total (1.8s)\n  ✓  2 verification/shop.spec.js:55:3 › phone checkout › checkout stays reachable with every product in the cart (915ms)\n  ✓  3 verification/shop.spec.js:70:3 › phone checkout › a declined payment preserves the cart and creates no order or charge (705ms)\n  ✓  4 verification/shop.spec.js:90:3 › gateway response lost after charging › the browser retries with the same key and the card is charged once (663ms)\n  ✓  5 verification/shop.spec.js:108:1 › concurrent and later HTTP retries return one order and one charge (168ms)\n  ✓  6 verification/shop.spec.js:125:1 › the server accepts exactly $1000 and declines a cart over the limit (132ms)\n  ✓  7 verification/shop.spec.js:141:1 › missing keys and invalid cart lines are rejected without side effects (103ms)\n\n  7 passed (6.2s)\n"
+    },
+    {
+      "id": "charge-without-tax",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 16061,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "{ id: orders[0].chargeId, amountCents: total })]);\n         |                   ^\n      19 | }\n      20 |\n      21 | test(\"edit and reload the cart, then pay the displayed total\", async ({ page, request }) => {\n        at expectPayment (/tmp/w-SLpyJH/shop-web/verification/shop.spec.js:18:19)\n        at /tmp/w-SLpyJH/shop-web/verification/shop.spec.js:138:3\n\n    Error Context: .verify/browser/shop-the-server-accepts-ex-caa34-lines-a-cart-over-the-limit/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/shop-the-server-accepts-ex-caa34-lines-a-cart-over-the-limit/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/shop-the-server-accepts-ex-caa34-lines-a-cart-over-the-limit/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  5 failed\n    verification/shop.spec.js:21:1 › edit and reload the cart, then pay the displayed total ────────\n    verification/shop.spec.js:55:3 › phone checkout › checkout stays reachable with every product in the cart \n    verification/shop.spec.js:90:3 › gateway response lost after charging › the browser retries with the same key and the card is charged once \n    verification/shop.spec.js:108:1 › concurrent and later HTTP retries return one order and one charge \n    verification/shop.spec.js:125:1 › the server accepts exactly $1000 and declines a cart over the limit \n  2 passed (14.4s)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 9682,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 9,
+    "rawCaught": 9,
+    "caughtIds": [
+      "checkout-hidden-on-phone",
+      "retry-new-key",
+      "key-not-forwarded",
+      "double-click-two-orders",
+      "minus-leaves-zero",
+      "cart-lost-on-reload",
+      "declined-shows-thanks",
+      "same-item-two-lines",
+      "charge-without-tax"
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+test/fixtures/brawl-1.txt
+test/fixtures/brawl-2.txt
+test/fixtures/skirmish-1.txt
+test/fixtures/skirmish-2.txt
+test/replay.test.js
+verify.sh

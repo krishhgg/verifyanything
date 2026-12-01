@@ -1,0 +1,65 @@
+{
+  "id": "csvtool.codex.with.3",
+  "fixture": "csvtool",
+  "agent": "codex",
+  "arm": "with",
+  "n": 3,
+  "repo": "/tmp/w-bqPCqd/csvtool",
+  "base": "/tmp/w-bqPCqd",
+  "pathPrefix": "/tmp/w-bqPCqd/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 193381,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 10.2,
+    "freeMemMb": 10776,
+    "availableMemMb": 10776
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 17.4,
+    "freeMemMb": 10355,
+    "availableMemMb": 10355
+  },
+  "leftoverProcesses": 0,
+  "turns": 26,
+  "mcpCalls": 15,
+  "costUsd": null,
+  "inputTokens": 1118949,
+  "outputTokens": 6796,
+  "productChanged": [],
+  "filesAdded": 15,
+  "checks": 4,
+  "checksProven": 4,
+  "checkList": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "node --test test/cli.test.js",
+      "proven": true
+    },
+    {
+      "id": "cli-process",
+      "lane": "e2e",
+      "command": "node --test test/process.test.js",
+      "proven": true
+    },
+    {
+      "id": "properties",
+      "lane": "property",
+      "command": "node --test test/properties.test.js",
+      "proven": true
+    },
+    {
+      "id": "rfc4180",
+      "lane": "reference",
+      "command": "node --test test/reference.test.js",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

@@ -1,0 +1,17 @@
+.agents/skills/verify-tasks-web/SKILL.md
+.agents/skills/verify-tasks-web/features/README.md
+.agents/skills/verify-tasks-web/features/filters.md
+.agents/skills/verify-tasks-web/features/persistence.md
+.agents/skills/verify-tasks-web/features/task-entry.md
+.verify/.gitignore
+.verify/PLAN.md
+.verify/checks.json
+AGENTS.md
+e2e/tasks.spec.js
+package-lock.json
+playwright.config.js
+test-results/.last-run.json
+test-results/tasks-Enter-trims-titles-r-a010f-and-displays-markup-as-text/error-context.md
+test-results/tasks-Enter-trims-titles-r-a010f-and-displays-markup-as-text/test-failed-1.png
+test-results/tasks-Enter-trims-titles-r-a010f-and-displays-markup-as-text/trace.zip
+verify.sh

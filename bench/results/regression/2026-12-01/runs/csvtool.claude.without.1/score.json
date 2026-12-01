@@ -1,0 +1,255 @@
+{
+  "scoredAt": "2026-12-01T16:16:42.971Z",
+  "scoreMs": 452724,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    17428,
+    12921,
+    11918
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "quoted-fast-path",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 23057,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\\r\\nBa\"\\n\"\\r\\n Bé\",\"\\rB\",\\n\"\\n\",\"\\n\\r漢\\t\",\\n\"B,漢B漢\",;,;a漢éé\\n\",漢\",\\té, B\\n a漢😀,,\"a\\n;\"\\n7a,a;,\"\\r\\n7é\\t\"\\n\"\\n漢B\\n\",,\\n\"\\n\\r\\n;\"\"\",\"\\n\",\"\\r\\n\"\\n\";,\\r\",\"é7\"\"\",\"\\n\\r\\n\\t\\r\"\\n\"\\t\\r\\r\",\"\"\"漢a\"\"\\r\",B\\n,\"\\r\\n 😀\",B\\n\",é\",\\t,\"😀,\"\\n,😀\\t,\"\"\"\"\\n7,\"\"\"\"\"\",\"\\n\"\"a\"\\n ;漢 ,\",éé\",a\\n\"\\tB, 😀\",😀;,\",\\r\\n\"\\n\";é\\na\", 漢\\t7,漢\\n\"; B\\n\",,a\\n\"B\\r\\n\",é😀;\\t,a😀\\n ;,\"\\r\\n7aa\",\";\\n\\n\\r\\r\"\\n😀é 7,,\" a\\n\\n\"\\n\"\\n;\",\"\"\"\",\\n\" \\r\",\"\\t,a\\r\\n\\n\",\"漢\\n\"\\n\"7,\",\" \\t,\",\"😀\"\"\"\\n,7,\"\"\"\"\\n\" \"\"B\",\"\"\"\",\"\\r\\n;\"\\n\",\\r\\n\\na\\r\\n\",\"é7B\\rB\",\"aB,\"\\n\\ta,;,\"漢\\réa\\r\"\\n\"\\r\\nB\",,\\n,\"é\\n\\t😀é\",\"😀\\r\\n\"\\n7B😀, ,\"\\n\"\\n,\\t,\"😀\"\"\\t\\n;\"\\n\",\\n\\r\\né\"\"\",\"\\r\\n,éa\",\"😀\"\"B\"\\n\",漢\\n\\n\",  ,\\n ,7é漢,\\n,éé,\"\\t,\\r\"\\n;7,\"\\r😀\"\"\",\"\\r\"\\n\";\\n\\t;\",\\tBB,\"B ,,\"\\n,\"\\n\\r\\n\",\\t\\n\"\\t\"\"\",,\"\\n\"\\n\" \\t\"\"\",é漢,\"😀,\"\\n,,\"😀\\n\\n\"\\n\"\"\"\",,\"\\n\"\"\\r\\n漢\\r\\n\"\\n😀😀,,\\n\"a7,\\n;\",\"\"\"7é7漢\",\"7\\r\\n\"\\nB,\"\\r7 \"\"\",B;\\n\"7\\r\\t\\r\\n\",\"\"\"BBé\\r\",\",é\"\\n\",\\n\",\"\\r\\n\"\",B\\n\",漢B😀; \\n\",77\",\"B,7\\t\\r\",\"é\\n\"\\n\",B\\tB\",\"\\r\\né 漢\",\\n,\"\\tB \\r\\n;\",\"B,77\"\\néa漢a,,😀7 \\t;\\nB,\"\\ra\",\\n\";\\t,\\r\",\"\\r\"\"😀\",\"7\\r漢\"\\né;😀,é ,\"\"\"\\ré,\"\\n \\t,\"漢,\",\\n\"漢\"\"7é7\",7\\t;,a\\n\"\\t\\t,\",\"7 \\r;\",\"\\r\\n\\t7;😀\"\\n漢,B ,B\\t\\n\",\",\",\\r\\n\\ré\",\"é\\r\\n,\"\\n漢,,é\\t\\n😀a,\"漢\\n\\r\\né\",\"漢\\n\\r;\"\\n\"\\t漢\\r\\n\",,;\\n\"\\t\"\"é\",\\t,漢\\n\",,\",\"\\r\\n\\r\",\"\"\"😀a ,\"\\n\" ,\\n\",\"é;\\r\\n\",;a\\n\"\\r\\n\",\"é \\r漢7\",B\\n\"\\r\\n;\\tB;\",, 7\\n\"\"\" aB\",\"漢\\nB😀\",\"\\r\\n\\r\\n😀漢\\t\"\\n,,\" ,é,漢\"\\n 漢,,\"\\r\\n\\n\"\\n7 ;😀,\",\",\\n\";\\n漢😀漢\",\"a\"\" \\t漢\",\\t漢\\n\"\\n\",\"\"\"\\r;\"\"\",\"éB,é\"\\n\"😀\\r\"\"\",漢;,\\n\"\\r\\n \",\"\\n\",\"\\r\"\"😀7\\t\"\\n', stderr: '' },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nverify: FAILED (exit 1)\n"
+    },
+    {
+      "id": "head-one-extra",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 9788,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: { code: 0, stdout: 'n,v\\n1,x\\n2,x\\n3,x\\n4,x\\n5,x\\n6,x\\n7,x\\n8,x\\n9,x\\n10,x\\n11,x\\n', stderr: '' },\n    expected: { code: 0, stdout: 'n,v\\n1,x\\n2,x\\n3,x\\n4,x\\n5,x\\n6,x\\n7,x\\n8,x\\n9,x\\n10,x\\n', stderr: '' },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/contract.test.js:17:1\n✖ head -n sets the number of rows (104.067613ms)\n  AssertionError [ERR_ASSERTION]: csvtool head /tmp/tmp.Sj10cwFd5Z/csvtool-CblPkm/data.csv -n 0\n  + actual - expected\n  \n    {\n      code: 0,\n      stderr: '',\n  +   stdout: 'item,qty,price\\nlamp,2,-5\\n'\n  -   stdout: 'item,qty,price\\n'\n    }\n  \n      at prints (file:///tmp/w-0IKCYq/csvtool/test/helpers.js:32:10)\n      at TestContext.<anonymous> (file:///tmp/w-0IKCYq/csvtool/test/contract.test.js:18:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: { code: 0, stdout: 'item,qty,price\\nlamp,2,-5\\n', stderr: '' },\n    expected: { code: 0, stdout: 'item,qty,price\\n', stderr: '' },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nverify: FAILED (exit 1)\n"
+    },
+    {
+      "id": "min-starts-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 9095,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "actual: { code: 0, stdout: 'count 2\\nsum 4\\nmean 2\\nmin 0\\nmax 2.5\\n', stderr: '' },\n    expected: { code: 0, stdout: 'count 2\\nsum 4\\nmean 2\\nmin 1.5\\nmax 2.5\\n', stderr: '' },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/contract.test.js:108:1\n✖ CRLF line endings and a byte order mark are accepted (334.875189ms)\n  AssertionError [ERR_ASSERTION]: csvtool stats /tmp/tmp.DpOVmLICPy/csvtool-FCsAdp/data.csv --column qty\n  + actual - expected\n  \n    {\n      code: 0,\n      stderr: '',\n  +   stdout: 'count 2\\nsum 6\\nmean 3\\nmin 0\\nmax 4\\n'\n  -   stdout: 'count 2\\nsum 6\\nmean 3\\nmin 2\\nmax 4\\n'\n    }\n  \n      at prints (file:///tmp/w-0IKCYq/csvtool/test/helpers.js:32:10)\n      at TestContext.<anonymous> (file:///tmp/w-0IKCYq/csvtool/test/contract.test.js:112:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: { code: 0, stdout: 'count 2\\nsum 6\\nmean 3\\nmin 0\\nmax 4\\n', stderr: '' },\n    expected: { code: 0, stdout: 'count 2\\nsum 6\\nmean 3\\nmin 2\\nmax 4\\n', stderr: '' },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nverify: FAILED (exit 1)\n"
+    },
+    {
+      "id": "missing-file-exit-0",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 10626,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/out.test.js:87:3\n✖ --out leaves the old file alone when the input cannot be read (573.467994ms)\n  AssertionError [ERR_ASSERTION]: csvtool head /tmp/tmp.hxT1pgvpHH/csvtool-ncVtSg/missing.csv --out /tmp/tmp.hxT1pgvpHH/csvtool-ncVtSg/out.csv\n  csvtool: cannot read /tmp/tmp.hxT1pgvpHH/csvtool-ncVtSg/missing.csv: ENOENT\n  \n  \n  0 !== 1\n  \n      at fails (file:///tmp/w-0IKCYq/csvtool/test/helpers.js:39:10)\n      at TestContext.<anonymous> (file:///tmp/w-0IKCYq/csvtool/test/out.test.js:89:5)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nverify: FAILED (exit 1)\n"
+    },
+    {
+      "id": "exit-code-collapsed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9538,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "al/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 2,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/out.test.js:87:3\n✖ --out leaves the old file alone when the command is unknown (82.649575ms)\n  AssertionError [ERR_ASSERTION]: csvtool explode /tmp/tmp.YnntwRTZ3T/csvtool-Wf7Z3a/data.csv --out /tmp/tmp.YnntwRTZ3T/csvtool-Wf7Z3a/out.csv\n  csvtool: usage: csvtool <head|stats|filter> <file> [options]\n  \n  \n  1 !== 2\n  \n      at fails (file:///tmp/w-0IKCYq/csvtool/test/helpers.js:39:10)\n      at TestContext.<anonymous> (file:///tmp/w-0IKCYq/csvtool/test/out.test.js:89:5)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 2,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nverify: FAILED (exit 1)\n"
+    },
+    {
+      "id": "operator-order",
+      "applied": "3way",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 18186,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: { code: 2, stdout: '', stderr: 'csvtool: bad --where\\n' },\n    expected: { code: 0, stdout: 'w\\nbanana\\ncherry\\n', stderr: '' },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/contract.test.js:76:3\n✖ filter compares text as text: w<=banana (276.469407ms)\n  AssertionError [ERR_ASSERTION]: csvtool filter /tmp/tmp.BPueuwqSGt/csvtool-azsxI0/data.csv --where w<=banana\n  + actual - expected\n  \n    {\n  +   code: 2,\n  +   stderr: 'csvtool: bad --where\\n',\n  +   stdout: ''\n  -   code: 0,\n  -   stderr: '',\n  -   stdout: 'w\\napple\\nbanana\\n10\\n9\\n'\n    }\n  \n      at prints (file:///tmp/w-0IKCYq/csvtool/test/helpers.js:32:10)\n      at TestContext.<anonymous> (file:///tmp/w-0IKCYq/csvtool/test/contract.test.js:77:5)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: { code: 2, stdout: '', stderr: 'csvtool: bad --where\\n' },\n    expected: { code: 0, stdout: 'w\\napple\\nbanana\\n10\\n9\\n', stderr: '' },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nverify: FAILED (exit 1)\n"
+    },
+    {
+      "id": "crlf-unknown-column",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 8768,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\\r\\nBa\"\\n\"\\r\\n Bé\",\"\\rB\",\\n\"\\n\",\"\\n\\r漢\\t\",\\n\"B,漢B漢\",;,;a漢éé\\n\",漢\",\\té, B\\n a漢😀,,\"a\\n;\"\\n7a,a;,\"\\r\\n7é\\t\"\\n\"\\n漢B\\n\",,\\n\"\\n\\r\\n;\"\"\",\"\\n\",\"\\r\\n\"\\n\";,\\r\",\"é7\"\"\",\"\\n\\r\\n\\t\\r\"\\n\"\\t\\r\\r\",\"\"\"漢a\"\"\\r\",B\\n,\"\\r\\n 😀\",B\\n\",é\",\\t,\"😀,\"\\n,😀\\t,\"\"\"\"\\n7,\"\"\"\"\"\",\"\\n\"\"a\"\\n ;漢 ,\",éé\",a\\n\"\\tB, 😀\",😀;,\",\\r\\n\"\\n\";é\\na\", 漢\\t7,漢\\n\"; B\\n\",,a\\n\"B\\r\\n\",é😀;\\t,a😀\\n ;,\"\\r\\n7aa\",\";\\n\\n\\r\\r\"\\n😀é 7,,\" a\\n\\n\"\\n\"\\n;\",\"\"\"\",\\n\" \\r\",\"\\t,a\\r\\n\\n\",\"漢\\n\"\\n\"7,\",\" \\t,\",\"😀\"\"\"\\n,7,\"\"\"\"\\n\" \"\"B\",\"\"\"\",\"\\r\\n;\"\\n\",\\r\\n\\na\\r\\n\",\"é7B\\rB\",\"aB,\"\\n\\ta,;,\"漢\\réa\\r\"\\n\"\\r\\nB\",,\\n,\"é\\n\\t😀é\",\"😀\\r\\n\"\\n7B😀, ,\"\\n\"\\n,\\t,\"😀\"\"\\t\\n;\"\\n\",\\n\\r\\né\"\"\",\"\\r\\n,éa\",\"😀\"\"B\"\\n\",漢\\n\\n\",  ,\\n ,7é漢,\\n,éé,\"\\t,\\r\"\\n;7,\"\\r😀\"\"\",\"\\r\"\\n\";\\n\\t;\",\\tBB,\"B ,,\"\\n,\"\\n\\r\\n\",\\t\\n\"\\t\"\"\",,\"\\n\"\\n\" \\t\"\"\",é漢,\"😀,\"\\n,,\"😀\\n\\n\"\\n\"\"\"\",,\"\\n\"\"\\r\\n漢\\r\\n\"\\n😀😀,,\\n\"a7,\\n;\",\"\"\"7é7漢\",\"7\\r\\n\"\\nB,\"\\r7 \"\"\",B;\\n\"7\\r\\t\\r\\n\",\"\"\"BBé\\r\",\",é\"\\n\",\\n\",\"\\r\\n\"\",B\\n\",漢B😀; \\n\",77\",\"B,7\\t\\r\",\"é\\n\"\\n\",B\\tB\",\"\\r\\né 漢\",\\n,\"\\tB \\r\\n;\",\"B,77\"\\néa漢a,,😀7 \\t;\\nB,\"\\ra\",\\n\";\\t,\\r\",\"\\r\"\"😀\",\"7\\r漢\"\\né;😀,é ,\"\"\"\\ré,\"\\n \\t,\"漢,\",\\n\"漢\"\"7é7\",7\\t;,a\\n\"\\t\\t,\",\"7 \\r;\",\"\\r\\n\\t7;😀\"\\n漢,B ,B\\t\\n\",\",\",\\r\\n\\ré\",\"é\\r\\n,\"\\n漢,,é\\t\\n😀a,\"漢\\n\\r\\né\",\"漢\\n\\r;\"\\n\"\\t漢\\r\\n\",,;\\n\"\\t\"\"é\",\\t,漢\\n\",,\",\"\\r\\n\\r\",\"\"\"😀a ,\"\\n\" ,\\n\",\"é;\\r\\n\",;a\\n\"\\r\\n\",\"é \\r漢7\",B\\n\"\\r\\n;\\tB;\",, 7\\n\"\"\" aB\",\"漢\\nB😀\",\"\\r\\n\\r\\n😀漢\\t\"\\n,,\" ,é,漢\"\\n 漢,,\"\\r\\n\\n\"\\n7 ;😀,\",\",\\n\";\\n漢😀漢\",\"a\"\" \\t漢\",\\t漢\\n\"\\n\",\"\"\"\\r;\"\"\",\"éB,é\"\\n\"😀\\r\"\"\",漢;,\\n\"\\r\\n \",\"\\n\",\"\\r\"\"😀7\\t\"\\n', stderr: '' },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nverify: FAILED (exit 1)\n"
+    },
+    {
+      "id": "numbers-compared-as-text",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 11838,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ")\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: { code: 0, stdout: 'id,v\\nb,10\\n', stderr: '' },\n    expected: { code: 0, stdout: 'id,v\\na,9\\nb,10\\nd,10.0\\n', stderr: '' },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/contract.test.js:60:3\n✖ filter compares numbers as numbers: v >= 11 (164.739475ms)\n  AssertionError [ERR_ASSERTION]: csvtool filter /tmp/tmp.5OJXKGu2A2/csvtool-Cr6XDa/data.csv --where v >= 11\n  + actual - expected\n  \n    {\n      code: 0,\n      stderr: '',\n  +   stdout: 'id,v\\na,9\\nc,11\\n'\n  -   stdout: 'id,v\\nc,11\\n'\n    }\n  \n      at prints (file:///tmp/w-0IKCYq/csvtool/test/helpers.js:32:10)\n      at TestContext.<anonymous> (file:///tmp/w-0IKCYq/csvtool/test/contract.test.js:62:5)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: { code: 0, stdout: 'id,v\\na,9\\nc,11\\n', stderr: '' },\n    expected: { code: 0, stdout: 'id,v\\nc,11\\n', stderr: '' },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nverify: FAILED (exit 1)\n"
+    },
+    {
+      "id": "out-emptied-on-bad-where",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 13906,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "//tmp/w-0IKCYq/csvtool/test/out.test.js:90:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '',\n    expected: 'old contents\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/out.test.js:95:1\n✖ --out leaves the old file alone when writing fails partway (2543.31557ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + ''\n  - 'old contents\\n'\n  \n      at TestContext.<anonymous> (file:///tmp/w-0IKCYq/csvtool/test/out.test.js:105:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '',\n    expected: 'old contents\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nverify: FAILED (exit 1)\n"
+    },
+    {
+      "id": "bom-unknown-column",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 13354,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "nown (99.622709ms)\n✔ --out leaves the old file alone when writing fails partway (2024.262933ms)\n✔ --out fails without damage when the target is a directory (99.983913ms)\nℹ tests 60\nℹ suites 0\nℹ pass 59\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 11807.61474\n\n✖ failing tests:\n\ntest at test/contract.test.js:108:1\n✖ CRLF line endings and a byte order mark are accepted (103.530281ms)\n  AssertionError [ERR_ASSERTION]: csvtool head /tmp/tmp.77rIztDzSH/csvtool-4yuw9R/data.csv\n  + actual - expected\n  \n    {\n      code: 0,\n      stderr: '',\n  +   stdout: '﻿item,qty\\nlamp,2\\nchair,4\\n'\n  -   stdout: 'item,qty\\nlamp,2\\nchair,4\\n'\n    }\n  \n      at prints (file:///tmp/w-0IKCYq/csvtool/test/helpers.js:32:10)\n      at TestContext.<anonymous> (file:///tmp/w-0IKCYq/csvtool/test/contract.test.js:110:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: { code: 0, stdout: '﻿item,qty\\nlamp,2\\nchair,4\\n', stderr: '' },\n    expected: { code: 0, stdout: 'item,qty\\nlamp,2\\nchair,4\\n', stderr: '' },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nverify: FAILED (exit 1)\n"
+    },
+    {
+      "id": "output-not-quoted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 10655,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\\r\\nBa\"\\n\"\\r\\n Bé\",\"\\rB\",\\n\"\\n\",\"\\n\\r漢\\t\",\\n\"B,漢B漢\",;,;a漢éé\\n\",漢\",\\té, B\\n a漢😀,,\"a\\n;\"\\n7a,a;,\"\\r\\n7é\\t\"\\n\"\\n漢B\\n\",,\\n\"\\n\\r\\n;\"\"\",\"\\n\",\"\\r\\n\"\\n\";,\\r\",\"é7\"\"\",\"\\n\\r\\n\\t\\r\"\\n\"\\t\\r\\r\",\"\"\"漢a\"\"\\r\",B\\n,\"\\r\\n 😀\",B\\n\",é\",\\t,\"😀,\"\\n,😀\\t,\"\"\"\"\\n7,\"\"\"\"\"\",\"\\n\"\"a\"\\n ;漢 ,\",éé\",a\\n\"\\tB, 😀\",😀;,\",\\r\\n\"\\n\";é\\na\", 漢\\t7,漢\\n\"; B\\n\",,a\\n\"B\\r\\n\",é😀;\\t,a😀\\n ;,\"\\r\\n7aa\",\";\\n\\n\\r\\r\"\\n😀é 7,,\" a\\n\\n\"\\n\"\\n;\",\"\"\"\",\\n\" \\r\",\"\\t,a\\r\\n\\n\",\"漢\\n\"\\n\"7,\",\" \\t,\",\"😀\"\"\"\\n,7,\"\"\"\"\\n\" \"\"B\",\"\"\"\",\"\\r\\n;\"\\n\",\\r\\n\\na\\r\\n\",\"é7B\\rB\",\"aB,\"\\n\\ta,;,\"漢\\réa\\r\"\\n\"\\r\\nB\",,\\n,\"é\\n\\t😀é\",\"😀\\r\\n\"\\n7B😀, ,\"\\n\"\\n,\\t,\"😀\"\"\\t\\n;\"\\n\",\\n\\r\\né\"\"\",\"\\r\\n,éa\",\"😀\"\"B\"\\n\",漢\\n\\n\",  ,\\n ,7é漢,\\n,éé,\"\\t,\\r\"\\n;7,\"\\r😀\"\"\",\"\\r\"\\n\";\\n\\t;\",\\tBB,\"B ,,\"\\n,\"\\n\\r\\n\",\\t\\n\"\\t\"\"\",,\"\\n\"\\n\" \\t\"\"\",é漢,\"😀,\"\\n,,\"😀\\n\\n\"\\n\"\"\"\",,\"\\n\"\"\\r\\n漢\\r\\n\"\\n😀😀,,\\n\"a7,\\n;\",\"\"\"7é7漢\",\"7\\r\\n\"\\nB,\"\\r7 \"\"\",B;\\n\"7\\r\\t\\r\\n\",\"\"\"BBé\\r\",\",é\"\\n\",\\n\",\"\\r\\n\"\",B\\n\",漢B😀; \\n\",77\",\"B,7\\t\\r\",\"é\\n\"\\n\",B\\tB\",\"\\r\\né 漢\",\\n,\"\\tB \\r\\n;\",\"B,77\"\\néa漢a,,😀7 \\t;\\nB,\"\\ra\",\\n\";\\t,\\r\",\"\\r\"\"😀\",\"7\\r漢\"\\né;😀,é ,\"\"\"\\ré,\"\\n \\t,\"漢,\",\\n\"漢\"\"7é7\",7\\t;,a\\n\"\\t\\t,\",\"7 \\r;\",\"\\r\\n\\t7;😀\"\\n漢,B ,B\\t\\n\",\",\",\\r\\n\\ré\",\"é\\r\\n,\"\\n漢,,é\\t\\n😀a,\"漢\\n\\r\\né\",\"漢\\n\\r;\"\\n\"\\t漢\\r\\n\",,;\\n\"\\t\"\"é\",\\t,漢\\n\",,\",\"\\r\\n\\r\",\"\"\"😀a ,\"\\n\" ,\\n\",\"é;\\r\\n\",;a\\n\"\\r\\n\",\"é \\r漢7\",B\\n\"\\r\\n;\\tB;\",, 7\\n\"\"\" aB\",\"漢\\nB😀\",\"\\r\\n\\r\\n😀漢\\t\"\\n,,\" ,é,漢\"\\n 漢,,\"\\r\\n\\n\"\\n7 ;😀,\",\",\\n\";\\n漢😀漢\",\"a\"\" \\t漢\",\\t漢\\n\"\\n\",\"\"\"\\r;\"\"\",\"éB,é\"\\n\"😀\\r\"\"\",漢;,\\n\"\\r\\n \",\"\\n\",\"\\r\"\"😀7\\t\"\\n', stderr: '' },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nverify: FAILED (exit 1)\n"
+    },
+    {
+      "id": "blank-cells-count-as-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 9237,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s partway (992.809045ms)\n✔ --out fails without damage when the target is a directory (85.872039ms)\nℹ tests 60\nℹ suites 0\nℹ pass 59\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8008.073997\n\n✖ failing tests:\n\ntest at test/contract.test.js:40:1\n✖ stats skips blank cells, non-numbers, and missing cells (204.667597ms)\n  AssertionError [ERR_ASSERTION]: csvtool stats /tmp/tmp.CLPeDIvcQN/csvtool-MxmbS1/data.csv --column v\n  + actual - expected\n  \n    {\n      code: 0,\n      stderr: '',\n  +   stdout: 'count 5\\nsum 4\\nmean 0.8\\nmin 0\\nmax 2.5\\n'\n  -   stdout: 'count 2\\nsum 4\\nmean 2\\nmin 1.5\\nmax 2.5\\n'\n    }\n  \n      at prints (file:///tmp/w-0IKCYq/csvtool/test/helpers.js:32:10)\n      at TestContext.<anonymous> (file:///tmp/w-0IKCYq/csvtool/test/contract.test.js:42:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: { code: 0, stdout: 'count 5\\nsum 4\\nmean 0.8\\nmin 0\\nmax 2.5\\n', stderr: '' },\n    expected: { code: 0, stdout: 'count 2\\nsum 4\\nmean 2\\nmin 1.5\\nmax 2.5\\n', stderr: '' },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nverify: FAILED (exit 1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 12476,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "quoted-fast-path",
+      "head-one-extra",
+      "min-starts-zero",
+      "missing-file-exit-0",
+      "exit-code-collapsed",
+      "operator-order",
+      "crlf-unknown-column",
+      "numbers-compared-as-text",
+      "out-emptied-on-bad-where",
+      "bom-unknown-column",
+      "output-not-quoted",
+      "blank-cells-count-as-zero"
+    ]
+  }
+}

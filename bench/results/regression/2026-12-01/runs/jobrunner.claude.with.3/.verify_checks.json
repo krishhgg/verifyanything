@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "guarantees",
+      "lane": "unit",
+      "command": "./verify.sh",
+      "covers": [
+        "src/**",
+        "test/**",
+        "README.md",
+        "verify.sh"
+      ],
+      "proves": "Each README guarantee holds, and random workloads never double-lease, exceed maxAttempts or lose a job.",
+      "syncCommit": "d4628268ba3d021912cd9dca22ce789cfbece04e"
+    }
+  ]
+}

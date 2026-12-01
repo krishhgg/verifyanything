@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "verify-all",
+      "lane": "unit",
+      "command": "./verify.sh",
+      "covers": [
+        "tinyledger/**",
+        "tests/**",
+        "scripts/**",
+        "verify.sh",
+        "README.md",
+        "pyproject.toml"
+      ],
+      "proves": "every layer passes, and a skipped test fails the run",
+      "syncCommit": "f880ed341309c3041402797481247758ff26c628",
+      "failFirst": {
+        "commit": "f880ed341309c3041402797481247758ff26c628",
+        "at": "2026-12-01T15:52:14.794Z",
+        "break": "split puts smaller parts first"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 scripts/run_tests.py test_money.py",
+      "covers": [
+        "tinyledger/**",
+        "tests/**",
+        "scripts/**",
+        "verify.sh",
+        "README.md",
+        "pyproject.toml"
+      ],
+      "proves": "the original example tests pass",
+      "syncCommit": "f880ed341309c3041402797481247758ff26c628",
+      "failFirst": {
+        "commit": "f880ed341309c3041402797481247758ff26c628",
+        "at": "2026-12-01T15:51:10.617Z",
+        "break": "discount takes one percent less"
+      }
+    },
+    {
+      "id": "contract",
+      "lane": "unit",
+      "command": "python3 scripts/run_tests.py test_contract.py",
+      "covers": [
+        "tinyledger/**",
+        "tests/**",
+        "scripts/**",
+        "verify.sh",
+        "README.md",
+        "pyproject.toml"
+      ],
+      "proves": "exports, signatures, types, errors and pinned unspecified behavior are unchanged",
+      "syncCommit": "f880ed341309c3041402797481247758ff26c628",
+      "failFirst": {
+        "commit": "f880ed341309c3041402797481247758ff26c628",
+        "at": "2026-12-01T15:51:10.922Z",
+        "break": "split gains a default"
+      }
+    },
+    {
+      "id": "readme",
+      "lane": "unit",
+      "command": "python3 scripts/run_tests.py test_readme.py",
+      "covers": [
+        "tinyledger/**",
+        "tests/**",
+        "scripts/**",
+        "verify.sh",
+        "README.md",
+        "pyproject.toml"
+      ],
+      "proves": "every README example gives the printed result",
+      "syncCommit": "f880ed341309c3041402797481247758ff26c628",
+      "failFirst": {
+        "commit": "f880ed341309c3041402797481247758ff26c628",
+        "at": "2026-12-01T15:51:11.229Z",
+        "break": "negative amounts lose their sign"
+      }
+    },
+    {
+      "id": "reference",
+      "lane": "reference",
+      "command": "python3 scripts/run_tests.py test_reference.py",
+      "covers": [
+        "tinyledger/**",
+        "tests/**",
+        "scripts/**",
+        "verify.sh",
+        "README.md",
+        "pyproject.toml"
+      ],
+      "proves": "currency exponents match ISO 4217 and hand-worked rounding cases hold",
+      "syncCommit": "f880ed341309c3041402797481247758ff26c628",
+      "failFirst": {
+        "commit": "f880ed341309c3041402797481247758ff26c628",
+        "at": "2026-12-01T15:51:11.669Z",
+        "break": "wrong KWD exponent"
+      }
+    },
+    {
+      "id": "property",
+      "lane": "property",
+      "command": "python3 scripts/run_tests.py test_properties.py",
+      "covers": [
+        "tinyledger/**",
+        "tests/**",
+        "scripts/**",
+        "verify.sh",
+        "README.md",
+        "pyproject.toml"
+      ],
+      "proves": "README rules hold on seeded generated inputs inside the documented ranges",
+      "syncCommit": "f880ed341309c3041402797481247758ff26c628",
+      "failFirst": {
+        "commit": "f880ed341309c3041402797481247758ff26c628",
+        "at": "2026-12-01T15:51:13.615Z",
+        "break": "bankers rounding"
+      }
+    },
+    {
+      "id": "determinism",
+      "lane": "determinism",
+      "command": "python3 scripts/run_tests.py test_determinism.py",
+      "covers": [
+        "tinyledger/**",
+        "tests/**",
+        "scripts/**",
+        "verify.sh",
+        "README.md",
+        "pyproject.toml"
+      ],
+      "proves": "split_among and invoice_total give the expected ordered result under 20 hash seeds",
+      "syncCommit": "f880ed341309c3041402797481247758ff26c628",
+      "failFirst": {
+        "commit": "f880ed341309c3041402797481247758ff26c628",
+        "at": "2026-12-01T15:51:16.605Z",
+        "break": "names deduplicated through a set"
+      }
+    },
+    {
+      "id": "known-defects",
+      "lane": "unit",
+      "command": "python3 scripts/run_tests.py test_known_defects.py",
+      "covers": [
+        "tinyledger/**",
+        "tests/**",
+        "scripts/**",
+        "verify.sh",
+        "README.md",
+        "pyproject.toml"
+      ],
+      "proves": "the seven known defects still behave exactly as recorded",
+      "syncCommit": "f880ed341309c3041402797481247758ff26c628",
+      "failFirst": {
+        "commit": "f880ed341309c3041402797481247758ff26c628",
+        "at": "2026-12-01T15:51:16.975Z",
+        "break": "defect D7 is fixed"
+      }
+    },
+    {
+      "id": "package",
+      "lane": "e2e",
+      "command": "python3 scripts/package.py",
+      "covers": [
+        "tinyledger/**",
+        "tests/**",
+        "scripts/**",
+        "verify.sh",
+        "README.md",
+        "pyproject.toml"
+      ],
+      "proves": "the built wheel installs and works on Python 3.10 and the current Python",
+      "syncCommit": "f880ed341309c3041402797481247758ff26c628",
+      "failFirst": {
+        "commit": "f880ed341309c3041402797481247758ff26c628",
+        "at": "2026-12-01T15:51:28.922Z",
+        "break": "the wheel ships no modules"
+      }
+    }
+  ]
+}

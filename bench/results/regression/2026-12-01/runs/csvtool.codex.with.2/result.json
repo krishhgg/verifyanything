@@ -1,0 +1,65 @@
+{
+  "id": "csvtool.codex.with.2",
+  "fixture": "csvtool",
+  "agent": "codex",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-gDozMC/csvtool",
+  "base": "/tmp/w-gDozMC",
+  "pathPrefix": "/tmp/w-gDozMC/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 194312,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 42.8,
+    "freeMemMb": 7682,
+    "availableMemMb": 7682
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 36.9,
+    "freeMemMb": 8677,
+    "availableMemMb": 8677
+  },
+  "leftoverProcesses": 0,
+  "turns": 24,
+  "mcpCalls": 15,
+  "costUsd": null,
+  "inputTokens": 946247,
+  "outputTokens": 6786,
+  "productChanged": [],
+  "filesAdded": 16,
+  "checks": 4,
+  "checksProven": 4,
+  "checkList": [
+    {
+      "id": "cli-unit",
+      "lane": "unit",
+      "command": "node --test test/cli.test.js",
+      "proven": true
+    },
+    {
+      "id": "cli-process",
+      "lane": "e2e",
+      "command": "node --test test/process.test.js",
+      "proven": true
+    },
+    {
+      "id": "csv-roundtrip",
+      "lane": "property",
+      "command": "node --test test/csv-property.test.js",
+      "proven": true
+    },
+    {
+      "id": "csv-reference",
+      "lane": "reference",
+      "command": "node --test test/csv-reference.test.js",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

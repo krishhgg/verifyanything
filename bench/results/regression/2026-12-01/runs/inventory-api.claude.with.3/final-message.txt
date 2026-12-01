@@ -1,0 +1,35 @@
+`./verify.sh` now runs a syntax check on every JS file and then the full test suite. It passes now (17 tests), and it exits non-zero on any failure. Nothing is committed.
+
+**What I added**
+- `test/contract.test.js` covers the README's endpoints:
+  - body validation and JSON errors, including a body that isn't JSON
+  - pagination (default limit, cap of 100, offset, `total`, bad parameters)
+  - 404 and 409 responses
+  - stock never going below zero under 20 concurrent orders
+  - cancel restoring stock to the right product, and a second cancel returning 409 with no change
+- `test/idempotency.test.js` covers the `Idempotency-Key` header: a retry returns 200 with the same order, concurrent duplicates place one order, and a failed request doesn't use up its key.
+- `test/smoke.test.js` starts the real server (`src/server.js`) on a free port and runs a product, order and cancel flow over HTTP.
+- `testlib/helpers.js` holds the shared test helpers. I kept it out of `test/` because `node --test` would run it as a test file.
+- I added one sentence to the README's Tests section about `./verify.sh`.
+
+**Can the tests fail?** I broke the code 12 ways, one at a time, and ran `./verify.sh` on each. It failed on 11 of them:
+- the limit cap
+- the offset
+- `total`
+- skipping the stock reservation
+- an off-by-one stock check
+- cancel not restoring stock
+- double cancel
+- the idempotent 200 status
+- failed keys not being released
+- sharing one promise between concurrent duplicates
+- the `qty >= 1` rule
+
+The one that passed was making a non-JSON body parse as `{}`. It's an equivalent change, because the field checks reject an empty object with 400 anyway.
+
+I did this by hand with `sed`, not with the verifyanything MCP tools, so nothing is registered in `.verify/checks.json`. I also didn't record evidence or write a verify skill.
+
+**Not verified**
+- The server's behavior under real network failures, such as a client dropping mid-request.
+- Whether a retry with the same key but a different body should be rejected. The README doesn't say, so no test asserts it.
+- Performance, and any Node version other than 24.

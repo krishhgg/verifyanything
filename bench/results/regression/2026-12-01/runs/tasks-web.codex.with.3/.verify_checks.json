@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/store.js",
+        "test/**",
+        "package.json"
+      ],
+      "proves": "The store adds, lists, completes, and clears tasks in the existing unit examples.",
+      "syncCommit": "722433636f8df9031cd098f5d8e0684c36a081f5",
+      "failFirst": {
+        "commit": "722433636f8df9031cd098f5d8e0684c36a081f5",
+        "at": "2026-12-01T19:27:02.941Z",
+        "break": "Clearing completed tasks removes every task"
+      }
+    },
+    {
+      "id": "browser",
+      "lane": "e2e",
+      "command": "npm run test:e2e",
+      "covers": [
+        "public/**",
+        "src/**",
+        "server.js",
+        "e2e/**",
+        "playwright.config.js",
+        "package*.json"
+      ],
+      "proves": "Chromium exercises the documented task workflows against the real server and checks state after reload and restart.",
+      "skill": ".agents/skills/verify-tasks-web/SKILL.md",
+      "syncCommit": "722433636f8df9031cd098f5d8e0684c36a081f5",
+      "failFirst": {
+        "commit": "722433636f8df9031cd098f5d8e0684c36a081f5",
+        "at": "2026-12-01T19:27:32.145Z",
+        "break": "Checkbox changes appear to work but never reach disk"
+      }
+    }
+  ]
+}

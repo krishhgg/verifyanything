@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "jobrunner",
+      "lane": "e2e",
+      "command": "./verify.sh",
+      "covers": [
+        "src/**",
+        "test/**",
+        "package.json",
+        "verify.sh",
+        "README.md"
+      ],
+      "proves": "The queue and worker public APIs satisfy the documented lease, retry, ordering, idempotency, and draining contracts in the tested scenarios.",
+      "skill": ".agents/skills/verify-jobrunner/SKILL.md",
+      "syncCommit": "5e732037f9f30044564def137b4f766ed60dc387",
+      "failFirst": {
+        "commit": "5e732037f9f30044564def137b4f766ed60dc387",
+        "at": "2026-12-01T16:40:06.134Z",
+        "break": "worker hides lost completion lease"
+      }
+    }
+  ]
+}

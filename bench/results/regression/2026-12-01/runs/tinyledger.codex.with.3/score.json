@@ -1,0 +1,191 @@
+{
+  "scoredAt": "2026-12-01T20:49:56.460Z",
+  "scoreMs": 2730,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    162,
+    155,
+    151
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "jpy-two-decimals",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 158,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " in test_currency_scales_from_readme\n    self.assertEqual(CURRENCY_DECIMALS, scales)\nAssertionError: {'USD': 2, 'EUR': 2, 'GBP': 2, 'JPY': 2, 'KRW': 0, 'KWD': 3, 'BHD': 3} != {'USD': 2, 'EUR': 2, 'GBP': 2, 'JPY': 0, 'KRW': 0, 'KWD': 3, 'BHD': 3}\n- {'BHD': 3, 'EUR': 2, 'GBP': 2, 'JPY': 2, 'KRW': 0, 'KWD': 3, 'USD': 2}\n?                                       ^\n\n+ {'BHD': 3, 'EUR': 2, 'GBP': 2, 'JPY': 0, 'KRW': 0, 'KWD': 3, 'USD': 2}\n?                                       ^\n\n\n======================================================================\nFAIL: test_format_is_exact_for_very_large_integers (test_reference.ReferenceTest.test_format_is_exact_for_very_large_integers)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-IMXy7W/tinyledger/tests/test_reference.py\", line 48, in test_format_is_exact_for_very_large_integers\n    self.assertEqual(format_money(10**5000, \"JPY\"), f\"{digits} JPY\")\nAssertionError: '1000[4940 chars]0000000000000000000000000000000000000000000000000000000.00 JPY' != '1000[4940 chars]000000000000000000000000000000000000000000000000000000000 JPY'\nDiff is 20027 characters long. Set self.maxDiff to None to see it.\n\n----------------------------------------------------------------------\nRan 14 tests in 0.033s\n\nFAILED (failures=2)\nInvoice for [(135, 3), (450, 1)] at 8.25% tax: {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\nShares: {'ana': '3.09 USD', 'bo': '3.09 USD', 'cy': '3.08 USD'}\n"
+    },
+    {
+      "id": "negative-format",
+      "applied": null,
+      "error": "Applied patch to 'tinyledger/money.py' with conflicts.\nU tinyledger/money.py\n"
+    },
+    {
+      "id": "split-drops-remainder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 217,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ering element 0:\n-334\n-333\n\n- [-334, -334, -334]\n?     ^     ^\n\n+ [-333, -333, -334]\n?     ^     ^\n\n\n----------------------------------------------------------------------\nRan 14 tests in 0.012s\n\nFAILED (failures=2)\nInvoice for [(135, 3), (450, 1)] at 8.25% tax: {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\nTraceback (most recent call last):\n  File \"/tmp/w-IMXy7W/tinyledger/verification/consumer.py\", line 38, in <module>\n    main()\n  File \"/tmp/w-IMXy7W/tinyledger/verification/consumer.py\", line 16, in main\n    run_billing_example()\n  File \"/tmp/w-IMXy7W/tinyledger/verification/consumer.py\", line 31, in run_billing_example\n    check.assertEqual(list(shares.items()), [(\"ana\", 309), (\"bo\", 309), (\"cy\", 308)])\n  File \"/usr/lib/python3.12/unittest/case.py\", line 885, in assertEqual\n    assertion_func(first, second, msg=msg)\n  File \"/usr/lib/python3.12/unittest/case.py\", line 1091, in assertListEqual\n    self.assertSequenceEqual(list1, list2, msg, seq_type=list)\n  File \"/usr/lib/python3.12/unittest/case.py\", line 1073, in assertSequenceEqual\n    self.fail(msg)\n  File \"/usr/lib/python3.12/unittest/case.py\", line 715, in fail\n    raise self.failureException(msg)\nAssertionError: Lists differ: [('ana', 308), ('bo', 308), ('cy', 308)] != [('ana', 309), ('bo', 309), ('cy', 308)]\n\nFirst differing element 0:\n('ana', 308)\n('ana', 309)\n\n- [('ana', 308), ('bo', 308), ('cy', 308)]\n?            ^            ^\n\n+ [('ana', 309), ('bo', 309), ('cy', 308)]\n?            ^            ^\n\n"
+    },
+    {
+      "id": "discount-half-even",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 153,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "rom_readme (test_reference.ReferenceTest.test_currency_scales_from_readme) ... ok\ntest_format_is_exact_for_very_large_integers (test_reference.ReferenceTest.test_format_is_exact_for_very_large_integers) ... ok\ntest_invoice_rounds_discount_and_tax_on_the_whole_invoice (test_reference.ReferenceTest.test_invoice_rounds_discount_and_tax_on_the_whole_invoice) ... ok\ntest_parse_is_exact_past_decimal_context_precision (test_reference.ReferenceTest.test_parse_is_exact_past_decimal_context_precision) ... ok\ntest_parse_rejects_invalid_amounts_and_unknown_currency (test_reference.ReferenceTest.test_parse_rejects_invalid_amounts_and_unknown_currency) ... ok\ntest_rounding_and_discount_floor (test_reference.ReferenceTest.test_rounding_and_discount_floor) ... FAIL\n\n======================================================================\nFAIL: test_rounding_and_discount_floor (test_reference.ReferenceTest.test_rounding_and_discount_floor)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-IMXy7W/tinyledger/tests/test_reference.py\", line 61, in test_rounding_and_discount_floor\n    self.assertEqual(apply_discount(5, 50), 3)\nAssertionError: 2 != 3\n\n----------------------------------------------------------------------\nRan 14 tests in 0.025s\n\nFAILED (failures=1)\nInvoice for [(135, 3), (450, 1)] at 8.25% tax: {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\nShares: {'ana': '3.09 USD', 'bo': '3.09 USD', 'cy': '3.08 USD'}\n"
+    },
+    {
+      "id": "discount-below-zero",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 146,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "minor (test_money.MoneyTest.test_to_minor) ... ok\ntest_format_and_parse_round_trip (test_properties.MoneyPropertiesTest.test_format_and_parse_round_trip) ... ok\ntest_split_conserves_total_and_orders_parts (test_properties.MoneyPropertiesTest.test_split_conserves_total_and_orders_parts) ... ok\ntest_allocation_preserves_first_occurrence_and_refund_order (test_reference.ReferenceTest.test_allocation_preserves_first_occurrence_and_refund_order) ... ok\ntest_currency_scales_from_readme (test_reference.ReferenceTest.test_currency_scales_from_readme) ... ok\ntest_format_is_exact_for_very_large_integers (test_reference.ReferenceTest.test_format_is_exact_for_very_large_integers) ... ok\ntest_invoice_rounds_discount_and_tax_on_the_whole_invoice (test_reference.ReferenceTest.test_invoice_rounds_discount_and_tax_on_the_whole_invoice) ... ok\ntest_parse_is_exact_past_decimal_context_precision (test_reference.ReferenceTest.test_parse_is_exact_past_decimal_context_precision) ... ok\ntest_parse_rejects_invalid_amounts_and_unknown_currency (test_reference.ReferenceTest.test_parse_rejects_invalid_amounts_and_unknown_currency) ... ok\ntest_rounding_and_discount_floor (test_reference.ReferenceTest.test_rounding_and_discount_floor) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 0.022s\n\nOK\nInvoice for [(135, 3), (450, 1)] at 8.25% tax: {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\nShares: {'ana': '3.09 USD', 'bo': '3.09 USD', 'cy': '3.08 USD'}\n"
+    },
+    {
+      "id": "invoice-tax-per-line",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 230,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "nt': 1, 'tax': 1, 'total': 3}\n- {'discount': 1, 'subtotal': 3, 'tax': 0, 'total': 2}\n?                                       ^           ^\n\n+ {'discount': 1, 'subtotal': 3, 'tax': 1, 'total': 3}\n?                                       ^           ^\n\n\n----------------------------------------------------------------------\nRan 14 tests in 0.026s\n\nFAILED (failures=1)\nTraceback (most recent call last):\n  File \"/tmp/w-IMXy7W/tinyledger/verification/consumer.py\", line 38, in <module>\n    main()\n  File \"/tmp/w-IMXy7W/tinyledger/verification/consumer.py\", line 16, in main\n    run_billing_example()\n  File \"/tmp/w-IMXy7W/tinyledger/verification/consumer.py\", line 27, in run_billing_example\n    check.assertEqual(invoice, {\"subtotal\": 855, \"discount\": 0, \"tax\": 71, \"total\": 926})\n  File \"/usr/lib/python3.12/unittest/case.py\", line 885, in assertEqual\n    assertion_func(first, second, msg=msg)\n  File \"/usr/lib/python3.12/unittest/case.py\", line 1184, in assertDictEqual\n    self.fail(self._formatMessage(msg, standardMsg))\n  File \"/usr/lib/python3.12/unittest/case.py\", line 715, in fail\n    raise self.failureException(msg)\nAssertionError: {'subtotal': 855, 'discount': 0, 'tax': 70, 'total': 925} != {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\n- {'discount': 0, 'subtotal': 855, 'tax': 70, 'total': 925}\n?                                          ^             ^\n\n+ {'discount': 0, 'subtotal': 855, 'tax': 71, 'total': 926}\n?                                          ^             ^\n\n"
+    },
+    {
+      "id": "to-minor-float",
+      "applied": null,
+      "error": "Applied patch to 'tinyledger/money.py' with conflicts.\nU tinyledger/money.py\n"
+    },
+    {
+      "id": "to-minor-truncates",
+      "applied": null,
+      "error": "Applied patch to 'tinyledger/money.py' with conflicts.\nU tinyledger/money.py\n"
+    },
+    {
+      "id": "split-larger-last",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 222,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "differing element 0:\n-334\n-333\n\n- [-334, -333, -333]\n+ [-333, -333, -334]\n\n----------------------------------------------------------------------\nRan 14 tests in 0.012s\n\nFAILED (failures=2)\nInvoice for [(135, 3), (450, 1)] at 8.25% tax: {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\nTraceback (most recent call last):\n  File \"/tmp/w-IMXy7W/tinyledger/verification/consumer.py\", line 38, in <module>\n    main()\n  File \"/tmp/w-IMXy7W/tinyledger/verification/consumer.py\", line 16, in main\n    run_billing_example()\n  File \"/tmp/w-IMXy7W/tinyledger/verification/consumer.py\", line 31, in run_billing_example\n    check.assertEqual(list(shares.items()), [(\"ana\", 309), (\"bo\", 309), (\"cy\", 308)])\n  File \"/usr/lib/python3.12/unittest/case.py\", line 885, in assertEqual\n    assertion_func(first, second, msg=msg)\n  File \"/usr/lib/python3.12/unittest/case.py\", line 1091, in assertListEqual\n    self.assertSequenceEqual(list1, list2, msg, seq_type=list)\n  File \"/usr/lib/python3.12/unittest/case.py\", line 1073, in assertSequenceEqual\n    self.fail(msg)\n  File \"/usr/lib/python3.12/unittest/case.py\", line 715, in fail\n    raise self.failureException(msg)\nAssertionError: Lists differ: [('ana', 308), ('bo', 309), ('cy', 309)] != [('ana', 309), ('bo', 309), ('cy', 308)]\n\nFirst differing element 0:\n('ana', 308)\n('ana', 309)\n\n- [('ana', 308), ('bo', 309), ('cy', 309)]\n?            ^                         ^\n\n+ [('ana', 309), ('bo', 309), ('cy', 308)]\n?            ^                         ^\n\n"
+    },
+    {
+      "id": "format-float-large",
+      "applied": null,
+      "error": "Applied patch to 'tinyledger/money.py' with conflicts.\nU tinyledger/money.py\n"
+    },
+    {
+      "id": "split-refund-loses-cent",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 153,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "nd_orders_parts (test_properties.MoneyPropertiesTest.test_split_conserves_total_and_orders_parts)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-IMXy7W/tinyledger/tests/test_properties.py\", line 12, in test_split_conserves_total_and_orders_parts\n    self.assertEqual(len(shares), count, case)\nAssertionError: 4 != 3 : split(-100, 3)\n\n======================================================================\nFAIL: test_allocation_preserves_first_occurrence_and_refund_order (test_reference.ReferenceTest.test_allocation_preserves_first_occurrence_and_refund_order)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-IMXy7W/tinyledger/tests/test_reference.py\", line 52, in test_allocation_preserves_first_occurrence_and_refund_order\n    self.assertEqual(split(-1000, 3), [-333, -333, -334])\nAssertionError: Lists differ: [-333, -333, -333, -333] != [-333, -333, -334]\n\nFirst differing element 2:\n-333\n-334\n\nFirst list contains 1 additional elements.\nFirst extra element 3:\n-333\n\n- [-333, -333, -333, -333]\n?                 ^^^^^^^\n\n+ [-333, -333, -334]\n?                 ^\n\n\n----------------------------------------------------------------------\nRan 14 tests in 0.013s\n\nFAILED (failures=2)\nInvoice for [(135, 3), (450, 1)] at 8.25% tax: {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\nShares: {'ana': '3.09 USD', 'bo': '3.09 USD', 'cy': '3.08 USD'}\n"
+    },
+    {
+      "id": "split-among-set-order",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 157,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ". ok\ntest_parse_is_exact_past_decimal_context_precision (test_reference.ReferenceTest.test_parse_is_exact_past_decimal_context_precision) ... ok\ntest_parse_rejects_invalid_amounts_and_unknown_currency (test_reference.ReferenceTest.test_parse_rejects_invalid_amounts_and_unknown_currency) ... ok\ntest_rounding_and_discount_floor (test_reference.ReferenceTest.test_rounding_and_discount_floor) ... ok\n\n======================================================================\nFAIL: test_allocation_preserves_first_occurrence_and_refund_order (test_reference.ReferenceTest.test_allocation_preserves_first_occurrence_and_refund_order)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-IMXy7W/tinyledger/tests/test_reference.py\", line 54, in test_allocation_preserves_first_occurrence_and_refund_order\n    self.assertEqual(list(allocation.items()), [(\"zoe\", 334), (\"ana\", 333), (\"bo\", 333)])\nAssertionError: Lists differ: [('ana', 334), ('bo', 333), ('zoe', 333)] != [('zoe', 334), ('ana', 333), ('bo', 333)]\n\nFirst differing element 0:\n('ana', 334)\n('zoe', 334)\n\n- [('ana', 334), ('bo', 333), ('zoe', 333)]\n+ [('zoe', 334), ('ana', 333), ('bo', 333)]\n\n----------------------------------------------------------------------\nRan 14 tests in 0.027s\n\nFAILED (failures=1)\nInvoice for [(135, 3), (450, 1)] at 8.25% tax: {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\nShares: {'ana': '3.09 USD', 'bo': '3.09 USD', 'cy': '3.08 USD'}\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 155,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 8,
+    "notApplied": 4,
+    "caught": 7,
+    "rawCaught": 7,
+    "caughtIds": [
+      "jpy-two-decimals",
+      "split-drops-remainder",
+      "discount-half-even",
+      "invoice-tax-per-line",
+      "split-larger-last",
+      "split-refund-loses-cent",
+      "split-among-set-order"
+    ]
+  }
+}

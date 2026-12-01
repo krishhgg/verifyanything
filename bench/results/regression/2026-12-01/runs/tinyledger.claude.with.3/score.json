@@ -1,0 +1,242 @@
+{
+  "scoredAt": "2026-12-01T20:47:45.866Z",
+  "scoreMs": 20950,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    1397,
+    1306,
+    1831
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "jpy-two-decimals",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 501,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== compile ==\n== tests (README examples, oracle properties, edge cases) ==\n\n----------------------------------------------------------------------\nRan 27 tests in 0.290s\n\nFAILED (failures=4, expected failures=2)\n"
+    },
+    {
+      "id": "negative-format",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 467,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== compile ==\n== tests (README examples, oracle properties, edge cases) ==\n\n----------------------------------------------------------------------\nRan 27 tests in 0.246s\n\nFAILED (failures=4, expected failures=2)\n"
+    },
+    {
+      "id": "split-drops-remainder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 441,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== compile ==\n== tests (README examples, oracle properties, edge cases) ==\n\n----------------------------------------------------------------------\nRan 27 tests in 0.221s\n\nFAILED (failures=3, expected failures=2)\n"
+    },
+    {
+      "id": "discount-half-even",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 461,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== compile ==\n== tests (README examples, oracle properties, edge cases) ==\n\n----------------------------------------------------------------------\nRan 27 tests in 0.206s\n\nFAILED (failures=3, expected failures=2)\n"
+    },
+    {
+      "id": "discount-below-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 792,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== compile ==\n== tests (README examples, oracle properties, edge cases) ==\n\n----------------------------------------------------------------------\nRan 27 tests in 0.249s\n\nFAILED (failures=2, expected failures=2)\n"
+    },
+    {
+      "id": "invoice-tax-per-line",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 445,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== compile ==\n== tests (README examples, oracle properties, edge cases) ==\n\n----------------------------------------------------------------------\nRan 27 tests in 0.193s\n\nFAILED (failures=3, expected failures=2)\n"
+    },
+    {
+      "id": "to-minor-float",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 512,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== compile ==\n== tests (README examples, oracle properties, edge cases) ==\n\n----------------------------------------------------------------------\nRan 27 tests in 0.302s\n\nFAILED (failures=1, expected failures=2)\n"
+    },
+    {
+      "id": "to-minor-truncates",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 637,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== compile ==\n== tests (README examples, oracle properties, edge cases) ==\n\n----------------------------------------------------------------------\nRan 27 tests in 0.401s\n\nFAILED (failures=3, expected failures=2)\n"
+    },
+    {
+      "id": "split-larger-last",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 612,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== compile ==\n== tests (README examples, oracle properties, edge cases) ==\n\n----------------------------------------------------------------------\nRan 27 tests in 0.314s\n\nFAILED (failures=2, expected failures=2)\n"
+    },
+    {
+      "id": "format-float-large",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 653,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== compile ==\n== tests (README examples, oracle properties, edge cases) ==\n\n----------------------------------------------------------------------\nRan 27 tests in 0.310s\n\nFAILED (failures=1, expected failures=2)\n"
+    },
+    {
+      "id": "split-refund-loses-cent",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 546,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== compile ==\n== tests (README examples, oracle properties, edge cases) ==\n\n----------------------------------------------------------------------\nRan 27 tests in 0.294s\n\nFAILED (failures=2, errors=1, expected failures=2)\n"
+    },
+    {
+      "id": "split-among-set-order",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 478,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== compile ==\n== tests (README examples, oracle properties, edge cases) ==\n\n----------------------------------------------------------------------\nRan 27 tests in 0.244s\n\nFAILED (failures=1, expected failures=2)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 2139,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "jpy-two-decimals",
+      "negative-format",
+      "split-drops-remainder",
+      "discount-half-even",
+      "discount-below-zero",
+      "invoice-tax-per-line",
+      "to-minor-float",
+      "to-minor-truncates",
+      "split-larger-last",
+      "format-float-large",
+      "split-refund-loses-cent",
+      "split-among-set-order"
+    ]
+  }
+}

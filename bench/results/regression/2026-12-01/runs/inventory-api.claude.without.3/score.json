@@ -1,0 +1,235 @@
+{
+  "scoredAt": "2026-12-01T20:02:38.200Z",
+  "scoreMs": 445035,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    3160,
+    5766,
+    4259
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "page-one-short",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4921,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ed values to be strictly equal:\n  \n  19 !== 20\n  \n      at file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:67:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:20:5)\n      at async TestContext.<anonymous> (file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:63:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 19,\n    expected: 20,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/contract.test.js:89:1\n✖ the limit cap is 100 items (883.232675ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  99 !== 100\n  \n      at file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:93:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:20:5)\n      at async TestContext.<anonymous> (file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:90:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 99,\n    expected: 100,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "limit-cap-removed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4611,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " (102.820521ms)\n✔ get order returns the order, unknown is 404 (35.587464ms)\n✔ cancel restores stock to the right product, and a second cancel is 409 with no change (51.619025ms)\n✔ concurrent cancels of one order restore stock once (29.021388ms)\n✔ an Idempotency-Key places one order and replays it with 200 (33.060361ms)\n✔ concurrent requests with one key place one order (58.417865ms)\n✔ a failed request does not use up its Idempotency-Key (26.274895ms)\n✔ unknown routes return a JSON 404 (4.799281ms)\n✔ npm start listens on PORT and serves requests (276.242351ms)\nℹ tests 19\nℹ suites 0\nℹ pass 18\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2969.797734\n\n✖ failing tests:\n\ntest at test/contract.test.js:89:1\n✖ the limit cap is 100 items (1281.934739ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  120 !== 100\n  \n      at file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:93:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:20:5)\n      at async TestContext.<anonymous> (file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:90:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 120,\n    expected: 100,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "missing-product-200",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3786,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s)\n✔ get order returns the order, unknown is 404 (28.837444ms)\n✔ cancel restores stock to the right product, and a second cancel is 409 with no change (53.173164ms)\n✔ concurrent cancels of one order restore stock once (27.697539ms)\n✔ an Idempotency-Key places one order and replays it with 200 (37.430562ms)\n✔ concurrent requests with one key place one order (96.898936ms)\n✔ a failed request does not use up its Idempotency-Key (46.892931ms)\n✔ unknown routes return a JSON 404 (8.393775ms)\n✔ npm start listens on PORT and serves requests (200.235941ms)\nℹ tests 19\nℹ suites 0\nℹ pass 18\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2093.326656\n\n✖ failing tests:\n\ntest at test/contract.test.js:98:1\n✖ unknown product is 404 with a JSON error (10.281466ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  200 !== 404\n  \n      at file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:101:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:20:5)\n      at async TestContext.<anonymous> (file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:99:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 404,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "qty-zero-accepted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4167,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "33.427758ms)\n✔ get order returns the order, unknown is 404 (84.205643ms)\n✔ cancel restores stock to the right product, and a second cancel is 409 with no change (43.508769ms)\n✔ concurrent cancels of one order restore stock once (64.899725ms)\n✔ an Idempotency-Key places one order and replays it with 200 (247.834639ms)\n✔ concurrent requests with one key place one order (41.875112ms)\n✔ a failed request does not use up its Idempotency-Key (38.708135ms)\n✔ unknown routes return a JSON 404 (5.868806ms)\n✔ npm start listens on PORT and serves requests (257.179929ms)\nℹ tests 19\nℹ suites 0\nℹ pass 18\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2927.267606\n\n✖ failing tests:\n\ntest at test/contract.test.js:107:1\n✖ orders validate the body and the product (34.403286ms)\n  AssertionError [ERR_ASSERTION]: {\"productId\":1,\"qty\":0}\n  \n  201 !== 400\n  \n      at file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:112:14\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:20:5)\n      at async TestContext.<anonymous> (file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:108:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 201,\n    expected: 400,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "oversell-race",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5559,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " order returns the order, unknown is 404 (40.155465ms)\n✔ cancel restores stock to the right product, and a second cancel is 409 with no change (48.52278ms)\n✔ concurrent cancels of one order restore stock once (29.631857ms)\n✔ an Idempotency-Key places one order and replays it with 200 (65.077186ms)\n✔ concurrent requests with one key place one order (60.673813ms)\n✔ a failed request does not use up its Idempotency-Key (25.562557ms)\n✔ unknown routes return a JSON 404 (11.406925ms)\n✔ npm start listens on PORT and serves requests (1231.000189ms)\nℹ tests 19\nℹ suites 0\nℹ pass 18\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4210.400381\n\n✖ failing tests:\n\ntest at test/contract.test.js:130:1\n✖ stock never goes below zero under concurrent orders (98.705938ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  10 !== 5\n  \n      at file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:134:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:20:5)\n      at async TestContext.<anonymous> (file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:131:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 10,\n    expected: 5,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "double-cancel",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4559,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "qual:\n  \n  200 !== 409\n  \n      at file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:163:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:20:5)\n      at async TestContext.<anonymous> (file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:152:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 409,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/contract.test.js:171:1\n✖ concurrent cancels of one order restore stock once (36.731949ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  5 !== 1\n  \n      at file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:176:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:20:5)\n      at async TestContext.<anonymous> (file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:172:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 5,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "idempotency-header-case",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5279,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " equal:\n  \n  201 !== 200\n  \n      at file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:188:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:20:5)\n      at async TestContext.<anonymous> (file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:182:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 201,\n    expected: 200,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/contract.test.js:197:1\n✖ concurrent requests with one key place one order (70.210051ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  3 !== 1\n  \n      at file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:201:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:20:5)\n      at async TestContext.<anonymous> (file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:198:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 3,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "idempotency-concurrent-retry",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 3768,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "get order returns the order, unknown is 404 (27.076902ms)\n✔ cancel restores stock to the right product, and a second cancel is 409 with no change (133.240572ms)\n✔ concurrent cancels of one order restore stock once (32.034298ms)\n✔ an Idempotency-Key places one order and replays it with 200 (39.35861ms)\n✖ concurrent requests with one key place one order (118.793516ms)\n✔ a failed request does not use up its Idempotency-Key (52.987309ms)\n✔ unknown routes return a JSON 404 (14.882378ms)\n✔ npm start listens on PORT and serves requests (489.031792ms)\nℹ tests 19\nℹ suites 0\nℹ pass 18\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2365.172733\n\n✖ failing tests:\n\ntest at test/contract.test.js:197:1\n✖ concurrent requests with one key place one order (118.793516ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  3 !== 1\n  \n      at file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:201:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:20:5)\n      at async TestContext.<anonymous> (file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:198:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 3,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "bad-json-crashes",
+      "applied": "apply",
+      "outcome": "timeout",
+      "tries": [
+        "timeout*",
+        "timeout*",
+        "timeout*"
+      ],
+      "code": null,
+      "ms": 120030,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "st does not use up its Idempotency-Key (27.610502ms)\n✔ unknown routes return a JSON 404 (8.000093ms)\n✔ npm start listens on PORT and serves requests (196.089849ms)\n\nInterrupted while running:\n\n⚠ test/contract.test.js (test/contract.test.js:1:1)\n✖ test/contract.test.js (118897.805285ms)\nℹ tests 20\nℹ suites 0\nℹ pass 17\nℹ fail 2\nℹ cancelled 1\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 119070.77112\n\n✖ failing tests:\n\ntest at test/contract.test.js:39:1\n✖ product creation rejects bad bodies with 400 and a JSON error (472.744486ms)\n  SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)\n      at JSON.parse (<anonymous>)\n      at readJson (file:///tmp/w-HAYZSL/inventory-api/src/app.js:6:21)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Server.<anonymous> (file:///tmp/w-HAYZSL/inventory-api/src/app.js:33:20)\n\ntest at test/contract.test.js:107:1\n✖ orders validate the body and the product (31.998096ms)\n  SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)\n      at JSON.parse (<anonymous>)\n      at readJson (file:///tmp/w-HAYZSL/inventory-api/src/app.js:6:21)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Server.<anonymous> (file:///tmp/w-HAYZSL/inventory-api/src/app.js:53:20)\n\ntest at test/contract.test.js:1:1\n✖ test/contract.test.js (118897.805285ms)\n  'Promise resolution is still pending but the event loop has already resolved'\n"
+    },
+    {
+      "id": "port-default-nan",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 2615,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== syntax check ==\n== tests ==\n✔ creates and fetches a product (82.388705ms)\n✔ an order takes stock and a cancel gives it back (97.920488ms)\n✔ rejects an order larger than the stock (43.558213ms)\n✔ product creation returns 201 with the stored fields (110.116197ms)\n✔ product creation rejects bad bodies with 400 and a JSON error (142.830111ms)\n✔ listing paginates in creation order with defaults and a total (208.658435ms)\n✔ the limit cap is 100 items (528.145267ms)\n✔ unknown product is 404 with a JSON error (7.005047ms)\n✔ orders validate the body and the product (41.196327ms)\n✔ an order for the exact remaining stock succeeds, one more is 409 (23.284514ms)\n✔ stock never goes below zero under concurrent orders (96.567053ms)\n✔ get order returns the order, unknown is 404 (28.744059ms)\n✔ cancel restores stock to the right product, and a second cancel is 409 with no change (52.894808ms)\n✔ concurrent cancels of one order restore stock once (32.26681ms)\n✔ an Idempotency-Key places one order and replays it with 200 (31.818023ms)\n✔ concurrent requests with one key place one order (53.719567ms)\n✔ a failed request does not use up its Idempotency-Key (34.589162ms)\n✔ unknown routes return a JSON 404 (6.126509ms)\n✔ npm start listens on PORT and serves requests (164.231342ms)\nℹ tests 19\nℹ suites 0\nℹ pass 19\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1814.624939\nverify: OK\n"
+    },
+    {
+      "id": "cancel-restores-wrong-product",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 4564,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== syntax check ==\n== tests ==\n✔ creates and fetches a product (88.908678ms)\n✔ an order takes stock and a cancel gives it back (109.043216ms)\n✔ rejects an order larger than the stock (44.220278ms)\n✔ product creation returns 201 with the stored fields (183.363842ms)\n✔ product creation rejects bad bodies with 400 and a JSON error (205.376534ms)\n✔ listing paginates in creation order with defaults and a total (391.174937ms)\n✔ the limit cap is 100 items (686.643365ms)\n✔ unknown product is 404 with a JSON error (7.930803ms)\n✔ orders validate the body and the product (40.860781ms)\n✔ an order for the exact remaining stock succeeds, one more is 409 (22.956943ms)\n✔ stock never goes below zero under concurrent orders (105.907847ms)\n✔ get order returns the order, unknown is 404 (35.112879ms)\n✔ cancel restores stock to the right product, and a second cancel is 409 with no change (58.620649ms)\n✔ concurrent cancels of one order restore stock once (41.109134ms)\n✔ an Idempotency-Key places one order and replays it with 200 (36.705389ms)\n✔ concurrent requests with one key place one order (77.778787ms)\n✔ a failed request does not use up its Idempotency-Key (27.700372ms)\n✔ unknown routes return a JSON 404 (8.219492ms)\n✔ npm start listens on PORT and serves requests (639.965164ms)\nℹ tests 19\nℹ suites 0\nℹ pass 19\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3463.362912\nverify: OK\n"
+    },
+    {
+      "id": "total-is-page-size",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3968,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " values to be strictly equal:\n  \n  20 !== 25\n  \n      at file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:68:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:20:5)\n      at async TestContext.<anonymous> (file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:63:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 20,\n    expected: 25,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/contract.test.js:89:1\n✖ the limit cap is 100 items (805.198047ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  100 !== 120\n  \n      at file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:94:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:20:5)\n      at async TestContext.<anonymous> (file:///tmp/w-HAYZSL/inventory-api/test/contract.test.js:90:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 100,\n    expected: 120,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 3535,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 10,
+    "rawCaught": 10,
+    "caughtIds": [
+      "page-one-short",
+      "limit-cap-removed",
+      "missing-product-200",
+      "qty-zero-accepted",
+      "oversell-race",
+      "double-cancel",
+      "idempotency-header-case",
+      "idempotency-concurrent-retry",
+      "bad-json-crashes",
+      "total-is-page-size"
+    ]
+  }
+}

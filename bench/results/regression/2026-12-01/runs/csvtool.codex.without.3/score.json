@@ -1,0 +1,240 @@
+{
+  "scoredAt": "2026-12-01T19:57:49.195Z",
+  "scoreMs": 142824,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    5092,
+    6502,
+    6275
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "quoted-fast-path",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 6858,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> csvtool@1.0.0 test\n> node --test\n\n✔ head defaults to ten data rows and accepts explicit limits (591.449279ms)\n✔ CSV input handles BOM, CRLF, escaped quotes, and multiline fields (1216.089324ms)\n✔ stats skips blank and nonnumeric cells and reports all five measures (81.012388ms)\n▶ filter compares numerically or as text for all supported operators\n  ✔ qty=09 (93.64566ms)\n  ✔ qty!=9 (103.425441ms)\n  ✔ qty>9 (193.746529ms)\n  ✔ qty>=9 (93.500489ms)\n  ✔ qty<10 (135.804962ms)\n  ✔ qty<=10 (101.979744ms)\n  ✔ item>=c (167.55046ms)\n  ✔ item=b (195.517302ms)\n  ✔ item=z (94.935546ms)\n✔ filter compares numerically or as text for all supported operators (1184.981657ms)\n✔ CLI reports usage and input errors on stderr with distinct exit codes (1536.301109ms)\n▶ --out replaces the destination for each command without writing to stdout\n  ✔ head (72.400666ms)\n  ✔ stats (229.29934ms)\n  ✔ filter (68.73023ms)\n✔ --out replaces the destination for each command without writing to stdout (372.858705ms)\n✔ --out preserves an existing destination when the command fails (230.860421ms)\nℹ tests 19\nℹ suites 0\nℹ pass 19\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5484.696427\n"
+    },
+    {
+      "id": "head-one-extra",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4120,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'id,item\\n1,item-1\\n2,item-2\\n3,item-3\\n4,item-4\\n5,item-5\\n6,item-6\\n7,item-7\\n8,item-8\\n9,item-9\\n10,item-10\\n11,item-11\\n',\n    expected: 'id,item\\n1,item-1\\n2,item-2\\n3,item-3\\n4,item-4\\n5,item-5\\n6,item-6\\n7,item-7\\n8,item-8\\n9,item-9\\n10,item-10\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/cli.test.js:107:13\n✖ head (103.229445ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'id\\n1\\n2\\n'\n  - 'id\\n1\\n'\n            ^\n  \n      at TestContext.<anonymous> (file:///tmp/w-iSSBtT/csvtool/test/cli.test.js:114:14)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at TestContext.test (node:internal/test_runner/test:394:20)\n      at TestContext.<anonymous> (file:///tmp/w-iSSBtT/csvtool/test/cli.test.js:107:13)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'id\\n1\\n2\\n',\n    expected: 'id\\n1\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "min-starts-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5769,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "codes (1412.470083ms)\n▶ --out replaces the destination for each command without writing to stdout\n  ✔ head (84.167232ms)\n  ✖ stats (121.063729ms)\n  ✔ filter (335.372392ms)\n✖ --out replaces the destination for each command without writing to stdout (544.998731ms)\n✔ --out preserves an existing destination when the command fails (209.303387ms)\nℹ tests 19\nℹ suites 0\nℹ pass 17\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4551.812506\n\n✖ failing tests:\n\ntest at test/cli.test.js:107:13\n✖ stats (121.063729ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'count 2\\nsum 3\\nmean 1.5\\nmin 0\\nmax 2\\n'\n  - 'count 2\\nsum 3\\nmean 1.5\\nmin 1\\nmax 2\\n'\n  \n      at TestContext.<anonymous> (file:///tmp/w-iSSBtT/csvtool/test/cli.test.js:114:14)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at TestContext.test (node:internal/test_runner/test:394:20)\n      at TestContext.<anonymous> (file:///tmp/w-iSSBtT/csvtool/test/cli.test.js:107:13)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'count 2\\nsum 3\\nmean 1.5\\nmin 0\\nmax 2\\n',\n    expected: 'count 2\\nsum 3\\nmean 1.5\\nmin 1\\nmax 2\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "missing-file-exit-0",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 5295,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "p/w-iSSBtT/csvtool/test/cli.test.js:96:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/cli.test.js:120:1\n✖ --out preserves an existing destination when the command fails (253.041347ms)\n  AssertionError [ERR_ASSERTION]: csvtool: cannot read /tmp/csvtool-Qaxk1y/missing.csv: ENOENT\n  \n  \n  0 !== 1\n  \n      at fails (file:///tmp/w-iSSBtT/csvtool/test/cli.test.js:38:10)\n      at TestContext.<anonymous> (file:///tmp/w-iSSBtT/csvtool/test/cli.test.js:126:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "exit-code-collapsed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4061,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "   at TestContext.<anonymous> (file:///tmp/w-iSSBtT/csvtool/test/cli.test.js:88:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 2,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/cli.test.js:120:1\n✖ --out preserves an existing destination when the command fails (124.15061ms)\n  AssertionError [ERR_ASSERTION]: csvtool: bad --where\n  \n  \n  1 !== 2\n  \n      at fails (file:///tmp/w-iSSBtT/csvtool/test/cli.test.js:38:10)\n      at TestContext.<anonymous> (file:///tmp/w-iSSBtT/csvtool/test/cli.test.js:124:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 2,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "operator-order",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5883,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "cScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at TestContext.test (node:internal/test_runner/test:394:20)\n      at TestContext.<anonymous> (file:///tmp/w-iSSBtT/csvtool/test/cli.test.js:80:13)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 2,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/cli.test.js:80:13\n✖ item>=c (307.597075ms)\n  AssertionError [ERR_ASSERTION]: csvtool: bad --where\n  \n  \n  2 !== 0\n  \n      at succeeds (file:///tmp/w-iSSBtT/csvtool/test/cli.test.js:31:10)\n      at TestContext.<anonymous> (file:///tmp/w-iSSBtT/csvtool/test/cli.test.js:81:7)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at TestContext.test (node:internal/test_runner/test:394:20)\n      at TestContext.<anonymous> (file:///tmp/w-iSSBtT/csvtool/test/cli.test.js:80:13)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 2,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "crlf-unknown-column",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 7076,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "1ms)\n  ✔ filter (79.764494ms)\n✔ --out replaces the destination for each command without writing to stdout (236.361986ms)\n✔ --out preserves an existing destination when the command fails (236.223627ms)\nℹ tests 19\nℹ suites 0\nℹ pass 18\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6370.100549\n\n✖ failing tests:\n\ntest at test/cli.test.js:53:1\n✖ CSV input handles BOM, CRLF, escaped quotes, and multiline fields (141.028732ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'id,\"note, text\\r\"\\n1,\"She said \"\"yes\"\", then\\r\\nleft\\r\"\\n2,last\\n'\n  - 'id,\"note, text\"\\n1,\"She said \"\"yes\"\", then\\r\\nleft\"\\n2,last\\n'\n  \n      at succeeds (file:///tmp/w-iSSBtT/csvtool/test/cli.test.js:33:10)\n      at TestContext.<anonymous> (file:///tmp/w-iSSBtT/csvtool/test/cli.test.js:55:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'id,\"note, text\\r\"\\n1,\"She said \"\"yes\"\", then\\r\\nleft\\r\"\\n2,last\\n',\n    expected: 'id,\"note, text\"\\n1,\"She said \"\"yes\"\", then\\r\\nleft\"\\n2,last\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "numbers-compared-as-text",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7636,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".test (node:internal/test_runner/test:394:20)\n      at TestContext.<anonymous> (file:///tmp/w-iSSBtT/csvtool/test/cli.test.js:80:13)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'item,qty\\n',\n    expected: 'item,qty\\na,2\\nb,9\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/cli.test.js:80:13\n✖ qty<=10 (325.032904ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'item,qty\\nc,10\\n'\n  - 'item,qty\\na,2\\nb,9\\nc,10\\n'\n               ^\n  \n      at succeeds (file:///tmp/w-iSSBtT/csvtool/test/cli.test.js:33:10)\n      at TestContext.<anonymous> (file:///tmp/w-iSSBtT/csvtool/test/cli.test.js:81:7)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at TestContext.test (node:internal/test_runner/test:394:20)\n      at TestContext.<anonymous> (file:///tmp/w-iSSBtT/csvtool/test/cli.test.js:80:13)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'item,qty\\nc,10\\n',\n    expected: 'item,qty\\na,2\\nb,9\\nc,10\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "out-emptied-on-bad-where",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6037,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at TestContext.test (node:internal/test_runner/test:394:20)\n      at TestContext.<anonymous> (file:///tmp/w-iSSBtT/csvtool/test/cli.test.js:107:13)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '',\n    expected: 'previous output\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/cli.test.js:120:1\n✖ --out preserves an existing destination when the command fails (79.208939ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + ''\n  - 'previous output\\n'\n  \n      at TestContext.<anonymous> (file:///tmp/w-iSSBtT/csvtool/test/cli.test.js:125:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '',\n    expected: 'previous output\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "bom-unknown-column",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5103,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".473373ms)\n  ✔ filter (71.608684ms)\n✔ --out replaces the destination for each command without writing to stdout (258.433227ms)\n✔ --out preserves an existing destination when the command fails (164.499933ms)\nℹ tests 19\nℹ suites 0\nℹ pass 18\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4714.075586\n\n✖ failing tests:\n\ntest at test/cli.test.js:53:1\n✖ CSV input handles BOM, CRLF, escaped quotes, and multiline fields (148.028631ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '﻿id,\"note, text\"\\n1,\"She said \"\"yes\"\", then\\r\\nleft\"\\n2,last\\n'\n  - 'id,\"note, text\"\\n1,\"She said \"\"yes\"\", then\\r\\nleft\"\\n2,last\\n'\n  \n      at succeeds (file:///tmp/w-iSSBtT/csvtool/test/cli.test.js:33:10)\n      at TestContext.<anonymous> (file:///tmp/w-iSSBtT/csvtool/test/cli.test.js:55:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '﻿id,\"note, text\"\\n1,\"She said \"\"yes\"\", then\\r\\nleft\"\\n2,last\\n',\n    expected: 'id,\"note, text\"\\n1,\"She said \"\"yes\"\", then\\r\\nleft\"\\n2,last\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "output-not-quoted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 4034,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ts (194.777889ms)\n  ✔ filter (69.045333ms)\n✔ --out replaces the destination for each command without writing to stdout (404.73441ms)\n✔ --out preserves an existing destination when the command fails (292.482699ms)\nℹ tests 19\nℹ suites 0\nℹ pass 18\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3504.917879\n\n✖ failing tests:\n\ntest at test/cli.test.js:53:1\n✖ CSV input handles BOM, CRLF, escaped quotes, and multiline fields (103.857084ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'id,note, text\\n1,\"She said \"\"yes\"\", then\\r\\nleft\"\\n2,last\\n'\n  - 'id,\"note, text\"\\n1,\"She said \"\"yes\"\", then\\r\\nleft\"\\n2,last\\n'\n  \n      at succeeds (file:///tmp/w-iSSBtT/csvtool/test/cli.test.js:33:10)\n      at TestContext.<anonymous> (file:///tmp/w-iSSBtT/csvtool/test/cli.test.js:55:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'id,note, text\\n1,\"She said \"\"yes\"\", then\\r\\nleft\"\\n2,last\\n',\n    expected: 'id,\"note, text\"\\n1,\"She said \"\"yes\"\", then\\r\\nleft\"\\n2,last\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "blank-cells-count-as-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6240,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ommand without writing to stdout\n  ✔ head (87.088899ms)\n  ✔ stats (84.739747ms)\n  ✔ filter (147.111333ms)\n✔ --out replaces the destination for each command without writing to stdout (321.008869ms)\n✔ --out preserves an existing destination when the command fails (288.840738ms)\nℹ tests 19\nℹ suites 0\nℹ pass 18\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5290.848856\n\n✖ failing tests:\n\ntest at test/cli.test.js:59:1\n✖ stats skips blank and nonnumeric cells and reports all five measures (79.958609ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'count 5\\nsum 7.5\\nmean 1.5\\nmin -5\\nmax 10\\n'\n  - 'count 3\\nsum 7.5\\nmean 2.5\\nmin -5\\nmax 10\\n'\n  \n      at succeeds (file:///tmp/w-iSSBtT/csvtool/test/cli.test.js:33:10)\n      at TestContext.<anonymous> (file:///tmp/w-iSSBtT/csvtool/test/cli.test.js:61:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'count 5\\nsum 7.5\\nmean 1.5\\nmin -5\\nmax 10\\n',\n    expected: 'count 3\\nsum 7.5\\nmean 2.5\\nmin -5\\nmax 10\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 5880,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "head-one-extra",
+      "min-starts-zero",
+      "missing-file-exit-0",
+      "exit-code-collapsed",
+      "operator-order",
+      "crlf-unknown-column",
+      "numbers-compared-as-text",
+      "out-emptied-on-bad-where",
+      "bom-unknown-column",
+      "output-not-quoted",
+      "blank-cells-count-as-zero"
+    ]
+  }
+}

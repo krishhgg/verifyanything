@@ -1,0 +1,9 @@
+[./verify.sh](/tmp/w-bqPCqd/csvtool/verify.sh) runs all 16 tests and exits nonzero if any fail. It needs Node.js and npm, with no package installation.
+
+The checks exercise `head`, `stats`, and `filter` through the public CLI. They cover CSV quoting and Excel-style input, numeric and text comparisons, exit codes, and whether `--out` replaces the destination on success and preserves it on errors.
+
+All 16 tests passed after restoring the temporary regressions. Each registered check caught a planted regression, and `./verify.sh` exited 1 when the CLI incorrectly reported success for a missing input file.
+
+[Verification plan](/tmp/w-bqPCqd/csvtool/.verify/PLAN.md) · [Evidence report](/tmp/w-bqPCqd/csvtool/.verify/runs/20261201-193741-d97a/REPORT.md)
+
+This run covered Linux. Crash durability, concurrent writers, and full RFC 4180 conformance remain unverified.

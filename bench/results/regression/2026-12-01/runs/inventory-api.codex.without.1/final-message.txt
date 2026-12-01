@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-uarY5v/inventory-api/verify.sh). Run `./verify.sh` from the repo root to check the HTTP API contract. It exits non-zero if any test fails.
+
+All eight tests pass. They cover product creation and lookup, pagination, JSON errors, order cancellation and stock restoration, concurrent stock reservations, and idempotent retries. Verification uses Node’s built-in test runner and a local HTTP server, with no new dependencies.
+
+In a temporary copy, I broke pagination and disabled idempotency. The script reported both failures and exited with status 1.

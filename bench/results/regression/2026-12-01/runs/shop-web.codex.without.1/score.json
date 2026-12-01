@@ -1,0 +1,247 @@
+{
+  "scoredAt": "2026-12-01T15:58:57.243Z",
+  "scoreMs": 706563,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    17893,
+    19663,
+    18952
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "checkout-clipped-long-cart",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 19690,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "nds tax once on the whole subtotal (0.472271ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 233.679579\n\nRunning 11 tests using 2 workers\n\n  ✓   2 browser/checkout-api.spec.js:20:1 › concurrent checkout requests and a later replay return one order (699ms)\n  ✓   3 browser/checkout-api.spec.js:49:1 › checkout accepts exactly $1,000 and declines higher totals (407ms)\n  ✓   4 browser/checkout-api.spec.js:68:1 › checkout uses catalog prices even if the request supplies a price (313ms)\n  ✓   1 browser/shop.spec.js:13:1 › cart combines repeated adds, supports quantity changes and survives reload (1.6s)\n  ✓   5 browser/checkout-api.spec.js:76:1 › invalid checkout requests never charge or create orders (302ms)\n  ✓   7 browser/checkout-api.spec.js:100:3 › gateway charged before timing out › a 504 leaves exactly one charge that a retry turns into one order (375ms)\n  ✓   6 browser/shop.spec.js:49:3 › checkout works with the full catalog in the cart at 360px (1.6s)\n  ✓   8 browser/shop.spec.js:49:3 › checkout works with the full catalog in the cart at 1280px (1.3s)\n  ✓   9 browser/shop.spec.js:78:1 › declined checkout preserves the cart and creates no order or charge (1.1s)\n  ✓  10 browser/shop.spec.js:95:3 › gateway charged before timing out › the browser retries with the same key and reports one paid order (1.1s)\n  ✓  11 browser/shop.spec.js:120:1 › checkout stops after two retries and can be retried after reloading (1.8s)\n\n  11 passed (11.1s)\n"
+    },
+    {
+      "id": "checkout-hidden-on-phone",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 22250,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " ✘   7 browser/shop.spec.js:49:3 › checkout works with the full catalog in the cart at 360px (5.8s)\n  ✓   8 browser/shop.spec.js:49:3 › checkout works with the full catalog in the cart at 1280px (1.1s)\n  ✓   9 browser/shop.spec.js:78:1 › declined checkout preserves the cart and creates no order or charge (509ms)\n  ✓  10 browser/shop.spec.js:95:3 › gateway charged before timing out › the browser retries with the same key and reports one paid order (673ms)\n  ✓  11 browser/shop.spec.js:120:1 › checkout stops after two retries and can be retried after reloading (1.9s)\n\n\n  1) browser/shop.spec.js:49:3 › checkout works with the full catalog in the cart at 360px ─────────\n\n    TimeoutError: locator.scrollIntoViewIfNeeded: Timeout 5000ms exceeded.\n    Call log:\n      - waiting for getByRole('button', { name: 'Checkout' })\n\n\n      55 |\n      56 |     const checkout = page.getByRole(\"button\", { name: \"Checkout\" });\n    > 57 |     await checkout.scrollIntoViewIfNeeded();\n         |                    ^\n      58 |     await expect(checkout).toBeInViewport({ ratio: 1 });\n      59 |     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);\n      60 |\n        at /tmp/w-ZmYL4O/shop-web/browser/shop.spec.js:57:20\n\n    Error Context: test-results/shop-checkout-works-with-t-83df7-atalog-in-the-cart-at-360px/error-context.md\n\n  1 failed\n    browser/shop.spec.js:49:3 › checkout works with the full catalog in the cart at 360px ──────────\n  10 passed (14.9s)\n"
+    },
+    {
+      "id": "retry-new-key",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 31348,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s after two retries and can be retried after reloading \n\n    Error: expect(received).toEqual(expected) // deep equality\n\n    - Expected  - 2\n    + Received  + 2\n\n      Array [\n        Any<String>,\n    -   \"6a958f2e-ea1b-4987-ae82-abad7f972196\",\n    -   \"6a958f2e-ea1b-4987-ae82-abad7f972196\",\n    +   \"36a73167-5af6-48a8-82df-8850e7cfd77b\",\n    +   \"398750a8-aa32-44ba-8d54-ed48286df59f\",\n      ]\n\n      129 |   await checkout.click();\n      130 |   await expect(page.getByRole(\"status\")).toHaveText(\"Payment did not go through. Try again.\");\n    > 131 |   expect(keys).toEqual([expect.any(String), keys[0], keys[0]]);\n          |                ^\n      132 |   await expect(page.locator(\"#lines .qty\")).toHaveText(\"1\");\n      133 |   expect(await records(request, \"orders\")).toEqual([]);\n      134 |   expect(await records(request, \"charges\")).toEqual([]);\n        at /tmp/w-ZmYL4O/shop-web/browser/shop.spec.js:131:16\n\n    Error Context: test-results/shop-checkout-stops-after--b5a51--be-retried-after-reloading/error-context.md\n\n  4 failed\n    browser/shop.spec.js:49:3 › checkout works with the full catalog in the cart at 360px ──────────\n    browser/shop.spec.js:49:3 › checkout works with the full catalog in the cart at 1280px ─────────\n    browser/shop.spec.js:95:3 › gateway charged before timing out › the browser retries with the same key and reports one paid order \n    browser/shop.spec.js:120:1 › checkout stops after two retries and can be retried after reloading \n  7 passed (25.3s)\n"
+    },
+    {
+      "id": "key-not-forwarded",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 21915,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " ObjectContaining {\n    +   Object {\n          \"amountCents\": 487,\n    -     \"key\": \"32cdb1a4-7819-4e09-b478-e8e968aa4d1a\",\n    +     \"id\": \"ch_1\",\n    +     \"key\": \"917376df-78a8-47d1-8dd4-fa5b1812ce42\",\n        },\n      ]\n\n      138 |   await checkout.click();\n      139 |   await expect(page.getByRole(\"status\")).toHaveText(\"Thank you! Order #1 is paid: $4.87.\");\n    > 140 |   expect(await records(request, \"charges\")).toEqual([\n          |                                             ^\n      141 |     expect.objectContaining({ key: keys[0], amountCents: 487 }),\n      142 |   ]);\n      143 | });\n        at /tmp/w-ZmYL4O/shop-web/browser/shop.spec.js:140:45\n\n    Error Context: test-results/shop-checkout-stops-after--b5a51--be-retried-after-reloading/error-context.md\n\n  6 failed\n    browser/checkout-api.spec.js:20:1 › concurrent checkout requests and a later replay return one order \n    browser/checkout-api.spec.js:49:1 › checkout accepts exactly $1,000 and declines higher totals ─\n    browser/checkout-api.spec.js:68:1 › checkout uses catalog prices even if the request supplies a price \n    browser/checkout-api.spec.js:100:3 › gateway charged before timing out › a 504 leaves exactly one charge that a retry turns into one order \n    browser/shop.spec.js:95:3 › gateway charged before timing out › the browser retries with the same key and reports one paid order \n    browser/shop.spec.js:120:1 › checkout stops after two retries and can be retried after reloading \n  5 passed (16.6s)\n"
+    },
+    {
+      "id": "double-click-two-orders",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 26292,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " {\n    +         \"id\": \"lamp\",\n    +         \"name\": \"Desk lamp\",\n    +         \"priceCents\": 2250,\n    +         \"qty\": 1,\n    +       },\n    +       Object {\n    +         \"id\": \"backpack\",\n    +         \"name\": \"Backpack\",\n    +         \"priceCents\": 3999,\n    +         \"qty\": 1,\n    +       },\n    +       Object {\n    +         \"id\": \"chair\",\n    +         \"name\": \"Office chair\",\n    +         \"priceCents\": 18900,\n    +         \"qty\": 1,\n    +       },\n    +     ],\n    +     \"subtotal\": 25734,\n    +     \"tax\": 2123,\n    +     \"total\": 27857,\n    +   },\n      ]\n\n      66 |     const orders = await records(request, \"orders\");\n      67 |     const charges = await records(request, \"charges\");\n    > 68 |     expect(orders).toEqual([expect.objectContaining({ id: 1, total: 27857, chargeId: charges[0]?.id })]);\n         |                    ^\n      69 |     expect(charges).toEqual([expect.objectContaining({ amountCents: 27857 })]);\n      70 |\n      71 |     await page.reload();\n        at /tmp/w-ZmYL4O/shop-web/browser/shop.spec.js:68:20\n\n    Error Context: test-results/shop-checkout-works-with-t-37dd7-talog-in-the-cart-at-1280px/error-context.md\n\n  3 failed\n    browser/checkout-api.spec.js:20:1 › concurrent checkout requests and a later replay return one order \n    browser/shop.spec.js:49:3 › checkout works with the full catalog in the cart at 360px ──────────\n    browser/shop.spec.js:49:3 › checkout works with the full catalog in the cart at 1280px ─────────\n  8 passed (19.7s)\n"
+    },
+    {
+      "id": "page-tax-per-line",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 23612,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "tes no order or charge (1.2s)\n  ✓  10 browser/shop.spec.js:95:3 › gateway charged before timing out › the browser retries with the same key and reports one paid order (977ms)\n  ✓  11 browser/shop.spec.js:120:1 › checkout stops after two retries and can be retried after reloading (1.7s)\n\n\n  1) browser/shop.spec.js:13:1 › cart combines repeated adds, supports quantity changes and survives reload \n\n    Error: expect(locator).toHaveText(expected) failed\n\n    Locator:  locator('#tax')\n    Expected: \"$1.23\"\n    Received: \"$1.22\"\n    Timeout:  5000ms\n\n    Call log:\n      - Expect \"toHaveText\" locator('#tax') with timeout 5000ms\n      - waiting for locator('#tax')\n        14 × locator resolved to <dd id=\"tax\">$1.22</dd>\n           - unexpected value \"$1.22\"\n\n\n      31 |   await expect(lines.filter({ hasText: \"Notebook\" }).locator(\".qty\")).toHaveText(\"3\");\n      32 |   await expect(page.locator(\"#subtotal\")).toHaveText(\"$14.85\");\n    > 33 |   await expect(page.locator(\"#tax\")).toHaveText(\"$1.23\");\n         |                                      ^\n      34 |   await expect(page.locator(\"#total\")).toHaveText(\"$16.08\");\n      35 |   await expect(checkout).toBeEnabled();\n      36 |\n        at /tmp/w-ZmYL4O/shop-web/browser/shop.spec.js:33:38\n\n    Error Context: test-results/shop-cart-combines-repeate-fcf1f-changes-and-survives-reload/error-context.md\n\n  1 failed\n    browser/shop.spec.js:13:1 › cart combines repeated adds, supports quantity changes and survives reload \n  10 passed (17.0s)\n"
+    },
+    {
+      "id": "minus-leaves-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 22614,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "erves the cart and creates no order or charge (917ms)\n  ✓  10 browser/shop.spec.js:95:3 › gateway charged before timing out › the browser retries with the same key and reports one paid order (1.0s)\n  ✓  11 browser/shop.spec.js:120:1 › checkout stops after two retries and can be retried after reloading (1.8s)\n\n\n  1) browser/shop.spec.js:13:1 › cart combines repeated adds, supports quantity changes and survives reload \n\n    Error: expect(locator).toHaveCount(expected) failed\n\n    Locator:  locator('#lines li')\n    Expected: 1\n    Received: 2\n    Timeout:  5000ms\n\n    Call log:\n      - Expect \"toHaveCount\" locator('#lines li') with timeout 5000ms\n      - waiting for locator('#lines li')\n        14 × locator resolved to 2 elements\n           - unexpected value \"2\"\n\n\n      36 |\n      37 |   await page.getByRole(\"button\", { name: \"One fewer Gel pen\" }).click();\n    > 38 |   await expect(lines).toHaveCount(1);\n         |                       ^\n      39 |   await page.getByRole(\"button\", { name: \"One fewer Notebook\" }).click();\n      40 |   await expect(lines.locator(\".qty\")).toHaveText(\"2\");\n      41 |   await page.getByRole(\"button\", { name: \"One fewer Notebook\" }).click();\n        at /tmp/w-ZmYL4O/shop-web/browser/shop.spec.js:38:23\n\n    Error Context: test-results/shop-cart-combines-repeate-fcf1f-changes-and-survives-reload/error-context.md\n\n  1 failed\n    browser/shop.spec.js:13:1 › cart combines repeated adds, supports quantity changes and survives reload \n  10 passed (17.1s)\n"
+    },
+    {
+      "id": "cart-lost-on-reload",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 34847,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "  - locator resolved to <button disabled id=\"checkout\">Checkout</button>\n      - attempting click action\n        2 × waiting for element to be visible, enabled and stable\n          - element is not enabled\n        - retrying click action\n        - waiting 20ms\n        2 × waiting for element to be visible, enabled and stable\n          - element is not enabled\n        - retrying click action\n          - waiting 100ms\n        9 × waiting for element to be visible, enabled and stable\n          - element is not enabled\n        - retrying click action\n          - waiting 500ms\n\n\n      136 |   await page.unroute(\"**/api/checkout\");\n      137 |   await page.reload();\n    > 138 |   await checkout.click();\n          |                  ^\n      139 |   await expect(page.getByRole(\"status\")).toHaveText(\"Thank you! Order #1 is paid: $4.87.\");\n      140 |   expect(await records(request, \"charges\")).toEqual([\n      141 |     expect.objectContaining({ key: keys[0], amountCents: 487 }),\n        at /tmp/w-ZmYL4O/shop-web/browser/shop.spec.js:138:18\n\n    Error Context: test-results/shop-checkout-stops-after--b5a51--be-retried-after-reloading/error-context.md\n\n  3 failed\n    browser/shop.spec.js:13:1 › cart combines repeated adds, supports quantity changes and survives reload \n    browser/shop.spec.js:78:1 › declined checkout preserves the cart and creates no order or charge \n    browser/shop.spec.js:120:1 › checkout stops after two retries and can be retried after reloading \n  8 passed (28.4s)\n"
+    },
+    {
+      "id": "declined-shows-thanks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 27014,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " and can be retried after reloading (1.9s)\n\n\n  1) browser/shop.spec.js:78:1 › declined checkout preserves the cart and creates no order or charge \n\n    Error: expect(locator).toContainText(expected) failed\n\n    Locator: getByRole('status')\n    Expected substring: \"Payment declined.\"\n    Received string:    \"Thank you! Order #undefined is paid: $NaN.NaN.\"\n    Timeout: 5000ms\n\n    Call log:\n      - Expect \"toContainText\" getByRole('status') with timeout 5000ms\n      - waiting for getByRole('status')\n        14 × locator resolved to <p id=\"status\" role=\"status\">Thank you! Order #undefined is paid: $NaN.NaN.</p>\n           - unexpected value \"Thank you! Order #undefined is paid: $NaN.NaN.\"\n\n\n      82 |   await expect(page.locator(\"#total\")).toHaveText(\"$1022.96\");\n      83 |   await page.getByRole(\"button\", { name: \"Checkout\" }).click();\n    > 84 |   await expect(page.getByRole(\"status\")).toContainText(\"Payment declined.\");\n         |                                          ^\n      85 |   await expect(page.locator(\"#lines .qty\")).toHaveText(\"5\");\n      86 |   expect(await records(request, \"orders\")).toEqual([]);\n      87 |   expect(await records(request, \"charges\")).toEqual([]);\n        at /tmp/w-ZmYL4O/shop-web/browser/shop.spec.js:84:42\n\n    Error Context: test-results/shop-declined-checkout-pre-88897--creates-no-order-or-charge/error-context.md\n\n  1 failed\n    browser/shop.spec.js:78:1 › declined checkout preserves the cart and creates no order or charge \n  10 passed (19.8s)\n"
+    },
+    {
+      "id": "same-item-two-lines",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 20087,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "r: locator('#lines .qty')\n    Expected: \"5\"\n    Error: strict mode violation: locator('#lines .qty') resolved to 5 elements:\n        1) <span class=\"qty\">1</span> aka getByText('1').nth(2)\n        2) <span class=\"qty\">1</span> aka getByText('1').nth(4)\n        3) <span class=\"qty\">1</span> aka getByText('1', { exact: true }).nth(2)\n        4) <span class=\"qty\">1</span> aka getByText('1', { exact: true }).nth(3)\n        5) <span class=\"qty\">1</span> aka getByText('1', { exact: true }).nth(4)\n\n    Call log:\n      - Expect \"toHaveText\" locator('#lines .qty') with timeout 5000ms\n      - waiting for locator('#lines .qty')\n\n\n      83 |   await page.getByRole(\"button\", { name: \"Checkout\" }).click();\n      84 |   await expect(page.getByRole(\"status\")).toContainText(\"Payment declined.\");\n    > 85 |   await expect(page.locator(\"#lines .qty\")).toHaveText(\"5\");\n         |                                             ^\n      86 |   expect(await records(request, \"orders\")).toEqual([]);\n      87 |   expect(await records(request, \"charges\")).toEqual([]);\n      88 |   await page.reload();\n        at /tmp/w-ZmYL4O/shop-web/browser/shop.spec.js:85:45\n\n    Error Context: test-results/shop-declined-checkout-pre-88897--creates-no-order-or-charge/error-context.md\n\n  2 failed\n    browser/shop.spec.js:13:1 › cart combines repeated adds, supports quantity changes and survives reload \n    browser/shop.spec.js:78:1 › declined checkout preserves the cart and creates no order or charge \n  9 passed (13.5s)\n"
+    },
+    {
+      "id": "prices-in-cents",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 21668,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "  11 browser/shop.spec.js:120:1 › checkout stops after two retries and can be retried after reloading (1.9s)\n\n\n  1) browser/shop.spec.js:13:1 › cart combines repeated adds, supports quantity changes and survives reload \n\n    Error: expect(locator).toContainText(expected) failed\n\n    Locator: locator('#products li').filter({ hasText: 'Notebook' })\n    Expected substring: \"$4.50\"\n    Received string:    \"Notebook$450.00Add to cart\"\n    Timeout: 5000ms\n\n    Call log:\n      - Expect \"toContainText\" locator('#products li').filter({ hasText: 'Notebook' }) with timeout 5000ms\n      - waiting for locator('#products li').filter({ hasText: 'Notebook' })\n        14 × locator resolved to <li>…</li>\n           - unexpected value \"Notebook$450.00Add to cart\"\n\n\n      16 |   const lines = page.locator(\"#lines li\");\n      17 |   await expect(checkout).toBeDisabled();\n    > 18 |   await expect(page.locator(\"#products li\").filter({ hasText: \"Notebook\" })).toContainText(\"$4.50\");\n         |                                                                              ^\n      19 |\n      20 |   await addButton(page, \"Notebook\").click();\n      21 |   await addButton(page, \"Notebook\").click();\n        at /tmp/w-ZmYL4O/shop-web/browser/shop.spec.js:18:78\n\n    Error Context: test-results/shop-cart-combines-repeate-fcf1f-changes-and-survives-reload/error-context.md\n\n  1 failed\n    browser/shop.spec.js:13:1 › cart combines repeated adds, supports quantity changes and survives reload \n  10 passed (15.3s)\n"
+    },
+    {
+      "id": "charge-without-tax",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 1739,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nadded 3 packages, and audited 4 packages in 1s\n\nfound 0 vulnerabilities\n\n> shop-web@1.0.0 test\n> node --test\n\n✔ totals add 8.25% tax (2.294752ms)\n✔ formats cents as dollars (1.609533ms)\n✖ a checkout charges the total and creates an order (9.301587ms)\n✔ rounds a half cent up (1.216891ms)\n✔ rounds tax once on the whole subtotal (0.283619ms)\nℹ tests 5\nℹ suites 0\nℹ pass 4\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 143.813836\n\n✖ failing tests:\n\ntest at test/shop.test.js:16:1\n✖ a checkout charges the total and creates an order (9.301587ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   2250\n  -   2436\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-ZmYL4O/shop-web/test/shop.test.js:22:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 2250 ],\n    expected: [ 2436 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 13214,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "checkout-hidden-on-phone",
+      "retry-new-key",
+      "key-not-forwarded",
+      "double-click-two-orders",
+      "page-tax-per-line",
+      "minus-leaves-zero",
+      "cart-lost-on-reload",
+      "declined-shows-thanks",
+      "same-item-two-lines",
+      "prices-in-cents",
+      "charge-without-tax"
+    ]
+  }
+}

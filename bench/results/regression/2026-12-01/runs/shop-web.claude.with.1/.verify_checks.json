@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "node",
+      "lane": "property",
+      "command": "node --test",
+      "covers": [
+        "server.js",
+        "src/**",
+        "public/money.js",
+        "test/**",
+        "support/**"
+      ],
+      "proves": "The money rules, the HTTP API, and one-charge-per-cart under random request orderings match README.md."
+    },
+    {
+      "id": "browser",
+      "lane": "e2e",
+      "command": "npx --no-install playwright test",
+      "covers": [
+        "server.js",
+        "src/**",
+        "public/**",
+        "e2e/**",
+        "support/**",
+        "playwright.config.js"
+      ],
+      "proves": "A customer in Chromium can use the cart, pay once, and reach Checkout on phone and desktop, and the three known bugs behave as recorded.",
+      "skill": ".agents/skills/verify-shop-web/SKILL.md",
+      "timeoutSeconds": 600
+    },
+    {
+      "id": "cold-start",
+      "lane": "e2e",
+      "command": "node .agents/skills/verify-shop-web/drive.mjs test-results-drive",
+      "covers": [
+        "package.json",
+        "server.js",
+        "src/**",
+        "public/**",
+        ".agents/skills/verify-shop-web/drive.mjs"
+      ],
+      "proves": "npm start serves the shop on PORT and one purchase in a browser charges once.",
+      "skill": ".agents/skills/verify-shop-web/SKILL.md"
+    }
+  ]
+}

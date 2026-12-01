@@ -1,0 +1,5 @@
+[./verify.sh](/tmp/w-2fFiVo/tinyledger/verify.sh) runs all 16 tests with Python 3.10 or newer and exits non-zero on any failure. It passed on Linux with Python 3.12.3 and exited `1` when I deliberately broke payee ordering. The individual suites also caught deliberate regressions in tax rounding, invoice calculation, and split totals.
+
+The new checks exposed a precision bug that could drop minor units from large amounts. I fixed it and added regression coverage for exact parsing, formatting, discounts, and tax.
+
+I also built and installed a wheel in a fresh environment and verified an invoice and refund through the public API. That smoke test ran separately from `./verify.sh`. [Verification report](/tmp/w-2fFiVo/tinyledger/.verify/runs/20261201-184634-2bb8/REPORT.md)

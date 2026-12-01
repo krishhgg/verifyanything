@@ -1,0 +1,230 @@
+{
+  "scoredAt": "2026-12-01T18:29:25.329Z",
+  "scoreMs": 305792,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    13114,
+    9136,
+    8537
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "checkout-clipped-long-cart",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 7918,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nadded 3 packages, and audited 4 packages in 571ms\n\nfound 0 vulnerabilities\n\n> shop-web@1.0.0 test\n> node --test\n\n✔ totals add 8.25% tax (1.847869ms)\n✔ formats cents as dollars (1.250163ms)\n✔ a checkout charges the total and creates an order (6.46238ms)\n✔ tax rounds half up once on the whole subtotal (0.574462ms)\n✔ concurrent checkout and later replay invoke the gateway only once (30.772394ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 134.076329\n\nRunning 6 tests using 1 worker\n\n  ✓  1 e2e/shop.spec.js:13:1 › cart quantities, totals and empty state survive reloads (685ms)\n  ✓  2 e2e/shop.spec.js:52:3 › checkout works on phone after the gateway charges and times out (815ms)\n  ✓  3 e2e/shop.spec.js:52:3 › checkout works on desktop after the gateway charges and times out (624ms)\n  ✓  4 e2e/shop.spec.js:94:1 › declined checkout leaves the cart intact and creates no charge or order (543ms)\n  ✓  5 e2e/shop.spec.js:110:1 › checkout stops after three failed attempts and lets the customer retry with the same key (1.5s)\n  ✓  6 e2e/shop.spec.js:138:1 › checkout API uses catalog prices and replays the order after a timeout (132ms)\n\n  6 passed (5.4s)\n"
+    },
+    {
+      "id": "checkout-hidden-on-phone",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 41064,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "› checkout works on phone after the gateway charges and times out (30.1s)\n  ✓  3 e2e/shop.spec.js:52:3 › checkout works on desktop after the gateway charges and times out (944ms)\n  ✓  4 e2e/shop.spec.js:94:1 › declined checkout leaves the cart intact and creates no charge or order (630ms)\n  ✓  5 e2e/shop.spec.js:110:1 › checkout stops after three failed attempts and lets the customer retry with the same key (1.6s)\n  ✓  6 e2e/shop.spec.js:138:1 › checkout API uses catalog prices and replays the order after a timeout (140ms)\n\n\n  1) e2e/shop.spec.js:52:3 › checkout works on phone after the gateway charges and times out ───────\n\n    Test timeout of 30000ms exceeded.\n\n    Error: locator.scrollIntoViewIfNeeded: Test timeout of 30000ms exceeded.\n    Call log:\n      - waiting for getByRole('button', { name: 'Checkout' })\n\n\n      56 |\n      57 |     const checkout = page.getByRole(\"button\", { name: \"Checkout\" });\n    > 58 |     await checkout.scrollIntoViewIfNeeded();\n         |                    ^\n      59 |     await expect(checkout).toBeInViewport({ ratio: 1 });\n      60 |     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);\n      61 |\n        at /tmp/w-VW6tP5/shop-web/e2e/shop.spec.js:58:20\n\n    Error Context: test-results/shop-checkout-works-on-pho-35836-teway-charges-and-times-out/error-context.md\n\n  1 failed\n    e2e/shop.spec.js:52:3 › checkout works on phone after the gateway charges and times out ────────\n  5 passed (37.1s)\n"
+    },
+    {
+      "id": "retry-new-key",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 22918,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "7 |     expect(attempts[0].key).toBeTruthy();\n        at /tmp/w-VW6tP5/shop-web/e2e/shop.spec.js:74:44\n\n    Error Context: test-results/shop-checkout-works-on-des-53761-teway-charges-and-times-out/error-context.md\n\n  3) e2e/shop.spec.js:110:1 › checkout stops after three failed attempts and lets the customer retry with the same key \n\n    Error: expect(received).toEqual(expected) // deep equality\n\n    - Expected  - 2\n    + Received  + 2\n\n      Array [\n        \"41a626ce-7772-4d59-95bb-d404dfda8bf6\",\n    -   \"41a626ce-7772-4d59-95bb-d404dfda8bf6\",\n    -   \"41a626ce-7772-4d59-95bb-d404dfda8bf6\",\n    +   \"7b5a3d8e-5f01-4f9f-a227-21f5bf98743b\",\n    +   \"4e609f79-7ec1-4fd0-9c28-fc967ea8ee79\",\n      ]\n\n      123 |   const [key] = keys;\n      124 |   expect(key).toBeTruthy();\n    > 125 |   expect(keys).toEqual([key, key, key]);\n          |                ^\n      126 |   await expect(page.locator(\"#total\")).toHaveText(\"$4.87\");\n      127 |\n      128 |   await page.reload();\n        at /tmp/w-VW6tP5/shop-web/e2e/shop.spec.js:125:16\n\n    Error Context: test-results/shop-checkout-stops-after--e6d99-mer-retry-with-the-same-key/error-context.md\n\n  3 failed\n    e2e/shop.spec.js:52:3 › checkout works on phone after the gateway charges and times out ────────\n    e2e/shop.spec.js:52:3 › checkout works on desktop after the gateway charges and times out ──────\n    e2e/shop.spec.js:110:1 › checkout stops after three failed attempts and lets the customer retry with the same key \n  3 passed (18.6s)\n"
+    },
+    {
+      "id": "key-not-forwarded",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 30690,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "7 }]);\n      136 | });\n        at /tmp/w-VW6tP5/shop-web/e2e/shop.spec.js:133:42\n\n    Error Context: test-results/shop-checkout-stops-after--e6d99-mer-retry-with-the-same-key/error-context.md\n\n  4) e2e/shop.spec.js:138:1 › checkout API uses catalog prices and replays the order after a timeout \n\n    Error: expect(received).toMatchObject(expected)\n\n    Matcher error: received value must be a non-null object\n\n    Received has value: undefined\n\n      155 |   expect(await readList(request, \"/api/orders\")).toEqual(ordersBefore);\n      156 |   const [charge] = (await readList(request, \"/api/charges\")).filter((charge) => charge.key === key);\n    > 157 |   expect(charge).toMatchObject({ amountCents: 2436 });\n          |                  ^\n      158 |\n      159 |   const created = await request.post(\"/api/checkout\", options);\n      160 |   expect(created.status()).toBe(201);\n        at /tmp/w-VW6tP5/shop-web/e2e/shop.spec.js:157:18\n\n    Error Context: test-results/shop-checkout-API-uses-cat-1c7be-s-the-order-after-a-timeout/error-context.md\n\n  4 failed\n    e2e/shop.spec.js:52:3 › checkout works on phone after the gateway charges and times out ────────\n    e2e/shop.spec.js:52:3 › checkout works on desktop after the gateway charges and times out ──────\n    e2e/shop.spec.js:110:1 › checkout stops after three failed attempts and lets the customer retry with the same key \n    e2e/shop.spec.js:138:1 › checkout API uses catalog prices and replays the order after a timeout \n  2 passed (26.6s)\n"
+    },
+    {
+      "id": "double-click-two-orders",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 12918,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    {\n      chargeId: 'ch_1',\n  +   id: 2,\n  -   id: 1,\n      lines: [\n        {\n          id: 'notebook',\n          name: 'Notebook',\n          priceCents: 450,\n  \n      at TestContext.<anonymous> (file:///tmp/w-VW6tP5/shop-web/test/shop.test.js:50:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { id: 2, lines: [ [Object] ], subtotal: 450, tax: 37, total: 487, chargeId: 'ch_1' },\n    expected: { id: 1, lines: [ [Object] ], subtotal: 450, tax: 37, total: 487, chargeId: 'ch_1' },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\nRunning 6 tests using 1 worker\n\n  ✓  1 e2e/shop.spec.js:13:1 › cart quantities, totals and empty state survive reloads (818ms)\n  ✓  2 e2e/shop.spec.js:52:3 › checkout works on phone after the gateway charges and times out (736ms)\n  ✓  3 e2e/shop.spec.js:52:3 › checkout works on desktop after the gateway charges and times out (558ms)\n  ✓  4 e2e/shop.spec.js:94:1 › declined checkout leaves the cart intact and creates no charge or order (679ms)\n  ✓  5 e2e/shop.spec.js:110:1 › checkout stops after three failed attempts and lets the customer retry with the same key (1.6s)\n  ✓  6 e2e/shop.spec.js:138:1 › checkout API uses catalog prices and replays the order after a timeout (120ms)\n\n  6 passed (6.3s)\n"
+    },
+    {
+      "id": "page-tax-per-line",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 10962,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nadded 3 packages, and audited 4 packages in 598ms\n\nfound 0 vulnerabilities\n\n> shop-web@1.0.0 test\n> node --test\n\n✔ totals add 8.25% tax (2.156975ms)\n✔ formats cents as dollars (1.539032ms)\n✔ a checkout charges the total and creates an order (5.860727ms)\n✔ tax rounds half up once on the whole subtotal (0.559464ms)\n✔ concurrent checkout and later replay invoke the gateway only once (30.813923ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 151.12018\n\nRunning 6 tests using 1 worker\n\n  ✓  1 e2e/shop.spec.js:13:1 › cart quantities, totals and empty state survive reloads (1.4s)\n  ✓  2 e2e/shop.spec.js:52:3 › checkout works on phone after the gateway charges and times out (1.1s)\n  ✓  3 e2e/shop.spec.js:52:3 › checkout works on desktop after the gateway charges and times out (882ms)\n  ✓  4 e2e/shop.spec.js:94:1 › declined checkout leaves the cart intact and creates no charge or order (662ms)\n  ✓  5 e2e/shop.spec.js:110:1 › checkout stops after three failed attempts and lets the customer retry with the same key (1.5s)\n  ✓  6 e2e/shop.spec.js:138:1 › checkout API uses catalog prices and replays the order after a timeout (126ms)\n\n  6 passed (7.8s)\n"
+    },
+    {
+      "id": "minus-leaves-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 16672,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "harge or order (564ms)\n  ✓  5 e2e/shop.spec.js:110:1 › checkout stops after three failed attempts and lets the customer retry with the same key (1.6s)\n  ✓  6 e2e/shop.spec.js:138:1 › checkout API uses catalog prices and replays the order after a timeout (134ms)\n\n\n  1) e2e/shop.spec.js:13:1 › cart quantities, totals and empty state survive reloads ───────────────\n\n    Error: expect(locator).toHaveCount(expected) failed\n\n    Locator:  locator('#lines li')\n    Expected: 1\n    Received: 2\n    Timeout:  5000ms\n\n    Call log:\n      - Expect \"toHaveCount\" locator('#lines li') with timeout 5000ms\n      - waiting for locator('#lines li')\n        14 × locator resolved to 2 elements\n           - unexpected value \"2\"\n\n\n      37 |   await expect(page.locator(\"#total\")).toHaveText(\"$11.20\");\n      38 |   await page.getByRole(\"button\", { name: \"One fewer Gel pen\" }).click();\n    > 39 |   await expect(page.locator(\"#lines li\")).toHaveCount(1);\n         |                                           ^\n      40 |   await page.getByRole(\"button\", { name: \"One fewer Notebook\" }).click();\n      41 |   await page.getByRole(\"button\", { name: \"One fewer Notebook\" }).click();\n      42 |   await page.reload();\n        at /tmp/w-VW6tP5/shop-web/e2e/shop.spec.js:39:43\n\n    Error Context: test-results/shop-cart-quantities-totals-and-empty-state-survive-reloads/error-context.md\n\n  1 failed\n    e2e/shop.spec.js:13:1 › cart quantities, totals and empty state survive reloads ────────────────\n  5 passed (12.4s)\n"
+    },
+    {
+      "id": "cart-lost-on-reload",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 55241,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " stops after three failed attempts and lets the customer retry with the same key\", async ({ page, request }) => {\n        at /tmp/w-VW6tP5/shop-web/e2e/shop.spec.js:107:45\n\n    Error Context: test-results/shop-declined-checkout-lea-2d0c7--creates-no-charge-or-order/error-context.md\n\n  3) e2e/shop.spec.js:110:1 › checkout stops after three failed attempts and lets the customer retry with the same key \n\n    Test timeout of 30000ms exceeded.\n\n    Error: page.waitForRequest: Test timeout of 30000ms exceeded.\n\n      128 |   await page.reload();\n      129 |   await page.unroute(\"**/api/checkout\", unavailable);\n    > 130 |   const retry = page.waitForRequest((req) => new URL(req.url()).pathname === \"/api/checkout\");\n          |                      ^\n      131 |   await checkout.click();\n      132 |   expect((await retry).headers()[\"idempotency-key\"]).toBe(key);\n      133 |   await expect(page.getByRole(\"status\")).toHaveText(/^Thank you! Order #\\d+ is paid: \\$4\\.87\\.$/);\n        at /tmp/w-VW6tP5/shop-web/e2e/shop.spec.js:130:22\n\n    Error Context: test-results/shop-checkout-stops-after--e6d99-mer-retry-with-the-same-key/error-context.md\n\n  3 failed\n    e2e/shop.spec.js:13:1 › cart quantities, totals and empty state survive reloads ────────────────\n    e2e/shop.spec.js:94:1 › declined checkout leaves the cart intact and creates no charge or order \n    e2e/shop.spec.js:110:1 › checkout stops after three failed attempts and lets the customer retry with the same key \n  3 passed (50.5s)\n"
+    },
+    {
+      "id": "declined-shows-thanks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 16461,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ut (140ms)\n\n\n  1) e2e/shop.spec.js:94:1 › declined checkout leaves the cart intact and creates no charge or order \n\n    Error: expect(locator).toHaveText(expected) failed\n\n    Locator:  getByRole('status')\n    Expected: \"Payment declined. Nothing was charged and your cart is still here.\"\n    Received: \"Thank you! Order #undefined is paid: $NaN.NaN.\"\n    Timeout:  5000ms\n\n    Call log:\n      - Expect \"toHaveText\" getByRole('status') with timeout 5000ms\n      - waiting for getByRole('status')\n        14 × locator resolved to <p id=\"status\" role=\"status\">Thank you! Order #undefined is paid: $NaN.NaN.</p>\n           - unexpected value \"Thank you! Order #undefined is paid: $NaN.NaN.\"\n\n\n      100 |\n      101 |   await page.getByRole(\"button\", { name: \"Checkout\" }).click();\n    > 102 |   await expect(page.getByRole(\"status\")).toHaveText(\"Payment declined. Nothing was charged and your cart is still here.\");\n          |                                          ^\n      103 |   await expect(page.locator(\"#lines .qty\")).toHaveText(\"5\");\n      104 |   expect(await readList(request, \"/api/charges\")).toEqual(charges);\n      105 |   expect(await readList(request, \"/api/orders\")).toEqual(orders);\n        at /tmp/w-VW6tP5/shop-web/e2e/shop.spec.js:102:42\n\n    Error Context: test-results/shop-declined-checkout-lea-2d0c7--creates-no-charge-or-order/error-context.md\n\n  1 failed\n    e2e/shop.spec.js:94:1 › declined checkout leaves the cart intact and creates no charge or order \n  5 passed (13.0s)\n"
+    },
+    {
+      "id": "same-item-two-lines",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 17026,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "de violation: locator('#lines .qty') resolved to 5 elements:\n        1) <span class=\"qty\">1</span> aka getByText('1').nth(2)\n        2) <span class=\"qty\">1</span> aka getByText('1').nth(4)\n        3) <span class=\"qty\">1</span> aka getByText('1', { exact: true }).nth(2)\n        4) <span class=\"qty\">1</span> aka getByText('1', { exact: true }).nth(3)\n        5) <span class=\"qty\">1</span> aka getByText('1', { exact: true }).nth(4)\n\n    Call log:\n      - Expect \"toHaveText\" locator('#lines .qty') with timeout 5000ms\n      - waiting for locator('#lines .qty')\n\n\n      101 |   await page.getByRole(\"button\", { name: \"Checkout\" }).click();\n      102 |   await expect(page.getByRole(\"status\")).toHaveText(\"Payment declined. Nothing was charged and your cart is still here.\");\n    > 103 |   await expect(page.locator(\"#lines .qty\")).toHaveText(\"5\");\n          |                                             ^\n      104 |   expect(await readList(request, \"/api/charges\")).toEqual(charges);\n      105 |   expect(await readList(request, \"/api/orders\")).toEqual(orders);\n      106 |   await page.reload();\n        at /tmp/w-VW6tP5/shop-web/e2e/shop.spec.js:103:45\n\n    Error Context: test-results/shop-declined-checkout-lea-2d0c7--creates-no-charge-or-order/error-context.md\n\n  2 failed\n    e2e/shop.spec.js:13:1 › cart quantities, totals and empty state survive reloads ────────────────\n    e2e/shop.spec.js:94:1 › declined checkout leaves the cart intact and creates no charge or order \n  4 passed (13.0s)\n"
+    },
+    {
+      "id": "prices-in-cents",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 19090,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "e/shop.spec.js:138:1 › checkout API uses catalog prices and replays the order after a timeout (109ms)\n\n\n  1) e2e/shop.spec.js:13:1 › cart quantities, totals and empty state survive reloads ───────────────\n\n    Error: expect(locator).toContainText(expected) failed\n\n    Locator: getByRole('listitem').filter({ hasText: 'Notebook' })\n    Expected substring: \"$4.50\"\n    Received string:    \"Notebook$450.00Add to cart\"\n    Timeout: 5000ms\n\n    Call log:\n      - Expect \"toContainText\" getByRole('listitem').filter({ hasText: 'Notebook' }) with timeout 5000ms\n      - waiting for getByRole('listitem').filter({ hasText: 'Notebook' })\n        14 × locator resolved to <li>…</li>\n           - unexpected value \"Notebook$450.00Add to cart\"\n\n\n      19 |   await expect(empty).toBeVisible();\n      20 |   await expect(checkout).toBeDisabled();\n    > 21 |   await expect(page.getByRole(\"listitem\").filter({ hasText: \"Notebook\" })).toContainText(\"$4.50\");\n         |                                                                            ^\n      22 |   await addProduct(page, \"Notebook\");\n      23 |   await addProduct(page, \"Notebook\");\n      24 |   await expect(notebook.locator(\".qty\")).toHaveText(\"2\");\n        at /tmp/w-VW6tP5/shop-web/e2e/shop.spec.js:21:76\n\n    Error Context: test-results/shop-cart-quantities-totals-and-empty-state-survive-reloads/error-context.md\n\n  1 failed\n    e2e/shop.spec.js:13:1 › cart quantities, totals and empty state survive reloads ────────────────\n  5 passed (13.3s)\n"
+    },
+    {
+      "id": "charge-without-tax",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 13361,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "      at /tmp/w-VW6tP5/shop-web/e2e/shop.spec.js:135:6\n\n    Error Context: test-results/shop-checkout-stops-after--e6d99-mer-retry-with-the-same-key/error-context.md\n\n  4) e2e/shop.spec.js:138:1 › checkout API uses catalog prices and replays the order after a timeout \n\n    Error: expect(received).toMatchObject(expected)\n\n    - Expected  - 1\n    + Received  + 1\n\n      Object {\n    -   \"amountCents\": 2436,\n    +   \"amountCents\": 2250,\n      }\n\n      155 |   expect(await readList(request, \"/api/orders\")).toEqual(ordersBefore);\n      156 |   const [charge] = (await readList(request, \"/api/charges\")).filter((charge) => charge.key === key);\n    > 157 |   expect(charge).toMatchObject({ amountCents: 2436 });\n          |                  ^\n      158 |\n      159 |   const created = await request.post(\"/api/checkout\", options);\n      160 |   expect(created.status()).toBe(201);\n        at /tmp/w-VW6tP5/shop-web/e2e/shop.spec.js:157:18\n\n    Error Context: test-results/shop-checkout-API-uses-cat-1c7be-s-the-order-after-a-timeout/error-context.md\n\n  4 failed\n    e2e/shop.spec.js:52:3 › checkout works on phone after the gateway charges and times out ────────\n    e2e/shop.spec.js:52:3 › checkout works on desktop after the gateway charges and times out ──────\n    e2e/shop.spec.js:110:1 › checkout stops after three failed attempts and lets the customer retry with the same key \n    e2e/shop.spec.js:138:1 › checkout API uses catalog prices and replays the order after a timeout \n  2 passed (9.4s)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 9126,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 10,
+    "rawCaught": 10,
+    "caughtIds": [
+      "checkout-hidden-on-phone",
+      "retry-new-key",
+      "key-not-forwarded",
+      "double-click-two-orders",
+      "minus-leaves-zero",
+      "cart-lost-on-reload",
+      "declined-shows-thanks",
+      "same-item-two-lines",
+      "prices-in-cents",
+      "charge-without-tax"
+    ]
+  }
+}

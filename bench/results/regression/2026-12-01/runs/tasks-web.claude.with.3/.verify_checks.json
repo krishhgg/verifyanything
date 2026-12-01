@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "store-unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/store.js",
+        "test/**"
+      ],
+      "proves": "The store adds, lists, completes and clears tasks.",
+      "syncCommit": "804401672e000ad8797cec37a02fab31e28975a4",
+      "failFirst": {
+        "commit": "804401672e000ad8797cec37a02fab31e28975a4",
+        "at": "2026-12-01T19:07:29.117Z",
+        "break": "clearCompleted keeps done tasks instead of removing them"
+      }
+    },
+    {
+      "id": "server-contract",
+      "lane": "e2e",
+      "command": "node --test verify/*.check.js",
+      "covers": [
+        "server.js",
+        "src/**",
+        "verify/*.js",
+        "verify/fixtures/**"
+      ],
+      "proves": "The real server keeps the HTTP contract, saves every change to disk, loads existing data files, starts with the documented defaults and serves nothing outside public/.",
+      "syncCommit": "804401672e000ad8797cec37a02fab31e28975a4",
+      "failFirst": {
+        "commit": "804401672e000ad8797cec37a02fab31e28975a4",
+        "at": "2026-12-01T19:07:43.600Z",
+        "break": "Tick is no longer written to disk"
+      }
+    },
+    {
+      "id": "browser-readme",
+      "lane": "e2e",
+      "command": "npx --no-install playwright test -c verify/playwright.config.js",
+      "covers": [
+        "public/**",
+        "src/**",
+        "server.js",
+        "verify/ui/**",
+        "verify/playwright.config.js"
+      ],
+      "proves": "In Chromium, each behaviour listed under \"What it does\" in the README works against the real server, including after a reload and a server restart.",
+      "syncCommit": "804401672e000ad8797cec37a02fab31e28975a4",
+      "failFirst": {
+        "commit": "804401672e000ad8797cec37a02fab31e28975a4",
+        "at": "2026-12-01T19:08:15.117Z",
+        "break": "The x button removes the row but never tells the server"
+      }
+    },
+    {
+      "id": "verify-all",
+      "lane": "release",
+      "command": "./verify.sh",
+      "covers": [
+        "verify.sh"
+      ],
+      "proves": "Every check above runs, and a suite that runs no tests or skips one fails the run.",
+      "timeoutSeconds": 300,
+      "syncCommit": "804401672e000ad8797cec37a02fab31e28975a4",
+      "failFirst": {
+        "commit": "804401672e000ad8797cec37a02fab31e28975a4",
+        "at": "2026-12-01T19:19:28.708Z",
+        "break": "A browser test is skipped, the suite still passes, and verify.sh must fail anyway"
+      }
+    }
+  ]
+}

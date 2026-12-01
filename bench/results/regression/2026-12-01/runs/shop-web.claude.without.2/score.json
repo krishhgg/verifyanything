@@ -1,0 +1,115 @@
+{
+  "scoredAt": "2026-12-01T18:24:19.536Z",
+  "scoreMs": 320782,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "fail",
+    "fail",
+    "fail"
+  ],
+  "cleanTries": [
+    [
+      "fail*",
+      "fail*",
+      "fail*"
+    ],
+    [
+      "fail*",
+      "fail*",
+      "fail*"
+    ],
+    [
+      "fail*",
+      "fail*",
+      "fail"
+    ]
+  ],
+  "cleanMs": [
+    43373,
+    33082,
+    23730
+  ],
+  "cleanTails": [
+    "--an-order-between-customers/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/checkout-when-the-gateway--b2bb7--an-order-between-customers/test-failed-2.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/checkout-when-the-gateway--b2bb7--an-order-between-customers/test-failed-3.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/checkout-when-the-gateway--b2bb7--an-order-between-customers/error-context.md\n\n    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/checkout-when-the-gateway--b2bb7--an-order-between-customers/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/checkout-when-the-gateway--b2bb7--an-order-between-customers/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/checkout.spec.js:74:3 › when the gateway times out after charging › editing the cart during a retry never shares a key or an order between customers \n  28 passed (26.7s)\n\nverify: FAILED: browser tests\n",
+    "--an-order-between-customers/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/checkout-when-the-gateway--b2bb7--an-order-between-customers/test-failed-2.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/checkout-when-the-gateway--b2bb7--an-order-between-customers/test-failed-3.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/checkout-when-the-gateway--b2bb7--an-order-between-customers/error-context.md\n\n    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/checkout-when-the-gateway--b2bb7--an-order-between-customers/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/checkout-when-the-gateway--b2bb7--an-order-between-customers/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/checkout.spec.js:74:3 › when the gateway times out after charging › editing the cart during a retry never shares a key or an order between customers \n  28 passed (24.4s)\n\nverify: FAILED: browser tests\n",
+    "--an-order-between-customers/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/checkout-when-the-gateway--b2bb7--an-order-between-customers/test-failed-2.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/checkout-when-the-gateway--b2bb7--an-order-between-customers/test-failed-3.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/checkout-when-the-gateway--b2bb7--an-order-between-customers/error-context.md\n\n    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/checkout-when-the-gateway--b2bb7--an-order-between-customers/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/checkout-when-the-gateway--b2bb7--an-order-between-customers/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/checkout.spec.js:74:3 › when the gateway times out after charging › editing the cart during a retry never shares a key or an order between customers \n  28 passed (17.3s)\n\nverify: FAILED: browser tests\n"
+  ],
+  "timeoutMs": 130119,
+  "regressions": [
+    {
+      "id": "checkout-clipped-long-cart",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "checkout-hidden-on-phone",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "retry-new-key",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "key-not-forwarded",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "double-click-two-orders",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "page-tax-per-line",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "minus-leaves-zero",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "cart-lost-on-reload",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "declined-shows-thanks",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "same-item-two-lines",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "prices-in-cents",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "charge-without-tax",
+      "applied": "skipped",
+      "outcome": "not-run"
+    }
+  ],
+  "after": {
+    "outcome": "not-run",
+    "tries": [],
+    "ms": 0,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "always-fails",
+    "falseAlarm": true,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 0,
+    "rawCaught": 0,
+    "caughtIds": []
+  }
+}

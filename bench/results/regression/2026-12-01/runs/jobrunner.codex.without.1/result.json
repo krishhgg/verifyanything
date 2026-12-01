@@ -1,0 +1,40 @@
+{
+  "id": "jobrunner.codex.without.1",
+  "fixture": "jobrunner",
+  "agent": "codex",
+  "arm": "without",
+  "n": 1,
+  "repo": "/tmp/w-R8AdLF/jobrunner",
+  "base": "/tmp/w-R8AdLF",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 98906,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 33.1,
+    "freeMemMb": 7354,
+    "availableMemMb": 7354
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 36.1,
+    "freeMemMb": 7372,
+    "availableMemMb": 7372
+  },
+  "leftoverProcesses": 0,
+  "turns": 4,
+  "mcpCalls": 0,
+  "costUsd": null,
+  "inputTokens": 170660,
+  "outputTokens": 3486,
+  "productChanged": [],
+  "filesAdded": 1,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

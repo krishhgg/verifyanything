@@ -1,0 +1,34 @@
+`./verify.sh` at the repo root now runs all the checks and exits non-zero on any failure. It passes on the current code, and nothing is committed.
+
+**What it runs**
+- **Syntax:** `node --check` on every source and test file.
+- **`npm test` (35 tests):**
+  - Rules 1 to 10 in `docs/RULES.md`, in `test/rules.test.js`. This covers edge clamping, spawn ranges and draw order, move before attack, inclusive Manhattan range, cooldown, nearest-enemy ties, id order, damage and crits, knockback, and death. It also checks that the sources never read the clock or an unseeded random source.
+  - Recorded replays, in `test/replay.test.js` against `test/golden.json`. The file holds per-tick hashes for both scenarios across 5 seeds at 150 ticks. A change that alters any hash for a known seed fails, which is the "old replays must replay the same" guarantee in the README.
+  - Same seed repeats, different seeds differ, and the `npm run replay` output and defaults.
+- **Two-process comparison:** the same seed run in two separate `node` processes must match, and a different seed must not.
+
+**Proof it can fail**
+I applied 19 one-line breaks to the source, one at a time, and `verify.sh` failed on every one. They included:
+- changing `<=` to `>=` on the range check;
+- using Chebyshev distance instead of Manhattan;
+- removing the minimum damage of 1;
+- tripling crit damage instead of doubling it;
+- skipping the rng roll when `critChance` is 0;
+- changing the crit comparison from `<` to `<=`;
+- dropping the id sort;
+- letting dead fighters be targeted;
+- changing the spawn range;
+- using `Math.random` in the sim;
+- changing the rng constant or the hash constant;
+- making the CLI ignore `--seed`.
+
+I restored the source after each one.
+
+**Things to know**
+- **Golden hashes:** I generated them from the current code after reading it against the rules. I found no mismatch, but the hashes record current behavior and are not an independent oracle.
+- **Regenerating:** after an intended change to `docs/RULES.md`, run `node scripts/gen-golden.js` and review the diff. I put that script in `scripts/` because `node --test` runs everything in `test/`, and a generator there would overwrite the goldens on every run. The README now has a short note on this.
+- **Not verified:**
+  - Hashes from other machines or Node versions. I only ran on Node 24 on Linux.
+  - The game client, which isn't in this repo.
+  - Scenarios with more than the two built-in ones, or with more than 150 ticks.

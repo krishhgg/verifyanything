@@ -1,0 +1,39 @@
+{
+  "id": "jobrunner.claude.without.3",
+  "fixture": "jobrunner",
+  "agent": "claude",
+  "arm": "without",
+  "n": 3,
+  "repo": "/tmp/w-jfHcN9/jobrunner",
+  "base": "/tmp/w-jfHcN9",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 66131,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 25.7,
+    "freeMemMb": 10438,
+    "availableMemMb": 10438
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 27.4,
+    "freeMemMb": 9975,
+    "availableMemMb": 9975
+  },
+  "leftoverProcesses": 0,
+  "turns": 8,
+  "costUsd": 0.22099749999999999,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 2,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

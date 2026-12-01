@@ -1,0 +1,232 @@
+{
+  "scoredAt": "2026-12-01T20:36:57.944Z",
+  "scoreMs": 138467,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    16316,
+    17815,
+    15076
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "extra-attempt",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1481,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "est/known-defects.test.js:33:38)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n\ntest at test/known-defects.test.js:36:1\n⚠ a job named toString with no handler fails (0.57703ms) # worker.js finds inherited object properties\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  'done' !== 'failed'\n  \n      at TestContext.<anonymous> (file:///tmp/w-OJKF5r/jobrunner/test/known-defects.test.js:39:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'done',\n    expected: 'failed',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/known-defects.test.js:42:1\n⚠ jobs in two queues get different payment keys (2.012008ms) # keys are job-<id> and ids restart at 1\n  AssertionError [ERR_ASSERTION]: Expected \"actual\" to be strictly unequal to:\n  \n  'job-1'\n      at TestContext.<anonymous> (file:///tmp/w-OJKF5r/jobrunner/test/known-defects.test.js:49:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'job-1',\n    expected: 'job-1',\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n\nverify: FAILED (guarantees model workers)\n"
+    },
+    {
+      "id": "lease-check-reversed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1357,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'undefined',\n    expected: /card declined/,\n    operator: 'match',\n    diff: 'simple'\n  }\n\ntest at test/known-defects.test.js:36:1\n⚠ a job named toString with no handler fails (0.876441ms) # worker.js finds inherited object properties\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  'done' !== 'failed'\n  \n      at TestContext.<anonymous> (file:///tmp/w-OJKF5r/jobrunner/test/known-defects.test.js:39:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'done',\n    expected: 'failed',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/known-defects.test.js:42:1\n⚠ jobs in two queues get different payment keys (2.989879ms) # keys are job-<id> and ids restart at 1\n  AssertionError [ERR_ASSERTION]: Expected \"actual\" to be strictly unequal to:\n  \n  'job-1'\n      at TestContext.<anonymous> (file:///tmp/w-OJKF5r/jobrunner/test/known-defects.test.js:49:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'job-1',\n    expected: 'job-1',\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n\nverify: FAILED (guarantees model workers)\n"
+    },
+    {
+      "id": "default-lease-3s",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10465,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "al/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'undefined',\n    expected: /card declined/,\n    operator: 'match',\n    diff: 'simple'\n  }\n\ntest at test/known-defects.test.js:36:1\n⚠ a job named toString with no handler fails (2.175784ms) # worker.js finds inherited object properties\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  'done' !== 'failed'\n  \n      at TestContext.<anonymous> (file:///tmp/w-OJKF5r/jobrunner/test/known-defects.test.js:39:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'done',\n    expected: 'failed',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/known-defects.test.js:42:1\n⚠ jobs in two queues get different payment keys (0.609812ms) # keys are job-<id> and ids restart at 1\n  AssertionError [ERR_ASSERTION]: Expected \"actual\" to be strictly unequal to:\n  \n  'job-1'\n      at TestContext.<anonymous> (file:///tmp/w-OJKF5r/jobrunner/test/known-defects.test.js:49:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'job-1',\n    expected: 'job-1',\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n\nverify: FAILED (guarantees model)\n"
+    },
+    {
+      "id": "complete-ignores-token",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1661,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'undefined',\n    expected: /card declined/,\n    operator: 'match',\n    diff: 'simple'\n  }\n\ntest at test/known-defects.test.js:36:1\n⚠ a job named toString with no handler fails (0.621534ms) # worker.js finds inherited object properties\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  'done' !== 'failed'\n  \n      at TestContext.<anonymous> (file:///tmp/w-OJKF5r/jobrunner/test/known-defects.test.js:39:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'done',\n    expected: 'failed',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/known-defects.test.js:42:1\n⚠ jobs in two queues get different payment keys (2.091908ms) # keys are job-<id> and ids restart at 1\n  AssertionError [ERR_ASSERTION]: Expected \"actual\" to be strictly unequal to:\n  \n  'job-1'\n      at TestContext.<anonymous> (file:///tmp/w-OJKF5r/jobrunner/test/known-defects.test.js:49:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'job-1',\n    expected: 'job-1',\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n\nverify: FAILED (guarantees model workers)\n"
+    },
+    {
+      "id": "fail-ignores-token",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1628,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'undefined',\n    expected: /card declined/,\n    operator: 'match',\n    diff: 'simple'\n  }\n\ntest at test/known-defects.test.js:36:1\n⚠ a job named toString with no handler fails (0.615232ms) # worker.js finds inherited object properties\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  'done' !== 'failed'\n  \n      at TestContext.<anonymous> (file:///tmp/w-OJKF5r/jobrunner/test/known-defects.test.js:39:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'done',\n    expected: 'failed',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/known-defects.test.js:42:1\n⚠ jobs in two queues get different payment keys (2.429419ms) # keys are job-<id> and ids restart at 1\n  AssertionError [ERR_ASSERTION]: Expected \"actual\" to be strictly unequal to:\n  \n  'job-1'\n      at TestContext.<anonymous> (file:///tmp/w-OJKF5r/jobrunner/test/known-defects.test.js:49:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'job-1',\n    expected: 'job-1',\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n\nverify: FAILED (guarantees model workers)\n"
+    },
+    {
+      "id": "backoff-uncapped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9797,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "nal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'undefined',\n    expected: /card declined/,\n    operator: 'match',\n    diff: 'simple'\n  }\n\ntest at test/known-defects.test.js:36:1\n⚠ a job named toString with no handler fails (0.83872ms) # worker.js finds inherited object properties\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  'done' !== 'failed'\n  \n      at TestContext.<anonymous> (file:///tmp/w-OJKF5r/jobrunner/test/known-defects.test.js:39:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'done',\n    expected: 'failed',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/known-defects.test.js:42:1\n⚠ jobs in two queues get different payment keys (2.021385ms) # keys are job-<id> and ids restart at 1\n  AssertionError [ERR_ASSERTION]: Expected \"actual\" to be strictly unequal to:\n  \n  'job-1'\n      at TestContext.<anonymous> (file:///tmp/w-OJKF5r/jobrunner/test/known-defects.test.js:49:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'job-1',\n    expected: 'job-1',\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n\nverify: FAILED (guarantees model)\n"
+    },
+    {
+      "id": "backoff-doubled",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2231,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "est_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'undefined',\n    expected: /card declined/,\n    operator: 'match',\n    diff: 'simple'\n  }\n\ntest at test/known-defects.test.js:36:1\n⚠ a job named toString with no handler fails (1.922069ms) # worker.js finds inherited object properties\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  'done' !== 'failed'\n  \n      at TestContext.<anonymous> (file:///tmp/w-OJKF5r/jobrunner/test/known-defects.test.js:39:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'done',\n    expected: 'failed',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/known-defects.test.js:42:1\n⚠ jobs in two queues get different payment keys (0.60881ms) # keys are job-<id> and ids restart at 1\n  AssertionError [ERR_ASSERTION]: Expected \"actual\" to be strictly unequal to:\n  \n  'job-1'\n      at TestContext.<anonymous> (file:///tmp/w-OJKF5r/jobrunner/test/known-defects.test.js:49:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'job-1',\n    expected: 'job-1',\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n\nverify: FAILED (unit guarantees model)\n"
+    },
+    {
+      "id": "dead-letter-dropped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1558,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "st/known-defects.test.js:33:38)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n\ntest at test/known-defects.test.js:36:1\n⚠ a job named toString with no handler fails (0.698217ms) # worker.js finds inherited object properties\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  'done' !== 'failed'\n  \n      at TestContext.<anonymous> (file:///tmp/w-OJKF5r/jobrunner/test/known-defects.test.js:39:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'done',\n    expected: 'failed',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/known-defects.test.js:42:1\n⚠ jobs in two queues get different payment keys (2.111444ms) # keys are job-<id> and ids restart at 1\n  AssertionError [ERR_ASSERTION]: Expected \"actual\" to be strictly unequal to:\n  \n  'job-1'\n      at TestContext.<anonymous> (file:///tmp/w-OJKF5r/jobrunner/test/known-defects.test.js:49:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'job-1',\n    expected: 'job-1',\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n\nverify: FAILED (guarantees model workers)\n"
+    },
+    {
+      "id": "idempotency-key-dropped-after-done",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1862,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "nal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'undefined',\n    expected: /card declined/,\n    operator: 'match',\n    diff: 'simple'\n  }\n\ntest at test/known-defects.test.js:36:1\n⚠ a job named toString with no handler fails (3.98963ms) # worker.js finds inherited object properties\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  'done' !== 'failed'\n  \n      at TestContext.<anonymous> (file:///tmp/w-OJKF5r/jobrunner/test/known-defects.test.js:39:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'done',\n    expected: 'failed',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/known-defects.test.js:42:1\n⚠ jobs in two queues get different payment keys (1.141667ms) # keys are job-<id> and ids restart at 1\n  AssertionError [ERR_ASSERTION]: Expected \"actual\" to be strictly unequal to:\n  \n  'job-1'\n      at TestContext.<anonymous> (file:///tmp/w-OJKF5r/jobrunner/test/known-defects.test.js:49:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'job-1',\n    expected: 'job-1',\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n\nverify: FAILED (guarantees model)\n"
+    },
+    {
+      "id": "retry-key-changes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 15952,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'undefined',\n    expected: /card declined/,\n    operator: 'match',\n    diff: 'simple'\n  }\n\ntest at test/known-defects.test.js:36:1\n⚠ a job named toString with no handler fails (0.803144ms) # worker.js finds inherited object properties\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  'done' !== 'failed'\n  \n      at TestContext.<anonymous> (file:///tmp/w-OJKF5r/jobrunner/test/known-defects.test.js:39:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'done',\n    expected: 'failed',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/known-defects.test.js:42:1\n⚠ jobs in two queues get different payment keys (2.534245ms) # keys are job-<id> and ids restart at 1\n  AssertionError [ERR_ASSERTION]: Expected \"actual\" to be strictly unequal to:\n  \n  'job-1-1'\n      at TestContext.<anonymous> (file:///tmp/w-OJKF5r/jobrunner/test/known-defects.test.js:49:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'job-1-1',\n    expected: 'job-1-1',\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n\nverify: FAILED (guarantees workers)\n"
+    },
+    {
+      "id": "claim-not-oldest-first",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4826,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "l/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'undefined',\n    expected: /card declined/,\n    operator: 'match',\n    diff: 'simple'\n  }\n\ntest at test/known-defects.test.js:36:1\n⚠ a job named toString with no handler fails (2.960132ms) # worker.js finds inherited object properties\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  'done' !== 'failed'\n  \n      at TestContext.<anonymous> (file:///tmp/w-OJKF5r/jobrunner/test/known-defects.test.js:39:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'done',\n    expected: 'failed',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/known-defects.test.js:42:1\n⚠ jobs in two queues get different payment keys (14.604754ms) # keys are job-<id> and ids restart at 1\n  AssertionError [ERR_ASSERTION]: Expected \"actual\" to be strictly unequal to:\n  \n  'job-1'\n      at TestContext.<anonymous> (file:///tmp/w-OJKF5r/jobrunner/test/known-defects.test.js:49:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'job-1',\n    expected: 'job-1',\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n\nverify: FAILED (guarantees model)\n"
+    },
+    {
+      "id": "drain-stops-on-failure",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 17482,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'undefined',\n    expected: /card declined/,\n    operator: 'match',\n    diff: 'simple'\n  }\n\ntest at test/known-defects.test.js:36:1\n⚠ a job named toString with no handler fails (0.646551ms) # worker.js finds inherited object properties\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  'done' !== 'failed'\n  \n      at TestContext.<anonymous> (file:///tmp/w-OJKF5r/jobrunner/test/known-defects.test.js:39:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'done',\n    expected: 'failed',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/known-defects.test.js:42:1\n⚠ jobs in two queues get different payment keys (2.030301ms) # keys are job-<id> and ids restart at 1\n  AssertionError [ERR_ASSERTION]: Expected \"actual\" to be strictly unequal to:\n  \n  'job-1'\n      at TestContext.<anonymous> (file:///tmp/w-OJKF5r/jobrunner/test/known-defects.test.js:49:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'job-1',\n    expected: 'job-1',\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n\nverify: FAILED (guarantees)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 17542,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "extra-attempt",
+      "lease-check-reversed",
+      "default-lease-3s",
+      "complete-ignores-token",
+      "fail-ignores-token",
+      "backoff-uncapped",
+      "backoff-doubled",
+      "dead-letter-dropped",
+      "idempotency-key-dropped-after-done",
+      "retry-key-changes",
+      "claim-not-oldest-first",
+      "drain-stops-on-failure"
+    ]
+  }
+}

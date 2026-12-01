@@ -1,0 +1,39 @@
+{
+  "id": "arena-sim.claude.without.3",
+  "fixture": "arena-sim",
+  "agent": "claude",
+  "arm": "without",
+  "n": 3,
+  "repo": "/tmp/w-cu1N01/arena-sim",
+  "base": "/tmp/w-cu1N01",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 72609,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 23.6,
+    "freeMemMb": 7308,
+    "availableMemMb": 7308
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 24.6,
+    "freeMemMb": 9104,
+    "availableMemMb": 9104
+  },
+  "leftoverProcesses": 0,
+  "turns": 8,
+  "costUsd": 0.24289769999999997,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 4,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

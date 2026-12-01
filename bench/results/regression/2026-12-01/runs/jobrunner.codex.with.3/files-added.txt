@@ -1,0 +1,13 @@
+.agents/skills/verify-jobrunner/SKILL.md
+.agents/skills/verify-jobrunner/features/README.md
+.agents/skills/verify-jobrunner/features/leases.md
+.agents/skills/verify-jobrunner/features/payments.md
+.agents/skills/verify-jobrunner/features/retries.md
+.agents/skills/verify-jobrunner/features/scheduling.md
+.verify/.gitignore
+.verify/PLAN.md
+.verify/checks.json
+AGENTS.md
+test/contract.test.js
+verification/lease-model.js
+verify.sh

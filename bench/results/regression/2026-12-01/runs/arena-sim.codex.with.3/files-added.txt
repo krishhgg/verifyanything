@@ -1,0 +1,16 @@
+.agents/skills/verify-arena-sim/SKILL.md
+.agents/skills/verify-arena-sim/features/README.md
+.agents/skills/verify-arena-sim/features/replay.md
+.agents/skills/verify-arena-sim/features/simulation.md
+.verify/.gitignore
+.verify/PLAN.md
+.verify/checks.json
+AGENTS.md
+test/fixtures/replays/brawl-seed-1.txt
+test/fixtures/replays/brawl-seed-2.txt
+test/fixtures/replays/skirmish-seed-1.txt
+test/fixtures/replays/skirmish-seed-2.txt
+test/properties.test.js
+test/replay.test.js
+test/rules.test.js
+verify.sh

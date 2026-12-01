@@ -1,0 +1,115 @@
+{
+  "scoredAt": "2026-12-01T18:01:25.659Z",
+  "scoreMs": 1014213,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "fail",
+    "fail",
+    "fail"
+  ],
+  "cleanTries": [
+    [
+      "fail*",
+      "fail*",
+      "fail*"
+    ],
+    [
+      "fail*",
+      "fail*",
+      "fail*"
+    ],
+    [
+      "fail*",
+      "fail*",
+      "fail*"
+    ]
+  ],
+  "cleanMs": [
+    112982,
+    102943,
+    111996
+  ],
+  "cleanTails": [
+    "les are trimmed ──────────────────────────────\n    [chromium] › e2e/tasks.spec.js:31:3 › adding › an empty or blank title is rejected ─────────────\n    [chromium] › e2e/tasks.spec.js:50:3 › ticking › ticking marks done, ticking again marks not done, and both survive reload and restart \n    [chromium] › e2e/tasks.spec.js:72:3 › ticking › a task added after a restart is independent of older ones \n    [chromium] › e2e/tasks.spec.js:101:3 › filters and footer › ticking under a filter moves the task and updates the count \n    [chromium] › e2e/tasks.spec.js:153:5 › clear completed › deletes every done task under All and keeps the rest \n    [chromium] › e2e/tasks.spec.js:153:5 › clear completed › deletes every done task under Active and keeps the rest \n    [chromium] › e2e/tasks.spec.js:153:5 › clear completed › deletes every done task under Completed and keeps the rest \n    [chromium] › e2e/tasks.spec.js:176:5 › deleting › x deletes only that task under All ───────────\n    [chromium] › e2e/tasks.spec.js:176:5 › deleting › x deletes only that task under Active ────────\n    [chromium] › e2e/tasks.spec.js:176:5 › deleting › x deletes only that task under Completed ─────\n    [chromium] › e2e/tasks.spec.js:204:3 › plain text titles › markup and special characters are shown exactly as typed \n    [chromium] › e2e/tasks.spec.js:223:3 › plain text titles › KNOWN BUG: repeated spaces inside a title are visible \n  5 passed (1.7m)\n\nVERIFY FAILED: store, API and data file tests; browser tests;\n",
+    "les are trimmed ──────────────────────────────\n    [chromium] › e2e/tasks.spec.js:31:3 › adding › an empty or blank title is rejected ─────────────\n    [chromium] › e2e/tasks.spec.js:50:3 › ticking › ticking marks done, ticking again marks not done, and both survive reload and restart \n    [chromium] › e2e/tasks.spec.js:72:3 › ticking › a task added after a restart is independent of older ones \n    [chromium] › e2e/tasks.spec.js:101:3 › filters and footer › ticking under a filter moves the task and updates the count \n    [chromium] › e2e/tasks.spec.js:153:5 › clear completed › deletes every done task under All and keeps the rest \n    [chromium] › e2e/tasks.spec.js:153:5 › clear completed › deletes every done task under Active and keeps the rest \n    [chromium] › e2e/tasks.spec.js:153:5 › clear completed › deletes every done task under Completed and keeps the rest \n    [chromium] › e2e/tasks.spec.js:176:5 › deleting › x deletes only that task under All ───────────\n    [chromium] › e2e/tasks.spec.js:176:5 › deleting › x deletes only that task under Active ────────\n    [chromium] › e2e/tasks.spec.js:176:5 › deleting › x deletes only that task under Completed ─────\n    [chromium] › e2e/tasks.spec.js:204:3 › plain text titles › markup and special characters are shown exactly as typed \n    [chromium] › e2e/tasks.spec.js:223:3 › plain text titles › KNOWN BUG: repeated spaces inside a title are visible \n  5 passed (1.6m)\n\nVERIFY FAILED: store, API and data file tests; browser tests;\n",
+    "les are trimmed ──────────────────────────────\n    [chromium] › e2e/tasks.spec.js:31:3 › adding › an empty or blank title is rejected ─────────────\n    [chromium] › e2e/tasks.spec.js:50:3 › ticking › ticking marks done, ticking again marks not done, and both survive reload and restart \n    [chromium] › e2e/tasks.spec.js:72:3 › ticking › a task added after a restart is independent of older ones \n    [chromium] › e2e/tasks.spec.js:101:3 › filters and footer › ticking under a filter moves the task and updates the count \n    [chromium] › e2e/tasks.spec.js:153:5 › clear completed › deletes every done task under All and keeps the rest \n    [chromium] › e2e/tasks.spec.js:153:5 › clear completed › deletes every done task under Active and keeps the rest \n    [chromium] › e2e/tasks.spec.js:153:5 › clear completed › deletes every done task under Completed and keeps the rest \n    [chromium] › e2e/tasks.spec.js:176:5 › deleting › x deletes only that task under All ───────────\n    [chromium] › e2e/tasks.spec.js:176:5 › deleting › x deletes only that task under Active ────────\n    [chromium] › e2e/tasks.spec.js:176:5 › deleting › x deletes only that task under Completed ─────\n    [chromium] › e2e/tasks.spec.js:204:3 › plain text titles › markup and special characters are shown exactly as typed \n    [chromium] › e2e/tasks.spec.js:223:3 › plain text titles › KNOWN BUG: repeated spaces inside a title are visible \n  5 passed (1.7m)\n\nVERIFY FAILED: store, API and data file tests; browser tests;\n"
+  ],
+  "timeoutMs": 338946,
+  "regressions": [
+    {
+      "id": "toggle-not-saved",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "counter-counts-filtered",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "title-not-escaped",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "clear-skips-adjacent",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "blank-title-accepted",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "title-not-trimmed",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "enter-does-not-add",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "clear-button-never-shown",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "active-filter-shows-done",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "ids-collide-after-restart",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "delete-under-filter-wrong-task",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "first-save-crashes",
+      "applied": "skipped",
+      "outcome": "not-run"
+    }
+  ],
+  "after": {
+    "outcome": "not-run",
+    "tries": [],
+    "ms": 0,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "always-fails",
+    "falseAlarm": true,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 0,
+    "rawCaught": 0,
+    "caughtIds": []
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "cli-unit",
+      "lane": "unit",
+      "command": "node --test test/cli.test.js",
+      "covers": [
+        "src/**",
+        "test/cli.test.js"
+      ],
+      "proves": "The command dispatcher reports the expected stats, filter output and usage status.",
+      "syncCommit": "f42b881db58b5ce3671856f03b8f35d56044fc82",
+      "failFirst": {
+        "commit": "f42b881db58b5ce3671856f03b8f35d56044fc82",
+        "at": "2026-12-01T17:59:38.267Z",
+        "break": "Negative values increase the sum."
+      }
+    },
+    {
+      "id": "cli-process",
+      "lane": "e2e",
+      "command": "node --test test/process.test.js",
+      "covers": [
+        "src/**",
+        "bin/**",
+        "package.json",
+        "test/process.test.js"
+      ],
+      "proves": "The executable preserves documented output, exit statuses and destination-file behavior.",
+      "skill": ".agents/skills/verify-csvtool/SKILL.md",
+      "syncCommit": "f42b881db58b5ce3671856f03b8f35d56044fc82",
+      "failFirst": {
+        "commit": "f42b881db58b5ce3671856f03b8f35d56044fc82",
+        "at": "2026-12-01T17:59:44.568Z",
+        "break": "Writing in place changes the bytes seen by an open reader."
+      }
+    },
+    {
+      "id": "csv-roundtrip",
+      "lane": "property",
+      "command": "node --test test/csv-property.test.js",
+      "covers": [
+        "src/csv.js",
+        "test/csv-property.test.js"
+      ],
+      "proves": "CSV round-trips 400 combinations of fields, record separators and final line endings.",
+      "syncCommit": "f42b881db58b5ce3671856f03b8f35d56044fc82",
+      "failFirst": {
+        "commit": "f42b881db58b5ce3671856f03b8f35d56044fc82",
+        "at": "2026-12-01T17:59:45.214Z",
+        "break": "Escaped quotes are retained twice in parsed fields."
+      }
+    },
+    {
+      "id": "csv-reference",
+      "lane": "reference",
+      "command": "node --test test/csv-reference.test.js",
+      "covers": [
+        "src/csv.js",
+        "test/vectors/**",
+        "test/csv-reference.test.js"
+      ],
+      "proves": "CSV parsing and formatting match four RFC 4180 reference cases.",
+      "syncCommit": "f42b881db58b5ce3671856f03b8f35d56044fc82",
+      "failFirst": {
+        "commit": "f42b881db58b5ce3671856f03b8f35d56044fc82",
+        "at": "2026-12-01T17:59:45.793Z",
+        "break": "An unterminated final record is lost."
+      }
+    }
+  ]
+}

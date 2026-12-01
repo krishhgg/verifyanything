@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-axCSYJ/tasks-web/verify.sh). Run `./verify.sh` from the repo root to install the locked test dependencies and headless Chromium, then run all six tests. Any setup or test failure exits nonzero.
+
+The browser tests exercise task creation, blank-title rejection, literal text rendering, toggling, filters, the remaining count, and deletion. They use the real server and a temporary data file to check persistence across reloads and a server restart.
+
+All six tests passed. In a temporary copy with the Completed filter deliberately broken, `./verify.sh` reported the failing browser tests and exited with status 1.

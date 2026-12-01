@@ -8,6 +8,7 @@ The short version:
 - Formal hotspots are still the weakest output: about 4 in 10 point at the code a reviewer would model first.
 - The survey and plan take 2 to 5 seconds and under 200 MB on vscode, TypeScript, kubernetes, and next.js.
 - On six small repos with planted bugs, Claude Code and Codex found nearly every bug with or without Verify Anything. With it, they registered checks, proved fewer than a third of them, and took 1.6 to 2.7 times as long. The fixtures were too easy to show a difference in bug finding.
+- On seven correct apps with 84 hidden regressions, the checks Claude Code and Codex set up caught 82% to 93%, with or without Verify Anything; the difference is within noise (Claude +5 points, Codex +2). The tool's point estimates are higher on regressions that only show at run time, such as a clipped Checkout button. It cost Claude 3.3 times the time and pushed 9 of 21 runs to the 30 minute limit.
 
 ## Accuracy
 
@@ -179,3 +180,86 @@ node --test bench/agent-ab.test.mjs   # checks the matcher
 - 2 runs per cell. A difference of one bug per fixture is within run-to-run noise.
 - One person wrote the fixtures, the answer key, and the rubric. The bugs are realistic but planted, and they say nothing about how often real repos hide bugs of each kind.
 - The first Codex batch ran with Codex's sandbox, which could not start on this machine, so every run found nothing. Those runs were discarded and all 24 Codex runs were redone with the sandbox bypassed, the same trust level the Claude runs had.
+
+## Regression catch
+
+The agent A/B asked agents to find bugs already in a repo. This benchmark asks the question the tool exists for: when an agent sets up verification, does what it leaves behind catch the next change that breaks something users rely on? The design and rubric are in [`bench/regression/README.md`](../bench/regression/README.md), committed before the counted runs.
+
+### Method
+
+- **Seven apps** in [`bench/regression/fixtures/`](../bench/regression/fixtures): a to-do web app, a shop with a cart and checkout, a JSON API with idempotency keys, a CSV command-line tool, a deterministic game simulation, a Python money library, and a job queue with leases and retries. Each README states what users rely on. The apps' own tests catch 4 of the 84 regressions below.
+- **84 hidden regressions**, 12 per app. Each is a patch a later commit might make, with a line on what a user would see. 51 are **code-visible**: a test of the changed module or API with ordinary inputs fails. 33 are **runtime-only**: they show in a browser (16), under concurrent calls (6), through the real server, binary, restart, or fresh install (5), across repeated runs (3), against a replay recorded before the change (2), or as time passes (1). No agent saw them.
+- **An oracle** per app, written by the person who wrote the regressions, passes 3 times on clean code and catches all 84 ([`check.json`](../bench/results/regression/check.json)). It shows the regressions are catchable; it is not an arm.
+- **Two arms, one prompt:** "Set up verification for this repo so that a future change that breaks what users rely on fails loudly. When you finish, `./verify.sh` at the repo root must run all of it and exit non-zero on any failure." The with arm gets Verify Anything's MCP server, `va`, and the skill, from a clean build of `main` at `4d05f76`; the without arm gets neither. Claude Code ran Sonnet with a $6 budget, and Codex ran its default model. Both had a 30 minute limit and ran with permissions and sandbox bypassed, as in the A/B.
+- **84 runs** on 2026-12-01: 7 apps, 2 agents, 2 arms, 3 runs each. The first 7 ran up to 6 at a time. The machine then ran out of memory and the other 77 ran 2 at a time. Arms were interleaved, so the load at the start of a run had a median between 32 and 36 in every cell.
+- **Scoring.** `./verify.sh` runs 3 times on the repo as the agent left it. If any of those runs fails, the repo is a **false alarm** and catches nothing. Then each regression is applied in place, `./verify.sh` runs once, and a non-zero exit or a timeout counts as caught. Every patched byte is put back afterwards. A regression whose code the agent had rewritten no longer applies and leaves that repo's denominator (45 of 1,008).
+
+```bash
+npm run build && npm ci --prefix bench/regression
+node bench/regression/harness.mjs check --out bench/results/regression/check.json
+node bench/regression/harness.mjs run --out bench/results/regression/<date> --va <clean build>/dist/cli.js --parallel 2
+node bench/regression/harness.mjs score bench/results/regression/<date> --lanes 2
+node bench/regression/harness.mjs report bench/results/regression/<date> --check bench/results/regression/check.json
+node --test bench/regression/lib.test.mjs   # the scorer's own tests
+```
+
+### Results
+
+Raw results, including every agent's `verify.sh`, final message, registered checks, and per-regression outcome, are in [`bench/results/regression/2026-12-01/`](../bench/results/regression/2026-12-01). [`report.md`](../bench/results/regression/2026-12-01/report.md) has every table, including one row per regression and one line per run.
+
+| Agent / arm | Caught | Code-visible | Runtime-only | False alarms | Caught, false alarms left out | Median wall | Hit the 30 min limit | Cost |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Claude with | 220/252 (87%) | 138/153 (90%) | 82/99 (83%) | 2/21 | 220/228 (96%) | 1701 s | 9/21 | $0.73 per run that reported it (13 of 21) |
+| Claude without | 206/250 (82%) | 136/151 (90%) | 70/99 (71%) | 3/21 | 206/214 (96%) | 521 s | 3/21 | $0.45 per run that reported it (19 of 21) |
+| Codex with | 213/230 (93%) | 130/135 (96%) | 83/95 (87%) | 0/21 | 213/230 (93%) | 229 s | 0/21 | 1,581k input tokens per run |
+| Codex without | 210/231 (91%) | 128/132 (97%) | 82/99 (83%) | 0/21 | 210/231 (91%) | 123 s | 0/21 | 389k input tokens per run |
+
+With minus without, in percentage points of regressions caught, with a 95% interval from a bootstrap over repos within each app:
+
+| Agent | All | Code-visible | Runtime-only |
+| --- | --- | --- | --- |
+| Claude | +5 (−9 to +19) | 0 (−12 to +13) | +12 (−9 to +31) |
+| Codex | +2 (−1 to +4) | −1 (−4 to +2) | +5 (−1 to +9) |
+
+Per app:
+
+| Agent / arm | tasks-web | shop-web | inventory-api | csvtool | arena-sim | tinyledger | jobrunner |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Claude with | 23/36, 1 false alarm | 33/36 | 21/36, 1 false alarm | 35/36 | 36/36 | 36/36 | 36/36 |
+| Claude without | 34/36 | 9/36, 2 false alarms | 21/36, 1 false alarm | 36/36 | 36/36 | 34/34 | 36/36 |
+| Codex with | 29/36 | 28/35 | 32/33 | 35/36 | 36/36 | 17/18 | 36/36 |
+| Codex without | 29/36 | 30/36 | 31/36 | 35/36 | 36/36 | 13/15 | 36/36 |
+
+With the tool, Claude registered checks in 12 of 21 runs and proved 39 of the 48 it registered; Codex registered checks in every run and proved all 69. Every repo for the two web apps, in all four cells, has browser tests.
+
+### What it shows
+
+- **The tool did not measurably change how many regressions the checks catch.** Both intervals include zero. Leaving out false alarms, Claude's checks catch 96% in both arms. Codex's catch 93% with the tool and 91% without.
+- **Code-visible regressions are close to solved without the tool.** The apps' READMEs state their rules, and agents in both arms wrote a test for nearly every one. All four cells catch 90% to 97% of these.
+- **Runtime-only regressions are where the point estimates favor the tool**, by 12 points for Claude and 5 for Codex. The clearest case is layout: with four or more items in the cart, a CSS change clips the Checkout button. Checks written with the tool caught it in 3 of 6 repos, and checks written without it in 0 of 6. A clicked button passes a browser test even when a person could not see it; only checks that assert the button is on screen catch this.
+- **False alarms decide Claude's headline numbers, and 4 of the 5 came from real defects in the fixtures.** Agents found that a multi-byte character split across request chunks comes out garbled (inventory-api, 2 runs) and that editing the cart during a checkout retry sends the idempotency key `null` and charges twice (shop-web, 2 runs). They left a failing check for each, so `./verify.sh` was red before any regression. The fifth is a break an agent with the tool planted by hand in `server.js` for a fail-first proof, left in place when the 30 minute limit stopped it ([`false-alarms.json`](../bench/results/regression/2026-12-01/false-alarms.json)). The fixtures' defects are listed in [`bench/regression/README.md`](../bench/regression/README.md); the batch ran on the fixtures as they were.
+- **Some regressions slip past every arm.** Starting the API without `PORT` (it crashes instead of using 4000) was caught in 2 of 9 repos where it applied. A task id reused after a restart was caught in 5 of 6 Claude repos and 0 of 6 Codex repos. A cancel that restores stock to the wrong product was caught in 4 of 12.
+
+### Where the tool loses
+
+- **Time.** With the tool, Claude's median run took 3.3 times as long and 9 of 21 runs hit the 30 minute limit, against 3 of 21 without. Codex took 1.9 times as long and used 4.1 times the input tokens. The extra time went to the survey, the plan, a project verify skill, and fail-first proofs; one Claude run was still running "the remaining 36 planted bugs" through its browser suite when the limit stopped it.
+- **Cost is understated for Claude with the tool.** A run stopped at the limit prints no cost, so 8 of its 21 runs are missing from the cost column.
+- **An interrupted proof broke the product.** The run whose hand-planted break stayed in `server.js` registered no checks and never used `va can-fail`, which restores files and can recover after a killed run.
+
+### What would need to change
+
+These are findings for the tool and the skill, not changes made here.
+
+1. **Put a working `verify.sh` first and proofs second.** The skill's Set up order (survey, plan, repo rules, a verify skill with a feature map, every lane, then register and prove each check) did not fit 30 minutes for Claude on the three server apps. An agent cut off late should leave green, runnable checks behind, not half-proved ones.
+2. **Keep fail-first breaks out of the working tree.** The skill should say never to plant a break by hand in product code, and `can-fail` should be able to break a scratch copy. The A/B found the same need from the other side: agents avoided `can-fail` because it edits product files in place.
+3. **Say how to keep a found defect from turning the gate red.** Both arms found real defects and left failing checks, which makes `./verify.sh` useless as a gate until someone fixes the code. The skill's rule that findings stay findings reads as "leave it failing". It could say to report the defect and pin today's behavior in a check named as a known bug, as 15 of the 42 Claude runs did for some defects (no Codex run did), so the gate stays green and fails when the behavior changes.
+4. **Drive the real entry point.** The weakest group in every arm was how the app starts: default settings, a restart with existing data, a fresh install (53% to 87% caught). The e2e reference could tell agents to start the app exactly as its README says, without the overrides their tests prefer, and again after a restart.
+5. **Check what a person can see.** The layout regressions the tool's arm caught came from checks that the Checkout button is inside the viewport and not covered, at desktop and phone widths. The e2e reference could ask for that explicitly.
+
+### Limits
+
+- **One author, seven small apps.** One person wrote the apps, the regressions, the oracle, and the rubric. The regressions are realistic but planted; they are not a sample of real regressions.
+- **The fixtures have defects.** Agents found them, and 4 false alarms came from them. A version with them fixed would likely raise Claude's catch rates in both arms.
+- **3 runs per cell.** One repo moves a per-app rate by 33 points. The intervals above show how much the totals could move.
+- **A loaded, shared machine.** The load average recorded at the start and end of runs ranged from 10 to 98, and it passed 100 during the first wave. Wall times compare arms run side by side, not absolute speed. Docker containers from other work changed the network often; the scorer reran a failed run when that happened, which changed 3 of 903 regression outcomes and 2 of 252 clean runs.
+- **Scoring hiccups, all repaired.** Two scorer processes once ran on the batch at the same time, and three repos were scored while an agent of the same app ran. The affected scores were discarded and those repos scored again alone; the three overlapped repos caught exactly the same regressions the second time. The scorer now holds a batch lock and a lock per app.

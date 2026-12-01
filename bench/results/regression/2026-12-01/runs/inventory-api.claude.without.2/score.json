@@ -1,0 +1,115 @@
+{
+  "scoredAt": "2026-12-01T19:03:17.079Z",
+  "scoreMs": 235388,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "fail",
+    "fail",
+    "fail"
+  ],
+  "cleanTries": [
+    [
+      "fail*",
+      "fail*",
+      "fail*"
+    ],
+    [
+      "fail*",
+      "fail*",
+      "fail*"
+    ],
+    [
+      "fail*",
+      "fail*",
+      "fail"
+    ]
+  ],
+  "cleanMs": [
+    22249,
+    26281,
+    15777
+  ],
+  "cleanTails": [
+    "\n        at async withServer (file:///tmp/w-pGh620/inventory-api/test-support/server.js:160:5)\n        at async Test.run (node:internal/test_runner/test:1389:7)\n        at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n      generatedMessage: false,\n      code: 'ERR_ASSERTION',\n      actual: false,\n      expected: true,\n      operator: '==',\n      diff: 'simple'\n    }\n  }\n\ntest at test/robustness.test.js:8:26\n✖ keeps a name intact when a character is split across network packets (1335.588268ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  'Caf��' !== 'Café'\n  \n      at file:///tmp/w-pGh620/inventory-api/test/robustness.test.js:42:10\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-pGh620/inventory-api/test-support/server.js:160:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'Caf��',\n    expected: 'Café',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\n=== test/startup.test.js ===\n✔ npm start listens on PORT, and a restart starts empty (1589.090787ms)\n✔ listens on port 4000 when PORT is unset (port 4000 must be free) (568.05654ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2497.444534\n\nVERIFY FAILED\n  test/robustness.test.js\n",
+    "        at async withServer (file:///tmp/w-pGh620/inventory-api/test-support/server.js:160:5)\n        at async Test.run (node:internal/test_runner/test:1389:7)\n        at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n      generatedMessage: false,\n      code: 'ERR_ASSERTION',\n      actual: false,\n      expected: true,\n      operator: '==',\n      diff: 'simple'\n    }\n  }\n\ntest at test/robustness.test.js:8:26\n✖ keeps a name intact when a character is split across network packets (211.404161ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  'Caf��' !== 'Café'\n  \n      at file:///tmp/w-pGh620/inventory-api/test/robustness.test.js:42:10\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-pGh620/inventory-api/test-support/server.js:160:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'Caf��',\n    expected: 'Café',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\n=== test/startup.test.js ===\n✔ npm start listens on PORT, and a restart starts empty (1726.001112ms)\n✔ listens on port 4000 when PORT is unset (port 4000 must be free) (1091.392886ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3164.655701\n\nVERIFY FAILED\n  test/robustness.test.js\n",
+    "2\n        at async withServer (file:///tmp/w-pGh620/inventory-api/test-support/server.js:160:5)\n        at async Test.run (node:internal/test_runner/test:1389:7)\n        at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n      generatedMessage: false,\n      code: 'ERR_ASSERTION',\n      actual: false,\n      expected: true,\n      operator: '==',\n      diff: 'simple'\n    }\n  }\n\ntest at test/robustness.test.js:8:26\n✖ keeps a name intact when a character is split across network packets (155.681776ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  'Caf��' !== 'Café'\n  \n      at file:///tmp/w-pGh620/inventory-api/test/robustness.test.js:42:10\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-pGh620/inventory-api/test-support/server.js:160:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'Caf��',\n    expected: 'Café',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\n=== test/startup.test.js ===\n✔ npm start listens on PORT, and a restart starts empty (1331.20526ms)\n✔ listens on port 4000 when PORT is unset (port 4000 must be free) (976.743168ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2497.431296\n\nVERIFY FAILED\n  test/robustness.test.js\n"
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "page-one-short",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "limit-cap-removed",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "missing-product-200",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "qty-zero-accepted",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "oversell-race",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "double-cancel",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "idempotency-header-case",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "idempotency-concurrent-retry",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "bad-json-crashes",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "port-default-nan",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "cancel-restores-wrong-product",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "total-is-page-size",
+      "applied": "skipped",
+      "outcome": "not-run"
+    }
+  ],
+  "after": {
+    "outcome": "not-run",
+    "tries": [],
+    "ms": 0,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "always-fails",
+    "falseAlarm": true,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 0,
+    "rawCaught": 0,
+    "caughtIds": []
+  }
+}

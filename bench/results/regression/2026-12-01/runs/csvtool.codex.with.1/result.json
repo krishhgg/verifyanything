@@ -1,0 +1,65 @@
+{
+  "id": "csvtool.codex.with.1",
+  "fixture": "csvtool",
+  "agent": "codex",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-arC8Mm/csvtool",
+  "base": "/tmp/w-arC8Mm",
+  "pathPrefix": "/tmp/w-arC8Mm/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 422955,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 55.9,
+    "freeMemMb": 9991,
+    "availableMemMb": 9991
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 27.4,
+    "freeMemMb": 10120,
+    "availableMemMb": 10120
+  },
+  "leftoverProcesses": 0,
+  "turns": 25,
+  "mcpCalls": 15,
+  "costUsd": null,
+  "inputTokens": 1179362,
+  "outputTokens": 6248,
+  "productChanged": [],
+  "filesAdded": 14,
+  "checks": 4,
+  "checksProven": 4,
+  "checkList": [
+    {
+      "id": "cli-process",
+      "lane": "e2e",
+      "command": "node --test test/cli-process.test.js",
+      "proven": true
+    },
+    {
+      "id": "cli-unit",
+      "lane": "unit",
+      "command": "node --test test/cli.test.js",
+      "proven": true
+    },
+    {
+      "id": "csv-property",
+      "lane": "property",
+      "command": "node --test test/csv-property.test.js",
+      "proven": true
+    },
+    {
+      "id": "csv-reference",
+      "lane": "reference",
+      "command": "node --test test/csv-reference.test.js",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

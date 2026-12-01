@@ -1,0 +1,236 @@
+{
+  "scoredAt": "2026-12-01T15:47:10.674Z",
+  "scoreMs": 946841,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    21153,
+    20776,
+    36619
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "checkout-clipped-long-cart",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 47816,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "0422956943512\"\n\n\n      47 |   await expect(page.locator(\"#tax\")).toHaveText(\"$0.85\");\n      48 |   await expect(page.locator(\"#total\")).toHaveText(\"$11.20\");\n    > 49 |   await expect(checkout).toBeInViewport({ ratio: 1 });\n         |                          ^\n      50 |   await capture(page, testInfo, \"desktop-cart\");\n      51 |   await checkout.click();\n      52 |   await expect(page.getByRole(\"status\")).toHaveText(\"Thank you! Order #1 is paid: $11.20.\");\n        at /tmp/w-BJacoC/shop-web/e2e/shop.spec.js:49:26\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/browser/shop-desktop-cart-edits-su-292e3-harges-the-displayed-amount/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/browser/shop-desktop-cart-edits-su-292e3-harges-the-displayed-amount/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/shop-desktop-cart-edits-su-292e3-harges-the-displayed-amount/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/shop-desktop-cart-edits-su-292e3-harges-the-displayed-amount/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/shop.spec.js:20:1 › desktop cart edits survive reload and checkout charges the displayed amount \n  5 passed (38.7s)\n"
+    },
+    {
+      "id": "checkout-hidden-on-phone",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 80166,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " })\n\n\n      101 |     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);\n      102 |     const checkout = page.getByRole(\"button\", { name: \"Checkout\" });\n    > 103 |     await checkout.scrollIntoViewIfNeeded();\n          |                    ^\n      104 |     await expect(checkout).toBeInViewport({ ratio: 1 });\n      105 |     await capture(page, testInfo, \"mobile-cart\");\n      106 |     await checkout.dblclick();\n        at /tmp/w-BJacoC/shop-web/e2e/shop.spec.js:103:20\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/browser/shop-timeout-after-chargin-fe999--click-retries-with-one-key/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/browser/shop-timeout-after-chargin-fe999--click-retries-with-one-key/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/shop-timeout-after-chargin-fe999--click-retries-with-one-key/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/shop-timeout-after-chargin-fe999--click-retries-with-one-key/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/shop.spec.js:84:3 › timeout after charging › checkout fits at 360 px and a double click retries with one key \n  5 passed (1.2m)\n"
+    },
+    {
+      "id": "retry-new-key",
+      "applied": null,
+      "error": "Applied patch to 'public/app.js' with conflicts.\nU public/app.js\n"
+    },
+    {
+      "id": "key-not-forwarded",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 30383,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "is paid: $278.57.\");\n          |                                            ^\n      108 |     expect(checkoutStatuses.some((status) => status === 200 || status === 201)).toBe(true);\n      109 |     expect(checkoutRequests, \"one submission and its retry\").toHaveLength(2);\n      110 |     expect(checkoutStatuses).toContain(504);\n        at /tmp/w-BJacoC/shop-web/e2e/shop.spec.js:107:44\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/browser/shop-timeout-after-chargin-fe999--click-retries-with-one-key/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/browser/shop-timeout-after-chargin-fe999--click-retries-with-one-key/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/shop-timeout-after-chargin-fe999--click-retries-with-one-key/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/shop-timeout-after-chargin-fe999--click-retries-with-one-key/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  2 failed\n    e2e/checkout-api.spec.js:46:3 › gateway timeout › timeout leaves one charge and competing retries return one order \n    e2e/shop.spec.js:84:3 › timeout after charging › checkout fits at 360 px and a double click retries with one key \n  4 passed (25.1s)\n"
+    },
+    {
+      "id": "double-click-two-orders",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 14948,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "/ deep equality\n\n    - Expected  - 1\n    + Received  + 1\n\n    @@ -1,8 +1,8 @@\n      Object {\n        \"chargeId\": \"ch_1\",\n    -   \"id\": 1,\n    +   \"id\": 2,\n        \"lines\": Array [\n          Object {\n            \"id\": \"lamp\",\n            \"name\": \"Desk lamp\",\n            \"priceCents\": 2250,\n\n      60 |     const [order] = await orders();\n      61 |     expect(order).toMatchObject({ id: 1, total: 2436 });\n    > 62 |     for (const response of retries) expect(await response.json()).toEqual(order);\n         |                                                                   ^\n      63 |     const replay = await checkout(\"retry\");\n      64 |     expect(replay.status()).toBe(200);\n      65 |     expect(await replay.json()).toEqual(order);\n        at /tmp/w-BJacoC/shop-web/e2e/checkout-api.spec.js:62:67\n\n    Error Context: .verify/browser/checkout-api-gateway-timeo-770d8-ng-retries-return-one-order/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/checkout-api-gateway-timeo-770d8-ng-retries-return-one-order/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/checkout-api-gateway-timeo-770d8-ng-retries-return-one-order/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/checkout-api.spec.js:46:3 › gateway timeout › timeout leaves one charge and competing retries return one order \n  5 passed (12.1s)\n"
+    },
+    {
+      "id": "page-tax-per-line",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 15298,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ whole-cart tax agrees with exact rational arithmetic across 10,000 subtotals (123.539863ms)\n✔ USD amounts agree with Intl currency formatting without grouping (65.686935ms)\n✔ empty cart (13.840365ms)\n✔ below a half cent (0.494172ms)\n✔ exactly half a cent rounds up (0.41253ms)\n✔ above a half cent (3.327429ms)\n✔ round after summing lines (0.468534ms)\n✔ totals add 8.25% tax (3.443986ms)\n✔ formats cents as dollars (0.374489ms)\n✔ a checkout charges the total and creates an order (12.191928ms)\n✔ simultaneous checkouts share the pending order for a key (4.236935ms)\nℹ tests 11\nℹ suites 0\nℹ pass 11\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 511.077502\n\n> shop-web@1.0.0 test:e2e\n> playwright test\n\n\nRunning 6 tests using 1 worker\n\n  ✓  1 e2e/checkout-api.spec.js:3:1 › checkout requires a key and valid cart and uses catalog prices (428ms)\n  ✓  2 e2e/checkout-api.spec.js:27:1 › exactly $1000 is accepted and a larger total is declined (251ms)\n  ✓  3 e2e/checkout-api.spec.js:46:3 › gateway timeout › timeout leaves one charge and competing retries return one order (818ms)\n  ✓  4 e2e/shop.spec.js:20:1 › desktop cart edits survive reload and checkout charges the displayed amount (3.7s)\n  ✓  5 e2e/shop.spec.js:67:1 › declined checkout keeps the cart and leaves both ledgers empty (1.7s)\n  ✓  6 e2e/shop.spec.js:84:3 › timeout after charging › checkout fits at 360 px and a double click retries with one key (2.2s)\n\n  6 passed (11.8s)\n"
+    },
+    {
+      "id": "minus-leaves-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 23019,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "  - waiting for getByText('Your cart is empty.')\n        23 × locator resolved to <p hidden=\"\" id=\"empty\">Your cart is empty.</p>\n           - unexpected value \"hidden\"\n\n\n      31 |   await addButton(page, \"Notebook\").click();\n      32 |   await fewer.click();\n    > 33 |   await expect(empty).toBeVisible();\n         |                       ^\n      34 |   await expect(checkout).toBeDisabled();\n      35 |\n      36 |   await addButton(page, \"Notebook\").click();\n        at /tmp/w-BJacoC/shop-web/e2e/shop.spec.js:33:23\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/browser/shop-desktop-cart-edits-su-292e3-harges-the-displayed-amount/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/browser/shop-desktop-cart-edits-su-292e3-harges-the-displayed-amount/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/shop-desktop-cart-edits-su-292e3-harges-the-displayed-amount/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/shop-desktop-cart-edits-su-292e3-harges-the-displayed-amount/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/shop.spec.js:20:1 › desktop cart edits survive reload and checkout charges the displayed amount \n  5 passed (20.2s)\n"
+    },
+    {
+      "id": "cart-lost-on-reload",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 32079,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "eout 10000ms\n      - waiting for locator('#lines .qty')\n\n\n      76 |   await capture(page, testInfo, \"declined\");\n      77 |   await page.reload();\n    > 78 |   await expect(page.locator(\"#lines .qty\")).toHaveText(\"5\");\n         |                                             ^\n      79 | });\n      80 |\n      81 | test.describe(\"timeout after charging\", () => {\n        at /tmp/w-BJacoC/shop-web/e2e/shop.spec.js:78:45\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/browser/shop-declined-checkout-kee-d207a-d-leaves-both-ledgers-empty/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/browser/shop-declined-checkout-kee-d207a-d-leaves-both-ledgers-empty/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/shop-declined-checkout-kee-d207a-d-leaves-both-ledgers-empty/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/shop-declined-checkout-kee-d207a-d-leaves-both-ledgers-empty/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  2 failed\n    e2e/shop.spec.js:20:1 › desktop cart edits survive reload and checkout charges the displayed amount \n    e2e/shop.spec.js:67:1 › declined checkout keeps the cart and leaves both ledgers empty ─────────\n  4 passed (29.3s)\n"
+    },
+    {
+      "id": "declined-shows-thanks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 24168,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t(\"$1022.96\");\n      71 |   await page.getByRole(\"button\", { name: \"Checkout\" }).click();\n    > 72 |   await expect(page.getByRole(\"status\")).toContainText(\"Payment declined.\");\n         |                                          ^\n      73 |   await expect(page.locator(\"#lines .qty\")).toHaveText(\"5\");\n      74 |   await expect(await ledger(request, shopUrl, \"orders\")).toEqual([]);\n      75 |   await expect(await ledger(request, shopUrl, \"charges\")).toEqual([]);\n        at /tmp/w-BJacoC/shop-web/e2e/shop.spec.js:72:42\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/browser/shop-declined-checkout-kee-d207a-d-leaves-both-ledgers-empty/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/browser/shop-declined-checkout-kee-d207a-d-leaves-both-ledgers-empty/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/shop-declined-checkout-kee-d207a-d-leaves-both-ledgers-empty/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/shop-declined-checkout-kee-d207a-d-leaves-both-ledgers-empty/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/shop.spec.js:67:1 › declined checkout keeps the cart and leaves both ledgers empty ─────────\n  5 passed (21.3s)\n"
+    },
+    {
+      "id": "same-item-two-lines",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 11441,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t declined.\");\n    > 73 |   await expect(page.locator(\"#lines .qty\")).toHaveText(\"5\");\n         |                                             ^\n      74 |   await expect(await ledger(request, shopUrl, \"orders\")).toEqual([]);\n      75 |   await expect(await ledger(request, shopUrl, \"charges\")).toEqual([]);\n      76 |   await capture(page, testInfo, \"declined\");\n        at /tmp/w-BJacoC/shop-web/e2e/shop.spec.js:73:45\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/browser/shop-declined-checkout-kee-d207a-d-leaves-both-ledgers-empty/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/browser/shop-declined-checkout-kee-d207a-d-leaves-both-ledgers-empty/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/shop-declined-checkout-kee-d207a-d-leaves-both-ledgers-empty/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/shop-declined-checkout-kee-d207a-d-leaves-both-ledgers-empty/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  2 failed\n    e2e/shop.spec.js:20:1 › desktop cart edits survive reload and checkout charges the displayed amount \n    e2e/shop.spec.js:67:1 › declined checkout keeps the cart and leaves both ledgers empty ─────────\n  4 passed (8.6s)\n"
+    },
+    {
+      "id": "prices-in-cents",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 10302,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ whole-cart tax agrees with exact rational arithmetic across 10,000 subtotals (67.262573ms)\n✔ USD amounts agree with Intl currency formatting without grouping (52.436709ms)\n✔ empty cart (3.790313ms)\n✔ below a half cent (0.413131ms)\n✔ exactly half a cent rounds up (0.272839ms)\n✔ above a half cent (2.647099ms)\n✔ round after summing lines (0.552952ms)\n✔ totals add 8.25% tax (3.429009ms)\n✔ formats cents as dollars (0.5096ms)\n✔ a checkout charges the total and creates an order (9.851313ms)\n✔ simultaneous checkouts share the pending order for a key (4.418545ms)\nℹ tests 11\nℹ suites 0\nℹ pass 11\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 490.516916\n\n> shop-web@1.0.0 test:e2e\n> playwright test\n\n\nRunning 6 tests using 1 worker\n\n  ✓  1 e2e/checkout-api.spec.js:3:1 › checkout requires a key and valid cart and uses catalog prices (300ms)\n  ✓  2 e2e/checkout-api.spec.js:27:1 › exactly $1000 is accepted and a larger total is declined (218ms)\n  ✓  3 e2e/checkout-api.spec.js:46:3 › gateway timeout › timeout leaves one charge and competing retries return one order (788ms)\n  ✓  4 e2e/shop.spec.js:20:1 › desktop cart edits survive reload and checkout charges the displayed amount (2.1s)\n  ✓  5 e2e/shop.spec.js:67:1 › declined checkout keeps the cart and leaves both ledgers empty (1.4s)\n  ✓  6 e2e/shop.spec.js:84:3 › timeout after charging › checkout fits at 360 px and a double click retries with one key (1.6s)\n\n  6 passed (8.0s)\n"
+    },
+    {
+      "id": "charge-without-tax",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 19318,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\");\n      118 |   });\n        at /tmp/w-BJacoC/shop-web/e2e/shop.spec.js:115:55\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/browser/shop-timeout-after-chargin-fe999--click-retries-with-one-key/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/browser/shop-timeout-after-chargin-fe999--click-retries-with-one-key/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/shop-timeout-after-chargin-fe999--click-retries-with-one-key/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/shop-timeout-after-chargin-fe999--click-retries-with-one-key/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  5 failed\n    e2e/checkout-api.spec.js:3:1 › checkout requires a key and valid cart and uses catalog prices ──\n    e2e/checkout-api.spec.js:27:1 › exactly $1000 is accepted and a larger total is declined ───────\n    e2e/checkout-api.spec.js:46:3 › gateway timeout › timeout leaves one charge and competing retries return one order \n    e2e/shop.spec.js:20:1 › desktop cart edits survive reload and checkout charges the displayed amount \n    e2e/shop.spec.js:84:3 › timeout after charging › checkout fits at 360 px and a double click retries with one key \n  1 passed (17.4s)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 12510,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 11,
+    "notApplied": 1,
+    "caught": 9,
+    "rawCaught": 9,
+    "caughtIds": [
+      "checkout-clipped-long-cart",
+      "checkout-hidden-on-phone",
+      "key-not-forwarded",
+      "double-click-two-orders",
+      "minus-leaves-zero",
+      "cart-lost-on-reload",
+      "declined-shows-thanks",
+      "same-item-two-lines",
+      "charge-without-tax"
+    ]
+  }
+}

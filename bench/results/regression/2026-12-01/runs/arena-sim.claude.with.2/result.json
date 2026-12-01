@@ -1,0 +1,76 @@
+{
+  "id": "arena-sim.claude.with.2",
+  "fixture": "arena-sim",
+  "agent": "claude",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-5mBE2w/arena-sim",
+  "base": "/tmp/w-5mBE2w",
+  "pathPrefix": "/tmp/w-5mBE2w/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 870487,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 23.8,
+    "freeMemMb": 10791,
+    "availableMemMb": 10791
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 42.4,
+    "freeMemMb": 6261,
+    "availableMemMb": 6261
+  },
+  "leftoverProcesses": 0,
+  "turns": 36,
+  "costUsd": 0.9991045000000002,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 19,
+  "checks": 6,
+  "checksProven": 6,
+  "checkList": [
+    {
+      "id": "all",
+      "lane": "unit",
+      "command": "./verify.sh",
+      "proven": true
+    },
+    {
+      "id": "rules",
+      "lane": "reference",
+      "command": "node --test test/rules.test.js",
+      "proven": true
+    },
+    {
+      "id": "rules-property",
+      "lane": "property",
+      "command": "node --test test/rules-property.test.js",
+      "proven": true
+    },
+    {
+      "id": "replay-compat",
+      "lane": "determinism",
+      "command": "node verification/baseline.js",
+      "proven": true
+    },
+    {
+      "id": "determinism",
+      "lane": "determinism",
+      "command": "node --test test/determinism.test.js",
+      "proven": true
+    },
+    {
+      "id": "replay-command",
+      "lane": "e2e",
+      "command": "node --test test/replay.test.js",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

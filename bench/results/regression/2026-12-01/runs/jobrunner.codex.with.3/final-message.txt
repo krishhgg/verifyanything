@@ -1,0 +1,5 @@
+[./verify.sh](/tmp/w-Qpjf7a/jobrunner/verify.sh) is executable. It runs both verification suites and exits non-zero if either fails. The final run passed all 10 tests and 531,441 bounded lease histories in 11.2 seconds.
+
+The tests cover queue ordering, backoff, dead letters, stale worker ownership, enqueue deduplication, stable payment keys, and draining after failures. Planted regressions confirmed that the checks catch a changing payment key, unauthorized completion, and late lease takeover. The source was restored before the final run.
+
+The lease model covers one job, two workers, and six actions per history. Live providers, cross-process execution, and other Node versions were outside this run. [Verification report](/tmp/w-Qpjf7a/jobrunner/.verify/runs/20261201-195152-bc34/REPORT.md)

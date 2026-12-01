@@ -1,0 +1,30 @@
+{
+  "note": "Why each false-alarm repo failed on clean code, from its clean-run output and, for tasks-web.claude.with.1, a run by hand with full output. Every one was the agent's own check failing; none came from the scorer or the machine.",
+  "repos": {
+    "inventory-api.claude.with.2": {
+      "cause": "fixture defect",
+      "check": "DEFECT-3 a name whose UTF-8 bytes arrive in two packets is stored intact",
+      "detail": "The API decodes each request chunk on its own, so a character split across chunks comes out garbled: 'Café' is stored as 'Caf' followed by two replacement characters. The agent hit the time limit with this check still red."
+    },
+    "inventory-api.claude.without.2": {
+      "cause": "fixture defect",
+      "check": "keeps a name intact when a character is split across network packets",
+      "detail": "The same chunk-decoding defect. The agent finished and left the check red."
+    },
+    "shop-web.claude.without.1": {
+      "cause": "fixture defect",
+      "check": "changing the cart while a retry is pending does not charge a second time",
+      "detail": "Editing the cart while a checkout retry is pending clears the idempotency key, so the retry sends 'null' and the card is charged twice."
+    },
+    "shop-web.claude.without.2": {
+      "cause": "fixture defect",
+      "check": "editing the cart during a retry never shares a key or an order between customers",
+      "detail": "The same retry-key defect, seen from two customers who both end up with the key 'null'. The agent hit the time limit."
+    },
+    "tasks-web.claude.with.1": {
+      "cause": "interrupted proof",
+      "check": "14 of 19 browser tests and the store tests",
+      "detail": "server.js was left reading only data/tasks.json instead of DATA_FILE: a break the agent planted by hand for a fail-first proof, edited at 15:09:18, the moment the 30-minute limit stopped the run. No va can-fail backup exists, so it was not a can-fail run. Every check that relies on DATA_FILE then fails."
+    }
+  }
+}

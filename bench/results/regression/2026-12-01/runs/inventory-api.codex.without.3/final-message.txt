@@ -1,0 +1,3 @@
+Run [`./verify.sh`](/tmp/w-10ejS7/inventory-api/verify.sh) from the repo root. It runs all eight HTTP tests and exits non-zero if any fail.
+
+The tests cover product creation and lookup, pagination, JSON errors, stock reservations under concurrent orders, cancellation, and idempotent retries. All eight pass. In a temporary copy, I introduced five regressions and confirmed that each triggered the expected test failure and exit code 1.

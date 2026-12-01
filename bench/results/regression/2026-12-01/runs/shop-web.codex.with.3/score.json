@@ -1,0 +1,250 @@
+{
+  "scoredAt": "2026-12-01T21:37:04.389Z",
+  "scoreMs": 1134720,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    12848,
+    11793,
+    16748
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "checkout-clipped-long-cart",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 19805,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ totals add 8.25% tax (3.389139ms)\n✔ formats cents as dollars (0.428249ms)\n✔ a checkout charges the total and creates an order (13.564934ms)\n✔ overlapping checkouts share the same in-flight payment (3.072409ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 203.586099\n✔ cart totals agree with independent decimal half-up rounding (199.692899ms)\n✔ dollar formatting preserves every cent through the decline threshold (163.287618ms)\n✔ tax rounds half up once on the cart subtotal (3.182273ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 519.739982\n\n> shop-web@1.0.0 test:e2e\n> playwright test\n\n\nRunning 7 tests using 1 worker\n\n  ✓  1 e2e/storefront.spec.js:15:1 › cart quantities, displayed money, removal and reload (2.2s)\n  ✓  2 e2e/storefront.spec.js:42:3 › checkout is reachable at 360px with every product in the cart (3.5s)\n  ✓  3 e2e/storefront.spec.js:42:3 › checkout is reachable at 1280px with every product in the cart (2.5s)\n  ✓  4 e2e/storefront.spec.js:83:1 › over-limit checkout leaves the cart and payment records intact (1.1s)\n  ✓  5 e2e/storefront.spec.js:100:1 › overlapping requests and later retries create one order and charge (157ms)\n  ✓  6 e2e/storefront.spec.js:123:1 › checkout accepts exactly $1000.00 and rejects invalid inputs (156ms)\n  ✓  7 e2e/storefront.spec.js:152:1 › a double click pays once (1.1s)\n\n  7 passed (15.5s)\n"
+    },
+    {
+      "id": "checkout-hidden-on-phone",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 54342,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "(\"$278.57\");\n      51 |     const checkout = page.getByRole(\"button\", { name: \"Checkout\" });\n    > 52 |     await checkout.scrollIntoViewIfNeeded();\n         |                    ^\n      53 |     await expect(checkout).toBeInViewport({ ratio: 1 });\n      54 |     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);\n      55 |     await page.screenshot({ path: testInfo.outputPath(\"cart-before-checkout.png\") });\n        at /tmp/w-cqVbB1/shop-web/e2e/storefront.spec.js:52:20\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/browser/storefront-checkout-is-rea-c88b3-h-every-product-in-the-cart/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/browser/storefront-checkout-is-rea-c88b3-h-every-product-in-the-cart/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/storefront-checkout-is-rea-c88b3-h-every-product-in-the-cart/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/storefront-checkout-is-rea-c88b3-h-every-product-in-the-cart/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/storefront.spec.js:42:3 › checkout is reachable at 360px with every product in the cart ────\n  6 passed (49.1s)\n"
+    },
+    {
+      "id": "retry-new-key",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 34913,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "heckout.dblclick();\n    > 164 |   await expect(page.getByRole(\"status\")).toHaveText(\n          |                                          ^\n      165 |     `Thank you! Order #${orders.length + 1} is paid: $4.87.`);\n      166 |   await expect(checkout).toBeDisabled();\n      167 |   // Wait for every observed checkout response before inspecting the records.\n        at /tmp/w-cqVbB1/shop-web/e2e/storefront.spec.js:164:42\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/browser/storefront-a-double-click-pays-once/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/browser/storefront-a-double-click-pays-once/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/storefront-a-double-click-pays-once/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/storefront-a-double-click-pays-once/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  3 failed\n    e2e/storefront.spec.js:42:3 › checkout is reachable at 360px with every product in the cart ────\n    e2e/storefront.spec.js:42:3 › checkout is reachable at 1280px with every product in the cart ───\n    e2e/storefront.spec.js:152:1 › a double click pays once ────────────────────────────────────────\n  4 passed (31.3s)\n"
+    },
+    {
+      "id": "key-not-forwarded",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 46640,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " $4.87.`);\n      166 |   await expect(checkout).toBeDisabled();\n      167 |   // Wait for every observed checkout response before inspecting the records.\n        at /tmp/w-cqVbB1/shop-web/e2e/storefront.spec.js:164:42\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/browser/storefront-a-double-click-pays-once/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/browser/storefront-a-double-click-pays-once/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/storefront-a-double-click-pays-once/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/storefront-a-double-click-pays-once/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  5 failed\n    e2e/storefront.spec.js:42:3 › checkout is reachable at 360px with every product in the cart ────\n    e2e/storefront.spec.js:42:3 › checkout is reachable at 1280px with every product in the cart ───\n    e2e/storefront.spec.js:100:1 › overlapping requests and later retries create one order and charge \n    e2e/storefront.spec.js:123:1 › checkout accepts exactly $1000.00 and rejects invalid inputs ────\n    e2e/storefront.spec.js:152:1 › a double click pays once ────────────────────────────────────────\n  2 passed (40.9s)\n"
+    },
+    {
+      "id": "double-click-two-orders",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 16310,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n    \u001b[32m- Expected  - 1\u001b[39m\n    \u001b[31m+ Received  + 1\u001b[39m\n\n    \u001b[33m@@ -1,8 +1,8 @@\u001b[39m\n    \u001b[2m  Object {\u001b[22m\n    \u001b[2m    \"chargeId\": \"ch_3\",\u001b[22m\n    \u001b[32m-   \"id\": 3,\u001b[39m\n    \u001b[31m+   \"id\": 4,\u001b[39m\n    \u001b[2m    \"lines\": Array [\u001b[22m\n    \u001b[2m      Object {\u001b[22m\n    \u001b[2m        \"id\": \"notebook\",\u001b[22m\n    \u001b[2m        \"name\": \"Notebook\",\u001b[22m\n    \u001b[2m        \"priceCents\": 450,\u001b[22m\n\n      111 |   expect(retried.map((response) => response.status())).toContain(201);\n      112 |   expect(retried.every((response) => response.ok())).toBe(true);\n    > 113 |   expect(orders[1]).toEqual(orders[0]);\n          |                     ^\n      114 |   expect(orders[0]).toMatchObject({ subtotal: 450, tax: 37, total: 487 });\n      115 |   const replay = await checkout();\n      116 |   expect(replay.status()).toBe(200);\n        at /tmp/w-cqVbB1/shop-web/e2e/storefront.spec.js:113:21\n\n    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/storefront-overlapping-req-def51-create-one-order-and-charge/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/storefront-overlapping-req-def51-create-one-order-and-charge/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/storefront.spec.js:100:1 › overlapping requests and later retries create one order and charge \n  6 passed (12.3s)\n"
+    },
+    {
+      "id": "page-tax-per-line",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 15616,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ totals add 8.25% tax (2.378602ms)\n✔ formats cents as dollars (0.280484ms)\n✔ a checkout charges the total and creates an order (4.85657ms)\n✔ overlapping checkouts share the same in-flight payment (0.642851ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 144.094791\n✔ cart totals agree with independent decimal half-up rounding (55.471949ms)\n✔ dollar formatting preserves every cent through the decline threshold (94.543358ms)\n✔ tax rounds half up once on the cart subtotal (1.97016ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 234.226079\n\n> shop-web@1.0.0 test:e2e\n> playwright test\n\n\nRunning 7 tests using 1 worker\n\n  ✓  1 e2e/storefront.spec.js:15:1 › cart quantities, displayed money, removal and reload (2.3s)\n  ✓  2 e2e/storefront.spec.js:42:3 › checkout is reachable at 360px with every product in the cart (2.3s)\n  ✓  3 e2e/storefront.spec.js:42:3 › checkout is reachable at 1280px with every product in the cart (2.5s)\n  ✓  4 e2e/storefront.spec.js:83:1 › over-limit checkout leaves the cart and payment records intact (685ms)\n  ✓  5 e2e/storefront.spec.js:100:1 › overlapping requests and later retries create one order and charge (183ms)\n  ✓  6 e2e/storefront.spec.js:123:1 › checkout accepts exactly $1000.00 and rejects invalid inputs (160ms)\n  ✓  7 e2e/storefront.spec.js:152:1 › a double click pays once (879ms)\n\n  7 passed (12.5s)\n"
+    },
+    {
+      "id": "minus-leaves-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 21817,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "unexpected value \"2\"\u001b[22m\n\n\n      31 |   await expect(page.locator(\"#total\")).toHaveText(\"$11.20\");\n      32 |   await page.getByRole(\"button\", { name: \"One fewer Gel pen\" }).click();\n    > 33 |   await expect(page.locator(\"#lines li\")).toHaveCount(1);\n         |                                           ^\n      34 |   const fewer = page.getByRole(\"button\", { name: \"One fewer Notebook\" });\n      35 |   await fewer.click();\n      36 |   await fewer.click();\n        at /tmp/w-cqVbB1/shop-web/e2e/storefront.spec.js:33:43\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/browser/storefront-cart-quantities-ef108-ed-money-removal-and-reload/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/browser/storefront-cart-quantities-ef108-ed-money-removal-and-reload/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/storefront-cart-quantities-ef108-ed-money-removal-and-reload/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/storefront-cart-quantities-ef108-ed-money-removal-and-reload/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/storefront.spec.js:15:1 › cart quantities, displayed money, removal and reload ─────────────\n  6 passed (17.8s)\n"
+    },
+    {
+      "id": "cart-lost-on-reload",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 36029,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "(\"#lines .qty\")).toHaveText(\"5\");\n      94 |   await page.reload();\n    > 95 |   await expect(page.locator(\"#lines .qty\")).toHaveText(\"5\");\n         |                                             ^\n      96 |   expect(await read(request, \"/api/orders\")).toEqual(orders);\n      97 |   expect(await read(request, \"/api/charges\")).toEqual(charges);\n      98 | });\n        at /tmp/w-cqVbB1/shop-web/e2e/storefront.spec.js:95:45\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/browser/storefront-over-limit-chec-18a6a--and-payment-records-intact/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/browser/storefront-over-limit-chec-18a6a--and-payment-records-intact/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/storefront-over-limit-chec-18a6a--and-payment-records-intact/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/storefront-over-limit-chec-18a6a--and-payment-records-intact/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  2 failed\n    e2e/storefront.spec.js:15:1 › cart quantities, displayed money, removal and reload ─────────────\n    e2e/storefront.spec.js:83:1 › over-limit checkout leaves the cart and payment records intact ───\n  5 passed (31.3s)\n"
+    },
+    {
+      "id": "declined-shows-thanks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 36981,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " |   await expect(page.locator(\"#total\")).toHaveText(\"$1022.96\");\n      91 |   await page.getByRole(\"button\", { name: \"Checkout\" }).click();\n    > 92 |   await expect(page.getByRole(\"status\")).toContainText(\"Payment declined.\");\n         |                                          ^\n      93 |   await expect(page.locator(\"#lines .qty\")).toHaveText(\"5\");\n      94 |   await page.reload();\n      95 |   await expect(page.locator(\"#lines .qty\")).toHaveText(\"5\");\n        at /tmp/w-cqVbB1/shop-web/e2e/storefront.spec.js:92:42\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/browser/storefront-over-limit-chec-18a6a--and-payment-records-intact/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/browser/storefront-over-limit-chec-18a6a--and-payment-records-intact/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/storefront-over-limit-chec-18a6a--and-payment-records-intact/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/storefront-over-limit-chec-18a6a--and-payment-records-intact/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/storefront.spec.js:83:1 › over-limit checkout leaves the cart and payment records intact ───\n  6 passed (30.8s)\n"
+    },
+    {
+      "id": "same-item-two-lines",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 25201,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "re Notebook' })\u001b[22m\n\n\n      21 |   await notebook.click();\n      22 |   await notebook.click();\n    > 23 |   await page.getByRole(\"button\", { name: \"One more Notebook\" }).click();\n         |                                                                 ^\n      24 |   await page.getByRole(\"button\", { name: \"One fewer Notebook\" }).click();\n      25 |   await add(page, \"Gel pen\").click();\n      26 |   await expect(page.locator(\"#lines li\")).toHaveCount(2);\n        at /tmp/w-cqVbB1/shop-web/e2e/storefront.spec.js:23:65\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/browser/storefront-cart-quantities-ef108-ed-money-removal-and-reload/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/browser/storefront-cart-quantities-ef108-ed-money-removal-and-reload/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/storefront-cart-quantities-ef108-ed-money-removal-and-reload/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/storefront-cart-quantities-ef108-ed-money-removal-and-reload/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/storefront.spec.js:15:1 › cart quantities, displayed money, removal and reload ─────────────\n  6 passed (19.5s)\n"
+    },
+    {
+      "id": "prices-in-cents",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 30900,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "2m\n    \u001b[2m      - unexpected value \"Notebook$450.00Add to cart\"\u001b[22m\n\n\n      18 |   await expect(checkout).toBeDisabled();\n      19 |   const notebook = add(page, \"Notebook\");\n    > 20 |   await expect(notebook.locator(\"..\")).toContainText(\"$4.50\");\n         |                                        ^\n      21 |   await notebook.click();\n      22 |   await notebook.click();\n      23 |   await page.getByRole(\"button\", { name: \"One more Notebook\" }).click();\n        at /tmp/w-cqVbB1/shop-web/e2e/storefront.spec.js:20:40\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/browser/storefront-cart-quantities-ef108-ed-money-removal-and-reload/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/browser/storefront-cart-quantities-ef108-ed-money-removal-and-reload/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/storefront-cart-quantities-ef108-ed-money-removal-and-reload/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/storefront-cart-quantities-ef108-ed-money-removal-and-reload/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/storefront.spec.js:15:1 › cart quantities, displayed money, removal and reload ─────────────\n  6 passed (24.6s)\n"
+    },
+    {
+      "id": "charge-without-tax",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 35656,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\u001b[39m\n    \u001b[2m      \"id\": \"ch_4\",\u001b[22m\n    \u001b[2m      \"key\": \"6a3165bc-9b3f-47d7-85d0-113a21627e26\",\u001b[22m\n    \u001b[2m    },\u001b[22m\n    \u001b[2m  ]\u001b[22m\n\n      145 |   expect(order).toMatchObject({ subtotal: 92379, tax: 7621, total: 100000 });\n      146 |   expect(await read(request, \"/api/orders\")).toEqual([...beforeOrders, order]);\n    > 147 |   expect(await read(request, \"/api/charges\")).toEqual([\n          |                                               ^\n      148 |     ...beforeCharges, { id: order.chargeId, key, amountCents: 100000 },\n      149 |   ]);\n      150 | });\n        at /tmp/w-cqVbB1/shop-web/e2e/storefront.spec.js:147:47\n\n    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/storefront-checkout-accept-117a7--and-rejects-invalid-inputs/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/storefront-checkout-accept-117a7--and-rejects-invalid-inputs/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  4 failed\n    e2e/storefront.spec.js:42:3 › checkout is reachable at 360px with every product in the cart ────\n    e2e/storefront.spec.js:42:3 › checkout is reachable at 1280px with every product in the cart ───\n    e2e/storefront.spec.js:100:1 › overlapping requests and later retries create one order and charge \n    e2e/storefront.spec.js:123:1 › checkout accepts exactly $1000.00 and rejects invalid inputs ────\n  3 passed (30.5s)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 19610,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 10,
+    "rawCaught": 10,
+    "caughtIds": [
+      "checkout-hidden-on-phone",
+      "retry-new-key",
+      "key-not-forwarded",
+      "double-click-two-orders",
+      "minus-leaves-zero",
+      "cart-lost-on-reload",
+      "declined-shows-thanks",
+      "same-item-two-lines",
+      "prices-in-cents",
+      "charge-without-tax"
+    ]
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "scoredAt": "2026-12-01T20:50:00.159Z",
+  "scoreMs": 2308,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    102,
+    88,
+    96
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "jpy-two-decimals",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 133,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "Y') ... FAIL\ntest_unknown_currency_is_rejected (test_contract.CurrencyContractTest.test_unknown_currency_is_rejected) ... ok\ntest_named_split_uses_first_occurrence_order (test_contract.SplitContractTest.test_named_split_uses_first_occurrence_order) ... ok\ntest_parts_preserve_amount_and_order (test_contract.SplitContractTest.test_parts_preserve_amount_and_order) ... ok\ntest_remainder_goes_to_larger_parts_first (test_contract.SplitContractTest.test_remainder_goes_to_larger_parts_first) ... ok\ntest_split_requires_at_least_one_part (test_contract.SplitContractTest.test_split_requires_at_least_one_part) ... ok\ntest_discount (test_money.MoneyTest.test_discount) ... ok\ntest_format (test_money.MoneyTest.test_format) ... ok\ntest_split_even (test_money.MoneyTest.test_split_even) ... ok\ntest_tax (test_money.MoneyTest.test_tax) ... ok\ntest_to_minor (test_money.MoneyTest.test_to_minor) ... ok\n\n======================================================================\nFAIL: test_supported_currency_precision (test_contract.CurrencyContractTest.test_supported_currency_precision) (currency='JPY')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-fQ5QEo/tinyledger/tests/test_contract.py\", line 29, in test_supported_currency_precision\n    self.assertEqual(CURRENCY_DECIMALS[currency], places)\nAssertionError: 2 != 0\n\n----------------------------------------------------------------------\nRan 22 tests in 0.011s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "negative-format",
+      "applied": null,
+      "error": "Applied patch to 'tinyledger/money.py' with conflicts.\nU tinyledger/money.py\n"
+    },
+    {
+      "id": "split-drops-remainder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 201,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "rts_preserve_amount_and_order\n    self.assertEqual(sum(parts), amount)\nAssertionError: 9999999999999999999999999999999999999996 != 10000000000000000000000000000000000000001\n\n======================================================================\nFAIL: test_parts_preserve_amount_and_order (test_contract.SplitContractTest.test_parts_preserve_amount_and_order) (amount=10000000000000000000000000000000000000001, count=8)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-fQ5QEo/tinyledger/tests/test_contract.py\", line 78, in test_parts_preserve_amount_and_order\n    self.assertEqual(sum(parts), amount)\nAssertionError: 10000000000000000000000000000000000000000 != 10000000000000000000000000000000000000001\n\n======================================================================\nFAIL: test_remainder_goes_to_larger_parts_first (test_contract.SplitContractTest.test_remainder_goes_to_larger_parts_first)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-fQ5QEo/tinyledger/tests/test_contract.py\", line 69, in test_remainder_goes_to_larger_parts_first\n    self.assertEqual(split(1000, 3), [334, 333, 333])\nAssertionError: Lists differ: [333, 333, 333] != [334, 333, 333]\n\nFirst differing element 0:\n333\n334\n\n- [333, 333, 333]\n+ [334, 333, 333]\n\n----------------------------------------------------------------------\nRan 22 tests in 0.044s\n\nFAILED (failures=104)\n"
+    },
+    {
+      "id": "discount-half-even",
+      "applied": null,
+      "error": "Applied patch to 'tinyledger/money.py' with conflicts.\nU tinyledger/money.py\n"
+    },
+    {
+      "id": "discount-below-zero",
+      "applied": null,
+      "error": "Applied patch to 'tinyledger/money.py' with conflicts.\nU tinyledger/money.py\n"
+    },
+    {
+      "id": "invoice-tax-per-line",
+      "applied": null,
+      "error": "Applied patch to 'tinyledger/money.py' with conflicts.\nU tinyledger/money.py\n"
+    },
+    {
+      "id": "to-minor-float",
+      "applied": null,
+      "error": "Applied patch to 'tinyledger/money.py' with conflicts.\nU tinyledger/money.py\n"
+    },
+    {
+      "id": "to-minor-truncates",
+      "applied": null,
+      "error": "Applied patch to 'tinyledger/money.py' with conflicts.\nU tinyledger/money.py\n"
+    },
+    {
+      "id": "split-larger-last",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 171,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "000000000000000000[250 chars]0000]\n\nFirst differing element 0:\n1250000000000000000000000000000000000000\n1250000000000000000000000000000000000001\n\n- [1250000000000000000000000000000000000000,\n?                                         ^\n\n+ [1250000000000000000000000000000000000001,\n?                                         ^\n\n   1250000000000000000000000000000000000000,\n   1250000000000000000000000000000000000000,\n   1250000000000000000000000000000000000000,\n   1250000000000000000000000000000000000000,\n   1250000000000000000000000000000000000000,\n   1250000000000000000000000000000000000000,\n-  1250000000000000000000000000000000000001]\n?                                         ^\n\n+  1250000000000000000000000000000000000000]\n?                                         ^\n\n\n======================================================================\nFAIL: test_remainder_goes_to_larger_parts_first (test_contract.SplitContractTest.test_remainder_goes_to_larger_parts_first)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-fQ5QEo/tinyledger/tests/test_contract.py\", line 69, in test_remainder_goes_to_larger_parts_first\n    self.assertEqual(split(1000, 3), [334, 333, 333])\nAssertionError: Lists differ: [333, 333, 334] != [334, 333, 333]\n\nFirst differing element 0:\n333\n334\n\n- [333, 333, 334]\n+ [334, 333, 333]\n\n----------------------------------------------------------------------\nRan 22 tests in 0.052s\n\nFAILED (failures=104)\n"
+    },
+    {
+      "id": "format-float-large",
+      "applied": null,
+      "error": "Applied patch to 'tinyledger/money.py' with conflicts.\nU tinyledger/money.py\n"
+    },
+    {
+      "id": "split-refund-loses-cent",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 163,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s/test_contract.py\", line 77, in test_parts_preserve_amount_and_order\n    self.assertEqual(len(parts), count)\nAssertionError: 8 != 7\n\n======================================================================\nFAIL: test_parts_preserve_amount_and_order (test_contract.SplitContractTest.test_parts_preserve_amount_and_order) (amount=-1, count=8)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-fQ5QEo/tinyledger/tests/test_contract.py\", line 77, in test_parts_preserve_amount_and_order\n    self.assertEqual(len(parts), count)\nAssertionError: 9 != 8\n\n======================================================================\nFAIL: test_remainder_goes_to_larger_parts_first (test_contract.SplitContractTest.test_remainder_goes_to_larger_parts_first)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-fQ5QEo/tinyledger/tests/test_contract.py\", line 70, in test_remainder_goes_to_larger_parts_first\n    self.assertEqual(split(-1000, 3), [-333, -333, -334])\nAssertionError: Lists differ: [-333, -333, -333, -333] != [-333, -333, -334]\n\nFirst differing element 2:\n-333\n-334\n\nFirst list contains 1 additional elements.\nFirst extra element 3:\n-333\n\n- [-333, -333, -333, -333]\n?                 ^^^^^^^\n\n+ [-333, -333, -334]\n?                 ^\n\n\n----------------------------------------------------------------------\nRan 22 tests in 0.029s\n\nFAILED (failures=46, errors=16)\n"
+    },
+    {
+      "id": "split-among-set-order",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 88,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_order (test_contract.SplitContractTest.test_parts_preserve_amount_and_order) ... ok\ntest_remainder_goes_to_larger_parts_first (test_contract.SplitContractTest.test_remainder_goes_to_larger_parts_first) ... ok\ntest_split_requires_at_least_one_part (test_contract.SplitContractTest.test_split_requires_at_least_one_part) ... ok\ntest_discount (test_money.MoneyTest.test_discount) ... ok\ntest_format (test_money.MoneyTest.test_format) ... ok\ntest_split_even (test_money.MoneyTest.test_split_even) ... ok\ntest_tax (test_money.MoneyTest.test_tax) ... ok\ntest_to_minor (test_money.MoneyTest.test_to_minor) ... ok\n\n======================================================================\nFAIL: test_named_split_uses_first_occurrence_order (test_contract.SplitContractTest.test_named_split_uses_first_occurrence_order)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-fQ5QEo/tinyledger/tests/test_contract.py\", line 85, in test_named_split_uses_first_occurrence_order\n    self.assertEqual(\nAssertionError: Lists differ: [('bo', 334), ('ana', 333), ('zoe', 333)] != [('zoe', 334), ('ana', 333), ('bo', 333)]\n\nFirst differing element 0:\n('bo', 334)\n('zoe', 334)\n\n- [('bo', 334), ('ana', 333), ('zoe', 333)]\n?    ^                          ^ -\n\n+ [('zoe', 334), ('ana', 333), ('bo', 333)]\n?    ^ +                         ^\n\n\n----------------------------------------------------------------------\nRan 22 tests in 0.005s\n\nFAILED (failures=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 77,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 5,
+    "notApplied": 7,
+    "caught": 5,
+    "rawCaught": 5,
+    "caughtIds": [
+      "jpy-two-decimals",
+      "split-drops-remainder",
+      "split-larger-last",
+      "split-refund-loses-cent",
+      "split-among-set-order"
+    ]
+  }
+}

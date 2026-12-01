@@ -1,0 +1,7 @@
+tests/test_api.py
+tests/test_contract.py
+tests/test_known_defects.py
+tests/test_readme.py
+tools/check_wheel.py
+tools/run_tests.py
+verify.sh

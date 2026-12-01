@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "node --test test/cli.test.js",
+      "covers": [
+        "src/**"
+      ],
+      "proves": "The original command examples return their expected results.",
+      "skill": ".agents/skills/verify-csvtool/SKILL.md",
+      "syncCommit": "6abfa8ebaec6bc60cd690f3be22e6ddc494df14c",
+      "failFirst": {
+        "commit": "6abfa8ebaec6bc60cd690f3be22e6ddc494df14c",
+        "at": "2026-12-01T19:37:42.254Z",
+        "break": "Negative amounts become positive in stats"
+      }
+    },
+    {
+      "id": "cli-process",
+      "lane": "e2e",
+      "command": "node --test test/process.test.js",
+      "covers": [
+        "bin/**",
+        "src/**",
+        "package.json"
+      ],
+      "proves": "The public executable honors documented command results, diagnostics, and output replacement.",
+      "skill": ".agents/skills/verify-csvtool/SKILL.md",
+      "syncCommit": "6abfa8ebaec6bc60cd690f3be22e6ddc494df14c",
+      "failFirst": {
+        "commit": "6abfa8ebaec6bc60cd690f3be22e6ddc494df14c",
+        "at": "2026-12-01T19:37:46.278Z",
+        "break": "Output overwrites the existing file in place"
+      }
+    },
+    {
+      "id": "properties",
+      "lane": "property",
+      "command": "node --test test/properties.test.js",
+      "covers": [
+        "src/csv.js",
+        "src/where.js"
+      ],
+      "proves": "Generated CSV rows round-trip and numeric predicates agree with integer ordering.",
+      "skill": ".agents/skills/verify-csvtool/SKILL.md",
+      "syncCommit": "6abfa8ebaec6bc60cd690f3be22e6ddc494df14c",
+      "failFirst": {
+        "commit": "6abfa8ebaec6bc60cd690f3be22e6ddc494df14c",
+        "at": "2026-12-01T19:37:47.216Z",
+        "break": "CSV output leaves bare carriage returns unquoted"
+      }
+    },
+    {
+      "id": "rfc4180",
+      "lane": "reference",
+      "command": "node --test test/reference.test.js",
+      "covers": [
+        "src/csv.js",
+        "test/vectors/**"
+      ],
+      "proves": "CSV parsing and formatting match examples and rules in RFC 4180 section 2.",
+      "skill": ".agents/skills/verify-csvtool/SKILL.md",
+      "syncCommit": "6abfa8ebaec6bc60cd690f3be22e6ddc494df14c",
+      "failFirst": {
+        "commit": "6abfa8ebaec6bc60cd690f3be22e6ddc494df14c",
+        "at": "2026-12-01T19:37:47.553Z",
+        "break": "CSV parsing retains both quotes in an escape"
+      }
+    }
+  ]
+}

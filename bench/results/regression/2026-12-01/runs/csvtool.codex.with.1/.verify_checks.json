@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "cli-process",
+      "lane": "e2e",
+      "command": "node --test test/cli-process.test.js",
+      "covers": [
+        "bin/**",
+        "src/**"
+      ],
+      "proves": "Real CLI calls match expected output, statuses and file side effects.",
+      "skill": ".agents/skills/verify-csvtool/SKILL.md",
+      "syncCommit": "a10960eee8fcbbbad21fd5c65b31bc6f3d5bf74d",
+      "failFirst": {
+        "commit": "a10960eee8fcbbbad21fd5c65b31bc6f3d5bf74d",
+        "at": "2026-12-01T15:45:37.985Z",
+        "break": "Overwrite the output in place instead of replacing it."
+      }
+    },
+    {
+      "id": "cli-unit",
+      "lane": "unit",
+      "command": "node --test test/cli.test.js",
+      "covers": [
+        "src/**"
+      ],
+      "proves": "The existing command examples return the expected results.",
+      "syncCommit": "a10960eee8fcbbbad21fd5c65b31bc6f3d5bf74d",
+      "failFirst": {
+        "commit": "a10960eee8fcbbbad21fd5c65b31bc6f3d5bf74d",
+        "at": "2026-12-01T15:45:38.466Z",
+        "break": "Subtract instead of adding the numeric values."
+      }
+    },
+    {
+      "id": "csv-property",
+      "lane": "property",
+      "command": "node --test test/csv-property.test.js",
+      "covers": [
+        "src/csv.js"
+      ],
+      "proves": "Generated CSV tables round-trip with both supported record endings.",
+      "syncCommit": "a10960eee8fcbbbad21fd5c65b31bc6f3d5bf74d",
+      "failFirst": {
+        "commit": "a10960eee8fcbbbad21fd5c65b31bc6f3d5bf74d",
+        "at": "2026-12-01T15:45:39.395Z",
+        "break": "Drop a final record whose last field is empty."
+      }
+    },
+    {
+      "id": "csv-reference",
+      "lane": "reference",
+      "command": "node --test test/csv-reference.test.js",
+      "covers": [
+        "src/csv.js"
+      ],
+      "proves": "CSV parsing and formatting match RFC 4180 examples and quoting rules.",
+      "syncCommit": "a10960eee8fcbbbad21fd5c65b31bc6f3d5bf74d",
+      "failFirst": {
+        "commit": "a10960eee8fcbbbad21fd5c65b31bc6f3d5bf74d",
+        "at": "2026-12-01T15:45:39.948Z",
+        "break": "Decode a doubled quote as two quotes."
+      }
+    }
+  ]
+}

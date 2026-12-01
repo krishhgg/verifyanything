@@ -1,0 +1,10 @@
+.agents/skills/verify-tinyledger/SKILL.md
+.agents/skills/verify-tinyledger/features/README.md
+.verify/.gitignore
+.verify/PLAN.md
+.verify/checks.json
+AGENTS.md
+CLAUDE.md
+tests/test_contract.py
+tests/test_properties.py
+verify.sh

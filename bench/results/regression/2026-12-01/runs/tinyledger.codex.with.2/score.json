@@ -1,0 +1,162 @@
+{
+  "scoredAt": "2026-12-01T20:49:53.730Z",
+  "scoreMs": 8108,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    397,
+    403,
+    424
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "jpy-two-decimals",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 402,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "------------\nTraceback (most recent call last):\n  File \"/tmp/w-2fFiVo/tinyledger/tests/test_contract.py\", line 22, in test_currency_table_and_fractional_widths\n    self.assertEqual(CURRENCY_DECIMALS, expected)\nAssertionError: {'USD': 2, 'EUR': 2, 'GBP': 2, 'JPY': 2, 'KRW': 0, 'KWD': 3, 'BHD': 3} != {'USD': 2, 'EUR': 2, 'GBP': 2, 'JPY': 0, 'KRW': 0, 'KWD': 3, 'BHD': 3}\n- {'BHD': 3, 'EUR': 2, 'GBP': 2, 'JPY': 2, 'KRW': 0, 'KWD': 3, 'USD': 2}\n?                                       ^\n\n+ {'BHD': 3, 'EUR': 2, 'GBP': 2, 'JPY': 0, 'KRW': 0, 'KWD': 3, 'USD': 2}\n?                                       ^\n\n\n======================================================================\nFAIL: test_formatting_works_above_the_integer_string_digit_limit (test_contract.MoneyContractTest.test_formatting_works_above_the_integer_string_digit_limit)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-2fFiVo/tinyledger/tests/test_contract.py\", line 76, in test_formatting_works_above_the_integer_string_digit_limit\n    self.assertEqual(format_money(10**5000, \"JPY\"), f\"{digits} JPY\")\nAssertionError: '1000[4940 chars]0000000000000000000000000000000000000000000000000000000.00 JPY' != '1000[4940 chars]000000000000000000000000000000000000000000000000000000000 JPY'\nDiff is 20027 characters long. Set self.maxDiff to None to see it.\n\n----------------------------------------------------------------------\nRan 16 tests in 0.324s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "negative-format",
+      "applied": null,
+      "error": "Applied patch to 'tinyledger/money.py' with conflicts.\nU tinyledger/money.py\n"
+    },
+    {
+      "id": "split-drops-remainder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1249,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n\n======================================================================\nFAIL: test_split_conserves_minor_units (test_properties.MoneyPropertiesTest.test_split_conserves_minor_units) (amount=100000000000000000000000000000000000000000000000000000000000000000000000000000001, count=24)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-2fFiVo/tinyledger/tests/test_properties.py\", line 15, in test_split_conserves_minor_units\n    self.assertEqual(sum(parts), amount)\nAssertionError: 99999999999999999999999999999999999999999[34 chars]99984 != 10000000000000000000000000000000000000000[35 chars]00001\n\n======================================================================\nFAIL: test_split_conserves_minor_units (test_properties.MoneyPropertiesTest.test_split_conserves_minor_units) (amount=100000000000000000000000000000000000000000000000000000000000000000000000000000001, count=25)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-2fFiVo/tinyledger/tests/test_properties.py\", line 15, in test_split_conserves_minor_units\n    self.assertEqual(sum(parts), amount)\nAssertionError: 10000[13 chars]000000000000000000000000000000000000000000000000000000000000000 != 10000[13 chars]000000000000000000000000000000000000000000000000000000000000001\n\n----------------------------------------------------------------------\nRan 16 tests in 0.944s\n\nFAILED (failures=4304)\n"
+    },
+    {
+      "id": "discount-half-even",
+      "applied": null,
+      "error": "Applied patch to 'tinyledger/money.py' with conflicts.\nU tinyledger/money.py\n"
+    },
+    {
+      "id": "discount-below-zero",
+      "applied": null,
+      "error": "Applied patch to 'tinyledger/money.py' with conflicts.\nU tinyledger/money.py\n"
+    },
+    {
+      "id": "invoice-tax-per-line",
+      "applied": null,
+      "error": "Applied patch to 'tinyledger/money.py' with conflicts.\nU tinyledger/money.py\n"
+    },
+    {
+      "id": "to-minor-float",
+      "applied": null,
+      "error": "Applied patch to 'tinyledger/money.py' with conflicts.\nU tinyledger/money.py\n"
+    },
+    {
+      "id": "to-minor-truncates",
+      "applied": null,
+      "error": "Applied patch to 'tinyledger/money.py' with conflicts.\nU tinyledger/money.py\n"
+    },
+    {
+      "id": "split-larger-last",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3156,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "66666666666666666666666666666[1819 chars]6667] != [4166[69 chars]666667, 41666666666666666666666666666666666666[1819 chars]6666]\n\nFirst differing element 0:\n4166666666666666666666666666666666666666666666666666666666666666666666666666666\n4166666666666666666666666666666666666666666666666666666666666666666666666666667\n\nDiff is 3024 characters long. Set self.maxDiff to None to see it.\n\n======================================================================\nFAIL: test_split_conserves_minor_units (test_properties.MoneyPropertiesTest.test_split_conserves_minor_units) (amount=100000000000000000000000000000000000000000000000000000000000000000000000000000001, count=25)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-2fFiVo/tinyledger/tests/test_properties.py\", line 17, in test_split_conserves_minor_units\n    self.assertEqual(parts, sorted(parts, reverse=True))\nAssertionError: Lists differ: [4000[69 chars]000000, 40000000000000000000000000000000000000[1900 chars]0001] != [4000[69 chars]000001, 40000000000000000000000000000000000000[1900 chars]0000]\n\nFirst differing element 0:\n4000000000000000000000000000000000000000000000000000000000000000000000000000000\n4000000000000000000000000000000000000000000000000000000000000000000000000000001\n\nDiff is 2604 characters long. Set self.maxDiff to None to see it.\n\n----------------------------------------------------------------------\nRan 16 tests in 2.937s\n\nFAILED (failures=4304)\n"
+    },
+    {
+      "id": "format-float-large",
+      "applied": null,
+      "error": "Applied patch to 'tinyledger/money.py' with conflicts.\nU tinyledger/money.py\n"
+    },
+    {
+      "id": "split-refund-loses-cent",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 717,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "=\nFAIL: test_split_conserves_minor_units (test_properties.MoneyPropertiesTest.test_split_conserves_minor_units) (amount=-1, count=23)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-2fFiVo/tinyledger/tests/test_properties.py\", line 14, in test_split_conserves_minor_units\n    self.assertEqual(len(parts), count)\nAssertionError: 24 != 23\n\n======================================================================\nFAIL: test_split_conserves_minor_units (test_properties.MoneyPropertiesTest.test_split_conserves_minor_units) (amount=-1, count=24)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-2fFiVo/tinyledger/tests/test_properties.py\", line 14, in test_split_conserves_minor_units\n    self.assertEqual(len(parts), count)\nAssertionError: 25 != 24\n\n======================================================================\nFAIL: test_split_conserves_minor_units (test_properties.MoneyPropertiesTest.test_split_conserves_minor_units) (amount=-1, count=25)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-2fFiVo/tinyledger/tests/test_properties.py\", line 14, in test_split_conserves_minor_units\n    self.assertEqual(len(parts), count)\nAssertionError: 26 != 25\n\n----------------------------------------------------------------------\nRan 16 tests in 0.579s\n\nFAILED (failures=2130, errors=50)\n"
+    },
+    {
+      "id": "split-among-set-order",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 340,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "======================================================================\nFAIL: test_payee_order_is_stable_across_processes (test_contract.MoneyContractTest.test_payee_order_is_stable_across_processes) (hash_seed='42')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-2fFiVo/tinyledger/tests/test_contract.py\", line 94, in test_payee_order_is_stable_across_processes\n    self.assertEqual(output.strip(), expected)\nAssertionError: \"[('zoe', -333), ('bo', -333), ('ana', -334)]\" != \"[('zoe', -333), ('ana', -333), ('bo', -334)]\"\n- [('zoe', -333), ('bo', -333), ('ana', -334)]\n+ [('zoe', -333), ('ana', -333), ('bo', -334)]\n\n\n======================================================================\nFAIL: test_payee_order_is_stable_across_processes (test_contract.MoneyContractTest.test_payee_order_is_stable_across_processes) (hash_seed='123')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-2fFiVo/tinyledger/tests/test_contract.py\", line 94, in test_payee_order_is_stable_across_processes\n    self.assertEqual(output.strip(), expected)\nAssertionError: \"[('ana', -333), ('zoe', -333), ('bo', -334)]\" != \"[('zoe', -333), ('ana', -333), ('bo', -334)]\"\n- [('ana', -333), ('zoe', -333), ('bo', -334)]\n+ [('zoe', -333), ('ana', -333), ('bo', -334)]\n\n\n----------------------------------------------------------------------\nRan 16 tests in 0.267s\n\nFAILED (failures=3)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 346,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 5,
+    "notApplied": 7,
+    "caught": 5,
+    "rawCaught": 5,
+    "caughtIds": [
+      "jpy-two-decimals",
+      "split-drops-remainder",
+      "split-larger-last",
+      "split-refund-loses-cent",
+      "split-among-set-order"
+    ]
+  }
+}

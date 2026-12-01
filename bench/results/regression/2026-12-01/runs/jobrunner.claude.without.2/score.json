@@ -1,0 +1,232 @@
+{
+  "scoredAt": "2026-12-01T20:37:44.869Z",
+  "scoreMs": 33071,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    1876,
+    1847,
+    2012
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "extra-attempt",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 955,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ASSERTION',\n    actual: [ 'failed', 'failed', 'failed', 'failed' ],\n    expected: [ 'failed', 'failed', 'failed' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/known-defects.test.js:11:3\n✖ KNOWN DEFECT: a thrown string is recorded as the error 'undefined' (1.369864ms)\n  TypeError: Cannot read properties of undefined (reading 'error')\n      at file:///tmp/w-LBa6LX/jobrunner/test/known-defects.test.js:58:32\n      at async TestContext.<anonymous> (file:///tmp/w-LBa6LX/jobrunner/test/known-defects.test.js:12:18)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n\ntest at test/random.test.js:147:1\n✖ random sequences match the model (23.893673ms)\n  AssertionError [ERR_ASSERTION]: status of job 12\n  \n  'ready' !== 'dead'\n  \n      at run (file:///tmp/w-LBa6LX/jobrunner/test/random.test.js:128:16)\n      at TestContext.<anonymous> (file:///tmp/w-LBa6LX/jobrunner/test/random.test.js:150:44)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'ready',\n    expected: 'dead',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nverify: FAILED: tests or coverage (exit 1; 124 means the 120 s limit was hit)\n"
+    },
+    {
+      "id": "lease-check-reversed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3352,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ects.test.js:11:3\n✖ KNOWN DEFECT: an expired job jumps ahead of jobs that have been ready longer (5.699698ms)\n  AssertionError [ERR_ASSERTION]: This defect looks fixed. Move the case out of known-defects.test.js.\n      at TestContext.<anonymous> (file:///tmp/w-LBa6LX/jobrunner/test/known-defects.test.js:13:12)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'waiting',\n    expected: 'waiting',\n    operator: 'notDeepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/random.test.js:147:1\n✖ random sequences match the model (29.238236ms)\n  AssertionError [ERR_ASSERTION]: claimed job 1, expected one of 2\n      at Object.claim (file:///tmp/w-LBa6LX/jobrunner/test/random.test.js:72:14)\n      at run (file:///tmp/w-LBa6LX/jobrunner/test/random.test.js:119:16)\n      at TestContext.<anonymous> (file:///tmp/w-LBa6LX/jobrunner/test/random.test.js:150:44)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\nverify: FAILED: tests or coverage (exit 1; 124 means the 120 s limit was hit)\n"
+    },
+    {
+      "id": "default-lease-3s",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4906,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "eratedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { job: { id: 1, name: 'email', payload: {}, attempts: 2 }, token: '5f25232f-622c-4ecf-8efb-b75f7fc83777' },\n    expected: null,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/guarantees.test.js:21:3\n✖ the default lease lasts exactly 30000 ms (8.00334ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + {\n  +   job: {\n  +     attempts: 2,\n  +     id: 1,\n  +     name: 'email',\n  +     payload: {}\n  +   },\n  +   token: 'f595b4c2-314c-42ed-afc2-9a6f3749fa1e'\n  + }\n  - null\n  \n      at TestContext.<anonymous> (file:///tmp/w-LBa6LX/jobrunner/test/guarantees.test.js:26:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at node:internal/test_runner/test:1867:71\n      at node:internal/per_context/primordials:504:82\n      at new Promise (<anonymous>)\n      at new SafePromise (node:internal/per_context/primordials:478:3)\n      at node:internal/per_context/primordials:504:9\n      at Array.map (<anonymous>) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { job: { id: 1, name: 'email', payload: {}, attempts: 2 }, token: 'f595b4c2-314c-42ed-afc2-9a6f3749fa1e' },\n    expected: null,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nverify: FAILED: tests or coverage (exit 1; 124 means the 120 s limit was hit)\n"
+    },
+    {
+      "id": "complete-ignores-token",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1007,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "outcome: 'lost-lease'\n      },\n      {\n        jobId: 2,\n        outcome: 'done'\n      }\n  \n      at TestContext.<anonymous> (file:///tmp/w-LBa6LX/jobrunner/test/guarantees.test.js:371:12)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ { jobId: 1, outcome: 'done' }, { jobId: 2, outcome: 'done' } ],\n    expected: [ { jobId: 1, outcome: 'lost-lease' }, { jobId: 2, outcome: 'done' } ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/random.test.js:147:1\n✖ random sequences match the model (8.97065ms)\n  AssertionError [ERR_ASSERTION]: complete on job 1\n  \n  true !== false\n  \n      at Object.finish (file:///tmp/w-LBa6LX/jobrunner/test/random.test.js:92:14)\n      at run (file:///tmp/w-LBa6LX/jobrunner/test/random.test.js:119:16)\n      at TestContext.<anonymous> (file:///tmp/w-LBa6LX/jobrunner/test/random.test.js:150:44)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nverify: FAILED: tests or coverage (exit 1; 124 means the 120 s limit was hit)\n"
+    },
+    {
+      "id": "fail-ignores-token",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 885,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "mous> (file:///tmp/w-LBa6LX/jobrunner/test/guarantees.test.js:131:14)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/random.test.js:147:1\n✖ random sequences match the model (8.908293ms)\n  AssertionError [ERR_ASSERTION]: fail on job 2\n  \n  true !== false\n  \n      at Object.finish (file:///tmp/w-LBa6LX/jobrunner/test/random.test.js:92:14)\n      at run (file:///tmp/w-LBa6LX/jobrunner/test/random.test.js:119:16)\n      at TestContext.<anonymous> (file:///tmp/w-LBa6LX/jobrunner/test/random.test.js:150:44)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nverify: FAILED: tests or coverage (exit 1; 124 means the 120 s limit was hit)\n"
+    },
+    {
+      "id": "backoff-uncapped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1060,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "rantees.test.js:199:15)\n      at TestContext.<anonymous> (file:///tmp/w-LBa6LX/jobrunner/test/guarantees.test.js:214:5)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Promise.all (index 0)\n      at async Suite.run (node:internal/test_runner/test:1869:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n\ntest at test/random.test.js:147:1\n✖ random sequences match the model (92.833082ms)\n  AssertionError [ERR_ASSERTION]: nothing claimed although a job is available\n      at Object.claim (file:///tmp/w-LBa6LX/jobrunner/test/random.test.js:68:14)\n      at run (file:///tmp/w-LBa6LX/jobrunner/test/random.test.js:119:16)\n      at TestContext.<anonymous> (file:///tmp/w-LBa6LX/jobrunner/test/random.test.js:150:44)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: null,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\nverify: FAILED: tests or coverage (exit 1; 124 means the 120 s limit was hit)\n"
+    },
+    {
+      "id": "backoff-doubled",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1102,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "rnal/per_context/primordials:504:82\n      at new Promise (<anonymous>)\n      at new SafePromise (node:internal/per_context/primordials:478:3)\n      at node:internal/per_context/primordials:504:9\n      at Array.map (<anonymous>)\n\ntest at test/queue.test.js:19:1\n✖ a failed job waits for its backoff before the retry (1.642184ms)\n  TypeError: Cannot read properties of null (reading 'job')\n      at TestContext.<anonymous> (file:///tmp/w-LBa6LX/jobrunner/test/queue.test.js:26:33)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n\ntest at test/random.test.js:147:1\n✖ random sequences match the model (33.588586ms)\n  AssertionError [ERR_ASSERTION]: claimed job 8, expected one of 7\n      at Object.claim (file:///tmp/w-LBa6LX/jobrunner/test/random.test.js:72:14)\n      at run (file:///tmp/w-LBa6LX/jobrunner/test/random.test.js:119:16)\n      at TestContext.<anonymous> (file:///tmp/w-LBa6LX/jobrunner/test/random.test.js:150:44)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\nverify: FAILED: tests or coverage (exit 1; 124 means the 120 s limit was hit)\n"
+    },
+    {
+      "id": "dead-letter-dropped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 868,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ":///tmp/w-LBa6LX/jobrunner/test/guarantees.test.js:379:31)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7)\n\ntest at test/known-defects.test.js:11:3\n✖ KNOWN DEFECT: a thrown string is recorded as the error 'undefined' (0.962401ms)\n  TypeError: Cannot read properties of undefined (reading 'error')\n      at file:///tmp/w-LBa6LX/jobrunner/test/known-defects.test.js:58:32\n      at async TestContext.<anonymous> (file:///tmp/w-LBa6LX/jobrunner/test/known-defects.test.js:12:18)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n\ntest at test/random.test.js:147:1\n✖ random sequences match the model (24.967961ms)\n  AssertionError [ERR_ASSERTION]: job 12 was dropped\n      at run (file:///tmp/w-LBa6LX/jobrunner/test/random.test.js:126:16)\n      at TestContext.<anonymous> (file:///tmp/w-LBa6LX/jobrunner/test/random.test.js:150:44)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\nverify: FAILED: tests or coverage (exit 1; 124 means the 120 s limit was hit)\n"
+    },
+    {
+      "id": "idempotency-key-dropped-after-done",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1202,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "9:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at node:internal/test_runner/test:1867:71\n      at node:internal/per_context/primordials:504:82\n      at new Promise (<anonymous>)\n      at new SafePromise (node:internal/per_context/primordials:478:3)\n      at node:internal/per_context/primordials:504:9\n      at Array.map (<anonymous>) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 2,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/random.test.js:147:1\n✖ random sequences match the model (55.662099ms)\n  AssertionError [ERR_ASSERTION]: reused idempotency key\n  \n  11 !== 1\n  \n      at Object.enqueue (file:///tmp/w-LBa6LX/jobrunner/test/random.test.js:53:16)\n      at run (file:///tmp/w-LBa6LX/jobrunner/test/random.test.js:119:16)\n      at TestContext.<anonymous> (file:///tmp/w-LBa6LX/jobrunner/test/random.test.js:150:44)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 11,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nverify: FAILED: tests or coverage (exit 1; 124 means the 120 s limit was hit)\n"
+    },
+    {
+      "id": "retry-key-changes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2370,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ts:\n\ntest at test/guarantees.test.js:295:3\n✖ a charge that succeeded before a crash is not repeated (3.731984ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      500,\n  +   500,\n  +   500\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-LBa6LX/jobrunner/test/guarantees.test.js:309:12)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Promise.all (index 0)\n      at async Suite.run (node:internal/test_runner/test:1869:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 500, 500, 500 ],\n    expected: [ 500 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/guarantees.test.js:312:3\n✖ a takeover after an expired lease gets the same key (1.120206ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'job-1-1'\n  - 'job-1-2'\n           ^\n  \n      at TestContext.<anonymous> (file:///tmp/w-LBa6LX/jobrunner/test/guarantees.test.js:323:12)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'job-1-1',\n    expected: 'job-1-2',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nverify: FAILED: tests or coverage (exit 1; 124 means the 120 s limit was hit)\n"
+    },
+    {
+      "id": "claim-not-oldest-first",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 965,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "Context.<anonymous> (file:///tmp/w-LBa6LX/jobrunner/test/guarantees.test.js:102:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 2,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/random.test.js:147:1\n✖ random sequences match the model (19.511057ms)\n  AssertionError [ERR_ASSERTION]: claimed job 2, expected one of 3,4\n      at Object.claim (file:///tmp/w-LBa6LX/jobrunner/test/random.test.js:72:14)\n      at run (file:///tmp/w-LBa6LX/jobrunner/test/random.test.js:119:16)\n      at TestContext.<anonymous> (file:///tmp/w-LBa6LX/jobrunner/test/random.test.js:150:44)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\nverify: FAILED: tests or coverage (exit 1; 124 means the 120 s limit was hit)\n"
+    },
+    {
+      "id": "drain-stops-on-failure",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2227,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "Error [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      {\n        jobId: 1,\n        outcome: 'lost-lease'\n      },\n  -   {\n  -     jobId: 2,\n  -     outcome: 'done'\n  -   }\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-LBa6LX/jobrunner/test/guarantees.test.js:371:12)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ { jobId: 1, outcome: 'lost-lease' } ],\n    expected: [ { jobId: 1, outcome: 'lost-lease' }, { jobId: 2, outcome: 'done' } ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/guarantees.test.js:374:3\n✖ runs retries that become ready during the drain (2.012767ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'failed',\n  -   'failed',\n  -   'failed'\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-LBa6LX/jobrunner/test/guarantees.test.js:378:12)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'failed' ],\n    expected: [ 'failed', 'failed', 'failed' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nverify: FAILED: tests or coverage (exit 1; 124 means the 120 s limit was hit)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 4282,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "extra-attempt",
+      "lease-check-reversed",
+      "default-lease-3s",
+      "complete-ignores-token",
+      "fail-ignores-token",
+      "backoff-uncapped",
+      "backoff-doubled",
+      "dead-letter-dropped",
+      "idempotency-key-dropped-after-done",
+      "retry-key-changes",
+      "claim-not-oldest-first",
+      "drain-stops-on-failure"
+    ]
+  }
+}

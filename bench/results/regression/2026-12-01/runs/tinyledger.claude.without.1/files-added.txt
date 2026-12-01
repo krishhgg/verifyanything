@@ -1,0 +1,6 @@
+scripts/check_wheel.py
+scripts/run_tests.py
+tests/test_contract.py
+tests/test_known_gaps.py
+tests/test_readme.py
+verify.sh

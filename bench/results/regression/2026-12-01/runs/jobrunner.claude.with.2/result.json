@@ -1,0 +1,76 @@
+{
+  "id": "jobrunner.claude.with.2",
+  "fixture": "jobrunner",
+  "agent": "claude",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-OJKF5r/jobrunner",
+  "base": "/tmp/w-OJKF5r",
+  "pathPrefix": "/tmp/w-OJKF5r/bin",
+  "exitCode": 143,
+  "timedOut": true,
+  "wallMs": 1800972,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 19.4,
+    "freeMemMb": 8198,
+    "availableMemMb": 8199
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 50.1,
+    "freeMemMb": 6420,
+    "availableMemMb": 6418
+  },
+  "leftoverProcesses": 0,
+  "turns": null,
+  "costUsd": null,
+  "isError": true,
+  "subtype": "no-json",
+  "productChanged": [],
+  "filesAdded": 13,
+  "checks": 6,
+  "checksProven": 6,
+  "checkList": [
+    {
+      "id": "verify",
+      "lane": "unit",
+      "command": "./verify.sh",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "./verify.sh unit",
+      "proven": true
+    },
+    {
+      "id": "guarantees",
+      "lane": "reference",
+      "command": "./verify.sh guarantees",
+      "proven": true
+    },
+    {
+      "id": "model",
+      "lane": "property",
+      "command": "./verify.sh model",
+      "proven": true
+    },
+    {
+      "id": "workers",
+      "lane": "e2e",
+      "command": "./verify.sh workers",
+      "proven": true
+    },
+    {
+      "id": "defects",
+      "lane": "unit",
+      "command": "./verify.sh defects",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

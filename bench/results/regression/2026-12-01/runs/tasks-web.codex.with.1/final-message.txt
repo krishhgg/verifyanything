@@ -1,0 +1,5 @@
+[./verify.sh](/tmp/w-qPcqPQ/tasks-web/verify.sh) runs all three store tests and three Chromium journeys. It runs both suites and exits nonzero if either fails. First-time setup is in the [README](/tmp/w-qPcqPQ/tasks-web/README.md#verification).
+
+The browser checks cover task entry and validation, literal title display, filters and active counts, completion, deletion, and persistence after reload and server restart. All 30 repeated browser runs passed with retries disabled. A planted title-trimming regression made `./verify.sh` exit `1`, and a separate clearing regression failed the store suite. Both changes were restored.
+
+Browser coverage is limited to Chromium with one client per data file. The [verification report](/tmp/w-qPcqPQ/tasks-web/.verify/runs/20261201-143132-c97a/REPORT.md) includes the failure evidence and restart trace.
