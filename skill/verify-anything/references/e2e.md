@@ -62,7 +62,18 @@ Follow it end to end as the next agent would: Launch, Doctor, drive one mapped f
 
 If you proved it in a stand-in (a container instead of a fresh VM, a local stack instead of staging), list every setup step the stand-in did that the real target will not. Those stay unverified until a run on the real target.
 
-Register any scripted drive (a smoke spec, a replay, a harness script) with `register_check --lane e2e`, then `check_can_fail` it with a break a user would notice, such as a renamed button or a handler that no longer saves.
+Register any scripted drive (a smoke spec, a replay, a harness script) with `register_check --lane e2e`, then `check_can_fail` it with a break a user would notice, such as a renamed button or a handler that no longer saves. Measure it for flakiness first (next section): `check_can_fail` runs each side once, so a flaky check can come back `can-fail` by luck.
+
+## Flaky checks
+
+A flaky check passes and fails on the same code. Its result is not evidence either way: a pass can be luck, and a failure can be noise. At Google, about 84% of the pass-to-fail transitions in CI involved a flaky test, so people learn to ignore red, and real bugs go with it.
+
+- **A pass that needed a retry is not a pass.** Collect evidence with retries off (`--retries 0` in Playwright and TesterArmy e2e). Where CI retries, add `--fail-on-flaky-tests` (Playwright 1.52 and later) so a pass on retry fails the run, or report every test the runner marks flaky.
+- **Measure before you register.** In Luo et al.'s study of flaky tests, 78% were flaky from the day they were written. Run a new check ten times before `register_check`: `npx playwright test tests/checkout.spec.ts --repeat-each 10 --retries 0`, or `npx e2e run <file> --repeat-each 10 --retries 0`. Ten passes out of ten is the bar. Nine is a flaky check.
+- **Find the cause; do not add a sleep.** The most common causes are a fixed delay where the test should wait for a condition, concurrency, and dependence on test order. Wait for the element or value you are about to use (`await expect(locator).toBeVisible()`, `await expect.poll(() => read()).toBe(want)`), give each test its own data, and make each test pass when run alone.
+- **An agent judgment is not a check.** A step that asks a model whether the screen looks right can answer differently next run. Pair it with an exact assertion, and register only runs that call no model, or that replay recorded steps with e2e's `--strict-cache`.
+- **Never quarantine, skip, or retry a check into green.** Google warns that quarantining "could easily mask a real race condition or some other bug in the code." Report a flaky check as a finding with its pass rate (`record_note`), and do not count it as evidence.
+- **Re-prove a test a healer agent changed.** Playwright's healer replays a failing test, patches locators, waits, or data, and "Re-runs the test until it passes or until guardrails stop the loop." A healed test can pass for the wrong reason, so run `check_can_fail` on it again with the break it is meant to catch. The healer can also mark a test skipped "if the healer believes that functionality is broken." A skipped test is a claim that the app is broken: reproduce it and report it, and do not count it as passing.
 
 ## Converting video to a GIF for a PR
 

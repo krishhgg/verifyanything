@@ -32,7 +32,7 @@ SOFTWARE.
 
 ## e2e (TesterArmy)
 
-The `create-verification-skill` generator in the e2e framework, which informed the interview table, the evidence rules, and the feature map's proof and charter conventions. Source: https://github.com/e2e-inc/e2e. Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
+The `create-verification-skill` generator in the e2e framework, which informed the interview table, the evidence rules, and the feature map's proof and charter conventions, and the e2e skill's debugging guide, which informed the advice on flaky checks. Source: https://github.com/e2e-inc/e2e. Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
 
 ## REA
 
