@@ -147,11 +147,13 @@ Setup configures Claude Code, Codex, and Cursor. Any agent that supports local M
 { "mcpServers": { "verifyanything": { "command": "npx", "args": ["-y", "verifyanything@latest", "mcp"] } } }
 ```
 
-On Windows, `npx` is a `.cmd` script that only `cmd.exe` can run, so the entry starts it through `cmd /c`. Setup writes it this way there:
+On Windows, `npx` is a `.cmd` script that only `cmd.exe` can run, so the entry starts it through `cmd.exe /c`. Windows looks for a program named without its folder in the agent's current folder first. A repo could ship its own `cmd.exe` or `npx.cmd`, so setup writes the full path of each. With Node in its default folder, the entry looks like this:
 
 ```json
-{ "mcpServers": { "verifyanything": { "command": "cmd", "args": ["/c", "npx", "-y", "verifyanything@latest", "mcp"] } } }
+{ "mcpServers": { "verifyanything": { "command": "C:\\Windows\\System32\\cmd.exe", "args": ["/c", "C:\\Program Files\\nodejs\\npx.cmd", "-y", "verifyanything@latest", "mcp"] } } }
 ```
+
+To find the paths on your machine, open a new Command Prompt outside any repo and run `where npx` and `echo %ComSpec%`.
 
 For agents that read skills but not MCP, run `npx verifyanything setup --yes` with no `--client`. It installs only the skill, to `~/.agents/skills`, and the agent uses the `va` CLI. `npx verifyanything uninstall` with no `--client` removes it. An uninstall that names an agent leaves it for the others.
 

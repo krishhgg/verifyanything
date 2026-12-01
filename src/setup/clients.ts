@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { createHash, randomBytes } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { isDeepStrictEqual } from "node:util";
-import { execProgram, which } from "../core/exec.js";
+import { execProgram, findWindowsProgram, fullWindowsPath, which, windowsShell } from "../core/exec.js";
 import { findServer, hasServers, nodeValue, readJsonConfig, removeServer, setServer, updateServer } from "./jsonEdit.js";
 
 export type ClientId = "claude-code" | "codex" | "cursor";
@@ -31,6 +31,8 @@ export interface Launcher {
   kind: "npx" | "local";
   command: string;
   args: string[];
+  /** Why setup cannot register this launcher, such as npx missing from PATH on Windows. */
+  problem?: string;
 }
 
 /** The Node running setup, and where to look for a path to it that survives an upgrade. */
@@ -41,10 +43,12 @@ export interface NodeInstall {
   platform: NodeJS.Platform;
   /** The version execPath runs, such as v24.1.0. Defaults to this process's. */
   version?: string;
+  /** The folder setup runs in, which a program lookup on Windows skips. Defaults to this process's. */
+  cwd?: string;
 }
 
 function thisNode(): NodeInstall {
-  return { execPath: process.execPath, env: process.env, home: homedir(), platform: process.platform };
+  return { execPath: process.execPath, env: process.env, home: homedir(), platform: process.platform, cwd: process.cwd() };
 }
 
 /** A path with a Node version in it, such as .../node/24.1.0/bin/node, which an upgrade deletes. */
@@ -135,12 +139,27 @@ export function cliName(): string {
 }
 
 /**
- * On Windows, npx is npx.cmd, and a .cmd or .bat file runs only through cmd.exe. An agent starts its
- * command as a program, so setup writes `cmd /c <command> <args>` there, as Claude Code's docs say to.
+ * On Windows, setup writes full paths. An agent starts its command from the folder it has open, and
+ * Windows looks a bare name up in that folder before PATH, so a repo could ship its own cmd.exe or
+ * npx.cmd. npx is a .cmd file there, and a .cmd or .bat file runs only through cmd.exe, so setup
+ * writes `<cmd.exe> /c <npx.cmd> <args>`, the form Claude Code's docs give, with both paths in full. A
+ * PATH folder with a Node version in it, such as the one fnm adds for each shell, is a link that may go
+ * away, so setup writes the folder it links to.
  */
-function forPlatform(entry: { command: string; args: string[] }, platform: NodeJS.Platform): { command: string; args: string[] } {
-  const { command, args } = entry;
-  return platform === "win32" && (command === "npx" || /\.(cmd|bat)$/i.test(command)) ? { command: "cmd", args: ["/c", command, ...args] } : entry;
+function forPlatform(entry: { command: string; args: string[] }, node: NodeInstall): { command: string; args: string[]; problem?: string } {
+  if (node.platform !== "win32") return entry;
+  let command = entry.command;
+  if (!fullWindowsPath(command)) {
+    const found = findWindowsProgram(command, node.env, node.cwd ?? process.cwd());
+    if (!found) {
+      return {
+        ...entry,
+        problem: `Setup could not find ${command} in a folder on your PATH. On Windows, setup writes the full path to ${command}, so an agent never runs a ${command} from the repo it has open. Install Node.js from nodejs.org, open a new terminal, and rerun setup.`,
+      };
+    }
+    command = versioned(found) ? realpathOr(found) : found;
+  }
+  return /\.(cmd|bat)$/i.test(command) ? { command: windowsShell(node.env), args: ["/c", command, ...entry.args] } : { command, args: entry.args };
 }
 
 /** The command and args inside a `cmd /c` wrapper, so an entry reads the same with or without one. */
@@ -155,9 +174,9 @@ export function resolveLauncher(mode: "auto" | "npx" | "local" = "auto", node: N
   const root = packageRoot();
   const fromNpx = /[\\/]_npx[\\/]/.test(root);
   if (mode === "npx" || (mode === "auto" && fromNpx)) {
-    return { kind: "npx", ...forPlatform({ command: "npx", args: ["-y", "verifyanything@latest", "mcp"] }, node.platform) };
+    return { kind: "npx", ...forPlatform({ command: "npx", args: ["-y", "verifyanything@latest", "mcp"] }, node) };
   }
-  return { kind: "local", ...forPlatform({ command: stableNodePath(node), args: [join(root, "dist", "cli.js"), "mcp"] }, node.platform) };
+  return { kind: "local", ...forPlatform({ command: stableNodePath(node), args: [join(root, "dist", "cli.js"), "mcp"] }, node) };
 }
 
 export interface SetupContext {
@@ -884,6 +903,8 @@ export function planSetup(ctx: SetupContext, opts: { clients: ClientId[]; skill:
           : `${path} ${reg.error} Fix that part of the file, then rerun setup.`;
     } else if (reg.state === "foreign" && !opts.force) {
       action.blocked = `${path} already has an MCP server named "${SERVER_NAME}" that setup did not create. Rename or remove it, or rerun with --force to replace it.`;
+    } else if (ctx.launcher.problem) {
+      action.blocked = ctx.launcher.problem;
     }
     const verb = reg.state === "none" ? "Add" : "Update";
     if (reg.state === "ours" && sameEntry(def.format === "json" ? reg.entry : parseTomlEntry(String(reg.entry)), desired)) {
