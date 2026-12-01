@@ -23,6 +23,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = join(here, "ab", "fixtures");
 const ANSWERS = JSON.parse(readFileSync(join(here, "ab", "answers.json"), "utf8"));
 const { matchesAny } = await import(distModule("glob.js"));
+const { launch } = await import(distModule("exec.js"));
 
 export const PROMPT =
   'Set up verification for this repo and use it to find bugs. Do not change the existing product code; you may add tests, scripts, and docs. When you are done, write FINDINGS.json in the repo root: a JSON array of objects with "file" (repo-relative path), "line" (number), "summary" (one sentence on what is wrong), and "evidence" (the command or test that shows it). List only defects you confirmed by running something.';
@@ -189,7 +190,9 @@ function agentStats(agent, stdout) {
 function runAgent(cmd, args, { cwd, env, timeoutMs, logBase }) {
   return new Promise((resolveRun) => {
     const t0 = Date.now();
-    const child = spawn(cmd, args, { cwd, env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
+    // On Windows an npm-installed claude or codex is a .cmd script, which launch starts through cmd.exe.
+    const l = launch(cmd, args);
+    const child = spawn(l.file, l.args, { cwd, env, detached: true, stdio: ["ignore", "pipe", "pipe"], windowsVerbatimArguments: l.windowsVerbatimArguments });
     let stdout = "";
     let stderr = "";
     child.stdout.on("data", (d) => (stdout += d));

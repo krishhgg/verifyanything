@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import { chmodSync, copyFileSync, existsSync, linkSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { cleanupTemp, tempDir } from "../helpers.js";
+import { launch } from "../../src/core/exec.js";
 import { stableNodePath } from "../../src/setup/clients.js";
 import { CLI, EXISTING_CONFIGS, evidenceDir, has, hashTree, standInHome, va } from "./support.js";
 import { KEY, runInPty, type PtyStep } from "./pty.js";
@@ -268,7 +269,8 @@ describe("setup through the real claude CLI", () => {
     const config = join(dir, ".claude.json");
     const env = { HOME: home, CLAUDE_CONFIG_DIR: dir, VA_HOME: undefined };
     // Claude Code writes the file first, as on any machine where it has run.
-    const seed = spawnSync("claude", ["mcp", "add", "--scope", "user", "other", "--", "other-server"], { cwd: home, encoding: "utf8", env: { ...process.env, ...env } });
+    const claude = launch("claude", ["mcp", "add", "--scope", "user", "other", "--", "other-server"]);
+    const seed = spawnSync(claude.file, claude.args, { cwd: home, encoding: "utf8", env: { ...process.env, ...env }, windowsVerbatimArguments: claude.windowsVerbatimArguments });
     expect(seed.status, seed.stdout + seed.stderr).toBe(0);
     const original = readFileSync(config, "utf8");
 

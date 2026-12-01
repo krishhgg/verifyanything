@@ -4,7 +4,7 @@ import { basename, delimiter, dirname, isAbsolute, join, relative, resolve, sep 
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { which } from "../core/exec.js";
+import { execProgram, which } from "../core/exec.js";
 import { findServer, hasServers, nodeValue, readJsonConfig, removeServer, setServer } from "./jsonEdit.js";
 
 export type ClientId = "claude-code" | "codex" | "cursor";
@@ -968,7 +968,7 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
           if (action.method === "client-cli") {
             for (const cmd of now.commands ?? action.commands ?? []) {
               try {
-                execFileSync(cmd[0]!, cmd.slice(1), { stdio: ["ignore", "pipe", "pipe"] });
+                execProgram(cmd[0]!, cmd.slice(1), { stdio: ["ignore", "pipe", "pipe"] });
               } catch (e) {
                 // Removing an entry that is not there is fine.
                 if (!cmd.includes("remove")) throw e;
@@ -987,7 +987,7 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
         case "remove-mcp": {
           const def = CLIENTS[action.client as ClientId];
           if (action.method === "client-cli") {
-            for (const cmd of action.commands ?? []) execFileSync(cmd[0]!, cmd.slice(1), { stdio: ["ignore", "pipe", "pipe"] });
+            for (const cmd of action.commands ?? []) execProgram(cmd[0]!, cmd.slice(1), { stdio: ["ignore", "pipe", "pipe"] });
             results.push({ action, ok: true, message: dropMatchingBackup(action.path) });
           } else {
             results.push({ action, ok: true, message: removeEntry(ctx, def, action.path, sweep) });

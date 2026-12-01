@@ -5,6 +5,8 @@
 // `[a-z]`, and `[!abc]` match one character. Anything else is literal, including an unclosed `{` or `[`.
 // `*` also matches names that start with a dot, and matching is case-sensitive.
 // These are minimatch's rules with `dot: true`; test/properties/glob.test.ts checks that the two agree.
+// One difference: `\` is a path separator, as in Windows paths, never an escape. A pattern typed on
+// Windows, such as `src\**`, means `src/**`.
 
 /** Index of the `}` that closes the `{` at `open`, or -1. */
 function closingBrace(glob: string, open: number): number {
@@ -133,13 +135,18 @@ interface Matcher {
  * A leading `./` on the path or the pattern is ignored.
  */
 function compile(pattern: string): Matcher {
-  let p = pattern.replace(/^(?:\.\/)+/, "");
+  let p = forwardSlashes(pattern).replace(/^(?:\.\/)+/, "");
   if (p.endsWith("/")) p += "**";
   return { re: globToRegExp(p), baseName: !p.includes("/") };
 }
 
+/** A path or pattern with every `\` turned into `/`. Covers are stored this way. */
+export function forwardSlashes(pathOrPattern: string): string {
+  return pathOrPattern.replace(/\\/g, "/");
+}
+
 function test(m: Matcher, path: string): boolean {
-  const normalized = path.replace(/\\/g, "/").replace(/^(?:\.\/)+/, "");
+  const normalized = forwardSlashes(path).replace(/^(?:\.\/)+/, "");
   return m.re.test(m.baseName ? normalized.slice(normalized.lastIndexOf("/") + 1) : normalized);
 }
 

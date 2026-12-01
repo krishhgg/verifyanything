@@ -1,4 +1,5 @@
-import { spawn, execFileSync } from "node:child_process";
+import { spawn, execFileSync, type ExecFileSyncOptions } from "node:child_process";
+import { win32 } from "node:path";
 
 export interface CommandResult {
   command: string;
@@ -178,14 +179,88 @@ export function tail(text: string, lines = 40): string {
   return [`... (${all.length - lines} earlier lines)`, ...all.slice(-lines)].join("\n");
 }
 
+/** Whether Windows starts this file by name: its extension is in PATHEXT. */
+function startsOnWindows(file: string): boolean {
+  const ext = win32.extname(file).toUpperCase();
+  const exts = (process.env.PATHEXT || ".COM;.EXE;.BAT;.CMD").toUpperCase().split(";");
+  return ext !== "" && exts.includes(ext);
+}
+
+/**
+ * The file a shell would start for `bin`. On Windows `where` also lists files that only look like a
+ * match, such as the shell script npm puts next to claude.cmd, so those are skipped.
+ */
 export function which(bin: string): string | undefined {
   try {
-    const cmd = process.platform === "win32" ? "where" : "which";
-    const out = execFileSync(cmd, [bin], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
-    return out.split("\n")[0]?.trim() || undefined;
+    const windows = process.platform === "win32";
+    const out = execFileSync(windows ? "where" : "which", [bin], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+    const found = out.split("\n").map((l) => l.trim()).filter(Boolean);
+    return windows ? found.find(startsOnWindows) : found[0];
   } catch {
     return undefined;
   }
+}
+
+/** A program to start, as execFileSync and spawn take it. */
+export interface Launch {
+  file: string;
+  args: string[];
+  /** Set when `args` is one cmd.exe command line that must reach cmd.exe as it is. */
+  windowsVerbatimArguments?: boolean;
+}
+
+// cmd.exe's special characters, escaped with ^, as in https://qntm.org/cmd and cross-spawn.
+const CMD_SPECIAL = /([()\][%!^"`<>&|;, *?])/g;
+
+/**
+ * One argument in double quotes, as the C runtime's parser reads it back: n backslashes before a quote
+ * become 2n + 1 and the quote, and n backslashes at the end become 2n, so they do not escape the closing quote.
+ */
+function crtQuote(arg: string): string {
+  let out = '"';
+  let backslashes = 0;
+  for (const c of arg) {
+    if (c === "\\") {
+      backslashes += 1;
+      continue;
+    }
+    out += c === '"' ? `${"\\".repeat(2 * backslashes + 1)}"` : `${"\\".repeat(backslashes)}${c}`;
+    backslashes = 0;
+  }
+  return `${out}${"\\".repeat(2 * backslashes)}"`;
+}
+
+/**
+ * One argument for a .cmd or .bat script started through cmd.exe: quoted, then escaped twice, once for
+ * the cmd.exe that starts the script and once for the line in the script that passes %* on to the
+ * program, as npm's .cmd shims do.
+ */
+function cmdArgument(arg: string): string {
+  return crtQuote(arg).replace(CMD_SPECIAL, "^$1").replace(CMD_SPECIAL, "^$1");
+}
+
+/**
+ * How to start a program found on PATH, such as claude, codex, or npm. On Linux and macOS that is the
+ * name itself. Windows starts only .exe and .com files by name, and npm installs CLIs as .cmd scripts, so
+ * there `launch` finds the file with `where`, starts an .exe or .com by its full path, and runs anything
+ * else through cmd.exe with every argument escaped to arrive unchanged. A name it cannot find is left as
+ * it is, so the error names it.
+ */
+export function launch(name: string, args: string[]): Launch {
+  if (process.platform !== "win32") return { file: name, args };
+  const file = /[\\/]/.test(name) ? name : which(name);
+  if (!file) return { file: name, args };
+  if (/\.(exe|com)$/i.test(file)) return { file, args };
+  const line = [file.replace(CMD_SPECIAL, "^$1"), ...args.map(cmdArgument)].join(" ");
+  return { file: process.env.ComSpec || "cmd.exe", args: ["/d", "/s", "/c", `"${line}"`], windowsVerbatimArguments: true };
+}
+
+/** Runs a program found on PATH, the way {@link launch} starts it, and returns what execFileSync returns. */
+export function execProgram(name: string, args: string[], opts: ExecFileSyncOptions = {}): string | Buffer {
+  const l = launch(name, args);
+  // execFileSync hands its options to spawnSync, which reads windowsVerbatimArguments; @types/node leaves it out.
+  const options: ExecFileSyncOptions & { windowsVerbatimArguments?: boolean } = { ...opts, windowsVerbatimArguments: l.windowsVerbatimArguments };
+  return execFileSync(l.file, l.args, options);
 }
 
 export function probe(file: string, args: string[], timeoutMs = 8000): { ok: boolean; output: string } {

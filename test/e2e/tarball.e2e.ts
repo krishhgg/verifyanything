@@ -5,6 +5,7 @@ import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { launch } from "../../src/core/exec.js";
 import { cleanupTemp, LEAP_REPO, makeRepo, tempDir } from "../helpers.js";
 import { EXISTING_CONFIGS, ROOT, VERSION, hashTree, standInHome } from "./support.js";
 
@@ -17,8 +18,16 @@ let prefix = "";
 let installed = "";
 let npmCache = "";
 
+/** Runs a program as a shell would find it. On Windows npm is npm.cmd, which launch starts through cmd.exe. */
 function sh(cmd: string, args: string[], opts: { cwd?: string; env?: NodeJS.ProcessEnv } = {}): { code: number; out: string; err: string } {
-  const r = spawnSync(cmd, args, { cwd: opts.cwd ?? tempDir("va-e2e-cwd-"), encoding: "utf8", timeout: 170_000, env: { ...process.env, NO_COLOR: "1", ...opts.env } });
+  const l = launch(cmd, args);
+  const r = spawnSync(l.file, l.args, {
+    cwd: opts.cwd ?? tempDir("va-e2e-cwd-"),
+    encoding: "utf8",
+    timeout: 170_000,
+    env: { ...process.env, NO_COLOR: "1", ...opts.env },
+    windowsVerbatimArguments: l.windowsVerbatimArguments,
+  });
   return { code: r.status ?? -1, out: r.stdout, err: r.stderr };
 }
 
