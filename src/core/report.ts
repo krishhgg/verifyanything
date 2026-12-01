@@ -90,11 +90,12 @@ function listOf(items: string[]): string {
 }
 
 /**
- * What makes two check results the same check: its registered id, or its command. The name is only a
- * label, and two commands can share one, so results grouped by name would hide one command behind another.
+ * What makes two check results the same check: its registered id, or else its label and its command
+ * together. Two commands can share a label, and one command can run under two labels; grouping by either
+ * alone would hide one result behind another.
  */
-function checkKey(c: { checkId?: string; command: string }): string {
-  return c.checkId !== undefined ? `id ${c.checkId}` : `command ${c.command}`;
+function checkKey(c: { checkId?: string; name: string; command: string }): string {
+  return c.checkId !== undefined ? `id ${c.checkId}` : `run ${JSON.stringify([c.name, c.command])}`;
 }
 
 /**
