@@ -1,6 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { addEntry, currentRun, loadRun, newEntryId, readEntries, startRun, withStateLock, type Entry, type RunInfo } from "./evidence.js";
+import { addEntry, currentRun, currentRunId, loadRun, newEntryId, readEntries, startRun, uncommittedFiles, withStateLock, type Entry, type RunInfo } from "./evidence.js";
+import { currentBranch, headCommit, isGitRepo } from "./git.js";
 
 export interface ReportOptions {
   runId?: string;
@@ -98,40 +99,71 @@ function checkKey(c: { checkId?: string; name: string; command: string }): strin
   return c.checkId !== undefined ? `id ${c.checkId}` : `run ${JSON.stringify([c.name, c.command])}`;
 }
 
-/**
- * The header line that names results recorded on a commit other than the one the run started on,
- * grouped by commit. A check counts by its latest result, as in the table. Undefined when there are none.
- */
-function otherCommits(run: RunInfo, entries: Entry[]): string | undefined {
-  const latestCheck = new Map<string, { head?: string; name: string }>();
-  const rest: { head?: string; name: string }[][] = [[], [], []];
-  for (const e of entries) {
-    if (e.type === "check") latestCheck.set(checkKey(e), { head: e.head, name: mdCode(e.checkId ?? e.name) });
-    else if (e.type === "can-fail") rest[0]!.push({ head: e.head, name: `${mdCode(e.checkId ?? e.name)} fail-first` });
-    else if (e.type === "determinism") rest[1]!.push({ head: e.head, name: `${mdCode(e.name)} repeat runs` });
-    else if (e.type === "artifact") rest[2]!.push({ head: e.head, name: mdLabel(e.label) || "(no label)" });
-  }
-  const byCommit = new Map<string, string[]>();
-  for (const r of [...latestCheck.values(), ...rest.flat()]) {
-    if (!r.head || r.head === run.head) continue;
-    byCommit.set(r.head, [...(byCommit.get(r.head) ?? []), r.name]);
-  }
-  if (!byCommit.size) return undefined;
-  const groups = [...byCommit].map(([head, names]) => `${listOf(names)} on ${mdCode(head.slice(0, 10))}`);
-  return `Recorded on ${byCommit.size === 1 ? "another commit" : "other commits"}: ${groups.join("; ")}.`;
+/** The code a report vouches for: a commit and branch, and how many files had uncommitted changes. */
+export interface ReportSubject {
+  head?: string;
+  branch?: string;
+  dirtyFiles: number;
 }
 
-export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string) => string = (p) => p): string {
+/** The commit, branch, and uncommitted files checked out now. */
+export function checkedOut(repo: string): ReportSubject {
+  if (!isGitRepo(repo)) return { dirtyFiles: 0 };
+  return { head: headCommit(repo), branch: currentBranch(repo), dirtyFiles: uncommittedFiles(repo) };
+}
+
+/**
+ * The header lines that name results not recorded on the header's commit as it is: results from another
+ * commit, grouped by commit, and results recorded with uncommitted changes. A check counts by its latest
+ * result, as in the table. Empty when every result is from the clean commit.
+ */
+function elsewhere(head: string | undefined, entries: Entry[]): string[] {
+  type Mark = { head?: string; dirty?: number; name: string };
+  const latestCheck = new Map<string, Mark>();
+  const rest: Mark[][] = [[], [], []];
+  for (const e of entries) {
+    if (e.type === "check") latestCheck.set(checkKey(e), { head: e.head, dirty: e.dirty, name: mdCode(e.checkId ?? e.name) });
+    else if (e.type === "can-fail") rest[0]!.push({ head: e.head, dirty: e.dirty, name: `${mdCode(e.checkId ?? e.name)} fail-first` });
+    else if (e.type === "determinism") rest[1]!.push({ head: e.head, dirty: e.dirty, name: `${mdCode(e.name)} repeat runs` });
+    else if (e.type === "artifact") rest[2]!.push({ head: e.head, dirty: e.dirty, name: mdLabel(e.label) || "(no label)" });
+  }
+  // Grouped by commit, and by whether the tree had uncommitted changes on top of it.
+  const byCommit = new Map<string, { head: string; dirty: boolean; names: string[] }>();
+  const dirtyHere: string[] = [];
+  for (const r of [...latestCheck.values(), ...rest.flat()]) {
+    if (!r.head) continue;
+    if (r.head === head) {
+      if (r.dirty) dirtyHere.push(r.name);
+      continue;
+    }
+    const key = `${r.head} ${Boolean(r.dirty)}`;
+    const group = byCommit.get(key) ?? { head: r.head, dirty: Boolean(r.dirty), names: [] };
+    group.names.push(r.name);
+    byCommit.set(key, group);
+  }
+  const lines: string[] = [];
+  if (byCommit.size) {
+    const commits = new Set([...byCommit.values()].map((g) => g.head)).size;
+    const groups = [...byCommit.values()].map((g) => `${listOf(g.names)} on ${mdCode(g.head.slice(0, 10))}${g.dirty ? " with uncommitted changes" : ""}`);
+    lines.push(`Recorded on ${commits === 1 ? "another commit" : "other commits"}: ${groups.join("; ")}.`);
+  }
+  if (dirtyHere.length) lines.push(`Recorded with uncommitted changes on top of this commit: ${listOf(dirtyHere)}.`);
+  return lines;
+}
+
+/**
+ * The report for a run. The header names `subject`, the code the report vouches for (by default where the
+ * run started), and every result that was not recorded on that commit as committed.
+ */
+export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string) => string = (p) => p, subject: ReportSubject = run): string {
   const out: string[] = ["## Verification", ""];
   const where = [
-    run.head ? `Commit ${mdCode(run.head.slice(0, 10))}` : "Not a git checkout",
-    run.branch ? ` on ${mdCode(run.branch)}` : "",
-    run.dirtyFiles ? `, ${run.dirtyFiles} uncommitted file${run.dirtyFiles === 1 ? "" : "s"}` : "",
+    subject.head ? `Commit ${mdCode(subject.head.slice(0, 10))}` : "Not a git checkout",
+    subject.branch ? ` on ${mdCode(subject.branch)}` : "",
+    subject.dirtyFiles ? `, ${subject.dirtyFiles} uncommitted file${subject.dirtyFiles === 1 ? "" : "s"}` : "",
     `. Run ${mdCode(run.runId)}.`,
   ].join("");
-  out.push(where);
-  const elsewhere = otherCommits(run, entries);
-  if (elsewhere) out.push(elsewhere);
+  out.push(where, ...elsewhere(subject.head, entries));
   out.push("");
 
   const checks = entries.filter((e): e is Extract<Entry, { type: "check" }> => e.type === "check");
@@ -288,7 +320,10 @@ function writeReport(repo: string, opts: ReportOptions): { markdown: string; pat
   for (const text of opts.notVerified ?? []) note("not-verified", text);
   for (const text of opts.findings ?? []) note("finding", text);
   const entries = readEntries(run);
-  const markdown = renderReport(run, entries, opts.linkFor);
+  // The open run's report vouches for the code checked out now, which is what the PR shows. A closed run's
+  // report keeps describing where that run started.
+  const subject = run.runId === currentRunId(repo) ? checkedOut(repo) : run;
+  const markdown = renderReport(run, entries, opts.linkFor, subject);
   const path = join(run.dir, "REPORT.md");
   writeFileSync(path, markdown);
   if (opts.close) startRun(repo);
