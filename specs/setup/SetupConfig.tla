@@ -16,7 +16,13 @@
 (* The person never writes a launcher value, so every launcher value in    *)
 (* the file was put there by setup. The properties rely on that.          *)
 (*                                                                         *)
-(* Each Bug* constant switches on one bug. Five are bugs setup had; two   *)
+(* Setup records what the file was before its first change: a backup of   *)
+(* the file, or, for a file it creates, a note that there was none.  The  *)
+(* model writes both as `backup`, the second with file = Missing.          *)
+(* Uninstall writes that original back when nothing else changed, and     *)
+(* drops the record once the file matches it.                              *)
+(*                                                                         *)
+(* Each Bug* constant switches on one bug. Six are bugs setup had; four   *)
 (* are seeded to prove a property can fail (see README.md). The main      *)
 (* config sets them all to FALSE. Each <bug>.cfg sets one to TRUE and     *)
 (* names the property TLC must report as broken.                           *)
@@ -34,7 +40,11 @@ CONSTANTS
     BugMissHidden,       \* the scanner misses a Hidden entry and appends a second definition
     BugBackupAnyFile,    \* back up whatever the file holds, even an entry setup wrote
     BugDirectBackupCopy, \* copy the backup in place, so a crash leaves part of it
-    BugDirectWrite       \* write the config in place instead of temp file plus rename
+    BugDirectWrite,      \* write the config in place instead of temp file plus rename
+    BugNoRestore,        \* uninstall only cuts its entry out and keeps the backup for good
+    BugRestoreAlways,    \* uninstall writes the backup back even when other entries changed
+    BugDropUnverified,   \* uninstall deletes the backup without checking the file matches it
+    BugNoLeftoverCleanup \* uninstall ignores a backup a killed uninstall left behind
 
 ASSUME Method \in {"edit", "cli"}
 ASSUME MaxRuns \in Nat /\ MaxEdits \in Nat
@@ -65,17 +75,18 @@ VARIABLES
     planFile,   \* the file as planSetup/planUninstall read it
     seen,       \* the file as apply read it, which the edit starts from
     seenClass,  \* how apply classified the entry under VA
+    orig,       \* the backup as apply read it, which uninstall restores from
     snap,       \* file and backup after the last setup run, for SetupTwiceIsOnce
     done,       \* how the step that just happened ended a run, or ""
     runs, edits
 
-vars == <<file, backup, pc, run, planFile, seen, seenClass, snap, done, runs, edits>>
+vars == <<file, backup, pc, run, planFile, seen, seenClass, orig, snap, done, runs, edits>>
 
 FileT == [kind: Kinds, cfg: [Names -> Values]]
 TypeOK ==
     /\ file \in FileT
     /\ backup \in [state: {"none", "partial", "whole"}, file: FileT]
-    /\ pc \in {"idle", "planned", "read", "backingUp", "backedUp", "writing", "removed", "written"}
+    /\ pc \in {"idle", "planned", "read", "backingUp", "backedUp", "writing", "removed", "written", "checked"}
     /\ run \in [kind: {"setup", "uninstall"}, force: BOOLEAN, launcher: Launchers]
     /\ seenClass \in {"none", "ours", "foreign", "hidden", "unreadable"}
     /\ done \in {"", "setup", "uninstall", "crash"}
@@ -98,6 +109,7 @@ Init ==
     /\ planFile = Missing
     /\ seen = Missing
     /\ seenClass = "none"
+    /\ orig = NoBackup
     /\ snap = NoSnap
     /\ done = ""
     /\ runs = 0
@@ -113,7 +125,7 @@ PersonWrites(f) ==
     /\ edits' = edits + 1
     /\ snap' = NoSnap
     /\ done' = ""
-    /\ UNCHANGED <<backup, pc, run, planFile, seen, seenClass, runs>>
+    /\ UNCHANGED <<backup, pc, run, planFile, seen, seenClass, orig, runs>>
 
 PersonSet(n, v) ==
     /\ CanEdit
@@ -132,6 +144,17 @@ PersonBreaks == CanEdit /\ file.kind = "ok" /\ PersonWrites([file EXCEPT !.kind 
 PersonFixes == CanEdit /\ file.kind = "malformed" /\ PersonWrites([file EXCEPT !.kind = "ok"])
 PersonDeletesFile == CanEdit /\ file.kind # "missing" /\ PersonWrites(Missing)
 
+\* The person deletes setup's backup or record by hand, as a "kept the backup"
+\* message invites them to once they have checked the file.
+PersonDeletesBackup ==
+    /\ CanEdit
+    /\ backup.state = "whole"
+    /\ backup' = NoBackup
+    /\ edits' = edits + 1
+    /\ snap' = NoSnap
+    /\ done' = ""
+    /\ UNCHANGED <<file, pc, run, planFile, seen, seenClass, orig, runs>>
+
 -----------------------------------------------------------------------------
 (* A setup or uninstall run. *)
 
@@ -148,7 +171,7 @@ Plan(kind, force, launcher) ==
     \* SetupTwiceIsOnce compares setup runs with the same arguments. Any other
     \* run in between, even one that crashes, may change the file, so it starts over.
     /\ snap' = IF kind = "setup" /\ snap.launcher = launcher /\ snap.force = force THEN snap ELSE NoSnap
-    /\ UNCHANGED <<file, backup, seen, seenClass, edits>>
+    /\ UNCHANGED <<file, backup, seen, seenClass, orig, edits>>
 
 \* The run ends without a crash. A setup run records what it left, so the next
 \* setup run with the same arguments can be compared against it.
@@ -162,6 +185,16 @@ Finish ==
     /\ planFile' = Missing
     /\ seen' = Missing
     /\ seenClass' = "none"
+    /\ orig' = NoBackup
+
+\* A record a killed uninstall left: the file matches it, or both are gone.
+\* planUninstall offers to delete it (leftoverRecord); applyActions checks again.
+Leftover(cls) ==
+    /\ ~BugNoLeftoverCleanup
+    /\ run.kind = "uninstall"
+    /\ cls \in {"none", "foreign"}
+    /\ backup.state = "whole"
+    /\ file = backup.file
 
 \* applyActions starts: read the file and decide whether to change it.
 ApplyRead ==
@@ -174,17 +207,20 @@ ApplyRead ==
            nothingToDo == run.kind = "uninstall" /\ cls # "ours"
        IN IF broken \/ blocked \/ upToDate \/ nothingToDo
           THEN /\ Finish
-               /\ UNCHANGED <<file, backup, run, runs, edits>>
+               /\ backup' = IF nothingToDo /\ ~broken /\ Leftover(cls) THEN NoBackup ELSE backup
+               /\ UNCHANGED <<file, run, runs, edits>>
           ELSE /\ pc' = "read"
                /\ seen' = file
                /\ seenClass' = cls
+               /\ orig' = backup
                /\ done' = ""
                /\ UNCHANGED <<file, backup, run, planFile, snap, runs, edits>>
 
-\* The backup is taken only if none exists, so it keeps the first original.
+\* The record is taken only if none exists, so it keeps the first original.
+\* For a missing file it notes that setup is about to create the file.
 WantBackup ==
     /\ backup.state = "none"
-    /\ seen.kind = "ok"
+    /\ seen.kind \in {"ok", "missing"}
     /\ (BugBackupAnyFile \/ seenClass \in {"none", "foreign"})
 
 BackupStart ==
@@ -198,19 +234,27 @@ BackupStart ==
        ELSE /\ pc' = "backedUp"
             /\ UNCHANGED backup
     /\ done' = ""
-    /\ UNCHANGED <<file, run, planFile, seen, seenClass, snap, runs, edits>>
+    /\ UNCHANGED <<file, run, planFile, seen, seenClass, orig, snap, runs, edits>>
 
 BackupFinish ==
     /\ pc = "backingUp"
     /\ backup' = [state |-> "whole", file |-> seen]
     /\ pc' = "backedUp"
     /\ done' = ""
-    /\ UNCHANGED <<file, run, planFile, seen, seenClass, snap, runs, edits>>
+    /\ UNCHANGED <<file, run, planFile, seen, seenClass, orig, snap, runs, edits>>
+
+\* Uninstall gives back the original when the person changed nothing but
+\* setup's entry since setup took the record (removeEntry). For a file setup
+\* created, the original is Missing: uninstall deletes the file.
+Restorable ==
+    /\ ~BugNoRestore
+    /\ orig.state = "whole"
+    /\ (BugRestoreAlways \/ \A n \in Others : seen.cfg[n] = orig.file.cfg[n])
 
 \* The file apply writes, computed from what it read.
 NewFile ==
     IF run.kind = "uninstall"
-    THEN [kind |-> "ok", cfg |-> [seen.cfg EXCEPT ![VA] = Absent]]
+    THEN IF Restorable THEN orig.file ELSE [kind |-> "ok", cfg |-> [seen.cfg EXCEPT ![VA] = Absent]]
     ELSE IF seen.cfg[VA] = Hidden \/ (BugMissOwnBlock /\ seen.cfg[VA] \in Launchers)
     \* The scanner did not see the existing definition, so it appends a second one.
     THEN [kind |-> "duplicate", cfg |-> seen.cfg]
@@ -223,14 +267,14 @@ WriteStart ==
     \* file, the config is untouched until the rename.
     /\ file' = IF BugDirectWrite THEN [file EXCEPT !.kind = "partial"] ELSE file
     /\ done' = ""
-    /\ UNCHANGED <<backup, run, planFile, seen, seenClass, snap, runs, edits>>
+    /\ UNCHANGED <<backup, run, planFile, seen, seenClass, orig, snap, runs, edits>>
 
 WriteFinish ==
     /\ pc = "writing"
     /\ file' = NewFile
     /\ pc' = "written"
     /\ done' = ""
-    /\ UNCHANGED <<backup, run, planFile, seen, seenClass, snap, runs, edits>>
+    /\ UNCHANGED <<backup, run, planFile, seen, seenClass, orig, snap, runs, edits>>
 
 \* `claude mcp remove` then `claude mcp add`, each a whole write by Claude Code.
 \* Setup takes no backup on this path.
@@ -240,7 +284,7 @@ CliRemove ==
     /\ file' = IF seenClass = "none" THEN file ELSE [file EXCEPT !.cfg[VA] = Absent]
     /\ pc' = IF run.kind = "setup" THEN "removed" ELSE "written"
     /\ done' = ""
-    /\ UNCHANGED <<backup, run, planFile, seen, seenClass, snap, runs, edits>>
+    /\ UNCHANGED <<backup, run, planFile, seen, seenClass, orig, snap, runs, edits>>
 
 CliAdd ==
     /\ pc = "removed"
@@ -249,12 +293,23 @@ CliAdd ==
     /\ file' = [kind |-> "ok", cfg |-> [file.cfg EXCEPT ![VA] = run.launcher]]
     /\ pc' = "written"
     /\ done' = ""
-    /\ UNCHANGED <<backup, run, planFile, seen, seenClass, snap, runs, edits>>
+    /\ UNCHANGED <<backup, run, planFile, seen, seenClass, orig, snap, runs, edits>>
+
+\* Uninstall reads the file back and deletes the record only once the file
+\* matches it byte for byte. Only the edit path keeps records here.
+CheckRestore ==
+    /\ pc = "written"
+    /\ run.kind = "uninstall"
+    /\ pc' = "checked"
+    /\ backup' = IF backup.state = "whole" /\ (file = backup.file \/ BugDropUnverified) THEN NoBackup ELSE backup
+    /\ done' = ""
+    /\ UNCHANGED <<file, run, planFile, seen, seenClass, orig, snap, runs, edits>>
 
 \* applyActions reads the file back after writing it. A failed readback is
 \* reported to the person; it changes no file, so it ends the run like a success.
 Readback ==
-    /\ pc = "written"
+    /\ \/ pc = "written" /\ run.kind = "setup"
+       \/ pc = "checked"
     /\ Finish
     /\ UNCHANGED <<file, backup, run, runs, edits>>
 
@@ -267,12 +322,13 @@ Crash ==
     /\ planFile' = Missing
     /\ seen' = Missing
     /\ seenClass' = "none"
+    /\ orig' = NoBackup
     /\ UNCHANGED <<file, backup, run, snap, runs, edits>>
 
 \* Lets a finished behavior stutter instead of reporting a deadlock.
 Idle == pc = "idle" /\ runs = MaxRuns /\ UNCHANGED vars
 
-ToolStep == ApplyRead \/ BackupStart \/ BackupFinish \/ WriteStart \/ WriteFinish \/ CliRemove \/ CliAdd \/ Readback \/ Crash
+ToolStep == ApplyRead \/ BackupStart \/ BackupFinish \/ WriteStart \/ WriteFinish \/ CliRemove \/ CliAdd \/ CheckRestore \/ Readback \/ Crash
 
 Next ==
     \/ \E k \in {"setup", "uninstall"}, f \in BOOLEAN, l \in Launchers :
@@ -280,7 +336,7 @@ Next ==
     \/ ToolStep
     \/ \E n \in Names, v \in PersonValues \cup {Hidden} : PersonSet(n, v)
     \/ \E n \in Names : PersonDelete(n)
-    \/ PersonBreaks \/ PersonFixes \/ PersonDeletesFile
+    \/ PersonBreaks \/ PersonFixes \/ PersonDeletesFile \/ PersonDeletesBackup
     \/ Idle
 
 Spec == Init /\ [][Next]_vars
@@ -307,19 +363,37 @@ SetupTwiceIsOnce ==
          => (file' = snap.file /\ backup' = snap.backup)]_vars
 
 \* 3. Uninstall removes setup's entry and leaves every other entry exactly as
-\*    it was when uninstall read the file.
+\*    it was when uninstall read the file. Under VA it puts back what setup
+\*    found there, which is nothing unless `setup --force` replaced an entry.
 UninstallRestores ==
     [][(done' = "uninstall" /\ seen.kind = "ok") =>
-        \A n \in Names :
-            IF n = VA /\ seen.cfg[VA] \in Launchers
-            THEN file'.cfg[VA] = Absent
-            ELSE file'.cfg[n] = seen.cfg[n]]_vars
+        /\ \A n \in Others : file'.cfg[n] = seen.cfg[n]
+        /\ IF seen.cfg[VA] \in Launchers
+           THEN file'.cfg[VA] \in {Absent, orig.file.cfg[VA]} \ Launchers
+           ELSE file'.cfg[VA] = seen.cfg[VA]]_vars
 
-\* 4. The backup is a whole copy of a file setup had not written its entry into.
-\*    A copy in progress is incomplete; it only counts once the run stops there.
+\* 6. When the person changed nothing but setup's entry, uninstall leaves the
+\*    file exactly as setup found it, a missing file included.
+UninstallGivesBack ==
+    [][(done' = "uninstall" /\ seen.kind = "ok" /\ orig.state = "whole"
+         /\ \A n \in Others : seen.cfg[n] = orig.file.cfg[n])
+        => file' = orig.file]_vars
+
+\* 7. A record goes only when the file matches it, so the person's original
+\*    always survives somewhere: in the file or in the backup.
+RecordDroppedOnlyWhenRestored ==
+    [][(ToolStep /\ backup.state = "whole" /\ backup'.state = "none") => file' = backup.file]_vars
+
+\* 8. A finished uninstall leaves no record the file already matches.
+NoLeftoverRecord ==
+    [][done' = "uninstall" => ~(backup'.state = "whole" /\ backup'.file = file')]_vars
+
+\* 4. The backup is a whole copy of a file setup had not written its entry into,
+\*    or a note that the file did not exist. A copy in progress is incomplete;
+\*    it only counts once the run stops there.
 BackupIsOriginal ==
     /\ pc # "backingUp" => backup.state # "partial"
-    /\ backup.state = "whole" => (backup.file.kind = "ok" /\ backup.file.cfg[VA] \notin Launchers)
+    /\ backup.state = "whole" => (backup.file.kind \in {"ok", "missing"} /\ backup.file.cfg[VA] \notin Launchers)
 
 \* 5. A run never leaves a half-written config or two definitions of VA.
 ConfigStaysValid ==

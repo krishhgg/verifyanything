@@ -5,7 +5,8 @@ import { applyActions, makeContext, planSetup, planUninstall, SERVER_NAME } from
 import { cleanupTemp, tempDir } from "./helpers.js";
 
 // A copy that dies halfway, the way a killed process leaves it: the first half of the bytes is on disk.
-const crash = vi.hoisted(() => ({ armed: false }));
+// For a folder copy, the folder exists with its first file and nothing else.
+const crash = vi.hoisted(() => ({ armed: false, dir: false }));
 vi.mock("node:fs", async (importOriginal) => {
   const real = await importOriginal<typeof import("node:fs")>();
   const copyFileSync: typeof real.copyFileSync = (src, dest, mode) => {
@@ -17,7 +18,16 @@ vi.mock("node:fs", async (importOriginal) => {
     }
     real.copyFileSync(src, dest, mode);
   };
-  return { ...real, copyFileSync, default: { ...real, copyFileSync } };
+  const cpSync: typeof real.cpSync = (src, dest, opts) => {
+    if (crash.dir) {
+      crash.dir = false;
+      real.mkdirSync(dest as string, { recursive: true });
+      real.copyFileSync(`${src as string}/SKILL.md`, `${dest as string}/SKILL.md`);
+      throw new Error("killed during the skill copy");
+    }
+    real.cpSync(src, dest, opts);
+  };
+  return { ...real, copyFileSync, cpSync, default: { ...real, copyFileSync, cpSync } };
 });
 
 afterAll(cleanupTemp);
@@ -65,6 +75,31 @@ describe("setup backups", () => {
     expect(fs.readFileSync(cursorBackup(h), "utf8")).toBe(original);
   });
 
+  it("installs the skill on the next run after a run dies during the copy, and uninstall removes it", () => {
+    const h = home();
+    const ctx = makeContext({ home: h, launcher: "local" });
+    const skill = join(h, ".cursor", "skills", "verify-anything");
+    crash.dir = true;
+    expect(applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: true })).map((r) => r.ok)).toEqual([true, false]);
+
+    // The half-copied folder is not mistaken for one the person made.
+    const again = applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: true }));
+    expect(again.map((r) => r.message)).toEqual(["already up to date", "installed"]);
+    expect(fs.existsSync(join(skill, "references"))).toBe(true);
+    expect(applyActions(ctx, planUninstall(ctx, ["cursor"])).every((r) => r.ok)).toBe(true);
+    expect(fs.readdirSync(join(h, ".cursor"))).toEqual([]);
+  });
+
+  it("removes the unfinished copy a killed setup left, and the folder it made", () => {
+    const h = home();
+    const ctx = makeContext({ home: h, launcher: "local" });
+    crash.dir = true;
+    applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: true }));
+    expect(fs.readdirSync(join(h, ".cursor", "skills"))).toEqual(["verify-anything.va.tmp"]);
+    expect(applyActions(ctx, planUninstall(ctx, ["cursor"])).every((r) => r.ok)).toBe(true);
+    expect(fs.readdirSync(join(h, ".cursor"))).toEqual([]);
+  });
+
   it("keeps the person's original as the backup across later runs", () => {
     const h = home();
     const path = join(h, ".cursor", "mcp.json");
@@ -74,7 +109,10 @@ describe("setup backups", () => {
     applyActions(local, planSetup(local, { clients: ["cursor"], skill: false }));
     const npx = makeContext({ home: h, launcher: "npx" });
     applyActions(npx, planSetup(npx, { clients: ["cursor"], skill: false }));
-    applyActions(npx, planUninstall(npx, ["cursor"]));
     expect(fs.readFileSync(cursorBackup(h), "utf8")).toBe(original);
+    // Uninstall writes the original back, checks it, and only then deletes the backup.
+    applyActions(npx, planUninstall(npx, ["cursor"]));
+    expect(fs.readFileSync(path, "utf8")).toBe(original);
+    expect(fs.existsSync(cursorBackup(h))).toBe(false);
   });
 });

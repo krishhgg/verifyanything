@@ -51,9 +51,9 @@
       ],
       "proves": "interactive setup and uninstall in a real terminal show the plan, write each agent's config in a stand-in home, keep every byte of other config, and change nothing on no or Ctrl-C",
       "failFirst": {
-        "commit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a",
-        "at": "2026-12-01T10:19:09.505Z",
-        "break": "answering no at Apply these changes? applies the changes anyway"
+        "commit": "495ca59334fff47baf26f8c24976c222489f5f7f",
+        "at": "2026-12-01T12:52:06.361Z",
+        "break": "uninstall restores the config but leaves its .va.backup behind"
       },
       "syncCommit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a"
     },
@@ -190,9 +190,9 @@
       ],
       "proves": "TLC finds no way for setup or uninstall to change another server's entry, back up a file setup wrote, or leave a broken config, and each seeded bug config still fails",
       "failFirst": {
-        "commit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a",
-        "at": "2026-12-01T10:13:12.242Z",
-        "break": "apply acts on the classification the plan saw instead of rereading the file"
+        "commit": "495ca59334fff47baf26f8c24976c222489f5f7f",
+        "at": "2026-12-01T12:51:19.516Z",
+        "break": "uninstall deletes the backup without checking the file matches it"
       }
     },
     {
@@ -471,6 +471,23 @@
         "commit": "1b435c5ba8d9589df13bff5f14c4e0421afc14f7",
         "at": "2026-12-01T14:24:40.584Z",
         "break": "product code put back to origin/main (1 file), tests kept as they are now"
+      }
+    },
+    {
+      "id": "setup-uninstall",
+      "lane": "unit",
+      "command": "npx vitest run test/setup-uninstall.test.ts test/setup-backup.test.ts",
+      "covers": [
+        "src/setup/clients.ts",
+        "src/setup/jsonEdit.ts",
+        "test/setup-uninstall.test.ts",
+        "test/setup-backup.test.ts"
+      ],
+      "proves": "uninstall gives back the home setup found: each config byte for byte, backups deleted only after the restore is read back, files and empty folders setup created removed, folders the person had kept, leftovers of a killed run cleaned, and a killed skill copy never mistaken for the person's",
+      "failFirst": {
+        "commit": "495ca59334fff47baf26f8c24976c222489f5f7f",
+        "at": "2026-12-01T12:52:14.239Z",
+        "break": "uninstall cuts its entry out instead of writing the backup back"
       }
     }
   ]
