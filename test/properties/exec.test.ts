@@ -9,7 +9,7 @@ import * as nodeModule from "node:module";
 import { join } from "node:path";
 import fc from "fast-check";
 import { afterAll, describe, expect, it } from "vitest";
-import { runCommand } from "../../src/core/exec.js";
+import { passed, probe, runCommand, tail, which } from "../../src/core/exec.js";
 import { cleanupTemp, tempDir } from "../helpers.js";
 
 afterAll(cleanupTemp);
@@ -150,4 +150,175 @@ describe.skipIf(!posix)("runCommand leaves no process behind", () => {
       { numRuns: RUNS, endOnFailure: true },
     );
   }, 120_000);
+});
+
+// The listeners for exit and signals, called directly so vitest's own handlers never fire.
+// process.kill aimed at this process is recorded instead of sent.
+describe.skipIf(!posix)("exit and signal listeners", () => {
+  const SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
+  const counts = (): number[] => [...SIGNALS.map((s) => process.listenerCount(s)), process.listenerCount("exit")];
+  type Listener = (...args: unknown[]) => void;
+  const added = (event: string, before: Listener[]): Listener[] => (process.listeners(event as "exit") as Listener[]).filter((l) => !before.includes(l));
+
+  async function withStubbedSelfKill<T>(fn: (kills: [number, unknown][]) => Promise<T>): Promise<T> {
+    const real = process.kill;
+    const kills: [number, unknown][] = [];
+    process.kill = ((pid: number, sig?: string | number) => {
+      if (pid === process.pid) {
+        kills.push([pid, sig]);
+        return true;
+      }
+      return real.call(process, pid, sig);
+    }) as typeof process.kill;
+    try {
+      return await fn(kills);
+    } finally {
+      process.kill = real;
+    }
+  }
+
+  it("listens only while commands run, once however many run at a time", async () => {
+    const before = counts();
+    const a = runCommand("sleep 0.2", { cwd: tempDir() });
+    const b = runCommand("sleep 0.5", { cwd: tempDir() });
+    expect(counts()).toEqual(before.map((n) => n + 1));
+    await a;
+    expect(counts()).toEqual(before.map((n) => n + 1));
+    await b;
+    expect(counts()).toEqual(before);
+  });
+
+  it("kills running commands on exit", async () => {
+    const before = process.listeners("exit") as Listener[];
+    const p = runCommand("sleep 30", { cwd: tempDir(), timeoutMs: 20_000 });
+    const mine = added("exit", before);
+    expect(mine).toHaveLength(1);
+    mine[0]!(0);
+    const r = await p;
+    expect(r).toMatchObject({ signal: "SIGKILL", timedOut: false, exitCode: null });
+  });
+
+  it.each(SIGNALS)("on %s, kills running commands and leaves the exit to another listener", async (signal) => {
+    const other = (): void => {};
+    process.on(signal, other);
+    try {
+      await withStubbedSelfKill(async (kills) => {
+        const before = process.listeners(signal) as Listener[];
+        const p = runCommand("sleep 30", { cwd: tempDir(), timeoutMs: 20_000 });
+        const mine = added(signal, before);
+        expect(mine).toHaveLength(1);
+        mine[0]!(signal);
+        expect(await p).toMatchObject({ signal: "SIGKILL", timedOut: false });
+        expect(kills).toEqual([]);
+      });
+    } finally {
+      process.removeListener(signal, other);
+    }
+  });
+
+  it("on a signal nothing else listens for, kills running commands, stops listening, and dies by the signal", async () => {
+    const signal = SIGNALS.find((s) => process.listenerCount(s) === 0);
+    if (!signal) return; // The test runner listens for all three here.
+    await withStubbedSelfKill(async (kills) => {
+      const before = counts();
+      const p = runCommand("sleep 30", { cwd: tempDir(), timeoutMs: 20_000 });
+      const mine = process.listeners(signal) as Listener[];
+      expect(mine).toHaveLength(1);
+      mine[0]!(signal);
+      expect(kills).toEqual([[process.pid, signal]]);
+      expect(counts()).toEqual(before);
+      expect(await p).toMatchObject({ signal: "SIGKILL", timedOut: false });
+    });
+  });
+});
+
+describe.skipIf(!posix)("runCommand output and result", () => {
+  const writer = (fd: 1 | 2, n: number): string => `node -e "const s='abcdefghij'.repeat(${Math.ceil(n / 10)}).slice(0, ${n}); require('fs').writeSync(${fd}, s)"`;
+
+  it("keeps exactly maxBuffer bytes of each stream and flags what it dropped", async () => {
+    await fc.assert(
+      fc.asyncProperty(fc.integer({ min: 0, max: 200_000 }), fc.integer({ min: 0, max: 200_000 }), fc.constantFrom(0, 1, 10, 65_536, 100_000, 300_000), async (out, err, max) => {
+        const r = await runCommand(`${writer(1, out)} && ${writer(2, err)}`, { cwd: tempDir(), maxBuffer: max });
+        const want = (n: number): string => "abcdefghij".repeat(Math.ceil(n / 10)).slice(0, Math.min(n, max));
+        expect(r.stdout).toBe(want(out));
+        expect(r.stderr).toBe(want(err));
+        expect(r.stdoutTruncated).toBe(out > max);
+        expect(r.stderrTruncated).toBe(err > max);
+        expect(r.exitCode).toBe(0);
+      }),
+      { numRuns: 12 },
+    );
+  }, 120_000);
+
+  it("reports exit codes, timing, and whether the run passed", async () => {
+    const started = Date.now();
+    const r = await runCommand("echo out; echo err >&2; exit 3", { cwd: tempDir() });
+    expect(r).toMatchObject({ exitCode: 3, signal: null, timedOut: false, stdout: "out\n", stderr: "err\n", stdoutTruncated: false, stderrTruncated: false });
+    expect(r.durationMs).toBeGreaterThanOrEqual(0);
+    expect(r.durationMs).toBeLessThanOrEqual(Date.now() - started + 5);
+    expect(passed(r)).toBe(false);
+    expect(passed(await runCommand("true", { cwd: tempDir() }))).toBe(true);
+    const slow = await runCommand("sleep 5", { cwd: tempDir(), timeoutMs: 200 });
+    expect(slow).toMatchObject({ timedOut: true, signal: "SIGKILL" });
+    expect(passed(slow)).toBe(false);
+  });
+
+  it("gives the command no stdin, so a command that reads it ends at once", async () => {
+    const r = await runCommand("cat; echo done", { cwd: tempDir(), timeoutMs: 5000 });
+    expect(r).toMatchObject({ timedOut: false, exitCode: 0, stdout: "done\n" });
+  });
+
+  it("sets CI=1 unless CI is already set, and applies extra env on top", async () => {
+    const saved = process.env.CI;
+    try {
+      delete process.env.CI;
+      expect((await runCommand('printf %s "$CI"', { cwd: tempDir() })).stdout).toBe("1");
+      process.env.CI = "true";
+      expect((await runCommand('printf %s "$CI"', { cwd: tempDir() })).stdout).toBe("true");
+      expect((await runCommand('printf %s "$CI-$X"', { cwd: tempDir(), env: { CI: "no", X: "y" } })).stdout).toBe("no-y");
+    } finally {
+      if (saved === undefined) delete process.env.CI;
+      else process.env.CI = saved;
+    }
+  });
+
+  it("reports a command that could not start, and stops listening", async () => {
+    const before = [process.listenerCount("SIGINT"), process.listenerCount("exit")];
+    const r = await runCommand("true", { cwd: join(tempDir(), "missing") });
+    expect(r.spawnError).toMatch(/ENOENT/);
+    expect(r.exitCode).toBeNull();
+    expect(passed(r)).toBe(false);
+    expect([process.listenerCount("SIGINT"), process.listenerCount("exit")]).toEqual(before);
+  });
+});
+
+describe("tail, which, and probe", () => {
+  it("tail keeps the last lines and says how many came before", () => {
+    fc.assert(
+      fc.property(fc.array(fc.constantFrom("a", "b c", "", "  d"), { maxLength: 12 }), fc.integer({ min: 1, max: 6 }), fc.constantFrom("", "\n", " \n\t"), (lines, k, trailing) => {
+        const all = (lines.join("\n") + trailing).replace(/\s+$/, "").split("\n");
+        const want = all.length <= k ? all.join("\n") : [`... (${all.length - k} earlier lines)`, ...all.slice(-k)].join("\n");
+        expect(tail(lines.join("\n") + trailing, k)).toBe(want);
+      }),
+      { numRuns: 500 },
+    );
+    expect(tail(Array.from({ length: 45 }, (_, i) => `l${i}`).join("\n"))).toBe(["... (5 earlier lines)", ...Array.from({ length: 40 }, (_, i) => `l${i + 5}`)].join("\n"));
+  });
+
+  it.skipIf(!posix)("which finds a program on PATH and nothing for a missing one", () => {
+    const sh = which("sh");
+    expect(sh && existsSync(sh)).toBe(true);
+    expect(sh).toBe(sh!.trim());
+    expect(which("no-such-program-va-test")).toBeUndefined();
+  });
+
+  it("probe returns trimmed output, and the error text when the program fails, is missing, or hangs", () => {
+    expect(probe(process.execPath, ["-e", "console.log('  hi  ')"])).toEqual({ ok: true, output: "hi" });
+    expect(probe(process.execPath, ["-e", "console.error(' bad '); process.exit(2)"])).toEqual({ ok: false, output: "bad" });
+    expect(probe(process.execPath, ["-e", "console.log(' only out '); process.exit(2)"])).toEqual({ ok: false, output: "only out" });
+    const missing = probe(join(tempDir(), "no-such-program"), []);
+    expect(missing.ok).toBe(false);
+    expect(missing.output).toMatch(/ENOENT/);
+    expect(probe(process.execPath, ["-e", "setTimeout(() => {}, 5000)"], 300).ok).toBe(false);
+  });
 });

@@ -166,7 +166,6 @@ export function runCommand(command: string, opts: RunOptions): Promise<CommandRe
       if (child.pid && process.platform !== "win32") killTree(child.pid);
     });
     child.on("close", (code, signal) => {
-      if (child.pid && process.platform !== "win32") killTree(child.pid);
       release(child.pid);
       finish(code, signal);
     });
