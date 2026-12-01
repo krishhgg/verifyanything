@@ -298,17 +298,22 @@ export function planVerification(survey: Survey): VerificationPlan {
     doneWhen: ["Each property ran thousands of cases, was seen failing on a planted bug, and is registered as a check."],
   });
 
-  // Reference
-  const needsReference = isGame || pure.some((h) => /physics|knockback|damage|money|currency|price|date|calendar|parse|codec|semver/i.test(h.path));
+  // Reference: a game is not enough on its own; its rules may be its own. Cited specs and money, date, physics,
+  // and parsing code are.
+  const specs = survey.frameworks.find((f) => f.claim.startsWith("cites published specs"));
+  const referenceFiles = pure.filter((h) => /physics|knockback|damage|money|currency|price|date|calendar|parse|codec|semver/i.test(h.path)).map((h) => h.path);
+  const needsReference = Boolean(specs) || referenceFiles.length > 0;
   lanes.push({
     lane: "reference",
     title: "Check against something the agent did not write",
     verdict: needsReference ? "recommended" : "optional",
-    why: needsReference
-      ? "Some logic here has a right answer that lives outside the code (physics numbers, money rounding, date rules, a file format). If the agent writes both the code and the expected values, the test only checks that it agrees with itself."
-      : "Useful wherever a spec, standard, or upstream implementation defines the right answer.",
-    evidence: [],
-    targets: pure.filter((h) => /physics|knockback|damage|money|currency|price|date|calendar|parse|codec|semver/i.test(h.path)).map((h) => h.path).slice(0, 5),
+    why: specs
+      ? `The code cites outside specs (${specs.claim.replace(/^cites published specs \((.*)\)$/, "$1")}). Take test vectors from those specs, not values worked out from the code; otherwise the test only checks that the code agrees with itself.`
+      : needsReference
+        ? "Some logic here has a right answer that lives outside the code (physics numbers, money rounding, date rules, a file format). If the agent writes both the code and the expected values, the test only checks that it agrees with itself."
+        : "Useful wherever a spec, standard, or upstream implementation defines the right answer.",
+    evidence: specs?.evidence ?? [],
+    targets: [...new Set([...(specs?.evidence.map((e) => e.path) ?? []), ...referenceFiles])].slice(0, 5),
     tools: [
       { name: "a reference doc with source links", why: "each number or rule cites where it came from, so a reviewer can check it" },
       { name: "test vectors", why: "inputs and expected outputs taken from the spec or the reference implementation, matched by unit tests to a stated tolerance" },

@@ -513,3 +513,39 @@ describe("formal hotspot noise", () => {
     ).toEqual(["processor.go"]);
   });
 });
+
+describe("reference vectors", () => {
+  const reference = (files: Record<string, string>) => planVerification(surveyRepo(makeRepo(files))).lanes.find((l) => l.lane === "reference")!;
+
+  it("recommends reference vectors when the code cites a published spec", () => {
+    const lane = reference({
+      "Cargo.toml": '[package]\nname = "json"\n',
+      "src/lib.rs": "pub mod de;\n",
+      "src/de.rs": "// Numbers follow the grammar in RFC 8259, section 6.\npub fn number(s: &str) -> f64 { s.parse().unwrap() }\n",
+      "src/lexical/num.rs": "/// Round to nearest, ties to even, as IEEE 754 requires.\npub fn round(x: f64) -> f64 { x }\n",
+    });
+    expect(lane.verdict).toBe("recommended");
+    expect(lane.evidence.map((e) => e.path)).toContain("src/de.rs");
+  });
+
+  it("does not recommend reference vectors for a game only because it is a game", () => {
+    expect(
+      reference({
+        "package.json": JSON.stringify({ name: "tiles", dependencies: { "pixi.js": "^8" }, scripts: { dev: "vite" } }),
+        "src/game/loop.ts": "export function tick(state) { state.frame += 1; return state; }\n",
+        "src/game/board.ts": "export function slide(row: number[]) { return row.filter((x) => x); }\n",
+      }).verdict,
+    ).toBe("optional");
+  });
+
+  it("ignores spec citations in tooling folders", () => {
+    expect(
+      reference({
+        "go.mod": "module github.com/acme/queue\n",
+        "queue.go": "package queue\n\nfunc Enqueue() {}\n",
+        "tools/cli/root.go": "package main\n\n// Times print as RFC3339.\nfunc main() {}\n",
+        "tools/cli/task.go": "package main\n\n// Times print as RFC3339.\nfunc task() {}\n",
+      }).verdict,
+    ).toBe("optional");
+  });
+});
