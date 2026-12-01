@@ -1589,6 +1589,26 @@
         "break": "affected counts only uncommitted changes on the base branch itself, as main did",
         "expect": "expected \\[\\] to deeply equal \\[ 'unit', 'docs' \\]"
       }
+    },
+    {
+      "id": "skill-links",
+      "lane": "unit",
+      "command": "node .agents/skills/verify-verifyanything/scripts/skill-links.mjs",
+      "covers": [
+        "skill/**",
+        ".agents/skills/**",
+        "src/mcp/server.ts"
+      ],
+      "proves": "every relative link and #anchor in the bundled skill and this repo's verify skill opens a file and heading that exist, and the skill's Tools table names only MCP tools the server registers",
+      "expect": "has no heading with the anchor|does not exist|does not register",
+      "failFirst": {
+        "commit": "db7f0bff4433da4cacaf80b664349da7405de67f",
+        "at": "2026-12-01T23:13:42.875Z",
+        "break": "the Tools table names an MCP tool the server does not have",
+        "expect": "has no heading with the anchor|does not exist|does not register"
+      },
+      "syncCommit": "346a2c180bebd9f668aaa288ddf6741d02c43c3c",
+      "syncContent": "sha256:86fa6bfce1c7c6f67d3ac167fa77be00b713d13ef8eb8331da7add8ec4b2929a"
     }
   ]
 }

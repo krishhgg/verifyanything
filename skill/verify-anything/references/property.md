@@ -33,8 +33,8 @@ When a bug needs several calls in a row, as in a cache, a queue, a store, a sess
 - Fix the seed in CI, or print it, so a failure reproduces. Raise the run count for the target (fast-check `numRuns`, Hypothesis `max_examples`) until the run takes a few seconds.
 - Check that the generator reaches the case the property exists for. A property passes when the bad input never comes up. Label what each run covered and read the shares: `fc.statistics(arbitrary, (value) => label, { numRuns: 10000 })` in fast-check, or `event("label")` inside the test and `pytest --hypothesis-show-statistics` in Hypothesis. If that case comes up in fewer than about 1 run in 100, a few hundred runs can miss it. Narrow the generator until it comes up often: fewer distinct values, longer sequences, more weight on the operation that matters.
 - When a property fails, copy the shrunk counterexample into an ordinary example test so it stays covered even if the generator changes.
-- Register each property file: `va checks add leap-property --lane property --covers 'src/date/**' --proves "isLeapYear agrees with the calendar module for years 1 to 9999" --sync -- npm test -- leap.property`.
-- Prove it can fail with a realistic bug: `va can-fail --check leap-property --edit src/date/leap.ts --find "year % 100 === 0" --replace "false" --describe "the century rule is removed"`.
+- Register each property file: `va checks add leap-property --lane property --covers 'src/date/**' --proves "isLeapYear agrees with the calendar module for years 1 to 9999" --sync -- npm test -- leap.property`. Add the same command to the gate.
+- Prove it can fail with a realistic bug: `va can-fail --check leap-property --edit src/date/leap.ts --find "year % 100 === 0" --replace "false" --describe "the century rule is removed" --expect "Property failed"`. fast-check reports a failing property as `Property failed after <n> tests`; Hypothesis as `Falsifying example`.
 
 ## Sequences of operations
 
