@@ -85,6 +85,12 @@ export interface Survey {
   surfaces: Surface[];
   commands: RepoCommand[];
   testing: { frameworks: Fact[]; testFiles: number; sampleTestFiles: string[] };
+  /**
+   * Where the code lives, as check covers: each top-level folder that holds more than documentation and images, and
+   * `*.<ext>` (or the name) for each root file other than docs, licenses, and git and editor settings. Empty when a
+   * name holds glob syntax, since a cover cannot name it.
+   */
+  codeGlobs: string[];
   verification: Fact[];
   agentRules: { path: string; mentionsVerification: boolean }[];
   ci: { path: string; runs: string[] }[];

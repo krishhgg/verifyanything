@@ -79,12 +79,47 @@ function verifySkillDir(survey: Survey): string | undefined {
   return fact?.evidence[0]?.path.replace(/\/SKILL\.md$/, "");
 }
 
+/**
+ * The command for the first purpose that has one: a root package script first, then a root tool's command such as
+ * `go test ./...` or `make test`, then a nested package's script, which runs in a subshell from its own folder.
+ */
 function firstCommand(survey: Survey, purposes: string[]): string | undefined {
+  const nested = (c: Survey["commands"][number]): boolean => c.command.startsWith("(cd ");
   for (const p of purposes) {
-    const c = survey.commands.find((x) => x.purpose === p && !x.name.includes(":") ) ?? survey.commands.find((x) => x.purpose === p);
+    const of = survey.commands.filter((x) => x.purpose === p);
+    const c = of.find((x) => !x.name.includes(":") && !nested(x)) ?? of.find((x) => !nested(x)) ?? of[0];
     if (c) return c.command;
   }
   return undefined;
+}
+
+/** More covers than this make a long command; past it the suite covers every file instead. */
+const UNIT_COVERS_MAX = 12;
+
+/** A word every shell passes as it is: bash, zsh, PowerShell, and cmd.exe. */
+const BARE_WORD = /^[A-Za-z0-9_./:=+-]+$/;
+/** Text that means nothing inside double quotes to bash, zsh, PowerShell, or cmd.exe. */
+const PLAIN_IN_DOUBLE_QUOTES = /^[A-Za-z0-9_./:=@+,() &'*-]+$/;
+
+/**
+ * The unit lane's first step. Its `va checks add` command runs as written when pasted into bash, zsh, PowerShell, or
+ * cmd.exe: the covers and any test command that is not plain words go in double quotes, and a test command that a
+ * shell would act on even there is named, not pasted.
+ */
+function unitRegisterStep(survey: Survey, testCmd: string | undefined, hasTests: boolean): string {
+  if (!testCmd) return "Add a test runner and a single smoke test, then register it with `va checks add`.";
+  // "**" rather than no --covers: va checks add without --covers keeps the covers of a check that already exists.
+  const exact = survey.codeGlobs.length > 0 && survey.codeGlobs.length <= UNIT_COVERS_MAX;
+  const covers = exact ? survey.codeGlobs : ["**"];
+  const scope = exact
+    ? "The covers are every folder and root file except docs, images, and licenses, so `va affected --run` runs it when code, tests, or config change."
+    : 'The cover "**" matches every file, so `va affected --run` runs it on every change.';
+  const first = hasTests ? "Register the suite" : `Add a first test and see it pass with \`${testCmd}\`, then register the suite`;
+  const add = `va checks add unit --lane unit --covers "${covers.join(",")}" -- `;
+  // va runs a command given as one argument in a shell, so a subshell or && can go whole.
+  const command = testCmd.split(" ").every((w) => BARE_WORD.test(w)) ? testCmd : PLAIN_IN_DOUBLE_QUOTES.test(testCmd) ? `"${testCmd}"` : undefined;
+  if (command) return `${first}: \`${add}${command}\`. ${scope}`;
+  return `${first}: \`${add}<command>\`, where <command> is \`${testCmd}\` quoted for your shell as one argument. ${scope}`;
 }
 
 function e2eTools(survey: Survey, surface: SurfaceKind | undefined): ToolChoice[] {
@@ -242,7 +277,7 @@ export function planVerification(survey: Survey): VerificationPlan {
     targets: survey.testing.sampleTestFiles.slice(0, 3),
     tools: survey.testing.frameworks.slice(0, 4).map((f) => ({ name: f.claim, why: "already used in this repo" })),
     steps: [
-      testCmd ? `Register the suite: va checks add unit --lane unit --covers 'src/**' -- ${testCmd}` : "Add a test runner and a single smoke test, then register it with `va checks add`.",
+      unitRegisterStep(survey, testCmd, hasTests),
       "For every bug fix, write the regression test first and confirm it fails on the unfixed code (`va can-fail --against <base>`).",
       "Do not gate on coverage percentage.",
     ],
