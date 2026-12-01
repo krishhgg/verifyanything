@@ -313,6 +313,25 @@ test("product changes list edited, deleted, and new files", () => {
   assert.deepEqual(productChanges({ "src/a.js": "1" }, { "src/a.js": "9" }), ["src/a.js"]);
 });
 
+test("a repo that never passes on clean code skips its regression runs and catches nothing", async () => {
+  const base = mkdtempSync(join(tmpdir(), "va-reg-score-"));
+  const repo = join(base, "jobrunner");
+  try {
+    copyFixture(new URL("./fixtures/jobrunner", import.meta.url).pathname, repo);
+    gitInit(repo);
+    writeFileSync(join(repo, "verify.sh"), "#!/bin/sh\necho run >> runs.txt\nexit 1\n", { mode: 0o755 });
+    const s = await scoreInPlace(repo, "jobrunner", { runs: 3 });
+    assert.equal(s.tally.clean, "always-fails");
+    assert.equal(s.tally.caught, 0);
+    assert.equal(s.tally.scored, 12);
+    assert.ok(s.regressions.every((r) => r.applied === "skipped" && r.outcome === "not-run"));
+    // Only the clean runs ran (each may have been retried once the host network changed).
+    assert.equal(readFileSync(join(repo, "runs.txt"), "utf8").trim().split("\n").length, s.cleanTries.flat().length);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
 test("scoring a real fixture in place runs every regression and leaves the product code as it was", async () => {
   const base = mkdtempSync(join(tmpdir(), "va-reg-score-"));
   const repo = join(base, "jobrunner");

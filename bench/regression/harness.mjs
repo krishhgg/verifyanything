@@ -28,6 +28,7 @@ import {
   applyPatch,
   bootstrapDiff,
   caught,
+  classifyClean,
   copyFixture,
   git,
   gitInit,
@@ -89,7 +90,12 @@ export async function scoreInPlace(repo, fixture, { command = "./verify.sh", arg
   const slowest = Math.max(0, ...clean.map((c) => c.ms));
   const timeoutMs = Math.min(cleanTimeoutMs, Math.max(120_000, 3 * slowest));
   const regressions = [];
-  for (const r of MANIFEST.fixtures[fixture]) {
+  // A repo whose verify.sh never passed on clean code catches nothing whatever happens next, so its regression
+  // runs are skipped. A flaky repo still gets every run, for the raw counts.
+  const verdict = classifyClean(clean.map((c) => c.outcome));
+  const skip = ["always-fails", "missing", "not-executable"].includes(verdict);
+  if (skip) log(`clean verdict ${verdict}: regression runs skipped`);
+  for (const r of skip ? [] : MANIFEST.fixtures[fixture]) {
     const snap = snapshotFiles(repo, r.files);
     const ap = applyPatch(repo, join(HIDDEN, r.patch));
     if (!ap.applied) {
@@ -109,7 +115,8 @@ export async function scoreInPlace(repo, fixture, { command = "./verify.sh", arg
     log(`${r.id}: ${v.outcome} in ${(v.ms / 1000).toFixed(1)} s${v.tries.length > 1 ? ` (tries ${v.tries.join(" ")})` : ""}`);
     if (!restored) throw new Error(`could not restore ${r.files.join(", ")} in ${repo} after ${r.id}`);
   }
-  const after = await runCounted(repo, { command, args, env, timeoutMs: cleanTimeoutMs });
+  if (skip) for (const r of MANIFEST.fixtures[fixture]) regressions.push({ id: r.id, applied: "skipped", outcome: "not-run" });
+  const after = skip ? { outcome: "not-run", tries: [], ms: 0, tail: "" } : await runCounted(repo, { command, args, env, timeoutMs: cleanTimeoutMs });
   log(`clean after: ${after.outcome}`);
   return {
     cleanOutcomes: clean.map((c) => c.outcome),
