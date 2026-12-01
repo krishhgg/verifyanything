@@ -409,6 +409,21 @@
         "break": "the core restore writes the backup over whatever the file holds"
       },
       "timeoutSeconds": 1800
+    },
+    {
+      "id": "prop-glob",
+      "lane": "property",
+      "command": "npx vitest run test/properties/glob.test.ts",
+      "covers": [
+        "src/core/glob.ts",
+        "test/properties/glob.test.ts"
+      ],
+      "proves": "covers globs match exactly when minimatch (dot: true) does, never throw, and keep the basename and trailing-slash rules",
+      "failFirst": {
+        "commit": "4b55704b0d67b5138ca8183422403b4051806db2",
+        "at": "2026-12-01T13:55:49.291Z",
+        "break": "edited src/core/glob.ts"
+      }
     }
   ]
 }
