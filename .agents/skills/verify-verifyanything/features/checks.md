@@ -26,16 +26,15 @@ Preconditions:
 - **Empty.** `va checks --repo <root>/repo` prints `No checks registered. Add one with: va checks add <id> --lane <lane> --covers 'src/**' -- <command>`.
 - **Add.** `va checks add unit --repo <root>/repo --lane unit --covers 'src/**' --covers 'test/**' --proves "isLeapYear follows the Gregorian rules" --sync -- npm test` prints `Added unit. Next: prove it can fail with va can-fail ...`. `<root>/repo/.verify/checks.json` has one check with `"command": "npm test"`, both globs, and `syncCommit` equal to `git -C <root>/repo rev-parse HEAD`.
 - **List.** `NO_COLOR=1 va checks --repo <root>/repo` prints `unit [unit] never seen failing, in sync`, then `npm test`, `covers src/**, test/**`, and the proves line.
-- **Run.** `NO_COLOR=1 va run --repo <root>/repo --check unit` prints `pass unit <time>` and an `output:` line, and exits 0. The stdout file under `<root>/repo/.verify/runs/<run>/output/` starts with a header: `$ npm test`, `# cwd: <root>/repo`, `# started: <time>`, and `# exit: 0`. Break the code by hand (`sed -i 's/year % 4 === 0/year % 4 === 1/' <root>/repo/src/calendar.js`): the run prints `FAIL (exit 1)` with the failing test tail and exits 1. Restore with `git -C <root>/repo checkout src/calendar.js`.
-- **Command change.** After a can-fail run (see [can-fail.md](./can-fail.md)), `va checks add unit --repo <root>/repo --lane unit --covers 'src/**' --covers 'test/**' -- node --test` prints `Updated unit`, and `va checks` shows `never seen failing` again.
+- **Run.** `NO_COLOR=1 va run --repo <root>/repo --check unit` prints `pass unit <time>` and `output: .verify/runs/<run>/output/unit-<id>.stdout.txt`, and exits 0. That path opens from `<root>/repo`. The file starts with a header: `$ npm test`, `# cwd: <root>/repo`, `# started: <time>`, and `# exit: 0`. Break the code by hand (`sed -i 's/year % 4 === 0/year % 4 === 1/' <root>/repo/src/calendar.js`): the run prints `FAIL (exit 1)` with the failing test tail and exits 1. Restore with `git -C <root>/repo checkout src/calendar.js`.
+- **Command change.** After a can-fail run (see [can-fail.md](./can-fail.md)), `va checks add unit --repo <root>/repo --lane unit -- node --test` prints `Updated unit`. `va checks` shows `never seen failing` again, and still shows `covers src/**, test/**` and the proves line. Passing `--covers 'src/calendar.js'` on an update replaces both globs with that one.
 - **Sync and remove.** `va checks sync unit --repo <root>/repo` prints `unit now syncs at <10-char sha>.` `va checks rm unit --repo <root>/repo` prints `Removed unit.`; a second time prints `No check unit.`
 - **MCP.** `mcp-call.mjs call register_check '{"id":"unit","lane":"unit","command":"npm test","covers":["src/**"],"syncCommit":"HEAD"}' --repo <root>/repo` returns `{"check": {...}, "created": true}`. `run_check` with `{"checkId":"missing"}` exits 1 with `No check "missing" in .verify/checks.json`.
 - **Proof.** Attach the transcript and the final `checks.json` with `--feature checks`.
 
 ## Gotchas
 
-- Updating a check with `va checks add <id>` and no `--covers` empties its covers in 0.1.0, and `drift` then reports it `unknown`. Pass the globs again on every update. The MCP `register_check` keeps them when `covers` is left out.
+- On an update, `--covers` replaces the check's globs. It does not add to them. Leave it out to keep them.
 - Flags after `--` belong to the command. `va checks add unit --lane unit -- npm test --json` registers the command `npm test --json`.
 - `--covers` takes one glob per flag or a comma list. A glob without a slash, such as `*.js`, matches only at the repo root.
 - `va run` does not wait for a can-fail run in progress. A check run while can-fail has the code broken fails for that reason.
-- The `output:` line elides the run folder as `.verify/runs/.../`. Find the run in `.verify/runs/CURRENT`.

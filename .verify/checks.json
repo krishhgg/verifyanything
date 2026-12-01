@@ -28,11 +28,11 @@
         "src/core/canFail.ts",
         "src/mcp/**"
       ],
-      "proves": "the verify-verifyanything skill's helpers work as it says: doctor, a repeatable fixture, a can-fail drive from the map, the MCP helper, a well-formed feature map, and a cleanup that removes only fixtures",
+      "proves": "the verify-verifyanything skill's helpers work as it says: doctor, a repeatable fixture, a can-fail drive from the map, the MCP helper, a well-formed feature map that names only scripted checks that exist, and a cleanup that removes only fixtures",
       "failFirst": {
-        "commit": "7d919b34a40851dfba218081ef9d49eb424a42e1",
-        "at": "2026-12-01T10:25:22.108Z",
-        "break": "cleanup deletes a directory fixture.mjs did not make"
+        "commit": "365e2393d14996628c9f76899469c25bef9ecdd4",
+        "at": "2026-12-01T11:07:28.636Z",
+        "break": "the feature map names a scripted check that does not exist"
       }
     },
     {
