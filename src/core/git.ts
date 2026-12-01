@@ -44,8 +44,20 @@ export function currentBranch(cwd: string): string | undefined {
   return name && name !== "HEAD" ? name : undefined;
 }
 
+/**
+ * A remote URL safe to print: the user name and password or token before `@` become `***`.
+ * An ssh login with no password, like `ssh://git@host`, is kept, since it names an account, not a secret.
+ */
+export function redactUrl(url: string): string {
+  return url.replace(/^([a-z][a-z0-9+.-]*:\/\/)([^/@\s]*)@/i, (whole, scheme: string, userinfo: string) =>
+    /^(?:git\+)?ssh:/i.test(scheme) && !userinfo.includes(":") ? whole : `${scheme}***@`,
+  );
+}
+
+/** The remote's URL, with credentials removed so it can be shown to people and agents. */
 export function remoteUrl(cwd: string, remote = "origin"): string | undefined {
-  return git(cwd, ["remote", "get-url", remote])?.trim() || undefined;
+  const url = git(cwd, ["remote", "get-url", remote])?.trim();
+  return url ? redactUrl(url) : undefined;
 }
 
 /** Tracked and untracked (not ignored) files, repo-relative. */

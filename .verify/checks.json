@@ -584,6 +584,22 @@
         "at": "2026-12-01T12:46:10.395Z",
         "break": "the help drops --describe from can-fail again"
       }
+    },
+    {
+      "id": "prop-publish",
+      "lane": "property",
+      "command": "npx vitest run test/properties/publish.test.ts",
+      "covers": [
+        "src/core/publish.ts",
+        "src/core/git.ts",
+        "test/properties/publish.test.ts"
+      ],
+      "proves": "every github.com remote form parses to its owner and repo, other hosts are refused by name, credentials never reach output, and planning or publishing leaves HEAD, the index, files, and local branches unchanged",
+      "failFirst": {
+        "commit": "b955f7994de8e300f9cb49aa56cf3cccd89f256b",
+        "at": "2026-12-01T15:02:19.258Z",
+        "break": "edited src/core/git.ts"
+      }
     }
   ]
 }
