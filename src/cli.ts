@@ -21,6 +21,7 @@ import {
   packageVersion,
   planSetup,
   planUninstall,
+  type ActionResult,
   type ClientId,
 } from "./setup/clients.js";
 import {
@@ -189,17 +190,37 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
   const actions = uninstall
     ? planUninstall(ctx, clients.size ? [...clients] : CLIENT_IDS)
     : planSetup(ctx, { clients: [...clients], skill: withSkill, force: values.force });
+  const nothing = uninstall ? "Nothing to remove." : "Nothing to change.";
   if (values["dry-run"] || !values.yes) {
     const status = values["dry-run"] ? "planned" : "needs_confirmation";
-    out({ status, actions, clients: statuses }, Boolean(values.json), () =>
-      [formatSetupPlan(actions) || "Nothing to change.", "", values["dry-run"] ? dim("Dry run: nothing was written.") : `Rerun with ${bold("--yes")} to apply, or run ${bold("va setup")} in a terminal to choose interactively.`].join("\n"),
-    );
-    if (!values["dry-run"] && actions.some((a) => !a.upToDate && !a.blocked)) process.exitCode = 1;
+    const pending = actions.some((a) => !a.upToDate && !a.blocked);
+    const next = values["dry-run"]
+      ? dim("Dry run: nothing was written.")
+      : pending
+        ? `Rerun with ${bold("--yes")} to apply, or run ${bold("va setup")} in a terminal to choose interactively.`
+        : actions.some((a) => a.blocked)
+          ? "Nothing can change until the blocked lines above are fixed."
+          : actions.length
+            ? "Everything is already set up."
+            : undefined;
+    out({ status, actions, clients: statuses }, Boolean(values.json), () => [actions.length ? formatSetupPlan(actions) : nothing, ...(next ? ["", next] : [])].join("\n"));
+    if (!values["dry-run"] && pending) process.exitCode = 1;
     return;
   }
   const results = applyActions(ctx, actions);
-  out({ status: results.every((r) => r.ok) ? "applied" : "partial", results }, Boolean(values.json), () => formatSetupResults(results) + "\n\nRestart your agents so they load the change.");
+  out({ status: results.every((r) => r.ok) ? "applied" : "partial", results }, Boolean(values.json), () =>
+    results.length ? `${formatSetupResults(results)}\n\n${closingLine(results)}` : nothing,
+  );
   if (!results.every((r) => r.ok)) process.exitCode = 1;
+}
+
+/** The last thing setup or uninstall prints: what to do now, based on what actually happened. */
+function closingLine(results: ActionResult[]): string {
+  const failed = results.filter((r) => !r.ok).length;
+  const lines: string[] = [];
+  if (failed) lines.push(failed === 1 ? "1 change failed. Fix what the fail line says, then rerun." : `${failed} changes failed. Fix what the fail lines say, then rerun.`);
+  if (results.some((r) => r.ok && !r.action.upToDate)) lines.push("Restart your agents so they load the change.");
+  return lines.join("\n") || "Everything is already set up.";
 }
 
 async function main(argv: string[]): Promise<void> {
