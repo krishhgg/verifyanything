@@ -581,7 +581,40 @@ function loadRuns(out) {
 
 const PORT_CONFLICT = /EADDRINUSE|address already in use/i;
 
+/**
+ * One scorer per batch. Two at once would apply regressions to the same repo at the same time and restore each
+ * other's patched files. Returns a release function, or null when a live scorer holds the lock.
+ */
+export function lockBatch(out, name = "score.lock") {
+  const lock = join(out, name);
+  for (let i = 0; i < 2; i++) {
+    try {
+      writeFileSync(lock, String(process.pid), { flag: "wx" });
+      const release = () => rmSync(lock, { force: true });
+      process.on("exit", release);
+      return release;
+    } catch (err) {
+      if (err.code !== "EEXIST") throw err;
+      const holder = Number(readFileSync(lock, "utf8"));
+      let alive = false;
+      try {
+        process.kill(holder, 0);
+        alive = true;
+      } catch {}
+      if (alive && holder !== process.pid) return null;
+      rmSync(lock, { force: true });
+    }
+  }
+  return null;
+}
+
 async function scoreCommand(out, values) {
+  const release = lockBatch(out);
+  if (!release) {
+    console.error(`Another scorer is working on ${out} (see score.lock). Stop it or wait for it to finish.`);
+    process.exitCode = 2;
+    return;
+  }
   const only = values.only ? new Set(values.only.split(",")) : null;
   const done = new Set();
   // Never score a fixture while an agent run of it is in flight: they would share its default port.

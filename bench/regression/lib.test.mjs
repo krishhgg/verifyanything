@@ -24,7 +24,7 @@ import {
   tallyRepo,
   walk,
 } from "./lib.mjs";
-import { productChanges, scoreInPlace } from "./harness.mjs";
+import { lockBatch, productChanges, scoreInPlace } from "./harness.mjs";
 
 function tempRepo(files) {
   const dir = mkdtempSync(join(tmpdir(), "va-reg-test-"));
@@ -271,6 +271,25 @@ test("a regression whose code the agent rewrote is reported as not applied", () 
     assert.equal(git(repo, "diff", "--cached", "--name-only"), "");
   } finally {
     cleanup();
+  }
+});
+
+test("only one scorer can hold a batch; a dead holder's lock is taken over", () => {
+  const out = mkdtempSync(join(tmpdir(), "va-reg-lock-"));
+  try {
+    const release = lockBatch(out);
+    assert.equal(typeof release, "function");
+    // A live process holds it: the parent of this test process stands in for another scorer.
+    writeFileSync(join(out, "score.lock"), String(process.ppid));
+    assert.equal(lockBatch(out), null);
+    // The holder died: its pid no longer runs.
+    writeFileSync(join(out, "score.lock"), "999999999");
+    const again = lockBatch(out);
+    assert.equal(typeof again, "function");
+    assert.equal(readFileSync(join(out, "score.lock"), "utf8"), String(process.pid));
+    again();
+  } finally {
+    rmSync(out, { recursive: true, force: true });
   }
 });
 
