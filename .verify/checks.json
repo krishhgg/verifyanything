@@ -144,6 +144,22 @@
         "at": "2026-12-01T10:43:51.230Z",
         "break": "product code put back to origin/main (2 files), tests kept as they are now"
       }
+    },
+    {
+      "id": "e2e-setup-closing",
+      "lane": "e2e",
+      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/cli-setup-closing.e2e.ts",
+      "covers": [
+        "src/cli.ts",
+        "src/setup/**",
+        "test/e2e/cli-setup-closing.e2e.ts"
+      ],
+      "proves": "va setup and va uninstall end with what to do now: restart after a change, nothing after no change, fix and rerun after a failure",
+      "failFirst": {
+        "commit": "529f1459f9a8b16b7a90d4c35b764bf791142b23",
+        "at": "2026-12-01T10:46:12.282Z",
+        "break": "product code put back to origin/main (2 files), tests kept as they are now"
+      }
     }
   ]
 }
