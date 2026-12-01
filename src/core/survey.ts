@@ -323,6 +323,32 @@ const TEST_CALLS: { exts: string[]; pattern: RegExp; label: string }[] = [
   { exts: [".go"], pattern: /^func Fuzz\w+\(/m, label: "Go native fuzzing" },
 ];
 
+/** The bodies of every TOML table with this header, such as `[package]` or `[[bin]]`, up to the next header line. */
+function tomlTables(text: string, header: string): string[] {
+  const out: string[] = [];
+  let current: string[] | undefined;
+  for (const line of text.split(/\r?\n/)) {
+    if (/^\s*\[/.test(line)) {
+      if (current) out.push(current.join("\n"));
+      current = line.trim().startsWith(header) && line.trim().slice(header.length).trim().replace(/#.*/, "") === "" ? [] : undefined;
+    } else current?.push(line);
+  }
+  if (current) out.push(current.join("\n"));
+  return out;
+}
+
+/** The interpreter a script's shebang names, with its arguments, when it is not Node: `bun`, `deno run -A`, `tsx`. */
+function shebangCommand(text: string): string | undefined {
+  const m = /^#!\s*(\S+)([^\r\n]*)/.exec(text);
+  if (!m) return undefined;
+  let words = [m[1]!, ...m[2]!.trim().split(/\s+/).filter(Boolean)];
+  if (/(^|\/)env$/.test(words[0]!)) words = words.slice(1);
+  if (words[0] === "-S") words = words.slice(1);
+  const bin = words[0]?.split("/").pop();
+  if (!bin || bin === "node") return undefined;
+  return [bin, ...words.slice(1)].join(" ");
+}
+
 export function surveyRepo(rootInput: string): Survey {
   const root = resolve(rootInput);
   const listing = listRepoFiles(root);
@@ -449,7 +475,10 @@ export function surveyRepo(rootInput: string): Survey {
       for (const [bin, target] of Object.entries(bins).slice(0, 3)) {
         const path = [dirname(pj), target.replace(/^\.\//, "")].filter(Boolean).join("/");
         const built = fileSet.has(path) ? "" : "; build first";
-        addLaunch(pj, `bin:${bin}`, /\.[cm]?js$/.test(path) ? `node ${path}` : `./${path}`, `${pj} bin.${bin} = ${target}${built}`);
+        // A bin runs under the interpreter its shebang names (bun, deno, tsx), not always Node.
+        const runtime = fileSet.has(path) ? shebangCommand(readText(root, path, 4096) ?? "") : undefined;
+        const command = runtime ? `${runtime} ${path}` : /\.[cm]?js$/.test(path) ? `node ${path}` : `./${path}`;
+        addLaunch(pj, `bin:${bin}`, command, `${pj} bin.${bin} = ${target}${built}`);
       }
     }
     if (pkg.engines?.vscode) addSurface("extension", "VS Code extension", { path: pj, note: "engines.vscode" });
@@ -491,8 +520,9 @@ export function surveyRepo(rootInput: string): Survey {
       if (line) addSurface("cli", "Python package declares console scripts", { path: m, line });
       else addSurface("library", "Python package", { path: m }, true);
       const table = /^\[(project\.scripts|tool\.poetry\.scripts)\][^\S\n]*\n([\s\S]*?)(?=^\[|(?![\s\S]))/m.exec(text);
-      for (const e of table?.[2]?.matchAll(/^\s*"?([\w.-]+)"?\s*=\s*"([^"]+)"/gm) ?? []) {
-        addLaunch(m, `script:${e[1]}`, pyRun(e[1]!), `${m} [${table![1]}] ${e[1]} = "${e[2]}"${pyInstallNote()}`);
+      // TOML keys may be bare or quoted, and values may use double or single quotes.
+      for (const e of table?.[2]?.matchAll(/^\s*(["']?)([\w.-]+)\1\s*=\s*(["'])([^"'\n]+)\3/gm) ?? []) {
+        addLaunch(m, `script:${e[2]}`, pyRun(e[2]!), `${m} [${table![1]}] ${e[2]} = "${e[4]}"${pyInstallNote()}`);
       }
     }
     if (/setup\.(py|cfg)$/.test(m)) {
@@ -505,12 +535,20 @@ export function surveyRepo(rootInput: string): Survey {
       const bin = findLine(text, /^\[\[bin\]\]/m);
       if (bin) addSurface("cli", "Cargo declares a binary", { path: m, line: bin }, true);
       const dir = dirname(m);
-      const crate = /^\[package\][\s\S]*?^\s*name\s*=\s*"([^"]+)"/m.exec(text)?.[1];
-      const pkgFlag = dir && crate ? ` -p ${crate}` : "";
-      const bins = [...text.matchAll(/^\[\[bin\]\][^\[]*?^\s*name\s*=\s*"([^"]+)"/gm)].map((b) => b[1]!);
-      for (const b of bins.slice(0, 3)) addLaunch(m, `cargo:${b}`, `cargo run${pkgFlag} --bin ${b} --`, `${m} [[bin]] ${b}`);
+      const crate = tomlTables(text, "[package]")[0]?.match(/^\s*name\s*=\s*["']([^"']+)["']/m)?.[1];
+      // A crate below the root runs by its manifest path: -p only finds packages of a workspace at the root.
+      const manifestFlag = dir ? ` --manifest-path ${m}` : "";
+      const bins = tomlTables(text, "[[bin]]").flatMap((block) => {
+        const name = /^\s*name\s*=\s*["']([^"']+)["']/m.exec(block)?.[1];
+        const features = [.../^\s*required-features\s*=\s*\[([^\]]*)\]/m.exec(block)?.[1]?.matchAll(/["']([^"']+)["']/g) ?? []].map((f) => f[1]!);
+        return name ? [{ name, features }] : [];
+      });
+      for (const b of bins.slice(0, 3)) {
+        const featureFlag = b.features.length ? ` --features ${b.features.join(",")}` : "";
+        addLaunch(m, `cargo:${b.name}`, `cargo run${manifestFlag} --bin ${b.name}${featureFlag} --`, `${m} [[bin]] ${b.name}`);
+      }
       if (!bins.length && fileSet.has([dir, "src/main.rs"].filter(Boolean).join("/")) && (!dir || crate)) {
-        addLaunch(m, `cargo:${crate ?? "main"}`, `cargo run${pkgFlag} --`, `${m} with ${[dir, "src/main.rs"].filter(Boolean).join("/")}`);
+        addLaunch(m, `cargo:${crate ?? "main"}`, `cargo run${manifestFlag} --`, `${m} with ${[dir, "src/main.rs"].filter(Boolean).join("/")}`);
       }
     }
     if (/\.gemspec$/.test(m)) {

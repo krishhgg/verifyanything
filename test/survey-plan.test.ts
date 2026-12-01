@@ -512,6 +512,17 @@ describe("how a command-line tool launches", () => {
     expect(launches({ "go.mod": "module github.com/acme/glow\n", "cmd/i18n/main.go": "package main\n\nfunc main() {}\n", "main.go": "package main\n\nfunc main() {}\n" })).toEqual(["go run .", "go run ./cmd/i18n"]);
   });
 
+  it("gives commands that run: single-quoted script names, a nested crate, a binary's required features, and a bin's own runtime", () => {
+    expect(launches({ "pyproject.toml": "[project]\nname = 'demo'\n\n[project.scripts]\n'demo-cli' = 'demo:main'\n", "uv.lock": "", "demo/__init__.py": "def main(): pass\n" })).toEqual(["uv run demo-cli"]);
+    // -p only picks a package inside the workspace at the root; a crate on its own needs its manifest path.
+    expect(launches({ "backend/Cargo.toml": '[package]\nname = "backend"\n', "backend/src/main.rs": "fn main() {}\n" })).toEqual(["cargo run --manifest-path backend/Cargo.toml --"]);
+    expect(launches({ "Cargo.toml": '[package]\nname = "demo"\n\n[features]\ncli = []\n\n[[bin]]\nname = "demo"\nrequired-features = ["cli"]\n', "src/main.rs": "fn main() {}\n" })).toEqual([
+      "cargo run --bin demo --features cli --",
+    ]);
+    expect(launches({ "package.json": JSON.stringify({ name: "b", bin: { b: "cli.js" } }), "cli.js": "#!/usr/bin/env bun\nconsole.log(Bun.version);\n", "bun.lock": "" })).toEqual(["bun cli.js"]);
+    expect(launches({ "package.json": JSON.stringify({ name: "d", bin: { d: "cli.ts" } }), "cli.ts": "#!/usr/bin/env -S deno run --allow-net\nconsole.log(1);\n" })).toEqual(["deno run --allow-net cli.ts"]);
+  });
+
   it("does not take a fuzz target or an example's bin for the launch", () => {
     expect(
       launches({

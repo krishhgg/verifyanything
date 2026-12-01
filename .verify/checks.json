@@ -676,9 +676,9 @@
       ],
       "proves": "the survey reports how a CLI launches from a bin, console script, Cargo binary, or Go main package, nearest the root first, and stops asking for a dev command",
       "failFirst": {
-        "commit": "2dc4c2c6f4d060a6c32e304ded2e3d6db7fbb7a2",
-        "at": "2026-12-01T13:08:25.985Z",
-        "break": "the survey drops the launch commands, as on main"
+        "commit": "9b1e34983b7ebe99d379206416e0e8f422a5b066",
+        "at": "2026-12-01T15:23:59.628Z",
+        "break": "single-quoted script entries are dropped again"
       }
     }
   ]
