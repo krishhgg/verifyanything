@@ -557,6 +557,133 @@ export function acquireLock(file, holder) {
 // ---------------------------------------------------------------------------------------------------------------
 // Scoring and reporting.
 
+const isPending = (out, id) => {
+  const f = join(out, "runs", id, "result.json");
+  return !existsSync(f) || JSON.parse(readFileSync(f, "utf8")).placeholder === true;
+};
+
+/**
+ * Runs jobs with at most `parallel` at once and never two of the same fixture at once (they share default ports).
+ * `gate(job)` can hold a job back for outside reasons; held jobs are retried every 15 seconds.
+ */
+async function schedule(jobs, parallel, work, gate = () => true, stop = () => false) {
+  const queue = [...jobs];
+  const busy = new Set();
+  const running = new Set();
+  return new Promise((resolveAll, rejectAll) => {
+    let waiting = null;
+    const pump = () => {
+      if (stop()) queue.length = 0;
+      if (!queue.length && !running.size) return resolveAll();
+      while (running.size < parallel) {
+        const i = queue.findIndex((j) => !busy.has(j.fixture) && gate(j));
+        if (i === -1) {
+          if (queue.length && !waiting) waiting = setTimeout(() => ((waiting = null), pump()), 15_000);
+          break;
+        }
+        const [job] = queue.splice(i, 1);
+        busy.add(job.fixture);
+        const p = work(job)
+          .catch((err) => console.error(`job ${job.fixture}/${job.agent ?? ""}/${job.arm ?? ""}/${job.n ?? job.id}: ${err.stack ?? err}`))
+          .finally(() => {
+            busy.delete(job.fixture);
+            running.delete(p);
+            pump();
+          });
+        running.add(p);
+      }
+    };
+    try {
+      pump();
+    } catch (err) {
+      rejectAll(err);
+    }
+  });
+}
+
+async function runCommand(values) {
+  if (!values.out) {
+    console.error("run needs --out <dir> for results.");
+    process.exit(2);
+  }
+  const va = resolve(values.va ?? join(here, "..", "..", "dist", "cli.js"));
+  if (!existsSync(va)) {
+    console.error(`${va} is missing. Run npm run build, or pass --va.`);
+    process.exit(2);
+  }
+  const out = resolve(values.out);
+  const logs = join(homedir(), ".cache", "verifyanything-bench", "regression-logs", `${relative(dirname(out), out)}`);
+  mkdirSync(join(out, "runs"), { recursive: true });
+  mkdirSync(logs, { recursive: true });
+  const ctx = {
+    out,
+    logs,
+    va,
+    skill: join(dirname(va), "..", "skill", "verify-anything"),
+    timeoutMs: Number(values["timeout-min"]) * 60_000,
+    claudeModel: values["claude-model"],
+    codexModel: values["codex-model"],
+    maxBudget: Number(values["max-budget-usd"]),
+    parallel: Math.max(1, Number(values.parallel)),
+  };
+  const fixtures = values.fixtures ? values.fixtures.split(",") : Object.keys(MANIFEST.fixtures);
+  // Rotate the agent and arm across fixtures, so with and without runs start side by side and meet the same load.
+  const cells = values.agents.split(",").flatMap((agent) => values.arms.split(",").map((arm) => ({ agent, arm })));
+  const jobs = [];
+  for (let n = 1; n <= Number(values.runs); n++)
+    for (const [i, fixture] of fixtures.entries())
+      for (let k = 0; k < cells.length; k++) jobs.push({ fixture, ...cells[(i + k + n) % cells.length], n });
+  let vaHead = null;
+  try {
+    vaHead = git(dirname(dirname(va)), "rev-parse", "HEAD");
+  } catch {}
+  const version = (cmd) => {
+    try {
+      return execFileSync(cmd, ["--version"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+    } catch {
+      return null;
+    }
+  };
+  const versions = { claude: version("claude"), codex: version("codex"), node: process.version };
+  const configPath = join(out, "config.json");
+  if (existsSync(configPath)) {
+    // A batch resumed with other settings: keep a record, since parallelism changes wall times.
+    const config = JSON.parse(readFileSync(configPath, "utf8"));
+    config.resumes = [...(config.resumes ?? []), { at: new Date().toISOString(), parallel: ctx.parallel, va, versions }];
+    writeFileSync(configPath, JSON.stringify(config, null, 2) + "\n");
+  } else {
+    writeFileSync(
+      configPath,
+      JSON.stringify({ prompt: PROMPT, va, vaHead, versions, skill: ctx.skill, timeoutMin: Number(values["timeout-min"]), maxBudgetUsd: ctx.maxBudget, claudeModel: ctx.claudeModel, codexModel: ctx.codexModel ?? "default", runs: Number(values.runs), fixtures, agents: values.agents, arms: values.arms, parallel: Number(values.parallel), logs, startedAt: new Date().toISOString() }, null, 2) + "\n",
+    );
+  }
+  const pending = jobs.filter((j) => isPending(out, `${j.fixture}.${j.agent}.${j.arm}.${j.n}`));
+  // Count runs in flight on disk too, so a batch resumed at a lower limit waits for runs another harness started,
+  // and hold the app's lock so no scorer works on the same app meanwhile.
+  const releases = new Map();
+  const gate = (job) => {
+    if (inFlight(out).length >= ctx.parallel) return false;
+    const release = lockFixture(out, job.fixture, `run ${job.fixture}.${job.agent}.${job.arm}.${job.n}`);
+    if (!release) return false;
+    releases.set(job, release);
+    return true;
+  };
+  console.log(`${pending.length} job(s) to run, at most ${ctx.parallel} at once (counting runs already in flight)`);
+  await schedule(
+    pending,
+    ctx.parallel,
+    async (job) => {
+      try {
+        return await runOne(job, ctx);
+      } finally {
+        releases.get(job)?.();
+      }
+    },
+    gate,
+  );
+  console.log(`\nAll runs finished. Score them with: node bench/regression/harness.mjs score ${values.out}`);
+}
+
 function loadRuns(out) {
   const dir = join(out, "runs");
   if (!existsSync(dir)) return [];

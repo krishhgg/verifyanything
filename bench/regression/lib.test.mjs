@@ -509,3 +509,41 @@ test("scoring a real fixture in place runs every regression and leaves the produ
     rmSync(base, { recursive: true, force: true });
   }
 });
+
+const HARNESS = new URL("./harness.mjs", import.meta.url).pathname;
+
+function harness(args) {
+  return new Promise((resolveRun) => {
+    const child = spawn(process.execPath, [HARNESS, ...args], { stdio: ["ignore", "pipe", "pipe"] });
+    let out = "";
+    child.stdout.on("data", (d) => (out += d));
+    child.stderr.on("data", (d) => (out += d));
+    child.on("close", (code) => resolveRun({ code, out }));
+  });
+}
+
+test("the run command starts and checks its arguments", async () => {
+  const r = await harness(["run"]);
+  assert.equal(r.code, 2, r.out);
+  assert.match(r.out, /run needs --out/);
+});
+
+test("the score command scores a finished run and writes its score", { timeout: 120_000 }, async () => {
+  const base = mkdtempSync(join(tmpdir(), "va-reg-batch-"));
+  try {
+    const repo = join(base, "jobrunner");
+    copyFixture(new URL("./fixtures/jobrunner", import.meta.url).pathname, repo);
+    gitInit(repo);
+    writeFileSync(join(repo, "verify.sh"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    const out = join(base, "batch");
+    mkdirSync(join(out, "runs", "jobrunner.claude.with.1"), { recursive: true });
+    writeFileSync(join(out, "runs", "jobrunner.claude.with.1", "result.json"), JSON.stringify({ id: "jobrunner.claude.with.1", fixture: "jobrunner", repo }));
+    const r = await harness(["score", out, "--lanes", "1"]);
+    assert.equal(r.code, 0, r.out);
+    const score = JSON.parse(readFileSync(join(out, "runs", "jobrunner.claude.with.1", "score.json"), "utf8"));
+    assert.equal(score.tally.clean, "ok");
+    assert.equal(score.tally.caught, 0);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
