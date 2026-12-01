@@ -55,9 +55,14 @@ const derivedFrom = (p: string): fc.Arbitrary<string> =>
     return chars.join("");
   });
 
-// Out of scope: `.` and `..` segments (git never reports them; minimatch resolves them) and `{a..c}` ranges.
+// Out of scope: `.` and `..` segments (git never reports them; minimatch resolves them), `{a..c}` ranges, and
+// bash's rule that reads `{a},b}` as `{a\},b}` (a group with no comma, then a comma and a closing brace later),
+// and a range that ends in `[` such as `[a-[`. We keep a group with no comma literal, as glob.ts documents.
 const inScope = (g: string): boolean =>
-  !/\{[^}]*\.\./.test(g) && braceExpand(g.replace(/^(?:\.\/)+/, "")).every((e) => !e.split("/").some((s) => s === "." || s === ".."));
+  !/\{[^}]*\.\./.test(g) &&
+  !/\{[^{},]*\}[\s\S]*,[\s\S]*\}/.test(g) &&
+  !/\[[^\]]*-\[/.test(g) &&
+  braceExpand(g.replace(/^(?:\.\/)+/, "")).every((e) => !e.split("/").some((s) => s === "." || s === ".."));
 const pattern = fc.oneof(randomPattern, path.chain(derivedFrom)).filter(inScope);
 // Half the pairs use a pattern made from the same path.
 const pathAndPattern = fc.oneof(
