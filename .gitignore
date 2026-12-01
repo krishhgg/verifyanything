@@ -2,3 +2,5 @@ node_modules/
 dist/
 .verify/runs/
 *.log
+reports/
+.stryker-tmp/

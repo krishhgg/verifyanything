@@ -26,7 +26,8 @@
     "formal": "node scripts/tlc.mjs specs",
     "test:watch": "vitest",
     "check": "npm run typecheck && npm test",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "mutate": "stryker run"
   },
   "keywords": [
     "verification",
@@ -46,6 +47,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
     "@types/node": "^26.6.11",
     "fast-check": "^4.11.0",
     "marked": "^18.4.0",
