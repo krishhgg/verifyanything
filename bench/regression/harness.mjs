@@ -457,13 +457,14 @@ const isPending = (out, id) => {
  * Runs jobs with at most `parallel` at once and never two of the same fixture at once (they share default ports).
  * `gate(job)` can hold a job back for outside reasons; held jobs are retried every 15 seconds.
  */
-async function schedule(jobs, parallel, work, gate = () => true) {
+async function schedule(jobs, parallel, work, gate = () => true, stop = () => false) {
   const queue = [...jobs];
   const busy = new Set();
   const running = new Set();
   return new Promise((resolveAll, rejectAll) => {
     let waiting = null;
     const pump = () => {
+      if (stop()) queue.length = 0;
       if (!queue.length && !running.size) return resolveAll();
       while (running.size < parallel) {
         const i = queue.findIndex((j) => !busy.has(j.fixture) && gate(j));
@@ -617,6 +618,14 @@ async function scoreCommand(out, values) {
   }
   const only = values.only ? new Set(values.only.split(",")) : null;
   const done = new Set();
+  // SIGTERM finishes the repos in progress, so no regression is left applied, then stops.
+  let stopping = false;
+  for (const sig of ["SIGTERM", "SIGINT"]) {
+    process.on(sig, () => {
+      if (!stopping) console.log("stopping: finishing the repos in progress");
+      stopping = true;
+    });
+  }
   // Never score a fixture while an agent run of it is in flight: they would share its default port.
   const gate = (r) => !inFlight(out).some((id) => id.startsWith(`${r.fixture}.`));
   for (;;) {
@@ -629,16 +638,17 @@ async function scoreCommand(out, values) {
     const jobs = runs.filter((r) => existsSync(r.repo));
     if (jobs.length) {
       console.log(`scoring ${jobs.length} run(s), up to ${values.lanes} fixtures at a time`);
-      await scoreRuns(out, jobs, values, gate);
+      await scoreRuns(out, jobs, values, gate, () => stopping);
       for (const r of jobs) done.add(r.id);
     }
+    if (stopping) break;
     const pending = existsSync(join(out, "runs")) ? readdirSync(join(out, "runs")).filter((id) => isPending(out, id)) : [];
     if (!values.follow || pending.length === 0) break;
-    await new Promise((r) => setTimeout(r, 60_000));
+    for (let t = 0; t < 60 && !stopping; t++) await new Promise((r) => setTimeout(r, 1000));
   }
 }
 
-async function scoreRuns(out, jobs, values, gate) {
+async function scoreRuns(out, jobs, values, gate, stop) {
   await schedule(jobs, Math.max(1, Number(values.lanes)), async (r) => {
     const env = { ...process.env };
     if (r.pathPrefix) env.PATH = `${r.pathPrefix}:${env.PATH}`;
@@ -648,7 +658,7 @@ async function scoreRuns(out, jobs, values, gate) {
     const score = { scoredAt: new Date().toISOString(), scoreMs: Date.now() - t0, portConflict: PORT_CONFLICT.test(tails), ...s };
     writeFileSync(join(out, "runs", r.id, "score.json"), JSON.stringify(score, null, 2) + "\n");
     console.log(`scored ${r.id}: clean ${s.tally.clean}, caught ${s.tally.caught}/${s.tally.scored}${s.tally.notApplied ? `, ${s.tally.notApplied} did not apply` : ""}${score.portConflict ? " (port conflict seen: rescore alone)" : ""}`);
-  }, gate);
+  }, gate, stop);
 }
 
 const pct = (a, b) => (b ? `${Math.round((100 * a) / b)}%` : "n/a");
