@@ -271,40 +271,56 @@ function tomlKeys(path: string): string[] {
   });
 }
 
-/** The quotes of a multi-line string the value opens and does not close on this line, if any. */
-function openMultiline(value: string): string | undefined {
-  for (let i = 0; i < value.length; i++) {
-    const c = value[i]!;
-    if (c === "#") return undefined;
-    if (c !== '"' && c !== "'") continue;
-    const triple = c.repeat(3);
-    if (value.startsWith(triple, i)) {
-      const close = value.indexOf(triple, i + 3);
-      if (close === -1) return triple;
-      i = close + 2;
-    } else {
-      const end = c === '"' ? /(?:[^"\\]|\\.)*"/y : /[^']*'/y;
-      end.lastIndex = i + 1;
-      i = end.test(value) ? end.lastIndex - 1 : value.length;
+/**
+ * Where a multi-line string that `quote` opened ends in `text`, after its closing quotes, or -1 if it
+ * goes on past this line. A basic string ("""), unlike a literal one ('''), skips escaped characters,
+ * and up to two quotes just before the closing three belong to the string.
+ */
+function multilineEnd(text: string, from: number, quote: string): number {
+  for (let i = from; i < text.length; i++) {
+    if (quote === '"""' && text[i] === "\\") {
+      i++;
+      continue;
+    }
+    if (text.startsWith(quote, i)) {
+      let end = i + 3;
+      while (end < text.length && end - i < 5 && text[end] === quote[0]) end++;
+      return end;
     }
   }
-  return undefined;
+  return -1;
 }
 
-/** How far a value opens [ and { brackets, ignoring strings and comments. */
-function bracketDepth(text: string): number {
-  let depth = 0;
-  for (let i = 0; i < text.length; i++) {
+/**
+ * Reads one line of a value: the [ and { brackets still open after it, starting from `depth`, and the
+ * quotes of a multi-line string still open, if any. Strings and comments do not count, and a
+ * multi-line string may open and close anywhere, inside an array too.
+ */
+function scanValue(text: string, depth: number, open?: string): { depth: number; open?: string } {
+  let i = 0;
+  if (open) {
+    const end = multilineEnd(text, 0, open);
+    if (end === -1) return { depth, open };
+    i = end;
+  }
+  for (; i < text.length; i++) {
     const c = text[i]!;
     if (c === "#") break;
     if (c === '"' || c === "'") {
-      const end = c === '"' ? /(?:[^"\\]|\\.)*"/y : /[^']*'/y;
-      end.lastIndex = i + 1;
-      i = end.test(text) ? end.lastIndex - 1 : text.length;
+      const triple = c.repeat(3);
+      if (text.startsWith(triple, i)) {
+        const end = multilineEnd(text, i + 3, triple);
+        if (end === -1) return { depth: Math.max(0, depth), open: triple };
+        i = end - 1;
+      } else {
+        const close = c === '"' ? /(?:[^"\\]|\\.)*"/y : /[^']*'/y;
+        close.lastIndex = i + 1;
+        i = close.test(text) ? close.lastIndex - 1 : text.length;
+      }
     } else if (c === "[" || c === "{") depth++;
     else if (c === "]" || c === "}") depth--;
   }
-  return depth;
+  return { depth: Math.max(0, depth) };
 }
 
 type TomlLineKind = "header" | "key" | "value" | "blank" | "comment";
@@ -338,20 +354,10 @@ function scanToml(text: string): TomlScan {
   for (let i = 0; i < lines.length; i++) {
     // In a CRLF file each line keeps its "\r", and "." in a pattern does not match it.
     const line = lines[i]!.replace(/\r$/, "");
-    if (openString) {
-      // Inside a multi-line string: nothing here is a key or a header.
+    if (openString || depth > 0) {
+      // Inside a multi-line string, array, or inline table: nothing here is a key or a header.
       kinds.push("value");
-      const close = line.indexOf(openString);
-      if (close !== -1) {
-        depth = Math.max(0, depth + bracketDepth(line.slice(close + 3)));
-        openString = undefined;
-      }
-      continue;
-    }
-    if (depth > 0) {
-      // Inside a multi-line array or inline table.
-      kinds.push("value");
-      depth = Math.max(0, depth + bracketDepth(line));
+      ({ depth, open: openString } = scanValue(line, depth, openString));
       continue;
     }
     const header = TOML_HEADER.exec(line);
@@ -368,9 +374,7 @@ function scanToml(text: string): TomlScan {
       const full = [...table, ...keys.get(i)!];
       if (full.length === 1 && full[0] === "mcp_servers") problem ??= "sets mcp_servers as an inline table, so setup cannot add a table to it.";
       if (underOurs(full) && !underOurs(table)) problem ??= `defines mcp_servers.${SERVER_NAME} as an inline table or with dotted keys.`;
-      const value = key[2]!;
-      openString = openMultiline(value);
-      if (!openString) depth = Math.max(0, bracketDepth(value));
+      ({ depth, open: openString } = scanValue(key[2]!, 0));
       continue;
     }
     kinds.push(/^\s*$/.test(line) ? "blank" : /^\s*#/.test(line) ? "comment" : "value");
@@ -1391,6 +1395,9 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
           const def = CLIENTS[action.client as ClientId];
           // Decided from the file as it is now, which may differ from what the plan saw.
           const state = now.reg?.state ?? "none";
+          // What the file held before this write, to put back if the readback below fails.
+          const direct = state === "ours" || !usesCli(def, ctx);
+          const before = direct && existsSync(action.path) ? readFileSync(action.path) : undefined;
           if (state === "ours") {
             relaunch(def, action.path, ctx.launcher);
           } else if (usesCli(def, ctx)) {
@@ -1408,7 +1415,14 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
             editToml(action.path, tomlBlockText(ctx.launcher));
           }
           const after = readRegistration(def, ctx);
-          if (after.state !== "ours") throw new Error(`after writing, ${action.path} does not show the server`);
+          if (after.state !== "ours") {
+            // Setup's own write did not read back as its entry: never leave a config the agent may not load.
+            const where = action.backup && existsSync(action.backup) ? ` The backup from before setup's first change is at ${action.backup}.` : "";
+            if (!direct) throw new Error(`after claude mcp add, ${action.path} does not show the server.${where}`);
+            if (before) atomicWrite(action.path, before);
+            else rmSync(linkTarget(action.path), { force: true });
+            throw new Error(`after writing, ${action.path} did not show the server, so setup put ${action.path} back as it was.${where} Check the file, then rerun setup.`);
+          }
           results.push({ action, ok: true, message: action.backup && existsSync(action.backup) ? `done (first backup kept at ${action.backup})` : "done" });
           break;
         }

@@ -1494,6 +1494,23 @@
         "break": "the server keeps running commands after the client leaves",
         "expect": "stops the running command, and the server exits"
       }
+    },
+    {
+      "id": "setup-codex-scan",
+      "lane": "unit",
+      "command": "npx vitest run test/setup-codex.test.ts test/setup-backup.test.ts",
+      "covers": [
+        "src/setup/clients.ts",
+        "test/setup-codex.test.ts",
+        "test/setup-backup.test.ts"
+      ],
+      "proves": "setup finds its Codex table after multi-line strings anywhere in config.toml, never appends a second one, and puts the file back when its own write does not read back",
+      "failFirst": {
+        "commit": "d653e5170575457375ee4a7895771956c566a047",
+        "at": "2026-12-01T23:05:09.364Z",
+        "break": "setup is main's, whose scanner loses its place in a multi-line string inside an array, and which leaves a write that did not read back",
+        "expect": "does not show the server|put .* back as it was"
+      }
     }
   ]
 }
