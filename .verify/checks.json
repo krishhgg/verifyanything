@@ -554,6 +554,21 @@
         "at": "2026-12-01T10:40:11.785Z",
         "break": "no common history with the base selects no checks, as before this fix"
       }
+    },
+    {
+      "id": "git-helpers",
+      "lane": "unit",
+      "command": "npx vitest run test/properties/git.test.ts",
+      "covers": [
+        "src/core/git.ts",
+        "test/properties/git.test.ts"
+      ],
+      "proves": "each git helper trims, sorts, counts both sides of a rename, reads large files, and returns undefined or [] instead of throwing outside a repo",
+      "failFirst": {
+        "commit": "07d82cae540d40a81f249079a2615ff78c97ea52",
+        "at": "2026-12-01T12:34:13.074Z",
+        "break": "fileAtRef gives up on files over 256 KB"
+      }
     }
   ]
 }
