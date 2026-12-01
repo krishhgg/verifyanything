@@ -600,6 +600,22 @@
         "at": "2026-12-01T15:02:19.258Z",
         "break": "edited src/core/git.ts"
       }
+    },
+    {
+      "id": "plan-summary",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts -t 'plan summary'",
+      "covers": [
+        "src/core/plan.ts",
+        "src/core/types.ts",
+        "test/survey-plan.test.ts"
+      ],
+      "proves": "the plan summary reads as whole sentences for every surface kind, with and without a known language",
+      "failFirst": {
+        "commit": "4d05f76ad705d6493ec77f4e6c6826a05baa6b70",
+        "at": "2026-12-01T12:48:27.520Z",
+        "break": "an unknown surface reads 'a project whose user-facing surface is unclear written mostly in JavaScript' again"
+      }
     }
   ]
 }

@@ -1,6 +1,7 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { surveyRepo } from "../src/core/survey.js";
 import { planVerification, planToMarkdown } from "../src/core/plan.js";
+import type { Survey, SurfaceKind } from "../src/core/types.js";
 import { cleanupTemp, makeRepo } from "./helpers.js";
 
 afterAll(cleanupTemp);
@@ -220,6 +221,61 @@ describe("plan", () => {
     expect(plan.lanes.find((l) => l.lane === "formal")?.verdict).toBe("skip");
     expect(plan.lanes.find((l) => l.lane === "e2e")?.verdict).toBe("recommended");
     expect(plan.lanes.find((l) => l.lane === "unit")?.verdict).toBe("recommended");
+  });
+});
+
+describe("plan summary", () => {
+  // A Record over SurfaceKind, so the typecheck fails when a surface kind is added without a test here.
+  const NOUN: Record<SurfaceKind, string> = {
+    "web-ui": "a web app",
+    game: "a game",
+    api: "an API service",
+    cli: "a command-line tool",
+    desktop: "a desktop app",
+    mobile: "a mobile app",
+    extension: "a browser or editor extension",
+    library: "a library",
+  };
+  const survey = (kind?: SurfaceKind, lang?: string): Survey => ({
+    root: "/repo",
+    name: "acme",
+    git: { isRepo: false },
+    files: { total: 3, truncated: false },
+    languages: lang ? [{ name: lang, files: 3 }] : [],
+    manifests: [],
+    frameworks: [],
+    surfaces: kind ? [{ kind, primary: true, claim: "x", evidence: [] }] : [],
+    commands: [],
+    testing: { frameworks: [], testFiles: 0, sampleTestFiles: [] },
+    verification: [],
+    agentRules: [],
+    ci: [],
+    hotspots: { formal: [], nondeterminism: [], pure: [] },
+    unknowns: [],
+  });
+  const sentences = (text: string) => text.split(/(?<=\.) +/);
+
+  for (const kind of [...(Object.keys(NOUN) as SurfaceKind[]), undefined]) {
+    for (const lang of ["JavaScript", undefined]) {
+      it(`reads as sentences for surface ${kind ?? "unknown"}, language ${lang ?? "unknown"}`, () => {
+        const summary = planVerification(survey(kind, lang)).summary;
+        const [first, ...rest] = sentences(summary);
+        if (kind) expect(first).toBe(`acme looks like ${NOUN[kind]}${lang ? ` written mostly in ${lang}` : ""}.`);
+        else if (lang) expect(first).toBe(`acme is written mostly in ${lang}, but the survey could not tell what a user touches.`);
+        else expect(first).toBe("The survey could not tell what acme is or what a user touches.");
+        // Whole sentences. A colon only introduces the list of lanes.
+        for (const s of rest) expect(s).toMatch(/^[A-Z][^:]*(: [a-z0-9]+(, [a-z0-9]+)*)?\.$/);
+      });
+    }
+  }
+
+  it("says plainly when no lane needs adding", () => {
+    const s = survey("library", "Go");
+    s.agentRules = [{ path: "AGENTS.md", mentionsVerification: true }];
+    s.testing.testFiles = 4;
+    const plan = planVerification(s);
+    expect(plan.order).toEqual([]);
+    expect(plan.summary).toBe("acme looks like a library written mostly in Go. No lane needs adding.");
   });
 });
 
