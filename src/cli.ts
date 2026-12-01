@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 import { parseArgs, type ParseArgsConfig } from "node:util";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { surveyRepo } from "./core/survey.js";
 import { planVerification, writePlan } from "./core/plan.js";
-import { affectedChecks, loadRegistry, removeCheck, runAndRecord, syncCheck, upsertCheck, verificationDrift } from "./core/checks.js";
+import { affectedChecks, loadRegistry, MAX_TIMEOUT_SECONDS, removeCheck, runAndRecord, syncCheck, upsertCheck, verificationDrift } from "./core/checks.js";
 import { checkCanFail, recoverInterruptedBreak, type Edit } from "./core/canFail.js";
 import { checkDeterminism } from "./core/determinism.js";
 import { currentRunId, recordArtifact, recordNote, startRun } from "./core/evidence.js";
@@ -106,7 +106,7 @@ Proof
       [--expect-exit code]  the exit code every run must end with (default 0), for a command that fails on purpose
       [--name text] [--timeout seconds]
   va attach <file> --label text [--feature id] [--proves text]
-  va note <text> [--kind not-verified|finding|note]
+  va note <text> [--kind not-verified|finding|note]   default not-verified, which the report lists as a gap
   va report [--not-verified text]... [--finding text]... [--run id] [--close]   PR-ready Markdown
       --close starts a fresh evidence run after writing the report.
   va publish [--remote origin] [--run id] [--yes]   push evidence to a branch so images render in the PR
@@ -118,7 +118,11 @@ Every command takes --repo <path> (default: the git root of the current director
 Lanes: ${LANES.join(", ")}.
 `;
 
+// Set from the command line before any parsing, so a usage error is JSON too when --json is given.
+let jsonErrors = false;
+
 function die(msg: string, code = 2): never {
+  if (jsonErrors) process.stdout.write(JSON.stringify({ error: msg }, null, 2) + "\n");
   process.stderr.write(`${red("error")} ${msg}\n`);
   process.exit(code);
 }
@@ -137,13 +141,42 @@ function repoFrom(values: { repo?: string }, positional?: string): string {
   return gitTopLevel(base) ?? base;
 }
 
-function parse<T extends NonNullable<ParseArgsConfig["options"]>>(args: string[], options: T) {
+/**
+ * Parses a command's flags. A command takes at most `positionals` plain words (default none); any other
+ * word is an error, since a command that ignored it would act on something the person did not ask for.
+ * `hint` adds what to type instead for a word the command cannot use.
+ */
+function parse<T extends NonNullable<ParseArgsConfig["options"]>>(args: string[], options: T, opts: { positionals?: number; hint?: (word: string) => string | undefined } = {}) {
+  let parsed;
   try {
-    return parseArgs({ args, options: { repo: { type: "string" }, json: { type: "boolean" }, ...options }, allowPositionals: true, strict: true });
+    parsed = parseArgs({ args, options: { repo: { type: "string" }, json: { type: "boolean" }, ...options }, allowPositionals: true, strict: true });
   } catch (e) {
-    die((e as Error).message);
+    const unknown = /^Unknown option '([^']+)'/.exec((e as Error).message);
+    die(unknown ? `Unknown option "${unknown[1]}". Run va help to see the flags each command takes.` : (e as Error).message);
   }
+  const extra = parsed.positionals[opts.positionals ?? 0];
+  if (extra !== undefined) {
+    const hint =
+      opts.hint?.(extra) ??
+      ("client" in options && CLIENT_IDS.includes(extra as ClientId) ? `Did you mean --client ${extra}?` : "remote" in options && !extra.startsWith("-") ? `Did you mean --remote ${extra}?` : undefined);
+    die(`Unexpected argument "${extra}".${hint ? ` ${hint}` : ""}`);
+  }
+  return parsed;
 }
+
+/** A flag's value as a whole number from 1 to `max`, or a usage error that says what to type. */
+function wholeNumber(flag: string, value: string | undefined, max: number, unit: string, example: number): number | undefined {
+  if (value === undefined) return undefined;
+  const n = Number(value);
+  if (!/^\s*\d+\s*$/.test(value) || n < 1 || n > max) die(`${flag} must be a whole number${unit} from 1 to ${max}, such as ${example}.`);
+  return n;
+}
+
+/** --timeout in seconds. setTimeout holds at most 2^31-1 ms; past that, Node fires it after 1 ms. */
+const timeoutFlag = (value: string | undefined): number | undefined => wholeNumber("--timeout", value, MAX_TIMEOUT_SECONDS, " of seconds", 600);
+
+/** The hint for a stray word in a command that runs another command after --. */
+const afterDashDash = (example: string) => (): string => `Put the command after --, as in ${example}.`;
 
 function splitDashDash(args: string[]): { before: string[]; after: string[] } {
   const i = args.indexOf("--");
@@ -319,6 +352,7 @@ function closingLine(results: ActionResult[], uninstall: boolean, statuses: Clie
 
 async function main(argv: string[]): Promise<void> {
   const [cmd, ...rest] = argv;
+  jsonErrors = splitDashDash(argv).before.includes("--json");
   switch (cmd) {
     case undefined:
     case "help":
@@ -329,7 +363,7 @@ async function main(argv: string[]): Promise<void> {
     case "--version":
     case "-v":
     case "version":
-      process.stdout.write(packageVersion() + "\n");
+      out({ version: packageVersion() }, jsonErrors, () => packageVersion());
       return;
     case "mcp": {
       const { runMcpServer } = await import("./mcp/server.js");
@@ -341,19 +375,19 @@ async function main(argv: string[]): Promise<void> {
     case "uninstall":
       return cmdSetup(rest, true);
     case "doctor": {
-      const { values, positionals } = parse(rest, { home: { type: "string" } });
+      const { values, positionals } = parse(rest, { home: { type: "string" } }, { positionals: 1 });
       const report = runDoctor(repoFrom(values, positionals[0]), { home: values.home });
       out(report, Boolean(values.json), () => formatDoctor(report));
       return;
     }
     case "survey": {
-      const { values, positionals } = parse(rest, {});
+      const { values, positionals } = parse(rest, {}, { positionals: 1 });
       const s = surveyRepo(repoFrom(values, positionals[0]));
       out(s, Boolean(values.json), () => formatSurvey(s));
       return;
     }
     case "plan": {
-      const { values, positionals } = parse(rest, { write: { type: "boolean" } });
+      const { values, positionals } = parse(rest, { write: { type: "boolean" } }, { positionals: 1 });
       const repo = repoFrom(values, positionals[0]);
       const plan = planVerification(surveyRepo(repo));
       let written: string | undefined;
@@ -368,8 +402,15 @@ async function main(argv: string[]): Promise<void> {
       return;
     }
     case "checks": {
-      const sub = rest[0] && !rest[0].startsWith("-") ? rest[0] : "list";
-      const subArgs = sub === rest[0] ? rest.slice(1) : rest;
+      // The subcommand is the first plain word, so `va checks --json rm t` removes t.
+      const before = splitDashDash(rest).before;
+      let at = -1;
+      for (let i = 0; i < before.length && at === -1; i++) {
+        if (before[i] === "--repo") i += 1;
+        else if (!before[i]!.startsWith("-")) at = i;
+      }
+      const sub = at === -1 ? "list" : rest[at]!;
+      const subArgs = at === -1 ? rest : [...rest.slice(0, at), ...rest.slice(at + 1)];
       if (sub === "list") {
         const { values } = parse(subArgs, {});
         const repo = repoFrom(values);
@@ -380,17 +421,28 @@ async function main(argv: string[]): Promise<void> {
       }
       if (sub === "add") {
         const { before, after } = splitDashDash(subArgs);
-        const { values, positionals } = parse(before, {
-          lane: { type: "string" },
-          covers: { type: "string", multiple: true },
-          proves: { type: "string" },
-          description: { type: "string" },
-          skill: { type: "string" },
-          timeout: { type: "string" },
-          expect: { type: "string" },
-          reproduces: { type: "string" },
-          sync: { type: "boolean" },
-        });
+        const { values, positionals } = parse(
+          before,
+          {
+            lane: { type: "string" },
+            covers: { type: "string", multiple: true },
+            proves: { type: "string" },
+            description: { type: "string" },
+            skill: { type: "string" },
+            timeout: { type: "string" },
+            expect: { type: "string" },
+            reproduces: { type: "string" },
+            sync: { type: "boolean" },
+          },
+          {
+            positionals: 1,
+            // An unquoted --covers src/* reaches va as several files; only the first is the flag's value.
+            hint: (word) =>
+              existsSync(resolve(word)) || word.includes("/")
+                ? "Quote a glob so the shell does not expand it, as in --covers 'src/*'."
+                : "Put the command after --, as in va checks add <id> --lane <lane> -- npm test.",
+          },
+        );
         const id = positionals[0];
         if (!id) die("Usage: va checks add <id> --lane <lane> -- <command>");
         if (!after.length) die("Put the command after --, for example: va checks add unit --lane unit -- npm test");
@@ -406,7 +458,7 @@ async function main(argv: string[]): Promise<void> {
           proves: values.proves,
           description: values.description,
           skill: values.skill,
-          timeoutSeconds: values.timeout ? Number(values.timeout) : undefined,
+          timeoutSeconds: timeoutFlag(values.timeout),
           expect: values.expect,
           reproduces: values.reproduces,
           syncCommit: values.sync ? "HEAD" : undefined,
@@ -419,31 +471,35 @@ async function main(argv: string[]): Promise<void> {
         return;
       }
       if (sub === "rm" || sub === "remove") {
-        const { values, positionals } = parse(subArgs, {});
+        const { values, positionals } = parse(subArgs, {}, { positionals: 1 });
         if (!positionals[0]) die("Usage: va checks rm <id>");
         const removed = removeCheck(repoFrom(values), positionals[0]);
-        out({ removed }, Boolean(values.json), () => (removed ? `Removed ${positionals[0]}.` : `No check ${positionals[0]}.`));
+        if (removed || values.json) out({ removed }, Boolean(values.json), () => `Removed ${positionals[0]}.`);
+        // Exits 1 like `va checks sync` does for a missing check, so a script sees nothing was removed.
+        else process.stderr.write(`${red("error")} No check "${positionals[0]}". List checks with va checks.\n`);
+        if (!removed) process.exitCode = 1;
         return;
       }
       if (sub === "sync") {
-        const { values, positionals } = parse(subArgs, { ref: { type: "string" } });
+        const { values, positionals } = parse(subArgs, { ref: { type: "string" } }, { positionals: 1 });
         if (!positionals[0]) die("Usage: va checks sync <id> [--ref HEAD]");
         const c = syncCheck(repoFrom(values), positionals[0], values.ref ?? "HEAD");
         out(c, Boolean(values.json), () => `${c.id} now syncs at ${c.syncCommit?.slice(0, 10)}.`);
         return;
       }
-      die(`Unknown checks subcommand "${sub}".`);
+      die(`Unknown checks subcommand "${sub}". Use add, rm, sync, or leave it out to list the checks.`);
     }
     case "run": {
       const { before, after } = splitDashDash(rest);
-      const { values } = parse(before, { check: { type: "string" }, name: { type: "string" }, timeout: { type: "string" } });
+      const { values } = parse(before, { check: { type: "string" }, name: { type: "string" }, timeout: { type: "string" } }, { hint: afterDashDash("va run -- npm test") });
       if (!values.check && !after.length) die("Usage: va run --check <id>  or  va run -- <command>");
+      if (values.check && after.length) die("Pass --check or a command after --, not both. To label a command's run, use --name.");
       const repo = repoFrom(values);
       const e = await runAndRecord(repo, {
         checkId: values.check,
         command: after.length ? shellJoin(after) : undefined,
         name: values.name,
-        timeoutSeconds: values.timeout ? Number(values.timeout) : undefined,
+        timeoutSeconds: timeoutFlag(values.timeout),
       });
       out(e, Boolean(values.json), () => formatCheckEntry(e, currentRunId(repo)));
       // A failing repro check is the bug showing, as expected, not a regression.
@@ -471,21 +527,25 @@ async function main(argv: string[]): Promise<void> {
     }
     case "can-fail": {
       const { before, after } = splitDashDash(rest);
-      const { values } = parse(before, {
-        check: { type: "string" },
-        name: { type: "string" },
-        edit: { type: "string" },
-        find: { type: "string" },
-        replace: { type: "string" },
-        all: { type: "boolean" },
-        patch: { type: "string" },
-        against: { type: "string" },
-        keep: { type: "string", multiple: true },
-        describe: { type: "string" },
-        timeout: { type: "string" },
-        expect: { type: "string" },
-        times: { type: "string" },
-      });
+      const { values } = parse(
+        before,
+        {
+          check: { type: "string" },
+          name: { type: "string" },
+          edit: { type: "string" },
+          find: { type: "string" },
+          replace: { type: "string" },
+          all: { type: "boolean" },
+          patch: { type: "string" },
+          against: { type: "string" },
+          keep: { type: "string", multiple: true },
+          describe: { type: "string" },
+          timeout: { type: "string" },
+          expect: { type: "string" },
+          times: { type: "string" },
+        },
+        { hint: afterDashDash("va can-fail -- npm test") },
+      );
       let edits: Edit[] | undefined;
       if (values.edit) {
         if (values.find === undefined || values.replace === undefined) die("--edit needs --find and --replace");
@@ -500,9 +560,9 @@ async function main(argv: string[]): Promise<void> {
         patch: values.patch ? readFileSync(resolve(values.patch), "utf8") : undefined,
         againstRef: values.against,
         keep: values.keep,
-        timeoutSeconds: values.timeout ? Number(values.timeout) : undefined,
+        timeoutSeconds: timeoutFlag(values.timeout),
         expect: values.expect,
-        times: values.times ? Number(values.times) : undefined,
+        times: wholeNumber("--times", values.times, 50, "", 3),
       });
       out({ ...res.entry, explanation: res.explanation }, Boolean(values.json), () => formatCanFail(res));
       if (res.entry.verdict !== "can-fail" && res.entry.verdict !== "reproduces") process.exitCode = 1;
@@ -510,17 +570,21 @@ async function main(argv: string[]): Promise<void> {
     }
     case "same": {
       const { before, after } = splitDashDash(rest);
-      const { values } = parse(before, {
-        times: { type: "string" },
-        match: { type: "string" },
-        ignore: { type: "string", multiple: true },
-        file: { type: "string", multiple: true },
-        also: { type: "string", multiple: true },
-        stderr: { type: "boolean" },
-        name: { type: "string" },
-        timeout: { type: "string" },
-        "expect-exit": { type: "string" },
-      });
+      const { values } = parse(
+        before,
+        {
+          times: { type: "string" },
+          match: { type: "string" },
+          ignore: { type: "string", multiple: true },
+          file: { type: "string", multiple: true },
+          also: { type: "string", multiple: true },
+          stderr: { type: "boolean" },
+          name: { type: "string" },
+          timeout: { type: "string" },
+          "expect-exit": { type: "string" },
+        },
+        { hint: afterDashDash("va same -- npm test") },
+      );
       const expectExit = values["expect-exit"] === undefined ? undefined : Number(values["expect-exit"]);
       if (expectExit !== undefined && !(values["expect-exit"]!.trim() && Number.isInteger(expectExit))) die("--expect-exit must be a whole number, such as 1");
       // The help shows `va same -- <command> --also "<other>"`, so --also pairs at the end of the command belong to va.
@@ -540,13 +604,13 @@ async function main(argv: string[]): Promise<void> {
       if (!commands.length) die("Usage: va same [--times 3] -- <command> [--also \"<other command>\"]");
       const e = await checkDeterminism(repoFrom(values), {
         commands,
-        times: values.times ? Number(values.times) : undefined,
+        times: wholeNumber("--times", values.times, 1000, "", 3),
         match: values.match,
         ignore: values.ignore,
         files: values.file,
         includeStderr: values.stderr,
         name: values.name,
-        timeoutSeconds: values.timeout ? Number(values.timeout) : undefined,
+        timeoutSeconds: timeoutFlag(values.timeout),
         expectExit,
       });
       const next = e.unexpectedExit === undefined ? "" : `\nIf exit code ${e.unexpectedExit} is expected, rerun with --expect-exit ${e.unexpectedExit}.`;
@@ -555,19 +619,21 @@ async function main(argv: string[]): Promise<void> {
       return;
     }
     case "attach": {
-      const { values, positionals } = parse(rest, { label: { type: "string" }, feature: { type: "string" }, proves: { type: "string" } });
+      const { values, positionals } = parse(rest, { label: { type: "string" }, feature: { type: "string" }, proves: { type: "string" } }, { positionals: 1 });
       if (!positionals[0] || !values.label) die("Usage: va attach <file> --label <text> [--feature id] [--proves text]");
       const e = recordArtifact(repoFrom(values), { path: resolve(positionals[0]), label: values.label, feature: values.feature, proves: values.proves });
       out(e, Boolean(values.json), () => `Kept ${bold(e.label)} as ${e.path}.`);
       return;
     }
     case "note": {
-      const { values, positionals } = parse(rest, { kind: { type: "string" } });
+      const { values, positionals } = parse(rest, { kind: { type: "string" } }, { positionals: Infinity });
       const kind = (values.kind ?? "not-verified") as "not-verified" | "finding" | "note";
       if (!["not-verified", "finding", "note"].includes(kind)) die("--kind must be not-verified, finding, or note");
       if (!positionals.length) die("Usage: va note <text> [--kind not-verified|finding|note]");
       const e = recordNote(repoFrom(values), kind, positionals.join(" "));
-      out(e, Boolean(values.json), () => `Noted (${kind}).`);
+      // A note is a gap unless it says otherwise, so a skipped check is never left out of the report.
+      const section = { "not-verified": "Not verified", finding: "Findings", note: "Notes" }[kind];
+      out(e, Boolean(values.json), () => `Noted under "${section}" in the report.${values.kind ? "" : " For a plain note, pass --kind note."}`);
       return;
     }
     case "report": {
@@ -595,6 +661,8 @@ async function main(argv: string[]): Promise<void> {
             `Rerun with ${bold("--yes")} to push.`,
           ].join("\n"),
         );
+        // Nothing was pushed yet; exits 1 as setup does when it needs confirmation.
+        process.exitCode = 1;
         return;
       }
       const r = publishEvidence(repo, { runId: values.run, remote: values.remote });

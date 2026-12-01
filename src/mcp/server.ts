@@ -4,7 +4,7 @@ import { z } from "zod";
 import { resolve } from "node:path";
 import { surveyRepo } from "../core/survey.js";
 import { planVerification, writePlan } from "../core/plan.js";
-import { affectedChecks, loadRegistry, runAndRecord, syncCheck, upsertCheck, verificationDrift, removeCheck } from "../core/checks.js";
+import { affectedChecks, loadRegistry, MAX_TIMEOUT_SECONDS, runAndRecord, syncCheck, upsertCheck, verificationDrift, removeCheck } from "../core/checks.js";
 import { checkCanFail, recoverInterruptedBreak } from "../core/canFail.js";
 import { checkDeterminism } from "../core/determinism.js";
 import { recordArtifact, recordNote, startRun } from "../core/evidence.js";
@@ -141,7 +141,7 @@ export function createServer(): McpServer {
         covers: z.array(z.string()).optional().describe("globs such as src/sim/** ; empty means the check always runs"),
         proves: z.string().optional().describe("one sentence: what a pass shows"),
         skill: z.string().optional().describe("path to a project-local skill that explains the check"),
-        timeoutSeconds: z.number().int().positive().optional(),
+        timeoutSeconds: z.number().int().positive().max(MAX_TIMEOUT_SECONDS).optional(),
         expect: z.string().optional().describe("regular expression for the failure this check exists to report, e.g. 'AssertionError|expected .* to'; check_can_fail then requires it in the broken output. Empty string clears it."),
         reproduces: z.string().optional().describe("for a check that fails until a bug is fixed: the finding, in one sentence. run_check reports its failure as the bug reproducing, and check_can_fail takes a candidate fix as the break. Empty string clears it once the bug is fixed."),
         syncCommit: z.string().optional().describe("HEAD or a commit where the check was confirmed to describe the covered code"),
@@ -201,7 +201,7 @@ export function createServer(): McpServer {
         checkId: z.string().optional(),
         command: z.string().optional(),
         name: z.string().optional().describe("label for the report"),
-        timeoutSeconds: z.number().int().positive().optional(),
+        timeoutSeconds: z.number().int().positive().max(MAX_TIMEOUT_SECONDS).optional(),
       },
     },
     async ({ repo, checkId, command, name, timeoutSeconds }) => {
@@ -267,7 +267,7 @@ export function createServer(): McpServer {
         patch: z.string().optional(),
         againstRef: z.string().optional(),
         keep: z.array(z.string()).optional().describe("globs kept at current content with againstRef; defaults to test paths"),
-        timeoutSeconds: z.number().int().positive().optional(),
+        timeoutSeconds: z.number().int().positive().max(MAX_TIMEOUT_SECONDS).optional(),
         expect: z.string().optional().describe("regular expression every broken run's output must match, so the check fails for the reason it claims; defaults to the check's expect"),
         times: z.number().int().min(1).max(50).optional().describe("run each side this many times (default 1); use 3 or more for e2e checks"),
       },
@@ -316,7 +316,7 @@ export function createServer(): McpServer {
         files: z.array(z.string()).optional().describe("repo-relative files the command writes, hashed after each run; a file missing after every run, or never written, makes the verdict inconclusive"),
         includeStderr: z.boolean().optional(),
         name: z.string().optional(),
-        timeoutSeconds: z.number().int().positive().optional(),
+        timeoutSeconds: z.number().int().positive().max(MAX_TIMEOUT_SECONDS).optional(),
         expectExit: z.number().int().optional().describe("exit code every run must end with; default 0. Set it when the command fails on purpose, such as a script that reproduces a known bug"),
       },
     },
