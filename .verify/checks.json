@@ -842,6 +842,21 @@
         "at": "2026-12-01T17:17:03.047Z",
         "break": "a test starts npm by bare name again"
       }
+    },
+    {
+      "id": "same-rows",
+      "lane": "unit",
+      "command": "npx vitest run test/same-rows.test.ts",
+      "covers": [
+        "src/format.ts",
+        "test/same-rows.test.ts"
+      ],
+      "proves": "Each va same row says how the run ended, and a run that exits with the expected code is never called failed.",
+      "failFirst": {
+        "commit": "1281b520c81b558054c3f4238b4a124f71d85ac2",
+        "at": "2026-12-01T17:53:34.994Z",
+        "break": "rows ignore --expect-exit, so a run that exits 3 as expected reads as a failure"
+      }
     }
   ]
 }
