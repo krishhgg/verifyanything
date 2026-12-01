@@ -44,6 +44,18 @@ const TEST_PATH = [
 /** Directories that hold examples, test apps, docs sites, and tooling rather than the product. */
 const AUX = /(^|\/)(examples?|samples?|demos?|fixtures?|testbeds?|[^/]*-testbed|[^/]*-benchmark|benchmarks?|playground|sandbox|e2e|tests?|spec|docs?|www|website|fuzz|scripts?|tools?|bridge|third_party|vendor)(\/|$)/i;
 
+/**
+ * Code-unit order on the lowercased paths, then on the paths as written. localeCompare follows the machine's locale,
+ * so the same repo sorted differently on each machine. Case is folded first so that ties among equal-scoring files
+ * break as they did before, alphabetically regardless of case.
+ */
+export function byCodeUnits(a: string, b: string): number {
+  const la = a.toLowerCase();
+  const lb = b.toLowerCase();
+  if (la !== lb) return la < lb ? -1 : 1;
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 export function isTestFile(path: string): boolean {
   return TEST_PATH.some((re) => re.test(path));
 }
@@ -204,7 +216,7 @@ export function surveyRepo(rootInput: string): Survey {
     /(^|\/)(package\.json|pyproject\.toml|requirements[^/]*\.txt|setup\.py|setup\.cfg|Pipfile|Cargo\.toml|go\.mod|Package\.swift|pubspec\.yaml|build\.gradle(\.kts)?|pom\.xml|Gemfile|mix\.exs|composer\.json|deno\.jsonc?|[^/]+\.gemspec|[^/]+\.csproj|[^/]+\.xcodeproj\/project\.pbxproj)$/;
   const manifests = files
     .filter((f) => manifestPattern.test(f) && f.split("/").length <= 4)
-    .sort((a, b) => a.split("/").length - b.split("/").length || a.localeCompare(b));
+    .sort((a, b) => a.split("/").length - b.split("/").length || byCodeUnits(a, b));
 
   let packageManager: string | undefined;
   if (fileSet.has("pnpm-lock.yaml")) packageManager = "pnpm";
@@ -714,7 +726,7 @@ export function surveyRepo(rootInput: string): Survey {
     const cited = [...new Set(specCitations.map((e) => e.note))].slice(0, 3).join(", ");
     frameworks.push({ kind: "observed", claim: `cites published specs (${cited})`, evidence: specCitations.slice(0, 3) });
   }
-  const top = (list: Hotspot[]): Hotspot[] => list.sort((a, b) => b.score - a.score || a.path.localeCompare(b.path)).slice(0, 8);
+  const top = (list: Hotspot[]): Hotspot[] => list.sort((a, b) => b.score - a.score || byCodeUnits(a.path, b.path)).slice(0, 8);
 
   const name =
     rootPkg?.name ??

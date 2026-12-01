@@ -157,6 +157,35 @@ describe("survey", () => {
     expect(s.surfaces.find((x) => x.primary)?.kind).toBe("cli");
     expect(s.unknowns.join(" ")).toMatch(/Not a git repository/);
   });
+
+  it("sorts paths the same way under every locale", () => {
+    // Under LC_ALL=da_DK.UTF-8, localeCompare sorts "aa" as "å", after "z". Stand in for that locale here.
+    const danish = new Intl.Collator("da");
+    const original = String.prototype.localeCompare;
+    String.prototype.localeCompare = function (this: string, that: string) {
+      return danish.compare(this, that);
+    };
+    try {
+      const body = "export function parse(s: string) {\n  return Math.random() + Date.now() + s.length;\n}\n";
+      const s = surveyRepo(
+        makeRepo({
+          "src/zz_parse.ts": body,
+          "src/ab_parse.ts": body,
+          "src/B_parse.ts": body,
+          "src/aa_parse.ts": body,
+          "packages/zz/package.json": JSON.stringify({ name: "zz" }),
+          "packages/aa/package.json": JSON.stringify({ name: "aa" }),
+        }),
+      );
+      // Case folds first, so ties break alphabetically whatever the case.
+      const order = ["src/aa_parse.ts", "src/ab_parse.ts", "src/B_parse.ts", "src/zz_parse.ts"];
+      expect(s.hotspots.nondeterminism.map((h) => h.path)).toEqual(order);
+      expect(s.hotspots.pure.map((h) => h.path)).toEqual(order);
+      expect(s.manifests).toEqual(["packages/aa/package.json", "packages/zz/package.json"]);
+    } finally {
+      String.prototype.localeCompare = original;
+    }
+  });
 });
 
 describe("plan", () => {

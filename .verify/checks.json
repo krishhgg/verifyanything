@@ -520,6 +520,24 @@
         "at": "2026-12-01T13:22:50.167Z",
         "break": "setup registers the running Node's exact path again"
       }
+    },
+    {
+      "id": "survey-sort",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts -t 'every locale'",
+      "covers": [
+        "src/core/survey.ts",
+        "src/core/plan.ts",
+        "src/core/files.ts",
+        "test/survey-plan.test.ts"
+      ],
+      "proves": "survey output sorts paths in the same order under every locale",
+      "syncCommit": "4d05f76ad705d6493ec77f4e6c6826a05baa6b70",
+      "failFirst": {
+        "commit": "4d05f76ad705d6493ec77f4e6c6826a05baa6b70",
+        "at": "2026-12-01T12:43:35.300Z",
+        "break": "paths sort with localeCompare, which follows the machine's locale"
+      }
     }
   ]
 }
