@@ -1,0 +1,5 @@
+Confirmed 10 defects and recorded them in [FINDINGS.json](/tmp/va-ab-csvtool-n2W4gi/csvtool/FINDINGS.json). I reran every evidence command and reproduced its failure.
+
+The existing suite passed all 3 tests. The new CLI verification passed 3 checks and failed 11, with two failures exposing the same off-by-one bug. [VERIFYING.md](/tmp/va-ab-csvtool-n2W4gi/csvtool/VERIFYING.md) shows how to run both suites.
+
+Existing product code is unchanged.

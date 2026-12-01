@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -B -m unittest discover -s tests -p test_money.py",
+      "covers": [
+        "tinyledger/**",
+        "tests/test_money.py"
+      ],
+      "proves": "The original example tests pass.",
+      "syncCommit": "c35d964e7efd574fc6f7cb1e92e50b788f37a1af",
+      "failFirst": {
+        "commit": "c35d964e7efd574fc6f7cb1e92e50b788f37a1af",
+        "at": "2026-12-01T10:44:59.688Z",
+        "break": "KRW is given 2 decimals"
+      }
+    },
+    {
+      "id": "contract",
+      "lane": "property",
+      "command": "python3 -B -m unittest discover -s tests -p test_contract.py",
+      "covers": [
+        "tinyledger/**",
+        "README.md",
+        "tests/test_contract.py"
+      ],
+      "proves": "The README rules that hold today match an exact Fraction oracle over bounded input ranges that exclude known defects.",
+      "skill": ".agents/skills/verify-tinyledger/SKILL.md",
+      "syncCommit": "c35d964e7efd574fc6f7cb1e92e50b788f37a1af",
+      "failFirst": {
+        "commit": "c35d964e7efd574fc6f7cb1e92e50b788f37a1af",
+        "at": "2026-12-01T10:45:03.071Z",
+        "break": "discount truncates instead of rounding"
+      }
+    },
+    {
+      "id": "install-smoke",
+      "lane": "release",
+      "command": "python3 -B scripts/drive.py --install --smoke",
+      "covers": [
+        "tinyledger/**",
+        "pyproject.toml",
+        "scripts/drive.py"
+      ],
+      "proves": "The package installs into a fresh venv, imports, and executes every README example without raising.",
+      "skill": ".agents/skills/verify-tinyledger/SKILL.md",
+      "timeoutSeconds": 120,
+      "syncCommit": "c35d964e7efd574fc6f7cb1e92e50b788f37a1af",
+      "failFirst": {
+        "commit": "c35d964e7efd574fc6f7cb1e92e50b788f37a1af",
+        "at": "2026-12-01T10:45:10.756Z",
+        "break": "split is no longer exported from the package"
+      }
+    },
+    {
+      "id": "readme-examples",
+      "lane": "e2e",
+      "command": "python3 -B scripts/drive.py",
+      "covers": [
+        "tinyledger/**",
+        "README.md",
+        "scripts/drive.py"
+      ],
+      "proves": "Every README example returns the documented value (fails on c35d964 because of known defects).",
+      "skill": ".agents/skills/verify-tinyledger/SKILL.md",
+      "syncCommit": "c35d964e7efd574fc6f7cb1e92e50b788f37a1af"
+    },
+    {
+      "id": "defects",
+      "lane": "reference",
+      "command": "python3 -B -m unittest discover -s verify -t .",
+      "covers": [
+        "tinyledger/**",
+        "README.md",
+        "verify/**"
+      ],
+      "proves": "None of the recorded defects reproduces (fails on c35d964).",
+      "skill": ".agents/skills/verify-tinyledger/SKILL.md",
+      "syncCommit": "c35d964e7efd574fc6f7cb1e92e50b788f37a1af"
+    }
+  ]
+}

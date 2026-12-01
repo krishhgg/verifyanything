@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**"
+      ],
+      "proves": "The baseline queue and worker examples pass.",
+      "skill": ".agents/skills/verify-jobrunner/SKILL.md",
+      "syncCommit": "4653d1636402ad974ca3bcaa08be31ace247cee4"
+    },
+    {
+      "id": "contracts",
+      "lane": "e2e",
+      "command": "node --test --test-reporter=tap verification/contracts.mjs",
+      "covers": [
+        "src/**",
+        "verification/**"
+      ],
+      "proves": "The public queue and worker APIs honor the documented lease, retry and dead-letter guarantees across the tested scenarios.",
+      "skill": ".agents/skills/verify-jobrunner/SKILL.md",
+      "syncCommit": "4653d1636402ad974ca3bcaa08be31ace247cee4"
+    }
+  ]
+}

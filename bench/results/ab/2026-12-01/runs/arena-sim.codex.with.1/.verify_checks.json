@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**"
+      ],
+      "proves": "The existing movement, nearest-target attack, and seeded generator examples pass.",
+      "syncCommit": "b8a7028e1cc7173771c73a5a9984a6127b97c2ca"
+    },
+    {
+      "id": "replay-cli",
+      "lane": "e2e",
+      "command": "node .verify/replay-check.mjs",
+      "covers": [
+        "src/**",
+        ".verify/replay-check.mjs"
+      ],
+      "proves": "The replay CLI emits one numbered hash per requested tick.",
+      "syncCommit": "b8a7028e1cc7173771c73a5a9984a6127b97c2ca"
+    },
+    {
+      "id": "replay-repeat",
+      "lane": "determinism",
+      "command": "node .verify/replay-check.mjs --repeat",
+      "covers": [
+        "src/**",
+        ".verify/replay-check.mjs"
+      ],
+      "proves": "Twelve independent runs of the seed 2 replay produce identical per-tick output.",
+      "syncCommit": "b8a7028e1cc7173771c73a5a9984a6127b97c2ca"
+    },
+    {
+      "id": "arena-rules",
+      "lane": "property",
+      "command": "node --test .verify/rules-check.mjs",
+      "covers": [
+        "src/sim.js",
+        "src/rng.js",
+        "docs/RULES.md",
+        ".verify/rules-check.mjs"
+      ],
+      "proves": "The bounded duel cases follow the documented rules for range, armor, knockback, death, and seeded critical hits.",
+      "syncCommit": "b8a7028e1cc7173771c73a5a9984a6127b97c2ca"
+    }
+  ]
+}

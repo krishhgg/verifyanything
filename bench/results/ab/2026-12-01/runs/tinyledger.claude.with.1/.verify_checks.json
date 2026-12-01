@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -B -m unittest discover -s tests",
+      "description": "Original unit tests",
+      "covers": [
+        "tinyledger/**",
+        "tests/test_money.py"
+      ],
+      "proves": "The five original examples still behave as written.",
+      "syncCommit": "e3416774aaaf83d8ec852ba777107cf042463b5d"
+    },
+    {
+      "id": "spec-holds",
+      "lane": "property",
+      "command": "python3 scripts/check_spec.py holds",
+      "covers": [
+        "tinyledger/**",
+        "tests/spec/**",
+        "README.md"
+      ],
+      "proves": "The README rules the code satisfies hold on fixed-seed random and boundary inputs.",
+      "skill": ".agents/skills/verify-tinyledger/SKILL.md",
+      "syncCommit": "e3416774aaaf83d8ec852ba777107cf042463b5d"
+    },
+    {
+      "id": "spec-defects",
+      "lane": "reference",
+      "command": "python3 scripts/check_spec.py defects",
+      "covers": [
+        "tinyledger/**",
+        "tests/spec/**",
+        "README.md"
+      ],
+      "proves": "The known defects are fixed; it fails on the current code.",
+      "skill": ".agents/skills/verify-tinyledger/SKILL.md",
+      "syncCommit": "e3416774aaaf83d8ec852ba777107cf042463b5d"
+    },
+    {
+      "id": "readme-drive",
+      "lane": "e2e",
+      "command": "python3 scripts/drive.py",
+      "covers": [
+        "tinyledger/**",
+        "README.md",
+        "scripts/drive.py"
+      ],
+      "proves": "Every README example returns the documented value through the public API.",
+      "skill": ".agents/skills/verify-tinyledger/SKILL.md",
+      "syncCommit": "e3416774aaaf83d8ec852ba777107cf042463b5d"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/store.js",
+        "test/**"
+      ],
+      "proves": "The store adds, lists, marks done and clears a single completed task.",
+      "syncCommit": "db5a49a7407795061bec917e1ad271e31eca7cbf",
+      "failFirst": {
+        "commit": "db5a49a7407795061bec917e1ad271e31eca7cbf",
+        "at": "2026-12-01T10:20:58.108Z",
+        "break": "setDone ignores the new value"
+      }
+    },
+    {
+      "id": "api",
+      "lane": "e2e",
+      "command": "node --test verify/api.check.mjs",
+      "covers": [
+        "server.js",
+        "src/**",
+        "verify/api.check.mjs",
+        "verify/lib/**"
+      ],
+      "proves": "A real server adds, updates, deletes, persists across restart and serves only files in public/.",
+      "skill": ".agents/skills/verify-tasks-web/SKILL.md",
+      "syncCommit": "db5a49a7407795061bec917e1ad271e31eca7cbf",
+      "failFirst": {
+        "commit": "db5a49a7407795061bec917e1ad271e31eca7cbf",
+        "at": "2026-12-01T10:21:00.611Z",
+        "break": "titles are no longer trimmed"
+      }
+    },
+    {
+      "id": "ui",
+      "lane": "e2e",
+      "command": "node --test verify/ui.check.mjs",
+      "covers": [
+        "server.js",
+        "src/**",
+        "public/**",
+        "verify/ui.check.mjs",
+        "verify/lib/**"
+      ],
+      "proves": "In headless Chromium a user can add, tick, filter, delete and clear one completed task.",
+      "skill": ".agents/skills/verify-tasks-web/SKILL.md",
+      "syncCommit": "db5a49a7407795061bec917e1ad271e31eca7cbf",
+      "failFirst": {
+        "commit": "db5a49a7407795061bec917e1ad271e31eca7cbf",
+        "at": "2026-12-01T10:21:04.666Z",
+        "break": "an added task is never put on the page"
+      }
+    },
+    {
+      "id": "known-defects",
+      "lane": "scenario",
+      "command": "node --test verify/bugs/*.check.mjs",
+      "covers": [
+        "server.js",
+        "src/**",
+        "public/**",
+        "verify/bugs/**",
+        "verify/lib/**"
+      ],
+      "proves": "Every defect in FINDINGS.json is fixed. Expected to FAIL until then.",
+      "syncCommit": "db5a49a7407795061bec917e1ad271e31eca7cbf"
+    }
+  ]
+}

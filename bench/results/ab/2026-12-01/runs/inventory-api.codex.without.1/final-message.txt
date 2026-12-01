@@ -1,0 +1,5 @@
+Added a verification suite and recorded five confirmed defects in [FINDINGS.json](/tmp/va-ab-inventory-api-RG1LC9/inventory-api/FINDINGS.json), each with a command that reproduces it.
+
+All three existing tests pass. The five new checks fail on pagination, missing-product responses, zero-quantity orders, repeated cancellation, and concurrent stock reservations. The new suite runs separately with `node --test verification/inventory.mjs`.
+
+I verified that the tracked files, including all product code, are unchanged.

@@ -1,0 +1,6 @@
+?? FINDINGS.json
+?? verification/.gitignore
+?? verification/README.md
+?? verification/app.checks.js
+?? verification/package-lock.json
+?? verification/package.json

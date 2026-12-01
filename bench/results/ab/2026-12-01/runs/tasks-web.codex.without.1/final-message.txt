@@ -1,0 +1,3 @@
+Added HTTP and Chromium verification and documented how to run it in [README.md](/tmp/va-ab-tasks-web-yEAtEn/tasks-web/README.md#verification). The existing product code is unchanged.
+
+Confirmed six defects and reproduced each independently using the commands in [FINDINGS.json](/tmp/va-ab-tasks-web-yEAtEn/tasks-web/FINDINGS.json). The three existing tests pass. The new suite has one passing check and six failures that reproduce the reported defects.

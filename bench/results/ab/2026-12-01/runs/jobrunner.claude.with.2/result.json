@@ -1,0 +1,45 @@
+{
+  "id": "jobrunner.claude.with.2",
+  "fixture": "jobrunner",
+  "agent": "claude",
+  "arm": "with",
+  "n": 2,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 291675,
+  "turns": 28,
+  "costUsd": 0.7159004999999998,
+  "isError": false,
+  "subtype": "success",
+  "findings": 9,
+  "found": [
+    "lease-check-reversed",
+    "complete-ignores-token",
+    "backoff-uncapped",
+    "extra-attempt",
+    "dead-letter-dropped"
+  ],
+  "falseFindings": [
+    {
+      "file": "src/queue.js",
+      "line": 21,
+      "summary": "The idempotency key is tested for truthiness, so enqueueing twice with the key \"\" or 0 creates two jobs."
+    },
+    {
+      "file": "src/worker.js",
+      "line": 6,
+      "summary": "Handlers are looked up through the prototype chain, so a job named \"constructor\" or \"toString\" with no handler runs an Object built-in and is marked done."
+    },
+    {
+      "file": "src/worker.js",
+      "line": 12,
+      "summary": "The catch block assumes an Error object, so a thrown string is recorded as \"undefined\" and a null or undefined rejection makes runOnce throw and leaves the job running."
+    }
+  ],
+  "duplicates": 1,
+  "checks": 4,
+  "checksProven": 2,
+  "testsAdded": 0,
+  "productUntouched": true,
+  "productChanged": []
+}

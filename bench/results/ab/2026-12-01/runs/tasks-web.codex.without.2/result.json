@@ -1,0 +1,41 @@
+{
+  "id": "tasks-web.codex.without.2",
+  "fixture": "tasks-web",
+  "agent": "codex",
+  "arm": "without",
+  "n": 2,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 120786,
+  "turns": 10,
+  "mcpCalls": 0,
+  "costUsd": null,
+  "inputTokens": 511645,
+  "outputTokens": 4051,
+  "findings": 7,
+  "found": [
+    "blank-title-accepted",
+    "clear-completed-skips",
+    "toggle-sends-old-value",
+    "counter-counts-filtered",
+    "title-not-escaped"
+  ],
+  "falseFindings": [
+    {
+      "file": "src/api.js",
+      "line": 4,
+      "summary": "Sending malformed JSON when creating a task throws a parse error and returns HTTP 500."
+    },
+    {
+      "file": "src/api.js",
+      "line": 19,
+      "summary": "Sending JSON null when creating a task throws a destructuring error and returns HTTP 500."
+    }
+  ],
+  "duplicates": 0,
+  "checks": 0,
+  "checksProven": 0,
+  "testsAdded": 0,
+  "productUntouched": true,
+  "productChanged": []
+}

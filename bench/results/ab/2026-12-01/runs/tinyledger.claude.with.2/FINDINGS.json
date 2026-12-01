@@ -1,0 +1,62 @@
+[
+  {
+    "file": "tinyledger/money.py",
+    "line": 7,
+    "summary": "CURRENCY_DECIMALS gives JPY 2 decimals instead of 0, so to_minor(\"500\", \"JPY\") returns 50000 and format_money(500, \"JPY\") returns \"5.00 JPY\".",
+    "evidence": "`python3 -B -m unittest verify.test_defects.Defects.test_jpy_has_no_decimals` fails with: AssertionError: 2 != 0"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 47,
+    "summary": "split drops the remainder, so split(1000, 3) returns [333, 333, 333], which sums to 999 instead of the documented [334, 333, 333].",
+    "evidence": "`python3 -B -m unittest verify.test_defects.Defects.test_split_distributes_remainder` fails with: Lists differ: [333, 333, 333] != [334, 333, 333]"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 39,
+    "summary": "format_money floor-divides negative amounts, so format_money(-5, \"USD\") returns \"-1.95 USD\" instead of \"-0.05 USD\".",
+    "evidence": "`python3 -B -m unittest verify.test_defects.Defects.test_format_negative_amounts` fails with: '-1.95 USD' != '-0.05 USD'"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 54,
+    "summary": "apply_discount uses round(), which rounds ties to even instead of half up, so apply_discount(5, 50) returns 2 instead of 3.",
+    "evidence": "`python3 -B -m unittest verify.test_defects.Defects.test_discount_rounds_ties_up` fails with: AssertionError: 2 != 3"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 54,
+    "summary": "apply_discount does not clamp at zero, so apply_discount(1000, 150) returns -500 and apply_discount(-100, 10) returns -90 although the README says it never returns less than 0.",
+    "evidence": "`python3 -B -m unittest verify.test_defects.Defects.test_discount_never_below_zero` fails with: AssertionError: -500 != 0"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 54,
+    "summary": "apply_discount computes in floating point and loses minor units on large amounts, so apply_discount(10**17 + 1, 0) returns 10**17.",
+    "evidence": "`python3 -B -m unittest verify.test_defects.Defects.test_discount_exact_for_large_amounts` fails with: 100000000000000000 != 100000000000000001"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 28,
+    "summary": "to_minor raises TypeError instead of ValueError for \"NaN\", \"sNaN\", \"Infinity\" and \"-Infinity\".",
+    "evidence": "`python3 -B -m unittest verify.test_defects.Defects.test_parse_non_finite_raises_value_error` fails with: TypeError: '<' not supported between instances of 'str' and 'int'"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 30,
+    "summary": "to_minor lets decimal.Overflow escape for the input \"1e999999999\" instead of raising ValueError.",
+    "evidence": "`python3 -B -m unittest verify.test_defects.Defects.test_parse_huge_exponent_raises_value_error` fails with: decimal.Overflow"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 30,
+    "summary": "to_minor silently rounds amounts longer than 28 significant digits because scaleb applies the default Decimal precision.",
+    "evidence": "`python3 -B -m unittest verify.test_defects.Defects.test_parse_long_amount_is_exact` fails with: 12345678901234567890123456790 != 12345678901234567890123456789"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 59,
+    "summary": "add_tax rounds the intermediate product to 28 significant digits, so it is off by one minor unit for some very large amounts and raises decimal.InvalidOperation for amounts such as 10**30.",
+    "evidence": "`python3 -B -m unittest verify.test_defects.Defects.test_tax_exact_for_long_amounts verify.test_defects.Defects.test_tax_accepts_very_large_amounts` fails with: 246925923703592592370359258 != 246925923703592592370359257 and InvalidOperation"
+  }
+]

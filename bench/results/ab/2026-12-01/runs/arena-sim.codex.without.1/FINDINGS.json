@@ -1,0 +1,32 @@
+[
+  {
+    "file": "src/sim.js",
+    "line": 36,
+    "summary": "A fighter killed earlier in the tick can still attack and damage a living opponent before removal.",
+    "evidence": "node --test --test-name-pattern='a fighter killed earlier in the tick' verification/rules.mjs"
+  },
+  {
+    "file": "src/sim.js",
+    "line": 41,
+    "summary": "The attack phase skips targets at exactly the attacker's Manhattan range, even though the boundary counts as a hit.",
+    "evidence": "node --test --test-name-pattern='range includes the Manhattan boundary' verification/rules.mjs"
+  },
+  {
+    "file": "src/sim.js",
+    "line": 42,
+    "summary": "Critical hits use unseeded randomness, so replays with the same seed and scenario can produce different hashes.",
+    "evidence": "node --test --test-name-pattern='critical hits use the world seed' verification/rules.mjs"
+  },
+  {
+    "file": "src/sim.js",
+    "line": 43,
+    "summary": "Armor can reduce a hit to zero damage even though every hit must deal at least one.",
+    "evidence": "node --test --test-name-pattern='armor cannot reduce a hit' verification/rules.mjs"
+  },
+  {
+    "file": "src/sim.js",
+    "line": 45,
+    "summary": "Knockback moves targets with a different x coordinate toward the attacker instead of away.",
+    "evidence": "node --test --test-name-pattern='knockback pushes away from the attacker' verification/rules.mjs"
+  }
+]

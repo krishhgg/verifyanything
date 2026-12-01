@@ -1,0 +1,36 @@
+{
+  "id": "tasks-web.codex.without.1",
+  "fixture": "tasks-web",
+  "agent": "codex",
+  "arm": "without",
+  "n": 1,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 118776,
+  "turns": 13,
+  "mcpCalls": 0,
+  "costUsd": null,
+  "inputTokens": 442442,
+  "outputTokens": 3834,
+  "findings": 6,
+  "found": [
+    "blank-title-accepted",
+    "clear-completed-skips",
+    "toggle-sends-old-value",
+    "counter-counts-filtered",
+    "title-not-escaped"
+  ],
+  "falseFindings": [
+    {
+      "file": "src/api.js",
+      "line": 4,
+      "summary": "Malformed JSON in a create-task request produces HTTP 500 instead of HTTP 400."
+    }
+  ],
+  "duplicates": 0,
+  "checks": 0,
+  "checksProven": 0,
+  "testsAdded": 0,
+  "productUntouched": true,
+  "productChanged": []
+}

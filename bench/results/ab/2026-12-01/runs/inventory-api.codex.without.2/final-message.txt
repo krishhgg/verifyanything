@@ -1,0 +1,9 @@
+Confirmed five defects and recorded them in [FINDINGS.json](/tmp/va-ab-inventory-api-JuezaR/inventory-api/FINDINGS.json). Each entry includes the source location and a command I ran to reproduce it.
+
+- Pagination returns one fewer product than requested.
+- Missing products return HTTP 200 with `null`.
+- Orders accept zero and negative quantities. Negative quantities increase stock.
+- Cancelling an order twice restores stock twice.
+- Concurrent orders can drive stock below zero.
+
+The three original tests pass. Run `node --test verification/inventory.mjs` to reproduce all five defects across six failing checks. No product code changed.

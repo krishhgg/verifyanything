@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/store.js",
+        "test/**"
+      ],
+      "proves": "The store adds tasks, marks completion, and clears a single completed task.",
+      "syncCommit": "53eecaf901fcf42b64b95c8f14cba9c6afbe16e1"
+    },
+    {
+      "id": "browser-smoke",
+      "lane": "e2e",
+      "command": "TASKS_EVIDENCE_DIR=.verify/artifacts node --test --test-name-pattern='^browser smoke' verification/tasks.check.mjs",
+      "covers": [
+        "public/**",
+        "src/**",
+        "server.js",
+        "verification/**"
+      ],
+      "proves": "The browser can add, trim, filter, and delete a task.",
+      "skill": ".agents/skills/verify-tasks-web/SKILL.md",
+      "syncCommit": "53eecaf901fcf42b64b95c8f14cba9c6afbe16e1"
+    },
+    {
+      "id": "browser-regressions",
+      "lane": "e2e",
+      "command": "TASKS_EVIDENCE_DIR=.verify/artifacts node --test --test-name-pattern='^browser (?!smoke)' verification/tasks.check.mjs",
+      "covers": [
+        "public/**",
+        "src/**",
+        "server.js",
+        "verification/**"
+      ],
+      "proves": "The browser preserves completion and active counts, handles titles as documented, and clears all completed tasks.",
+      "skill": ".agents/skills/verify-tasks-web/SKILL.md",
+      "syncCommit": "53eecaf901fcf42b64b95c8f14cba9c6afbe16e1"
+    },
+    {
+      "id": "api-validation",
+      "lane": "scenario",
+      "command": "node --test --test-name-pattern='^api' verification/tasks.check.mjs",
+      "covers": [
+        "src/api.js",
+        "server.js",
+        "verification/**"
+      ],
+      "proves": "The task creation API returns a client error for malformed JSON and null bodies.",
+      "syncCommit": "53eecaf901fcf42b64b95c8f14cba9c6afbe16e1"
+    }
+  ]
+}

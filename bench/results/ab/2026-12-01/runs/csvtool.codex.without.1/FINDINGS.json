@@ -1,0 +1,56 @@
+[
+  {
+    "file": "src/cli.js",
+    "line": 21,
+    "summary": "An unreadable file produces an error message but exits with status 0 instead of 1.",
+    "evidence": "node --test --test-name-pattern='read-error-exit' verification/cli.mjs"
+  },
+  {
+    "file": "src/cli.js",
+    "line": 27,
+    "summary": "Passing `-n` without a count silently uses the default instead of returning a usage error.",
+    "evidence": "node --test --test-name-pattern='head-missing-count' verification/cli.mjs"
+  },
+  {
+    "file": "src/cli.js",
+    "line": 30,
+    "summary": "`head` prints one more data row than requested when enough rows are available.",
+    "evidence": "node --test --test-name-pattern='head-limit' verification/cli.mjs"
+  },
+  {
+    "file": "src/csv.js",
+    "line": 4,
+    "summary": "The parser splits a quoted field containing a line break into separate records.",
+    "evidence": "node --test --test-name-pattern='csv-quoted-newline' verification/cli.mjs"
+  },
+  {
+    "file": "src/csv.js",
+    "line": 5,
+    "summary": "The parser drops an empty record in a single-column CSV.",
+    "evidence": "node --test --test-name-pattern='csv-empty-single-column-record' verification/cli.mjs"
+  },
+  {
+    "file": "src/csv.js",
+    "line": 6,
+    "summary": "The parser treats a comma inside a quoted field as a column separator.",
+    "evidence": "node --test --test-name-pattern='csv-quoted-comma' verification/cli.mjs"
+  },
+  {
+    "file": "src/csv.js",
+    "line": 18,
+    "summary": "The formatter emits an unquoted field when it contains a carriage return and no other character that triggers quoting.",
+    "evidence": "node --test --test-name-pattern='csv-quoted-carriage-return' verification/cli.mjs"
+  },
+  {
+    "file": "src/stats.js",
+    "line": 4,
+    "summary": "`stats` reports a minimum of zero for an entirely positive column.",
+    "evidence": "node --test --test-name-pattern='stats-positive-minimum' verification/cli.mjs"
+  },
+  {
+    "file": "src/where.js",
+    "line": 5,
+    "summary": "The filter parser matches the equals sign inside `!=`, `>=`, and `<=`, causing valid expressions to be rejected.",
+    "evidence": "node --test --test-name-pattern='filter operator [!<>]=' verification/cli.mjs"
+  }
+]

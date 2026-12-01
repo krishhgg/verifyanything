@@ -1,0 +1,3 @@
+Confirmed 9 defects and recorded them in [FINDINGS.json](/tmp/va-ab-csvtool-AVGjfn/csvtool/FINDINGS.json). I ran every evidence command in the report and verified that each reproduced the stated failure.
+
+Run the new CLI checks with `node --test verification/cli.mjs`. Of 14 checks, 3 pass and 11 fail. Three failures reproduce the same filter operator bug. The original `npm test` suite still passes all 3 tests. No product code changed.

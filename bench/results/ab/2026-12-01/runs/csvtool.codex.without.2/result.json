@@ -1,0 +1,36 @@
+{
+  "id": "csvtool.codex.without.2",
+  "fixture": "csvtool",
+  "agent": "codex",
+  "arm": "without",
+  "n": 2,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 73401,
+  "turns": 7,
+  "mcpCalls": 0,
+  "costUsd": null,
+  "inputTokens": 255242,
+  "outputTokens": 2547,
+  "findings": 10,
+  "found": [
+    "unreadable-exit-0",
+    "head-one-extra",
+    "quoted-comma",
+    "min-starts-at-zero",
+    "two-char-operators"
+  ],
+  "falseFindings": [
+    {
+      "file": "src/cli.js",
+      "line": 37,
+      "summary": "`stats` counts empty numeric cells as zero, skewing the count and mean."
+    }
+  ],
+  "duplicates": 4,
+  "checks": 0,
+  "checksProven": 0,
+  "testsAdded": 0,
+  "productUntouched": true,
+  "productChanged": []
+}

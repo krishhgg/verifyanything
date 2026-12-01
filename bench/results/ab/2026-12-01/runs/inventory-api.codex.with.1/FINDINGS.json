@@ -1,0 +1,32 @@
+[
+  {
+    "file": "src/inventory.js",
+    "line": 18,
+    "summary": "Product pagination returns one item when the requested limit is two and enough products exist after the offset.",
+    "evidence": "node --test --test-name-pattern='^page size$' verification/api-contract.mjs"
+  },
+  {
+    "file": "src/app.js",
+    "line": 42,
+    "summary": "Fetching a missing product returns HTTP 200 with null instead of HTTP 404 with a JSON error.",
+    "evidence": "node --test --test-name-pattern='^missing product$' verification/api-contract.mjs"
+  },
+  {
+    "file": "src/app.js",
+    "line": 47,
+    "summary": "Order creation accepts zero and negative quantities, and a negative quantity increases stock.",
+    "evidence": "node --test --test-name-pattern='^nonpositive order quantity$' verification/api-contract.mjs"
+  },
+  {
+    "file": "src/inventory.js",
+    "line": 42,
+    "summary": "Cancelling an already cancelled order returns HTTP 200 and adds the reserved quantity to stock again.",
+    "evidence": "node --test --test-name-pattern='^repeated cancellation$' verification/api-contract.mjs"
+  },
+  {
+    "file": "src/inventory.js",
+    "line": 30,
+    "summary": "Concurrent order requests can reserve more units than are in stock and leave stock below zero.",
+    "evidence": "node --test --test-name-pattern='^concurrent reservations$' verification/api-contract.mjs"
+  }
+]

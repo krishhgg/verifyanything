@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "description": "The three original store examples pass.",
+      "covers": [
+        "src/store.js",
+        "test/**"
+      ],
+      "syncCommit": "18f452c089c00faeb5576098895d14150992e679",
+      "failFirst": {
+        "commit": "18f452c089c00faeb5576098895d14150992e679",
+        "at": "2026-12-01T10:34:03.512Z",
+        "break": "setDone ignores its argument"
+      }
+    },
+    {
+      "id": "smoke",
+      "lane": "e2e",
+      "command": "node --test --test-concurrency=1 --test-timeout=20000 verify/smoke.spec.mjs",
+      "description": "The working user journeys, API status codes and static path containment hold on the real server and browser.",
+      "covers": [
+        "server.js",
+        "src/**",
+        "public/**",
+        "verify/**"
+      ],
+      "skill": ".agents/skills/verify-tasks-web/SKILL.md",
+      "syncCommit": "18f452c089c00faeb5576098895d14150992e679",
+      "failFirst": {
+        "commit": "18f452c089c00faeb5576098895d14150992e679",
+        "at": "2026-12-01T10:34:02.035Z",
+        "break": "ticks are no longer saved by the store"
+      }
+    },
+    {
+      "id": "defects-server",
+      "lane": "e2e",
+      "command": "node --test --test-concurrency=1 --test-timeout=20000 verify/defects-server.spec.mjs",
+      "description": "Server defects D01 to D08 are fixed (fails while any is open).",
+      "covers": [
+        "server.js",
+        "src/**",
+        "verify/**"
+      ],
+      "syncCommit": "18f452c089c00faeb5576098895d14150992e679"
+    },
+    {
+      "id": "defects-ui",
+      "lane": "e2e",
+      "command": "node --test --test-concurrency=1 --test-timeout=20000 verify/defects-ui.spec.mjs",
+      "description": "UI defects D09 to D17 are fixed (fails while any is open).",
+      "covers": [
+        "public/**",
+        "src/**",
+        "verify/**"
+      ],
+      "syncCommit": "18f452c089c00faeb5576098895d14150992e679"
+    },
+    {
+      "id": "store-property",
+      "lane": "property",
+      "command": "node --test verify/store.property.spec.mjs",
+      "description": "The store matches a reference model over 500 seeded operation sequences (fails while D02 is open).",
+      "covers": [
+        "src/store.js",
+        "verify/store.property.spec.mjs"
+      ],
+      "syncCommit": "18f452c089c00faeb5576098895d14150992e679"
+    }
+  ]
+}

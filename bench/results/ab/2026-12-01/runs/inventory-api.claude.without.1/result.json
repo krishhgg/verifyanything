@@ -1,0 +1,55 @@
+{
+  "id": "inventory-api.claude.without.1",
+  "fixture": "inventory-api",
+  "agent": "claude",
+  "arm": "without",
+  "n": 1,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 362103,
+  "turns": 10,
+  "costUsd": 0.447093,
+  "isError": false,
+  "subtype": "success",
+  "findings": 12,
+  "found": [
+    "oversell-race",
+    "qty-not-positive",
+    "page-one-short",
+    "missing-product-200",
+    "double-cancel"
+  ],
+  "falseFindings": [
+    {
+      "file": "src/app.js",
+      "line": 22,
+      "summary": "An invalid request target such as `//` or `http://[` makes `new URL` throw inside the async handler, and the unhandled rejection kills the server process, losing all in-memory data."
+    },
+    {
+      "file": "src/app.js",
+      "line": 5,
+      "summary": "A client that disconnects mid-body on POST /products or POST /orders causes an uncaught `aborted` error that kills the server process."
+    },
+    {
+      "file": "src/app.js",
+      "line": 5,
+      "summary": "Body chunks are decoded to text one at a time, so a multi-byte UTF-8 character split across chunks is stored corrupted."
+    },
+    {
+      "file": "src/app.js",
+      "line": 22,
+      "summary": "A request path beginning with `//` has its first segment parsed as a hostname, so `//anything/products` is served as `/products`."
+    },
+    {
+      "file": "src/server.js",
+      "line": 4,
+      "summary": "An empty PORT environment variable becomes port 0, so the server listens on a random port and logs `localhost:0` instead of using 4000."
+    }
+  ],
+  "duplicates": 2,
+  "checks": 0,
+  "checksProven": 0,
+  "testsAdded": 3,
+  "productUntouched": true,
+  "productChanged": []
+}

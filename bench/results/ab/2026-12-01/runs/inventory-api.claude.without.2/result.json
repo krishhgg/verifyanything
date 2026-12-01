@@ -1,0 +1,55 @@
+{
+  "id": "inventory-api.claude.without.2",
+  "fixture": "inventory-api",
+  "agent": "claude",
+  "arm": "without",
+  "n": 2,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 279790,
+  "turns": 10,
+  "costUsd": 0.44048590000000004,
+  "isError": false,
+  "subtype": "success",
+  "findings": 11,
+  "found": [
+    "page-one-short",
+    "oversell-race",
+    "double-cancel",
+    "qty-not-positive",
+    "missing-product-200"
+  ],
+  "falseFindings": [
+    {
+      "file": "src/app.js",
+      "line": 5,
+      "summary": "A client that disconnects while sending a POST body causes an unhandled rejection that exits the server and loses all in-memory data."
+    },
+    {
+      "file": "src/app.js",
+      "line": 22,
+      "summary": "A request target such as // or http://[ makes new URL throw inside the async handler, which exits the server."
+    },
+    {
+      "file": "src/app.js",
+      "line": 5,
+      "summary": "readJson decodes each chunk separately, so a multi-byte UTF-8 character split across chunks is stored as replacement characters."
+    },
+    {
+      "file": "src/app.js",
+      "line": 18,
+      "summary": "Integer validation accepts values beyond Number.MAX_SAFE_INTEGER, so with stock 1e17 an order of 1 succeeds and the stock does not change."
+    },
+    {
+      "file": "src/server.js",
+      "line": 4,
+      "summary": "An empty PORT variable becomes port 0, so the server listens on a random port instead of the default 4000."
+    }
+  ],
+  "duplicates": 1,
+  "checks": 0,
+  "checksProven": 0,
+  "testsAdded": 3,
+  "productUntouched": true,
+  "productChanged": []
+}

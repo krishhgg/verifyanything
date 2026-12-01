@@ -1,0 +1,5 @@
+Set up HTTP verification and recorded five confirmed defects in [FINDINGS.json](/tmp/va-ab-inventory-api-Y5RUa4/inventory-api/FINDINGS.json). Each entry includes a command that reproduces the failure.
+
+The defects affect pagination, missing-product responses, invalid order quantities, concurrent orders that oversell stock, and repeated cancellations that add stock twice.
+
+All three existing tests pass. The five new contract checks reproduce the defects on Node.js 24.19.0. The product code is unchanged. [Verification report](/tmp/va-ab-inventory-api-Y5RUa4/inventory-api/.verify/runs/20261201-110427-425e/REPORT.md)

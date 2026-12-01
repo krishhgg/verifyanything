@@ -1,0 +1,32 @@
+[
+  {
+    "file": "src/sim.js",
+    "line": 36,
+    "summary": "A fighter killed before its turn can still attack later in the same tick.",
+    "evidence": "node --test --test-name-pattern='a fighter killed before its turn cannot attack' verification/arena.mjs"
+  },
+  {
+    "file": "src/sim.js",
+    "line": 41,
+    "summary": "Attacks miss enemies at exactly the configured Manhattan range.",
+    "evidence": "node --test --test-name-pattern='hits at exact Manhattan range' verification/arena.mjs"
+  },
+  {
+    "file": "src/sim.js",
+    "line": 42,
+    "summary": "Critical hits use unseeded Math.random(), which can make replays with the same seed and scenario diverge.",
+    "evidence": "node --test --test-name-pattern='same seed produces the same replay hashes|uses the world generator for critical hits' verification/arena.mjs"
+  },
+  {
+    "file": "src/sim.js",
+    "line": 43,
+    "summary": "Armor can reduce a hit to zero damage even though every hit must deal at least one.",
+    "evidence": "node --test --test-name-pattern='armor cannot reduce damage below one' verification/arena.mjs"
+  },
+  {
+    "file": "src/sim.js",
+    "line": 45,
+    "summary": "Knockback pulls targets toward the attacker when they have different x coordinates.",
+    "evidence": "node --test --test-name-pattern='knockback moves the target away on either side' verification/arena.mjs"
+  }
+]

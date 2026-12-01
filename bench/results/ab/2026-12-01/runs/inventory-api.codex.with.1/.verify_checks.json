@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "order-lifecycle",
+      "lane": "e2e",
+      "command": "node --test --test-reporter=spec --test-name-pattern='^order lifecycle$' verification/api-contract.mjs",
+      "covers": [
+        "src/**",
+        "verification/**",
+        "README.md"
+      ],
+      "proves": "Placing and cancelling an order updates its status and the product's stock.",
+      "skill": ".agents/skills/verify-inventory-api/SKILL.md",
+      "syncCommit": "635a8ee40a6cf40ae4aca4a137f60b12ba8ce25f"
+    },
+    {
+      "id": "api-contract",
+      "lane": "e2e",
+      "command": "node --test --test-reporter=spec verification/api-contract.mjs",
+      "covers": [
+        "src/**",
+        "verification/**",
+        "README.md"
+      ],
+      "proves": "The selected HTTP scenarios match the contract in README.md.",
+      "skill": ".agents/skills/verify-inventory-api/SKILL.md",
+      "syncCommit": "635a8ee40a6cf40ae4aca4a137f60b12ba8ce25f"
+    }
+  ]
+}

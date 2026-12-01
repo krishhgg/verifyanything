@@ -1,0 +1,36 @@
+I found seven defects, each confirmed by a failing test, and listed them in `FINDINGS.json`. `npm test` now fails: 31 tests, 15 pass and 16 fail. The failures are in the new checks, and the original three tests still pass. I didn't change any product code or commit anything.
+
+## Defects
+
+| Location | What's wrong | Rule broken |
+| --- | --- | --- |
+| `src/sim.js:42` | Critical hits roll with `Math.random()`, so the same seed gives different hashes. For seed 2, runs diverged at tick 10. | 6, 9, README |
+| `src/sim.js:41` | A target at exactly the attacker's range isn't hit. | 4 |
+| `src/sim.js:43` | High armor reduces damage to 0 when the minimum is 1. | 5 |
+| `src/sim.js:45` | Knockback pulls the target toward the attacker when their x positions differ. | 7 |
+| `src/sim.js:35` | A fighter killed earlier in the tick still attacks. | 8 |
+| `src/replay.js:29` | The replay command prints nothing and reports no error from a folder with `#`, `?` or `%` in its name, or through a symlink. | none (command bug) |
+| `src/replay.js:15` | The hash skips half of characters such as emoji, so two different team names can hash the same. This only matters if such names are allowed. | none (hash bug) |
+
+The first one probably matters most, because the README says multiplayer depends on every client computing the same state.
+
+## What I added
+- **Tests:** four new files in `test/` cover the rules, determinism, the replay command and hash, and a comparison on 2000 random scenarios against a separate model of the rules (`verify/model.js`).
+- **Proof that the tests work:** `node scripts/prove-checks.js` patches a temporary copy of `src/`. With all fixes applied, the 28 new tests pass, and each of them fails when a fix is removed or the code is deliberately broken. It took about two minutes on this heavily loaded machine.
+- **Docs:** `AGENTS.md` and `.agents/skills/verify-arena-sim/SKILL.md` explain how to run and extend the checks.
+- **Check list:** `.verify/checks.json` registers six checks. The report from this session is in `.verify/runs/20261201-104022-3cac/REPORT.md`, which git ignores.
+
+When you fix a defect, delete its entry in the `FIXES` list in `scripts/prove-checks.js`. The script stops once that patch no longer matches the source.
+
+## Limits
+- **Model assumption:** the rules don't say whether a hit with zero crit chance still uses a random roll. The model assumes one roll per hit, so a fix that skips it would fail the comparison without breaking a written rule.
+- **Not tested:** the game client (not in this repo), other operating systems, and Node versions other than 24.19.0.
+- **Original tests:** the three existing tests failed on a deliberately broken scratch copy, but the check registry has no record of that.
+
+## Left out of the findings
+I ran these, but neither the rules nor the README says what should happen:
+- `node src/replay` without `.js` prints nothing and exits 0.
+- `--ticks abc` prints nothing and exits 0.
+- An unknown `--scenario` crashes with an unhelpful `TypeError`.
+
+From reading the code, `snapshot` also leaves out velocity, fighter stats and random generator state. Matching hashes therefore don't guarantee that two worlds will stay in step.

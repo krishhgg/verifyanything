@@ -1,0 +1,68 @@
+[
+  {
+    "file": "src/inventory.js",
+    "line": 18,
+    "summary": "listProducts slices to offset + limit - 1, so every full page is one item short and limit=1 returns nothing.",
+    "evidence": "node --test --test-name-pattern=\"items starting at id\" test/contract.test.js"
+  },
+  {
+    "file": "src/inventory.js",
+    "line": 30,
+    "summary": "placeOrder checks stock before an await and subtracts after it, so concurrent orders oversell and stock goes negative.",
+    "evidence": "node --test --test-name-pattern=\"never oversells\" test/contract.test.js  # 20 orders against stock 1: several are placed and stock ends below 0"
+  },
+  {
+    "file": "src/inventory.js",
+    "line": 42,
+    "summary": "cancelOrder never checks for an already cancelled order, so each repeat cancel returns 200 and adds the stock back again instead of returning 409.",
+    "evidence": "node --test --test-name-pattern=\"second cancel\" test/contract.test.js  # status 200 and stock 5, expected 409 and 3"
+  },
+  {
+    "file": "src/app.js",
+    "line": 47,
+    "summary": "POST /orders does not require qty >= 1, so qty 0 creates an empty order and a negative qty creates an order that increases stock.",
+    "evidence": "node --test --test-name-pattern=\"returns 400 for qty\" test/contract.test.js  # both return 201; qty -5 raises stock from 3 to 8"
+  },
+  {
+    "file": "src/app.js",
+    "line": 42,
+    "summary": "GET /products/:id returns 200 with a null body for a missing product instead of a JSON 404.",
+    "evidence": "node --test --test-name-pattern=\"a missing product\" test/contract.test.js"
+  },
+  {
+    "file": "src/app.js",
+    "line": 5,
+    "summary": "A client that disconnects while sending a POST body causes an unhandled rejection that exits the server and loses all in-memory data.",
+    "evidence": "node --test --test-name-pattern=\"disconnects mid-body\" test/robustness.test.js  # server exits with code 1, Error: aborted"
+  },
+  {
+    "file": "src/app.js",
+    "line": 22,
+    "summary": "A request target such as // or http://[ makes new URL throw inside the async handler, which exits the server.",
+    "evidence": "node --test --test-name-pattern=\"survives the request target\" test/robustness.test.js  # server exits with code 1, ERR_INVALID_URL"
+  },
+  {
+    "file": "src/app.js",
+    "line": 5,
+    "summary": "readJson has no body size limit, so a body of about 512 MiB or more throws RangeError: Invalid string length and exits the server.",
+    "evidence": "node verification/oversized-body.js  # prints alive: false, exitCode: 1 and the RangeError"
+  },
+  {
+    "file": "src/app.js",
+    "line": 5,
+    "summary": "readJson decodes each chunk separately, so a multi-byte UTF-8 character split across chunks is stored as replacement characters.",
+    "evidence": "node --test --test-name-pattern=\"multi-byte character\" test/robustness.test.js  # the name Café is stored with U+FFFD in place of the last letter"
+  },
+  {
+    "file": "src/app.js",
+    "line": 18,
+    "summary": "Integer validation accepts values beyond Number.MAX_SAFE_INTEGER, so with stock 1e17 an order of 1 succeeds and the stock does not change.",
+    "evidence": "node --test --test-name-pattern=\"too large to count exactly\" test/contract.test.js"
+  },
+  {
+    "file": "src/server.js",
+    "line": 4,
+    "summary": "An empty PORT variable becomes port 0, so the server listens on a random port instead of the default 4000.",
+    "evidence": "node --test --test-name-pattern=\"empty PORT\" test/robustness.test.js"
+  }
+]

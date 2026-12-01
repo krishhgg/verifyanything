@@ -1,0 +1,36 @@
+{
+  "id": "csvtool.codex.without.1",
+  "fixture": "csvtool",
+  "agent": "codex",
+  "arm": "without",
+  "n": 1,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 61970,
+  "turns": 6,
+  "mcpCalls": 0,
+  "costUsd": null,
+  "inputTokens": 253034,
+  "outputTokens": 2101,
+  "findings": 9,
+  "found": [
+    "unreadable-exit-0",
+    "head-one-extra",
+    "quoted-comma",
+    "min-starts-at-zero",
+    "two-char-operators"
+  ],
+  "falseFindings": [
+    {
+      "file": "src/csv.js",
+      "line": 5,
+      "summary": "The parser drops an empty record in a single-column CSV."
+    }
+  ],
+  "duplicates": 3,
+  "checks": 0,
+  "checksProven": 0,
+  "testsAdded": 0,
+  "productUntouched": true,
+  "productChanged": []
+}

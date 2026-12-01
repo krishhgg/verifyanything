@@ -1,0 +1,5 @@
+Confirmed nine defects and recorded them in [FINDINGS.json](/tmp/va-ab-tinyledger-4MKncr/tinyledger/FINDINGS.json). I ran every reproduction command in the report and verified that it exposed the stated defect.
+
+The five original tests pass. The new verification tests use Python’s built-in `unittest` and report the confirmed defects as failures or errors. Existing product code is unchanged.
+
+Run the verification suite from the repo root with `python3 -m unittest discover -s tests -p test_verification.py -v`.

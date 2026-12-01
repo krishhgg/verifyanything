@@ -1,0 +1,55 @@
+{
+  "id": "csvtool.claude.with.1",
+  "fixture": "csvtool",
+  "agent": "claude",
+  "arm": "with",
+  "n": 1,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 202173,
+  "turns": 21,
+  "costUsd": 0.6084473,
+  "isError": false,
+  "subtype": "success",
+  "findings": 15,
+  "found": [
+    "unreadable-exit-0",
+    "head-one-extra",
+    "min-starts-at-zero",
+    "two-char-operators",
+    "quoted-comma"
+  ],
+  "falseFindings": [
+    {
+      "file": "src/cli.js",
+      "line": 37,
+      "summary": "`stats` counts empty cells as 0 because `Number('')` is 0, which skews count, mean and min."
+    },
+    {
+      "file": "src/where.js",
+      "line": 16,
+      "summary": "Empty and whitespace-only cells compare as 0, so `n<5` matches them and `n=0` matches a blank cell."
+    },
+    {
+      "file": "src/where.js",
+      "line": 16,
+      "summary": "Integers beyond 2^53 are rounded by `Number`, so different large IDs compare as equal."
+    },
+    {
+      "file": "src/csv.js",
+      "line": 5,
+      "summary": "Blank lines are always skipped, so a one-column file loses empty records, including ones the tool itself prints from `\"\"`."
+    },
+    {
+      "file": "bin/csvtool.js",
+      "line": 5,
+      "summary": "Closing the output pipe early (for example `| head -n 1` on large output) crashes with an unhandled EPIPE error."
+    }
+  ],
+  "duplicates": 5,
+  "checks": 3,
+  "checksProven": 2,
+  "testsAdded": 0,
+  "productUntouched": true,
+  "productChanged": []
+}

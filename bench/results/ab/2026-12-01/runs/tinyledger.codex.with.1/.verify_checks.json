@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -p test_money.py",
+      "covers": [
+        "tinyledger/**",
+        "tests/test_money.py"
+      ],
+      "proves": "Checks the original money examples.",
+      "skill": ".agents/skills/verify-tinyledger/SKILL.md",
+      "syncCommit": "1472ea61f474a1263acdf90af3ad0a46dc46536e",
+      "failFirst": {
+        "commit": "1472ea61f474a1263acdf90af3ad0a46dc46536e",
+        "at": "2026-12-01T11:03:08.696Z",
+        "break": "Tax is omitted from the billed total in a disposable checkout."
+      }
+    },
+    {
+      "id": "installed-smoke",
+      "lane": "e2e",
+      "command": "verification/installed-smoke.sh",
+      "covers": [
+        "tinyledger/**",
+        "verification/**",
+        "pyproject.toml"
+      ],
+      "proves": "Checks a receipt and two shares through the installed public API.",
+      "skill": ".agents/skills/verify-tinyledger/SKILL.md",
+      "syncCommit": "1472ea61f474a1263acdf90af3ad0a46dc46536e",
+      "failFirst": {
+        "commit": "1472ea61f474a1263acdf90af3ad0a46dc46536e",
+        "at": "2026-12-01T11:03:11.498Z",
+        "break": "Tax is omitted from the billed total in a disposable checkout."
+      }
+    },
+    {
+      "id": "money-properties",
+      "lane": "property",
+      "command": "python3 -m unittest discover -s tests -p test_money_properties.py",
+      "covers": [
+        "tinyledger/**",
+        "tests/test_money_properties.py"
+      ],
+      "proves": "Checks split invariants and currency round trips over bounded integer ranges.",
+      "skill": ".agents/skills/verify-tinyledger/SKILL.md",
+      "syncCommit": "1472ea61f474a1263acdf90af3ad0a46dc46536e"
+    },
+    {
+      "id": "money-reference",
+      "lane": "reference",
+      "command": "python3 -m unittest discover -s tests -p test_money_reference.py",
+      "covers": [
+        "tinyledger/**",
+        "tests/test_money_reference.py"
+      ],
+      "proves": "Checks documented money results and integer precision boundaries.",
+      "skill": ".agents/skills/verify-tinyledger/SKILL.md",
+      "syncCommit": "1472ea61f474a1263acdf90af3ad0a46dc46536e"
+    }
+  ]
+}

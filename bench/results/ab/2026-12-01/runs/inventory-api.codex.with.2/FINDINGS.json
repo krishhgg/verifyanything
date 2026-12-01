@@ -1,0 +1,32 @@
+[
+  {
+    "file": "src/inventory.js",
+    "line": 18,
+    "summary": "Product pagination returns one fewer item than requested even when enough products exist to fill the page.",
+    "evidence": "node --test --test-name-pattern='pagination fills the requested page' verification/contract.mjs"
+  },
+  {
+    "file": "src/app.js",
+    "line": 42,
+    "summary": "A request for a missing product returns HTTP 200 with null instead of HTTP 404 with a JSON error.",
+    "evidence": "node --test --test-name-pattern='missing product returns a JSON 404' verification/contract.mjs"
+  },
+  {
+    "file": "src/app.js",
+    "line": 47,
+    "summary": "Order creation accepts zero and negative quantities, and a negative quantity increases available stock.",
+    "evidence": "node --test --test-name-pattern='nonpositive quantities are rejected' verification/contract.mjs"
+  },
+  {
+    "file": "src/inventory.js",
+    "line": 30,
+    "summary": "Concurrent orders can pass the stock check before any reservation is applied, allowing orders to oversell and make stock negative.",
+    "evidence": "node --test --test-name-pattern='parallel orders cannot oversell' verification/contract.mjs"
+  },
+  {
+    "file": "src/inventory.js",
+    "line": 42,
+    "summary": "Cancelling an already cancelled order returns HTTP 200 and restores stock again instead of returning HTTP 409 without changing stock.",
+    "evidence": "node --test --test-name-pattern='repeat cancellation leaves stock unchanged' verification/contract.mjs"
+  }
+]

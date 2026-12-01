@@ -1,0 +1,36 @@
+{
+  "id": "jobrunner.codex.with.2",
+  "fixture": "jobrunner",
+  "agent": "codex",
+  "arm": "with",
+  "n": 2,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 158112,
+  "turns": 23,
+  "mcpCalls": 12,
+  "costUsd": null,
+  "inputTokens": 732575,
+  "outputTokens": 6398,
+  "findings": 6,
+  "found": [
+    "lease-check-reversed",
+    "complete-ignores-token",
+    "backoff-uncapped",
+    "extra-attempt",
+    "dead-letter-dropped"
+  ],
+  "falseFindings": [
+    {
+      "file": "src/worker.js",
+      "line": 12,
+      "summary": "A handler that rejects with null makes runOnce throw before it can record the failure or schedule a retry."
+    }
+  ],
+  "duplicates": 0,
+  "checks": 3,
+  "checksProven": 0,
+  "testsAdded": 0,
+  "productUntouched": true,
+  "productChanged": []
+}

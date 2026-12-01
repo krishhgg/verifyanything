@@ -1,0 +1,62 @@
+[
+  {
+    "file": "src/cli.js",
+    "line": 21,
+    "summary": "A failed file read prints an error but exits with status 0 instead of the documented status 1.",
+    "evidence": "node --test --test-name-pattern='^(an unreadable input exits with code 1)$' scripts/verify-cli.mjs"
+  },
+  {
+    "file": "src/cli.js",
+    "line": 23,
+    "summary": "An empty input file leaves the header undefined, causing `head` to crash with an uncaught TypeError.",
+    "evidence": "node --test --test-name-pattern='^(empty input gets a CLI diagnostic)$' scripts/verify-cli.mjs"
+  },
+  {
+    "file": "src/cli.js",
+    "line": 27,
+    "summary": "When `-n` has no value, `head` silently uses the default row count and exits successfully.",
+    "evidence": "node --test --test-name-pattern='^(head rejects a missing row count)$' scripts/verify-cli.mjs"
+  },
+  {
+    "file": "src/cli.js",
+    "line": 30,
+    "summary": "`head` prints one extra data row when the input has more rows than the requested limit.",
+    "evidence": "node --test --test-name-pattern='^(head stops at the requested row count|head with zero rows prints only the header)$' scripts/verify-cli.mjs"
+  },
+  {
+    "file": "src/cli.js",
+    "line": 37,
+    "summary": "`stats` counts empty numeric cells as zero, skewing the count and mean.",
+    "evidence": "node --test --test-name-pattern='^(stats excludes blank numeric cells)$' scripts/verify-cli.mjs"
+  },
+  {
+    "file": "src/csv.js",
+    "line": 4,
+    "summary": "The CSV parser splits a quoted field containing a newline into separate records.",
+    "evidence": "node --test --test-name-pattern='^(head preserves a quoted newline)$' scripts/verify-cli.mjs"
+  },
+  {
+    "file": "src/csv.js",
+    "line": 6,
+    "summary": "The CSV parser splits a quoted field containing a comma into separate fields.",
+    "evidence": "node --test --test-name-pattern='^(head preserves a quoted comma)$' scripts/verify-cli.mjs"
+  },
+  {
+    "file": "src/csv.js",
+    "line": 18,
+    "summary": "The CSV formatter emits bare carriage returns when a field contains a carriage return and no other character that triggers quoting.",
+    "evidence": "node --test --test-name-pattern='^(head preserves a quoted carriage return)$' scripts/verify-cli.mjs"
+  },
+  {
+    "file": "src/stats.js",
+    "line": 4,
+    "summary": "`stats` reports a minimum of zero for columns that contain only positive numbers.",
+    "evidence": "node --test --test-name-pattern='^(stats finds a positive minimum)$' scripts/verify-cli.mjs"
+  },
+  {
+    "file": "src/where.js",
+    "line": 1,
+    "summary": "`filter` rejects `!=`, `>=`, and `<=` because the parser consumes `=` first and treats the preceding operator character as part of the column name.",
+    "evidence": "node --test --test-name-pattern='^(filter accepts the three two-character operators)$' scripts/verify-cli.mjs"
+  }
+]

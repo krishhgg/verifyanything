@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "api-baseline",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "README.md",
+        "test/api.test.js"
+      ],
+      "proves": "Product creation, order reservations, cancellations, and insufficient stock work for the baseline examples.",
+      "syncCommit": "d22b077d9319a8aab40a6fb9eea90205e33f0a42"
+    },
+    {
+      "id": "api-contract",
+      "lane": "e2e",
+      "command": "node --test verification/contract.mjs",
+      "covers": [
+        "src/**",
+        "README.md",
+        "verification/contract.mjs"
+      ],
+      "proves": "HTTP responses and stock readbacks match the README for pagination, missing products, quantities, concurrent orders, and repeated cancellations.",
+      "skill": ".agents/skills/verify-inventory-api/SKILL.md",
+      "syncCommit": "d22b077d9319a8aab40a6fb9eea90205e33f0a42"
+    }
+  ]
+}

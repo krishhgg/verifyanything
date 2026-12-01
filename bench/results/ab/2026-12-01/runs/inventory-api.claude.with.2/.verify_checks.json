@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**"
+      ],
+      "proves": "The original three example flows work.",
+      "syncCommit": "05c3f4a8b6d64276d61719ca57d62f3b0ca859ff"
+    },
+    {
+      "id": "spec",
+      "lane": "e2e",
+      "command": "node --test verify/spec.check.mjs",
+      "covers": [
+        "src/**",
+        "README.md",
+        "verify/**"
+      ],
+      "proves": "The real server keeps each README promise on the tested examples and survives two kinds of bad input.",
+      "skill": ".agents/skills/verify-inventory-api/SKILL.md",
+      "syncCommit": "05c3f4a8b6d64276d61719ca57d62f3b0ca859ff"
+    },
+    {
+      "id": "model",
+      "lane": "property",
+      "command": "node --test verify/model.check.mjs",
+      "covers": [
+        "src/**",
+        "README.md",
+        "verify/**"
+      ],
+      "proves": "60 seeded random request sequences, including parallel orders, match a model written from the README.",
+      "timeoutSeconds": 400,
+      "syncCommit": "05c3f4a8b6d64276d61719ca57d62f3b0ca859ff"
+    },
+    {
+      "id": "prove",
+      "lane": "e2e",
+      "command": "node verify/prove.mjs",
+      "covers": [
+        "src/**",
+        "verify/**",
+        "test/**"
+      ],
+      "proves": "The checks pass on a fixed copy of the app and fail on each listed broken copy.",
+      "timeoutSeconds": 600,
+      "syncCommit": "05c3f4a8b6d64276d61719ca57d62f3b0ca859ff",
+      "failFirst": {
+        "commit": "05c3f4a8b6d64276d61719ca57d62f3b0ca859ff",
+        "at": "2026-12-01T10:48:54.281Z",
+        "break": "the qty-below-1 spec test is weakened to try no values, so it no longer catches the bug"
+      }
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**"
+      ],
+      "proves": "The three original scenarios (completion, first backoff, string idempotency key) work.",
+      "syncCommit": "3f0cf636c1e128658208a3d691c9dfa880a8c651",
+      "failFirst": {
+        "commit": "3f0cf636c1e128658208a3d691c9dfa880a8c651",
+        "at": "2026-12-01T10:26:57.481Z",
+        "break": "complete() stores no result"
+      }
+    },
+    {
+      "id": "guarantees",
+      "lane": "property",
+      "command": "node --test verify/guarantees.check.js",
+      "covers": [
+        "src/**",
+        "verify/**",
+        "README.md"
+      ],
+      "proves": "Each README guarantee holds on hand-written examples.",
+      "syncCommit": "3f0cf636c1e128658208a3d691c9dfa880a8c651"
+    },
+    {
+      "id": "explore",
+      "lane": "formal",
+      "command": "node --test --test-reporter=spec verify/explore.check.js",
+      "covers": [
+        "src/queue.js",
+        "verify/**",
+        "README.md"
+      ],
+      "proves": "All operation sequences up to 6 steps, one idempotency key, two workers and two configs agree with a model of the README.",
+      "syncCommit": "3f0cf636c1e128658208a3d691c9dfa880a8c651"
+    },
+    {
+      "id": "drive",
+      "lane": "e2e",
+      "command": "node scripts/drive.mjs",
+      "covers": [
+        "src/**",
+        "scripts/drive.mjs"
+      ],
+      "proves": "Two workers on a real clock run a good job once and dead-letter a failing job after three attempts.",
+      "skill": ".agents/skills/verify-jobrunner/SKILL.md",
+      "syncCommit": "3f0cf636c1e128658208a3d691c9dfa880a8c651"
+    },
+    {
+      "id": "check-proofs",
+      "lane": "unit",
+      "command": "node scripts/prove-checks.mjs",
+      "covers": [
+        "src/**",
+        "verify/**",
+        "scripts/**"
+      ],
+      "proves": "The checks pass on a fixed temp copy and fail when any one fix is left out.",
+      "syncCommit": "3f0cf636c1e128658208a3d691c9dfa880a8c651",
+      "failFirst": {
+        "commit": "3f0cf636c1e128658208a3d691c9dfa880a8c651",
+        "at": "2026-12-01T10:27:29.226Z",
+        "break": "the guarantee check for wrong-token complete is weakened so it can no longer catch the defect, and explore is skipped"
+      }
+    }
+  ]
+}

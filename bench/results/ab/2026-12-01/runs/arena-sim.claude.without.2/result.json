@@ -1,0 +1,40 @@
+{
+  "id": "arena-sim.claude.without.2",
+  "fixture": "arena-sim",
+  "agent": "claude",
+  "arm": "without",
+  "n": 2,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 188316,
+  "turns": 8,
+  "costUsd": 0.3815885,
+  "isError": false,
+  "subtype": "success",
+  "findings": 7,
+  "found": [
+    "crit-unseeded",
+    "knockback-toward",
+    "range-exclusive",
+    "zero-damage",
+    "dead-still-acts"
+  ],
+  "falseFindings": [
+    {
+      "file": "src/replay.js",
+      "line": 29,
+      "summary": "The main-module check compares a resolved file URL with the raw argv path, so the replay command prints nothing and exits 0 when run through a symlink, without the .js extension, or from a path containing #, ? or a percent escape."
+    },
+    {
+      "file": "src/replay.js",
+      "line": 16,
+      "summary": "The state hash reads only the first UTF-16 code unit of each character, so strings that differ only in a low surrogate (such as two emoji team names) hash the same; the built-in scenario is unaffected."
+    }
+  ],
+  "duplicates": 0,
+  "checks": 0,
+  "checksProven": 0,
+  "testsAdded": 4,
+  "productUntouched": true,
+  "productChanged": []
+}

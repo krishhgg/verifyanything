@@ -1,0 +1,11 @@
+Set up local HTTP verification and confirmed five defects. [FINDINGS.json](/tmp/va-ab-inventory-api-jq5aH4/inventory-api/FINDINGS.json) records each source location and the command that reproduces it.
+
+- Product pagination returns one item fewer than requested.
+- Fetching a missing product returns HTTP 200 with `null`.
+- Orders accept zero and negative quantities. A negative quantity increases stock.
+- Cancelling an order twice restores stock twice.
+- Concurrent orders can oversell and leave stock below zero.
+
+All three existing tests passed. The new [HTTP contract suite](/tmp/va-ab-inventory-api-jq5aH4/inventory-api/verification/api-contract.mjs) passed the normal order lifecycle and reproduced all five defects. It runs separately from `npm test`. Product code stayed unchanged.
+
+The [verification report](/tmp/va-ab-inventory-api-jq5aH4/inventory-api/.verify/runs/20261201-105902-51c5/REPORT.md) contains the run results. Verification covered local HTTP behavior, with no deployment or sustained-load testing.

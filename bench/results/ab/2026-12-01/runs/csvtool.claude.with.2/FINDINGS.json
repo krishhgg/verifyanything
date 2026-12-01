@@ -1,0 +1,110 @@
+[
+  {
+    "file": "src/cli.js",
+    "line": 21,
+    "summary": "An unreadable file (missing, or a directory) exits 0 although the README says it exits 1.",
+    "evidence": "node --test --test-name-pattern=F01 verify/contract.check.js fails; csvtool head /nonexistent/x.csv prints 'cannot read' and exits 0."
+  },
+  {
+    "file": "src/cli.js",
+    "line": 30,
+    "summary": "head prints N+1 rows because the loop condition is i <= n.",
+    "evidence": "node --test --test-name-pattern=F02 verify/contract.check.js fails; csvtool head on a 3-row file with -n 1 prints 2 rows."
+  },
+  {
+    "file": "src/cli.js",
+    "line": 27,
+    "summary": "head accepts an empty or missing -n value (treated as 0 or the default 10) instead of exiting 2.",
+    "evidence": "node --test --test-name-pattern=F03 verify/contract.check.js fails; csvtool head file -n '' and csvtool head file -n both exit 0."
+  },
+  {
+    "file": "src/cli.js",
+    "line": 37,
+    "summary": "stats counts empty, blank, and missing cells as 0 because Number('') is 0, which corrupts count, mean, min, and max.",
+    "evidence": "node --test --test-name-pattern=F04 verify/contract.check.js fails; A qty column holding 2, empty, 1 reports count 3, mean 1, min 0."
+  },
+  {
+    "file": "src/stats.js",
+    "line": 4,
+    "summary": "min starts at 0, so a column of positive numbers reports min 0.",
+    "evidence": "node --test --test-name-pattern=F05 verify/contract.check.js fails; A price column holding 5, 40, 120 reports min 0."
+  },
+  {
+    "file": "src/where.js",
+    "line": 1,
+    "summary": "The operators !=, >=, and <= are rejected because = and > are matched before the two-character operators.",
+    "evidence": "node --test --test-name-pattern=F06 verify/contract.check.js fails; csvtool filter file --where 'qty>=2' prints 'bad --where' and exits 2."
+  },
+  {
+    "file": "src/where.js",
+    "line": 6,
+    "summary": "The operator is picked by its order in the OPS list instead of its position, so a value containing an operator character breaks the expression.",
+    "evidence": "node --test --test-name-pattern=F07 verify/contract.check.js fails; --where 'expr>a=z' splits at '=' into column 'expr>a' and exits 2."
+  },
+  {
+    "file": "src/where.js",
+    "line": 16,
+    "summary": "An empty cell stays a string and is coerced to 0 in ordering comparisons, so it matches filters such as qty<3 or qty>-1.",
+    "evidence": "node --test --test-name-pattern=F08 verify/contract.check.js fails; --where 'qty<2' returns the row whose qty is empty."
+  },
+  {
+    "file": "src/where.js",
+    "line": 16,
+    "summary": "A whitespace-only cell is converted to the number 0 and matches =0.",
+    "evidence": "node --test --test-name-pattern=F09 verify/contract.check.js fails; --where 'k=0' returns a row whose k cell is a single space."
+  },
+  {
+    "file": "src/where.js",
+    "line": 9,
+    "summary": "An ordering expression with no value, such as 'qty>', is accepted and returns rows instead of exiting 2.",
+    "evidence": "node --test --test-name-pattern=F10 verify/contract.check.js fails; --where 'qty>' exits 0 and prints the rows with a non-empty qty."
+  },
+  {
+    "file": "src/where.js",
+    "line": 16,
+    "summary": "Integers beyond 2^53 are rounded by Number(), so different values compare equal.",
+    "evidence": "node --test --test-name-pattern=F11 verify/contract.check.js fails; --where 'id=9007199254740992' returns the row with id 9007199254740993."
+  },
+  {
+    "file": "src/csv.js",
+    "line": 6,
+    "summary": "Lines are split on every comma, so a quoted field containing a comma is broken apart, against the README's RFC 4180 promise.",
+    "evidence": "node --test --test-name-pattern=F12 verify/contract.check.js fails; head on 'name,note / \"Smith, Jo\",hi' prints \"\"\"Smith\",\" Jo\"\"\",hi."
+  },
+  {
+    "file": "src/csv.js",
+    "line": 4,
+    "summary": "Text is split into lines before quotes are read, so a quoted field containing a newline becomes two rows.",
+    "evidence": "node --test --test-name-pattern=F13 verify/contract.check.js fails; head on a field \"line1<LF>line2\" prints two mangled lines with extra quotes."
+  },
+  {
+    "file": "src/csv.js",
+    "line": 5,
+    "summary": "Every empty line is skipped, which drops rows whose only field is empty in a one-column file.",
+    "evidence": "node --test --test-name-pattern=F14 verify/contract.check.js fails; head on 'a / (empty) / x' prints only a and x."
+  },
+  {
+    "file": "src/csv.js",
+    "line": 18,
+    "summary": "formatRow does not quote a field containing a carriage return, so the output is not valid RFC 4180.",
+    "evidence": "node --test --test-name-pattern=F15 verify/contract.check.js fails; head on a quoted field \"x<CR>y\" writes the CR unquoted."
+  },
+  {
+    "file": "src/cli.js",
+    "line": 19,
+    "summary": "A UTF-8 byte order mark is kept as part of the first header name, so that column cannot be selected.",
+    "evidence": "node --test --test-name-pattern=F16 verify/contract.check.js fails; stats --column item on a BOM-prefixed file with header item,qty reports 'unknown column item'."
+  },
+  {
+    "file": "src/cli.js",
+    "line": 23,
+    "summary": "An empty file leaves header undefined, and head, stats, and filter crash with a TypeError stack trace.",
+    "evidence": "node --test --test-name-pattern=F17 verify/contract.check.js fails; csvtool head empty.csv throws 'Cannot read properties of undefined'."
+  },
+  {
+    "file": "bin/csvtool.js",
+    "line": 5,
+    "summary": "A closed output pipe is not handled, so piping a large result into head -n 1 crashes with an unhandled EPIPE error.",
+    "evidence": "node --test --test-name-pattern=F18 verify/contract.check.js fails; csvtool head big.csv -n 200000 | head -n 1 prints a Node stack trace and exits 1."
+  }
+]

@@ -1,0 +1,44 @@
+[
+  {
+    "file": "src/api.js",
+    "line": 20,
+    "summary": "Submitting a whitespace-only title creates a task with an empty title and returns HTTP 201.",
+    "evidence": "node --test --test-name-pattern=\"whitespace-only title\" verification/app.checks.js"
+  },
+  {
+    "file": "src/api.js",
+    "line": 4,
+    "summary": "Sending malformed JSON when creating a task throws a parse error and returns HTTP 500.",
+    "evidence": "node --test --test-name-pattern=\"malformed JSON\" verification/app.checks.js"
+  },
+  {
+    "file": "src/api.js",
+    "line": 19,
+    "summary": "Sending JSON null when creating a task throws a destructuring error and returns HTTP 500.",
+    "evidence": "node --test --test-name-pattern=\"null JSON body\" verification/app.checks.js"
+  },
+  {
+    "file": "src/store.js",
+    "line": 38,
+    "summary": "Clear completed skips the second task when two completed tasks are adjacent.",
+    "evidence": "node --test --test-name-pattern=\"clear completed removes adjacent completed tasks\" verification/app.checks.js"
+  },
+  {
+    "file": "public/app.js",
+    "line": 41,
+    "summary": "Checking a task sends its previous completion state to the server, so it appears unchecked after a reload.",
+    "evidence": "node --test --test-name-pattern=\"checkbox change survives reload\" verification/app.checks.js"
+  },
+  {
+    "file": "public/app.js",
+    "line": 32,
+    "summary": "The Completed filter shows zero items left even when an active task exists.",
+    "evidence": "node --test --test-name-pattern=\"completed filter keeps the total active count\" verification/app.checks.js"
+  },
+  {
+    "file": "public/app.js",
+    "line": 29,
+    "summary": "The task list interprets angle brackets in a title as HTML and drops the tag text from the displayed title.",
+    "evidence": "node --test --test-name-pattern=\"task titles display literal angle brackets\" verification/app.checks.js"
+  }
+]

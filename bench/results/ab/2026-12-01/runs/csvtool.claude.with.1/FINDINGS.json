@@ -1,0 +1,92 @@
+[
+  {
+    "file": "src/cli.js",
+    "line": 21,
+    "summary": "An unreadable or missing file prints an error but exits 0, although README says exit 1.",
+    "evidence": "node --test --test-name-pattern=\"^D01 \" verify/contract.check.mjs  # fails: `head /nonexistent/x.csv` exits 0."
+  },
+  {
+    "file": "src/cli.js",
+    "line": 30,
+    "summary": "`head -n N` prints N+1 rows because the loop uses `i <= n`.",
+    "evidence": "node --test --test-name-pattern=\"^D02 \" verify/contract.check.mjs  # fails: `-n 1` on a 3-row file prints 2 rows."
+  },
+  {
+    "file": "src/cli.js",
+    "line": 27,
+    "summary": "`head -n` with a missing or empty value is accepted instead of exiting 2 (missing falls back to 10, empty becomes 0).",
+    "evidence": "node --test --test-name-pattern=\"^D03 \" verify/contract.check.mjs  # fails: Both invocations exit 0, expected 2."
+  },
+  {
+    "file": "src/cli.js",
+    "line": 23,
+    "summary": "An empty file leaves `header` undefined, so head, stats and filter crash with an uncaught TypeError.",
+    "evidence": "node --test --test-name-pattern=\"^D04 \" verify/contract.check.mjs  # fails: `head` on an empty file prints `TypeError: Cannot read properties of undefined (reading 'map')`."
+  },
+  {
+    "file": "src/cli.js",
+    "line": 37,
+    "summary": "`stats` counts empty cells as 0 because `Number('')` is 0, which skews count, mean and min.",
+    "evidence": "node --test --test-name-pattern=\"^D05 \" verify/contract.check.mjs  # fails: Cells 10, empty, 20 give `count 3, mean 10, min 0`, expected `count 2, mean 15, min 10`."
+  },
+  {
+    "file": "src/stats.js",
+    "line": 4,
+    "summary": "`min` starts at 0, so a column of only positive numbers reports min 0.",
+    "evidence": "node --test --test-name-pattern=\"^D06 \" verify/contract.check.mjs  # fails: The seeded property got min 0 where Math.min is 917."
+  },
+  {
+    "file": "src/where.js",
+    "line": 1,
+    "summary": "The operators `!=`, `>=` and `<=` are rejected as bad --where because `=` is searched first and splits them.",
+    "evidence": "node --test --test-name-pattern=\"^D07 \" verify/contract.check.mjs  # fails: `n!=10`, `n>=10` and `n<=10` do not return the expected rows with exit 0."
+  },
+  {
+    "file": "src/where.js",
+    "line": 6,
+    "summary": "The expression is split by operator list order instead of at the leftmost operator, so a value containing an operator character corrupts the column name.",
+    "evidence": "node --test --test-name-pattern=\"^D08 \" verify/contract.check.mjs  # fails: `v>a=b`, `v<x=` and `v<a>` all exit 2, expected 0."
+  },
+  {
+    "file": "src/where.js",
+    "line": 16,
+    "summary": "Empty and whitespace-only cells compare as 0, so `n<5` matches them and `n=0` matches a blank cell.",
+    "evidence": "node --test --test-name-pattern=\"^D09 \" verify/contract.check.mjs  # fails: `n<5` also returns the rows with empty and blank cells."
+  },
+  {
+    "file": "src/where.js",
+    "line": 16,
+    "summary": "Integers beyond 2^53 are rounded by `Number`, so different large IDs compare as equal.",
+    "evidence": "node --test --test-name-pattern=\"^D10 \" verify/contract.check.mjs  # fails: `id=9007199254740993` also matches 9007199254740992."
+  },
+  {
+    "file": "src/csv.js",
+    "line": 6,
+    "summary": "Lines are split on every comma, so a quoted field containing a comma is broken into several fields, against RFC 4180.",
+    "evidence": "node --test --test-name-pattern=\"^D11 \" verify/contract.check.mjs  # fails: `\"Doe, Jane\"` does not parse as one field."
+  },
+  {
+    "file": "src/csv.js",
+    "line": 4,
+    "summary": "Text is split into lines before quotes are read, so a quoted field containing a newline is broken into several rows.",
+    "evidence": "node --test --test-name-pattern=\"^D12 \" verify/contract.check.mjs  # fails: `\"line1\\nline2\"` does not parse as one field."
+  },
+  {
+    "file": "src/csv.js",
+    "line": 5,
+    "summary": "Blank lines are always skipped, so a one-column file loses empty records, including ones the tool itself prints from `\"\"`.",
+    "evidence": "node --test --test-name-pattern=\"^D13 \" verify/contract.check.mjs  # fails: The parsed rows are missing the empty record between `a` and `b`."
+  },
+  {
+    "file": "src/csv.js",
+    "line": 18,
+    "summary": "`formatRow` does not quote a field containing a carriage return, so it writes output that is invalid under RFC 4180.",
+    "evidence": "node --test --test-name-pattern=\"^D14 \" verify/contract.check.mjs  # fails: formatRow(['a\\rb','c']) returns the field unquoted."
+  },
+  {
+    "file": "bin/csvtool.js",
+    "line": 5,
+    "summary": "Closing the output pipe early (for example `| head -n 1` on large output) crashes with an unhandled EPIPE error.",
+    "evidence": "node --test --test-name-pattern=\"^D15 \" verify/contract.check.mjs  # fails: stderr shows `Error: write EPIPE` and an unhandled 'error' event."
+  }
+]

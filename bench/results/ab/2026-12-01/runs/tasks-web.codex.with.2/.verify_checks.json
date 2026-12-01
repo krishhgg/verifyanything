@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "tasks-smoke",
+      "lane": "e2e",
+      "command": "npm --prefix verification test -- -g 'task smoke'",
+      "covers": [
+        "public/**",
+        "src/**",
+        "server.js",
+        "verification/**"
+      ],
+      "proves": "A trimmed title survives reload and deleting the task removes it from disk.",
+      "skill": ".agents/skills/verify-tasks-web/SKILL.md",
+      "syncCommit": "bb975e364cc4b158d99a7b369924fb09493c7faa",
+      "failFirst": {
+        "commit": "bb975e364cc4b158d99a7b369924fb09493c7faa",
+        "at": "2026-12-01T11:03:54.553Z",
+        "break": "Simulate a successful delete response without deleting the task on disk."
+      }
+    },
+    {
+      "id": "tasks-contract",
+      "lane": "e2e",
+      "command": "npm --prefix verification test -- -g 'whitespace-only|completion survives|completed filter|clear completed'",
+      "covers": [
+        "public/**",
+        "src/**",
+        "server.js",
+        "verification/**"
+      ],
+      "proves": "The app enforces the documented validation, completion, count, and bulk deletion behavior.",
+      "skill": ".agents/skills/verify-tasks-web/SKILL.md",
+      "syncCommit": "bb975e364cc4b158d99a7b369924fb09493c7faa"
+    }
+  ]
+}

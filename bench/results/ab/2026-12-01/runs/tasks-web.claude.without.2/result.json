@@ -1,0 +1,55 @@
+{
+  "id": "tasks-web.claude.without.2",
+  "fixture": "tasks-web",
+  "agent": "claude",
+  "arm": "without",
+  "n": 2,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 248631,
+  "turns": 10,
+  "costUsd": 0.46002599999999993,
+  "isError": false,
+  "subtype": "success",
+  "findings": 10,
+  "found": [
+    "toggle-sends-old-value",
+    "clear-completed-skips",
+    "title-not-escaped",
+    "counter-counts-filtered",
+    "blank-title-accepted"
+  ],
+  "falseFindings": [
+    {
+      "file": "src/api.js",
+      "line": 3,
+      "summary": "Request body chunks are decoded one at a time, so a multi-byte character split across two chunks is saved as replacement characters."
+    },
+    {
+      "file": "src/api.js",
+      "line": 4,
+      "summary": "Malformed JSON in a request body is not handled, so the server answers 500 with the exception text instead of a 400."
+    },
+    {
+      "file": "src/api.js",
+      "line": 19,
+      "summary": "A POST body of `null` is destructured without a check, so the server answers 500 instead of 400."
+    },
+    {
+      "file": "public/app.js",
+      "line": 49,
+      "summary": "The input is cleared only after the save response arrives, which erases anything the user typed in the meantime."
+    },
+    {
+      "file": "src/static.js",
+      "line": 7,
+      "summary": "A request for the path `//` makes `new URL` throw, so the server answers 500 `Invalid URL`."
+    }
+  ],
+  "duplicates": 0,
+  "checks": 0,
+  "checksProven": 0,
+  "testsAdded": 3,
+  "productUntouched": true,
+  "productChanged": []
+}

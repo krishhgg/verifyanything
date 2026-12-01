@@ -1,0 +1,5 @@
+Set up store, Chromium, and HTTP verification. The three existing store tests and the browser smoke test passed. Both checks also caught deliberate breaks in a scratch copy. The existing product code was left untouched.
+
+Confirmed seven defects and reran each reproduction command individually. [FINDINGS.json](/tmp/va-ab-tasks-web-lS3kGJ/tasks-web/FINDINGS.json) lists the source file, line, and command for each.
+
+The [verification guide](/tmp/va-ab-tasks-web-lS3kGJ/tasks-web/.agents/skills/verify-tasks-web/SKILL.md) explains how to rerun the checks. The [evidence report](/tmp/va-ab-tasks-web-lS3kGJ/tasks-web/.verify/runs/20261201-110101-4f4d/REPORT.md) includes screenshots and test output. Coverage was limited to local Chromium and Node. Server restart durability and filesystem failure recovery were outside this run.

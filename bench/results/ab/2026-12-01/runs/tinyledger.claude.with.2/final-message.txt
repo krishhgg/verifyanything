@@ -1,0 +1,50 @@
+I set up verification and confirmed 10 defects, all in `tinyledger/money.py`. They're listed with reproduction commands in `FINDINGS.json`. I didn't change product code or commit anything. The original 5 tests all pass, yet 3 of the 7 README examples return the wrong value.
+
+## Defects
+
+| Line | What happens | Expected |
+| --- | --- | --- |
+| 7 | `to_minor("500", "JPY")` returns 50000 | 500 |
+| 47 | `split(1000, 3)` returns `[333, 333, 333]`, losing 1 | `[334, 333, 333]` |
+| 39 | `format_money(-5, "USD")` returns `"-1.95 USD"` | `"-0.05 USD"` |
+| 54 | `apply_discount(5, 50)` returns 2 | 3 (round half up) |
+| 54 | `apply_discount(1000, 150)` returns -500 | 0 |
+| 54 | `apply_discount(10**17 + 1, 0)` loses 1 | the amount unchanged |
+| 28 | `to_minor("NaN", "USD")` raises `TypeError` | `ValueError` |
+| 30 | `to_minor("1e999999999", "USD")` raises `decimal.Overflow` | `ValueError` |
+| 30 | `to_minor` silently rounds amounts over 28 digits | exact result or an error |
+| 59 | `add_tax` is off by 1 on some huge amounts and crashes at `10**30` | exact result |
+
+The first five break rules or examples in the README and affect ordinary inputs, so fix those first. The other five need very large or malformed input. The README doesn't cover malformed input or set a size limit, so you may decide some of those are acceptable.
+
+## What's in the repo now
+
+| Path | Purpose |
+| --- | --- |
+| `tests/test_contract.py` | Checks the README rules that hold today against exact fraction math. It leaves out inputs that hit known defects. |
+| `verify/test_defects.py` | Tests for the 10 defects. It's outside `tests/` so your existing test command stays green. |
+| `scripts/drive.py` | Runs the README examples from the checkout or from a fresh install. |
+| `scripts/prove_checks.py` | Plants bugs and trial fixes in temporary copies to test the checks. |
+| `AGENTS.md`, `.agents/skills/verify-tinyledger/SKILL.md` | Instructions for running the verification. |
+| `.verify/checks.json` | Registry of 5 checks. |
+
+## Check results
+
+| Check | Result on current code | Seen both passing and failing |
+| --- | --- | --- |
+| `unit` | passes | yes, fails with a planted bug |
+| `contract` | passes | yes, fails with a planted bug |
+| `install-smoke` | passes | yes, fails when an export is removed |
+| `readme-examples` | fails | yes, passes with trial fixes |
+| `defects` | fails | yes, passes with trial fixes |
+
+`scripts/prove_checks.py` also confirmed that the contract tests catch all 8 bugs it plants.
+
+I ran the fail-first proofs in a scratch copy so your product files were never edited, then copied the registry back. The registry records those proofs for the first three checks only, because the tool needs a check that passes to begin with. The trial fixes live in `scripts/prove_checks.py` and aren't reviewed patches.
+
+## Not verified
+
+- I ran everything on Linux with Python 3.12.3. I didn't test 3.10 or 3.11, which the project also claims to support.
+- The README doesn't say how to handle a negative half in `add_tax`, negative tax rates, inputs like `"1_000"`, or float arguments. I didn't count these as defects. The skill file lists them with other open questions.
+- The tests cover bounded input ranges, not every possible input.
+- I skipped the formal and determinism checks, since these are five small functions with no state, randomness or concurrency. I also didn't add a `CLAUDE.md` or a verification plan file.

@@ -1,0 +1,3 @@
+Confirmed six defects and recorded them in [FINDINGS.json](/tmp/va-ab-jobrunner-wFgbFg/jobrunner/FINDINGS.json), each with a source line and a command I ran to reproduce it.
+
+`npm test` runs the original tests and the new verification suite. Four tests passed and eight failed across the six confirmed defects. The original three tests all passed. Product code was left untouched.

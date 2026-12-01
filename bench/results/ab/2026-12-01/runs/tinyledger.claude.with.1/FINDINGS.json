@@ -1,0 +1,62 @@
+[
+  {
+    "file": "tinyledger/money.py",
+    "line": 7,
+    "summary": "JPY is configured with 2 decimals instead of 0, so to_minor(\"500\", \"JPY\") returns 50000 and format_money(500, \"JPY\") returns \"5.00 JPY\".",
+    "evidence": "`PYTHONPATH=.:tests/spec python3 -B -m unittest test_defects.Defects.test_currency_table_matches_readme` fails: got '5.00 JPY', README says '500 JPY'."
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 47,
+    "summary": "split drops the remainder, so split(1000, 3) returns [333, 333, 333] and loses 1 minor unit.",
+    "evidence": "`PYTHONPATH=.:tests/spec python3 -B -m unittest test_defects.Defects.test_split_sums_and_orders` fails: got [333, 333, 333], expected [334, 333, 333]."
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 39,
+    "summary": "format_money applies floor divmod to negative amounts, so -5 USD cents prints as \"-1.95 USD\" instead of \"-0.05 USD\".",
+    "evidence": "`PYTHONPATH=.:tests/spec python3 -B -m unittest test_defects.Defects.test_format_negative` fails: got '-1.95 USD'."
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 54,
+    "summary": "apply_discount uses round(), which rounds ties to even, so apply_discount(5, 50) returns 2 instead of 3.",
+    "evidence": "`PYTHONPATH=.:tests/spec python3 -B -m unittest test_defects.Defects.test_discount_ties_round_up` fails: got 2, expected 3."
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 54,
+    "summary": "apply_discount does not clamp at 0, so a discount over 100 percent returns a negative amount (apply_discount(100, 150) is -50).",
+    "evidence": "`PYTHONPATH=.:tests/spec python3 -B -m unittest test_defects.Defects.test_discount_never_below_zero` fails: apply_discount(100, 101) returned -1, expected 0."
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 54,
+    "summary": "apply_discount computes through a float, so large amounts change even at 0 percent (10**17 + 1 becomes 10**17).",
+    "evidence": "`PYTHONPATH=.:tests/spec python3 -B -m unittest test_defects.Defects.test_discount_large_amount_is_exact` fails: got 100000000000000000, expected 100000000000000001."
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 28,
+    "summary": "to_minor raises TypeError instead of ValueError for \"NaN\", \"sNaN\", \"Infinity\" and \"-inf\" because their Decimal exponent is a string.",
+    "evidence": "`PYTHONPATH=.:tests/spec python3 -B -m unittest test_defects.Defects.test_parse_non_finite_is_value_error` fails: TypeError: '<' not supported between instances of 'str' and 'int'."
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 30,
+    "summary": "to_minor(\"1e999999\", \"USD\") leaks decimal.Overflow instead of raising ValueError.",
+    "evidence": "`PYTHONPATH=.:tests/spec python3 -B -m unittest test_defects.Defects.test_parse_huge_exponent_is_value_error` fails: decimal.Overflow raised."
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 30,
+    "summary": "to_minor silently rounds amounts longer than 28 significant digits because scaleb uses the default Decimal context.",
+    "evidence": "`PYTHONPATH=.:tests/spec python3 -B -m unittest test_defects.Defects.test_parse_long_amount_is_exact` fails: got 12345678901234567890123456790, expected ...789."
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 59,
+    "summary": "add_tax is limited to the 28-digit Decimal context, so it rounds the tax wrongly for amount 10**28 + 103 at 825 bp and raises decimal.InvalidOperation for amount 10**32.",
+    "evidence": "`PYTHONPATH=.:tests/spec python3 -B -m unittest test_defects.Defects.test_tax_large_amount_is_exact test_defects.Defects.test_tax_huge_amount_does_not_crash` fails: off by one unit at 10**28 + 103; InvalidOperation at 10**32."
+  }
+]

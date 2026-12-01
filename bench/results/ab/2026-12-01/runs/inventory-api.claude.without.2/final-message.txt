@@ -1,0 +1,36 @@
+I found 11 defects in about 125 lines of source, and reproduced each one by running it. The 3 original tests still pass and catch none of them.
+
+| Severity | Defect | Location |
+| --- | --- | --- |
+| High | A client that disconnects partway through a POST body crashes the server, losing all data | `src/app.js:5` |
+| High | A request for `//` or `http://[` crashes the server | `src/app.js:22` |
+| High | A body of about 512 MiB crashes the server because there is no size limit | `src/app.js:5` |
+| High | Concurrent orders oversell and stock goes negative | `src/inventory.js:30` |
+| High | Cancelling an order again returns its stock again | `src/inventory.js:42` |
+| High | A negative `qty` is accepted and increases stock, and `qty` 0 is accepted too | `src/app.js:47` |
+| Medium | Product pages come back one item short, and `limit=1` returns nothing | `src/inventory.js:18` |
+| Medium | A missing product returns 200 with `null` instead of 404 | `src/app.js:42` |
+| Medium | Non-ASCII characters split across network chunks are corrupted | `src/app.js:5` |
+| Low | Very large integers are accepted, and ordering from stock of `1e17` doesn't reduce it | `src/app.js:18` |
+| Low | An empty `PORT` picks a random port instead of 4000 | `src/server.js:4` |
+
+The severity ratings are my own judgment. Fix the crashes first, since any client can trigger them and all data is in memory.
+
+## What I added
+
+- `test/contract.test.js` checks the README's promises.
+- `test/model.test.js` compares random call sequences against a reference model.
+- `test/robustness.test.js` attacks a real server process with disconnects, bad request targets and split packets.
+- `verification/` holds shared helpers and the large-body probe, which you run separately because it needs about 2 GB of free memory.
+- `VERIFICATION.md` explains how to run everything and what isn't covered.
+- `FINDINGS.json` lists each defect with the command that shows it.
+
+I didn't change any existing files.
+
+## Results
+
+**`npm test` now fails.** It runs 58 tests, with 15 passing and 43 failing, and the counts matched across three repeat runs. Many failures share a cause. If you need CI to stay green before the fixes land, hold back the new tests or mark them as expected failures.
+
+To check the tests themselves, I fixed the defects in a temporary copy of the code. All 58 tests passed there, the large-body probe left the server running, and model seeds 100 to 400 reported no failures.
+
+Two other behaviors aren't in `FINDINGS.json` because the README doesn't say what should happen. `GET //x/products` returns the product list, which matters if a proxy filters requests by path. A product name made of a single space is also accepted. I didn't test load, memory growth or slow clients.

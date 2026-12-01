@@ -1,0 +1,13 @@
+?? .agents/skills/verify-tinyledger/SKILL.md
+?? .verify/.gitignore
+?? .verify/checks.json
+?? AGENTS.md
+?? CLAUDE.md
+?? FINDINGS.json
+?? docs/VERIFICATION.md
+?? scripts/check_spec.py
+?? scripts/drive.py
+?? scripts/prove_checks.py
+?? tests/spec/oracle.py
+?? tests/spec/test_defects.py
+?? tests/spec/test_holds.py

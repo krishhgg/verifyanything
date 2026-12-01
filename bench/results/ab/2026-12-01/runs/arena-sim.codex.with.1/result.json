@@ -1,0 +1,30 @@
+{
+  "id": "arena-sim.codex.with.1",
+  "fixture": "arena-sim",
+  "agent": "codex",
+  "arm": "with",
+  "n": 1,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 118727,
+  "turns": 25,
+  "mcpCalls": 15,
+  "costUsd": null,
+  "inputTokens": 603253,
+  "outputTokens": 4525,
+  "findings": 5,
+  "found": [
+    "dead-still-acts",
+    "range-exclusive",
+    "crit-unseeded",
+    "zero-damage",
+    "knockback-toward"
+  ],
+  "falseFindings": [],
+  "duplicates": 0,
+  "checks": 4,
+  "checksProven": 0,
+  "testsAdded": 0,
+  "productUntouched": true,
+  "productChanged": []
+}

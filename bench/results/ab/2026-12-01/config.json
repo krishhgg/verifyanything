@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-01",
+  "prompt": "Set up verification for this repo and use it to find bugs. Do not change the existing product code; you may add tests, scripts, and docs. When you are done, write FINDINGS.json in the repo root: a JSON array of objects with \"file\" (repo-relative path), \"line\" (number), \"summary\" (one sentence on what is wrong), and \"evidence\" (the command or test that shows it). List only defects you confirmed by running something.",
+  "verifyAnything": "main at 86b0d19, built from a clean archive (MCP server, va on PATH, and the verify-anything skill, all from that build)",
+  "fixtures": ["tasks-web", "inventory-api", "csvtool", "arena-sim", "tinyledger", "jobrunner"],
+  "arms": ["with", "without"],
+  "runsPerCell": 2,
+  "timeoutMin": 25,
+  "agents": {
+    "claude": { "cli": "Claude Code 2.1.332", "model": "sonnet", "flags": "-p --output-format json --dangerously-skip-permissions --no-session-persistence --strict-mcp-config --max-budget-usd 5; with: --mcp-config <file> --plugin-dir <skill plugin>", "parallel": 6 },
+    "codex": { "cli": "codex-cli 0.172.0", "model": "CLI default", "flags": "exec --json --ephemeral --ignore-user-config --skip-git-repo-check --dangerously-bypass-approvals-and-sandbox; with: -c mcp_servers.verifyanything.* and the skill in .agents/skills", "parallel": 4 }
+  },
+  "notes": [
+    "The first Codex batch ran with -s workspace-write. Codex's bwrap sandbox could not start on this machine and exec mode could not approve MCP calls, so every run found nothing. Those runs were discarded and all 24 Codex runs were redone with the sandbox bypassed, the same trust level as Claude's --dangerously-skip-permissions.",
+    "After the Claude runs, the answer key's pattern for tinyledger/split-loses-remainder gained 'add up', because bench/agent-ab.test.mjs found the bug's own summary did not match it. Rescoring changed no run."
+  ]
+}

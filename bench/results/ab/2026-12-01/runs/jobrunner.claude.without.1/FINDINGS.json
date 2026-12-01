@@ -1,0 +1,50 @@
+[
+  {
+    "file": "src/queue.js",
+    "line": 32,
+    "summary": "The lease-expiry comparison is inverted, so claim() gives a second worker a job whose lease is still live and never reclaims a job whose lease has expired.",
+    "evidence": "node --test --test-name-pattern=lease- test/guarantees.test.js (both tests fail: a live lease is handed out again, and an expired one returns nothing)"
+  },
+  {
+    "file": "src/queue.js",
+    "line": 44,
+    "summary": "complete() never compares the token with the current lease, so a wrong or stale token marks the job done and overwrites its result.",
+    "evidence": "node --test --test-name-pattern=own-complete test/guarantees.test.js (complete returns true for 'not-the-token')"
+  },
+  {
+    "file": "src/queue.js",
+    "line": 56,
+    "summary": "fail() retries while attempts <= maxAttempts, so a failing job runs maxAttempts + 1 times.",
+    "evidence": "node --test --test-name-pattern=attempts-fail test/guarantees.test.js (runs 2, 4 and 6 times for limits 1, 3 and 5)"
+  },
+  {
+    "file": "src/queue.js",
+    "line": 35,
+    "summary": "claim() increments attempts without checking maxAttempts, so jobs reclaimed from a lease run past the limit and are never dead-lettered; fixing line 32 alone does not stop this.",
+    "evidence": "node scripts/check-the-checks.js (section 'without \"claim-attempts\"': [attempts-expiry] still fails on a temp copy with every other fix, including line 32, applied)"
+  },
+  {
+    "file": "src/queue.js",
+    "line": 16,
+    "summary": "backoff() ignores maxDelayMs, so retry delays keep doubling past the cap.",
+    "evidence": "node --test --test-name-pattern=backoff-cap test/guarantees.test.js (the 6th delay is 32000 ms, cap is 30000 ms)"
+  },
+  {
+    "file": "src/queue.js",
+    "line": 60,
+    "summary": "A job that fails its last attempt is deleted and never added to the dead-letter list, so deadLetters() is always empty and the job and its error are lost.",
+    "evidence": "node --test --test-name-pattern=dead-letter test/guarantees.test.js (deadLetters().length is 0, expected 1)"
+  },
+  {
+    "file": "src/worker.js",
+    "line": 6,
+    "summary": "Handler lookup includes inherited object properties, so a job named 'toString' or 'constructor' with no handler runs a built-in function and is reported done.",
+    "evidence": "node --test --test-name-pattern=handler-proto test/worker.test.js (outcome is 'done', expected 'failed')"
+  },
+  {
+    "file": "src/worker.js",
+    "line": 12,
+    "summary": "The catch block reads err.message, so a thrown string is recorded as 'undefined', and a thrown null or undefined makes runOnce reject and leaves the job in 'running'.",
+    "evidence": "node --test --test-name-pattern=throw- test/worker.test.js (error is 'undefined' for a string; TypeError for null and undefined)"
+  }
+]

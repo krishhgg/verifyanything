@@ -1,0 +1,14 @@
+?? .agents/skills/verify-jobrunner/SKILL.md
+?? .agents/skills/verify-jobrunner/features/README.md
+?? .verify/.gitignore
+?? .verify/PLAN.md
+?? .verify/checks.json
+?? .verify/plan.json
+?? AGENTS.md
+?? CLAUDE.md
+?? FINDINGS.json
+?? scripts/drive.js
+?? scripts/prove-checks.js
+?? verify/guarantees.check.js
+?? verify/load.js
+?? verify/model.check.js

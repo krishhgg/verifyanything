@@ -1,0 +1,47 @@
+I've set up verification and confirmed 10 defects, all in `tinyledger/money.py`. They're listed in `FINDINGS.json`. No existing file changed. The original 5 tests pass with all 10 defects present.
+
+## Defects
+
+| Line | What goes wrong |
+| --- | --- |
+| 7 | JPY has 2 decimals instead of 0, so `format_money(500, "JPY")` returns `"5.00 JPY"`. |
+| 47 | `split(1000, 3)` returns `[333, 333, 333]` and loses 1 unit. |
+| 39 | `format_money(-5, "USD")` returns `"-1.95 USD"`. |
+| 54 | `apply_discount(5, 50)` returns 2, but rounding half up gives 3. |
+| 54 | `apply_discount(100, 150)` returns -50 instead of 0. |
+| 54 | `apply_discount(10**17 + 1, 0)` changes the amount because it computes with floats. |
+| 28 | `to_minor("NaN", "USD")` and `"Infinity"` raise `TypeError` instead of `ValueError`. |
+| 30 | `to_minor("1e999999", "USD")` raises `decimal.Overflow`. |
+| 30 | `to_minor` silently rounds amounts longer than 28 digits. |
+| 59 | `add_tax` is off by one unit at `10**28 + 103` (825 basis points) and crashes at `10**32`. |
+
+The JPY, split and negative formatting defects affect ordinary inputs, and I'd fix those first, followed by the two discount defects for rounding and the zero floor. The huge-number cases are unlikely in real billing.
+
+## What's in the repo
+
+| Check | Command | Result today | Seen failing |
+| --- | --- | --- | --- |
+| `unit` | `python3 -m unittest discover -s tests` | passes | yes, on 5 of 7 deliberate breaks |
+| `spec-holds` | `python3 scripts/check_spec.py holds` | passes | yes, on 7 of 7 breaks |
+| `spec-defects` | `python3 scripts/check_spec.py defects` | fails, as expected | yes, all 11 tests |
+| `readme-drive` | `python3 scripts/drive.py` | fails, 4 of 7 examples match | yes |
+
+- **Breaks:** `scripts/prove_checks.py` applies them to a temporary copy of the repo.
+- **Failing checks:** all 11 defect tests and all 7 README examples passed against a corrected copy I wrote in the scratchpad. That copy isn't in the repo.
+- **Docs for the next person:** `AGENTS.md`, `CLAUDE.md`, `docs/VERIFICATION.md` and `.agents/skills/verify-tinyledger/SKILL.md`.
+- **Check list:** the four checks are registered in `.verify/checks.json`. Its fail-first fields are empty because the tool that fills them edits working-tree files, including product code.
+
+## Not verified
+
+- The tests ran on Python 3.12.3, and the installed package was driven on 3.13. I didn't run 3.10 or 3.11.
+- The random tests cover only the ranges written in them. I also didn't test thread safety, changes to the global Decimal settings or very long input strings.
+- Repeated runs of the two failing checks gave identical output apart from the ignored timing lines. The tool still reports this as "inconclusive" because the commands exit with errors.
+
+## Questions for you
+
+These aren't in `FINDINGS.json` because the README doesn't settle them:
+- Should floats be rejected? `to_minor(1.5, "USD")` and `split(10.0, 2)` accept them today.
+- Which way should a negative tax tie round? `add_tax(-200, 25)` returns -201.
+- Should `to_minor` accept input like `" 1_000 "`, and should `add_tax` accept a negative rate?
+
+Nothing is committed.

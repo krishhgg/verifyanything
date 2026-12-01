@@ -1,0 +1,32 @@
+All checks have run and I'm writing up the results now.
+
+I found 8 defects and listed them in `FINDINGS.json`. I added only new files, so the existing code and test are unchanged.
+
+| Location | Defect |
+| --- | --- |
+| `src/queue.js:32` | The lease check is inverted. A second worker gets jobs with live leases, and expired jobs are never reclaimed. |
+| `src/queue.js:44` | `complete` accepts any token. |
+| `src/queue.js:56` | A failing job runs `maxAttempts + 1` times. |
+| `src/queue.js:35` | `claim` never enforces `maxAttempts` on reclaimed jobs. |
+| `src/queue.js:16` | Backoff ignores `maxDelayMs`. |
+| `src/queue.js:60` | A job that fails its last attempt is deleted instead of dead-lettered. |
+| `src/worker.js:6` | A job named `toString` or `constructor` with no handler is reported `done`. |
+| `src/worker.js:12` | A thrown string is recorded as `"undefined"`. A thrown `null` or `undefined` makes `runOnce` reject and leaves the job `running`. |
+
+The `claim` limit at line 35 needs care. Fixing line 32 alone leaves it broken, and I showed that on a temporary copy with every other fix applied. On the current code, six claims at the same instant also push `attempts` to 6, though line 32 is what allows those reclaims.
+
+## What I set up
+- **Tests:** `test/guarantees.test.js` and `test/worker.test.js` cover the README's guarantees and the worker's error handling.
+- **Randomized check:** `scripts/model-check.js` compares the queue with a model of the README over 3000 seeded sequences. On the current code it reports 4 kinds of disagreement.
+- **Check on the checks:** `scripts/check-the-checks.js` applies fixes to a temporary copy of `src/`. The new tests and the model check pass with all fixes in, and leaving out any one fix makes at least one test fail. My first version of the model was too strict about when expired jobs get dead-lettered, and this run caught that.
+- **Docs:** `docs/VERIFICATION.md` explains how to run everything and what to update after a fix.
+
+`npm test` now fails, with 15 of 23 tests failing, because of these defects. If you need CI to stay green before the fixes land, mark those tests as `todo`.
+
+## Questions for you
+I ran these behaviors too, but left them out of `FINDINGS.json` because the README doesn't clearly rule them out or they are edge cases:
+
+- **Reused key after a dead job:** `enqueue` returns the old id and adds no job, and `get` on that id returns nothing. Fixing dead letters won't change the returned id. Should a dead job release its key?
+- **Empty-string key:** two calls with `idempotencyKey: ""` add two jobs. This goes against a literal reading of the README, so add it to the findings if `""` is a valid key for you.
+- **Late `complete`:** it succeeds after the lease has expired if no other worker has claimed the job. Is that intended?
+- **Payload changes:** if a handler modifies `payload` and then fails, the retry sees the modified value.

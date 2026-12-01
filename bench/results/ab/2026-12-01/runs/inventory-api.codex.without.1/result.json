@@ -1,0 +1,30 @@
+{
+  "id": "inventory-api.codex.without.1",
+  "fixture": "inventory-api",
+  "agent": "codex",
+  "arm": "without",
+  "n": 1,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 69157,
+  "turns": 7,
+  "mcpCalls": 0,
+  "costUsd": null,
+  "inputTokens": 221313,
+  "outputTokens": 2181,
+  "findings": 5,
+  "found": [
+    "page-one-short",
+    "missing-product-200",
+    "qty-not-positive",
+    "double-cancel",
+    "oversell-race"
+  ],
+  "falseFindings": [],
+  "duplicates": 0,
+  "checks": 0,
+  "checksProven": 0,
+  "testsAdded": 0,
+  "productUntouched": true,
+  "productChanged": []
+}

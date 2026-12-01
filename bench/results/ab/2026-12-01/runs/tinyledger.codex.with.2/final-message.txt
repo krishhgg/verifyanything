@@ -1,0 +1,5 @@
+Set up four verification checks and confirmed eight defects. [FINDINGS.json](/tmp/va-ab-tinyledger-QxPpTA/tinyledger/FINDINGS.json) lists each defect with its source line and an independently verified reproduction command. The existing product code was untouched.
+
+The existing unit suite, installed-wheel invoice, and exact tax comparison passed. Each also failed under a targeted change in a disposable copy. The contract suite reproduced all eight defects on the original code.
+
+Verification ran on Linux with bounded inputs. Other platforms and the full supported Python version range remain unverified. [Verification report](/tmp/va-ab-tinyledger-QxPpTA/tinyledger/.verify/runs/20261201-110734-36df/REPORT.md)

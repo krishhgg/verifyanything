@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**"
+      ],
+      "proves": "The three original example tests pass.",
+      "syncCommit": "c2be345a5e455f559c5cf868020773ac27ab0517",
+      "failFirst": {
+        "commit": "c2be345a5e455f559c5cf868020773ac27ab0517",
+        "at": "2026-12-01T10:20:06.377Z",
+        "break": "stats adds one extra per value to the sum"
+      }
+    },
+    {
+      "id": "baseline",
+      "lane": "e2e",
+      "command": "node --test verify/baseline.check.mjs",
+      "covers": [
+        "src/**",
+        "bin/**",
+        "verify/**"
+      ],
+      "proves": "The real binary and the core functions keep the behavior that works today, including seeded properties against Python's csv module.",
+      "skill": ".agents/skills/verify-csvtool/SKILL.md",
+      "syncCommit": "c2be345a5e455f559c5cf868020773ac27ab0517",
+      "failFirst": {
+        "commit": "c2be345a5e455f559c5cf868020773ac27ab0517",
+        "at": "2026-12-01T10:20:12.176Z",
+        "break": "the < operator behaves like <="
+      }
+    },
+    {
+      "id": "contract",
+      "lane": "reference",
+      "command": "node --test verify/contract.check.mjs",
+      "covers": [
+        "src/**",
+        "bin/**",
+        "verify/**",
+        "README.md"
+      ],
+      "proves": "The tool meets the README and RFC 4180 cases that each defect test names; it fails on the current code.",
+      "skill": ".agents/skills/verify-csvtool/SKILL.md",
+      "syncCommit": "c2be345a5e455f559c5cf868020773ac27ab0517"
+    }
+  ]
+}

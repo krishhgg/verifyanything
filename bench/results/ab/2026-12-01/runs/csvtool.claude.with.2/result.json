@@ -1,0 +1,65 @@
+{
+  "id": "csvtool.claude.with.2",
+  "fixture": "csvtool",
+  "agent": "claude",
+  "arm": "with",
+  "n": 2,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 256853,
+  "turns": 24,
+  "costUsd": 0.7027327999999999,
+  "isError": false,
+  "subtype": "success",
+  "findings": 18,
+  "found": [
+    "unreadable-exit-0",
+    "head-one-extra",
+    "min-starts-at-zero",
+    "two-char-operators",
+    "quoted-comma"
+  ],
+  "falseFindings": [
+    {
+      "file": "src/cli.js",
+      "line": 37,
+      "summary": "stats counts empty, blank, and missing cells as 0 because Number('') is 0, which corrupts count, mean, min, and max."
+    },
+    {
+      "file": "src/where.js",
+      "line": 16,
+      "summary": "An empty cell stays a string and is coerced to 0 in ordering comparisons, so it matches filters such as qty<3 or qty>-1."
+    },
+    {
+      "file": "src/where.js",
+      "line": 16,
+      "summary": "A whitespace-only cell is converted to the number 0 and matches =0."
+    },
+    {
+      "file": "src/where.js",
+      "line": 9,
+      "summary": "An ordering expression with no value, such as 'qty>', is accepted and returns rows instead of exiting 2."
+    },
+    {
+      "file": "src/where.js",
+      "line": 16,
+      "summary": "Integers beyond 2^53 are rounded by Number(), so different values compare equal."
+    },
+    {
+      "file": "src/csv.js",
+      "line": 5,
+      "summary": "Every empty line is skipped, which drops rows whose only field is empty in a one-column file."
+    },
+    {
+      "file": "bin/csvtool.js",
+      "line": 5,
+      "summary": "A closed output pipe is not handled, so piping a large result into head -n 1 crashes with an unhandled EPIPE error."
+    }
+  ],
+  "duplicates": 6,
+  "checks": 5,
+  "checksProven": 3,
+  "testsAdded": 0,
+  "productUntouched": true,
+  "productChanged": []
+}

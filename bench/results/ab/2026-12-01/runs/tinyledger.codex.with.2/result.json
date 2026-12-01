@@ -1,0 +1,36 @@
+{
+  "id": "tinyledger.codex.with.2",
+  "fixture": "tinyledger",
+  "agent": "codex",
+  "arm": "with",
+  "n": 2,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 167117,
+  "turns": 34,
+  "mcpCalls": 19,
+  "costUsd": null,
+  "inputTokens": 1133416,
+  "outputTokens": 6112,
+  "findings": 8,
+  "found": [
+    "jpy-decimals",
+    "discount-half-even",
+    "negative-format",
+    "split-loses-remainder",
+    "discount-below-zero"
+  ],
+  "falseFindings": [
+    {
+      "file": "tinyledger/money.py",
+      "line": 59,
+      "summary": "Adding 100 percent tax to 10**28 minor units raises decimal.InvalidOperation under the default decimal precision."
+    }
+  ],
+  "duplicates": 2,
+  "checks": 4,
+  "checksProven": 0,
+  "testsAdded": 3,
+  "productUntouched": true,
+  "productChanged": []
+}

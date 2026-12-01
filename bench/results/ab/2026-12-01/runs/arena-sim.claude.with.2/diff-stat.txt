@@ -1,0 +1,12 @@
+?? .agents/skills/verify-arena-sim/SKILL.md
+?? .verify/.gitignore
+?? .verify/checks.json
+?? AGENTS.md
+?? FINDINGS.json
+?? scripts/prove-checks.js
+?? test/determinism.test.js
+?? test/model.test.js
+?? test/replay.test.js
+?? test/rules.test.js
+?? verify/load.js
+?? verify/model.js

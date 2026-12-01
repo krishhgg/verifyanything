@@ -1,0 +1,16 @@
+?? .agents/skills/verify-csvtool/SKILL.md
+?? .agents/skills/verify-csvtool/features/README.md
+?? .agents/skills/verify-csvtool/features/filter.md
+?? .agents/skills/verify-csvtool/features/head.md
+?? .agents/skills/verify-csvtool/features/stats.md
+?? .verify/.gitignore
+?? .verify/PLAN.md
+?? .verify/checks.json
+?? .verify/plan.json
+?? AGENTS.md
+?? CLAUDE.md
+?? FINDINGS.json
+?? verify/baseline.check.mjs
+?? verify/contract.check.mjs
+?? verify/drive.sh
+?? verify/lib.mjs

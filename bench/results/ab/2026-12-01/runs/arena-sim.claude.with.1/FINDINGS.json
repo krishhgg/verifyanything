@@ -1,0 +1,44 @@
+[
+  {
+    "file": "src/sim.js",
+    "line": 41,
+    "summary": "A target at exactly the attacker's range is not hit, because the code skips when distance >= range while rule 4 says distance <= range hits.",
+    "evidence": "node --test --test-name-pattern='exactly the range' verify/rules.check.js"
+  },
+  {
+    "file": "src/sim.js",
+    "line": 42,
+    "summary": "Critical hits are rolled with Math.random() instead of world.rng, so runs with the same seed diverge, which breaks rules 6 and 9 and the README replay guarantee.",
+    "evidence": "node --test --test-name-pattern='world.s generator|unseeded random' verify/rules.check.js; node --test --test-name-pattern='same seed' verify/properties.check.js verify/replay.check.js"
+  },
+  {
+    "file": "src/sim.js",
+    "line": 43,
+    "summary": "Damage is floored at 0 instead of 1, so a target whose armor is at least the attack value takes no damage, which breaks rule 5.",
+    "evidence": "node --test --test-name-pattern='at least 1 damage' verify/rules.check.js"
+  },
+  {
+    "file": "src/sim.js",
+    "line": 45,
+    "summary": "Knockback has the wrong sign when attacker and target have different x, so the target is pushed toward the attacker, which breaks rule 7.",
+    "evidence": "node --test --test-name-pattern='pushes the target toward' verify/rules.check.js"
+  },
+  {
+    "file": "src/sim.js",
+    "line": 36,
+    "summary": "The attack loop does not skip fighters with hp <= 0, so a fighter killed earlier in the tick still attacks, which breaks rule 8.",
+    "evidence": "node --test --test-name-pattern='does not act' verify/rules.check.js"
+  },
+  {
+    "file": "src/replay.js",
+    "line": 29,
+    "summary": "The entry-point check compares unresolved URL strings, so the replay command exits 0 with no output when run through a symlink, without the .js extension, or from a path containing #, ? or a percent escape.",
+    "evidence": "node --test --test-name-pattern='the command works' verify/replay.check.js"
+  },
+  {
+    "file": "src/replay.js",
+    "line": 15,
+    "summary": "The state hash iterates by code point but reads only the first UTF-16 unit, so states that differ only in the second half of a surrogate pair, such as two emoji team names, get the same hash.",
+    "evidence": "node --test --test-name-pattern='different hashes' verify/replay.check.js"
+  }
+]

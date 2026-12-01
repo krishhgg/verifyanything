@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests",
+      "covers": [
+        "tinyledger/**",
+        "tests/**",
+        "README.md",
+        "pyproject.toml"
+      ],
+      "proves": "The existing examples work.",
+      "skill": ".agents/skills/verify-tinyledger/SKILL.md",
+      "syncCommit": "7567bf2d1e262d6851b1b9e215c73fe7ac2f0b68"
+    },
+    {
+      "id": "contract",
+      "lane": "property",
+      "command": "python3 -m unittest discover -s tests/verification -p test_contract.py -v",
+      "covers": [
+        "tinyledger/**",
+        "tests/verification/test_contract.py",
+        "README.md"
+      ],
+      "proves": "The documented money rules hold for edge cases and a bounded split grid.",
+      "skill": ".agents/skills/verify-tinyledger/SKILL.md",
+      "syncCommit": "7567bf2d1e262d6851b1b9e215c73fe7ac2f0b68"
+    },
+    {
+      "id": "installed-package",
+      "lane": "e2e",
+      "command": "bash tests/verification/installed-package.sh",
+      "covers": [
+        "tinyledger/**",
+        "tests/**",
+        "README.md",
+        "pyproject.toml"
+      ],
+      "proves": "An installed wheel can calculate and format an invoice using the public API.",
+      "skill": ".agents/skills/verify-tinyledger/SKILL.md",
+      "syncCommit": "7567bf2d1e262d6851b1b9e215c73fe7ac2f0b68"
+    },
+    {
+      "id": "tax-reference",
+      "lane": "reference",
+      "command": "python3 -m unittest discover -s tests/verification -p test_reference.py",
+      "covers": [
+        "tinyledger/**",
+        "tests/verification/test_reference.py",
+        "README.md"
+      ],
+      "proves": "Tax agrees with exact fraction arithmetic for 1,809 amount and rate pairs.",
+      "syncCommit": "7567bf2d1e262d6851b1b9e215c73fe7ac2f0b68"
+    }
+  ]
+}

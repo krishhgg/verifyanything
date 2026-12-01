@@ -1,0 +1,5 @@
+?? FINDINGS.json
+?? docs/VERIFICATION.md
+?? scripts/fuzz.js
+?? scripts/repro-claim-cap.sh
+?? test/guarantees.test.js

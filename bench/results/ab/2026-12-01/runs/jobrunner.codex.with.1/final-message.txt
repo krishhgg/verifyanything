@@ -1,0 +1,5 @@
+Set up verification and confirmed six defects across eight reproducible scenarios. [FINDINGS.json](/tmp/va-ab-jobrunner-Slyu9G/jobrunner/FINDINGS.json) lists each defect with its source line and the command that reproduces it. Product code stayed unchanged.
+
+`npm test` passes all three baseline tests. The new [contract suite](/tmp/va-ab-jobrunner-Slyu9G/jobrunner/verification/contracts.mjs) reproduced the same eight failures in three runs. They cover lease expiry, completion with a foreign token, retry limits and backoff, dead-letter retention, and handler errors.
+
+Verification ran on Node.js 24.19.0 with an injected clock. Exhaustive worker schedules and live email and webhook delivery remain unverified. [Run report](/tmp/va-ab-jobrunner-Slyu9G/jobrunner/.verify/runs/20261201-110223-4d43/REPORT.md)

@@ -1,0 +1,41 @@
+{
+  "id": "csvtool.codex.with.2",
+  "fixture": "csvtool",
+  "agent": "codex",
+  "arm": "with",
+  "n": 2,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 205930,
+  "turns": 37,
+  "mcpCalls": 23,
+  "costUsd": null,
+  "inputTokens": 1085556,
+  "outputTokens": 7944,
+  "findings": 10,
+  "found": [
+    "unreadable-exit-0",
+    "head-one-extra",
+    "quoted-comma",
+    "min-starts-at-zero",
+    "two-char-operators"
+  ],
+  "falseFindings": [
+    {
+      "file": "src/csv.js",
+      "line": 5,
+      "summary": "The CSV parser drops a valid single-column record whose only field is empty."
+    },
+    {
+      "file": "src/cli.js",
+      "line": 37,
+      "summary": "The stats command counts empty and whitespace-only cells as numeric zeros and skews the aggregate results."
+    }
+  ],
+  "duplicates": 3,
+  "checks": 4,
+  "checksProven": 2,
+  "testsAdded": 0,
+  "productUntouched": true,
+  "productChanged": []
+}

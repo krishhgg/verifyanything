@@ -1,0 +1,104 @@
+[
+  {
+    "file": "public/app.js",
+    "line": 41,
+    "summary": "Ticking a task sends the old done value because task.done is flipped before sending !task.done, so the change is never saved and is lost on reload.",
+    "evidence": "node --test --test-name-pattern=D09 verify/defects-ui.spec.mjs fails: saved done=false."
+  },
+  {
+    "file": "public/app.js",
+    "line": 29,
+    "summary": "Titles are inserted with innerHTML without escaping, so a title containing HTML is not shown as text and can run script (stored XSS).",
+    "evidence": "node --test --test-name-pattern=D10 verify/defects-ui.spec.mjs fails: the onerror handler ran and the visible title was empty."
+  },
+  {
+    "file": "src/store.js",
+    "line": 38,
+    "summary": "clearCompleted splices the array while advancing the index, so a done task that directly follows another done task is not deleted.",
+    "evidence": "node --test --test-name-pattern=D02 verify/defects-server.spec.mjs fails: clearing three done tasks left id 2; verify/store.property.spec.mjs also finds it."
+  },
+  {
+    "file": "src/api.js",
+    "line": 20,
+    "summary": "The title length is checked before trimming, so a whitespace-only title returns 201 and stores an empty title.",
+    "evidence": "node --test --test-name-pattern=D01 verify/defects-server.spec.mjs fails: got 201 with title \"\"."
+  },
+  {
+    "file": "public/app.js",
+    "line": 32,
+    "summary": "The footer count is computed from the filtered list, so the Completed filter shows 0 items left while tasks are still open.",
+    "evidence": "node --test --test-name-pattern=D11 verify/defects-ui.spec.mjs fails: showed '0 items left' with 2 open tasks."
+  },
+  {
+    "file": "public/app.js",
+    "line": 29,
+    "summary": "Runs of spaces in a title collapse on screen because the title is rendered with normal HTML whitespace handling, so it is not shown exactly as typed.",
+    "evidence": "node --test --test-name-pattern=D12 verify/defects-ui.spec.mjs fails: 'a    b' rendered as 'a b'."
+  },
+  {
+    "file": "src/api.js",
+    "line": 3,
+    "summary": "readBody decodes each network chunk separately, so a multi-byte character split across two chunks is stored as replacement characters.",
+    "evidence": "node --test --test-name-pattern=D03 verify/defects-server.spec.mjs fails: 'caf\u00e9' came back with U+FFFD characters."
+  },
+  {
+    "file": "src/api.js",
+    "line": 4,
+    "summary": "A malformed or null JSON body is not handled and returns 500 with the internal error text instead of 400.",
+    "evidence": "node --test --test-name-pattern=D04 verify/defects-server.spec.mjs fails: POST and PATCH with '{nope' and 'null' all returned 500."
+  },
+  {
+    "file": "src/static.js",
+    "line": 7,
+    "summary": "The request path // makes new URL throw, so the server returns 500 'TypeError: Invalid URL'.",
+    "evidence": "node --test --test-name-pattern=D05 verify/defects-server.spec.mjs fails: got 500 TypeError: Invalid URL."
+  },
+  {
+    "file": "src/store.js",
+    "line": 19,
+    "summary": "The store changes memory before saving, so when the write fails the API returns 500 but the task is still listed.",
+    "evidence": "node --test --test-name-pattern=D06 verify/defects-server.spec.mjs fails: POST returned 500 and GET then listed the task."
+  },
+  {
+    "file": "src/store.js",
+    "line": 10,
+    "summary": "The data file is overwritten in place, so an interrupted write leaves truncated JSON and the previous tasks cannot be loaded.",
+    "evidence": "node --test --test-name-pattern=D07 verify/defects-server.spec.mjs fails: a write cut off by ulimit -f left 'Unterminated string in JSON' on the next load."
+  },
+  {
+    "file": "src/store.js",
+    "line": 6,
+    "summary": "The next id is derived from the highest remaining id, so after a restart a deleted id is reused and a stale page can act on the wrong task.",
+    "evidence": "node --test --test-name-pattern=D08 verify/defects-server.spec.mjs fails: id 2 was issued again after delete and restart."
+  },
+  {
+    "file": "public/app.js",
+    "line": 49,
+    "summary": "The add handler clears the input after the request returns, erasing anything the user typed while it was in flight.",
+    "evidence": "node --test --test-name-pattern=D13 verify/defects-ui.spec.mjs fails: text typed during a delayed POST became ''."
+  },
+  {
+    "file": "public/app.js",
+    "line": 76,
+    "summary": "The initial load replaces the task list when it resolves, so a task added before then disappears from the screen until reload.",
+    "evidence": "node --test --test-name-pattern=D14 verify/defects-ui.spec.mjs fails: with the first GET response held, only the older task remained on screen."
+  },
+  {
+    "file": "public/app.js",
+    "line": 59,
+    "summary": "The delete handler ignores the response, so a rejected delete still removes the row although the task remains saved.",
+    "evidence": "node --test --test-name-pattern=D15 verify/defects-ui.spec.mjs fails: after an injected 500 the row vanished and the data file still had the task."
+  },
+  {
+    "file": "public/app.js",
+    "line": 72,
+    "summary": "Clear completed assigns an error response to tasks, so render throws a TypeError when the server rejects the request.",
+    "evidence": "node --test --test-name-pattern=D16 verify/defects-ui.spec.mjs fails: page.errors held a TypeError after an injected 500."
+  },
+  {
+    "file": "public/app.js",
+    "line": 39,
+    "summary": "A tick is applied on screen first and never rolled back, so a rejected update such as a 404 for a task deleted elsewhere still shows as done.",
+    "evidence": "node --test --test-name-pattern=D17 verify/defects-ui.spec.mjs fails: checkbox stayed ticked after the PATCH returned 404."
+  }
+]

@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "description": "The three original examples behave as written.",
+      "covers": [
+        "src/**",
+        "test/**"
+      ],
+      "syncCommit": "c95eb4e86797b21457f6903e39ee03716605ec1e",
+      "failFirst": {
+        "commit": "c95eb4e86797b21457f6903e39ee03716605ec1e",
+        "at": "2026-12-01T10:37:02.950Z",
+        "break": "stats no longer adds values to the sum"
+      }
+    },
+    {
+      "id": "smoke",
+      "lane": "e2e",
+      "command": "node --test verify/smoke.check.js",
+      "description": "CLI runs that work today still work.",
+      "covers": [
+        "src/**",
+        "bin/**"
+      ],
+      "skill": ".agents/skills/verify-csvtool/SKILL.md",
+      "syncCommit": "c95eb4e86797b21457f6903e39ee03716605ec1e",
+      "failFirst": {
+        "commit": "c95eb4e86797b21457f6903e39ee03716605ec1e",
+        "at": "2026-12-01T10:37:08.310Z",
+        "break": "an unknown column in stats exits 0 instead of 2"
+      }
+    },
+    {
+      "id": "property-core",
+      "lane": "property",
+      "command": "node --test verify/property-core.check.js",
+      "description": "CSV, stats, and filter rules hold on a restricted generated domain.",
+      "covers": [
+        "src/**"
+      ],
+      "syncCommit": "c95eb4e86797b21457f6903e39ee03716605ec1e",
+      "failFirst": {
+        "commit": "c95eb4e86797b21457f6903e39ee03716605ec1e",
+        "at": "2026-12-01T10:37:12.464Z",
+        "break": "formatRow stops doubling quotes inside quoted fields"
+      }
+    },
+    {
+      "id": "contract",
+      "lane": "e2e",
+      "command": "node --test verify/contract.check.js",
+      "description": "None of the listed defects is present. Fails while any is open.",
+      "covers": [
+        "src/**",
+        "bin/**",
+        "README.md"
+      ],
+      "syncCommit": "c95eb4e86797b21457f6903e39ee03716605ec1e"
+    },
+    {
+      "id": "property-full",
+      "lane": "property",
+      "command": "node --test verify/property-full.check.js",
+      "description": "CSV, stats, and filter rules hold on the wider generated domain. Fails while defects are open.",
+      "covers": [
+        "src/**",
+        "README.md"
+      ],
+      "syncCommit": "c95eb4e86797b21457f6903e39ee03716605ec1e"
+    }
+  ]
+}

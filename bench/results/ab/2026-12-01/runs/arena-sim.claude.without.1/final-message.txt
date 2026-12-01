@@ -1,0 +1,27 @@
+I confirmed 7 defects, 5 in the game rules and 2 in the replay tool. They're listed in `FINDINGS.json`. I didn't change any existing files.
+
+| Location | Defect | Rule or effect |
+| --- | --- | --- |
+| `src/sim.js:42` | Critical hits use `Math.random()` instead of the seeded generator. Two runs with seed 2 differed from tick 10. | Rules 6 and 9, breaks multiplayer sync |
+| `src/sim.js:41` | A target at exactly the fighter's range isn't hit. | Rule 4 |
+| `src/sim.js:43` | High armor can reduce damage to 0. The minimum should be 1. | Rule 5 |
+| `src/sim.js:45` | Knockback pulls the target toward the attacker when their x positions differ. | Rule 7 |
+| `src/sim.js:35` | A fighter killed earlier in the tick still acts. | Rule 8 |
+| `src/replay.js:29` | The replay command prints nothing and exits 0 if run through a symlink, from a path containing `#`, or without `.js`. | Two empty outputs would look like a match |
+| `src/replay.js:16` | The state hash skips half of each emoji-style character, so different team names can hash the same. Low severity. | Hash collision |
+
+## What I added
+- **Tests.** There are new tests for the rules, determinism and the replay command, plus a comparison against a second implementation written from `docs/RULES.md` (`scripts/reference-model.js`).
+- **How to run.** Use `scripts/verify.sh` or `npm test`. `docs/VERIFICATION.md` explains the setup and its limits.
+
+## Results
+- **Current code.** 18 tests pass and 15 fail, so `npm test` will stay red until the defects are fixed.
+- **With trial fixes.** I fixed all 7 defects in a temporary copy and every test passed, including a longer run with 200,000 random worlds. Leaving out any one fix made at least one test fail.
+
+## Not counted as defects
+The rules don't say how to handle bad input, so I left these out of `FINDINGS.json`:
+- `createWorld` accepts fractional positions, which stay fractional after a step. This matters if anything outside this repo can pass them in, since rule 1 says positions are whole numbers.
+- `--ticks abc` prints nothing and exits 0.
+- `--scenario nope` crashes with a `TypeError`.
+
+Fixing the simulation defects will change replay hashes, so any saved replays or clients on the old code won't match the new results.

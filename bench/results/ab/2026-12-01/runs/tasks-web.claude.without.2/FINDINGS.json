@@ -1,0 +1,62 @@
+[
+  {
+    "file": "public/app.js",
+    "line": 41,
+    "summary": "Toggling a task sends the old value to the server because `task.done` is already flipped, so ticking or unticking is lost on reload.",
+    "evidence": "`node --test --test-name-pattern=\"ticked task stays\" test/ui.test.js` fails: the checkbox reverts after reload in both directions."
+  },
+  {
+    "file": "src/store.js",
+    "line": 38,
+    "summary": "Clear completed splices the array while iterating forward over it, so a done task that directly follows another done task survives.",
+    "evidence": "`node --test --test-name-pattern=\"including neighbours\" test/api.test.js` fails: with a and b done, the result is [b, c] instead of [c]."
+  },
+  {
+    "file": "public/app.js",
+    "line": 29,
+    "summary": "Task titles are inserted into `innerHTML` unescaped, so markup is rendered instead of shown as text and a stored title can run script.",
+    "evidence": "`node --test --test-name-pattern=\"plain text|cannot run script\" test/ui.test.js` fails: markup renders as 'bold & done' and an img onerror handler runs."
+  },
+  {
+    "file": "public/app.js",
+    "line": 32,
+    "summary": "The footer counts unfinished tasks among only the visible ones, so the Completed filter always shows 0 items left.",
+    "evidence": "`node --test --test-name-pattern=\"footer counts\" test/ui.test.js` fails: shows '0 items left' instead of '1 item left'."
+  },
+  {
+    "file": "src/api.js",
+    "line": 20,
+    "summary": "The empty-title check runs before trimming, so a whitespace-only title is accepted and saved as an empty task.",
+    "evidence": "`node --test --test-name-pattern=\"empty after trimming\" test/api.test.js` fails: POST returns 201 with title '' instead of 400."
+  },
+  {
+    "file": "src/api.js",
+    "line": 3,
+    "summary": "Request body chunks are decoded one at a time, so a multi-byte character split across two chunks is saved as replacement characters.",
+    "evidence": "`node --test --test-name-pattern=\"multi-byte\" test/api.test.js` fails: 'café' sent in two chunks is stored with U+FFFD characters in place of the last letter."
+  },
+  {
+    "file": "src/api.js",
+    "line": 4,
+    "summary": "Malformed JSON in a request body is not handled, so the server answers 500 with the exception text instead of a 400.",
+    "evidence": "`node --test --test-name-pattern=\"malformed JSON\" test/api.test.js` fails: returns 500 SyntaxError."
+  },
+  {
+    "file": "src/api.js",
+    "line": 19,
+    "summary": "A POST body of `null` is destructured without a check, so the server answers 500 instead of 400.",
+    "evidence": "`node --test --test-name-pattern=\"JSON null body\" test/api.test.js` fails: returns 500 TypeError."
+  },
+  {
+    "file": "public/app.js",
+    "line": 49,
+    "summary": "The input is cleared only after the save response arrives, which erases anything the user typed in the meantime.",
+    "evidence": "`node --test --test-name-pattern=\"typed while\" test/ui.test.js` fails: with a 500 ms response delay, the newly typed 'second' becomes ''."
+  },
+  {
+    "file": "src/static.js",
+    "line": 7,
+    "summary": "A request for the path `//` makes `new URL` throw, so the server answers 500 `Invalid URL`.",
+    "evidence": "`node --test --test-name-pattern=\"does not cause a server error\" test/api.test.js` fails: GET // returns 500 TypeError: Invalid URL."
+  }
+]
