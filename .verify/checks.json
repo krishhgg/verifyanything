@@ -435,9 +435,9 @@
       ],
       "proves": "va same reports the verdict and first divergence a plain model predicts, honors ignore and match, and flags a hashed file that changes",
       "failFirst": {
-        "commit": "a1321bfb9bad5ba0dce545d0e818b2afbd267a9b",
-        "at": "2026-12-01T10:15:19.092Z",
-        "break": "runs where the first printed nothing are called inconclusive, as before this fix"
+        "commit": "08e0539383376a0ffa6221cd5e299eb6f11a7594",
+        "at": "2026-12-01T14:21:08.997Z",
+        "break": "product code put back to origin/main (1 file), tests kept as they are now"
       }
     }
   ]
