@@ -648,6 +648,21 @@
         "at": "2026-12-01T12:53:30.043Z",
         "break": "tool names in strings count again"
       }
+    },
+    {
+      "id": "survey-test-count",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts -t 'counts as a test file'",
+      "covers": [
+        "src/core/survey.ts",
+        "test/survey-plan.test.ts"
+      ],
+      "proves": "the survey counts test files, not the helpers, setup files, configs, fixtures, and benchmarks next to them",
+      "failFirst": {
+        "commit": "46c8b1a624ab3272945e8f3fd7aef74b986c5818",
+        "at": "2026-12-01T13:03:42.760Z",
+        "break": "every file in a test folder counts as a test, as on main"
+      }
     }
   ]
 }
