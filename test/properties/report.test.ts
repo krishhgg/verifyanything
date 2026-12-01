@@ -420,6 +420,20 @@ describe("renderReport exact output", () => {
     );
   });
 
+  it("words the variants the full render does not show", () => {
+    const head = runInfo({ runId: "r3", head: "0123456789abcdef" });
+    const lines = (es: Entry[]): string[] => renderReport(head, es).split("\n");
+    expect(lines([])[2]).toBe("Commit `0123456789`. Run `r3`.");
+    expect(lines([{ id: "c", at, type: "can-fail", name: "u", command: "u", verdict: "can-fail", breakDescription: "b", brokenFiles: [], clean: s(true), restored: true }])).toContain("- `u` passes on this code and fails when b.");
+    expect(lines([{ id: "c", at, type: "can-fail", name: "u", command: "u", verdict: "can-fail", breakDescription: "b", brokenFiles: ["1", "2", "3", "4"], clean: s(true), restored: true }])).toContain("- `u` passes on this code and fails when b (`1`, `2`, `3`, `4`).");
+    expect(lines([{ id: "d", at, type: "determinism", name: "r", commands: ["node a"], runs: [], verdict: "nondeterministic", reason: "no divergence recorded" }])).toContain("- `node a`: inconclusive. no divergence recorded");
+    const art = (kind: ArtifactEntry["kind"], proves?: string): Entry => ({ id: "a", at, type: "artifact", label: "A", path: "artifacts/01-a.x", source: "s", kind, bytes: 1, proves });
+    expect(lines([art("image")])).toEqual(expect.arrayContaining(["**A**", "![A](artifacts/01-a.x)"]));
+    expect(lines([art("video", "it plays")])).toContain("Video: [A](artifacts/01-a.x). it plays");
+    expect(lines([art("other")])).toContain("File: [A](artifacts/01-a.x)");
+    expect(lines([art("other", "it logs")])).toContain("File: [A](artifacts/01-a.x). it logs");
+  });
+
   it("passes the encoded path to linkFor and keeps the URL it returns", () => {
     const art = (path: string): Entry[] => [{ id: "a", at, type: "artifact", label: "A", path, source: "s", kind: "image", bytes: 1 }];
     const link = (md: string): string => /!\[A\]\((.*)\)$/m.exec(md)![1]!;
