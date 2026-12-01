@@ -92,6 +92,7 @@ Proof
       [--ignore regex]...  drop matching lines (timings, PIDs) before comparing
       [--file path]...     also compare these files after each run
       [--stderr]           compare stderr too
+      [--expect-exit code]  the exit code every run must end with (default 0), for a command that fails on purpose
       [--name text] [--timeout seconds]
   va attach <file> --label text [--feature id] [--proves text]
   va note <text> [--kind not-verified|finding|note]
@@ -437,7 +438,10 @@ async function main(argv: string[]): Promise<void> {
         stderr: { type: "boolean" },
         name: { type: "string" },
         timeout: { type: "string" },
+        "expect-exit": { type: "string" },
       });
+      const expectExit = values["expect-exit"] === undefined ? undefined : Number(values["expect-exit"]);
+      if (expectExit !== undefined && !(values["expect-exit"]!.trim() && Number.isInteger(expectExit))) die("--expect-exit must be a whole number, such as 1");
       // The help shows `va same -- <command> --also "<other>"`, so --also pairs at the end of the command belong to va.
       let command = after;
       const trailingAlso: string[] = [];
@@ -462,8 +466,10 @@ async function main(argv: string[]): Promise<void> {
         includeStderr: values.stderr,
         name: values.name,
         timeoutSeconds: values.timeout ? Number(values.timeout) : undefined,
+        expectExit,
       });
-      out(e, Boolean(values.json), () => formatDeterminism(e));
+      const next = e.unexpectedExit === undefined ? "" : `\nIf exit code ${e.unexpectedExit} is expected, rerun with --expect-exit ${e.unexpectedExit}.`;
+      out(e, Boolean(values.json), () => formatDeterminism(e) + next);
       if (e.verdict !== "deterministic") process.exitCode = 1;
       return;
     }

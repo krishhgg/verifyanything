@@ -89,6 +89,14 @@ describe("CLI", () => {
     const same = va(repo, "same", "--times", "2", "--", "node", "-e", "console.log(42)");
     expect(same.code).toBe(0);
     expect(same.out).toContain("deterministic");
+    const failing = va(repo, "same", "--times", "2", "--", "node", "-e", "console.log(42); process.exit(3)");
+    expect(failing.code).toBe(1);
+    expect(failing.out).toContain("exited with code 3, not 0");
+    expect(failing.out).toContain("If exit code 3 is expected, rerun with --expect-exit 3.");
+    const expected = va(repo, "same", "--times", "2", "--expect-exit", "3", "--", "node", "-e", "console.log(42); process.exit(3)");
+    expect(expected.code).toBe(0);
+    expect(expected.out).toContain("each exited with code 3, as expected");
+    expect(va(repo, "same", "--expect-exit", "x", "--", "node", "-e", "0").err).toContain("--expect-exit must be a whole number");
 
     const run = va(repo, "run", "--", "node -e 'process.exit(2)'");
     expect(run.code).toBe(1);

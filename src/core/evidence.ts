@@ -77,6 +77,10 @@ export interface DeterminismEntry extends EntryBase {
   verdict: "deterministic" | "nondeterministic" | "inconclusive";
   reason: string;
   divergence?: { a: string; b: string; line: number; aText: string; bText: string };
+  /** The exit code every run had to end with, when it was not 0. */
+  expectExit?: number;
+  /** Set when the outputs matched and every run ended with this same exit code, but not the expected one. */
+  unexpectedExit?: number;
 }
 
 export interface ArtifactEntry extends EntryBase {
