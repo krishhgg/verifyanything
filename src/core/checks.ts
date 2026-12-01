@@ -49,6 +49,17 @@ export interface Registry {
 }
 
 const REGISTRY = "checks.json";
+
+/** The longest timeout a check can have. setTimeout holds at most 2^31-1 ms, and Node fires a longer one after 1 ms. */
+export const MAX_TIMEOUT_SECONDS = 2_147_483;
+
+/** Throws when `seconds` is set but is not a whole number of seconds a timer can hold. */
+export function checkTimeoutSeconds(seconds: number | undefined, where = "timeoutSeconds"): void {
+  if (seconds === undefined) return;
+  if (!Number.isInteger(seconds) || seconds < 1 || seconds > MAX_TIMEOUT_SECONDS) {
+    throw new Error(`${where} must be a whole number of seconds from 1 to ${MAX_TIMEOUT_SECONDS}.`);
+  }
+}
 const ID_RE = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 
 function registryPath(repo: string): string {
@@ -79,6 +90,8 @@ function checkedEntry(file: string, entry: unknown, index: number): CheckDef {
   if (typeof check.id !== "string" || !check.id) throw new Error(`${file}: check ${index + 1} has no "id".`);
   const name = `check "${check.id}"`;
   if (typeof check.command !== "string") throw new Error(`${file}: ${name} has no "command".`);
+  // can-fail and run read the timeout from here, and setTimeout fires a longer one after 1 ms.
+  if (check.timeoutSeconds !== undefined) checkTimeoutSeconds(check.timeoutSeconds as number, `${file}: ${name} has "timeoutSeconds": ${JSON.stringify(check.timeoutSeconds)}, but timeoutSeconds`);
   if (check.covers === undefined) return { ...check, covers: [] } as CheckDef;
   if (!Array.isArray(check.covers)) {
     const shown = JSON.stringify(check.covers);
@@ -183,6 +196,7 @@ export function upsertCheck(repoInput: string, input: CheckInput): { check: Chec
   if (!LANES.includes(input.lane)) throw new Error(`Unknown lane "${input.lane}". Use one of: ${LANES.join(", ")}.`);
   if (!input.command.trim()) throw new Error("A check needs a command.");
   if (input.expect) checkRegExp(input.expect);
+  checkTimeoutSeconds(input.timeoutSeconds);
   const coverWarnings = input.covers ? checkCovers(repo, input.covers) : [];
   let resolvedSync: string | undefined;
   if (input.syncCommit) {
@@ -297,6 +311,8 @@ export async function runAndRecord(
   let lane: string | undefined;
   let timeoutSeconds = opts.timeoutSeconds;
   let reproduces: string | undefined;
+  // Running the registered command in place of the one given would file proof for a command that never ran.
+  if (opts.checkId && opts.command) throw new Error("Pass a check id or a command, not both. To label a command's run, pass a name.");
   if (opts.checkId) {
     const check = getCheck(repo, opts.checkId);
     command = check.command;
@@ -304,6 +320,8 @@ export async function runAndRecord(
     timeoutSeconds ??= check.timeoutSeconds;
     reproduces = check.reproduces;
   }
+  // A registered check's own timeout was checked when the registry was read.
+  checkTimeoutSeconds(opts.timeoutSeconds);
   if (!command) throw new Error("Pass a command or a registered check id.");
   assertNoBreakOnDisk(repo);
   const startedIn = currentRun(repo).runId;
