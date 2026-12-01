@@ -220,6 +220,11 @@ describe("va same records what it compared", () => {
     expect(named.runs.map((r) => r.command)).toEqual(["echo x", "echo x"]);
   });
 
+  it("blames the match pattern when it finds nothing to compare", async () => {
+    const e = await checkDeterminism(repo, { commands: ["echo frame 1"], times: 2, match: "hash=(\\w+)" });
+    expect(e).toMatchObject({ verdict: "inconclusive", reason: "The match pattern found no lines in any run, so nothing was compared." });
+  });
+
   it("refuses inputs that cannot compare anything", async () => {
     await expect(checkDeterminism(repo, { commands: [] })).rejects.toThrow("Pass at least one command.");
     await expect(checkDeterminism(repo, { commands: ["echo x"], times: 1 })).rejects.toThrow("Need at least two runs to compare. Raise times or pass a second command.");
