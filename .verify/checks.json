@@ -1267,6 +1267,25 @@
         "break": "tracked files deleted from disk or outside a sparse checkout stay in the listing",
         "expect": "expected 2 to be \\+0|expected 1 to be 8|to match /git could not list/|to deeply equal"
       }
+    },
+    {
+      "id": "plan-present-evidence",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts -t 'lanes the tests already cover'",
+      "covers": [
+        "src/core/survey.ts",
+        "src/core/signatures.ts",
+        "src/core/plan.ts",
+        "test/survey-plan.test.ts"
+      ],
+      "proves": "a lane is marked present only from a fact that means it, and cites the file behind that fact",
+      "expect": "expected 'present'|not to be 'present'|to not deeply equal \\[\\]|to not include 'Alloy'",
+      "failFirst": {
+        "commit": "e3085787a2f7f7e65c6aaa205ef37fe5bfa99497",
+        "at": "2026-12-01T21:25:48.363Z",
+        "break": "any skill that says formal or Lean counts as a formal verification skill",
+        "expect": "expected 'present'|not to be 'present'|to not deeply equal \\[\\]|to not include 'Alloy'"
+      }
     }
   ]
 }
