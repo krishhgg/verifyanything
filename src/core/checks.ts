@@ -58,9 +58,36 @@ function registryPath(repo: string): string {
 export function loadRegistry(repoInput: string): Registry {
   const file = registryPath(resolve(repoInput));
   if (!existsSync(file)) return { version: 1, checks: [] };
-  const parsed = JSON.parse(readFileSync(file, "utf8")) as Partial<Registry>;
-  if (!Array.isArray(parsed.checks)) throw new Error(`${file} has no checks array`);
-  return { version: 1, checks: parsed.checks };
+  const restore = `Fix it, or put back the committed copy with: git checkout -- ${VERIFY_DIR}/${REGISTRY}`;
+  let parsed: Partial<Registry> | null;
+  try {
+    parsed = JSON.parse(readFileSync(file, "utf8")) as Partial<Registry> | null;
+  } catch (e) {
+    throw new Error(`${file} is not valid JSON (${(e as Error).message}). ${restore}`);
+  }
+  if (!parsed || !Array.isArray(parsed.checks)) throw new Error(`${file} has no "checks" list. ${restore}`);
+  return { version: 1, checks: parsed.checks.map((check, i) => checkedEntry(file, check, i)) };
+}
+
+/**
+ * One entry of checks.json, read by hand-editing agents and people. A missing covers means the check
+ * always runs. A field that would crash affected, drift, or `va checks` later is named here instead.
+ */
+function checkedEntry(file: string, entry: unknown, index: number): CheckDef {
+  if (!entry || typeof entry !== "object" || Array.isArray(entry)) throw new Error(`${file}: check ${index + 1} is not an object.`);
+  const check = entry as Partial<CheckDef> & Record<string, unknown>;
+  if (typeof check.id !== "string" || !check.id) throw new Error(`${file}: check ${index + 1} has no "id".`);
+  const name = `check "${check.id}"`;
+  if (typeof check.command !== "string") throw new Error(`${file}: ${name} has no "command".`);
+  if (check.covers === undefined) return { ...check, covers: [] } as CheckDef;
+  if (!Array.isArray(check.covers)) {
+    const shown = JSON.stringify(check.covers);
+    const fix = typeof check.covers === "string" ? ` Write it as "covers": [${shown}].` : ` Write it as a list of globs, such as "covers": ["src/**"].`;
+    throw new Error(`${file}: ${name} has "covers": ${shown}, which is not a list.${fix}`);
+  }
+  const bad = check.covers.find((c) => typeof c !== "string");
+  if (bad !== undefined) throw new Error(`${file}: ${name} has a cover that is not a string: ${JSON.stringify(bad)}. Each cover is a glob in quotes, such as "src/**".`);
+  return check as CheckDef;
 }
 
 /**
