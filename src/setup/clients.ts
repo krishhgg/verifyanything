@@ -247,6 +247,8 @@ export interface SetupAction {
   backup?: string;
   blocked?: string;
   upToDate?: boolean;
+  /** --force: replace an entry or skill folder setup did not create. */
+  force?: boolean;
 }
 
 function backupPath(path: string): string {
@@ -276,6 +278,7 @@ export function planSetup(ctx: SetupContext, opts: { clients: ClientId[]; skill:
       method: useCli ? "client-cli" : def.format === "json" ? "edit-json" : "edit-toml",
       path,
       summary: "",
+      force: opts.force,
     };
     if (reg.state === "unreadable") {
       action.blocked = `${path} could not be read (${reg.error}). Fix or move the file, then rerun setup.`;
@@ -290,9 +293,7 @@ export function planSetup(ctx: SetupContext, opts: { clients: ClientId[]; skill:
       action.summary = `${verb} the "${SERVER_NAME}" MCP server for ${def.label}: ${launchText}`;
     }
     if (useCli) {
-      action.commands = [];
-      if (reg.state !== "none") action.commands.push([def.bin!, "mcp", "remove", "--scope", "user", SERVER_NAME]);
-      action.commands.push([def.bin!, "mcp", "add", "--scope", "user", SERVER_NAME, "--", ctx.launcher.command, ...ctx.launcher.args]);
+      action.commands = cliCommands(def, reg.state, ctx.launcher);
     } else if (existsSync(path)) {
       action.backup = backupPath(path);
     }
@@ -312,6 +313,7 @@ export function planSetup(ctx: SetupContext, opts: { clients: ClientId[]; skill:
         method: "copy-dir",
         path: dest,
         summary: st.state === "none" ? `Install the ${SKILL_NAME} skill to ${dest}` : `Replace the installed ${SKILL_NAME} skill at ${dest}`,
+        force: opts.force,
       };
       if (st.state === "foreign" && !opts.force) action.blocked = `${dest} exists and was not installed by setup. Move it, or rerun with --force.`;
       if (st.state === "ours" && st.current) {
@@ -352,6 +354,13 @@ export function planUninstall(ctx: SetupContext, clients: ClientId[]): SetupActi
     actions.push({ client: "agents", kind: "remove-skill", method: "remove-dir", path: agentsSkill, summary: `Remove the ${SKILL_NAME} skill from ${agentsSkill}` });
   }
   return actions;
+}
+
+function cliCommands(def: ClientDef, state: Registration["state"], launcher: Launcher): string[][] {
+  const commands: string[][] = [];
+  if (state !== "none") commands.push([def.bin!, "mcp", "remove", "--scope", "user", SERVER_NAME]);
+  commands.push([def.bin!, "mcp", "add", "--scope", "user", SERVER_NAME, "--", launcher.command, ...launcher.args]);
+  return commands;
 }
 
 /** Reads command and args from a table setup wrote. Other quoting leaves the field undefined, so the entry counts as not ours. */
@@ -417,6 +426,36 @@ export interface ActionResult {
   message: string;
 }
 
+type Recheck = { stop: { ok: boolean; message: string } } | { commands?: string[][] };
+
+/**
+ * The person may take minutes to approve a plan, and may edit the files meanwhile. Decide again from
+ * what is on disk now, so apply never acts on a file the plan did not see.
+ */
+function recheck(ctx: SetupContext, action: SetupAction): Recheck {
+  if (action.kind === "register-mcp" || action.kind === "remove-mcp") {
+    const def = CLIENTS[action.client as ClientId];
+    const reg = readRegistration(def, ctx.home);
+    if (reg.state === "unreadable") return { stop: { ok: false, message: `${action.path} could not be read (${reg.error}). Nothing was changed.` } };
+    if (action.kind === "remove-mcp") {
+      if (reg.state === "none") return { stop: { ok: true, message: "already removed" } };
+      if (reg.state === "foreign") return { stop: { ok: false, message: `The "${SERVER_NAME}" server in ${action.path} changed after the plan and setup did not create it. It was left in place.` } };
+      return {};
+    }
+    if (reg.state === "foreign" && !action.force) {
+      return { stop: { ok: false, message: `After the plan was shown, ${action.path} gained a "${SERVER_NAME}" server that setup did not create. Nothing was changed. Rerun setup to see it.` } };
+    }
+    if (reg.state === "ours" && sameEntry(def.format === "json" ? reg.entry : parseTomlEntry(String(reg.entry)), def.entry(ctx.launcher))) {
+      return { stop: { ok: true, message: "already up to date" } };
+    }
+    return action.method === "client-cli" ? { commands: cliCommands(def, reg.state, ctx.launcher) } : {};
+  }
+  if (action.kind === "install-skill" && skillState(action.path).state === "foreign" && !action.force) {
+    return { stop: { ok: false, message: `After the plan was shown, ${action.path} appeared and setup did not install it. Nothing was changed. Move it, or rerun with --force.` } };
+  }
+  return {};
+}
+
 export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionResult[] {
   const results: ActionResult[] = [];
   for (const action of actions) {
@@ -428,13 +467,18 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
       results.push({ action, ok: true, message: "already up to date" });
       continue;
     }
+    const now = recheck(ctx, action);
+    if ("stop" in now) {
+      results.push({ action, ...now.stop });
+      continue;
+    }
     try {
       if (action.backup && existsSync(action.path) && !existsSync(action.backup)) copyFileSync(action.path, action.backup);
       switch (action.kind) {
         case "register-mcp": {
           const def = CLIENTS[action.client as ClientId];
           if (action.method === "client-cli") {
-            for (const cmd of action.commands ?? []) {
+            for (const cmd of now.commands ?? action.commands ?? []) {
               try {
                 execFileSync(cmd[0]!, cmd.slice(1), { stdio: ["ignore", "pipe", "pipe"] });
               } catch (e) {
