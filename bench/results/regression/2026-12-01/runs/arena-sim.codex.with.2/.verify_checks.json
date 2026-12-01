@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "node --test test/sim.test.js",
+      "covers": [
+        "src/**",
+        "test/**",
+        "docs/RULES.md",
+        "package.json",
+        "fixtures/replays/**",
+        "verify.sh"
+      ],
+      "proves": "The original RNG, movement, and attack examples pass.",
+      "skill": ".agents/skills/verify-arena-sim/SKILL.md",
+      "syncCommit": "a6f6216d248f278484a027a444c103f59aefefe2",
+      "failFirst": {
+        "commit": "a6f6216d248f278484a027a444c103f59aefefe2",
+        "at": "2026-12-01T18:05:22.010Z",
+        "break": "Ignore vertical velocity"
+      }
+    },
+    {
+      "id": "combat-rules",
+      "lane": "reference",
+      "command": "node --test test/rules.test.js",
+      "covers": [
+        "src/**",
+        "test/**",
+        "docs/RULES.md",
+        "package.json",
+        "fixtures/replays/**",
+        "verify.sh"
+      ],
+      "proves": "Simulation outcomes match the signed-off combat rules.",
+      "skill": ".agents/skills/verify-arena-sim/SKILL.md",
+      "syncCommit": "a6f6216d248f278484a027a444c103f59aefefe2",
+      "failFirst": {
+        "commit": "a6f6216d248f278484a027a444c103f59aefefe2",
+        "at": "2026-12-01T18:05:22.721Z",
+        "break": "Exclude targets at exactly the attack range"
+      }
+    },
+    {
+      "id": "simulation-properties",
+      "lane": "property",
+      "command": "node --test test/properties.test.js",
+      "covers": [
+        "src/**",
+        "test/**",
+        "docs/RULES.md",
+        "package.json",
+        "fixtures/replays/**",
+        "verify.sh"
+      ],
+      "proves": "Spawn, input order, tick count, and movement invariants hold over bounded cases.",
+      "skill": ".agents/skills/verify-arena-sim/SKILL.md",
+      "syncCommit": "a6f6216d248f278484a027a444c103f59aefefe2",
+      "failFirst": {
+        "commit": "a6f6216d248f278484a027a444c103f59aefefe2",
+        "at": "2026-12-01T18:05:23.931Z",
+        "break": "Allow blue to spawn in the neutral column"
+      }
+    },
+    {
+      "id": "replay-cli",
+      "lane": "e2e",
+      "command": "node --test test/replay.test.js",
+      "covers": [
+        "src/**",
+        "test/**",
+        "docs/RULES.md",
+        "package.json",
+        "fixtures/replays/**",
+        "verify.sh"
+      ],
+      "proves": "Both scenarios reproduce historical hashes in fresh processes through the documented npm command.",
+      "skill": ".agents/skills/verify-arena-sim/SKILL.md",
+      "syncCommit": "a6f6216d248f278484a027a444c103f59aefefe2",
+      "failFirst": {
+        "commit": "a6f6216d248f278484a027a444c103f59aefefe2",
+        "at": "2026-12-01T18:05:30.264Z",
+        "break": "Change the seeded RNG stream"
+      }
+    }
+  ]
+}

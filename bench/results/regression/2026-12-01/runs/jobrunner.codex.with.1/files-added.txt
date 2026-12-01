@@ -1,0 +1,8 @@
+.agents/skills/verify-jobrunner/SKILL.md
+.agents/skills/verify-jobrunner/features/README.md
+.verify/.gitignore
+.verify/PLAN.md
+.verify/checks.json
+AGENTS.md
+test/contract.test.js
+verify.sh

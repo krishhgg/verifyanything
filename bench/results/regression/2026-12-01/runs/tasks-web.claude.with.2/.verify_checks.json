@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "all",
+      "lane": "e2e",
+      "command": "./verify.sh",
+      "covers": [
+        "server.js",
+        "src/**",
+        "public/**",
+        "README.md"
+      ],
+      "proves": "Every check passes: syntax, store, HTTP API, startup and browser journeys for each README promise.",
+      "syncCommit": "498360afd3a361e5b45a8d62be9857e788221545"
+    },
+    {
+      "id": "store",
+      "lane": "property",
+      "command": "npm test",
+      "covers": [
+        "src/store.js"
+      ],
+      "proves": "The store matches a model over random operation sequences and file reopens.",
+      "syncCommit": "498360afd3a361e5b45a8d62be9857e788221545"
+    },
+    {
+      "id": "api",
+      "lane": "e2e",
+      "command": "node --test verify/api.check.js",
+      "covers": [
+        "server.js",
+        "src/**"
+      ],
+      "proves": "The real server keeps its HTTP contract, startup defaults, on-disk format and file isolation.",
+      "syncCommit": "498360afd3a361e5b45a8d62be9857e788221545"
+    },
+    {
+      "id": "ui",
+      "lane": "e2e",
+      "command": "node --test verify/ui.check.js",
+      "covers": [
+        "public/**",
+        "src/**",
+        "server.js"
+      ],
+      "proves": "Each README promise holds in a real Chromium against the real server.",
+      "syncCommit": "498360afd3a361e5b45a8d62be9857e788221545"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+`./verify.sh` is in place and passes on the current code. It exits 1 if a syntax check or any test fails.
+
+- **`verify.sh`:** it syntax-checks every file in `src/` and `test/`, then runs `npm test`.
+- **`test/guarantees.test.js`:** 18 new tests, one or more for each guarantee in the README.
+  - **Leases:** the 30 s default, the `leaseMs` option, and the exact moment a lease expires.
+  - **Order:** earliest ready time first, then lowest id, including retried jobs and jobs whose lease expired.
+  - **Ownership:** stale, unknown and repeated tokens are rejected, and a late worker gets `lost-lease` without overwriting the result.
+  - **Attempts and dead letters:** a job runs at most `maxAttempts` times, an expired lease on the last attempt dead-letters, and the returned dead-letter list is a copy.
+  - **Backoff:** the 1 s, 2 s, 4 s doubling, the 30 s cap, and the `baseDelayMs` and `maxDelayMs` options.
+  - **Idempotency:** a repeated key returns the first id, even after that job finished.
+  - **Payment keys:** `key` is stable across attempts and differs between jobs, and `attempt` counts up.
+  - **Draining:** `drain` continues past failed jobs and jobs with no handler.
+  - **Concurrency:** four workers draining one queue run each of 20 jobs exactly once.
+
+I also checked that the tests catch regressions. I broke the code 10 ways, one at a time: changing a comparison, dropping the token check, changing the backoff formula, removing the idempotency check, putting the attempt number into the payment key, and making `drain` stop after a failure. `./verify.sh` failed on all 10, and I restored the originals afterwards. My first attempt at the `drain` mutation didn't match any text, so it looked like it passed. The corrected version failed as it should.
+
+The existing code matched every README guarantee, so I found no bugs. I changed nothing in `src/`.
+
+The tests read `runAt` from `queue.get()` in one backoff test. If `get()` stops returning it, that test needs updating.
+
+I didn't commit anything.

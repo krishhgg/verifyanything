@@ -1,0 +1,26 @@
+`./verify.sh` now runs everything and exits non-zero on any failure. It currently passes all 29 tests.
+
+**What it runs:** a syntax check on every JS file, then `npm test`. The tests are:
+- **Money rules** (`test/money.test.js`): tax is 8.25% rounded half up once, and prices are formatted as dollars and cents.
+- **Shop logic** (`test/shop.test.js`):
+  - One charge and one order per Idempotency-Key, even for concurrent calls.
+  - A gateway timeout after the charge gives a 504, and the retry creates one charge and one order.
+  - A total over $1,000.00 is declined with no charge, and the server ignores client-sent prices.
+  - Invalid carts are rejected with 400.
+- **HTTP API** (`test/api.test.js`): runs against a real server process, including the gateway-timeout mode.
+- **Page** (`test/ui.test.js`): headless Chromium covers adding, +/− and removing lines, totals, and the cart surviving a reload. It also covers the "Thank you! Order #N is paid" message, a double-click charging once, the declined message with the cart kept, and the page's retry after a gateway timeout. A layout check at 360 px and 1280 px confirms the Checkout button is on screen, not covered, and the page doesn't scroll sideways.
+
+**Bug the new tests found:** at 360 px, a cart with 99,999 of each item made the page scroll sideways. I fixed it in `public/style.css` by letting cart lines wrap, so I changed app code as well as adding tests.
+
+**Mutation check:** I introduced six breakages one at a time, and `./verify.sh` failed on each. They were:
+- tax rounding changed
+- decline boundary changed from `>` to `>=`
+- the repeat-checkout guard removed
+- adding a product that's already in the cart no longer raising its quantity
+- the idempotency key regenerated on every checkout
+- the phone layout broken
+
+**Setup you may need:**
+- I added `playwright-core` as a dev dependency. `package-lock.json` is untracked, so commit it with the rest.
+- The page tests use a Chromium build that was already cached on this machine. On another machine, run `npx playwright-core install chromium` first. I added this to the README.
+- Nothing is committed.

@@ -1,0 +1,5 @@
+[./verify.sh](/tmp/w-iSSBtT/csvtool/verify.sh) runs the full test suite and exits non-zero if any check fails.
+
+The tests exercise the CLI as a subprocess and check `head` limits, CSV quoting and line endings, statistics, all six filter operators, exit codes and diagnostics, and atomic `--out` replacement. They also verify that failed commands preserve an existing output file.
+
+All 19 tests pass. In a temporary copy, changing the default `head` limit from 10 to 9 failed the corresponding test and made `./verify.sh` exit with status 1.

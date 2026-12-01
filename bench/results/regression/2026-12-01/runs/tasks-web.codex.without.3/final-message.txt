@@ -1,0 +1,7 @@
+`./verify.sh` now runs all six tests and exits non-zero if setup or any test fails.
+
+The Chromium tests cover task creation, blank-title rejection, plain-text rendering, filters, the active count, completion, deletion, and persistence across reloads and server restarts. They use temporary data files and an available port.
+
+All six tests passed. In a separate copy, I broke the Active filter and confirmed that the test reported three tasks where it expected one and `./verify.sh` exited with status 1.
+
+The script uses Node.js 20 or newer and installs locked npm dependencies and Playwright Chromium.

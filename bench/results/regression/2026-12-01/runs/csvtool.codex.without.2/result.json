@@ -1,0 +1,40 @@
+{
+  "id": "csvtool.codex.without.2",
+  "fixture": "csvtool",
+  "agent": "codex",
+  "arm": "without",
+  "n": 2,
+  "repo": "/tmp/w-KTgKxY/csvtool",
+  "base": "/tmp/w-KTgKxY",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 78955,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 36.9,
+    "freeMemMb": 8780,
+    "availableMemMb": 8780
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 32.7,
+    "freeMemMb": 7273,
+    "availableMemMb": 7273
+  },
+  "leftoverProcesses": 0,
+  "turns": 5,
+  "mcpCalls": 0,
+  "costUsd": null,
+  "inputTokens": 210546,
+  "outputTokens": 2668,
+  "productChanged": [],
+  "filesAdded": 2,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

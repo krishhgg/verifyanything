@@ -1,0 +1,23 @@
+`./verify.sh` now runs everything and exits non-zero on any failure. It passes on the current code. I broke the `>=` operator on purpose and it failed, then I restored the file.
+
+It does three things:
+- **Syntax check:** it runs `node --check` on every `.js` file.
+- **Tests:** it runs `node --test` and fails if no tests ran.
+- **Smoke test:** it runs `bin/csvtool.js` directly, checks one `filter` output, and checks that a missing file exits 1 and an unknown command exits 2.
+
+I added `test/readme.test.js` with 17 tests, so the suite has 20 in all. They run the real binary and check each promise in the README:
+- `head` with the default row count, with `-n`, and with a bad `-n`.
+- `stats` output, including blank cells, non-numeric cells and negatives.
+- All six `--where` operators, numeric versus text comparison, and bad `--where` or column errors.
+- Quoted fields (commas, newlines, `""`), CRLF line endings and a UTF-8 BOM.
+- Exit codes 1 and 2.
+- `--out` writing the file, replacing an existing one, leaving no temp files, and leaving the old file or creating nothing when the command fails.
+
+All 17 passed on the first run, so I found no existing bugs.
+
+The tests don't cover three edge cases:
+- An empty-column `stats` prints `NaN`.
+- `--where "x=a>=b"` splits at the `>=`.
+- A failed `--out` write, such as an unwritable directory, isn't tested.
+
+I haven't committed anything.

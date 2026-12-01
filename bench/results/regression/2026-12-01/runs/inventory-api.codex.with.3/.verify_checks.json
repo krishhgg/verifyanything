@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "api-examples",
+      "lane": "unit",
+      "command": "node --test test/api.test.js",
+      "covers": [
+        "src/**",
+        "test/**",
+        "package.json",
+        "verify.sh"
+      ],
+      "proves": "Basic product creation, order placement, cancellation, and insufficient stock work over HTTP.",
+      "syncCommit": "ea63022e30a2c25688584af90a8ceb5a03f856a4",
+      "failFirst": {
+        "commit": "ea63022e30a2c25688584af90a8ceb5a03f856a4",
+        "at": "2026-12-01T19:32:10.098Z",
+        "break": "Cancellation does not restore stock"
+      }
+    },
+    {
+      "id": "http-contract",
+      "lane": "e2e",
+      "command": "node --test test/contract.test.js",
+      "covers": [
+        "src/**",
+        "test/**",
+        "package.json",
+        "verify.sh"
+      ],
+      "proves": "The running API honors pagination, JSON errors, stock accounting, cancellation, and retry contracts.",
+      "skill": ".agents/skills/verify-inventory-api/SKILL.md",
+      "syncCommit": "ea63022e30a2c25688584af90a8ceb5a03f856a4",
+      "failFirst": {
+        "commit": "ea63022e30a2c25688584af90a8ceb5a03f856a4",
+        "at": "2026-12-01T19:32:37.343Z",
+        "break": "Malformed JSON returns the wrong order error status"
+      }
+    }
+  ]
+}

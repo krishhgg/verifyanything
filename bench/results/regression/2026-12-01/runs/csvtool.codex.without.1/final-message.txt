@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-nX6LMx/csvtool/verify.sh). It runs the full test suite and exits nonzero on any failure.
+
+The new tests exercise the CLI as a subprocess and check exact output, diagnostics, and exit codes. They cover CSV quoting and line endings, `head` limits, numeric stats, all six filter operators, and atomic `--out` replacement with destination preservation on failure.
+
+All 22 tests pass. In temporary copies, changing the default row limit and replacing atomic output with an in-place write each triggered the relevant test and made `./verify.sh` exit 1.

@@ -1,0 +1,71 @@
+{
+  "id": "arena-sim.codex.with.1",
+  "fixture": "arena-sim",
+  "agent": "codex",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-mTIGyO/arena-sim",
+  "base": "/tmp/w-mTIGyO",
+  "pathPrefix": "/tmp/w-mTIGyO/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 168169,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 53.3,
+    "freeMemMb": 7351,
+    "availableMemMb": 7351
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 86,
+    "freeMemMb": 6742,
+    "availableMemMb": 6742
+  },
+  "leftoverProcesses": 0,
+  "turns": 27,
+  "mcpCalls": 17,
+  "costUsd": null,
+  "inputTokens": 857393,
+  "outputTokens": 5619,
+  "productChanged": [],
+  "filesAdded": 16,
+  "checks": 5,
+  "checksProven": 5,
+  "checkList": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "node --test test/sim.test.js",
+      "proven": true
+    },
+    {
+      "id": "rules",
+      "lane": "reference",
+      "command": "node --test test/rules.test.js",
+      "proven": true
+    },
+    {
+      "id": "properties",
+      "lane": "property",
+      "command": "node --test test/properties.test.js",
+      "proven": true
+    },
+    {
+      "id": "replay",
+      "lane": "e2e",
+      "command": "node --test test/replay.test.js",
+      "proven": true
+    },
+    {
+      "id": "entropy",
+      "lane": "determinism",
+      "command": "node --test test/entropy.test.js",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

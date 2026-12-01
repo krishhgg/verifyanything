@@ -1,0 +1,5 @@
+[./verify.sh](/tmp/w-0v2wyk/jobrunner/verify.sh) runs the full suite and exits non-zero if any test fails. All 16 tests passed on Linux with Node.js 24.
+
+The suite covers claim order, lease expiry and takeover, stale worker results, retry timing and limits, dead letters, duplicate enqueue, draining after failures, and stable payment keys. Each of the four registered checks caught a deliberately introduced regression. Three additional regressions confirmed that the root script propagates failures. [Verification report](/tmp/w-0v2wyk/jobrunner/.verify/runs/20261201-191259-10f8/REPORT.md)
+
+The race tests cover eight settlement schedules for two workers and one takeover. Payment tests use an in-memory provider simulation.

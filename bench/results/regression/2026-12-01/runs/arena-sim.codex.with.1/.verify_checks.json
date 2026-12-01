@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "node --test test/sim.test.js",
+      "covers": [
+        "src/sim.js",
+        "src/rng.js",
+        "test/sim.test.js"
+      ],
+      "proves": "Core movement, damage, and RNG examples pass.",
+      "syncCommit": "8d89df0116654c9192bbe8759c4b30e2613c4b4c",
+      "failFirst": {
+        "commit": "8d89df0116654c9192bbe8759c4b30e2613c4b4c",
+        "at": "2026-12-01T15:25:31.498Z",
+        "break": "Horizontal movement ignores velocity."
+      }
+    },
+    {
+      "id": "rules",
+      "lane": "reference",
+      "command": "node --test test/rules.test.js",
+      "covers": [
+        "src/sim.js",
+        "src/rng.js",
+        "test/rules.test.js",
+        "docs/RULES.md"
+      ],
+      "proves": "Specified combat examples match the arena rules.",
+      "syncCommit": "8d89df0116654c9192bbe8759c4b30e2613c4b4c",
+      "failFirst": {
+        "commit": "8d89df0116654c9192bbe8759c4b30e2613c4b4c",
+        "at": "2026-12-01T15:25:34.033Z",
+        "break": "Hits at exact range miss."
+      }
+    },
+    {
+      "id": "properties",
+      "lane": "property",
+      "command": "node --test test/properties.test.js",
+      "covers": [
+        "src/sim.js",
+        "src/rng.js",
+        "test/properties.test.js"
+      ],
+      "proves": "Sampled rosters obey spawn, bounds, removal, and order invariants.",
+      "syncCommit": "8d89df0116654c9192bbe8759c4b30e2613c4b4c",
+      "failFirst": {
+        "commit": "8d89df0116654c9192bbe8759c4b30e2613c4b4c",
+        "at": "2026-12-01T15:25:38.465Z",
+        "break": "Blue can spawn on the center column."
+      }
+    },
+    {
+      "id": "replay",
+      "lane": "e2e",
+      "command": "node --test test/replay.test.js",
+      "covers": [
+        "src/replay.js",
+        "src/rng.js",
+        "src/sim.js",
+        "test/replay.test.js",
+        "test/fixtures/*.txt",
+        "package.json"
+      ],
+      "proves": "The CLI reproduces recorded hashes in independent runs.",
+      "syncCommit": "8d89df0116654c9192bbe8759c4b30e2613c4b4c",
+      "failFirst": {
+        "commit": "8d89df0116654c9192bbe8759c4b30e2613c4b4c",
+        "at": "2026-12-01T15:25:45.850Z",
+        "break": "Historical replays use a different hash offset."
+      }
+    },
+    {
+      "id": "entropy",
+      "lane": "determinism",
+      "command": "node --test test/entropy.test.js",
+      "covers": [
+        "src/sim.js",
+        "src/rng.js",
+        "test/entropy.test.js"
+      ],
+      "proves": "Both scenarios run with Date clock reads and Math.random disabled.",
+      "syncCommit": "8d89df0116654c9192bbe8759c4b30e2613c4b4c",
+      "failFirst": {
+        "commit": "8d89df0116654c9192bbe8759c4b30e2613c4b4c",
+        "at": "2026-12-01T15:25:49.149Z",
+        "break": "Ticks read the wall clock without changing output."
+      }
+    }
+  ]
+}

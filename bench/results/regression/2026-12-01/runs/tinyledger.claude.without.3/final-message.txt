@@ -1,0 +1,20 @@
+`./verify.sh` now runs everything and exits non-zero on any failure. It passes now. I haven't committed anything.
+
+**What it runs**
+- **Compile:** a byte-compile of `tinyledger/` and `tests/`.
+- **Tests:** `python3 -W error -m unittest discover -s tests`, so a warning also fails the run. It uses only the standard library, so there is nothing to install.
+- **Clean import:** an isolated import of the package that checks one `to_minor` result.
+
+**What the tests cover**
+- **`tests/test_contract.py`** (new) has a test for each README rule. It checks the per-currency decimals, `to_minor` rejecting extra decimals, `format_money` signs and huge integers, and the `split` properties on seeded random inputs. It also covers `split_among` ordering and duplicate names, half-up rounding for `apply_discount` and `add_tax`, and rounding once per invoice with tax on the discounted subtotal.
+- **`tests/test_api.py`** (new) checks the exports, the parameter names of each function, and that results are `int`. It also runs the Python block in `README.md` and compares each example to its comment, so a stale README fails.
+
+To check the tests catch real breakage, I applied seven deliberate breaks to `money.py`, one at a time. Examples were half-even rounding, reversed `split` order, sorted names in `split_among`, and tax taken on the wrong base. All seven made `./verify.sh` fail. I reverted each break afterwards.
+
+**A bug I found and fixed**
+- The README says `to_minor` is exact for any decimal string. In fact `Decimal.scaleb` rounds to 28 digits, so `to_minor("1234567890123456789012345678901.23", "USD")` returned a wrong value. I changed it to integer arithmetic, in `tinyledger/money.py`.
+
+**A bug I left alone**
+- `apply_discount` and `invoice_total` raise `decimal.InvalidOperation` when the amount has more than about 28 digits. The README doesn't promise huge amounts there, so I didn't change it and no test pins it. If you want it fixed, say so.
+
+I also changed the README Tests section to point at `./verify.sh`.

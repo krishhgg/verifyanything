@@ -1,0 +1,5 @@
+test/fixtures/brawl-seed-2.txt
+test/fixtures/brawl-seed-7.txt
+test/fixtures/skirmish-seed-1.txt
+test/replay.test.js
+verify.sh

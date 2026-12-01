@@ -1,0 +1,30 @@
+`./verify.sh` now runs the whole suite and exits non-zero on any failure. It exits 0 on the current code, and `src/` is unchanged. I added two files and didn't commit anything.
+
+- **`verify.sh`:** runs `node --test`, which picks up the existing tests and the new one.
+- **`test/e2e.test.js`:** 13 new tests that run the real `bin/csvtool.js` in a child process and check output, exit code, and files on disk. They cover each promise in the README:
+  - **`head`:** the default of 10 rows, `-n`, and bad `-n` values.
+  - **`stats`:** the five figures, with blank and non-numeric cells skipped.
+  - **`filter`:** all six operators, numeric versus text comparison, and bad `--where` expressions.
+  - **Exit codes:** 1 for an unreadable file, 2 for bad arguments.
+  - **CSV format:** quoted commas and newlines, `""`, CRLF, and the byte order mark.
+  - **`--out`:** the file is replaced, a failing command leaves the old file untouched, no temp file is left behind, and it works for every command.
+  - **Round trip:** 500 seeded random rows of awkward fields go through `formatRow` and `parseCsv` and must come back identical.
+
+I checked the tests can fail by breaking the code in nine ways, one at a time. Each break made `verify.sh` exit non-zero, and I restored the code after each one. The nine breaks:
+- a wrong exit code for an unreadable file;
+- writing `--out` even when the command failed;
+- not stripping the byte order mark;
+- `""` no longer read as an escaped quote;
+- the wrong operator order in `--where`;
+- no numeric comparison;
+- wrong `stats` results;
+- a wrong `head` default;
+- a different atomic write.
+
+I only read the failing test names for these breaks. I didn't confirm that each test failed on the assertion it exists for.
+
+Not verified:
+- **Atomic replace:** the tests cover "old file kept on failure" and "no temp file left". They don't cover a reader seeing a half-written file during a write.
+- **Number edge cases:** `stats` accepts things like `0x10` and `Infinity` as numbers. The README doesn't say either way, so I didn't test it.
+- **Platforms:** I only ran it on Linux with Node 24.
+- **Other tooling:** I didn't add a mutation tool, CI, or a registry of checks.

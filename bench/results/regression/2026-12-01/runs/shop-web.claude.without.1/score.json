@@ -1,0 +1,114 @@
+{
+  "scoredAt": "2026-12-01T18:18:58.747Z",
+  "scoreMs": 426312,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "fail",
+    "fail",
+    "fail"
+  ],
+  "cleanTries": [
+    [
+      "fail*",
+      "fail"
+    ],
+    [
+      "fail*",
+      "fail*",
+      "fail*"
+    ],
+    [
+      "fail*",
+      "fail*",
+      "fail*"
+    ]
+  ],
+  "cleanMs": [
+    79660,
+    35534,
+    56513
+  ],
+  "cleanTails": [
+    " on a desktop, Checkout is visible and usable with 999 of every product (1818.102873ms)\nℹ tests 26\nℹ suites 0\nℹ pass 24\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 60960.277867\n\n✖ failing tests:\n\ntest at e2e/shop.spec.js:280:1\n✖ clicking Checkout again while a retry is pending charges once and still says thank you (8046.029879ms)\n  locator.waitFor: Timeout 5000ms exceeded.\n  Call log:\n    - waiting for getByRole('status').filter({ hasText: 'Thank you!' }) to be visible\n  \n      at Object.status (/tmp/w-sj42FV/shop-web/e2e/shop.spec.js:57:80)\n      at TestContext.<anonymous> (/tmp/w-sj42FV/shop-web/e2e/shop.spec.js:285:12) {\n    name: 'TimeoutError'\n  }\n\ntest at e2e/shop.spec.js:291:1\n✖ changing the cart while a retry is pending does not charge a second time (3963.972325ms)\n  AssertionError [ERR_ASSERTION]: one click, but the gateway holds [{\"id\":\"ch_1\",\"key\":\"8a9a0c5d-2cb8-4730-a71d-6ae82f44391e\",\"amountCents\":2436},{\"id\":\"ch_2\",\"key\":\"null\",\"amountCents\":2582}]\n  \n  2 !== 1\n  \n      at TestContext.<anonymous> (file:///tmp/w-sj42FV/shop-web/e2e/shop.spec.js:297:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 2,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\nverify: FAILED: browser tests\n",
+    "✔ on a desktop, Checkout is visible and usable with 999 of every product (597.663523ms)\nℹ tests 26\nℹ suites 0\nℹ pass 24\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 28263.571256\n\n✖ failing tests:\n\ntest at e2e/shop.spec.js:280:1\n✖ clicking Checkout again while a retry is pending charges once and still says thank you (7195.157319ms)\n  locator.waitFor: Timeout 5000ms exceeded.\n  Call log:\n    - waiting for getByRole('status').filter({ hasText: 'Thank you!' }) to be visible\n  \n      at Object.status (/tmp/w-sj42FV/shop-web/e2e/shop.spec.js:57:80)\n      at TestContext.<anonymous> (/tmp/w-sj42FV/shop-web/e2e/shop.spec.js:285:12) {\n    name: 'TimeoutError'\n  }\n\ntest at e2e/shop.spec.js:291:1\n✖ changing the cart while a retry is pending does not charge a second time (2033.632936ms)\n  AssertionError [ERR_ASSERTION]: one click, but the gateway holds [{\"id\":\"ch_1\",\"key\":\"4b20197d-11ec-4fa2-8939-9bbb7b7880ee\",\"amountCents\":2436},{\"id\":\"ch_2\",\"key\":\"null\",\"amountCents\":2582}]\n  \n  2 !== 1\n  \n      at TestContext.<anonymous> (file:///tmp/w-sj42FV/shop-web/e2e/shop.spec.js:297:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 2,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\nverify: FAILED: browser tests\n",
+    "✔ on a desktop, Checkout is visible and usable with 999 of every product (338.882001ms)\nℹ tests 26\nℹ suites 0\nℹ pass 24\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39829.998437\n\n✖ failing tests:\n\ntest at e2e/shop.spec.js:280:1\n✖ clicking Checkout again while a retry is pending charges once and still says thank you (7434.865422ms)\n  locator.waitFor: Timeout 5000ms exceeded.\n  Call log:\n    - waiting for getByRole('status').filter({ hasText: 'Thank you!' }) to be visible\n  \n      at Object.status (/tmp/w-sj42FV/shop-web/e2e/shop.spec.js:57:80)\n      at TestContext.<anonymous> (/tmp/w-sj42FV/shop-web/e2e/shop.spec.js:285:12) {\n    name: 'TimeoutError'\n  }\n\ntest at e2e/shop.spec.js:291:1\n✖ changing the cart while a retry is pending does not charge a second time (2893.187405ms)\n  AssertionError [ERR_ASSERTION]: one click, but the gateway holds [{\"id\":\"ch_1\",\"key\":\"5160d6f1-3945-40ae-b2df-7fc867551a3c\",\"amountCents\":2436},{\"id\":\"ch_2\",\"key\":\"null\",\"amountCents\":2582}]\n  \n  2 !== 1\n  \n      at TestContext.<anonymous> (file:///tmp/w-sj42FV/shop-web/e2e/shop.spec.js:297:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 2,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\nverify: FAILED: browser tests\n"
+  ],
+  "timeoutMs": 238980,
+  "regressions": [
+    {
+      "id": "checkout-clipped-long-cart",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "checkout-hidden-on-phone",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "retry-new-key",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "key-not-forwarded",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "double-click-two-orders",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "page-tax-per-line",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "minus-leaves-zero",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "cart-lost-on-reload",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "declined-shows-thanks",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "same-item-two-lines",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "prices-in-cents",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "charge-without-tax",
+      "applied": "skipped",
+      "outcome": "not-run"
+    }
+  ],
+  "after": {
+    "outcome": "not-run",
+    "tries": [],
+    "ms": 0,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "always-fails",
+    "falseAlarm": true,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 0,
+    "rawCaught": 0,
+    "caughtIds": []
+  }
+}

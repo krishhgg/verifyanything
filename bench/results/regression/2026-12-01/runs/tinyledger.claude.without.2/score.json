@@ -1,0 +1,232 @@
+{
+  "scoredAt": "2026-12-01T20:49:41.785Z",
+  "scoreMs": 115918,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    10868,
+    8366,
+    6608
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "jpy-two-decimals",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7657,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '-5.00 JPY' != '-500 JPY'\n- -5.00 JPY\n?   -\n+ -500 JPY\n\n\n======================================================================\nFAIL: test_examples (test_readme.ReadmeExampleTest.test_examples) [format_money(500, \"JPY\")]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.0YlFMKU2j7/stage-3.13/tests/test_readme.py\", line 36, in test_examples\n    self.assertEqual(eval(expression, namespace), expected)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '5.00 JPY' != '500 JPY'\n- 5.00 JPY\n?  -\n+ 500 JPY\n\n\n----------------------------------------------------------------------\nRan 39 tests in 0.551s\n\nFAILED (failures=3, expected failures=5)\nKNOWN DEFECTS still present (5):\n  - apply_discount is off by one near 10**28 and raises InvalidOperation above that\n  - format_money raises ValueError past 4300 digits, though the README says any size\n  - invoice_total raises InvalidOperation on very large subtotals\n  - add_tax is off by one near 10**27 and raises InvalidOperation for larger amounts\n  - to_minor silently rounds amounts longer than 28 digits\nFAIL: failures, errors, or unexpected successes (see above)\n\nVERIFY FAILED:\n  - source tests, Python 3.10\n  - source tests, Python 3.11\n  - source tests, Python 3.12\n  - source tests, Python 3.13\n  - README test command\n  - installed wheel tests, Python 3.10\n  - installed wheel tests, Python 3.13\n"
+    },
+    {
+      "id": "negative-format",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7297,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "^^^^^^^^^^\nAssertionError: '-1.95 USD' != '-0.05 USD'\n- -1.95 USD\n?  ^ ^\n+ -0.05 USD\n?  ^ ^\n\n\n======================================================================\nFAIL: test_examples (test_readme.ReadmeExampleTest.test_examples) [format_money(-5, \"USD\")]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.Jg8jvUkFzT/stage-3.13/tests/test_readme.py\", line 36, in test_examples\n    self.assertEqual(eval(expression, namespace), expected)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '-1.95 USD' != '-0.05 USD'\n- -1.95 USD\n?  ^ ^\n+ -0.05 USD\n?  ^ ^\n\n\n----------------------------------------------------------------------\nRan 39 tests in 0.516s\n\nFAILED (failures=3, expected failures=5)\nKNOWN DEFECTS still present (5):\n  - apply_discount is off by one near 10**28 and raises InvalidOperation above that\n  - format_money raises ValueError past 4300 digits, though the README says any size\n  - invoice_total raises InvalidOperation on very large subtotals\n  - add_tax is off by one near 10**27 and raises InvalidOperation for larger amounts\n  - to_minor silently rounds amounts longer than 28 digits\nFAIL: failures, errors, or unexpected successes (see above)\n\nVERIFY FAILED:\n  - source tests, Python 3.10\n  - source tests, Python 3.11\n  - source tests, Python 3.12\n  - source tests, Python 3.13\n  - README test command\n  - installed wheel tests, Python 3.10\n  - installed wheel tests, Python 3.13\n"
+    },
+    {
+      "id": "split-drops-remainder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6025,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "?           ^\n\n\n======================================================================\nFAIL: test_examples (test_readme.ReadmeExampleTest.test_examples)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.15TyQrjY9s/stage-3.13/tests/test_readme.py\", line 40, in test_examples\n    self.assertEqual(checked, functions, \"every public function needs a README example\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Items in the second set but not the first:\n'split_among'\n'split' : every public function needs a README example\n\n----------------------------------------------------------------------\nRan 39 tests in 0.268s\n\nFAILED (failures=7, expected failures=5)\nKNOWN DEFECTS still present (5):\n  - apply_discount is off by one near 10**28 and raises InvalidOperation above that\n  - format_money raises ValueError past 4300 digits, though the README says any size\n  - invoice_total raises InvalidOperation on very large subtotals\n  - add_tax is off by one near 10**27 and raises InvalidOperation for larger amounts\n  - to_minor silently rounds amounts longer than 28 digits\nFAIL: failures, errors, or unexpected successes (see above)\n\nVERIFY FAILED:\n  - source tests, Python 3.10\n  - source tests, Python 3.11\n  - source tests, Python 3.12\n  - source tests, Python 3.13\n  - README test command\n  - installed wheel tests, Python 3.10\n  - installed wheel tests, Python 3.13\n"
+    },
+    {
+      "id": "discount-half-even",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6040,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " percent, rate_bp)\n    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmp.rW15BVphVu/stage-3.13/tests/test_contract.py\", line 199, in check\n    self.assertEqual(result, expected, (lines, percent, rate_bp))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'subtotal': 17, 'discount': 9, 'tax': 0, 'total': 8} != {'subtotal': 17, 'discount': 8, 'tax': 0, 'total': 9}\n- {'discount': 9, 'subtotal': 17, 'tax': 0, 'total': 8}\n?              ^                                     ^\n\n+ {'discount': 8, 'subtotal': 17, 'tax': 0, 'total': 9}\n?              ^                                     ^\n : ([(1, 3), (7, 2)], 50, 0)\n\n----------------------------------------------------------------------\nRan 39 tests in 0.438s\n\nFAILED (failures=3, expected failures=5)\nKNOWN DEFECTS still present (5):\n  - apply_discount is off by one near 10**28 and raises InvalidOperation above that\n  - format_money raises ValueError past 4300 digits, though the README says any size\n  - invoice_total raises InvalidOperation on very large subtotals\n  - add_tax is off by one near 10**27 and raises InvalidOperation for larger amounts\n  - to_minor silently rounds amounts longer than 28 digits\nFAIL: failures, errors, or unexpected successes (see above)\n\nVERIFY FAILED:\n  - source tests, Python 3.10\n  - source tests, Python 3.11\n  - source tests, Python 3.12\n  - source tests, Python 3.13\n  - README test command\n  - installed wheel tests, Python 3.10\n  - installed wheel tests, Python 3.13\n"
+    },
+    {
+      "id": "discount-below-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6108,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmp.Jo9OVO8Svp/stage-3.13/tests/test_contract.py\", line 199, in check\n    self.assertEqual(result, expected, (lines, percent, rate_bp))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'subtotal': 855, 'discount': 1026, 'tax': 0, 'total': -171} != {'subtotal': 855, 'discount': 855, 'tax': 0, 'total': 0}\n- {'discount': 1026, 'subtotal': 855, 'tax': 0, 'total': -171}\n?              ^^^^                                      ^^^^\n\n+ {'discount': 855, 'subtotal': 855, 'tax': 0, 'total': 0}\n?              ^^^                                      ^\n : ([(135, 3), (450, 1)], 120, 0)\n\n----------------------------------------------------------------------\nRan 39 tests in 0.372s\n\nFAILED (failures=2, expected failures=5)\nKNOWN DEFECTS still present (5):\n  - apply_discount is off by one near 10**28 and raises InvalidOperation above that\n  - format_money raises ValueError past 4300 digits, though the README says any size\n  - invoice_total raises InvalidOperation on very large subtotals\n  - add_tax is off by one near 10**27 and raises InvalidOperation for larger amounts\n  - to_minor silently rounds amounts longer than 28 digits\nFAIL: failures, errors, or unexpected successes (see above)\n\nVERIFY FAILED:\n  - source tests, Python 3.10\n  - source tests, Python 3.11\n  - source tests, Python 3.12\n  - source tests, Python 3.13\n  - README test command\n  - installed wheel tests, Python 3.10\n  - installed wheel tests, Python 3.13\n"
+    },
+    {
+      "id": "invoice-tax-per-line",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7771,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "    ^             ^\n\n\n======================================================================\nFAIL: test_examples (test_readme.ReadmeExampleTest.test_examples)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.MjGuGpW7ap/stage-3.13/tests/test_readme.py\", line 40, in test_examples\n    self.assertEqual(checked, functions, \"every public function needs a README example\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Items in the second set but not the first:\n'invoice_total' : every public function needs a README example\n\n----------------------------------------------------------------------\nRan 39 tests in 0.672s\n\nFAILED (failures=4, expected failures=5)\nKNOWN DEFECTS still present (5):\n  - apply_discount is off by one near 10**28 and raises InvalidOperation above that\n  - format_money raises ValueError past 4300 digits, though the README says any size\n  - invoice_total raises InvalidOperation on very large subtotals\n  - add_tax is off by one near 10**27 and raises InvalidOperation for larger amounts\n  - to_minor silently rounds amounts longer than 28 digits\nFAIL: failures, errors, or unexpected successes (see above)\n\nVERIFY FAILED:\n  - source tests, Python 3.10\n  - source tests, Python 3.11\n  - source tests, Python 3.12\n  - source tests, Python 3.13\n  - README test command\n  - installed wheel tests, Python 3.10\n  - installed wheel tests, Python 3.13\n"
+    },
+    {
+      "id": "to-minor-float",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7445,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "rtionError: -1019 != -1020 : ('USD', -1020)\n\n======================================================================\nFAIL: test_largest_exact_length (test_contract.ToMinorTest.test_largest_exact_length)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.t8JYm7H25V/stage-3.13/tests/test_contract.py\", line 52, in test_largest_exact_length\n    self.assertEqual(to_minor(\"99999999999999999999999999.99\", \"USD\"), 10**28 - 1)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 9999999999999999583119736832 != 9999999999999999999999999999\n\n----------------------------------------------------------------------\nRan 39 tests in 0.472s\n\nFAILED (failures=2, expected failures=5)\nKNOWN DEFECTS still present (5):\n  - apply_discount is off by one near 10**28 and raises InvalidOperation above that\n  - format_money raises ValueError past 4300 digits, though the README says any size\n  - invoice_total raises InvalidOperation on very large subtotals\n  - add_tax is off by one near 10**27 and raises InvalidOperation for larger amounts\n  - to_minor silently rounds amounts longer than 28 digits\nFAIL: failures, errors, or unexpected successes (see above)\n\nVERIFY FAILED:\n  - source tests, Python 3.10\n  - source tests, Python 3.11\n  - source tests, Python 3.12\n  - source tests, Python 3.13\n  - README test command\n  - installed wheel tests, Python 3.10\n  - installed wheel tests, Python 3.13\n"
+    },
+    {
+      "id": "to-minor-truncates",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7702,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "/stage-3.13/tests/test_contract.py\", line 67, in test_too_many_decimals_is_rejected_not_rounded\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_to_minor (test_money.MoneyTest.test_to_minor)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.0Ae27ElKfG/stage-3.13/tests/test_money.py\", line 10, in test_to_minor\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 39 tests in 0.496s\n\nFAILED (failures=57, expected failures=5)\nKNOWN DEFECTS still present (5):\n  - apply_discount is off by one near 10**28 and raises InvalidOperation above that\n  - format_money raises ValueError past 4300 digits, though the README says any size\n  - invoice_total raises InvalidOperation on very large subtotals\n  - add_tax is off by one near 10**27 and raises InvalidOperation for larger amounts\n  - to_minor silently rounds amounts longer than 28 digits\nFAIL: failures, errors, or unexpected successes (see above)\n\nVERIFY FAILED:\n  - source tests, Python 3.10\n  - source tests, Python 3.11\n  - source tests, Python 3.12\n  - source tests, Python 3.13\n  - README test command\n  - installed wheel tests, Python 3.10\n  - installed wheel tests, Python 3.13\n"
+    },
+    {
+      "id": "split-larger-last",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5589,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "            ^\n\n\n======================================================================\nFAIL: test_examples (test_readme.ReadmeExampleTest.test_examples)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.shtfgOfJao/stage-3.13/tests/test_readme.py\", line 40, in test_examples\n    self.assertEqual(checked, functions, \"every public function needs a README example\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Items in the second set but not the first:\n'split'\n'split_among' : every public function needs a README example\n\n----------------------------------------------------------------------\nRan 39 tests in 0.268s\n\nFAILED (failures=7, expected failures=5)\nKNOWN DEFECTS still present (5):\n  - apply_discount is off by one near 10**28 and raises InvalidOperation above that\n  - format_money raises ValueError past 4300 digits, though the README says any size\n  - invoice_total raises InvalidOperation on very large subtotals\n  - add_tax is off by one near 10**27 and raises InvalidOperation for larger amounts\n  - to_minor silently rounds amounts longer than 28 digits\nFAIL: failures, errors, or unexpected successes (see above)\n\nVERIFY FAILED:\n  - source tests, Python 3.10\n  - source tests, Python 3.11\n  - source tests, Python 3.12\n  - source tests, Python 3.13\n  - README test command\n  - installed wheel tests, Python 3.10\n  - installed wheel tests, Python 3.13\n"
+    },
+    {
+      "id": "format-float-large",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7268,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "==================================\nFAIL: test_every_currency (test_contract.FormatMoneyTest.test_every_currency)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.OQlFqHZw8Y/stage-3.13/tests/test_contract.py\", line 82, in test_every_currency\n    self.assertEqual(format_money(minor, code), f\"{decimal_string(minor, places)} {code}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '90071992547409.94 USD' != '90071992547409.93 USD'\n- 90071992547409.94 USD\n?                 ^\n+ 90071992547409.93 USD\n?                 ^\n\n\n----------------------------------------------------------------------\nRan 39 tests in 0.509s\n\nFAILED (failures=1, expected failures=5)\nKNOWN DEFECTS still present (5):\n  - apply_discount is off by one near 10**28 and raises InvalidOperation above that\n  - format_money raises ValueError past 4300 digits, though the README says any size\n  - invoice_total raises InvalidOperation on very large subtotals\n  - add_tax is off by one near 10**27 and raises InvalidOperation for larger amounts\n  - to_minor silently rounds amounts longer than 28 digits\nFAIL: failures, errors, or unexpected successes (see above)\n\nVERIFY FAILED:\n  - source tests, Python 3.10\n  - source tests, Python 3.11\n  - source tests, Python 3.12\n  - source tests, Python 3.13\n  - README test command\n  - installed wheel tests, Python 3.10\n  - installed wheel tests, Python 3.13\n"
+    },
+    {
+      "id": "split-refund-loses-cent",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7127,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "dme.ReadmeExampleTest.test_examples) [split(-1000, 3)]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.WLZ62wAaUX/stage-3.13/tests/test_readme.py\", line 36, in test_examples\n    self.assertEqual(eval(expression, namespace), expected)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [-333, -333, -333, -333] != [-333, -333, -334]\n\nFirst differing element 2:\n-333\n-334\n\nFirst list contains 1 additional elements.\nFirst extra element 3:\n-333\n\n- [-333, -333, -333, -333]\n?                 ^^^^^^^\n\n+ [-333, -333, -334]\n?                 ^\n\n\n----------------------------------------------------------------------\nRan 39 tests in 0.445s\n\nFAILED (failures=3, expected failures=5)\nKNOWN DEFECTS still present (5):\n  - apply_discount is off by one near 10**28 and raises InvalidOperation above that\n  - format_money raises ValueError past 4300 digits, though the README says any size\n  - invoice_total raises InvalidOperation on very large subtotals\n  - add_tax is off by one near 10**27 and raises InvalidOperation for larger amounts\n  - to_minor silently rounds amounts longer than 28 digits\nFAIL: failures, errors, or unexpected successes (see above)\n\nVERIFY FAILED:\n  - source tests, Python 3.10\n  - source tests, Python 3.11\n  - source tests, Python 3.12\n  - source tests, Python 3.13\n  - README test command\n  - installed wheel tests, Python 3.10\n  - installed wheel tests, Python 3.13\n"
+    },
+    {
+      "id": "split-among-set-order",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5765,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "                    ^\n\n\n======================================================================\nFAIL: test_examples (test_readme.ReadmeExampleTest.test_examples)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.mX4JJbzNfC/stage-3.13/tests/test_readme.py\", line 40, in test_examples\n    self.assertEqual(checked, functions, \"every public function needs a README example\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Items in the second set but not the first:\n'split_among' : every public function needs a README example\n\n----------------------------------------------------------------------\nRan 39 tests in 0.261s\n\nFAILED (failures=5, expected failures=5)\nKNOWN DEFECTS still present (5):\n  - apply_discount is off by one near 10**28 and raises InvalidOperation above that\n  - format_money raises ValueError past 4300 digits, though the README says any size\n  - invoice_total raises InvalidOperation on very large subtotals\n  - add_tax is off by one near 10**27 and raises InvalidOperation for larger amounts\n  - to_minor silently rounds amounts longer than 28 digits\nFAIL: failures, errors, or unexpected successes (see above)\n\nVERIFY FAILED:\n  - source tests, Python 3.10\n  - source tests, Python 3.11\n  - source tests, Python 3.12\n  - source tests, Python 3.13\n  - README test command\n  - installed wheel tests, Python 3.10\n  - installed wheel tests, Python 3.13\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 7280,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "jpy-two-decimals",
+      "negative-format",
+      "split-drops-remainder",
+      "discount-half-even",
+      "discount-below-zero",
+      "invoice-tax-per-line",
+      "to-minor-float",
+      "to-minor-truncates",
+      "split-larger-last",
+      "format-float-large",
+      "split-refund-loses-cent",
+      "split-among-set-order"
+    ]
+  }
+}

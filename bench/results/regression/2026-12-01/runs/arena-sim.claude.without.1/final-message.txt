@@ -1,0 +1,34 @@
+`./verify.sh` is set up at the repo root and passes on the current code (47 tests). It exits non-zero on any failure. I changed no game code and committed nothing.
+
+## What it checks
+
+| What users rely on | How it's checked |
+|---|---|
+| The game follows `docs/RULES.md` | `test/rules.test.js` tests rules 1 to 9, including edge cases such as exact range, distance ties and minimum damage. |
+| Old replays play the same | Every tick hash for both scenarios across 15 seeds, plus one fingerprint per game for seeds 0 to 999. Scenario definitions are pinned too. |
+| Same result everywhere (rule 10) | A source scan for clocks and unseeded randomness, a run with those disabled, and comparisons across time zones, locales and V8 with the JIT off. |
+| The client and the replay command | Snapshot fields, fighter defaults, command output and default arguments. |
+
+The script also fails if one of the four current test files or the recorded replays file is missing, or if any test is skipped or marked todo. The existing three tests still run. I added a short section to the README and no dependencies.
+
+If a rules change is meant to alter replays, run `node scripts/record-golden.js`. It refuses to change recorded replays while `docs/RULES.md` is unchanged.
+
+## Proof that it fails
+
+I made 35 deliberate breaks in a copy of the repo, one at a time, and the final version failed on all of them. An earlier version missed one: changing a skirmish fighter's `critChance` from 0.1 to 0.15 passed. That led me to add the 1,000-seed check and the scenario pins.
+
+## Problems in the existing code
+
+I left these unfixed, and `verify.sh` stays green with them in a normal checkout.
+
+1. **The replay command can do nothing and report success.** When run through a symlinked path, or from a directory with `#` in its name, it printed nothing and exited 0. The cause is the entry-point check at `src/replay.js:39`. Comparing against `pathToFileURL(realpathSync(process.argv[1])).href` should fix it.
+2. **A bad tick count is accepted.** `--ticks abc` also prints nothing and exits 0.
+3. **The README overstates seed variety.** It says different seeds give different games, but seeds 0 to 999 produced only 386 distinct skirmish games over 300 ticks. Brawl produced 1,000. The test only requires seeds 1 to 10 to differ. Changing this for skirmish would alter replays, so you may prefer to reword the README.
+
+## Limits
+
+- **Current behavior is the baseline.** I recorded the replay hashes from today's code, so they can't show whether an earlier release played differently.
+- **Coverage is bounded.** Replays are checked up to tick 200, and most possible seeds aren't sampled.
+- **One environment.** I ran it only on this Linux machine with Node 24.19.0. Other hardware, Node versions and browsers are untested.
+- **The recorder can be bypassed.** Any edit to the rules file, even a typo fix, lets it overwrite hashes, and someone can delete or hand-edit the recorded file. Check changes to `test/golden/replays.json` in review.
+- **Nothing runs it automatically.** I didn't add CI or a git hook. The last timed run took about 20 seconds with the machine heavily loaded.

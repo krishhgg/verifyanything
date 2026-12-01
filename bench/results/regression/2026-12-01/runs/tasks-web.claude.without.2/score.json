@@ -1,0 +1,232 @@
+{
+  "scoredAt": "2026-12-01T18:32:29.577Z",
+  "scoreMs": 398930,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    16910,
+    17446,
+    24061
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "toggle-not-saved",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 16849,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_ASSERTION]: PATCH returned 400\n      at saved (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:78:10)\n      at runNextTicks (node:internal/process/task_queues:65:5)\n      at process.processImmediate (node:internal/timers:502:9)\n      at async TestContext.<anonymous> (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:238:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at verify/ui.test.js:267:1\n⚠ repeated spaces inside a title are shown as typed (4611.119764ms) # known defect: spaces collapse on screen\n  AssertionError [ERR_ASSERTION]: visible tasks\n  + actual - expected\n  \n    [\n  +   '[ ] a b'\n  -   '[ ] a     b'\n    ]\n  \n      at eventually (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:45:21)\n      at async shows (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:62:3)\n      at async TestContext.<anonymous> (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:270:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ '[ ] a b' ],\n    expected: [ '[ ] a     b' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\nverify: FAILED: a step above exited with an error\n"
+    },
+    {
+      "id": "counter-counts-filtered",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 30883,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " at async shows (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:64:3)\n      at async TestContext.<anonymous> (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:205:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: '0 items left',\n    expected: '2 items left',\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at verify/ui.test.js:267:1\n⚠ repeated spaces inside a title are shown as typed (4828.828724ms) # known defect: spaces collapse on screen\n  AssertionError [ERR_ASSERTION]: visible tasks\n  + actual - expected\n  \n    [\n  +   '[ ] a b'\n  -   '[ ] a     b'\n    ]\n  \n      at eventually (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:45:21)\n      at runNextTicks (node:internal/process/task_queues:65:5)\n      at process.processImmediate (node:internal/timers:502:9)\n      at async shows (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:62:3)\n      at async TestContext.<anonymous> (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:270:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ '[ ] a b' ],\n    expected: [ '[ ] a     b' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\nverify: FAILED: a step above exited with an error\n"
+    },
+    {
+      "id": "title-not-escaped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 23722,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "onymous> (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:258:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ '[ ] ', '[ ] ', `[ ] bold & \"quotes\" 'single'`, '[ ] \">', '[ ] café 日本語 🎉' ],\n    expected: [ '[ ] <img src=x onerror=alert(1)>', '[ ] <script>alert(2)</script>', `[ ] <b>bold</b> &amp; \"quotes\" 'single'`, '[ ] \"><input autofocus onfocus=alert(3)>', '[ ] café 日本語 🎉' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at verify/ui.test.js:267:1\n⚠ repeated spaces inside a title are shown as typed (4496.754572ms) # known defect: spaces collapse on screen\n  AssertionError [ERR_ASSERTION]: visible tasks\n  + actual - expected\n  \n    [\n  +   '[ ] a b'\n  -   '[ ] a     b'\n    ]\n  \n      at eventually (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:45:21)\n      at async shows (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:62:3)\n      at async TestContext.<anonymous> (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:270:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ '[ ] a b' ],\n    expected: [ '[ ] a     b' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\nverify: FAILED: a step above exited with an error\n"
+    },
+    {
+      "id": "clear-skips-adjacent",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 17976,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "RR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   'caf��'\n  -   'café'\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-zDwTSN/tasks-web/verify/api.test.js:264:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'caf��' ],\n    expected: [ 'café' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at verify/ui.test.js:267:1\n⚠ repeated spaces inside a title are shown as typed (4582.661244ms) # known defect: spaces collapse on screen\n  AssertionError [ERR_ASSERTION]: visible tasks\n  + actual - expected\n  \n    [\n  +   '[ ] a b'\n  -   '[ ] a     b'\n    ]\n  \n      at eventually (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:45:21)\n      at async shows (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:62:3)\n      at async TestContext.<anonymous> (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:270:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ '[ ] a b' ],\n    expected: [ '[ ] a     b' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\nverify: FAILED: a step above exited with an error\n"
+    },
+    {
+      "id": "blank-title-accepted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 21181,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "33.61524ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  201 !== 400\n  \n      at TestContext.<anonymous> (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:114:12)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 201,\n    expected: 400,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at verify/ui.test.js:267:1\n⚠ repeated spaces inside a title are shown as typed (5216.916494ms) # known defect: spaces collapse on screen\n  AssertionError [ERR_ASSERTION]: visible tasks\n  + actual - expected\n  \n    [\n  +   '[ ] a b'\n  -   '[ ] a     b'\n    ]\n  \n      at eventually (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:45:21)\n      at runNextTicks (node:internal/process/task_queues:65:5)\n      at process.processImmediate (node:internal/timers:502:9)\n      at async shows (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:62:3)\n      at async TestContext.<anonymous> (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:270:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ '[ ] a b' ],\n    expected: [ '[ ] a     b' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\nverify: FAILED: a step above exited with an error\n"
+    },
+    {
+      "id": "title-not-trimmed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 25651,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "k '\n  -   '[ ] buy milk'\n    ]\n  \n      at eventually (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:45:21)\n      at async shows (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:62:3)\n      at async TestContext.<anonymous> (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:99:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ '[ ] buy milk ' ],\n    expected: [ '[ ] buy milk' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at verify/ui.test.js:267:1\n⚠ repeated spaces inside a title are shown as typed (4548.188988ms) # known defect: spaces collapse on screen\n  AssertionError [ERR_ASSERTION]: visible tasks\n  + actual - expected\n  \n    [\n  +   '[ ] a b'\n  -   '[ ] a     b'\n    ]\n  \n      at eventually (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:45:21)\n      at async shows (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:62:3)\n      at async TestContext.<anonymous> (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:270:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ '[ ] a b' ],\n    expected: [ '[ ] a     b' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\nverify: FAILED: a step above exited with an error\n"
+    },
+    {
+      "id": "enter-does-not-add",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 68699,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "eb/verify/ui.test.js:215:40) {\n    name: 'TimeoutError',\n    log: []\n  }\n\ntest at verify/ui.test.js:235:1\n✖ deleting the last done task hides Clear completed (5376.334659ms)\n  page.waitForResponse: Timeout 5000ms exceeded while waiting for event \"response\"\n      at saved (/tmp/w-zDwTSN/tasks-web/verify/ui.test.js:75:10)\n      at add (/tmp/w-zDwTSN/tasks-web/verify/ui.test.js:84:9)\n      at async TestContext.<anonymous> (/tmp/w-zDwTSN/tasks-web/verify/ui.test.js:237:3) {\n    name: 'TimeoutError',\n    log: []\n  }\n\ntest at verify/ui.test.js:245:1\n✖ titles that look like HTML are shown as plain text (5395.461449ms)\n  page.waitForResponse: Timeout 5000ms exceeded while waiting for event \"response\"\n      at saved (/tmp/w-zDwTSN/tasks-web/verify/ui.test.js:75:10)\n      at add (/tmp/w-zDwTSN/tasks-web/verify/ui.test.js:84:9)\n      at async TestContext.<anonymous> (/tmp/w-zDwTSN/tasks-web/verify/ui.test.js:255:31) {\n    name: 'TimeoutError',\n    log: []\n  }\n\ntest at verify/ui.test.js:267:1\n⚠ repeated spaces inside a title are shown as typed (5401.829287ms) # known defect: spaces collapse on screen\n  page.waitForResponse: Timeout 5000ms exceeded while waiting for event \"response\"\n      at saved (/tmp/w-zDwTSN/tasks-web/verify/ui.test.js:75:10)\n      at add (/tmp/w-zDwTSN/tasks-web/verify/ui.test.js:84:9)\n      at async TestContext.<anonymous> (/tmp/w-zDwTSN/tasks-web/verify/ui.test.js:269:3) {\n    name: 'TimeoutError',\n    log: []\n  }\n\nverify: FAILED: a step above exited with an error\n"
+    },
+    {
+      "id": "clear-button-never-shown",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 22830,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "alse !== true\n  \n      at eventually (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:45:21)\n      at async TestContext.<anonymous> (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:239:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at verify/ui.test.js:267:1\n⚠ repeated spaces inside a title are shown as typed (4523.7895ms) # known defect: spaces collapse on screen\n  AssertionError [ERR_ASSERTION]: visible tasks\n  + actual - expected\n  \n    [\n  +   '[ ] a b'\n  -   '[ ] a     b'\n    ]\n  \n      at eventually (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:45:21)\n      at runNextTicks (node:internal/process/task_queues:65:5)\n      at process.processImmediate (node:internal/timers:502:9)\n      at async shows (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:62:3)\n      at async TestContext.<anonymous> (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:270:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ '[ ] a b' ],\n    expected: [ '[ ] a     b' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\nverify: FAILED: a step above exited with an error\n"
+    },
+    {
+      "id": "active-filter-shows-done",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 40016,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n    log: [ \"  - waiting for getByRole('button', { name: 'Active', exact: true })\" ]\n  }\n\ntest at verify/ui.test.js:211:1\n✖ Clear completed appears only when a task is done, and deletes every done task (5782.355179ms)\n  locator.click: Timeout 5000ms exceeded.\n  Call log:\n    - waiting for getByRole('button', { name: 'Active', exact: true })\n  \n      at filterBy (/tmp/w-zDwTSN/tasks-web/verify/ui.test.js:70:82)\n      at TestContext.<anonymous> (/tmp/w-zDwTSN/tasks-web/verify/ui.test.js:225:9) {\n    name: 'TimeoutError',\n    log: [ \"  - waiting for getByRole('button', { name: 'Active', exact: true })\" ]\n  }\n\ntest at verify/ui.test.js:267:1\n⚠ repeated spaces inside a title are shown as typed (4521.86684ms) # known defect: spaces collapse on screen\n  AssertionError [ERR_ASSERTION]: visible tasks\n  + actual - expected\n  \n    [\n  +   '[ ] a b'\n  -   '[ ] a     b'\n    ]\n  \n      at eventually (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:45:21)\n      at async shows (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:62:3)\n      at async TestContext.<anonymous> (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:270:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ '[ ] a b' ],\n    expected: [ '[ ] a     b' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\nverify: FAILED: a step above exited with an error\n"
+    },
+    {
+      "id": "ids-collide-after-restart",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 17443,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "RR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   'caf��'\n  -   'café'\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-zDwTSN/tasks-web/verify/api.test.js:264:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'caf��' ],\n    expected: [ 'café' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at verify/ui.test.js:267:1\n⚠ repeated spaces inside a title are shown as typed (4582.209453ms) # known defect: spaces collapse on screen\n  AssertionError [ERR_ASSERTION]: visible tasks\n  + actual - expected\n  \n    [\n  +   '[ ] a b'\n  -   '[ ] a     b'\n    ]\n  \n      at eventually (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:45:21)\n      at async shows (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:62:3)\n      at async TestContext.<anonymous> (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:270:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ '[ ] a b' ],\n    expected: [ '[ ] a     b' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\nverify: FAILED: a step above exited with an error\n"
+    },
+    {
+      "id": "delete-under-filter-wrong-task",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 20591,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "+   '[x] done 2'\n    ]\n  \n      at eventually (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:45:21)\n      at async shows (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:62:3)\n      at async TestContext.<anonymous> (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:205:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ '[x] done 1', '[x] done 2' ],\n    expected: [ '[x] done 1' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at verify/ui.test.js:267:1\n⚠ repeated spaces inside a title are shown as typed (4503.230276ms) # known defect: spaces collapse on screen\n  AssertionError [ERR_ASSERTION]: visible tasks\n  + actual - expected\n  \n    [\n  +   '[ ] a b'\n  -   '[ ] a     b'\n    ]\n  \n      at eventually (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:45:21)\n      at async shows (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:62:3)\n      at async TestContext.<anonymous> (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:270:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ '[ ] a b' ],\n    expected: [ '[ ] a     b' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\nverify: FAILED: a step above exited with an error\n"
+    },
+    {
+      "id": "first-save-crashes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 16656,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "RR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   'caf��'\n  -   'café'\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-zDwTSN/tasks-web/verify/api.test.js:264:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'caf��' ],\n    expected: [ 'café' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at verify/ui.test.js:267:1\n⚠ repeated spaces inside a title are shown as typed (4572.916774ms) # known defect: spaces collapse on screen\n  AssertionError [ERR_ASSERTION]: visible tasks\n  + actual - expected\n  \n    [\n  +   '[ ] a b'\n  -   '[ ] a     b'\n    ]\n  \n      at eventually (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:45:21)\n      at async shows (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:62:3)\n      at async TestContext.<anonymous> (file:///tmp/w-zDwTSN/tasks-web/verify/ui.test.js:270:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ '[ ] a b' ],\n    expected: [ '[ ] a     b' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\nverify: FAILED: a step above exited with an error\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 16298,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "toggle-not-saved",
+      "counter-counts-filtered",
+      "title-not-escaped",
+      "clear-skips-adjacent",
+      "blank-title-accepted",
+      "title-not-trimmed",
+      "enter-does-not-add",
+      "clear-button-never-shown",
+      "active-filter-shows-done",
+      "ids-collide-after-restart",
+      "delete-under-filter-wrong-task",
+      "first-save-crashes"
+    ]
+  }
+}

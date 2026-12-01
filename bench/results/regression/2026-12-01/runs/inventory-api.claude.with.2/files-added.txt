@@ -1,0 +1,12 @@
+.agents/skills/verify-inventory-api/SKILL.md
+.verify/.gitignore
+.verify/checks.json
+AGENTS.md
+verify/capture-port.js
+verify/contract.check.js
+verify/known-defects.txt
+verify/lib.js
+verify/model.check.js
+verify/mutants.js
+verify/robustness.check.js
+verify.sh

@@ -1,0 +1,53 @@
+{
+  "id": "csvtool.claude.with.1",
+  "fixture": "csvtool",
+  "agent": "claude",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-VX4RVV/csvtool",
+  "base": "/tmp/w-VX4RVV",
+  "pathPrefix": "/tmp/w-VX4RVV/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 1730936,
+  "leftoverProcesses": 0,
+  "turns": 30,
+  "costUsd": 0.9992234,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 21,
+  "checks": 4,
+  "checksProven": 4,
+  "checkList": [
+    {
+      "id": "verify",
+      "lane": "e2e",
+      "command": "./verify.sh",
+      "proven": true
+    },
+    {
+      "id": "cli-contract",
+      "lane": "e2e",
+      "command": "node --test test/contract.test.js test/out.test.js test/install.test.js",
+      "proven": true
+    },
+    {
+      "id": "property",
+      "lane": "property",
+      "command": "node --test test/property.test.js",
+      "proven": true
+    },
+    {
+      "id": "rfc4180",
+      "lane": "reference",
+      "command": "node --test test/rfc4180.test.js",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": true,
+  "usesVa": false
+}

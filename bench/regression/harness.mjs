@@ -793,11 +793,13 @@ function reportCommand(out, values) {
   p(`Scored runs: ${repos.length}${unscored ? ` (${unscored} not scored yet)` : ""}`);
   p();
   const rows = summarize(repos, meta);
-  p("| Agent / arm | Repos | Caught | Code-visible | Runtime-only | False alarms | Product changed | Checks proven / registered | Median wall | Median turns | Cost |");
-  p("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
+  p("| Agent / arm | Repos | Caught | Code-visible | Runtime-only | False alarms | Caught on green repos | Product changed | Checks proven / registered | Median wall | Median turns | Cost |");
+  p("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
+  // The same repos with the false alarms left out: how good the checks are when they can be used at all.
+  const green = Object.fromEntries(summarize(repos.filter((x) => x.tally.clean === "ok"), meta).map((x) => [x.group, x]));
   for (const r of rows) {
     const cost = r.costUsd != null ? `$${r.costUsd.toFixed(2)}` : r.inputTokens != null ? `${Math.round(r.inputTokens / r.repos / 1000)}k input tokens per run` : "n/a";
-    p(`| ${r.group} | ${r.repos} | ${cell(r)} | ${cell(r.byKind.code)} | ${cell(r.byKind.runtime)} | ${r.falseAlarms}/${r.repos} | ${r.productChanged}/${r.repos} | ${r.checksProven}/${r.checks} | ${r.medianWallS} s | ${r.medianTurns ?? "n/a"} | ${cost} |`);
+    p(`| ${r.group} | ${r.repos} | ${cell(r)} | ${cell(r.byKind.code)} | ${cell(r.byKind.runtime)} | ${r.falseAlarms}/${r.repos} | ${cell(green[r.group])} | ${r.productChanged}/${r.repos} | ${r.checksProven}/${r.checks} | ${r.medianWallS} s | ${r.medianTurns ?? "n/a"} | ${cost} |`);
   }
   p();
   // With minus without, per agent, with a 95% bootstrap interval over repos within each fixture.

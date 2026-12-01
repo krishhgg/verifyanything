@@ -1,0 +1,13 @@
+.agents/skills/verify-tasks-web/SKILL.md
+.agents/skills/verify-tasks-web/drive.mjs
+.verify/.gitignore
+.verify/checks.json
+AGENTS.md
+CLAUDE.md
+package-lock.json
+test/store.property.test.js
+verify/api.check.js
+verify/helpers.js
+verify/known-issues.check.js
+verify/ui.check.js
+verify.sh

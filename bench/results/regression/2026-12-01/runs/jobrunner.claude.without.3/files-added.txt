@@ -1,0 +1,2 @@
+test/guarantees.test.js
+verify.sh

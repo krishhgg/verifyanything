@@ -1,0 +1,4 @@
+browser/tasks.spec.js
+package-lock.json
+test-results/.last-run.json
+verify.sh

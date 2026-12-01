@@ -1,0 +1,6 @@
+test/api.test.js
+test/guarantees.test.js
+test/helpers.js
+test/known-defects.test.js
+test/random.test.js
+verify.sh

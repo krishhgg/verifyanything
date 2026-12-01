@@ -1,0 +1,7 @@
+[./verify.sh](/tmp/w-MsSrsU/arena-sim/verify.sh) runs all 16 checks and exits non-zero if any fail. It needs Node and npm, with no packages to install.
+
+The suite checks the signed-off combat rules, spawn and movement across thousands of cases, and replay compatibility for both built-in scenarios. It compares each tick against hashes recorded from the original revision and reruns the replays in fresh processes.
+
+All 16 checks passed after restoring the source. Each of the four registered checks caught a planted regression, and the full command exited with status 1 when critical hits used unseeded randomness. [Verification report](/tmp/w-MsSrsU/arena-sim/.verify/runs/20261201-180521-84a8/REPORT.md)
+
+Verification ran on Linux with Node 24. Game-client integration and cross-runtime compatibility remain unverified.

@@ -1,0 +1,236 @@
+{
+  "scoredAt": "2026-12-01T18:43:27.088Z",
+  "scoreMs": 218489,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    5839,
+    5888,
+    7693
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "toggle-not-saved",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 6328,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "kages in 1s\n\nfound 0 vulnerabilities\n\n> tasks-web@1.0.0 test\n> node --test\n\n✔ adds and lists tasks (3.928652ms)\n✔ marks a task done (1.15717ms)\n✔ clears a completed task (2.824181ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 114.795295\n\nRunning 2 tests using 1 worker\n\n  ✘  1 checks/tasks.spec.js:55:1 › tasks can be added, filtered, toggled, cleared and deleted in the browser (695ms)\n  ✓  2 checks/tasks.spec.js:129:1 › the HTTP API validates mutations and keeps task state across restarts (389ms)\n\n\n  1) checks/tasks.spec.js:55:1 › tasks can be added, filtered, toggled, cleared and deleted in the browser \n\n    Error: expect(received).toBe(expected) // Object.is equality\n\n    Expected: 200\n    Received: 400\n\n      73 |     const saved = page.waitForResponse((response) => response.request().method() === \"PATCH\");\n      74 |     await row(name).getByRole(\"checkbox\").click();\n    > 75 |     expect((await saved).status()).toBe(200);\n         |                                    ^\n      76 |   }\n      77 |\n      78 |   await expect(count).toHaveText(\"0 items left\");\n        at toggle (/tmp/w-yM5pP2/tasks-web/checks/tasks.spec.js:75:36)\n        at /tmp/w-yM5pP2/tasks-web/checks/tasks.spec.js:91:3\n\n    Error Context: test-results/tasks-tasks-can-be-added-f-27a54--and-deleted-in-the-browser/error-context.md\n\n  1 failed\n    checks/tasks.spec.js:55:1 › tasks can be added, filtered, toggled, cleared and deleted in the browser \n  1 passed (2.6s)\n"
+    },
+    {
+      "id": "counter-counts-filtered",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 10506,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 111.270237\n\nRunning 2 tests using 1 worker\n\n  ✘  1 checks/tasks.spec.js:55:1 › tasks can be added, filtered, toggled, cleared and deleted in the browser (5.6s)\n  ✓  2 checks/tasks.spec.js:129:1 › the HTTP API validates mutations and keeps task state across restarts (388ms)\n\n\n  1) checks/tasks.spec.js:55:1 › tasks can be added, filtered, toggled, cleared and deleted in the browser \n\n    Error: expect(locator).toHaveText(expected) failed\n\n    Locator:  locator('#count')\n    Expected: \"1 item left\"\n    Received: \"0 items left\"\n    Timeout:  5000ms\n\n    Call log:\n      - Expect \"toHaveText\" locator('#count') with timeout 5000ms\n      - waiting for locator('#count')\n        14 × locator resolved to <span id=\"count\">0 items left</span>\n           - unexpected value \"0 items left\"\n\n\n       97 |   await filter(\"Completed\");\n       98 |   await expect(titles).toHaveText([literal, \"Read book\"]);\n    >  99 |   await expect(count).toHaveText(\"1 item left\");\n          |                       ^\n      100 |\n      101 |   await page.reload();\n      102 |   await expect(titles).toHaveText([literal, \"Walk dog\", \"Read book\"]);\n        at /tmp/w-yM5pP2/tasks-web/checks/tasks.spec.js:99:23\n\n    Error Context: test-results/tasks-tasks-can-be-added-f-27a54--and-deleted-in-the-browser/error-context.md\n\n  1 failed\n    checks/tasks.spec.js:55:1 › tasks can be added, filtered, toggled, cleared and deleted in the browser \n  1 passed (7.3s)\n"
+    },
+    {
+      "id": "title-not-escaped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10136,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "1 › tasks can be added, filtered, toggled, cleared and deleted in the browser (5.4s)\n  ✓  2 checks/tasks.spec.js:129:1 › the HTTP API validates mutations and keeps task state across restarts (501ms)\n\n\n  1) checks/tasks.spec.js:55:1 › tasks can be added, filtered, toggled, cleared and deleted in the browser \n\n    Error: expect(locator).toHaveText(expected) failed\n\n    Locator: locator('#list li').locator('span')\n    Timeout: 5000ms\n    - Expected  - 1\n    + Received  + 1\n\n      Array [\n    -   \"<strong>pick up bread</strong> & \\\"milk\\\" 'eggs'\",\n    +   \"pick up bread & \\\"milk\\\" 'eggs'\",\n        \"Walk dog\",\n        \"Read book\",\n      ]\n\n    Call log:\n      - Expect \"toHaveText\" locator('#list li').locator('span') with timeout 5000ms\n      - waiting for locator('#list li').locator('span')\n        14 × locator resolved to 3 elements\n\n\n      85 |   await add(\"Walk dog\");\n      86 |   await add(\"Read book\");\n    > 87 |   await expect(titles).toHaveText([literal, \"Walk dog\", \"Read book\"]);\n         |                        ^\n      88 |   expect(await titles.first().textContent()).toBe(literal);\n      89 |   await expect(rows.first().locator(\"strong\")).toHaveCount(0);\n      90 |\n        at /tmp/w-yM5pP2/tasks-web/checks/tasks.spec.js:87:24\n\n    Error Context: test-results/tasks-tasks-can-be-added-f-27a54--and-deleted-in-the-browser/error-context.md\n\n  1 failed\n    checks/tasks.spec.js:55:1 › tasks can be added, filtered, toggled, cleared and deleted in the browser \n  1 passed (7.4s)\n"
+    },
+    {
+      "id": "clear-skips-adjacent",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10590,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "kipped 0\nℹ todo 0\nℹ duration_ms 109.763014\n\nRunning 2 tests using 1 worker\n\n  ✘  1 checks/tasks.spec.js:55:1 › tasks can be added, filtered, toggled, cleared and deleted in the browser (6.0s)\n  ✓  2 checks/tasks.spec.js:129:1 › the HTTP API validates mutations and keeps task state across restarts (396ms)\n\n\n  1) checks/tasks.spec.js:55:1 › tasks can be added, filtered, toggled, cleared and deleted in the browser \n\n    Error: expect(locator).toHaveCount(expected) failed\n\n    Locator:  locator('#list li')\n    Expected: 0\n    Received: 1\n    Timeout:  5000ms\n\n    Call log:\n      - Expect \"toHaveCount\" locator('#list li') with timeout 5000ms\n      - waiting for locator('#list li')\n        - locator resolved to 2 elements\n        - unexpected value \"2\"\n        13 × locator resolved to 1 element\n           - unexpected value \"1\"\n\n\n      115 |   await expect(titles).toHaveText([\"Read book\", \"Water plants\"]);\n      116 |   await clear.click();\n    > 117 |   await expect(rows).toHaveCount(0);\n          |                      ^\n      118 |   await expect(clear).toBeHidden();\n      119 |   await filter(\"Active\");\n      120 |   await expect(titles).toHaveText([literal, \"Walk dog\"]);\n        at /tmp/w-yM5pP2/tasks-web/checks/tasks.spec.js:117:22\n\n    Error Context: test-results/tasks-tasks-can-be-added-f-27a54--and-deleted-in-the-browser/error-context.md\n\n  1 failed\n    checks/tasks.spec.js:55:1 › tasks can be added, filtered, toggled, cleared and deleted in the browser \n  1 passed (8.0s)\n"
+    },
+    {
+      "id": "blank-title-accepted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9476,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "      - unexpected value \"1\"\n\n\n      79 |   await expect(clear).toBeHidden();\n      80 |   await add(\"   \");\n    > 81 |   await expect(rows).toHaveCount(0);\n         |                      ^\n      82 |\n      83 |   const literal = `<strong>pick up bread</strong> & \"milk\" 'eggs'`;\n      84 |   await add(`  ${literal}  `);\n        at /tmp/w-yM5pP2/tasks-web/checks/tasks.spec.js:81:22\n\n    Error Context: test-results/tasks-tasks-can-be-added-f-27a54--and-deleted-in-the-browser/error-context.md\n\n  2) checks/tasks.spec.js:129:1 › the HTTP API validates mutations and keeps task state across restarts \n\n    Error: expect(received).toBe(expected) // Object.is equality\n\n    Expected: 400\n    Received: 201\n\n      130 |   let url = `${await startServer()}/api/tasks`;\n      131 |   for (const title of [\"  \", \"\", 42, undefined]) {\n    > 132 |     expect((await request.post(url, { data: { title } })).status()).toBe(400);\n          |                                                                     ^\n      133 |   }\n      134 |   expect(await (await request.get(url)).json()).toEqual([]);\n      135 |\n        at /tmp/w-yM5pP2/tasks-web/checks/tasks.spec.js:132:69\n\n    Error Context: test-results/tasks-the-HTTP-API-validat-3baf6--task-state-across-restarts/error-context.md\n\n  2 failed\n    checks/tasks.spec.js:55:1 › tasks can be added, filtered, toggled, cleared and deleted in the browser \n    checks/tasks.spec.js:129:1 › the HTTP API validates mutations and keeps task state across restarts \n"
+    },
+    {
+      "id": "title-not-trimmed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4001,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "                                ^\n      89 |   await expect(rows.first().locator(\"strong\")).toHaveCount(0);\n      90 |\n      91 |   await toggle(literal);\n        at /tmp/w-yM5pP2/tasks-web/checks/tasks.spec.js:88:46\n\n    Error Context: test-results/tasks-tasks-can-be-added-f-27a54--and-deleted-in-the-browser/error-context.md\n\n  2) checks/tasks.spec.js:129:1 › the HTTP API validates mutations and keeps task state across restarts \n\n    Error: expect(received).toEqual(expected) // deep equality\n\n    - Expected  - 1\n    + Received  + 1\n\n      Object {\n        \"done\": false,\n        \"id\": Any<Number>,\n    -   \"title\": \"buy milk\",\n    +   \"title\": \"  buy milk  \",\n      }\n\n      137 |   expect(created.status()).toBe(201);\n      138 |   const task = await created.json();\n    > 139 |   expect(task).toEqual({ id: expect.any(Number), title: \"buy milk\", done: false });\n          |                ^\n      140 |   expect((await request.patch(`${url}/${task.id}`, { data: { done: \"false\" } })).status()).toBe(400);\n      141 |   expect(await (await request.get(url)).json()).toEqual([task]);\n      142 |\n        at /tmp/w-yM5pP2/tasks-web/checks/tasks.spec.js:139:16\n\n    Error Context: test-results/tasks-the-HTTP-API-validat-3baf6--task-state-across-restarts/error-context.md\n\n  2 failed\n    checks/tasks.spec.js:55:1 › tasks can be added, filtered, toggled, cleared and deleted in the browser \n    checks/tasks.spec.js:129:1 › the HTTP API validates mutations and keeps task state across restarts \n"
+    },
+    {
+      "id": "enter-does-not-add",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9159,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "0\nℹ duration_ms 92.275919\n\nRunning 2 tests using 1 worker\n\n  ✘  1 checks/tasks.spec.js:55:1 › tasks can be added, filtered, toggled, cleared and deleted in the browser (5.2s)\n  ✓  2 checks/tasks.spec.js:129:1 › the HTTP API validates mutations and keeps task state across restarts (374ms)\n\n\n  1) checks/tasks.spec.js:55:1 › tasks can be added, filtered, toggled, cleared and deleted in the browser \n\n    Error: expect(locator).toHaveValue(expected) failed\n\n    Locator:  getByPlaceholder('What needs doing?')\n    Expected: \"\"\n    Received: \"   \"\n    Timeout:  5000ms\n\n    Call log:\n      - Expect \"toHaveValue\" getByPlaceholder('What needs doing?') with timeout 5000ms\n      - waiting for getByPlaceholder('What needs doing?')\n        14 × locator resolved to <input id=\"title\" name=\"title\" autocomplete=\"off\" placeholder=\"What needs doing?\"/>\n           - unexpected value \"   \"\n\n\n      67 |     await title.fill(value);\n      68 |     await title.press(\"Enter\");\n    > 69 |     await expect(title).toHaveValue(\"\");\n         |                         ^\n      70 |   }\n      71 |\n      72 |   async function toggle(name) {\n        at add (/tmp/w-yM5pP2/tasks-web/checks/tasks.spec.js:69:25)\n        at /tmp/w-yM5pP2/tasks-web/checks/tasks.spec.js:80:3\n\n    Error Context: test-results/tasks-tasks-can-be-added-f-27a54--and-deleted-in-the-browser/error-context.md\n\n  1 failed\n    checks/tasks.spec.js:55:1 › tasks can be added, filtered, toggled, cleared and deleted in the browser \n  1 passed (6.9s)\n"
+    },
+    {
+      "id": "clear-button-never-shown",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10026,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "completed task (2.140375ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 109.056566\n\nRunning 2 tests using 1 worker\n\n  ✘  1 checks/tasks.spec.js:55:1 › tasks can be added, filtered, toggled, cleared and deleted in the browser (5.6s)\n  ✓  2 checks/tasks.spec.js:129:1 › the HTTP API validates mutations and keeps task state across restarts (452ms)\n\n\n  1) checks/tasks.spec.js:55:1 › tasks can be added, filtered, toggled, cleared and deleted in the browser \n\n    Error: expect(locator).toBeVisible() failed\n\n    Locator: getByRole('button', { name: 'Clear completed' })\n    Expected: visible\n    Timeout: 5000ms\n    Error: element(s) not found\n\n    Call log:\n      - Expect \"toBeVisible\" getByRole('button', { name: 'Clear completed' }) with timeout 5000ms\n      - waiting for getByRole('button', { name: 'Clear completed' })\n\n\n      92 |   await toggle(\"Read book\");\n      93 |   await expect(count).toHaveText(\"1 item left\");\n    > 94 |   await expect(clear).toBeVisible();\n         |                       ^\n      95 |   await filter(\"Active\");\n      96 |   await expect(titles).toHaveText([\"Walk dog\"]);\n      97 |   await filter(\"Completed\");\n        at /tmp/w-yM5pP2/tasks-web/checks/tasks.spec.js:94:23\n\n    Error Context: test-results/tasks-tasks-can-be-added-f-27a54--and-deleted-in-the-browser/error-context.md\n\n  1 failed\n    checks/tasks.spec.js:55:1 › tasks can be added, filtered, toggled, cleared and deleted in the browser \n  1 passed (7.5s)\n"
+    },
+    {
+      "id": "active-filter-shows-done",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 34726,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 121.884476\n\nRunning 2 tests using 1 worker\n\n  ✘  1 checks/tasks.spec.js:55:1 › tasks can be added, filtered, toggled, cleared and deleted in the browser (30.0s)\n  ✓  2 checks/tasks.spec.js:129:1 › the HTTP API validates mutations and keeps task state across restarts (403ms)\n\n\n  1) checks/tasks.spec.js:55:1 › tasks can be added, filtered, toggled, cleared and deleted in the browser \n\n    Test timeout of 30000ms exceeded.\n\n    Error: locator.click: Test timeout of 30000ms exceeded.\n    Call log:\n      - waiting for getByRole('button', { name: 'Active', exact: true })\n\n\n      61 |   const count = page.locator(\"#count\");\n      62 |   const clear = page.getByRole(\"button\", { name: \"Clear completed\" });\n    > 63 |   const filter = (name) => page.getByRole(\"button\", { name, exact: true }).click();\n         |                                                                            ^\n      64 |   const row = (name) => rows.filter({ has: page.getByText(name, { exact: true }) });\n      65 |\n      66 |   async function add(value) {\n        at filter (/tmp/w-yM5pP2/tasks-web/checks/tasks.spec.js:63:76)\n        at /tmp/w-yM5pP2/tasks-web/checks/tasks.spec.js:95:9\n\n    Error Context: test-results/tasks-tasks-can-be-added-f-27a54--and-deleted-in-the-browser/error-context.md\n\n  1 failed\n    checks/tasks.spec.js:55:1 › tasks can be added, filtered, toggled, cleared and deleted in the browser \n  1 passed (32.0s)\n"
+    },
+    {
+      "id": "ids-collide-after-restart",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 6742,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nadded 3 packages, and audited 4 packages in 668ms\n\nfound 0 vulnerabilities\n\n> tasks-web@1.0.0 test\n> node --test\n\n✔ adds and lists tasks (4.534212ms)\n✔ marks a task done (1.303603ms)\n✔ clears a completed task (2.328486ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 163.183981\n\nRunning 2 tests using 1 worker\n\n  ✓  1 checks/tasks.spec.js:55:1 › tasks can be added, filtered, toggled, cleared and deleted in the browser (2.4s)\n  ✓  2 checks/tasks.spec.js:129:1 › the HTTP API validates mutations and keeps task state across restarts (422ms)\n\n  2 passed (3.8s)\n"
+    },
+    {
+      "id": "delete-under-filter-wrong-task",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 7185,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nadded 3 packages, and audited 4 packages in 1s\n\nfound 0 vulnerabilities\n\n> tasks-web@1.0.0 test\n> node --test\n\n✔ adds and lists tasks (3.336437ms)\n✔ marks a task done (1.001308ms)\n✔ clears a completed task (2.192702ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 144.161661\n\nRunning 2 tests using 1 worker\n\n  ✓  1 checks/tasks.spec.js:55:1 › tasks can be added, filtered, toggled, cleared and deleted in the browser (1.7s)\n  ✓  2 checks/tasks.spec.js:129:1 › the HTTP API validates mutations and keeps task state across restarts (540ms)\n\n  2 passed (3.3s)\n"
+    },
+    {
+      "id": "first-save-crashes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 11403,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "    68 |     await title.press(\"Enter\");\n    > 69 |     await expect(title).toHaveValue(\"\");\n         |                         ^\n      70 |   }\n      71 |\n      72 |   async function toggle(name) {\n        at add (/tmp/w-yM5pP2/tasks-web/checks/tasks.spec.js:69:25)\n        at /tmp/w-yM5pP2/tasks-web/checks/tasks.spec.js:84:3\n\n    Error Context: test-results/tasks-tasks-can-be-added-f-27a54--and-deleted-in-the-browser/error-context.md\n\n  2) checks/tasks.spec.js:129:1 › the HTTP API validates mutations and keeps task state across restarts \n\n    Error: expect(received).toBe(expected) // Object.is equality\n\n    Expected: 201\n    Received: 500\n\n      135 |\n      136 |   const created = await request.post(url, { data: { title: \"  buy milk  \" } });\n    > 137 |   expect(created.status()).toBe(201);\n          |                            ^\n      138 |   const task = await created.json();\n      139 |   expect(task).toEqual({ id: expect.any(Number), title: \"buy milk\", done: false });\n      140 |   expect((await request.patch(`${url}/${task.id}`, { data: { done: \"false\" } })).status()).toBe(400);\n        at /tmp/w-yM5pP2/tasks-web/checks/tasks.spec.js:137:28\n\n    Error Context: test-results/tasks-the-HTTP-API-validat-3baf6--task-state-across-restarts/error-context.md\n\n  2 failed\n    checks/tasks.spec.js:55:1 › tasks can be added, filtered, toggled, cleared and deleted in the browser \n    checks/tasks.spec.js:129:1 › the HTTP API validates mutations and keeps task state across restarts \n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 6391,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 10,
+    "rawCaught": 10,
+    "caughtIds": [
+      "toggle-not-saved",
+      "counter-counts-filtered",
+      "title-not-escaped",
+      "clear-skips-adjacent",
+      "blank-title-accepted",
+      "title-not-trimmed",
+      "enter-does-not-add",
+      "clear-button-never-shown",
+      "active-filter-shows-done",
+      "first-save-crashes"
+    ]
+  }
+}

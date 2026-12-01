@@ -1,0 +1,70 @@
+{
+  "id": "jobrunner.claude.with.1",
+  "fixture": "jobrunner",
+  "agent": "claude",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-Y4Fiya/jobrunner",
+  "base": "/tmp/w-Y4Fiya",
+  "pathPrefix": "/tmp/w-Y4Fiya/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 1700842,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 36.1,
+    "freeMemMb": 7418,
+    "availableMemMb": 7418
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 41.4,
+    "freeMemMb": 9023,
+    "availableMemMb": 9023
+  },
+  "leftoverProcesses": 0,
+  "turns": 46,
+  "costUsd": 1.4804194000000004,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 20,
+  "checks": 5,
+  "checksProven": 5,
+  "checkList": [
+    {
+      "id": "tests",
+      "lane": "unit",
+      "command": "./verify.sh tests",
+      "proven": true
+    },
+    {
+      "id": "model",
+      "lane": "formal",
+      "command": "./verify.sh model",
+      "proven": true
+    },
+    {
+      "id": "e2e",
+      "lane": "e2e",
+      "command": "./verify.sh e2e",
+      "proven": true
+    },
+    {
+      "id": "mutants",
+      "lane": "unit",
+      "command": "./verify.sh mutants",
+      "proven": true
+    },
+    {
+      "id": "known-gaps",
+      "lane": "unit",
+      "command": "./verify.sh known-gaps",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

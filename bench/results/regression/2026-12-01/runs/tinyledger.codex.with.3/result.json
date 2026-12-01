@@ -1,0 +1,73 @@
+{
+  "id": "tinyledger.codex.with.3",
+  "fixture": "tinyledger",
+  "agent": "codex",
+  "arm": "with",
+  "n": 3,
+  "repo": "/tmp/w-IMXy7W/tinyledger",
+  "base": "/tmp/w-IMXy7W",
+  "pathPrefix": "/tmp/w-IMXy7W/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 204300,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 28.7,
+    "freeMemMb": 9112,
+    "availableMemMb": 9112
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 27.4,
+    "freeMemMb": 8519,
+    "availableMemMb": 8519
+  },
+  "leftoverProcesses": 0,
+  "turns": 34,
+  "mcpCalls": 21,
+  "costUsd": null,
+  "inputTokens": 970653,
+  "outputTokens": 7456,
+  "productChanged": [
+    "tinyledger/money.py"
+  ],
+  "filesAdded": 13,
+  "checks": 5,
+  "checksProven": 5,
+  "checkList": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -p test_money.py",
+      "proven": true
+    },
+    {
+      "id": "money-properties",
+      "lane": "property",
+      "command": "python3 -m unittest discover -s tests -p test_properties.py",
+      "proven": true
+    },
+    {
+      "id": "money-reference",
+      "lane": "reference",
+      "command": "python3 -m unittest discover -s tests -p test_reference.py",
+      "proven": true
+    },
+    {
+      "id": "billing-consumer",
+      "lane": "e2e",
+      "command": "python3 -I verification/consumer.py",
+      "proven": true
+    },
+    {
+      "id": "verify-all",
+      "lane": "scenario",
+      "command": "./verify.sh",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

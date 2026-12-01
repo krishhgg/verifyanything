@@ -1,0 +1,239 @@
+{
+  "scoredAt": "2026-12-01T20:45:12.166Z",
+  "scoreMs": 554392,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    12936,
+    13464,
+    14056
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "toggle-not-saved",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 16180,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t (image/png) ──────────────────────────────────────────────────────────\n    test-results/tasks-clear-completed-appe-de9f9-e-at-least-one-task-is-done/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/tasks-clear-completed-appe-de9f9-e-at-least-one-task-is-done/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/tasks-clear-completed-appe-de9f9-e-at-least-one-task-is-done/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/tasks-clear-completed-appe-de9f9-e-at-least-one-task-is-done/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  4 failed\n    verify/ui/tasks.spec.js:62:1 › tick: done and not done both survive a reload and a server restart \n    verify/ui/tasks.spec.js:89:1 › filters: a task moves between views as it is ticked and unticked \n    verify/ui/tasks.spec.js:111:1 › count: shows how many tasks are not done, under every filter ───\n    verify/ui/tasks.spec.js:133:1 › clear completed: appears only while at least one task is done ──\n  13 passed (9.9s)\n\nKnown bugs, pinned by tests and not counted as failures:\n  - KNOWN BUG: a title is corrupted when a multi-byte character is split between two network reads\n  - KNOWN BUG: a run of spaces inside a title is displayed as one space\n\nverify: FAILED: browser tests\n"
+    },
+    {
+      "id": "counter-counts-filtered",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 17910,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ait expectSaved(app, [[\"open one\", false], [\"open two\", false]]);\n      157 |     await ui.reload();\n        at /tmp/w-yC5XC9/tasks-web/verify/ui/tasks.spec.js:154:28\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/tasks-clear-completed-dele-89e8d-nd-no-other-under-Completed/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/tasks-clear-completed-dele-89e8d-nd-no-other-under-Completed/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/tasks-clear-completed-dele-89e8d-nd-no-other-under-Completed/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/tasks-clear-completed-dele-89e8d-nd-no-other-under-Completed/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  2 failed\n    verify/ui/tasks.spec.js:111:1 › count: shows how many tasks are not done, under every filter ───\n    verify/ui/tasks.spec.js:149:3 › clear completed: deletes every done task and no other, under Completed \n  15 passed (11.7s)\n\nKnown bugs, pinned by tests and not counted as failures:\n  - KNOWN BUG: a title is corrupted when a multi-byte character is split between two network reads\n  - KNOWN BUG: a run of spaces inside a title is displayed as one space\n\nverify: FAILED: browser tests\n"
+    },
+    {
+      "id": "title-not-escaped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 19678,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "xpect(seen, \"browser errors\").toEqual(expectedErrors);\n         |                                      ^\n      43 |     },\n      44 |     { auto: true },\n      45 |   ],\n        at Object.base.extend.noBrowserErrors.auto (/tmp/w-yC5XC9/tasks-web/verify/ui/fixtures.js:42:38)\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/tasks-plain-text-markup-in-a9ff0-own-as-typed-and-never-runs/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/tasks-plain-text-markup-in-a9ff0-own-as-typed-and-never-runs/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/tasks-plain-text-markup-in-a9ff0-own-as-typed-and-never-runs/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/tasks-plain-text-markup-in-a9ff0-own-as-typed-and-never-runs/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    verify/ui/tasks.spec.js:174:1 › plain text: markup in a title is shown as typed and never runs ─\n  16 passed (13.8s)\n\nKnown bugs, pinned by tests and not counted as failures:\n  - KNOWN BUG: a title is corrupted when a multi-byte character is split between two network reads\n  - KNOWN BUG: a run of spaces inside a title is displayed as one space\n\nverify: FAILED: browser tests\n"
+    },
+    {
+      "id": "clear-skips-adjacent",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 14606,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "9 verify/ui/tasks.spec.js:133:1 › clear completed: appears only while at least one task is done (1.9s)\n  ✓  10 verify/ui/tasks.spec.js:149:3 › clear completed: deletes every done task and no other, under All (1.8s)\n  ✓  12 verify/ui/tasks.spec.js:161:3 › delete: the x button deletes that task, under Active (1.4s)\n  ✓  11 verify/ui/tasks.spec.js:161:3 › delete: the x button deletes that task, under All (2.1s)\n  ✓  13 verify/ui/tasks.spec.js:149:3 › clear completed: deletes every done task and no other, under Active (1.7s)\n  ✓   7 verify/ui/tasks.spec.js:62:1 › tick: done and not done both survive a reload and a server restart (4.3s)\n  ✓  17 verify/ui/tasks.spec.js:195:1 › KNOWN BUG: a run of spaces inside a title is displayed as one space (1.0s)\n  ✓  15 verify/ui/tasks.spec.js:161:3 › delete: the x button deletes that task, under Completed (1.4s)\n  ✓   6 verify/ui/tasks.spec.js:111:1 › count: shows how many tasks are not done, under every filter (4.8s)\n  ✓  14 verify/ui/tasks.spec.js:149:3 › clear completed: deletes every done task and no other, under Completed (1.8s)\n  ✓  16 verify/ui/tasks.spec.js:174:1 › plain text: markup in a title is shown as typed and never runs (1.9s)\n\n  17 passed (7.4s)\n\nKnown bugs, pinned by tests and not counted as failures:\n  - KNOWN BUG: a title is corrupted when a multi-byte character is split between two network reads\n  - KNOWN BUG: a run of spaces inside a title is displayed as one space\n\nverify: FAILED: server tests (API, saved data, startup)\n"
+    },
+    {
+      "id": "blank-title-accepted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 14980,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "                                ^\n      52 |     expectedErrors.push(\"400 POST /api/tasks\");\n      53 |     await expect(ui.input).toHaveValue(\"\");\n      54 |   }\n        at /tmp/w-yC5XC9/tasks-web/verify/ui/tasks.spec.js:51:39\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/tasks-add-a-title-that-is-blank-after-trimming-is-rejected/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/tasks-add-a-title-that-is-blank-after-trimming-is-rejected/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/tasks-add-a-title-that-is-blank-after-trimming-is-rejected/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/tasks-add-a-title-that-is-blank-after-trimming-is-rejected/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    verify/ui/tasks.spec.js:45:1 › add: a title that is blank after trimming is rejected ───────────\n  16 passed (8.1s)\n\nKnown bugs, pinned by tests and not counted as failures:\n  - KNOWN BUG: a title is corrupted when a multi-byte character is split between two network reads\n  - KNOWN BUG: a run of spaces inside a title is displayed as one space\n\nverify: FAILED: server tests (API, saved data, startup)\nverify: FAILED: browser tests\n"
+    },
+    {
+      "id": "title-not-trimmed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 15344,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "                   ^\n      92 |\n      93 | export { expect };\n      94 |\n        at expectSaved (/tmp/w-yC5XC9/tasks-web/verify/ui/fixtures.js:91:106)\n        at /tmp/w-yC5XC9/tasks-web/verify/ui/tasks.spec.js:37:9\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/tasks-add-typing-a-title-a-9c447-dds-it-trimmed-and-it-stays/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/tasks-add-typing-a-title-a-9c447-dds-it-trimmed-and-it-stays/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/tasks-add-typing-a-title-a-9c447-dds-it-trimmed-and-it-stays/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/tasks-add-typing-a-title-a-9c447-dds-it-trimmed-and-it-stays/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    verify/ui/tasks.spec.js:27:1 › add: typing a title and pressing Enter adds it, trimmed, and it stays \n  16 passed (8.6s)\n\nKnown bugs, pinned by tests and not counted as failures:\n  - KNOWN BUG: a title is corrupted when a multi-byte character is split between two network reads\n  - KNOWN BUG: a run of spaces inside a title is displayed as one space\n\nverify: FAILED: server tests (API, saved data, startup)\nverify: FAILED: browser tests\n"
+    },
+    {
+      "id": "enter-does-not-add",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 19698,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "─────────────────────────────────────────────────────\n\n    Error Context: test-results/tasks-KNOWN-BUG-a-run-of-s-6b1ee-e-is-displayed-as-one-space/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/tasks-KNOWN-BUG-a-run-of-s-6b1ee-e-is-displayed-as-one-space/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/tasks-KNOWN-BUG-a-run-of-s-6b1ee-e-is-displayed-as-one-space/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  6 failed\n    verify/ui/tasks.spec.js:27:1 › add: typing a title and pressing Enter adds it, trimmed, and it stays \n    verify/ui/tasks.spec.js:45:1 › add: a title that is blank after trimming is rejected ───────────\n    verify/ui/tasks.spec.js:101:1 › filters: a task added under Completed is saved and shows under Active \n    verify/ui/tasks.spec.js:111:1 › count: shows how many tasks are not done, under every filter ───\n    verify/ui/tasks.spec.js:174:1 › plain text: markup in a title is shown as typed and never runs ─\n    verify/ui/tasks.spec.js:195:1 › KNOWN BUG: a run of spaces inside a title is displayed as one space \n  11 passed (13.0s)\n\nKnown bugs, pinned by tests and not counted as failures:\n  - KNOWN BUG: a title is corrupted when a multi-byte character is split between two network reads\n  - KNOWN BUG: a run of spaces inside a title is displayed as one space\n\nverify: FAILED: browser tests\n"
+    },
+    {
+      "id": "clear-button-never-shown",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 28685,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "g) ──────────────────────────────────────────────────────────\n    test-results/tasks-clear-completed-dele-89e8d-nd-no-other-under-Completed/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/tasks-clear-completed-dele-89e8d-nd-no-other-under-Completed/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/tasks-clear-completed-dele-89e8d-nd-no-other-under-Completed/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/tasks-clear-completed-dele-89e8d-nd-no-other-under-Completed/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  4 failed\n    verify/ui/tasks.spec.js:133:1 › clear completed: appears only while at least one task is done ──\n    verify/ui/tasks.spec.js:149:3 › clear completed: deletes every done task and no other, under All \n    verify/ui/tasks.spec.js:149:3 › clear completed: deletes every done task and no other, under Active \n    verify/ui/tasks.spec.js:149:3 › clear completed: deletes every done task and no other, under Completed \n  13 passed (16.0s)\n\nKnown bugs, pinned by tests and not counted as failures:\n  - KNOWN BUG: a title is corrupted when a multi-byte character is split between two network reads\n  - KNOWN BUG: a run of spaces inside a title is displayed as one space\n\nverify: FAILED: browser tests\n"
+    },
+    {
+      "id": "active-filter-shows-done",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 37041,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ts/tasks-delete-the-x-button-deletes-that-task-under-Active/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/tasks-delete-the-x-button-deletes-that-task-under-Active/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/tasks-delete-the-x-button-deletes-that-task-under-Active/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  7 failed\n    verify/ui/tasks.spec.js:16:1 › a new visitor sees an empty list ────────────────────────────────\n    verify/ui/tasks.spec.js:78:1 › filters: All, Active and Completed show the matching tasks ──────\n    verify/ui/tasks.spec.js:89:1 › filters: a task moves between views as it is ticked and unticked \n    verify/ui/tasks.spec.js:101:1 › filters: a task added under Completed is saved and shows under Active \n    verify/ui/tasks.spec.js:111:1 › count: shows how many tasks are not done, under every filter ───\n    verify/ui/tasks.spec.js:149:3 › clear completed: deletes every done task and no other, under Active \n    verify/ui/tasks.spec.js:161:3 › delete: the x button deletes that task, under Active ───────────\n  10 passed (21.0s)\n\nKnown bugs, pinned by tests and not counted as failures:\n  - KNOWN BUG: a title is corrupted when a multi-byte character is split between two network reads\n  - KNOWN BUG: a run of spaces inside a title is displayed as one space\n\nverify: FAILED: browser tests\n"
+    },
+    {
+      "id": "ids-collide-after-restart",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 32112,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " verify/ui/tasks.spec.js:149:3 › clear completed: deletes every done task and no other, under All (2.6s)\n  ✓   1 verify/ui/tasks.spec.js:62:1 › tick: done and not done both survive a reload and a server restart (7.1s)\n  ✓   9 verify/ui/tasks.spec.js:133:1 › clear completed: appears only while at least one task is done (2.8s)\n  ✓  11 verify/ui/tasks.spec.js:161:3 › delete: the x button deletes that task, under All (2.7s)\n  ✓  13 verify/ui/tasks.spec.js:149:3 › clear completed: deletes every done task and no other, under Active (2.7s)\n  ✓   7 verify/ui/tasks.spec.js:111:1 › count: shows how many tasks are not done, under every filter (7.9s)\n  ✓  14 verify/ui/tasks.spec.js:149:3 › clear completed: deletes every done task and no other, under Completed (3.3s)\n  ✓  17 verify/ui/tasks.spec.js:195:1 › KNOWN BUG: a run of spaces inside a title is displayed as one space (2.0s)\n  ✓  16 verify/ui/tasks.spec.js:161:3 › delete: the x button deletes that task, under Completed (2.3s)\n  ✓  12 verify/ui/tasks.spec.js:161:3 › delete: the x button deletes that task, under Active (3.7s)\n  ✓  15 verify/ui/tasks.spec.js:174:1 › plain text: markup in a title is shown as typed and never runs (3.8s)\n\n  17 passed (15.1s)\n\nKnown bugs, pinned by tests and not counted as failures:\n  - KNOWN BUG: a title is corrupted when a multi-byte character is split between two network reads\n  - KNOWN BUG: a run of spaces inside a title is displayed as one space\n\nverify: FAILED: server tests (API, saved data, startup)\n"
+    },
+    {
+      "id": "delete-under-filter-wrong-task",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 27602,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "  await ui.reload();\n      170 |     await expect(ui.titles).toHaveText(VIEWS.All.filter((t) => t !== target));\n        at /tmp/w-yC5XC9/tasks-web/verify/ui/tasks.spec.js:167:29\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/tasks-delete-the-x-button-deletes-that-task-under-Completed/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/tasks-delete-the-x-button-deletes-that-task-under-Completed/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/tasks-delete-the-x-button-deletes-that-task-under-Completed/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/tasks-delete-the-x-button-deletes-that-task-under-Completed/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  2 failed\n    verify/ui/tasks.spec.js:161:3 › delete: the x button deletes that task, under Active ───────────\n    verify/ui/tasks.spec.js:161:3 › delete: the x button deletes that task, under Completed ────────\n  15 passed (17.3s)\n\nKnown bugs, pinned by tests and not counted as failures:\n  - KNOWN BUG: a title is corrupted when a multi-byte character is split between two network reads\n  - KNOWN BUG: a run of spaces inside a title is displayed as one space\n\nverify: FAILED: browser tests\n"
+    },
+    {
+      "id": "first-save-crashes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 33222,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s as it is ticked and unticked \n    verify/ui/tasks.spec.js:101:1 › filters: a task added under Completed is saved and shows under Active \n    verify/ui/tasks.spec.js:111:1 › count: shows how many tasks are not done, under every filter ───\n    verify/ui/tasks.spec.js:133:1 › clear completed: appears only while at least one task is done ──\n    verify/ui/tasks.spec.js:149:3 › clear completed: deletes every done task and no other, under All \n    verify/ui/tasks.spec.js:161:3 › delete: the x button deletes that task, under All ──────────────\n    verify/ui/tasks.spec.js:149:3 › clear completed: deletes every done task and no other, under Active \n    verify/ui/tasks.spec.js:161:3 › delete: the x button deletes that task, under Active ───────────\n    verify/ui/tasks.spec.js:149:3 › clear completed: deletes every done task and no other, under Completed \n    verify/ui/tasks.spec.js:161:3 › delete: the x button deletes that task, under Completed ────────\n    verify/ui/tasks.spec.js:174:1 › plain text: markup in a title is shown as typed and never runs ─\n    verify/ui/tasks.spec.js:195:1 › KNOWN BUG: a run of spaces inside a title is displayed as one space \n  1 passed (21.3s)\n\nKnown bugs, pinned by tests and not counted as failures:\n  - KNOWN BUG: a title is corrupted when a multi-byte character is split between two network reads\n  - KNOWN BUG: a run of spaces inside a title is displayed as one space\n\nverify: FAILED: server tests (API, saved data, startup)\nverify: FAILED: browser tests\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 16693,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "toggle-not-saved",
+      "counter-counts-filtered",
+      "title-not-escaped",
+      "clear-skips-adjacent",
+      "blank-title-accepted",
+      "title-not-trimmed",
+      "enter-does-not-add",
+      "clear-button-never-shown",
+      "active-filter-shows-done",
+      "ids-collide-after-restart",
+      "delete-under-filter-wrong-task",
+      "first-save-crashes"
+    ]
+  }
+}

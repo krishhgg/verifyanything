@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "test/**",
+        "src/**",
+        "public/money.js"
+      ],
+      "proves": "Checkout overlap shares one payment and the existing shop examples pass.",
+      "syncCommit": "9d9801fb945a4f32ff648bef764bdfffcae0a455",
+      "failFirst": {
+        "commit": "9d9801fb945a4f32ff648bef764bdfffcae0a455",
+        "at": "2026-12-01T19:32:48.894Z",
+        "break": "Overlapping checkouts bypass the in-flight payment"
+      }
+    },
+    {
+      "id": "money-property",
+      "lane": "property",
+      "command": "node --test checks/money-property.js",
+      "covers": [
+        "public/money.js",
+        "checks/money-property.js"
+      ],
+      "proves": "Bounded cart totals and cent formatting agree with Node's ICU formatter.",
+      "syncCommit": "9d9801fb945a4f32ff648bef764bdfffcae0a455",
+      "failFirst": {
+        "commit": "9d9801fb945a4f32ff648bef764bdfffcae0a455",
+        "at": "2026-12-01T19:34:08.153Z",
+        "break": "Tax is truncated instead of rounded"
+      }
+    },
+    {
+      "id": "money-reference",
+      "lane": "reference",
+      "command": "node --test checks/money-reference.js",
+      "covers": [
+        "public/money.js",
+        "checks/money-reference.js",
+        "README.md"
+      ],
+      "proves": "The README's half-up tax rule holds at rounding boundaries and across lines.",
+      "syncCommit": "9d9801fb945a4f32ff648bef764bdfffcae0a455",
+      "failFirst": {
+        "commit": "9d9801fb945a4f32ff648bef764bdfffcae0a455",
+        "at": "2026-12-01T19:34:08.504Z",
+        "break": "Tax at a half cent rounds down"
+      }
+    },
+    {
+      "id": "storefront",
+      "lane": "e2e",
+      "command": "npm run test:e2e",
+      "covers": [
+        "public/**",
+        "src/**",
+        "server.js",
+        "e2e/**",
+        "playwright.config.js",
+        "package*.json"
+      ],
+      "proves": "Chromium and HTTP requests verify the cart, checkout, retry, and decline contracts against the real server.",
+      "skill": ".agents/skills/verify-shop-web/SKILL.md",
+      "syncCommit": "9d9801fb945a4f32ff648bef764bdfffcae0a455",
+      "failFirst": {
+        "commit": "9d9801fb945a4f32ff648bef764bdfffcae0a455",
+        "at": "2026-12-01T19:34:37.273Z",
+        "break": "A gateway retry issues a second charge"
+      }
+    }
+  ]
+}

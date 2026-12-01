@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "api-tests",
+      "lane": "unit",
+      "command": "node --test test/api.test.js",
+      "covers": [
+        "src/**",
+        "test/**",
+        "README.md",
+        "package.json",
+        "verify.sh"
+      ],
+      "proves": "Product creation, reservation, cancellation, and insufficient stock satisfy the existing API tests.",
+      "syncCommit": "3f15ef9a1ab74bfb37969b581c9afb3c08f4d89b",
+      "failFirst": {
+        "commit": "3f15ef9a1ab74bfb37969b581c9afb3c08f4d89b",
+        "at": "2026-12-01T15:21:15.236Z",
+        "break": "lost reservation"
+      }
+    },
+    {
+      "id": "http-contract",
+      "lane": "e2e",
+      "command": "node --test test/contract.test.js",
+      "covers": [
+        "src/**",
+        "test/**",
+        "README.md",
+        "package.json",
+        "verify.sh"
+      ],
+      "proves": "The running server honors the documented product, order, and retry contracts.",
+      "skill": ".agents/skills/verify-inventory-api/SKILL.md",
+      "syncCommit": "3f15ef9a1ab74bfb37969b581c9afb3c08f4d89b",
+      "failFirst": {
+        "commit": "3f15ef9a1ab74bfb37969b581c9afb3c08f4d89b",
+        "at": "2026-12-01T15:23:07.710Z",
+        "break": "Malformed order JSON returns 200 instead of 400"
+      }
+    }
+  ]
+}

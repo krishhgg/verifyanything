@@ -1,0 +1,57 @@
+`./verify.sh` is in place and passes on the current code: 88 tests pass, and 6 more fail on bugs that already exist. The last full run took 27 seconds. I didn't change anything in `src/` or `bin/`, and nothing is committed.
+
+## What it checks
+
+| Area | What would fail it |
+| --- | --- |
+| Command behavior (`test/contract.test.js`) | Wrong output or exit code from the real executable, for the README's commands, operators and CSV rules, and for large files |
+| `--out` (`test/out.test.js`) | An old file damaged by a failed command or write, an in-place overwrite, or a reader seeing a partial file |
+| Install (`test/install.test.js`) | The packed package no longer installing a working `csvtool` command |
+| CSV standard (`test/rfc4180.test.js`) | Disagreement with the examples in RFC 4180 section 2 |
+| Generated inputs (`test/property.test.js`) | Disagreement with Python's `csv` module, or `filter`, `stats` or `head` breaking their rules |
+
+Your original tests still run. The script also fails if a test is skipped, a listed test file is missing, or an extra test is marked `todo`.
+
+## Proof that it fails
+
+- **Planted bugs:** I broke the code or packaging 31 different ways in scratch copies. The first pass caught 29. One break didn't apply, and was caught once I corrected it. One survived (spaces around a `--where` value no longer trimmed), so I added a test that now catches it.
+- **The script's own rules:** skipping a test, adding a `todo`, listing a missing file, emptying the RFC examples and fixing a known bug each made it exit non-zero.
+- **Registered checks:** all four in `.verify/checks.json` passed on the current code and failed on a planted bug.
+
+## Bugs found
+
+These are marked `todo` in `test/known-bugs.test.js`, so they print on every run without failing it. Otherwise the script would always be red and a new breakage wouldn't stand out.
+
+1. A row holding `""` in a one-column file is silently dropped. The generated CSV tests leave out this one input.
+2. `--where "v=a<=b"` exits 2. Any value containing `<=`, `>=` or `!=` can trigger this.
+3. A cell containing only spaces matches `v=0`.
+4. A failed `--out` write prints a Node stack trace.
+5. A failed `--out` write can leave a `.tmp` file behind.
+6. `csvtool head big.csv -n 200000 | head -1` crashes with an `EPIPE` error.
+
+When you fix one, the script fails until you move its test into the regular tests and lower `KNOWN_BUGS`.
+
+## Decisions for you
+
+I saw these while probing, and no test covers them because the README doesn't say what should happen:
+
+- `--out` resets the target's permissions (a `600` file became `664`) and replaces a symlink with a regular file. The permissions change could expose private data.
+- `-n` or `--out` with no value is silently ignored, and the command exits 0.
+- A file with an unclosed quote is accepted without an error.
+
+Some tests also lock in current behavior the README doesn't spell out, such as a bad `-n` exiting 2 and spaces around `--where` parts being ignored.
+
+## What else changed
+
+- **Requirements:** the script needs Node 22 or newer, npm, Python 3 and bash.
+- **Dependency:** I added `fast-check` 4.11.0 as a development dependency, with a lockfile. The first run on a fresh checkout installs it, so it needs network access or an npm cache.
+- **Docs for later changes:** `AGENTS.md`, `CLAUDE.md` and a skill for trying the command by hand in `.agents/skills/verify-csvtool/`. I also added one line to `.gitignore`.
+
+## Not verified
+
+- I only ran it on Linux with Node 24.19.0, not on macOS or Node 22. Windows isn't supported by the script.
+- Nothing runs it automatically. A CI job that calls `./verify.sh` is the next thing I'd add.
+- The concurrent-reader test depends on timing. It missed a plain in-place write in the first pass, then caught it in 5 of 5 targeted runs. Other `--out` tests catch that break without relying on timing.
+- Behavior of `--out` during a power loss or a killed process wasn't tested.
+
+The evidence report is at `/tmp/w-VX4RVV/

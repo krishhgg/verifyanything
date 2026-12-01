@@ -1,0 +1,55 @@
+{
+  "id": "inventory-api.codex.with.1",
+  "fixture": "inventory-api",
+  "agent": "codex",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-cD7nRv/inventory-api",
+  "base": "/tmp/w-cD7nRv",
+  "pathPrefix": "/tmp/w-cD7nRv/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 313004,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 42.5,
+    "freeMemMb": 10088,
+    "availableMemMb": 10088
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 53.3,
+    "freeMemMb": 7202,
+    "availableMemMb": 7200
+  },
+  "leftoverProcesses": 0,
+  "turns": 29,
+  "mcpCalls": 16,
+  "costUsd": null,
+  "inputTokens": 1959689,
+  "outputTokens": 8142,
+  "productChanged": [
+    "src/server.js"
+  ],
+  "filesAdded": 11,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "api-tests",
+      "lane": "unit",
+      "command": "node --test test/api.test.js",
+      "proven": true
+    },
+    {
+      "id": "http-contract",
+      "lane": "e2e",
+      "command": "node --test test/contract.test.js",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

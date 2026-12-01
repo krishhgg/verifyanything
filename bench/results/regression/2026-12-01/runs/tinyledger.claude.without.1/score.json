@@ -1,0 +1,255 @@
+{
+  "scoredAt": "2026-12-01T16:59:52.174Z",
+  "scoreMs": 423630,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    19444,
+    24941,
+    24395
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "jpy-two-decimals",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 7712,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "----------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.gUxr9AwfId/consumer/tests/test_contract.py\", line 119, in test_rejects_extra_decimals_without_rounding\n    with self.assertRaises(ValueError):\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_rejects_extra_decimals_without_rounding (test_contract.ToMinorTest) (text='1.9', currency='JPY')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.gUxr9AwfId/consumer/tests/test_contract.py\", line 119, in test_rejects_extra_decimals_without_rounding\n    with self.assertRaises(ValueError):\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_examples (test_readme.ReadmeExampleTest) [format_money(500, \"JPY\")]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.gUxr9AwfId/consumer/tests/test_readme.py\", line 38, in test_examples\n    self.assertEqual(repr(actual), repr(expected))\nAssertionError: \"'5.00 JPY'\" != \"'500 JPY'\"\n- '5.00 JPY'\n?   -\n+ '500 JPY'\n\n\n----------------------------------------------------------------------\nRan 46 tests in 1.702s\n\nFAILED (failures=510, expected failures=7)\nFAIL: tests failed or a known gap now passes\nKnown gaps still open: 7 (see tests/test_known_gaps.py)\nVERIFY FAILED\n"
+    },
+    {
+      "id": "negative-format",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 7550,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "---------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.uasabIqcCg/consumer/tests/test_contract.py\", line 158, in test_known_values\n    self.assertEqual(format_money(minor, currency), expected)\nAssertionError: '-2.995 BHD' != '-1.005 BHD'\n- -2.995 BHD\n+ -1.005 BHD\n\n\n======================================================================\nFAIL: test_round_trip_with_to_minor (test_contract.FormatMoneyTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.uasabIqcCg/consumer/tests/test_contract.py\", line 173, in test_round_trip_with_to_minor\n    self.assertEqual(to_minor(text, currency), amount, f\"{amount} {currency}\")\nAssertionError: -1101 != -1099 : -1099 USD\n\n======================================================================\nFAIL: test_examples (test_readme.ReadmeExampleTest) [format_money(-5, \"USD\")]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.uasabIqcCg/consumer/tests/test_readme.py\", line 38, in test_examples\n    self.assertEqual(repr(actual), repr(expected))\nAssertionError: \"'-1.95 USD'\" != \"'-0.05 USD'\"\n- '-1.95 USD'\n?   ^ ^\n+ '-0.05 USD'\n?   ^ ^\n\n\n----------------------------------------------------------------------\nRan 46 tests in 1.471s\n\nFAILED (failures=6, expected failures=7)\nFAIL: tests failed or a known gap now passes\nKnown gaps still open: 7 (see tests/test_known_gaps.py)\nVERIFY FAILED\n"
+    },
+    {
+      "id": "split-drops-remainder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 7110,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "qual(repr(actual), repr(expected))\nAssertionError: '[333, 333, 333]' != '[334, 333, 333]'\n- [333, 333, 333]\n+ [334, 333, 333]\n\n\n======================================================================\nFAIL: test_examples (test_readme.ReadmeExampleTest) [split(-1000, 3)]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.sKE71qTbv5/consumer/tests/test_readme.py\", line 38, in test_examples\n    self.assertEqual(repr(actual), repr(expected))\nAssertionError: '[-334, -334, -334]' != '[-333, -333, -334]'\n- [-334, -334, -334]\n?     ^     ^\n+ [-333, -333, -334]\n?     ^     ^\n\n\n======================================================================\nFAIL: test_examples (test_readme.ReadmeExampleTest) [split_among(1000, [\"ana\", \"bo\", \"cy\"])]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.sKE71qTbv5/consumer/tests/test_readme.py\", line 38, in test_examples\n    self.assertEqual(repr(actual), repr(expected))\nAssertionError: \"{'ana': 333, 'bo': 333, 'cy': 333}\" != \"{'ana': 334, 'bo': 333, 'cy': 333}\"\n- {'ana': 333, 'bo': 333, 'cy': 333}\n?           ^\n+ {'ana': 334, 'bo': 333, 'cy': 333}\n?           ^\n\n\n----------------------------------------------------------------------\nRan 46 tests in 0.881s\n\nFAILED (failures=7, expected failures=7)\nFAIL: tests failed or a known gap now passes\nKnown gaps still open: 7 (see tests/test_known_gaps.py)\nVERIFY FAILED\n"
+    },
+    {
+      "id": "discount-half-even",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 8983,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "iscounted(amount, percent))\n  File \"/tmp/tmp.ptqCzCkkxp/consumer/tests/test_contract.py\", line 58, in assertInt\n    self.assertEqual(actual, expected)\nAssertionError: 0 != 1\n\n======================================================================\nFAIL: test_matches_integer_arithmetic (test_contract.InvoiceTotalTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.ptqCzCkkxp/consumer/tests/test_contract.py\", line 344, in test_matches_integer_arithmetic\n    self.check(lines, rng.randrange(0, 130), rng.randrange(0, 3000))\n  File \"/tmp/tmp.ptqCzCkkxp/consumer/tests/test_contract.py\", line 314, in check\n    self.assertEqual(result, expected, (lines, percent, rate))\nAssertionError: {'subtotal': 3838950, 'discount': 959738, 'tax': 794375, 'total': 3673587} != {'subtotal': 3838950, 'discount': 959737, 'tax': 794375, 'total': 3673588}\n- {'discount': 959738, 'subtotal': 3838950, 'tax': 794375, 'total': 3673587}\n?                   ^                                                     ^\n\n+ {'discount': 959737, 'subtotal': 3838950, 'tax': 794375, 'total': 3673588}\n?                   ^                                                     ^\n : ([(85310, 45)], 25, 2759)\n\n----------------------------------------------------------------------\nRan 46 tests in 1.299s\n\nFAILED (failures=3, expected failures=7)\nFAIL: tests failed or a known gap now passes\nKnown gaps still open: 7 (see tests/test_known_gaps.py)\nVERIFY FAILED\n"
+    },
+    {
+      "id": "discount-below-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8351,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "r_below_zero\n    self.assertGreaterEqual(apply_discount(amount, percent), 0, (amount, percent))\nAssertionError: -1000 not greater than or equal to 0 : (-1000, 0)\n\n======================================================================\nFAIL: test_matches_integer_arithmetic (test_contract.InvoiceTotalTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.hPilGdXpRY/consumer/tests/test_contract.py\", line 344, in test_matches_integer_arithmetic\n    self.check(lines, rng.randrange(0, 130), rng.randrange(0, 3000))\n  File \"/tmp/tmp.hPilGdXpRY/consumer/tests/test_contract.py\", line 314, in check\n    self.assertEqual(result, expected, (lines, percent, rate))\nAssertionError: {'subtotal': 5287710, 'discount': 5499218, 'tax': -21680, 'total': -233188} != {'subtotal': 5287710, 'discount': 5287710, 'tax': 0, 'total': 0}\n- {'discount': 5499218, 'subtotal': 5287710, 'tax': -21680, 'total': -233188}\n?               ---  ^                              -----            ^^^^^^^\n\n+ {'discount': 5287710, 'subtotal': 5287710, 'tax': 0, 'total': 0}\n?                +++ ^                                          ^\n : ([(86887, 39), (89874, 5), (55666, 21), (12207, 23)], 104, 1025)\n\n----------------------------------------------------------------------\nRan 46 tests in 1.261s\n\nFAILED (failures=3, expected failures=7)\nFAIL: tests failed or a known gap now passes\nKnown gaps still open: 7 (see tests/test_known_gaps.py)\nVERIFY FAILED\n"
+    },
+    {
+      "id": "invoice-tax-per-line",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 8588,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "======================================================================\nFAIL: test_tax_is_rounded_once_per_invoice (test_contract.InvoiceTotalTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.vQ3DOrLeoL/consumer/tests/test_contract.py\", line 331, in test_tax_is_rounded_once_per_invoice\n    self.assertEqual(invoice_total([(1, 1)] * 10, 0, 500)[\"tax\"], 1)\nAssertionError: 0 != 1\n\n======================================================================\nFAIL: test_examples (test_readme.ReadmeExampleTest) [invoice_total([(135, 3), (450, 1)], 0, 825)]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.vQ3DOrLeoL/consumer/tests/test_readme.py\", line 38, in test_examples\n    self.assertEqual(repr(actual), repr(expected))\nAssertionError: \"{'subtotal': 855, 'discount': 0, 'tax': 70, 'total': 925}\" != \"{'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\"\n- {'subtotal': 855, 'discount': 0, 'tax': 70, 'total': 925}\n?                                          ^             ^\n+ {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\n?                                          ^             ^\n\n\n----------------------------------------------------------------------\nRan 46 tests in 1.607s\n\nFAILED (failures=4, expected failures=7)\nFAIL: tests failed or a known gap now passes\nKnown gaps still open: 7 (see tests/test_known_gaps.py)\nVERIFY FAILED\n"
+    },
+    {
+      "id": "to-minor-float",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 10918,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t\n    self.assertEqual(actual, expected)\nAssertionError: 28 != 29\n\n======================================================================\nFAIL: test_known_values (test_contract.ToMinorTest) (text='1.15', currency='USD')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.VIic90VpX9/consumer/tests/test_contract.py\", line 112, in test_known_values\n    self.assertInt(to_minor(text, currency), expected)\n  File \"/tmp/tmp.VIic90VpX9/consumer/tests/test_contract.py\", line 58, in assertInt\n    self.assertEqual(actual, expected)\nAssertionError: 114 != 115\n\n======================================================================\nFAIL: test_known_values (test_contract.ToMinorTest) (text='90071992547409.93', currency='USD')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.VIic90VpX9/consumer/tests/test_contract.py\", line 112, in test_known_values\n    self.assertInt(to_minor(text, currency), expected)\n  File \"/tmp/tmp.VIic90VpX9/consumer/tests/test_contract.py\", line 58, in assertInt\n    self.assertEqual(actual, expected)\nAssertionError: 9007199254740994 != 9007199254740993\n\n----------------------------------------------------------------------\nRan 46 tests in 2.111s\n\nFAILED (failures=3457, expected failures=6, unexpected successes=1)\nFAIL: tests failed or a known gap now passes\nKnown gaps still open: 6 (see tests/test_known_gaps.py)\nVERIFY FAILED\n"
+    },
+    {
+      "id": "to-minor-truncates",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9979,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ut_rounding (test_contract.ToMinorTest) (text='1.0005', currency='BHD')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.6IFUbG9qQp/consumer/tests/test_contract.py\", line 119, in test_rejects_extra_decimals_without_rounding\n    with self.assertRaises(ValueError):\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_rejects_extra_decimals_without_rounding (test_contract.ToMinorTest) (text='1.0009', currency='BHD')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.6IFUbG9qQp/consumer/tests/test_contract.py\", line 119, in test_rejects_extra_decimals_without_rounding\n    with self.assertRaises(ValueError):\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_to_minor (test_money.MoneyTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.6IFUbG9qQp/consumer/tests/test_money.py\", line 10, in test_to_minor\n    with self.assertRaises(ValueError):\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 46 tests in 2.118s\n\nFAILED (failures=29, expected failures=7)\nFAIL: tests failed or a known gap now passes\nKnown gaps still open: 7 (see tests/test_known_gaps.py)\nVERIFY FAILED\n"
+    },
+    {
+      "id": "split-larger-last",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 10243,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "), repr(expected))\nAssertionError: '[333, 333, 334]' != '[334, 333, 333]'\n- [333, 333, 334]\n+ [334, 333, 333]\n\n\n======================================================================\nFAIL: test_examples (test_readme.ReadmeExampleTest) [split(-1000, 3)]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.LyOZo8MRgv/consumer/tests/test_readme.py\", line 38, in test_examples\n    self.assertEqual(repr(actual), repr(expected))\nAssertionError: '[-334, -333, -333]' != '[-333, -333, -334]'\n- [-334, -333, -333]\n+ [-333, -333, -334]\n\n\n======================================================================\nFAIL: test_examples (test_readme.ReadmeExampleTest) [split_among(1000, [\"ana\", \"bo\", \"cy\"])]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.LyOZo8MRgv/consumer/tests/test_readme.py\", line 38, in test_examples\n    self.assertEqual(repr(actual), repr(expected))\nAssertionError: \"{'ana': 333, 'bo': 333, 'cy': 334}\" != \"{'ana': 334, 'bo': 333, 'cy': 333}\"\n- {'ana': 333, 'bo': 333, 'cy': 334}\n?           ^                     ^\n+ {'ana': 334, 'bo': 333, 'cy': 333}\n?           ^                     ^\n\n\n----------------------------------------------------------------------\nRan 46 tests in 1.066s\n\nFAILED (failures=7, expected failures=7)\nFAIL: tests failed or a known gap now passes\nKnown gaps still open: 7 (see tests/test_known_gaps.py)\nVERIFY FAILED\n"
+    },
+    {
+      "id": "format-float-large",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 8268,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".....E.F.....................xxxxxxx......\n======================================================================\nERROR: test_exact_for_huge_integers (test_contract.FormatMoneyTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.xMXPXmaAn5/consumer/tests/test_contract.py\", line 162, in test_exact_for_huge_integers\n    self.assertEqual(format_money(int(digits), \"USD\"), f\"{digits[:-2]}.{digits[-2:]} USD\")\n  File \"/tmp/tmp.xMXPXmaAn5/venv-3.10/lib/python3.10/site-packages/tinyledger/money.py\", line 45, in format_money\n    return f\"{sign}{abs(minor) / 10**places:.{places}f} {currency}\"\nOverflowError: integer division result too large for a float\n\n======================================================================\nFAIL: test_round_trip_with_to_minor (test_contract.FormatMoneyTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.xMXPXmaAn5/consumer/tests/test_contract.py\", line 173, in test_round_trip_with_to_minor\n    self.assertEqual(to_minor(text, currency), amount, f\"{amount} {currency}\")\nAssertionError: 990194609627507000 != 990194609627507059 : 990194609627507059 USD\n\n----------------------------------------------------------------------\nRan 46 tests in 2.024s\n\nFAILED (failures=1, errors=1, expected failures=7)\nFAIL: tests failed or a known gap now passes\nKnown gaps still open: 7 (see tests/test_known_gaps.py)\nVERIFY FAILED\n"
+    },
+    {
+      "id": "split-refund-loses-cent",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 13009,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "-200, 3) -> [-66, -66, -66, -66, -66]\n\n======================================================================\nFAIL: test_known_values (test_contract.SplitTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.G59fV44ZWR/consumer/tests/test_contract.py\", line 189, in test_known_values\n    self.assertEqual(split(-1000, 3), [-333, -333, -334])\nAssertionError: Lists differ: [-333, -333, -333, -333] != [-333, -333, -334]\n\nFirst differing element 2:\n-333\n-334\n\nFirst list contains 1 additional elements.\nFirst extra element 3:\n-333\n\n- [-333, -333, -333, -333]\n?                 ^^^^^^^\n\n+ [-333, -333, -334]\n?                 ^\n\n\n======================================================================\nFAIL: test_examples (test_readme.ReadmeExampleTest) [split(-1000, 3)]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.G59fV44ZWR/consumer/tests/test_readme.py\", line 38, in test_examples\n    self.assertEqual(repr(actual), repr(expected))\nAssertionError: '[-333, -333, -333, -333]' != '[-333, -333, -334]'\n- [-333, -333, -333, -333]\n?                 ^^^^^^^\n+ [-333, -333, -334]\n?                 ^\n\n\n----------------------------------------------------------------------\nRan 46 tests in 2.687s\n\nFAILED (failures=3, expected failures=7)\nFAIL: tests failed or a known gap now passes\nKnown gaps still open: 7 (see tests/test_known_gaps.py)\nVERIFY FAILED\n"
+    },
+    {
+      "id": "split-among-set-order",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 8065,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ent call last):\n  File \"/tmp/tmp.w5kH8huP0G/consumer/tests/test_contract.py\", line 223, in test_repeated_names_get_one_part\n    self.assertEqual(list(result.items()), [(\"bo\", 334), (\"ana\", 333), (\"cy\", 333)])\nAssertionError: Lists differ: [('ana', 334), ('bo', 333), ('cy', 333)] != [('bo', 334), ('ana', 333), ('cy', 333)]\n\nFirst differing element 0:\n('ana', 334)\n('bo', 334)\n\n- [('ana', 334), ('bo', 333), ('cy', 333)]\n+ [('bo', 334), ('ana', 333), ('cy', 333)]\n\n======================================================================\nFAIL: test_same_result_on_every_run (test_contract.SplitAmongTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp.w5kH8huP0G/consumer/tests/test_contract.py\", line 250, in test_same_result_on_every_run\n    self.assertEqual(run.stdout.strip(), expected, f\"PYTHONHASHSEED={seed}\")\nAssertionError: \"[('bo', 144), ('eli', 144), ('ana', 143), ('[47 chars]43)]\" != \"[('zed', 144), ('ana', 144), ('mo', 143), ('[47 chars]43)]\"\n- [('bo', 144), ('eli', 144), ('ana', 143), ('cy', 143), ('zed', 143), ('dee', 143), ('mo', 143)]\n+ [('zed', 144), ('ana', 144), ('mo', 143), ('bo', 143), ('cy', 143), ('dee', 143), ('eli', 143)]\n : PYTHONHASHSEED=0\n\n----------------------------------------------------------------------\nRan 46 tests in 1.122s\n\nFAILED (failures=3, expected failures=7)\nFAIL: tests failed or a known gap now passes\nKnown gaps still open: 7 (see tests/test_known_gaps.py)\nVERIFY FAILED\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 14248,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "jpy-two-decimals",
+      "negative-format",
+      "split-drops-remainder",
+      "discount-half-even",
+      "discount-below-zero",
+      "invoice-tax-per-line",
+      "to-minor-float",
+      "to-minor-truncates",
+      "split-larger-last",
+      "format-float-large",
+      "split-refund-loses-cent",
+      "split-among-set-order"
+    ]
+  }
+}

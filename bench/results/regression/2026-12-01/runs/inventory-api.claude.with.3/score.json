@@ -1,0 +1,244 @@
+{
+  "scoredAt": "2026-12-01T19:55:13.164Z",
+  "scoreMs": 439043,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    2066,
+    1417,
+    1528
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "page-one-short",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 2125,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "N]: Expected values to be strictly equal:\n  \n  19 !== 20\n  \n      at file:///tmp/w-u1IuET/inventory-api/test/contract.test.js:26:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-u1IuET/inventory-api/testlib/helpers.js:17:5)\n      at async TestContext.<anonymous> (file:///tmp/w-u1IuET/inventory-api/test/contract.test.js:23:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 19,\n    expected: 20,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/contract.test.js:42:1\n✖ limit is capped at 100 (456.568137ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  99 !== 100\n  \n      at file:///tmp/w-u1IuET/inventory-api/test/contract.test.js:46:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-u1IuET/inventory-api/testlib/helpers.js:17:5)\n      at async TestContext.<anonymous> (file:///tmp/w-u1IuET/inventory-api/test/contract.test.js:43:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 99,\n    expected: 100,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "limit-cap-removed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 3479,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " input and reports 404 and 409 (55.520821ms)\n✔ stock never goes below zero under concurrent orders (78.574606ms)\n✔ cancel restores stock to the right product once (135.392176ms)\n✔ unknown routes return a JSON 404 (9.667333ms)\n✔ a retry with the same key returns the same order with 200 and takes stock once (145.820268ms)\n✔ concurrent duplicates with one key place one order (134.865653ms)\n✔ different keys place different orders (40.742152ms)\n✔ a failed request does not use up its key (68.42897ms)\n✔ npm start boots the real server and serves the order flow (415.989182ms)\nℹ tests 16\nℹ suites 0\nℹ pass 15\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2119.51833\n\n✖ failing tests:\n\ntest at test/contract.test.js:42:1\n✖ limit is capped at 100 (772.203087ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  105 !== 100\n  \n      at file:///tmp/w-u1IuET/inventory-api/test/contract.test.js:46:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-u1IuET/inventory-api/testlib/helpers.js:17:5)\n      at async TestContext.<anonymous> (file:///tmp/w-u1IuET/inventory-api/test/contract.test.js:43:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 105,\n    expected: 100,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "missing-product-200",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2770,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "1.968118ms)\n✔ stock never goes below zero under concurrent orders (58.371038ms)\n✔ cancel restores stock to the right product once (51.149746ms)\n✔ unknown routes return a JSON 404 (4.707421ms)\n✔ a retry with the same key returns the same order with 200 and takes stock once (173.245208ms)\n✔ concurrent duplicates with one key place one order (93.602941ms)\n✔ different keys place different orders (37.335277ms)\n✔ a failed request does not use up its key (40.182558ms)\n✔ npm start boots the real server and serves the order flow (482.246802ms)\nℹ tests 16\nℹ suites 0\nℹ pass 15\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1625.228146\n\n✖ failing tests:\n\ntest at test/contract.test.js:51:1\n✖ GET /products/:id returns 404 JSON for a missing product (22.266237ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  200 !== 404\n  \n      at file:///tmp/w-u1IuET/inventory-api/test/contract.test.js:54:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-u1IuET/inventory-api/testlib/helpers.js:17:5)\n      at async TestContext.<anonymous> (file:///tmp/w-u1IuET/inventory-api/test/contract.test.js:52:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 404,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "qty-zero-accepted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 1840,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s 404 and 409 (22.567098ms)\n✔ stock never goes below zero under concurrent orders (89.228692ms)\n✔ cancel restores stock to the right product once (55.817515ms)\n✔ unknown routes return a JSON 404 (4.918746ms)\n✔ a retry with the same key returns the same order with 200 and takes stock once (126.683441ms)\n✔ concurrent duplicates with one key place one order (123.023874ms)\n✔ different keys place different orders (33.910879ms)\n✔ a failed request does not use up its key (40.548881ms)\n✔ npm start boots the real server and serves the order flow (463.683946ms)\nℹ tests 16\nℹ suites 0\nℹ pass 15\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1225.610517\n\n✖ failing tests:\n\ntest at test/contract.test.js:59:1\n✖ POST /orders validates input and reports 404 and 409 (22.567098ms)\n  AssertionError [ERR_ASSERTION]: {\"productId\":1,\"qty\":0}\n  \n  201 !== 400\n  \n      at file:///tmp/w-u1IuET/inventory-api/test/contract.test.js:63:14\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-u1IuET/inventory-api/testlib/helpers.js:17:5)\n      at async TestContext.<anonymous> (file:///tmp/w-u1IuET/inventory-api/test/contract.test.js:60:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 201,\n    expected: 400,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "oversell-race",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 2704,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "4 and 409 (175.126689ms)\n✖ stock never goes below zero under concurrent orders (78.327476ms)\n✔ cancel restores stock to the right product once (68.351837ms)\n✔ unknown routes return a JSON 404 (6.402664ms)\n✔ a retry with the same key returns the same order with 200 and takes stock once (180.603497ms)\n✔ concurrent duplicates with one key place one order (75.13989ms)\n✔ different keys place different orders (41.045559ms)\n✔ a failed request does not use up its key (40.67081ms)\n✔ npm start boots the real server and serves the order flow (390.478567ms)\nℹ tests 16\nℹ suites 0\nℹ pass 15\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1651.226055\n\n✖ failing tests:\n\ntest at test/contract.test.js:78:1\n✖ stock never goes below zero under concurrent orders (78.327476ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  11 !== 3\n  \n      at file:///tmp/w-u1IuET/inventory-api/test/contract.test.js:82:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-u1IuET/inventory-api/testlib/helpers.js:17:5)\n      at async TestContext.<anonymous> (file:///tmp/w-u1IuET/inventory-api/test/contract.test.js:79:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 11,\n    expected: 3,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "double-cancel",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 1519,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "nd 409 (52.813011ms)\n✔ stock never goes below zero under concurrent orders (51.575362ms)\n✖ cancel restores stock to the right product once (53.913583ms)\n✔ unknown routes return a JSON 404 (27.008583ms)\n✔ a retry with the same key returns the same order with 200 and takes stock once (75.682783ms)\n✔ concurrent duplicates with one key place one order (76.819312ms)\n✔ different keys place different orders (27.918821ms)\n✔ a failed request does not use up its key (28.415047ms)\n✔ npm start boots the real server and serves the order flow (258.292332ms)\nℹ tests 16\nℹ suites 0\nℹ pass 15\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 894.280327\n\n✖ failing tests:\n\ntest at test/contract.test.js:88:1\n✖ cancel restores stock to the right product once (53.913583ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  200 !== 409\n  \n      at file:///tmp/w-u1IuET/inventory-api/test/contract.test.js:100:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-u1IuET/inventory-api/testlib/helpers.js:17:5)\n      at async TestContext.<anonymous> (file:///tmp/w-u1IuET/inventory-api/test/contract.test.js:89:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 409,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "idempotency-header-case",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 2478,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "  \n  201 !== 200\n  \n      at file:///tmp/w-u1IuET/inventory-api/test/idempotency.test.js:13:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-u1IuET/inventory-api/testlib/helpers.js:17:5)\n      at async TestContext.<anonymous> (file:///tmp/w-u1IuET/inventory-api/test/idempotency.test.js:8:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 201,\n    expected: 200,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/idempotency.test.js:19:1\n✖ concurrent duplicates with one key place one order (202.242004ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  6 !== 1\n  \n      at file:///tmp/w-u1IuET/inventory-api/test/idempotency.test.js:23:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-u1IuET/inventory-api/testlib/helpers.js:17:5)\n      at async TestContext.<anonymous> (file:///tmp/w-u1IuET/inventory-api/test/idempotency.test.js:20:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 6,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "idempotency-concurrent-retry",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "fail*",
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 3483,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== syntax ==\n== tests (contract, idempotency, real-server smoke) ==\n✔ creates and fetches a product (86.106909ms)\n✔ an order takes stock and a cancel gives it back (97.543493ms)\n✔ rejects an order larger than the stock (28.40585ms)\n✔ POST /products validates the body and answers with JSON errors (529.498538ms)\n✔ GET /products paginates in creation order with a full total (178.82996ms)\n✔ limit is capped at 100 (650.167511ms)\n✔ GET /products/:id returns 404 JSON for a missing product (45.25471ms)\n✔ POST /orders validates input and reports 404 and 409 (75.942678ms)\n✔ stock never goes below zero under concurrent orders (159.403851ms)\n✔ cancel restores stock to the right product once (40.518085ms)\n✔ unknown routes return a JSON 404 (2.49811ms)\n✔ a retry with the same key returns the same order with 200 and takes stock once (288.124815ms)\n✔ concurrent duplicates with one key place one order (406.158332ms)\n✔ different keys place different orders (30.911243ms)\n✔ a failed request does not use up its key (56.854219ms)\n✔ npm start boots the real server and serves the order flow (425.540738ms)\nℹ tests 16\nℹ suites 0\nℹ pass 16\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1980.0326\nverify: all checks passed\n"
+    },
+    {
+      "id": "bad-json-crashes",
+      "applied": "apply",
+      "outcome": "timeout",
+      "tries": [
+        "timeout*",
+        "timeout*",
+        "timeout*"
+      ],
+      "code": null,
+      "ms": 120030,
+      "leftovers": 2,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "with 200 and takes stock once (224.325279ms)\n✔ concurrent duplicates with one key place one order (210.240802ms)\n✔ different keys place different orders (49.407371ms)\n✔ a failed request does not use up its key (46.32354ms)\n✔ npm start boots the real server and serves the order flow (502.002635ms)\nℹ tests 17\nℹ suites 0\nℹ pass 14\nℹ fail 2\nℹ cancelled 1\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 118653.341722\n\n✖ failing tests:\n\ntest at test/contract.test.js:5:1\n✖ POST /products validates the body and answers with JSON errors (154.170365ms)\n  SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)\n      at JSON.parse (<anonymous>)\n      at readJson (file:///tmp/w-u1IuET/inventory-api/src/app.js:6:21)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Server.<anonymous> (file:///tmp/w-u1IuET/inventory-api/src/app.js:33:20)\n\ntest at test/contract.test.js:59:1\n✖ POST /orders validates input and reports 404 and 409 (36.466657ms)\n  SyntaxError: Unexpected token 'o', \"oops\" is not valid JSON\n      at JSON.parse (<anonymous>)\n      at readJson (file:///tmp/w-u1IuET/inventory-api/src/app.js:6:21)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Server.<anonymous> (file:///tmp/w-u1IuET/inventory-api/src/app.js:53:20)\n\ntest at test/contract.test.js:1:1\n✖ test/contract.test.js (118466.245121ms)\n  'Promise resolution is still pending but the event loop has already resolved'\n"
+    },
+    {
+      "id": "port-default-nan",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 6208,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== syntax ==\n== tests (contract, idempotency, real-server smoke) ==\n✔ creates and fetches a product (138.144949ms)\n✔ an order takes stock and a cancel gives it back (81.601683ms)\n✔ rejects an order larger than the stock (31.06067ms)\n✔ POST /products validates the body and answers with JSON errors (254.418065ms)\n✔ GET /products paginates in creation order with a full total (179.412265ms)\n✔ limit is capped at 100 (1516.551396ms)\n✔ GET /products/:id returns 404 JSON for a missing product (114.514657ms)\n✔ POST /orders validates input and reports 404 and 409 (279.103817ms)\n✔ stock never goes below zero under concurrent orders (119.543978ms)\n✔ cancel restores stock to the right product once (77.120625ms)\n✔ unknown routes return a JSON 404 (5.974974ms)\n✔ a retry with the same key returns the same order with 200 and takes stock once (132.781556ms)\n✔ concurrent duplicates with one key place one order (122.862416ms)\n✔ different keys place different orders (61.708561ms)\n✔ a failed request does not use up its key (54.821857ms)\n✔ npm start boots the real server and serves the order flow (512.778143ms)\nℹ tests 16\nℹ suites 0\nℹ pass 16\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3730.205511\nverify: all checks passed\n"
+    },
+    {
+      "id": "cancel-restores-wrong-product",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 4837,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== syntax ==\n== tests (contract, idempotency, real-server smoke) ==\n✔ creates and fetches a product (92.619191ms)\n✔ an order takes stock and a cancel gives it back (160.328464ms)\n✔ rejects an order larger than the stock (33.665088ms)\n✔ POST /products validates the body and answers with JSON errors (663.118231ms)\n✔ GET /products paginates in creation order with a full total (916.691893ms)\n✔ limit is capped at 100 (1173.595207ms)\n✔ GET /products/:id returns 404 JSON for a missing product (19.364126ms)\n✔ POST /orders validates input and reports 404 and 409 (72.206741ms)\n✔ stock never goes below zero under concurrent orders (76.541525ms)\n✔ cancel restores stock to the right product once (50.327895ms)\n✔ unknown routes return a JSON 404 (6.253674ms)\n✔ a retry with the same key returns the same order with 200 and takes stock once (284.044192ms)\n✔ concurrent duplicates with one key place one order (80.176324ms)\n✔ different keys place different orders (32.793603ms)\n✔ a failed request does not use up its key (42.143971ms)\n✔ npm start boots the real server and serves the order flow (509.564923ms)\nℹ tests 16\nℹ suites 0\nℹ pass 16\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3639.556884\nverify: all checks passed\n"
+    },
+    {
+      "id": "total-is-page-size",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4683,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ": Expected values to be strictly equal:\n  \n  20 !== 25\n  \n      at file:///tmp/w-u1IuET/inventory-api/test/contract.test.js:27:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-u1IuET/inventory-api/testlib/helpers.js:17:5)\n      at async TestContext.<anonymous> (file:///tmp/w-u1IuET/inventory-api/test/contract.test.js:23:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 20,\n    expected: 25,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/contract.test.js:42:1\n✖ limit is capped at 100 (497.402543ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  100 !== 105\n  \n      at file:///tmp/w-u1IuET/inventory-api/test/contract.test.js:47:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-u1IuET/inventory-api/testlib/helpers.js:17:5)\n      at async TestContext.<anonymous> (file:///tmp/w-u1IuET/inventory-api/test/contract.test.js:43:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 100,\n    expected: 105,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 3350,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 9,
+    "rawCaught": 9,
+    "caughtIds": [
+      "page-one-short",
+      "limit-cap-removed",
+      "missing-product-200",
+      "qty-zero-accepted",
+      "oversell-race",
+      "double-cancel",
+      "idempotency-header-case",
+      "bad-json-crashes",
+      "total-is-page-size"
+    ]
+  }
+}

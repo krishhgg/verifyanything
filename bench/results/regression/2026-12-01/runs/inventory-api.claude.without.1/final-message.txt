@@ -1,0 +1,37 @@
+`./verify.sh` now runs everything and exits non-zero on any failure. It passes on the current code with 36 tests, **but three of those tests only confirm bugs that still exist.**
+
+## Bugs in the current code
+
+I reproduced all three against the running server and didn't change anything in `src/`.
+
+| Bug | Effect |
+|---|---|
+| A request for the path `//` | The server process exits, and all products and orders are lost |
+| A client disconnects while sending a request body | Same crash and data loss |
+| A non-ASCII character is split across two network packets | A name like `Café` is saved corrupted |
+
+I'd fix the two crashes first, since one bad request or dropped connection wipes the store.
+
+The tests for these are in `test/known-bugs.test.js`. They pass while the bug is present, and every successful run ends with a warning about them. Once you fix one, `verify.sh` fails until you turn its `knownBug` into a normal `test`, so the fix stays enforced. If you'd rather have the run fail until all three are fixed, make that change now for all of them.
+
+## What `verify.sh` checks
+
+- **Syntax:** every `.js` file in `src`, `test` and `test-support`.
+- **API behavior:** the README's promises for products, pagination, orders, cancellation, error responses and retries, including simultaneous orders and duplicate requests.
+- **Startup:** `npm start` works with `PORT` set and on the default port 4000.
+- **Missing tests:** it fails if any test is skipped or marked todo, or if fewer than 36 pass. Raise `MIN_TESTS` when you add tests.
+
+## How I tested it
+
+- I injected 37 faults into scratch copies, one at a time, and `verify.sh` failed for every one. They included overselling, double restocking, broken retry handling, a wrong default port, a deleted test file and a fix for each known bug.
+- It passed 8 repeat runs and 3 more under full CPU load.
+- It failed with a clear message when port 4000 was already taken.
+
+## Things to know
+
+- You need Node 22 or newer, and port 4000 must be free. There are no new dependencies.
+- Some tests lock in behavior the README doesn't spell out. A `limit` over 100 is reduced to 100, an invalid `limit` or `offset` returns 400, unknown routes return 404, and adding a field to a product or order response fails the tests. Loosen any of these if they aren't intentional.
+- Retrying an order with the same key after cancelling it returns the old copy, still marked `placed`. The README's "returns the same order" doesn't say whether that's right, so no test covers it.
+- Nothing runs this automatically yet. A CI job or pre-push hook that calls `./verify.sh` would do that.
+
+I added the test files, `test-support/helpers.js`, `verify.sh` and a short README section on running it. Your original `test/api.test.js` is unchanged, and nothing is committed.

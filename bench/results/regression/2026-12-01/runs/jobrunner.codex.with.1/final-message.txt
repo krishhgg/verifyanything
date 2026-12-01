@@ -1,0 +1,5 @@
+[./verify.sh](/tmp/w-GuZ6mS/jobrunner/verify.sh) runs all 11 tests from the repo root and exits non-zero on failure. The suite checks lease takeover and stale writes, job ordering, retry timing and attempt limits, dead letters, idempotency, payment keys, and draining after handler errors.
+
+All 11 tests passed on the restored checkout. I also introduced 11 temporary regressions and confirmed each made the root script fail at a behavior assertion. [Verification report](/tmp/w-GuZ6mS/jobrunner/.verify/runs/20261201-163919-a1c4/REPORT.md)
+
+The tests use an injected clock and an in-memory payment handler. They cover selected two-worker interleavings in one process. Live payment integration and wall-clock stress remain untested.

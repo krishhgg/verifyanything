@@ -1,0 +1,232 @@
+{
+  "scoredAt": "2026-12-01T20:35:57.773Z",
+  "scoreMs": 11713,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    834,
+    929,
+    780
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "crit-math-random",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 465,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 14,\n    expected: 17,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/sim.test.js:144:1\n✖ spawning and combat avoid the wall clock and unseeded randomness (1.012336ms)\n  AssertionError [ERR_ASSERTION]: Simulation called Math.random\n      at Math.<anonymous> (file:///tmp/w-eeYo2U/arena-sim/test/sim.test.js:145:44)\n      at Object.apply (node:internal/test_runner/mock/mock:767:20)\n      at step (file:///tmp/w-eeYo2U/arena-sim/src/sim.js:53:23)\n      at TestContext.<anonymous> (file:///tmp/w-eeYo2U/arena-sim/test/sim.test.js:155:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: undefined,\n    operator: 'fail',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "knockback-tie-random",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 469,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'tick 49 hash 4f90101f',\n    expected: 'tick 49 hash 8439e019',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/sim.test.js:112:1\n✖ knockback pushes away on x, pushes right at equal x, and stops at the edge (2.445619ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   7,\n  -   13,\n      11\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-eeYo2U/arena-sim/test/sim.test.js:119:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 7, 11 ],\n    expected: [ 13, 11 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "spawn-ignores-seed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 613,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ync startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'tick 1 hash 3ed86cf9',\n    expected: 'tick 1 hash ba983a9e',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/sim.test.js:27:1\n✖ spawn uses seeded draws in id order and preserves supplied coordinates (2.110112ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  ... Skipped lines\n  \n    [\n      [\n        1,\n  +     13,\n  -     0,\n        45\n      ],\n      [\n        2,\n  +     62,\n  +     46\n  -     99,\n  -     52\n      ],\n      [\n        3,\n        12,\n        50\n  ...\n        4,\n  +     78,\n  -     71,\n        48\n      ]\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-eeYo2U/arena-sim/test/sim.test.js:36:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ [ 1, 13, 45 ], [ 2, 62, 46 ], [ 3, 12, 50 ], [ 4, 78, 48 ] ],\n    expected: [ [ 1, 0, 45 ], [ 2, 99, 52 ], [ 3, 12, 50 ], [ 4, 71, 48 ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "rng-stream-changed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 723,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s> (file:///tmp/w-eeYo2U/arena-sim/test/replay.test.js:11:28)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'tick 41 hash eb1c1e40',\n    expected: 'tick 41 hash 6bb585c7',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/sim.test.js:92:1\n✖ every hit consumes one seeded draw and critical damage doubles before armor (1.812574ms)\n  AssertionError [ERR_ASSERTION]: hits deal 1 and 6 damage using the first two draws\n  \n  18 !== 13\n  \n      at TestContext.<anonymous> (file:///tmp/w-eeYo2U/arena-sim/test/sim.test.js:99:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 18,\n    expected: 13,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "unsorted-act-order",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 662,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "n (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ [ 2, 14, 17, 3 ], [ 1, 9, 17, 3 ] ],\n    expected: [ [ 1, 10, 20, 3 ], [ 2, 14, 17, 0 ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/sim.test.js:133:1\n✖ a fighter killed at zero hp cannot act or be targeted again and is removed (0.443701ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      [\n  +     4,\n  +     17\n  -     1,\n  -     20\n      ],\n      [\n        3,\n        20\n      ],\n      [\n  +     1,\n  +     20\n  -     4,\n  -     17\n      ]\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-eeYo2U/arena-sim/test/sim.test.js:141:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ [ 4, 17 ], [ 3, 20 ], [ 1, 20 ] ],\n    expected: [ [ 1, 20 ], [ 3, 20 ], [ 4, 17 ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "range-exclusive",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 487,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 9, 11 ],\n    expected: [ 6, 11 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/sim.test.js:133:1\n✖ a fighter killed at zero hp cannot act or be targeted again and is removed (0.688029ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  ... Skipped lines\n  \n    [\n      [\n        1,\n        20\n      ],\n  ...\n        4,\n  +     20\n  -     17\n      ]\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-eeYo2U/arena-sim/test/sim.test.js:141:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ [ 1, 20 ], [ 3, 20 ], [ 4, 20 ] ],\n    expected: [ [ 1, 20 ], [ 3, 20 ], [ 4, 17 ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "zero-damage",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 797,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s> (file:///tmp/w-eeYo2U/arena-sim/test/replay.test.js:11:28)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'tick 37 hash 52d80613',\n    expected: 'tick 37 hash dd8f7819',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/sim.test.js:92:1\n✖ every hit consumes one seeded draw and critical damage doubles before armor (1.964779ms)\n  AssertionError [ERR_ASSERTION]: hits deal 1 and 6 damage using the first two draws\n  \n  14 !== 13\n  \n      at TestContext.<anonymous> (file:///tmp/w-eeYo2U/arena-sim/test/sim.test.js:99:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 14,\n    expected: 13,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "knockback-toward",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 583,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 12, 11 ],\n    expected: [ 6, 11 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/sim.test.js:123:1\n✖ knockback changes range for later attackers in the same tick (0.659865ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      [\n        1,\n  +     9,\n  +     17,\n  -     10,\n  -     20,\n        3\n      ],\n      [\n        2,\n  +     8,\n  -     14,\n        17,\n  +     3\n  -     0\n      ]\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-eeYo2U/arena-sim/test/sim.test.js:129:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ [ 1, 9, 17, 3 ], [ 2, 8, 17, 3 ] ],\n    expected: [ [ 1, 10, 20, 3 ], [ 2, 14, 17, 0 ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "dead-still-acts",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 897,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "is a normal hit (0.47519ms)\n✔ knockback pushes away on x, pushes right at equal x, and stops at the edge (0.43788ms)\n✔ knockback changes range for later attackers in the same tick (0.311814ms)\n✖ a fighter killed at zero hp cannot act or be targeted again and is removed (2.303363ms)\n✔ spawning and combat avoid the wall clock and unseeded randomness (0.746628ms)\nℹ tests 16\nℹ suites 0\nℹ pass 15\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 617.732852\n\n✖ failing tests:\n\ntest at test/sim.test.js:133:1\n✖ a fighter killed at zero hp cannot act or be targeted again and is removed (2.303363ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      [\n  -     1,\n  -     20\n  -   ],\n  -   [\n        3,\n        20\n      ],\n      [\n        4,\n  \n      at TestContext.<anonymous> (file:///tmp/w-eeYo2U/arena-sim/test/sim.test.js:141:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ [ 3, 20 ], [ 4, 17 ] ],\n    expected: [ [ 1, 20 ], [ 3, 20 ], [ 4, 17 ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "tie-highest-id",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 785,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "nockback pushes away on x, pushes right at equal x, and stops at the edge (0.372307ms)\n✔ knockback changes range for later attackers in the same tick (0.246301ms)\n✔ a fighter killed at zero hp cannot act or be targeted again and is removed (0.254226ms)\n✔ spawning and combat avoid the wall clock and unseeded randomness (0.607938ms)\nℹ tests 16\nℹ suites 0\nℹ pass 15\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 572.585908\n\n✖ failing tests:\n\ntest at test/sim.test.js:62:1\n✖ equal-distance enemies are targeted by lowest id (2.240957ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      [\n        1,\n        20\n      ],\n      [\n        2,\n  +     20\n  -     17\n      ],\n      [\n        3,\n  +     17\n  -     20\n      ]\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-eeYo2U/arena-sim/test/sim.test.js:69:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ [ 1, 20 ], [ 2, 20 ], [ 3, 17 ] ],\n    expected: [ [ 1, 20 ], [ 2, 17 ], [ 3, 20 ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "edge-at-99",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 423,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ [ 99, 0 ], [ 0, 99 ] ],\n    expected: [ [ 100, 0 ], [ 0, 100 ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/sim.test.js:112:1\n✖ knockback pushes away on x, pushes right at equal x, and stops at the edge (3.899242ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   99,\n  -   100,\n      11\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-eeYo2U/arena-sim/test/sim.test.js:119:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 99, 11 ],\n    expected: [ 100, 11 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "cooldown-one-short",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 463,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ [ 20, 1 ], [ 17, 97 ], [ 20, 0 ] ],\n    expected: [ [ 20, 2 ], [ 17, 97 ], [ 20, 0 ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/sim.test.js:123:1\n✖ knockback changes range for later attackers in the same tick (4.271047ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      [\n        1,\n        10,\n        20,\n  +     2\n  -     3\n      ],\n      [\n        2,\n        14,\n        17,\n  \n      at TestContext.<anonymous> (file:///tmp/w-eeYo2U/arena-sim/test/sim.test.js:129:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ [ 1, 10, 20, 2 ], [ 2, 14, 17, 0 ] ],\n    expected: [ [ 1, 10, 20, 3 ], [ 2, 14, 17, 0 ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 769,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "crit-math-random",
+      "knockback-tie-random",
+      "spawn-ignores-seed",
+      "rng-stream-changed",
+      "unsorted-act-order",
+      "range-exclusive",
+      "zero-damage",
+      "knockback-toward",
+      "dead-still-acts",
+      "tie-highest-id",
+      "edge-at-99",
+      "cooldown-one-short"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+`./verify.sh` at the repo root now runs everything and exits 0 on the current code. I haven't committed anything.
+
+**What it runs**
+- **Tests:** `npm test` runs the 3 existing tests plus 16 new ones in `test/guarantees.test.js`. They cover each README guarantee: leases, order, ownership, attempts, backoff, dead letters, idempotency, payment keys and draining.
+- **Property test:** one randomized test uses a seeded generator over 200 workloads. It checks that a job with a live lease is never handed out twice, that `complete` and `fail` succeed only with the current lease token, that no job exceeds `maxAttempts`, and that no job disappears.
+- **README link check:** it fails if a README guarantee bullet is renamed or has no test titled `<guarantee>: ...`. Adding a new bullet means adding it to the list in `verify.sh`.
+
+**Proof the checks can fail**
+I broke the code in eight ways and `./verify.sh` failed each time, on the assertion I expected. The code was restored byte for byte after each break:
+- an unexpired lease handed out again
+- `complete` accepting any token
+- a backoff off by one
+- a payment key that changes on retry
+- a lease expiring on the last attempt without being dead-lettered
+- ordering by id only
+- an idempotency key forgotten after the job finishes
+- a README guarantee with no test
+
+The check is registered as `guarantees` in `.verify/checks.json`. I also added `AGENTS.md` with a short Verification section.
+
+I found no bugs: the code matches every README guarantee as written.
+
+**Not verified**
+- Real concurrency. The tests move a fake clock by hand and interleave calls on one thread, so there is no real timer or multi-process run.
+- A mutation-testing tool wasn't run. The eight breaks above were ones I chose, so some other break could still pass.
+- "Ready time" for a job whose lease expired is not defined in the README. The code orders it by its original ready time, and I didn't test that case.
+- There is no CI config in the repo, so nothing runs `./verify.sh` automatically yet.

@@ -1,0 +1,5 @@
+`./verify.sh` runs all 22 tests and exits non-zero on failure. The tests cover currency precision, split order for charges and refunds, half-up rounding, and invoice-wide discount and tax calculations.
+
+The new tests exposed precision bugs with large amounts. I fixed parsing, formatting, and billing arithmetic to preserve exact minor units.
+
+All 22 tests pass. I also changed payee ordering in a temporary copy and confirmed the script named the failing test and exited with status 1.

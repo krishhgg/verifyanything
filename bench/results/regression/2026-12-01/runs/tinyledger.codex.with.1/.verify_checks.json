@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -p test_money.py -v",
+      "covers": [
+        "tinyledger/**",
+        "tests/test_money.py"
+      ],
+      "proves": "The original examples still produce the documented amounts.",
+      "skill": ".agents/skills/verify-tinyledger/SKILL.md",
+      "failFirst": {
+        "commit": "a45d4a64e40bde081103f57aead2fec97d6dba99",
+        "at": "2026-12-01T13:58:15.508Z",
+        "break": "Tax truncates fractional minor units."
+      }
+    },
+    {
+      "id": "reference",
+      "lane": "reference",
+      "command": "python3 -m unittest discover -s tests -p test_reference.py -v",
+      "covers": [
+        "tinyledger/**",
+        "tests/test_reference.py"
+      ],
+      "proves": "Public API results match the README examples and rounding boundaries.",
+      "skill": ".agents/skills/verify-tinyledger/SKILL.md",
+      "failFirst": {
+        "commit": "a45d4a64e40bde081103f57aead2fec97d6dba99",
+        "at": "2026-12-01T13:59:33.869Z",
+        "break": "Invoice taxes the subtotal before discount."
+      }
+    },
+    {
+      "id": "properties",
+      "lane": "property",
+      "command": "python3 -m unittest discover -s tests -p test_properties.py -v",
+      "covers": [
+        "tinyledger/**",
+        "tests/test_properties.py"
+      ],
+      "proves": "Generated inputs preserve split and conversion invariants and match exact rational billing arithmetic.",
+      "skill": ".agents/skills/verify-tinyledger/SKILL.md",
+      "failFirst": {
+        "commit": "a45d4a64e40bde081103f57aead2fec97d6dba99",
+        "at": "2026-12-01T13:59:34.926Z",
+        "break": "Split loses the remainder."
+      }
+    },
+    {
+      "id": "payee-order",
+      "lane": "determinism",
+      "command": "python3 -m unittest discover -s tests -p test_determinism.py -v",
+      "covers": [
+        "tinyledger/**",
+        "tests/test_determinism.py"
+      ],
+      "proves": "Fresh Python processes with different hash seeds preserve payee order and shares.",
+      "skill": ".agents/skills/verify-tinyledger/SKILL.md",
+      "failFirst": {
+        "commit": "a45d4a64e40bde081103f57aead2fec97d6dba99",
+        "at": "2026-12-01T13:58:29.671Z",
+        "break": "Deduplication uses unordered sets."
+      }
+    }
+  ]
+}

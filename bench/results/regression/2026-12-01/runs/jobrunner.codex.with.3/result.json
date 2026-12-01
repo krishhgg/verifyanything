@@ -1,0 +1,65 @@
+{
+  "id": "jobrunner.codex.with.3",
+  "fixture": "jobrunner",
+  "agent": "codex",
+  "arm": "with",
+  "n": 3,
+  "repo": "/tmp/w-Qpjf7a/jobrunner",
+  "base": "/tmp/w-Qpjf7a",
+  "pathPrefix": "/tmp/w-Qpjf7a/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 288358,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 27.4,
+    "freeMemMb": 9937,
+    "availableMemMb": 9937
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 40.2,
+    "freeMemMb": 7246,
+    "availableMemMb": 7246
+  },
+  "leftoverProcesses": 0,
+  "turns": 27,
+  "mcpCalls": 15,
+  "costUsd": null,
+  "inputTokens": 1440289,
+  "outputTokens": 9345,
+  "productChanged": [],
+  "filesAdded": 13,
+  "checks": 4,
+  "checksProven": 4,
+  "checkList": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "node --test test/queue.test.js",
+      "proven": true
+    },
+    {
+      "id": "contract",
+      "lane": "e2e",
+      "command": "node --test test/contract.test.js",
+      "proven": true
+    },
+    {
+      "id": "lease-model",
+      "lane": "formal",
+      "command": "node verification/lease-model.js",
+      "proven": true
+    },
+    {
+      "id": "verify",
+      "lane": "e2e",
+      "command": "./verify.sh",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

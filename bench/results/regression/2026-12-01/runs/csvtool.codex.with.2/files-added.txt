@@ -1,0 +1,16 @@
+.agents/skills/verify-csvtool/SKILL.md
+.agents/skills/verify-csvtool/features/README.md
+.agents/skills/verify-csvtool/features/filter.md
+.agents/skills/verify-csvtool/features/head.md
+.agents/skills/verify-csvtool/features/output.md
+.agents/skills/verify-csvtool/features/stats.md
+.verify/.gitignore
+.verify/PLAN.md
+.verify/checks.json
+AGENTS.md
+docs/reference/csv.md
+test/csv-property.test.js
+test/csv-reference.test.js
+test/process.test.js
+test/vectors/csv.json
+verify.sh

@@ -1,0 +1,39 @@
+{
+  "id": "csvtool.claude.without.2",
+  "fixture": "csvtool",
+  "agent": "claude",
+  "arm": "without",
+  "n": 2,
+  "repo": "/tmp/w-6dEXFr/csvtool",
+  "base": "/tmp/w-6dEXFr",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 521494,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 35.4,
+    "freeMemMb": 9930,
+    "availableMemMb": 9930
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 42.8,
+    "freeMemMb": 7723,
+    "availableMemMb": 7723
+  },
+  "leftoverProcesses": 0,
+  "turns": 10,
+  "costUsd": 0.4846294,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 6,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

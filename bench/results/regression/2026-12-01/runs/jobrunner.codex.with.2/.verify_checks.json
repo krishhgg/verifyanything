@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "node --test test/queue.test.js",
+      "covers": [
+        "src/queue.js",
+        "src/worker.js",
+        "test/queue.test.js"
+      ],
+      "proves": "Basic completion, backoff and duplicate enqueue work.",
+      "syncCommit": "d3765824fc1f81fa76f71a0f91f72ce82c05050b",
+      "failFirst": {
+        "commit": "d3765824fc1f81fa76f71a0f91f72ce82c05050b",
+        "at": "2026-12-01T19:13:01.301Z",
+        "break": "Ignore a previously used enqueue key"
+      }
+    },
+    {
+      "id": "queue-contract",
+      "lane": "reference",
+      "command": "node --test test/queue-contract.test.js",
+      "covers": [
+        "src/queue.js",
+        "test/queue-contract.test.js"
+      ],
+      "proves": "Claim order, default backoff, attempt limits and dead-letter records match the README guarantees.",
+      "syncCommit": "d3765824fc1f81fa76f71a0f91f72ce82c05050b",
+      "failFirst": {
+        "commit": "d3765824fc1f81fa76f71a0f91f72ce82c05050b",
+        "at": "2026-12-01T19:13:03.325Z",
+        "break": "Remove the retry delay cap"
+      }
+    },
+    {
+      "id": "worker-contract",
+      "lane": "e2e",
+      "command": "node --test test/worker-contract.test.js",
+      "covers": [
+        "src/queue.js",
+        "src/worker.js",
+        "test/worker-contract.test.js"
+      ],
+      "proves": "Drain continues after failure and a payment retry reuses the original key.",
+      "skill": ".agents/skills/verify-jobrunner/SKILL.md",
+      "syncCommit": "d3765824fc1f81fa76f71a0f91f72ce82c05050b",
+      "failFirst": {
+        "commit": "d3765824fc1f81fa76f71a0f91f72ce82c05050b",
+        "at": "2026-12-01T19:13:04.525Z",
+        "break": "Issue a different payment key on each attempt"
+      }
+    },
+    {
+      "id": "lease-race",
+      "lane": "property",
+      "command": "node --test test/lease-race.test.js",
+      "covers": [
+        "src/queue.js",
+        "src/worker.js",
+        "test/lease-race.test.js"
+      ],
+      "proves": "In all eight tested takeover schedules, only the current worker can change the job.",
+      "syncCommit": "d3765824fc1f81fa76f71a0f91f72ce82c05050b",
+      "failFirst": {
+        "commit": "d3765824fc1f81fa76f71a0f91f72ce82c05050b",
+        "at": "2026-12-01T19:13:06.272Z",
+        "break": "Accept stale lease tokens for running jobs"
+      }
+    }
+  ]
+}

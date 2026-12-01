@@ -1,0 +1,38 @@
+`./verify.sh` now runs every check, and it exits non-zero on any failure. On the current code it passes: 16 tests, 0 failures. I haven't committed anything.
+
+**What it runs**
+- `node --check` on every source file.
+- The existing store tests.
+- `test/api.test.js`: starts the real `server.js` on a free port with a temp data file and checks the following:
+  - Titles are trimmed, and blank or non-string titles are rejected.
+  - Toggling done works both ways.
+  - Delete works, and an unknown id returns 404.
+  - `DELETE ?done=true` removes only the done tasks.
+  - Tasks survive a server restart.
+  - Path-traversal requests don't leak files outside `public/`.
+- `test/ui.test.js`: drives the real page in headless Chromium and checks one behaviour per README bullet:
+  - Add with Enter, with trimming.
+  - Toggle, and persistence across reload.
+  - The All, Active and Completed filters.
+  - The footer count, whatever the filter.
+  - "Clear completed" appearing only when something is done, and deleting every done task.
+  - The x button under the Completed filter.
+  - A title containing HTML renders exactly as typed, with no script running.
+
+**Setup details**
+- I added one dev dependency, `playwright-core` (pinned, with a lockfile). It uses the Chromium already in `~/.cache/ms-playwright`.
+- `verify.sh` runs `npm ci` if dependencies are missing. If Chromium is absent, it fails instead of skipping the UI tests.
+- I added a short Verification section to the README.
+
+**Mutation check**
+I broke the app on purpose to confirm each break fails the script. All of these made it exit 1:
+- Removing HTML escaping.
+- Making the count follow the filter.
+- Making the Clear button never show.
+- Dropping the trim.
+- Inverting clear-completed.
+- Dropping the save on add. This one survived at first, so I tightened the restart test.
+
+One more mutation, removing the traversal regex in `src/static.js`, still passes. That is not a gap, because `normalize()` already blocks traversal. The test would catch a real leak.
+
+A fast second Enter before the first add finishes can lose the second title, because `app.js` clears the input after the request returns. This looks like a real bug. I left it alone and made the tests wait between adds.

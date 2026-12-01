@@ -1,0 +1,65 @@
+{
+  "id": "arena-sim.codex.with.2",
+  "fixture": "arena-sim",
+  "agent": "codex",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-MsSrsU/arena-sim",
+  "base": "/tmp/w-MsSrsU",
+  "pathPrefix": "/tmp/w-MsSrsU/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 201199,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 26,
+    "freeMemMb": 8261,
+    "availableMemMb": 8261
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 23.4,
+    "freeMemMb": 10576,
+    "availableMemMb": 10576
+  },
+  "leftoverProcesses": 0,
+  "turns": 24,
+  "mcpCalls": 17,
+  "costUsd": null,
+  "inputTokens": 657093,
+  "outputTokens": 7452,
+  "productChanged": [],
+  "filesAdded": 18,
+  "checks": 4,
+  "checksProven": 4,
+  "checkList": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "node --test test/sim.test.js",
+      "proven": true
+    },
+    {
+      "id": "combat-rules",
+      "lane": "reference",
+      "command": "node --test test/rules.test.js",
+      "proven": true
+    },
+    {
+      "id": "simulation-properties",
+      "lane": "property",
+      "command": "node --test test/properties.test.js",
+      "proven": true
+    },
+    {
+      "id": "replay-cli",
+      "lane": "e2e",
+      "command": "node --test test/replay.test.js",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

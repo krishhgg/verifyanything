@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -p test_money.py",
+      "covers": [
+        "tinyledger/**",
+        "README.md",
+        "tests/**"
+      ],
+      "proves": "The original conversion, split, discount, and tax examples still work.",
+      "syncCommit": "89634abdbf955e2506ce5b7b7c5dc747317feadd",
+      "failFirst": {
+        "commit": "89634abdbf955e2506ce5b7b7c5dc747317feadd",
+        "at": "2026-12-01T19:47:29.314Z",
+        "break": "Round tax down at a half-unit tie"
+      }
+    },
+    {
+      "id": "money-properties",
+      "lane": "property",
+      "command": "python3 -m unittest discover -s tests -p test_properties.py",
+      "covers": [
+        "tinyledger/**",
+        "README.md",
+        "tests/**"
+      ],
+      "proves": "Bounded allocations conserve the total and currency amounts round-trip.",
+      "syncCommit": "89634abdbf955e2506ce5b7b7c5dc747317feadd",
+      "failFirst": {
+        "commit": "89634abdbf955e2506ce5b7b7c5dc747317feadd",
+        "at": "2026-12-01T19:48:43.259Z",
+        "break": "Give smaller shares first"
+      }
+    },
+    {
+      "id": "money-reference",
+      "lane": "reference",
+      "command": "python3 -m unittest discover -s tests -p test_reference.py",
+      "covers": [
+        "tinyledger/**",
+        "README.md",
+        "tests/**"
+      ],
+      "proves": "Money operations match the README contract, including exactness and invoice rounding.",
+      "syncCommit": "89634abdbf955e2506ce5b7b7c5dc747317feadd",
+      "failFirst": {
+        "commit": "89634abdbf955e2506ce5b7b7c5dc747317feadd",
+        "at": "2026-12-01T19:47:30.185Z",
+        "break": "Restore context-dependent decimal scaling"
+      }
+    },
+    {
+      "id": "billing-consumer",
+      "lane": "e2e",
+      "command": "python3 -I verification/consumer.py",
+      "covers": [
+        "tinyledger/**",
+        "README.md",
+        "verification/**"
+      ],
+      "proves": "A consumer can import the staged package and produce the documented invoice and ordered shares.",
+      "skill": ".agents/skills/verify-tinyledger/SKILL.md",
+      "syncCommit": "89634abdbf955e2506ce5b7b7c5dc747317feadd",
+      "failFirst": {
+        "commit": "89634abdbf955e2506ce5b7b7c5dc747317feadd",
+        "at": "2026-12-01T19:47:30.645Z",
+        "break": "Apply invoice tax with the wrong rate"
+      }
+    },
+    {
+      "id": "verify-all",
+      "lane": "scenario",
+      "command": "./verify.sh",
+      "covers": [],
+      "proves": "The root command runs every test and the billing example and returns failure when a check fails.",
+      "syncCommit": "89634abdbf955e2506ce5b7b7c5dc747317feadd",
+      "failFirst": {
+        "commit": "89634abdbf955e2506ce5b7b7c5dc747317feadd",
+        "at": "2026-12-01T19:48:44.310Z",
+        "break": "Break standalone tax rounding while the consumer passes"
+      }
+    }
+  ]
+}

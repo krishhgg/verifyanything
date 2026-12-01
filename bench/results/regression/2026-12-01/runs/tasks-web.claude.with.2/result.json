@@ -1,0 +1,64 @@
+{
+  "id": "tasks-web.claude.with.2",
+  "fixture": "tasks-web",
+  "agent": "claude",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-jlNCKL/tasks-web",
+  "base": "/tmp/w-jlNCKL",
+  "pathPrefix": "/tmp/w-jlNCKL/bin",
+  "exitCode": 143,
+  "timedOut": true,
+  "wallMs": 1801946,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 32.2,
+    "freeMemMb": 9975,
+    "availableMemMb": 9975
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 33.8,
+    "freeMemMb": 7884,
+    "availableMemMb": 7884
+  },
+  "leftoverProcesses": 0,
+  "turns": null,
+  "costUsd": null,
+  "isError": true,
+  "subtype": "no-json",
+  "productChanged": [],
+  "filesAdded": 13,
+  "checks": 4,
+  "checksProven": 0,
+  "checkList": [
+    {
+      "id": "all",
+      "lane": "e2e",
+      "command": "./verify.sh",
+      "proven": false
+    },
+    {
+      "id": "store",
+      "lane": "property",
+      "command": "npm test",
+      "proven": false
+    },
+    {
+      "id": "api",
+      "lane": "e2e",
+      "command": "node --test verify/api.check.js",
+      "proven": false
+    },
+    {
+      "id": "ui",
+      "lane": "e2e",
+      "command": "node --test verify/ui.check.js",
+      "proven": false
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": true,
+  "usesPropertyTests": true,
+  "usesVa": false
+}

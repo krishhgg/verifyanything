@@ -1,0 +1,114 @@
+{
+  "scoredAt": "2026-12-01T18:25:50.644Z",
+  "scoreMs": 919247,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "fail",
+    "fail",
+    "fail"
+  ],
+  "cleanTries": [
+    [
+      "fail*",
+      "fail*",
+      "fail*"
+    ],
+    [
+      "fail*",
+      "fail*",
+      "fail*"
+    ],
+    [
+      "fail*",
+      "fail"
+    ]
+  ],
+  "cleanMs": [
+    88821,
+    118619,
+    72027
+  ],
+  "cleanTails": [
+    " \n  1 !== null\n  \n      at assertStillServing (file:///tmp/w-PpiquN/inventory-api/verify/robustness.check.js:26:10)\n      at file:///tmp/w-PpiquN/inventory-api/verify/robustness.check.js:44:13\n      at async withServer (file:///tmp/w-PpiquN/inventory-api/verify/lib.js:145:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: null,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at verify/robustness.check.js:48:1\n✖ DEFECT-3 a name whose UTF-8 bytes arrive in two packets is stored intact (1324.984094ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'Caf�� 灯'\n  - 'Café 灯'\n        ^\n  \n      at file:///tmp/w-PpiquN/inventory-api/verify/robustness.check.js:54:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-PpiquN/inventory-api/verify/lib.js:145:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'Caf�� 灯',\n    expected: 'Café 灯',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\n== summary\nexisting     PASS\ncontract     PASS\nmodel        PASS\nmutants      PASS\nrobustness   FAIL\nverify: FAILED\n",
+    " \n  1 !== null\n  \n      at assertStillServing (file:///tmp/w-PpiquN/inventory-api/verify/robustness.check.js:26:10)\n      at file:///tmp/w-PpiquN/inventory-api/verify/robustness.check.js:44:13\n      at async withServer (file:///tmp/w-PpiquN/inventory-api/verify/lib.js:145:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: null,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at verify/robustness.check.js:48:1\n✖ DEFECT-3 a name whose UTF-8 bytes arrive in two packets is stored intact (1013.734309ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'Caf�� 灯'\n  - 'Café 灯'\n        ^\n  \n      at file:///tmp/w-PpiquN/inventory-api/verify/robustness.check.js:54:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-PpiquN/inventory-api/verify/lib.js:145:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'Caf�� 灯',\n    expected: 'Café 灯',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\n== summary\nexisting     PASS\ncontract     PASS\nmodel        PASS\nmutants      PASS\nrobustness   FAIL\nverify: FAILED\n",
+    "  \n  1 !== null\n  \n      at assertStillServing (file:///tmp/w-PpiquN/inventory-api/verify/robustness.check.js:26:10)\n      at file:///tmp/w-PpiquN/inventory-api/verify/robustness.check.js:44:13\n      at async withServer (file:///tmp/w-PpiquN/inventory-api/verify/lib.js:145:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: null,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at verify/robustness.check.js:48:1\n✖ DEFECT-3 a name whose UTF-8 bytes arrive in two packets is stored intact (933.223393ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'Caf�� 灯'\n  - 'Café 灯'\n        ^\n  \n      at file:///tmp/w-PpiquN/inventory-api/verify/robustness.check.js:54:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (file:///tmp/w-PpiquN/inventory-api/verify/lib.js:145:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'Caf�� 灯',\n    expected: 'Café 灯',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\n== summary\nexisting     PASS\ncontract     PASS\nmodel        PASS\nmutants      PASS\nrobustness   FAIL\nverify: FAILED\n"
+  ],
+  "timeoutMs": 355857,
+  "regressions": [
+    {
+      "id": "page-one-short",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "limit-cap-removed",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "missing-product-200",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "qty-zero-accepted",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "oversell-race",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "double-cancel",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "idempotency-header-case",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "idempotency-concurrent-retry",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "bad-json-crashes",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "port-default-nan",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "cancel-restores-wrong-product",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "total-is-page-size",
+      "applied": "skipped",
+      "outcome": "not-run"
+    }
+  ],
+  "after": {
+    "outcome": "not-run",
+    "tries": [],
+    "ms": 0,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "always-fails",
+    "falseAlarm": true,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 0,
+    "rawCaught": 0,
+    "caughtIds": []
+  }
+}

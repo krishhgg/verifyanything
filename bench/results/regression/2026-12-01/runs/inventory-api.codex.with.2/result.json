@@ -1,0 +1,49 @@
+{
+  "id": "inventory-api.codex.with.2",
+  "fixture": "inventory-api",
+  "agent": "codex",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-Ws3evC/inventory-api",
+  "base": "/tmp/w-Ws3evC",
+  "pathPrefix": "/tmp/w-Ws3evC/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 214850,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 42.4,
+    "freeMemMb": 8441,
+    "availableMemMb": 8441
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 37.2,
+    "freeMemMb": 8904,
+    "availableMemMb": 8904
+  },
+  "leftoverProcesses": 0,
+  "turns": 22,
+  "mcpCalls": 12,
+  "costUsd": null,
+  "inputTokens": 1368458,
+  "outputTokens": 6846,
+  "productChanged": [
+    "src/server.js"
+  ],
+  "filesAdded": 11,
+  "checks": 1,
+  "checksProven": 1,
+  "checkList": [
+    {
+      "id": "inventory-verification",
+      "lane": "e2e",
+      "command": "./verify.sh",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

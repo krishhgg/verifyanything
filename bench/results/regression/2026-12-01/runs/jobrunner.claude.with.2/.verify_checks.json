@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "verify",
+      "lane": "unit",
+      "command": "./verify.sh",
+      "covers": [
+        "src/**",
+        "test/**",
+        "testkit/**",
+        "verify.sh"
+      ],
+      "proves": "Every stage passes and no test was removed, skipped or silenced.",
+      "syncCommit": "129bf331189d3cbc85d7c06e7f71e9e6d0b7ade6",
+      "failFirst": {
+        "commit": "129bf331189d3cbc85d7c06e7f71e9e6d0b7ade6",
+        "at": "2026-12-01T18:49:51.999Z",
+        "break": "edited src/queue.js"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "./verify.sh unit",
+      "covers": [
+        "src/**",
+        "test/**",
+        "testkit/**",
+        "verify.sh"
+      ],
+      "proves": "The original three examples still hold.",
+      "syncCommit": "129bf331189d3cbc85d7c06e7f71e9e6d0b7ade6",
+      "failFirst": {
+        "commit": "129bf331189d3cbc85d7c06e7f71e9e6d0b7ade6",
+        "at": "2026-12-01T18:49:05.285Z",
+        "break": "edited src/queue.js"
+      }
+    },
+    {
+      "id": "guarantees",
+      "lane": "reference",
+      "command": "./verify.sh guarantees",
+      "covers": [
+        "src/**",
+        "test/**",
+        "testkit/**",
+        "verify.sh"
+      ],
+      "proves": "Each README guarantee holds at its stated values and time boundaries.",
+      "syncCommit": "129bf331189d3cbc85d7c06e7f71e9e6d0b7ade6",
+      "failFirst": {
+        "commit": "129bf331189d3cbc85d7c06e7f71e9e6d0b7ade6",
+        "at": "2026-12-01T18:50:03.436Z",
+        "break": "edited src/queue.js"
+      }
+    },
+    {
+      "id": "model",
+      "lane": "property",
+      "command": "./verify.sh model",
+      "covers": [
+        "src/**",
+        "test/**",
+        "testkit/**",
+        "verify.sh"
+      ],
+      "proves": "The queue matches the reference model over bounded exhaustive and seeded random operation sequences.",
+      "syncCommit": "129bf331189d3cbc85d7c06e7f71e9e6d0b7ade6",
+      "failFirst": {
+        "commit": "129bf331189d3cbc85d7c06e7f71e9e6d0b7ade6",
+        "at": "2026-12-01T18:49:28.733Z",
+        "break": "edited src/queue.js"
+      }
+    },
+    {
+      "id": "workers",
+      "lane": "e2e",
+      "command": "./verify.sh workers",
+      "covers": [
+        "src/**",
+        "test/**",
+        "testkit/**",
+        "verify.sh"
+      ],
+      "proves": "Concurrent async workers do not lose, duplicate or overwrite jobs in the scenarios run.",
+      "syncCommit": "129bf331189d3cbc85d7c06e7f71e9e6d0b7ade6",
+      "failFirst": {
+        "commit": "129bf331189d3cbc85d7c06e7f71e9e6d0b7ade6",
+        "at": "2026-12-01T18:49:29.893Z",
+        "break": "edited src/worker.js"
+      }
+    },
+    {
+      "id": "defects",
+      "lane": "unit",
+      "command": "./verify.sh defects",
+      "covers": [
+        "src/**",
+        "test/**",
+        "testkit/**",
+        "verify.sh"
+      ],
+      "proves": "The listed known defects still reproduce; a fix fails the stage until its test is promoted.",
+      "syncCommit": "129bf331189d3cbc85d7c06e7f71e9e6d0b7ade6",
+      "failFirst": {
+        "commit": "129bf331189d3cbc85d7c06e7f71e9e6d0b7ade6",
+        "at": "2026-12-01T18:49:30.474Z",
+        "break": "edited src/worker.js"
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+`./verify.sh` is in place and exits 0 on the current code. I changed nothing in `src/`, and nothing is committed.
+
+I checked that it catches breakage. I applied 38 one-line breaks to the source and tests, and `verify.sh` failed on every one. Examples: a changed default, an off-by-one in lease expiry, a dropped token check, a shifted backoff, a skipped test and a module-type change. It also failed on a deleted test file, new untested code, an infinite `drain`, a new README guarantee with no test, and a syntax error.
+
+## What it runs
+- **Setup checks:** the Node version (22.8 or newer), a syntax check of every JS file, and that all five test files exist.
+- **Tests:** these run with a 100% coverage requirement on `src/`, a time limit, and a failure if any test is skipped, todo or cancelled. Node itself treats those as passing.
+- **`test/guarantees.test.js`:** a block per README guarantee, with exact boundaries such as 29,999 ms against 30,000 ms. One test fails if the README gains or loses a guarantee without a matching block.
+- **`test/random.test.js`:** 600 seeded random call sequences, checked against a small model of the README. A failure prints its seed, and `SEED=n node --test test/random.test.js` replays it.
+- **`test/api.test.js`:** behavior callers can see but the README doesn't state. One example is that a late `complete` still counts if nobody took the job over.
+
+I also added `test/helpers.js`, and one line to the README pointing at `./verify.sh`. A full run takes about 10 seconds.
+
+## Defects found
+Seven behaviors break what the README promises or what users would expect. I didn't fix them. Each has a test in `test/known-defects.test.js` that passes only while the defect behaves exactly as recorded. When you fix one, its test fails and tells you to move the case into the real suite. This keeps `verify.sh` green without hiding them.
+
+1. **Ordering of expired jobs:** a job whose lease expired is ranked by its original ready time, so it jumps ahead of jobs that have been ready longer. This contradicts the Order guarantee.
+2. **Late dead letters:** a lease that expires on the last attempt only reaches `deadLetters()` after the next `claim`.
+3. **Empty idempotency key:** `""` is ignored, so it doesn't deduplicate.
+4. **Payment keys across queues:** keys are `job-<id>` and ids restart at 1, so a second queue or a restart reuses `job-1`. A payment provider would treat a new charge as a retry and skip it. This is the one I'd fix first.
+5. **Thrown strings:** the recorded error becomes the text `"undefined"`.
+6. **Thrown `null`:** the handler crashes `runOnce` and leaves the job stuck in `running`.
+7. **Method-named jobs:** a job named like an Object method, such as `toString`, runs `Object.prototype.toString`, which succeeds, so the job is marked done.
+
+One call is yours. The random model deliberately accepts either answer on defects 1 and 2, so fixing them won't break it. If you'd rather `./verify.sh` stay red until these are fixed, delete `test/known-defects.test.js` and its entry in `verify.sh`'s `required` list.
+
+I didn't add a CI workflow. It would be one step that runs `./verify.sh`.

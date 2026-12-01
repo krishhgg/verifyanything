@@ -1,0 +1,63 @@
+{
+  "id": "shop-web.codex.with.1",
+  "fixture": "shop-web",
+  "agent": "codex",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-BJacoC/shop-web",
+  "base": "/tmp/w-BJacoC",
+  "pathPrefix": "/tmp/w-BJacoC/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 1214530,
+  "leftoverProcesses": 0,
+  "turns": 70,
+  "mcpCalls": 24,
+  "costUsd": null,
+  "inputTokens": 5097011,
+  "outputTokens": 24676,
+  "productChanged": [
+    "public/app.js",
+    "server.js"
+  ],
+  "filesAdded": 24,
+  "checks": 5,
+  "checksProven": 5,
+  "checkList": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "node --test test/shop.test.js",
+      "proven": true
+    },
+    {
+      "id": "money-property",
+      "lane": "property",
+      "command": "node --test test/money-property.test.js",
+      "proven": true
+    },
+    {
+      "id": "money-reference",
+      "lane": "reference",
+      "command": "node --test test/money-reference.test.js",
+      "proven": true
+    },
+    {
+      "id": "browser",
+      "lane": "e2e",
+      "command": "npm run test:e2e -- e2e/shop.spec.js",
+      "proven": true
+    },
+    {
+      "id": "checkout-api",
+      "lane": "e2e",
+      "command": "npm run test:e2e -- e2e/checkout-api.spec.js",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": true,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

@@ -1,0 +1,5 @@
+[./verify.sh](/tmp/w-BJacoC/shop-web/verify.sh) runs all 17 tests and exits non-zero if either suite fails. The checks cover cart edits and persistence, tax rounding, desktop and 360 px checkout, payment declines, and duplicate requests.
+
+The tests exposed a double-click race that could send a retry with a different payment key. Checkout now allows one submission at a time and keeps the original key and cart items for every retry.
+
+The final run passed. The six browser and HTTP tests also passed ten times each with retries disabled, and deliberate regressions triggered the expected failures. Browser coverage uses Chromium and the local in-memory gateway. [Setup instructions](/tmp/w-BJacoC/shop-web/README.md) · [Evidence report](/tmp/w-BJacoC/shop-web/.verify/runs/20261201-134955-5afb/REPORT.md)

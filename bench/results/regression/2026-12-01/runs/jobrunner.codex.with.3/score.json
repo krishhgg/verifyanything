@@ -1,0 +1,238 @@
+{
+  "scoredAt": "2026-12-01T20:41:37.695Z",
+  "scoreMs": 202456,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    7224,
+    8638,
+    6664
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "extra-attempt",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 653,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [],\n    expected: [ { id: 1, name: 'webhook', payload: [Object], attempts: 3, error: 'failure 3' } ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: tick -> claim(0) -> tick -> tick -> claim(0) -> fail(0)\n\n'ready' !== 'dead'\n\n    at replay (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:85:12)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:101:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:111:1\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 'ready',\n  expected: 'dead',\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "lease-check-reversed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 595,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s: 2 }, token: '24550519-22ce-4e92-9206-2e5821aba337' },\n    expected: null,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: tick -> tick -> tick -> tick -> claim(0) -> claim(0)\n+ actual - expected\n\n  {\n+   attempts: 2,\n-   attempts: 1,\n    id: 1,\n    name: 'charge',\n    payload: {\n      amount: 100\n    }\n\n    at replay (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:72:16)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:101:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:111:1\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: { id: 1, name: 'charge', payload: { amount: 100 }, attempts: 2 },\n  expected: { id: 1, name: 'charge', payload: { amount: 100 }, attempts: 1 },\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "default-lease-3s",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 12122,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ts final lease expires (0.508381ms)\n✔ runs a job to completion (5.260592ms)\n✔ a failed job waits for its backoff before the retry (1.045456ms)\n✔ an idempotency key returns the same job (0.466633ms)\nℹ tests 10\nℹ suites 0\nℹ pass 9\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 688.642031\n\n✖ failing tests:\n\ntest at test/contract.test.js:30:1\n✖ uses the documented default lease and expires at the boundary (2.144252ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + {\n  +   job: {\n  +     attempts: 2,\n  +     id: 1,\n  +     name: 'email',\n  +     payload: {}\n  +   },\n  +   token: 'd92d3e87-507a-401d-bd74-a251a42740ed'\n  + }\n  - null\n  \n      at TestContext.<anonymous> (file:///tmp/w-Qpjf7a/jobrunner/test/contract.test.js:35:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { job: { id: 1, name: 'email', payload: {}, attempts: 2 }, token: 'd92d3e87-507a-401d-bd74-a251a42740ed' },\n    expected: null,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nLease model matched 531441 histories of 6 actions each.\n"
+    },
+    {
+      "id": "complete-ignores-token",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 940,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "tles via reject (2.57069ms)\n✔ puts a job in dead letters when its final lease expires (1.533188ms)\n✔ runs a job to completion (4.508365ms)\n✔ a failed job waits for its backoff before the retry (0.882832ms)\n✔ an idempotency key returns the same job (0.355946ms)\nℹ tests 10\nℹ suites 0\nℹ pass 10\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 273.456683\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: tick -> tick -> tick -> tick -> claim(0) -> complete(1)\n\ntrue !== false\n\n    at replay (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:83:12)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:101:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:111:1\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: true,\n  expected: false,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "fail-ignores-token",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2420,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " settles via reject (0.488044ms)\n✔ puts a job in dead letters when its final lease expires (0.55021ms)\n✔ runs a job to completion (5.227391ms)\n✔ a failed job waits for its backoff before the retry (0.851513ms)\n✔ an idempotency key returns the same job (0.392304ms)\nℹ tests 10\nℹ suites 0\nℹ pass 10\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 839.925255\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: tick -> tick -> tick -> tick -> claim(0) -> fail(1)\n\ntrue !== false\n\n    at replay (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:83:12)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:101:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:111:1\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: true,\n  expected: false,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "backoff-uncapped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 13216,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".670377ms)\n✔ uses the documented default lease and expires at the boundary (0.574926ms)\n✖ applies exponential backoff, caps it, and keeps the final error (5.980769ms)\n✔ drains past failures and retries a payment with the original key (5.080455ms)\n✔ reports lost lease when the old handler settles via resolve (0.928437ms)\n✔ reports lost lease when the old handler settles via reject (0.53993ms)\n✔ puts a job in dead letters when its final lease expires (1.091582ms)\n✔ runs a job to completion (3.750527ms)\n✔ a failed job waits for its backoff before the retry (0.649515ms)\n✔ an idempotency key returns the same job (0.403234ms)\nℹ tests 10\nℹ suites 0\nℹ pass 9\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 306.93548\n\n✖ failing tests:\n\ntest at test/contract.test.js:43:1\n✖ applies exponential backoff, caps it, and keeps the final error (5.980769ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + null\n  - {\n  -   jobId: 1,\n  -   outcome: 'failed'\n  - }\n  \n      at TestContext.<anonymous> (file:///tmp/w-Qpjf7a/jobrunner/test/contract.test.js:56:14)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: null,\n    expected: { jobId: 1, outcome: 'failed' },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nLease model matched 531441 histories of 6 actions each.\n"
+    },
+    {
+      "id": "backoff-doubled",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1737,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ":19:1\n✖ a failed job waits for its backoff before the retry (1.243847ms)\n  TypeError: Cannot read properties of null (reading 'job')\n      at TestContext.<anonymous> (file:///tmp/w-Qpjf7a/jobrunner/test/queue.test.js:26:33)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: tick -> tick -> claim(0) -> fail(0) -> tick -> claim(0)\n\nnull !== 2\n\n    at replay (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:83:12)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:101:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:111:1\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: null,\n  expected: 2,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "dead-letter-dropped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2579,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " \n      at TestContext.<anonymous> (file:///tmp/w-Qpjf7a/jobrunner/test/contract.test.js:64:12)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [],\n    expected: [ { id: 1, name: 'webhook', payload: [Object], attempts: 3, error: 'failure 3' } ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nfile:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:85\n    assert.equal(job.status, state.status, context);\n                     ^\n\nTypeError: Cannot read properties of undefined (reading 'status')\n    at replay (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:85:22)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:101:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at enumerate (file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:106:5)\n    at file:///tmp/w-Qpjf7a/jobrunner/verification/lease-model.js:111:1\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "idempotency-key-dropped-after-done",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 14356,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> jobrunner@1.0.0 test\n> node --test\n\n✔ claims the earliest ready job, then breaks ties by ID (4.353212ms)\n✔ uses the documented default lease and expires at the boundary (0.720818ms)\n✔ applies exponential backoff, caps it, and keeps the final error (6.24457ms)\n✖ drains past failures and retries a payment with the original key (13.350502ms)\n✔ reports lost lease when the old handler settles via resolve (2.195616ms)\n✔ reports lost lease when the old handler settles via reject (1.874116ms)\n✔ puts a job in dead letters when its final lease expires (1.948865ms)\n✔ runs a job to completion (5.246173ms)\n✔ a failed job waits for its backoff before the retry (0.963352ms)\n✔ an idempotency key returns the same job (0.394117ms)\nℹ tests 10\nℹ suites 0\nℹ pass 9\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 471.121595\n\n✖ failing tests:\n\ntest at test/contract.test.js:73:1\n✖ drains past failures and retries a payment with the original key (13.350502ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  4 !== 1\n  \n      at TestContext.<anonymous> (file:///tmp/w-Qpjf7a/jobrunner/test/contract.test.js:106:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 4,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nLease model matched 531441 histories of 6 actions each.\n"
+    },
+    {
+      "id": "retry-key-changes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 13150,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " the earliest ready job, then breaks ties by ID (4.584655ms)\n✔ uses the documented default lease and expires at the boundary (0.589001ms)\n✔ applies exponential backoff, caps it, and keeps the final error (5.021472ms)\n✖ drains past failures and retries a payment with the original key (5.398888ms)\n✔ reports lost lease when the old handler settles via resolve (0.707033ms)\n✔ reports lost lease when the old handler settles via reject (0.447557ms)\n✔ puts a job in dead letters when its final lease expires (0.958232ms)\n✔ runs a job to completion (4.79013ms)\n✔ a failed job waits for its backoff before the retry (0.884906ms)\n✔ an idempotency key returns the same job (0.41695ms)\nℹ tests 10\nℹ suites 0\nℹ pass 9\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 597.723392\n\n✖ failing tests:\n\ntest at test/contract.test.js:73:1\n✖ drains past failures and retries a payment with the original key (5.398888ms)\n  AssertionError [ERR_ASSERTION]: payment key must survive retry\n  + actual - expected\n  \n  + 'job-1-2'\n  - 'job-1-1'\n           ^\n  \n      at TestContext.<anonymous> (file:///tmp/w-Qpjf7a/jobrunner/test/contract.test.js:102:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'job-1-2',\n    expected: 'job-1-1',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nLease model matched 531441 histories of 6 actions each.\n"
+    },
+    {
+      "id": "claim-not-oldest-first",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 16896,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "by ID (5.050185ms)\n✔ uses the documented default lease and expires at the boundary (1.217246ms)\n✔ applies exponential backoff, caps it, and keeps the final error (4.979944ms)\n✔ drains past failures and retries a payment with the original key (9.158399ms)\n✔ reports lost lease when the old handler settles via resolve (0.93081ms)\n✔ reports lost lease when the old handler settles via reject (0.492471ms)\n✔ puts a job in dead letters when its final lease expires (0.543346ms)\n✔ runs a job to completion (4.888793ms)\n✔ a failed job waits for its backoff before the retry (0.905343ms)\n✔ an idempotency key returns the same job (0.395079ms)\nℹ tests 10\nℹ suites 0\nℹ pass 9\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 396.270908\n\n✖ failing tests:\n\ntest at test/contract.test.js:12:1\n✖ claims the earliest ready job, then breaks ties by ID (5.050185ms)\n  AssertionError [ERR_ASSERTION]: claim order must follow ready time, then ID\n  \n  1 !== 2\n  \n      at TestContext.<anonymous> (file:///tmp/w-Qpjf7a/jobrunner/test/contract.test.js:24:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 2,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nLease model matched 531441 histories of 6 actions each.\n"
+    },
+    {
+      "id": "drain-stops-on-failure",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 14288,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "y (7.124143ms)\n✔ reports lost lease when the old handler settles via resolve (0.763127ms)\n✔ reports lost lease when the old handler settles via reject (0.707413ms)\n✔ puts a job in dead letters when its final lease expires (0.720307ms)\n✔ runs a job to completion (5.669233ms)\n✔ a failed job waits for its backoff before the retry (1.26179ms)\n✔ an idempotency key returns the same job (0.379871ms)\nℹ tests 10\nℹ suites 0\nℹ pass 9\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 327.580995\n\n✖ failing tests:\n\ntest at test/contract.test.js:73:1\n✖ drains past failures and retries a payment with the original key (7.124143ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      {\n        jobId: 1,\n        outcome: 'failed'\n      },\n  -   {\n  -     jobId: 2,\n  -     outcome: 'failed'\n  -   },\n  -   {\n  -     jobId: 3,\n  -     outcome: 'done'\n  -   }\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-Qpjf7a/jobrunner/test/contract.test.js:89:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ { jobId: 1, outcome: 'failed' } ],\n    expected: [ { jobId: 1, outcome: 'failed' }, { jobId: 2, outcome: 'failed' }, { jobId: 3, outcome: 'done' } ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nLease model matched 531441 histories of 6 actions each.\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 15275,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "extra-attempt",
+      "lease-check-reversed",
+      "default-lease-3s",
+      "complete-ignores-token",
+      "fail-ignores-token",
+      "backoff-uncapped",
+      "backoff-doubled",
+      "dead-letter-dropped",
+      "idempotency-key-dropped-after-done",
+      "retry-key-changes",
+      "claim-not-oldest-first",
+      "drain-stops-on-failure"
+    ]
+  }
+}

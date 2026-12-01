@@ -1,0 +1,65 @@
+{
+  "id": "shop-web.codex.with.3",
+  "fixture": "shop-web",
+  "agent": "codex",
+  "arm": "with",
+  "n": 3,
+  "repo": "/tmp/w-cqVbB1/shop-web",
+  "base": "/tmp/w-cqVbB1",
+  "pathPrefix": "/tmp/w-cqVbB1/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 361230,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 23.5,
+    "freeMemMb": 9681,
+    "availableMemMb": 9682
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 13.5,
+    "freeMemMb": 10773,
+    "availableMemMb": 10773
+  },
+  "leftoverProcesses": 0,
+  "turns": 48,
+  "mcpCalls": 24,
+  "costUsd": null,
+  "inputTokens": 2822779,
+  "outputTokens": 12000,
+  "productChanged": [],
+  "filesAdded": 20,
+  "checks": 4,
+  "checksProven": 4,
+  "checkList": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    },
+    {
+      "id": "money-property",
+      "lane": "property",
+      "command": "node --test checks/money-property.js",
+      "proven": true
+    },
+    {
+      "id": "money-reference",
+      "lane": "reference",
+      "command": "node --test checks/money-reference.js",
+      "proven": true
+    },
+    {
+      "id": "storefront",
+      "lane": "e2e",
+      "command": "npm run test:e2e",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": true,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

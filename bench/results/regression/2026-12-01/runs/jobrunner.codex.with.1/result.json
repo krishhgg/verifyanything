@@ -1,0 +1,47 @@
+{
+  "id": "jobrunner.codex.with.1",
+  "fixture": "jobrunner",
+  "agent": "codex",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-GuZ6mS/jobrunner",
+  "base": "/tmp/w-GuZ6mS",
+  "pathPrefix": "/tmp/w-GuZ6mS/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 147716,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 35.5,
+    "freeMemMb": 9591,
+    "availableMemMb": 9591
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 17.7,
+    "freeMemMb": 8970,
+    "availableMemMb": 8970
+  },
+  "leftoverProcesses": 0,
+  "turns": 25,
+  "mcpCalls": 17,
+  "costUsd": null,
+  "inputTokens": 720703,
+  "outputTokens": 5250,
+  "productChanged": [],
+  "filesAdded": 8,
+  "checks": 1,
+  "checksProven": 1,
+  "checkList": [
+    {
+      "id": "jobrunner",
+      "lane": "e2e",
+      "command": "./verify.sh",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

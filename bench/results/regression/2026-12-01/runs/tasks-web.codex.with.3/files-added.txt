@@ -1,0 +1,15 @@
+.agents/skills/verify-tasks-web/SKILL.md
+.agents/skills/verify-tasks-web/features/README.md
+.agents/skills/verify-tasks-web/features/add.md
+.agents/skills/verify-tasks-web/features/complete.md
+.agents/skills/verify-tasks-web/features/delete.md
+.verify/.gitignore
+.verify/PLAN.md
+.verify/browser/.last-run.json
+.verify/checks.json
+AGENTS.md
+CLAUDE.md
+e2e/tasks.spec.js
+package-lock.json
+playwright.config.js
+verify.sh

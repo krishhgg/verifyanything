@@ -1,0 +1,94 @@
+{
+  "id": "tinyledger.claude.with.1",
+  "fixture": "tinyledger",
+  "agent": "claude",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-YPkDXn/tinyledger",
+  "base": "/tmp/w-YPkDXn",
+  "pathPrefix": "/tmp/w-YPkDXn/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 710665,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 32.1,
+    "freeMemMb": 9249,
+    "availableMemMb": 9249
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 33.5,
+    "freeMemMb": 7988,
+    "availableMemMb": 7988
+  },
+  "leftoverProcesses": 0,
+  "turns": 30,
+  "costUsd": 1.0823586999999997,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 21,
+  "checks": 9,
+  "checksProven": 9,
+  "checkList": [
+    {
+      "id": "verify-all",
+      "lane": "unit",
+      "command": "./verify.sh",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 scripts/run_tests.py test_money.py",
+      "proven": true
+    },
+    {
+      "id": "contract",
+      "lane": "unit",
+      "command": "python3 scripts/run_tests.py test_contract.py",
+      "proven": true
+    },
+    {
+      "id": "readme",
+      "lane": "unit",
+      "command": "python3 scripts/run_tests.py test_readme.py",
+      "proven": true
+    },
+    {
+      "id": "reference",
+      "lane": "reference",
+      "command": "python3 scripts/run_tests.py test_reference.py",
+      "proven": true
+    },
+    {
+      "id": "property",
+      "lane": "property",
+      "command": "python3 scripts/run_tests.py test_properties.py",
+      "proven": true
+    },
+    {
+      "id": "determinism",
+      "lane": "determinism",
+      "command": "python3 scripts/run_tests.py test_determinism.py",
+      "proven": true
+    },
+    {
+      "id": "known-defects",
+      "lane": "unit",
+      "command": "python3 scripts/run_tests.py test_known_defects.py",
+      "proven": true
+    },
+    {
+      "id": "package",
+      "lane": "e2e",
+      "command": "python3 scripts/package.py",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

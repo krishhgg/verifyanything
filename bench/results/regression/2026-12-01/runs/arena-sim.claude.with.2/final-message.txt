@@ -1,0 +1,40 @@
+`./verify.sh` now runs all the checks and passes on the current code in about 12 seconds. I didn't change anything in `src/`, and nothing is committed.
+
+## What it checks
+
+| What users rely on | How it's checked |
+| --- | --- |
+| The game follows `docs/RULES.md` | Hand-worked examples for all 10 rules. 5,000 generated worlds also compare the code with a separate model of the rules after every tick. |
+| Old replays play back the same | Recorded per-tick hashes for both scenarios, 200 ticks, 1,005 seeds each |
+| Same result on every machine | Clocks and unseeded randomness are blocked. Output is compared across processes, time zones and locales, and between Node and Bun. |
+| The replay command | Exact output of `npm run replay`, its defaults, flag order and an unknown scenario |
+| What the game client reads | Snapshot fields and their order, default stats, and caller input left unmodified |
+
+It also fails if tests are skipped, marked todo, or fewer than 46 pass, or if one of the six test files is missing.
+
+## Proof that it fails
+
+- **Broken copies:** I ran `verify.sh` on 58 deliberately broken copies of the repo, covering rule, replay, command and test-tampering breaks. All 58 exited non-zero, and an unchanged copy passed.
+- **Registered checks:** each of the six in `.verify/checks.json` passed on the current code and failed on a planted break.
+- **Wider search:** a one-off run of 100,000 generated worlds found no difference between the code and the rules model.
+
+## Bugs found (not fixed)
+
+1. `npm run replay` prints nothing and exits 0 if the checkout path contains `#`. Running the script through a symlinked path does the same.
+2. `--seed abc` silently runs as seed 0. `--ticks abc` prints nothing and exits 0.
+3. The README says different seeds give different games, but `skirmish` produced only 386 distinct games from 1,000 seeds. The test requires at least 30 from 100 seeds, so it only catches a large loss of variety.
+
+No check requires the behavior in 1 or 2. They're written up in `.agents/skills/verify-arena-sim/features/replay-command.md`.
+
+## Limits
+
+- **Re-recording replays:** `node verification/baseline.js --record` refuses to change a recorded replay while `docs/RULES.md` is unchanged. Any edit to that file, even a typo fix, lifts the refusal, and so does deleting `replays.json` first. Review changes to either file closely.
+- **Rules model:** I wrote `verification/model.js` from the rules text, but I had already read the code, so it isn't a fully independent reading.
+- **Platforms:** I tested only on Linux with Node 24.19.0 and Bun 1.4.0. Without Bun, `verify.sh` prints `NOT VERIFIED` and still passes, unless `CI` or `VERIFY_REQUIRE_BUN` is set.
+- **Coverage:** seeds outside the recorded set, replays past 200 ticks and the game client weren't checked for compatibility.
+
+## Other files
+
+I added `AGENTS.md` (how to verify and when replays may be re-recorded), `CLAUDE.md`, a `verify-arena-sim` skill, one line in the README and one in `.gitignore`. There are no new dependencies, so I wrote the generated-world test by hand instead of adding fast-check.
+
+Nothing runs `verify.sh` automatically yet. A CI job on Linux, macOS and Windows with Bun installed would be the next step, and would test the "every machine" promise on more than one system.

@@ -1,0 +1,249 @@
+{
+  "scoredAt": "2026-12-01T18:10:31.395Z",
+  "scoreMs": 1266550,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "fail*",
+      "fail*",
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    36256,
+    40365,
+    29749
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 121095,
+  "regressions": [
+    {
+      "id": "checkout-clipped-long-cart",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 34380,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at verify/e2e.check.js:10:37\n✖ checkout is usable on desktop, 99 of every product (449.377515ms)\n  AssertionError [ERR_ASSERTION]: something covers the Checkout button\n      at assertUsable (file:///tmp/w-uTc3Qq/shop-web/verify/e2e.check.js:186:10)\n      at async file:///tmp/w-uTc3Qq/shop-web/verify/e2e.check.js:203:19\n      at async journey (file:///tmp/w-uTc3Qq/shop-web/verify/harness.js:126:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\n== known defects\n✔ KNOWN DEFECT 1: changing the cart during a retry charges twice under the key \"null\" (1530.796487ms)\n✔ KNOWN DEFECT 2: a product added while payment is in flight disappears (453.53783ms)\n✔ KNOWN DEFECT 3: reusing a key with another cart after a timeout orders more than was charged (221.176059ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2668.067414\n\nVERIFY FAILED\n  - browser: exit 1\nLogs: .verify/logs/   Screenshots of the browser journeys: .verify/screens/\n"
+    },
+    {
+      "id": "checkout-hidden-on-phone",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 27509,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at verify/e2e.check.js:10:37\n✖ checkout is usable on phone 360, 99 of every product (548.836093ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  false !== true\n  \n      at assertUsable (file:///tmp/w-uTc3Qq/shop-web/verify/e2e.check.js:178:10)\n      at async file:///tmp/w-uTc3Qq/shop-web/verify/e2e.check.js:203:19\n      at async journey (file:///tmp/w-uTc3Qq/shop-web/verify/harness.js:126:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\n== known defects\n✔ KNOWN DEFECT 1: changing the cart during a retry charges twice under the key \"null\" (2069.122368ms)\n✔ KNOWN DEFECT 2: a product added while payment is in flight disappears (901.50351ms)\n✔ KNOWN DEFECT 3: reusing a key with another cart after a timeout orders more than was charged (407.712926ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4056.583712\n\nVERIFY FAILED\n  - browser: exit 1\nLogs: .verify/logs/   Screenshots of the browser journeys: .verify/screens/\n"
+    },
+    {
+      "id": "retry-new-key",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 61278,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 3,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\n== known defects\n✖ KNOWN DEFECT 1: changing the cart during a retry charges twice under the key \"null\" (1671.503444ms)\n✔ KNOWN DEFECT 2: a product added while payment is in flight disappears (1076.035464ms)\n✔ KNOWN DEFECT 3: reusing a key with another cart after a timeout orders more than was charged (458.598468ms)\nℹ tests 3\nℹ suites 0\nℹ pass 2\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4573.433808\n\n✖ failing tests:\n\ntest at verify/known-defects.check.js:25:1\n✖ KNOWN DEFECT 1: changing the cart during a retry charges twice under the key \"null\" (1671.503444ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'bcdabe92-3e34-45f8-9529-54e30bcafb84'\n  - 'null'\n  \n      at file:///tmp/w-uTc3Qq/shop-web/verify/known-defects.check.js:31:12\n      at async journey (file:///tmp/w-uTc3Qq/shop-web/verify/harness.js:126:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'bcdabe92-3e34-45f8-9529-54e30bcafb84',\n    expected: 'null',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\nVERIFY FAILED\n  - browser: exit 1\n  - known defects: exit 1\nLogs: .verify/logs/   Screenshots of the browser journeys: .verify/screens/\n"
+    },
+    {
+      "id": "key-not-forwarded",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 36353,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "pected\n  \n    [\n      2436,\n      4871,\n  +   4871\n    ]\n  \n      at file:///tmp/w-uTc3Qq/shop-web/verify/known-defects.check.js:32:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async journey (file:///tmp/w-uTc3Qq/shop-web/verify/harness.js:126:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 2436, 4871, 4871 ],\n    expected: [ 2436, 4871 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at verify/known-defects.check.js:63:1\n✖ KNOWN DEFECT 3: reusing a key with another cart after a timeout orders more than was charged (416.220739ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  504 !== 201\n  \n      at TestContext.<anonymous> (file:///tmp/w-uTc3Qq/shop-web/verify/known-defects.check.js:68:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 504,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\nVERIFY FAILED\n  - api: exit 1\n  - browser: exit 1\n  - known defects: exit 1\nLogs: .verify/logs/   Screenshots of the browser journeys: .verify/screens/\n"
+    },
+    {
+      "id": "double-click-two-orders",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 47562,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "able on phone 360, every product (941.647317ms)\n✔ checkout is usable on phone 360, 99 of every product (1010.38591ms)\n✔ checkout is usable on desktop, empty (760.772505ms)\n✔ checkout is usable on desktop, one item (600.413979ms)\n✔ checkout is usable on desktop, every product (578.460412ms)\n✔ checkout is usable on desktop, 99 of every product (814.828272ms)\nℹ tests 17\nℹ suites 0\nℹ pass 16\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32712.9924\n\n✖ failing tests:\n\ntest at verify/e2e.check.js:10:37\n✖ a double click pays once (15471.854026ms)\n  locator.waitFor: Timeout 15000ms exceeded.\n  Call log:\n    - waiting for getByText('Thank you! Order #1 is paid: $24.36.') to be visible\n  \n      at /tmp/w-uTc3Qq/shop-web/verify/e2e.check.js:100:43\n      at async journey (/tmp/w-uTc3Qq/shop-web/verify/harness.js:126:5) {\n    name: 'TimeoutError',\n    log: [ \"  - waiting for getByText('Thank you! Order #1 is paid: $24.36.') to be visible\" ]\n  }\n\n== known defects\n✔ KNOWN DEFECT 1: changing the cart during a retry charges twice under the key \"null\" (2003.153963ms)\n✔ KNOWN DEFECT 2: a product added while payment is in flight disappears (559.718719ms)\n✔ KNOWN DEFECT 3: reusing a key with another cart after a timeout orders more than was charged (271.10543ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3556.144177\n\nVERIFY FAILED\n  - api: exit 1\n  - browser: exit 1\nLogs: .verify/logs/   Screenshots of the browser journeys: .verify/screens/\n"
+    },
+    {
+      "id": "page-tax-per-line",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 21888,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "eneratedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ '$11.70', '$0.96', '$12.66' ],\n    expected: [ '$11.70', '$0.97', '$12.67' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at verify/e2e.check.js:10:37\n✖ the cart survives a reload (351.562852ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      '$102.48',\n  +   '$8.46',\n  +   '$110.94'\n  -   '$8.45',\n  -   '$110.93'\n    ]\n  \n      at file:///tmp/w-uTc3Qq/shop-web/verify/e2e.check.js:75:10\n      at async journey (file:///tmp/w-uTc3Qq/shop-web/verify/harness.js:126:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ '$102.48', '$8.46', '$110.94' ],\n    expected: [ '$102.48', '$8.45', '$110.93' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\n== known defects\n✔ KNOWN DEFECT 1: changing the cart during a retry charges twice under the key \"null\" (1812.501334ms)\n✔ KNOWN DEFECT 2: a product added while payment is in flight disappears (489.300523ms)\n✔ KNOWN DEFECT 3: reusing a key with another cart after a timeout orders more than was charged (173.669509ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3093.004218\n\nVERIFY FAILED\n  - browser: exit 1\nLogs: .verify/logs/   Screenshots of the browser journeys: .verify/screens/\n"
+    },
+    {
+      "id": "minus-leaves-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 27952,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " verify/e2e.check.js:10:37\n✖ add, change quantity, remove (1026.924388ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      [\n  +     'Notebook',\n  +     '0',\n  +     '$0.00'\n  +   ],\n  +   [\n        'Gel pen',\n        '2',\n        '$2.70'\n      ]\n    ]\n  \n      at file:///tmp/w-uTc3Qq/shop-web/verify/e2e.check.js:39:10\n      at runNextTicks (node:internal/process/task_queues:65:5)\n      at process.processImmediate (node:internal/timers:502:9)\n      at async journey (file:///tmp/w-uTc3Qq/shop-web/verify/harness.js:126:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ [ 'Notebook', '0', '$0.00' ], [ 'Gel pen', '2', '$2.70' ] ],\n    expected: [ [ 'Gel pen', '2', '$2.70' ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\n== known defects\n✔ KNOWN DEFECT 1: changing the cart during a retry charges twice under the key \"null\" (1664.987133ms)\n✔ KNOWN DEFECT 2: a product added while payment is in flight disappears (475.342877ms)\n✔ KNOWN DEFECT 3: reusing a key with another cart after a timeout orders more than was charged (183.631742ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2889.845845\n\nVERIFY FAILED\n  - browser: exit 1\nLogs: .verify/logs/   Screenshots of the browser journeys: .verify/screens/\n"
+    },
+    {
+      "id": "cart-lost-on-reload",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 39029,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "  - element is not enabled\n       - retrying click action\n         - waiting 500ms\n  \n      at Object.checkout (/tmp/w-uTc3Qq/shop-web/verify/harness.js:148:39)\n      at /tmp/w-uTc3Qq/shop-web/verify/e2e.check.js:149:12\n      at async journey (/tmp/w-uTc3Qq/shop-web/verify/harness.js:126:5) {\n    name: 'TimeoutError',\n    log: [ \"  - waiting for getByRole('button', { name: 'Checkout' })\", '    - locator resolved to <button disabled id=\"checkout\">Checkout</button>', '  - attempting click action', '    2 × waiting for element to be visible, enabled and stable', '      - element is not enabled', '    - retrying click action', '    - waiting 20ms', '    2 × waiting for element to be visible, enabled and stable', '      - element is not enabled', '    - retrying click action', '      - waiting 100ms', '    29 × waiting for element to be visible, enabled and stable', '       - element is not enabled', '     - retrying click action', '       - waiting 500ms' ]\n  }\n\n== known defects\n✔ KNOWN DEFECT 1: changing the cart during a retry charges twice under the key \"null\" (1640.272365ms)\n✔ KNOWN DEFECT 2: a product added while payment is in flight disappears (477.857967ms)\n✔ KNOWN DEFECT 3: reusing a key with another cart after a timeout orders more than was charged (174.163128ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2885.744873\n\nVERIFY FAILED\n  - browser: exit 1\nLogs: .verify/logs/   Screenshots of the browser journeys: .verify/screens/\n"
+    },
+    {
+      "id": "declined-shows-thanks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 40492,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "60:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'Thank you! Order #undefined is paid: $NaN.NaN.',\n    expected: /^Payment declined\\./,\n    operator: 'match',\n    diff: 'simple'\n  }\n\ntest at verify/e2e.check.js:10:37\n✖ checkout is usable on desktop, 99 of every product (1182.777803ms)\n  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^Payment declined\\./. Input:\n  \n  'Thank you! Order #undefined is paid: $NaN.NaN.'\n  \n      at file:///tmp/w-uTc3Qq/shop-web/verify/e2e.check.js:207:14\n      at async journey (file:///tmp/w-uTc3Qq/shop-web/verify/harness.js:126:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'Thank you! Order #undefined is paid: $NaN.NaN.',\n    expected: /^Payment declined\\./,\n    operator: 'match',\n    diff: 'simple'\n  }\n\n== known defects\n✔ KNOWN DEFECT 1: changing the cart during a retry charges twice under the key \"null\" (2646.382654ms)\n✔ KNOWN DEFECT 2: a product added while payment is in flight disappears (883.76655ms)\n✔ KNOWN DEFECT 3: reusing a key with another cart after a timeout orders more than was charged (276.022192ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5078.976783\n\nVERIFY FAILED\n  - browser: exit 1\nLogs: .verify/logs/   Screenshots of the browser journeys: .verify/screens/\n"
+    },
+    {
+      "id": "same-item-two-lines",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 32850,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ":///tmp/w-uTc3Qq/shop-web/verify/harness.js:126:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ [ 'Office chair', '1', '$189.00' ], [ 'Office chair', '1', '$189.00' ], [ 'Office chair', '1', '$189.00' ], [ 'Office chair', '1', '$189.00' ], [ 'Office chair', '1', '$189.00' ] ],\n    expected: [ [ 'Office chair', '5', '$945.00' ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at verify/e2e.check.js:10:37\n✖ checkout is usable on phone 360, empty (373.128774ms)\n  page.goto: net::ERR_NETWORK_CHANGED at http://localhost:45251/\n  Call log:\n    - navigating to \"http://localhost:45251/\", waiting until \"load\"\n  \n      at journey (/tmp/w-uTc3Qq/shop-web/verify/harness.js:124:16) {\n    name: 'Error',\n    log: [ '  - navigating to \"http://localhost:45251/\", waiting until \"load\"' ]\n  }\n\n== known defects\n✔ KNOWN DEFECT 1: changing the cart during a retry charges twice under the key \"null\" (1876.765298ms)\n✔ KNOWN DEFECT 2: a product added while payment is in flight disappears (503.197724ms)\n✔ KNOWN DEFECT 3: reusing a key with another cart after a timeout orders more than was charged (173.030196ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3299.367403\n\nVERIFY FAILED\n  - browser: exit 1\nLogs: .verify/logs/   Screenshots of the browser journeys: .verify/screens/\n"
+    },
+    {
+      "id": "prices-in-cents",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 34766,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "   '$3,999.00'\n  -     '$39.99'\n      ],\n      [\n        'Office chair',\n  +     '$18,900.00'\n  -     '$189.00'\n      ]\n    ]\n  \n      at file:///tmp/w-uTc3Qq/shop-web/verify/e2e.check.js:18:10\n      at runNextTicks (node:internal/process/task_queues:65:5)\n      at process.processImmediate (node:internal/timers:502:9)\n      at async journey (file:///tmp/w-uTc3Qq/shop-web/verify/harness.js:126:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ [ 'Notebook', '$450.00' ], [ 'Gel pen', '$135.00' ], [ 'Desk lamp', '$2,250.00' ], [ 'Backpack', '$3,999.00' ], [ 'Office chair', '$18,900.00' ] ],\n    expected: [ [ 'Notebook', '$4.50' ], [ 'Gel pen', '$1.35' ], [ 'Desk lamp', '$22.50' ], [ 'Backpack', '$39.99' ], [ 'Office chair', '$189.00' ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\n== known defects\n✔ KNOWN DEFECT 1: changing the cart during a retry charges twice under the key \"null\" (1602.864115ms)\n✔ KNOWN DEFECT 2: a product added while payment is in flight disappears (585.625504ms)\n✔ KNOWN DEFECT 3: reusing a key with another cart after a timeout orders more than was charged (167.32268ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3455.703187\n\nVERIFY FAILED\n  - browser: exit 1\nLogs: .verify/logs/   Screenshots of the browser journeys: .verify/screens/\n"
+    },
+    {
+      "id": "charge-without-tax",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 24530,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " file:///tmp/w-uTc3Qq/shop-web/verify/known-defects.check.js:32:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async journey (file:///tmp/w-uTc3Qq/shop-web/verify/harness.js:126:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 2250, 4500 ],\n    expected: [ 2436, 4871 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at verify/known-defects.check.js:63:1\n✖ KNOWN DEFECT 3: reusing a key with another cart after a timeout orders more than was charged (287.456671ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   135\n  -   146\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-uTc3Qq/shop-web/verify/known-defects.check.js:70:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 135 ],\n    expected: [ 146 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\nVERIFY FAILED\n  - unit: exit 1\n  - api: exit 1\n  - browser: exit 1\n  - known defects: exit 1\nLogs: .verify/logs/   Screenshots of the browser journeys: .verify/screens/\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 25534,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "checkout-clipped-long-cart",
+      "checkout-hidden-on-phone",
+      "retry-new-key",
+      "key-not-forwarded",
+      "double-click-two-orders",
+      "page-tax-per-line",
+      "minus-leaves-zero",
+      "cart-lost-on-reload",
+      "declined-shows-thanks",
+      "same-item-two-lines",
+      "prices-in-cents",
+      "charge-without-tax"
+    ]
+  }
+}

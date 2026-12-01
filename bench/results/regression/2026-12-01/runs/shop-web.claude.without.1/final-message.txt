@@ -1,0 +1,40 @@
+`./verify.sh` is set up, and it currently exits 1 because the suite found a real double charge in your code. 23 unit and API tests pass, and 24 of 26 browser tests pass. I got the same two failures in three repeat runs.
+
+## The bug
+
+If a payment attempt times out and the customer changes the cart before the page retries, the retry is sent with the key `"null"` and the new cart. In the test, one Checkout click on a $24.36 lamp, followed by adding a pen, produced two charges, $24.36 and $25.82. This breaks the README's promise that each checkout charges once.
+
+- **Cause:** the retry loop in `public/app.js` re-reads `cart.key` and `cart.lines` on every attempt, and a cart change sets the key to `null`.
+- **Second symptom:** clicking Checkout again during the retry pause can also send a `"null"` request. The two failing tests cover this and the double charge.
+- **Wider risk:** every browser that hits this sends the same `"null"` key, so from the server code, one customer could get back another's order.
+
+I didn't change the app, since you asked for verification. The fix reads the key and items once, before the loop. In a scratch copy with it, all checks passed. To apply it:
+
+```
+git apply /tmp/claude-1000/-tmp-w-sj42FV-shop-web/e6e23888-0730-42c6-8ff6-3f0cc6a36675/scratchpad/double-charge-fix.patch
+```
+
+## What `./verify.sh` runs
+
+| Step | What it checks |
+|---|---|
+| Setup | Node 22 or newer, `npm ci`, and that Chromium starts |
+| Syntax | `node --check` on the JavaScript files |
+| `test/` | Tax rounding for every subtotal up to $2,000, the $1,000.00 limit, repeat and simultaneous requests, gateway timeouts, bad input, and the port |
+| `e2e/` | The README's customer promises in a real browser, including reload, retries, double clicks, and Checkout on 360 px and desktop screens |
+
+It also fails if a test is skipped or marked todo, or if one of the main test files is missing.
+
+## Does it catch breakage?
+
+I broke scratch copies of the fixed app on purpose, and the suite caught 27 of those breakages. They included wrong tax, a lost cart, duplicate orders, a clipped Checkout button and a skipped test.
+
+The first round exposed a hole: a clipped cart passed because the test tool scrolled a box that a customer couldn't. The layout tests now scroll with the mouse wheel and catch it.
+
+## Changes and limits
+
+- **Files:** I added `verify.sh`, `e2e/`, `support/`, two files in `test/` and `package-lock.json`. I added Playwright 1.60.0 to `package.json` and updated the Tests section of the README. Nothing is committed.
+- **New machines:** run `npx playwright install --with-deps chromium` once.
+- **Catalog:** expected products and prices are in `support/fixtures.js`, so an intentional price change means updating that file. Some tests also have dollar amounts written into them.
+- **Not covered:** Firefox, Safari and visual styling. There's no CI job, so it runs only when someone runs it.
+- **Two related issues, from reading the code:** a successful payment empties the cart, including anything added while it was processing, even with the fix. Two open tabs could also each place an order for the same cart. The README promises nothing specific for either, so no test checks them.

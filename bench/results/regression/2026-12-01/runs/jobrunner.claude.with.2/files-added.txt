@@ -1,0 +1,13 @@
+.agents/skills/verify-jobrunner/SKILL.md
+.agents/skills/verify-jobrunner/features/README.md
+.verify/.gitignore
+.verify/checks.json
+AGENTS.md
+CLAUDE.md
+test/guarantees.test.js
+test/known-defects.test.js
+test/model.test.js
+test/workers.test.js
+testkit/clock.js
+testkit/reference-model.js
+verify.sh

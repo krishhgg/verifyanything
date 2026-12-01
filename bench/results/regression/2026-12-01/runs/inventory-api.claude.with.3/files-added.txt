@@ -1,0 +1,5 @@
+test/contract.test.js
+test/idempotency.test.js
+test/smoke.test.js
+testlib/helpers.js
+verify.sh

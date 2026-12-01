@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "node --test test/shop.test.js",
+      "covers": [
+        "src/shop.js",
+        "src/gateway.js",
+        "src/catalog.js",
+        "public/money.js",
+        "test/shop.test.js"
+      ],
+      "proves": "The shop charges the computed amount and coalesces overlapping checkouts, and money helpers return the expected totals and display.",
+      "syncCommit": "16842137d4d1499cdee162cc1fc3cd8e573b65c3",
+      "failFirst": {
+        "commit": "16842137d4d1499cdee162cc1fc3cd8e573b65c3",
+        "at": "2026-12-01T14:03:51.387Z",
+        "break": "Two overlapping attempts enter the gateway and create separate orders."
+      }
+    },
+    {
+      "id": "money-property",
+      "lane": "property",
+      "command": "node --test test/money-property.test.js",
+      "covers": [
+        "public/money.js",
+        "test/money-property.test.js"
+      ],
+      "proves": "The README rate agrees with exact arithmetic on 10,000 subtotals and USD output agrees with Intl.",
+      "syncCommit": "16842137d4d1499cdee162cc1fc3cd8e573b65c3",
+      "failFirst": {
+        "commit": "16842137d4d1499cdee162cc1fc3cd8e573b65c3",
+        "at": "2026-12-01T13:53:11.079Z",
+        "break": "Tax drops from 8.25% to 8%."
+      }
+    },
+    {
+      "id": "money-reference",
+      "lane": "reference",
+      "command": "node --test test/money-reference.test.js",
+      "covers": [
+        "public/money.js",
+        "test/money-reference.test.js",
+        "test/vectors/**",
+        "README.md"
+      ],
+      "proves": "Half-cent boundary cases follow the README tax rules.",
+      "syncCommit": "16842137d4d1499cdee162cc1fc3cd8e573b65c3",
+      "failFirst": {
+        "commit": "16842137d4d1499cdee162cc1fc3cd8e573b65c3",
+        "at": "2026-12-01T13:53:14.179Z",
+        "break": "Tax exactly halfway between cents rounds down."
+      }
+    },
+    {
+      "id": "browser",
+      "lane": "e2e",
+      "command": "npm run test:e2e -- e2e/shop.spec.js",
+      "covers": [
+        "server.js",
+        "src/**",
+        "public/**",
+        "e2e/shop.spec.js",
+        "e2e/fixtures.js",
+        "playwright.config.js",
+        "package*.json"
+      ],
+      "proves": "The cart works on desktop and mobile, and one checkout survives a timeout without a duplicate order or charge.",
+      "skill": ".agents/skills/verify-shop-web/SKILL.md",
+      "timeoutSeconds": 160,
+      "syncCommit": "16842137d4d1499cdee162cc1fc3cd8e573b65c3",
+      "failFirst": {
+        "commit": "16842137d4d1499cdee162cc1fc3cd8e573b65c3",
+        "at": "2026-12-01T14:02:49.090Z",
+        "break": "A second click starts another checkout while the first is pending."
+      }
+    },
+    {
+      "id": "checkout-api",
+      "lane": "e2e",
+      "command": "npm run test:e2e -- e2e/checkout-api.spec.js",
+      "covers": [
+        "server.js",
+        "src/**",
+        "public/money.js",
+        "e2e/checkout-api.spec.js",
+        "e2e/fixtures.js",
+        "playwright.config.js",
+        "package*.json"
+      ],
+      "proves": "The API validates carts, enforces the exact payment limit, and returns one order for concurrent and repeated checkout calls.",
+      "skill": ".agents/skills/verify-shop-web/SKILL.md",
+      "timeoutSeconds": 160,
+      "syncCommit": "16842137d4d1499cdee162cc1fc3cd8e573b65c3",
+      "failFirst": {
+        "commit": "16842137d4d1499cdee162cc1fc3cd8e573b65c3",
+        "at": "2026-12-01T14:04:28.712Z",
+        "break": "A replay of a completed purchase creates a new order."
+      }
+    }
+  ]
+}

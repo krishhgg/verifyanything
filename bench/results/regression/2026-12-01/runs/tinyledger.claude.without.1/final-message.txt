@@ -1,0 +1,41 @@
+`./verify.sh` now runs all the checks and exits 0 on the current code, in about 11 seconds on this machine. It stops at the first failing step. I didn't change any library code or commit anything.
+
+**A pass still leaves 7 known gaps, where the library doesn't do what the README says.**
+
+## What it checks
+
+| Check | What breaks it |
+|---|---|
+| Package build (sdist, then wheel) | The package no longer builds |
+| Wheel contents and metadata | A source module is missing, a dependency appears, or the Python floor changes from 3.10 |
+| Tests on the installed wheel, Python 3.10 to 3.13 | Changed results, rounding, return types, exceptions, exports or parameter names |
+| README example | A call returns something other than its comment says, or a public function has no example |
+| Tests on the source tree, Python 3.10 | The checkout behaves differently from what the tests expect |
+
+The test runner also fails if no tests run, if any test is skipped, or if a test is marked as an expected failure outside the known-gaps file.
+
+I broke scratch copies of the repo in 33 different ways, including banker's rounding, unordered `split_among` results, an added dependency and a skipped test. `./verify.sh` failed on all 33.
+
+## Known gaps to decide on
+
+These are recorded in `tests/test_known_gaps.py` as expected failures. When you fix one, the run fails until you move its test into `tests/test_contract.py`.
+
+| Call | What happens now |
+|---|---|
+| `to_minor("12345.67", "USD")` when the caller has set decimal precision to 6 | Returns `1234570` instead of `1234567` |
+| `to_minor` on an amount with 29 or more digits | Silently rounds it |
+| `to_minor(0.5, "USD")` | Accepts the float and returns `50` |
+| `invoice_total` with a float price | Returns floats |
+| `apply_discount` or `add_tax` on very large amounts (tested at 10^30 and 10^32) | Raises `decimal.InvalidOperation` |
+| `format_money(10**5000, "USD")` | Raises `ValueError` |
+
+I'd fix the decimal precision one first, because a billing service could trigger it with ordinary amounts. The float ones come next.
+
+## Choices you might change
+
+- **Tax on refunds.** The README doesn't say how negative ties round. The tests lock in current behavior, where `add_tax(-1000, 825)` returns `-1083` and cancels the original charge.
+- **Discounts on refunds.** `apply_discount(-100, 0)` returns `0`. That matches "never returns less than 0", but from the code, a net-negative invoice would also total 0. Check that this is intended. The tests only require a result of 0 or more.
+- **Requirements.** The script needs git and uv. On a machine without cached copies, uv has to download Python versions and setuptools.
+- **Not included.** There's no CI workflow, lint step or type check. To run this on every change, have CI call `./verify.sh`.
+
+The new files are `verify.sh`, two scripts in `scripts/`, and `test_contract.py`, `test_readme.py` and `test_known_gaps.py` in `tests/`. I also updated the Tests section of the README. Your original `tests/test_money.py` is unchanged.

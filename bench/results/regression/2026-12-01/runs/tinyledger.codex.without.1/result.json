@@ -1,0 +1,42 @@
+{
+  "id": "tinyledger.codex.without.1",
+  "fixture": "tinyledger",
+  "agent": "codex",
+  "arm": "without",
+  "n": 1,
+  "repo": "/tmp/w-NzA8Xj/tinyledger",
+  "base": "/tmp/w-NzA8Xj",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 221739,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 40,
+    "freeMemMb": 7584,
+    "availableMemMb": 7584
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 32.1,
+    "freeMemMb": 9145,
+    "availableMemMb": 9145
+  },
+  "leftoverProcesses": 0,
+  "turns": 6,
+  "mcpCalls": 0,
+  "costUsd": null,
+  "inputTokens": 230798,
+  "outputTokens": 3470,
+  "productChanged": [
+    "tinyledger/money.py"
+  ],
+  "filesAdded": 1,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

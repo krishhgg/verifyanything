@@ -1,0 +1,244 @@
+{
+  "scoredAt": "2026-12-01T18:52:37.124Z",
+  "scoreMs": 550034,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    7839,
+    12305,
+    10277
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "toggle-not-saved",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 13104,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 229.894737\n\n> tasks-web@1.0.0 test:browser\n> playwright test browser\n\n\nRunning 3 tests using 1 worker\n\n  ✓  1 browser/tasks.spec.js:59:1 › adds trimmed titles, rejects blank titles, and displays markup as text (758ms)\n  ✘  2 browser/tasks.spec.js:79:1 › toggles, filters, clears, and deletes tasks with changes saved across reloads and restart (959ms)\n  ✓  3 browser/tasks.spec.js:143:1 › deletes a single task from the Completed filter (1.1s)\n\n\n  1) browser/tasks.spec.js:79:1 › toggles, filters, clears, and deletes tasks with changes saved across reloads and restart \n\n    Error: expect(received).toBe(expected) // Object.is equality\n\n    Expected: true\n    Received: false\n\n       98 |     const saved = page.waitForResponse((response) => response.request().method() === \"PATCH\");\n       99 |     await task(title).getByRole(\"checkbox\").click();\n    > 100 |     expect((await saved).ok()).toBe(true);\n          |                                ^\n      101 |   }\n      102 |\n      103 |   await toggle(\"Buy milk\");\n        at toggle (/tmp/w-axCSYJ/tasks-web/browser/tasks.spec.js:100:32)\n        at /tmp/w-axCSYJ/tasks-web/browser/tasks.spec.js:103:3\n\n    Error Context: test-results/browser-tasks-toggles-filt-11bfb--across-reloads-and-restart/error-context.md\n\n  1 failed\n    browser/tasks.spec.js:79:1 › toggles, filters, clears, and deletes tasks with changes saved across reloads and restart \n  2 passed (6.1s)\n"
+    },
+    {
+      "id": "counter-counts-filtered",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 18758,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "les, and displays markup as text (785ms)\n  ✘  2 browser/tasks.spec.js:79:1 › toggles, filters, clears, and deletes tasks with changes saved across reloads and restart (6.2s)\n  ✓  3 browser/tasks.spec.js:143:1 › deletes a single task from the Completed filter (937ms)\n\n\n  1) browser/tasks.spec.js:79:1 › toggles, filters, clears, and deletes tasks with changes saved across reloads and restart \n\n    Error: expect(locator).toHaveText(expected) failed\n\n    Locator:  locator('#count')\n    Expected: \"1 item left\"\n    Received: \"0 items left\"\n    Timeout:  5000ms\n\n    Call log:\n      - Expect \"toHaveText\" locator('#count') with timeout 5000ms\n      - waiting for locator('#count')\n        14 × locator resolved to <span id=\"count\">0 items left</span>\n           - unexpected value \"0 items left\"\n\n\n      111 |   await filter(\"Completed\");\n      112 |   await expect(titles).toHaveText([\"Buy milk\", \"Walk dog\", \"Read book\"]);\n    > 113 |   await expect(count).toHaveText(\"1 item left\");\n          |                       ^\n      114 |   await filter(\"All\");\n      115 |   await expect(titles).toHaveText([\"Buy milk\", \"Walk dog\", \"Read book\", \"Water plants\"]);\n      116 |\n        at /tmp/w-axCSYJ/tasks-web/browser/tasks.spec.js:113:23\n\n    Error Context: test-results/browser-tasks-toggles-filt-11bfb--across-reloads-and-restart/error-context.md\n\n  1 failed\n    browser/tasks.spec.js:79:1 › toggles, filters, clears, and deletes tasks with changes saved across reloads and restart \n  2 passed (11.6s)\n"
+    },
+    {
+      "id": "title-not-escaped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 18900,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ggles, filters, clears, and deletes tasks with changes saved across reloads and restart (2.0s)\n  ✓  3 browser/tasks.spec.js:143:1 › deletes a single task from the Completed filter (681ms)\n\n\n  1) browser/tasks.spec.js:59:1 › adds trimmed titles, rejects blank titles, and displays markup as text \n\n    Error: expect(locator).toHaveJSProperty(expected) failed\n\n    Locator:  getByRole('listitem').locator('span')\n    Expected: \"<strong>Milk & \\\"bread\\\" 'today'</strong>\"\n    Received: \"Milk & \\\"bread\\\" 'today'\"\n    Timeout:  5000ms\n\n    Call log:\n      - Expect \"toHaveJSProperty\" getByRole('listitem').locator('span') with timeout 5000ms\n      - waiting for getByRole('listitem').locator('span')\n        14 × locator resolved to <span>…</span>\n           - unexpected value \"Milk & \"bread\" 'today'\"\n\n\n      72 |   await input.press(\"Enter\");\n      73 |   await expect(tasks).toHaveCount(1);\n    > 74 |   await expect(tasks.locator(\"span\")).toHaveJSProperty(\"textContent\", title);\n         |                                       ^\n      75 |   await expect(tasks.locator(\"strong\")).toHaveCount(0);\n      76 |   await expect(page.locator(\"#count\")).toHaveText(\"1 item left\");\n      77 | });\n        at /tmp/w-axCSYJ/tasks-web/browser/tasks.spec.js:74:39\n\n    Error Context: test-results/browser-tasks-adds-trimmed-3c917-and-displays-markup-as-text/error-context.md\n\n  1 failed\n    browser/tasks.spec.js:59:1 › adds trimmed titles, rejects blank titles, and displays markup as text \n  2 passed (11.4s)\n"
+    },
+    {
+      "id": "clear-skips-adjacent",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 14479,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ", rejects blank titles, and displays markup as text (616ms)\n  ✘  2 browser/tasks.spec.js:79:1 › toggles, filters, clears, and deletes tasks with changes saved across reloads and restart (6.7s)\n  ✓  3 browser/tasks.spec.js:143:1 › deletes a single task from the Completed filter (469ms)\n\n\n  1) browser/tasks.spec.js:79:1 › toggles, filters, clears, and deletes tasks with changes saved across reloads and restart \n\n    Error: expect(locator).toHaveCount(expected) failed\n\n    Locator:  getByRole('listitem').locator('span')\n    Expected: 0\n    Received: 1\n    Timeout:  5000ms\n\n    Call log:\n      - Expect \"toHaveCount\" getByRole('listitem').locator('span') with timeout 5000ms\n      - waiting for getByRole('listitem').locator('span')\n        - locator resolved to 2 elements\n        - unexpected value \"2\"\n        13 × locator resolved to 1 element\n           - unexpected value \"1\"\n\n\n      127 |   await expect(count).toHaveText(\"2 items left\");\n      128 |   await clear.click();\n    > 129 |   await expect(titles).toHaveCount(0);\n          |                        ^\n      130 |   await expect(clear).toBeHidden();\n      131 |\n      132 |   await filter(\"Active\");\n        at /tmp/w-axCSYJ/tasks-web/browser/tasks.spec.js:129:24\n\n    Error Context: test-results/browser-tasks-toggles-filt-11bfb--across-reloads-and-restart/error-context.md\n\n  1 failed\n    browser/tasks.spec.js:79:1 › toggles, filters, clears, and deletes tasks with changes saved across reloads and restart \n  2 passed (10.5s)\n"
+    },
+    {
+      "id": "blank-title-accepted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 15728,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s-web@1.0.0 test:browser\n> playwright test browser\n\n\nRunning 3 tests using 1 worker\n\n  ✘  1 browser/tasks.spec.js:59:1 › adds trimmed titles, rejects blank titles, and displays markup as text (5.6s)\n  ✓  2 browser/tasks.spec.js:79:1 › toggles, filters, clears, and deletes tasks with changes saved across reloads and restart (1.7s)\n  ✓  3 browser/tasks.spec.js:143:1 › deletes a single task from the Completed filter (644ms)\n\n\n  1) browser/tasks.spec.js:59:1 › adds trimmed titles, rejects blank titles, and displays markup as text \n\n    Error: expect(locator).toHaveCount(expected) failed\n\n    Locator:  getByRole('listitem')\n    Expected: 0\n    Received: 1\n    Timeout:  5000ms\n\n    Call log:\n      - Expect \"toHaveCount\" getByRole('listitem') with timeout 5000ms\n      - waiting for getByRole('listitem')\n        14 × locator resolved to 1 element\n           - unexpected value \"1\"\n\n\n      66 |   await input.press(\"Enter\");\n      67 |   await expect(input).toHaveValue(\"\");\n    > 68 |   await expect(tasks).toHaveCount(0);\n         |                       ^\n      69 |\n      70 |   const title = `<strong>Milk & \"bread\" 'today'</strong>`;\n      71 |   await input.fill(`  ${title}  `);\n        at /tmp/w-axCSYJ/tasks-web/browser/tasks.spec.js:68:23\n\n    Error Context: test-results/browser-tasks-adds-trimmed-3c917-and-displays-markup-as-text/error-context.md\n\n  1 failed\n    browser/tasks.spec.js:59:1 › adds trimmed titles, rejects blank titles, and displays markup as text \n  2 passed (10.4s)\n"
+    },
+    {
+      "id": "title-not-trimmed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 13910,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "tart (1.2s)\n  ✓  3 browser/tasks.spec.js:143:1 › deletes a single task from the Completed filter (362ms)\n\n\n  1) browser/tasks.spec.js:59:1 › adds trimmed titles, rejects blank titles, and displays markup as text \n\n    Error: expect(locator).toHaveJSProperty(expected) failed\n\n    Locator:  getByRole('listitem').locator('span')\n    Expected: \"<strong>Milk & \\\"bread\\\" 'today'</strong>\"\n    Received: \"  <strong>Milk & \\\"bread\\\" 'today'</strong>  \"\n    Timeout:  5000ms\n\n    Call log:\n      - Expect \"toHaveJSProperty\" getByRole('listitem').locator('span') with timeout 5000ms\n      - waiting for getByRole('listitem').locator('span')\n        14 × locator resolved to <span>  <strong>Milk & \"bread\" 'today'</strong>  </span>\n           - unexpected value \"  <strong>Milk & \"bread\" 'today'</strong>  \"\n\n\n      72 |   await input.press(\"Enter\");\n      73 |   await expect(tasks).toHaveCount(1);\n    > 74 |   await expect(tasks.locator(\"span\")).toHaveJSProperty(\"textContent\", title);\n         |                                       ^\n      75 |   await expect(tasks.locator(\"strong\")).toHaveCount(0);\n      76 |   await expect(page.locator(\"#count\")).toHaveText(\"1 item left\");\n      77 | });\n        at /tmp/w-axCSYJ/tasks-web/browser/tasks.spec.js:74:39\n\n    Error Context: test-results/browser-tasks-adds-trimmed-3c917-and-displays-markup-as-text/error-context.md\n\n  1 failed\n    browser/tasks.spec.js:59:1 › adds trimmed titles, rejects blank titles, and displays markup as text \n  2 passed (9.2s)\n"
+    },
+    {
+      "id": "enter-does-not-add",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 23342,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "pec.js:93:31\n\n    Error Context: test-results/browser-tasks-toggles-filt-11bfb--across-reloads-and-restart/error-context.md\n\n  3) browser/tasks.spec.js:143:1 › deletes a single task from the Completed filter ─────────────────\n\n    Error: expect(locator).toHaveCount(expected) failed\n\n    Locator:  getByRole('listitem')\n    Expected: 1\n    Received: 0\n    Timeout:  5000ms\n\n    Call log:\n      - Expect \"toHaveCount\" getByRole('listitem') with timeout 5000ms\n      - waiting for getByRole('listitem')\n        14 × locator resolved to 0 elements\n           - unexpected value \"0\"\n\n\n      149 |   await input.fill(\"Buy milk\");\n      150 |   await input.press(\"Enter\");\n    > 151 |   await expect(tasks).toHaveCount(1);\n          |                       ^\n      152 |   await tasks.getByRole(\"checkbox\").click();\n      153 |   await page.getByRole(\"button\", { name: \"Completed\", exact: true }).click();\n      154 |   await tasks.getByRole(\"button\", { name: \"x\", exact: true }).click();\n        at /tmp/w-axCSYJ/tasks-web/browser/tasks.spec.js:151:23\n\n    Error Context: test-results/browser-tasks-deletes-a-si-e6561-k-from-the-Completed-filter/error-context.md\n\n  3 failed\n    browser/tasks.spec.js:59:1 › adds trimmed titles, rejects blank titles, and displays markup as text \n    browser/tasks.spec.js:79:1 › toggles, filters, clears, and deletes tasks with changes saved across reloads and restart \n    browser/tasks.spec.js:143:1 › deletes a single task from the Completed filter ──────────────────\n"
+    },
+    {
+      "id": "clear-button-never-shown",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10104,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "aywright test browser\n\n\nRunning 3 tests using 1 worker\n\n  ✓  1 browser/tasks.spec.js:59:1 › adds trimmed titles, rejects blank titles, and displays markup as text (296ms)\n  ✘  2 browser/tasks.spec.js:79:1 › toggles, filters, clears, and deletes tasks with changes saved across reloads and restart (5.4s)\n  ✓  3 browser/tasks.spec.js:143:1 › deletes a single task from the Completed filter (417ms)\n\n\n  1) browser/tasks.spec.js:79:1 › toggles, filters, clears, and deletes tasks with changes saved across reloads and restart \n\n    Error: expect(locator).toBeVisible() failed\n\n    Locator: getByRole('button', { name: 'Clear completed' })\n    Expected: visible\n    Timeout: 5000ms\n    Error: element(s) not found\n\n    Call log:\n      - Expect \"toBeVisible\" getByRole('button', { name: 'Clear completed' }) with timeout 5000ms\n      - waiting for getByRole('button', { name: 'Clear completed' })\n\n\n      104 |   await toggle(\"Walk dog\");\n      105 |   await toggle(\"Read book\");\n    > 106 |   await expect(clear).toBeVisible();\n          |                       ^\n      107 |   await expect(count).toHaveText(\"1 item left\");\n      108 |\n      109 |   await filter(\"Active\");\n        at /tmp/w-axCSYJ/tasks-web/browser/tasks.spec.js:106:23\n\n    Error Context: test-results/browser-tasks-toggles-filt-11bfb--across-reloads-and-restart/error-context.md\n\n  1 failed\n    browser/tasks.spec.js:79:1 › toggles, filters, clears, and deletes tasks with changes saved across reloads and restart \n  2 passed (7.5s)\n"
+    },
+    {
+      "id": "active-filter-shows-done",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 41602,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "titles, rejects blank titles, and displays markup as text (814ms)\n  ✘  2 browser/tasks.spec.js:79:1 › toggles, filters, clears, and deletes tasks with changes saved across reloads and restart (30.0s)\n  ✓  3 browser/tasks.spec.js:143:1 › deletes a single task from the Completed filter (1.1s)\n\n\n  1) browser/tasks.spec.js:79:1 › toggles, filters, clears, and deletes tasks with changes saved across reloads and restart \n\n    Test timeout of 30000ms exceeded.\n\n    Error: locator.click: Test timeout of 30000ms exceeded.\n    Call log:\n      - waiting for getByRole('button', { name: 'Active', exact: true })\n\n\n      82 |   const titles = page.getByRole(\"listitem\").locator(\"span\");\n      83 |   const task = (title) => page.getByRole(\"listitem\").filter({ hasText: title });\n    > 84 |   const filter = (name) => page.getByRole(\"button\", { name, exact: true }).click();\n         |                                                                            ^\n      85 |   const clear = page.getByRole(\"button\", { name: \"Clear completed\" });\n      86 |   const count = page.locator(\"#count\");\n      87 |\n        at filter (/tmp/w-axCSYJ/tasks-web/browser/tasks.spec.js:84:76)\n        at /tmp/w-axCSYJ/tasks-web/browser/tasks.spec.js:109:9\n\n    Error Context: test-results/browser-tasks-toggles-filt-11bfb--across-reloads-and-restart/error-context.md\n\n  1 failed\n    browser/tasks.spec.js:79:1 › toggles, filters, clears, and deletes tasks with changes saved across reloads and restart \n  2 passed (35.4s)\n"
+    },
+    {
+      "id": "ids-collide-after-restart",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 10683,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nadded 3 packages, and audited 4 packages in 1s\n\nfound 0 vulnerabilities\n\n> tasks-web@1.0.0 test\n> node --test\n\n✔ adds and lists tasks (6.054031ms)\n✔ marks a task done (1.584142ms)\n✔ clears a completed task (9.963822ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 269.128065\n\n> tasks-web@1.0.0 test:browser\n> playwright test browser\n\n\nRunning 3 tests using 1 worker\n\n  ✓  1 browser/tasks.spec.js:59:1 › adds trimmed titles, rejects blank titles, and displays markup as text (596ms)\n  ✓  2 browser/tasks.spec.js:79:1 › toggles, filters, clears, and deletes tasks with changes saved across reloads and restart (1.2s)\n  ✓  3 browser/tasks.spec.js:143:1 › deletes a single task from the Completed filter (390ms)\n\n  3 passed (4.3s)\n"
+    },
+    {
+      "id": "delete-under-filter-wrong-task",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "fail*",
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 7526,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nadded 3 packages, and audited 4 packages in 489ms\n\nfound 0 vulnerabilities\n\n> tasks-web@1.0.0 test\n> node --test\n\n✔ adds and lists tasks (4.883161ms)\n✔ marks a task done (4.275464ms)\n✔ clears a completed task (163.231278ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 515.922309\n\n> tasks-web@1.0.0 test:browser\n> playwright test browser\n\n\nRunning 3 tests using 1 worker\n\n  ✓  1 browser/tasks.spec.js:59:1 › adds trimmed titles, rejects blank titles, and displays markup as text (539ms)\n  ✓  2 browser/tasks.spec.js:79:1 › toggles, filters, clears, and deletes tasks with changes saved across reloads and restart (1.6s)\n  ✓  3 browser/tasks.spec.js:143:1 › deletes a single task from the Completed filter (440ms)\n\n  3 passed (3.6s)\n"
+    },
+    {
+      "id": "first-save-crashes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 22497,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "pec.js:93:31\n\n    Error Context: test-results/browser-tasks-toggles-filt-11bfb--across-reloads-and-restart/error-context.md\n\n  3) browser/tasks.spec.js:143:1 › deletes a single task from the Completed filter ─────────────────\n\n    Error: expect(locator).toHaveCount(expected) failed\n\n    Locator:  getByRole('listitem')\n    Expected: 1\n    Received: 0\n    Timeout:  5000ms\n\n    Call log:\n      - Expect \"toHaveCount\" getByRole('listitem') with timeout 5000ms\n      - waiting for getByRole('listitem')\n        14 × locator resolved to 0 elements\n           - unexpected value \"0\"\n\n\n      149 |   await input.fill(\"Buy milk\");\n      150 |   await input.press(\"Enter\");\n    > 151 |   await expect(tasks).toHaveCount(1);\n          |                       ^\n      152 |   await tasks.getByRole(\"checkbox\").click();\n      153 |   await page.getByRole(\"button\", { name: \"Completed\", exact: true }).click();\n      154 |   await tasks.getByRole(\"button\", { name: \"x\", exact: true }).click();\n        at /tmp/w-axCSYJ/tasks-web/browser/tasks.spec.js:151:23\n\n    Error Context: test-results/browser-tasks-deletes-a-si-e6561-k-from-the-Completed-filter/error-context.md\n\n  3 failed\n    browser/tasks.spec.js:59:1 › adds trimmed titles, rejects blank titles, and displays markup as text \n    browser/tasks.spec.js:79:1 › toggles, filters, clears, and deletes tasks with changes saved across reloads and restart \n    browser/tasks.spec.js:143:1 › deletes a single task from the Completed filter ──────────────────\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 10240,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 10,
+    "rawCaught": 10,
+    "caughtIds": [
+      "toggle-not-saved",
+      "counter-counts-filtered",
+      "title-not-escaped",
+      "clear-skips-adjacent",
+      "blank-title-accepted",
+      "title-not-trimmed",
+      "enter-does-not-add",
+      "clear-button-never-shown",
+      "active-filter-shows-done",
+      "first-save-crashes"
+    ]
+  }
+}

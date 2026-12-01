@@ -1,0 +1,5 @@
+[./verify.sh](/tmp/w-cD7nRv/inventory-api/verify.sh) runs all nine tests and exits non-zero on failure. Six new tests start the real HTTP server and check pagination, JSON errors, stock under concurrent orders, cancellation, and idempotent retries.
+
+All nine tests passed after restoring the code. Temporary faults triggered the expected assertions, and an off-by-one pagination fault made `./verify.sh` exit `1`. One early run hit the five-second HTTP deadline. I raised it to 15 seconds and confirmed the affected check passed on restored code and failed on the intended fault.
+
+The concurrency checks use bounded request bursts. I ran the suite on Linux with Node 24. [Verification report and HTTP transcript](/tmp/w-cD7nRv/inventory-api/.verify/runs/20261201-152113-d530/REPORT.md)

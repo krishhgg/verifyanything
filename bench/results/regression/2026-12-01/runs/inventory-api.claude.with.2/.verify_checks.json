@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**"
+      ],
+      "proves": "The tests in test/ pass.",
+      "syncCommit": "b561028092adc3107dfa97ec157d53de740778e4",
+      "failFirst": {
+        "commit": "b561028092adc3107dfa97ec157d53de740778e4",
+        "at": "2026-12-01T17:37:24.831Z",
+        "break": "cancel no longer returns stock"
+      }
+    },
+    {
+      "id": "contract",
+      "lane": "e2e",
+      "command": "node --test verify/contract.check.js",
+      "covers": [
+        "src/**",
+        "README.md",
+        "package.json"
+      ],
+      "proves": "The running server keeps each README promise on the examples tested.",
+      "skill": ".agents/skills/verify-inventory-api/SKILL.md",
+      "syncCommit": "b561028092adc3107dfa97ec157d53de740778e4",
+      "failFirst": {
+        "commit": "b561028092adc3107dfa97ec157d53de740778e4",
+        "at": "2026-12-01T17:37:53.554Z",
+        "break": "duplicates that arrive in flight place extra orders"
+      }
+    },
+    {
+      "id": "model",
+      "lane": "property",
+      "command": "node --test verify/model.check.js",
+      "covers": [
+        "src/app.js",
+        "src/inventory.js",
+        "README.md"
+      ],
+      "proves": "20 seeded sequences of 80 requests match a reference model of the README.",
+      "syncCommit": "b561028092adc3107dfa97ec157d53de740778e4",
+      "failFirst": {
+        "commit": "b561028092adc3107dfa97ec157d53de740778e4",
+        "at": "2026-12-01T17:38:09.728Z",
+        "break": "stock is reserved after the ledger wait, so concurrent orders oversell"
+      }
+    },
+    {
+      "id": "robustness",
+      "lane": "scenario",
+      "command": "node --test verify/robustness.check.js",
+      "covers": [
+        "src/**"
+      ],
+      "proves": "Odd paths, disconnects and split UTF-8 do not crash the server or corrupt data. Fails today on three open defects.",
+      "syncCommit": "b561028092adc3107dfa97ec157d53de740778e4"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+Added an executable [verify.sh](/tmp/w-QKO2dI/jobrunner/verify.sh) at the repo root. It runs the full test suite and exits non-zero if a check fails.
+
+The tests cover lease expiry and ownership, claim order, retry timing and limits, dead letters, enqueue idempotency, stable payment keys, and draining after failures. They use an injected clock and a fake payment provider.
+
+All 15 tests passed. I also introduced eight regressions in a temporary copy and confirmed that each made `./verify.sh` exit with status 1.

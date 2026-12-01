@@ -1,0 +1,41 @@
+`./verify.sh` is set up, and it currently exits 1 because the code has three real bugs. The other 40 tests pass. I left `src/` and the existing test unchanged, and committed nothing.
+
+## Bugs it found
+
+| Input | What happens |
+|---|---|
+| `GET //` | The server process crashes, so all products and orders are lost. |
+| A client disconnects halfway through `POST /products` or `POST /orders` | The server crashes the same way. |
+| A non-ASCII character is split across two network packets | The name is stored corrupted (`Café` becomes `Caf��`). |
+
+All three are in `src/app.js`. I didn't mark these tests as skipped or expected failures, because that would hide the bugs. Until they're fixed the exit code stays 1 even if something else breaks, so check which files the summary lists. In a scratch copy, a small fix made the whole run pass: decode the request body as UTF-8 across chunks, and catch the errors from reading the body and parsing the URL. I can apply it if you want.
+
+## What it checks
+
+| File in `test/` | Coverage |
+|---|---|
+| `contract.test.js` (new, 35 tests) | The README's promises: endpoints, status codes, error format, pagination, no overselling under simultaneous orders, cancellation and idempotency keys |
+| `startup.test.js` (new, 2) | `npm start`, `PORT`, default port 4000, empty data after restart |
+| `robustness.test.js` (new, 4) | The three bugs above |
+| `api.test.js` (existing, 3) | Unchanged |
+
+The new tests run the real server and talk to it over HTTP, so internal refactors shouldn't break them. `verify.sh` also fails on a missing or empty test file and on skipped, todo or `.only` tests. I added a short section to the README explaining this, with a shared test helper in `test-support/`.
+
+## Proof that it fails when it should
+
+- **Deliberate breakage.** I made 30 changes to copies of the code, and the tests caught 29. The one miss still returned the correct 400, so no client would see a difference. A corrected version of that change was caught.
+- **Guards.** My first version let an emptied test file pass. I fixed that, and it now fails.
+- **Stability.** A fixed copy passed repeated runs, including one with every CPU core busy.
+
+## Decisions for you
+
+- **Stricter than the README.** The tests also lock in current behavior it doesn't spell out: 400 for an invalid `limit` or `offset`, 404 when ordering a missing product, and the exact fields in product and order responses. Adding a response field will fail a test, so update the test if that's intended.
+- **Replay after cancel.** Repeating an idempotency key after cancelling returns the order still marked `"placed"`. The tests check only that it's the same order and no stock moves. If clients should see `"cancelled"`, that's a fourth bug.
+- **Reused key with a bad body.** This returns 400, although the README says any later request with the same key returns the order. I didn't test it; either the README or the code should be tightened.
+
+## Limits
+
+- `verify.sh` needs port 4000 free.
+- I ran it only on Linux with Node 24, although it accepts Node 22 or newer.
+- Nothing runs it automatically yet. A CI job or pre-push hook would do that.
+- It doesn't test load or very large request bodies.

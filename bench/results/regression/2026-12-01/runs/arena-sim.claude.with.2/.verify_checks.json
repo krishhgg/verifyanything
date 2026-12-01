@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "all",
+      "lane": "unit",
+      "command": "./verify.sh",
+      "covers": [
+        "src/**",
+        "docs/RULES.md",
+        "test/**",
+        "verification/**",
+        "verify.sh",
+        "package.json"
+      ],
+      "proves": "Every check ran with none skipped or missing, and all passed.",
+      "skill": ".agents/skills/verify-arena-sim/SKILL.md",
+      "syncCommit": "639cec176f8a3c8a952cb7221b484ed5baf7b411",
+      "failFirst": {
+        "commit": "639cec176f8a3c8a952cb7221b484ed5baf7b411",
+        "at": "2026-12-01T18:19:11.010Z",
+        "break": "fighters act in listed order instead of id order"
+      }
+    },
+    {
+      "id": "rules",
+      "lane": "reference",
+      "command": "node --test test/rules.test.js",
+      "covers": [
+        "src/sim.js",
+        "src/rng.js",
+        "docs/RULES.md"
+      ],
+      "proves": "Hand-worked examples for each numbered rule in docs/RULES.md hold.",
+      "syncCommit": "639cec176f8a3c8a952cb7221b484ed5baf7b411",
+      "failFirst": {
+        "commit": "639cec176f8a3c8a952cb7221b484ed5baf7b411",
+        "at": "2026-12-01T18:19:12.667Z",
+        "break": "a hit at exactly the range no longer lands"
+      }
+    },
+    {
+      "id": "rules-property",
+      "lane": "property",
+      "command": "node --test test/rules-property.test.js",
+      "covers": [
+        "src/sim.js",
+        "src/rng.js",
+        "docs/RULES.md",
+        "verification/model.js"
+      ],
+      "proves": "On 5000 generated worlds of 40 ticks, src matches a separate model of the rules.",
+      "syncCommit": "639cec176f8a3c8a952cb7221b484ed5baf7b411",
+      "failFirst": {
+        "commit": "639cec176f8a3c8a952cb7221b484ed5baf7b411",
+        "at": "2026-12-01T18:19:25.895Z",
+        "break": "dead fighters can still be targeted"
+      }
+    },
+    {
+      "id": "replay-compat",
+      "lane": "determinism",
+      "command": "node verification/baseline.js",
+      "covers": [
+        "src/**",
+        "verification/replays.json",
+        "verification/baseline.js"
+      ],
+      "proves": "Recorded seeds and scenarios replay with the same per-tick hashes.",
+      "syncCommit": "639cec176f8a3c8a952cb7221b484ed5baf7b411",
+      "failFirst": {
+        "commit": "639cec176f8a3c8a952cb7221b484ed5baf7b411",
+        "at": "2026-12-01T18:19:35.907Z",
+        "break": "one stat in the skirmish scenario is retuned"
+      }
+    },
+    {
+      "id": "determinism",
+      "lane": "determinism",
+      "command": "node --test test/determinism.test.js",
+      "covers": [
+        "src/**",
+        "verification/trap-nondeterminism.js"
+      ],
+      "proves": "Replays run with clocks and unseeded randomness blocked, and match across processes, locales and neighbouring worlds.",
+      "syncCommit": "639cec176f8a3c8a952cb7221b484ed5baf7b411",
+      "failFirst": {
+        "commit": "639cec176f8a3c8a952cb7221b484ed5baf7b411",
+        "at": "2026-12-01T18:19:41.128Z",
+        "break": "critical hits roll Math.random"
+      }
+    },
+    {
+      "id": "replay-command",
+      "lane": "e2e",
+      "command": "node --test test/replay.test.js",
+      "covers": [
+        "src/**",
+        "package.json",
+        "verification/replays.json"
+      ],
+      "proves": "npm run replay prints the recorded lines for the flags and defaults tested.",
+      "skill": ".agents/skills/verify-arena-sim/SKILL.md",
+      "syncCommit": "639cec176f8a3c8a952cb7221b484ed5baf7b411",
+      "failFirst": {
+        "commit": "639cec176f8a3c8a952cb7221b484ed5baf7b411",
+        "at": "2026-12-01T18:20:13.419Z",
+        "break": "the printed tick numbers are off by one"
+      }
+    }
+  ]
+}

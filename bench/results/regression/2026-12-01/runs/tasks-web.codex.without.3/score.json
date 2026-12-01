@@ -1,0 +1,247 @@
+{
+  "scoredAt": "2026-12-01T21:49:13.148Z",
+  "scoreMs": 931977,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    11676,
+    13642,
+    18815
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "toggle-not-saved",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 15519,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "or: expect(received).toBe(expected) // Object.is equality\n\n    Expected: 200\n    Received: 400\n\n      19 |     checkbox.click(),\n      20 |   ]);\n    > 21 |   expect(response.status()).toBe(200);\n         |                             ^\n      22 |   await expect(checkbox).toBeChecked({ checked: done });\n      23 | }\n      24 |\n        at setDone (/tmp/w-CmKhK6/tasks-web/browser/tasks.spec.js:21:29)\n        at /tmp/w-CmKhK6/tasks-web/browser/tasks.spec.js:56:5\n\n    Error Context: test-results/tasks-filters-tasks-counts-e62cf-clears-only-completed-tasks/error-context.md\n\n  2) browser/tasks.spec.js:81:1 › persists checked state, unchecked state, and deletion across restarts \n\n    Error: expect(received).toBe(expected) // Object.is equality\n\n    Expected: 200\n    Received: 400\n\n      19 |     checkbox.click(),\n      20 |   ]);\n    > 21 |   expect(response.status()).toBe(200);\n         |                             ^\n      22 |   await expect(checkbox).toBeChecked({ checked: done });\n      23 | }\n      24 |\n        at setDone (/tmp/w-CmKhK6/tasks-web/browser/tasks.spec.js:21:29)\n        at /tmp/w-CmKhK6/tasks-web/browser/tasks.spec.js:87:3\n\n    Error Context: test-results/tasks-persists-checked-sta-17a3c-nd-deletion-across-restarts/error-context.md\n\n  2 failed\n    browser/tasks.spec.js:47:1 › filters tasks, counts active tasks, and clears only completed tasks \n    browser/tasks.spec.js:81:1 › persists checked state, unchecked state, and deletion across restarts \n  1 passed (7.1s)\n"
+    },
+    {
+      "id": "counter-counts-filtered",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 21393,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "Running 3 tests using 1 worker\n\n  ✓  1 browser/tasks.spec.js:30:1 › adds trimmed titles, rejects blank titles, and displays markup as text (1.2s)\n  ✘  2 browser/tasks.spec.js:47:1 › filters tasks, counts active tasks, and clears only completed tasks (6.0s)\n  ✓  3 browser/tasks.spec.js:81:1 › persists checked state, unchecked state, and deletion across restarts (2.8s)\n\n\n  1) browser/tasks.spec.js:47:1 › filters tasks, counts active tasks, and clears only completed tasks \n\n    Error: expect(locator).toBeVisible() failed\n\n    Locator: getByText('1 item left')\n    Expected: visible\n    Timeout: 5000ms\n    Error: element(s) not found\n\n    Call log:\n      - Expect \"toBeVisible\" getByText('1 item left') with timeout 5000ms\n      - waiting for getByText('1 item left')\n\n\n      66 |   await expect(rows.filter({ hasText: \"Buy milk\" })).toBeVisible();\n      67 |   await expect(rows.filter({ hasText: \"Send email\" })).toBeVisible();\n    > 68 |   await expect(page.getByText(\"1 item left\")).toBeVisible();\n         |                                               ^\n      69 |   await clear.click();\n      70 |   await expect(rows).toHaveCount(0);\n      71 |   await expect(clear).toBeHidden();\n        at /tmp/w-CmKhK6/tasks-web/browser/tasks.spec.js:68:47\n\n    Error Context: test-results/tasks-filters-tasks-counts-e62cf-clears-only-completed-tasks/error-context.md\n\n  1 failed\n    browser/tasks.spec.js:47:1 › filters tasks, counts active tasks, and clears only completed tasks \n  2 passed (13.7s)\n"
+    },
+    {
+      "id": "title-not-escaped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 21773,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "n across restarts (2.1s)\n\n\n  1) browser/tasks.spec.js:30:1 › adds trimmed titles, rejects blank titles, and displays markup as text \n\n    Error: expect(locator).toBeVisible() failed\n\n    Locator: getByRole('listitem').first().getByText('<strong>Milk & \"bread\"</strong> isn\\'t optional', { exact: true })\n    Expected: visible\n    Timeout: 5000ms\n    Error: element(s) not found\n\n    Call log:\n      - Expect \"toBeVisible\" getByRole('listitem').first().getByText('<strong>Milk & \"bread\"</strong> isn\\'t optional', { exact: true }) with timeout 5000ms\n      - waiting for getByRole('listitem').first().getByText('<strong>Milk & \"bread\"</strong> isn\\'t optional', { exact: true })\n\n\n      36 |   await addTask(page, `  ${title}  `);\n      37 |   await expect(rows).toHaveCount(1);\n    > 38 |   await expect(rows.first().getByText(title, { exact: true })).toBeVisible();\n         |                                                                ^\n      39 |   expect(await rows.first().getByText(title, { exact: true }).textContent()).toBe(title);\n      40 |   await expect(rows.first().locator(\"strong\")).toHaveCount(0);\n      41 |   await expect(page.getByText(\"1 item left\")).toBeVisible();\n        at /tmp/w-CmKhK6/tasks-web/browser/tasks.spec.js:38:64\n\n    Error Context: test-results/tasks-adds-trimmed-titles--62b93-and-displays-markup-as-text/error-context.md\n\n  1 failed\n    browser/tasks.spec.js:30:1 › adds trimmed titles, rejects blank titles, and displays markup as text \n  2 passed (13.7s)\n"
+    },
+    {
+      "id": "clear-skips-adjacent",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 13945,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nadded 3 packages, and audited 4 packages in 2s\n\nfound 0 vulnerabilities\n\n> tasks-web@1.0.0 test\n> node --test\n\n✔ adds and lists tasks (6.269055ms)\n✔ marks a task done (4.040124ms)\n✔ clears a completed task (10.688947ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 349.221931\n\nRunning 3 tests using 1 worker\n\n  ✓  1 browser/tasks.spec.js:30:1 › adds trimmed titles, rejects blank titles, and displays markup as text (1.5s)\n  ✓  2 browser/tasks.spec.js:47:1 › filters tasks, counts active tasks, and clears only completed tasks (1.2s)\n  ✓  3 browser/tasks.spec.js:81:1 › persists checked state, unchecked state, and deletion across restarts (1.7s)\n\n  3 passed (6.3s)\n"
+    },
+    {
+      "id": "blank-title-accepted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 14245,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " 3 packages, and audited 4 packages in 1s\n\nfound 0 vulnerabilities\n\n> tasks-web@1.0.0 test\n> node --test\n\n✔ adds and lists tasks (5.480685ms)\n✔ marks a task done (1.215829ms)\n✔ clears a completed task (3.098026ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 207.649038\n\nRunning 3 tests using 1 worker\n\n  ✘  1 browser/tasks.spec.js:30:1 › adds trimmed titles, rejects blank titles, and displays markup as text (617ms)\n  ✓  2 browser/tasks.spec.js:47:1 › filters tasks, counts active tasks, and clears only completed tasks (1.5s)\n  ✓  3 browser/tasks.spec.js:81:1 › persists checked state, unchecked state, and deletion across restarts (1.5s)\n\n\n  1) browser/tasks.spec.js:30:1 › adds trimmed titles, rejects blank titles, and displays markup as text \n\n    Error: expect(received).toBe(expected) // Object.is equality\n\n    Expected: 400\n    Received: 201\n\n       9 |     input.press(\"Enter\"),\n      10 |   ]);\n    > 11 |   expect(response.status()).toBe(status);\n         |                             ^\n      12 |   await expect(input).toHaveValue(\"\");\n      13 | }\n      14 |\n        at addTask (/tmp/w-CmKhK6/tasks-web/browser/tasks.spec.js:11:29)\n        at /tmp/w-CmKhK6/tasks-web/browser/tasks.spec.js:32:3\n\n    Error Context: test-results/tasks-adds-trimmed-titles--62b93-and-displays-markup-as-text/error-context.md\n\n  1 failed\n    browser/tasks.spec.js:30:1 › adds trimmed titles, rejects blank titles, and displays markup as text \n  2 passed (7.4s)\n"
+    },
+    {
+      "id": "title-not-trimmed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 14656,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " duration_ms 266.263424\n\nRunning 3 tests using 1 worker\n\n  ✘  1 browser/tasks.spec.js:30:1 › adds trimmed titles, rejects blank titles, and displays markup as text (970ms)\n  ✓  2 browser/tasks.spec.js:47:1 › filters tasks, counts active tasks, and clears only completed tasks (1.4s)\n  ✓  3 browser/tasks.spec.js:81:1 › persists checked state, unchecked state, and deletion across restarts (1.6s)\n\n\n  1) browser/tasks.spec.js:30:1 › adds trimmed titles, rejects blank titles, and displays markup as text \n\n    Error: expect(received).toBe(expected) // Object.is equality\n\n    Expected: \"<strong>Milk & \\\"bread\\\"</strong> isn't optional\"\n    Received: \"  <strong>Milk & \\\"bread\\\"</strong> isn't optional  \"\n\n      37 |   await expect(rows).toHaveCount(1);\n      38 |   await expect(rows.first().getByText(title, { exact: true })).toBeVisible();\n    > 39 |   expect(await rows.first().getByText(title, { exact: true }).textContent()).toBe(title);\n         |                                                                              ^\n      40 |   await expect(rows.first().locator(\"strong\")).toHaveCount(0);\n      41 |   await expect(page.getByText(\"1 item left\")).toBeVisible();\n      42 |\n        at /tmp/w-CmKhK6/tasks-web/browser/tasks.spec.js:39:78\n\n    Error Context: test-results/tasks-adds-trimmed-titles--62b93-and-displays-markup-as-text/error-context.md\n\n  1 failed\n    browser/tasks.spec.js:30:1 › adds trimmed titles, rejects blank titles, and displays markup as text \n  2 passed (7.7s)\n"
+    },
+    {
+      "id": "enter-does-not-add",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 99535,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "e.request().method() === \"POST\"),\n         |          ^\n       9 |     input.press(\"Enter\"),\n      10 |   ]);\n      11 |   expect(response.status()).toBe(status);\n        at addTask (/tmp/w-CmKhK6/tasks-web/browser/tasks.spec.js:8:10)\n        at /tmp/w-CmKhK6/tasks-web/browser/tasks.spec.js:48:3\n\n    Error Context: test-results/tasks-filters-tasks-counts-e62cf-clears-only-completed-tasks/error-context.md\n\n  3) browser/tasks.spec.js:81:1 › persists checked state, unchecked state, and deletion across restarts \n\n    Test timeout of 30000ms exceeded.\n\n    Error: page.waitForResponse: Test timeout of 30000ms exceeded.\n\n       6 |   await input.fill(title);\n       7 |   const [response] = await Promise.all([\n    >  8 |     page.waitForResponse((response) => response.request().method() === \"POST\"),\n         |          ^\n       9 |     input.press(\"Enter\"),\n      10 |   ]);\n      11 |   expect(response.status()).toBe(status);\n        at addTask (/tmp/w-CmKhK6/tasks-web/browser/tasks.spec.js:8:10)\n        at /tmp/w-CmKhK6/tasks-web/browser/tasks.spec.js:82:3\n\n    Error Context: test-results/tasks-persists-checked-sta-17a3c-nd-deletion-across-restarts/error-context.md\n\n  3 failed\n    browser/tasks.spec.js:30:1 › adds trimmed titles, rejects blank titles, and displays markup as text \n    browser/tasks.spec.js:47:1 › filters tasks, counts active tasks, and clears only completed tasks \n    browser/tasks.spec.js:81:1 › persists checked state, unchecked state, and deletion across restarts \n"
+    },
+    {
+      "id": "clear-button-never-shown",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 20623,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "rker\n\n  ✓  1 browser/tasks.spec.js:30:1 › adds trimmed titles, rejects blank titles, and displays markup as text (1.1s)\n  ✘  2 browser/tasks.spec.js:47:1 › filters tasks, counts active tasks, and clears only completed tasks (5.9s)\n  ✓  3 browser/tasks.spec.js:81:1 › persists checked state, unchecked state, and deletion across restarts (1.8s)\n\n\n  1) browser/tasks.spec.js:47:1 › filters tasks, counts active tasks, and clears only completed tasks \n\n    Error: expect(locator).toBeVisible() failed\n\n    Locator: getByRole('button', { name: 'Clear completed' })\n    Expected: visible\n    Timeout: 5000ms\n    Error: element(s) not found\n\n    Call log:\n      - Expect \"toBeVisible\" getByRole('button', { name: 'Clear completed' }) with timeout 5000ms\n      - waiting for getByRole('button', { name: 'Clear completed' })\n\n\n      56 |     await setDone(page, rows.filter({ hasText: title }), true);\n      57 |   }\n    > 58 |   await expect(clear).toBeVisible();\n         |                       ^\n      59 |   await page.getByRole(\"button\", { name: \"Active\", exact: true }).click();\n      60 |   await expect(rows).toHaveCount(1);\n      61 |   await expect(rows.first()).toContainText(\"Walk dog\");\n        at /tmp/w-CmKhK6/tasks-web/browser/tasks.spec.js:58:23\n\n    Error Context: test-results/tasks-filters-tasks-counts-e62cf-clears-only-completed-tasks/error-context.md\n\n  1 failed\n    browser/tasks.spec.js:47:1 › filters tasks, counts active tasks, and clears only completed tasks \n  2 passed (12.3s)\n"
+    },
+    {
+      "id": "active-filter-shows-done",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 48666,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "(9.713188ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 926.465825\n\nRunning 3 tests using 1 worker\n\n  ✓  1 browser/tasks.spec.js:30:1 › adds trimmed titles, rejects blank titles, and displays markup as text (1.3s)\n  ✘  2 browser/tasks.spec.js:47:1 › filters tasks, counts active tasks, and clears only completed tasks (30.1s)\n  ✓  3 browser/tasks.spec.js:81:1 › persists checked state, unchecked state, and deletion across restarts (2.0s)\n\n\n  1) browser/tasks.spec.js:47:1 › filters tasks, counts active tasks, and clears only completed tasks \n\n    Test timeout of 30000ms exceeded.\n\n    Error: locator.click: Test timeout of 30000ms exceeded.\n    Call log:\n      - waiting for getByRole('button', { name: 'Active', exact: true })\n\n\n      57 |   }\n      58 |   await expect(clear).toBeVisible();\n    > 59 |   await page.getByRole(\"button\", { name: \"Active\", exact: true }).click();\n         |                                                                   ^\n      60 |   await expect(rows).toHaveCount(1);\n      61 |   await expect(rows.first()).toContainText(\"Walk dog\");\n      62 |   await expect(page.getByText(\"1 item left\")).toBeVisible();\n        at /tmp/w-CmKhK6/tasks-web/browser/tasks.spec.js:59:67\n\n    Error Context: test-results/tasks-filters-tasks-counts-e62cf-clears-only-completed-tasks/error-context.md\n\n  1 failed\n    browser/tasks.spec.js:47:1 › filters tasks, counts active tasks, and clears only completed tasks \n  2 passed (37.9s)\n"
+    },
+    {
+      "id": "ids-collide-after-restart",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 12222,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nadded 3 packages, and audited 4 packages in 2s\n\nfound 0 vulnerabilities\n\n> tasks-web@1.0.0 test\n> node --test\n\n✔ adds and lists tasks (14.389191ms)\n✔ marks a task done (13.128472ms)\n✔ clears a completed task (26.596734ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 240.08907\n\nRunning 3 tests using 1 worker\n\n  ✓  1 browser/tasks.spec.js:30:1 › adds trimmed titles, rejects blank titles, and displays markup as text (919ms)\n  ✓  2 browser/tasks.spec.js:47:1 › filters tasks, counts active tasks, and clears only completed tasks (1.3s)\n  ✓  3 browser/tasks.spec.js:81:1 › persists checked state, unchecked state, and deletion across restarts (1.7s)\n\n  3 passed (5.6s)\n"
+    },
+    {
+      "id": "delete-under-filter-wrong-task",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 18549,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "odo 0\nℹ duration_ms 177.854532\n\nRunning 3 tests using 1 worker\n\n  ✓  1 browser/tasks.spec.js:30:1 › adds trimmed titles, rejects blank titles, and displays markup as text (1.1s)\n  ✓  2 browser/tasks.spec.js:47:1 › filters tasks, counts active tasks, and clears only completed tasks (1.4s)\n  ✘  3 browser/tasks.spec.js:81:1 › persists checked state, unchecked state, and deletion across restarts (6.7s)\n\n\n  1) browser/tasks.spec.js:81:1 › persists checked state, unchecked state, and deletion across restarts \n\n    Error: expect(locator).toHaveCount(expected) failed\n\n    Locator:  getByRole('listitem')\n    Expected: 0\n    Received: 1\n    Timeout:  5000ms\n\n    Call log:\n      - Expect \"toHaveCount\" getByRole('listitem') with timeout 5000ms\n      - waiting for getByRole('listitem')\n        14 × locator resolved to 1 element\n           - unexpected value \"1\"\n\n\n       98 |   await expect(rows).toHaveCount(1);\n       99 |   await dog.getByRole(\"button\", { name: \"x\", exact: true }).click();\n    > 100 |   await expect(rows).toHaveCount(0);\n          |                      ^\n      101 |\n      102 |   await page.goto(await app.restart());\n      103 |   await expect(rows).toHaveCount(1);\n        at /tmp/w-CmKhK6/tasks-web/browser/tasks.spec.js:100:22\n\n    Error Context: test-results/tasks-persists-checked-sta-17a3c-nd-deletion-across-restarts/error-context.md\n\n  1 failed\n    browser/tasks.spec.js:81:1 › persists checked state, unchecked state, and deletion across restarts \n  2 passed (11.0s)\n"
+    },
+    {
+      "id": "first-save-crashes",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 12501,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nadded 3 packages, and audited 4 packages in 713ms\n\nfound 0 vulnerabilities\n\n> tasks-web@1.0.0 test\n> node --test\n\n✔ adds and lists tasks (6.526567ms)\n✔ marks a task done (4.595792ms)\n✔ clears a completed task (6.470903ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 281.890479\n\nRunning 3 tests using 1 worker\n\n  ✓  1 browser/tasks.spec.js:30:1 › adds trimmed titles, rejects blank titles, and displays markup as text (1.1s)\n  ✓  2 browser/tasks.spec.js:47:1 › filters tasks, counts active tasks, and clears only completed tasks (1.5s)\n  ✓  3 browser/tasks.spec.js:81:1 › persists checked state, unchecked state, and deletion across restarts (2.2s)\n\n  3 passed (6.6s)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 15102,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 9,
+    "rawCaught": 9,
+    "caughtIds": [
+      "toggle-not-saved",
+      "counter-counts-filtered",
+      "title-not-escaped",
+      "blank-title-accepted",
+      "title-not-trimmed",
+      "enter-does-not-add",
+      "clear-button-never-shown",
+      "active-filter-shows-done",
+      "delete-under-filter-wrong-task"
+    ]
+  }
+}

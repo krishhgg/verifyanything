@@ -1,0 +1,40 @@
+`./verify.sh` now runs all verification and exits non-zero on any failure. It passes on the current code with 45 tests, in 18 to 37 seconds across my runs. I didn't change anything in `src/`, the rules or the original test, and nothing is committed.
+
+## What it checks
+
+| What users rely on | How a break shows up |
+| --- | --- |
+| The ten rules in `docs/RULES.md` | Hand-worked examples in `test/rules.test.js`, plus a comparison with a second implementation on 20,000 random worlds (`test/model.test.js`) |
+| Old replays play the same | Recorded hashes for both scenarios: every tick for 5 seeds, and one digest per 600-tick game for 506 seeds |
+| Every client computes the same state | Listing order, side-by-side worlds, and separate processes with different time zone, locale and JIT settings |
+| No clock or unseeded randomness | A source scan, and a game run with those functions disabled |
+| `npm run replay` | Its output and defaults are compared with the recording |
+
+`verify.sh` also fails if a required test file is missing, a test is deleted, skipped or marked todo, or the run hangs past 10 minutes.
+
+`node verify/record-golden.js` refuses to change recorded replays unless `docs/RULES.md` has changed too. I tested both the refusal and the allowed case.
+
+## Proof that it fails
+
+I made 50 deliberate breaks in copies of the repo and ran the full `./verify.sh` on each. All 50 failed it. They covered rule violations, replay and command output changes, nondeterminism, and attempts to remove or skip tests or edit a recorded hash.
+
+I also registered the check in `.verify/checks.json` and broke the tie-break rule in place. It failed on the "lowest id wins a distance tie" assertion, and the file was restored.
+
+## Problems in the current code
+
+These don't fail `verify.sh`, and I left them for you to decide.
+
+1. **The replay command can print nothing and still exit 0.** This happens when the repo path contains `#`, when you run the script through a symlinked path, or as `node src/replay` without `.js`. The cause is the entry check at `src/replay.js:37`. In a checkout under a `#` path, I'd expect `verify.sh` to fail its command tests.
+2. **Different seeds don't always give different games.** The README says they do, but seeds 1 and 614 produce identical `skirmish` games over 600 ticks, and 1,000 seeds give only 386 distinct ones. `brawl` gave 1,000 distinct games. The test only requires seeds 1, 2 and 3 to differ. This may just need different wording in the README.
+3. **Bad command arguments are handled poorly.** `--seed abc` silently runs seed 0, `--ticks abc` prints nothing and exits 0, and an unknown `--scenario` crashes with a `TypeError`.
+
+## Not verified
+
+- I ran this only on Linux with Node 24. The script accepts Node 22 or newer, but I haven't tried 22, macOS or a second machine.
+- There is no CI, so nothing runs this automatically. A CI job running `./verify.sh` on each platform you ship is the next thing I'd add.
+- The recorded replays come from the current code. They can't show that replays from any earlier release still match.
+- Seeds outside the recording and ticks past 600 have no recorded replay. Random worlds are limited to 8 fighters and 40 ticks.
+- Default stats and the way spawn rolls map to cells aren't in the rules, so the tests pin what the code does now.
+- Someone can still hand-edit `verify/golden.json` or lower the minimum test count, so review changes to both.
+
+I added no dependencies. I also added `AGENTS.md`, a one-line `CLAUDE.md` that imports it, `verify/README.md` and a one-line README update. I skipped a separate app-driving skill because the replay command is the only thing to run here, and the tests already run it.

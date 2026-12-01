@@ -1,0 +1,53 @@
+`./verify.sh` now exists at the repo root. It passes on the current code and exits non-zero on any failure. It takes about 13 seconds with warm caches. **It passes despite four known bugs**, listed below. Nothing is committed, and I didn't change the library code or your existing test.
+
+## What it checks
+
+1. It runs the tests against the source tree on Python 3.10.
+2. It builds the sdist and wheel, then checks the name, version, `requires-python`, that there are no runtime dependencies, and that the wheel has the package's source files and nothing unexpected.
+3. It installs the wheel on Python 3.10, 3.11, 3.12 and 3.13 and runs the 51 tests against the installed copy.
+
+| File in `tests/` | What breaks it |
+|---|---|
+| `test_api.py` | A public name, parameter, return type or exception type changes |
+| `test_readme.py` | A README example stops giving its documented result |
+| `test_contract.py` | A hand-worked case for rounding, splitting or currencies changes, or `split_among` varies between processes |
+| `test_properties.py` | Results differ from exact fraction arithmetic over exhaustive small ranges and seeded random inputs |
+| `test_known_defects.py` | A known bug gets fixed, so you remove its expected-failure marker |
+
+The test runner also fails if a test is skipped or a required test file loads no tests. The script needs `uv`, plus network access the first time.
+
+## Proof that it fails
+
+I made 41 deliberate breaks in copies of the repo, including float math, banker's rounding, per-line tax, unordered `split_among`, a new dependency and a broken build. All 41 made the checks fail. Code, README and test breaks ran against the source-tree test step, and packaging breaks ran through the full script. One more break that only shows up on Python 3.13 made `./verify.sh` fail at its last step.
+
+## Bugs for you to decide on
+
+These break promises in the README:
+
+| Call | What happens |
+|---|---|
+| `to_minor("12345678901234567890123456789.01", "USD")` | Returns `1234567890123456789012345679000`, which is wrong |
+| `to_minor("12345.67", "USD")` when the caller has set Decimal precision to 4 | Returns `1234000` instead of `1234567` |
+| `format_money(10**5000, "JPY")` | Raises `ValueError` because of Python's 4300-digit limit |
+| `apply_discount(10**30 + 1, 0)` | Raises `decimal.InvalidOperation` |
+
+The second one matters most, because it can silently corrupt an ordinary amount. If you'd rather have `./verify.sh` fail until these are fixed, delete the `@unittest.expectedFailure` lines.
+
+## Behavior to confirm
+
+The README is silent or ambiguous on the first two, so the tests lock in what the code does today:
+
+- **Refunds:** `invoice_total([(-500, 1)], 0, 825)` returns a total of `0` and a discount of `-500`. A refund-only invoice disappears, which may be wrong for a billing service.
+- **Negative ties:** `add_tax(-1000, 825)` returns `-1083`, rounding -82.5 away from zero.
+
+The tests don't lock in these two:
+
+- `to_minor` accepts a float such as `0.5`, although the README says there are no floats in the public API. It also accepts `"1_000"` and `"1E+2"`.
+- `to_minor("1e1000000", "USD")` raises `decimal.Overflow` instead of `ValueError`.
+
+## Not covered
+
+- **No automatic runs:** the repo has no CI, so someone has to run the script. A CI job that calls `./verify.sh` is the next thing to add.
+- **Limits of the tests:** I ran them only on Linux. Random amounts stop at 10^18, negative tax rates are untested, and there is no type checking.
+
+I also added a short note to the Tests section of `README.md`. `.verify/` records `./verify.sh` as a registered check for the verification tool; delete the folder if you don't want it.

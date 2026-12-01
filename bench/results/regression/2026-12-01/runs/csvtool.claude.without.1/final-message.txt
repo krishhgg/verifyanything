@@ -1,0 +1,40 @@
+`./verify.sh` now runs all the verification and passes on the current code, with 60 tests passing in three consecutive runs. It also reports three places where the tool doesn't do what the README says; those don't fail the run.
+
+## What it checks
+
+| Part | What it covers |
+|---|---|
+| Syntax | `node --check` on every `.js` file in `bin`, `src` and `test` |
+| `test/contract.test.js` | The real command's exact output and exit codes: the three commands, `--where` operators, quoting, CRLF, byte order mark and large piped output |
+| `test/out.test.js` | `--out` replaces the file in one step, and keeps the old file when a command or write fails |
+| `test/install.test.js` | Packs the project, installs it into a temporary directory and runs `csvtool` from `PATH` |
+| Safeguards | The run fails on skipped or `todo` tests, or if one of the main test files is missing |
+
+Your three original tests are unchanged and still run. I added no dependencies and changed no existing files. Nothing is committed.
+
+## Proof that it fails when it should
+I broke throwaway copies of the repo in 41 ways, including 4 attempts to get around the safeguards. `./verify.sh` failed for 40. The miss was removing the whitespace trim from `--where` values, so I added a test and confirmed that it now fails too.
+
+I also fixed the three known bugs in a copy, and the run still passed, so those fixes won't be blocked by the tests.
+
+## Bugs for you to decide on
+These contradict the README and are recorded in `test/known-bugs.test.js`:
+
+1. `--where "note=a>=b"` exits 2 with `bad --where`, because the value contains an operator.
+2. A cell containing only spaces matches `v=0`.
+3. In a one-column file, a `""` row is dropped as if it were a blank line.
+
+I marked them `todo` so the run isn't red from the start. When you fix one, move its test into `contract.test.js` without the `todo` option. If you'd rather have them fail the run now, do that move today.
+
+I also saw these while probing. The README doesn't clearly promise otherwise, and no test requires them to be fixed:
+
+- **Failed `--out` writes.** They print a Node stack trace, and a failed write can leave a `.tmp` file behind.
+- **Permissions.** `--out` over a file with mode 600 left it at 664, which can expose private data.
+- **Closed pipes.** Piping large output into `head -1` crashes with `write EPIPE`.
+- **Missing values.** `--out` or `-n` with nothing after it is silently ignored.
+
+## Limits
+- **Current behavior.** A few tests lock in things the README doesn't specify, such as `mean NaN` for a column with no numbers and trimmed spaces in `--where`. Comments mark them.
+- **Timing.** The test that reads the file during an `--out` write depends on timing. It shouldn't fail correct code, but it could occasionally miss a delete-then-write regression.
+- **Environment.** I ran this only on Linux with Node 24. It needs `bash`, `node` and `npm`. It took about 7 seconds at first and over 30 when the machine was heavily loaded.
+- **Automation.** I didn't set up CI or a git hook, so it runs only when someone runs it.

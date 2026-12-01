@@ -1,0 +1,6 @@
+test/contract.test.js
+test/helpers.js
+test/install.test.js
+test/known-defects.todo.js
+test/out.test.js
+verify.sh

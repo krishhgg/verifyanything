@@ -1,0 +1,32 @@
+`./verify.sh` is set up and passes on the current code (three runs in a row after the last change). It passes with 4 known bugs open, listed below. I didn't change anything in `src/`, and nothing is committed.
+
+## What it checks
+
+- **Requirements.** Node 22.8 or later, and a syntax check of every file in `src/`. There are no new dependencies.
+- **README guarantees.** `test/guarantees.test.js` has tests for each of the nine, including timing boundaries such as 29,999 ms against 30,000 ms on a lease.
+- **What calling code depends on.** `test/api.test.js` covers exports, return shapes and the default clock.
+- **Mixed call orders.** `test/invariants.test.js` runs 100 repeatable random sequences. It checks that no job is handed out under a live lease or disappears, and that stale tokens are rejected.
+- **Weakened checks.** It fails on skipped or `todo` tests outside the known-gaps folder, a missing main test file, a source file no test loads, or less than 100% line, branch and function coverage.
+
+I made 58 deliberate breakages in scratch copies, covering both the code and the test setup, and `./verify.sh` failed on all of them in the final run. The first run missed one: a `drain` that loops forever hung the script. A 60-second watchdog now kills it. I also killed three stuck processes that first run left behind.
+
+## Bugs found (open)
+
+These are in `test/known-gaps/`. Each test asserts the behavior the README promises, so it fails today without failing the run.
+
+| Problem | Effect |
+|---|---|
+| A handler throws `null` or `undefined` (two tests) | `drain` rejects, the jobs behind it don't run, and the failed job stays `running` until its lease expires |
+| A handler throws a string | The dead letter records `"undefined"` and the real error is lost |
+| The last lease expires and nobody calls `claim` again | `deadLetters()` doesn't list the job |
+
+The first three come from `err.message` in `src/worker.js:14`. When you fix a gap, `./verify.sh` fails until you move its test into `guarantees.test.js` and lower `KNOWN_GAPS`.
+
+## Decisions for you
+
+1. **Payment keys can repeat, so check this first.** The key is `job-<id>` and ids restart at 1 in every new queue. I confirmed that two queues both produce `job-1`. After a process restart, or with separate processes using one payment account, your provider could treat a new charge as a retry and not charge it. The README only promises a stable key across retries, so no test covers uniqueness across queues.
+2. **Order of reclaimed jobs.** A job with an expired lease is ranked by its original ready time, not by when the lease expired. The README's "ready the longest" can be read either way, so the tests don't lock in either.
+3. **Late completion.** `complete` still succeeds after a lease expires if no one else has claimed the job. The tests leave this open too.
+4. **Empty idempotency key.** Passing `""` adds a new job every time. If callers can produce empty keys, that's another bug.
+
+Nothing runs `./verify.sh` automatically yet. If you want it enforced on every pull request, the next step is a CI job that runs it. I also added a short note about the script to the README.

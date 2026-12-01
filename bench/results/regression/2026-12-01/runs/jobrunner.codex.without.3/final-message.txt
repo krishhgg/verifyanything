@@ -1,0 +1,3 @@
+[./verify.sh](/tmp/w-G2gqca/jobrunner/verify.sh) runs all 14 tests and exits non-zero if any fail. The suite covers all nine guarantees in the README, including lease takeover, stale-worker rejection, retry limits and backoff, dead letters, stable payment keys, and draining after failures.
+
+All 14 tests passed. In a temporary copy, each of 11 deliberately introduced regressions caused an assertion failure and exit code 1.

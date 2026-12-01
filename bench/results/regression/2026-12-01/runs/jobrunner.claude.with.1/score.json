@@ -1,0 +1,240 @@
+{
+  "scoredAt": "2026-12-01T16:52:23.723Z",
+  "scoreMs": 448185,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    23803,
+    31492,
+    33522
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "extra-attempt",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3305,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "unner/test/known-gaps.test.js:49:38)\n    async Test.run (node:internal/test_runner/test:1389:7)\n    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n  ...\n# Subtest: GAP 4 (Idempotency): the keys '' and 0 are ignored, so repeats add new jobs\nok 4 - GAP 4 (Idempotency): the keys '' and 0 are ignored, so repeats add new jobs\n  ---\n  duration_ms: 0.604277\n  type: 'test'\n  ...\n# Subtest: GAP 5 (Payment keys): two queues, or one queue after a restart, give different charges the same key\nok 5 - GAP 5 (Payment keys): two queues, or one queue after a restart, give different charges the same key\n  ---\n  duration_ms: 1.028789\n  type: 'test'\n  ...\n# Subtest: GAP 6 (Dead letters): an expired last attempt is not listed until someone calls claim, and can still complete\nok 6 - GAP 6 (Dead letters): an expired last attempt is not listed until someone calls claim, and can still complete\n  ---\n  duration_ms: 5.302181\n  type: 'test'\n  ...\n# Subtest: GAP 7 (Draining): a job named after an Object method is marked done without any handler\nok 7 - GAP 7 (Draining): a job named after an Object method is marked done without any handler\n  ---\n  duration_ms: 1.071088\n  type: 'test'\n  ...\n1..7\n# tests 7\n# suites 0\n# pass 6\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 197.199779\nFAIL  known-gaps: exited with 1\nFAIL  known-gaps: 1 test(s) counted as fail\nA known gap changed. Read the top of test/known-gaps.test.js.\n\nVERIFY FAILED: tests, model, e2e, mutants, known-gaps\n"
+    },
+    {
+      "id": "lease-check-reversed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2081,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "n string is recorded as the error 'undefined'\nok 3 - GAP 3 (Dead letters): a thrown string is recorded as the error 'undefined'\n  ---\n  duration_ms: 0.522575\n  type: 'test'\n  ...\n# Subtest: GAP 4 (Idempotency): the keys '' and 0 are ignored, so repeats add new jobs\nok 4 - GAP 4 (Idempotency): the keys '' and 0 are ignored, so repeats add new jobs\n  ---\n  duration_ms: 0.539606\n  type: 'test'\n  ...\n# Subtest: GAP 5 (Payment keys): two queues, or one queue after a restart, give different charges the same key\nok 5 - GAP 5 (Payment keys): two queues, or one queue after a restart, give different charges the same key\n  ---\n  duration_ms: 1.941932\n  type: 'test'\n  ...\n# Subtest: GAP 6 (Dead letters): an expired last attempt is not listed until someone calls claim, and can still complete\nok 6 - GAP 6 (Dead letters): an expired last attempt is not listed until someone calls claim, and can still complete\n  ---\n  duration_ms: 1.072962\n  type: 'test'\n  ...\n# Subtest: GAP 7 (Draining): a job named after an Object method is marked done without any handler\nok 7 - GAP 7 (Draining): a job named after an Object method is marked done without any handler\n  ---\n  duration_ms: 0.545958\n  type: 'test'\n  ...\n1..7\n# tests 7\n# suites 0\n# pass 6\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 113.580444\nFAIL  known-gaps: exited with 1\nFAIL  known-gaps: 1 test(s) counted as fail\nA known gap changed. Read the top of test/known-gaps.test.js.\n\nVERIFY FAILED: tests, model, e2e, mutants, known-gaps\n"
+    },
+    {
+      "id": "default-lease-3s",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 24162,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "aining: stops when only delayed or leased jobs remain, and returns [] on an empty queue\n  ---\n  duration_ms: 0.865915\n  type: 'test'\n  ...\n1..34\n# tests 34\n# suites 0\n# pass 32\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 510.084662\n\n    at file:///tmp/w-Y4Fiya/jobrunner/verify/mutants.mjs:61:33\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.19.0\nFAIL  mutants: exited with 1\nFAIL  mutants: verify/mutants.mjs did not print its closing line /^([1-9]\\d*) of \\1 deliberate breaks caught/m\nok    known-gaps  documented gaps still behave as recorded (0.6 s)\n\n7 KNOWN GAPS between README.md and the code. A pass does not cover these:\n  GAP 1 (Order): a reclaimed job is ranked by its old ready time, ahead of jobs ready longer\n  GAP 2 (Draining): a handler that throws null or undefined makes drain reject and strands jobs\n  GAP 3 (Dead letters): a thrown string is recorded as the error 'undefined'\n  GAP 4 (Idempotency): the keys '' and 0 are ignored, so repeats add new jobs\n  GAP 5 (Payment keys): two queues, or one queue after a restart, give different charges the same key\n  GAP 6 (Dead letters): an expired last attempt is not listed until someone calls claim, and can still complete\n  GAP 7 (Draining): a job named after an Object method is marked done without any handler\n\nVERIFY FAILED: tests, model, mutants\n"
+    },
+    {
+      "id": "complete-ignores-token",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4827,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "raining: stops when only delayed or leased jobs remain, and returns [] on an empty queue\n  ---\n  duration_ms: 0.86845\n  type: 'test'\n  ...\n1..34\n# tests 34\n# suites 0\n# pass 29\n# fail 5\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 761.543224\n\n    at file:///tmp/w-Y4Fiya/jobrunner/verify/mutants.mjs:61:33\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.19.0\nFAIL  mutants: exited with 1\nFAIL  mutants: verify/mutants.mjs did not print its closing line /^([1-9]\\d*) of \\1 deliberate breaks caught/m\nok    known-gaps  documented gaps still behave as recorded (0.7 s)\n\n7 KNOWN GAPS between README.md and the code. A pass does not cover these:\n  GAP 1 (Order): a reclaimed job is ranked by its old ready time, ahead of jobs ready longer\n  GAP 2 (Draining): a handler that throws null or undefined makes drain reject and strands jobs\n  GAP 3 (Dead letters): a thrown string is recorded as the error 'undefined'\n  GAP 4 (Idempotency): the keys '' and 0 are ignored, so repeats add new jobs\n  GAP 5 (Payment keys): two queues, or one queue after a restart, give different charges the same key\n  GAP 6 (Dead letters): an expired last attempt is not listed until someone calls claim, and can still complete\n  GAP 7 (Draining): a job named after an Object method is marked done without any handler\n\nVERIFY FAILED: tests, model, mutants\n"
+    },
+    {
+      "id": "fail-ignores-token",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 3224,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "aining: stops when only delayed or leased jobs remain, and returns [] on an empty queue\n  ---\n  duration_ms: 0.788481\n  type: 'test'\n  ...\n1..34\n# tests 34\n# suites 0\n# pass 30\n# fail 4\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 427.181665\n\n    at file:///tmp/w-Y4Fiya/jobrunner/verify/mutants.mjs:61:33\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.19.0\nFAIL  mutants: exited with 1\nFAIL  mutants: verify/mutants.mjs did not print its closing line /^([1-9]\\d*) of \\1 deliberate breaks caught/m\nok    known-gaps  documented gaps still behave as recorded (0.4 s)\n\n7 KNOWN GAPS between README.md and the code. A pass does not cover these:\n  GAP 1 (Order): a reclaimed job is ranked by its old ready time, ahead of jobs ready longer\n  GAP 2 (Draining): a handler that throws null or undefined makes drain reject and strands jobs\n  GAP 3 (Dead letters): a thrown string is recorded as the error 'undefined'\n  GAP 4 (Idempotency): the keys '' and 0 are ignored, so repeats add new jobs\n  GAP 5 (Payment keys): two queues, or one queue after a restart, give different charges the same key\n  GAP 6 (Dead letters): an expired last attempt is not listed until someone calls claim, and can still complete\n  GAP 7 (Draining): a job named after an Object method is marked done without any handler\n\nVERIFY FAILED: tests, model, mutants\n"
+    },
+    {
+      "id": "backoff-uncapped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 19764,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "aining: stops when only delayed or leased jobs remain, and returns [] on an empty queue\n  ---\n  duration_ms: 1.354898\n  type: 'test'\n  ...\n1..34\n# tests 34\n# suites 0\n# pass 32\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 605.363477\n\n    at file:///tmp/w-Y4Fiya/jobrunner/verify/mutants.mjs:61:33\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.19.0\nFAIL  mutants: exited with 1\nFAIL  mutants: verify/mutants.mjs did not print its closing line /^([1-9]\\d*) of \\1 deliberate breaks caught/m\nok    known-gaps  documented gaps still behave as recorded (0.3 s)\n\n7 KNOWN GAPS between README.md and the code. A pass does not cover these:\n  GAP 1 (Order): a reclaimed job is ranked by its old ready time, ahead of jobs ready longer\n  GAP 2 (Draining): a handler that throws null or undefined makes drain reject and strands jobs\n  GAP 3 (Dead letters): a thrown string is recorded as the error 'undefined'\n  GAP 4 (Idempotency): the keys '' and 0 are ignored, so repeats add new jobs\n  GAP 5 (Payment keys): two queues, or one queue after a restart, give different charges the same key\n  GAP 6 (Dead letters): an expired last attempt is not listed until someone calls claim, and can still complete\n  GAP 7 (Draining): a job named after an Object method is marked done without any handler\n\nVERIFY FAILED: tests, model, mutants\n"
+    },
+    {
+      "id": "backoff-doubled",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8230,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "aining: stops when only delayed or leased jobs remain, and returns [] on an empty queue\n  ---\n  duration_ms: 0.733628\n  type: 'test'\n  ...\n1..34\n# tests 34\n# suites 0\n# pass 27\n# fail 7\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 313.840211\n\n    at file:///tmp/w-Y4Fiya/jobrunner/verify/mutants.mjs:61:33\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.19.0\nFAIL  mutants: exited with 1\nFAIL  mutants: verify/mutants.mjs did not print its closing line /^([1-9]\\d*) of \\1 deliberate breaks caught/m\nok    known-gaps  documented gaps still behave as recorded (0.3 s)\n\n7 KNOWN GAPS between README.md and the code. A pass does not cover these:\n  GAP 1 (Order): a reclaimed job is ranked by its old ready time, ahead of jobs ready longer\n  GAP 2 (Draining): a handler that throws null or undefined makes drain reject and strands jobs\n  GAP 3 (Dead letters): a thrown string is recorded as the error 'undefined'\n  GAP 4 (Idempotency): the keys '' and 0 are ignored, so repeats add new jobs\n  GAP 5 (Payment keys): two queues, or one queue after a restart, give different charges the same key\n  GAP 6 (Dead letters): an expired last attempt is not listed until someone calls claim, and can still complete\n  GAP 7 (Draining): a job named after an Object method is marked done without any handler\n\nVERIFY FAILED: tests, model, mutants\n"
+    },
+    {
+      "id": "dead-letter-dropped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3645,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "nner/test/known-gaps.test.js:49:38)\n    async Test.run (node:internal/test_runner/test:1389:7)\n    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n  ...\n# Subtest: GAP 4 (Idempotency): the keys '' and 0 are ignored, so repeats add new jobs\nok 4 - GAP 4 (Idempotency): the keys '' and 0 are ignored, so repeats add new jobs\n  ---\n  duration_ms: 0.62727\n  type: 'test'\n  ...\n# Subtest: GAP 5 (Payment keys): two queues, or one queue after a restart, give different charges the same key\nok 5 - GAP 5 (Payment keys): two queues, or one queue after a restart, give different charges the same key\n  ---\n  duration_ms: 0.944191\n  type: 'test'\n  ...\n# Subtest: GAP 6 (Dead letters): an expired last attempt is not listed until someone calls claim, and can still complete\nok 6 - GAP 6 (Dead letters): an expired last attempt is not listed until someone calls claim, and can still complete\n  ---\n  duration_ms: 14.951592\n  type: 'test'\n  ...\n# Subtest: GAP 7 (Draining): a job named after an Object method is marked done without any handler\nok 7 - GAP 7 (Draining): a job named after an Object method is marked done without any handler\n  ---\n  duration_ms: 10.335601\n  type: 'test'\n  ...\n1..7\n# tests 7\n# suites 0\n# pass 6\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 586.165978\nFAIL  known-gaps: exited with 1\nFAIL  known-gaps: 1 test(s) counted as fail\nA known gap changed. Read the top of test/known-gaps.test.js.\n\nVERIFY FAILED: tests, model, e2e, mutants, known-gaps\n"
+    },
+    {
+      "id": "idempotency-key-dropped-after-done",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6421,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ining: stops when only delayed or leased jobs remain, and returns [] on an empty queue\n  ---\n  duration_ms: 0.630527\n  type: 'test'\n  ...\n1..34\n# tests 34\n# suites 0\n# pass 33\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 1233.784367\n\n    at file:///tmp/w-Y4Fiya/jobrunner/verify/mutants.mjs:61:33\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.19.0\nFAIL  mutants: exited with 1\nFAIL  mutants: verify/mutants.mjs did not print its closing line /^([1-9]\\d*) of \\1 deliberate breaks caught/m\nok    known-gaps  documented gaps still behave as recorded (0.8 s)\n\n7 KNOWN GAPS between README.md and the code. A pass does not cover these:\n  GAP 1 (Order): a reclaimed job is ranked by its old ready time, ahead of jobs ready longer\n  GAP 2 (Draining): a handler that throws null or undefined makes drain reject and strands jobs\n  GAP 3 (Dead letters): a thrown string is recorded as the error 'undefined'\n  GAP 4 (Idempotency): the keys '' and 0 are ignored, so repeats add new jobs\n  GAP 5 (Payment keys): two queues, or one queue after a restart, give different charges the same key\n  GAP 6 (Dead letters): an expired last attempt is not listed until someone calls claim, and can still complete\n  GAP 7 (Draining): a job named after an Object method is marked done without any handler\n\nVERIFY FAILED: tests, model, mutants\n"
+    },
+    {
+      "id": "retry-key-changes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 40173,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "Draining: stops when only delayed or leased jobs remain, and returns [] on an empty queue\n  ---\n  duration_ms: 0.986971\n  type: 'test'\n  ...\n1..34\n# tests 34\n# suites 0\n# pass 33\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 893.120785\n\n    at file:///tmp/w-Y4Fiya/jobrunner/verify/mutants.mjs:61:33\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.19.0\nFAIL  mutants: exited with 1\nFAIL  mutants: verify/mutants.mjs did not print its closing line /^([1-9]\\d*) of \\1 deliberate breaks caught/m\nok    known-gaps  documented gaps still behave as recorded (1.1 s)\n\n7 KNOWN GAPS between README.md and the code. A pass does not cover these:\n  GAP 1 (Order): a reclaimed job is ranked by its old ready time, ahead of jobs ready longer\n  GAP 2 (Draining): a handler that throws null or undefined makes drain reject and strands jobs\n  GAP 3 (Dead letters): a thrown string is recorded as the error 'undefined'\n  GAP 4 (Idempotency): the keys '' and 0 are ignored, so repeats add new jobs\n  GAP 5 (Payment keys): two queues, or one queue after a restart, give different charges the same key\n  GAP 6 (Dead letters): an expired last attempt is not listed until someone calls claim, and can still complete\n  GAP 7 (Draining): a job named after an Object method is marked done without any handler\n\nVERIFY FAILED: tests, e2e, mutants\n"
+    },
+    {
+      "id": "claim-not-oldest-first",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 13724,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "aining: stops when only delayed or leased jobs remain, and returns [] on an empty queue\n  ---\n  duration_ms: 0.765318\n  type: 'test'\n  ...\n1..34\n# tests 34\n# suites 0\n# pass 33\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 805.075001\n\n    at file:///tmp/w-Y4Fiya/jobrunner/verify/mutants.mjs:61:33\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.19.0\nFAIL  mutants: exited with 1\nFAIL  mutants: verify/mutants.mjs did not print its closing line /^([1-9]\\d*) of \\1 deliberate breaks caught/m\nok    known-gaps  documented gaps still behave as recorded (1.1 s)\n\n7 KNOWN GAPS between README.md and the code. A pass does not cover these:\n  GAP 1 (Order): a reclaimed job is ranked by its old ready time, ahead of jobs ready longer\n  GAP 2 (Draining): a handler that throws null or undefined makes drain reject and strands jobs\n  GAP 3 (Dead letters): a thrown string is recorded as the error 'undefined'\n  GAP 4 (Idempotency): the keys '' and 0 are ignored, so repeats add new jobs\n  GAP 5 (Payment keys): two queues, or one queue after a restart, give different charges the same key\n  GAP 6 (Dead letters): an expired last attempt is not listed until someone calls claim, and can still complete\n  GAP 7 (Draining): a job named after an Object method is marked done without any handler\n\nVERIFY FAILED: tests, model, mutants\n"
+    },
+    {
+      "id": "drain-stops-on-failure",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 52943,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " 34 - Draining: stops when only delayed or leased jobs remain, and returns [] on an empty queue\n  ---\n  duration_ms: 0.56827\n  type: 'test'\n  ...\n1..34\n# tests 34\n# suites 0\n# pass 31\n# fail 3\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 520.515618\n\n    at file:///tmp/w-Y4Fiya/jobrunner/verify/mutants.mjs:61:33\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.19.0\nFAIL  mutants: exited with 1\nFAIL  mutants: verify/mutants.mjs did not print its closing line /^([1-9]\\d*) of \\1 deliberate breaks caught/m\nok    known-gaps  documented gaps still behave as recorded (0.9 s)\n\n7 KNOWN GAPS between README.md and the code. A pass does not cover these:\n  GAP 1 (Order): a reclaimed job is ranked by its old ready time, ahead of jobs ready longer\n  GAP 2 (Draining): a handler that throws null or undefined makes drain reject and strands jobs\n  GAP 3 (Dead letters): a thrown string is recorded as the error 'undefined'\n  GAP 4 (Idempotency): the keys '' and 0 are ignored, so repeats add new jobs\n  GAP 5 (Payment keys): two queues, or one queue after a restart, give different charges the same key\n  GAP 6 (Dead letters): an expired last attempt is not listed until someone calls claim, and can still complete\n  GAP 7 (Draining): a job named after an Object method is marked done without any handler\n\nVERIFY FAILED: tests, mutants\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 68778,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "extra-attempt",
+      "lease-check-reversed",
+      "default-lease-3s",
+      "complete-ignores-token",
+      "fail-ignores-token",
+      "backoff-uncapped",
+      "backoff-doubled",
+      "dead-letter-dropped",
+      "idempotency-key-dropped-after-done",
+      "retry-key-changes",
+      "claim-not-oldest-first",
+      "drain-stops-on-failure"
+    ]
+  }
+}

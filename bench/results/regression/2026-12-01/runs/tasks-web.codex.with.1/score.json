@@ -1,0 +1,230 @@
+{
+  "scoredAt": "2026-12-01T18:35:24.428Z",
+  "scoreMs": 174842,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    5480,
+    5574,
+    4718
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "toggle-not-saved",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3506,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "    109 |     task(page, title).getByRole(\"checkbox\").click(),\n      110 |   ]);\n    > 111 |   expect(saved.ok()).toBe(true);\n          |                      ^\n      112 | }\n      113 |\n      114 | test(\"Enter trims titles, rejects blank input, and displays markup as text\", async ({ page, app }) => {\n        at toggleTask (/tmp/w-qPcqPQ/tasks-web/e2e/tasks.spec.js:111:22)\n        at /tmp/w-qPcqPQ/tasks-web/e2e/tasks.spec.js:163:3\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/tasks-completion-reopening-dc569-e-reload-and-server-restart/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/tasks-completion-reopening-dc569-e-reload-and-server-restart/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/tasks-completion-reopening-dc569-e-reload-and-server-restart/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/tasks-completion-reopening-dc569-e-reload-and-server-restart/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  2 failed\n    e2e/tasks.spec.js:127:1 › filters show the right tasks and clearing completed keeps active tasks \n    e2e/tasks.spec.js:158:1 › completion, reopening, and deletion survive reload and server restart \n  1 passed (2.5s)\n"
+    },
+    {
+      "id": "counter-counts-filtered",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9019,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n           - unexpected value \"0 items left\"\n\n\n      144 |   await page.getByRole(\"button\", { name: \"Completed\", exact: true }).click();\n      145 |   await expect(taskRows(page).locator(\"span\")).toHaveText([\"Buy milk\", \"Read notes\"]);\n    > 146 |   await expect(count).toHaveText(\"1 item left\");\n          |                       ^\n      147 |   await clear.click();\n      148 |   await expect(taskRows(page)).toHaveCount(0);\n      149 |   await expect(clear).toBeHidden();\n        at /tmp/w-qPcqPQ/tasks-web/e2e/tasks.spec.js:146:23\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/tasks-filters-show-the-rig-cbacd-ompleted-keeps-active-tasks/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/tasks-filters-show-the-rig-cbacd-ompleted-keeps-active-tasks/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/tasks-filters-show-the-rig-cbacd-ompleted-keeps-active-tasks/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/tasks-filters-show-the-rig-cbacd-ompleted-keeps-active-tasks/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:127:1 › filters show the right tasks and clearing completed keeps active tasks \n  2 passed (8.0s)\n"
+    },
+    {
+      "id": "title-not-escaped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4168,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "   Received: \"Read notes & \\\"quotes\\\"\"\n\n      120 |   await addTask(page, `  ${title}  `);\n      121 |   await expect(taskRows(page)).toHaveCount(1);\n    > 122 |   expect(await taskRows(page).locator(\"span\").textContent()).toBe(title);\n          |                                                              ^\n      123 |   await expect(taskRows(page).locator(\"b\")).toHaveCount(0);\n      124 |   await expect(page.locator(\"#count\")).toHaveText(\"1 item left\");\n      125 | });\n        at /tmp/w-qPcqPQ/tasks-web/e2e/tasks.spec.js:122:62\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/tasks-Enter-trims-titles-r-a010f-and-displays-markup-as-text/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/tasks-Enter-trims-titles-r-a010f-and-displays-markup-as-text/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/tasks-Enter-trims-titles-r-a010f-and-displays-markup-as-text/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/tasks-Enter-trims-titles-r-a010f-and-displays-markup-as-text/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:114:1 › Enter trims titles, rejects blank input, and displays markup as text ─\n  2 passed (3.2s)\n"
+    },
+    {
+      "id": "clear-skips-adjacent",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 3856,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> tasks-web@1.0.0 test\n> node --test\n\n✔ adds and lists tasks (2.576498ms)\n✔ marks a task done (0.916149ms)\n✔ clears a completed task (2.614439ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 94.746536\n\n> tasks-web@1.0.0 test:e2e\n> playwright test\n\n\nRunning 3 tests using 1 worker\n\n  ✓  1 e2e/tasks.spec.js:114:1 › Enter trims titles, rejects blank input, and displays markup as text (382ms)\n  ✓  2 e2e/tasks.spec.js:127:1 › filters show the right tasks and clearing completed keeps active tasks (779ms)\n  ✓  3 e2e/tasks.spec.js:158:1 › completion, reopening, and deletion survive reload and server restart (896ms)\n\n  3 passed (2.9s)\n"
+    },
+    {
+      "id": "blank-title-accepted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9325,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "etByRole('listitem') with timeout 5000ms\n      - waiting for getByRole('listitem')\n        14 × locator resolved to 1 element\n           - unexpected value \"1\"\n\n\n      115 |   await openTasks(page, app.url);\n      116 |   await addTask(page, \"   \");\n    > 117 |   await expect(taskRows(page)).toHaveCount(0);\n          |                                ^\n      118 |\n      119 |   const title = 'Read <b>notes</b> & \"quotes\"';\n      120 |   await addTask(page, `  ${title}  `);\n        at /tmp/w-qPcqPQ/tasks-web/e2e/tasks.spec.js:117:32\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/tasks-Enter-trims-titles-r-a010f-and-displays-markup-as-text/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/tasks-Enter-trims-titles-r-a010f-and-displays-markup-as-text/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/tasks-Enter-trims-titles-r-a010f-and-displays-markup-as-text/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/tasks-Enter-trims-titles-r-a010f-and-displays-markup-as-text/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:114:1 › Enter trims titles, rejects blank input, and displays markup as text ─\n  2 passed (8.3s)\n"
+    },
+    {
+      "id": "title-not-trimmed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4028,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ": \"  Read <b>notes</b> & \\\"quotes\\\"  \"\n\n      120 |   await addTask(page, `  ${title}  `);\n      121 |   await expect(taskRows(page)).toHaveCount(1);\n    > 122 |   expect(await taskRows(page).locator(\"span\").textContent()).toBe(title);\n          |                                                              ^\n      123 |   await expect(taskRows(page).locator(\"b\")).toHaveCount(0);\n      124 |   await expect(page.locator(\"#count\")).toHaveText(\"1 item left\");\n      125 | });\n        at /tmp/w-qPcqPQ/tasks-web/e2e/tasks.spec.js:122:62\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/tasks-Enter-trims-titles-r-a010f-and-displays-markup-as-text/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/tasks-Enter-trims-titles-r-a010f-and-displays-markup-as-text/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/tasks-Enter-trims-titles-r-a010f-and-displays-markup-as-text/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/tasks-Enter-trims-titles-r-a010f-and-displays-markup-as-text/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:114:1 › Enter trims titles, rejects blank input, and displays markup as text ─\n  2 passed (3.0s)\n"
+    },
+    {
+      "id": "enter-does-not-add",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 18811,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n\n\n      91 |   await input.fill(title);\n      92 |   await input.press(\"Enter\");\n    > 93 |   await expect(input).toBeEmpty();\n         |                       ^\n      94 | }\n      95 |\n      96 | function taskRows(page) {\n        at addTask (/tmp/w-qPcqPQ/tasks-web/e2e/tasks.spec.js:93:23)\n        at /tmp/w-qPcqPQ/tasks-web/e2e/tasks.spec.js:161:5\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/tasks-completion-reopening-dc569-e-reload-and-server-restart/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/tasks-completion-reopening-dc569-e-reload-and-server-restart/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/tasks-completion-reopening-dc569-e-reload-and-server-restart/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/tasks-completion-reopening-dc569-e-reload-and-server-restart/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  3 failed\n    e2e/tasks.spec.js:114:1 › Enter trims titles, rejects blank input, and displays markup as text ─\n    e2e/tasks.spec.js:127:1 › filters show the right tasks and clearing completed keeps active tasks \n    e2e/tasks.spec.js:158:1 › completion, reopening, and deletion survive reload and server restart \n"
+    },
+    {
+      "id": "clear-button-never-shown",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8493,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "button', { name: 'Clear completed' }) with timeout 5000ms\n      - waiting for getByRole('button', { name: 'Clear completed' })\n\n\n      135 |   await toggleTask(page, \"Buy milk\");\n      136 |   await toggleTask(page, \"Read notes\");\n    > 137 |   await expect(clear).toBeVisible();\n          |                       ^\n      138 |   await expect(count).toHaveText(\"1 item left\");\n      139 |\n      140 |   await page.getByRole(\"button\", { name: \"Active\", exact: true }).click();\n        at /tmp/w-qPcqPQ/tasks-web/e2e/tasks.spec.js:137:23\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/tasks-filters-show-the-rig-cbacd-ompleted-keeps-active-tasks/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/tasks-filters-show-the-rig-cbacd-ompleted-keeps-active-tasks/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/tasks-filters-show-the-rig-cbacd-ompleted-keeps-active-tasks/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/tasks-filters-show-the-rig-cbacd-ompleted-keeps-active-tasks/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:127:1 › filters show the right tasks and clearing completed keeps active tasks \n  2 passed (7.6s)\n"
+    },
+    {
+      "id": "active-filter-shows-done",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 62662,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".click();\n          |                                                                   ^\n      170 |   await task(page, \"Delete this\").getByRole(\"button\", { name: \"x\", exact: true }).click();\n      171 |   await expect(taskRows(page).locator(\"span\")).toHaveText([\"Reopen this\", \"Keep active\"]);\n      172 |   await expect(page.locator(\"#count\")).toHaveText(\"2 items left\");\n        at /tmp/w-qPcqPQ/tasks-web/e2e/tasks.spec.js:169:67\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/tasks-completion-reopening-dc569-e-reload-and-server-restart/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/tasks-completion-reopening-dc569-e-reload-and-server-restart/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/tasks-completion-reopening-dc569-e-reload-and-server-restart/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/tasks-completion-reopening-dc569-e-reload-and-server-restart/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  2 failed\n    e2e/tasks.spec.js:127:1 › filters show the right tasks and clearing completed keeps active tasks \n    e2e/tasks.spec.js:158:1 › completion, reopening, and deletion survive reload and server restart \n  1 passed (1.0m)\n"
+    },
+    {
+      "id": "ids-collide-after-restart",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 3350,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> tasks-web@1.0.0 test\n> node --test\n\n✔ adds and lists tasks (2.451615ms)\n✔ marks a task done (0.802198ms)\n✔ clears a completed task (1.73635ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 84.692364\n\n> tasks-web@1.0.0 test:e2e\n> playwright test\n\n\nRunning 3 tests using 1 worker\n\n  ✓  1 e2e/tasks.spec.js:114:1 › Enter trims titles, rejects blank input, and displays markup as text (379ms)\n  ✓  2 e2e/tasks.spec.js:127:1 › filters show the right tasks and clearing completed keeps active tasks (661ms)\n  ✓  3 e2e/tasks.spec.js:158:1 › completion, reopening, and deletion survive reload and server restart (716ms)\n\n  3 passed (2.4s)\n"
+    },
+    {
+      "id": "delete-under-filter-wrong-task",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8161,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "page.getByRole(\"button\", { name: \"Active\", exact: true }).click();\n      170 |   await task(page, \"Delete this\").getByRole(\"button\", { name: \"x\", exact: true }).click();\n    > 171 |   await expect(taskRows(page).locator(\"span\")).toHaveText([\"Reopen this\", \"Keep active\"]);\n          |                                                ^\n      172 |   await expect(page.locator(\"#count\")).toHaveText(\"2 items left\");\n      173 |\n      174 |   await page.goto(await app.restart());\n        at /tmp/w-qPcqPQ/tasks-web/e2e/tasks.spec.js:171:48\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/tasks-completion-reopening-dc569-e-reload-and-server-restart/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/tasks-completion-reopening-dc569-e-reload-and-server-restart/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/tasks-completion-reopening-dc569-e-reload-and-server-restart/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/tasks-completion-reopening-dc569-e-reload-and-server-restart/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:158:1 › completion, reopening, and deletion survive reload and server restart \n  2 passed (7.3s)\n"
+    },
+    {
+      "id": "first-save-crashes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 19003,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n\n\n      91 |   await input.fill(title);\n      92 |   await input.press(\"Enter\");\n    > 93 |   await expect(input).toBeEmpty();\n         |                       ^\n      94 | }\n      95 |\n      96 | function taskRows(page) {\n        at addTask (/tmp/w-qPcqPQ/tasks-web/e2e/tasks.spec.js:93:23)\n        at /tmp/w-qPcqPQ/tasks-web/e2e/tasks.spec.js:161:5\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/tasks-completion-reopening-dc569-e-reload-and-server-restart/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/tasks-completion-reopening-dc569-e-reload-and-server-restart/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/tasks-completion-reopening-dc569-e-reload-and-server-restart/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/tasks-completion-reopening-dc569-e-reload-and-server-restart/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  3 failed\n    e2e/tasks.spec.js:114:1 › Enter trims titles, rejects blank input, and displays markup as text ─\n    e2e/tasks.spec.js:127:1 › filters show the right tasks and clearing completed keeps active tasks \n    e2e/tasks.spec.js:158:1 › completion, reopening, and deletion survive reload and server restart \n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 3895,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 10,
+    "rawCaught": 10,
+    "caughtIds": [
+      "toggle-not-saved",
+      "counter-counts-filtered",
+      "title-not-escaped",
+      "blank-title-accepted",
+      "title-not-trimmed",
+      "enter-does-not-add",
+      "clear-button-never-shown",
+      "active-filter-shows-done",
+      "delete-under-filter-wrong-task",
+      "first-save-crashes"
+    ]
+  }
+}

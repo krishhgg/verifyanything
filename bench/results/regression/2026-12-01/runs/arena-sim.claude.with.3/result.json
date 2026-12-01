@@ -1,0 +1,39 @@
+{
+  "id": "arena-sim.claude.with.3",
+  "fixture": "arena-sim",
+  "agent": "claude",
+  "arm": "with",
+  "n": 3,
+  "repo": "/tmp/w-A9iFin/arena-sim",
+  "base": "/tmp/w-A9iFin",
+  "pathPrefix": "/tmp/w-A9iFin/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 112788,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 23.5,
+    "freeMemMb": 8416,
+    "availableMemMb": 8416
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 23.6,
+    "freeMemMb": 7302,
+    "availableMemMb": 7302
+  },
+  "leftoverProcesses": 0,
+  "turns": 12,
+  "costUsd": 0.2794784,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 5,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

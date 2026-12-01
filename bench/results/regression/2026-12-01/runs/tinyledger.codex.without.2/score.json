@@ -1,0 +1,162 @@
+{
+  "scoredAt": "2026-12-01T20:49:57.851Z",
+  "scoreMs": 1390,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    66,
+    60,
+    71
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "jpy-two-decimals",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 68,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "self.assertEqual(format_money(500, \"JPY\"), \"500 JPY\")\nAssertionError: '5.00 JPY' != '500 JPY'\n- 5.00 JPY\n?  -\n+ 500 JPY\n\n\n======================================================================\nFAIL: test_large_values_keep_every_digit (test_contract.CurrencyTest.test_large_values_keep_every_digit)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-D82ejn/tinyledger/tests/test_contract.py\", line 62, in test_large_values_keep_every_digit\n    self.assertEqual(format_money(-minor, \"JPY\"), f\"-{digits} JPY\")\nAssertionError: '-111[4440 chars]1111111111111111111111111111111111111111111111111111111.11 JPY' != '-111[4440 chars]111111111111111111111111111111111111111111111111111111111 JPY'\nDiff is 18027 characters long. Set self.maxDiff to None to see it.\n\n======================================================================\nFAIL: test_parse_rejects_invalid_amounts_and_excess_precision (test_contract.CurrencyTest.test_parse_rejects_invalid_amounts_and_excess_precision) (amount='5.0', currency='JPY')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-D82ejn/tinyledger/tests/test_contract.py\", line 47, in test_parse_rejects_invalid_amounts_and_excess_precision\n    with self.assertRaises(ValueError):\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 21 tests in 0.010s\n\nFAILED (failures=4)\n"
+    },
+    {
+      "id": "negative-format",
+      "applied": null,
+      "error": "Applied patch to 'tinyledger/money.py' with conflicts.\nU tinyledger/money.py\n"
+    },
+    {
+      "id": "split-drops-remainder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 64,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "00000000000000000000000002 != -10000000000000000000000000000000000000001\n\n======================================================================\nFAIL: test_split_conserves_amount_and_puts_larger_parts_first (test_contract.SplitTest.test_split_conserves_amount_and_puts_larger_parts_first) (amount=-10000000000000000000000000000000000000001, count=3)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-D82ejn/tinyledger/tests/test_contract.py\", line 78, in test_split_conserves_amount_and_puts_larger_parts_first\n    self.assertEqual(sum(parts), amount)\nAssertionError: -10000000000000000000000000000000000000002 != -10000000000000000000000000000000000000001\n\n======================================================================\nFAIL: test_split_conserves_amount_and_puts_larger_parts_first (test_contract.SplitTest.test_split_conserves_amount_and_puts_larger_parts_first) (amount=-10000000000000000000000000000000000000001, count=7)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-D82ejn/tinyledger/tests/test_contract.py\", line 78, in test_split_conserves_amount_and_puts_larger_parts_first\n    self.assertEqual(sum(parts), amount)\nAssertionError: -10000000000000000000000000000000000000003 != -10000000000000000000000000000000000000001\n\n----------------------------------------------------------------------\nRan 21 tests in 0.006s\n\nFAILED (failures=17)\n"
+    },
+    {
+      "id": "discount-half-even",
+      "applied": null,
+      "error": "Applied patch to 'tinyledger/money.py' with conflicts.\nU tinyledger/money.py\n"
+    },
+    {
+      "id": "discount-below-zero",
+      "applied": null,
+      "error": "Applied patch to 'tinyledger/money.py' with conflicts.\nU tinyledger/money.py\n"
+    },
+    {
+      "id": "invoice-tax-per-line",
+      "applied": null,
+      "error": "Applied patch to 'tinyledger/money.py' with conflicts.\nU tinyledger/money.py\n"
+    },
+    {
+      "id": "to-minor-float",
+      "applied": null,
+      "error": "Applied patch to 'tinyledger/money.py' with conflicts.\nU tinyledger/money.py\n"
+    },
+    {
+      "id": "to-minor-truncates",
+      "applied": null,
+      "error": "Applied patch to 'tinyledger/money.py' with conflicts.\nU tinyledger/money.py\n"
+    },
+    {
+      "id": "split-larger-last",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 76,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "3333333333333333333333333333333333\n\n- [-3333333333333333333333333333333333333334,\n?                                          ^\n\n+ [-3333333333333333333333333333333333333333,\n?                                          ^\n\n   -3333333333333333333333333333333333333334,\n-  -3333333333333333333333333333333333333333]\n?                                          ^\n\n+  -3333333333333333333333333333333333333334]\n?                                          ^\n\n\n======================================================================\nFAIL: test_split_conserves_amount_and_puts_larger_parts_first (test_contract.SplitTest.test_split_conserves_amount_and_puts_larger_parts_first) (amount=-10000000000000000000000000000000000000001, count=7)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-D82ejn/tinyledger/tests/test_contract.py\", line 79, in test_split_conserves_amount_and_puts_larger_parts_first\n    self.assertEqual(parts, sorted(parts, reverse=True))\nAssertionError: Lists differ: [-142[31 chars]571429, -1428571428571428571428571428571428571[214 chars]1428] != [-142[31 chars]571428, -1428571428571428571428571428571428571[214 chars]1429]\n\nFirst differing element 0:\n-1428571428571428571428571428571428571429\n-1428571428571428571428571428571428571428\n\nDiff is 644 characters long. Set self.maxDiff to None to see it.\n\n----------------------------------------------------------------------\nRan 21 tests in 0.013s\n\nFAILED (failures=17)\n"
+    },
+    {
+      "id": "format-float-large",
+      "applied": null,
+      "error": "Applied patch to 'tinyledger/money.py' with conflicts.\nU tinyledger/money.py\n"
+    },
+    {
+      "id": "split-refund-loses-cent",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 69,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ount=7)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-D82ejn/tinyledger/tests/test_contract.py\", line 76, in test_split_conserves_amount_and_puts_larger_parts_first\n    self.assertEqual(len(parts), count)\nAssertionError: 8 != 7\n\n======================================================================\nFAIL: test_split_conserves_amount_and_puts_larger_parts_first (test_contract.SplitTest.test_split_conserves_amount_and_puts_larger_parts_first) (amount=-1000, count=3)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-D82ejn/tinyledger/tests/test_contract.py\", line 76, in test_split_conserves_amount_and_puts_larger_parts_first\n    self.assertEqual(len(parts), count)\nAssertionError: 4 != 3\n\n======================================================================\nFAIL: test_split_conserves_amount_and_puts_larger_parts_first (test_contract.SplitTest.test_split_conserves_amount_and_puts_larger_parts_first) (amount=-1000, count=7)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-D82ejn/tinyledger/tests/test_contract.py\", line 76, in test_split_conserves_amount_and_puts_larger_parts_first\n    self.assertEqual(len(parts), count)\nAssertionError: 13 != 7\n\n----------------------------------------------------------------------\nRan 21 tests in 0.006s\n\nFAILED (failures=6, errors=8)\n"
+    },
+    {
+      "id": "split-among-set-order",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 75,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "sitive_and_negative_ties_away_from_zero) ... ok\ntest_currency_scales_and_exact_format (test_contract.CurrencyTest.test_currency_scales_and_exact_format) ... ok\ntest_format_zero_and_whole_amounts (test_contract.CurrencyTest.test_format_zero_and_whole_amounts) ... ok\ntest_large_values_keep_every_digit (test_contract.CurrencyTest.test_large_values_keep_every_digit) ... ok\ntest_parse_rejects_invalid_amounts_and_excess_precision (test_contract.CurrencyTest.test_parse_rejects_invalid_amounts_and_excess_precision) ... ok\ntest_parsing_ignores_decimal_context_precision (test_contract.CurrencyTest.test_parsing_ignores_decimal_context_precision) ... ok\ntest_unknown_currency_is_rejected (test_contract.CurrencyTest.test_unknown_currency_is_rejected) ... ok\ntest_split_among_keeps_first_occurrence_order (test_contract.SplitTest.test_split_among_keeps_first_occurrence_order) ... ok\ntest_split_conserves_amount_and_puts_larger_parts_first (test_contract.SplitTest.test_split_conserves_amount_and_puts_larger_parts_first) ... ok\ntest_split_requires_a_recipient (test_contract.SplitTest.test_split_requires_a_recipient) ... ok\ntest_discount (test_money.MoneyTest.test_discount) ... ok\ntest_format (test_money.MoneyTest.test_format) ... ok\ntest_split_even (test_money.MoneyTest.test_split_even) ... ok\ntest_tax (test_money.MoneyTest.test_tax) ... ok\ntest_to_minor (test_money.MoneyTest.test_to_minor) ... ok\n\n----------------------------------------------------------------------\nRan 21 tests in 0.005s\n\nOK\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 74,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 5,
+    "notApplied": 7,
+    "caught": 4,
+    "rawCaught": 4,
+    "caughtIds": [
+      "jpy-two-decimals",
+      "split-drops-remainder",
+      "split-larger-last",
+      "split-refund-loses-cent"
+    ]
+  }
+}

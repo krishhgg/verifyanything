@@ -1,0 +1,40 @@
+{
+  "id": "arena-sim.codex.without.1",
+  "fixture": "arena-sim",
+  "agent": "codex",
+  "arm": "without",
+  "n": 1,
+  "repo": "/tmp/w-J6QK5S/arena-sim",
+  "base": "/tmp/w-J6QK5S",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 125350,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 86,
+    "freeMemMb": 7788,
+    "availableMemMb": 7788
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 62.8,
+    "freeMemMb": 6133,
+    "availableMemMb": 6133
+  },
+  "leftoverProcesses": 0,
+  "turns": 7,
+  "mcpCalls": 0,
+  "costUsd": null,
+  "inputTokens": 280340,
+  "outputTokens": 4157,
+  "productChanged": [],
+  "filesAdded": 5,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

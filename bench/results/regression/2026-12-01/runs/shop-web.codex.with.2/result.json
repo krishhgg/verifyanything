@@ -1,0 +1,67 @@
+{
+  "id": "shop-web.codex.with.2",
+  "fixture": "shop-web",
+  "agent": "codex",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-SLpyJH/shop-web",
+  "base": "/tmp/w-SLpyJH",
+  "pathPrefix": "/tmp/w-SLpyJH/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 339904,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 55.6,
+    "freeMemMb": 7349,
+    "availableMemMb": 7349
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 35.4,
+    "freeMemMb": 9929,
+    "availableMemMb": 9929
+  },
+  "leftoverProcesses": 0,
+  "turns": 35,
+  "mcpCalls": 18,
+  "costUsd": null,
+  "inputTokens": 2747018,
+  "outputTokens": 9952,
+  "productChanged": [
+    "server.js"
+  ],
+  "filesAdded": 33,
+  "checks": 4,
+  "checksProven": 4,
+  "checkList": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "node --test test/shop.test.js",
+      "proven": true
+    },
+    {
+      "id": "money-property",
+      "lane": "property",
+      "command": "node --test test/money.property.test.js",
+      "proven": true
+    },
+    {
+      "id": "money-reference",
+      "lane": "reference",
+      "command": "node --test test/money.reference.test.js",
+      "proven": true
+    },
+    {
+      "id": "browser",
+      "lane": "e2e",
+      "command": "npm run test:browser",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": true,
+  "usesPropertyTests": true,
+  "usesVa": false
+}

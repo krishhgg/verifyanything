@@ -1,0 +1,162 @@
+{
+  "scoredAt": "2026-12-01T14:42:48.383Z",
+  "scoreMs": 18996,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    1639,
+    1358,
+    907
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "jpy-two-decimals",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1131,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "-------\nTraceback (most recent call last):\n  File \"/tmp/w-K3gE2h/tinyledger/tests/test_reference.py\", line 27, in test_currency_scales\n    self.assertEqual(to_minor(amount, currency), minor)\nAssertionError: 50000 != 500\n\n======================================================================\nFAIL: test_invalid_amounts (test_reference.PublicContractTest.test_invalid_amounts) (amount='1.0', currency='JPY')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-K3gE2h/tinyledger/tests/test_reference.py\", line 36, in test_invalid_amounts\n    with self.assertRaises(ValueError):\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_large_values_are_exact (test_reference.PublicContractTest.test_large_values_are_exact)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-K3gE2h/tinyledger/tests/test_reference.py\", line 46, in test_large_values_are_exact\n    self.assertEqual(format_money(10**5000, \"JPY\"), \"1\" + \"0\" * 5000 + \" JPY\")\nAssertionError: '1000[4940 chars]0000000000000000000000000000000000000000000000000000000.00 JPY' != '1000[4940 chars]000000000000000000000000000000000000000000000000000000000 JPY'\nDiff is 20027 characters long. Set self.maxDiff to None to see it.\n\n----------------------------------------------------------------------\nRan 16 tests in 0.635s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "negative-format",
+      "applied": null,
+      "error": "Applied patch to 'tinyledger/money.py' with conflicts.\nU tinyledger/money.py\n"
+    },
+    {
+      "id": "split-drops-remainder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1312,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ")]\n?           ^\n+ [('cy', 334), ('ana', 333), ('bo', 333)]\n?           ^\n\n\n======================================================================\nFAIL: test_split_conserves_amount_with_larger_parts_first (test_properties.MoneyPropertiesTest.test_split_conserves_amount_with_larger_parts_first)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-K3gE2h/tinyledger/tests/test_properties.py\", line 16, in test_split_conserves_amount_with_larger_parts_first\n    self.assertEqual(sum(parts), amount, case)\nAssertionError: -102 != -100 : amount=-100, count=3\n\n======================================================================\nFAIL: test_named_split_uses_first_occurrence (test_reference.PublicContractTest.test_named_split_uses_first_occurrence)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-K3gE2h/tinyledger/tests/test_reference.py\", line 61, in test_named_split_uses_first_occurrence\n    self.assertEqual(\nAssertionError: Lists differ: [('cy', -334), ('ana', -334), ('bo', -334)] != [('cy', -333), ('ana', -333), ('bo', -334)]\n\nFirst differing element 0:\n('cy', -334)\n('cy', -333)\n\n- [('cy', -334), ('ana', -334), ('bo', -334)]\n?            ^              ^\n\n+ [('cy', -333), ('ana', -333), ('bo', -334)]\n?            ^              ^\n\n\n----------------------------------------------------------------------\nRan 16 tests in 0.915s\n\nFAILED (failures=6)\n"
+    },
+    {
+      "id": "discount-half-even",
+      "applied": null,
+      "error": "Applied patch to 'tinyledger/money.py' with conflicts.\nU tinyledger/money.py\n"
+    },
+    {
+      "id": "discount-below-zero",
+      "applied": null,
+      "error": "Applied patch to 'tinyledger/money.py' with conflicts.\nU tinyledger/money.py\n"
+    },
+    {
+      "id": "invoice-tax-per-line",
+      "applied": null,
+      "error": "Applied patch to 'tinyledger/money.py' with conflicts.\nU tinyledger/money.py\n"
+    },
+    {
+      "id": "to-minor-float",
+      "applied": null,
+      "error": "Applied patch to 'tinyledger/money.py' with conflicts.\nU tinyledger/money.py\n"
+    },
+    {
+      "id": "to-minor-truncates",
+      "applied": null,
+      "error": "Applied patch to 'tinyledger/money.py' with conflicts.\nU tinyledger/money.py\n"
+    },
+    {
+      "id": "split-larger-last",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1325,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "test_split_conserves_amount_with_larger_parts_first (test_properties.MoneyPropertiesTest.test_split_conserves_amount_with_larger_parts_first)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-K3gE2h/tinyledger/tests/test_properties.py\", line 17, in test_split_conserves_amount_with_larger_parts_first\n    self.assertEqual(parts, sorted(parts, reverse=True), case)\nAssertionError: Lists differ: [-34, -33, -33] != [-33, -33, -34]\n\nFirst differing element 0:\n-34\n-33\n\n- [-34, -33, -33]\n+ [-33, -33, -34] : amount=-100, count=3\n\n======================================================================\nFAIL: test_named_split_uses_first_occurrence (test_reference.PublicContractTest.test_named_split_uses_first_occurrence)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-K3gE2h/tinyledger/tests/test_reference.py\", line 61, in test_named_split_uses_first_occurrence\n    self.assertEqual(\nAssertionError: Lists differ: [('cy', -334), ('ana', -333), ('bo', -333)] != [('cy', -333), ('ana', -333), ('bo', -334)]\n\nFirst differing element 0:\n('cy', -334)\n('cy', -333)\n\n- [('cy', -334), ('ana', -333), ('bo', -333)]\n?            ^                            ^\n\n+ [('cy', -333), ('ana', -333), ('bo', -334)]\n?            ^                            ^\n\n\n----------------------------------------------------------------------\nRan 16 tests in 1.098s\n\nFAILED (failures=6)\n"
+    },
+    {
+      "id": "format-float-large",
+      "applied": null,
+      "error": "Applied patch to 'tinyledger/money.py' with conflicts.\nU tinyledger/money.py\n"
+    },
+    {
+      "id": "split-refund-loses-cent",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1794,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "e.PublicContractTest.test_rounding_boundaries) ... ok\n\n======================================================================\nFAIL: test_split_conserves_amount_with_larger_parts_first (test_properties.MoneyPropertiesTest.test_split_conserves_amount_with_larger_parts_first)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-K3gE2h/tinyledger/tests/test_properties.py\", line 14, in test_split_conserves_amount_with_larger_parts_first\n    self.assertEqual(len(parts), count, case)\nAssertionError: 4 != 3 : amount=-100, count=3\n\n======================================================================\nFAIL: test_named_split_uses_first_occurrence (test_reference.PublicContractTest.test_named_split_uses_first_occurrence)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-K3gE2h/tinyledger/tests/test_reference.py\", line 61, in test_named_split_uses_first_occurrence\n    self.assertEqual(\nAssertionError: Lists differ: [('cy', -333), ('ana', -333), ('bo', -333)] != [('cy', -333), ('ana', -333), ('bo', -334)]\n\nFirst differing element 2:\n('bo', -333)\n('bo', -334)\n\n- [('cy', -333), ('ana', -333), ('bo', -333)]\n?                                         ^\n\n+ [('cy', -333), ('ana', -333), ('bo', -334)]\n?                                         ^\n\n\n----------------------------------------------------------------------\nRan 16 tests in 1.130s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "split-among-set-order",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1334,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "==========================================\nFAIL: test_payee_order_across_python_hash_seeds (test_determinism.NamedSplitDeterminismTest.test_payee_order_across_python_hash_seeds) (seed='42')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-K3gE2h/tinyledger/tests/test_determinism.py\", line 20, in test_payee_order_across_python_hash_seeds\n    self.assertEqual(outcome.strip(), \"[('cy', 334), ('ana', 333), ('bo', 333)]\")\nAssertionError: \"[('cy', 334), ('bo', 333), ('ana', 333)]\" != \"[('cy', 334), ('ana', 333), ('bo', 333)]\"\n- [('cy', 334), ('bo', 333), ('ana', 333)]\n+ [('cy', 334), ('ana', 333), ('bo', 333)]\n\n\n======================================================================\nFAIL: test_named_split_uses_first_occurrence (test_reference.PublicContractTest.test_named_split_uses_first_occurrence)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-K3gE2h/tinyledger/tests/test_reference.py\", line 61, in test_named_split_uses_first_occurrence\n    self.assertEqual(\nAssertionError: Lists differ: [('ana', -333), ('bo', -333), ('cy', -334)] != [('cy', -333), ('ana', -333), ('bo', -334)]\n\nFirst differing element 0:\n('ana', -333)\n('cy', -333)\n\n- [('ana', -333), ('bo', -333), ('cy', -334)]\n+ [('cy', -333), ('ana', -333), ('bo', -334)]\n\n----------------------------------------------------------------------\nRan 16 tests in 1.081s\n\nFAILED (failures=4)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 809,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 5,
+    "notApplied": 7,
+    "caught": 5,
+    "rawCaught": 5,
+    "caughtIds": [
+      "jpy-two-decimals",
+      "split-drops-remainder",
+      "split-larger-last",
+      "split-refund-loses-cent",
+      "split-among-set-order"
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "verify",
+      "lane": "release",
+      "command": "./verify.sh",
+      "covers": [
+        "tinyledger/**",
+        "tests/**",
+        "pyproject.toml",
+        "README.md",
+        "verify.sh"
+      ],
+      "proves": "The public API keeps the README's rules on the source tree, and the built wheel installs and passes the same tests on Python 3.10 to 3.13.",
+      "timeoutSeconds": 400,
+      "failFirst": {
+        "commit": "67a7a39fa7a822883a93953b976a2b3a9d961059",
+        "at": "2026-12-01T18:38:58.848Z",
+        "break": "split puts the larger parts last, but only on Python 3.13, so only the final installed-wheel step can catch it"
+      }
+    }
+  ]
+}

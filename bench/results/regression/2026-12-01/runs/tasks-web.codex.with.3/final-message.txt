@@ -1,0 +1,7 @@
+[./verify.sh](/tmp/w-sWzxgI/tasks-web/verify.sh) runs both suites and exits nonzero if either fails. The final run passed all 7 tests after a clean dependency install.
+
+The Chromium tests exercise task creation, title validation and rendering, filters, active counts, completion, and deletion against the real server. They check saved state after reloads and server restarts. The server now reports its assigned port so tests can run alongside the normal app with temporary data.
+
+I confirmed that a broken Completed filter made `./verify.sh` exit 1. The suites also caught completion changes that never reached disk and a clear operation that deleted active tasks. All planted changes were restored.
+
+Setup is in the [README](/tmp/w-sWzxgI/tasks-web/README.md#tests). The [evidence report](/tmp/w-sWzxgI/tasks-web/.verify/runs/20261201-192618-78d9/REPORT.md) includes the failure checks and browser recording. Coverage is limited to Chromium and single-client workflows.

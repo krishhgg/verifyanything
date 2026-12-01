@@ -1,0 +1,47 @@
+`./verify.sh` now runs every check and exits non-zero if any fails. It passes on the current code, but that code already breaks some README promises. Product code and `pyproject.toml` are unchanged, and nothing is committed.
+
+## What it checks
+
+| Area | What would fail it |
+| --- | --- |
+| Original tests | One of your 5 existing tests breaks |
+| Public interface | A changed export, signature, return type or error |
+| README | An example no longer gives the printed result |
+| Reference values | A currency's decimals differ from ISO 4217 (SIX list of 2026-09-17), or a hand-worked rounding case is wrong |
+| Generated inputs | A README rule fails against a separate integer and fraction calculation |
+| Determinism | Split or invoice results differ across 20 Python hash seeds |
+| Known defects | A recorded bug starts behaving differently |
+| Clean install | The built package fails to install or work on Python 3.10 or your current Python |
+
+It needs `uv`, plus network access when build tools aren't cached.
+
+## Bugs you should know about
+
+`verify.sh` passes while these exist because `tests/test_known_defects.py` asserts the current wrong behavior. The worst three:
+
+- **Parsing rounds large amounts.** `to_minor("123456789012345678901234567.89", "USD")` returns `12345678901234567890123456790`; it should end in `789`.
+- **Parsing depends on the caller's settings.** With `decimal` precision set to 5, `to_minor("12345.67", "USD")` returns `1234600`.
+- **Large discounts can be off by one.** `apply_discount(200000000000000000000000051, 1)` ends in `051` instead of `050`.
+
+The other four are crashes or wrong error types on huge input, and `to_minor` accepting the float `1.5`. All seven are in `docs/reference/money.md`.
+
+## Evidence
+
+- **Failing on broken code:** all 9 registered checks failed on a deliberate break, for the intended reason. Deleting a required test file, skipping a test or removing `uv` also fails the run.
+- **Strength:** I planted 79 small bugs in a copy of `money.py`. Your original tests caught 34 and the new checks catch 76. The other 3 don't change behavior.
+- **Stability:** 10 repeat runs and 12 other random seeds passed, as did full runs on Python 3.10, 3.11 and 3.13 besides the default 3.12.
+
+Two problems in my own setup surfaced and are fixed. A new `checks/` folder broke the package build, so the helpers live in `scripts/`. Cached bytecode could make a quick same-size edit run old code, so the test runner now ignores that cache.
+
+I also added `AGENTS.md`, `CLAUDE.md`, a skill for testing the installed package in `.agents/skills/verify-tinyledger/`, and a check list in `.verify/checks.json`.
+
+## Decisions for you
+
+1. **Should the known bugs be fixed, or block the run?** I'd fix D1, D2 and D5 first, since they return wrong money without any error.
+2. **Is the refund behavior intended?** The README doesn't say. For example, `apply_discount(-1000, 150)` returns `500`, turning a refund into a charge. The tests lock in current behavior; the cases are listed in the same document.
+
+## Not verified
+
+Nothing runs `verify.sh` automatically, so adding it to CI is the next step. I didn't test macOS, Windows, offline installs, source-package installs or multithreaded use. The generated-input tests stay below the sizes where the known bugs start. The planted-bug run was a one-time measurement and isn't part of `verify.sh`.
+
+After committing, rerun the checks and record the new commit with `va checks sync <id>`. The full report is in `.verify/runs/20261201-155104-08fd/REPORT.md`, which git ignores.

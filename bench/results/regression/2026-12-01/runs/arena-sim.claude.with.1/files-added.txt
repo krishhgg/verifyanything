@@ -1,0 +1,14 @@
+.verify/.gitignore
+.verify/checks.json
+AGENTS.md
+CLAUDE.md
+test/model.test.js
+test/purity.test.js
+test/replay.test.js
+test/rules.test.js
+verify/README.md
+verify/golden.js
+verify/golden.json
+verify/record-golden.js
+verify/reference-model.js
+verify.sh

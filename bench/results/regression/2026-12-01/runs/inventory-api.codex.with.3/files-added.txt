@@ -1,0 +1,11 @@
+.agents/skills/verify-inventory-api/SKILL.md
+.agents/skills/verify-inventory-api/features/README.md
+.agents/skills/verify-inventory-api/features/orders.md
+.agents/skills/verify-inventory-api/features/products.md
+.agents/skills/verify-inventory-api/features/retries.md
+.verify/.gitignore
+.verify/PLAN.md
+.verify/checks.json
+AGENTS.md
+test/contract.test.js
+verify.sh

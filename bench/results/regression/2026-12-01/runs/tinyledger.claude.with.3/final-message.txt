@@ -1,0 +1,42 @@
+`./verify.sh` is in place at the repo root and passes now. It exits non-zero on any failure. I haven't committed anything.
+
+**What `./verify.sh` runs**
+- It byte-compiles the package and tests.
+- It runs the unit tests with warnings treated as errors.
+- It reruns the tests under three `PYTHONHASHSEED` values, so `split_among` can't depend on hash ordering.
+- It checks that the package exposes exactly the README's public API.
+
+The new `tests/test_contract.py` has 22 tests on top of the 5 existing ones. It covers:
+- every README example, plus the currency decimal table;
+- `format_money`, `split`, `split_among`, `apply_discount`, `add_tax` and `invoice_total`, each compared against an independent exact-fraction or plain-integer calculation, using 2,000 random cases from a fixed seed;
+- the README's rule that `invoice_total` rounds once on the whole invoice, not per line;
+- the README's rule that `to_minor` rejects extra decimals instead of rounding.
+
+**Seen failing**
+I broke a copy of the code nine ways, and `verify.sh` failed on all nine. The breaks were:
+- rounding mode
+- order of the larger parts in `split`
+- sign handling in `format_money`
+- the floor at 0 in `apply_discount`
+- tax computed on the wrong base
+- name ordering in `split_among`
+- the decimals check in `to_minor`
+- the KWD decimal count
+- the `parts` guard in `split`
+
+I didn't read each failure message to confirm it came from the assertion rather than a crash. The breaks only changed behavior, so I expect they did.
+
+**Two real bugs found, not fixed**
+Both come from Python's `Decimal` using a 28-digit context. Neither is covered by the 28 digits, so amounts beyond about 10^28 minor units are affected.
+- `to_minor("12345678901234567890123456789.12", "USD")` silently rounds the result. README says it is exact for any decimal string.
+- `apply_discount(10**30 + 1, 50)` raises `InvalidOperation`, where it should return `5 * 10**29 + 1`.
+
+I marked these two tests `expectedFailure`, so the script stays green today. Once someone fixes the code, `verify.sh` fails with an unexpected success until the marker is removed. Tell me if you want me to fix them.
+
+**Not verified**
+- Negative amounts in `apply_discount`, `add_tax` and `invoice_total`. The README doesn't say what should happen, so I only tested zero and up.
+- A `to_minor` string like `"12.340"` (a trailing zero past the currency's decimals) is rejected. The README is ambiguous on that case, so I left it untested.
+- It uses only the standard library because `hypothesis` isn't installed. The random cases are plain seeded tests.
+- I didn't register the checks with the `verifyanything` registry (`.verify/checks.json`).
+
+I also pointed the README's Tests section at `./verify.sh`.

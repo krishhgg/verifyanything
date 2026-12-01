@@ -1,0 +1,39 @@
+{
+  "id": "csvtool.claude.with.2",
+  "fixture": "csvtool",
+  "agent": "claude",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-ltFldl/csvtool",
+  "base": "/tmp/w-ltFldl",
+  "pathPrefix": "/tmp/w-ltFldl/bin",
+  "exitCode": 143,
+  "timedOut": true,
+  "wallMs": 1800523,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 32.7,
+    "freeMemMb": 7263,
+    "availableMemMb": 7263
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 19.4,
+    "freeMemMb": 8204,
+    "availableMemMb": 8204
+  },
+  "leftoverProcesses": 3,
+  "turns": null,
+  "costUsd": null,
+  "isError": true,
+  "subtype": "no-json",
+  "productChanged": [],
+  "filesAdded": 20,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

@@ -1,0 +1,5 @@
+`./verify.sh` now runs the full test suite from the repo root and exits non-zero on any failure. All 14 tests pass.
+
+The suite checks the documented arena rules, guards against common clock and unseeded randomness calls, and compares every CLI tick hash against recorded baselines for skirmish seed 1 and brawl seed 2. A replay mismatch reports the first tick that changed.
+
+I verified the failure path in temporary copies. Breaking hits at exact range and adding a `Math.random()` call each produced a diagnostic and exit code 1.

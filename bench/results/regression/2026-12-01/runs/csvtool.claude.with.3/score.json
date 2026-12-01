@@ -1,0 +1,252 @@
+{
+  "scoredAt": "2026-12-01T19:50:07.950Z",
+  "scoreMs": 133852,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    3195,
+    3099,
+    2758
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "quoted-fast-path",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 5394,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ng file (79.137026ms)\n✔ --out: a failing command leaves the old file untouched and creates no new one (1091.210186ms)\n✔ --out works for every command (662.935386ms)\n✔ round trip: parseCsv(formatRow(row)) returns the row, for seeded random awkward fields (17.790207ms)\nℹ tests 16\nℹ suites 0\nℹ pass 15\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5218.298004\n\n✖ failing tests:\n\ntest at test/e2e.test.js:87:1\n✖ RFC 4180: quoted commas, newlines, doubled quotes, CRLF, BOM (84.195281ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'name,note\\n\"\"\"Smith\",\" J\"\"\",\"\"\"line1\"\\n\"line2\"\"\"\\nbob,\"\"\"say \"\"\"\"hi\"\"\"\"\"\"\"\\n'\n  - 'name,note\\n\"Smith, J\",\"line1\\nline2\"\\nbob,\"say \"\"hi\"\"\"\\n'\n  \n      at TestContext.<anonymous> (file:///tmp/w-zRtDHR/csvtool/test/e2e.test.js:90:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'name,note\\n\"\"\"Smith\",\" J\"\"\",\"\"\"line1\"\\n\"line2\"\"\"\\nbob,\"\"\"say \"\"\"\"hi\"\"\"\"\"\"\"\\n',\n    expected: 'name,note\\n\"Smith, J\",\"line1\\nline2\"\\nbob,\"say \"\"hi\"\"\"\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "head-one-extra",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 2987,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " (113.364705ms)\n✔ filter: every operator (277.661442ms)\n✔ filter: numbers compare as numbers (9 < 10), otherwise as text (101.236982ms)\n✔ filter: bad --where or unknown column exits 2 (244.447212ms)\n✔ exit codes: unreadable file is 1, unknown command and missing file are 2 (228.351828ms)\n✔ RFC 4180: quoted commas, newlines, doubled quotes, CRLF, BOM (173.557301ms)\n✔ --out: writes the file, prints nothing, replaces an existing file (66.267228ms)\n✔ --out: a failing command leaves the old file untouched and creates no new one (313.627155ms)\n✔ --out works for every command (635.474363ms)\n✔ round trip: parseCsv(formatRow(row)) returns the row, for seeded random awkward fields (22.076612ms)\nℹ tests 16\nℹ suites 0\nℹ pass 15\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2866.5439\n\n✖ failing tests:\n\ntest at test/e2e.test.js:27:1\n✖ head: default is 10 rows, -n limits, -n 0 prints only the header (158.693083ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  13 !== 12\n  \n      at TestContext.<anonymous> (file:///tmp/w-zRtDHR/csvtool/test/e2e.test.js:30:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 13,\n    expected: 12,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "min-starts-zero",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 5371,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ stats of a column (5.133076ms)\n✔ filter with = (1.023389ms)\n✔ unknown command is a usage error (1.004143ms)\n✔ head: default is 10 rows, -n limits, -n 0 prints only the header (483.255367ms)\n✔ head: bad -n exits 2 (234.65673ms)\n✔ stats: count, sum, mean, min, max; blank and non-numeric cells are skipped (71.327548ms)\n✔ stats: unknown or missing column exits 2 (172.51117ms)\n✔ filter: every operator (709.656046ms)\n✔ filter: numbers compare as numbers (9 < 10), otherwise as text (194.206221ms)\n✔ filter: bad --where or unknown column exits 2 (511.975724ms)\n✔ exit codes: unreadable file is 1, unknown command and missing file are 2 (482.01823ms)\n✔ RFC 4180: quoted commas, newlines, doubled quotes, CRLF, BOM (361.412055ms)\n✔ --out: writes the file, prints nothing, replaces an existing file (82.171807ms)\n✔ --out: a failing command leaves the old file untouched and creates no new one (1072.479325ms)\n✔ --out works for every command (596.764253ms)\n✔ round trip: parseCsv(formatRow(row)) returns the row, for seeded random awkward fields (14.289877ms)\nℹ tests 16\nℹ suites 0\nℹ pass 16\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5227.744774\n"
+    },
+    {
+      "id": "missing-file-exit-0",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 2505,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " be strictly equal:\n  \n  0 !== 1\n  \n      at TestContext.<anonymous> (file:///tmp/w-zRtDHR/csvtool/test/e2e.test.js:80:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/e2e.test.js:109:1\n✖ --out: a failing command leaves the old file untouched and creates no new one (180.351468ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  0 !== 1\n  \n      at TestContext.<anonymous> (file:///tmp/w-zRtDHR/csvtool/test/e2e.test.js:114:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "exit-code-collapsed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 2265,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "o be strictly equal:\n  \n  1 !== 2\n  \n      at TestContext.<anonymous> (file:///tmp/w-zRtDHR/csvtool/test/e2e.test.js:82:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 2,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/e2e.test.js:109:1\n✖ --out: a failing command leaves the old file untouched and creates no new one (83.081535ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  1 !== 2\n  \n      at TestContext.<anonymous> (file:///tmp/w-zRtDHR/csvtool/test/e2e.test.js:112:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 2,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "operator-order",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 2516,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " otherwise as text (112.807959ms)\n✔ filter: bad --where or unknown column exits 2 (292.734906ms)\n✔ exit codes: unreadable file is 1, unknown command and missing file are 2 (344.508709ms)\n✔ RFC 4180: quoted commas, newlines, doubled quotes, CRLF, BOM (310.754191ms)\n✔ --out: writes the file, prints nothing, replaces an existing file (65.241155ms)\n✔ --out: a failing command leaves the old file untouched and creates no new one (291.793962ms)\n✔ --out works for every command (435.36603ms)\n✔ round trip: parseCsv(formatRow(row)) returns the row, for seeded random awkward fields (5.149627ms)\nℹ tests 16\nℹ suites 0\nℹ pass 15\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2457.320162\n\n✖ failing tests:\n\ntest at test/e2e.test.js:53:1\n✖ filter: every operator (86.6915ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  '' !== 'acd'\n  \n      at TestContext.<anonymous> (file:///tmp/w-zRtDHR/csvtool/test/e2e.test.js:58:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '',\n    expected: 'acd',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "crlf-unknown-column",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 3885,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ing, replaces an existing file (120.916726ms)\n✔ --out: a failing command leaves the old file untouched and creates no new one (584.271281ms)\n✔ --out works for every command (559.891491ms)\n✔ round trip: parseCsv(formatRow(row)) returns the row, for seeded random awkward fields (53.253122ms)\nℹ tests 16\nℹ suites 0\nℹ pass 15\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3778.305305\n\n✖ failing tests:\n\ntest at test/e2e.test.js:87:1\n✖ RFC 4180: quoted commas, newlines, doubled quotes, CRLF, BOM (106.751141ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'name,\"note\\r\"\\n\"Smith, J\",\"line1\\nline2\\r\"\\nbob,\"say \"\"hi\"\"\\r\"\\n'\n  - 'name,note\\n\"Smith, J\",\"line1\\nline2\"\\nbob,\"say \"\"hi\"\"\"\\n'\n  \n      at TestContext.<anonymous> (file:///tmp/w-zRtDHR/csvtool/test/e2e.test.js:90:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'name,\"note\\r\"\\n\"Smith, J\",\"line1\\nline2\\r\"\\nbob,\"say \"\"hi\"\"\\r\"\\n',\n    expected: 'name,note\\n\"Smith, J\",\"line1\\nline2\"\\nbob,\"say \"\"hi\"\"\"\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "numbers-compared-as-text",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 2268,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "<anonymous> (file:///tmp/w-zRtDHR/csvtool/test/e2e.test.js:59:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'd',\n    expected: 'cd',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/e2e.test.js:65:1\n✖ filter: numbers compare as numbers (9 < 10), otherwise as text (36.717255ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'k,v\\n'\n  - 'k,v\\na,9\\n'\n          ^\n  \n      at TestContext.<anonymous> (file:///tmp/w-zRtDHR/csvtool/test/e2e.test.js:67:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'k,v\\n',\n    expected: 'k,v\\na,9\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "out-emptied-on-bad-where",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 1813,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " exits 2 (233.294666ms)\n✔ exit codes: unreadable file is 1, unknown command and missing file are 2 (208.486447ms)\n✔ RFC 4180: quoted commas, newlines, doubled quotes, CRLF, BOM (169.884827ms)\n✔ --out: writes the file, prints nothing, replaces an existing file (39.856141ms)\n✖ --out: a failing command leaves the old file untouched and creates no new one (104.922431ms)\n✔ --out works for every command (180.356532ms)\n✔ round trip: parseCsv(formatRow(row)) returns the row, for seeded random awkward fields (4.735895ms)\nℹ tests 16\nℹ suites 0\nℹ pass 15\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1750.635735\n\n✖ failing tests:\n\ntest at test/e2e.test.js:109:1\n✖ --out: a failing command leaves the old file untouched and creates no new one (104.922431ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  '' !== 'keep me\\n'\n  \n      at TestContext.<anonymous> (file:///tmp/w-zRtDHR/csvtool/test/e2e.test.js:115:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '',\n    expected: 'keep me\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "bom-unknown-column",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 3820,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "file, prints nothing, replaces an existing file (73.40704ms)\n✔ --out: a failing command leaves the old file untouched and creates no new one (615.667668ms)\n✔ --out works for every command (477.261694ms)\n✔ round trip: parseCsv(formatRow(row)) returns the row, for seeded random awkward fields (16.295249ms)\nℹ tests 16\nℹ suites 0\nℹ pass 15\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3722.543725\n\n✖ failing tests:\n\ntest at test/e2e.test.js:87:1\n✖ RFC 4180: quoted commas, newlines, doubled quotes, CRLF, BOM (81.284234ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '﻿name,note\\n\"Smith, J\",\"line1\\nline2\"\\nbob,\"say \"\"hi\"\"\"\\n'\n  - 'name,note\\n\"Smith, J\",\"line1\\nline2\"\\nbob,\"say \"\"hi\"\"\"\\n'\n  \n      at TestContext.<anonymous> (file:///tmp/w-zRtDHR/csvtool/test/e2e.test.js:90:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '﻿name,note\\n\"Smith, J\",\"line1\\nline2\"\\nbob,\"say \"\"hi\"\"\"\\n',\n    expected: 'name,note\\n\"Smith, J\",\"line1\\nline2\"\\nbob,\"say \"\"hi\"\"\"\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "output-not-quoted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 5031,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "rocessPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'name,note\\nSmith, J,\"line1\\nline2\"\\nbob,\"say \"\"hi\"\"\"\\n',\n    expected: 'name,note\\n\"Smith, J\",\"line1\\nline2\"\\nbob,\"say \"\"hi\"\"\"\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/e2e.test.js:130:1\n✖ round trip: parseCsv(formatRow(row)) returns the row, for seeded random awkward fields (3.417435ms)\n  AssertionError [ERR_ASSERTION]: [[\"é,b,\",\"bé\"]]\n  + actual - expected\n  \n    [\n      [\n  +     'é',\n  +     'b',\n  +     '',\n  -     'é,b,',\n        'bé'\n      ]\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-zRtDHR/csvtool/test/e2e.test.js:139:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ [ 'é', 'b', '', 'bé' ] ],\n    expected: [ [ 'é,b,', 'bé' ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "blank-cells-count-as-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4771,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " --out: writes the file, prints nothing, replaces an existing file (79.264808ms)\n✔ --out: a failing command leaves the old file untouched and creates no new one (725.843798ms)\n✔ --out works for every command (876.840572ms)\n✔ round trip: parseCsv(formatRow(row)) returns the row, for seeded random awkward fields (15.237736ms)\nℹ tests 16\nℹ suites 0\nℹ pass 15\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4665.627864\n\n✖ failing tests:\n\ntest at test/e2e.test.js:42:1\n✖ stats: count, sum, mean, min, max; blank and non-numeric cells are skipped (89.449618ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'count 5\\nsum 17.5\\nmean 3.5\\nmin -2.5\\nmax 10\\n'\n  - 'count 4\\nsum 17.5\\nmean 4.375\\nmin -2.5\\nmax 10\\n'\n  \n      at TestContext.<anonymous> (file:///tmp/w-zRtDHR/csvtool/test/e2e.test.js:45:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'count 5\\nsum 17.5\\nmean 3.5\\nmin -2.5\\nmax 10\\n',\n    expected: 'count 4\\nsum 17.5\\nmean 4.375\\nmin -2.5\\nmax 10\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 4950,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "quoted-fast-path",
+      "head-one-extra",
+      "missing-file-exit-0",
+      "exit-code-collapsed",
+      "operator-order",
+      "crlf-unknown-column",
+      "numbers-compared-as-text",
+      "out-emptied-on-bad-where",
+      "bom-unknown-column",
+      "output-not-quoted",
+      "blank-cells-count-as-zero"
+    ]
+  }
+}

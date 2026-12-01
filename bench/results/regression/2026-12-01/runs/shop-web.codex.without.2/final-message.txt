@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-VW6tP5/shop-web/verify.sh). It runs the Node and Chromium suites and exits non-zero if setup or any check fails. Both suites run even if a Node test fails.
+
+The 11 checks cover cart quantities and persistence, tax rounding, server-side pricing, checkout at 360 px and desktop widths, declined payments, and duplicate or retried checkout requests. All 11 passed. In a temporary copy, I introduced tax-rounding and mobile-layout regressions. The script reported both failures and exited with status 1.
+
+The browser suite uses a local shop on port 15050. Setup requirements are in the [README](/tmp/w-VW6tP5/shop-web/README.md).

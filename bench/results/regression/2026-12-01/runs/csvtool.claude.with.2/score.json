@@ -1,0 +1,242 @@
+{
+  "scoredAt": "2026-12-01T19:04:59.039Z",
+  "scoreMs": 681822,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    10621,
+    12066,
+    15426
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "quoted-fast-path",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 15169,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\"'\n  -     'a\\r',\n  -     '\\r\\n漢,'\n      ],\n  +   [\n  +     '漢',\n  +     '\"'\n  +   ]\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-ltFldl/csvtool/test/verify/reference.test.js:26:35)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ [ '', 'éBBB', '漢a' ], [ 'é', '\"', 'éé é\"', '\"a' ], [ '\"' ], [ \"';\\t1\", '漢', '漢' ], [ '1', '\"a\\r\"', '\"' ], [ '漢', '\"' ] ],\n    expected: [ [ '', 'éBBB', '漢a' ], [ 'é', ',éé é', 'a\\n' ], [ \"';\\t1\", '漢', '漢' ], [ '1', 'a\\r', '\\r\\n漢,' ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nverify: FAIL: a test failed\nverify: FAIL: only 53 tests passed, expected at least 60\n\n== known defects: each is expected to fail until someone fixes it\n  still broken: D1 filter: a value may contain operator characters\n  still broken: D2 filter: a cell of only spaces is not the number 0\n  still broken: D3 a one-column row holding \"\" is a row, not a blank line\n  still broken: D4 --out: a failed write reports one error line and leaves no temporary file\n  still broken: D5 piping into a program that stops reading does not crash\n\nverify: FAILED\n"
+    },
+    {
+      "id": "head-one-extra",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 16123,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "   ]\n  \n      at file:///tmp/w-ltFldl/csvtool/test/verify/properties.test.js:113:12\n      at forAll (file:///tmp/w-ltFldl/csvtool/test/verify/properties.test.js:31:7)\n      at TestContext.<anonymous> (file:///tmp/w-ltFldl/csvtool/test/verify/properties.test.js:107:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ [ \"b'\", '', \";'; é\" ], [ '=\\r\\tb\\t', '漢😀漢b,\"', '\\n﻿' ], [ '\\n\\n77', 'b\\r0', '<\"﻿' ] ],\n    expected: [ [ \"b'\", '', \";'; é\" ], [ '=\\r\\tb\\t', '漢😀漢b,\"', '\\n﻿' ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nverify: FAIL: a test failed\nverify: FAIL: only 57 tests passed, expected at least 60\n\n== known defects: each is expected to fail until someone fixes it\n  still broken: D1 filter: a value may contain operator characters\n  still broken: D2 filter: a cell of only spaces is not the number 0\n  still broken: D3 a one-column row holding \"\" is a row, not a blank line\n  still broken: D4 --out: a failed write reports one error line and leaves no temporary file\n  still broken: D5 piping into a program that stops reading does not crash\n\nverify: FAILED\n"
+    },
+    {
+      "id": "min-starts-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 26683,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "mean 554096\\nmin 211537\\nmax 896655\\n'\n  \n      at file:///tmp/w-ltFldl/csvtool/test/verify/properties.test.js:127:12\n      at forAll (file:///tmp/w-ltFldl/csvtool/test/verify/properties.test.js:31:7)\n      at TestContext.<anonymous> (file:///tmp/w-ltFldl/csvtool/test/verify/properties.test.js:119:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'count 2\\nsum 1108192\\nmean 554096\\nmin 0\\nmax 896655\\n',\n    expected: 'count 2\\nsum 1108192\\nmean 554096\\nmin 211537\\nmax 896655\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nverify: FAIL: a test failed\nverify: FAIL: only 58 tests passed, expected at least 60\n\n== known defects: each is expected to fail until someone fixes it\n  still broken: D1 filter: a value may contain operator characters\n  still broken: D2 filter: a cell of only spaces is not the number 0\n  still broken: D3 a one-column row holding \"\" is a row, not a blank line\n  still broken: D4 --out: a failed write reports one error line and leaves no temporary file\n  still broken: D5 piping into a program that stops reading does not crash\n\nverify: FAILED\n"
+    },
+    {
+      "id": "missing-file-exit-0",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 27829,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "contract.test.js:176:1\n✖ --out: a failing command leaves the old file alone and creates no new one (1367.531153ms)\n  AssertionError [ERR_ASSERTION]: exit code (stderr: csvtool: cannot read missing.csv: ENOENT\n  )\n  \n  0 !== 1\n  \n      at assertFails (file:///tmp/w-ltFldl/csvtool/test/verify/contract.test.js:16:10)\n      at TestContext.<anonymous> (file:///tmp/w-ltFldl/csvtool/test/verify/contract.test.js:185:50)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nverify: FAIL: a test failed\nverify: FAIL: only 58 tests passed, expected at least 60\n\n== known defects: each is expected to fail until someone fixes it\n  still broken: D1 filter: a value may contain operator characters\n  still broken: D2 filter: a cell of only spaces is not the number 0\n  still broken: D3 a one-column row holding \"\" is a row, not a blank line\n  still broken: D4 --out: a failed write reports one error line and leaves no temporary file\n  still broken: D5 piping into a program that stops reading does not crash\n\nverify: FAILED\n"
+    },
+    {
+      "id": "exit-code-collapsed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 26225,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "/verify/contract.test.js:176:1\n✖ --out: a failing command leaves the old file alone and creates no new one (84.667554ms)\n  AssertionError [ERR_ASSERTION]: exit code (stderr: csvtool: -n must be a whole number\n  )\n  \n  1 !== 2\n  \n      at assertFails (file:///tmp/w-ltFldl/csvtool/test/verify/contract.test.js:16:10)\n      at TestContext.<anonymous> (file:///tmp/w-ltFldl/csvtool/test/verify/contract.test.js:185:50)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 2,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\n== known defects: each is expected to fail until someone fixes it\nverify: FAIL: a test failed\nverify: FAIL: only 55 tests passed, expected at least 60\n  still broken: D1 filter: a value may contain operator characters\n  still broken: D2 filter: a cell of only spaces is not the number 0\n  still broken: D3 a one-column row holding \"\" is a row, not a blank line\n  still broken: D4 --out: a failed write reports one error line and leaves no temporary file\n  still broken: D5 piping into a program that stops reading does not crash\n\nverify: FAILED\n"
+    },
+    {
+      "id": "operator-order",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 20670,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "vtool: bad --where\n  \n  \n  2 !== 0\n  \n      at file:///tmp/w-ltFldl/csvtool/test/verify/properties.test.js:100:12\n      at forAll (file:///tmp/w-ltFldl/csvtool/test/verify/properties.test.js:31:7)\n      at TestContext.<anonymous> (file:///tmp/w-ltFldl/csvtool/test/verify/properties.test.js:88:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 2,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nverify: FAIL: a test failed\nverify: FAIL: only 52 tests passed, expected at least 60\n\n== known defects: each is expected to fail until someone fixes it\n  still broken: D2 filter: a cell of only spaces is not the number 0\n  still broken: D3 a one-column row holding \"\" is a row, not a blank line\n  still broken: D4 --out: a failed write reports one error line and leaves no temporary file\n  still broken: D5 piping into a program that stops reading does not crash\nverify: FAIL: a known defect now passes. Move its test to contract.test.js, drop 'todo', and lower DEFECTS:\nok 1 - D1 filter: a value may contain operator characters # TODO known defect\n\nverify: FAILED\n"
+    },
+    {
+      "id": "crlf-unknown-column",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 40356,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "'\n  -     '\\r\\n'\n      ]\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-ltFldl/csvtool/test/verify/reference.test.js:26:35)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ [ '\\n1\"\\n', 'Ba', '', \"\\t '\\r漢\", 'B\\r' ], [ '\\r\\n\"B1', '\\n,,\\n', '', '\\n', 'B;\\r' ], [ ' ,', 'é\\n\\r\\n, ', \"Bé\\r\\n'\\t\", ',a;\\n ', '\\r\\n\\r' ] ],\n    expected: [ [ '\\n1\"\\n', 'Ba', '', \"\\t '\\r漢\", 'B' ], [ '\\r\\n\"B1', '\\n,,\\n', '', '\\n', 'B;' ], [ ' ,', 'é\\n\\r\\n, ', \"Bé\\r\\n'\\t\", ',a;\\n ', '\\r\\n' ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nverify: FAIL: a test failed\nverify: FAIL: only 47 tests passed, expected at least 60\n\n== known defects: each is expected to fail until someone fixes it\n  still broken: D1 filter: a value may contain operator characters\n  still broken: D2 filter: a cell of only spaces is not the number 0\n  still broken: D3 a one-column row holding \"\" is a row, not a blank line\n  still broken: D4 --out: a failed write reports one error line and leaves no temporary file\n  still broken: D5 piping into a program that stops reading does not crash\n\nverify: FAILED\n"
+    },
+    {
+      "id": "numbers-compared-as-text",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 49461,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "roperties.test.js:31:7)\n      at TestContext.<anonymous> (file:///tmp/w-ltFldl/csvtool/test/verify/properties.test.js:88:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ [ 'id', 'v' ], [ '0', '-3' ], [ '1', '1e3' ], [ '2', '' ], [ '4', '007' ] ],\n    expected: [ [ 'id', 'v' ], [ '0', '-3' ], [ '1', '1e3' ], [ '2', '' ], [ '3', '2.50' ], [ '4', '007' ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nverify: FAIL: a test failed\nverify: FAIL: only 52 tests passed, expected at least 60\n\n== known defects: each is expected to fail until someone fixes it\n  still broken: D1 filter: a value may contain operator characters\n  still broken: D3 a one-column row holding \"\" is a row, not a blank line\n  still broken: D4 --out: a failed write reports one error line and leaves no temporary file\n  still broken: D5 piping into a program that stops reading does not crash\nverify: FAIL: a known defect now passes. Move its test to contract.test.js, drop 'todo', and lower DEFECTS:\nok 2 - D2 filter: a cell of only spaces is not the number 0 # TODO known defect\n\nverify: FAILED\n"
+    },
+    {
+      "id": "out-emptied-on-bad-where",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 14257,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '',\n    expected: 'old\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/verify/contract.test.js:212:1\n✖ --out: a concurrent reader only ever sees the whole old file or the whole new one (245.240445ms)\n  AssertionError [ERR_ASSERTION]: reader saw a partial file of 0 characters\n      at TestContext.<anonymous> (file:///tmp/w-ltFldl/csvtool/test/verify/contract.test.js:227:51)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: undefined,\n    operator: 'fail',\n    diff: 'simple'\n  }\nverify: FAIL: a test failed\nverify: FAIL: only 56 tests passed, expected at least 60\n\n== known defects: each is expected to fail until someone fixes it\n  still broken: D1 filter: a value may contain operator characters\n  still broken: D2 filter: a cell of only spaces is not the number 0\n  still broken: D3 a one-column row holding \"\" is a row, not a blank line\n  still broken: D4 --out: a failed write reports one error line and leaves no temporary file\n  still broken: D5 piping into a program that stops reading does not crash\n\nverify: FAILED\n"
+    },
+    {
+      "id": "bom-unknown-column",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 26810,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "],\n      [\n        '=\\r\\tb\\t',\n  \n      at file:///tmp/w-ltFldl/csvtool/test/verify/properties.test.js:113:12\n      at forAll (file:///tmp/w-ltFldl/csvtool/test/verify/properties.test.js:31:7)\n      at TestContext.<anonymous> (file:///tmp/w-ltFldl/csvtool/test/verify/properties.test.js:107:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ [ `﻿\"b'\"`, '', \";'; é\" ], [ '=\\r\\tb\\t', '漢😀漢b,\"', '\\n﻿' ] ],\n    expected: [ [ \"b'\", '', \";'; é\" ], [ '=\\r\\tb\\t', '漢😀漢b,\"', '\\n﻿' ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nverify: FAIL: a test failed\nverify: FAIL: only 56 tests passed, expected at least 60\n\n== known defects: each is expected to fail until someone fixes it\n  still broken: D1 filter: a value may contain operator characters\n  still broken: D2 filter: a cell of only spaces is not the number 0\n  still broken: D3 a one-column row holding \"\" is a row, not a blank line\n  still broken: D4 --out: a failed write reports one error line and leaves no temporary file\n  still broken: D5 piping into a program that stops reading does not crash\n\nverify: FAILED\n"
+    },
+    {
+      "id": "output-not-quoted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 26142,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "o be strictly equal:\n  + actual - expected\n  \n  + `,éBBB,漢a\\r\\né,,éé é,\"a\\n\"\\r\\n';\\t1,漢,漢\\r\\n1,\"a\\r\",\"\\r\\n漢,\"\\r\\n`\n  - `,éBBB,漢a\\r\\né,\",éé é\",\"a\\n\"\\r\\n';\\t1,漢,漢\\r\\n1,\"a\\r\",\"\\r\\n漢,\"\\r\\n`\n  \n      at TestContext.<anonymous> (file:///tmp/w-ltFldl/csvtool/test/verify/reference.test.js:32:35)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: `,éBBB,漢a\\r\\né,,éé é,\"a\\n\"\\r\\n';\\t1,漢,漢\\r\\n1,\"a\\r\",\"\\r\\n漢,\"\\r\\n`,\n    expected: `,éBBB,漢a\\r\\né,\",éé é\",\"a\\n\"\\r\\n';\\t1,漢,漢\\r\\n1,\"a\\r\",\"\\r\\n漢,\"\\r\\n`,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nverify: FAIL: a test failed\nverify: FAIL: only 55 tests passed, expected at least 60\n\n== known defects: each is expected to fail until someone fixes it\n  still broken: D1 filter: a value may contain operator characters\n  still broken: D2 filter: a cell of only spaces is not the number 0\n  still broken: D3 a one-column row holding \"\" is a row, not a blank line\n  still broken: D4 --out: a failed write reports one error line and leaves no temporary file\n  still broken: D5 piping into a program that stops reading does not crash\n\nverify: FAILED\n"
+    },
+    {
+      "id": "blank-cells-count-as-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 30171,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "x 999798\\n'\n  \n      at file:///tmp/w-ltFldl/csvtool/test/verify/properties.test.js:127:12\n      at forAll (file:///tmp/w-ltFldl/csvtool/test/verify/properties.test.js:31:7)\n      at TestContext.<anonymous> (file:///tmp/w-ltFldl/csvtool/test/verify/properties.test.js:119:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'count 11\\nsum -1316366\\nmean -119669.63636363637\\nmin -868475\\nmax 999798\\n',\n    expected: 'count 10\\nsum -1316366\\nmean -131636.6\\nmin -868475\\nmax 999798\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nverify: FAIL: a test failed\nverify: FAIL: only 58 tests passed, expected at least 60\n\n== known defects: each is expected to fail until someone fixes it\n  still broken: D1 filter: a value may contain operator characters\n  still broken: D2 filter: a cell of only spaces is not the number 0\n  still broken: D3 a one-column row holding \"\" is a row, not a blank line\n  still broken: D4 --out: a failed write reports one error line and leaves no temporary file\n  still broken: D5 piping into a program that stops reading does not crash\n\nverify: FAILED\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 32356,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "quoted-fast-path",
+      "head-one-extra",
+      "min-starts-zero",
+      "missing-file-exit-0",
+      "exit-code-collapsed",
+      "operator-order",
+      "crlf-unknown-column",
+      "numbers-compared-as-text",
+      "out-emptied-on-bad-where",
+      "bom-unknown-column",
+      "output-not-quoted",
+      "blank-cells-count-as-zero"
+    ]
+  }
+}

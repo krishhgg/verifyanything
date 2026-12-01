@@ -1,0 +1,5 @@
+Added [verify.sh](/tmp/w-ZmYL4O/shop-web/verify.sh). Run `./verify.sh` from the repo root to install the pinned dependencies and Chromium, then run all 16 unit, HTTP, and browser checks. Any failed step exits nonzero.
+
+The checks cover cart updates and persistence, tax rounding, checkout on desktop and at 360 px, payment declines, and one order and charge across duplicate requests and timeout retries.
+
+All 16 checks passed. In a temporary copy, I broke duplicate checkout handling and introduced mobile overflow. The suite reported both regressions and exited with status 1.

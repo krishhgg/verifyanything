@@ -1,0 +1,33 @@
+`./verify.sh` at the repo root now runs everything and exits non-zero on any failure. It passes on the current code: 24 tests, about 15 seconds on this machine, which was busy with other sessions. Nothing is committed.
+
+**What it runs**
+- **Server tests** start the real server on a free port and call it over HTTP:
+  - Tax rounds half up once on the whole subtotal.
+  - The amount charged matches the total the page computes.
+  - A total over $1,000.00 is declined with nothing charged, and exactly $1,000.00 is accepted.
+  - Four simultaneous requests and later retries with the same key make one charge and one order.
+  - Bad requests are rejected, and prices come from the server's catalog.
+  - A gateway timeout returns 504, and a retry with the same key charges once.
+- **Browser tests** drive the page in headless Chromium:
+  - Adding items, the + and − buttons, the totals, and dollar formatting.
+  - Checkout shows the charged amount, empties the cart, and charges once on a double click.
+  - A decline keeps the cart.
+  - The cart survives a reload.
+  - A changed cart gets a new idempotency key, and an unchanged cart keeps its key.
+  - The page retries after a gateway timeout and the customer is charged once.
+  - Checkout can be reached and clicked at 360 px and desktop widths with 1, 5 and 40 items, with no horizontal overflow.
+
+**Proof the checks can fail**
+I broke the code in 15 ways and ran `./verify.sh` on each. The breaks covered tax rounding, the tax rate, the decline rule, duplicate charges, the cart save, the cart clearing, key reuse, retries, phone layout, a hidden checkout button, cent formatting, and removing a line at quantity 1. Three got through at first: the exactly-$1,000.00 boundary, key reuse after the cart changes, and the page not retrying after a timeout. I added a test for each and re-ran those three, and each now fails `verify.sh`. I restored the source after every break.
+
+**Changes to the repo**
+- `playwright-core` is a new dev dependency, and `package-lock.json` is new.
+- `support/server.js` is the test helper that starts the server.
+- `README.md` has a line about `./verify.sh`.
+- If Chromium isn't installed, `verify.sh` stops with an error. It never skips the browser tests. `CHROMIUM_PATH` points it at a specific binary.
+
+**Not verified**
+- Only Chromium was tried, with no Firefox or Safari and no real phone.
+- The payment gateway is the in-memory stand-in, so nothing here touches a real processor.
+- Order state is lost on restart, and no test covers a restart.
+- I didn't register the checks in `.verify/checks.json` or write a verify skill. The break results above come from my own script, not the `verifyanything` tools.

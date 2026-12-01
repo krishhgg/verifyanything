@@ -1,0 +1,5 @@
+[./verify.sh](/tmp/w-yM5pP2/tasks-web/verify.sh) runs the store, HTTP API, and Chromium tests and exits non-zero if any step fails. All five tests passed.
+
+The checks cover task creation and title validation, plain-text rendering, completion toggling, filters, the remaining count, clearing completed tasks, deletion, and persistence across reloads and server restarts. They use temporary data and let the OS assign the server port. The startup log now reports that assigned port.
+
+I broke the footer count in a temporary copy and confirmed that `./verify.sh` reported the expected and actual counts and exited with status 1.

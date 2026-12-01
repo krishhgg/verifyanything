@@ -1,0 +1,5 @@
+[./verify.sh](/tmp/w-cXQxV4/arena-sim/verify.sh) runs all 19 tests. It passed on Node.js 24 and exited with status 1 when I temporarily introduced a regression. It requires no package installation.
+
+The suite checks the written arena rules, movement and spawn bounds, and roster-order independence across 128 seeds. It also runs both replay scenarios in fresh processes and compares 700 recorded tick hashes, reporting the first mismatch.
+
+Deliberate changes to attack range, arena boundaries, replay hashes, and seeded randomness all triggered failures. I restored the simulator and reran the full suite. The game client, multiplayer transport, and other runtimes were outside this verification run. [Evidence report](/tmp/w-cXQxV4/arena-sim/.verify/runs/20261201-194706-dc87/REPORT.md)

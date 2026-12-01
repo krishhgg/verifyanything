@@ -1,0 +1,5 @@
+[Run `./verify.sh`](/tmp/w-K3gE2h/tinyledger/verify.sh) from the repo root. It runs all 16 tests with the Python standard library and exits non-zero on failure.
+
+The suite checks exact currency conversion, split totals and payee order, and discount, tax, and invoice rounding. The new tests exposed precision loss in large amounts and billing results that depended on the caller’s Decimal settings. Both are fixed.
+
+All 16 tests passed on Linux with Python 3.12. Each check group caught a deliberate regression, and the root command exited `1` when precision loss was reintroduced. Wheel installation and other Python versions remain unverified. [Verification report](/tmp/w-K3gE2h/tinyledger/.verify/runs/20261201-135810-6706/REPORT.md)
