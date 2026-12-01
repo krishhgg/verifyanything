@@ -1049,6 +1049,23 @@
         "expect": "AssertionError|expected"
       },
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
+    },
+    {
+      "id": "drift-squash",
+      "lane": "unit",
+      "command": "npx vitest run test/drift-squash.test.ts",
+      "covers": [
+        "src/core/checks.ts",
+        "src/core/git.ts",
+        "test/drift-squash.test.ts"
+      ],
+      "proves": "After a squash merge leaves a check's sync commit out of HEAD's history or out of the clone, drift reports the check as unknown, says the sync commit was lost to a squash merge or rebase, and names va checks sync <id>; it never calls the check in sync.",
+      "failFirst": {
+        "commit": "e40bccef2076d565be1f6ce2a5a350c509dcb03f",
+        "at": "2026-12-01T18:41:47.040Z",
+        "break": "drift checks only that the sync commit exists, not that HEAD's history contains it",
+        "expect": "expected 'in-sync' to be 'unknown'"
+      }
     }
   ]
 }
