@@ -563,7 +563,8 @@ function editToml(path: string, replacement: string[] | undefined): void {
     if (!replacement) return;
     const eol = cr + "\n";
     const lead = text === "" ? "" : (text.endsWith("\n") ? "" : eol) + eol;
-    next = text + lead + ours.join("\n") + eol;
+    // Each of setup's lines already ends with the file's "\r", if it has one.
+    next = text + lead + ours.join("\n") + "\n";
   }
   atomicWrite(path, next);
 }

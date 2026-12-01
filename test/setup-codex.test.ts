@@ -67,7 +67,8 @@ describe("Codex config.toml", () => {
     const { path, ctx } = codexHome(text);
     expect(setup(ctx).every((r) => r.ok)).toBe(true);
     const during = readFileSync(path, "utf8");
-    if (text.includes("\r\n")) expect(during.replace(/\r\n/g, "")).not.toContain("\n");
+    // Every line ends the way the file's lines do: a lone "\r" or "\n" is invalid TOML.
+    if (text.includes("\r\n")) expect(during.replace(/\r\n/g, "")).not.toMatch(/[\r\n]/);
     expect(uninstall(ctx).every((r) => r.ok)).toBe(true);
     expect(readFileSync(path, "utf8")).toBe(text);
   });
