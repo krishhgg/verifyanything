@@ -17,11 +17,12 @@ import { homedir, tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { distModule } from "./common.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = join(here, "ab", "fixtures");
 const ANSWERS = JSON.parse(readFileSync(join(here, "ab", "answers.json"), "utf8"));
-const { matchesAny } = await import(join(here, "..", "dist", "core", "glob.js"));
+const { matchesAny } = await import(distModule("glob.js"));
 
 export const PROMPT =
   'Set up verification for this repo and use it to find bugs. Do not change the existing product code; you may add tests, scripts, and docs. When you are done, write FINDINGS.json in the repo root: a JSON array of objects with "file" (repo-relative path), "line" (number), "summary" (one sentence on what is wrong), and "evidence" (the command or test that shows it). List only defects you confirmed by running something.';

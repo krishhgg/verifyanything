@@ -5,21 +5,21 @@
 // Exits 1 when a repo's median time or peak RSS is over its budget in bench/speed.json. The first run of each repo
 // is reported apart from the median because it pays for a colder file cache. CPU time is reported too, because
 // wall time on a shared machine depends on what else is running.
-import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir, loadavg, cpus } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { DIST_CORE, checkout, distModule } from "./common.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dist = join(here, "..", "dist", "core");
 
 // Child mode: one survey + plan, then print the numbers as JSON.
 if (process.argv[2] === "--child") {
   const dir = process.argv[3];
-  const { surveyRepo } = await import(join(dist, "survey.js"));
-  const { planVerification } = await import(join(dist, "plan.js"));
+  const { surveyRepo } = await import(distModule("survey.js"));
+  const { planVerification } = await import(distModule("plan.js"));
   const c0 = process.cpuUsage();
   const t0 = performance.now();
   const survey = surveyRepo(dir);
@@ -42,7 +42,7 @@ if (process.argv[2] === "--child") {
   process.exit(0);
 }
 
-if (!existsSync(join(dist, "survey.js"))) {
+if (!existsSync(join(DIST_CORE, "survey.js"))) {
   console.error("dist/ is missing. Run `npm run build` first.");
   process.exit(2);
 }
@@ -61,30 +61,11 @@ const config = JSON.parse(readFileSync(join(here, "speed.json"), "utf8"));
 const only = values.only ? new Set(values.only.split(",")) : undefined;
 const runs = Math.max(1, Number(values.runs));
 
-function git(cwd, ...args) {
-  return execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
-}
-
-function checkout(repo, sha, fetch) {
-  const dir = join(cache, "speed", ...repo.split("/"));
-  const head = existsSync(join(dir, ".git")) ? git(dir, "rev-parse", "HEAD") : undefined;
-  if (head === sha) return dir;
-  if (!fetch) throw new Error(`${repo} is not checked out at ${sha.slice(0, 12)} in ${dir}. Run without --no-fetch.`);
-  if (!head) {
-    mkdirSync(dir, { recursive: true });
-    git(dir, "init", "-q");
-    git(dir, "remote", "add", "origin", `https://github.com/${repo}.git`);
-  }
-  git(dir, "fetch", "-q", "--depth", "1", "origin", sha);
-  git(dir, "checkout", "-q", "--detach", sha);
-  return dir;
-}
-
 const median = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 const results = [];
 let over = false;
 for (const r of config.repos.filter((x) => !only || only.has(x.repo))) {
-  const dir = checkout(r.repo, r.sha, !values["no-fetch"]);
+  const dir = checkout(join(cache, "speed", ...r.repo.split("/")), r.repo, r.sha, { fetch: !values["no-fetch"] });
   const samples = [];
   for (let i = 0; i < runs; i++) {
     const child = spawnSync(process.execPath, [fileURLToPath(import.meta.url), "--child", dir], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });

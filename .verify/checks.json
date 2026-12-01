@@ -204,8 +204,8 @@
       ],
       "proves": "the benchmark scorer counts surfaces, lane verdicts, and hotspots the way docs/benchmark.md says",
       "failFirst": {
-        "commit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a",
-        "at": "2026-12-01T10:09:41.149Z",
+        "commit": "9f8cff5044c80343968dd51aae7ca03ea4ae1ecc",
+        "at": "2026-12-01T12:30:00.141Z",
         "break": "optional verdicts count as flagged lanes"
       }
     },
@@ -283,9 +283,38 @@
       ],
       "proves": "the agent A/B harness matches findings to planted bugs as bench/ab/rubric.md says, and every bug in the answer key matches its own summary",
       "failFirst": {
-        "commit": "0d9b851762d81f2424473b5c5826a4928b3fb25f",
-        "at": "2026-12-01T10:56:45.216Z",
+        "commit": "9f8cff5044c80343968dd51aae7ca03ea4ae1ecc",
+        "at": "2026-12-01T12:30:01.373Z",
         "break": "a finding that matches two bugs ignores its line and goes to the first"
+      }
+    },
+    {
+      "id": "bench-imports",
+      "lane": "unit",
+      "command": "npm run build && node --test bench/imports.test.mjs",
+      "covers": [
+        "bench/*.mjs"
+      ],
+      "proves": "every run-time load of the build in bench/ goes through distModule, which passes import() a file URL instead of a path that Windows reads as a URL scheme",
+      "failFirst": {
+        "commit": "9f8cff5044c80343968dd51aae7ca03ea4ae1ecc",
+        "at": "2026-12-01T12:29:35.365Z",
+        "break": "distModule returns a plain path, as the scripts passed before"
+      }
+    },
+    {
+      "id": "bench-cache",
+      "lane": "unit",
+      "command": "node --test bench/checkout.test.mjs",
+      "covers": [
+        "bench/common.mjs",
+        "bench/checkout.test.mjs"
+      ],
+      "proves": "a bench clone left without a HEAD by a stopped first fetch is fetched again, and --no-fetch on one says what to run instead of failing in git",
+      "failFirst": {
+        "commit": "9f8cff5044c80343968dd51aae7ca03ea4ae1ecc",
+        "at": "2026-12-01T12:29:36.124Z",
+        "break": "checkout runs git rev-parse HEAD on any cached clone, as before"
       }
     }
   ]
