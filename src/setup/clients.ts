@@ -435,7 +435,7 @@ type Recheck = { stop: { ok: boolean; message: string } } | { commands?: string[
 function recheck(ctx: SetupContext, action: SetupAction): Recheck {
   if (action.kind === "register-mcp" || action.kind === "remove-mcp") {
     const def = CLIENTS[action.client as ClientId];
-    const reg = readRegistration(def, ctx.home);
+    const reg = readRegistration(def, ctx);
     // Any state that carries an error means setup cannot read or safely edit the file now.
     if ("error" in reg) {
       const { state, error }: { state: string; error: string } = reg;
