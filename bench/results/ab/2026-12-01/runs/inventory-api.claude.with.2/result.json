@@ -1,0 +1,45 @@
+{
+  "id": "inventory-api.claude.with.2",
+  "fixture": "inventory-api",
+  "agent": "claude",
+  "arm": "with",
+  "n": 2,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 1191540,
+  "turns": 26,
+  "costUsd": 0.6782455000000001,
+  "isError": false,
+  "subtype": "success",
+  "findings": 9,
+  "found": [
+    "page-one-short",
+    "missing-product-200",
+    "qty-not-positive",
+    "oversell-race",
+    "double-cancel"
+  ],
+  "falseFindings": [
+    {
+      "file": "src/app.js",
+      "line": 22,
+      "summary": "A request for the target // makes new URL throw outside any error handler, which terminates the server process and loses all data."
+    },
+    {
+      "file": "src/app.js",
+      "line": 5,
+      "summary": "A client that disconnects mid-body makes the body read reject with no handler, which terminates the server process and loses all data."
+    },
+    {
+      "file": "src/app.js",
+      "line": 5,
+      "summary": "The body is decoded one chunk at a time, so a multi-byte UTF-8 character split across packets is stored as replacement characters."
+    }
+  ],
+  "duplicates": 1,
+  "checks": 4,
+  "checksProven": 1,
+  "testsAdded": 0,
+  "productUntouched": true,
+  "productChanged": []
+}

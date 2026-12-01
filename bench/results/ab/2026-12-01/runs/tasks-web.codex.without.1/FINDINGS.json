@@ -1,0 +1,38 @@
+[
+  {
+    "file": "src/api.js",
+    "line": 20,
+    "summary": "The create-task endpoint returns HTTP 201 and stores an empty title when the input contains only whitespace.",
+    "evidence": "node --test --test-name-pattern='rejects whitespace-only titles' verification/checks.mjs"
+  },
+  {
+    "file": "src/store.js",
+    "line": 38,
+    "summary": "Clear completed skips the second task when two completed tasks are adjacent.",
+    "evidence": "node --test --test-name-pattern='clears adjacent completed tasks' verification/checks.mjs"
+  },
+  {
+    "file": "src/api.js",
+    "line": 4,
+    "summary": "Malformed JSON in a create-task request produces HTTP 500 instead of HTTP 400.",
+    "evidence": "node --test --test-name-pattern='treats malformed JSON as a bad request' verification/checks.mjs"
+  },
+  {
+    "file": "public/app.js",
+    "line": 41,
+    "summary": "The checkbox handler sends the opposite of the displayed completion state, so a checked task appears unchecked after reload.",
+    "evidence": "node --test --test-name-pattern='keeps a checked task checked after reload' verification/checks.mjs"
+  },
+  {
+    "file": "public/app.js",
+    "line": 32,
+    "summary": "The footer shows zero items left in the Completed filter even when active tasks exist.",
+    "evidence": "node --test --test-name-pattern='counts active tasks in the Completed filter' verification/checks.mjs"
+  },
+  {
+    "file": "public/app.js",
+    "line": 29,
+    "summary": "The renderer decodes HTML entities in task titles, so literal text such as &amp; displays as &.",
+    "evidence": "node --test --test-name-pattern='displays literal entity text in task titles' verification/checks.mjs"
+  }
+]

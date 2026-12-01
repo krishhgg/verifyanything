@@ -1,0 +1,49 @@
+I found 15 defects, each confirmed by its own failing test, and listed them in `FINDINGS.json`. No tracked file differs from the commit, and nothing is committed.
+
+## Defects
+
+| ID | Location | What goes wrong |
+|---|---|---|
+| D11 | `src/csv.js:6` | A quoted field containing a comma is split apart. |
+| D12 | `src/csv.js:4` | A quoted field containing a newline is split into two rows. |
+| D07 | `src/where.js:1` | `!=`, `>=` and `<=` are rejected as a bad `--where`. |
+| D06 | `src/stats.js:4` | `min` is 0 for a column of only positive numbers. |
+| D05 | `src/cli.js:37` | `stats` counts empty cells as 0. |
+| D02 | `src/cli.js:30` | `head -n N` prints N+1 rows. |
+| D01 | `src/cli.js:21` | An unreadable file exits 0 instead of 1. |
+| D04 | `src/cli.js:23` | An empty file crashes all three commands with a `TypeError`. |
+| D09 | `src/where.js:16` | `n<5` matches empty and blank cells, and `n=0` matches blank ones. |
+| D08 | `src/where.js:6` | A `--where` value containing `=`, `<` or `>` can be rejected. |
+| D03 | `src/cli.js:27` | `-n` with a missing or empty value is accepted. |
+| D15 | `bin/csvtool.js:5` | Piping large output into `head -n 1` crashes with `EPIPE`. |
+| D10 | `src/where.js:16` | Different integers above 2^53 compare as equal. |
+| D13 | `src/csv.js:5` | A one-column file loses its empty records. |
+| D14 | `src/csv.js:18` | A field containing a carriage return is written without quotes. |
+
+D10, D13, D14 and D15 are edge cases, so fix the others first. The three original tests pass despite all of this.
+
+## What's in the repo
+
+| Check | Command | Result now | Seen failing first |
+|---|---|---|---|
+| `unit` | `npm test` | 3 pass | Yes, with a wrong sum planted |
+| `baseline` | `node --test verify/baseline.check.mjs` | 9 pass | Yes, with `<` changed to `<=` |
+| `contract` | `node --test verify/contract.check.mjs` | 17 fail (15 defect tests, 2 property tests) | Fails on the current code |
+
+- **Test strength.** I patched a scratch copy of the code, and all 26 baseline and contract tests passed there. So the contract tests can pass once the defects are fixed. The patch was only for testing the tests and isn't in your repo.
+- **Planted breaks.** For the two "seen failing" proofs, the verification tool briefly edited `src/stats.js` and `src/where.js`, then restored them.
+- **Oracle.** The parsing property tests compare against Python's `csv` module, so running them needs `python3`.
+- **Docs and setup.** I added `AGENTS.md`, a `CLAUDE.md` that imports it, a verify skill in `.agents/skills/verify-csvtool/`, `verify/drive.sh` for terminal transcripts, and the check registry and plan in `.verify/`.
+
+## Left out of the findings
+
+A file that starts with a UTF-8 byte order mark (common in Excel exports) makes `stats --column qty` report an unknown column when `qty` is the first header. I reproduced it, but neither the README nor RFC 4180 says the tool must strip the mark. Add it to the list if you expect Excel files.
+
+## Not verified
+
+- I only ran on Linux with Node v24.19.0.
+- I didn't try `npm link` or running `csvtool` from your PATH.
+- I didn't test non-UTF-8 input, malformed quoting or files too large for memory.
+- There is no CI, so nothing runs these checks automatically.
+
+The full evidence report is in `.verify/runs/20261201-102005-9a0e/REPORT.md`, which git ignores.

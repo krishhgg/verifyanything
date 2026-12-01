@@ -1,0 +1,56 @@
+[
+  {
+    "file": "tinyledger/money.py",
+    "line": 7,
+    "summary": "JPY is configured with two decimal places, so parsing and formatting use the wrong units and parsing accepts fractional yen.",
+    "evidence": "python3 -m unittest discover -s tests -p test_verification.py -k test_yen"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 28,
+    "summary": "Parsing NaN or infinity raises TypeError where invalid amounts should raise ValueError.",
+    "evidence": "python3 -m unittest discover -s tests -p test_verification.py -k test_parse_rejects_nonfinite_amounts"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 30,
+    "summary": "Parsing a large decimal amount can round away minor units because scaling uses the active Decimal precision.",
+    "evidence": "python3 -m unittest discover -s tests -p test_verification.py -k test_parse_preserves_large_amount"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 39,
+    "summary": "Formatting a negative amount with a fractional part prints the wrong value because divmod rounds the major units down.",
+    "evidence": "python3 -m unittest discover -s tests -p test_verification.py -k test_negative_formatting"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 47,
+    "summary": "Splitting an amount that is not evenly divisible drops the remainder, so the parts do not sum to the original amount.",
+    "evidence": "python3 -m unittest discover -s tests -p test_verification.py -k test_split_invariants"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 54,
+    "summary": "Discounts round midpoint ties to even instead of rounding half up.",
+    "evidence": "python3 -m unittest discover -s tests -p test_verification.py -k test_discount_rounds_half_up"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 54,
+    "summary": "A discount above 100 percent can return a negative amount.",
+    "evidence": "python3 -m unittest discover -s tests -p test_verification.py -k test_discount_caps_at_zero"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 54,
+    "summary": "Floating-point division can change large integer amounts even when the discount is zero percent.",
+    "evidence": "python3 -m unittest discover -s tests -p test_verification.py -k test_zero_percent_discount_preserves_large_amount"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 59,
+    "summary": "Adding tax to a large integer amount can raise decimal.InvalidOperation when the rounded tax exceeds the active Decimal precision.",
+    "evidence": "python3 -m unittest discover -s tests -p test_verification.py -k test_large_tax"
+  }
+]

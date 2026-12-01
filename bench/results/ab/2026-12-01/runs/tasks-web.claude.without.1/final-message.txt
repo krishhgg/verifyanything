@@ -1,0 +1,41 @@
+I added a verification suite in `verify/` and confirmed 16 defects, all listed in `FINDINGS.json` with file, line and a command that shows each one. I changed no existing files.
+
+```sh
+node --test --test-reporter=spec verify/*.check.js
+```
+
+It needs no npm packages. The browser checks drive the Chrome headless shell already cached on this machine. Each check asserts correct behaviour, so a failure means the defect is still there. The files are named so `npm test` skips them, and your 3 original tests still pass.
+
+## What's broken
+
+| Priority | Defect | Location |
+|---|---|---|
+| High | A task title can run JavaScript (stored XSS), and ordinary text like `<input>` disappears | `public/app.js:29` |
+| High | Ticking or unticking a task is never saved | `public/app.js:41` |
+| High | "Clear completed" misses done tasks that sit next to each other | `src/store.js:38` |
+| High | An interrupted write corrupts the data file, and the app then can't start | `src/store.js:10` |
+| Medium | The footer shows "0 items left" under the Completed filter while tasks remain | `public/app.js:32` |
+| Medium | A title of only spaces creates an empty task | `src/api.js:20` |
+| Medium | Non-ASCII characters are corrupted when the request body arrives in pieces | `src/api.js:3` |
+| Medium | Another website could add tasks through a `text/plain` POST | `src/api.js:19` |
+| Medium | The server accepts connections on the network address, with no authentication | `server.js:22` |
+| Medium | A request that fails to save still changes what the app lists | `src/store.js:19` |
+| Medium | A tick the server rejects still shows as successful | `public/app.js:39` |
+| Medium | During a slow save, a second Enter duplicates the task and newly typed text is erased | `public/app.js:47` |
+| Low | Malformed or `null` JSON returns 500 instead of 400 | `src/api.js:4` |
+| Low | Error responses expose the data file's full path | `server.js:18` |
+| Low | A request for `//` returns 500 | `src/static.js:7` |
+| Low | After a restart, a deleted task's ID can be reused | `src/store.js:6` |
+
+Start with the first three. They break promises in your README during normal use, and the XSS is also a security hole.
+
+## How far to trust this
+
+- **Evidence commands.** I ran all 20 of them against your code, and each one fails.
+- **Control run.** On a scratch copy with throwaway fixes, all 40 tests (37 checks plus your 3) passed. Those fixes are not in your repo and aren't meant for production.
+- **One intermittent result.** One full run of the checks gave 10 passes and 27 failures instead of 11 and 26. It didn't recur in 24 later runs, and I don't know which check changed.
+- **Simulated conditions.** I forced the interrupted write with a file size limit. I tested the cross-site POST with a forged `Origin` header, not from a real second website. The network check connected from this same machine, so a firewall could still block other devices.
+- **Judgement calls.** Network access, cross-site POSTs and ID reuse matter less if this only ever runs on a trusted, single-user machine. The README doesn't promise anything about them.
+- **Not tested.** Other browsers, layout, accessibility, load, request size limits and two servers sharing one data file.
+
+While testing I found that my browser helper sometimes left temporary Chrome profiles in `/tmp`. I fixed the helper and deleted the six leftover `tasks-chrome-*` folders. `verify/README.md` explains the setup.

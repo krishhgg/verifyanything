@@ -1,0 +1,46 @@
+I found 11 defects and confirmed each by running it against the real server process. They're listed in `FINDINGS.json`. I changed no existing files, committed nothing, and the 3 original tests still pass, although they miss all 11.
+
+## Defects
+
+| ID | Location | What happens |
+| --- | --- | --- |
+| D04 | `src/inventory.js:31` | 10 simultaneous orders against stock 1 are all accepted, leaving stock at -9. |
+| D05 | `src/inventory.js:42` | Cancelling twice returns the stock twice (3 becomes 5). |
+| D03 | `src/app.js:47` | Orders with quantity 0 or -100 are accepted. A negative quantity adds stock. |
+| D06 | `src/app.js:22` | `GET //` crashes the server. |
+| D07 | `src/app.js:5` | A client disconnecting mid-body crashes the server. |
+| D08 | `src/app.js:5` | A 540 MB request body crashes the server. |
+| D01 | `src/inventory.js:18` | Product lists return one item too few, so `limit=1` returns none. |
+| D02 | `src/app.js:42` | A missing product returns 200 with `null` instead of 404. |
+| D09 | `src/app.js:5` | `Café` is corrupted if the `é` is split across two network chunks. |
+| D10 | `src/app.js:28` | Stock of `1e300` is accepted and orders don't reduce it. Very large prices are silently rounded. |
+| D11 | `src/server.js:5` | Malformed requests and oversized headers get empty error responses instead of JSON. |
+
+Fix the three crashes and the three stock bugs (D03 to D05) first. Data lives only in memory, so any crash erases every product and order. D10 and D11 are minor edge cases.
+
+## What I added
+
+- **Checks in `verify/`**, registered in `.verify/checks.json`:
+
+| Check | Result now | Seen failing |
+| --- | --- | --- |
+| `unit` (`npm test`) | passes | yes, with the out-of-stock check removed |
+| `guarantees` (6 README promises that hold) | passes | yes, with cancel no longer returning stock |
+| `known-defects` (one test per defect) | all 11 fail | fails on the current code |
+| `readme-model` (150 random request sequences) | 123 diverge, 5 kinds of failure | fails on the current code |
+
+- **Docs:** a verify skill with a feature map in `.agents/skills/verify-inventory-api/`, plus `AGENTS.md`, `CLAUDE.md` and the plan in `.verify/PLAN.md`.
+
+To check that the failures come from the product and not the tests, I applied temporary fixes to a copy in the scratchpad. All 11 defect tests and the 6 guarantee tests passed there, and the model check had no divergences. The two fail-first proofs also ran on a scratch copy, and I copied their records into `.verify/checks.json`.
+
+The defect tests and the model check gave identical results over 3 runs each. `va affected --run` will report failures for changes to covered files until the defects are fixed.
+
+## Not verified
+
+- I ran everything only on Linux with Node 24.19.0.
+- I didn't test sustained load, memory growth, slow clients or many concurrent connections.
+- Concurrency testing covered only bursts of identical orders for one product.
+- There is no CI setup.
+- Starting with `PORT=""` logs `http://localhost:0` instead of using 4000. I left it out of the findings because the README doesn't say how an empty value should behave.
+
+The evidence report is in `.verify/runs/20261201-102035-7714/REPORT.md`, which git ignores.

@@ -1,0 +1,32 @@
+I've finished the checks and I'm writing up the results. I confirmed seven defects, all listed in `FINDINGS.json`. No existing files changed; I only added new ones.
+
+| Location | Defect | Rule |
+| --- | --- | --- |
+| `src/sim.js:42` | Critical hits use `Math.random()`, so runs with the same seed can produce different hashes. This breaks the replay guarantee multiplayer depends on. | 6, 9 |
+| `src/sim.js:45` | Knockback pulls the target toward the attacker when their x positions differ. | 7 |
+| `src/sim.js:41` | A target at exactly the attacker's range isn't hit. | 4 |
+| `src/sim.js:43` | High armor reduces damage to 0 instead of the minimum of 1. | 5 |
+| `src/sim.js:36` | A fighter killed earlier in the tick still attacks. | 8 |
+| `src/replay.js:29` | The replay command prints nothing and exits 0 when run through a symlink, without `.js`, or from a path containing `#`, `?` or a percent escape. | README |
+| `src/replay.js:16` | The state hash ignores part of characters such as emoji, so two different team names can hash the same. This is minor, and the built-in scenario isn't affected. | README |
+
+## Verification setup
+- **Tests:** new files in `test/` cover the rules, determinism and the replay command.
+- **Fuzzing:** `verify/reference.js` is a second implementation of the rules. `scripts/fuzz.js` compares it with the game on random scenarios.
+- **Docs:** `docs/VERIFICATION.md` explains how to run the checks and what they don't cover.
+
+## Results
+`npm test` now fails, as it should while these bugs are open: 17 of 35 tests pass and 18 fail.
+
+To check the tests themselves, I applied fixes to a scratch copy of the repo. With all of them, all 35 tests passed and none of 5,000 random scenarios differed from the reference. I also applied each fix alone, and each cleared its own targeted tests without breaking others. The combined fuzz test stays failing until the simulation bugs are fixed.
+
+That process exposed two mistakes in my own tests, an edge knockback case and a dead-fighter case that depended on other behavior. I corrected both before the final run.
+
+## Not listed as defects
+The rules and README don't say how these should behave, so decide whether you want them handled:
+- `--scenario nope` crashes with a `TypeError`.
+- `--ticks abc` prints nothing and exits 0.
+- `--seed abc` runs without an error, and `--seed=7` is ignored in favor of the default seed.
+- Fractional input velocities produce fractional positions, although the rules say positions are whole numbers. The built-in scenario uses only whole numbers.
+
+The reference implementation also assumes one random draw per hit, which the rules don't specify. If your fix draws differently, update the reference to match.

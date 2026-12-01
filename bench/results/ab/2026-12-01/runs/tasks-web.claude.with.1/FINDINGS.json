@@ -1,0 +1,104 @@
+[
+  {
+    "file": "src/store.js",
+    "line": 38,
+    "summary": "Clear completed splices the array while iterating over it, so a done task that directly follows another done task is skipped and survives.",
+    "evidence": "node --test --test-name-pattern='BUG clear-adjacent:' verify/bugs/api.check.mjs fails: seeded done, done, open; the second done task is still returned and saved."
+  },
+  {
+    "file": "public/app.js",
+    "line": 41,
+    "summary": "Ticking a task sends the old done value (the flag is flipped locally and then negated again), so the change is never saved and is lost on reload.",
+    "evidence": "node --test --test-name-pattern='BUG toggle-persist:' verify/bugs/ui.check.mjs fails: the data file still has done=false after ticking."
+  },
+  {
+    "file": "public/app.js",
+    "line": 29,
+    "summary": "Task titles are inserted with innerHTML without escaping, so markup in a title runs as script instead of showing as typed (stored XSS).",
+    "evidence": "node --test --test-name-pattern='BUG html-title:' verify/bugs/ui.check.mjs fails: an img onerror title sets window.pwned."
+  },
+  {
+    "file": "public/app.js",
+    "line": 32,
+    "summary": "The footer counts open tasks among the visible ones only, so the Completed filter shows 0 items left while tasks are still open.",
+    "evidence": "node --test --test-name-pattern='BUG footer-count:' verify/bugs/ui.check.mjs fails: with 2 open tasks the Completed filter reads '0 items left'."
+  },
+  {
+    "file": "src/api.js",
+    "line": 20,
+    "summary": "The title is checked for emptiness before trimming, so a whitespace-only title is accepted and saved as an empty task.",
+    "evidence": "node --test --test-name-pattern='BUG blank-title:' verify/bugs/api.check.mjs fails: POST of three spaces returns 201 with title ''."
+  },
+  {
+    "file": "src/api.js",
+    "line": 3,
+    "summary": "The request body is decoded one chunk at a time, so a multi-byte character split across two chunks is corrupted.",
+    "evidence": "node --test --test-name-pattern='BUG utf8-split:' verify/bugs/api.check.mjs fails: the title cafe with an accented e, split inside that character, comes back altered."
+  },
+  {
+    "file": "src/api.js",
+    "line": 4,
+    "summary": "A malformed JSON body throws out of readBody and is answered with 500 instead of 400.",
+    "evidence": "node --test --test-name-pattern='BUG bad-json:' verify/bugs/api.check.mjs fails: body {oops returns 500 SyntaxError."
+  },
+  {
+    "file": "src/api.js",
+    "line": 19,
+    "summary": "A JSON null body is destructured without a check (also on PATCH at line 29), producing a 500 instead of 400.",
+    "evidence": "node --test --test-name-pattern='BUG null-json:' verify/bugs/api.check.mjs fails: POST of null returns 500 TypeError."
+  },
+  {
+    "file": "src/api.js",
+    "line": 19,
+    "summary": "POST /api/tasks parses the body whatever its content type or origin, so any website open in the user's browser can add tasks.",
+    "evidence": "node --test --test-name-pattern='BUG cross-site-add:' verify/bugs/ui.check.mjs fails: a page on another origin sends a no-cors text/plain POST and the task is saved."
+  },
+  {
+    "file": "server.js",
+    "line": 22,
+    "summary": "The server listens on all network interfaces with no authentication, so other machines that can reach this host can read and change tasks.",
+    "evidence": "node --test --test-name-pattern='BUG open-network:' verify/bugs/api.check.mjs fails: the API answers on the machine's non-loopback IPv4 address."
+  },
+  {
+    "file": "server.js",
+    "line": 18,
+    "summary": "Unhandled errors are returned to the client as String(err), which exposes server file system paths.",
+    "evidence": "node --test --test-name-pattern='BUG error-leak:' verify/bugs/api.check.mjs fails: with a read-only data file the response contains its absolute path."
+  },
+  {
+    "file": "src/store.js",
+    "line": 10,
+    "summary": "The data file is overwritten in place, so a write that fails part way leaves truncated JSON, losing the saved tasks and stopping the next startup from loading them.",
+    "evidence": "node --test --test-name-pattern='BUG torn-write:' verify/bugs/api.check.mjs fails: under ulimit -f 1 the data file is no longer valid JSON."
+  },
+  {
+    "file": "src/store.js",
+    "line": 19,
+    "summary": "The store changes memory before saving and does not roll back, so after a failed save the server still lists a task that is not on disk.",
+    "evidence": "node --test --test-name-pattern='BUG failed-save:' verify/bugs/api.check.mjs fails: with a read-only data file POST returns 500 yet GET lists the task."
+  },
+  {
+    "file": "src/store.js",
+    "line": 6,
+    "summary": "The next id is derived from the remaining tasks, so after a restart a deleted task's id is reused and a stale tab can act on the wrong task.",
+    "evidence": "node --test --test-name-pattern='BUG id-reuse:' verify/bugs/api.check.mjs fails: add, delete, restart, add gives the same id twice."
+  },
+  {
+    "file": "src/static.js",
+    "line": 7,
+    "summary": "Requesting the path // makes new URL throw, so the server answers 500 with 'TypeError: Invalid URL'.",
+    "evidence": "node --test --test-name-pattern='BUG slash-url:' verify/bugs/api.check.mjs fails: GET // returns 500."
+  },
+  {
+    "file": "public/app.js",
+    "line": 49,
+    "summary": "The input is cleared after the POST returns, which erases anything the user typed while the save was in flight.",
+    "evidence": "node --test --test-name-pattern='BUG input-wipe:' verify/bugs/ui.check.mjs fails: text typed during a delayed POST is gone afterwards."
+  },
+  {
+    "file": "public/app.js",
+    "line": 41,
+    "summary": "The page ignores a refused PATCH and keeps showing the new tick, so it disagrees with the server.",
+    "evidence": "node --test --test-name-pattern='BUG toggle-error:' verify/bugs/ui.check.mjs fails: ticking a task already deleted elsewhere (404) leaves it ticked."
+  }
+]

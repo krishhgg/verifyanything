@@ -1,0 +1,41 @@
+I set up verification for the repo and confirmed 16 defects, all listed in `FINDINGS.json`. I didn't change any existing files; everything I added is new and uncommitted.
+
+## Defects found
+
+| ID | Location | What goes wrong |
+| --- | --- | --- |
+| F01 | `src/csv.js:6` | A comma inside a quoted field splits the field. |
+| F02 | `src/csv.js:4` | A newline inside a quoted field splits the row. |
+| F03 | `src/cli.js:21` | An unreadable file exits 0 instead of 1. |
+| F04 | `src/stats.js:4` | `min` is 0 for a column of all-positive numbers. |
+| F05 | `src/cli.js:30` | `head -n N` prints N+1 rows. |
+| F06 | `src/where.js:1` | `!=`, `>=` and `<=` are rejected as a bad `--where`. |
+| F07 | `src/cli.js:37` | `stats` counts empty and blank cells as 0. |
+| F08 | `src/where.js:23` | An empty cell matches filters such as `v<5`. |
+| F09 | `src/where.js:16` | A blank cell matches `v=0`. |
+| F10 | `src/cli.js:23` | An empty file crashes all three commands. |
+| F11 | `src/cli.js:19` | A byte order mark makes the first column "unknown". |
+| F12 | `src/where.js:16` | Filtering on a large integer ID can match a different ID. |
+| F13 | `bin/csvtool.js:5` | Piping large output into `head -1` crashes with `EPIPE`. |
+| F14 | `src/cli.js:27` | `-n` with a missing or empty value is accepted. |
+| F15 | `src/csv.js:18` | A row with one empty field is lost when the output is read again. |
+| F16 | `src/csv.js:18` | A trailing carriage return in a field is lost when the output is read again. |
+
+The three original tests pass despite these. For example, the `stats` test data includes a negative price and never checks `min`, and the only filter operator tested is `=`.
+
+F01 to F07 contradict the README directly. For the others, I judged the behaviour wrong from the README's wider rules, RFC 4180 or ordinary command-line expectations.
+
+## What I added
+
+- **Tests.** `test/contract.test.js` covers behaviour that works, `test/defects.test.js` covers each finding, and `test/roundtrip.test.js` checks the parser and formatter on randomly generated tables.
+- **Scripts.** `scripts/verify.mjs` checks that every finding still reproduces, and `scripts/testkit.js` holds test helpers.
+- **Docs.** `docs/VERIFICATION.md` explains how to run it all and what to do after fixing a defect.
+
+## Results
+
+- `npm test` passes: 42 tests, with 21 passing and 21 marked `todo` because of known defects.
+- `STRICT=1 npm test` counts those known defects as failures, so it currently exits 1.
+- `node scripts/verify.mjs` passes and reproduces all 16 findings.
+- To check that the tests aren't simply impossible to pass, I fixed a throwaway copy of the code in the scratchpad. All 42 tests passed there in strict mode. Those fixes are not in your repo.
+
+`docs/VERIFICATION.md` also notes two behaviours I left out of the findings because the README doesn't settle them: `--where` trims spaces from column names and values, and `stats` prints `NaN` for a column with no numbers. I tested on Linux only, and did not cover `npm link`, non-UTF-8 input or unterminated quotes.

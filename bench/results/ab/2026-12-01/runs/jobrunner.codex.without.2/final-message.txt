@@ -1,0 +1,3 @@
+Added [verification tests](/tmp/va-ab-jobrunner-IEIerJ/jobrunner/verification/contracts.js) and recorded six confirmed defects in [FINDINGS.json](/tmp/va-ab-jobrunner-IEIerJ/jobrunner/FINDINGS.json). I ran every evidence command and verified that it reproduced the reported failure.
+
+The three existing tests pass. Run `node --test verification/contracts.js` to reproduce the seven failing checks for the six defects. Product code is unchanged.

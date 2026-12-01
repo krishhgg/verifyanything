@@ -1,0 +1,44 @@
+[
+  {
+    "file": "src/sim.js",
+    "line": 42,
+    "summary": "Critical hits are rolled with Math.random() instead of the world's seeded generator, so the same seed and scenario produce different hashes (rules 6 and 9).",
+    "evidence": "node --test --test-name-pattern='hashes do not depend|no wall clock' test/determinism.test.js fails; two runs of `node src/replay.js --seed 1 --ticks 200 | sha256sum` printed different digests."
+  },
+  {
+    "file": "src/sim.js",
+    "line": 45,
+    "summary": "Knockback direction is inverted when the x positions differ, pushing the target toward the attacker instead of away (rule 7).",
+    "evidence": "node --test --test-name-pattern='knockback pushes away' test/rules.test.js fails for the +x and -x cases (the same-x case passes)."
+  },
+  {
+    "file": "src/sim.js",
+    "line": 41,
+    "summary": "A target at exactly the fighter's range is not hit because the check uses >= instead of > (rule 4).",
+    "evidence": "node --test --test-name-pattern='exactly the range' test/rules.test.js fails: target hp stays 20, expected 17."
+  },
+  {
+    "file": "src/sim.js",
+    "line": 43,
+    "summary": "Damage is floored at 0 instead of 1, so armor equal to or above the attack value blocks a hit completely (rule 5).",
+    "evidence": "node --test --test-name-pattern='at least 1 damage' test/rules.test.js fails for armor 3 and 50: hp stays 20, expected 19."
+  },
+  {
+    "file": "src/sim.js",
+    "line": 36,
+    "summary": "The attack loop does not skip fighters with hp at 0 or less, so a fighter killed earlier in the tick still attacks (rule 8).",
+    "evidence": "node --test --test-name-pattern='killed earlier in the tick' test/rules.test.js fails: the killer loses hp to the dead fighter."
+  },
+  {
+    "file": "src/replay.js",
+    "line": 29,
+    "summary": "The main-module check compares a resolved file URL with the raw argv path, so the replay command prints nothing and exits 0 when run through a symlink, without the .js extension, or from a path containing #, ? or a percent escape.",
+    "evidence": "node --test --test-name-pattern='prints hashes' test/replay-cli.test.js fails 5 cases with 0 hash lines; the plain path and the path with a space pass."
+  },
+  {
+    "file": "src/replay.js",
+    "line": 16,
+    "summary": "The state hash reads only the first UTF-16 code unit of each character, so strings that differ only in a low surrogate (such as two emoji team names) hash the same; the built-in scenario is unaffected.",
+    "evidence": "node --test --test-name-pattern='low surrogate' test/determinism.test.js fails: both inputs give the same hash."
+  }
+]

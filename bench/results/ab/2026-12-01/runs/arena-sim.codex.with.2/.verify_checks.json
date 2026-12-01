@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**",
+        "package.json"
+      ],
+      "proves": "The existing simulation examples and same-seed generator example pass.",
+      "skill": ".agents/skills/verify-arena-sim/SKILL.md",
+      "syncCommit": "c4099886166af712da7181af35c819f3cde72477"
+    },
+    {
+      "id": "replay-cli",
+      "lane": "e2e",
+      "command": "node verification/replay.mjs",
+      "covers": [
+        "src/**",
+        "verification/replay.mjs"
+      ],
+      "proves": "The replay CLI prints exactly 200 consecutively numbered hashes for seed 2.",
+      "skill": ".agents/skills/verify-arena-sim/SKILL.md",
+      "syncCommit": "c4099886166af712da7181af35c819f3cde72477"
+    },
+    {
+      "id": "replay-repeat",
+      "lane": "determinism",
+      "command": "node verification/replay.mjs --repeat",
+      "covers": [
+        "src/**",
+        "verification/replay.mjs"
+      ],
+      "proves": "Eight Node processes print identical tick hashes for the same replay input.",
+      "skill": ".agents/skills/verify-arena-sim/SKILL.md",
+      "syncCommit": "c4099886166af712da7181af35c819f3cde72477"
+    },
+    {
+      "id": "movement-grid",
+      "lane": "property",
+      "command": "node --test verification/movement.mjs",
+      "covers": [
+        "src/sim.js",
+        "verification/movement.mjs"
+      ],
+      "proves": "One tick produces the expected tick number and clamped coordinates for 5,929 single-fighter inputs.",
+      "skill": ".agents/skills/verify-arena-sim/SKILL.md",
+      "syncCommit": "c4099886166af712da7181af35c819f3cde72477"
+    },
+    {
+      "id": "arena-rules",
+      "lane": "reference",
+      "command": "node --test verification/arena-rules.mjs",
+      "covers": [
+        "src/sim.js",
+        "src/rng.js",
+        "docs/RULES.md",
+        "verification/arena-rules.mjs"
+      ],
+      "proves": "The selected one-tick scenarios obey rules 4 through 8.",
+      "skill": ".agents/skills/verify-arena-sim/SKILL.md",
+      "syncCommit": "c4099886166af712da7181af35c819f3cde72477"
+    }
+  ]
+}

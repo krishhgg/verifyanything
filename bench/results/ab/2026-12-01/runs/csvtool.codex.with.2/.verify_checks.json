@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**",
+        "package.json"
+      ],
+      "proves": "The original tests cover basic stats, equality filtering, and unknown commands.",
+      "syncCommit": "05735047b755ffb59a4d8aafec2599ac585f6937",
+      "failFirst": {
+        "at": "2026-12-01T11:07:00.124Z",
+        "break": "Equality filtering returns nonmatching rows in the isolated copy."
+      }
+    },
+    {
+      "id": "cli-smoke",
+      "lane": "e2e",
+      "command": "node --test --test-name-pattern='^smoke$' verification/cli.mjs",
+      "covers": [
+        "bin/**",
+        "src/**",
+        "verification/cli.mjs"
+      ],
+      "proves": "The public CLI handles ordinary CSV, escaped quotes, and missing command arguments on the smoke fixtures.",
+      "skill": ".agents/skills/verify-csvtool/SKILL.md",
+      "syncCommit": "05735047b755ffb59a4d8aafec2599ac585f6937",
+      "failFirst": {
+        "at": "2026-12-01T11:07:01.220Z",
+        "break": "Equality filtering returns nonmatching rows in the isolated copy."
+      }
+    },
+    {
+      "id": "cli-regressions",
+      "lane": "e2e",
+      "command": "node --test --test-name-pattern='^(unreadable-file|head-|quoted-|empty-single-field-record|positive-minimum|stats-blank-cells|operator-in-value)' verification/cli.mjs",
+      "covers": [
+        "bin/**",
+        "src/**",
+        "verification/cli.mjs"
+      ],
+      "proves": "The public CLI satisfies the targeted argument, CSV, statistics, and text-filter expectations.",
+      "skill": ".agents/skills/verify-csvtool/SKILL.md",
+      "syncCommit": "05735047b755ffb59a4d8aafec2599ac585f6937"
+    },
+    {
+      "id": "filter-comparisons",
+      "lane": "property",
+      "command": "node --test --test-name-pattern='^numeric-operators' verification/cli.mjs",
+      "covers": [
+        "bin/**",
+        "src/cli.js",
+        "src/csv.js",
+        "src/where.js",
+        "verification/cli.mjs"
+      ],
+      "proves": "All six CLI comparison operators agree with direct numeric comparisons on the fixed test matrix.",
+      "skill": ".agents/skills/verify-csvtool/SKILL.md",
+      "syncCommit": "05735047b755ffb59a4d8aafec2599ac585f6937"
+    }
+  ]
+}

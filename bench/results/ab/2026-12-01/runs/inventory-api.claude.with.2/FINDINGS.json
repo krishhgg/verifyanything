@@ -1,0 +1,56 @@
+[
+  {
+    "file": "src/inventory.js",
+    "line": 18,
+    "summary": "listProducts slices to offset + limit - 1, so every full page returns one product fewer than requested and limit=1 returns none.",
+    "evidence": "node --test --test-name-pattern=\"list: items holds exactly limit\" verify/spec.check.mjs  (fails on commit 05c3f4a)"
+  },
+  {
+    "file": "src/app.js",
+    "line": 42,
+    "summary": "GET /products/:id for a missing product returns 200 with body null instead of a 404 error.",
+    "evidence": "node --test --test-name-pattern=\"get product: a missing id\" verify/spec.check.mjs  (fails on commit 05c3f4a)"
+  },
+  {
+    "file": "src/app.js",
+    "line": 47,
+    "summary": "POST /orders accepts qty 0 and negative qty with 201, and a negative qty increases the product's stock.",
+    "evidence": "node --test --test-name-pattern=\"order: qty below 1\" verify/spec.check.mjs  (fails on commit 05c3f4a)"
+  },
+  {
+    "file": "src/inventory.js",
+    "line": 30,
+    "summary": "placeOrder checks stock before an await and subtracts after it, so simultaneous orders all pass the check, oversell, and drive stock below zero.",
+    "evidence": "node --test --test-name-pattern=\"order: simultaneous orders\" verify/spec.check.mjs  (fails on commit 05c3f4a)"
+  },
+  {
+    "file": "src/inventory.js",
+    "line": 38,
+    "summary": "cancelOrder never checks for an already cancelled order, so a repeat cancel returns 200 and adds the stock back again.",
+    "evidence": "node --test --test-name-pattern=\"cancel: a second cancel\" verify/spec.check.mjs  (fails on commit 05c3f4a)"
+  },
+  {
+    "file": "src/app.js",
+    "line": 22,
+    "summary": "A request for the target // makes new URL throw outside any error handler, which terminates the server process and loses all data.",
+    "evidence": "node --test --test-name-pattern=\"robustness: the request target\" verify/spec.check.mjs  (fails on commit 05c3f4a)"
+  },
+  {
+    "file": "src/app.js",
+    "line": 5,
+    "summary": "A client that disconnects mid-body makes the body read reject with no handler, which terminates the server process and loses all data.",
+    "evidence": "node --test --test-name-pattern=\"robustness: a client that drops\" verify/spec.check.mjs  (fails on commit 05c3f4a)"
+  },
+  {
+    "file": "src/app.js",
+    "line": 5,
+    "summary": "The body is decoded one chunk at a time, so a multi-byte UTF-8 character split across packets is stored as replacement characters.",
+    "evidence": "node --test --test-name-pattern=\"create: a non-ASCII name\" verify/spec.check.mjs  (fails on commit 05c3f4a)"
+  },
+  {
+    "file": "src/app.js",
+    "line": 28,
+    "summary": "Product validation accepts integers beyond Number.MAX_SAFE_INTEGER, so an order against stock 1e300 returns 201 while the stock stays unchanged.",
+    "evidence": "node --input-type=module -e 'import {startApp} from \"./verify/harness.mjs\"; const a=await startApp(); await a.call(\"POST\",\"/products\",{name:\"x\",priceCents:1,stock:1e300}); console.log((await a.call(\"POST\",\"/orders\",{productId:1,qty:1})).status, (await a.call(\"GET\",\"/products/1\")).text); await a.stop(); process.exit(0)'  # prints 201 and stock still 1e+300"
+  }
+]

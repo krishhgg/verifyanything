@@ -1,0 +1,5 @@
+Confirmed 10 defects and recorded them in [FINDINGS.json](/tmp/va-ab-csvtool-hYS4Xg/csvtool/FINDINGS.json). Every entry includes a reproduction command that I ran. The existing product code is unchanged.
+
+The original tests and the new CLI smoke check pass. Both caught reversed equality filtering in an isolated copy. The regression checks reproduce defects in CSV parsing and output, row limits, statistics, comparison operators, and exit status.
+
+See the [verification guide](/tmp/va-ab-csvtool-hYS4Xg/csvtool/.agents/skills/verify-csvtool/SKILL.md) and [run report](/tmp/va-ab-csvtool-hYS4Xg/csvtool/.verify/runs/20261201-110725-86b8/REPORT.md). Verification ran on Linux with Node 24. Package linking and large-file performance were outside this run.

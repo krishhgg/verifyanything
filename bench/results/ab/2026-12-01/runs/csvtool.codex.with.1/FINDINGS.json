@@ -1,0 +1,62 @@
+[
+  {
+    "file": "src/cli.js",
+    "line": 21,
+    "summary": "A missing input file prints a read error but exits with status 0 instead of the documented status 1.",
+    "evidence": "node --test --test-name-pattern='^missing file$' verification/cli.js"
+  },
+  {
+    "file": "src/cli.js",
+    "line": 30,
+    "summary": "The head command prints one extra data row when the input has more rows than the requested limit.",
+    "evidence": "node --test --test-name-pattern='^head row limit$' verification/cli.js"
+  },
+  {
+    "file": "src/cli.js",
+    "line": 27,
+    "summary": "The head command silently uses the default limit when -n is supplied without a count.",
+    "evidence": "node --test --test-name-pattern='^head missing count$' verification/cli.js"
+  },
+  {
+    "file": "src/csv.js",
+    "line": 6,
+    "summary": "The CSV parser splits a quoted comma into separate fields and shifts subsequent columns.",
+    "evidence": "node --test --test-name-pattern='^quoted comma$' verification/cli.js"
+  },
+  {
+    "file": "src/csv.js",
+    "line": 4,
+    "summary": "The CSV parser treats an embedded newline inside a quoted field as a record boundary.",
+    "evidence": "node --test --test-name-pattern='^quoted newline$' verification/cli.js"
+  },
+  {
+    "file": "src/csv.js",
+    "line": 18,
+    "summary": "The CSV formatter emits fields containing a carriage return without the required quotes.",
+    "evidence": "node --test --test-name-pattern='^quoted carriage return$' verification/cli.js"
+  },
+  {
+    "file": "src/stats.js",
+    "line": 4,
+    "summary": "The stats command reports a minimum of zero for a column containing only positive numbers.",
+    "evidence": "node --test --test-name-pattern='^positive minimum$' verification/cli.js"
+  },
+  {
+    "file": "src/cli.js",
+    "line": 37,
+    "summary": "The stats command counts an empty cell as a numeric zero.",
+    "evidence": "node --test --test-name-pattern='^blank numeric cell$' verification/cli.js"
+  },
+  {
+    "file": "src/where.js",
+    "line": 5,
+    "summary": "The filter parser reads the equals sign in !=, >=, and <= as the operator and rejects valid comparisons.",
+    "evidence": "node --test --test-name-pattern='^filter operators agree with numeric comparisons$' verification/properties.js"
+  },
+  {
+    "file": "src/where.js",
+    "line": 6,
+    "summary": "The filter parser mistakes an equals sign in the value of a greater-than expression for the comparison operator.",
+    "evidence": "node --test --test-name-pattern='^operator in filter value$' verification/cli.js"
+  }
+]

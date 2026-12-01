@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "node --test test/sim.test.js",
+      "covers": [
+        "src/**",
+        "test/sim.test.js"
+      ],
+      "proves": "The original three smoke tests pass.",
+      "syncCommit": "48a33bb6d6a183b4de86b1da673addd0e56e55df"
+    },
+    {
+      "id": "rules",
+      "lane": "reference",
+      "command": "node --test test/rules.test.js",
+      "covers": [
+        "src/**",
+        "docs/RULES.md",
+        "test/rules.test.js"
+      ],
+      "proves": "The hand-written cases for rules 1 to 5, 7 and 8 hold.",
+      "syncCommit": "48a33bb6d6a183b4de86b1da673addd0e56e55df"
+    },
+    {
+      "id": "determinism",
+      "lane": "determinism",
+      "command": "node --test test/determinism.test.js",
+      "covers": [
+        "src/**",
+        "test/determinism.test.js"
+      ],
+      "proves": "The skirmish scenario reads no Math.random or clock and repeats its hashes across processes for seeds 1 to 20.",
+      "syncCommit": "48a33bb6d6a183b4de86b1da673addd0e56e55df"
+    },
+    {
+      "id": "model",
+      "lane": "property",
+      "command": "node --test test/model.test.js",
+      "covers": [
+        "src/**",
+        "docs/RULES.md",
+        "verify/**",
+        "test/model.test.js"
+      ],
+      "proves": "src/sim.js matches the rules model for 2000 seeded random scenarios of 20 ticks.",
+      "syncCommit": "48a33bb6d6a183b4de86b1da673addd0e56e55df"
+    },
+    {
+      "id": "replay",
+      "lane": "e2e",
+      "command": "node --test test/replay.test.js",
+      "covers": [
+        "src/**",
+        "verify/load.js",
+        "test/replay.test.js"
+      ],
+      "proves": "The generator and hash match reference implementations on the tested inputs, and the replay command prints from the tested paths.",
+      "skill": ".agents/skills/verify-arena-sim/SKILL.md",
+      "syncCommit": "48a33bb6d6a183b4de86b1da673addd0e56e55df"
+    },
+    {
+      "id": "prove-checks",
+      "lane": "property",
+      "command": "node scripts/prove-checks.js",
+      "covers": [
+        "src/**",
+        "scripts/**",
+        "verify/**",
+        "test/**"
+      ],
+      "proves": "The rules, determinism, model and replay checks pass on a patched source copy and each has been seen failing on a broken one.",
+      "timeoutSeconds": 600,
+      "syncCommit": "48a33bb6d6a183b4de86b1da673addd0e56e55df",
+      "failFirst": {
+        "commit": "48a33bb6d6a183b4de86b1da673addd0e56e55df",
+        "at": "2026-12-01T10:44:11.992Z",
+        "break": "one rule check is made toothless, so no broken source can turn it red"
+      }
+    }
+  ]
+}

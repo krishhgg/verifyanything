@@ -1,0 +1,33 @@
+I set up verification and confirmed 9 defects, all in `tinyledger/money.py`. The 5 existing tests pass despite them. I didn't change any existing files.
+
+| Line | Defect | Example |
+| --- | --- | --- |
+| 47 | `split` drops the remainder | `split(1000, 3)` gives `[333, 333, 333]` |
+| 7 | JPY has 2 decimals instead of 0 | `to_minor("500", "JPY")` gives `50000` |
+| 39 | Negative amounts format wrong | `format_money(-5, "USD")` gives `-1.95 USD` |
+| 54 | Discounts over 100% go negative | `apply_discount(1000, 150)` gives `-500` |
+| 54 | Halves round to even, not up | `apply_discount(5, 50)` gives `2`, should be `3` |
+| 54 | Float math loses precision on large amounts | `apply_discount(2**53 + 1, 0)` is off by 1 |
+| 28 | NaN and infinity raise `TypeError`, not `ValueError` | `to_minor("NaN", "USD")` |
+| 30 | Very long amounts are silently rounded, and huge exponents raise `decimal.Overflow` | a 29-digit whole part with cents comes back wrong |
+| 59 | `add_tax` crashes on huge amounts | `add_tax(10**30, 825)` raises `InvalidOperation` |
+
+I'd fix the first five first, since ordinary billing inputs can trigger them. The large-number defects on lines 54, 30 and 59 need amounts far beyond normal billing. NaN and infinity matter if `to_minor` receives untrusted text.
+
+## What I added
+- **`python3 scripts/verify.py`** runs the existing tests and the new checks. It exits 1 now and will keep doing so until the defects are fixed.
+- **`verification/`** checks the README rules with fixed edge cases and seeded random inputs, and runs the README examples. Expected values come from separate exact arithmetic.
+- **`docs/VERIFICATION.md`** explains how to run it and what it leaves out.
+- **`FINDINGS.json`** lists each defect with the command that shows it and the output I saw.
+
+I ran each finding's test command and saw it fail. On scratch copies, each fix made only its own defect's tests pass, and with all fixes applied `verify.py` exited 0.
+
+## Questions for you
+The README doesn't settle these, so I left them out of the findings:
+- `apply_discount(-100, 0)` returns `-100`, although the README says the function never returns less than 0. Are negative amounts allowed?
+- Which way should negative halves round in `apply_discount` and `add_tax`?
+- `to_minor` accepts a float such as `12.5`, despite "No floats anywhere in the public API". It also accepts `" 1_000 "`. Should it reject them?
+- `to_minor("1.230", "USD")` is rejected for having too many decimals. Is that intended for trailing zeros?
+- Should `add_tax` accept negative rates? I didn't test them.
+
+I couldn't test the package build because `pip` and `setuptools` aren't installed. I only tested on Python 3.12, although the project allows 3.10 and up. I didn't add a CI workflow.

@@ -1,0 +1,80 @@
+{
+  "id": "tasks-web.claude.without.1",
+  "fixture": "tasks-web",
+  "agent": "claude",
+  "arm": "without",
+  "n": 1,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 776376,
+  "turns": 19,
+  "costUsd": 0.7443391,
+  "isError": false,
+  "subtype": "success",
+  "findings": 16,
+  "found": [
+    "title-not-escaped",
+    "toggle-sends-old-value",
+    "clear-completed-skips",
+    "counter-counts-filtered",
+    "blank-title-accepted"
+  ],
+  "falseFindings": [
+    {
+      "file": "src/api.js",
+      "line": 3,
+      "summary": "Request body chunks are decoded to strings one at a time, so a multi-byte character split across two chunks is stored corrupted."
+    },
+    {
+      "file": "src/api.js",
+      "line": 19,
+      "summary": "POST accepts a JSON body sent as text/plain from any origin, so another website open in the user's browser can add tasks without a CORS preflight (the server side was confirmed with a forged Origin header, not from a second website)."
+    },
+    {
+      "file": "server.js",
+      "line": 22,
+      "summary": "The server listens on all network interfaces, so anyone who can reach the machine's network address can read and change tasks without authentication."
+    },
+    {
+      "file": "src/store.js",
+      "line": 10,
+      "summary": "The data file is overwritten in place, so an interrupted write leaves truncated JSON that loses the saved tasks and stops the app from starting."
+    },
+    {
+      "file": "src/store.js",
+      "line": 19,
+      "summary": "The store changes memory before saving and does not roll back, so a request that fails with 500 still shows its change until restart."
+    },
+    {
+      "file": "public/app.js",
+      "line": 47,
+      "summary": "The input is neither locked nor cleared until the save returns, so pressing Enter twice during a slow save creates duplicates and text typed meanwhile is erased."
+    },
+    {
+      "file": "src/api.js",
+      "line": 4,
+      "summary": "A malformed or `null` JSON body on POST or PATCH throws and returns 500 instead of 400."
+    },
+    {
+      "file": "server.js",
+      "line": 18,
+      "summary": "The 500 handler sends the raw error string to the client, which exposes internal details such as the data file's absolute path."
+    },
+    {
+      "file": "src/static.js",
+      "line": 7,
+      "summary": "A request for the path `//` makes `new URL` throw outside the try block, so the server answers 500 'Invalid URL'."
+    },
+    {
+      "file": "src/store.js",
+      "line": 6,
+      "summary": "The next id is derived from the surviving tasks, so after deleting the newest task and restarting, its id is reused and a stale tab can act on the wrong task."
+    }
+  ],
+  "duplicates": 1,
+  "checks": 0,
+  "checksProven": 0,
+  "testsAdded": 0,
+  "productUntouched": true,
+  "productChanged": []
+}

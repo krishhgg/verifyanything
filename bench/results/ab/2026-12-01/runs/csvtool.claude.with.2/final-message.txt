@@ -1,0 +1,57 @@
+I found and confirmed 18 defects, and verification is set up. I added only new files, and no existing tracked file changed. Nothing is committed.
+
+## Defects
+
+Each one has a failing test in `verify/contract.check.js`, and `FINDINGS.json` gives the file, line and evidence.
+
+| Id | Location | What goes wrong |
+| --- | --- | --- |
+| F01 | `src/cli.js:21` | An unreadable file exits 0 instead of 1. |
+| F02 | `src/cli.js:30` | `head -n N` prints N+1 rows. |
+| F03 | `src/cli.js:27` | `-n ''` or a bare `-n` is accepted. |
+| F04 | `src/cli.js:37` | `stats` counts empty cells as 0. |
+| F05 | `src/stats.js:4` | `min` of all-positive numbers is 0. |
+| F06 | `src/where.js:1` | `!=`, `>=` and `<=` are rejected. |
+| F07 | `src/where.js:6` | An operator character inside a value breaks `--where`. |
+| F08 | `src/where.js:16` | Empty cells match filters such as `qty<3`. |
+| F09 | `src/where.js:16` | A blank cell matches `=0`. |
+| F10 | `src/where.js:9` | `qty>` with no value returns rows. |
+| F11 | `src/where.js:16` | Different integers above 2^53 compare equal. |
+| F12 | `src/csv.js:6` | A quoted comma splits the field. |
+| F13 | `src/csv.js:4` | A quoted newline splits the row. |
+| F14 | `src/csv.js:5` | Empty rows in a one-column file are dropped. |
+| F15 | `src/csv.js:18` | A field with a carriage return is written unquoted. |
+| F16 | `src/cli.js:19` | A byte order mark hides the first column. |
+| F17 | `src/cli.js:23` | An empty file crashes all three commands. |
+| F18 | `bin/csvtool.js:5` | Piping large output into `head -n 1` crashes with `EPIPE`. |
+
+The README doesn't spell out the expected behavior for F03, F04, F08 to F11, and F16 to F18. I made a judgment call on each, explained in `docs/verification.md`, so confirm those before fixing.
+
+## Checks
+
+| Check | Result now | Seen failing |
+| --- | --- | --- |
+| `unit` (`npm test`, 3 tests) | passes | yes, on a planted break |
+| `smoke` (16 CLI runs) | passes | yes, on a planted break |
+| `property-core` (4 generated-input rules) | passes | yes, on a planted break |
+| `contract` (18 tests) | all fail | yes, on the current code |
+| `property-full` (4 generated-input rules) | all fail | yes, on the current code |
+
+The CSV property tests compare against Python's `csv` module. To check that the tests themselves are right, I fixed a copy of the product in the scratchpad. All 38 tests in `verify/` and the 4 property-core tests among them passed there across three random seeds (42 per run), and the 3 original tests passed too. That copy isn't part of the repo.
+
+## What was added
+
+- **Tests and helpers:** `verify/`
+- **How to drive the CLI:** `.agents/skills/verify-csvtool/`, tried once with a saved transcript
+- **Check registry and plan:** `.verify/`
+- **Docs and findings:** `AGENTS.md`, `CLAUDE.md`, `docs/verification.md`, `FINDINGS.json`
+- **Local evidence report (gitignored):** `.verify/runs/20261201-103701-8229/REPORT.md`
+
+## Not verified
+
+- I ran everything on Linux with Node v24.19.0 only.
+- I didn't test invalid UTF-8, malformed CSV, CR-only line endings, very large files, performance or `npm link`.
+- No CI runs these checks.
+- `docs/verification.md` also lists behaviors I noticed in the code but didn't count as defects, such as duplicate column names silently using the last one.
+
+The next step is to fix the defects, starting with the CSV parser (F12 to F14), since wrong parsing affects every command.

@@ -1,0 +1,50 @@
+[
+  {
+    "file": "tinyledger/money.py",
+    "line": 7,
+    "summary": "JPY uses two decimal places, so parsing 500 yen returns 50000 and formatting 500 yen shows 5.00 JPY.",
+    "evidence": "python3 -m unittest discover -s tests/verification -p test_contract.py -k test_jpy_has_zero_decimal_places"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 30,
+    "summary": "Parsing a 29-digit minor-unit amount silently rounds the value under the default decimal precision.",
+    "evidence": "python3 -m unittest discover -s tests/verification -p test_contract.py -k test_parse_large_amount_exactly"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 39,
+    "summary": "Formatting a negative amount with fractional minor units uses floor division and prints the wrong value.",
+    "evidence": "python3 -m unittest discover -s tests/verification -p test_contract.py -k test_negative_format"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 47,
+    "summary": "Splitting an amount with a remainder produces parts whose sum differs from the original amount.",
+    "evidence": "python3 -m unittest discover -s tests/verification -p test_contract.py -k test_split_conserves_amount"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 54,
+    "summary": "Discounts round exact halves to even, so a discounted amount of 2.5 becomes 2 instead of 3.",
+    "evidence": "python3 -m unittest discover -s tests/verification -p test_contract.py -k test_discount_rounds_half_up"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 54,
+    "summary": "A discount over 100 percent can return a negative amount despite the zero minimum.",
+    "evidence": "python3 -m unittest discover -s tests/verification -p test_contract.py -k test_discount_clamps_to_zero"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 54,
+    "summary": "Floating-point division changes 9007199254740993 minor units even with a zero-percent discount.",
+    "evidence": "python3 -m unittest discover -s tests/verification -p test_contract.py -k test_zero_discount_preserves_large_integer"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 59,
+    "summary": "Adding 100 percent tax to 10**28 minor units raises decimal.InvalidOperation under the default decimal precision.",
+    "evidence": "python3 -m unittest discover -s tests/verification -p test_contract.py -k test_tax_on_large_amount"
+  }
+]

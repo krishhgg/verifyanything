@@ -1,0 +1,5 @@
+Set up four verification checks and recorded nine confirmed defects in [FINDINGS.json](/tmp/va-ab-tinyledger-lCUFsD/tinyledger/FINDINGS.json). Each entry includes the source line and a command that reproduces the failure.
+
+The five original tests and the installed-package billing check passed. Both caught an omitted-tax change in a disposable checkout. The new property and reference checks reproduced defects in currency conversion, splitting, discounts, and tax.
+
+Product code stayed unchanged. The registered checks ran on CPython 3.12.3. See the [verification report](/tmp/va-ab-tinyledger-lCUFsD/tinyledger/.verify/runs/20261201-110303-c592/REPORT.md) for results and scope.

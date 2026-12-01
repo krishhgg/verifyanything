@@ -1,0 +1,5 @@
+Set up four verification checks and confirmed 10 defects. [FINDINGS.json](/tmp/va-ab-csvtool-k2PKKs/csvtool/FINDINGS.json) gives the source location and a reproduction command for each. I ran all 10 commands individually and confirmed that each failed its assertion. Existing product code was untouched.
+
+The original tests and CLI smoke checks pass. Both detected a deliberately incorrect sum in a disposable copy. The regression and parser checks fail on the confirmed defects. [.verify/PLAN.md](/tmp/va-ab-csvtool-k2PKKs/csvtool/.verify/PLAN.md) documents how to rerun them.
+
+Verification ran on Linux with Node.js 24.19.0. Package installation, other platforms and runtimes, malformed CSV recovery, and large-file performance were outside this run.

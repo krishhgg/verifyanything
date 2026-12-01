@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**"
+      ],
+      "proves": "The original queue examples still pass.",
+      "skill": ".agents/skills/verify-jobrunner/SKILL.md",
+      "syncCommit": "06a4c25512d08160676b742eead1083d51bbed0e"
+    },
+    {
+      "id": "worker-smoke",
+      "lane": "e2e",
+      "command": "node --test --test-name-pattern='worker drains jobs' verification/contracts.mjs",
+      "covers": [
+        "src/**",
+        "verification/**"
+      ],
+      "proves": "A consumer can enqueue, deduplicate, drain, and read back two jobs.",
+      "skill": ".agents/skills/verify-jobrunner/SKILL.md",
+      "syncCommit": "06a4c25512d08160676b742eead1083d51bbed0e"
+    },
+    {
+      "id": "queue-contracts",
+      "lane": "property",
+      "command": "node --test verification/contracts.mjs",
+      "covers": [
+        "src/**",
+        "verification/**"
+      ],
+      "proves": "The README guarantees and worker failure handling hold for the listed cases.",
+      "skill": ".agents/skills/verify-jobrunner/SKILL.md",
+      "syncCommit": "06a4c25512d08160676b742eead1083d51bbed0e"
+    }
+  ]
+}

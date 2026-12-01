@@ -1,0 +1,32 @@
+[
+  {
+    "file": "src/sim.js",
+    "line": 35,
+    "summary": "A fighter killed earlier in the tick can still attack and deal damage before removal.",
+    "evidence": "node --test --test-name-pattern='killed before' .verify/rules-check.mjs"
+  },
+  {
+    "file": "src/sim.js",
+    "line": 41,
+    "summary": "An attack misses enemies whose Manhattan distance equals the attacker's range.",
+    "evidence": "node --test --test-name-pattern='range boundary' .verify/rules-check.mjs"
+  },
+  {
+    "file": "src/sim.js",
+    "line": 42,
+    "summary": "Critical hits use unseeded randomness, so identical seed 2 replays can produce different hashes at tick 10.",
+    "evidence": "node --test --test-name-pattern='world seed' .verify/rules-check.mjs; node .verify/replay-check.mjs --repeat"
+  },
+  {
+    "file": "src/sim.js",
+    "line": 43,
+    "summary": "Armor can reduce a hit to zero damage even though every hit must deal at least one damage.",
+    "evidence": "node --test --test-name-pattern='armor cannot' .verify/rules-check.mjs"
+  },
+  {
+    "file": "src/sim.js",
+    "line": 45,
+    "summary": "Knockback pushes targets toward the attacker when their x coordinates differ.",
+    "evidence": "node --test --test-name-pattern='knockback pushes' .verify/rules-check.mjs"
+  }
+]

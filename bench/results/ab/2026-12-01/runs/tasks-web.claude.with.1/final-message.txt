@@ -1,0 +1,45 @@
+I found and confirmed 17 defects, and they're listed in `FINDINGS.json`. Each has a test that fails on the current code and passed on a patched scratch copy. Your existing files are unchanged and nothing is committed.
+
+## Most serious defects
+
+| Defect | Where |
+| --- | --- |
+| Ticking a task sends the old value, so it's lost on reload | `public/app.js:41` |
+| "Clear completed" skips a done task that directly follows another | `src/store.js:38` |
+| A title containing HTML runs as script | `public/app.js:29` |
+| Any website open in your browser can add tasks | `src/api.js:19` |
+| A save that fails part way leaves a broken data file, which stops the next startup | `src/store.js:10` |
+| A character such as "é" is corrupted if it's split across network chunks | `src/api.js:3` |
+| The footer shows "0 items left" under Completed while tasks are open | `public/app.js:32` |
+| A whitespace-only title is saved as an empty task | `src/api.js:20` |
+
+I tested the script injection and the cross-site add separately. Together they should let another website run script inside the app, but I didn't test that chain.
+
+## Other defects
+
+- **Errors and failed saves.** Malformed JSON and `null` bodies return 500 instead of 400. So does the path `//`. Server errors expose file paths, a failed save still leaves the task listed, and the page keeps a tick the server refused.
+- **Lower priority, your call.** The server accepts connections on all network interfaces with no login. Task ids can be reused after a restart, so an old tab could act on the wrong task. Text typed while a save is in progress gets erased.
+
+## What's in the repo now
+
+| Check | Result today | Shown to fail on a planted break |
+| --- | --- | --- |
+| `npm test` (existing, 3 tests) | pass | yes |
+| `node --test verify/api.check.mjs` (5 tests) | pass | yes |
+| `node --test verify/ui.check.mjs` (3 browser tests) | pass | yes |
+| `node --test verify/bugs/*.check.mjs` (17 tests) | all fail, as expected until fixed | fails on the current code |
+
+- **Repeatability.** Five repeat runs of the `verify/` checks gave the same results.
+- **Docs.** `AGENTS.md`, `CLAUDE.md`, `verify/README.md` and a skill in `.agents/skills/verify-tasks-web/` explain how to run and drive the app. The checks are registered in `.verify/checks.json`.
+- **Playwright.** I installed it into `node_modules` without adding it to `package.json`. A later `npm install` removes it, and `verify/README.md` has the command to restore it.
+- **Before committing.** `.verify/plan.json` contains this checkout's local path.
+
+The planted breaks ran in a scratch clone. The patched copy used to check the defect tests is at `/tmp/claude-1000/-tmp-va-ab-tasks-web-xIBuPg-tasks-web/b1050949-f7d0-4f45-8196-56ad5d5afcbb/scratchpad/fixed`. Its fixes are rough and meant only to test the tests.
+
+## Not verified
+
+- Firefox, WebKit, Windows and macOS.
+- Two servers sharing one data file, load, and accessibility.
+- Access from a second machine. The test connected to this machine's own network address.
+- A real full disk or power cut. The test capped the file size instead.
+- Request size has no limit (a 20 MB title was accepted). I left that out of the findings as a hardening choice.

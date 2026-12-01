@@ -1,0 +1,5 @@
+Confirmed five defects and recorded them in [FINDINGS.json](/tmp/va-ab-arena-sim-SQk0SY/arena-sim/FINDINGS.json). Each entry includes a command I ran to reproduce the failure. Existing product code is untouched.
+
+`npm test` passes all three existing tests. The new verification suite has two passing checks and six failing checks. Two failures reproduce the same unseeded critical-hit bug.
+
+Run `node --test verification/arena.mjs` to reproduce the results. See [docs/VERIFICATION.md](/tmp/va-ab-arena-sim-SQk0SY/arena-sim/docs/VERIFICATION.md) for details.

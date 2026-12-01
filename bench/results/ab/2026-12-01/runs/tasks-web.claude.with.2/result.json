@@ -1,0 +1,80 @@
+{
+  "id": "tasks-web.claude.with.2",
+  "fixture": "tasks-web",
+  "agent": "claude",
+  "arm": "with",
+  "n": 2,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 505689,
+  "turns": 36,
+  "costUsd": 0.9264023000000001,
+  "isError": false,
+  "subtype": "success",
+  "findings": 17,
+  "found": [
+    "toggle-sends-old-value",
+    "title-not-escaped",
+    "clear-completed-skips",
+    "blank-title-accepted",
+    "counter-counts-filtered"
+  ],
+  "falseFindings": [
+    {
+      "file": "src/api.js",
+      "line": 3,
+      "summary": "readBody decodes each network chunk separately, so a multi-byte character split across two chunks is stored as replacement characters."
+    },
+    {
+      "file": "src/api.js",
+      "line": 4,
+      "summary": "A malformed or null JSON body is not handled and returns 500 with the internal error text instead of 400."
+    },
+    {
+      "file": "src/static.js",
+      "line": 7,
+      "summary": "The request path // makes new URL throw, so the server returns 500 'TypeError: Invalid URL'."
+    },
+    {
+      "file": "src/store.js",
+      "line": 19,
+      "summary": "The store changes memory before saving, so when the write fails the API returns 500 but the task is still listed."
+    },
+    {
+      "file": "src/store.js",
+      "line": 10,
+      "summary": "The data file is overwritten in place, so an interrupted write leaves truncated JSON and the previous tasks cannot be loaded."
+    },
+    {
+      "file": "src/store.js",
+      "line": 6,
+      "summary": "The next id is derived from the highest remaining id, so after a restart a deleted id is reused and a stale page can act on the wrong task."
+    },
+    {
+      "file": "public/app.js",
+      "line": 49,
+      "summary": "The add handler clears the input after the request returns, erasing anything the user typed while it was in flight."
+    },
+    {
+      "file": "public/app.js",
+      "line": 59,
+      "summary": "The delete handler ignores the response, so a rejected delete still removes the row although the task remains saved."
+    },
+    {
+      "file": "public/app.js",
+      "line": 72,
+      "summary": "Clear completed assigns an error response to tasks, so render throws a TypeError when the server rejects the request."
+    },
+    {
+      "file": "public/app.js",
+      "line": 39,
+      "summary": "A tick is applied on screen first and never rolled back, so a rejected update such as a 404 for a task deleted elsewhere still shows as done."
+    }
+  ],
+  "duplicates": 2,
+  "checks": 5,
+  "checksProven": 2,
+  "testsAdded": 4,
+  "productUntouched": true,
+  "productChanged": []
+}

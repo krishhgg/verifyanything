@@ -1,0 +1,33 @@
+I found 8 defects and confirmed each by running a test or script. They're all in `FINDINGS.json`, and I didn't change any existing file.
+
+| Location | Defect |
+| --- | --- |
+| `src/queue.js:32` | The lease expiry check is backwards. A second worker gets jobs that are still leased, and expired jobs are never reclaimed. |
+| `src/queue.js:44` | `complete` accepts any token, so a stale worker can overwrite a running job's result. |
+| `src/queue.js:56` | A failing job runs `maxAttempts + 1` times. |
+| `src/queue.js:33` | `claim` has no attempt limit, so crashed workers can push a job past it. |
+| `src/queue.js:60` | A permanently failed job is deleted and never reaches the dead-letter list. |
+| `src/queue.js:16` | Retry delays ignore `maxDelayMs`. |
+| `src/worker.js:6` | A job named `toString` or `constructor` with no handler is reported done. |
+| `src/worker.js:12` | A thrown string is saved as `"undefined"`. Throwing `null` or `undefined` makes `runOnce` reject and leaves the job running. |
+
+## What I added
+- `test/guarantees.test.js` has tests for the README guarantees and the worker's error handling.
+- `scripts/fuzz.js` runs random queue operations and checks them against the guarantees.
+- `scripts/repro-claim-cap.sh` shows the `claim` limit defect.
+- `docs/VERIFICATION.md` explains how to run everything.
+
+## Test results
+`npm test` now fails, with 7 tests passing and 13 failing. The 3 original tests still pass, though they missed all of these defects.
+
+To check the new tests themselves, I applied trial fixes to a temporary copy. With all of them in place, every test passed and the random checker found nothing.
+
+## Before you fix these
+- **Hidden defect.** The backwards lease check hides the missing limit in `claim`. Its test, G3b, passes today and starts failing once line 32 is fixed. The repro script makes that one fix in a temporary copy to show it.
+- **Stuck jobs.** Adding the limit to `claim` isn't enough. In my trial fix, a job whose last lease expired stayed `running` forever and never reached the dead-letter list.
+
+## Your call
+The README doesn't settle whether these are bugs, so I left them out of `FINDINGS.json`:
+- After a job fails permanently, its idempotency key still returns the old id, and that job no longer exists. Should the key allow a new job?
+- An empty string as an idempotency key is ignored, so two calls add two jobs.
+- A handler that changes its payload also changes what the retry receives.

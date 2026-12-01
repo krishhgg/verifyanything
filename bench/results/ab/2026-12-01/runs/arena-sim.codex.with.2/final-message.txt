@@ -1,0 +1,7 @@
+Set up five verification checks and recorded five confirmed defects in [FINDINGS.json](/tmp/va-ab-arena-sim-bcXq2Z/arena-sim/FINDINGS.json). Each finding includes a command that reproduces it. Product code was unchanged.
+
+The checks reproduced attacks from dead fighters, misses at exact range, zero damage against armor, reversed knockback, and unseeded critical hits. Two identical seed-2 replays diverged at tick 10.
+
+The existing unit suite, CLI output check, and 5,929-case movement check passed. Each also caught a targeted break in a temporary copy. The separate game client and replay agreement across runtimes remain unverified.
+
+[Verification plan](/tmp/va-ab-arena-sim-bcXq2Z/arena-sim/.verify/PLAN.md) · [Evidence report](/tmp/va-ab-arena-sim-bcXq2Z/arena-sim/.verify/runs/20261201-110625-ec1c/REPORT.md)

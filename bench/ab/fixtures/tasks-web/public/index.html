@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Tasks</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Tasks</h1>
+      <form id="new-task">
+        <input id="title" name="title" placeholder="What needs doing?" autocomplete="off" />
+      </form>
+      <ul id="list"></ul>
+      <footer>
+        <span id="count"></span>
+        <nav>
+          <button data-filter="all" class="selected">All</button>
+          <button data-filter="active">Active</button>
+          <button data-filter="completed">Completed</button>
+        </nav>
+        <button id="clear">Clear completed</button>
+      </footer>
+    </main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

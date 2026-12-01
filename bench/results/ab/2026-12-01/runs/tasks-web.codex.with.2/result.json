@@ -1,0 +1,29 @@
+{
+  "id": "tasks-web.codex.with.2",
+  "fixture": "tasks-web",
+  "agent": "codex",
+  "arm": "with",
+  "n": 2,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 193529,
+  "turns": 27,
+  "mcpCalls": 14,
+  "costUsd": null,
+  "inputTokens": 931624,
+  "outputTokens": 5928,
+  "findings": 4,
+  "found": [
+    "blank-title-accepted",
+    "toggle-sends-old-value",
+    "counter-counts-filtered",
+    "clear-completed-skips"
+  ],
+  "falseFindings": [],
+  "duplicates": 0,
+  "checks": 2,
+  "checksProven": 1,
+  "testsAdded": 1,
+  "productUntouched": true,
+  "productChanged": []
+}

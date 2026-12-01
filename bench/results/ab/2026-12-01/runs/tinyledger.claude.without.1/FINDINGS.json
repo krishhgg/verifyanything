@@ -1,0 +1,56 @@
+[
+  {
+    "file": "tinyledger/money.py",
+    "line": 7,
+    "summary": "JPY is configured with 2 decimals instead of 0, so yen amounts are parsed 100 times too large, formatted with a fraction, and fractional yen are accepted.",
+    "evidence": "python3 -B -c 'from tinyledger import *; print(to_minor(\"500\", \"JPY\"), format_money(500, \"JPY\"))' gives 50000 and '5.00 JPY', expected 500 and '500 JPY'; also: python3 -B -m unittest verification.test_spec.Currencies.test_decimals_table"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 28,
+    "summary": "to_minor raises TypeError instead of its intended ValueError for NaN and Infinity strings, because their Decimal exponent is a string.",
+    "evidence": "python3 -B -c 'from tinyledger import *; print(to_minor(\"NaN\", \"USD\"))' gives TypeError, expected ValueError; also: python3 -B -m unittest verification.test_spec.ToMinor.test_rejects_non_finite"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 30,
+    "summary": "to_minor silently rounds amounts with more than 28 significant digits, because scaleb uses the default Decimal context precision.",
+    "evidence": "python3 -B -c 'from tinyledger import *; print(to_minor(\"100000000000000000000000000.01\", \"USD\"))' gives 10000000000000000000000000000, expected 10000000000000000000000000001; also: python3 -B -m unittest verification.test_spec.ToMinor.test_large_values_are_exact"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 39,
+    "summary": "format_money prints wrong values for negative amounts in currencies with decimals, because divmod floors toward negative infinity.",
+    "evidence": "python3 -B -c 'from tinyledger import *; print(format_money(-5, \"USD\"))' gives '-1.95 USD', expected '-0.05 USD'; also: python3 -B -m unittest verification.test_spec.FormatMoney.test_negative"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 47,
+    "summary": "split drops the remainder, so the parts do not sum to the amount whenever it is not divisible by the part count.",
+    "evidence": "python3 -B -c 'from tinyledger import *; print(split(1000, 3))' gives [333, 333, 333], expected [334, 333, 333]; also: python3 -B -m unittest verification.test_spec.Split.test_non_negative"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 54,
+    "summary": "apply_discount uses round(), which rounds ties to even instead of half up.",
+    "evidence": "python3 -B -c 'from tinyledger import *; print(apply_discount(50, 7))' gives 46 (exact value 46.5), expected 47; also: python3 -B -m unittest verification.test_spec.ApplyDiscount.test_half_up_rounding"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 54,
+    "summary": "apply_discount does not clamp at zero, so a percent above 100 or a negative amount returns a negative result.",
+    "evidence": "python3 -B -c 'from tinyledger import *; print(apply_discount(100, 150))' gives -50, expected 0; also: python3 -B -m unittest verification.test_spec.ApplyDiscount.test_never_below_zero_above_100_percent"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 54,
+    "summary": "apply_discount computes in floating point, so large amounts lose precision (even at 0 percent) and huge ones raise OverflowError.",
+    "evidence": "python3 -B -c 'from tinyledger import *; print(apply_discount(9007199254740993, 0))' gives 9007199254740992, expected 9007199254740993; also: python3 -B -m unittest verification.test_spec.ApplyDiscount.test_large_amounts_are_exact"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 59,
+    "summary": "add_tax is limited to the default 28-digit Decimal precision, so very large amounts get a silently wrong tax or raise decimal.InvalidOperation.",
+    "evidence": "python3 -B -c 'from tinyledger import *; print(add_tax(10**28 + 4999, 1))' gives 10001000000000000000000005000, expected 10001000000000000000000004999; also: python3 -B -m unittest verification.test_spec.AddTax.test_large_amounts_are_exact"
+  }
+]

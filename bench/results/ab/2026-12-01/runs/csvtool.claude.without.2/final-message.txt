@@ -1,0 +1,44 @@
+I found 15 defects and confirmed each with a failing test. They're listed in `FINDINGS.json`. I added only new files (`FINDINGS.json`, `verify/`, `scripts/`, `docs/`), left existing files unchanged and committed nothing.
+
+## Defects
+
+The 3 existing tests pass, but they miss all of these.
+
+| ID | Location | What goes wrong |
+| --- | --- | --- |
+| F01 | `src/cli.js:21` | An unreadable file exits 0 instead of 1. |
+| F02 | `src/cli.js:30` | `head` prints one row too many, including with the default of 10. |
+| F03 | `src/csv.js:6` | Commas inside quoted fields split the field. |
+| F04 | `src/csv.js:4` | Newlines inside quoted fields split the row. |
+| F05 | `src/stats.js:4` | `min` is 0 for an all-positive column. |
+| F06 | `src/where.js:1` | `!=`, `>=` and `<=` don't work at all. |
+| F07 | `src/where.js:6` | An `=` inside the value breaks `>` and `<` filters. |
+| F08 | `src/cli.js:37` | `stats` counts empty cells as 0. |
+| F09 | `src/where.js:23` | Empty cells match `<5`. |
+| F10 | `src/where.js:16` | Whitespace-only cells match `=0`. |
+| F11 | `src/cli.js:23` | An empty file crashes all three commands. |
+| F12 | `src/cli.js:27` | `-n` with a missing or empty value is accepted. |
+| F13 | `src/csv.js:5` | Empty values in a one-column file disappear. |
+| F14 | `src/csv.js:18` | Fields containing a carriage return are written unquoted. |
+| F15 | `bin/csvtool.js:5` | Piping into `head -n 1` with large output crashes with `EPIPE`. |
+
+I'd fix F01 to F06 first, since they break documented behavior on ordinary input. F13 and F14 are edge cases.
+
+## Verification setup
+
+- **Run everything:** `./scripts/verify.sh` runs the existing tests, 17 README and defect checks that call the real program, and 11 randomized checks with coverage. It exits 1 while defects remain. `npm test` behaves as before.
+- **Re-check the findings:** `node scripts/check-findings.mjs` re-runs the evidence for each entry. It reproduced 15 of 15.
+- **Checking the checks:** I fixed a copy of the code in the scratch directory. All 35 tests passed there, the randomized ones also passed with three other seeds, and 0 of 15 findings reproduced.
+
+## Left out of the findings
+
+I observed these too, but the README doesn't say what should happen, so you decide whether they're bugs:
+
+- A byte order mark at the start of a file makes the first column name unmatchable. I'd look at this one first, because some spreadsheet programs add the mark.
+- Filtering on very large IDs can match a neighboring ID (`9007199254740993` also matches `9007199254740992`).
+- With duplicate column names, `stats` uses the last one.
+- A header with a leading space can't be filtered.
+- Unknown options are ignored.
+- `stats` on a column with no numbers prints `NaN` and exits 0.
+
+`docs/verification.md` records these, explains how to run the checks, and lists what I didn't test, including Windows and very large files.

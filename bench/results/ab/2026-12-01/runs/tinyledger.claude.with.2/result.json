@@ -1,0 +1,40 @@
+{
+  "id": "tinyledger.claude.with.2",
+  "fixture": "tinyledger",
+  "agent": "claude",
+  "arm": "with",
+  "n": 2,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 463598,
+  "turns": 28,
+  "costUsd": 0.5779857,
+  "isError": false,
+  "subtype": "success",
+  "findings": 10,
+  "found": [
+    "jpy-decimals",
+    "split-loses-remainder",
+    "negative-format",
+    "discount-half-even",
+    "discount-below-zero"
+  ],
+  "falseFindings": [
+    {
+      "file": "tinyledger/money.py",
+      "line": 28,
+      "summary": "to_minor raises TypeError instead of ValueError for \"NaN\", \"sNaN\", \"Infinity\" and \"-Infinity\"."
+    },
+    {
+      "file": "tinyledger/money.py",
+      "line": 30,
+      "summary": "to_minor lets decimal.Overflow escape for the input \"1e999999999\" instead of raising ValueError."
+    }
+  ],
+  "duplicates": 3,
+  "checks": 5,
+  "checksProven": 3,
+  "testsAdded": 2,
+  "productUntouched": true,
+  "productChanged": []
+}

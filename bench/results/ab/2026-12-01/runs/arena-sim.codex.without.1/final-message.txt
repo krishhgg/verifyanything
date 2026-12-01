@@ -1,0 +1,3 @@
+Confirmed five simulation defects and recorded each one in [FINDINGS.json](/tmp/va-ab-arena-sim-tlfYDY/arena-sim/FINDINGS.json) with a source line and a reproduction command. Two runs of the documented replay command with the same seed also produced different hashes at tick 10.
+
+The existing `npm test` suite passed all three tests. The new rule checks produced three passes and five expected failures. Run them with `node --test verification/rules.mjs` or see [the verification guide](/tmp/va-ab-arena-sim-tlfYDY/arena-sim/docs/VERIFICATION.md). Product code was untouched.

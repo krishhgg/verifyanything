@@ -1,0 +1,7 @@
+?? FINDINGS.json
+?? docs/VERIFICATION.md
+?? scripts/testkit.js
+?? scripts/verify.mjs
+?? test/contract.test.js
+?? test/defects.test.js
+?? test/roundtrip.test.js

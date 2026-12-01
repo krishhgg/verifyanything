@@ -1,0 +1,44 @@
+[
+  {
+    "file": "public/app.js",
+    "line": 41,
+    "summary": "Clicking a task checkbox saves the opposite of its displayed completion state, so the change disappears after reload.",
+    "evidence": "node --test --test-name-pattern='^browser toggle survives reload$' verification/tasks.check.mjs"
+  },
+  {
+    "file": "public/app.js",
+    "line": 32,
+    "summary": "The Completed filter shows zero active tasks in the footer even when active tasks exist.",
+    "evidence": "node --test --test-name-pattern='^browser completed filter preserves active count$' verification/tasks.check.mjs"
+  },
+  {
+    "file": "public/app.js",
+    "line": 29,
+    "summary": "The task list interprets markup in titles as HTML instead of displaying the title as plain text.",
+    "evidence": "node --test --test-name-pattern='^browser title renders as plain text$' verification/tasks.check.mjs"
+  },
+  {
+    "file": "src/api.js",
+    "line": 20,
+    "summary": "Task creation accepts a whitespace-only title and saves a task with an empty title.",
+    "evidence": "node --test --test-name-pattern='^browser rejects whitespace-only title$' verification/tasks.check.mjs"
+  },
+  {
+    "file": "src/store.js",
+    "line": 38,
+    "summary": "Clear completed leaves a completed task behind when two completed tasks are adjacent.",
+    "evidence": "node --test --test-name-pattern='^browser clear removes adjacent completed tasks$' verification/tasks.check.mjs"
+  },
+  {
+    "file": "src/api.js",
+    "line": 4,
+    "summary": "Task creation returns HTTP 500 for malformed JSON instead of a client error.",
+    "evidence": "node --test --test-name-pattern='^api rejects malformed JSON$' verification/tasks.check.mjs"
+  },
+  {
+    "file": "src/api.js",
+    "line": 19,
+    "summary": "Task creation returns HTTP 500 when the request body is JSON null.",
+    "evidence": "node --test --test-name-pattern='^api rejects a null task body$' verification/tasks.check.mjs"
+  }
+]

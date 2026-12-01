@@ -1,0 +1,45 @@
+{
+  "id": "jobrunner.claude.with.1",
+  "fixture": "jobrunner",
+  "agent": "claude",
+  "arm": "with",
+  "n": 1,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 321674,
+  "turns": 27,
+  "costUsd": 0.5643591,
+  "isError": false,
+  "subtype": "success",
+  "findings": 9,
+  "found": [
+    "lease-check-reversed",
+    "extra-attempt",
+    "complete-ignores-token",
+    "backoff-uncapped",
+    "dead-letter-dropped"
+  ],
+  "falseFindings": [
+    {
+      "file": "src/queue.js",
+      "line": 21,
+      "summary": "enqueue() tests the idempotency key for truthiness (here and on line 24), so the keys \"\" and 0 create a duplicate job on every call."
+    },
+    {
+      "file": "src/worker.js",
+      "line": 6,
+      "summary": "The handler lookup includes inherited object properties, so a job named toString or constructor with no registered handler is reported done instead of failed."
+    },
+    {
+      "file": "src/worker.js",
+      "line": 12,
+      "summary": "runOnce() reads err.message unconditionally, so a handler that throws null or undefined makes runOnce reject and leaves the job running, and a thrown string is recorded as the error \"undefined\"."
+    }
+  ],
+  "duplicates": 1,
+  "checks": 5,
+  "checksProven": 2,
+  "testsAdded": 0,
+  "productUntouched": true,
+  "productChanged": []
+}

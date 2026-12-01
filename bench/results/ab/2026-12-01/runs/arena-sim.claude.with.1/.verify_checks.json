@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**"
+      ],
+      "proves": "The generator repeats, movement clamps at an edge, and one in-range hit deals damage.",
+      "syncCommit": "b71daa7176c91940554d7f754b204d2289b45f7d",
+      "failFirst": {
+        "commit": "b71daa7176c91940554d7f754b204d2289b45f7d",
+        "at": "2026-12-01T10:32:55.352Z",
+        "break": "hits deal no damage"
+      }
+    },
+    {
+      "id": "rules",
+      "lane": "reference",
+      "command": "node --test verify/rules.check.js",
+      "covers": [
+        "src/sim.js",
+        "src/rng.js",
+        "docs/RULES.md",
+        "verify/rules.check.js"
+      ],
+      "proves": "Each clause of docs/RULES.md holds on a hand-built example.",
+      "syncCommit": "b71daa7176c91940554d7f754b204d2289b45f7d"
+    },
+    {
+      "id": "properties",
+      "lane": "property",
+      "command": "node --test verify/properties.check.js",
+      "covers": [
+        "src/sim.js",
+        "src/rng.js",
+        "docs/RULES.md",
+        "verify/properties.check.js",
+        "verify/reference.js"
+      ],
+      "proves": "3000 generated worlds match a second implementation of the rules for 15 ticks, and invariants and seed repeatability hold.",
+      "syncCommit": "b71daa7176c91940554d7f754b204d2289b45f7d"
+    },
+    {
+      "id": "replay",
+      "lane": "determinism",
+      "command": "node --test verify/replay.check.js",
+      "covers": [
+        "src/**",
+        "verify/replay.check.js",
+        "README.md"
+      ],
+      "proves": "The replay command prints one hash per tick, repeats for a seed, and runs from unusual paths.",
+      "syncCommit": "b71daa7176c91940554d7f754b204d2289b45f7d"
+    },
+    {
+      "id": "prove",
+      "lane": "reference",
+      "command": "node verify/prove.mjs",
+      "covers": [
+        "src/**",
+        "verify/**"
+      ],
+      "proves": "The verify/ checks all pass on a copy with candidate fixes and the named check fails for each reintroduced or planted bug.",
+      "syncCommit": "b71daa7176c91940554d7f754b204d2289b45f7d",
+      "failFirst": {
+        "commit": "b71daa7176c91940554d7f754b204d2289b45f7d",
+        "at": "2026-12-01T10:42:26.848Z",
+        "break": "the reference model forgets the 1 damage minimum"
+      }
+    }
+  ]
+}

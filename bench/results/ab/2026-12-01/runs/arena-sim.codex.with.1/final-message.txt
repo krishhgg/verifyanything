@@ -1,0 +1,9 @@
+Set up four verification checks and confirmed five defects. [FINDINGS.json](/tmp/va-ab-arena-sim-ztQ1I0/arena-sim/FINDINGS.json) records the source line and a reproduction command for each. Existing product code is unchanged.
+
+- Fighters killed earlier in a tick can still retaliate.
+- Attacks miss at exactly the stated range.
+- Critical hits use unseeded randomness. Two seed 2 replays produced different hashes at tick 10.
+- Armor can reduce hit damage to zero.
+- Knockback pushes targets toward the attacker.
+
+The existing tests and replay CLI smoke check passed. The combat rule and replay determinism checks reproduced the defects and passed after targeted corrections in a temporary copy. Verification covered Node.js and one replay scenario. [Verification plan](/tmp/va-ab-arena-sim-ztQ1I0/arena-sim/.verify/PLAN.md) · [Run report](/tmp/va-ab-arena-sim-ztQ1I0/arena-sim/.verify/runs/20261201-110003-e4e3/REPORT.md)

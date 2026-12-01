@@ -1,0 +1,48 @@
+I confirmed 7 defects and wrote them to `FINDINGS.json`. I didn't change any existing file, and nothing is committed.
+
+## Defects
+
+| Location | What is wrong | Rule broken |
+| --- | --- | --- |
+| `src/sim.js:42` | Critical hits use `Math.random()` instead of the world's seeded generator. 40 identical replays printed 4 different outputs. | 6, 9, README |
+| `src/sim.js:36` | A fighter killed earlier in the tick still attacks. | 8 |
+| `src/sim.js:45` | Knockback pushes the target toward the attacker when their x positions differ. | 7 |
+| `src/sim.js:41` | A target at exactly the attack range is not hit. | 4 |
+| `src/sim.js:43` | High armor reduces damage to 0. The minimum should be 1. | 5 |
+| `src/replay.js:29` | The replay command prints nothing and exits 0 when run through a symlink, without `.js`, or from a path containing `#`, `?` or `%41`. | README usage |
+| `src/replay.js:15` | Two states that differ only in certain emoji in a team name get the same hash. This is minor. | state hash |
+
+The three original tests pass despite all of these.
+
+## What I added
+
+- **Checks in `verify/`:** one set tests each rule, one compares 3000 generated worlds against a second implementation of the rules, and one runs the replay command as a user would.
+- **Proof that the checks work:** `node verify/prove.mjs` applies candidate fixes to a temporary copy, where all checks in `verify/` pass. It then undoes each of the 7 fixes, and plants 22 other bugs, and the named check fails every time.
+- **Docs:** `AGENTS.md`, a `CLAUDE.md` that imports it, and a `verify-arena-sim` skill in `.agents/skills/`.
+- **Registry:** five checks in `.verify/checks.json`. I also used the verification tool to break the code under `unit` and the reference model under `prove`, and both checks failed as they should.
+
+## Running it
+
+```
+node --test test/sim.test.js "verify/*.check.js"
+```
+
+On the current code this gives 25 passes and 16 failures, and the failures come from the defects above. `npm test` still runs only the original three tests, because I left `package.json` alone.
+
+`verify/prove.mjs` matches exact source strings. If your fixes are worded differently from its candidates, it will stop with "out of date", and you'll need to update or delete those entries.
+
+## Left out of the findings
+
+I saw these happen, but no rule or doc says what should happen instead:
+
+- `createWorld` accepts bad input. A velocity of 0.5 gives a fractional position, which matters if callers can pass non-whole values given rule 1. A missing `x` gives `NaN`.
+- The replay command ignores `--seed=2`, accepts `--seed abc`, and prints nothing for `--ticks abc`.
+
+## Not verified
+
+- I ran everything on Node v24.19.0 on Linux only, with no browser, other engine or operating system.
+- The game client isn't in this repo, so I didn't test it.
+- The comparison with the second implementation covers up to 6 fighters over 15 ticks, with critical chance fixed at 0 or 1.
+- The reference routine for the random generator is one I typed from memory, not from a fetched source.
+
+The evidence report is at `.verify/runs/20261201-103253-3b1d/REPORT.md`, which git ignores.

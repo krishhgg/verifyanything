@@ -1,0 +1,29 @@
+I found 9 defects in `tinyledger/money.py`, all confirmed by running them. The original 5 tests pass, so they miss every one of these. I didn't change any product code.
+
+| Line | Defect | Example |
+|---|---|---|
+| 7 | JPY has 2 decimals instead of 0 | `to_minor("500", "JPY")` returns 50000, not 500 |
+| 39 | Negative amounts format wrong | `format_money(-5, "USD")` returns `-1.95 USD`, not `-0.05 USD` |
+| 47 | `split` drops the remainder | `split(1000, 3)` returns `[333, 333, 333]` |
+| 54 | Discount rounds ties to even, not half up | `apply_discount(50, 7)` returns 46, not 47 |
+| 54 | Discount can go below zero | `apply_discount(100, 150)` returns -50 |
+| 54 | Discount loses precision on large amounts (float math) | `apply_discount(9007199254740993, 0)` returns an amount 1 lower |
+| 30 | `to_minor` silently rounds past 28 digits | An amount ending in `.01` loses the final cent |
+| 59 | `add_tax` has the same 28-digit limit | It returns a wrong tax or raises `decimal.InvalidOperation` |
+| 28 | `NaN` and `Infinity` raise the wrong error | `TypeError` instead of `ValueError` |
+
+The first three break examples printed in the README, so I'd fix those first, along with the discount rounding and clamping. The precision defects need very large amounts: above 2**53 minor units for discounts and around 28 digits for the other two. For `NaN` and `Infinity`, the README doesn't name an error. I counted it because the code turns other non-numbers into `ValueError`.
+
+## What I added
+- `verification/test_spec.py` has 20 checks based on the README's rules, with expected values computed independently of the product code.
+- `scripts/verify.sh` runs the original tests and then the new checks. It exits with 1 now because of these defects.
+- `docs/VERIFICATION.md` explains how to run and maintain the checks.
+- `FINDINGS.json` lists the 9 defects, each with a command that shows it.
+
+To test the checks themselves, I ran them against a corrected copy of `money.py` in a temporary directory, where all 20 passed. I also ran each finding's command and its matching test.
+
+## Left out of the findings
+The README doesn't settle these, so you may want to decide on them:
+- Floats are accepted, for example `to_minor(0.5, "USD")` and `apply_discount(1999, 12.5)`, although the README says the public API has none.
+- "Half up" isn't defined for negative tax, so the tax checks use only non-negative inputs.
+- `to_minor("1e999999", "USD")` raises `decimal.Overflow` instead of `ValueError`.

@@ -1,0 +1,56 @@
+[
+  {
+    "file": "tinyledger/money.py",
+    "line": 7,
+    "summary": "JPY uses two decimal places, so parsing and formatting scale yen incorrectly and accept fractional yen.",
+    "evidence": "python3 -m unittest discover -s tests -p test_money_reference.py -k test_jpy_minor_units"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 30,
+    "summary": "Parsing rounds valid amounts to the active decimal precision and can silently change their minor-unit value.",
+    "evidence": "python3 -m unittest discover -s tests -p test_money_reference.py -k test_parse_"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 39,
+    "summary": "Formatting a negative fractional amount uses floor division and displays -5 USD cents as -1.95 USD instead of -0.05 USD.",
+    "evidence": "python3 -m unittest discover -s tests -p test_money_reference.py -k test_negative_fraction_format"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 47,
+    "summary": "Splitting a total with a remainder returns equal floor-divided shares whose sum is smaller than the original total.",
+    "evidence": "python3 -m unittest discover -s tests -p test_money_reference.py -k test_split_with_remainder"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 54,
+    "summary": "Discounts round exact halves to the nearest even integer, so a 50% discount on 5 minor units returns 2 instead of 3.",
+    "evidence": "python3 -m unittest discover -s tests -p test_money_reference.py -k test_discount_rounds_half_up"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 54,
+    "summary": "Discounts above 100% can return a negative amount despite the documented zero floor.",
+    "evidence": "python3 -m unittest discover -s tests -p test_money_reference.py -k test_discount_floors_at_zero"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 54,
+    "summary": "Discount calculation converts to a float and loses minor units on large integers even at a 0% discount.",
+    "evidence": "python3 -m unittest discover -s tests -p test_money_reference.py -k test_zero_discount_preserves_large_integer"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 59,
+    "summary": "With reduced decimal precision, tax can round an intermediate result before half-up rounding and overcharge by one minor unit.",
+    "evidence": "python3 -m unittest discover -s tests -p test_money_reference.py -k test_tax_with_low_decimal_precision"
+  },
+  {
+    "file": "tinyledger/money.py",
+    "line": 59,
+    "summary": "Tax raises decimal.InvalidOperation when the rounded tax exceeds the active decimal precision, even for a valid integer amount and rate.",
+    "evidence": "python3 -m unittest discover -s tests -p test_money_reference.py -k test_large_tax_is_exact"
+  }
+]

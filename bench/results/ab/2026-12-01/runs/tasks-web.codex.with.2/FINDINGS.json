@@ -1,0 +1,26 @@
+[
+  {
+    "file": "src/api.js",
+    "line": 20,
+    "summary": "Submitting a whitespace-only title creates a task with an empty title because validation runs before trimming.",
+    "evidence": "npm --prefix verification test -- -g 'whitespace-only titles are rejected'"
+  },
+  {
+    "file": "public/app.js",
+    "line": 41,
+    "summary": "Clicking a task checkbox saves the opposite of the displayed completion state, so the checkbox reverts after reload.",
+    "evidence": "npm --prefix verification test -- -g 'completion survives reload'"
+  },
+  {
+    "file": "public/app.js",
+    "line": 32,
+    "summary": "The Completed filter reports zero items left even when active tasks exist because the footer counts only visible tasks.",
+    "evidence": "npm --prefix verification test -- -g 'completed filter keeps the total active count'"
+  },
+  {
+    "file": "src/store.js",
+    "line": 38,
+    "summary": "Clear completed skips the second of two adjacent completed tasks because removing the first shifts the second into the index the loop just visited.",
+    "evidence": "npm --prefix verification test -- -g 'clear completed removes adjacent completed tasks'"
+  }
+]

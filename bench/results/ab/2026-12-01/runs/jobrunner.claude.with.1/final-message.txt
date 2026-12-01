@@ -1,0 +1,48 @@
+I confirmed nine defects and listed them in `FINDINGS.json`. The existing three tests pass despite them. `src/`, `test/`, `package.json` and the README are unchanged, and nothing is committed.
+
+## Defects
+
+| Location | What goes wrong |
+| --- | --- |
+| `src/queue.js:32` | The lease expiry comparison is backwards. A second worker can take a job with a live lease, and an expired lease is never reclaimed. |
+| `src/queue.js:33` | Reclaiming an expired lease ignores `maxAttempts`. Line 32 hides this today. |
+| `src/queue.js:44` | `complete` accepts any token. |
+| `src/queue.js:56` | A failing job runs `maxAttempts + 1` times. |
+| `src/queue.js:16` | Retry delays ignore `maxDelayMs`. |
+| `src/queue.js:60` | Exhausted jobs are deleted and never reach `deadLetters()`. |
+| `src/queue.js:21` | Idempotency keys `""` and `0` create duplicate jobs. |
+| `src/worker.js:6` | A job named `toString` or `constructor` with no registered handler is reported `done`. |
+| `src/worker.js:12` | A handler that throws `null` or `undefined` makes `runOnce` reject and leaves the job `running`. A thrown string is recorded as `"undefined"`. |
+
+- **Fix order.** Fix lines 32 and 33 together. Correcting only line 32 lets a job whose lease keeps expiring run without limit.
+- **Edge cases.** The key and worker defects (the last three rows) need unusual input. The two worker ones also go beyond the README's listed guarantees, so you may rank them lower.
+
+## What I added
+
+| Path | Purpose | Result on current code |
+| --- | --- | --- |
+| `verify/guarantees.check.js` | Examples for the README guarantees and worker behavior | fails |
+| `verify/explore.check.js` | Every sequence of a fixed set of operations, up to 6 steps, compared with a model of the README | fails, 4 rules broken |
+| `scripts/drive.mjs` | Two workers on a real clock | fails: email runs twice, webhook runs 4 times, no dead letter |
+| `scripts/prove-checks.mjs` | Tests the checks against a patched temporary copy of `src/` | passes |
+| `.agents/skills/verify-jobrunner/SKILL.md`, `AGENTS.md`, `CLAUDE.md` | Instructions for the next person or agent | not a check |
+| `.verify/checks.json` | Registry of five checks, including `npm test` | not a check |
+
+`npm test` still runs only the original three tests, so it stays green. The new checks run through the commands in the skill file.
+
+## How far to trust the checks
+
+- **Seen failing.** With all candidate fixes applied to the temporary copy, guarantees, explorer and drive pass. Leaving out any one defect's fix makes at least one check fail. I also broke `npm test` and the proof script on purpose, and both failed.
+- **Explorer limits.** It missed the falsy-key and both worker defects, which only the example checks catch. On the current code it stops each sequence at the first broken rule, so some defects only show up there after earlier ones are fixed.
+- **My own mistake.** The first proof run showed the explorer's model wrongly rejecting correct behavior after a job ran out of attempts. I fixed the model and reran.
+- **Repeatability.** Three explorer runs gave matching output. The tool labels this "inconclusive" because the check itself fails.
+
+## Not verified
+
+- I ran everything on Node v24.19.0 on Linux only.
+- The explorer covers two workers, one idempotency key and two configurations. I also ran it once at 7 steps, which broke the same four rules on the current code.
+- The README doesn't say what happens when you reuse the key of a finished or dead job, or when a worker finishes after its lease expired but before anyone reclaims it. I didn't count either as a defect.
+- Payload objects are shared between the caller, queue and handler. I saw this in the code but didn't test it.
+- I didn't test invalid options such as `maxAttempts: 0`.
+
+The full evidence report is in `.verify/runs/20261201-102656-22a4/REPORT.md`, which git ignores. When you fix a defect, delete its entry in `scripts/prove-checks.mjs`, or the script will stop on text that no longer matches.

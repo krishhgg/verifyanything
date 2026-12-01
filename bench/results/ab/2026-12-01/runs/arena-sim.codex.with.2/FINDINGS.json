@@ -1,0 +1,32 @@
+[
+  {
+    "file": "src/sim.js",
+    "line": 35,
+    "summary": "A fighter killed earlier in the attack phase can still hit an enemy before the removal phase.",
+    "evidence": "node --test --test-name-pattern='dead fighter cannot act' verification/arena-rules.mjs"
+  },
+  {
+    "file": "src/sim.js",
+    "line": 41,
+    "summary": "The attack phase skips a target at exactly the attacker's range.",
+    "evidence": "node --test --test-name-pattern='inclusive range' verification/arena-rules.mjs"
+  },
+  {
+    "file": "src/sim.js",
+    "line": 42,
+    "summary": "Critical hits use unseeded randomness, so replays can produce different hashes for the same seed and inputs.",
+    "evidence": "node --test --test-name-pattern='critical hit uses the next seeded roll' verification/arena-rules.mjs"
+  },
+  {
+    "file": "src/sim.js",
+    "line": 43,
+    "summary": "Armor can reduce a hit to zero damage even though every hit must deal at least one point.",
+    "evidence": "node --test --test-name-pattern='minimum damage' verification/arena-rules.mjs"
+  },
+  {
+    "file": "src/sim.js",
+    "line": 45,
+    "summary": "Knockback moves the target toward the attacker when they start at different x coordinates.",
+    "evidence": "node --test --test-name-pattern='knockback direction' verification/arena-rules.mjs"
+  }
+]

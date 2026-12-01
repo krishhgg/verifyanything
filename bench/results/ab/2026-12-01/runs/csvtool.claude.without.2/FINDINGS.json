@@ -1,0 +1,92 @@
+[
+  {
+    "file": "src/cli.js",
+    "line": 21,
+    "summary": "A file that cannot be read exits with code 0 instead of the documented 1, so scripts treat the failure as success.",
+    "evidence": "node --test --test-name-pattern='\\[F01\\]' verify/spec.check.js"
+  },
+  {
+    "file": "src/cli.js",
+    "line": 30,
+    "summary": "`head` prints one row more than requested (`i <= n`), both with `-n N` and with the default of 10.",
+    "evidence": "node --test --test-name-pattern='\\[F02\\]' verify/spec.check.js"
+  },
+  {
+    "file": "src/csv.js",
+    "line": 6,
+    "summary": "The parser splits every line on commas, so a quoted field containing a comma is broken into several fields with stray quotes.",
+    "evidence": "node --test --test-name-pattern='\\[F03\\]' verify/spec.check.js"
+  },
+  {
+    "file": "src/csv.js",
+    "line": 4,
+    "summary": "The parser splits the text on newlines before looking at quotes, so a quoted field containing a newline is broken into two rows.",
+    "evidence": "node --test --test-name-pattern='\\[F04\\]' verify/spec.check.js"
+  },
+  {
+    "file": "src/stats.js",
+    "line": 4,
+    "summary": "`min` starts at 0, so `stats` reports a minimum of 0 for a column whose values are all positive.",
+    "evidence": "node --test --test-name-pattern='\\[F05\\]' verify/spec.check.js"
+  },
+  {
+    "file": "src/where.js",
+    "line": 1,
+    "summary": "`=` is tried before `!=`, `>=` and `<=`, so those three documented operators are parsed as `=` with a wrong column name and exit 2.",
+    "evidence": "node --test --test-name-pattern='\\[F06\\]' verify/spec.check.js"
+  },
+  {
+    "file": "src/where.js",
+    "line": 6,
+    "summary": "The operator is chosen by list order rather than by its position in the expression, so `v>a=0` is split at `=` and rejected as a bad --where.",
+    "evidence": "node --test --test-name-pattern='\\[F07\\]' verify/spec.check.js"
+  },
+  {
+    "file": "src/cli.js",
+    "line": 37,
+    "summary": "`stats` converts empty cells to 0 with `Number(\"\")`, which inflates count and distorts mean and min.",
+    "evidence": "node --test --test-name-pattern='\\[F08\\]' verify/spec.check.js"
+  },
+  {
+    "file": "src/where.js",
+    "line": 23,
+    "summary": "An empty cell satisfies `<` against a positive number because JavaScript coerces the empty string to 0.",
+    "evidence": "node --test --test-name-pattern='\\[F09\\]' verify/spec.check.js"
+  },
+  {
+    "file": "src/where.js",
+    "line": 16,
+    "summary": "A whitespace-only cell is converted to the number 0, so it matches `=0`.",
+    "evidence": "node --test --test-name-pattern='\\[F10\\]' verify/spec.check.js"
+  },
+  {
+    "file": "src/cli.js",
+    "line": 23,
+    "summary": "An empty file leaves `header` undefined, so `head`, `stats` and `filter` crash with an uncaught TypeError.",
+    "evidence": "node --test --test-name-pattern='\\[F11\\]' verify/spec.check.js"
+  },
+  {
+    "file": "src/cli.js",
+    "line": 27,
+    "summary": "`head -n` with no value silently uses 10 and `-n \"\"` is read as 0, where both are bad arguments that should exit 2.",
+    "evidence": "node --test --test-name-pattern='\\[F12\\]' verify/spec.check.js"
+  },
+  {
+    "file": "src/csv.js",
+    "line": 5,
+    "summary": "Every blank line is skipped, so rows holding an empty value in a one-column file disappear from the output.",
+    "evidence": "node --test --test-name-pattern='\\[F13\\]' verify/spec.check.js"
+  },
+  {
+    "file": "src/csv.js",
+    "line": 18,
+    "summary": "Output does not quote a field containing a carriage return, which produces a line that is not valid RFC 4180.",
+    "evidence": "node --test --test-name-pattern='\\[F14\\]' verify/spec.check.js"
+  },
+  {
+    "file": "bin/csvtool.js",
+    "line": 5,
+    "summary": "Writing to a pipe that the reader has closed (for example `| head -n 1`) crashes with an unhandled EPIPE error and a stack trace.",
+    "evidence": "node --test --test-name-pattern='\\[F15\\]' verify/spec.check.js"
+  }
+]

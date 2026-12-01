@@ -1,0 +1,50 @@
+[
+  {
+    "file": "src/queue.js",
+    "line": 32,
+    "summary": "The lease expiry comparison is inverted, so claim() hands a job with a live lease to another worker and never reclaims a job whose lease expired.",
+    "evidence": "node --test --test-name-pattern='^(G1[ab]|W3) ' test/guarantees.test.js (G1a, G1b and W3 fail)"
+  },
+  {
+    "file": "src/queue.js",
+    "line": 44,
+    "summary": "complete() never compares the token with the current lease, so a stale or made-up token marks a running job done and overwrites its result.",
+    "evidence": "node --test --test-name-pattern='^G2a ' test/guarantees.test.js (returns true, expected false)"
+  },
+  {
+    "file": "src/queue.js",
+    "line": 56,
+    "summary": "fail() retries while attempts <= maxAttempts, so a failing job runs maxAttempts + 1 times.",
+    "evidence": "node --test --test-name-pattern='^G3a ' test/guarantees.test.js (4 runs with maxAttempts 3)"
+  },
+  {
+    "file": "src/queue.js",
+    "line": 33,
+    "summary": "claim() never checks maxAttempts, so claims that end without a fail() call, such as crashed workers once lease expiry works, can exceed the limit without bound.",
+    "evidence": "./scripts/repro-claim-cap.sh (fixes only line 32 in a temp copy, then G3b reports 10 claims with maxAttempts 3)"
+  },
+  {
+    "file": "src/queue.js",
+    "line": 60,
+    "summary": "A job that fails its last attempt is deleted and never added to the dead-letter list, so the job and its error are lost.",
+    "evidence": "node --test --test-name-pattern='^G5 ' test/guarantees.test.js (deadLetters() has 0 entries, expected 1)"
+  },
+  {
+    "file": "src/queue.js",
+    "line": 16,
+    "summary": "backoff() ignores maxDelayMs, so retry delays keep doubling past the cap.",
+    "evidence": "node --test --test-name-pattern='^G4b ' test/guarantees.test.js (delays pass 30000 ms)"
+  },
+  {
+    "file": "src/worker.js",
+    "line": 6,
+    "summary": "The handler lookup includes inherited object properties, so a job named toString or constructor with no registered handler is reported done.",
+    "evidence": "node --test --test-name-pattern='^W1 ' test/guarantees.test.js (outcome is done, expected failed)"
+  },
+  {
+    "file": "src/worker.js",
+    "line": 12,
+    "summary": "The catch block assumes an Error was thrown, so a thrown string is recorded as \"undefined\" and a thrown null or undefined makes runOnce reject and leaves the job running.",
+    "evidence": "node --test --test-name-pattern='^W2[ab] ' test/guarantees.test.js (W2a and both W2b cases fail)"
+  }
+]

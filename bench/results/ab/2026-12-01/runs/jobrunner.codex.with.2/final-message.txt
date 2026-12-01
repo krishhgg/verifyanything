@@ -1,0 +1,5 @@
+Set up verification and wrote [FINDINGS.json](/tmp/va-ab-jobrunner-ii8tW4/jobrunner/FINDINGS.json) with six confirmed defects. Each entry includes a source line and a command I ran to reproduce it. Product code was unchanged.
+
+The three original tests and the worker smoke check pass. The new contract suite has seven failures covering six defects. Two failures trace to the same reversed lease comparison. The other defects affect token validation, retry backoff, attempt limits, dead letters, and null handler rejections. All eight contract cases passed after targeted corrections in a temporary copy.
+
+The [verification plan](/tmp/va-ab-jobrunner-ii8tW4/jobrunner/.verify/PLAN.md) has the test commands, and the [evidence report](/tmp/va-ab-jobrunner-ii8tW4/jobrunner/.verify/runs/20261201-110900-2b3a/REPORT.md) has the results. Verification used Node 24 and local handlers. Formal interleaving analysis and live delivery were outside this run.

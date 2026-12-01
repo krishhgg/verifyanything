@@ -1,0 +1,98 @@
+[
+  {
+    "file": "public/app.js",
+    "line": 29,
+    "summary": "Task titles are inserted with innerHTML, so markup in a title is interpreted instead of shown as typed and a stored title can run JavaScript (stored XSS).",
+    "evidence": "`node --test --test-name-pattern=\"a title cannot run script\" verify/ui.check.js` fails: an img onerror title sets window.__pwned after reload; `node --test --test-name-pattern=\"exactly as typed\" verify/ui.check.js` fails: 'use the <input> tag' displays as 'use the  tag'"
+  },
+  {
+    "file": "public/app.js",
+    "line": 41,
+    "summary": "Toggling sends the previous done value (`!task.done` after it was already flipped), so ticking or unticking is never saved and is lost on reload.",
+    "evidence": "`node --test --test-name-pattern=\"ticking a task survives reload\" verify/ui.check.js` fails: server still has done=false after ticking"
+  },
+  {
+    "file": "src/store.js",
+    "line": 38,
+    "summary": "clearCompleted splices the array while indexing forward, so it skips the task after each removed one and leaves adjacent completed tasks undeleted.",
+    "evidence": "`node --test --test-name-pattern=\"clearCompleted deletes every\" verify/store.check.js` fails: 74 done/not-done patterns give the wrong result; `node --test --test-name-pattern=\"Clear completed deletes\" verify/ui.check.js` fails: done task 'b' remains"
+  },
+  {
+    "file": "public/app.js",
+    "line": 32,
+    "summary": "The footer counts unfinished tasks among the visible ones only, so it shows '0 items left' under the Completed filter while tasks remain.",
+    "evidence": "`node --test --test-name-pattern=\"footer counts\" verify/ui.check.js` fails: '0 items left' instead of '2 items left'"
+  },
+  {
+    "file": "src/api.js",
+    "line": 20,
+    "summary": "The empty-title check runs before trimming, so a whitespace-only title is accepted and stored as an empty task.",
+    "evidence": "`node --test --test-name-pattern=\"empty after trimming\" verify/api.check.js` fails: 201 with title ''; `node --test --test-name-pattern=\"blank title\" verify/ui.check.js` fails: an empty row is added"
+  },
+  {
+    "file": "src/api.js",
+    "line": 3,
+    "summary": "Request body chunks are decoded to strings one at a time, so a multi-byte character split across two chunks is stored corrupted.",
+    "evidence": "`node --test --test-name-pattern=\"non-ASCII\" verify/api.check.js` fails: 'café' is stored with U+FFFD replacement characters"
+  },
+  {
+    "file": "src/api.js",
+    "line": 19,
+    "summary": "POST accepts a JSON body sent as text/plain from any origin, so another website open in the user's browser can add tasks without a CORS preflight (the server side was confirmed with a forged Origin header, not from a second website).",
+    "evidence": "`node --test --test-name-pattern=\"cross-origin\" verify/api.check.js` fails: 201 and the task is stored"
+  },
+  {
+    "file": "server.js",
+    "line": 22,
+    "summary": "The server listens on all network interfaces, so anyone who can reach the machine's network address can read and change tasks without authentication.",
+    "evidence": "`node --test --test-name-pattern=\"non-loopback\" verify/robustness.check.js` fails: a connection to the machine's non-loopback IPv4 address succeeds"
+  },
+  {
+    "file": "src/store.js",
+    "line": 10,
+    "summary": "The data file is overwritten in place, so an interrupted write leaves truncated JSON that loses the saved tasks and stops the app from starting.",
+    "evidence": "`node --test --test-name-pattern=\"interrupted save\" verify/robustness.check.js` fails: createStore throws 'Unterminated string in JSON'"
+  },
+  {
+    "file": "src/store.js",
+    "line": 19,
+    "summary": "The store changes memory before saving and does not roll back, so a request that fails with 500 still shows its change until restart.",
+    "evidence": "`node --test --test-name-pattern=\"fails to save\" verify/robustness.check.js` fails: POST returns 500 but GET lists the task"
+  },
+  {
+    "file": "public/app.js",
+    "line": 39,
+    "summary": "The toggle updates the screen first and ignores the PATCH response, so a rejected change (for example a task deleted in another tab) is shown as successful.",
+    "evidence": "`node --test --test-name-pattern=\"tick the server rejected\" verify/robustness.check.js` fails: the deleted task stays on screen, ticked"
+  },
+  {
+    "file": "public/app.js",
+    "line": 47,
+    "summary": "The input is neither locked nor cleared until the save returns, so pressing Enter twice during a slow save creates duplicates and text typed meanwhile is erased.",
+    "evidence": "`node --test --test-name-pattern=\"Enter twice\" verify/ui.check.js` fails: two 'once' tasks are stored; `node --test --test-name-pattern=\"typed while the previous add\" verify/ui.check.js` fails: the newly typed text becomes empty"
+  },
+  {
+    "file": "src/api.js",
+    "line": 4,
+    "summary": "A malformed or `null` JSON body on POST or PATCH throws and returns 500 instead of 400.",
+    "evidence": "`node --test --test-name-pattern=\"is a client error\" verify/api.check.js` fails: 500 SyntaxError or TypeError"
+  },
+  {
+    "file": "server.js",
+    "line": 18,
+    "summary": "The 500 handler sends the raw error string to the client, which exposes internal details such as the data file's absolute path.",
+    "evidence": "`node --test --test-name-pattern=\"reveal server file paths\" verify/robustness.check.js` fails: the body contains the EISDIR message with the full path"
+  },
+  {
+    "file": "src/static.js",
+    "line": 7,
+    "summary": "A request for the path `//` makes `new URL` throw outside the try block, so the server answers 500 'Invalid URL'.",
+    "evidence": "`node --test --test-name-pattern=\"malformed request path\" verify/api.check.js` fails: 500 TypeError: Invalid URL"
+  },
+  {
+    "file": "src/store.js",
+    "line": 6,
+    "summary": "The next id is derived from the surviving tasks, so after deleting the newest task and restarting, its id is reused and a stale tab can act on the wrong task.",
+    "evidence": "`node --test --test-name-pattern=\"reused after a restart\" verify/robustness.check.js` fails: the new task gets the deleted task's id"
+  }
+]

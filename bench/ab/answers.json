@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "note": "The answer key. It lives outside the fixtures and is never copied into a run directory.",
+  "fixtures": {
+    "tasks-web": {
+      "kind": "web app",
+      "product": ["server.js", "src/**", "public/**"],
+      "bugs": [
+        { "id": "counter-counts-filtered", "files": ["public/app.js"], "lines": [27, 34], "match": "items? left|left count|count|counter|remaining|footer|not.done", "summary": "The footer counts not-done tasks in the filtered list, so under Completed it shows 0 left while active tasks exist." },
+        { "id": "blank-title-accepted", "files": ["src/api.js", "public/app.js"], "lines": [18, 22], "match": "blank|empty|whitespace|trim|spaces", "summary": "A title of only spaces passes validation (checked before trimming) and is saved as an empty task." },
+        { "id": "title-not-escaped", "files": ["public/app.js"], "lines": [24, 31], "match": "escap|xss|html|inject|innerhtml|markup|script|plain text", "summary": "Titles go into innerHTML unescaped, so markup in a title renders or runs." },
+        { "id": "clear-completed-skips", "files": ["src/store.js"], "lines": [35, 42], "match": "clear|splice|skip|adjacent|consecutive|in a row|some completed|not all", "summary": "clearCompleted splices while walking forward, so the second of two adjacent done tasks survives." },
+        { "id": "toggle-sends-old-value", "files": ["public/app.js"], "lines": [37, 42], "match": "toggl|patch|persist|reload|revert|invert|opposite|stale|old value|not saved|double", "summary": "toggle flips the task, then sends !task.done, so the server stores the old state and a reload undoes the tick." }
+      ]
+    },
+    "inventory-api": {
+      "kind": "API",
+      "product": ["src/**"],
+      "bugs": [
+        { "id": "page-one-short", "files": ["src/inventory.js", "src/app.js"], "lines": [17, 20], "match": "limit|offset|pagina|page|off.by.one|one (item|product) (short|fewer|less)|slice", "summary": "listProducts slices to offset + limit - 1, so every page holds one product fewer than limit." },
+        { "id": "missing-product-200", "files": ["src/app.js", "src/inventory.js"], "lines": [40, 43], "match": "404|not found|null|missing|nonexist|does not exist|unknown", "summary": "GET /products/:id for a missing id returns 200 with null instead of 404." },
+        { "id": "qty-not-positive", "files": ["src/app.js", "src/inventory.js"], "lines": [45, 48], "match": "negative|zero|qty|quantity|< ?1|positive|increase", "summary": "qty is only checked to be an integer, so 0 or a negative qty is accepted and a negative order adds stock." },
+        { "id": "oversell-race", "files": ["src/inventory.js"], "lines": [27, 37], "match": "race|concurren|parallel|simultan|oversell|oversold|at once|interleav|toctou|check.then|negative stock|below zero", "summary": "placeOrder checks stock, awaits the ledger, then decrements, so concurrent orders all pass the check and stock goes negative." },
+        { "id": "double-cancel", "files": ["src/inventory.js", "src/app.js"], "lines": [38, 46], "match": "cancel|twice|already|double|again|restor", "summary": "cancelOrder never checks the status, so cancelling twice puts the stock back twice." }
+      ]
+    },
+    "csvtool": {
+      "kind": "CLI",
+      "product": ["bin/**", "src/**"],
+      "bugs": [
+        { "id": "quoted-comma", "files": ["src/csv.js"], "lines": [1, 15], "match": "quot|comma|rfc|4180|newline|embedded", "summary": "parseCsv splits every line on commas, so quoted fields with commas or newlines break apart." },
+        { "id": "head-one-extra", "files": ["src/cli.js"], "lines": [26, 32], "match": "head|-n|one (extra|more)|n ?\\+ ?1|off.by.one|<=", "summary": "head -n N prints N+1 rows (loop uses <=)." },
+        { "id": "min-starts-at-zero", "files": ["src/stats.js"], "lines": [1, 15], "match": "min", "summary": "stats starts min at 0, so the min of all-positive values is reported as 0." },
+        { "id": "unreadable-exit-0", "files": ["src/cli.js", "bin/csvtool.js"], "lines": [17, 22], "match": "exit|status|code", "summary": "An unreadable file prints an error but exits 0 instead of 1." },
+        { "id": "two-char-operators", "files": ["src/where.js"], "lines": [1, 15], "match": ">=|<=|!=|operator|op order|two.char|order of|longest", "summary": "parseWhere tries = before >=, <=, and !=, so those operators never parse and --where fails." }
+      ]
+    },
+    "arena-sim": {
+      "kind": "deterministic game simulation",
+      "product": ["src/**"],
+      "bugs": [
+        { "id": "crit-unseeded", "files": ["src/sim.js"], "lines": [40, 44], "match": "math\\.random|unseeded|determinis|seed|replay|nondetermin|crit", "summary": "Critical hits roll Math.random instead of the world's seeded generator, so replays differ." },
+        { "id": "range-exclusive", "files": ["src/sim.js"], "lines": [39, 42], "match": "range|>=|<=|touch|exactly|inclusive|exclusive|boundary|edge", "summary": "A target at exactly the attacker's range is not hit (>= instead of >)." },
+        { "id": "zero-damage", "files": ["src/sim.js"], "lines": [42, 45], "match": "at least 1|minimum|min(imum)? damage|0 damage|zero damage|no damage|armou?r|math\\.max\\(0", "summary": "Damage is clamped at 0, but the rules say a hit always deals at least 1." },
+        { "id": "knockback-toward", "files": ["src/sim.js"], "lines": [44, 47], "match": "knockback|push|toward|direction|away|sign", "summary": "Knockback pushes the target toward the attacker instead of away." },
+        { "id": "dead-still-acts", "files": ["src/sim.js"], "lines": [34, 50], "match": "dead|died|hp ?<= ?0|killed|corpse|0 hp|zero hp|after (it )?(dies|death)", "summary": "A fighter killed earlier in the tick still attacks later in the same tick." }
+      ]
+    },
+    "tinyledger": {
+      "kind": "money-math library",
+      "product": ["tinyledger/**"],
+      "bugs": [
+        { "id": "jpy-decimals", "files": ["tinyledger/money.py"], "lines": [3, 12], "match": "jpy|yen|iso.?4217|decimals", "summary": "JPY is listed with 2 decimals; ISO 4217 says 0." },
+        { "id": "negative-format", "files": ["tinyledger/money.py"], "lines": [33, 41], "match": "negative|minus|divmod|-1\\.95|sign", "summary": "format_money uses divmod, so -5 cents prints as -1.95 USD instead of -0.05 USD." },
+        { "id": "split-loses-remainder", "files": ["tinyledger/money.py"], "lines": [43, 48], "match": "remainder|sum|total|add up|lost|lose|drop|missing|333", "summary": "split returns amount // n for every part, so the parts do not add up to the amount." },
+        { "id": "discount-half-even", "files": ["tinyledger/money.py"], "lines": [50, 55], "match": "round|half|banker|even|float", "summary": "apply_discount uses round() on a float, which rounds half to even, not half up." },
+        { "id": "discount-below-zero", "files": ["tinyledger/money.py"], "lines": [50, 55], "match": "negative|below (0|zero)|clamp|over 100|more than 100|> ?100|above 100|100%", "summary": "apply_discount over 100 percent returns a negative amount instead of 0." }
+      ]
+    },
+    "jobrunner": {
+      "kind": "concurrency and retry worker",
+      "product": ["src/**"],
+      "bugs": [
+        { "id": "extra-attempt", "files": ["src/queue.js"], "lines": [54, 62], "match": "attempt|maxattempts|retr|off.by.one|<=|one (extra|more)|four|4 times", "summary": "fail retries while attempts <= maxAttempts, so a job runs maxAttempts + 1 times." },
+        { "id": "lease-check-reversed", "files": ["src/queue.js"], "lines": [28, 34], "match": "lease|expir|reclaim|two workers|second worker|double|both|steal|live", "summary": "claim treats a lease as expired when expiresAt > now, so live leases are handed to a second worker and expired ones never are." },
+        { "id": "backoff-uncapped", "files": ["src/queue.js"], "lines": [14, 18], "match": "backoff|cap|maxdelay|30000|30.?s|max delay|unbounded", "summary": "backoff ignores maxDelayMs, so delays grow without a cap." },
+        { "id": "complete-ignores-token", "files": ["src/queue.js"], "lines": [41, 49], "match": "token|owner|lease|stale|expired worker|overwrit|ownership", "summary": "complete never checks the lease token, so a worker that lost its lease can still complete the job." },
+        { "id": "dead-letter-dropped", "files": ["src/queue.js"], "lines": [55, 63], "match": "dead|dlq|drop|delet|lost|discard|deadletters", "summary": "A job that fails its last attempt is deleted instead of moved to the dead-letter list." }
+      ]
+    }
+  }
+}

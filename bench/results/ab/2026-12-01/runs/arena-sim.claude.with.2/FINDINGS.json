@@ -1,0 +1,44 @@
+[
+  {
+    "file": "src/sim.js",
+    "line": 42,
+    "summary": "The critical-hit roll uses Math.random() instead of the world's seeded generator (rules 6 and 9), so the same seed and scenario give different hashes.",
+    "evidence": "`node --test test/determinism.test.js` fails all 3 tests, and six runs of `node src/replay.js --seed 2 --ticks 200` produced 2 distinct outputs."
+  },
+  {
+    "file": "src/sim.js",
+    "line": 41,
+    "summary": "The range test uses >= instead of >, so a target at exactly the fighter's range is not hit although rule 4 says it is.",
+    "evidence": "`node --test --test-name-pattern='exactly the range' test/rules.test.js` fails: the target keeps 20 hp instead of 17."
+  },
+  {
+    "file": "src/sim.js",
+    "line": 43,
+    "summary": "Damage has a floor of 0 instead of 1, so a hit against armor at or above the attack value does no damage (rule 5).",
+    "evidence": "`node --test --test-name-pattern='still deals 1' test/rules.test.js` fails for armor 3, 4 and 50: the target keeps 20 hp instead of 19."
+  },
+  {
+    "file": "src/sim.js",
+    "line": 45,
+    "summary": "The knockback direction is reversed when attacker and target have different x, so a hit pushes the target toward the attacker (rule 7).",
+    "evidence": "`node --test --test-name-pattern='moves further' test/rules.test.js` fails for both the +x side and the -x side."
+  },
+  {
+    "file": "src/sim.js",
+    "line": 35,
+    "summary": "The attack loop does not skip fighters with hp at or below 0, so a fighter killed earlier in the tick still attacks (rule 8).",
+    "evidence": "`node --test --test-name-pattern='does not act' test/rules.test.js` fails: the killer takes damage from the fighter it just killed."
+  },
+  {
+    "file": "src/replay.js",
+    "line": 29,
+    "summary": "The main-module check builds the file URL without escaping the path or resolving symlinks, so the replay command prints nothing and exits normally from a directory containing #, ? or %, or when started through a symlink.",
+    "evidence": "`node --test --test-name-pattern='replay prints' test/replay.test.js` fails for directories issue#12, what? and 100%done and for the symlink case, while the plain and space paths pass."
+  },
+  {
+    "file": "src/replay.js",
+    "line": 15,
+    "summary": "The state hash reads only the first UTF-16 code unit of each code point, so states that differ only in characters outside the Basic Multilingual Plane, such as two emoji team names, hash the same.",
+    "evidence": "`node --test --test-name-pattern='outside the BMP' test/replay.test.js` fails because both hashes are equal."
+  }
+]

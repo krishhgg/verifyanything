@@ -1,0 +1,98 @@
+[
+  {
+    "file": "src/csv.js",
+    "line": 6,
+    "summary": "The parser splits each line on every comma, so a quoted field containing a comma is broken into several fields and its quotes are mangled on output.",
+    "evidence": "STRICT=1 node --test --test-name-pattern=\"^F01 \" test/defects.test.js"
+  },
+  {
+    "file": "src/csv.js",
+    "line": 4,
+    "summary": "The parser splits the text on newlines before looking at quotes, so a quoted field containing a newline is broken into separate rows.",
+    "evidence": "STRICT=1 node --test --test-name-pattern=\"^F02 \" test/defects.test.js"
+  },
+  {
+    "file": "src/cli.js",
+    "line": 21,
+    "summary": "A file that cannot be read exits with code 0 instead of the documented code 1.",
+    "evidence": "STRICT=1 node --test --test-name-pattern=\"^F03 \" test/defects.test.js"
+  },
+  {
+    "file": "src/stats.js",
+    "line": 4,
+    "summary": "stats initialises min to 0, so a column of all-positive numbers reports min 0.",
+    "evidence": "STRICT=1 node --test --test-name-pattern=\"^F04 \" test/defects.test.js"
+  },
+  {
+    "file": "src/cli.js",
+    "line": 30,
+    "summary": "head prints N+1 data rows because the loop condition is i <= n.",
+    "evidence": "STRICT=1 node --test --test-name-pattern=\"^F05 \" test/defects.test.js"
+  },
+  {
+    "file": "src/where.js",
+    "line": 1,
+    "summary": "Operators are tried in list order with = first, so !=, >= and <= are rejected as a bad --where, as is a < comparison whose value contains >.",
+    "evidence": "STRICT=1 node --test --test-name-pattern=\"^F06 \" test/defects.test.js"
+  },
+  {
+    "file": "src/cli.js",
+    "line": 37,
+    "summary": "stats converts empty and blank cells to 0 with Number(), which inflates count and distorts mean, min and max.",
+    "evidence": "STRICT=1 node --test --test-name-pattern=\"^F07 \" test/defects.test.js"
+  },
+  {
+    "file": "src/where.js",
+    "line": 23,
+    "summary": "An empty cell compared with a number is coerced to 0, so a filter such as v<5 returns rows with no value.",
+    "evidence": "STRICT=1 node --test --test-name-pattern=\"^F08 \" test/defects.test.js"
+  },
+  {
+    "file": "src/where.js",
+    "line": 16,
+    "summary": "A whitespace-only cell is converted to the number 0, so it matches v=0.",
+    "evidence": "STRICT=1 node --test --test-name-pattern=\"^F09 \" test/defects.test.js"
+  },
+  {
+    "file": "src/cli.js",
+    "line": 23,
+    "summary": "An empty file leaves header undefined, so head, stats and filter all crash with an uncaught TypeError.",
+    "evidence": "STRICT=1 node --test --test-name-pattern=\"^F10 \" test/defects.test.js"
+  },
+  {
+    "file": "src/cli.js",
+    "line": 19,
+    "summary": "A UTF-8 byte order mark is kept in the first column name, so that column is reported as unknown.",
+    "evidence": "STRICT=1 node --test --test-name-pattern=\"^F11 \" test/defects.test.js"
+  },
+  {
+    "file": "src/where.js",
+    "line": 16,
+    "summary": "Integers beyond 2^53 lose precision when converted with Number(), so filtering on one large ID also matches a different ID.",
+    "evidence": "STRICT=1 node --test --test-name-pattern=\"^F12 \" test/defects.test.js"
+  },
+  {
+    "file": "bin/csvtool.js",
+    "line": 5,
+    "summary": "The EPIPE error on stdout is not handled, so piping large output into a command such as head -1 crashes with a stack trace.",
+    "evidence": "STRICT=1 node --test --test-name-pattern=\"^F13 \" test/defects.test.js"
+  },
+  {
+    "file": "src/cli.js",
+    "line": 27,
+    "summary": "head accepts -n with no value (using 10) or with an empty value (using 0) instead of exiting with code 2.",
+    "evidence": "STRICT=1 node --test --test-name-pattern=\"^F14 \" test/defects.test.js"
+  },
+  {
+    "file": "src/csv.js",
+    "line": 18,
+    "summary": "formatRow writes a row holding one empty field as a blank line, which the parser then skips, so the row is lost when the output is read again.",
+    "evidence": "STRICT=1 node --test --test-name-pattern=\"^F15 \" test/defects.test.js"
+  },
+  {
+    "file": "src/csv.js",
+    "line": 18,
+    "summary": "formatRow does not quote fields containing a carriage return, so a trailing one merges with the line ending and is lost when the output is read again.",
+    "evidence": "STRICT=1 node --test --test-name-pattern=\"^F16 \" test/defects.test.js"
+  }
+]

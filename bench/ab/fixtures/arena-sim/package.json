@@ -1,0 +1,10 @@
+{
+  "name": "arena-sim",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "replay": "node src/replay.js",
+    "test": "node --test"
+  }
+}

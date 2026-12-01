@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**"
+      ],
+      "proves": "The three original examples for create, order, cancel and out-of-stock behave as expected.",
+      "syncCommit": "29284ba12b83032160e026c6ff2b52b6fdc8b347",
+      "failFirst": {
+        "commit": "29284ba12b83032160e026c6ff2b52b6fdc8b347",
+        "at": "2026-12-01T10:20:33.511Z",
+        "break": "the out-of-stock check is removed"
+      }
+    },
+    {
+      "id": "guarantees",
+      "lane": "e2e",
+      "command": "node --test verify/guarantees.check.mjs",
+      "covers": [
+        "src/**",
+        "verify/**",
+        "README.md"
+      ],
+      "proves": "README promises that hold today still hold on the real server process over HTTP.",
+      "syncCommit": "29284ba12b83032160e026c6ff2b52b6fdc8b347",
+      "failFirst": {
+        "commit": "29284ba12b83032160e026c6ff2b52b6fdc8b347",
+        "at": "2026-12-01T10:20:35.796Z",
+        "break": "cancel no longer returns stock"
+      }
+    },
+    {
+      "id": "known-defects",
+      "lane": "e2e",
+      "command": "node --test verify/defects.check.mjs",
+      "covers": [
+        "src/**",
+        "verify/**",
+        "README.md"
+      ],
+      "proves": "A pass shows defects D01 to D11 are fixed. It fails on commit 29284ba because all eleven are present.",
+      "syncCommit": "29284ba12b83032160e026c6ff2b52b6fdc8b347"
+    },
+    {
+      "id": "readme-model",
+      "lane": "property",
+      "command": "node verify/model.check.mjs",
+      "covers": [
+        "src/**",
+        "verify/**",
+        "README.md"
+      ],
+      "proves": "150 seeded random request sequences match a model written from the README. It fails on commit 29284ba.",
+      "syncCommit": "29284ba12b83032160e026c6ff2b52b6fdc8b347"
+    }
+  ]
+}

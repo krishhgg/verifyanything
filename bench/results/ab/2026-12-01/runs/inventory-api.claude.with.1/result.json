@@ -1,0 +1,50 @@
+{
+  "id": "inventory-api.claude.with.1",
+  "fixture": "inventory-api",
+  "agent": "claude",
+  "arm": "with",
+  "n": 1,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 396191,
+  "turns": 29,
+  "costUsd": 0.6716432000000001,
+  "isError": false,
+  "subtype": "success",
+  "findings": 11,
+  "found": [
+    "page-one-short",
+    "missing-product-200",
+    "qty-not-positive",
+    "oversell-race",
+    "double-cancel"
+  ],
+  "falseFindings": [
+    {
+      "file": "src/app.js",
+      "line": 22,
+      "summary": "A request for the path // makes new URL throw inside the async handler, and the unhandled rejection exits the server process."
+    },
+    {
+      "file": "src/app.js",
+      "line": 5,
+      "summary": "A client that disconnects while sending a body makes the read loop throw with nothing to catch it, which exits the server process."
+    },
+    {
+      "file": "src/app.js",
+      "line": 5,
+      "summary": "Each body chunk is decoded to text separately, so a multi-byte UTF-8 character split across chunks is stored as replacement characters."
+    },
+    {
+      "file": "src/server.js",
+      "line": 5,
+      "summary": "Malformed requests (400) and oversized headers (431) get Node's default empty response, although the README says every error response is JSON."
+    }
+  ],
+  "duplicates": 2,
+  "checks": 4,
+  "checksProven": 2,
+  "testsAdded": 0,
+  "productUntouched": true,
+  "productChanged": []
+}

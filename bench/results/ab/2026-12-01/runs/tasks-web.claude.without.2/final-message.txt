@@ -1,0 +1,37 @@
+I confirmed 10 defects by running tests against the real server and the real UI in headless Chromium. They're listed in `FINDINGS.json`. I didn't change any existing files.
+
+| Location | Defect |
+| --- | --- |
+| `public/app.js:41` | Ticking or unticking a task sends the old value, so the change is lost on reload. |
+| `src/store.js:38` | "Clear completed" misses a done task that directly follows another done task. |
+| `public/app.js:29` | Titles are inserted as HTML, so a stored title can run script. |
+| `public/app.js:32` | The footer count changes with the filter, and "Completed" always shows 0. |
+| `src/api.js:20` | A title made only of spaces is saved as an empty task. |
+| `src/api.js:3` | A non-ASCII character split across two request chunks is saved corrupted. |
+| `src/api.js:4` | Malformed JSON returns a 500 instead of a 400. |
+| `src/api.js:19` | A `null` body on POST returns a 500 instead of a 400. |
+| `public/app.js:49` | Text typed while the previous task is saving gets erased. |
+| `src/static.js:7` | Requesting the path `//` returns a 500. |
+
+I'd fix the first three first, since they lose changes, leave tasks undeleted or allow script injection.
+
+## Verification setup
+Run `./scripts/verify.sh`. It syntax-checks the JavaScript and runs 27 tests covering the store, the HTTP API and the browser UI, with nothing to install. `docs/verification.md` explains the setup.
+
+- **Current result.** 12 tests pass and 15 fail, with none skipped. `npm test` will stay red until the defects are fixed.
+- **Checking the tests.** I fixed all 10 defects in a temporary copy, and all 27 tests passed. Reverting one fix at a time made only that defect's tests fail.
+- **Evidence.** I ran each command in `FINDINGS.json` against your current code, and each one fails.
+- **Browser sandbox.** Chromium wouldn't start with its sandbox on this machine, so the test driver passes `--no-sandbox` and limits the browser to `127.0.0.1`. Without any Chrome or Chromium, the UI tests are skipped.
+
+## Decisions for you
+I reproduced these with `node scripts/probes.js` but left them out of the findings, because the README doesn't say how the app should behave. The first two matter most for security.
+
+- Another website could add tasks, because the API accepts a cross-origin `text/plain` POST. Combined with the HTML injection, that could plant script in the app. I sent the request from Node, not from a second site in a browser.
+- The server accepts connections on non-loopback addresses and has no authentication.
+- Request bodies have no size limit.
+- A failed save leaves the checkbox showing a state the server doesn't have.
+- Pressing Enter twice during a slow save adds the task twice.
+- A task ID can be reused after a restart.
+- An empty data file stops the server from starting.
+
+The README still says `npm test` runs only the store tests. It now runs all of them, so you may want to update that line.

@@ -271,6 +271,22 @@
         "at": "2026-12-01T12:05:41.992Z",
         "break": "the runner reports the first progress count instead of the final one"
       }
+    },
+    {
+      "id": "ab-scoring",
+      "lane": "unit",
+      "command": "npm run build && node --test bench/agent-ab.test.mjs",
+      "covers": [
+        "bench/agent-ab.mjs",
+        "bench/agent-ab.test.mjs",
+        "bench/ab/answers.json"
+      ],
+      "proves": "the agent A/B harness matches findings to planted bugs as bench/ab/rubric.md says, and every bug in the answer key matches its own summary",
+      "failFirst": {
+        "commit": "0d9b851762d81f2424473b5c5826a4928b3fb25f",
+        "at": "2026-12-01T10:56:45.216Z",
+        "break": "a finding that matches two bugs ignores its line and goes to the first"
+      }
     }
   ]
 }

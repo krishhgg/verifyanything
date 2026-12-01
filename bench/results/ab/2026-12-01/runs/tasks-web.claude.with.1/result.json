@@ -1,0 +1,85 @@
+{
+  "id": "tasks-web.claude.with.1",
+  "fixture": "tasks-web",
+  "agent": "claude",
+  "arm": "with",
+  "n": 1,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 385989,
+  "turns": 38,
+  "costUsd": 0.8728764,
+  "isError": false,
+  "subtype": "success",
+  "findings": 17,
+  "found": [
+    "clear-completed-skips",
+    "toggle-sends-old-value",
+    "title-not-escaped",
+    "counter-counts-filtered",
+    "blank-title-accepted"
+  ],
+  "falseFindings": [
+    {
+      "file": "src/api.js",
+      "line": 3,
+      "summary": "The request body is decoded one chunk at a time, so a multi-byte character split across two chunks is corrupted."
+    },
+    {
+      "file": "src/api.js",
+      "line": 4,
+      "summary": "A malformed JSON body throws out of readBody and is answered with 500 instead of 400."
+    },
+    {
+      "file": "src/api.js",
+      "line": 19,
+      "summary": "A JSON null body is destructured without a check (also on PATCH at line 29), producing a 500 instead of 400."
+    },
+    {
+      "file": "src/api.js",
+      "line": 19,
+      "summary": "POST /api/tasks parses the body whatever its content type or origin, so any website open in the user's browser can add tasks."
+    },
+    {
+      "file": "server.js",
+      "line": 22,
+      "summary": "The server listens on all network interfaces with no authentication, so other machines that can reach this host can read and change tasks."
+    },
+    {
+      "file": "server.js",
+      "line": 18,
+      "summary": "Unhandled errors are returned to the client as String(err), which exposes server file system paths."
+    },
+    {
+      "file": "src/store.js",
+      "line": 10,
+      "summary": "The data file is overwritten in place, so a write that fails part way leaves truncated JSON, losing the saved tasks and stopping the next startup from loading them."
+    },
+    {
+      "file": "src/store.js",
+      "line": 19,
+      "summary": "The store changes memory before saving and does not roll back, so after a failed save the server still lists a task that is not on disk."
+    },
+    {
+      "file": "src/store.js",
+      "line": 6,
+      "summary": "The next id is derived from the remaining tasks, so after a restart a deleted task's id is reused and a stale tab can act on the wrong task."
+    },
+    {
+      "file": "src/static.js",
+      "line": 7,
+      "summary": "Requesting the path // makes new URL throw, so the server answers 500 with 'TypeError: Invalid URL'."
+    },
+    {
+      "file": "public/app.js",
+      "line": 49,
+      "summary": "The input is cleared after the POST returns, which erases anything the user typed while the save was in flight."
+    }
+  ],
+  "duplicates": 1,
+  "checks": 4,
+  "checksProven": 3,
+  "testsAdded": 0,
+  "productUntouched": true,
+  "productChanged": []
+}

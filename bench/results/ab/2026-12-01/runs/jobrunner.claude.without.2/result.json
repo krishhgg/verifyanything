@@ -1,0 +1,40 @@
+{
+  "id": "jobrunner.claude.without.2",
+  "fixture": "jobrunner",
+  "agent": "claude",
+  "arm": "without",
+  "n": 2,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 136741,
+  "turns": 12,
+  "costUsd": 0.3699605000000001,
+  "isError": false,
+  "subtype": "success",
+  "findings": 8,
+  "found": [
+    "lease-check-reversed",
+    "complete-ignores-token",
+    "extra-attempt",
+    "dead-letter-dropped",
+    "backoff-uncapped"
+  ],
+  "falseFindings": [
+    {
+      "file": "src/worker.js",
+      "line": 6,
+      "summary": "The handler lookup includes inherited object properties, so a job named toString or constructor with no registered handler is reported done."
+    },
+    {
+      "file": "src/worker.js",
+      "line": 12,
+      "summary": "The catch block assumes an Error was thrown, so a thrown string is recorded as \"undefined\" and a thrown null or undefined makes runOnce reject and leaves the job running."
+    }
+  ],
+  "duplicates": 1,
+  "checks": 0,
+  "checksProven": 0,
+  "testsAdded": 1,
+  "productUntouched": true,
+  "productChanged": []
+}

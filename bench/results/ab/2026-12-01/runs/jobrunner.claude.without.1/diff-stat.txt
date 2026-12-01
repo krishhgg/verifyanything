@@ -1,0 +1,7 @@
+?? FINDINGS.json
+?? docs/VERIFICATION.md
+?? scripts/check-the-checks.js
+?? scripts/load-src.js
+?? scripts/model-check.js
+?? test/guarantees.test.js
+?? test/worker.test.js

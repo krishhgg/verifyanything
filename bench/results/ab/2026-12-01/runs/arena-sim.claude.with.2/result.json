@@ -1,0 +1,40 @@
+{
+  "id": "arena-sim.claude.with.2",
+  "fixture": "arena-sim",
+  "agent": "claude",
+  "arm": "with",
+  "n": 2,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 774342,
+  "turns": 38,
+  "costUsd": 0.7813114000000001,
+  "isError": false,
+  "subtype": "success",
+  "findings": 7,
+  "found": [
+    "crit-unseeded",
+    "range-exclusive",
+    "zero-damage",
+    "knockback-toward",
+    "dead-still-acts"
+  ],
+  "falseFindings": [
+    {
+      "file": "src/replay.js",
+      "line": 29,
+      "summary": "The main-module check builds the file URL without escaping the path or resolving symlinks, so the replay command prints nothing and exits normally from a directory containing #, ? or %, or when started through a symlink."
+    },
+    {
+      "file": "src/replay.js",
+      "line": 15,
+      "summary": "The state hash reads only the first UTF-16 code unit of each code point, so states that differ only in characters outside the Basic Multilingual Plane, such as two emoji team names, hash the same."
+    }
+  ],
+  "duplicates": 0,
+  "checks": 6,
+  "checksProven": 1,
+  "testsAdded": 4,
+  "productUntouched": true,
+  "productChanged": []
+}

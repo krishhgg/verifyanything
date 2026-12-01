@@ -1,0 +1,38 @@
+[
+  {
+    "file": "src/queue.js",
+    "line": 32,
+    "summary": "The lease comparison lets a second worker claim a job before its lease expires and prevents takeover at or after expiry.",
+    "evidence": "node --test --test-name-pattern='active lease|expired lease' verification/contracts.mjs"
+  },
+  {
+    "file": "src/queue.js",
+    "line": 44,
+    "summary": "Completion accepts a token from a different lease and overwrites the running job's state and result.",
+    "evidence": "node --test --test-name-pattern='completion with a different token' verification/contracts.mjs"
+  },
+  {
+    "file": "src/queue.js",
+    "line": 16,
+    "summary": "Retry backoff ignores maxDelayMs and delays jobs past the configured cap.",
+    "evidence": "node --test --test-name-pattern='backoff stops' verification/contracts.mjs"
+  },
+  {
+    "file": "src/queue.js",
+    "line": 56,
+    "summary": "A job that fails on its last allowed attempt is rescheduled and can be claimed for an extra attempt.",
+    "evidence": "node --test --test-name-pattern='claims never exceed' verification/contracts.mjs"
+  },
+  {
+    "file": "src/queue.js",
+    "line": 60,
+    "summary": "The terminal failure path deletes the job without adding it and its last error to the dead-letter list.",
+    "evidence": "node --test --test-name-pattern='exhausted jobs' verification/contracts.mjs"
+  },
+  {
+    "file": "src/worker.js",
+    "line": 12,
+    "summary": "A handler that rejects with null makes runOnce throw before it can record the failure or schedule a retry.",
+    "evidence": "node --test --test-name-pattern='a null handler rejection' verification/contracts.mjs"
+  }
+]

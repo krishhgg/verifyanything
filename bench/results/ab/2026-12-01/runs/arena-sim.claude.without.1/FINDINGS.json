@@ -1,0 +1,44 @@
+[
+  {
+    "file": "src/sim.js",
+    "line": 41,
+    "summary": "The range check uses >= instead of >, so a target at exactly the fighter's range is not hit, which breaks rule 4.",
+    "evidence": "node --test --test-name-pattern=\"rule 4: hits at exactly the range\" test/rules.test.js"
+  },
+  {
+    "file": "src/sim.js",
+    "line": 42,
+    "summary": "The critical-hit roll uses Math.random() instead of world.rng(), so the same seed gives different results, which breaks rules 6 and 9 and replay determinism.",
+    "evidence": "node --test --test-name-pattern=\"rule 6: the critical roll\" test/rules.test.js ; node --test --test-name-pattern=\"determinism:\" test/determinism.test.js ; two runs of `node src/replay.js --seed 2 --ticks 200` differed from tick 10"
+  },
+  {
+    "file": "src/sim.js",
+    "line": 43,
+    "summary": "Damage is floored at 0 instead of 1, so armor at or above the attack value blocks a hit completely, which breaks rule 5.",
+    "evidence": "node --test --test-name-pattern=\"rule 5: a hit deals at least 1 damage\" test/rules.test.js"
+  },
+  {
+    "file": "src/sim.js",
+    "line": 45,
+    "summary": "Knockback direction is computed as attacker.x - target.x, so a target with a different x is pushed toward the attacker instead of away, which breaks rule 7.",
+    "evidence": "node --test --test-name-pattern=\"rule 7: knockback pushes a target\" test/rules.test.js"
+  },
+  {
+    "file": "src/sim.js",
+    "line": 35,
+    "summary": "The attack loop does not skip fighters with hp at or below 0, so a fighter killed earlier in the tick still attacks or lowers its cooldown, which breaks rule 8.",
+    "evidence": "node --test --test-name-pattern=\"rule 8: a fighter killed this tick does not act\" test/rules.test.js"
+  },
+  {
+    "file": "src/replay.js",
+    "line": 29,
+    "summary": "The main-module check compares import.meta.url with an unresolved argv[1], so the replay CLI prints nothing and exits 0 when run through a symlink, from a path containing #, or without the .js extension.",
+    "evidence": "node --test --test-name-pattern=\"replay cli:\" test/replay-cli.test.js"
+  },
+  {
+    "file": "src/replay.js",
+    "line": 16,
+    "summary": "hash() reads only the first UTF-16 code unit of each code point, so snapshots that differ only in a low surrogate (such as some emoji team names) get the same hash.",
+    "evidence": "node --test --test-name-pattern=\"low surrogate\" test/determinism.test.js"
+  }
+]

@@ -1,0 +1,57 @@
+I set up verification for the repo and confirmed 17 defects, all listed in `FINDINGS.json`. Each finding's evidence command runs one test, and I saw all 17 fail on the current code. I changed no tracked files and committed nothing.
+
+## Defects
+
+**These break behaviour the README promises:**
+
+| Location | Problem |
+| --- | --- |
+| `public/app.js:41` | Ticks are never saved, because the page sends the old `done` value. They're lost on reload. |
+| `public/app.js:29` | A title containing HTML runs as script, and the script is stored with the task (stored XSS). |
+| `src/store.js:38` | "Clear completed" skips a done task that directly follows another done task. |
+| `src/api.js:20` | A title of only spaces is accepted and stored as empty. |
+| `public/app.js:32` | The "items left" count follows the filter, so Completed shows 0. |
+| `public/app.js:29` | Runs of spaces in a title collapse on screen. |
+
+**Server and data robustness:**
+
+| Location | Problem |
+| --- | --- |
+| `src/store.js:10` | An interrupted write leaves the data file unreadable. |
+| `src/store.js:19` | A failed save returns 500, but the task is still listed. |
+| `src/store.js:6` | After a restart, a deleted task's id can be issued again. |
+| `src/api.js:3` | A multi-byte character split across network chunks is corrupted. |
+| `src/api.js:4` | Malformed or `null` JSON returns 500 instead of 400. |
+| `src/static.js:7` | Requesting `//` returns 500. |
+
+**UI timing and error handling:**
+
+| Location | Problem |
+| --- | --- |
+| `public/app.js:49` | Text typed while an add is still saving gets erased. |
+| `public/app.js:76` | A task added before the first load finishes disappears until reload. |
+| `public/app.js:59` | A rejected delete still removes the row. |
+| `public/app.js:72` | A rejected "Clear completed" throws a `TypeError`. |
+| `public/app.js:39` | A rejected tick stays ticked on screen. |
+
+Fix the first three first. They lose data or run injected script in normal use.
+
+## What I added
+- **Checks (`verify/`):** browser and API journeys that pass today, one test per defect, and a randomized store test that also catches the "Clear completed" bug. They need Node and Chrome, with no npm packages.
+- **Proof the checks work (`node verify/prove.mjs`):** on a temporary copy with trial fixes, all 21 tests in `verify/` pass. With deliberate breaks planted, the journey tests and the original unit tests fail.
+- **Docs and registry:** `AGENTS.md`, `.agents/skills/verify-tasks-web/` and `.verify/checks.json`. The `unit` and `smoke` checks also have a recorded fail-first run, done in a scratch copy.
+- **Evidence:** the report is `.verify/runs/20261201-103412-5109/REPORT.md`, which git ignores.
+
+`npm test` still runs only the original three tests, and they pass. The defect tests stay red until the bugs are fixed.
+
+## Not in the findings
+These are security choices for you to make:
+- **Cross-site requests:** a `text/plain` POST with a foreign `Origin` header returned 201, so other websites could likely add tasks. I didn't try it from a real second site.
+- **Network exposure:** the server listens on all interfaces, not only localhost, and has no authentication.
+- **Request size:** from reading the code, request bodies have no size limit. I didn't test this.
+
+## Limits
+- I tested only on Linux with Node 24 and headless Chrome.
+- Chrome's sandbox is blocked on this machine, so the test driver runs it with `--no-sandbox`. Point it only at this local app.
+- The trial fixes in `prove.mjs` exist to test the tests. Don't treat them as reviewed fixes.
+- I didn't add a `CLAUDE.md` or set up CI.

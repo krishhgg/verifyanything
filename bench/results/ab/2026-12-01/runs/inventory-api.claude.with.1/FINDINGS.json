@@ -1,0 +1,68 @@
+[
+  {
+    "file": "src/inventory.js",
+    "line": 18,
+    "summary": "GET /products returns limit-1 items because the slice end is offset + limit - 1, so limit=1 returns nothing.",
+    "evidence": "`node --test --test-name-pattern=D01 verify/defects.check.mjs` fails on commit 29284ba. limit=3 over 5 products returns 2 items."
+  },
+  {
+    "file": "src/app.js",
+    "line": 42,
+    "summary": "GET /products/:id answers 200 with body null for a missing product instead of 404 with an error.",
+    "evidence": "`node --test --test-name-pattern=D02 verify/defects.check.mjs` fails on commit 29284ba. GET /products/999 returned 200 null."
+  },
+  {
+    "file": "src/app.js",
+    "line": 47,
+    "summary": "POST /orders accepts qty 0 and negative qty with 201, and a negative qty increases stock.",
+    "evidence": "`node --test --test-name-pattern=D03 verify/defects.check.mjs` fails on commit 29284ba. qty 0 and qty -100 returned 201 instead of 400."
+  },
+  {
+    "file": "src/inventory.js",
+    "line": 31,
+    "summary": "Simultaneous orders oversell because placeOrder checks stock, awaits the ledger, and only then decrements.",
+    "evidence": "`node --test --test-name-pattern=D04 verify/defects.check.mjs` fails on commit 29284ba. 10 parallel orders against stock 1: all 10 accepted, final stock -9."
+  },
+  {
+    "file": "src/inventory.js",
+    "line": 42,
+    "summary": "cancelOrder does not check for an already cancelled order, so each repeat cancel returns 200 and adds the stock back again.",
+    "evidence": "`node --test --test-name-pattern=D05 verify/defects.check.mjs` fails on commit 29284ba. Second cancel returned 200 and stock became 5 from an original 3."
+  },
+  {
+    "file": "src/app.js",
+    "line": 22,
+    "summary": "A request for the path // makes new URL throw inside the async handler, and the unhandled rejection exits the server process.",
+    "evidence": "`node --test --test-name-pattern=D06 verify/defects.check.mjs` fails on commit 29284ba. Server process exited 1 with ERR_INVALID_URL."
+  },
+  {
+    "file": "src/app.js",
+    "line": 5,
+    "summary": "A client that disconnects while sending a body makes the read loop throw with nothing to catch it, which exits the server process.",
+    "evidence": "`node --test --test-name-pattern=D07 verify/defects.check.mjs` fails on commit 29284ba. Server process exited 1 with 'Error: aborted' (ECONNRESET)."
+  },
+  {
+    "file": "src/app.js",
+    "line": 5,
+    "summary": "The request body is buffered with no size limit, so a 540 MB body throws RangeError: Invalid string length and exits the server process.",
+    "evidence": "`node --test --test-name-pattern=D08 verify/defects.check.mjs` fails on commit 29284ba. Server process exited 1 with RangeError: Invalid string length."
+  },
+  {
+    "file": "src/app.js",
+    "line": 5,
+    "summary": "Each body chunk is decoded to text separately, so a multi-byte UTF-8 character split across chunks is stored as replacement characters.",
+    "evidence": "`node --test --test-name-pattern=D09 verify/defects.check.mjs` fails on commit 29284ba. A product name containing a two-byte character split across two writes came back corrupted."
+  },
+  {
+    "file": "src/app.js",
+    "line": 28,
+    "summary": "Validation accepts integers beyond the safe range, so an order against stock 1e300 returns 201 without reducing stock, and large prices are silently rounded.",
+    "evidence": "`node --test --test-name-pattern=D10 verify/defects.check.mjs` fails on commit 29284ba. The D10 test reports 'order accepted but stock did not change'."
+  },
+  {
+    "file": "src/server.js",
+    "line": 5,
+    "summary": "Malformed requests (400) and oversized headers (431) get Node's default empty response, although the README says every error response is JSON.",
+    "evidence": "`node --test --test-name-pattern=D11 verify/defects.check.mjs` fails on commit 29284ba. Raw 'GARBAGE' request returned 'HTTP/1.1 400 Bad Request' with no body."
+  }
+]

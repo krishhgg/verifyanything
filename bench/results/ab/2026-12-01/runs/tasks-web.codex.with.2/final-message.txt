@@ -1,0 +1,8 @@
+Set up Chromium verification and recorded four confirmed defects in [FINDINGS.json](/tmp/va-ab-tasks-web-dlS0t4/tasks-web/FINDINGS.json), each with a source line and a reproduction command. Existing product code was untouched.
+
+- Whitespace-only titles create blank tasks.
+- Ticking a task saves the opposite completion state, so it reverts after reload.
+- The Completed filter shows zero items left even when active tasks exist.
+- Clear completed leaves one of two adjacent completed tasks behind.
+
+The three existing store tests and the browser smoke test passed. The four browser contract tests reproduced the defects above. [Setup instructions](/tmp/va-ab-tasks-web-dlS0t4/tasks-web/.agents/skills/verify-tasks-web/SKILL.md) and the [evidence report with traces](/tmp/va-ab-tasks-web-dlS0t4/tasks-web/.verify/runs/20261201-110350-cc87/REPORT.md) cover this Chromium run.

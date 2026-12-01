@@ -1,0 +1,38 @@
+[
+  {
+    "file": "src/queue.js",
+    "line": 32,
+    "summary": "The lease expiration comparison lets a second worker run an actively leased job and blocks takeover once the lease expires.",
+    "evidence": "node --test --test-reporter=tap --test-name-pattern='active lease|lease deadline' verification/contracts.mjs"
+  },
+  {
+    "file": "src/queue.js",
+    "line": 44,
+    "summary": "Complete accepts a foreign lease token and overwrites the state of a running job.",
+    "evidence": "node --test --test-reporter=tap --test-name-pattern='foreign token' verification/contracts.mjs"
+  },
+  {
+    "file": "src/queue.js",
+    "line": 56,
+    "summary": "Fail schedules one more retry after the job has already reached its configured attempt limit.",
+    "evidence": "node --test --test-reporter=tap --test-name-pattern='attempt limit' verification/contracts.mjs"
+  },
+  {
+    "file": "src/queue.js",
+    "line": 60,
+    "summary": "Once retries end, the queue deletes the job without recording it or its last error in dead letters.",
+    "evidence": "node --test --test-reporter=tap --test-name-pattern='dead letters' verification/contracts.mjs"
+  },
+  {
+    "file": "src/queue.js",
+    "line": 16,
+    "summary": "Exponential backoff ignores maxDelayMs and schedules retries beyond the configured cap.",
+    "evidence": "node --test --test-reporter=tap --test-name-pattern='exponential backoff' verification/contracts.mjs"
+  },
+  {
+    "file": "src/worker.js",
+    "line": 12,
+    "summary": "Reading message on every thrown value leaves the job running when a handler throws null and loses the error text when it throws a string.",
+    "evidence": "node --test --test-reporter=tap --test-name-pattern='throw' verification/contracts.mjs"
+  }
+]

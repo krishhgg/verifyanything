@@ -1,0 +1,44 @@
+I found 9 defects, each confirmed by running the real server, and listed them in `FINDINGS.json`. The 3 existing tests in `npm test` all pass and catch none of them. I added files only, and changed no existing code.
+
+## Defects
+
+| Where | What goes wrong |
+| --- | --- |
+| `src/inventory.js:30` | 10 simultaneous orders can all pass the stock check, so stock goes negative. |
+| `src/inventory.js:38` | Cancelling an order twice returns 200 and adds the stock back twice. |
+| `src/app.js:22` | A single `GET //` request crashes the server, and all data is lost. |
+| `src/app.js:5` | A client disconnecting mid-body also crashes the server. |
+| `src/app.js:47` | Orders with `qty` 0 or below are accepted, and a negative `qty` adds stock. |
+| `src/inventory.js:18` | Product lists return one item fewer than `limit`, so `limit=1` returns none. |
+| `src/app.js:42` | A missing product returns 200 with `null` instead of 404. |
+| `src/app.js:5` | A non-ASCII character split across two packets is saved garbled. |
+| `src/app.js:28` | With a stock of `1e300`, an order succeeds but the stock doesn't change. |
+
+The last one is a judgment call. The README only says "integer >= 0", but an accepted order that reserves nothing breaks its reservation promise.
+
+## What's now in the repo
+
+| Path | Purpose |
+| --- | --- |
+| `verify/spec.check.mjs` | 16 tests based on the README. 8 fail on the current code, with the same results over 5 runs. |
+| `verify/model.check.mjs` | Compares 60 random request sequences with a model of the README. It found 5 kinds of mismatch and printed a short reproduction for each. |
+| `verify/prove.mjs` | Shows the checks can pass and fail, using temporary copies of the app. |
+| `verify/harness.mjs` | Starts the server and sends requests for the checks. |
+| `.agents/skills/verify-inventory-api/` | Instructions for launching and testing the API by hand. I ran the main launch, request and cleanup steps once. |
+| `AGENTS.md`, `CLAUDE.md`, `.verify/` | Verification rules, the plan and four registered checks (`unit`, `spec`, `model`, `prove`). |
+
+## How far to trust the checks
+
+- **Passing and failing:** with fixes applied to a temporary copy, the spec, model and original tests all passed. Undoing each of the 8 fixes made the spec tests fail again, and so did 9 other deliberate breaks. The model check was tried against 5 of the bugs and the original tests against 2 breaks, and each was caught.
+- **Registry records:** only `prove` has a recorded fail-first result. It failed when I temporarily weakened one spec test, and the file was restored afterwards. `spec` and `model` already fail on the current code. The failure evidence for `unit` is inside `prove`.
+- **Expected failures:** `spec` and `model` will stay red until the bugs are fixed. They use `.check.mjs` names, so `npm test` doesn't pick them up.
+- **Upkeep:** `prove.mjs` edits copies by matching exact source text. When you fix a bug, remove its entry from `FIXES`, and update any other entry it reports as stale.
+
+## Not verified
+
+- I didn't test very large or never-ending request bodies. The code has no size limit of its own.
+- Concurrency testing stopped at 10 simultaneous requests, and there is no formal model of request ordering.
+- Everything ran on Linux with Node v24.19.0. I added no CI.
+- I also saw `GET //evil/products` return the product list, because `evil` is read as a hostname. The README doesn't cover this, so I left it out of the findings.
+
+Nothing is committed. The evidence report is at `.verify/runs/20261201-103933-0eb4/REPORT.md`, which git ignores.

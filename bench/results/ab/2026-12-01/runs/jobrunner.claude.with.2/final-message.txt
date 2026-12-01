@@ -1,0 +1,45 @@
+I found 9 defects in `jobrunner` and listed them in `FINDINGS.json`. The 3 original tests all pass and catch none of them. I changed no existing files and committed nothing.
+
+## Defects
+
+| Location | What goes wrong |
+| --- | --- |
+| `src/queue.js:32` | The lease expiry comparison is backwards. A second worker can take a job that's still leased, and an expired job is never handed out again. |
+| `src/queue.js:44` | `complete` accepts any token, so a stale worker can overwrite the result. |
+| `src/queue.js:56` | A failing job runs `maxAttempts + 1` times. |
+| `src/queue.js:60` | A job that fails its last attempt is deleted instead of dead-lettered. Its idempotency key then returns the id of a job that no longer exists. |
+| `src/queue.js:33` | `claim` has no attempt limit for expired leases (see below). |
+| `src/queue.js:16` | Retry delays ignore `maxDelayMs`. |
+| `src/queue.js:21` | The idempotency keys `""` and `0` create duplicate jobs. |
+| `src/worker.js:6` | A job named `constructor` or `toString` with no handler is marked done. |
+| `src/worker.js:12` | A thrown string is recorded as `"undefined"`. A `null` or `undefined` rejection crashes `runOnce` and leaves the job running. |
+
+Fix line 32 first, since two workers can currently run the same job. Fix line 33 in the same change. Today, repeated claims on a live lease push attempts past the limit (I got 1 through 6). With line 32 corrected, a job whose workers keep crashing was still claimed 10 times with a limit of 3. I showed that second case on a corrected temporary copy of `src/`.
+
+The empty or zero key is the most minor one. It breaks the README's wording, but it only matters if your callers can produce those keys.
+
+## What's in the repo now
+
+| Check | Result on current code | Seen failing on a deliberate break |
+| --- | --- | --- |
+| `unit` (`npm test`) | passes | yes |
+| `guarantees` (`verify/guarantees.check.js`) | fails | see below |
+| `model` (`verify/model.check.js`, 3000 random operation sequences) | fails | see below |
+| `checks-discriminate` (`scripts/prove-checks.js`) | passes | yes |
+
+`guarantees` and `model` already fail on the current code, so the check registry has no fail-first record for them. `checks-discriminate` covers this: both pass on the corrected copy and fail again when corrections are removed or new breaks are added. The model check doesn't cover the empty-key or worker defects; the guarantee checks do.
+
+I also added:
+- `scripts/drive.js`, which prints what a worker sees on the main paths
+- `AGENTS.md`, `CLAUDE.md` and a `verify-jobrunner` skill under `.agents/skills/`
+- the check registry and plan under `.verify/`
+
+The new checks are not part of `npm test`, so it stays green. After you fix `src/`, `prove-checks.js` will stop with "edit no longer matches", and `AGENTS.md` explains how to update it.
+
+## Not verified or not listed
+
+- **Unclear in the README.** It doesn't say whether a worker can still report after its lease expires if nobody else has taken the job. The model check accepts either answer.
+- **Seen by reading the code only.** Job payloads are shared by reference, so a handler that changes one affects retries. A finished job also keeps its idempotency key. The README promises nothing clear about either, so I left them out.
+- **Scope.** I ran everything on Node v24.19.0 on Linux. There is no formal model such as TLA+ and no CI setup.
+
+The evidence report is at `.verify/runs/20261201-104544-12fc/REPORT.md`, which git ignores.

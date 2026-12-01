@@ -1,0 +1,32 @@
+[
+  {
+    "file": "src/inventory.js",
+    "line": 18,
+    "summary": "A product page returns one fewer item than requested even when enough products exist after the offset.",
+    "evidence": "node --test --test-name-pattern='pagination returns a full page after the offset' verification/inventory.mjs"
+  },
+  {
+    "file": "src/app.js",
+    "line": 42,
+    "summary": "Looking up a missing product returns HTTP 200 with a null body instead of a JSON 404 error.",
+    "evidence": "node --test --test-name-pattern='missing product returns a JSON 404' verification/inventory.mjs"
+  },
+  {
+    "file": "src/app.js",
+    "line": 47,
+    "summary": "An order with quantity zero returns HTTP 201 even though the minimum valid quantity is one.",
+    "evidence": "node --test --test-name-pattern='zero quantity returns a JSON 400' verification/inventory.mjs"
+  },
+  {
+    "file": "src/inventory.js",
+    "line": 42,
+    "summary": "Cancelling the same order twice returns HTTP 200 on the second attempt and restores its stock again.",
+    "evidence": "node --test --test-name-pattern='repeated cancellation returns 409 and preserves stock' verification/inventory.mjs"
+  },
+  {
+    "file": "src/inventory.js",
+    "line": 31,
+    "summary": "Concurrent reservations can both pass the stock check before either deducts stock, allowing inventory to go below zero.",
+    "evidence": "node --test --test-name-pattern='concurrent reservations respect available stock' verification/inventory.mjs"
+  }
+]

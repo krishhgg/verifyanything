@@ -1,0 +1,5 @@
+Added HTTP and Chromium verification checks and confirmed seven defects. [FINDINGS.json](/tmp/va-ab-tasks-web-UkyB50/tasks-web/FINDINGS.json) records each defect’s source location and an individually verified reproduction command.
+
+All three existing store tests pass. The new suite has one passing check and seven failures that reproduce the reported defects. The existing product code is unchanged.
+
+Setup and run instructions are in the [verification README](/tmp/va-ab-tasks-web-UkyB50/tasks-web/verification/README.md).

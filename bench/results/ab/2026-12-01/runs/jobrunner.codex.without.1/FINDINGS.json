@@ -1,0 +1,38 @@
+[
+  {
+    "file": "src/queue.js",
+    "line": 32,
+    "summary": "The lease expiration check lets a second worker claim a job before its lease expires and prevents takeover at expiration.",
+    "evidence": "node --test --test-name-pattern='an active lease prevents a second claim|a second worker can claim at lease expiration' test/verification.test.js"
+  },
+  {
+    "file": "src/queue.js",
+    "line": 44,
+    "summary": "complete accepts a mismatched lease token and marks the running job done.",
+    "evidence": "node --test --test-name-pattern='complete rejects a mismatched lease token' test/verification.test.js"
+  },
+  {
+    "file": "src/queue.js",
+    "line": 16,
+    "summary": "Retry backoff ignores maxDelayMs and can leave a job waiting past the configured cap.",
+    "evidence": "node --test --test-name-pattern='retry delay stops growing at maxDelayMs' test/verification.test.js"
+  },
+  {
+    "file": "src/queue.js",
+    "line": 56,
+    "summary": "A failed job is scheduled for one extra attempt after reaching maxAttempts.",
+    "evidence": "node --test --test-name-pattern='a failed final attempt does not run again' test/verification.test.js"
+  },
+  {
+    "file": "src/queue.js",
+    "line": 60,
+    "summary": "The queue deletes an exhausted job without adding it and its last error to the dead-letter list.",
+    "evidence": "node --test --test-name-pattern='the queue retains a dead letter after retries are exhausted' test/verification.test.js"
+  },
+  {
+    "file": "src/worker.js",
+    "line": 12,
+    "summary": "When a handler rejects with null, runOnce throws a TypeError before recording the job failure.",
+    "evidence": "node --test --test-name-pattern='runOnce records a handler rejection with no Error object' test/verification.test.js"
+  }
+]

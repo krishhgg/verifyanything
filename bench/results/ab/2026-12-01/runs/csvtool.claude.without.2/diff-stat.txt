@@ -1,0 +1,7 @@
+?? FINDINGS.json
+?? docs/verification.md
+?? scripts/check-findings.mjs
+?? scripts/verify.sh
+?? verify/helpers.js
+?? verify/random.check.js
+?? verify/spec.check.js

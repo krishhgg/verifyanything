@@ -1,0 +1,5 @@
+?? FINDINGS.json
+?? docs/VERIFICATION.md
+?? scripts/verify.sh
+?? verification/__init__.py
+?? verification/test_spec.py

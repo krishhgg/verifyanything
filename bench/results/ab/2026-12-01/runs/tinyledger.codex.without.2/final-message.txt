@@ -1,0 +1,7 @@
+Confirmed nine defects and recorded their source lines and reproduction commands in [FINDINGS.json](/tmp/va-ab-tinyledger-RhALPV/tinyledger/FINDINGS.json). Each command reproduced its defect when run on its own.
+
+All five existing tests pass. The new checks use Python’s standard library and run separately because they assert expected behavior that the current implementation fails. Product code was untouched. [Verification instructions](/tmp/va-ab-tinyledger-RhALPV/tinyledger/verification/README.md)
+
+```sh
+python3 -m unittest discover -s verification -v
+```

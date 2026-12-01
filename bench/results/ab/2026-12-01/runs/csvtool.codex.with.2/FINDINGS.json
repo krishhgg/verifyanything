@@ -1,0 +1,62 @@
+[
+  {
+    "file": "src/cli.js",
+    "line": 21,
+    "summary": "A missing input file prints an error but exits with status 0 instead of the documented status 1.",
+    "evidence": "node --test --test-name-pattern='^unreadable-file$' verification/cli.mjs"
+  },
+  {
+    "file": "src/cli.js",
+    "line": 30,
+    "summary": "The head command prints one extra data row when the file contains more rows than requested.",
+    "evidence": "node --test --test-name-pattern='^head-limit$' verification/cli.mjs"
+  },
+  {
+    "file": "src/cli.js",
+    "line": 27,
+    "summary": "The head command accepts a trailing -n without a row count and silently uses the default.",
+    "evidence": "node --test --test-name-pattern='^head-missing-limit$' verification/cli.mjs"
+  },
+  {
+    "file": "src/csv.js",
+    "line": 6,
+    "summary": "The CSV parser splits quoted fields at embedded commas and turns one field into several columns.",
+    "evidence": "node --test --test-name-pattern='^quoted-comma$' verification/cli.mjs"
+  },
+  {
+    "file": "src/csv.js",
+    "line": 4,
+    "summary": "The CSV parser splits quoted fields at embedded newlines and truncates the matching record in filter output.",
+    "evidence": "node --test --test-name-pattern='^quoted-newline$' verification/cli.mjs"
+  },
+  {
+    "file": "src/csv.js",
+    "line": 18,
+    "summary": "The CSV formatter emits a bare carriage return when it removes the quotes from a field containing one.",
+    "evidence": "node --test --test-name-pattern='^quoted-carriage-return$' verification/cli.mjs"
+  },
+  {
+    "file": "src/csv.js",
+    "line": 5,
+    "summary": "The CSV parser drops a valid single-column record whose only field is empty.",
+    "evidence": "node --test --test-name-pattern='^empty-single-field-record$' verification/cli.mjs"
+  },
+  {
+    "file": "src/stats.js",
+    "line": 4,
+    "summary": "The stats command reports a minimum of zero for columns whose numeric values are all positive.",
+    "evidence": "node --test --test-name-pattern='^positive-minimum$' verification/cli.mjs"
+  },
+  {
+    "file": "src/cli.js",
+    "line": 37,
+    "summary": "The stats command counts empty and whitespace-only cells as numeric zeros and skews the aggregate results.",
+    "evidence": "node --test --test-name-pattern='^stats-blank-cells$' verification/cli.mjs"
+  },
+  {
+    "file": "src/where.js",
+    "line": 6,
+    "summary": "The where parser finds the equals sign before recognizing the full operators !=, >=, and <=, so the CLI rejects valid comparisons.",
+    "evidence": "node --test --test-name-pattern='^numeric-operators' verification/cli.mjs"
+  }
+]

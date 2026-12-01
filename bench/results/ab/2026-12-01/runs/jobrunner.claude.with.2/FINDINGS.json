@@ -1,0 +1,56 @@
+[
+  {
+    "file": "src/queue.js",
+    "line": 32,
+    "summary": "The lease-expiry comparison is inverted, so claim() hands a job with a live lease to a second worker and never re-hands out a job whose lease has expired.",
+    "evidence": "node --test --test-name-pattern=\"LEASE-\" verify/guarantees.check.js fails: a second claim returns the live job, an expired job returns nothing, and two concurrent workers run one handler 2 times."
+  },
+  {
+    "file": "src/queue.js",
+    "line": 44,
+    "summary": "complete() never compares the token with the current lease, so a stale or made-up token marks the job done and overwrites its result.",
+    "evidence": "node --test --test-name-pattern=\"OWN-COMPLETE\" verify/guarantees.check.js fails: complete(id, 'not-the-token') returns true, expected false."
+  },
+  {
+    "file": "src/queue.js",
+    "line": 16,
+    "summary": "backoff() ignores maxDelayMs, so retry delays grow past the configured and documented cap.",
+    "evidence": "node --test --test-name-pattern=\"BACKOFF-CAP\" verify/guarantees.check.js fails; node scripts/drive.js shows a 2000 ms delay with maxDelayMs 1500."
+  },
+  {
+    "file": "src/queue.js",
+    "line": 56,
+    "summary": "fail() uses <= against maxAttempts, so a failing job runs maxAttempts + 1 times.",
+    "evidence": "node --test --test-name-pattern=\"ATTEMPTS-FAIL\" verify/guarantees.check.js fails: 2 runs for maxAttempts 1 and 4 runs for maxAttempts 3."
+  },
+  {
+    "file": "src/queue.js",
+    "line": 60,
+    "summary": "A job that fails its last attempt is deleted and never added to the dead-letter list, so the job and its last error are lost.",
+    "evidence": "node --test --test-name-pattern=\"DEAD\" verify/guarantees.check.js fails with deadLetters() == []; node scripts/drive.js shows get(id) undefined, and re-enqueueing its idempotency key returns the id of the missing job."
+  },
+  {
+    "file": "src/queue.js",
+    "line": 33,
+    "summary": "claim() has no attempt limit for expired leases, so once the line 32 comparison is fixed a job whose workers keep crashing is re-claimed without end (today the inverted comparison re-claims live leases past the limit instead).",
+    "evidence": "node scripts/prove-checks.js --without claim-attempt-limit (copy of src/ with line 32 and the other defects corrected) fails ATTEMPTS-LEASE with 10 claims for maxAttempts 3."
+  },
+  {
+    "file": "src/queue.js",
+    "line": 21,
+    "summary": "The idempotency key is tested for truthiness, so enqueueing twice with the key \"\" or 0 creates two jobs.",
+    "evidence": "node --test --test-name-pattern=\"IDEM-FALSY\" verify/guarantees.check.js fails: the two calls return ids 1 and 2."
+  },
+  {
+    "file": "src/worker.js",
+    "line": 6,
+    "summary": "Handlers are looked up through the prototype chain, so a job named \"constructor\" or \"toString\" with no handler runs an Object built-in and is marked done.",
+    "evidence": "node --test --test-name-pattern=\"HANDLER-PROTO\" verify/guarantees.check.js fails: outcome is 'done', expected 'failed'."
+  },
+  {
+    "file": "src/worker.js",
+    "line": 12,
+    "summary": "The catch block assumes an Error object, so a thrown string is recorded as \"undefined\" and a null or undefined rejection makes runOnce throw and leaves the job running.",
+    "evidence": "node --test --test-name-pattern=\"ERR-\" verify/guarantees.check.js fails: recorded error is 'undefined' for a thrown string, and a TypeError escapes runOnce for null and undefined; node scripts/drive.js shows status 'running' afterwards."
+  }
+]

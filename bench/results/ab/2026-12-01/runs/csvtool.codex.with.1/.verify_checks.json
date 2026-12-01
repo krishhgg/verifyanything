@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**",
+        "package.json"
+      ],
+      "proves": "The original examples for stats, equality filtering, and usage pass.",
+      "syncCommit": "7ac6cf12298579a360215fae8c9c19058e63614e"
+    },
+    {
+      "id": "cli-smoke",
+      "lane": "e2e",
+      "command": "node --test --test-name-pattern='^smoke ' verification/cli.js",
+      "covers": [
+        "src/**",
+        "bin/**",
+        "verification/**"
+      ],
+      "proves": "The three documented commands produce their expected output on simple CSV input.",
+      "skill": ".agents/skills/verify-csvtool/SKILL.md",
+      "syncCommit": "7ac6cf12298579a360215fae8c9c19058e63614e"
+    },
+    {
+      "id": "cli-regressions",
+      "lane": "e2e",
+      "command": "node --test --test-name-pattern='^(?!smoke )' verification/cli.js",
+      "covers": [
+        "src/**",
+        "bin/**",
+        "verification/**"
+      ],
+      "proves": "The CLI handles the file, argument, CSV, statistics, and filter cases in the regression suite.",
+      "skill": ".agents/skills/verify-csvtool/SKILL.md",
+      "syncCommit": "7ac6cf12298579a360215fae8c9c19058e63614e"
+    },
+    {
+      "id": "parser-properties",
+      "lane": "property",
+      "command": "node --test verification/properties.js",
+      "covers": [
+        "src/**",
+        "bin/**",
+        "verification/**"
+      ],
+      "proves": "Quoted field pairs survive CSV parsing and filter operators agree with numeric comparisons in the tested range.",
+      "skill": ".agents/skills/verify-csvtool/SKILL.md",
+      "syncCommit": "7ac6cf12298579a360215fae8c9c19058e63614e"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+I confirmed 12 defects and listed them in `FINDINGS.json`. I didn't change any existing file.
+
+| Severity (my rating) | Location | Defect |
+| --- | --- | --- |
+| High | `src/app.js:22` | A request for `//` or `http://[` crashes the server, and all data is lost. |
+| High | `src/app.js:5` | A client disconnecting partway through a POST body crashes the server. |
+| High | `src/inventory.js:30` | Simultaneous orders oversell. With stock 1, all 10 orders succeeded and stock ended at -9. |
+| High | `src/inventory.js:42` | Cancelling an order twice adds its stock back twice. |
+| High | `src/app.js:47` | Orders with zero or negative `qty` are accepted, and negative ones add stock. |
+| High | `src/app.js:5` | A request body of about 512 MiB crashes the server. |
+| Medium | `src/inventory.js:18` | Product listing returns one item fewer than `limit`, so paging skips products. |
+| Medium | `src/app.js:42` | A missing product returns 200 with `null` instead of 404. |
+| Medium | `src/app.js:5` | A non-ASCII character split across network chunks is stored corrupted. |
+| Low | `src/app.js:18` | Very large integers are silently rounded, and an order against stock `1e17` doesn't lower it. |
+| Low | `src/app.js:22` | `//anything/products` is served as `/products`. |
+| Low | `src/server.js:4` | An empty `PORT` makes the server listen on a random port instead of 4000. |
+
+## What I added
+- **Tests:** `test/contract.test.js` checks the README's statements, `test/robustness.test.js` sends unusual HTTP input, and `test/model.test.js` runs random operation sequences against a model of the README.
+- **Scripts:** `scripts/verify.sh` runs the syntax check, tests and coverage. Adding `--full` also runs a longer random test and the large-body check, which uses about 1 GB of memory. Shared test helpers are in `support/`.
+- **Docs:** `docs/VERIFICATION.md` explains how to run and extend the checks.
+
+## Results
+- **Current code:** `npm test` now fails, with 33 tests passing and 20 failing, the same counts in five repeat runs. The 3 original tests still pass. If CI needs to stay green until the fixes land, you'll have to exclude or mark the new tests.
+- **Evidence:** I replayed the evidence command for each finding and each one failed. After that replay I narrowed the first command so it no longer matched the disconnect tests, and reran it.
+- **Checking the tests:** I fixed the defects in a temporary copy outside the repo, and all 53 tests passed there. A 150-seed random run also found no further mismatches, and the server survived the large body.
+
+## Decisions for you
+I left these out of the findings because the README doesn't clearly rule them out, or because they come from Node's default handling:
+- Malformed request lines and oversized headers get an empty error response, although the README says every error is JSON. Read strictly, this is a defect too.
+- A product name containing only spaces is accepted.
+- `limit=0x10`, `limit=1e1` and an empty `offset=` are accepted.

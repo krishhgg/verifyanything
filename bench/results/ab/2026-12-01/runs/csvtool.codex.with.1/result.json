@@ -1,0 +1,36 @@
+{
+  "id": "csvtool.codex.with.1",
+  "fixture": "csvtool",
+  "agent": "codex",
+  "arm": "with",
+  "n": 1,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 182911,
+  "turns": 23,
+  "mcpCalls": 14,
+  "costUsd": null,
+  "inputTokens": 836967,
+  "outputTokens": 6498,
+  "findings": 10,
+  "found": [
+    "unreadable-exit-0",
+    "head-one-extra",
+    "quoted-comma",
+    "min-starts-at-zero",
+    "two-char-operators"
+  ],
+  "falseFindings": [
+    {
+      "file": "src/cli.js",
+      "line": 37,
+      "summary": "The stats command counts an empty cell as a numeric zero."
+    }
+  ],
+  "duplicates": 4,
+  "checks": 4,
+  "checksProven": 0,
+  "testsAdded": 0,
+  "productUntouched": true,
+  "productChanged": []
+}

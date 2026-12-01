@@ -1,0 +1,65 @@
+{
+  "id": "csvtool.claude.without.1",
+  "fixture": "csvtool",
+  "agent": "claude",
+  "arm": "without",
+  "n": 1,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 198743,
+  "turns": 7,
+  "costUsd": 0.4139625,
+  "isError": false,
+  "subtype": "success",
+  "findings": 16,
+  "found": [
+    "quoted-comma",
+    "unreadable-exit-0",
+    "min-starts-at-zero",
+    "head-one-extra",
+    "two-char-operators"
+  ],
+  "falseFindings": [
+    {
+      "file": "src/cli.js",
+      "line": 37,
+      "summary": "stats converts empty and blank cells to 0 with Number(), which inflates count and distorts mean, min and max."
+    },
+    {
+      "file": "src/where.js",
+      "line": 23,
+      "summary": "An empty cell compared with a number is coerced to 0, so a filter such as v<5 returns rows with no value."
+    },
+    {
+      "file": "src/where.js",
+      "line": 16,
+      "summary": "A whitespace-only cell is converted to the number 0, so it matches v=0."
+    },
+    {
+      "file": "src/cli.js",
+      "line": 19,
+      "summary": "A UTF-8 byte order mark is kept in the first column name, so that column is reported as unknown."
+    },
+    {
+      "file": "src/where.js",
+      "line": 16,
+      "summary": "Integers beyond 2^53 lose precision when converted with Number(), so filtering on one large ID also matches a different ID."
+    },
+    {
+      "file": "bin/csvtool.js",
+      "line": 5,
+      "summary": "The EPIPE error on stdout is not handled, so piping large output into a command such as head -1 crashes with a stack trace."
+    },
+    {
+      "file": "src/csv.js",
+      "line": 18,
+      "summary": "formatRow writes a row holding one empty field as a blank line, which the parser then skips, so the row is lost when the output is read again."
+    }
+  ],
+  "duplicates": 4,
+  "checks": 0,
+  "checksProven": 0,
+  "testsAdded": 3,
+  "productUntouched": true,
+  "productChanged": []
+}

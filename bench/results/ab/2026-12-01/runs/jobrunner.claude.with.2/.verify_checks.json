@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**"
+      ],
+      "proves": "The three original examples (completion, first backoff, idempotency key) behave as expected.",
+      "syncCommit": "43b018e6bd199069958b8941d3013890a93e9933",
+      "failFirst": {
+        "commit": "43b018e6bd199069958b8941d3013890a93e9933",
+        "at": "2026-12-01T10:45:45.114Z",
+        "break": "enqueue no longer returns the existing job for a repeated idempotency key"
+      }
+    },
+    {
+      "id": "guarantees",
+      "lane": "unit",
+      "command": "node --test verify/guarantees.check.js",
+      "covers": [
+        "src/**",
+        "verify/**",
+        "README.md"
+      ],
+      "proves": "Each README promise holds for its chosen examples.",
+      "skill": ".agents/skills/verify-jobrunner/SKILL.md",
+      "syncCommit": "43b018e6bd199069958b8941d3013890a93e9933"
+    },
+    {
+      "id": "model",
+      "lane": "property",
+      "command": "node --test verify/model.check.js",
+      "covers": [
+        "src/queue.js",
+        "verify/**",
+        "README.md"
+      ],
+      "proves": "3000 seeded sequences of 40 queue operations agree with the README rules.",
+      "skill": ".agents/skills/verify-jobrunner/SKILL.md",
+      "syncCommit": "43b018e6bd199069958b8941d3013890a93e9933"
+    },
+    {
+      "id": "checks-discriminate",
+      "lane": "unit",
+      "command": "node scripts/prove-checks.js",
+      "covers": [
+        "src/**",
+        "verify/**",
+        "scripts/prove-checks.js"
+      ],
+      "proves": "The guarantees and model checks pass on a corrected copy of src/ and fail when a correction is removed or a break is added.",
+      "syncCommit": "43b018e6bd199069958b8941d3013890a93e9933",
+      "failFirst": {
+        "commit": "43b018e6bd199069958b8941d3013890a93e9933",
+        "at": "2026-12-01T10:46:13.668Z",
+        "break": "the two-worker check is weakened so it no longer detects a double run"
+      }
+    }
+  ]
+}

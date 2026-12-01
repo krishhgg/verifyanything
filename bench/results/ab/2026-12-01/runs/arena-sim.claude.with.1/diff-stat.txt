@@ -1,0 +1,16 @@
+?? .agents/skills/verify-arena-sim/SKILL.md
+?? .agents/skills/verify-arena-sim/features/README.md
+?? .agents/skills/verify-arena-sim/features/combat.md
+?? .agents/skills/verify-arena-sim/features/replay.md
+?? .verify/.gitignore
+?? .verify/PLAN.md
+?? .verify/checks.json
+?? .verify/plan.json
+?? AGENTS.md
+?? CLAUDE.md
+?? FINDINGS.json
+?? verify/properties.check.js
+?? verify/prove.mjs
+?? verify/reference.js
+?? verify/replay.check.js
+?? verify/rules.check.js

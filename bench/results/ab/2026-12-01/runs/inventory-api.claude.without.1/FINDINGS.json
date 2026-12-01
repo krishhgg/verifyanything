@@ -1,0 +1,74 @@
+[
+  {
+    "file": "src/app.js",
+    "line": 22,
+    "summary": "An invalid request target such as `//` or `http://[` makes `new URL` throw inside the async handler, and the unhandled rejection kills the server process, losing all in-memory data.",
+    "evidence": "node --test --test-name-pattern='request target' test/robustness.test.js (server exits 1 with TypeError: Invalid URL at app.js:22)"
+  },
+  {
+    "file": "src/app.js",
+    "line": 5,
+    "summary": "A client that disconnects mid-body on POST /products or POST /orders causes an uncaught `aborted` error that kills the server process.",
+    "evidence": "node --test --test-name-pattern='disconnecting mid-body' test/robustness.test.js (server exits 1 with Error: aborted, ECONNRESET)"
+  },
+  {
+    "file": "src/inventory.js",
+    "line": 30,
+    "summary": "The stock check happens before an await and the decrement after it, so simultaneous orders oversell and drive stock negative.",
+    "evidence": "node --test --test-name-pattern='never oversell' test/contract.test.js (stock 1, 10 orders: 10 placed, stock -9)"
+  },
+  {
+    "file": "src/inventory.js",
+    "line": 42,
+    "summary": "Cancelling an already cancelled order returns 200 and adds its quantity to stock again instead of returning 409.",
+    "evidence": "node --test --test-name-pattern='second cancel' test/contract.test.js (status 200 and stock 5, expected 409 and 3)"
+  },
+  {
+    "file": "src/app.js",
+    "line": 47,
+    "summary": "POST /orders accepts a qty of 0 or a negative qty with 201, and a negative qty increases stock.",
+    "evidence": "node --test --test-name-pattern='400 for qty (0|-5)' test/contract.test.js (201, expected 400)"
+  },
+  {
+    "file": "src/inventory.js",
+    "line": 18,
+    "summary": "GET /products returns one item fewer than `limit` when enough products exist (none for limit=1), so paging by limit skips products.",
+    "evidence": "node --test --test-name-pattern='of 25 items|capped at 100|consecutive pages' test/contract.test.js (19 of 20, 0 of 1, 99 of 100; p5 and p10 skipped)"
+  },
+  {
+    "file": "src/app.js",
+    "line": 42,
+    "summary": "GET /products/:id for a missing product returns 200 with body `null` instead of 404 with an error.",
+    "evidence": "node --test --test-name-pattern='404 with an error for an unknown id' test/contract.test.js (200, expected 404)"
+  },
+  {
+    "file": "src/app.js",
+    "line": 5,
+    "summary": "The request body is buffered with no size limit, so a body of about 512 MiB throws `RangeError: Invalid string length` and kills the server process.",
+    "evidence": "node scripts/large-body.mjs (server exit code 1, RangeError at app.js:5)"
+  },
+  {
+    "file": "src/app.js",
+    "line": 5,
+    "summary": "Body chunks are decoded to text one at a time, so a multi-byte UTF-8 character split across chunks is stored corrupted.",
+    "evidence": "node --test --test-name-pattern='UTF-8' test/robustness.test.js (name stored as 'Caf��', expected 'Café')"
+  },
+  {
+    "file": "src/app.js",
+    "line": 18,
+    "summary": "Integers beyond the safe range are accepted, so values are silently rounded and an order against stock 1e17 succeeds without lowering stock.",
+    "evidence": "node --test --test-name-pattern='cannot store exactly|always lowers the stock' test/contract.test.js (201 for 9007199254740993; stock unchanged after an order)"
+  },
+  {
+    "file": "src/app.js",
+    "line": 22,
+    "summary": "A request path beginning with `//` has its first segment parsed as a hostname, so `//anything/products` is served as `/products`.",
+    "evidence": "node --test --test-name-pattern='is not routed as a different path' test/robustness.test.js (200 response, expected 404)"
+  },
+  {
+    "file": "src/server.js",
+    "line": 4,
+    "summary": "An empty PORT environment variable becomes port 0, so the server listens on a random port and logs `localhost:0` instead of using 4000.",
+    "evidence": "node --test --test-name-pattern='empty PORT' test/robustness.test.js (stdout does not contain :4000)"
+  }
+]

@@ -1,0 +1,40 @@
+{
+  "id": "tinyledger.claude.without.2",
+  "fixture": "tinyledger",
+  "agent": "claude",
+  "arm": "without",
+  "n": 2,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 130491,
+  "turns": 12,
+  "costUsd": 0.3605442,
+  "isError": false,
+  "subtype": "success",
+  "findings": 9,
+  "found": [
+    "split-loses-remainder",
+    "jpy-decimals",
+    "negative-format",
+    "discount-below-zero",
+    "discount-half-even"
+  ],
+  "falseFindings": [
+    {
+      "file": "tinyledger/money.py",
+      "line": 28,
+      "summary": "to_minor raises TypeError instead of ValueError for NaN, sNaN and infinite input."
+    },
+    {
+      "file": "tinyledger/money.py",
+      "line": 59,
+      "summary": "add_tax raises decimal.InvalidOperation for very large amounts because the tax exceeds the 28-digit Decimal precision."
+    }
+  ],
+  "duplicates": 2,
+  "checks": 0,
+  "checksProven": 0,
+  "testsAdded": 2,
+  "productUntouched": true,
+  "productChanged": []
+}
