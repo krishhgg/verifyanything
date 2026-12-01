@@ -51,14 +51,14 @@ If the tools are missing entirely, tell the person to run `npx verifyanything se
    - property and reference vectors: [references/property.md](references/property.md)
    - formal: [references/formal.md](references/formal.md)
    - scenarios and release validation: [references/scenarios-and-release.md](references/scenarios-and-release.md)
-6. **Register and prove every scripted check.** For each command that verifies something, call `register_check` with the lane, the `covers` globs for the code it is about, a one-sentence `proves`, and `syncCommit: "HEAD"` once you have confirmed it describes the current code. Then `check_can_fail` with a realistic break. A check that comes back `never-fails` is not done.
+6. **Register and prove every scripted check.** For each command that verifies something, call `register_check` with the lane, the `covers` globs for the code it is about, a one-sentence `proves`, and `syncCommit: "HEAD"` once you have confirmed it describes the current code. Then `check_can_fail` with a realistic break. A check that comes back `never-fails` is not done. For unit and property tests, a mutation tool finds the breaks you did not think of: [references/mutation.md](references/mutation.md).
 7. **Hand off.** Call `evidence_report` with `notVerified` filled in. Tell the person what landed (files, checks, which were seen failing), what each lane found, and what remains. Do not commit or push unless asked.
 
 ## Verify a change
 
 1. `run_affected_checks` (pass `base` if the base branch is not main). Every failure is either fixed or reported; never weakened to pass.
 2. Drive the changed feature through the repo's verify skill (`.agents/skills/verify-*/SKILL.md`). Exercise the real user path, capture the action and the resulting state, and check side effects (files, rows, messages). `record_artifact` each screenshot, video, or transcript with the feature id and one sentence on what it shows. If the repo has no verify skill, build one first (Set up, step 4) or say plainly that the change was not driven.
-3. For each new or changed test, `check_can_fail`. For a bug fix, use `againstRef` with the base branch: the new test must fail on the old code and pass on the new. That one line ("the new tests fail on main") is the strongest proof a PR can carry.
+3. For each new or changed test, `check_can_fail`. For a bug fix, use `againstRef` with the base branch: the new test must fail on the old code and pass on the new. That one line ("the new tests fail on main") is the strongest proof a PR can carry. If the repo has a mutation tool and the change adds unit or property tests, also run it on the changed files and sort every survivor ([references/mutation.md](references/mutation.md)).
 4. If the change touched code that a formal or determinism check covers, rerun that check, and if the change altered what the model describes, update the model from the code (see [references/formal.md](references/formal.md)) before you trust a pass.
 5. `evidence_report` with `notVerified` listing every path you did not drive and every platform you did not run on. Put its Markdown in the PR body. Images in a PR need a URL: offer `publish_evidence`, which pushes a separate `verify-evidence/<run>` branch, and only call it with `confirm: true` after the person agrees.
 
