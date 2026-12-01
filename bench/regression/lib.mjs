@@ -326,6 +326,57 @@ export function tallyRepo(cleanOutcomes, regressionResults) {
   };
 }
 
+/** mulberry32: a small seeded generator, so the bootstrap gives the same interval on every run. */
+export function seededRng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const pooled = (repos, count) => {
+  let caughtN = 0;
+  let scored = 0;
+  for (const r of repos) {
+    const c = count(r);
+    caughtN += c.caught;
+    scored += c.scored;
+  }
+  return scored ? caughtN / scored : null;
+};
+
+/**
+ * The difference in pooled catch rate between two sets of repos (a minus b), with a 95% interval from a bootstrap
+ * that resamples repos within each fixture, so every sample keeps the same mix of fixtures. `count(repo)` gives
+ * { caught, scored } for the repo; by default its whole tally.
+ */
+export function bootstrapDiff(a, b, { count = (r) => ({ caught: r.tally.caught, scored: r.tally.scored }), iterations = 4000, seed = 1 } = {}) {
+  const diff = pooled(a, count) - pooled(b, count);
+  const fixtures = [...new Set([...a, ...b].map((r) => r.fixture))].sort();
+  const rng = seededRng(seed);
+  const pick = (xs) => xs[Math.floor(rng() * xs.length)];
+  const diffs = [];
+  for (let i = 0; i < iterations; i++) {
+    const sa = [];
+    const sb = [];
+    for (const fx of fixtures) {
+      const ra = a.filter((r) => r.fixture === fx);
+      const rb = b.filter((r) => r.fixture === fx);
+      for (let k = 0; k < ra.length; k++) sa.push(pick(ra));
+      for (let k = 0; k < rb.length; k++) sb.push(pick(rb));
+    }
+    const pa = pooled(sa, count);
+    const pb = pooled(sb, count);
+    if (pa !== null && pb !== null) diffs.push(pa - pb);
+  }
+  diffs.sort((x, y) => x - y);
+  return { diff, low: diffs[Math.floor(0.025 * diffs.length)], high: diffs[Math.min(diffs.length - 1, Math.floor(0.975 * diffs.length))] };
+}
+
 const median = (xs) => {
   const s = xs.filter((x) => x != null).sort((a, b) => a - b);
   return s.length ? s[Math.floor(s.length / 2)] : null;

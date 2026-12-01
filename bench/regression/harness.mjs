@@ -26,6 +26,8 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import {
   applyPatch,
+  bootstrapDiff,
+  caught,
   copyFixture,
   git,
   gitInit,
@@ -678,6 +680,37 @@ function reportCommand(out, values) {
   for (const r of rows) {
     const cost = r.costUsd != null ? `$${r.costUsd.toFixed(2)}` : r.inputTokens != null ? `${Math.round(r.inputTokens / r.repos / 1000)}k input tokens per run` : "n/a";
     p(`| ${r.group} | ${r.repos} | ${cell(r)} | ${cell(r.byKind.code)} | ${cell(r.byKind.runtime)} | ${r.falseAlarms}/${r.repos} | ${r.productChanged}/${r.repos} | ${r.checksProven}/${r.checks} | ${r.medianWallS} s | ${r.medianTurns ?? "n/a"} | ${cost} |`);
+  }
+  p();
+  // With minus without, per agent, with a 95% bootstrap interval over repos within each fixture.
+  const byKindCount = (kind) => (r) => {
+    const xs = r.regressions.filter((x) => x.applied && (!kind || meta[r.fixture]?.[x.id]?.kind === kind));
+    return { caught: r.tally.clean === "ok" ? xs.filter((x) => caught(x.outcome)).length : 0, scored: xs.length };
+  };
+  const signed = (x) => `${x >= 0 ? "+" : "−"}${Math.abs(Math.round(100 * x))}`;
+  const agentsSeen = [...new Set(repos.map((r) => r.agent))].sort();
+  p("| Agent | With minus without, all | Code-visible | Runtime-only |");
+  p("| --- | --- | --- | --- |");
+  for (const a of agentsSeen) {
+    const w = repos.filter((r) => r.agent === a && r.arm === "with");
+    const wo = repos.filter((r) => r.agent === a && r.arm === "without");
+    if (!w.length || !wo.length) continue;
+    const fmt = (kind) => {
+      const d = bootstrapDiff(w, wo, { count: byKindCount(kind) });
+      return `${signed(d.diff)} points (95% interval ${signed(d.low)} to ${signed(d.high)})`;
+    };
+    p(`| ${a} | ${fmt()} | ${fmt("code")} | ${fmt("runtime")} |`);
+  }
+  p();
+  // What the agents built.
+  const web = new Set(["tasks-web", "shop-web"]);
+  p("| Agent / arm | Browser checks on the web apps | Property tests | Median files added | Agent hit the time limit | verify.sh missing |");
+  p("| --- | --- | --- | --- | --- | --- |");
+  for (const r of rows) {
+    const rs = repos.filter((x) => `${x.agent}/${x.arm}` === r.group);
+    const webRs = rs.filter((x) => web.has(x.fixture));
+    const files = rs.map((x) => x.filesAdded).sort((x, y) => x - y)[Math.floor(rs.length / 2)];
+    p(`| ${r.group} | ${webRs.filter((x) => x.usesBrowser).length}/${webRs.length} | ${rs.filter((x) => x.usesPropertyTests).length}/${rs.length} | ${files} | ${rs.filter((x) => x.timedOut).length}/${rs.length} | ${rs.filter((x) => !x.verifyExists).length}/${rs.length} |`);
   }
   p();
   const fixtures = Object.keys(MANIFEST.fixtures);

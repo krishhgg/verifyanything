@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   applyPatch,
+  bootstrapDiff,
   caught,
   classifyClean,
   copyFixture,
@@ -96,6 +97,20 @@ test("summarize splits catches by kind and counts false alarms per group", () =>
   assert.equal(w.costUsd, 3);
   const wo = rows.find((r) => r.group === "claude/without");
   assert.deepEqual(wo.byShows.browser, { caught: 0, scored: 1 });
+});
+
+test("the bootstrap interval covers 0 for equal arms and excludes it for different ones", () => {
+  const repo = (fixture, caughtN) => ({ fixture, tally: { caught: caughtN, scored: 12 } });
+  const same = ["a", "a", "a", "b", "b", "b"].map((fx, i) => repo(fx, 6 + (i % 3)));
+  const even = bootstrapDiff(same, same.map((r) => ({ ...r })));
+  assert.equal(even.diff, 0);
+  assert.ok(even.low <= 0 && even.high >= 0, `${even.low}..${even.high}`);
+  const better = ["a", "a", "a", "b", "b", "b"].map((fx) => repo(fx, 11));
+  const worse = ["a", "a", "a", "b", "b", "b"].map((fx) => repo(fx, 4));
+  const apart = bootstrapDiff(better, worse);
+  assert.ok(Math.abs(apart.diff - 7 / 12) < 1e-9);
+  assert.ok(apart.low > 0, `low ${apart.low}`);
+  assert.deepEqual(bootstrapDiff(better, same), bootstrapDiff(better, same), "the same seed gives the same interval");
 });
 
 test("runVerify reports pass, fail, missing, and not executable", async () => {
