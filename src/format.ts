@@ -100,11 +100,12 @@ export function formatChecks(reg: Registry, drift?: DriftReport): string {
   return out.join("\n");
 }
 
-export function formatCheckEntry(e: CheckEntry): string {
+/** `runId` names the evidence run the output was saved in, so the printed path opens from the repo root. */
+export function formatCheckEntry(e: CheckEntry, runId?: string): string {
   const status = e.result.passed ? green("pass") : red(e.result.timedOut ? "timed out" : `FAIL (exit ${e.result.exitCode ?? e.result.signal})`);
   const out = [`${status} ${bold(e.name)} ${dim(ms(e.result.durationMs))}`];
   if (!e.result.passed && e.result.tail) out.push(dim(e.result.tail.split("\n").map((l) => `  ${l}`).join("\n")));
-  out.push(dim(`  output: .verify/runs/.../${e.result.stdout}`));
+  out.push(dim(`  output: .verify/runs/${runId ?? "..."}/${e.result.stdout}`));
   return out.join("\n");
 }
 

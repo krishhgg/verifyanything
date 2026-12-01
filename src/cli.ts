@@ -7,7 +7,7 @@ import { planToMarkdown, planVerification } from "./core/plan.js";
 import { affectedChecks, loadRegistry, removeCheck, runAndRecord, syncCheck, upsertCheck, verificationDrift } from "./core/checks.js";
 import { checkCanFail, recoverInterruptedBreak, type Edit } from "./core/canFail.js";
 import { checkDeterminism } from "./core/determinism.js";
-import { ensureVerifyDir, recordArtifact, recordNote, startRun } from "./core/evidence.js";
+import { currentRunId, ensureVerifyDir, recordArtifact, recordNote, startRun } from "./core/evidence.js";
 import { buildReport } from "./core/report.js";
 import { planPublish, publishEvidence } from "./core/publish.js";
 import { runDoctor } from "./core/doctor.js";
@@ -335,13 +335,14 @@ async function main(argv: string[]): Promise<void> {
       const { before, after } = splitDashDash(rest);
       const { values } = parse(before, { check: { type: "string" }, name: { type: "string" }, timeout: { type: "string" } });
       if (!values.check && !after.length) die("Usage: va run --check <id>  or  va run -- <command>");
-      const e = await runAndRecord(repoFrom(values), {
+      const repo = repoFrom(values);
+      const e = await runAndRecord(repo, {
         checkId: values.check,
         command: after.length ? shellJoin(after) : undefined,
         name: values.name,
         timeoutSeconds: values.timeout ? Number(values.timeout) : undefined,
       });
-      out(e, Boolean(values.json), () => formatCheckEntry(e));
+      out(e, Boolean(values.json), () => formatCheckEntry(e, currentRunId(repo)));
       if (!e.result.passed) process.exitCode = 1;
       return;
     }
@@ -358,7 +359,7 @@ async function main(argv: string[]): Promise<void> {
       for (const a of res.affected) {
         const e = await runAndRecord(repo, { checkId: a.check.id });
         entries.push(e);
-        if (!values.json) process.stdout.write(formatCheckEntry(e) + "\n");
+        if (!values.json) process.stdout.write(formatCheckEntry(e, currentRunId(repo)) + "\n");
       }
       if (values.json) out({ ...res, results: entries }, true, () => "");
       if (entries.some((e) => !e.result.passed)) process.exitCode = 1;
