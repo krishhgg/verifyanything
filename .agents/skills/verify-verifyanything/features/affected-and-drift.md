@@ -33,7 +33,7 @@ Preconditions:
 
 ## Gotchas
 
-- Without a base ref, `affected` falls back to uncommitted changes only.
+- With no base branch to compare with, or on the base branch itself with no remote, `affected` selects every check and says why. `--base HEAD` selects by uncommitted changes only.
 - Files under `.verify/` count as changed for `affected` until committed, but no check covers them unless its globs say so.
 - A check with no `covers` is always affected and always `unknown` for drift.
 - `va checks sync` also records `syncContent`, a hash of the covered files. After a squash merge drops the sync commit from HEAD's history, drift compares that hash with HEAD: equal is `in sync`, different is `needs review`. A sync recorded before the hash existed is `unknown` until it is synced again.

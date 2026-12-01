@@ -1,0 +1,85 @@
+// `va affected` selects checks by the files changed since a base branch. With no base to compare with, it
+// used to count only uncommitted changes, so committed work selected nothing and `va affected --run`
+// passed without running a check. That happened in a shallow CI checkout of a PR branch, which often has
+// no main ref, and on main itself in a repo with no remote, where the base is HEAD's own branch.
+import { spawnSync } from "node:child_process";
+import { join } from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
+import { affectedChecks, upsertCheck } from "../src/core/checks.js";
+import { cleanupTemp, git, makeRepo, tempDir, writeFiles } from "./helpers.js";
+
+afterAll(cleanupTemp);
+
+const CLI = join(import.meta.dirname, "..", "dist", "cli.js");
+
+function va(cwd: string, ...args: string[]): { code: number | null; out: string; err: string } {
+  const r = spawnSync(process.execPath, [CLI, ...args], { cwd, encoding: "utf8", env: { ...process.env, NO_COLOR: "1" } });
+  return { code: r.status, out: r.stdout, err: r.stderr };
+}
+
+/** A repo with a check that fails once src/a.ts is broken, and a check on unrelated files. */
+function withChecks(): string {
+  const repo = makeRepo({ "src/a.ts": "ok\n", "docs/x.md": "x\n" });
+  upsertCheck(repo, { id: "unit", lane: "unit", command: "grep -qx ok src/a.ts", covers: ["src/**"] });
+  upsertCheck(repo, { id: "docs", lane: "rules", command: "true", covers: ["docs/**"] });
+  git(repo, "add", "-A");
+  git(repo, "commit", "-q", "-m", "checks");
+  return repo;
+}
+
+describe("va affected with no base to compare with", () => {
+  it("runs every check in a shallow checkout of a PR branch that has no base ref", () => {
+    const repo = withChecks();
+    const origin = tempDir("va-origin-");
+    git(origin, "init", "-q", "--bare", "-b", "main");
+    git(repo, "remote", "add", "origin", origin);
+    git(repo, "push", "-q", "origin", "main");
+    git(repo, "checkout", "-q", "-b", "feat");
+    writeFiles(repo, { "src/a.ts": "broken\n" });
+    git(repo, "commit", "-qam", "break a.ts");
+    git(repo, "push", "-q", "origin", "feat");
+
+    const ci = join(tempDir("va-ci-"), "ci");
+    git(tempDir(), "clone", "-q", "--depth", "1", "--branch", "feat", `file://${origin}`, ci);
+    const res = affectedChecks(ci);
+    expect(res.base).toBeUndefined();
+    expect(res.affected.map((a) => a.check.id)).toEqual(["unit", "docs"]);
+    expect(res.affected[0]!.because[0]).toBe(
+      "no base branch to compare with (no origin/HEAD, origin/main, origin/master, main, or master), so every check runs. Pass a base ref to select checks by changed files. A shallow checkout needs the base fetched first, as in git fetch origin main.",
+    );
+    const run = va(ci, "affected", "--run");
+    expect(run.code).toBe(1);
+    expect(run.out).toMatch(/FAIL \(exit 1\) unit/);
+  });
+
+  it("runs every check on main in a repo with no remote, where main is both HEAD and the base", () => {
+    const repo = withChecks();
+    writeFiles(repo, { "src/a.ts": "broken\n" });
+    git(repo, "commit", "-qam", "break a.ts");
+    const res = affectedChecks(repo);
+    expect(res.base).toBe("main");
+    expect(res.affected.map((a) => a.check.id)).toEqual(["unit", "docs"]);
+    expect(res.affected[0]!.because[0]).toBe(
+      "HEAD is on main, the base itself, so commits on it cannot be told from the base and every check runs. Pass a base ref to compare with an earlier commit, or HEAD to select by uncommitted changes only.",
+    );
+    expect(va(repo, "affected", "--run").code).toBe(1);
+  });
+
+  it("selects by uncommitted changes when HEAD is passed as the base", () => {
+    const repo = withChecks();
+    writeFiles(repo, { "docs/x.md": "changed\n" });
+    const res = affectedChecks(repo, "HEAD");
+    expect(res.affected.map((a) => a.check.id)).toEqual(["docs"]);
+    expect(res.unaffected.map((c) => c.id)).toEqual(["unit"]);
+  });
+
+  it("still selects by the branch's changes when the base is another branch", () => {
+    const repo = withChecks();
+    git(repo, "checkout", "-q", "-b", "feat");
+    writeFiles(repo, { "docs/x.md": "changed\n" });
+    git(repo, "commit", "-qam", "change docs");
+    const res = affectedChecks(repo);
+    expect(res.base).toBe("main");
+    expect(res.affected.map((a) => a.check.id)).toEqual(["docs"]);
+  });
+});

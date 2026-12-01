@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, posix, resolve, sep } from "node:path";
 import { addEntryToCurrentRun, ensureVerifyDir, VERIFY_DIR, currentRun, newEntryId, saveOutputs, withStateLock, writeFileAtomic, type CheckEntry } from "./evidence.js";
 import { runCommand } from "./exec.js";
-import { changedFilesBetween, changedFilesSince, commitSubjects, dirtyFiles, hasRemote, headCommit, isAncestor, isGitRepo, listGitFiles, resolveRef, treeBlobs } from "./git.js";
+import { changedFilesBetween, changedFilesSince, commitSubjects, currentBranch, dirtyFiles, hasRemote, headCommit, isAncestor, isGitRepo, listGitFiles, resolveRef, treeBlobs } from "./git.js";
 import { bracesClosed, expandBraces, forwardSlashes, matchesAny } from "./glob.js";
 import { assertNoBreakOnDisk } from "./canFail.js";
 import { LANES, type Lane } from "./types.js";
@@ -380,20 +380,24 @@ export function affectedChecks(repoInput: string, base?: string): AffectedResult
     return { changed: [], affected: reg.checks.map((check) => ({ check, because: ["not a git repo, so every check runs"] })), unaffected: [] };
   }
   const ref = base ?? defaultBase(repo);
-  let changed: string[];
-  if (ref) {
-    if (!resolveRef(repo, ref)) throw new Error(`Could not resolve base "${ref}".`);
-    const since = changedFilesSince(repo, ref);
-    if (!since) {
-      // No merge base, as in a shallow clone: nothing can be ruled out.
-      const because = [`could not compare with ${ref}: no common history (in a shallow clone, fetch more history), so every check runs`];
-      return { base: ref, changed: [], affected: reg.checks.map((check) => ({ check, because })), unaffected: [] };
-    }
-    changed = since;
-  } else {
-    changed = dirtyFiles(repo);
+  // Counting only uncommitted changes would leave out every commit on the branch, so a check those commits
+  // broke would never run. With no base to compare with, nothing can be ruled out.
+  const everyCheck = (because: string): AffectedResult => ({ base: ref, changed: [], affected: reg.checks.map((check) => ({ check, because: [because] })), unaffected: [] });
+  if (!ref) {
+    return everyCheck(
+      "no base branch to compare with (no origin/HEAD, origin/main, origin/master, main, or master), so every check runs. Pass a base ref to select checks by changed files. A shallow checkout needs the base fetched first, as in git fetch origin main.",
+    );
   }
-  changed = changed.filter((f) => !f.startsWith(`${VERIFY_DIR}/runs/`));
+  if (!base && ref === currentBranch(repo)) {
+    return everyCheck(
+      `HEAD is on ${ref}, the base itself, so commits on it cannot be told from the base and every check runs. Pass a base ref to compare with an earlier commit, or HEAD to select by uncommitted changes only.`,
+    );
+  }
+  if (!resolveRef(repo, ref)) throw new Error(`Could not resolve base "${ref}".`);
+  const since = changedFilesSince(repo, ref);
+  // No merge base, as in a shallow clone: nothing can be ruled out.
+  if (!since) return everyCheck(`could not compare with ${ref}: no common history (in a shallow clone, fetch more history), so every check runs`);
+  const changed = since.filter((f) => !f.startsWith(`${VERIFY_DIR}/runs/`));
   const affected: AffectedResult["affected"] = [];
   const unaffected: CheckDef[] = [];
   for (const check of reg.checks) {

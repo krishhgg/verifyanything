@@ -24,7 +24,7 @@ describe("loading .verify/checks.json", () => {
     const repo = makeRepo(registry([{ id: "unit", lane: "unit", command: "true" }]));
     expect(loadRegistry(repo).checks[0]!.covers).toEqual([]);
     writeFiles(repo, { "src/a.ts": "changed\n" });
-    expect(affectedChecks(repo).affected).toMatchObject([{ check: { id: "unit" }, because: ["covers every file"] }]);
+    expect(affectedChecks(repo, "HEAD").affected).toMatchObject([{ check: { id: "unit" }, because: ["covers every file"] }]);
     git(repo, "commit", "-qam", "change");
     expect(verificationDrift(repo).checks[0]).toMatchObject({ id: "unit", status: "unknown" });
   });

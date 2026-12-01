@@ -127,7 +127,8 @@ describe("CLI", () => {
     expect(report.out).toContain("### Seen failing first");
     expect(report.out).toContain("- Leap seconds are out of scope");
 
-    const affected = va(repo, "affected", "--json");
+    // On main with no remote, HEAD as the base selects by uncommitted changes.
+    const affected = va(repo, "affected", "--base", "HEAD", "--json");
     expect(JSON.parse(affected.out).changed).toEqual([".verify/.gitignore", ".verify/PLAN.md", ".verify/checks.json", ".verify/plan.json"]);
 
     const drift = va(repo, "drift", "--strict");

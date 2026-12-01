@@ -1570,6 +1570,25 @@
         "break": "two publishes of one run run at once",
         "expect": "one publish of a run at a time"
       }
+    },
+    {
+      "id": "affected-base",
+      "lane": "unit",
+      "command": "npx vitest run test/affected-base.test.ts",
+      "covers": [
+        "src/core/checks.ts",
+        "src/format.ts",
+        "test/affected-base.test.ts"
+      ],
+      "proves": "va affected runs every check when it has no base to compare with, as in a shallow CI checkout or on main with no remote, so committed breaks are never skipped",
+      "expect": "expected \\[\\] to deeply equal \\[ 'unit', 'docs' \\]",
+      "syncCommit": "528ba9c1e1c355115d3d841b076bb142cc43e075",
+      "failFirst": {
+        "commit": "528ba9c1e1c355115d3d841b076bb142cc43e075",
+        "at": "2026-12-01T22:23:42.224Z",
+        "break": "affected counts only uncommitted changes on the base branch itself, as main did",
+        "expect": "expected \\[\\] to deeply equal \\[ 'unit', 'docs' \\]"
+      }
     }
   ]
 }
