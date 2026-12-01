@@ -488,6 +488,91 @@ describe("browser extensions with their own UI", () => {
   });
 });
 
+describe("what counts as a test file", () => {
+  const tests = (files: Record<string, string>) => {
+    const s = surveyRepo(makeRepo(files));
+    expect(s.testing.sampleTestFiles.length).toBe(Math.min(s.testing.testFiles, 8));
+    return s.testing.sampleTestFiles;
+  };
+  const t = "x\n";
+
+  it("leaves out helpers, setup files, configs, fixtures, and benchmarks in a TypeScript repo", () => {
+    expect(
+      tests({
+        "package.json": JSON.stringify({ name: "tool", devDependencies: { vitest: "^3" } }),
+        "src/cli.ts": t,
+        "test/a.test.ts": t,
+        "test/b.test.ts": t,
+        "test/helpers.ts": t,
+        "test/e2e/cli.e2e.ts": t,
+        "test/e2e/global-setup.ts": t,
+        "test/e2e/support.ts": t,
+        "test/e2e/pty-driver.py": t,
+        "test/e2e/vitest.config.ts": t,
+        "bench/accuracy.mjs": t,
+        "bench/score.test.mjs": t,
+        "bench/ab/fixtures/shop/test/cart.test.js": t,
+        "test/fixtures/app/src/app.test.ts": t,
+        "src/__tests__/parse.ts": t,
+        "src/__tests__/__mocks__/fs.ts": t,
+      }),
+    ).toEqual(["bench/score.test.mjs", "src/__tests__/parse.ts", "test/a.test.ts", "test/b.test.ts", "test/e2e/cli.e2e.ts"]);
+  });
+
+  it("counts mocha-style tests in a test folder that has no suffix convention", () => {
+    expect(tests({ "package.json": JSON.stringify({ name: "old" }), "index.js": t, "test/parse.js": t, "test/format.js": t, "test/helpers.js": t, "test/setup.js": t })).toEqual(["test/format.js", "test/parse.js"]);
+  });
+
+  it("follows each language's naming rule for tests", () => {
+    expect(
+      tests({
+        "pyproject.toml": '[project]\nname = "p"\n',
+        "p/api.py": t,
+        "tests/test_api.py": t,
+        "tests/api_test.py": t,
+        "tests/conftest.py": t,
+        "tests/__init__.py": t,
+        "tests/helpers.py": t,
+        "go.mod": "module m\n",
+        "m.go": "package m\n",
+        "m_test.go": "package m\n",
+        "test/e2e/helpers.go": "package e2e\n",
+        "testdata/case_test.go": "package x\n",
+        "Cargo.toml": '[package]\nname = "c"\n',
+        "src/lib.rs": t,
+        "tests/api.rs": t,
+        "tests/common/mod.rs": t,
+        "benches/parse.rs": t,
+        "src/test/java/com/acme/ParserTest.java": t,
+        "src/test/java/com/acme/TestUtils.java": t,
+        "Tests/AppTests/Session.swift": t,
+        "AppTests/HistoryTests.swift": t,
+        "spec/models/user_spec.rb": t,
+        "spec/spec_helper.rb": t,
+      }),
+    ).toEqual(["AppTests/HistoryTests.swift", "Tests/AppTests/Session.swift", "m_test.go", "spec/models/user_spec.rb", "src/test/java/com/acme/ParserTest.java", "tests/api.rs", "tests/api_test.py", "tests/test_api.py"]);
+  });
+
+  it("keeps unittest names, tests_<kind> folders, and plain JavaScript next to another language's .test files", () => {
+    expect(
+      tests({
+        "pyproject.toml": '[project]\nname = "p"\n',
+        "p/api.py": t,
+        // unittest discovers test*.py, with or without an underscore.
+        "tests/testLogin.py": t,
+        "tests/test.py": t,
+        "go.mod": "module m\n",
+        "m.go": "package m\n",
+        // A Ginkgo suite in plain .go files.
+        "tests_integration/api.go": "package integration\n",
+        // A C++ file named .test.cpp says nothing about how the JavaScript tests beside it are named.
+        "test/addon.js": t,
+        "test/native.test.cpp": t,
+      }),
+    ).toEqual(["test/addon.js", "test/native.test.cpp", "tests/test.py", "tests/testLogin.py", "tests_integration/api.go"]);
+  });
+});
+
 describe("lanes the tests already cover", () => {
   const verdict = (files: Record<string, string>, lane: string) => planVerification(surveyRepo(makeRepo(files))).lanes.find((l) => l.lane === lane)?.verdict;
 

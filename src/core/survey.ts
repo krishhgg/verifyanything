@@ -56,8 +56,56 @@ export function byCodeUnits(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
+/** Whether a path sits where tests and their support live. Not all of these files are tests; see countsAsTest. */
 export function isTestFile(path: string): boolean {
   return TEST_PATH.some((re) => re.test(path));
+}
+
+/** Folders of data and stand-ins next to tests, including whole sample repos kept as fixtures. */
+const TEST_DATA_DIR = /(^|\/)(fixtures?|__fixtures__|testdata|test[-_]data|__snapshots__|__mocks__|mocks?)\//i;
+const BENCH_DIR = /(^|\/)(benches|benchmarks?|bench)\//i;
+/** File names (without the extension) of helpers, setup, and config next to tests. */
+const TEST_SUPPORT_NAME = /^(helpers?|utils?|testutils?|test[-_]?(utils?|helpers?|setup)|support|setup([-_]?tests?)?|global[-_]?(setup|teardown)|teardown|conftest|__init__|common|mod|matchers|spec[-_]?helper|rails[-_]?helper)$|\.(config|setup)$/i;
+const JS_TEST_NAME = /\.(test|spec|e2e|cy)\.[a-z]+$/i;
+/**
+ * Languages whose default runners pick tests by file name (pytest, RSpec and Minitest, flutter test, ExUnit,
+ * PHPUnit). A file in a test folder without such a name is support. Elsewhere a file in a test folder that is not
+ * named like support counts: XCTest, JUnit under Gradle, and .NET runners find tests by class or attribute, Go
+ * suites such as Ginkgo keep specs in plain .go files, and Rust test crates keep tests in submodules.
+ */
+const TEST_NAME: Record<string, RegExp> = {
+  // pytest collects test_*.py and *_test.py; unittest discovers test*.py.
+  ".py": /^test[^/]*\.py$|_test\.py$/,
+  ".rb": /(_spec|_test)\.rb$|^test_[^/]*\.rb$/,
+  ".dart": /_test\.dart$/,
+  ".exs": /_test\.exs$/,
+  ".php": /Test\.php$/,
+};
+const TEST_DIR_SEGMENT = /(^|\/)(__tests__|__test__|tests?|tests?_[^/]+|spec|specs|e2e|cypress|playwright|integration_tests)\//i;
+
+/** The path up to the first test folder, such as packages/a/test/. */
+function testRoot(path: string): string | undefined {
+  const m = TEST_DIR_SEGMENT.exec(path);
+  return m ? path.slice(0, m.index + m[0].length) : undefined;
+}
+
+/**
+ * Whether a file holds tests, not helpers, setup, config, or benchmarks. `suffixRoots` are test folders
+ * whose JavaScript tests carry a .test or .spec suffix; there, a file without the suffix is support.
+ */
+function countsAsTest(path: string, suffixRoots: Set<string>): boolean {
+  if (!isTestFile(path)) return false;
+  const base = basename(path);
+  const ext = extname(path);
+  const stem = base.slice(0, base.length - ext.length);
+  const named = TEST_NAME[ext];
+  if (named) return named.test(base);
+  if (JS_EXTS.includes(ext) && JS_TEST_NAME.test(base)) return true;
+  if (/Tests?\.(swift|java|kt|cs)$|_test\.go$/.test(base)) return true;
+  if (TEST_SUPPORT_NAME.test(stem) || BENCH_DIR.test(path)) return false;
+  if (/(^|\/)__tests?__\//.test(path)) return true;
+  const root = testRoot(path);
+  return root !== undefined && !(JS_EXTS.includes(ext) && suffixRoots.has(root));
 }
 
 function isGeneratedOrMinified(path: string): boolean {
@@ -632,14 +680,17 @@ export function surveyRepo(rootInput: string): Survey {
   }
 
   // Tests
-  const testFiles = codeFiles.filter(isTestFile);
+  // Helpers and setup files are read for test tools (a global fake clock lives in a setup file) but are not counted.
+  const testPaths = codeFiles.filter((f) => isTestFile(f) && !TEST_DATA_DIR.test(f));
+  const suffixRoots = new Set(testPaths.filter((f) => JS_EXTS.includes(extname(f)) && JS_TEST_NAME.test(f)).map(testRoot).filter((r): r is string => r !== undefined));
+  const testFiles = testPaths.filter((f) => countsAsTest(f, suffixRoots));
   const sampleTestFiles = testFiles.slice(0, 8);
   // Tests that already pin time, or already compare screenshots, are the determinism and scenario lanes in part.
   const FAKE_CLOCK = /\buseFakeTimers\b|\bsetSystemTime\(|start_paused\s*=\s*true|\btime::pause\(|\bfreezegun\b|\bfreeze_time\b|\btime_machine\b|\bNewSimulatedClock\b|\bNewFakeClock\b|\bclock\.NewMock\(|\bFakeClock\b|\bTestClock\b|\btravel_to\b|\bTimecop\b/;
   const VISUAL_BASELINE = /\bmatchesGoldenFile\(|\bcaptureRoboImage\(|\bpaparazzi\.snapshot\(|\btoHaveScreenshot\(|\btoMatchImageSnapshot\(|\b(assert|verify)Snapshot\(\s*of:/;
   let fakeClock: Evidence | undefined;
   let visualBaseline: Evidence | undefined;
-  for (const f of testFiles.slice(0, 800)) {
+  for (const f of testPaths.slice(0, 800)) {
     const text = readText(root, f, 256 * 1024);
     if (!text) continue;
     const ext = extname(f);
@@ -731,7 +782,7 @@ export function surveyRepo(rootInput: string): Survey {
   if (visualBaseline) verification.push({ kind: "observed", claim: "screenshot baselines in tests", evidence: [visualBaseline] });
   // Golden files are expected output, but golden screenshots are the scenario lane, not determinism.
   const screenshotDir = visualBaseline ? dirname(visualBaseline.path) : undefined;
-  const determinismTest = testFiles.find((f) => /determinis|replay/i.test(f) || (/golden/i.test(f) && !(screenshotDir !== undefined && f.startsWith(`${screenshotDir}/`))));
+  const determinismTest = testPaths.find((f) => /determinis|replay/i.test(f) || (/golden/i.test(f) && !(screenshotDir !== undefined && f.startsWith(`${screenshotDir}/`))));
   if (determinismTest) verification.push({ kind: "inferred", claim: "determinism or replay tests (by file name)", evidence: [{ path: determinismTest }] });
   const releaseDoc = files.find((f) => /release[-_]?(validation|checklist|qa)\.md$/i.test(f));
   if (releaseDoc) verification.push({ kind: "observed", claim: "release validation doc", evidence: [{ path: releaseDoc }] });
