@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { spawnSync } from "node:child_process";
+import { launch } from "../../src/core/exec.js";
 import { cleanupTemp, tempDir } from "../helpers.js";
 import { CLI, has, standInHome, va } from "./support.js";
 import { stableNodePath } from "../../src/setup/clients.js";
@@ -20,7 +21,8 @@ afterAll(cleanupTemp);
 // Run each client from an empty folder. Run from the stand-in home itself, Cursor treats ~/.cursor/mcp.json
 // as a project config and holds every server for approval.
 function run(bin: string, args: string[], env: NodeJS.ProcessEnv): { code: number; out: string; err: string } {
-  const r = spawnSync(bin, args, { cwd: tempDir("va-e2e-cwd-"), encoding: "utf8", timeout: 90_000, env: { ...process.env, ...env, NO_COLOR: "1" } });
+  const l = launch(bin, args);
+  const r = spawnSync(l.file, l.args, { cwd: tempDir("va-e2e-cwd-"), encoding: "utf8", timeout: 90_000, env: { ...process.env, ...env, NO_COLOR: "1" }, windowsVerbatimArguments: l.windowsVerbatimArguments });
   return { code: r.status ?? -1, out: r.stdout, err: r.stderr };
 }
 

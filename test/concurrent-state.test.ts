@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { execFileSync, spawn } from "node:child_process";
+import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { hostname } from "node:os";
 import { join } from "node:path";
@@ -7,6 +7,7 @@ import { Worker } from "node:worker_threads";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { loadRegistry, recordFailFirst, upsertCheck } from "../src/core/checks.js";
+import { execProgram } from "../src/core/exec.js";
 import { cleanupTemp, makeRepo } from "./helpers.js";
 
 // Two agents in one repo run two MCP servers, and a person may run va beside them. These tests start
@@ -16,7 +17,7 @@ const ROOT = join(import.meta.dirname, "..");
 const CLI = join(ROOT, "dist", "cli.js");
 
 beforeAll(() => {
-  execFileSync("npm", ["run", "build"], { cwd: ROOT, stdio: "ignore" });
+  execProgram("npm", ["run", "build"], { cwd: ROOT, stdio: "ignore" });
 });
 afterAll(cleanupTemp);
 

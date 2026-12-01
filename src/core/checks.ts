@@ -3,7 +3,7 @@ import { join, resolve } from "node:path";
 import { ensureVerifyDir, VERIFY_DIR, currentRun, addEntry, newEntryId, saveOutputs, withStateLock, writeFileAtomic, type CheckEntry } from "./evidence.js";
 import { runCommand } from "./exec.js";
 import { changedFilesBetween, changedFilesSince, commitSubjects, dirtyFiles, headCommit, isGitRepo, resolveRef } from "./git.js";
-import { matchesAny } from "./glob.js";
+import { forwardSlashes, matchesAny } from "./glob.js";
 import { LANES, type Lane } from "./types.js";
 
 export interface FailFirstRecord {
@@ -93,7 +93,8 @@ export function upsertCheck(repoInput: string, input: CheckInput): { check: Chec
       lane: input.lane,
       command: input.command,
       description: input.description ?? prev?.description,
-      covers: input.covers ?? prev?.covers ?? [],
+      // Stored with `/`, so a cover typed on Windows as src\** reads the same on every OS.
+      covers: input.covers?.map(forwardSlashes) ?? prev?.covers ?? [],
       proves: input.proves ?? prev?.proves,
       skill: input.skill ?? prev?.skill,
       timeoutSeconds: input.timeoutSeconds ?? prev?.timeoutSeconds,
