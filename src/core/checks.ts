@@ -3,8 +3,8 @@ import { tmpdir } from "node:os";
 import { join, posix, resolve, sep } from "node:path";
 import { addEntryToCurrentRun, ensureVerifyDir, VERIFY_DIR, currentRun, newEntryId, saveOutputs, withStateLock, writeFileAtomic, type CheckEntry } from "./evidence.js";
 import { runCommand } from "./exec.js";
-import { changedFilesBetween, changedFilesSince, commitSubjects, dirtyFiles, hasRemote, headCommit, isAncestor, isGitRepo, resolveRef } from "./git.js";
-import { forwardSlashes, matchesAny } from "./glob.js";
+import { changedFilesBetween, changedFilesSince, commitSubjects, dirtyFiles, hasRemote, headCommit, isAncestor, isGitRepo, listGitFiles, resolveRef } from "./git.js";
+import { bracesClosed, expandBraces, forwardSlashes, matchesAny } from "./glob.js";
 import { assertNoBreakOnDisk } from "./canFail.js";
 import { LANES, type Lane } from "./types.js";
 
@@ -90,12 +90,73 @@ export interface CheckInput {
   syncCommit?: string;
 }
 
+/**
+ * Covers are matched against repo-relative paths from git. Throws for a cover that can never match one:
+ * an absolute path, a leading `/`, a `..` segment, or the repo folder itself. Returns a warning for each
+ * cover that matches no file now. Either kind would leave the check out of affected runs and in sync in
+ * drift forever, with nothing to say why.
+ */
+export function checkCovers(repoInput: string, covers: string[]): string[] {
+  const repo = resolve(repoInput);
+  const root = forwardSlashes(repo).replace(/\/+$/, "");
+  const sameCase = (s: string): string => (process.platform === "win32" ? s.toLowerCase() : s);
+  const relative = "Covers are relative to the repo root";
+  for (const raw of covers) {
+    const cover = forwardSlashes(raw);
+    if (!cover.trim()) throw new Error("A cover is empty. Remove it, or name the files the check is about, such as src/**.");
+    if (cover.startsWith("/") || /^[A-Za-z]:\//.test(cover)) {
+      if (sameCase(cover).startsWith(sameCase(root) + "/")) {
+        const rel = cover.slice(root.length + 1).replace(/^\/+/, "");
+        throw new Error(`Cover "${cover}" is an absolute path. ${relative}: use "${rel || "**"}".`);
+      }
+      const stripped = cover.replace(/^\/+/, "");
+      const first = stripped.split("/")[0]!;
+      // `/src/**` in a repo with src/ means src/**. `/home/me/other/**` names a folder outside the repo.
+      if (/^[A-Za-z]:\//.test(cover) || (!existsSync(join(repo, first)) && first && existsSync(`/${first}`))) {
+        throw new Error(`Cover "${cover}" is a path outside the repo, so it can never match a file in it. ${relative}, such as src/**.`);
+      }
+      throw new Error(`Cover "${cover}" starts with /. ${relative}: use "${stripped || "**"}".`);
+    }
+    const parts = expandBraces(cover).map((p) => p.replace(/^(?:\.\/)+/, ""));
+    if (parts.every((p) => p.split("/").includes(".."))) {
+      throw new Error(`Cover "${cover}" points outside the repo with .., so it can never match a file in it. ${relative}, such as src/**.`);
+    }
+    if (parts.every((p) => /^\.?\/*$/.test(p))) throw new Error(`Cover "${cover}" names the repo folder itself, which matches no file. Use "**" to cover every file.`);
+  }
+  const files = listGitFiles(repo);
+  if (!files) return [];
+  const matchesSome = (glob: string): boolean => {
+    const list = [glob];
+    return files.some((f) => matchesAny(f, list));
+  };
+  const warnings: string[] = [];
+  for (const raw of covers) {
+    const cover = forwardSlashes(raw);
+    if (matchesSome(cover)) continue;
+    let why = "";
+    const literal = cover.replace(/^(?:\.\/)+/, "");
+    const cls = /\[[^\]/]+\]/.exec(literal)?.[0];
+    const escaped = literal.replace(/\[/g, "[[]");
+    if (cls && files.includes(literal) && matchesSome(escaped)) {
+      why = ` In a glob, ${cls} matches one character, not the text "${cls}". To name the file ${literal}, write "${escaped}".`;
+    } else if (!bracesClosed(cover)) {
+      why = " Its { has no closing }, so the braces are read as plain text.";
+    }
+    warnings.push(`Cover "${cover}" matches no file in the repo.${why}`);
+  }
+  if (warnings.length) {
+    warnings.push("Affected runs never select a check for a cover that matches nothing, and drift calls it in sync. Fix the glob and register the check again, or ignore this if those files do not exist yet.");
+  }
+  return warnings;
+}
+
 export function upsertCheck(repoInput: string, input: CheckInput): { check: CheckDef; created: boolean; warning?: string } {
   const repo = resolve(repoInput);
   if (!ID_RE.test(input.id)) throw new Error(`Check id "${input.id}" must be lowercase letters, digits, dots, dashes, or underscores.`);
   if (!LANES.includes(input.lane)) throw new Error(`Unknown lane "${input.lane}". Use one of: ${LANES.join(", ")}.`);
   if (!input.command.trim()) throw new Error("A check needs a command.");
   if (input.expect) checkRegExp(input.expect);
+  const coverWarnings = input.covers ? checkCovers(repo, input.covers) : [];
   let resolvedSync: string | undefined;
   if (input.syncCommit) {
     resolvedSync = isGitRepo(repo) ? resolveRef(repo, input.syncCommit) : undefined;
@@ -128,7 +189,7 @@ export function upsertCheck(repoInput: string, input: CheckInput): { check: Chec
     if (idx >= 0) reg.checks[idx] = check;
     else reg.checks.push(check);
     saveRegistry(repo, reg);
-    const warning = scratchCopyWarning(repo);
+    const warning = [...coverWarnings, scratchCopyWarning(repo)].filter(Boolean).join("\n");
     return { check, created: idx < 0, ...(warning ? { warning } : {}) };
   });
 }

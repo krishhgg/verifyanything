@@ -12,6 +12,7 @@ import { buildReport } from "./core/report.js";
 import { planPublish, publishEvidence } from "./core/publish.js";
 import { runDoctor } from "./core/doctor.js";
 import { gitTopLevel } from "./core/git.js";
+import { splitGlobList } from "./core/glob.js";
 import { LANES, type Lane } from "./core/types.js";
 import {
   applyActions,
@@ -44,6 +45,7 @@ import {
   formatSurvey,
   green,
   red,
+  yellow,
 } from "./format.js";
 
 const HELP = `Verify Anything ${packageVersion()}
@@ -71,6 +73,7 @@ Understand a repo
 Checks (.verify/checks.json)
   va checks                list checks, whether each was seen failing, and drift
   va checks add <id> --lane <lane> [--covers glob]... [--proves text] [--sync] -- <command>
+      --covers takes repo-relative globs, such as src/** or src/**/*.{ts,tsx}. Repeat it, or separate globs with commas.
       [--description text]   a note kept with the check in the registry
       [--skill <dir>]      the project-local skill that explains the check
       [--timeout seconds]  default 600
@@ -393,7 +396,7 @@ async function main(argv: string[]): Promise<void> {
         const lane = values.lane as Lane | undefined;
         if (!lane || !LANES.includes(lane)) die(`--lane must be one of: ${LANES.join(", ")}`);
         // Without --covers, an update keeps the check's covered files; only a new check starts with none.
-        const covers = values.covers?.flatMap((c) => c.split(",")).map((c) => c.trim()).filter(Boolean);
+        const covers = values.covers?.flatMap(splitGlobList);
         const res = upsertCheck(repoFrom(values), {
           id,
           lane,
@@ -410,7 +413,8 @@ async function main(argv: string[]): Promise<void> {
         const next = res.check.reproduces
           ? `prove it reproduces the bug with ${bold(`va can-fail --check ${res.check.id} --edit <file> --find <text> --replace <text>`)}, where the edit is a candidate fix`
           : `prove it can fail with ${bold(`va can-fail --check ${res.check.id} --edit <file> --find <text> --replace <text>`)}`;
-        out(res, Boolean(values.json), () => `${res.created ? "Added" : "Updated"} ${bold(res.check.id)}. Next: ${next}${res.warning ? `\n${res.warning}` : ""}`);
+        const warnings = res.warning ? res.warning.split("\n").map((w) => `\n${yellow("warning")} ${w}`).join("") : "";
+        out(res, Boolean(values.json), () => `${res.created ? "Added" : "Updated"} ${bold(res.check.id)}. Next: ${next}${warnings}`);
         return;
       }
       if (sub === "rm" || sub === "remove") {
