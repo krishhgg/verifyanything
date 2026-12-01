@@ -216,7 +216,7 @@ describe("drift, examples", () => {
     const by = new Map(verificationDrift(repo).checks.map((c) => [c.id, c]));
     expect(by.get("nosync")).toMatchObject({ status: "unknown", failFirst: "seen", reason: "no sync commit recorded; confirm the check describes the code, then set one with `va checks sync`", changedFiles: [], commits: [] });
     expect(by.get("nocovers")).toMatchObject({ status: "unknown", failFirst: "never", reason: "the check lists no covered files, so drift cannot be computed", changedFiles: [], commits: [] });
-    expect(by.get("gone")).toMatchObject({ status: "unknown", reason: "sync commit 0123456789ab is not in this clone", changedFiles: [], commits: [] });
+    expect(by.get("gone")).toMatchObject({ status: "unknown", reason: "sync commit 0123456789ab is not in this clone. A squash merge or rebase leaves behind the commit the check was synced on, and a shallow clone may not have it. Rerun the check, then record a new sync commit with `va checks sync gone`.", changedFiles: [], commits: [] });
   });
 
   it("gives the reason, files, and commits for each status, and caps them", () => {

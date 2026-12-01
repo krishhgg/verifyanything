@@ -12,6 +12,7 @@ Edit only verification: verify skills and their feature maps, models, harnesses,
    - `in-sync`: no covered file changed since the sync commit.
    - `needs-review`: covered files changed. It lists the files and commits.
    - `unknown`: no sync commit or no covers. Read the check and set them once you have confirmed it.
+     A sync commit missing from HEAD's history or from the clone is `unknown` too. A squash merge or rebase of the branch it was synced on causes this. Rerun the check, and once it describes the code, `sync_check` it at the current commit.
    It also lists checks never seen failing and structural problems in verify skills (missing sections, feature files not in the index, links to missing files).
 2. **Run each check as it is,** before changing anything, and record the result. A pass here does not mean the code is correct; it means the old description still holds. A failure can be drift or a bug. Do not decide which yet.
 3. **Read every change to covered code** since the sync commit, including commit messages. Look for moved code too: a covered function renamed, split, or moved is still covered. Look for new code that touches the guarded state. Classify each change:
