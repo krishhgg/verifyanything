@@ -34,7 +34,8 @@ const TEST_PATH = [
   /(^|\/)(__tests__|__test__|tests?|spec|specs|e2e|cypress|playwright|integration_tests)\//i,
   /\.(test|spec|e2e|cy)\.[a-z]+$/i,
   /(^|\/)test_[^/]+\.py$/,
-  /_test\.(py|go)$/,
+  /_test\.(py|go|dart)$/,
+  /(^|\/)tests?_[^/]+\//,
   /Tests?\.(swift|java|kt|cs)$/,
   /_spec\.rb$/,
   /(^|\/)benches?\//,
@@ -487,9 +488,22 @@ export function surveyRepo(rootInput: string): Survey {
   // Tests
   const testFiles = codeFiles.filter(isTestFile);
   const sampleTestFiles = testFiles.slice(0, 8);
+  // Tests that already pin time, or already compare screenshots, are the determinism and scenario lanes in part.
+  const FAKE_CLOCK = /\buseFakeTimers\b|\bsetSystemTime\(|start_paused\s*=\s*true|\btime::pause\(|\bfreezegun\b|\bfreeze_time\b|\btime_machine\b|\bNewSimulatedClock\b|\bNewFakeClock\b|\bclock\.NewMock\(|\bFakeClock\b|\bTestClock\b|\btravel_to\b|\bTimecop\b/;
+  const VISUAL_BASELINE = /\bmatchesGoldenFile\(|\bcaptureRoboImage\(|\bpaparazzi\.snapshot\(|\btoHaveScreenshot\(|\btoMatchImageSnapshot\(|\b(assert|verify)Snapshot\(\s*of:/;
+  let fakeClock: Evidence | undefined;
+  let visualBaseline: Evidence | undefined;
   for (const f of testFiles.slice(0, 800)) {
     const text = readText(root, f, 256 * 1024);
     if (!text) continue;
+    if (!fakeClock) {
+      const line = findLine(text, FAKE_CLOCK);
+      if (line) fakeClock = { path: f, line };
+    }
+    if (!visualBaseline) {
+      const line = findLine(text, VISUAL_BASELINE);
+      if (line) visualBaseline = { path: f, line };
+    }
     const checks: [RegExp, string][] = [
       [/\bfc\.(assert|property|asyncProperty)\(/, "fast-check (property-based)"],
       [/from hypothesis import|import hypothesis/, "Hypothesis (property-based)"],
@@ -562,7 +576,11 @@ export function surveyRepo(rootInput: string): Survey {
     }
   }
   if (files.some((f) => /^fuzz\/fuzz_targets\//.test(f))) verification.push({ kind: "observed", claim: "cargo-fuzz targets", evidence: [{ path: "fuzz/" }] });
-  const determinismTest = testFiles.find((f) => /determinis|replay|golden/i.test(f));
+  if (fakeClock) verification.push({ kind: "observed", claim: "tests control the clock (fake timers or a paused clock)", evidence: [fakeClock] });
+  if (visualBaseline) verification.push({ kind: "observed", claim: "screenshot baselines in tests", evidence: [visualBaseline] });
+  // Golden files are expected output, but golden screenshots are the scenario lane, not determinism.
+  const screenshotDir = visualBaseline ? dirname(visualBaseline.path) : undefined;
+  const determinismTest = testFiles.find((f) => /determinis|replay/i.test(f) || (/golden/i.test(f) && !(screenshotDir !== undefined && f.startsWith(`${screenshotDir}/`))));
   if (determinismTest) verification.push({ kind: "inferred", claim: "determinism or replay tests (by file name)", evidence: [{ path: determinismTest }] });
   const releaseDoc = files.find((f) => /release[-_]?(validation|checklist|qa)\.md$/i.test(f));
   if (releaseDoc) verification.push({ kind: "observed", claim: "release validation doc", evidence: [{ path: releaseDoc }] });
