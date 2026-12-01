@@ -70,6 +70,7 @@ Checks (.verify/checks.json)
       [--description text]   a note kept with the check in the registry
       [--skill <dir>]      the project-local skill that explains the check
       [--timeout seconds]  default 600
+      [--expect regex]     the failure the check exists to report; can-fail requires it in the broken output
       --sync records HEAD as the commit the check last matched.
   va checks rm <id>
   va checks sync <id> [--ref HEAD]
@@ -85,6 +86,8 @@ Proof
   va can-fail --check id --against main [--keep glob]...   bug fix: the new test fails on the base code
       [--describe text]    what the break does, in plain words; the proof record and the report show it
       [--name text] [--timeout seconds]
+      [--expect regex]     the broken output must match it, or the verdict is wrong-reason
+      [--times n]          run each side n times; runs that disagree make the verdict flaky
       -- <command> in place of --check runs a command that is not registered.
       --all replaces every match of --find instead of requiring exactly one.
       --keep: files --against leaves as they are now (default: test files).
@@ -319,6 +322,7 @@ async function main(argv: string[]): Promise<void> {
           description: { type: "string" },
           skill: { type: "string" },
           timeout: { type: "string" },
+          expect: { type: "string" },
           sync: { type: "boolean" },
         });
         const id = positionals[0];
@@ -337,6 +341,7 @@ async function main(argv: string[]): Promise<void> {
           description: values.description,
           skill: values.skill,
           timeoutSeconds: values.timeout ? Number(values.timeout) : undefined,
+          expect: values.expect,
           syncCommit: values.sync ? "HEAD" : undefined,
         });
         out(res, Boolean(values.json), () => `${res.created ? "Added" : "Updated"} ${bold(res.check.id)}. Next: prove it can fail with ${bold(`va can-fail --check ${res.check.id} --edit <file> --find <text> --replace <text>`)}`);
@@ -406,6 +411,8 @@ async function main(argv: string[]): Promise<void> {
         keep: { type: "string", multiple: true },
         describe: { type: "string" },
         timeout: { type: "string" },
+        expect: { type: "string" },
+        times: { type: "string" },
       });
       let edits: Edit[] | undefined;
       if (values.edit) {
@@ -422,6 +429,8 @@ async function main(argv: string[]): Promise<void> {
         againstRef: values.against,
         keep: values.keep,
         timeoutSeconds: values.timeout ? Number(values.timeout) : undefined,
+        expect: values.expect,
+        times: values.times ? Number(values.times) : undefined,
       });
       out({ ...res.entry, explanation: res.explanation }, Boolean(values.json), () => formatCanFail(res));
       if (res.entry.verdict !== "can-fail") process.exitCode = 1;

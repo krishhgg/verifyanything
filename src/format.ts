@@ -121,8 +121,11 @@ export function formatCanFail(r: CanFailResult): string {
   const e = r.entry;
   const head = e.verdict === "can-fail" ? green("can fail") : red(e.verdict);
   const out = [`${head} ${bold(e.name)}`, `  ${r.explanation}`];
-  out.push(dim(`  unbroken: ${e.clean.passed ? "pass" : `fail (exit ${e.clean.exitCode})`}, broken: ${e.broken ? (e.broken.passed ? "pass" : `fail (exit ${e.broken.exitCode})`) : "did not run"}, files restored: ${e.restored ? "yes" : "NO"}`));
+  const side = (s: typeof e.clean | undefined, passes: number | undefined): string =>
+    !s ? "did not run" : e.times ? `passed ${passes} of ${e.times}` : s.passed ? "pass" : `fail (exit ${s.exitCode})`;
+  out.push(dim(`  unbroken: ${side(e.clean, e.cleanPasses)}, broken: ${side(e.broken, e.brokenPasses)}, files restored: ${e.restored ? "yes" : "NO"}`));
   if (e.verdict === "baseline-fails") out.push(dim(e.clean.tail.split("\n").map((l) => `    ${l}`).join("\n")));
+  if ((e.verdict === "wrong-reason" || e.crash) && e.broken) out.push(dim(e.broken.tail.split("\n").slice(0, 12).map((l) => `    ${l}`).join("\n")));
   return out.join("\n");
 }
 

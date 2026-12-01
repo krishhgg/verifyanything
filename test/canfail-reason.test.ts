@@ -1,0 +1,172 @@
+import { afterAll, describe, expect, it } from "vitest";
+import { spawnSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { checkCanFail, loadCrash } from "../src/core/canFail.js";
+import { loadRegistry, upsertCheck } from "../src/core/checks.js";
+import { buildReport } from "../src/core/report.js";
+import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
+
+afterAll(cleanupTemp);
+
+// f.js doubles a number and t.js asserts it. A break that leaves f.js unparseable fails t.js without
+// ever reaching the assertion.
+const DOUBLE = {
+  "f.js": "exports.double = (x) => x * 2;\n",
+  "t.js": "const assert = require('node:assert');\nconst { double } = require('./f.js');\nassert.strictEqual(double(2), 4);\n",
+};
+const SYNTAX_BREAK = [{ file: "f.js", find: "x * 2", replace: "x * 2 +" }];
+const LOGIC_BREAK = [{ file: "f.js", find: "x * 2", replace: "x * 3" }];
+
+describe("can-fail checks the reason for the failure", () => {
+  it("returns wrong-reason when the broken output does not match expect", async () => {
+    const repo = makeRepo(DOUBLE);
+    upsertCheck(repo, { id: "double", lane: "unit", command: "node t.js" });
+    const res = await checkCanFail(repo, { checkId: "double", edits: SYNTAX_BREAK, expect: "AssertionError" });
+    expect(res.entry.verdict).toBe("wrong-reason");
+    expect(res.explanation).toMatch(/AssertionError/);
+    expect(res.explanation).toMatch(/SyntaxError/);
+    expect(loadRegistry(repo).checks[0]!.failFirst).toBeUndefined();
+  });
+
+  it("returns can-fail and records expect when the broken output matches it", async () => {
+    const repo = makeRepo(DOUBLE);
+    upsertCheck(repo, { id: "double", lane: "unit", command: "node t.js" });
+    const res = await checkCanFail(repo, { checkId: "double", edits: LOGIC_BREAK, expect: "AssertionError" });
+    expect(res.entry.verdict).toBe("can-fail");
+    expect(loadRegistry(repo).checks[0]!.failFirst?.expect).toBe("AssertionError");
+  });
+
+  it("uses the expect stored on the check", async () => {
+    const repo = makeRepo(DOUBLE);
+    upsertCheck(repo, { id: "double", lane: "unit", command: "node t.js", expect: "AssertionError" });
+    expect(loadRegistry(repo).checks[0]!.expect).toBe("AssertionError");
+    const res = await checkCanFail(repo, { checkId: "double", edits: SYNTAX_BREAK });
+    expect(res.entry.verdict).toBe("wrong-reason");
+  });
+
+  it("without expect, names a load crash, quotes the line, and records it on the proof", async () => {
+    const repo = makeRepo(DOUBLE);
+    upsertCheck(repo, { id: "double", lane: "unit", command: "node t.js" });
+    const res = await checkCanFail(repo, { checkId: "double", edits: SYNTAX_BREAK });
+    expect(res.entry.verdict).toBe("can-fail");
+    expect(res.entry.crash).toMatch(/^SyntaxError: /);
+    expect(res.explanation).not.toMatch(/It can catch this break/);
+    expect(res.explanation).toContain(res.entry.crash!);
+    expect(loadRegistry(repo).checks[0]!.failFirst?.crash).toBe(res.entry.crash);
+  });
+
+  it("does not call an assertion failure a crash", async () => {
+    const repo = makeRepo(DOUBLE);
+    const res = await checkCanFail(repo, { command: "node t.js", edits: LOGIC_BREAK });
+    expect(res.entry.verdict).toBe("can-fail");
+    expect(res.entry.crash).toBeUndefined();
+    expect(res.explanation).toMatch(/It can catch this break/);
+  });
+
+  it("refuses an expect that is not a valid regular expression before touching anything", async () => {
+    const repo = makeRepo(DOUBLE);
+    await expect(checkCanFail(repo, { command: "node t.js", edits: LOGIC_BREAK, expect: "(" })).rejects.toThrow(/regular expression/);
+  });
+});
+
+// The check fails when f.js holds the break. It also misbehaves on the runs listed in FLAKE, counted
+// across every run in a counter file outside the repo, the way a flaky test misbehaves at random.
+function flakyRepo(flakeOn: number[]): { repo: string; command: string } {
+  const repo = makeRepo(DOUBLE);
+  const side = tempDir("va-flaky-");
+  const counter = join(side, "count");
+  writeFileSync(counter, "0");
+  writeFileSync(
+    join(side, "check.cjs"),
+    [
+      "const fs = require('node:fs');",
+      `const n = Number(fs.readFileSync(${JSON.stringify(counter)}, 'utf8')) + 1;`,
+      `fs.writeFileSync(${JSON.stringify(counter)}, String(n));`,
+      "const broken = fs.readFileSync('f.js', 'utf8').includes('x * 3');",
+      `const flake = ${JSON.stringify(flakeOn)}.includes(n);`,
+      "process.exit(broken !== flake ? 1 : 0);",
+    ].join("\n"),
+  );
+  return { repo, command: `node ${join(side, "check.cjs")}` };
+}
+
+describe("can-fail with times", () => {
+  it("returns flaky when the unbroken check fails on one of its runs", async () => {
+    // Runs 1-3 are unbroken, 4-6 broken. Run 2 fails by chance.
+    const { repo, command } = flakyRepo([2]);
+    const res = await checkCanFail(repo, { command, edits: LOGIC_BREAK, times: 3 });
+    expect(res.entry.verdict).toBe("flaky");
+    expect(res.entry.cleanPasses).toBe(2);
+    expect(res.entry.brokenPasses).toBe(0);
+    expect(res.explanation).toMatch(/2 of 3/);
+  });
+
+  it("returns flaky when the broken check passes on one of its runs", async () => {
+    const { repo, command } = flakyRepo([5]);
+    const res = await checkCanFail(repo, { command, edits: LOGIC_BREAK, times: 3 });
+    expect(res.entry.verdict).toBe("flaky");
+    expect(res.entry.cleanPasses).toBe(3);
+    expect(res.entry.brokenPasses).toBe(1);
+  });
+
+  it("returns can-fail when every run agrees, and records the count", async () => {
+    const { repo, command } = flakyRepo([]);
+    upsertCheck(repo, { id: "steady", lane: "unit", command });
+    const res = await checkCanFail(repo, { checkId: "steady", edits: LOGIC_BREAK, times: 3 });
+    expect(res.entry.verdict).toBe("can-fail");
+    expect(res.entry.times).toBe(3);
+    expect(loadRegistry(repo).checks[0]!.failFirst?.times).toBe(3);
+  });
+});
+
+describe("the report and the CLI", () => {
+  it("shows a crash, a wrong reason, and a flaky check in the report", async () => {
+    const repo = makeRepo(DOUBLE);
+    await checkCanFail(repo, { command: "node t.js", name: "crashes", edits: SYNTAX_BREAK });
+    await checkCanFail(repo, { command: "node t.js", name: "wrong", edits: SYNTAX_BREAK, expect: "AssertionError" });
+    const { repo: flaky, command } = flakyRepo([2]);
+    await checkCanFail(flaky, { command, name: "flips", edits: LOGIC_BREAK, times: 3 });
+    const md = buildReport(repo).markdown;
+    expect(md).toMatch(/`crashes` fails when .*\*\*but only because the code stopped loading\*\*: `SyntaxError: /);
+    expect(md).toMatch(/\*\*`wrong` failed for another reason\*\*.*does not match `AssertionError`/);
+    expect(buildReport(flaky).markdown).toMatch(/\*\*`flips` is flaky\.\*\* Unbroken it passed 2 of 3 runs, broken 0 of 3\./);
+  });
+
+  it("takes --expect and --times on the command line and stores --expect on a check", () => {
+    const repo = makeRepo(DOUBLE);
+    const add = va(repo, "checks", "add", "double", "--lane", "unit", "--expect", "AssertionError", "--", "node", "t.js");
+    expect(add.code).toBe(0);
+    expect(loadRegistry(repo).checks[0]!.expect).toBe("AssertionError");
+    const r = va(repo, "can-fail", "--check", "double", "--edit", "f.js", "--find", "x * 2", "--replace", "x * 2 +", "--times", "2");
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(/^wrong-reason double/);
+    expect(r.out).toMatch(/unbroken: passed 2 of 2, broken: passed 0 of 2/);
+    expect(r.out).toMatch(/SyntaxError/);
+  });
+});
+
+function va(cwd: string, ...args: string[]): { code: number; out: string; err: string } {
+  const r = spawnSync(process.execPath, [join(import.meta.dirname, "..", "dist", "cli.js"), ...args], { cwd, encoding: "utf8", env: { ...process.env, NO_COLOR: "1" } });
+  return { code: r.status ?? -1, out: r.stdout, err: r.stderr };
+}
+
+describe("loadCrash", () => {
+  it.each([
+    ["node", "    at x\nSyntaxError: Unexpected token ';'\n", "SyntaxError: Unexpected token ';'"],
+    ["node esm", "Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/r/f.js' imported from /r/t.js\n", "Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/r/f.js' imported from /r/t.js"],
+    ["typescript", "src/f.ts(3,7): error TS2304: Cannot find name 'y'.\n", "src/f.ts(3,7): error TS2304: Cannot find name 'y'."],
+    ["vitest", " FAIL  test/f.test.ts [ test/f.test.ts ]\nError: Transform failed with 1 error:\n", "Error: Transform failed with 1 error:"],
+    ["pytest", "E   ModuleNotFoundError: No module named 'f'\n", "E   ModuleNotFoundError: No module named 'f'"],
+    ["python", '  File "f.py", line 2\nIndentationError: unexpected indent\n', "IndentationError: unexpected indent"],
+    ["rust", "error[E0425]: cannot find value `y` in this scope\n", "error[E0425]: cannot find value `y` in this scope"],
+    ["go", "# example.com/f\n./f.go:3:9: undefined: y\nFAIL\texample.com/f [build failed]\n", "./f.go:3:9: undefined: y"],
+  ])("recognizes a %s crash", (_lang, broken, line) => {
+    expect(loadCrash("ok\n", broken)).toBe(line.trim());
+  });
+
+  it("ignores an assertion failure and a crash line the passing run printed too", () => {
+    expect(loadCrash("", "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n6 !== 4\n")).toBeUndefined();
+    expect(loadCrash("ok: SyntaxError: bad input is rejected\n", "ok: SyntaxError: bad input is rejected\nAssertionError: 1 !== 2\n")).toBeUndefined();
+  });
+});

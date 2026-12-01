@@ -857,6 +857,27 @@
         "at": "2026-12-01T17:53:34.994Z",
         "break": "rows ignore --expect-exit, so a run that exits 3 as expected reads as a failure"
       }
+    },
+    {
+      "id": "can-fail-reason",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-reason.test.ts",
+      "covers": [
+        "src/core/canFail.ts",
+        "src/core/checks.ts",
+        "src/core/report.ts",
+        "src/format.ts",
+        "src/cli.ts",
+        "test/canfail-reason.test.ts"
+      ],
+      "proves": "can-fail returns wrong-reason when the broken output misses expect, quotes a load or compile crash, and returns flaky when repeated runs disagree",
+      "expect": "AssertionError|expected",
+      "failFirst": {
+        "commit": "4f5884d891b45dd0fa575e9d8a339671ddb41b94",
+        "at": "2026-12-01T13:01:59.109Z",
+        "break": "can-fail ignores runs that disagree and judges by the first run of each side",
+        "expect": "AssertionError|expected"
+      }
     }
   ]
 }
