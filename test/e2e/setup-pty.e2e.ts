@@ -264,6 +264,34 @@ describe("interactive uninstall in a real terminal", () => {
     expect(readFileSync(join(home, "keep.txt"), "utf8")).toBe("not ours\n");
   });
 
+  it("keeps the ~/.agents skill when uninstall names one agent, and offers that skill as its own choice in a terminal", () => {
+    const home = standInHome();
+    const shared = join(home, ".agents", "skills", "verify-anything", "SKILL.md");
+    // The README's skill-only install for agents without MCP, then Cursor.
+    expect(va(["setup", "--home", home, "--yes"]).code).toBe(0);
+    expect(va(["setup", "--home", home, "--client", "cursor", "--yes"]).code).toBe(0);
+    const scoped = va(["uninstall", "--home", home, "--client", "cursor", "--yes"]);
+    expect(scoped.code, scoped.out).toBe(0);
+    expect(scoped.out).not.toContain("Other agents");
+    expect(existsSync(shared)).toBe(true);
+
+    const r = runInPty({
+      argv: [process.execPath, CLI, "uninstall"],
+      env: terminalEnv(home),
+      cols: 300,
+      steps: [
+        { expect: "Remove Verify Anything from which agents?" },
+        { expect: "◼ Other agents (~/.agents/skills)" },
+        { send: KEY.enter },
+        { expect: "Apply these changes?" },
+        { send: KEY.enter },
+        { expect: "Done." },
+      ],
+    });
+    expect(r.error, r.screen).toBeNull();
+    expect(existsSync(shared)).toBe(false);
+  });
+
   it("shows the plan for uninstall --dry-run and removes nothing", () => {
     const home = standInHome();
     expect(va(["setup", "--home", home, "--all-detected", "--yes"]).code).toBe(0);

@@ -646,7 +646,7 @@ export function planSetup(ctx: SetupContext, opts: { clients: ClientId[]; skill:
   if (opts.skill) {
     const targets: { client: ClientId | "agents"; root: string }[] = opts.clients.length
       ? opts.clients.map((id) => ({ client: id, root: CLIENTS[id].skillRoot(ctx) }))
-      : [{ client: "agents", root: join(ctx.home, ".agents", "skills") }];
+      : [{ client: "agents", root: dirname(sharedSkillPath(ctx)) }];
     for (const t of targets) {
       const dest = join(t.root, SKILL_NAME);
       const st = skillState(dest);
@@ -670,7 +670,21 @@ export function planSetup(ctx: SetupContext, opts: { clients: ClientId[]; skill:
   return actions;
 }
 
-export function planUninstall(ctx: SetupContext, clients: ClientId[]): SetupAction[] {
+/** The skill setup installs for agents it does not configure, when no agent is named. */
+function sharedSkillPath(ctx: SetupContext): string {
+  return join(ctx.home, ".agents", "skills", SKILL_NAME);
+}
+
+/** Whether uninstall has a copy of the skill in ~/.agents/skills to remove. */
+export function sharedSkillInstalled(ctx: SetupContext): boolean {
+  return skillRemoval("agents", sharedSkillPath(ctx)).length > 0;
+}
+
+/**
+ * The plan to take out what setup added for `clients`. The skill in ~/.agents/skills serves every agent
+ * that reads that folder, so it goes only with `agents`: an uninstall that names no agent.
+ */
+export function planUninstall(ctx: SetupContext, clients: ClientId[], opts: { agents?: boolean } = {}): SetupAction[] {
   const actions: SetupAction[] = [];
   for (const id of clients) {
     const def = CLIENTS[id];
@@ -703,7 +717,7 @@ export function planUninstall(ctx: SetupContext, clients: ClientId[]): SetupActi
     }
     actions.push(...skillRemoval(id, join(def.skillRoot(ctx), SKILL_NAME)));
   }
-  actions.push(...skillRemoval("agents", join(ctx.home, ".agents", "skills", SKILL_NAME)));
+  if (opts.agents) actions.push(...skillRemoval("agents", sharedSkillPath(ctx)));
   return actions;
 }
 
