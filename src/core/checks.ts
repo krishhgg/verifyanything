@@ -386,6 +386,8 @@ export interface DriftItem {
   changedFiles: string[];
   commits: { sha: string; subject: string }[];
   failFirst: "seen" | "never";
+  /** Covers that match no file in the repo. When all of them match nothing, the status is unknown. */
+  unmatchedCovers?: string[];
 }
 
 export interface FeatureMapIssue {
@@ -404,7 +406,10 @@ export function verificationDrift(repoInput: string): DriftReport {
   const reg = loadRegistry(repo);
   const git = isGitRepo(repo);
   const head = git ? headCommit(repo) : undefined;
-  const dirty = git ? dirtyFiles(repo) : [];
+  // va's own state is not code a check is about. Every sync rewrites checks.json, so a cover such as **
+  // or *.json that counted it would never reach in sync.
+  const dirty = git ? dirtyFiles(repo).filter((f) => !isVerifyState(f)) : [];
+  const unmatched = unmatchedCoversIn(repo);
   const checks: DriftItem[] = reg.checks.map((check) => {
     const failFirst = check.failFirst ? "seen" : "never";
     const base = { id: check.id, lane: check.lane, syncCommit: check.syncCommit, failFirst } as const;
@@ -421,10 +426,26 @@ export function verificationDrift(repoInput: string): DriftReport {
     if (check.covers.length === 0) return { ...base, status: "unknown", reason: "the check lists no covered files, so drift cannot be computed", changedFiles: [], commits: [] };
     const between = changedFilesBetween(repo, check.syncCommit, "HEAD");
     if (!between) return { ...base, status: "unknown", reason: `git could not diff ${check.syncCommit.slice(0, 12)} against HEAD`, changedFiles: [], commits: [] };
-    const committed = between.filter((f) => matchesAny(f, check.covers));
+    const committed = between.filter((f) => !isVerifyState(f) && matchesAny(f, check.covers));
     const uncommitted = dirty.filter((f) => matchesAny(f, check.covers));
     const changedFiles = [...new Set([...committed, ...uncommitted])].sort();
-    if (changedFiles.length === 0) return { ...base, status: "in-sync", reason: "no covered file changed since the sync commit", changedFiles, commits: [] };
+    if (changedFiles.length === 0) {
+      const dead = unmatched(check.covers);
+      if (dead.length === check.covers.length) {
+        return {
+          ...base,
+          status: "unknown",
+          reason: `No cover matches a file in the repo (${dead.join(", ")}), so drift cannot see the code change. Fix the covers with \`va checks add ${check.id} --covers <glob>\` and the check's other flags, then rerun and sync it.`,
+          changedFiles,
+          commits: [],
+          unmatchedCovers: dead,
+        };
+      }
+      const reason = "no covered file changed since the sync commit";
+      if (!dead.length) return { ...base, status: "in-sync", reason, changedFiles, commits: [] };
+      const note = dead.map((c) => ` Cover "${c}" matches no file in the repo.`).join("");
+      return { ...base, status: "in-sync", reason: `${reason}.${note}`, changedFiles, commits: [], unmatchedCovers: dead };
+    }
     if (committed.length === 0) {
       return {
         ...base,
@@ -487,6 +508,38 @@ export function verificationDrift(repoInput: string): DriftReport {
     }
   }
   return { head, checks, featureMaps };
+}
+
+/** A path under .verify/: checks.json, evidence runs, the plan. va writes these, so they are not code a check covers. */
+function isVerifyState(path: string): boolean {
+  return path.startsWith(`${VERIFY_DIR}/`);
+}
+
+/**
+ * Returns a function that lists the covers matching no file in the repo (tracked, or untracked and not
+ * ignored). Each glob is tested once, however many checks share it. Outside git it finds none.
+ */
+function unmatchedCoversIn(repo: string): (covers: string[]) => string[] {
+  let listed = false;
+  let files: string[] | undefined;
+  const seen = new Map<string, boolean>();
+  return (covers) => {
+    if (!listed) {
+      files = listGitFiles(repo);
+      listed = true;
+    }
+    const all = files;
+    if (!all) return [];
+    return covers.filter((cover) => {
+      let live = seen.get(cover);
+      if (live === undefined) {
+        const list = [cover];
+        live = all.some((f) => matchesAny(f, list));
+        seen.set(cover, live);
+      }
+      return !live;
+    });
+  };
 }
 
 export function syncCheck(repoInput: string, id: string, ref = "HEAD"): CheckDef {

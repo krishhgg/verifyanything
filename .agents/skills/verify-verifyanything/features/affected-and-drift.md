@@ -36,4 +36,5 @@ Preconditions:
 - Without a base ref, `affected` falls back to uncommitted changes only.
 - Files under `.verify/` count as changed for `affected` until committed, but no check covers them unless its globs say so.
 - A check with no `covers` is always affected and always `unknown` for drift.
+- Drift ignores changes under `.verify/`, since every sync rewrites `checks.json`. A check whose covers match no file in the repo is `unknown`, and a single cover that matches nothing is named in the reason.
 - `drift` names commits that touched covered files, newest first, up to 20. It does not judge them; the reader decides whether each change leaves the check describing the code.
