@@ -116,6 +116,33 @@ function pidAlive(pid: number): boolean {
   }
 }
 
+const stepCounts = new Map<string, number>();
+
+/**
+ * Test-only hooks at the steps the model in specs/can-fail names. VA_FAULT=<step>[#n] kills this process
+ * with SIGKILL the nth time it reaches <step>, so no handler or finally block runs, as with kill -9.
+ * VA_PAUSE=<step>[#n]@<file> writes <file>.paused and waits at that step until <file> exists. Neither is set
+ * in normal use.
+ */
+function step(name: string): void {
+  const count = (stepCounts.get(name) ?? 0) + 1;
+  stepCounts.set(name, count);
+  const at = (spec: string): boolean => {
+    const [s, n] = spec.split("#");
+    return s === name && Number(n ?? 1) === count;
+  };
+  const pause = process.env.VA_PAUSE;
+  const sep = pause?.indexOf("@") ?? -1;
+  if (pause && sep > 0 && at(pause.slice(0, sep))) {
+    const file = pause.slice(sep + 1);
+    writeFileSync(`${file}.paused`, "");
+    const until = Date.now() + 60_000;
+    while (!existsSync(file) && Date.now() < until) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
+  }
+  const fault = process.env.VA_FAULT;
+  if (fault && at(fault)) process.kill(process.pid, "SIGKILL");
+}
+
 /** Resolves symlinks in the longest existing prefix, so /var and /private/var on macOS compare equal. */
 function canonical(path: string): string {
   let head = path;
@@ -171,6 +198,7 @@ function writeWhole(abs: string, content: Buffer | undefined, id: string, mode?:
   const tmp = tempFor(abs, id);
   writeFileSync(tmp, content);
   if (mode !== undefined) chmodSync(tmp, mode);
+  step("temp-written");
   renameSync(tmp, abs);
 }
 
@@ -187,7 +215,7 @@ interface RestoreResult {
  * Puts back each file that still holds the break. A file that holds anything else was changed by someone
  * else while the break was applied: it is left as it is, and the original stays in the backup.
  */
-function restoreSnapshots(repo: string, id: string, snapshots: Snapshot[]): RestoreResult {
+function restoreSnapshots(repo: string, id: string, snapshots: Snapshot[], phase: "recover" | "restore" | "signal"): RestoreResult {
   const conflicts: string[] = [];
   const errors: string[] = [];
   for (const s of snapshots) {
@@ -216,6 +244,8 @@ function restoreSnapshots(repo: string, id: string, snapshots: Snapshot[]): Rest
       if (hashOf(abs) !== s.sha256) errors.push(`${s.path} did not restore byte for byte`);
     } catch (e) {
       errors.push(`${s.path}: ${(e as Error).message}`);
+    } finally {
+      step(`${phase}-file`);
     }
   }
   return { ok: !conflicts.length && !errors.length, conflicts, errors };
@@ -316,7 +346,7 @@ function recoverLegacy(repo: string, out: RecoveryResult): void {
   if (legacy.pid !== process.pid && pidAlive(legacy.pid)) {
     throw new Error(`Another can-fail run (pid ${legacy.pid}) is changing files in this repo. Wait for it to finish.`);
   }
-  const res = restoreSnapshots(repo, legacy.id ?? "", legacy.snapshots);
+  const res = restoreSnapshots(repo, legacy.id ?? "", legacy.snapshots, "recover");
   out.recovered = true;
   out.files.push(...legacy.snapshots.map((s) => s.path));
   out.problems.push(...res.conflicts, ...res.errors);
@@ -343,24 +373,29 @@ function acquireLock(repo: string, id: string): HeldLock {
     for (let attempt = 0; attempt < 50; attempt++) {
       const gens = generations(dir);
       const top = gens.at(-1) ?? 0;
+      step("listed");
       if (top > 0) {
         const holder = readGeneration(dir, top);
         if (!holder) continue; // a newer run deleted it; look again
         if (ownerActive(holder)) throw busy(holder);
       }
+      step("read");
       const path = join(dir, `${top + 1}.json`);
       if (!createExclusive(path, record)) continue; // another run took it first
+      step("created");
       // A run that listed before a newer run cleaned up can create an old generation again. Only the highest counts.
       const after = generations(dir);
       if ((after.at(-1) ?? 0) > top + 1) {
         rmSync(path, { force: true });
+        step("backed-off");
         continue;
       }
+      step("rechecked");
       const lock: HeldLock = { dir, gen: top + 1, record, recovery };
       for (const g of after.filter((g) => g < lock.gen).reverse()) {
         const old = readGeneration(dir, g);
         if (old && (old.state === "breaking" || old.state === "failed") && old.snapshots) {
-          const res = restoreSnapshots(repo, old.id, old.snapshots);
+          const res = restoreSnapshots(repo, old.id, old.snapshots, "recover");
           recovery.recovered = true;
           recovery.files.push(...old.snapshots.map((s) => s.path));
           recovery.problems.push(...res.conflicts, ...res.errors);
@@ -370,6 +405,7 @@ function acquireLock(repo: string, id: string): HeldLock {
           }
         }
         rmSync(join(dir, `${g}.json`), { force: true });
+        step("deleted-generation");
       }
       return lock;
     }
@@ -383,6 +419,7 @@ function acquireLock(repo: string, id: string): HeldLock {
 function releaseLock(lock: HeldLock, state: "done" | "failed"): void {
   try {
     writeGeneration(lock, { state });
+    step("released");
   } finally {
     activeRuns.delete(lock.record.id);
   }
@@ -533,17 +570,20 @@ async function breakAndRun(repo: string, input: CanFailInput, command: string, t
     writeFileSync(backup, bytes);
     return { path: w.path, existed: true, sha256: sha(bytes), backup, mode: statSync(abs).mode & 0o7777, brokenExists, brokenSha256 };
   });
+  step("snapshot");
 
   // 1. Clean run.
   const cleanResult = await runCommand(command, { cwd: repo, timeoutMs });
   const clean = saveOutputs(run, `${name} (unbroken)`, cleanResult);
+  step("clean-pass");
 
   // 2. Break, run, restore. The lock records the snapshots before any file changes.
   writeGeneration(lock, { state: "breaking", backupDir, snapshots });
+  step("journal");
   let restored = false;
   let restoreProblems: string[] = [];
   const onSignal = (signal: NodeJS.Signals): void => {
-    const res = restoreSnapshots(repo, id, snapshots);
+    const res = restoreSnapshots(repo, id, snapshots, "signal");
     try {
       releaseLock(lock, res.errors.length ? "failed" : "done");
     } catch {
@@ -562,16 +602,19 @@ async function breakAndRun(repo: string, input: CanFailInput, command: string, t
       const abs = join(repo, w.path);
       if (hashOf(abs) !== snapshots[i]!.sha256) {
         changedFirst = w.path;
+        step("break-stopped");
         break;
       }
       writeWhole(abs, w.content, id, snapshots[i]!.mode);
+      step("break-file");
     }
     if (!changedFirst) {
       const brokenResult = await runCommand(command, { cwd: repo, timeoutMs });
       broken = saveOutputs(run, `${name} (broken)`, brokenResult);
+      step("broken-pass");
     }
   } finally {
-    const res = restoreSnapshots(repo, id, snapshots);
+    const res = restoreSnapshots(repo, id, snapshots, "restore");
     restored = res.ok;
     restoreProblems = [...res.conflicts, ...res.errors];
     if (res.errors.length) held.state = "failed";

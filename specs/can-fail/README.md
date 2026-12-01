@@ -72,7 +72,30 @@ Every config has 2 files (one absent at the start) and at most 1 interrupt.
 
 - `test/canfail-edits.test.ts` (check `can-fail-edits`) edits a file during the clean pass and during the broken pass of a real run. Both times the edit survives. On main both tests fail: the restore writes the original over the edit.
 - `test/canfail-concurrency.test.ts` (check `can-fail-concurrency`) starts two real CLI runs in one repo and kills one. It also runs two runs in one process, as two MCP tool calls would. A killed run's break is restored before the next run starts, and `va restore` refuses while a run is live. On main, the first test ends with `b.txt` holding the break after `va restore` says "Nothing to restore", and the second ends with `ENOENT` on the lock.
+- `test/canfail-crash.test.ts` (check `can-fail-crash`) kills the real CLI with SIGKILL at each of the 19 steps of a run and the 11 steps of a recovery; see the table below. The break edits one file, deletes one, and creates one. After each kill, every file holds its original bytes or the break's. After the next `va restore` or can-fail run, every file has its original sha256, no temporary file is left, and every lock generation is released. It also interrupts a run with SIGTERM, kills the handler halfway, and replays the race behind `CanFail.create-skips-recheck.cfg` with real processes.
 - `test/proof.test.ts` covers recovery from a lock generation left by a killed run and from a lock file left by version 0.1.0. Recovery restores a file that holds the break and leaves a file someone changed since. It also covers a patch that creates and deletes files, and a file's mode surviving the break and the restore.
+
+## Crash injection
+
+`step()` in `canFail.ts` marks each point that matches a model action. Two environment variables act on those points; neither is set in normal use. `VA_FAULT=<step>[#n]` makes `va` SIGKILL itself the nth time it reaches the step. `VA_PAUSE=<step>[#n]@<file>` makes it write `<file>.paused` and wait until `<file>` exists.
+
+| Step | Model action |
+| --- | --- |
+| `listed` | `List` |
+| `read` | `Read` |
+| `created` | `Create` |
+| `rechecked`, `backed-off` | `Verify` |
+| `recover-file` | `RecoverFile` |
+| `deleted-generation` | `Recover` or `RecoverDelete`, deleting a generation |
+| `snapshot` | `Snapshot` |
+| `clean-pass` | `CleanPass` |
+| `journal` | `Journal` |
+| `break-file`, `break-stopped` | `ApplyBreak` |
+| `broken-pass` | `BrokenPass` |
+| `restore-file` | `Restore` |
+| `signal-file` | `SigRestore` |
+| `released` | `Release` or `SigExit` |
+| `temp-written` | inside one file write. The model writes a file in one step; the code writes a temporary file and renames it, and this step falls between the two. |
 
 ## What this does not establish
 
