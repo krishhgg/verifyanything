@@ -83,7 +83,7 @@ Checks (.verify/checks.json)
 Proof
   va can-fail --check id --edit file --find text --replace text [--all]
   va can-fail --check id --patch break.diff
-  va can-fail --check id --against main [--keep glob]...   bug fix: the new test fails on the base code
+  va can-fail --check id --against main [--keep glob]...   bug fix: the new test fails on the base code (tracked files only)
       [--describe text]    what the break does, in plain words; the proof record and the report show it
       [--name text] [--timeout seconds]
       [--expect regex]     the broken output must match it, or the verdict is wrong-reason

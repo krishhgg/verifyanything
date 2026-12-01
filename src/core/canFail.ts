@@ -5,7 +5,7 @@ import { basename, dirname, join, resolve, relative, isAbsolute } from "node:pat
 import { execFileSync } from "node:child_process";
 import { addEntry, currentRun, currentRunId, ensureVerifyDir, newEntryId, saveOutputs, VERIFY_DIR, type CanFailEntry, type CanFailVerdict, type OutputSummary } from "./evidence.js";
 import { runCommand, type CommandResult } from "./exec.js";
-import { fileAtRef, filesDifferentFromRef, headCommit, isGitRepo, resolveRef } from "./git.js";
+import { fileAtRef, headCommit, isGitRepo, resolveRef, trackedFilesDifferentFromRef, untrackedFiles } from "./git.js";
 import { matchesAny } from "./glob.js";
 import { checkRegExp, getCheck, recordFailFirst } from "./checks.js";
 
@@ -327,6 +327,13 @@ function restoreSnapshots(repo: string, id: string, snapshots: Snapshot[], phase
     }
   }
   return { ok: !conflicts.length && !errors.length, restored, conflicts, errors };
+}
+
+/** Names untracked files that againstRef left as they are, and what to do if they belong to the change. */
+function untouched(files: string[]): string {
+  const shown = files.slice(0, 10).join(", ") + (files.length > 10 ? `, and ${files.length - 10} more` : "");
+  const one = files.length === 1;
+  return `Not touched: ${shown} (untracked). If ${one ? "it is" : "they are"} part of the change, commit or stage ${one ? "it" : "them"} (git add) and rerun.`;
 }
 
 /** One run of the check: what the evidence keeps, and its whole output for matching. */
@@ -699,6 +706,7 @@ async function breakAndRun(
   };
   let writes: { path: string; content?: Buffer }[] = [];
   let description = input.description;
+  let untracked: string[] = [];
   if (input.edits?.length) {
     const byFile = new Map<string, string>();
     for (const edit of input.edits) {
@@ -727,8 +735,13 @@ async function breakAndRun(
     const ref = input.againstRef;
     if (!resolveRef(repo, ref)) throw new Error(`Could not resolve "${ref}".`);
     const keep = input.keep ?? DEFAULT_KEEP;
-    const changed = (filesDifferentFromRef(repo, ref) ?? []).filter((f) => !matchesAny(f, keep));
-    if (changed.length === 0) throw new Error(`Nothing to put back: every file that differs from ${ref} matches the keep globs, so the check would run against the same code.`);
+    // Only tracked files. An untracked file may be scratch work, build output, or a symlink to outside the
+    // repo, and hiding it for the broken run changes more than the code under test.
+    const changed = (trackedFilesDifferentFromRef(repo, ref) ?? []).filter((f) => !matchesAny(f, keep));
+    untracked = untrackedFiles(repo).filter((f) => !f.startsWith(`${VERIFY_DIR}/`) && !matchesAny(f, keep));
+    if (changed.length === 0) {
+      throw new Error(`Nothing to put back: every tracked file that differs from ${ref} matches the keep globs, so the check would run against the same code.${untracked.length ? ` ${untouched(untracked)}` : ""}`);
+    }
     writes = changed.map((path) => ({ path: safeRepoPath(repo, path), content: fileAtRef(repo, ref, path) }));
     description ??= `product code put back to ${ref} (${writes.length} file${writes.length === 1 ? "" : "s"}), tests kept as they are now`;
   }
@@ -817,6 +830,7 @@ async function breakAndRun(
     verdict,
     breakDescription: description ?? "unspecified break",
     brokenFiles: writes.map((w) => w.path),
+    ...(untracked.length ? { untracked: untracked.slice(0, 50) } : {}),
     clean,
     broken,
     restored,
@@ -850,6 +864,7 @@ async function breakAndRun(
     error: `The command could not start: ${clean.spawnError ?? broken?.spawnError}.`,
   };
   let explanation = explanations[verdict];
+  if (untracked.length) explanation += ` ${untouched(untracked)}`;
   if (prior.problems.length) explanation += ` Before this run: ${prior.problems.join(" ")}`;
   if (!restored) explanation += ` WARNING: ${restoreProblems.join(" ")} Backups are in ${relative(repo, backupDir)}.`;
   return { entry, explanation };

@@ -99,12 +99,22 @@ export function changedFilesBetween(cwd: string, from: string, to: string): stri
 
 /** Files that differ between a ref and the working tree, including untracked ones. A rename counts as both paths. */
 export function filesDifferentFromRef(cwd: string, ref: string): string[] | undefined {
+  const tracked = trackedFilesDifferentFromRef(cwd, ref);
+  if (tracked === undefined) return undefined;
+  return [...new Set([...tracked, ...untrackedFiles(cwd)])].sort();
+}
+
+/** Tracked files (committed or staged) that differ between a ref and the working tree. A rename counts as both paths. */
+export function trackedFilesDifferentFromRef(cwd: string, ref: string): string[] | undefined {
   const out = git(cwd, ["diff", "--name-only", "--no-renames", "-z", ref]);
   if (out === undefined) return undefined;
-  const files = new Set(out.split("\0").filter(Boolean));
-  const untracked = git(cwd, ["ls-files", "-z", "--others", "--exclude-standard"]);
-  for (const f of untracked?.split("\0").filter(Boolean) ?? []) files.add(f);
-  return [...files].sort();
+  return [...new Set(out.split("\0").filter(Boolean))].sort();
+}
+
+/** Untracked files that .gitignore does not exclude. */
+export function untrackedFiles(cwd: string): string[] {
+  const out = git(cwd, ["ls-files", "-z", "--others", "--exclude-standard"]);
+  return (out?.split("\0").filter(Boolean) ?? []).sort();
 }
 
 /** Content of a file at a ref, or undefined if it did not exist there. */

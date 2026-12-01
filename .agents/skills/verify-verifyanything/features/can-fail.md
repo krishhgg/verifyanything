@@ -6,7 +6,7 @@
 
 - `can-fail-edit` plants a find-and-replace break with `--edit <file> --find <text> --replace <text> [--all]`.
 - `can-fail-patch` plants a unified diff with `--patch <file>`.
-- `can-fail-against` checks a bug fix: the check must fail on `--against <ref>` and pass on the current code.
+- `can-fail-against` checks a bug fix: the check must fail on `--against <ref>` and pass on the current code. It puts back only tracked files and lists untracked product files as not touched.
 - `can-fail-verdicts` reports `can-fail`, `never-fails`, `baseline-fails`, `inverted`, `wrong-reason`, `flaky`, or `error`, and exits 0 only for `can-fail`.
 - `can-fail-reason` checks why the broken run failed: `--expect <regex>` (or `va checks add --expect`) must match its output, and without it a load or compile crash is quoted in the explanation and stored as `crash` on the proof.
 - `can-fail-times` runs each side `--times <n>` times. Runs that disagree make the verdict `flaky`.
