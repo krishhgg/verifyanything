@@ -457,6 +457,21 @@
         "at": "2026-12-01T12:28:25.513Z",
         "break": "uninstall leaves the comma of the member before setup's entry"
       }
+    },
+    {
+      "id": "prop-report",
+      "lane": "property",
+      "command": "npx vitest run test/properties/report.test.ts",
+      "covers": [
+        "src/core/report.ts",
+        "test/properties/report.test.ts"
+      ],
+      "proves": "no label, command, note, or file name can change the report's Markdown structure, every entry appears with its text, and artifact links point at the file with and without linkFor",
+      "failFirst": {
+        "commit": "bfa9da97f36cd5c55df4ebd0cd17436b5b6952d5",
+        "at": "2026-12-01T10:31:12.253Z",
+        "break": "< and > are not escaped, so HTML passes through"
+      }
     }
   ]
 }

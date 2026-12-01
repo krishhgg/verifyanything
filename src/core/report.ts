@@ -8,7 +8,7 @@ export interface ReportOptions {
   findings?: string[];
   /** Start a fresh run after writing this report. */
   close?: boolean;
-  /** Rewrites artifact paths, used when publishing. */
+  /** Turns an artifact's URL-encoded path, relative to the run directory, into the link to use. Used when publishing. */
   linkFor?: (relPath: string) => string;
 }
 
@@ -16,23 +16,79 @@ function seconds(ms: number): string {
   return ms < 1000 ? `${ms}ms` : `${(ms / 1000).toFixed(1)}s`;
 }
 
-function code(s: string): string {
-  const oneLine = s.replace(/\s+/g, " ").trim();
-  const short = oneLine.length > 80 ? oneLine.slice(0, 77) + "..." : oneLine;
-  return "`" + short.replace(/`/g, "'") + "`";
+// An address stops at whitespace, at characters Markdown parsers disagree on inside autolinks
+// (`<>|[]` backtick and backslash), and at an entity like `&lt;`, which an autolink would decode.
+const URL_RUN = /https?:\/\/(?:[^\s<>|[\]`\\&]|&(?![a-zA-Z0-9#]+;))+/g;
+
+/**
+ * Backslash-escapes what could start inline Markdown or HTML. It also stops bare web addresses from
+ * becoming links, since GitHub would read the escapes inside them as part of the address.
+ */
+function escapeText(s: string): string {
+  return s
+    .replace(/[\\`*_[\]<>|~&$]/g, "\\$&")
+    .replace(/:(?=\/\/)/g, "\\:")
+    .replace(/(www)\./gi, "$1\\.");
 }
 
-function cell(s: string): string {
-  return s.replace(/\|/g, "\\|").replace(/\n/g, " ");
+/**
+ * Free text (labels, notes, descriptions) as Markdown that renders as exactly that text, on one line.
+ * Backslash escapes stop it from opening HTML, links, emphasis, code, entities, math, or table cells,
+ * and from starting a heading, list, or quote. Web addresses become `<...>` autolinks, which are literal.
+ */
+export function mdText(s: string): string {
+  const flat = s.replace(/\s+/g, " ").trim();
+  let out = "";
+  let at = 0;
+  for (const m of flat.matchAll(URL_RUN)) {
+    // Trailing punctuation reads as the end of the sentence, not part of the address.
+    const url = m[0].replace(/[.,:;!?'"*_~)\]]+$/, "");
+    if (!/^https?:\/\/./.test(url)) continue;
+    out += escapeText(flat.slice(at, m.index)) + `<${url}>`;
+    at = m.index + url.length;
+  }
+  out += escapeText(flat.slice(at));
+  return out.replace(/^[#+=-]/, "\\$&").replace(/^(\d+)([.)])/, "$1\\$2");
+}
+
+/** Link text, alt text, and bold labels: like mdText, with parentheses escaped and no autolinks, since links cannot nest. */
+function mdLabel(s: string): string {
+  return escapeText(s.replace(/\s+/g, " ").trim()).replace(/[()]/g, "\\$&");
+}
+
+/** A code span: one line, at most 80 characters, backticks shown as quotes. In a table cell, pipes are escaped. */
+export function mdCode(s: string, opts: { table?: boolean } = {}): string {
+  const chars = [...s.replace(/\s+/g, " ").trim()];
+  const short = chars.length > 80 ? `${chars.slice(0, 77).join("")}...` : chars.join("");
+  const body = short.replace(/`/g, "'") || "(empty)";
+  if (!opts.table) return "`" + body + "`";
+  // A table splits cells before it reads code spans, so a backslash before a pipe cannot sit in one. Escape it as text.
+  if (/\\\|/.test(body)) return escapeText(body);
+  return "`" + body.replace(/\|/g, "\\|") + "`";
+}
+
+/** A relative path as a URL path: each segment percent-encoded, parentheses included. */
+export function encodePath(p: string): string {
+  return p
+    .replace(/\\/g, "/")
+    .split("/")
+    .map((seg) => encodeURIComponent(seg).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`))
+    .join("/");
+}
+
+/** A link destination; angle brackets keep spaces and parentheses inside it. */
+function destination(url: string): string {
+  const safe = url.replace(/[<>\\\n\r]/g, (c) => encodeURIComponent(c));
+  return /[\s()]/.test(safe) ? `<${safe}>` : safe;
 }
 
 export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string) => string = (p) => p): string {
   const out: string[] = ["## Verification", ""];
   const where = [
-    run.head ? `Commit \`${run.head.slice(0, 10)}\`` : "Not a git checkout",
-    run.branch ? ` on \`${run.branch}\`` : "",
+    run.head ? `Commit ${mdCode(run.head.slice(0, 10))}` : "Not a git checkout",
+    run.branch ? ` on ${mdCode(run.branch)}` : "",
     run.dirtyFiles ? `, ${run.dirtyFiles} uncommitted file${run.dirtyFiles === 1 ? "" : "s"}` : "",
-    `. Run \`${run.runId}\`.`,
+    `. Run ${mdCode(run.runId)}.`,
   ].join("");
   out.push(where, "");
 
@@ -52,10 +108,17 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
     }
     out.push("| Check | Result | Time |", "| --- | --- | --- |");
     for (const [n, c] of latest) {
-      const label = c.checkId ? `${c.checkId}: ${code(c.command)}` : c.name !== c.command ? `${c.name}: ${code(c.command)}` : code(c.command);
-      const status = c.result.passed ? "pass" : c.result.timedOut ? "**timed out**" : `**FAIL** (exit ${c.result.exitCode ?? c.result.signal})`;
+      const command = mdCode(c.command, { table: true });
+      const label = c.checkId ? `${mdText(c.checkId)}: ${command}` : c.name !== c.command ? `${mdText(c.name)}: ${command}` : command;
+      const status = c.result.passed
+        ? "pass"
+        : c.result.timedOut
+          ? "**timed out**"
+          : c.result.spawnError
+            ? "**could not start**"
+            : `**FAIL** (exit ${c.result.exitCode ?? c.result.signal})`;
       const tries = attempts.get(n)! > 1 ? ` (${attempts.get(n)} runs, latest shown)` : "";
-      out.push(`| ${cell(label)} | ${status}${tries} | ${seconds(c.result.durationMs)} |`);
+      out.push(`| ${label} | ${status}${tries} | ${seconds(c.result.durationMs)} |`);
     }
     out.push("");
   }
@@ -63,23 +126,24 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
   if (canFail.length) {
     out.push("### Seen failing first", "");
     for (const c of canFail) {
-      const who = c.checkId ?? c.name;
-      const files = c.brokenFiles.length ? ` (${c.brokenFiles.slice(0, 4).map((f) => `\`${f}\``).join(", ")}${c.brokenFiles.length > 4 ? ", ..." : ""})` : "";
+      const who = mdCode(c.checkId ?? c.name);
+      const what = mdText(c.breakDescription);
+      const files = c.brokenFiles.length ? ` (${c.brokenFiles.slice(0, 4).map((f) => mdCode(f)).join(", ")}${c.brokenFiles.length > 4 ? ", ..." : ""})` : "";
       switch (c.verdict) {
         case "can-fail":
-          out.push(`- \`${who}\` passes on this code and fails when ${c.breakDescription}${files}.`);
+          out.push(`- ${who} passes on this code and fails when ${what}${files}.`);
           break;
         case "never-fails":
-          out.push(`- **\`${who}\` did not fail** when ${c.breakDescription}${files}. It does not detect that break.`);
+          out.push(`- **${who} did not fail** when ${what}${files}. It does not detect that break.`);
           break;
         case "baseline-fails":
-          out.push(`- **\`${who}\` fails on the unbroken code**, so the fail-first run proves nothing yet.`);
+          out.push(`- **${who} fails on the unbroken code**, so the fail-first run proves nothing yet.`);
           break;
         case "inverted":
-          out.push(`- **\`${who}\` fails on this code and passes when broken.** The check or the break is backwards.`);
+          out.push(`- **${who} fails on this code and passes when broken.** The check or the break is backwards.`);
           break;
         default:
-          out.push(`- \`${who}\` could not run.`);
+          out.push(`- ${who} could not run.`);
       }
     }
     out.push("");
@@ -88,10 +152,12 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
   if (det.length) {
     out.push("### Repeatable", "");
     for (const d of det) {
-      const cmds = d.commands.map(code).join(" and ");
-      if (d.verdict === "deterministic") out.push(`- ${cmds}: ${d.reason}`);
-      else if (d.verdict === "nondeterministic" && d.divergence) out.push(`- **${cmds} is not deterministic.** ${d.divergence.a} printed ${code(d.divergence.aText)} where ${d.divergence.b} printed ${code(d.divergence.bText)} (compared line ${d.divergence.line}).`);
-      else out.push(`- ${cmds}: inconclusive. ${d.reason}`);
+      const cmds = d.commands.map((c) => mdCode(c)).join(" and ");
+      if (d.verdict === "deterministic") out.push(`- ${cmds}: ${mdText(d.reason)}`);
+      else if (d.verdict === "nondeterministic" && d.divergence) {
+        const v = d.divergence;
+        out.push(`- **${cmds} is not deterministic.** ${mdText(v.a)} printed ${mdCode(v.aText)} where ${mdText(v.b)} printed ${mdCode(v.bText)} (compared line ${v.line}).`);
+      } else out.push(`- ${cmds}: inconclusive. ${mdText(d.reason)}`);
     }
     out.push("");
   }
@@ -99,14 +165,15 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
   if (artifacts.length) {
     out.push("### Evidence", "");
     for (const a of artifacts) {
-      const meta = [a.feature ? `feature \`${a.feature}\`` : "", a.proves ?? ""].filter(Boolean).join(". ");
-      const link = linkFor(a.path);
+      const label = mdLabel(a.label) || "(no label)";
+      const meta = [a.feature ? `feature ${mdCode(a.feature)}` : "", a.proves ? mdText(a.proves) : ""].filter(Boolean).join(". ");
+      const link = destination(linkFor(encodePath(a.path)));
       if (a.kind === "image") {
-        out.push(`**${a.label}**${meta ? `. ${meta}` : ""}`, "", `![${a.label}](${link})`, "");
+        out.push(`**${label}**${meta ? `. ${meta}` : ""}`, "", `![${label}](${link})`, "");
       } else if (a.kind === "video") {
-        out.push(`Video: [${a.label}](${link})${meta ? `. ${meta}` : ""}`, "");
+        out.push(`Video: [${label}](${link})${meta ? `. ${meta}` : ""}`, "");
       } else {
-        out.push(`File: [${a.label}](${link})${meta ? `. ${meta}` : ""}`, "");
+        out.push(`File: [${label}](${link})${meta ? `. ${meta}` : ""}`, "");
       }
     }
     out.push("");
@@ -115,19 +182,19 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
   const findings = notes.filter((n) => n.kind === "finding");
   if (findings.length) {
     out.push("### Findings", "");
-    for (const f of findings) out.push(`- ${f.text}`);
+    for (const f of findings) out.push(`- ${mdText(f.text)}`);
     out.push("");
   }
   const other = notes.filter((n) => n.kind === "note");
   if (other.length) {
     out.push("### Notes", "");
-    for (const n of other) out.push(`- ${n.text}`);
+    for (const n of other) out.push(`- ${mdText(n.text)}`);
     out.push("");
   }
 
   out.push("### Not verified", "");
   const nv = notes.filter((n) => n.kind === "not-verified");
-  if (nv.length) for (const n of nv) out.push(`- ${n.text}`);
+  if (nv.length) for (const n of nv) out.push(`- ${mdText(n.text)}`);
   else out.push("- Nothing recorded. Before merging, list what this run did not cover.");
   out.push("");
   return out.join("\n");

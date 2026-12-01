@@ -9,7 +9,7 @@ import { renderReport } from "../../src/core/report.js";
 
 const RUNS = Number(process.env.FC_RUNS ?? 300);
 
-const word = fc.constantFrom("a", "fix", "src/x.ts", "npm test", "ok", "1900", "http://e.co/a", "user@example.com", "é", "😀");
+const word = fc.constantFrom("a", "fix", "src/x.ts", "npm test", "ok", "1900", "http://e.co/a", "https://e.co/x_(y)?q=1&b=2", "www.e.co/a_b", "user@example.com", "é", "😀");
 const special = fc.constantFrom(
   "|", "`", "``", "\n", "\r", "\r\n", "\t", " ", "    ", " ",
   "<b>", "</b>", "<!--", "-->", "<img src=x onerror=alert(1)>", "<http://e.co>",
@@ -171,6 +171,8 @@ function walk(tokens: Token[], visit: (t: Token, depth: number) => void, depth =
     else if (t.type === "table") {
       const tbl = t as Tokens.Table;
       for (const c of [...tbl.header, ...tbl.rows.flat()]) walk(c.tokens, visit, depth + 1);
+    } else if (t.type === "image") {
+      // Alt text is an attribute. marked re-lexes it after unescaping brackets; GitHub does not.
     } else if ("tokens" in t && t.tokens) walk(t.tokens, visit, depth + 1);
   }
 }
@@ -253,7 +255,7 @@ function checkReport(r: RunInfo, es: Entry[], linkFor?: (p: string) => string): 
   cfs.forEach((c, i) => {
     expect(cfItems[i]).toContain(codeText(c.checkId ?? c.name));
     if (c.verdict === "can-fail" || c.verdict === "never-fails") expect(cfItems[i]).toContain(flat(c.breakDescription));
-    for (const f of c.brokenFiles.slice(0, 4)) expect(cfItems[i]).toContain(codeText(f));
+    if (c.verdict === "can-fail" || c.verdict === "never-fails") for (const f of c.brokenFiles.slice(0, 4)) expect(cfItems[i]).toContain(codeText(f));
   });
 
   // Determinism: one item each, with both commands.
@@ -279,7 +281,10 @@ function checkReport(r: RunInfo, es: Entry[], linkFor?: (p: string) => string): 
     const m = media[i]!;
     expect(m.type).toBe(a.kind === "image" ? "image" : "link");
     const label = flat(a.label) || "(no label)";
-    expect(m.type === "image" ? m.text : plain(m.tokens)).toBe(label);
+    // Alt text is an attribute, so nothing in it can become a link. marked re-reads it after unescaping
+    // brackets, which GitHub does not, so read the alt string itself with the remaining escapes applied.
+    const alt = (text: string): string => text.replace(/(?<!\\)<(https?:\/\/[^<>\s]*)>/g, "$1").replace(/\\([!-/:-@[-`{-~])/g, "$1");
+    expect(m.type === "image" ? alt(m.text) : plain(m.tokens)).toBe(label);
     const rel = encodedPath(a.path);
     expect(m.href).toBe(linkFor ? linkFor(rel) : rel);
     if (!linkFor) expect(m.href.split("/").map(decodeURIComponent).join("/")).toBe(a.path);
