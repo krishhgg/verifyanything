@@ -2,7 +2,7 @@
 // after its report: not a note, an artifact, or a va same result. And --close closes the run it reports,
 // never a different one.
 import { afterAll, describe, expect, it } from "vitest";
-import { existsSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { Worker } from "node:worker_threads";
 import { checkDeterminism } from "../src/core/determinism.js";
@@ -87,6 +87,35 @@ console.log("frame 1 hash ab12");`);
     expect(readEntries(loadRun(repo, second)!).map((e) => e.id)).toContain(entry.id);
     expect(entry.startedIn).toBe(first);
     for (const r of entry.runs) expect(existsSync(join(repo, ".verify", "runs", second, r.result.stdout))).toBe(true);
+  });
+});
+
+describe("va same output", () => {
+  it("is saved as each run finishes, not held in memory until the last one", async () => {
+    const repo = makeRepo({ "a.txt": "a\n" });
+    const dir = tempDir("va-gate-");
+    // The first run prints and exits. The second waits while the hold file exists.
+    writeFileSync(join(dir, "gate.cjs"), `const fs = require("node:fs"), path = require("node:path");
+const dir = process.argv[2], count = path.join(dir, "count");
+const n = fs.existsSync(count) ? Number(fs.readFileSync(count, "utf8")) + 1 : 1;
+fs.writeFileSync(count, String(n));
+if (n === 2) {
+  fs.writeFileSync(path.join(dir, "second"), "");
+  const until = Date.now() + 30000;
+  while (fs.existsSync(path.join(dir, "hold")) && Date.now() < until) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
+}
+console.log("frame 1 hash ab12 run " + n);`);
+    writeFileSync(join(dir, "hold"), "");
+    const run = currentRun(repo);
+    const pending = checkDeterminism(repo, { commands: [`node "${join(dir, "gate.cjs")}" "${dir}"`], times: 2 });
+    const until = Date.now() + 30_000;
+    while (!existsSync(join(dir, "second")) && Date.now() < until) await new Promise((r) => setTimeout(r, 20));
+    const saved = readdirSync(join(run.dir, "output")).filter((f) => f.endsWith(".stdout.txt"));
+    expect(saved).toHaveLength(1);
+    expect(readFileSync(join(run.dir, "output", saved[0]!), "utf8")).toContain("frame 1 hash ab12 run 1");
+    rmSync(join(dir, "hold"));
+    const entry = await pending;
+    expect(entry.runs[0]!.result.stdout).toBe(`output/${saved[0]}`);
   });
 });
 
