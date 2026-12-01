@@ -1305,6 +1305,23 @@
         "break": "drift calls a check whose covers match no file in sync, as main did",
         "expect": "expected 'in-sync' to be 'unknown'"
       }
+    },
+    {
+      "id": "survey-linear",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts -t 'survey time on crafted files'",
+      "covers": [
+        "src/core/survey.ts",
+        "test/survey-plan.test.ts"
+      ],
+      "proves": "a crafted justfile or test file is surveyed in linear time, and a justfile recipe is read from one line",
+      "expect": "to be less than 2000|not to contain",
+      "failFirst": {
+        "commit": "99f34df7f29f784a1cee39b03db67ceb454789cb",
+        "at": "2026-12-01T21:39:44.717Z",
+        "break": "the justfile pattern crosses lines again",
+        "expect": "to be less than 2000|not to contain"
+      }
     }
   ]
 }
