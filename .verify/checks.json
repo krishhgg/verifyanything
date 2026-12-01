@@ -712,6 +712,24 @@
         "at": "2026-12-01T13:39:00.819Z",
         "break": "setup runs claude mcp add without a backup again"
       }
+    },
+    {
+      "id": "survey-mcp",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts -t 'MCP servers'",
+      "covers": [
+        "src/core/survey.ts",
+        "src/core/signatures.ts",
+        "src/core/plan.ts",
+        "src/core/types.ts",
+        "test/survey-plan.test.ts"
+      ],
+      "proves": "MCP servers in TypeScript, Python, and Go read as an mcp surface from their SDK dependency and the code that starts the server, apps that only use an MCP client do not, and the plan drives them with an MCP client",
+      "failFirst": {
+        "commit": "dc9d466bc7cbc8bad92c134a167ee0bc8959b272",
+        "at": "2026-12-01T13:32:07.021Z",
+        "break": "the MCP SDK marks an API service again, as on main"
+      }
     }
   ]
 }

@@ -6,6 +6,8 @@ import {
   FORMAL_SIGNALS,
   LANGUAGE_BY_EXT,
   MANIFEST_SIGNATURES,
+  MCP_SERVER_IMPORT,
+  MCP_SERVER_START,
   NONDETERMINISM_SIGNALS,
   NPM_FRAMEWORKS,
   NPM_TEST_TOOLS,
@@ -656,7 +658,7 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
   }
   // A JVM build with no app, server, or Android signal is a library.
   const jvmBuild = ["pom.xml", "build.gradle.kts", "build.gradle"].find((f) => fileSet.has(f));
-  if (jvmBuild && !["api", "mobile", "desktop", "web-ui"].some((k) => surfaceEvidence.has(k as SurfaceKind)) && !files.some((f) => f.endsWith("AndroidManifest.xml"))) {
+  if (jvmBuild && !["api", "mcp", "mobile", "desktop", "web-ui"].some((k) => surfaceEvidence.has(k as SurfaceKind)) && !files.some((f) => f.endsWith("AndroidManifest.xml"))) {
     const text = readText(root, jvmBuild) ?? "";
     const main = findLine(text, /\b(mainClass|Main-Class|mainClassName)\b|^\s*id\s*\(?\s*["']application["']|^\s*application\s*$/m);
     if (main) addSurface("cli", "JVM build declares a main class", { path: jvmBuild, line: main }, true);
@@ -690,6 +692,19 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
       if (line === undefined) continue;
       addSurface("mobile", "Android app with a launcher activity", { path: f, line });
       break;
+    }
+  }
+  // An MCP dependency names a library a client could use too. A file that imports a server module and starts a
+  // server is the product's own server.
+  if (surfaceEvidence.has("mcp")) {
+    let found = 0;
+    for (const f of sourceFiles.filter((x) => /\.(ts|mts|js|mjs|cjs|py|go|rs|cs|java|kt)$/.test(x) && !AUX.test(dirname(x))).slice(0, 2000)) {
+      const text = readText(root, f, 256 * 1024);
+      if (!text || !MCP_SERVER_IMPORT.test(text)) continue;
+      const hit = codeLines(text).find(({ line }) => MCP_SERVER_START.test(line));
+      if (!hit) continue;
+      addSurface("mcp", "code starts an MCP server", { path: f, line: hit.index + 1 });
+      if (++found === 3) break;
     }
   }
   const htmlEntry = ["index.html", "public/index.html", "src/index.html", "web/index.html", "static/index.html", "www/index.html"].find((f) => fileSet.has(f));
@@ -760,7 +775,7 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
     const evidence = s.evidence.slice(0, 4).map(({ inferred: _i, ...e }) => e);
     return { kind, primary: kind === primaryKind, claim: s.claims.slice(0, 3).join("; ") + (allAux ? " (only in examples, test apps, or tooling)" : ""), evidence };
   });
-  if (surfaces.length === 0) unknowns.push("Could not tell what a user touches (web UI, CLI, API, app, or library). Read the README and entry points.");
+  if (surfaces.length === 0) unknowns.push("Could not tell what a user touches (web UI, CLI, API, MCP server, app, or library). Read the README and entry points.");
   const contenders = kinds.filter((k) => k !== primaryKind && scores.get(k)! >= scores.get(primaryKind!)! * 0.6);
   if (contenders.length) {
     unknowns.push(`The primary surface (${primaryKind}) was picked from where the evidence sits, and ${contenders.join(", ")} came close. Confirm it from the README.`);
@@ -797,7 +812,7 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
     const runner = packageManager === "uv" ? "uv run pytest" : packageManager === "poetry" ? "poetry run pytest" : "pytest";
     commands.push({ name: "pytest", command: runner, purpose: "test", source: pyManifest });
   }
-  if (!commands.some((c) => c.purpose === "dev" || c.purpose === "start") && !launches.length && primaryKind && ["web-ui", "game", "api", "desktop", "mobile"].includes(primaryKind)) {
+  if (!commands.some((c) => c.purpose === "dev" || c.purpose === "start") && !launches.length && primaryKind && ["web-ui", "game", "api", "mcp", "desktop", "mobile"].includes(primaryKind)) {
     unknowns.push("No dev or start command found. Find how the app launches (README, Dockerfile, Procfile) before writing a verify skill.");
   }
 

@@ -106,7 +106,11 @@ export const NPM_FRAMEWORKS: DepSignature[] = [
   { dep: "citty", label: "citty", surface: "cli" },
   { dep: "clipanion", label: "Clipanion", surface: "cli" },
   { dep: "ink", label: "Ink (TUI)", surface: "cli" },
-  { dep: "@modelcontextprotocol/sdk", label: "MCP SDK", surface: "api" },
+  { dep: "@modelcontextprotocol/sdk", label: "MCP SDK", surface: "mcp" },
+  // Version 2 of the TypeScript SDK ships the server half as its own package.
+  { dep: "@modelcontextprotocol/server", label: "MCP SDK", surface: "mcp" },
+  { dep: "fastmcp", label: "FastMCP", surface: "mcp" },
+  { dep: "mcp-framework", label: "mcp-framework", surface: "mcp" },
   { dep: "xstate", label: "XState" },
   { dep: "prisma", label: "Prisma" },
   { dep: "@prisma/client", label: "Prisma" },
@@ -147,6 +151,8 @@ export const MANIFEST_SIGNATURES: { file: RegExp; pattern: RegExp; label: string
   { file: /(^|\/)(pyproject\.toml|requirements[^/]*\.txt|setup\.py|setup\.cfg|Pipfile)$/, pattern: /\b(textual|rich)\b/i, label: "Textual/Rich (TUI)", surface: "cli" },
   { file: /(^|\/)(pyproject\.toml|requirements[^/]*\.txt|setup\.py|setup\.cfg|Pipfile)$/, pattern: /\b(pygame|arcade|pyglet)\b/i, label: "Python game library", surface: "game" },
   { file: /(^|\/)(pyproject\.toml|requirements[^/]*\.txt|setup\.py|setup\.cfg|Pipfile)$/, pattern: /\b(streamlit|gradio)\b/i, label: "Streamlit/Gradio", surface: "web-ui" },
+  // The `mcp` or `fastmcp` package as a dependency entry, not a project named mcp-something.
+  { file: /(^|\/)(pyproject\.toml|requirements[^/]*\.txt|setup\.py|setup\.cfg|Pipfile)$/, pattern: /(^|["'\s,[])(mcp|fastmcp)(\[[\w,\s-]*\])?\s*(==|>=|<=|~=|!=|<|>|=|;|["',\]]|$)/m, label: "MCP Python SDK", surface: "mcp" },
   { file: /(^|\/)(pyproject\.toml|requirements[^/]*\.txt|setup\.py|setup\.cfg|Pipfile)$/, pattern: /\bpytest\b/i, label: "pytest", test: true },
   { file: /(^|\/)(pyproject\.toml|requirements[^/]*\.txt|setup\.py|setup\.cfg|Pipfile)$/, pattern: /\bhypothesis\b/i, label: "Hypothesis (property-based)", test: true },
   { file: /(^|\/)(pyproject\.toml|requirements[^/]*\.txt|setup\.py|setup\.cfg|Pipfile)$/, pattern: /\bplaywright\b/i, label: "Playwright (Python)", test: true },
@@ -161,6 +167,7 @@ export const MANIFEST_SIGNATURES: { file: RegExp; pattern: RegExp; label: string
   { file: /(^|\/)Cargo\.toml$/, pattern: /^\s*tauri\s*=/m, label: "Tauri", surface: "desktop" },
   { file: /(^|\/)Cargo\.toml$/, pattern: /^\s*(egui|eframe|iced|gtk4?|slint)\s*=/m, label: "Rust GUI toolkit", surface: "desktop" },
   { file: /(^|\/)Cargo\.toml$/, pattern: /^\s*(leptos|yew|dioxus)\s*=/m, label: "Rust web UI", surface: "web-ui" },
+  { file: /(^|\/)Cargo\.toml$/, pattern: /^\s*(rmcp|rust-mcp-sdk)\s*=/m, label: "Rust MCP SDK", surface: "mcp" },
   { file: /(^|\/)Cargo\.toml$/, pattern: /^\s*tokio\s*=/m, label: "Tokio" },
   { file: /(^|\/)Cargo\.toml$/, pattern: /^\s*proptest\s*=/m, label: "proptest (property-based)", test: true },
   { file: /(^|\/)Cargo\.toml$/, pattern: /^\s*quickcheck\s*=/m, label: "quickcheck (property-based)", test: true },
@@ -169,6 +176,7 @@ export const MANIFEST_SIGNATURES: { file: RegExp; pattern: RegExp; label: string
   { file: /(^|\/)go\.mod$/, pattern: /github\.com\/(gin-gonic\/gin|labstack\/echo|gofiber\/fiber|go-chi\/chi)/, label: "Go web framework", surface: "api" },
   { file: /(^|\/)go\.mod$/, pattern: /github\.com\/(spf13\/cobra|urfave\/cli)/, label: "Go CLI framework", surface: "cli" },
   { file: /(^|\/)go\.mod$/, pattern: /github\.com\/charmbracelet\/bubbletea/, label: "Bubble Tea (TUI)", surface: "cli" },
+  { file: /(^|\/)go\.mod$/, pattern: /github\.com\/(mark3labs\/mcp-go|modelcontextprotocol\/go-sdk|metoro-io\/mcp-golang)\b/, label: "Go MCP SDK", surface: "mcp" },
   { file: /(^|\/)go\.mod$/, pattern: /pgregory\.net\/rapid/, label: "rapid (property-based)", test: true },
   { file: /(^|\/)go\.mod$/, pattern: /github\.com\/leanovate\/gopter/, label: "gopter (property-based)", test: true },
   { file: /(^|\/)go\.mod$/, pattern: /github\.com\/hajimehoshi\/ebiten/, label: "Ebitengine", surface: "game" },
@@ -186,6 +194,8 @@ export const MANIFEST_SIGNATURES: { file: RegExp; pattern: RegExp; label: string
   { file: /(^|\/)mix\.exs$/, pattern: /:phoenix\b/, label: "Phoenix", surface: "web-ui" },
   { file: /(^|\/)mix\.exs$/, pattern: /:stream_data\b/, label: "StreamData (property-based)", test: true },
   { file: /\.csproj$/, pattern: /Microsoft\.AspNetCore|Sdk="Microsoft\.NET\.Sdk\.Web"/, label: "ASP.NET Core", surface: "api" },
+  { file: /\.csproj$/, pattern: /\bModelContextProtocol\b/, label: ".NET MCP SDK", surface: "mcp" },
+  { file: /(^|\/)(build\.gradle(\.kts)?|pom\.xml)$/, pattern: /io\.modelcontextprotocol/, label: "Java MCP SDK", surface: "mcp" },
   { file: /\.csproj$/, pattern: /FsCheck/, label: "FsCheck (property-based)", test: true },
   { file: /\.csproj$/, pattern: /Maui/, label: ".NET MAUI", surface: "mobile" },
 ];
@@ -267,4 +277,26 @@ export const PURE_NAME_TOKENS = [
   "round",
 ];
 
-export const SURFACE_PRIORITY: SurfaceKind[] = ["game", "desktop", "mobile", "web-ui", "extension", "api", "cli", "library"];
+export const SURFACE_PRIORITY: SurfaceKind[] = ["game", "desktop", "mobile", "web-ui", "extension", "mcp", "api", "cli", "library"];
+
+/**
+ * An import statement that brings in an MCP server module, not only a client: TypeScript or JavaScript, Python, Go,
+ * Rust, .NET, and Java. It must start a line, so a tool that names these packages in its own strings does not count.
+ */
+export const MCP_SERVER_IMPORT = new RegExp(
+  [
+    `^\\s*(?:import\\b[^\\n]*?|\\}\\s*)from\\s*["']@modelcontextprotocol/(?:sdk/)?server\\b`,
+    `^\\s*(?:const|let|var)\\s[^\\n]*require\\(\\s*["']@modelcontextprotocol/(?:sdk/)?server\\b`,
+    `^\\s*from\\s+(?:mcp\\.server[\\w.]*|fastmcp[\\w.]*)\\s+import\\b`,
+    `^\\s*from\\s+mcp\\s+import\\b[^\\n]*\\b(?:FastMCP|Server)\\b`,
+    `^\\s*import\\s+fastmcp\\b`,
+    `^\\s*(?:import\\s+)?(?:\\w+\\s+)?"github\\.com/(?:mark3labs/mcp-go/server|modelcontextprotocol/go-sdk/mcp)"`,
+    `^\\s*use\\s+rmcp\\b`,
+    `^\\s*using\\s+ModelContextProtocol\\.Server\\b`,
+    `^\\s*import\\s+io\\.modelcontextprotocol\\.server\\b`,
+  ].join("|"),
+  "m",
+);
+/** A line of code that creates or starts an MCP server. */
+export const MCP_SERVER_START =
+  /\b(McpServer|StdioServerTransport|StreamableHTTPServerTransport|SSEServerTransport|FastMCP|NewMCPServer|ServeStdio|ServeStreamableHTTP|StdioTransport|ServerHandler|stdio_server|McpServerFeatures|AddMcpServer)\b|\bmcp\.NewServer\s*\(|\bnew\s+Server\s*\(\s*\{\s*name\b/;
