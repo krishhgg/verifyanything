@@ -149,4 +149,14 @@ describe("the packed tarball", () => {
     expect(plan.status).toBe("planned");
     expect(plan.actions[0]!.summary).toBe('Add the "verifyanything" MCP server for Cursor: npx -y verifyanything@latest mcp');
   });
+
+  it("names npx verifyanything, the command the person has, when it asks them to rerun", () => {
+    const home = standInHome();
+    const r = sh("npm", ["exec", "--yes", `--package=${tarball}`, "--", "verifyanything", "setup", "--home", home], {
+      env: { npm_config_cache: npmCache, npm_config_update_notifier: "false", NO_COLOR: "1" },
+    });
+    expect(r.code, r.err).toBe(1);
+    expect(r.out).toContain("To connect Claude Code, Codex, Cursor, rerun with --all-detected");
+    expect(r.out.trimEnd().split("\n").at(-1)).toBe("Rerun with --yes to apply, or run npx verifyanything setup in a terminal to choose interactively.");
+  });
 });

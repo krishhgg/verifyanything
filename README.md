@@ -27,7 +27,7 @@ With Node.js 20.12 or newer installed, run:
 npx verifyanything setup
 ```
 
-Choose your agents (Claude Code, Codex, Cursor), review the exact changes, and approve. Setup adds the `verifyanything` MCP server to each agent and installs the `verify-anything` skill, the method your agent follows. It backs up every config file it edits and changes nothing until you approve. Then restart your agent.
+Choose your agents (Claude Code, Codex, Cursor), review the exact changes, and approve. The agents setup finds on your computer start out selected: press Space to change a choice, then Enter. Setup adds the `verifyanything` MCP server to each agent and installs the `verify-anything` skill, the method your agent follows. It backs up every config file it edits and changes nothing until you approve. Then restart your agent.
 
 Open a repo and ask:
 
