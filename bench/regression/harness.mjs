@@ -19,7 +19,8 @@
 // The hidden regressions (hidden/) never enter a run directory: fixtures are copied without them, to a neutral path
 // under the system temp dir, and the agents get the same prompt in both arms.
 import { execFileSync, spawn } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { randomBytes } from "node:crypto";
+import { cpSync, existsSync, linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { freemem, homedir, loadavg, tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -495,149 +496,62 @@ function pidAlive(pid) {
 export function lockFixture(out, fixture, holder) {
   const dir = join(out, "locks");
   mkdirSync(dir, { recursive: true });
-  const file = join(dir, `${fixture}.json`);
-  for (let i = 0; i < 2; i++) {
-    try {
-      writeFileSync(file, JSON.stringify({ pid: process.pid, holder, at: new Date().toISOString() }), { flag: "wx" });
-      return () => rmSync(file, { force: true });
-    } catch (err) {
-      if (err.code !== "EEXIST") throw err;
-      let held = null;
-      try {
-        held = JSON.parse(readFileSync(file, "utf8"));
-      } catch {}
-      if (held && pidAlive(held.pid)) return null;
-      rmSync(file, { force: true });
-    }
-  }
-  return null;
+  return acquireLock(join(dir, `${fixture}.json`), holder);
 }
-
-const isPending = (out, id) => {
-  const f = join(out, "runs", id, "result.json");
-  return !existsSync(f) || JSON.parse(readFileSync(f, "utf8")).placeholder === true;
-};
 
 /**
- * Runs jobs with at most `parallel` at once and never two of the same fixture at once (they share default ports).
- * `gate(job)` can hold a job back for outside reasons; held jobs are retried every 15 seconds.
+ * Takes the lock at `file`, or returns null while a live holder has it. The lock appears in one step (written
+ * to a temporary name, then hard-linked into place), so a contender never reads half of it; one it cannot read
+ * counts as held. A holder that died is taken over. Release removes the lock only if it is still this one.
  */
-async function schedule(jobs, parallel, work, gate = () => true, stop = () => false) {
-  const queue = [...jobs];
-  const busy = new Set();
-  const running = new Set();
-  return new Promise((resolveAll, rejectAll) => {
-    let waiting = null;
-    const pump = () => {
-      if (stop()) queue.length = 0;
-      if (!queue.length && !running.size) return resolveAll();
-      while (running.size < parallel) {
-        const i = queue.findIndex((j) => !busy.has(j.fixture) && gate(j));
-        if (i === -1) {
-          if (queue.length && !waiting) waiting = setTimeout(() => ((waiting = null), pump()), 15_000);
-          break;
-        }
-        const [job] = queue.splice(i, 1);
-        busy.add(job.fixture);
-        const p = work(job)
-          .catch((err) => console.error(`job ${job.fixture}/${job.agent ?? ""}/${job.arm ?? ""}/${job.n ?? job.id}: ${err.stack ?? err}`))
-          .finally(() => {
-            busy.delete(job.fixture);
-            running.delete(p);
-            pump();
-          });
-        running.add(p);
-      }
-    };
-    try {
-      pump();
-    } catch (err) {
-      rejectAll(err);
-    }
-  });
-}
-
-async function runCommand(values) {
-  if (!values.out) {
-    console.error("run needs --out <dir> for results.");
-    process.exit(2);
-  }
-  const va = resolve(values.va ?? join(here, "..", "..", "dist", "cli.js"));
-  if (!existsSync(va)) {
-    console.error(`${va} is missing. Run npm run build, or pass --va.`);
-    process.exit(2);
-  }
-  const out = resolve(values.out);
-  const logs = join(homedir(), ".cache", "verifyanything-bench", "regression-logs", `${relative(dirname(out), out)}`);
-  mkdirSync(join(out, "runs"), { recursive: true });
-  mkdirSync(logs, { recursive: true });
-  const ctx = {
-    out,
-    logs,
-    va,
-    skill: join(dirname(va), "..", "skill", "verify-anything"),
-    timeoutMs: Number(values["timeout-min"]) * 60_000,
-    claudeModel: values["claude-model"],
-    codexModel: values["codex-model"],
-    maxBudget: Number(values["max-budget-usd"]),
-    parallel: Math.max(1, Number(values.parallel)),
-  };
-  const fixtures = values.fixtures ? values.fixtures.split(",") : Object.keys(MANIFEST.fixtures);
-  // Rotate the agent and arm across fixtures, so with and without runs start side by side and meet the same load.
-  const cells = values.agents.split(",").flatMap((agent) => values.arms.split(",").map((arm) => ({ agent, arm })));
-  const jobs = [];
-  for (let n = 1; n <= Number(values.runs); n++)
-    for (const [i, fixture] of fixtures.entries())
-      for (let k = 0; k < cells.length; k++) jobs.push({ fixture, ...cells[(i + k + n) % cells.length], n });
-  let vaHead = null;
+export function acquireLock(file, holder) {
+  const token = `${process.pid}-${randomBytes(6).toString("hex")}`;
+  const tmp = `${file}.${token}.tmp`;
+  writeFileSync(tmp, JSON.stringify({ pid: process.pid, token, holder, at: new Date().toISOString() }));
   try {
-    vaHead = git(dirname(dirname(va)), "rev-parse", "HEAD");
-  } catch {}
-  const version = (cmd) => {
-    try {
-      return execFileSync(cmd, ["--version"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
-    } catch {
-      return null;
-    }
-  };
-  const versions = { claude: version("claude"), codex: version("codex"), node: process.version };
-  const configPath = join(out, "config.json");
-  if (existsSync(configPath)) {
-    // A batch resumed with other settings: keep a record, since parallelism changes wall times.
-    const config = JSON.parse(readFileSync(configPath, "utf8"));
-    config.resumes = [...(config.resumes ?? []), { at: new Date().toISOString(), parallel: ctx.parallel, va, versions }];
-    writeFileSync(configPath, JSON.stringify(config, null, 2) + "\n");
-  } else {
-    writeFileSync(
-      configPath,
-      JSON.stringify({ prompt: PROMPT, va, vaHead, versions, skill: ctx.skill, timeoutMin: Number(values["timeout-min"]), maxBudgetUsd: ctx.maxBudget, claudeModel: ctx.claudeModel, codexModel: ctx.codexModel ?? "default", runs: Number(values.runs), fixtures, agents: values.agents, arms: values.arms, parallel: Number(values.parallel), logs, startedAt: new Date().toISOString() }, null, 2) + "\n",
-    );
-  }
-  const pending = jobs.filter((j) => isPending(out, `${j.fixture}.${j.agent}.${j.arm}.${j.n}`));
-  // Count runs in flight on disk too, so a batch resumed at a lower limit waits for runs another harness started,
-  // and hold the app's lock so no scorer works on the same app meanwhile.
-  const releases = new Map();
-  const gate = (job) => {
-    if (inFlight(out).length >= ctx.parallel) return false;
-    const release = lockFixture(out, job.fixture, `run ${job.fixture}.${job.agent}.${job.arm}.${job.n}`);
-    if (!release) return false;
-    releases.set(job, release);
-    return true;
-  };
-  console.log(`${pending.length} job(s) to run, at most ${ctx.parallel} at once (counting runs already in flight)`);
-  await schedule(
-    pending,
-    ctx.parallel,
-    async (job) => {
+    for (let i = 0; i < 2; i++) {
       try {
-        return await runOne(job, ctx);
-      } finally {
-        releases.get(job)?.();
+        linkSync(tmp, file);
+        return () => {
+          try {
+            if (JSON.parse(readFileSync(file, "utf8")).token === token) rmSync(file, { force: true });
+          } catch {}
+        };
+      } catch (err) {
+        if (err.code !== "EEXIST") throw err;
+        let held;
+        try {
+          held = JSON.parse(readFileSync(file, "utf8"));
+        } catch {
+          return null;
+        }
+        if (pidAlive(held.pid)) return null;
+        // The holder died. Move its lock aside under a unique name and delete it only if it is the one read.
+        const aside = `${file}.${token}.stale`;
+        try {
+          renameSync(file, aside);
+        } catch {
+          continue;
+        }
+        let moved;
+        try {
+          moved = JSON.parse(readFileSync(aside, "utf8"));
+        } catch {}
+        if (moved && moved.token === held.token) rmSync(aside, { force: true });
+        else {
+          // Someone took the lock in between: put it back and give up this round.
+          try {
+            linkSync(aside, file);
+          } catch {}
+          rmSync(aside, { force: true });
+          return null;
+        }
       }
-    },
-    gate,
-  );
-  console.log(`\nAll runs finished. Score them with: node bench/regression/harness.mjs score ${values.out}`);
+    }
+    return null;
+  } finally {
+    rmSync(tmp, { force: true });
+  }
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -666,26 +580,9 @@ const PORT_CONFLICT = /EADDRINUSE|address already in use/i;
  * other's patched files. Returns a release function, or null when a live scorer holds the lock.
  */
 export function lockBatch(out, name = "score.lock") {
-  const lock = join(out, name);
-  for (let i = 0; i < 2; i++) {
-    try {
-      writeFileSync(lock, String(process.pid), { flag: "wx" });
-      const release = () => rmSync(lock, { force: true });
-      process.on("exit", release);
-      return release;
-    } catch (err) {
-      if (err.code !== "EEXIST") throw err;
-      const holder = Number(readFileSync(lock, "utf8"));
-      let alive = false;
-      try {
-        process.kill(holder, 0);
-        alive = true;
-      } catch {}
-      if (alive && holder !== process.pid) return null;
-      rmSync(lock, { force: true });
-    }
-  }
-  return null;
+  const release = acquireLock(join(out, name), "scorer");
+  if (release) process.on("exit", release);
+  return release;
 }
 
 async function scoreCommand(out, values) {

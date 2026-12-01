@@ -157,7 +157,9 @@ export function trackTree(root, intervalMs = 2000) {
       if (!children.has(ppid)) children.set(ppid, []);
       children.get(ppid).push(pid);
     }
-    const stack = [root];
+    // Start from the root and from every recorded descendant that is still the same process: one reparented
+    // when its parent exited can still start children of its own.
+    const stack = [root, ...[...seen].filter(([pid, start]) => table.get(pid)?.start === start).map(([pid]) => pid)];
     while (stack.length) {
       const pid = stack.pop();
       for (const c of children.get(pid) ?? []) {

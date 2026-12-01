@@ -229,6 +229,26 @@ test("a child that escapes into its own session but keeps stdout open does not s
   }
 });
 
+test("children a reparented descendant starts later are still killed", { timeout: 30_000 }, async () => {
+  // D is recorded while its parent lives, then reparented when the parent exits. Later D starts C in a new
+  // session from /, so only following D can find C.
+  const repo = tempRepo({
+    "daemon.sh": "#!/bin/sh\nsleep 2\ncd /\nsetsid sleep 300 > /dev/null 2>&1 &\necho $! > \"$1/late.pid\"\nsleep 300\n",
+    "verify.sh": "#!/bin/sh\nhere=$(pwd)\n( sh \"$here/daemon.sh\" \"$here\" > /dev/null 2>&1 & sleep 1.5 )\nsleep 4\nexit 0\n",
+  });
+  try {
+    const r = await runVerify(repo);
+    assert.equal(r.outcome, "pass");
+    const pid = Number(readFileSync(join(repo, "late.pid"), "utf8"));
+    await new Promise((res) => setTimeout(res, 300));
+    const survived = alive(pid);
+    if (survived) process.kill(pid, "SIGKILL");
+    assert.equal(survived, false, "the child the reparented daemon started survived");
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+  }
+});
+
 test("sweep finds processes by working directory", async () => {
   const repo = tempRepo({});
   const child = spawn("sleep", ["300"], { cwd: repo, detached: true, stdio: "ignore" });
@@ -310,14 +330,16 @@ test("only one scorer can hold a batch; a dead holder's lock is taken over", () 
   try {
     const release = lockBatch(out);
     assert.equal(typeof release, "function");
+    assert.equal(lockBatch(out), null, "a second scorer got the batch");
+    release();
     // A live process holds it: the parent of this test process stands in for another scorer.
-    writeFileSync(join(out, "score.lock"), String(process.ppid));
+    writeFileSync(join(out, "score.lock"), JSON.stringify({ pid: process.ppid, token: "other" }));
     assert.equal(lockBatch(out), null);
     // The holder died: its pid no longer runs.
-    writeFileSync(join(out, "score.lock"), "999999999");
+    writeFileSync(join(out, "score.lock"), JSON.stringify({ pid: 999999999, token: "dead" }));
     const again = lockBatch(out);
     assert.equal(typeof again, "function");
-    assert.equal(readFileSync(join(out, "score.lock"), "utf8"), String(process.pid));
+    assert.equal(JSON.parse(readFileSync(join(out, "score.lock"), "utf8")).pid, process.pid);
     again();
   } finally {
     rmSync(out, { recursive: true, force: true });
@@ -377,6 +399,64 @@ test("one holder per app across the runner and the scorer; a dead holder's lock 
     again();
     writeFileSync(join(out, "locks", "tasks-web.json"), JSON.stringify({ pid: 999999999, holder: "a scorer that died" }));
     assert.equal(typeof lockFixture(out, "tasks-web", "run tasks-web.codex.with.3"), "function");
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
+test("a lock file still being written is held, not dead, and release removes only the caller's own lock", () => {
+  const out = mkdtempSync(join(tmpdir(), "va-reg-fxlock-"));
+  try {
+    mkdirSync(join(out, "locks"));
+    // A contender has created the lock and not yet written who holds it.
+    writeFileSync(join(out, "locks", "tasks-web.json"), "");
+    assert.equal(lockFixture(out, "tasks-web", "run"), null, "took a lock that was still being written");
+    rmSync(join(out, "locks", "tasks-web.json"));
+    const release = lockFixture(out, "tasks-web", "score");
+    // Someone else now holds the file (for example after deciding this holder had died).
+    writeFileSync(join(out, "locks", "tasks-web.json"), JSON.stringify({ pid: process.ppid, token: "theirs", holder: "other" }));
+    release();
+    assert.equal(JSON.parse(readFileSync(join(out, "locks", "tasks-web.json"), "utf8")).token, "theirs", "release removed another holder's lock");
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
+test("processes racing for one app never hold it at the same time", { timeout: 60_000 }, async () => {
+  const out = mkdtempSync(join(tmpdir(), "va-reg-race-"));
+  const log = join(out, "log.txt");
+  const harness = new URL("./harness.mjs", import.meta.url).href;
+  const worker = `
+    const { lockFixture } = await import(${JSON.stringify(harness)});
+    const { appendFileSync } = await import("node:fs");
+    for (let i = 0; i < 25; i++) {
+      let release;
+      while (!(release = lockFixture(${JSON.stringify(out)}, "shop-web", "w" + process.pid))) await new Promise((r) => setTimeout(r, Math.random() * 3));
+      appendFileSync(${JSON.stringify(log)}, "in " + process.pid + "\\n");
+      await new Promise((r) => setTimeout(r, Math.random() * 3));
+      appendFileSync(${JSON.stringify(log)}, "out " + process.pid + "\\n");
+      release();
+    }`;
+  try {
+    await Promise.all(
+      Array.from({ length: 4 }, () => new Promise((res, rej) => {
+        const p = spawn(process.execPath, ["--input-type=module", "-e", worker], { stdio: ["ignore", "ignore", "pipe"] });
+        let err = "";
+        p.stderr.on("data", (d) => (err += d));
+        p.on("exit", (code) => (code === 0 ? res() : rej(new Error(err))));
+      })),
+    );
+    let holder = null;
+    for (const line of readFileSync(log, "utf8").trim().split("\n")) {
+      const [what, pid] = line.split(" ");
+      if (what === "in") {
+        assert.equal(holder, null, `${pid} entered while ${holder} held the app`);
+        holder = pid;
+      } else {
+        assert.equal(holder, pid);
+        holder = null;
+      }
+    }
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
