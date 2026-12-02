@@ -45,7 +45,8 @@ export interface FileProblem {
 export function normalizeOutput(text: string, match?: RegExp, ignore: RegExp[] = []): string[] {
   const out: string[] = [];
   for (const raw of text.replace(/\r\n/g, "\n").split("\n")) {
-    const line = raw.replace(/\s+$/, "");
+    // trimEnd, not /\s+$/, which takes quadratic time on a long run of spaces before the line's last word.
+    const line = raw.trimEnd();
     if (ignore.some((re) => re.test(line))) continue;
     if (match) {
       const m = match.exec(line);

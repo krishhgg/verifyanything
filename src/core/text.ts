@@ -1,5 +1,16 @@
+/**
+ * The end of `s` once a trailing run of characters that `strip` accepts is dropped. A loop from the end:
+ * an end-anchored regex such as /[\s.]+$/ takes time that grows with the square of a long run that does
+ * not reach the end, and check output or checks.json can hold one.
+ */
+export function trimEndWhile(s: string, strip: (c: string) => boolean): string {
+  let end = s.length;
+  while (end > 0 && strip(s[end - 1]!)) end--;
+  return s.slice(0, end);
+}
+
 /** Text a sentence ends with its own period: a trailing period is dropped, so the sentence has one. */
-export const bare = (s: string): string => s.trim().replace(/[\s.]+$/, "");
+export const bare = (s: string): string => trimEndWhile(s.trim(), (c) => c === "." || /\s/.test(c));
 
 /** Text placed mid-sentence: no trailing period, and a capital first letter lowered unless it starts an acronym or is "I". */
 export function clause(s: string): string {
