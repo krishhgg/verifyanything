@@ -505,13 +505,16 @@ function restoreSnapshots(repo: string, id: string, snapshots: Snapshot[], phase
         // A patch can change only the mode. Put it back only while the file has the mode the break gave it.
         if (s.mode !== undefined && s.brokenMode !== undefined && s.brokenMode !== s.mode) {
           const mode = statSync(abs).mode & 0o7777;
-          if (mode === s.brokenMode) {
+          if (mode === s.brokenMode || (mode !== s.mode && resolve === "original")) {
             step("chmod");
             chmodSync(abs, s.mode);
             outcome = "restored";
           } else if (mode !== s.mode) {
             outcome = "kept";
-            conflicts.push(`${s.path}'s mode changed while the break was applied, so it was left as it is. Its mode before the run was ${s.mode.toString(8)}.`);
+            if (resolve !== "keep") {
+              conflicts.push(`${s.path}'s mode changed while the break was applied, so it was left as it is. Its mode before the run was ${s.mode.toString(8)}.`);
+              conflictPaths.push(s.path);
+            }
           }
         }
         continue;
@@ -916,7 +919,13 @@ export function assertNoBreakOnDisk(repoInput: string): void {
     }
     const left = (r.state === "breaking" || r.state === "failed") && r.snapshots ? holdingBreak(trustedSnapshots(repo, r.snapshots)) : [];
     if (left.length) throw new Error(`A can-fail run (${describe(r)}) was interrupted and left its break in ${left.join(", ")}. Run va restore, then rerun.`);
-    const unsettled = (r.state === "breaking" || r.state === "failed") && r.snapshots ? r.snapshots.filter((s) => hashOf(join(repo, s.path)) !== s.sha256).map((s) => s.path) : [];
+    // A file that is not its original: other bytes, or for a mode-only break, another mode.
+    const off = (s: Snapshot): boolean => {
+      const abs = join(repo, s.path);
+      if (hashOf(abs) !== s.sha256) return true;
+      return s.brokenMode !== undefined && s.mode !== undefined && s.link === undefined && (statSync(abs).mode & 0o7777) !== s.mode;
+    };
+    const unsettled = (r.state === "breaking" || r.state === "failed") && r.snapshots ? r.snapshots.filter(off).map((s) => s.path) : [];
     if (unsettled.length) {
       throw new Error(`A can-fail run (${describe(r)}) could not put back ${unsettled.join(", ")}: it changed while the break was on disk, so it may still hold the break. Run va restore to see the backup and choose what to keep, then rerun.`);
     }

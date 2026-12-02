@@ -148,4 +148,23 @@ describe.skipIf(process.platform === "win32")("a can-fail run that cannot put a 
     expect(run.code, run.err).toBe(0);
     expect(va(repo, "restore").out).toMatch(/Nothing to restore/);
   });
+
+  it("holds a file whose mode the check changed again after a mode-only break, until va restore --original", () => {
+    const repo = makeRepo({ "tool.sh": "#!/bin/sh\necho hi\n" });
+    const initial = statSync(join(repo, "tool.sh")).mode & 0o777;
+    expect(initial & 0o111).toBe(0);
+    const patch = join(repo, "..", `mode-${Date.now()}.diff`);
+    writeFileSync(patch, "diff --git a/tool.sh b/tool.sh\nold mode 100644\nnew mode 100755\n");
+    // On the broken run the check sets yet another mode, as a build step might.
+    const cf = va(repo, "can-fail", "--patch", patch, "--", "if test -x tool.sh; then chmod 600 tool.sh; exit 1; fi");
+    expect(cf.code).toBe(1);
+    expect(cf.out).toMatch(/files restored: NO/);
+    expect(statSync(join(repo, "tool.sh")).mode & 0o777).toBe(0o600);
+    expect(va(repo, "run", "--", "true").code).toBe(1);
+    expect(va(repo, "restore").code).toBe(1);
+    const orig = va(repo, "restore", "--original");
+    expect(orig.code, orig.out + orig.err).toBe(0);
+    expect(statSync(join(repo, "tool.sh")).mode & 0o777).toBe(initial);
+    expect(va(repo, "run", "--", "true").code).toBe(0);
+  });
 });
