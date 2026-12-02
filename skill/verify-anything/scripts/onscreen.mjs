@@ -16,7 +16,9 @@
 // only what a person can scroll (the page, and boxes with overflow: auto or scroll), then asks the
 // browser which element is on top at the control's centre and at four points around it.
 //
-// It does not see through iframes: a control inside one is checked within its frame only.
+// It does not see through iframes: a control inside one is checked within its frame only. A box the page
+// itself scrolls by script while it has overflow: hidden, such as a carousel moved by arrow buttons, is
+// put back to its start too, so a control past the carousel's first position reads as cut off.
 
 /** Window sizes expectOnScreen checks by default. */
 export const VIEWPORTS = Object.freeze({
@@ -81,7 +83,7 @@ export async function pressOnScreen(locator, options = {}) {
   return result;
 }
 
-const ADVICE = "This is what a person sees. Fix the page, not the check, and do not scroll or click the control before checking it.";
+const ADVICE = "This is what a person sees. Fix the page, not the check.";
 
 function explain(result) {
   return [...result.problems, ...result.reset].join(" ");
@@ -223,8 +225,8 @@ async function inPage(el, { scroll, allowDisabled }) {
   const style = css(el);
   const box = target();
   if (!box) return notRendered();
+  if (style.visibility !== "visible") return result([`It is hidden (visibility: ${style.visibility}).`]);
   const problems = [];
-  if (style.visibility !== "visible") problems.push(`It is hidden (visibility: ${style.visibility}).`);
   let opacity = 1;
   for (let node = el; node; node = up(node)) opacity *= Number(css(node).opacity);
   if (opacity < 0.1) problems.push(`It is see-through (opacity ${opacity.toFixed(2)}).`);

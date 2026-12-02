@@ -158,6 +158,9 @@ describe.skipIf(!browser)("the on-screen helper in Chromium (needs Chromium: npx
     expect((await checkOnScreen(checkout())).problems).toEqual(["It is disabled."]);
     expect((await checkOnScreen(checkout(), { allowDisabled: true })).ok).toBe(true);
 
+    await page.setContent(shop({ css: "#checkout { visibility: hidden; }" }));
+    expect((await checkOnScreen(checkout())).problems).toEqual(["It is hidden (visibility: hidden)."]);
+
     await page.setContent(shop({ css: ".cart { opacity: 0; }" }));
     expect((await checkOnScreen(checkout())).problems).toEqual(["It is see-through (opacity 0.00)."]);
 
