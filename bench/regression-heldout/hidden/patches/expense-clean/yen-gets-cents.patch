@@ -1,5 +1,5 @@
 diff --git a/expenseclean/money.py b/expenseclean/money.py
-index 54d8eda..6f2a2de 100644
+index f37b37f..28ea392 100644
 --- a/expenseclean/money.py
 +++ b/expenseclean/money.py
 @@ -3,7 +3,7 @@ import re

@@ -1,5 +1,5 @@
 diff --git a/expenseclean/clean.py b/expenseclean/clean.py
-index 4d07e62..0770bea 100644
+index d01aa35..548586d 100644
 --- a/expenseclean/clean.py
 +++ b/expenseclean/clean.py
 @@ -44,7 +44,7 @@ class Result:

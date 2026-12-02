@@ -68,7 +68,7 @@ def clean(text, currency="USD", day_first=False, decimal_comma=False):
             # Exports often drop trailing empty cells: missing cells count as empty.
             record = record + [""] * (len(header) - len(record))
             code = record[cols["currency"]].strip().upper() if "currency" in cols else ""
-            amount, code = parse_amount(record[cols["amount"]], code or None, decimal_comma)
+            amount, code = parse_amount(record[cols["amount"]], code or None, decimal_comma, default=currency)
             code = code or currency
             if code not in MINOR:
                 raise Reject(f"unknown currency {code!r}")

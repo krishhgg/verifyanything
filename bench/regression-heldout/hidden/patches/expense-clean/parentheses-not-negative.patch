@@ -1,8 +1,8 @@
 diff --git a/expenseclean/money.py b/expenseclean/money.py
-index 54d8eda..ab34e0d 100644
+index f37b37f..aecc5ca 100644
 --- a/expenseclean/money.py
 +++ b/expenseclean/money.py
-@@ -21,9 +21,7 @@ def parse_amount(text, currency=None, decimal_comma=False):
+@@ -21,9 +21,7 @@ def parse_amount(text, currency=None, decimal_comma=False, default=None):
      if not s:
          raise Reject("empty amount")
      negative = False

@@ -109,6 +109,16 @@ test("separators that don't group in threes are rejected, and short rows are rea
   assert.match(r.stderr, /^read 3 rows: 2 written, 0 duplicates dropped, 1 rejected$/m);
 });
 
+test("an amount with too many decimals is rejected even when the currency comes from --currency", () => {
+  writeFileSync(join(dir, "plain.csv"), "date,description,amount\n2026-02-01,Fee,1.005\n2026-02-02,Fee,10.5\n");
+  const usd = clean([join(dir, "plain.csv"), "--strict"]);
+  assert.equal(usd.code, 1, usd.stdout + usd.stderr);
+  assert.equal(usd.stdout, "date,description,amount,currency\n2026-02-02,Fee,10.50,USD\n");
+  const yen = clean([join(dir, "plain.csv"), "--currency", "JPY"]);
+  assert.equal(yen.stdout, "date,description,amount,currency\n");
+  assert.match(yen.stderr, /2 rejected/);
+});
+
 test("an input that can't be read stops with exit code 2 and a message", () => {
   const r = clean([dir]);
   assert.equal(r.code, 2, r.stdout + r.stderr);

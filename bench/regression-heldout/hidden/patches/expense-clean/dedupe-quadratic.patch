@@ -1,5 +1,5 @@
 diff --git a/expenseclean/clean.py b/expenseclean/clean.py
-index 4d07e62..1ceae5f 100644
+index d01aa35..cd9fadb 100644
 --- a/expenseclean/clean.py
 +++ b/expenseclean/clean.py
 @@ -78,7 +78,10 @@ def clean(text, currency="USD", day_first=False, decimal_comma=False):

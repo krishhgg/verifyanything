@@ -11,11 +11,11 @@ class Reject(Exception):
     """A row that cannot be cleaned. The message says why."""
 
 
-def parse_amount(text, currency=None, decimal_comma=False):
+def parse_amount(text, currency=None, decimal_comma=False, default=None):
     """Parses '$1,234.50', '(45.00)', '-12', '¥1,200', or '1.234,50' (with decimal_comma).
 
-    `currency` is the row's currency column, if any. Returns (Decimal, currency code); the currency may be None when
-    neither the column nor a symbol names one.
+    `currency` is the row's currency column, if any; `default` is used when neither it nor a symbol names one.
+    Returns (Decimal, currency code); the code is None only when nothing names a currency.
     """
     s = text.strip()
     if not s:
@@ -45,7 +45,7 @@ def parse_amount(text, currency=None, decimal_comma=False):
         raise Reject(f"not an amount: {text.strip()!r}")
     if currency and symbol and currency != symbol:
         raise Reject(f"the amount's symbol says {symbol} but the currency column says {currency}")
-    code = currency or symbol
+    code = currency or symbol or default
     value = Decimal(s)
     if code is not None:
         if code not in MINOR:

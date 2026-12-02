@@ -1,5 +1,5 @@
 diff --git a/expenseclean/money.py b/expenseclean/money.py
-index 54d8eda..872bbfb 100644
+index f37b37f..26fe895 100644
 --- a/expenseclean/money.py
 +++ b/expenseclean/money.py
 @@ -1,6 +1,6 @@
@@ -10,7 +10,7 @@ index 54d8eda..872bbfb 100644
  
  # Digits after the decimal point for each currency (ISO 4217).
  MINOR = {"USD": 2, "EUR": 2, "GBP": 2, "JPY": 0}
-@@ -50,8 +50,7 @@ def parse_amount(text, currency=None, decimal_comma=False):
+@@ -50,8 +50,7 @@ def parse_amount(text, currency=None, decimal_comma=False, default=None):
      if code is not None:
          if code not in MINOR:
              raise Reject(f"unknown currency {code!r}")
