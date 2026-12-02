@@ -3,6 +3,7 @@ import { readFileSync, renameSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { addEntryToCurrentRun, checkedOut, currentRun, entryCode, newEntryId, saveOutputs, type DeterminismEntry, type OutputSummary } from "./evidence.js";
 import { OUTPUT_LIMIT, runCommand } from "./exec.js";
+import { guardCheckRun } from "./canFail.js";
 
 export interface DeterminismInput {
   commands: string[];
@@ -196,6 +197,12 @@ export async function checkDeterminism(repoInput: string, input: DeterminismInpu
   if (input.expectExit !== undefined && !Number.isInteger(input.expectExit)) throw new Error("expectExit must be a whole number.");
   const match = input.match ? new RegExp(input.match) : undefined;
   const ignore = (input.ignore ?? []).map((r) => new RegExp(r));
+  const budgetMs = input.commands.length * times * (input.timeoutSeconds ?? 600) * 1000;
+  // Registered while it runs, as va run is, so it never compares the output of a can-fail break.
+  return guardCheckRun(repo, { what: `va same ${input.name ?? input.commands.join(" vs ")}`, budgetMs }, () => compareRuns(repo, input, times, match, ignore));
+}
+
+async function compareRuns(repo: string, input: DeterminismInput, times: number, match: RegExp | undefined, ignore: RegExp[]): Promise<DeterminismEntry> {
   const start = currentRun(repo);
   const startedIn = start.runId;
   // The result is evidence for the code the first run started on, even if HEAD or the files change meanwhile.

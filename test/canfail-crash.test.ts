@@ -129,6 +129,7 @@ const RUN_STEPS = [
   "read",
   "created",
   "rechecked",
+  "drained",
   "snapshot",
   "clean-pass",
   "journal",

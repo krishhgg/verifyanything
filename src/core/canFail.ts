@@ -1,10 +1,11 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash } from "node:crypto";
 import { appendFileSync, chmodSync, copyFileSync, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { hostname, tmpdir } from "node:os";
 import { basename, dirname, join, resolve, relative, isAbsolute } from "node:path";
 import { execFileSync } from "node:child_process";
 import { addEntryToCurrentRun, currentRun, currentRunId, ensureVerifyDir, movedNote, newEntryId, saveOutputs, VERIFY_DIR, type CanFailEntry, type CanFailVerdict } from "./evidence.js";
-import { killRunningCommands, passed, runCommand, type CommandResult } from "./exec.js";
+import { CommandCancelled, currentCancelSignal, killRunningCommands, passed, runCommand, type CommandResult } from "./exec.js";
 import { fileAtRef, headCommit, isGitRepo, resolveRef, trackedFilesDifferentFromRef, untrackedFiles } from "./git.js";
 import { matchesAny } from "./glob.js";
 import { checkRegExp, getCheck, recordFailFirst, scratchCopyWarning } from "./checks.js";
@@ -582,7 +583,7 @@ function releaseLock(lock: HeldLock, state: "done" | "failed"): void {
 
 /**
  * Throws when a check run now could see a can-fail break: a live run holds the lock, or a run that was
- * killed or failed to restore left its break on disk. `va run` and `va affected --run` call this first.
+ * killed or failed to restore left its break on disk. guardCheckRun calls it once the check run is registered.
  */
 export function assertNoBreakOnDisk(repoInput: string): void {
   const repo = resolve(repoInput);
@@ -612,11 +613,153 @@ export function assertNoBreakOnDisk(repoInput: string): void {
     if (!r || r.state === "done") continue;
     if (ownerActive(r)) {
       if (r.state === "breaking") throw new Error(`A can-fail run (${describe(r)}) has a break on disk in this repo, so this check would run against it. Wait for it to finish, then rerun.`);
+      if (r.id.startsWith("restore-")) throw new Error(`va restore (${describe(r)}) is putting files back in this repo. Wait for it to finish, then rerun.`);
       throw new Error(`A can-fail run (${describe(r)}) is about to plant a break in this repo, so this check could run against it. Wait for it to finish, then rerun.`);
     }
     const left = (r.state === "breaking" || r.state === "failed") && r.snapshots ? holdingBreak(r.snapshots) : [];
     if (left.length) throw new Error(`A can-fail run (${describe(r)}) was interrupted and left its break in ${left.join(", ")}. Run va restore, then rerun.`);
   }
+}
+
+/**
+ * A check run: `va run`, `va affected --run`, `va same`, or run_check, run_affected_checks, and
+ * check_determinism. While its commands run it keeps a file in .verify/can-fail.lock/checks/. It writes
+ * that file before it reads the lock, and a can-fail run takes the lock before it lists those files and
+ * waits for the live ones. So at least one side sees the other: the check refuses, or can-fail waits until
+ * the check is done before it reads or breaks a file. specs/can-fail/CanFail.tla models this as
+ * ChecksIsolated.
+ */
+interface CheckRunRecord {
+  version: 1;
+  id: string;
+  pid: number;
+  host: string;
+  startedAt: string;
+  /** When can-fail stops waiting for it: after its commands' timeouts and a minute to record the result. */
+  until: string;
+  /** What is running, for the message can-fail prints while it waits. */
+  what: string;
+}
+
+/** Check runs in this process that are still running. Two MCP tool calls share a pid; this tells them apart. */
+const activeCheckRuns = new Set<string>();
+/** The repos the current async call already registered a check run in, so a nested one adds nothing. */
+const guardedRepos = new AsyncLocalStorage<ReadonlySet<string>>();
+
+function checkRunsDir(repo: string): string {
+  return join(lockDir(repo), "checks");
+}
+
+/**
+ * Runs `fn`, the commands of one check run, while the run is registered. Throws before `fn` starts if a
+ * can-fail run is active in the repo or a killed one left its break on disk (assertNoBreakOnDisk).
+ */
+export async function guardCheckRun<T>(repoInput: string, opts: { what: string; budgetMs: number }, fn: () => Promise<T>): Promise<T> {
+  const repo = resolve(repoInput);
+  const outer = guardedRepos.getStore();
+  if (outer?.has(repo)) return fn();
+  ensureVerifyDir(repo);
+  // A 0.1.0 lock is a file where the folder would go. assertNoBreakOnDisk refuses on it.
+  if (existsSync(lockDir(repo)) && !lstatSync(lockDir(repo)).isDirectory()) assertNoBreakOnDisk(repo);
+  const dir = checkRunsDir(repo);
+  mkdirSync(dir, { recursive: true });
+  const id = newEntryId();
+  const record: CheckRunRecord = {
+    version: 1,
+    id,
+    pid: process.pid,
+    host: hostname(),
+    startedAt: new Date().toISOString(),
+    until: new Date(Date.now() + opts.budgetMs + 60_000).toISOString(),
+    what: opts.what,
+  };
+  const path = join(dir, `${id}.json`);
+  const tmp = join(dir, `.${id}.tmp`);
+  activeCheckRuns.add(id);
+  try {
+    writeFileSync(tmp, JSON.stringify(record, null, 2));
+    renameSync(tmp, path);
+    // Registered first, then read the lock: a can-fail run that took it before now is seen here, and one
+    // that takes it later waits for the file above.
+    assertNoBreakOnDisk(repo);
+    return await guardedRepos.run(new Set([...(outer ?? []), repo]), fn);
+  } finally {
+    activeCheckRuns.delete(id);
+    rmSync(path, { force: true });
+    rmSync(tmp, { force: true });
+  }
+}
+
+function checkRunActive(r: CheckRunRecord): boolean {
+  if (r.host !== hostname()) return true; // can't see processes on another machine
+  if (r.pid === process.pid) return activeCheckRuns.has(r.id);
+  return pidAlive(r.pid);
+}
+
+/** The check runs registered in the repo whose process is still running. Deletes the files of the rest. */
+function liveCheckRuns(repo: string): { record: CheckRunRecord; file: string }[] {
+  const dir = checkRunsDir(repo);
+  let names: string[];
+  try {
+    names = readdirSync(dir);
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT" || (e as NodeJS.ErrnoException).code === "ENOTDIR") return [];
+    throw e;
+  }
+  const live: { record: CheckRunRecord; file: string }[] = [];
+  for (const name of names.filter((n) => /^[A-Za-z0-9-]+\.json$/.test(n))) {
+    const file = join(dir, name);
+    let record: CheckRunRecord;
+    try {
+      record = JSON.parse(readFileSync(file, "utf8")) as CheckRunRecord;
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === "ENOENT") continue; // the run ended meanwhile
+      rmSync(file, { force: true }); // written whole by a rename, so unreadable means it is not ours
+      continue;
+    }
+    if (typeof record.pid === "number" && checkRunActive(record)) live.push({ record, file });
+    else rmSync(file, { force: true }); // its process is gone
+  }
+  return live;
+}
+
+/**
+ * Waits until no check run is running in the repo. checkCanFail calls it after it takes the lock and before
+ * it reads a file, so no check run sees any part of a can-fail run. Throws once a check run outlives its
+ * own timeouts, and when the call is cancelled.
+ */
+async function waitForCheckRuns(repo: string, trace: Trace, onWait?: (message: string) => void): Promise<void> {
+  let told = false;
+  for (let wait = 25; ; wait = Math.min(wait * 2, 500)) {
+    const live = liveCheckRuns(repo);
+    if (!live.length) break;
+    const where = (r: CheckRunRecord): string => `pid ${r.pid}${r.host === hostname() ? "" : ` on ${r.host}`}, ${r.what}`;
+    const late = live.find((c) => !(Date.parse(c.record.until) > Date.now()));
+    if (late) {
+      throw new Error(
+        `A check run (${where(late.record)}, started ${late.record.startedAt}) is still registered after its timeout. If no va command is running in this repo, delete ${relative(repo, late.file)} and rerun can-fail.`,
+      );
+    }
+    if (!told) {
+      told = true;
+      onWait?.(`Waiting for a check run to finish before the break: ${live.map((c) => where(c.record)).join("; ")}.`);
+    }
+    const signal = currentCancelSignal();
+    if (signal?.aborted) throw new CommandCancelled();
+    await new Promise<void>((done) => {
+      const stop = (): void => {
+        clearTimeout(timer);
+        done();
+      };
+      const timer = setTimeout(() => {
+        signal?.removeEventListener("abort", stop);
+        done();
+      }, wait);
+      signal?.addEventListener("abort", stop, { once: true });
+    });
+    if (signal?.aborted) throw new CommandCancelled();
+  }
+  step("drained", trace);
 }
 
 /** Restores files left broken by a can-fail run that was killed before it could clean up. */
@@ -752,7 +895,7 @@ export interface CanFailResult {
   explanation: string;
 }
 
-export async function checkCanFail(repoInput: string, input: CanFailInput): Promise<CanFailResult> {
+export async function checkCanFail(repoInput: string, input: CanFailInput, opts: { onWait?: (message: string) => void } = {}): Promise<CanFailResult> {
   const repo = resolve(repoInput);
   const modes = [input.edits?.length ? "edits" : undefined, input.patch !== undefined ? "patch" : undefined, input.againstRef ? "againstRef" : undefined].filter(Boolean);
   if (modes.length !== 1) throw new Error("Describe exactly one break: edits, a patch, or againstRef.");
@@ -784,6 +927,8 @@ export async function checkCanFail(repoInput: string, input: CanFailInput): Prom
   const held: { state: "done" | "failed" } = { state: "done" };
   try {
     if (lock.recovery.retry) throw new Error(`Files from an interrupted run could not be restored: ${lock.recovery.problems.join("; ")}`);
+    // A check that started before the lock was taken would see the break. New ones refuse while the lock is held.
+    await waitForCheckRuns(repo, lock.trace, opts.onWait);
     return await breakAndRun(repo, input, command, timeoutSeconds, lock, held, run, backupDir);
   } finally {
     releaseLock(lock, held.state);

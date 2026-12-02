@@ -3,7 +3,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 import { surveyRepo } from "../core/survey.js";
 import { planVerification, writePlan } from "../core/plan.js";
-import { affectedChecks, loadRegistry, MAX_TIMEOUT_SECONDS, runAndRecord, syncCheck, upsertCheck, verificationDrift, removeCheck } from "../core/checks.js";
+import { affectedChecks, loadRegistry, MAX_TIMEOUT_SECONDS, runAndRecord, runChecksTogether, syncCheck, upsertCheck, verificationDrift, removeCheck } from "../core/checks.js";
 import { checkCanFail, recoverInterruptedBreak } from "../core/canFail.js";
 import { checkDeterminism } from "../core/determinism.js";
 import { recordArtifact, recordNote, showsBug, startRun } from "../core/evidence.js";
@@ -235,7 +235,7 @@ export function createServer(): McpServer {
     {
       title: "Run a check and keep the evidence",
       description:
-        "Run a registered check (checkId) or any shell command from the repo root. Saves stdout, stderr, exit code, and timing into the current evidence run under .verify/runs/ and returns the result with the output tail. Refuses while a check_can_fail run may have a break on disk; wait for it, or call restore_interrupted_break if it was killed.",
+        "Run a registered check (checkId) or any shell command from the repo root. Saves stdout, stderr, exit code, and timing into the current evidence run under .verify/runs/ and returns the result with the output tail. Refuses while a check_can_fail run is active or may have left a break on disk; wait for it, or call restore_interrupted_break if it was killed. A check_can_fail call that starts while this runs waits for it.",
       inputSchema: {
         repo: repoArg,
         checkId: z.string().optional(),
@@ -272,24 +272,27 @@ export function createServer(): McpServer {
           skipped: res.unaffected.map((c) => c.id),
         };
         if (run === false) return json(summary);
-        const results = [];
-        for (const a of res.affected) {
-          // A cancelled call stops the check it is running and starts no other.
-          const entry = await cancellable(extra, () => runAndRecord(root, { checkId: a.check.id }));
-          results.push({
-            id: a.check.id,
-            passed: entry.result.passed,
-            ...(entry.reproduces
-              ? {
-                  reproduces: entry.reproduces,
-                  note: entry.result.passed ? "now passes; the bug looks fixed. Clear reproduces and re-prove it." : showsBug(entry) ? "fails as expected: the bug still reproduces" : `fails, but not the bug: ${entry.notReproduced}`,
-                }
-              : {}),
-            exitCode: entry.result.exitCode,
-            durationMs: entry.result.durationMs,
-            tail: entry.result.passed || showsBug(entry) ? undefined : entry.result.tail,
-          });
-        }
+        const results: Record<string, unknown>[] = [];
+        // One check run for the whole list, so a check_can_fail call waits for all of them.
+        await runChecksTogether(root, res.affected.map((a) => a.check), async () => {
+          for (const a of res.affected) {
+            // A cancelled call stops the check it is running and starts no other.
+            const entry = await cancellable(extra, () => runAndRecord(root, { checkId: a.check.id }));
+            results.push({
+              id: a.check.id,
+              passed: entry.result.passed,
+              ...(entry.reproduces
+                ? {
+                    reproduces: entry.reproduces,
+                    note: entry.result.passed ? "now passes; the bug looks fixed. Clear reproduces and re-prove it." : showsBug(entry) ? "fails as expected: the bug still reproduces" : `fails, but not the bug: ${entry.notReproduced}`,
+                  }
+                : {}),
+              exitCode: entry.result.exitCode,
+              durationMs: entry.result.durationMs,
+              tail: entry.result.passed || showsBug(entry) ? undefined : entry.result.tail,
+            });
+          }
+        });
         return json({ ...summary, results });
       } catch (e) {
         return fail(e);
@@ -302,7 +305,7 @@ export function createServer(): McpServer {
     {
       title: "Prove a check can fail",
       description:
-        "A check that has never failed proves nothing. Runs the check on the current code, applies a break, runs it again, and restores every touched file byte for byte. Give exactly one break: edits (find/replace in files), patch (unified diff), or againstRef (put tracked product files back to a ref such as main while keeping test files, which shows a bug-fix test fails without the fix; untracked files are left alone and listed). Verdicts: can-fail, never-fails, baseline-fails, inverted, wrong-reason (the broken output does not match expect), flaky (runs disagree; set times to 3 or more for e2e checks). Without expect, a load or compile crash in the broken run is named in the explanation and in crash. For a check registered with reproduces, the break is a candidate fix and the verdicts are reproduces (fails now, passes with the fix), does-not-reproduce, and fix-fails. On can-fail with a checkId, the registry records it. The working tree is modified during the run and restored byte for byte, so do not edit files in parallel. Run it on the real repo, not a copy: the proof is recorded in this repo's .verify/checks.json.",
+        "A check that has never failed proves nothing. Runs the check on the current code, applies a break, runs it again, and restores every touched file byte for byte. Give exactly one break: edits (find/replace in files), patch (unified diff), or againstRef (put tracked product files back to a ref such as main while keeping test files, which shows a bug-fix test fails without the fix; untracked files are left alone and listed). Verdicts: can-fail, never-fails, baseline-fails, inverted, wrong-reason (the broken output does not match expect), flaky (runs disagree; set times to 3 or more for e2e checks). Without expect, a load or compile crash in the broken run is named in the explanation and in crash. For a check registered with reproduces, the break is a candidate fix and the verdicts are reproduces (fails now, passes with the fix), does-not-reproduce, and fix-fails. On can-fail with a checkId, the registry records it. It first waits for run_check, run_affected_checks, and check_determinism calls already running in the repo, and those refuse while it runs. The working tree is modified during the run and restored byte for byte, so do not edit files in parallel. Run it on the real repo, not a copy: the proof is recorded in this repo's .verify/checks.json.",
       inputSchema: {
         repo: repoArg,
         checkId: z.string().optional(),
@@ -352,7 +355,7 @@ export function createServer(): McpServer {
     {
       title: "Check that runs repeat exactly",
       description:
-        "Run one command several times, or several commands (for example the same replay in Node and in a browser), and compare their output line by line. Use match to compare only lines such as 'frame 12 hash ab12' and ignore to drop timing lines. Reports the first differing line. Matching output counts only when every run exits with expectExit (default 0).",
+        "Run one command several times, or several commands (for example the same replay in Node and in a browser), and compare their output line by line. Use match to compare only lines such as 'frame 12 hash ab12' and ignore to drop timing lines. Reports the first differing line. Matching output counts only when every run exits with expectExit (default 0). Refuses while a check_can_fail run is active or may have left a break on disk.",
       inputSchema: {
         repo: repoArg,
         commands: z.array(z.string()).min(1),

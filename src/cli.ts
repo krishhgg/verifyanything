@@ -4,10 +4,10 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { surveyRepo } from "./core/survey.js";
 import { planVerification, writePlan } from "./core/plan.js";
-import { affectedChecks, loadRegistry, MAX_TIMEOUT_SECONDS, removeCheck, runAndRecord, syncCheck, upsertCheck, verificationDrift } from "./core/checks.js";
+import { affectedChecks, loadRegistry, MAX_TIMEOUT_SECONDS, removeCheck, runAndRecord, runChecksTogether, syncCheck, upsertCheck, verificationDrift } from "./core/checks.js";
 import { checkCanFail, recoverInterruptedBreak, type Edit } from "./core/canFail.js";
 import { checkDeterminism } from "./core/determinism.js";
-import { currentRunId, recordArtifact, recordNote, showsBug, startRun } from "./core/evidence.js";
+import { currentRunId, recordArtifact, recordNote, showsBug, startRun, type CheckEntry } from "./core/evidence.js";
 import { buildReport, closeLine } from "./core/report.js";
 import { planPublish, publishEvidence } from "./core/publish.js";
 import { runDoctor } from "./core/doctor.js";
@@ -518,13 +518,15 @@ async function main(argv: string[]): Promise<void> {
         out(res, Boolean(values.json), () => formatAffected(res));
         return;
       }
-      const entries = [];
+      const entries: CheckEntry[] = [];
       if (!values.json) process.stdout.write(formatAffected(res) + "\n\n");
-      for (const a of res.affected) {
-        const e = await runAndRecord(repo, { checkId: a.check.id });
-        entries.push(e);
-        if (!values.json) process.stdout.write(formatCheckEntry(e, currentRunId(repo)) + "\n");
-      }
+      await runChecksTogether(repo, res.affected.map((a) => a.check), async () => {
+        for (const a of res.affected) {
+          const e = await runAndRecord(repo, { checkId: a.check.id });
+          entries.push(e);
+          if (!values.json) process.stdout.write(formatCheckEntry(e, currentRunId(repo)) + "\n");
+        }
+      });
       if (values.json) out({ ...res, results: entries }, true, () => "");
       if (entries.some((e) => !e.result.passed && !showsBug(e))) process.exitCode = 1;
       return;
@@ -567,7 +569,7 @@ async function main(argv: string[]): Promise<void> {
         timeoutSeconds: timeoutFlag(values.timeout),
         expect: values.expect,
         times: wholeNumber("--times", values.times, 50, "", 3),
-      });
+      }, { onWait: (message) => process.stderr.write(`${dim(message)}\n`) });
       out({ ...res.entry, explanation: res.explanation }, Boolean(values.json), () => formatCanFail(res));
       if (res.entry.verdict !== "can-fail" && res.entry.verdict !== "reproduces") process.exitCode = 1;
       return;
