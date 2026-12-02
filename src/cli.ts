@@ -7,7 +7,7 @@ import { planVerification, writePlan } from "./core/plan.js";
 import { affectedChecks, loadRegistry, MAX_TIMEOUT_SECONDS, removeCheck, runAndRecord, syncCheck, upsertCheck, verificationDrift } from "./core/checks.js";
 import { checkCanFail, recoverInterruptedBreak, type Edit } from "./core/canFail.js";
 import { checkDeterminism } from "./core/determinism.js";
-import { currentRunId, recordArtifact, recordNote, startRun } from "./core/evidence.js";
+import { currentRunId, recordArtifact, recordNote, showsBug, startRun } from "./core/evidence.js";
 import { buildReport, closeLine } from "./core/report.js";
 import { planPublish, publishEvidence } from "./core/publish.js";
 import { runDoctor } from "./core/doctor.js";
@@ -507,7 +507,7 @@ async function main(argv: string[]): Promise<void> {
       });
       out(e, Boolean(values.json), () => formatCheckEntry(e, currentRunId(repo)));
       // A failing repro check is the bug showing, as expected, not a regression.
-      if (!e.result.passed && !e.reproduces) process.exitCode = 1;
+      if (!e.result.passed && !showsBug(e)) process.exitCode = 1;
       return;
     }
     case "affected": {
@@ -526,7 +526,7 @@ async function main(argv: string[]): Promise<void> {
         if (!values.json) process.stdout.write(formatCheckEntry(e, currentRunId(repo)) + "\n");
       }
       if (values.json) out({ ...res, results: entries }, true, () => "");
-      if (entries.some((e) => !e.result.passed && !e.reproduces)) process.exitCode = 1;
+      if (entries.some((e) => !e.result.passed && !showsBug(e))) process.exitCode = 1;
       return;
     }
     case "can-fail": {

@@ -2,7 +2,7 @@ import type { Survey } from "./core/types.js";
 import type { VerificationPlan } from "./core/plan.js";
 import type { DriftReport, Registry, AffectedResult } from "./core/checks.js";
 import type { DoctorReport } from "./core/doctor.js";
-import type { CheckEntry, DeterminismEntry, OutputSummary } from "./core/evidence.js";
+import { showsBug, type CheckEntry, type DeterminismEntry, type OutputSummary } from "./core/evidence.js";
 import type { CanFailResult } from "./core/canFail.js";
 import type { ActionResult, SetupAction } from "./setup/clients.js";
 import { clientLabel } from "./setup/clients.js";
@@ -115,13 +115,14 @@ export function formatChecks(reg: Registry, drift?: DriftReport): string {
 
 /** `runId` names the evidence run the output was saved in, so the printed path opens from the repo root. */
 export function formatCheckEntry(e: CheckEntry, runId?: string): string {
-  if (e.reproduces && !e.result.passed) {
+  if (showsBug(e)) {
     // A repro check fails on purpose until the bug is fixed.
     return [`${yellow("reproduces")} ${bold(show(e.name))}: ${show(e.reproduces)} ${dim(ms(e.result.durationMs))}`, dim(`  output: .verify/runs/${runId ?? "..."}/${e.result.stdout}`)].join("\n");
   }
   const status = e.result.passed ? green("pass") : red(e.result.timedOut ? "timed out" : `FAIL (exit ${e.result.exitCode ?? e.result.signal})`);
   const out = [`${status} ${bold(show(e.name))} ${dim(ms(e.result.durationMs))}`];
-  if (e.reproduces) out.push(yellow(`  ${show(e.name)} now passes; the bug looks fixed. Clear \`reproduces\` and re-prove it.`));
+  if (e.reproduces && e.result.passed) out.push(yellow(`  ${show(e.name)} now passes; the bug looks fixed. Clear \`reproduces\` and re-prove it.`));
+  if (e.notReproduced) out.push(yellow(`  ${show(e.name)} failed, but not the bug: ${show(e.notReproduced)}`));
   if (!e.result.passed && e.result.tail) out.push(dim(e.result.tail.split("\n").map((l) => `  ${l}`).join("\n")));
   out.push(dim(`  output: .verify/runs/${runId ?? "..."}/${e.result.stdout}`));
   if (e.startedIn && runId) out.push(`  Run ${e.startedIn} was closed while this ran, so this result is in run ${runId}.`);

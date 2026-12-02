@@ -103,7 +103,7 @@ When a check you wrote fails on the current code because the product is wrong, k
 1. Move the failing test into its own file or command, outside the main test command, so the main suite stays green. Keep it to the one assertion that shows the bug.
 2. `register_check` it with `reproduces` set to the finding in one sentence, and `expect` set to the failure that shows the bug.
 3. `check_can_fail` with a candidate fix as the break: an edit that fixes the bug, restored afterwards. The verdict must be `reproduces`.
-4. Add `va run --check <id>` to `verify.sh`. It exits 0 while the bug reproduces, and prints that the bug looks fixed once the check passes.
+4. Add `va run --check <id>` to `verify.sh`. It exits 0 while the bug reproduces, and prints that the bug looks fixed once the check passes. A failure that is not the bug exits 1 and says why: a timeout, a command that cannot start, output that misses `expect`, or a load crash when the check has no `expect`.
 5. Report the finding in the hand-off, with the input and the output in the code's own words. Do not fix product code during setup unless the person asks.
 
 Never leave a failing check in the gate, and never weaken one until it passes.
@@ -141,7 +141,7 @@ Checks rot when code changes under them. A stale formal check keeps passing whil
 - Exercise the real user path. Internal setters, test-only endpoints, and mocks of things the product does not isolate do not count. When the safe path is a dry run or test mode, observe what it actually skips instead of trusting its name.
 - Check against something the agent did not write: a spec, test vectors, a standard library oracle, a recorded baseline, a reference doc with source links.
 - Findings stay findings. When the current code breaks a property, report it with the counterexample in the code's own words, and pin it as a repro check (Set up, step 5). Do not weaken the check, the model, or the journey until it passes.
-- A repro check's verdicts: `reproduces` means it fails now and passes with the fix; `does-not-reproduce` means it passes now; `fix-fails` means the fix, or the check, is wrong. Until the bug is fixed, `run_check` and `run_affected_checks` report it as reproducing, not failing, and the report lists it under "Reproduced bugs". Once it passes, clear `reproduces` (an empty string) and prove it again as a regular check.
+- A repro check's verdicts: `reproduces` means it fails now and passes with the fix; `does-not-reproduce` means it passes now; `fix-fails` means the fix, or the check, is wrong. Until the bug is fixed, `run_check` and `run_affected_checks` report it as reproducing, not failing, and the report lists it under "Reproduced bugs". A failure that is not the bug, such as a timeout or output that misses `expect`, still counts as a failure, and `notReproduced` says why. Once it passes, clear `reproduces` (an empty string) and prove it again as a regular check.
 - Say what is verified, under which bounds and assumptions, and what is not. A pass covers the examples, bound, or model it ran, never the whole system.
 - Coverage percentage is a hint, never a gate. It counts lines that ran, not behavior that something checked.
 - Evidence survives cleanup. Kill only processes you started, never by name.

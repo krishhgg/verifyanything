@@ -3,7 +3,8 @@ import { existsSync, readFileSync, readdirSync, readlinkSync, realpathSync, stat
 import { tmpdir } from "node:os";
 import { join, posix, resolve, sep } from "node:path";
 import { addEntryToCurrentRun, checkedOut, ensureVerifyDir, entryCode, VERIFY_DIR, currentRun, newEntryId, saveOutputs, withStateLock, writeFileAtomic, type CheckEntry } from "./evidence.js";
-import { runCommand } from "./exec.js";
+import { passed, runCommand, type CommandResult } from "./exec.js";
+import { loadCrash } from "./crash.js";
 import { changedFilesBetween, changedFilesSince, commitSubjects, currentBranch, dirtyFiles, hasRemote, headCommit, isAncestor, isGitRepo, listGitFiles, resolveRef, treeBlobs, worktreeBlobs } from "./git.js";
 import { bracesClosed, expandBraces, forwardSlashes, globProblem, matchesAny, shortGlob } from "./glob.js";
 import { assertNoBreakOnDisk } from "./canFail.js";
@@ -240,8 +241,10 @@ export function upsertCheck(repoInput: string, input: CheckInput): { check: Chec
     const sameSync = !resolvedSync && sameCovers;
     const syncContent = sameSync ? prev?.syncContent : syncCommit ? coveredContent(repo, syncCommit, covers) : undefined;
     const reproduces = input.reproduces === "" ? undefined : (input.reproduces ?? prev?.reproduces);
-    // A new command, or a switch between a repro check and a regular one, has not been proven yet.
-    const unproven = prev && (prev.command !== input.command || prev.reproduces !== reproduces);
+    const expect = input.expect === "" ? undefined : (input.expect ?? prev?.expect);
+    // A new command, a switch between a repro check and a regular one, or an expect the proof did not
+    // match has not been proven yet.
+    const unproven = prev && (prev.command !== input.command || prev.reproduces !== reproduces || (expect !== undefined && expect !== prev.expect && expect !== prev.failFirst?.expect));
     const check: CheckDef = {
       id: input.id,
       lane: input.lane,
@@ -252,7 +255,7 @@ export function upsertCheck(repoInput: string, input: CheckInput): { check: Chec
       proves: input.proves ?? prev?.proves,
       skill: input.skill ?? prev?.skill,
       timeoutSeconds: input.timeoutSeconds ?? prev?.timeoutSeconds,
-      expect: input.expect === "" ? undefined : (input.expect ?? prev?.expect),
+      expect,
       reproduces,
       syncCommit,
       syncContent,
@@ -335,6 +338,21 @@ export function recordFailFirst(repoInput: string, id: string, record: FailFirst
   });
 }
 
+/**
+ * Why a repro check's failure is not the bug showing, if it is not: it timed out, could not start, missed
+ * the check's expect, or, with no expect, crashed while loading. Each says what to do next.
+ */
+function failureNotTheBug(result: CommandResult, expect: string | undefined, timeoutSeconds: number): string | undefined {
+  if (result.timedOut) return `it timed out after ${timeoutSeconds}s. Make it finish, or raise its timeout.`;
+  if (result.spawnError) return `it could not start (${result.spawnError}). Fix its command.`;
+  const output = `${result.stdout}\n${result.stderr}`;
+  if (expect !== undefined) {
+    return checkRegExp(expect).test(output) ? undefined : `its output does not match expect /${expect}/, so it may not fail because of the bug. Read the output, then fix the check or its expect.`;
+  }
+  const crash = loadCrash("", output);
+  return crash ? `it crashed before the check could run: "${crash}". If that crash is the bug, add expect matching it. Otherwise fix the check.` : undefined;
+}
+
 export async function runAndRecord(
   repoInput: string,
   opts: { command?: string; checkId?: string; name?: string; timeoutSeconds?: number; env?: NodeJS.ProcessEnv },
@@ -344,6 +362,7 @@ export async function runAndRecord(
   let lane: string | undefined;
   let timeoutSeconds = opts.timeoutSeconds;
   let reproduces: string | undefined;
+  let expect: string | undefined;
   // Running the registered command in place of the one given would file proof for a command that never ran.
   if (opts.checkId && opts.command) throw new Error("Pass a check id or a command, not both. To label a command's run, pass a name.");
   if (opts.checkId) {
@@ -352,6 +371,7 @@ export async function runAndRecord(
     lane = check.lane;
     timeoutSeconds ??= check.timeoutSeconds;
     reproduces = check.reproduces;
+    expect = check.expect;
   }
   // A registered check's own timeout was checked when the registry was read.
   checkTimeoutSeconds(opts.timeoutSeconds);
@@ -362,6 +382,7 @@ export async function runAndRecord(
   const code = entryCode(checkedOut(repo));
   const result = await runCommand(command, { cwd: repo, timeoutMs: (timeoutSeconds ?? 600) * 1000, env: opts.env });
   const name = opts.name ?? opts.checkId ?? command;
+  const notReproduced = reproduces && !passed(result) ? failureNotTheBug(result, expect, timeoutSeconds ?? 600) : undefined;
   // The run may have been closed while the command ran; the result goes to the run that is current now.
   return addEntryToCurrentRun(
     repo,
@@ -376,6 +397,7 @@ export async function runAndRecord(
       ...code,
       result: saveOutputs(run, name, result),
       ...(reproduces ? { reproduces } : {}),
+      ...(notReproduced ? { notReproduced } : {}),
       ...(run.runId !== startedIn ? { startedIn } : {}),
     }),
   ).entry;

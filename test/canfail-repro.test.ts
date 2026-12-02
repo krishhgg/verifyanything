@@ -109,7 +109,7 @@ describe("a repro check that fails for another reason", () => {
     const repo = registered("--expect", "AssertionError", "--", "node", "missing-test.cjs");
     const run = va(repo, "run", "--check", "half-rounding");
     expect(run.code).toBe(1);
-    expect(run.out).toMatch(/^FAIL half-rounding/);
+    expect(run.out).toMatch(/^FAIL \(exit 1\) half-rounding/);
     expect(run.out).toMatch(/not the bug: its output does not match expect \/AssertionError\//);
     expect(run.out).toMatch(/Cannot find module/);
     expect(va(repo, "affected", "--base", "main", "--run").code).toBe(1);
