@@ -27,7 +27,8 @@ describe("can-fail --against", () => {
     const command = `node -e "require('fs').appendFileSync(process.argv[1], require('fs').existsSync('scratch.txt') ? 'yes\\n' : 'no\\n')" ${seen} && npm test`;
     const res = await checkCanFail(repo, { command, againstRef: "main" });
     expect(res.entry.verdict).toBe("can-fail");
-    expect(readFileSync(seen, "utf8")).toBe("yes\nyes\n");
+    // Unbroken, broken, and unbroken again after the restore.
+    expect(readFileSync(seen, "utf8")).toBe("yes\nyes\nyes\n");
     expect(res.entry.brokenFiles).toEqual(["src/leap.js"]);
   });
 

@@ -268,11 +268,11 @@
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1",
       "syncContent": "sha256:6ec24769a47218cccccf2333871f27bdfcb45373df3ee3f794ff41c26b9a02d2",
       "failFirst": {
-        "commit": "56614e0a37a2208e82b15b341d57a046596c8fcf",
-        "at": "2026-12-02T01:55:46.037Z",
-        "break": "the registry is main's, which keeps a proof when expect changes",
+        "commit": "65f092060c8607d898e5765a82e0bf120ba58454",
+        "at": "2026-12-02T02:45:11.783Z",
+        "break": "a break that only crashes the code counts as can-fail again",
         "expect": "AssertionError|expected",
-        "content": "sha256:54257e5a8b8c083152f3dbcdeff2eb6573c4dfc2116d68e3976ddc6cf8325366"
+        "content": "sha256:3e0353d08748d5e891532ab27f7b56a45422f157c96061312b9167a43229d12b"
       }
     },
     {
@@ -287,10 +287,11 @@
       "proves": "can-fail never stores a fail-first proof on a check whose command changed while it ran the old one",
       "expect": "AssertionError|expected",
       "failFirst": {
-        "commit": "c1edca0ca59a0752370b5c57a9a2baf08394e875",
-        "at": "2026-12-01T13:10:40.888Z",
-        "break": "can-fail records the proof without saying which command ran",
-        "expect": "AssertionError|expected"
+        "commit": "65f092060c8607d898e5765a82e0bf120ba58454",
+        "at": "2026-12-02T02:44:26.067Z",
+        "break": "can-fail no longer runs the unbroken side again after the restore",
+        "expect": "AssertionError|expected",
+        "content": "sha256:e708cb723625c1f419e7cd7fc57cad86abe91cc1da15685344fdaeae46f25570"
       },
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },

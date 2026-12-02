@@ -143,7 +143,8 @@ export function formatCanFail(r: CanFailResult): string {
   const out = [`${head} ${bold(show(e.name))}`, `  ${show(r.explanation)}`];
   const side = (s: typeof e.clean | undefined, passes: number | undefined): string =>
     !s ? "did not run" : e.times ? `passed ${passes} of ${e.times}` : s.passed ? "pass" : `fail (exit ${s.exitCode})`;
-  out.push(dim(`  unbroken: ${side(e.clean, e.cleanPasses)}, broken: ${side(e.broken, e.brokenPasses)}, files restored: ${e.restored ? "yes" : "NO"}`));
+  const again = e.rerun ? `, unbroken again: ${e.rerun.passed ? "pass" : `fail (exit ${e.rerun.exitCode})`}` : "";
+  out.push(dim(`  unbroken: ${side(e.clean, e.cleanPasses)}, broken: ${side(e.broken, e.brokenPasses)}${again}, files restored: ${e.restored ? "yes" : "NO"}`));
   if (e.verdict === "baseline-fails") out.push(dim(e.clean.tail.split("\n").map((l) => `    ${l}`).join("\n")));
   // The run that should have failed: the broken one, or for a repro check the one on the current code.
   const failing = e.reproduces ? e.clean : e.broken;
