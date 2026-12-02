@@ -1036,6 +1036,24 @@
       }
     },
     {
+      "id": "mcp-prompts",
+      "lane": "unit",
+      "command": "npx vitest run test/mcp-prompts.test.ts",
+      "covers": [
+        "src/mcp/server.ts",
+        "skill/verify-anything/SKILL.md",
+        "test/mcp-prompts.test.ts"
+      ],
+      "proves": "The MCP prompts and instructions follow the skill's order (a green gate and proofs before the plan; a fresh run, a close, and an approved plan's fingerprint when verifying a change) and name only tools the server registers.",
+      "failFirst": {
+        "commit": "62258125db6dd89bab73227267a4efcea36678d1",
+        "at": "2026-12-02T05:05:02.757Z",
+        "break": "a prompt names a tool the server does not have",
+        "expect": "name only tools the server registers",
+        "content": "sha256:de9c6bd18fd6ee02c24b54a3c274b5e58f391ad80e476bd278eb6091d990cd70"
+      }
+    },
+    {
       "id": "mcp-setup-prompt",
       "lane": "unit",
       "command": "npx vitest run test/mcp-setup-prompt.test.ts",
