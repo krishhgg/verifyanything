@@ -32,7 +32,7 @@ The `verifyanything` MCP server and the `va` CLI do the same things. Use the MCP
 | Make images render in a PR (pushes a branch to a github.com remote; show the plan, then confirm with its fingerprint) | `publish_evidence` | `va publish`, then `va publish --yes --plan <fingerprint>` |
 | Checks whose code changed since they were confirmed | `verification_drift` | `va drift` |
 
-Evidence lands in `.verify/runs/<run>/`, which is gitignored. The check registry `.verify/checks.json`, the plan `.verify/PLAN.md`, and the promise table `.verify/PROMISES.md` are meant to be committed.
+Evidence lands in `.verify/runs/<run>/`, which is gitignored. Save screenshots and captures outside the repo, in a temp folder; `attach` copies them into the run. Anything else you save under `.verify/` is not gitignored. The check registry `.verify/checks.json`, the plan `.verify/PLAN.md`, and the promise table `.verify/PROMISES.md` are meant to be committed.
 
 If the tools are missing entirely, tell the person to run `npx verifyanything setup` and restart the agent, and carry on with the CLI through `npx`.
 
