@@ -3319,6 +3319,25 @@
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
+      "id": "timeout-surfaces",
+      "lane": "unit",
+      "command": "npx vitest run test/timeout-surfaces.test.ts",
+      "covers": [
+        "src/mcp/server.ts",
+        "src/format.ts",
+        "test/timeout-surfaces.test.ts"
+      ],
+      "proves": "a check that hit its timeout reads as timed out in va can-fail's lines and carries timedOut: true in the run_affected_checks and check_can_fail results, never a plain failure with exit null",
+      "expect": "FAIL +test/timeout-surfaces\\.test\\.ts",
+      "failFirst": {
+        "commit": "2327f3d4095e8d5db2e275dfe1d89a6a12d4d519",
+        "at": "2026-12-02T15:07:13.179Z",
+        "break": "the MCP results and can-fail lines as main has them, which drop timedOut",
+        "expect": "FAIL +test/timeout-surfaces\\.test\\.ts",
+        "content": "sha256:2bd950e6c9f8f7bff14e8ecdeee39382b4097fa5a15c97dc1a01643497df0796"
+      }
+    },
+    {
       "id": "tlc-runner",
       "lane": "unit",
       "command": "npx vitest run test/tlc-runner.test.ts",

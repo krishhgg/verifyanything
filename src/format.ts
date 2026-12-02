@@ -156,15 +156,23 @@ export function formatCanFail(r: CanFailResult): string {
   const e = r.entry;
   const head = e.verdict === "can-fail" ? green("can fail") : e.verdict === "reproduces" ? green("reproduces") : red(e.verdict);
   const out = [`${head} ${bold(show(e.name))}`, `  ${show(r.explanation)}`];
-  const side = (s: typeof e.clean | undefined, passes: number | undefined): string =>
-    !s ? "did not run" : e.times ? `passed ${passes} of ${e.times}` : s.passed ? "pass" : `fail (exit ${s.exitCode})`;
-  const again = e.rerun ? `, unbroken again: ${e.rerun.passed ? "pass" : `fail (exit ${e.rerun.exitCode})`}` : "";
+  const side = (s: OutputSummary | undefined, passes: number | undefined): string =>
+    !s ? "did not run" : e.times ? `passed ${passes} of ${e.times}${s.passed ? "" : `, last ${failEnd(s)}`}` : s.passed ? "pass" : failEnd(s);
+  const again = e.rerun ? `, unbroken again: ${e.rerun.passed ? "pass" : failEnd(e.rerun)}` : "";
   out.push(dim(`  unbroken: ${side(e.clean, e.cleanPasses)}, broken: ${side(e.broken, e.brokenPasses)}${again}, files restored: ${e.restored ? "yes" : "NO"}`));
   if (e.verdict === "baseline-fails") out.push(dim(e.clean.tail.split("\n").map((l) => `    ${l}`).join("\n")));
   // The run that should have failed: the broken one, or for a repro check the one on the current code.
   const failing = e.reproduces ? e.clean : e.broken;
   if ((e.verdict === "wrong-reason" || e.crash) && failing) out.push(dim(failing.tail.split("\n").slice(0, 12).map((l) => `    ${l}`).join("\n")));
   return out.join("\n");
+}
+
+/** How a failed run ended: a timeout or a command that never started reads as that, not as "exit null". */
+function failEnd(r: OutputSummary): string {
+  if (r.timedOut) return `timed out after ${ms(r.durationMs)}`;
+  if (r.spawnError) return "could not start";
+  if (r.exitCode === null) return r.signal ? `killed by ${r.signal}` : "fail (no exit code)";
+  return `fail (exit ${r.exitCode})`;
 }
 
 /** How one `va same` run ended, for its row. Empty for the usual case: exit 0 when 0 was expected. */
