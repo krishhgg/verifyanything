@@ -7,7 +7,7 @@ import {
   type ExecFileSyncOptionsWithStringEncoding,
 } from "node:child_process";
 import { accessSync, constants, existsSync, mkdtempSync, realpathSync, rmSync, statSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { devNull, tmpdir } from "node:os";
 import { isAbsolute, join, posix, win32 } from "node:path";
 
 export interface CommandResult {
@@ -577,6 +577,12 @@ export function execProgram(name: string, args: string[], opts: ExecFileSyncOpti
   return execFileSync(l.file, l.args, options);
 }
 
+/**
+ * Options that keep git from running hooks. A repo can point core.hooksPath at hooks it commits (husky
+ * does on npm install), and a hook is the repo's code. va's own git calls need no hook, so none runs.
+ */
+export const GIT_NO_HOOKS = ["-c", `core.hooksPath=${devNull}`];
+
 type GitOptions = {
   cwd: string;
   env?: NodeJS.ProcessEnv;
@@ -596,7 +602,7 @@ export function execGit(args: string[], opts: GitOptions & Omit<ExecFileSyncOpti
 export function execGit(args: string[], opts: GitOptions & Omit<ExecFileSyncOptions, "cwd" | "env">): string | Buffer {
   const { repo, ...rest } = opts;
   const avoid = [repoFolder(opts.cwd), ...(repo === undefined ? [] : [repo])];
-  const l = launch("git", args, avoid);
+  const l = launch("git", [...GIT_NO_HOOKS, ...args], avoid);
   const options: ExecFileSyncOptions & { windowsVerbatimArguments?: boolean } = {
     ...rest,
     env: trustedPathEnv(opts.env ?? process.env, avoid),

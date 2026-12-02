@@ -1116,6 +1116,24 @@
       }
     },
     {
+      "id": "git-no-hooks",
+      "lane": "unit",
+      "command": "npx vitest run test/git-hooks.test.ts",
+      "covers": [
+        "src/core/exec.ts",
+        "src/core/publish.ts",
+        "test/git-hooks.test.ts"
+      ],
+      "proves": "va's git calls, the evidence push included, run no hook the repo commits",
+      "failFirst": {
+        "commit": "60e03230252331ad9ab8277ab87fd1ec3c877c60",
+        "at": "2026-12-02T07:31:24.816Z",
+        "break": "the evidence push runs the repo's hooks again",
+        "expect": "expected true to be false",
+        "content": "sha256:75e6c222e5f693bb05593faef7a2a240397130a5aa58c602d3656206cf28b488"
+      }
+    },
+    {
       "id": "glob-bounded",
       "lane": "unit",
       "command": "npx vitest run test/glob-bounded.test.ts",
