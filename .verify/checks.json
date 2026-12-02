@@ -1426,7 +1426,7 @@
         "src/core/exec.ts",
         "test/setup-windows-launcher.test.ts"
       ],
-      "proves": "on Windows, setup registers npx and other .cmd or .bat launchers as cmd.exe /c with full paths to both, found only in absolute PATH folders other than the current one, blocks with a clear message when npx is not on PATH, updates bare entries from older setups, and the ownership check, uninstall, and doctor read the command inside cmd.exe /c",
+      "proves": "on Windows, setup registers npx as node.exe and npm's npx-cli.js by full paths, found only in absolute PATH folders other than the current one, so no cmd.exe reads the Node folder. Another .cmd or .bat launcher goes through cmd.exe /c by full path only when cmd.exe reads it back unchanged. Setup blocks with a clear message otherwise, or when npx is not on PATH, updates bare entries from older setups, and the ownership check, uninstall, and doctor read the new forms.",
       "failFirst": {
         "commit": "637025101a7dd8c7997f13b1d127c91b817cea7d",
         "at": "2026-12-02T00:01:31.571Z",
