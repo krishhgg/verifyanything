@@ -182,10 +182,11 @@
       "expect": "AssertionError|expected|does not apply",
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1",
       "failFirst": {
-        "commit": "805cedef87c85ade9e245f5390801e6b2f1ac6d2",
-        "at": "2026-12-01T13:04:13.941Z",
-        "break": "can-fail only tries -p1, so a diff without a/ and b/ prefixes does not apply",
-        "expect": "AssertionError|expected|does not apply"
+        "commit": "4266b27e87f2b9423cf5640ee72102dd50e285b4",
+        "at": "2026-12-02T00:27:53.035Z",
+        "break": "can-fail is main's, which retries a patch with -p0 and drops the modes a patch sets",
+        "expect": "promise resolved|expected 'wrong-reason' to be 'can-fail'|expected 'never-fails' to be 'can-fail'",
+        "content": "sha256:81d596c0205bb455a85dac664c4e598eb2dabe2f30ad3743ae303be29b258f91"
       }
     },
     {
