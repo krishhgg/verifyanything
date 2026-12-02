@@ -61,6 +61,12 @@ export function currentCancelSignal(): AbortSignal | undefined {
 /** How long a command's output is read after its shell exits, when something else still holds it open. */
 const DRAIN_MS = 1000;
 
+/**
+ * How long a command that timed out has after SIGTERM before its process group gets SIGKILL. Its trap or
+ * signal handler can stop a server it started in a process group of its own, which no kill of this group reaches.
+ */
+export const STOP_GRACE_MS = 5000;
+
 /** Bytes runCommand keeps per stream unless told otherwise. */
 export const OUTPUT_LIMIT = 16 * 1024 * 1024;
 
@@ -217,6 +223,7 @@ function start(what: Start, opts: RunOptions): Promise<CommandResult> {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      clearTimeout(grace);
       clearTimeout(drain);
       signal?.removeEventListener("abort", onAbort);
       // Rejected only once the process group is gone, so a caller that restores files does so after it.
@@ -243,11 +250,25 @@ function start(what: Start, opts: RunOptions): Promise<CommandResult> {
     if (child.pid) running.set(child.pid, opts.cwd);
     let exited = false;
     let drain: NodeJS.Timeout | undefined;
+    let grace: NodeJS.Timeout | undefined;
     const timer = setTimeout(() => {
       // The shell has exited, so the command did not time out: only a helper it started still holds the output.
       if (exited) return;
       timedOut = true;
-      if (child.pid) killTree(child.pid, opts.cwd);
+      if (!child.pid) return;
+      if (process.platform === "win32") {
+        killTree(child.pid, opts.cwd);
+        return;
+      }
+      // Ask first, as GNU timeout does, so the command's trap or SIGTERM handler can stop what it started.
+      // Once the shell exits, the "exit" handler kills the rest of the group; SIGKILL follows the grace anyway.
+      try {
+        process.kill(-child.pid, "SIGTERM");
+      } catch {
+        // The group may already be gone.
+      }
+      const pid = child.pid;
+      grace = setTimeout(() => killTree(pid, opts.cwd), STOP_GRACE_MS);
     }, timerMs(opts.timeoutMs));
     const onAbort = (): void => {
       cancelled = true;

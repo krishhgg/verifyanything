@@ -517,6 +517,24 @@
       }
     },
     {
+      "id": "can-fail-strays",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-strays.test.ts",
+      "covers": [
+        "src/core/canFail.ts",
+        "src/core/exec.ts",
+        "test/canfail-strays.test.ts"
+      ],
+      "expect": "AssertionError|expected",
+      "failFirst": {
+        "commit": "49611b51b3dbfb67cb113ce1f92df139d41a8dae",
+        "at": "2026-12-02T13:32:47.568Z",
+        "break": "can-fail says nothing about a process the broken run left running",
+        "expect": "WARNING: pid",
+        "content": "sha256:dc233953b838981542ef1bbfc1d5399fa9a4a25f5e5eb8a1ad0d0b88c6bbd4ae"
+      }
+    },
+    {
       "id": "can-fail-trace",
       "lane": "unit",
       "command": "npx vitest run test/canfail-trace.test.ts",
@@ -1152,11 +1170,11 @@
       "proves": "runCommand lets a command finish when its timeout is past what setTimeout holds, instead of killing it at once and calling it timed out.",
       "expect": "AssertionError",
       "failFirst": {
-        "commit": "65fe2409733370f37f2a8092861f59f1ce92ad17",
-        "at": "2026-12-02T06:40:10.317Z",
-        "break": "runCommand passes the timeout to setTimeout unclamped",
-        "expect": "AssertionError",
-        "content": "sha256:5f037e2ac88f0bdf3c07cbfb86ed8146a6ad0ad9b8e5576bd0621882cbe65a92"
+        "commit": "49611b51b3dbfb67cb113ce1f92df139d41a8dae",
+        "at": "2026-12-02T13:33:09.703Z",
+        "break": "a timed-out command gets SIGKILL with no SIGTERM first",
+        "expect": "cleaned",
+        "content": "sha256:6d9bcbe7a3dae9bf2f0792fa97f4ff7362fafea1f6c1e6435aa8f3b2940e7e78"
       }
     },
     {
