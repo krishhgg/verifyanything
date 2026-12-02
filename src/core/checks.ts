@@ -262,16 +262,24 @@ export function checkCovers(repoInput: string, covers: string[]): string[] {
     }
     if (parts.every((p) => /^\.?\/*$/.test(p))) throw new Error(`Cover "${cover}" names the repo folder itself, which matches no file. Use "**" to cover every file.`);
   }
-  const files = listGitFiles(repo);
-  if (!files) return [];
-  const matchesSome = (glob: string): boolean => {
+  const listed = listGitFiles(repo);
+  if (!listed) return [];
+  // Drift leaves out the files va writes itself, so a cover that matches only those can never show a change.
+  const files = listed.filter((f) => !isVerifyState(f));
+  const own = listed.filter(isVerifyState);
+  const matchesSome = (glob: string, among = files): boolean => {
     const list = [glob];
-    return files.some((f) => matchesAny(f, list));
+    return among.some((f) => matchesAny(f, list));
   };
   const warnings: string[] = [];
+  const ownOnly: string[] = [];
   for (const raw of covers) {
     const cover = forwardSlashes(raw);
     if (matchesSome(cover)) continue;
+    if (matchesSome(cover, own)) {
+      ownOnly.push(`${ownFilesOnly(cover)} Cover the files the check reads instead.`);
+      continue;
+    }
     let why = "";
     const literal = cover.replace(/^(?:\.\/)+/, "");
     const cls = /\[[^\]/]+\]/.exec(literal)?.[0];
@@ -289,7 +297,7 @@ export function checkCovers(repoInput: string, covers: string[]): string[] {
       "Affected runs never select a check for a cover that matches nothing, and drift cannot see a change through it. A check whose covers all match nothing shows as unknown in drift. Fix the glob and register the check again, or ignore this if those files do not exist yet.",
     );
   }
-  return warnings;
+  return [...warnings, ...ownOnly];
 }
 
 export function upsertCheck(repoInput: string, input: CheckInput): { check: CheckDef; created: boolean; warning?: string } {
@@ -644,19 +652,22 @@ export function verificationDrift(repoInput: string): DriftReport {
     const base = { id: check.id, lane: check.lane, syncCommit: check.syncCommit, failFirst, ...(failFirstOn ? { failFirstOn } : {}) } as const;
     // Nothing covered changed. That only means in sync when the covers name files that could change.
     const quiet = (reason: string): DriftItem => {
-      const dead = unmatched(check.covers);
+      const dead = unmatched.dead(check.covers);
       if (dead.length === check.covers.length) {
+        const own = dead.filter(unmatched.ownOnly).map(ownFilesOnly);
+        const none = dead.filter((c) => !unmatched.ownOnly(c));
+        const why = [...(none.length ? [`No cover matches a file in the repo (${none.join(", ")}), so drift cannot see the code change.`] : []), ...own].join(" ");
         return {
           ...base,
           status: "unknown",
-          reason: `No cover matches a file in the repo (${dead.join(", ")}), so drift cannot see the code change. Fix the covers with \`va checks add ${check.id} --covers <glob>\` and the check's other flags, then rerun and sync it.`,
+          reason: `${why} Fix the covers with \`va checks add ${check.id} --covers <glob>\` and the check's other flags, then rerun and sync it.`,
           changedFiles: [],
           commits: [],
           unmatchedCovers: dead,
         };
       }
       if (!dead.length) return { ...base, status: "in-sync", reason, changedFiles: [], commits: [] };
-      const note = dead.map((c) => ` Cover "${c}" matches no file in the repo.`).join("");
+      const note = dead.map((c) => ` ${unmatched.ownOnly(c) ? ownFilesOnly(c) : `Cover "${c}" matches no file in the repo.`}`).join("");
       return { ...base, status: "in-sync", reason: `${reason}.${note}`, changedFiles: [], commits: [], unmatchedCovers: dead };
     };
     if (!git) return { ...base, status: "unknown", reason: "not a git repository", changedFiles: [], commits: [] };
@@ -844,35 +855,66 @@ function verifySkillIssues(repo: string, checks: CheckDef[]): FeatureMapIssue[] 
   return issues;
 }
 
-/** A path under .verify/: checks.json, evidence runs, the plan. va writes these, so they are not code a check covers. */
+// The files va writes itself under .verify/: the registry, the plan, the .gitignore it creates, and the
+// can-fail lock. Evidence runs go under runs/.
+const VA_FILES = new Set(["checks.json", "PLAN.md", "plan.json", ".gitignore", "can-fail.lock"]);
+
+/**
+ * A file va writes itself under .verify/. None is code a check covers: every sync rewrites checks.json, so
+ * a cover such as ** that counted it would never reach in sync. A file people write there, such as the
+ * promise table PROMISES.md, counts like any other file.
+ */
 function isVerifyState(path: string): boolean {
-  return path.startsWith(`${VERIFY_DIR}/`);
+  if (!path.startsWith(`${VERIFY_DIR}/`)) return false;
+  const rest = path.slice(VERIFY_DIR.length + 1);
+  return VA_FILES.has(rest) || rest.startsWith("runs/") || rest.startsWith("can-fail.lock/");
+}
+
+/** Why a cover that matches only files va writes can never show a change. */
+function ownFilesOnly(cover: string): string {
+  return `Cover "${cover}" matches only files va writes itself under ${VERIFY_DIR}/, which drift leaves out: every sync rewrites ${VERIFY_DIR}/checks.json.`;
 }
 
 /**
  * Returns a function that lists the covers matching no file in the repo (tracked, or untracked and not
- * ignored). Each glob is tested once, however many checks share it. Outside git it finds none.
+ * ignored), other than the files va writes itself, and whether a cover matches only those. Each glob is
+ * tested once, however many checks share it. Outside git it finds none.
  */
-function unmatchedCoversIn(repo: string): (covers: string[]) => string[] {
+function unmatchedCoversIn(repo: string): { dead: (covers: string[]) => string[]; ownOnly: (cover: string) => boolean } {
   let listed = false;
   let files: string[] | undefined;
-  const seen = new Map<string, boolean>();
-  return (covers) => {
+  let own: string[] = [];
+  const list = (): string[] | undefined => {
     if (!listed) {
-      files = listGitFiles(repo);
+      const all = listGitFiles(repo);
+      files = all?.filter((f) => !isVerifyState(f));
+      own = all?.filter(isVerifyState) ?? [];
       listed = true;
     }
-    const all = files;
-    if (!all) return [];
-    return covers.filter((cover) => {
-      let live = seen.get(cover);
-      if (live === undefined) {
-        const list = [cover];
-        live = all.some((f) => matchesAny(f, list));
-        seen.set(cover, live);
-      }
-      return !live;
-    });
+    return files;
+  };
+  const seen = new Map<string, boolean>();
+  const live = (cover: string, among: string[]): boolean => {
+    const globs = [cover];
+    return among.some((f) => matchesAny(f, globs));
+  };
+  return {
+    dead: (covers) => {
+      const all = list();
+      if (!all) return [];
+      return covers.filter((cover) => {
+        let found = seen.get(cover);
+        if (found === undefined) {
+          found = live(cover, all);
+          seen.set(cover, found);
+        }
+        return !found;
+      });
+    },
+    ownOnly: (cover) => {
+      const all = list();
+      return Boolean(all) && !live(cover, all!) && live(cover, own);
+    },
   };
 }
 
