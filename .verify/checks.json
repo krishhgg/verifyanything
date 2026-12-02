@@ -4018,6 +4018,25 @@
         "at": "2026-12-01T17:17:03.047Z",
         "break": "a test starts npm by bare name again"
       }
+    },
+    {
+      "id": "skill-cost",
+      "lane": "unit",
+      "command": "npx vitest run test/skill-cost.test.ts",
+      "covers": [
+        "skill/verify-anything/SKILL.md",
+        "src/mcp/server.ts",
+        "test/skill-cost.test.ts"
+      ],
+      "proves": "the skill stays under 27,000 characters with Verify a change and the evidence rules in references, tells agents to batch proofs and registrations in one shell command and read va plan's short summary, and the setup prompt asks for the same",
+      "expect": "keeps a run cheap",
+      "failFirst": {
+        "commit": "ff89be96935a9a421610c0ad2ad781e9954c895c",
+        "at": "2026-12-02T17:40:11.078Z",
+        "break": "the setup prompt stops asking for batched CLI proofs",
+        "expect": "Keep tool calls few",
+        "content": "sha256:d4d33f9b8e0f7856af5078d3d460d26885322bb1821c8c572c5b3de9c6a857e1"
+      }
     }
   ]
 }
