@@ -429,6 +429,26 @@
       }
     },
     {
+      "id": "covers-change",
+      "lane": "unit",
+      "command": "npx vitest run test/covers-change.test.ts",
+      "covers": [
+        "src/core/checks.ts",
+        "test/covers-change.test.ts"
+      ],
+      "proves": "changing a proven check's covers keeps the proof on the current code while no covered file changed, and the warning for a cover that matches nothing gives the [ ] hint for folder globs and says what drift does",
+      "expect": "seen failing on older code|To match the text|shows as unknown in drift",
+      "syncCommit": "af47c16bf31be2bf1e6ae3af5a3f81ec4e91be64",
+      "syncContent": "sha256:d2fe284aad61018fa4388712cf5a944de6ca58cf71ea4ca9a7e40264f6dfa7fd",
+      "failFirst": {
+        "commit": "5ed6022947c707e0aea6cdf35e3ae5d86a3137c4",
+        "at": "2026-12-02T01:05:20.401Z",
+        "break": "upsertCheck keeps the proof hash when the covers change, and the cover warning is main's",
+        "expect": "seen failing on older code|To match the text|shows as unknown in drift",
+        "content": "sha256:d2fe284aad61018fa4388712cf5a944de6ca58cf71ea4ca9a7e40264f6dfa7fd"
+      }
+    },
+    {
       "id": "covers-split",
       "lane": "unit",
       "command": "npx vitest run test/covers-split.test.ts",
