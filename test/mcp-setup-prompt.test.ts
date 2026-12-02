@@ -1,0 +1,55 @@
+// The set_up_verification and verify_change prompts are what an agent follows when the person starts from
+// the MCP client instead of the skill. They must ask for the promise table, and point at the on-screen
+// helper by a path the agent can copy from, since an agent without the skill has no other way to find it.
+import { existsSync } from "node:fs";
+import { isAbsolute } from "node:path";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { describe, expect, it } from "vitest";
+import { createServer } from "../src/mcp/server.js";
+
+async function prompt(name: string, args: Record<string, string> = {}): Promise<string> {
+  const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+  const server = createServer();
+  await server.connect(serverSide);
+  const client = new Client({ name: "test", version: "0" });
+  await client.connect(clientSide);
+  try {
+    const res = await client.getPrompt({ name, arguments: args });
+    return res.messages.map((m) => (m.content.type === "text" ? m.content.text : "")).join("\n");
+  } finally {
+    await client.close();
+    await server.close();
+  }
+}
+
+describe("set_up_verification prompt", () => {
+  it("asks for the promise table, with the check and assertion for each promise or not covered", async () => {
+    const text = await prompt("set_up_verification");
+    expect(text).toContain(".verify/PROMISES.md");
+    expect(text).toContain("not covered");
+    expect(text).toMatch(/evidence_report.*not covered/s);
+  });
+
+  it("names the on-screen helper by an absolute path that exists", async () => {
+    const text = await prompt("set_up_verification");
+    const path = /(\S+onscreen\.mjs)/.exec(text)?.[1];
+    expect(path, "the prompt names no onscreen.mjs").toBeDefined();
+    expect(isAbsolute(path!), path).toBe(true);
+    expect(existsSync(path!), `${path} does not exist`).toBe(true);
+    expect(text).toMatch(/expectOnScreen/);
+  });
+
+  it("asks for numbers computed by the test and a restart that makes a new item", async () => {
+    const text = await prompt("set_up_verification");
+    expect(text).toMatch(/value the test computes/);
+    expect(text).toMatch(/restart/i);
+    expect(text).toMatch(/id is new/);
+  });
+});
+
+describe("verify_change prompt", () => {
+  it("keeps the promise table in step with the change", async () => {
+    expect(await prompt("verify_change")).toContain(".verify/PROMISES.md");
+  });
+});
