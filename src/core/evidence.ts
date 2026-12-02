@@ -5,6 +5,7 @@ import { join, resolve, relative, extname, basename, isAbsolute, posix, sep } fr
 import { createHash, randomBytes } from "node:crypto";
 import { currentBranch, dirtyFiles, headCommit, isGitRepo } from "./git.js";
 import { tail, type CommandResult, passed } from "./exec.js";
+import { maskJsonText, maskSecrets } from "./secrets.js";
 
 export const VERIFY_DIR = ".verify";
 
@@ -155,6 +156,8 @@ export interface ArtifactEntry extends EntryBase {
   bytes: number;
   feature?: string;
   proves?: string;
+  /** Set when credentials in the file were replaced with *** in the copy kept, as the report masks them. */
+  masked?: true;
 }
 
 export interface NoteEntry extends EntryBase {
@@ -594,7 +597,7 @@ export function saveOutputs(run: RunInfo, name: string, result: CommandResult): 
 
 const IMAGE = new Set([".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg"]);
 const VIDEO = new Set([".mp4", ".webm", ".mov", ".m4v"]);
-const TEXT = new Set([".txt", ".log", ".md", ".json", ".cast", ".html", ".yaml", ".yml"]);
+const TEXT = new Set([".txt", ".log", ".md", ".json", ".jsonl", ".ndjson", ".cast", ".html", ".yaml", ".yml"]);
 
 export function artifactKind(path: string): ArtifactEntry["kind"] {
   const ext = extname(path).toLowerCase();
@@ -605,17 +608,29 @@ export function artifactKind(path: string): ArtifactEntry["kind"] {
 }
 
 // Files that hold credentials by name or by folder. Evidence can be pushed to GitHub, so it never keeps them.
-const SECRET_NAME = /^(?:\.env(?:\..+)?|\.netrc|_netrc|\.npmrc|\.pypirc|\.git-credentials|\.pgpass|\.htpasswd|credentials|id_(?:rsa|dsa|ecdsa|ed25519)(?:_sk)?|.+\.(?:pem|key|p12|pfx|jks|keystore|ppk|gpg))$/i;
+// By name: .env and its variants (.env.local, .env-production, docker.env, .envrc), credential stores,
+// OAuth client secrets, the sign-in files of agents and tools (Claude Code's .credentials.json, Codex's and
+// Composer's auth.json, ~/.claude.json), key files, and HTTP archives (.har), which hold every request's
+// cookies and headers.
+const SECRET_NAME =
+  /^(?:\.env(?:[.\-_].+)?|\.envrc|.+\.env|\.netrc|_netrc|\.npmrc|\.pypirc|\.yarnrc\.yml|\.git-credentials|\.pgpass|\.my\.cnf|\.htpasswd|\.?credentials(?:\..+)?|client_secrets?.*\.json|auth\.json|\.claude\.json|secrets?\.(?:json|ya?ml|toml|env)|id_(?:rsa|dsa|ecdsa|ed25519)(?:_sk)?|.+\.(?:pem|key|p12|pfx|jks|keystore|ppk|gpg|kdbx|har))$/i;
 const EXAMPLE_NAME = /\.(?:example|sample|template|dist)$/i;
-const SECRET_FOLDERS = new Set([".ssh", ".aws", ".gnupg", ".kube", ".docker", ".azure", "gcloud", ".git"]);
+const SECRET_FOLDERS = new Set([".ssh", ".aws", ".gnupg", ".kube", ".docker", ".azure", "gcloud", ".git", ".codex"]);
+/** Folders that hold credentials only inside another folder: gh keeps its tokens in ~/.config/gh. */
+const SECRET_SUBFOLDERS: [string, string][] = [[".config", "gh"]];
 const PRIVATE_KEY = /-----BEGIN [A-Z0-9 ]*PRIVATE KEY[A-Z ]*-----/;
+/** Text bigger than this is refused rather than kept unmasked. */
+const MASK_LIMIT = 32 * 1024 * 1024;
 
 /** Why a file looks like it holds a secret, or undefined. Reads at most the first 64 KB. */
 function secretReason(real: string): string | undefined {
   const name = basename(real);
   if (SECRET_NAME.test(name) && !EXAMPLE_NAME.test(name)) return `it is named ${name}`;
-  const folder = real.split(sep).slice(0, -1).find((part) => SECRET_FOLDERS.has(part));
+  const parts = real.split(sep).slice(0, -1);
+  const folder = parts.find((part) => SECRET_FOLDERS.has(part));
   if (folder) return `it is inside a ${folder} folder`;
+  const pair = SECRET_SUBFOLDERS.find(([a, b]) => parts.some((part, i) => part === a && parts[i + 1] === b));
+  if (pair) return `it is inside a ${pair.join("/")} folder`;
   const fd = openSync(real, "r");
   try {
     const head = Buffer.alloc(64 * 1024);
@@ -625,6 +640,61 @@ function secretReason(real: string): string | undefined {
     closeSync(fd);
   }
   return undefined;
+}
+
+/** Whether a path is one of va's command logs: .verify/runs/<run>/output/<file>. */
+function isCommandLog(real: string): boolean {
+  const parts = real.split(sep);
+  return parts.some((part, i) => part === VERIFY_DIR && parts[i + 1] === "runs" && parts[i + 3] === "output" && i + 5 === parts.length);
+}
+
+/**
+ * JSON, and JSON lines such as an asciinema .cast, masked value by value, so a credential behind escaped
+ * quotes is masked and the file still parses. Undefined when the text does not parse as its extension says.
+ */
+function maskStructured(text: string, ext: string): string | undefined {
+  const lines = ext === ".cast" || ext === ".jsonl" || ext === ".ndjson";
+  if (ext !== ".json" && !lines) return undefined;
+  try {
+    for (const part of lines ? text.split("\n").filter((l) => l.trim()) : [text]) JSON.parse(part);
+  } catch {
+    return undefined;
+  }
+  return maskJsonText(text);
+}
+
+/**
+ * The bytes to keep for an artifact, with credentials masked when the file is text: no NUL byte in its
+ * first 8000 bytes, as git judges text. UTF-8 is masked as text; any other single-byte text as latin1,
+ * so the bytes around a mask stay as they were. Undefined for a binary file, which is copied as it is.
+ */
+function maskedCopy(real: string, shown: string, kind: ArtifactEntry["kind"]): { data: Buffer; masked: boolean } | undefined {
+  const size = statSync(real).size;
+  const fd = openSync(real, "r");
+  let head: Buffer;
+  try {
+    head = Buffer.alloc(Math.min(size, 8000));
+    readSync(fd, head, 0, head.length, 0);
+  } finally {
+    closeSync(fd);
+  }
+  if (head.includes(0)) {
+    if (kind === "text") throw new Error(`Refused to keep ${shown}. It is named as text but is not UTF-8, so va cannot mask credentials in it. Save it as UTF-8, or attach a screenshot of the part that shows the result.`);
+    return undefined;
+  }
+  if (kind === "video") return undefined;
+  if (size > MASK_LIMIT) throw new Error(`Refused to keep ${shown}. va masks credentials in the text it keeps, and this file is over ${MASK_LIMIT / (1024 * 1024)} MB. Attach the part that shows the result.`);
+  const raw = readFileSync(real);
+  let text: string;
+  let encoding: BufferEncoding = "utf8";
+  try {
+    text = new TextDecoder("utf-8", { fatal: true }).decode(raw);
+  } catch {
+    encoding = "latin1";
+    text = raw.toString("latin1");
+  }
+  const out = encoding === "utf8" ? (maskStructured(text, extname(real).toLowerCase()) ?? maskSecrets(text)) : maskSecrets(text);
+  return out === text ? { data: raw, masked: false } : { data: Buffer.from(out, encoding), masked: true };
 }
 
 export function recordArtifact(
@@ -637,14 +707,22 @@ export function recordArtifact(
   // A link is judged, copied, and recorded by the file it leads to, so a repo path cannot hide where the bytes came from.
   const real = realpathSync(given);
   const shown = real === given ? opts.path : `${opts.path} (a link to ${real})`;
+  if (isCommandLog(real)) {
+    throw new Error(
+      `Refused to keep ${shown}. It is a command log va keeps on this machine because it can hold secrets, and the report already shows the result. To share output, copy the lines that show the result into a file and attach that, or quote them in a note.`,
+    );
+  }
   const secret = secretReason(real);
   if (secret) {
     throw new Error(`Refused to keep ${shown}. It looks like a secret because ${secret}. Evidence can be pushed to GitHub, so attach a screenshot or log that shows the result instead.`);
   }
   // Copy first, outside the state lock, since a video can take a while. Then, holding the lock, move the
   // copy into the run that is current at that moment, so report --close cannot close the run in between.
+  // Text is kept with credentials masked, as the report shows them.
+  const copy = maskedCopy(real, shown, artifactKind(real));
   const staged = join(ensureVerifyDir(repo), "runs", `.artifact-${process.pid}-${randomBytes(4).toString("hex")}.tmp`);
-  copyFileSync(real, staged);
+  if (copy) writeFileSync(staged, copy.data);
+  else copyFileSync(real, staged);
   try {
     const rel = relative(realpathSync(repo), real);
     const outside = isAbsolute(rel) || rel === ".." || rel.startsWith(`..${sep}`);
@@ -670,6 +748,7 @@ export function recordArtifact(
         bytes: statSync(dest).size,
         feature: opts.feature,
         proves: opts.proves,
+        ...(copy?.masked ? { masked: true as const } : {}),
       };
     }).entry;
   } finally {

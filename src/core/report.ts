@@ -1,6 +1,7 @@
 import { existsSync, writeFileSync } from "node:fs";
 import { loadRegistry } from "./checks.js";
 import { join, resolve } from "node:path";
+import { maskSecrets } from "./secrets.js";
 import { addEntry, checkedOut, currentRun, currentRunId, loadRun, newEntryId, readEntries, showsBug, startRun, withStateLock, type Checkout, type Entry, type RunInfo } from "./evidence.js";
 
 export { checkedOut };
@@ -15,32 +16,8 @@ export interface ReportOptions {
   linkFor?: (relPath: string) => string;
 }
 
-// Credentials that show up in command lines and output: a password or token in a URL, a NAME=value
-// whose name says it is secret, a value after --token or a Bearer header, and token formats with a known
-// prefix. The report can be pushed to GitHub and pasted into a PR, so it shows *** in their place. The logs
-// under output/ keep the full text and stay local.
-// Every repeat is bounded, so each start position costs a fixed amount and masking stays linear even on
-// a megabyte of hyphenated words.
-const SECRET_NAME = String.raw`[A-Za-z0-9_.-]{0,40}(?:token|secret|passw(?:or)?d|api[_-]?key|access[_-]?key|private[_-]?key|credentials?|authorization)[A-Za-z0-9_.-]{0,40}`;
-/** A masked value keeps its quotes, so the text around it still reads as it did. */
-const maskValue = (value: string): string => (/^["']/.test(value) ? `${value[0]}***${value[0]}` : "***");
-const SECRETS: [RegExp, string | ((...m: string[]) => string)][] = [
-  // user:password@ or token@ in a URL. An ssh login with no password names an account, not a secret.
-  [/\b([a-z][a-z0-9+.-]{0,30}:\/\/)([^\s/@]{1,256})@/gi, (whole, scheme, userinfo) => (/^(?:git\+)?ssh:/i.test(scheme!) && !userinfo!.includes(":") ? whole! : `${scheme}***@`)],
-  [/\b(Bearer|Basic)(\s+)[A-Za-z0-9._~+/=-]{4,}/gi, "$1$2***"],
-  [new RegExp(String.raw`(--?(?:token|password|passwd|secret|api-?key|access-?key)(?:\s+|=))("[^"]*"|'[^']*'|[^\s"']+)`, "gi"), (_, flag, value) => `${flag}${maskValue(value!)}`],
-  // The value runs to the next space unless quoted. It is left alone when the Bearer or Basic rule above
-  // already masked it.
-  [new RegExp(String.raw`\b(${SECRET_NAME})(["']?\s*[=:]\s*)(?!\*\*\*|(?:Bearer|Basic)\s)("[^"]*"|'[^']*'|[^\s"']+)`, "gi"), (_, name, sep, value) => `${name}${sep}${maskValue(value!)}`],
-  [/\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{8,}|sk-[A-Za-z0-9_-]{20,}|xox[abposr]-[A-Za-z0-9-]{10,}|(?:AKIA|ASIA)[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]+)/g, "***"],
-];
-
-/** The text with credentials replaced by ***. */
-export function maskSecrets(s: string): string {
-  let out = s;
-  for (const [re, by] of SECRETS) out = out.replace(re, by as (substring: string, ...args: string[]) => string);
-  return out;
-}
+// Credentials in user text are masked with the rules in secrets.ts, which attach also applies to text artifacts.
+export { maskSecrets };
 
 function seconds(ms: number): string {
   return ms < 1000 ? `${ms}ms` : `${(ms / 1000).toFixed(1)}s`;

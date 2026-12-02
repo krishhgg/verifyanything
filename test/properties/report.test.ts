@@ -577,7 +577,7 @@ describe("credentials in the report", () => {
     ["author=bob PWD=/home/x npm test", "author=bob PWD=/home/x npm test"],
     ["npm run test:unit -- --reporter=dot", "npm run test:unit -- --reporter=dot"],
     ["Use a token from the settings page", "Use a token from the settings page"],
-    ["curl -H 'Authorization: token ghp_ABCDEFGHIJKLMNOPQRSTUV1234'", "curl -H 'Authorization: *** ***'"],
+    ["curl -H 'Authorization: token ghp_ABCDEFGHIJKLMNOPQRSTUV1234'", "curl -H 'Authorization: token ***'"],
   ])("maskSecrets(%j) is %j", (input, want) => {
     expect(maskSecrets(input)).toBe(want);
   });
