@@ -1925,13 +1925,21 @@ async function breakAndRun(
   const repro = input.reproduces;
   const judged = repro ? judge(brokenRuns, cleanRuns, input.expect) : judge(cleanRuns, brokenRuns, input.expect);
   let verdict = (repro && REPRO_VERDICT[judged.verdict]) || judged.verdict;
-  // The unbroken side once more, on the restored files. A check that fails only because an earlier run left
-  // state behind (a database, a file outside the repo) fails here too, so the failure is not the break's.
+  // The unbroken side once more, on the restored files, whatever the verdict: a check that builds before it
+  // tests wrote its build output from the break, and this run writes it again from the restored source. For
+  // a proof it also shows the failure was the break's: a check that fails only because an earlier run left
+  // state behind (a database, a file outside the repo) fails here too.
+  // `rerun` is the run a proof depends on, kept in the entry; `rebuilt` is the same run off a proof, which only
+  // writes the build output again and is named only when it fails.
   let rerun: Pass | undefined;
-  if (restored && (verdict === "can-fail" || verdict === "reproduces")) {
+  let rebuilt: Pass | undefined;
+  if (restored && verdict !== "error") {
     const result = await runCommand(command, { cwd: repo, timeoutMs });
-    rerun = { label: `${name} (unbroken, after the restore)`, result, passed: passed(result), output: `${result.stdout}\n${result.stderr}` };
-    if (rerun.passed !== !repro) verdict = "flaky";
+    const again = { label: `${name} (unbroken, after the restore)`, result, passed: passed(result), output: `${result.stdout}\n${result.stderr}` };
+    if (verdict === "can-fail" || verdict === "reproduces") {
+      rerun = again;
+      if (rerun.passed !== !repro) verdict = "flaky";
+    } else rebuilt = again;
   }
   const crash = judged.crash;
   const [cleanRun, brokenRun] = repro ? [judged.broken, judged.clean] : [judged.clean, judged.broken];
@@ -2046,8 +2054,13 @@ async function breakAndRun(
   } else if (process.platform !== "linux" && brokenRuns.some((r) => r.result.timedOut)) {
     explanation += ` The broken run timed out, so va sent its process group SIGTERM, then SIGKILL ${STOP_GRACE_MS / 1000} seconds later. A server the check started in a process group of its own may still be running the broken code: stop it before you rerun the check.`;
   }
+  // Off a proof, a run on the restored files that fails where the unbroken side passed may have left build
+  // output from the break.
+  if (rebuilt && !rebuilt.passed && !repro && verdict !== "flaky" && cleanPasses === times) {
+    explanation += ` The check failed when it ran once more on the restored files, so build output it writes may still come from the break. Run it again before you trust that output.`;
+  }
   if (!restored) {
-    explanation += ` WARNING: ${restoreProblems.join(" ")} No proof is recorded, and checks refuse to run until you settle it: run va restore (restore_interrupted_break) to see the backup and choose what to keep.`;
+    explanation += ` WARNING: ${restoreProblems.join(" ")} No proof is recorded, and checks refuse to run until you settle it: run va restore (restore_interrupted_break) to see the backup and choose what to keep. The check did not run again on the restored files, so build output it wrote during the broken run may be out of date: run the check once the files are settled.`;
   }
   return { entry, explanation };
 }
