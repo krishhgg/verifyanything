@@ -245,7 +245,10 @@ function assertRunsIgnored(repo: string): void {
 // another's change. specs/state models this protocol.
 
 const STATE_LOCK = "state.lock";
+/** How long one live holder may keep the state lock before a waiter gives up and says so. */
 const LOCK_TIMEOUT_MS = Number(process.env.VA_LOCK_TIMEOUT_MS) || 10_000;
+/** How long a waiter keeps going behind live calls that each hold the lock briefly and take turns. */
+const LOCK_WAIT_MS = Number(process.env.VA_LOCK_WAIT_MS) || 5 * 60_000;
 /** A lock file with no owner written yet is stale after this long. */
 const OWNERLESS_STALE_MS = 5_000;
 const heldLocks = new Set<string>();
@@ -347,17 +350,56 @@ export async function withFileLockAsync<T>(path: string, busy: string, fn: () =>
   }
 }
 
-/** Runs fn while holding .verify/runs/state.lock. Nested calls in one process share the lock. */
+/** The lock file's text: who holds it now. Undefined when it is gone. */
+function lockText(path: string): string | undefined {
+  try {
+    return readFileSync(path, "utf8");
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Runs fn while holding .verify/runs/state.lock. Nested calls in one process share the lock.
+ *
+ * The timeout judges the holder, not the wait: it starts again whenever another call takes the lock, since
+ * each holder writes its own owner text. A waiter gives up, and suggests deleting the lock, only when one
+ * holder has kept it for LOCK_TIMEOUT_MS. Behind live calls that each hold it briefly it keeps waiting, up
+ * to LOCK_WAIT_MS in all, and then says the repo is busy, not that anything is stuck.
+ */
 export function withStateLock<T>(repoInput: string, fn: () => T): T {
   const dir = join(ensureVerifyDir(resolve(repoInput)), "runs");
   const path = join(dir, STATE_LOCK);
   if (heldLocks.has(path)) return fn();
-  const owner = JSON.stringify({ pid: process.pid, host: hostname(), at: new Date().toISOString() });
-  const deadline = Date.now() + LOCK_TIMEOUT_MS;
+  // The random id tells two holders apart, even one process taking the lock twice in a millisecond.
+  const owner = JSON.stringify({ pid: process.pid, host: hostname(), at: new Date().toISOString(), id: randomBytes(4).toString("hex") });
+  const started = Date.now();
+  let holder: string | undefined;
+  let since = started;
   for (let wait = 1; !createExclusive(path, owner); wait = Math.min(wait * 2, 50)) {
     if (lockIsStale(path)) breakStaleLock(path, owner);
-    else if (Date.now() > deadline) {
-      throw new Error(`Another va process has held ${path} for over ${Math.round(LOCK_TIMEOUT_MS / 1000)}s. If no agent or va command is working in this repo, delete ${path} and ${path}.breaker, then retry.`);
+    else {
+      const now = Date.now();
+      const text = lockText(path);
+      if (text !== holder) {
+        holder = text;
+        since = now;
+      } else if (now - since > LOCK_TIMEOUT_MS) {
+        let pid: unknown;
+        try {
+          pid = (JSON.parse(text ?? "") as { pid?: unknown }).pid;
+        } catch {
+          pid = undefined;
+        }
+        throw new Error(
+          `Another va process${typeof pid === "number" ? ` (pid ${pid})` : ""} has held ${path} for over ${Math.round(LOCK_TIMEOUT_MS / 1000)}s. If no agent or va command is working in this repo, delete ${path} and ${path}.breaker, then retry.`,
+        );
+      }
+      if (now - started > LOCK_WAIT_MS) {
+        throw new Error(
+          `Other va calls kept ${path} busy for over ${Math.round(LOCK_WAIT_MS / 1000)}s, each holding it briefly, so this call gave up. Nothing is stuck: retry once fewer agents or va commands are working in this repo.`,
+        );
+      }
     }
     sleepSync(wait);
   }

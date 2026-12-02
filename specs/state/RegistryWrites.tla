@@ -17,7 +17,9 @@
 (* The fixed write path: take the state lock (a create-exclusive file),    *)
 (* read, write checks.json to a temp file, rename it into place, release.  *)
 (* A lock whose owner died is broken under a second lock, the breaker, so  *)
-(* two waiters cannot both break it.                                       *)
+(* two waiters cannot both break it. A waiter's timeout judges the holder: *)
+(* its clock starts again whenever another call takes the lock, and it     *)
+(* says to delete the lock only when one holder kept it all that time.     *)
 (***************************************************************************)
 EXTENDS Naturals, TLC
 
@@ -32,7 +34,8 @@ CONSTANTS
     RecordChecksReproduces, \* ... and only if it is still the kind of check the run judged it as
     BugNoLock,            \* read-modify-write without the lock (main before the fix)
     BugDirectWrite,       \* write checks.json in place (main before the fix)
-    BugNoBreaker          \* break a stale lock by reading its owner, then deleting it
+    BugNoBreaker,         \* break a stale lock by reading its owner, then deleting it
+    BugWaiterClock        \* a waiter's timeout counts its own wait from the start, whoever holds the lock (main before this fix)
 
 None == "none"
 \* "No check with this id." A record, like a check, so TLC can compare them.
@@ -63,9 +66,12 @@ VARIABLES
     op,       \* [Clients -> the operation under way]
     local,    \* [Clients -> the checks the client read]
     ops,      \* [Clients -> operations finished]
-    want      \* ghost: checks.json if every finished write applied in the order it finished
+    want,     \* ghost: checks.json if every finished write applied in the order it finished
+    epoch,    \* how many times the lock has been taken: each holder writes its own owner text
+    seen,     \* [Clients -> the holder a waiter's clock started on; 0 before it looked]
+    advice    \* ghost: each "held for over 10s, delete it" error, as [seen, now] holders
 
-vars == <<reg, lock, breaker, pc, op, local, ops, want>>
+vars == <<reg, lock, breaker, pc, op, local, ops, want, epoch, seen, advice>>
 
 Steps == {"idle", "get", "lock", "breaking", "breakCheck", "unlinkStale", "read", "write", "write2", "unlock", "dead"}
 
@@ -76,6 +82,8 @@ TypeOK ==
     /\ pc \in [Clients -> Steps]
     /\ op \in [Clients -> Ops]
     /\ want \in [Ids -> Check \cup {Absent}]
+    /\ epoch \in Nat
+    /\ seen \in [Clients -> Nat]
 
 Init ==
     /\ reg = [ok |-> TRUE, checks |-> Empty]
@@ -86,6 +94,9 @@ Init ==
     /\ local = [c \in Clients |-> Empty]
     /\ ops = [c \in Clients |-> 0]
     /\ want = Empty
+    /\ epoch = 0
+    /\ seen = [c \in Clients |-> 0]
+    /\ advice = {}
 
 \* What one operation does to the checks it read.
 Apply(checks, o) ==
@@ -120,7 +131,8 @@ Start(c, o) ==
     /\ ops[c] < MaxOps
     /\ op' = [op EXCEPT ![c] = o]
     /\ Go(c, IF o.kind = "failfirst" THEN "get" ELSE "lock")
-    /\ UNCHANGED <<reg, lock, breaker, local, ops, want>>
+    /\ seen' = [seen EXCEPT ![c] = 0]
+    /\ UNCHANGED <<reg, lock, breaker, local, ops, want, epoch, advice>>
 
 \* checkCanFail: getCheck reads the command and reproduces without the lock,
 \* then runs it.
@@ -130,24 +142,25 @@ Get(c) ==
     /\ IF reg.ok /\ reg.checks[op[c].id] # Absent
        THEN /\ op' = [op EXCEPT ![c].cmd = reg.checks[op[c].id].cmd, ![c].rep = reg.checks[op[c].id].rep]
             /\ Go(c, "lock")
-            /\ UNCHANGED <<local, ops>>
+            /\ UNCHANGED <<local, ops, epoch, seen, advice>>
        ELSE Done(c)
-    /\ UNCHANGED <<reg, lock, breaker, want>>
+    /\ UNCHANGED <<reg, lock, breaker, want, epoch, seen, advice>>
 
 Acquire(c) ==
     /\ pc[c] = "lock"
     /\ \/ /\ BugNoLock
           /\ Go(c, "read")
-          /\ UNCHANGED lock
+          /\ UNCHANGED <<lock, epoch>>
        \/ /\ ~BugNoLock
           /\ lock = None
           /\ lock' = c
+          /\ epoch' = epoch + 1
           /\ Go(c, "read")
        \/ /\ ~BugNoLock
           /\ Dead(lock)
           /\ Go(c, IF BugNoBreaker THEN "unlinkStale" ELSE "breaking")
-          /\ UNCHANGED lock
-    /\ UNCHANGED <<reg, breaker, op, local, ops, want>>
+          /\ UNCHANGED <<lock, epoch>>
+    /\ UNCHANGED <<reg, breaker, op, local, ops, want, seen, advice>>
 
 \* Fixed: take the breaker lock, look at the lock file again, and delete it
 \* only if a dead process still owns it.
@@ -156,14 +169,14 @@ TakeBreaker(c) ==
     /\ breaker = None
     /\ breaker' = c
     /\ Go(c, "breakCheck")
-    /\ UNCHANGED <<reg, lock, op, local, ops, want>>
+    /\ UNCHANGED <<reg, lock, op, local, ops, want, epoch, seen, advice>>
 
 BreakStale(c) ==
     /\ pc[c] = "breakCheck"
     /\ lock' = IF Dead(lock) THEN None ELSE lock
     /\ breaker' = None
     /\ Go(c, "lock")
-    /\ UNCHANGED <<reg, op, local, ops, want>>
+    /\ UNCHANGED <<reg, op, local, ops, want, epoch, seen, advice>>
 
 \* Bug: delete the lock file because its owner was dead a moment ago. Another
 \* waiter may have broken it and taken a fresh lock in between.
@@ -171,14 +184,41 @@ UnlinkStale(c) ==
     /\ pc[c] = "unlinkStale"
     /\ lock' = None
     /\ Go(c, "lock")
-    /\ UNCHANGED <<reg, breaker, op, local, ops, want>>
+    /\ UNCHANGED <<reg, breaker, op, local, ops, want, epoch, seen, advice>>
 
-\* A waiter gives up after its timeout and returns an error.
+\* A waiter reads the lock file's owner each time it fails to get in. Its clock
+\* starts on the holder it sees, and starts again when another call holds it.
+\* Main before this fix started the clock once, when the wait began.
+Look(c) ==
+    /\ pc[c] = "lock"
+    /\ ~BugNoLock
+    /\ lock \notin {None, c}
+    /\ ~Dead(lock)
+    /\ seen[c] # epoch
+    /\ ~BugWaiterClock \/ seen[c] = 0
+    /\ seen' = [seen EXCEPT ![c] = epoch]
+    /\ UNCHANGED <<reg, lock, breaker, pc, op, local, ops, want, epoch, advice>>
+
+\* The holder its clock started on kept the lock for the whole timeout: the
+\* waiter returns "held for over 10s; if nothing is working, delete it".
+GiveUpStuck(c) ==
+    /\ pc[c] = "lock"
+    /\ ~BugNoLock
+    /\ lock \notin {None, c}
+    /\ ~Dead(lock)
+    /\ seen[c] # 0
+    /\ BugWaiterClock \/ seen[c] = epoch
+    /\ advice' = advice \cup {[seen |-> seen[c], now |-> epoch]}
+    /\ Done(c)
+    /\ UNCHANGED <<reg, lock, breaker, want, epoch, seen>>
+
+\* The overall bound: behind calls that keep taking turns, a waiter gives up and
+\* says the repo is busy. The model has no clock, so this can happen at any point.
 GiveUp(c) ==
     /\ \/ pc[c] = "lock" /\ ~BugNoLock /\ lock \notin {None, c}
        \/ pc[c] = "breaking" /\ breaker # None
     /\ Done(c)
-    /\ UNCHANGED <<reg, lock, breaker, want>>
+    /\ UNCHANGED <<reg, lock, breaker, want, epoch, seen, advice>>
 
 Release(c) == lock' = IF lock = c THEN None ELSE lock
 
@@ -187,10 +227,10 @@ Read(c) ==
     /\ IF reg.ok
        THEN /\ local' = [local EXCEPT ![c] = reg.checks]
             /\ Go(c, "write")
-            /\ UNCHANGED <<lock, op, ops>>
+            /\ UNCHANGED <<lock, op, ops, epoch, seen, advice>>
        ELSE /\ Release(c)
             /\ Done(c)
-    /\ UNCHANGED <<reg, breaker, want>>
+    /\ UNCHANGED <<reg, breaker, want, epoch, seen, advice>>
 
 \* The commit point: the moment the new checks.json is in place.
 Commit(c) ==
@@ -207,33 +247,33 @@ Write(c) ==
        \* Temp file, then rename: nothing changes until the rename.
        ELSE /\ Commit(c)
             /\ Go(c, "unlock")
-    /\ UNCHANGED <<lock, breaker, op, local, ops>>
+    /\ UNCHANGED <<lock, breaker, op, local, ops, epoch, seen, advice>>
 
 Write2(c) ==
     /\ pc[c] = "write2"
     /\ Commit(c)
     /\ Go(c, "unlock")
-    /\ UNCHANGED <<lock, breaker, op, local, ops>>
+    /\ UNCHANGED <<lock, breaker, op, local, ops, epoch, seen, advice>>
 
 Unlock(c) ==
     /\ pc[c] = "unlock"
     /\ Release(c)
     /\ Done(c)
-    /\ UNCHANGED <<reg, breaker, want>>
+    /\ UNCHANGED <<reg, breaker, want, epoch, seen, advice>>
 
 \* The process is killed. Its locks stay behind until someone breaks them.
 Crash(c) ==
     /\ Crashes
     /\ pc[c] \notin {"idle", "dead"}
     /\ Go(c, "dead")
-    /\ UNCHANGED <<reg, lock, breaker, op, local, ops, want>>
+    /\ UNCHANGED <<reg, lock, breaker, op, local, ops, want, epoch, seen, advice>>
 
 Finished == \A c \in Clients : pc[c] = "dead" \/ (pc[c] = "idle" /\ ops[c] = MaxOps)
 
 Next ==
     \/ \E c \in Clients :
         \/ \E o \in StartOps : Start(c, o)
-        \/ Get(c) \/ Acquire(c) \/ TakeBreaker(c) \/ BreakStale(c) \/ UnlinkStale(c) \/ GiveUp(c)
+        \/ Get(c) \/ Acquire(c) \/ TakeBreaker(c) \/ BreakStale(c) \/ UnlinkStale(c) \/ Look(c) \/ GiveUpStuck(c) \/ GiveUp(c)
         \/ Read(c) \/ Write(c) \/ Write2(c) \/ Unlock(c) \/ Crash(c)
     \/ (Finished /\ UNCHANGED vars)
 
@@ -257,5 +297,9 @@ FailFirstMatchesCommand ==
 \* as a regular check's is never kept on a repro check, or the other way round.
 FailFirstMatchesKind ==
     reg.ok => \A i \in Ids : reg.checks[i] # Absent /\ reg.checks[i].ff # NoProof => reg.checks[i].ff.rep = reg.checks[i].rep
+
+\* The "held for over 10s, delete it" error names a holder that kept the lock
+\* for the whole wait it counted: no other call took the lock in between.
+StuckAdviceAccurate == \A r \in advice : r.seen = r.now
 
 =============================================================================

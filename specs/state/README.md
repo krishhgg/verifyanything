@@ -16,7 +16,7 @@ Code: `loadRegistry`, `saveRegistry`, `upsertCheck`, `removeCheck`, `syncCheck`,
 
 A check is either a regular check or a repro check, one registered with `reproduces`. A regular check's proof passes on the current code and fails with a break. A repro check's proof is the other way round: it fails on the current code and passes with a fix. So a proof judged as one kind is no proof of the other. `upsertCheck` clears the proof when the command or the kind changes, and `recordFailFirst` records nothing if either changed while can-fail ran.
 
-Each call takes the state lock, reads `checks.json`, writes a temp file, renames it into place, and releases the lock. The state lock is `.verify/runs/state.lock`, created exclusively. Any client may die at any step. If the lock's owner has died, a waiter takes a second lock, the breaker, checks again that the owner is dead, and only then deletes the lock. A waiter that cannot get in gives up with an error after a timeout.
+Each call takes the state lock, reads `checks.json`, writes a temp file, renames it into place, and releases the lock. The state lock is `.verify/runs/state.lock`, created exclusively. Any client may die at any step. If the lock's owner has died, a waiter takes a second lock, the breaker, checks again that the owner is dead, and only then deletes the lock. A waiter that cannot get in reads the lock file's owner each time it tries. Its timeout judges the holder: the clock starts again whenever another call takes the lock, and the waiter says the lock was held too long, and may be deleted, only when one holder kept it for the whole timeout. Behind live calls that take turns it keeps waiting, up to a much larger overall bound, and then says the repo is busy.
 
 | Property | Meaning |
 | --- | --- |
@@ -24,6 +24,7 @@ Each call takes the state lock, reads `checks.json`, writes a temp file, renames
 | `RegistryReadable` | A killed process never leaves `checks.json` unreadable. |
 | `FailFirstMatchesCommand` | A fail-first record belongs to the command the check has now. Since #75 `canFail.ts` passes the command that ran, and `recordFailFirst` records nothing if the check's command has changed. |
 | `FailFirstMatchesKind` | A fail-first record belongs to the kind of check it is now. Since #167 `canFail.ts` passes the `reproduces` it judged the run by, and `recordFailFirst` records nothing if the check was switched between a repro check and a regular one. |
+| `StuckAdviceAccurate` | The "held for over 10s, delete it" error names a holder that kept the lock for the whole wait it counted: no other call took the lock in between. |
 
 ## RunEvidence
 
@@ -61,6 +62,7 @@ Notes and artifacts take the same lock. Before that, they read `CURRENT` and wro
 | `RegistryWrites.two-calls.cfg` | pass | The same, two processes with two calls each. | Fixed in #44, #75, and #167 |
 | `RegistryWrites.no-lock.cfg` | `NoLostUpdate` | Two processes read the same `checks.json`, and the second save drops the first one's change. | Main before #44, confirmed there |
 | `RegistryWrites.direct-write.cfg` | `RegistryReadable` | A process killed while `writeFileSync` writes `checks.json` in place leaves it truncated. | Main before #44 |
+| `RegistryWrites.waiter-clock.cfg` | `StuckAdviceAccurate` | A waiter's timeout counts its own wait from the start. It sees one holder, that call releases the lock, another takes it, and the waiter says the lock was held for over 10s and should be deleted, while live calls are working. | Main before this fix; seen by the benchmark agent at a load average near 40 |
 | `RegistryWrites.no-breaker.cfg` | `NoLostUpdate` | Breaking a stale lock by reading its dead owner and then deleting the file lets two waiters both get in. | Seeded, to show why the breaker exists |
 | `RegistryWrites.stale-fail-first.cfg` | `FailFirstMatchesCommand` | `register_check` changes a command while `check_can_fail` runs the old one. The old run's proof is then recorded on the new command, which was never seen failing. | Main before #75 |
 | `RegistryWrites.repro-switch.cfg` | `FailFirstMatchesKind` | `register_check` switches a check to a repro check, or back, while `check_can_fail` runs it. `recordFailFirst` checks only the command, so the run's proof is recorded on a check that was never proven as its new kind. | Main before #167 |
@@ -89,7 +91,7 @@ TLC proves the models, not the TypeScript. The concurrency tests in `test/` tie 
 
 Not modeled:
 
-- Clock skew and pid reuse. A lock counts as stale only when its owner's pid is not running on this host. A reused pid, or a lock from another host on a shared disk, looks alive, so the waiter times out with an error instead of breaking it. That is safe, but not live.
+- Clock skew and pid reuse. A lock counts as stale only when its owner's pid is not running on this host. A reused pid, or a lock from another host on a shared disk, looks alive, so the waiter times out with an error instead of breaking it. That is safe, but not live. The model has no clock either: a waiter may give up at any point (the overall bound), and the stuck-holder error is allowed once the holder its clock started on still holds the lock.
 - A process that dies after creating the lock file but before writing its pid into it. The code treats an empty lock older than a few seconds as stale. The model has no clock.
 - A breaker lock left by a process that died while breaking. Waiters then time out with an error that names the files to delete.
 - `va new-run` closes a run without writing a report, so nothing checks what lands in that run afterwards. `NoLostEntry` allows it, since the close was on purpose.
