@@ -57,6 +57,20 @@ describe("git helpers", () => {
     expect(remoteUrl(repo, "upstream")).toBeUndefined();
   });
 
+  it("read the branch of a repository with no commits yet, and none for a detached HEAD", () => {
+    const repo = tempDir();
+    git(repo, "init", "-q", "-b", "trunk");
+    expect(headCommit(repo)).toBeUndefined();
+    expect(currentBranch(repo)).toBe("trunk");
+    git(repo, "checkout", "-q", "-b", "feature/x");
+    expect(currentBranch(repo)).toBe("feature/x");
+    writeFiles(repo, { "a.txt": "a\n" });
+    git(repo, "add", "a.txt");
+    git(repo, "commit", "-q", "-m", "first");
+    git(repo, "checkout", "-q", "--detach");
+    expect(currentBranch(repo)).toBeUndefined();
+  });
+
   it("list tracked and untracked files once each, skipping ignored ones", () => {
     const repo = makeRepo({ ".gitignore": "*.log\n", "b.txt": "b\n", "dir/a b.txt": "a\n" });
     writeFiles(repo, { "new.txt": "n\n", "x.log": "ignored\n", "dir/ünï.txt": "u\n" });
