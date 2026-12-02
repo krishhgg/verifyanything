@@ -146,7 +146,7 @@ export function runCommand(command: string, opts: RunOptions): Promise<CommandRe
  * Runs a program with arguments, no shell, the way runCommand runs a command: in its own process group,
  * stopped on timeout, on cancel, and when this process is killed. For git push and the like, which a
  * person must be able to cancel. The program starts by the full path {@link launch} finds outside the
- * repo `opts.cwd` is in.
+ * repo `opts.cwd` is in, and gets a PATH without that repo's folders, as {@link execGit} does.
  */
 export function runProgram(name: string, args: string[], opts: RunOptions): Promise<CommandResult> {
   const shown = [name, ...args].join(" ");
@@ -159,7 +159,7 @@ export function runProgram(name: string, args: string[], opts: RunOptions): Prom
     const result = { command: shown, cwd: opts.cwd, startedAt, durationMs: 0, exitCode: null, signal: null, timedOut: false, stdout: "", stderr: "" };
     return Promise.resolve({ ...result, spawnError: (e as Error).message, stdoutTruncated: false, stderrTruncated: false });
   }
-  return start({ file: l.file, args: l.args, verbatim: l.windowsVerbatimArguments, shell: false, shown, env: {} }, opts);
+  return start({ file: l.file, args: l.args, verbatim: l.windowsVerbatimArguments, shell: false, shown, env: {}, avoid }, opts);
 }
 
 /** The longest delay setTimeout holds, about 24.8 days. Past it, Node fires the timer after 1 ms. */
@@ -181,6 +181,8 @@ interface Start {
   shown: string;
   env: NodeJS.ProcessEnv;
   verbatim?: boolean;
+  /** When set, the program gets a PATH without these folders, node_modules folders, or relative entries. */
+  avoid?: string[];
 }
 
 function start(what: Start, opts: RunOptions): Promise<CommandResult> {
@@ -201,9 +203,10 @@ function start(what: Start, opts: RunOptions): Promise<CommandResult> {
     let settled = false;
 
     arm();
+    const env = { ...process.env, ...what.env, ...opts.env };
     const child = spawn(what.file, what.args, {
       cwd: opts.cwd,
-      env: { ...process.env, ...what.env, ...opts.env },
+      env: what.avoid ? trustedPathEnv(env, what.avoid) : env,
       shell: what.shell,
       windowsVerbatimArguments: what.verbatim,
       detached: process.platform !== "win32",
@@ -489,7 +492,10 @@ export function repoFolder(dir: string): string {
   }
 }
 
-/** `env` with a PATH of only the folders {@link trustedFolder} accepts. */
+/**
+ * `env` with a PATH of only the folders {@link trustedFolder} accepts. git gets it, so the programs it
+ * starts by name, such as the ssh of a push, a git-lfs filter, or gpg, do not come from the repo either.
+ */
 export function trustedPathEnv(env: NodeJS.ProcessEnv, avoid: readonly string[]): NodeJS.ProcessEnv {
   const windows = process.platform === "win32";
   const cwd = process.cwd();
@@ -580,8 +586,10 @@ type GitOptions = {
 
 /**
  * Runs git in `opts.cwd` and returns what execFileSync returns. git starts by the full path
- * {@link programFile} finds outside the repo that folder is in, and outside `opts.repo`. It throws as
- * execFileSync does, with code ENOENT when no git is found.
+ * {@link programFile} finds outside the repo that folder is in, and outside `opts.repo`. It gets a PATH
+ * without those folders, node_modules folders, or relative entries, so a program git starts by name,
+ * such as ssh, a git-lfs filter, or gpg, does not come from the repo either. It throws as execFileSync
+ * does, with code ENOENT when no git is found.
  */
 export function execGit(args: string[], opts: GitOptions & Omit<ExecFileSyncOptionsWithStringEncoding, "cwd" | "env">): string;
 export function execGit(args: string[], opts: GitOptions & Omit<ExecFileSyncOptionsWithBufferEncoding, "cwd" | "env">): Buffer;
@@ -591,6 +599,7 @@ export function execGit(args: string[], opts: GitOptions & Omit<ExecFileSyncOpti
   const l = launch("git", args, avoid);
   const options: ExecFileSyncOptions & { windowsVerbatimArguments?: boolean } = {
     ...rest,
+    env: trustedPathEnv(opts.env ?? process.env, avoid),
     windowsVerbatimArguments: l.windowsVerbatimArguments,
   };
   return execFileSync(l.file, l.args, options);

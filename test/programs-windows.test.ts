@@ -93,6 +93,27 @@ describe("on Windows, in a repo that ships its own programs", () => {
     expect(started).toEqual([GIT]);
   });
 
+  it("git gets a PATH without the repo's folders, so a program it starts by name, such as ssh, is not the repo's", async () => {
+    // Windows names it Path, and a copy of process.env keeps that name.
+    vi.stubEnv("PATH", undefined);
+    vi.stubEnv("Path", PATH);
+    const paths: string[] = [];
+    vi.mocked(execFileSync).mockImplementation(((file: string, _args: string[], opts: { env: NodeJS.ProcessEnv }) => {
+      paths.push(Object.entries(opts.env).filter(([k]) => k.toUpperCase() === "PATH").map(([k, v]) => `${k}=${v}`).join(" "));
+      return "4b825dc642cb6eb9a060e54bf8d69288fbee4904\n";
+    }) as typeof execFileSync);
+    vi.mocked(spawn).mockImplementation(((_file: string, _args: string[], opts: { env: NodeJS.ProcessEnv }) => {
+      paths.push(Object.entries(opts.env).filter(([k]) => k.toUpperCase() === "PATH").map(([k, v]) => `${k}=${v}`).join(" "));
+      const c = child();
+      setImmediate(c.exit);
+      return c;
+    }) as unknown as typeof spawn);
+    headCommit(REPO);
+    await runProgram("git", ["push"], { cwd: REPO });
+    const trusted = `Path=C:\\Program Files\\Git\\cmd;${SYSTEM32}`;
+    expect(paths).toEqual([trusted, trusted]);
+  });
+
   it("git push starts by full path", async () => {
     vi.mocked(spawn).mockImplementation(() => {
       const c = child();

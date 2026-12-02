@@ -1079,6 +1079,28 @@
       }
     },
     {
+      "id": "git-child-path",
+      "lane": "unit",
+      "command": "npx vitest run test/git-child-path.test.ts",
+      "covers": [
+        "src/core/exec.ts",
+        "src/core/git.ts",
+        "src/core/publish.ts",
+        "src/core/checks.ts",
+        "test/git-child-path.test.ts",
+        "test/helpers.ts"
+      ],
+      "proves": "the programs git starts by name for va, the ssh of va publish and a git-lfs filter when va hashes a changed file, never come from the repo's node_modules/.bin",
+      "expect": "node_modules/\\.bin: (ssh|git-lfs) ",
+      "failFirst": {
+        "commit": "ea1feaf606e25b05598ecb56f7f7360627fedcd9",
+        "at": "2026-12-02T06:07:51.613Z",
+        "break": "git gets the PATH as it is, so a filter it starts by name can be the repo's",
+        "expect": "node_modules/\\.bin: git-lfs ",
+        "content": "sha256:2315e4b9878bd8d3fb4ff74d41dca3e54ffdf791ca53490713947cff44d6c1d6"
+      }
+    },
+    {
       "id": "git-helpers",
       "lane": "unit",
       "command": "npx vitest run test/properties/git.test.ts",
@@ -1354,14 +1376,14 @@
         "src/core/git.ts",
         "test/programs-windows.test.ts"
       ],
-      "proves": "on Windows, git, git push, taskkill, and the check command's cmd.exe start by full path from PATH, never from the working folder, a relative entry, node_modules, or a folder inside the repo, and a found program is looked up once per process",
+      "proves": "on Windows, git, git push, taskkill, and the check command's cmd.exe start by full path from PATH, never from the working folder, a relative entry, node_modules, or a folder inside the repo, git gets a PATH without those folders, and a found program is looked up once per process",
       "expect": "\\+\\s+\"git\",",
       "failFirst": {
-        "commit": "658943861c7410617322697559d07120f02ee72d",
-        "at": "2026-12-02T06:05:00.584Z",
+        "commit": "94a334120c511d4a85ba34011dfdeb1c01487274",
+        "at": "2026-12-02T06:08:48.586Z",
         "break": "git starts by its bare name, so Windows looks in the working folder first",
         "expect": "\\+\\s+\"git\",",
-        "content": "sha256:1db3ec6730dd0a9d682cc6b6105fa012d74259c349b097b8d0d94684559843b6"
+        "content": "sha256:c7fb446fd099790b0180635dcd1cc4cde090741de988db1b3b33bf45dd735d1f"
       }
     },
     {
