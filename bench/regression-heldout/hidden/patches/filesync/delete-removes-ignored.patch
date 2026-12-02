@@ -1,0 +1,13 @@
+diff --git a/src/sync.js b/src/sync.js
+index 093baec..7e43df3 100644
+--- a/src/sync.js
++++ b/src/sync.js
+@@ -191,7 +191,7 @@ function removeExtra(dest, rel, seen, unread, rules, dryRun, result) {
+   for (const e of entries) {
+     const r = rel ? `${rel}/${e.name}` : e.name;
+     if (unread.has(r)) continue;
+-    if (own(e.name) || isIgnored(rules, r, e.isDirectory())) continue;
++    if (own(e.name)) continue;
+     try {
+       // A folder the source lacks still goes through the walk when it holds something to keep.
+       if (seen.has(r) || (e.isDirectory() && keepsSomething(dest, r, rules))) {

@@ -126,6 +126,10 @@ The fixtures were meant to be correct. Agents in the first batch, and a code rev
 
 A fixture change (such as the checkout-retry fix above) starts a new set of fixtures, and every arm must be run again on it.
 
+## Held-out set
+
+The skill was reworked using this set's results, so these seven apps no longer test it fairly. [`bench/regression-heldout`](../regression-heldout/README.md) holds other apps and regressions that nobody tuned against. Pass `--set heldout` to `check` and `run`; `score` and `report` read the set from the batch. Every command defaults to `--set v1`, the seven apps above.
+
 ## Commands
 
 ```bash

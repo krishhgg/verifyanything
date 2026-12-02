@@ -1,0 +1,13 @@
+diff --git a/src/sync.js b/src/sync.js
+index 093baec..d0007b3 100644
+--- a/src/sync.js
++++ b/src/sync.js
+@@ -107,7 +107,7 @@ export function sync(source, dest, { deleteExtra = false, dryRun = false, checks
+     const walk = (rel) => {
+       const srcDir = join(source, rel);
+       const destDir = join(dest, rel);
+-      if (!dryRun) prepareDir(destDir, rel);
++      prepareDir(destDir, rel);
+       const entries = readdirSync(srcDir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+       for (const e of entries) {
+         const r = rel ? `${rel}/${e.name}` : e.name;

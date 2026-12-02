@@ -1,0 +1,14 @@
+diff --git a/src/store.js b/src/store.js
+index dcc361f..b8b0769 100644
+--- a/src/store.js
++++ b/src/store.js
+@@ -21,8 +21,7 @@ export class Store {
+       if (err.code === "ENOENT") return [];
+       throw err;
+     }
+-    // JSON keeps dates as strings: turn them back into Date objects.
+-    return raw.map((b) => ({ ...b, start: new Date(b.start), end: new Date(b.end) }));
++    return raw;
+   }
+ 
+   save(bookings) {

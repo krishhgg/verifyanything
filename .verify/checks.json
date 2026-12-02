@@ -1428,6 +1428,78 @@
       }
     },
     {
+      "id": "regression-heldout-oracle-filesync",
+      "lane": "e2e",
+      "command": "sh -c 'npm ci --prefix bench/regression --silent && node bench/regression/harness.mjs check --set heldout --fixtures filesync'",
+      "covers": [
+        "bench/regression-heldout/fixtures/filesync/**",
+        "bench/regression-heldout/hidden/oracle/filesync/**",
+        "bench/regression-heldout/hidden/oracle/support.mjs",
+        "bench/regression-heldout/hidden/patches/filesync/**",
+        "bench/regression-heldout/hidden/regressions.json",
+        "bench/regression-heldout/apps.json",
+        "bench/regression/harness.mjs",
+        "bench/regression/lib.mjs",
+        "bench/regression/package.json"
+      ],
+      "proves": "the held-out filesync app passes its hidden oracle 3 times on clean code, and every one of its hidden regressions fails it: each regression is real and visible to a user",
+      "timeoutSeconds": 1800,
+      "failFirst": {
+        "commit": "4df19a78b63650b53523588ff0b8bd9add7d212e",
+        "at": "2026-12-02T03:23:40.849Z",
+        "break": "the filesync oracle stops checking the exit code after a path fails to sync, so the failure-exits-zero regression goes uncaught",
+        "expect": "missed failure-exits-zero",
+        "content": "sha256:cea20a52151e20552b0cc68c575049cc9a90fcb3c3382b133a65248441b012c3"
+      }
+    },
+    {
+      "id": "regression-heldout-oracle-room-booking",
+      "lane": "e2e",
+      "command": "sh -c 'npm ci --prefix bench/regression --silent && node bench/regression/harness.mjs check --set heldout --fixtures room-booking'",
+      "covers": [
+        "bench/regression-heldout/fixtures/room-booking/**",
+        "bench/regression-heldout/hidden/oracle/room-booking/**",
+        "bench/regression-heldout/hidden/oracle/support.mjs",
+        "bench/regression-heldout/hidden/patches/room-booking/**",
+        "bench/regression-heldout/hidden/regressions.json",
+        "bench/regression-heldout/apps.json",
+        "bench/regression/harness.mjs",
+        "bench/regression/lib.mjs",
+        "bench/regression/package.json"
+      ],
+      "proves": "the held-out room-booking app passes its hidden oracle 3 times on clean code, and every one of its hidden regressions fails it: each regression is real and visible to a user",
+      "timeoutSeconds": 1800,
+      "failFirst": {
+        "commit": "716a5709f3059c8786d4c22c6aa55910e68a0ebf",
+        "at": "2026-12-02T02:46:44.252Z",
+        "break": "the room-booking oracle stops checking the calendar file's times, so the ics-month-early regression goes uncaught",
+        "expect": "missed ics-month-early",
+        "content": "sha256:5ffe62b941d9bebf8fd5ab6bac885e27a4d9b644de9348b32e0ee181ae4c5a8c"
+      }
+    },
+    {
+      "id": "regression-heldout-scoring",
+      "lane": "unit",
+      "command": "node --test bench/regression/heldout.test.mjs",
+      "covers": [
+        "bench/regression/harness.mjs",
+        "bench/regression/lib.mjs",
+        "bench/regression/heldout.test.mjs",
+        "bench/regression-heldout/apps.json",
+        "bench/regression-heldout/fixtures/**",
+        "bench/regression-heldout/hidden/regressions.json",
+        "bench/regression-heldout/hidden/patches/**"
+      ],
+      "proves": "the held-out regression set is well formed (10 to 15 regressions per app, patches that apply cleanly and touch only product files, about 40% runtime, nothing hidden in a run folder), and the harness's --set flag reaches check, run, score, and report",
+      "failFirst": {
+        "commit": "716a5709f3059c8786d4c22c6aa55910e68a0ebf",
+        "at": "2026-12-02T02:40:20.857Z",
+        "break": "the report ignores the set a batch ran on and reads v1's fixtures",
+        "expect": "score and report follow the set a batch was run on",
+        "content": "sha256:d402b044ec09fb762bd9127d2d53be4c8a379e9b4c86154e15ed93e7d1b3c894"
+      }
+    },
+    {
       "id": "regression-oracle",
       "lane": "e2e",
       "command": "sh -c 'npm ci --prefix bench/regression --silent && node bench/regression/harness.mjs check'",

@@ -1,0 +1,13 @@
+diff --git a/src/bookings.js b/src/bookings.js
+index a94ce95..c4b5dd2 100644
+--- a/src/bookings.js
++++ b/src/bookings.js
+@@ -67,7 +67,7 @@ export class Bookings {
+ 
+   async create(input) {
+     const b = parseRequest(input);
+-    const clash = this.items.find((x) => x.room === b.room && overlaps(x, b));
++    const clash = this.items.find((x) => overlaps(x, b));
+     if (clash) throw new BookingError(409, `${b.room} is already booked then ("${clash.title}").`);
+     const booking = { id: randomUUID(), ...b };
+     this.items.push(booking);

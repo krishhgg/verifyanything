@@ -1,0 +1,13 @@
+diff --git a/public/app.js b/public/app.js
+index c5bc4fa..7b9851c 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -29,7 +29,7 @@ function partsIn(value) {
+ 
+ /** "09:30" in the chosen zone. */
+ function fmtTime(iso) {
+-  return new Intl.DateTimeFormat("en-GB", { timeZone: state.zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
++  return new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+ }
+ 
+ /** Minutes from the start of the shown day, clamped to the day. */

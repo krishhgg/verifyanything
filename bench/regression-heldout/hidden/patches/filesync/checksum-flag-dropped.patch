@@ -1,0 +1,13 @@
+diff --git a/bin/filesync.js b/bin/filesync.js
+index 19e1fb9..2a0225f 100755
+--- a/bin/filesync.js
++++ b/bin/filesync.js
+@@ -20,7 +20,7 @@ function parseArgs(argv) {
+   for (const a of argv) {
+     if (a === "--delete") opts.deleteExtra = true;
+     else if (a === "--dry-run" || a === "-n") opts.dryRun = true;
+-    else if (a === "--checksum" || a === "-c") opts.checksum = true;
++    else if (a === "--checksum" || a === "-c") opts.checkSum = true;
+     else if (a === "--json") opts.json = true;
+     else if (a === "--help" || a === "-h") opts.help = true;
+     else if (a === "--version") opts.version = true;

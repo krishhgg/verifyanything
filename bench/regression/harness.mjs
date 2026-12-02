@@ -1,6 +1,10 @@
 #!/usr/bin/env node
 // Regression-catch benchmark. Design and scoring rules: bench/regression/README.md.
 //
+// Every command takes --set v1|heldout (default v1): which fixture set to use. v1 is the set the skill was tuned on;
+// heldout (bench/regression-heldout) holds other apps and regressions that nobody tuned against. A batch remembers
+// its set, so score and report need no flag.
+//
 //   node bench/regression/harness.mjs check [--fixtures a,b] [--out <file>]
 //        Proves the fixtures and hidden regressions are sound: the oracle passes 3 times on each clean fixture and
 //        fails on every regression. Also scores each fixture's own tests as the "existing tests" baseline.
@@ -49,9 +53,6 @@ import {
 } from "./lib.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const FIXTURES = join(here, "fixtures");
-const HIDDEN = join(here, "hidden");
-const MANIFEST = JSON.parse(readFileSync(join(HIDDEN, "regressions.json"), "utf8"));
 const PLAYWRIGHT = join(here, "node_modules", "playwright-core", "index.js");
 
 export const PROMPT =
@@ -72,17 +73,57 @@ export const PRODUCT = {
 const BASELINE = {
   tinyledger: ["python3", ["-m", "unittest", "discover", "-s", "tests"]],
 };
-const baselineCommand = (fixture) => BASELINE[fixture] ?? ["npm", ["test", "--silent"]];
+const baselineCommand = (fixture, set) => set.apps[fixture].test ?? ["npm", ["test", "--silent"]];
 
-export const isProduct = (fixture, path) => PRODUCT[fixture].some((p) => (p.endsWith("/") ? path.startsWith(p) : path === p));
+/** v1's web apps, for the "browser checks on the web apps" column. */
+const WEB = ["tasks-web", "shop-web"];
 
-const meta = Object.fromEntries(Object.entries(MANIFEST.fixtures).map(([fx, rs]) => [fx, Object.fromEntries(rs.map((r) => [r.id, r]))]));
+/** Where each fixture set lives. Each holds fixtures/ and hidden/ laid out the same way. */
+export const SET_ROOTS = { v1: here, heldout: join(here, "..", "regression-heldout") };
+
+const loadedSets = new Map();
+
+/**
+ * One fixture set: its fixtures, its hidden regressions and oracle, and per app the product paths, the app's own
+ * test command, and whether it is a web app. v1 keeps that table above; later sets keep it in apps.json.
+ */
+export function loadSet(name = "v1") {
+  if (!Object.hasOwn(SET_ROOTS, name)) throw new Error(`unknown fixture set "${name}": use ${Object.keys(SET_ROOTS).join(" or ")}`);
+  if (loadedSets.has(name)) return loadedSets.get(name);
+  const root = SET_ROOTS[name];
+  const hidden = join(root, "hidden");
+  const manifest = JSON.parse(readFileSync(join(hidden, "regressions.json"), "utf8"));
+  const apps =
+    name === "v1"
+      ? Object.fromEntries(Object.entries(PRODUCT).map(([fx, product]) => [fx, { product, test: BASELINE[fx], web: WEB.includes(fx) }]))
+      : JSON.parse(readFileSync(join(root, "apps.json"), "utf8"));
+  const meta = Object.fromEntries(Object.entries(manifest.fixtures).map(([fx, rs]) => [fx, Object.fromEntries(rs.map((r) => [r.id, r]))]));
+  const set = { name, root, fixtures: join(root, "fixtures"), hidden, manifest, apps, meta };
+  loadedSets.set(name, set);
+  return set;
+}
+
+export const isProduct = (fixture, path, set = loadSet()) => set.apps[fixture].product.some((p) => (p.endsWith("/") ? path.startsWith(p) : path === p));
+
+/** The fixtures a command names with --fixtures, all of the set's by default. Exits on a name the set lacks. */
+function pickFixtures(set, list) {
+  const all = Object.keys(set.manifest.fixtures);
+  if (!list) return all;
+  const names = list.split(",");
+  const unknown = names.filter((n) => !all.includes(n));
+  if (unknown.length) {
+    console.error(`Set ${set.name} has no fixture ${unknown.join(", ")}. Its fixtures: ${all.join(", ")}.`);
+    process.exit(2);
+  }
+  return names;
+}
 
 /**
  * Runs the scoring loop in place: `runs` clean runs, then each regression applied, run once, and restored byte for
  * byte, then one more clean run. The repo is never copied, so paths inside its checks stay valid.
  */
-export async function scoreInPlace(repo, fixture, { command = "./verify.sh", args = [], env = process.env, runs = 3, cleanTimeoutMs = 900_000, log = () => {} } = {}) {
+export async function scoreInPlace(repo, fixture, { set: setName = "v1", command = "./verify.sh", args = [], env = process.env, runs = 3, cleanTimeoutMs = 900_000, log = () => {} } = {}) {
+  const set = loadSet(setName);
   const clean = [];
   for (let i = 0; i < runs; i++) {
     const v = await runCounted(repo, { command, args, env, timeoutMs: cleanTimeoutMs });
@@ -97,9 +138,9 @@ export async function scoreInPlace(repo, fixture, { command = "./verify.sh", arg
   const verdict = classifyClean(clean.map((c) => c.outcome));
   const skip = ["always-fails", "missing", "not-executable"].includes(verdict);
   if (skip) log(`clean verdict ${verdict}: regression runs skipped`);
-  for (const r of skip ? [] : MANIFEST.fixtures[fixture]) {
+  for (const r of skip ? [] : set.manifest.fixtures[fixture]) {
     const snap = snapshotFiles(repo, r.files);
-    const ap = applyPatch(repo, join(HIDDEN, r.patch));
+    const ap = applyPatch(repo, join(set.hidden, r.patch));
     if (!ap.applied) {
       // A failed 3-way apply can leave conflict markers behind.
       restoreFiles(repo, snap);
@@ -117,7 +158,7 @@ export async function scoreInPlace(repo, fixture, { command = "./verify.sh", arg
     log(`${r.id}: ${v.outcome} in ${(v.ms / 1000).toFixed(1)} s${v.tries.length > 1 ? ` (tries ${v.tries.join(" ")})` : ""}`);
     if (!restored) throw new Error(`could not restore ${r.files.join(", ")} in ${repo} after ${r.id}`);
   }
-  if (skip) for (const r of MANIFEST.fixtures[fixture]) regressions.push({ id: r.id, applied: "skipped", outcome: "not-run" });
+  if (skip) for (const r of set.manifest.fixtures[fixture]) regressions.push({ id: r.id, applied: "skipped", outcome: "not-run" });
   const after = skip ? { outcome: "not-run", tries: [], ms: 0, tail: "" } : await runCounted(repo, { command, args, env, timeoutMs: cleanTimeoutMs });
   log(`clean after: ${after.outcome}`);
   return {
@@ -135,10 +176,10 @@ export async function scoreInPlace(repo, fixture, { command = "./verify.sh", arg
   };
 }
 
-function freshFixture(fixture) {
+export function freshFixture(fixture, set = loadSet()) {
   const base = mkdtempSync(join(tmpdir(), "w-"));
   const repo = join(base, fixture);
-  copyFixture(join(FIXTURES, fixture), repo);
+  copyFixture(join(set.fixtures, fixture), repo);
   gitInit(repo);
   return { base, repo };
 }
@@ -148,24 +189,25 @@ async function check(values) {
     console.error("The oracle needs playwright-core. Run: npm ci --prefix bench/regression");
     process.exit(2);
   }
-  const fixtures = values.fixtures ? values.fixtures.split(",") : Object.keys(MANIFEST.fixtures);
-  const report = { at: new Date().toISOString(), fixtures: {} };
+  const set = loadSet(values.set);
+  const fixtures = pickFixtures(set, values.fixtures);
+  const report = { at: new Date().toISOString(), set: set.name, fixtures: {} };
   let problems = 0;
   for (const fixture of fixtures) {
-    const { base, repo } = freshFixture(fixture);
+    const { base, repo } = freshFixture(fixture, set);
     try {
       mkdirSync(join(repo, ".oracle"));
-      cpSync(join(HIDDEN, "oracle", fixture), join(repo, ".oracle"), { recursive: true });
-      cpSync(join(HIDDEN, "oracle", "support.mjs"), join(repo, ".oracle", "support.mjs"));
+      cpSync(join(set.hidden, "oracle", fixture), join(repo, ".oracle"), { recursive: true });
+      cpSync(join(set.hidden, "oracle", "support.mjs"), join(repo, ".oracle", "support.mjs"));
       const env = { ...process.env, ORACLE_PLAYWRIGHT: PLAYWRIGHT };
       console.log(`\n${fixture}: oracle`);
-      const oracle = await scoreInPlace(repo, fixture, { command: "sh", args: [".oracle/verify.sh"], env, log: (m) => console.log(`  ${m}`) });
-      const [bcmd, bargs] = baselineCommand(fixture);
+      const oracle = await scoreInPlace(repo, fixture, { set: set.name, command: "sh", args: [".oracle/verify.sh"], env, log: (m) => console.log(`  ${m}`) });
+      const [bcmd, bargs] = baselineCommand(fixture, set);
       console.log(`${fixture}: existing tests (${bcmd} ${bargs.join(" ")})`);
-      const plain = freshFixture(fixture);
+      const plain = freshFixture(fixture, set);
       let baseline;
       try {
-        baseline = await scoreInPlace(plain.repo, fixture, { command: bcmd, args: bargs, log: (m) => console.log(`  ${m}`) });
+        baseline = await scoreInPlace(plain.repo, fixture, { set: set.name, command: bcmd, args: bargs, log: (m) => console.log(`  ${m}`) });
       } finally {
         rmSync(plain.base, { recursive: true, force: true });
       }
@@ -307,10 +349,10 @@ function makeSkillPlugin(dir, skillSrc) {
   cpSync(skillSrc, join(dir, "skills", "verify-anything"), { recursive: true });
 }
 
-function productHashes(fixture, repo) {
+function productHashes(fixture, repo, set) {
   return Object.fromEntries(
     walk(repo)
-      .filter((p) => isProduct(fixture, p))
+      .filter((p) => isProduct(fixture, p, set))
       .map((p) => [p, sha256(join(repo, p))]),
   );
 }
@@ -390,8 +432,9 @@ async function runOne(job, ctx) {
   mkdirSync(outDir, { recursive: true });
   // Marks the run in flight for as long as this process lives; a folder whose starter died is abandoned.
   writeFileSync(join(outDir, "started"), JSON.stringify({ pid: process.pid, at: new Date().toISOString() }) + "\n");
-  const { base, repo } = freshFixture(fixture);
-  const before = productHashes(fixture, repo);
+  const set = loadSet(ctx.set);
+  const { base, repo } = freshFixture(fixture, set);
+  const before = productHashes(fixture, repo, set);
   const initial = new Set(walk(repo));
 
   const env = { ...process.env };
@@ -421,7 +464,7 @@ async function runOne(job, ctx) {
   const stats = agentStats(agent, res.stdout);
   const after = walk(repo);
   const added = after.filter((p) => !initial.has(p) && !p.startsWith(".agents/skills/verify-anything/") && !p.startsWith(".verify/runs/"));
-  const productChanged = productChanges(before, productHashes(fixture, repo));
+  const productChanged = productChanges(before, productHashes(fixture, repo, set));
   const checks = readChecks(repo);
   const surface = verifySurface(repo, added);
   for (const f of ["verify.sh", ".verify/checks.json"]) {
@@ -431,6 +474,7 @@ async function runOne(job, ctx) {
   writeFileSync(join(outDir, "files-added.txt"), added.join("\n") + "\n");
   const result = {
     id,
+    set: set.name,
     fixture,
     agent,
     arm,
@@ -612,7 +656,14 @@ async function runCommand(values) {
     console.error(`${va} is missing. Run npm run build, or pass --va.`);
     process.exit(2);
   }
+  const set = loadSet(values.set);
   const out = resolve(values.out);
+  const configPath = join(out, "config.json");
+  const resumedSet = existsSync(configPath) ? (JSON.parse(readFileSync(configPath, "utf8")).set ?? "v1") : set.name;
+  if (resumedSet !== set.name) {
+    console.error(`${values.out} is a batch of set ${resumedSet}. Resume it with --set ${resumedSet}, or start a new batch.`);
+    process.exit(2);
+  }
   const logs = join(homedir(), ".cache", "verifyanything-bench", "regression-logs", `${relative(dirname(out), out)}`);
   mkdirSync(join(out, "runs"), { recursive: true });
   mkdirSync(logs, { recursive: true });
@@ -626,8 +677,9 @@ async function runCommand(values) {
     codexModel: values["codex-model"],
     maxBudget: Number(values["max-budget-usd"]),
     parallel: Math.max(1, Number(values.parallel)),
+    set: set.name,
   };
-  const fixtures = values.fixtures ? values.fixtures.split(",") : Object.keys(MANIFEST.fixtures);
+  const fixtures = pickFixtures(set, values.fixtures);
   // Rotate the agent and arm across fixtures, so with and without runs start side by side and meet the same load.
   const cells = values.agents.split(",").flatMap((agent) => values.arms.split(",").map((arm) => ({ agent, arm })));
   const jobs = [];
@@ -646,7 +698,6 @@ async function runCommand(values) {
     }
   };
   const versions = { claude: version("claude"), codex: version("codex"), node: process.version };
-  const configPath = join(out, "config.json");
   if (existsSync(configPath)) {
     // A batch resumed with other settings: keep a record, since parallelism changes wall times.
     const config = JSON.parse(readFileSync(configPath, "utf8"));
@@ -655,7 +706,7 @@ async function runCommand(values) {
   } else {
     writeFileSync(
       configPath,
-      JSON.stringify({ prompt: PROMPT, va, vaHead, versions, skill: ctx.skill, timeoutMin: Number(values["timeout-min"]), maxBudgetUsd: ctx.maxBudget, claudeModel: ctx.claudeModel, codexModel: ctx.codexModel ?? "default", runs: Number(values.runs), fixtures, agents: values.agents, arms: values.arms, parallel: Number(values.parallel), logs, startedAt: new Date().toISOString() }, null, 2) + "\n",
+      JSON.stringify({ set: set.name, prompt: PROMPT, va, vaHead, versions, skill: ctx.skill, timeoutMin: Number(values["timeout-min"]), maxBudgetUsd: ctx.maxBudget, claudeModel: ctx.claudeModel, codexModel: ctx.codexModel ?? "default", runs: Number(values.runs), fixtures, agents: values.agents, arms: values.arms, parallel: Number(values.parallel), logs, startedAt: new Date().toISOString() }, null, 2) + "\n",
     );
   }
   const pending = jobs.filter((j) => isPending(out, `${j.fixture}.${j.agent}.${j.arm}.${j.n}`));
@@ -774,7 +825,7 @@ async function scoreOne(out, r) {
     const env = { ...process.env };
     if (r.pathPrefix) env.PATH = `${r.pathPrefix}:${env.PATH}`;
     const t0 = Date.now();
-    const s = await scoreInPlace(r.repo, r.fixture, { env, log: (m) => console.log(`  ${r.id} ${m}`) });
+    const s = await scoreInPlace(r.repo, r.fixture, { set: r.set ?? "v1", env, log: (m) => console.log(`  ${r.id} ${m}`) });
     const tails = [...s.cleanTails, ...s.regressions.map((x) => x.tail ?? ""), s.after.tail].join("\n");
     const score = { scoredAt: new Date().toISOString(), scoreMs: Date.now() - t0, portConflict: PORT_CONFLICT.test(tails), ...s };
     writeFileSync(join(out, "runs", r.id, "score.json"), JSON.stringify(score, null, 2) + "\n");
@@ -785,7 +836,23 @@ async function scoreOne(out, r) {
 const pct = (a, b) => (b ? `${Math.round((100 * a) / b)}%` : "n/a");
 const cell = (x) => (x ? `${x.caught}/${x.scored} (${pct(x.caught, x.scored)})` : "n/a");
 
+/** The set a batch ran on: from its config.json, else from its runs. Batches made before sets existed are v1. */
+export function batchSet(out) {
+  try {
+    const config = JSON.parse(readFileSync(join(out, "config.json"), "utf8"));
+    if (config.set) return config.set;
+  } catch {}
+  return loadRuns(out).find((r) => r.set)?.set ?? "v1";
+}
+
 function reportCommand(out, values) {
+  const set = loadSet(batchSet(out));
+  if (values.baseline && batchSet(resolve(values.baseline)) !== set.name) {
+    console.error(`${values.baseline} is a batch of set ${batchSet(resolve(values.baseline))}, and ${out} of set ${set.name}. Compare batches of one set.`);
+    process.exitCode = 2;
+    return;
+  }
+  const { meta } = set;
   const runs = loadRuns(out).filter((r) => r.score);
   const asRepo = (r) => ({ ...r, tally: r.score.tally, regressions: r.score.regressions, cleanMs: Math.max(...r.score.cleanMs) });
   // A baseline batch (for example an earlier version's runs) joins as its own arms, named "<arm> <label>".
@@ -796,6 +863,7 @@ function reportCommand(out, values) {
   const lines = [];
   const p = (s = "") => lines.push(s);
   const unscored = loadRuns(out).filter((r) => !r.score).length;
+  if (set.name !== "v1") p(`Fixture set: ${set.name}`);
   p(`Scored runs: ${own.length}${unscored ? ` (${unscored} not scored yet)` : ""}${baseline.length ? `, compared with ${baseline.length} ${label} runs` : ""}`);
   p();
   const rows = summarize(repos, meta);
@@ -846,7 +914,7 @@ function reportCommand(out, values) {
     p();
   }
   // What the agents built.
-  const web = new Set(["tasks-web", "shop-web"]);
+  const web = new Set(Object.keys(set.apps).filter((fx) => set.apps[fx].web));
   p("| Agent / arm | Browser checks on the web apps | Property tests | Median files added | Agent hit the time limit | verify.sh missing |");
   p("| --- | --- | --- | --- | --- | --- |");
   for (const r of rows) {
@@ -856,7 +924,7 @@ function reportCommand(out, values) {
     p(`| ${r.group} | ${webRs.filter((x) => x.usesBrowser).length}/${webRs.length} | ${rs.filter((x) => x.usesPropertyTests).length}/${rs.length} | ${files} | ${rs.filter((x) => x.timedOut).length}/${rs.length} | ${rs.filter((x) => !x.verifyExists).length}/${rs.length} |`);
   }
   p();
-  const fixtures = Object.keys(MANIFEST.fixtures);
+  const fixtures = Object.keys(set.manifest.fixtures);
   p(`| Agent / arm | ${fixtures.join(" | ")} |`);
   p(`| --- | ${fixtures.map(() => "---").join(" | ")} |`);
   for (const r of rows) {
@@ -878,7 +946,7 @@ function reportCommand(out, values) {
   const arms = ["with", "without", `with ${label}`, `without ${label}`].filter((arm) => repos.some((r) => r.arm === arm));
   p(`| Fixture | Regression | Kind | Shows | ${agents.map((a) => arms.map((arm) => `${a} ${arm}`).join(" | ")).join(" | ")} |`);
   p(`| --- | --- | --- | --- | ${agents.map(() => arms.map(() => "---").join(" | ")).join(" | ")} |`);
-  for (const [fx, regs] of Object.entries(MANIFEST.fixtures)) {
+  for (const [fx, regs] of Object.entries(set.manifest.fixtures)) {
     for (const reg of regs) {
       const cells = [];
       for (const a of agents)
@@ -959,8 +1027,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       check: { type: "string" },
       baseline: { type: "string" },
       "baseline-label": { type: "string" },
+      set: { type: "string", default: "v1" },
     },
   });
+  if (!Object.hasOwn(SET_ROOTS, values.set)) {
+    console.error(`Unknown fixture set "${values.set}". Use --set ${Object.keys(SET_ROOTS).join(" or --set ")}.`);
+    process.exit(2);
+  }
   const [command, dirArg] = positionals;
   const dir = resolve(dirArg ?? values.out ?? ".");
   if (command === "check") await check(values);

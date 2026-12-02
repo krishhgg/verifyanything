@@ -1,0 +1,14 @@
+diff --git a/src/bookings.js b/src/bookings.js
+index a94ce95..7bac845 100644
+--- a/src/bookings.js
++++ b/src/bookings.js
+@@ -55,7 +55,8 @@ export class Bookings {
+   list(date, zone) {
+     if (!DATE.test(date ?? "")) throw new BookingError(400, "Give date as YYYY-MM-DD.");
+     if (!isZone(zone)) throw new BookingError(400, `Unknown time zone "${zone}".`);
+-    const [from, to] = dayRange(date, zone);
++    const from = Date.parse(`${date}T00:00:00Z`);
++    const to = from + 24 * 60 * 60 * 1000;
+     return this.items.filter((b) => b.start < to && b.end > from).sort((a, b) => a.start - b.start);
+   }
+ 

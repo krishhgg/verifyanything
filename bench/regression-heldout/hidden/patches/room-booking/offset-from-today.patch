@@ -1,0 +1,15 @@
+diff --git a/src/tz.js b/src/tz.js
+index 01226f0..1079639 100644
+--- a/src/tz.js
++++ b/src/tz.js
+@@ -62,8 +62,8 @@ export function zonedToUtc(date, time, zone) {
+   const [y, mo, d] = date.split("-").map(Number);
+   const [h, mi] = time.split(":").map(Number);
+   const wall = Date.UTC(y, mo - 1, d, h, mi);
+-  let utc = wall - offsetMinutes(wall, zone) * 60000;
+-  utc = wall - offsetMinutes(utc, zone) * 60000;
++  const offset = offsetMinutes(Date.now(), zone);
++  const utc = wall - offset * 60000;
+   const back = utcToZoned(utc, zone);
+   if (back.date !== date || back.time !== time) return null;
+   return utc;

@@ -1,0 +1,13 @@
+diff --git a/src/bookings.js b/src/bookings.js
+index a94ce95..7f376ba 100644
+--- a/src/bookings.js
++++ b/src/bookings.js
+@@ -28,7 +28,7 @@ export function parseRequest(input) {
+   if (!isZone(zone)) throw new BookingError(400, `Unknown time zone "${zone}".`);
+   const attendees = Number(input.attendees ?? 1);
+   if (!Number.isInteger(attendees) || attendees < 1) throw new BookingError(400, "Attendees must be a whole number, at least 1.");
+-  if (attendees > r.capacity) throw new BookingError(400, `${r.name} seats ${r.capacity}.`);
++  if (attendees >= r.capacity) throw new BookingError(400, `${r.name} seats ${r.capacity}.`);
+   for (const t of [start, end]) {
+     if (Number(t.slice(3)) % STEP_MINUTES !== 0) throw new BookingError(400, `Times go in steps of ${STEP_MINUTES} minutes.`);
+   }
