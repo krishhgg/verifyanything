@@ -2619,6 +2619,25 @@
       }
     },
     {
+      "id": "uninstall-no-skill",
+      "lane": "unit",
+      "command": "npx vitest run test/setup-uninstall.test.ts -t 'va uninstall --no-skill'",
+      "covers": [
+        "src/setup/clients.ts",
+        "src/cli.ts",
+        "test/setup-uninstall.test.ts"
+      ],
+      "proves": "va uninstall --no-skill and --skill false remove only the MCP entries and leave the skill folder byte for byte.",
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "40423492529374a178ca72b08b5bfcab2e3ffd43",
+        "at": "2026-12-02T07:49:13.212Z",
+        "break": "uninstall removes each agent's skill whatever --no-skill says",
+        "expect": "AssertionError",
+        "content": "sha256:da5090e0163399ce1a3435cc7e6571673b611c267d6473efe0a7e615e993461d"
+      }
+    },
+    {
       "id": "verify-dir-links",
       "lane": "unit",
       "command": "npx vitest run test/evidence-state.test.ts -t 'link committed in the repo'",

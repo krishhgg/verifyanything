@@ -1,4 +1,5 @@
 import { afterAll, describe, expect, it } from "vitest";
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -221,4 +222,30 @@ describe("uninstall removes the skill folders setup created", () => {
     uninstall(h, ["cursor"]);
     expect(snapshot(h)).toEqual(before);
   });
+});
+
+// va uninstall --no-skill takes Verify Anything out of the agents' MCP settings and leaves the skill, for
+// a person who keeps the method but runs the server another way. It used to remove the skill as well.
+describe("va uninstall --no-skill", () => {
+  const CLI = join(import.meta.dirname, "..", "dist", "cli.js");
+  const va = (cwd: string, ...args: string[]): { code: number | null; out: string } => {
+    const r = spawnSync(process.execPath, [CLI, ...args], { cwd, encoding: "utf8", env: { ...process.env, NO_COLOR: "1" } });
+    return { code: r.status, out: `${r.stdout}${r.stderr}` };
+  };
+
+  for (const flag of [["--no-skill"], ["--skill", "false"]]) {
+    it(`removes the MCP entry and keeps the skill with ${flag.join(" ")}`, () => {
+      const h = home({ ".cursor/mcp.json": '{"theme":"dark"}' });
+      expect(va(h, "setup", "--home", h, "--client", "cursor", "--launcher", "local", "--yes").code).toBe(0);
+      const skill = join(h, ".cursor", "skills", "verify-anything", "SKILL.md");
+      const skillBytes = readFileSync(skill, "utf8");
+      const plan = va(h, "uninstall", "--home", h, ...flag, "--dry-run");
+      expect(plan.out).toContain(`Remove the "${SERVER_NAME}" MCP server from Cursor`);
+      expect(plan.out).not.toMatch(/skill/i);
+      const r = va(h, "uninstall", "--home", h, ...flag, "--yes");
+      expect(r.code, r.out).toBe(0);
+      expect(readFileSync(join(h, ".cursor", "mcp.json"), "utf8")).toBe('{"theme":"dark"}');
+      expect(readFileSync(skill, "utf8")).toBe(skillBytes);
+    });
+  }
 });
