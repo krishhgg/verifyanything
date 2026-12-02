@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { parseArgs, type ParseArgsConfig } from "node:util";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { surveyRepo } from "./core/survey.js";
 import { planVerification, writePlan } from "./core/plan.js";
@@ -116,7 +116,8 @@ Proof
   va new-run                                 start a fresh evidence run
   va restore                                 put files back after an interrupted can-fail
 
-Every command takes --repo <path> (default: the git root of the current directory) and --json.
+Every command but va mcp takes --repo <path> (default: the git root of the current directory) and --json,
+before or after the command name. Add --help to a command to see its lines alone.
 Lanes: ${LANES.join(", ")}.
 `;
 
@@ -149,20 +150,28 @@ function repoFrom(values: { repo?: string }, positional?: string): string {
 /**
  * Parses a command's flags. A command takes at most `positionals` plain words (default none); any other
  * word is an error, since a command that ignored it would act on something the person did not ask for.
- * `hint` adds what to type instead for a word the command cannot use.
+ * `hint` adds what to type instead for a word the command cannot use. It gets the word, and the name of the
+ * option right before it, if any.
  */
-function parse<T extends NonNullable<ParseArgsConfig["options"]>>(args: string[], options: T, opts: { positionals?: number; hint?: (word: string) => string | undefined } = {}) {
+function parse<T extends NonNullable<ParseArgsConfig["options"]>>(
+  args: string[],
+  options: T,
+  opts: { positionals?: number; hint?: (word: string, afterOption?: string) => string | undefined } = {},
+) {
   let parsed;
   try {
-    parsed = parseArgs({ args, options: { repo: { type: "string" }, json: { type: "boolean" }, ...options }, allowPositionals: true, strict: true });
+    parsed = parseArgs({ args, options: { repo: { type: "string" }, json: { type: "boolean" }, ...options }, allowPositionals: true, strict: true, tokens: true });
   } catch (e) {
     const unknown = /^Unknown option '([^']+)'/.exec((e as Error).message);
     die(unknown ? `Unknown option "${unknown[1]}". Run va help to see the flags each command takes.` : (e as Error).message);
   }
   const extra = parsed.positionals[opts.positionals ?? 0];
   if (extra !== undefined) {
+    const tokens = parsed.tokens as { kind: string; name?: string }[];
+    const at = tokens.indexOf(tokens.filter((t) => t.kind === "positional")[opts.positionals ?? 0]!);
+    const before = tokens[at - 1];
     const hint =
-      opts.hint?.(extra) ??
+      opts.hint?.(extra, before?.kind === "option" ? before.name : undefined) ??
       ("client" in options && CLIENT_IDS.includes(extra as ClientId) ? `Did you mean --client ${extra}?` : "remote" in options && !extra.startsWith("-") ? `Did you mean --remote ${extra}?` : undefined);
     die(`Unexpected argument "${extra}".${hint ? ` ${hint}` : ""}`);
   }
@@ -215,7 +224,9 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
   for (const c of values.client ?? []) if (!CLIENT_IDS.includes(c as ClientId)) die(`Unknown client "${c}". Use one of: ${CLIENT_IDS.join(", ")}.`);
   let clients = new Set<ClientId>((values.client ?? []) as ClientId[]);
   if (values["all-detected"]) for (const s of statuses) if (s.detected) clients.add(s.id);
-  let withSkill = !(values["no-skill"] || values.skill === "false");
+  const skill = values.skill?.toLowerCase();
+  if (skill !== undefined && !["true", "false", "yes", "no", "on", "off", "1", "0"].includes(skill)) die(`--skill must be true or false, not ${JSON.stringify(values.skill)}.`);
+  let withSkill = !(values["no-skill"] || ["false", "no", "off", "0"].includes(skill ?? ""));
   const skillChosen = values["no-skill"] || values.skill !== undefined;
   const command = `${cliName()} ${uninstall ? "uninstall" : "setup"}`;
   const interactive = process.stdin.isTTY && process.stdout.isTTY && process.stderr.isTTY && !values.json && !values.yes && clients.size === 0 && !values["all-detected"];
@@ -360,22 +371,65 @@ function closingLine(results: ActionResult[], uninstall: boolean, statuses: Clie
   return lines.filter(Boolean).join("\n") || "Everything is already set up.";
 }
 
+/**
+ * The help lines for one command: lines starting with `va <command>`, the indented lines under them, and
+ * the lines that apply to every command. Empty when no line names the command.
+ */
+function commandHelp(command: string): string {
+  const out: string[] = [];
+  let inside = false;
+  for (const line of HELP.split("\n")) {
+    if (/^ {2}va /.test(line)) inside = line.startsWith(`  va ${command} `) || line === `  va ${command}`;
+    else if (!/^ {4,}\S/.test(line)) inside = false;
+    if (inside) out.push(line);
+  }
+  if (!out.length) return "";
+  const footer = HELP.split("\n").filter((l) => l.startsWith("Every command") || l.startsWith("before or after") || (command === "checks" && l.startsWith("Lanes:")));
+  return [...out, "", ...footer].join("\n");
+}
+
+/** Prints the help, or one command's, as text or as a JSON document with --json. */
+function printHelp(command?: string): void {
+  const text = command ? commandHelp(command) : HELP.trimEnd();
+  if (!text) die(`Unknown command "${command}". Run va --help.`);
+  out({ help: text }, jsonErrors, () => text);
+}
+
+/** Flags of any command that take a value, so the word after one is never read as the checks subcommand. */
+const VALUE_FLAGS = new Set(["--repo", "--lane", "--covers", "--proves", "--description", "--skill", "--timeout", "--expect", "--reproduces", "--ref"]);
+
 async function main(argv: string[]): Promise<void> {
-  const [cmd, ...rest] = argv;
   jsonErrors = splitDashDash(argv).before.includes("--json");
+  // The help says every command takes --repo and --json, so they may also come first, as in `va --json survey`.
+  const global: string[] = [];
+  let first = 0;
+  for (; first < argv.length; first++) {
+    const arg = argv[first]!;
+    if (arg === "--json" || arg.startsWith("--repo=")) global.push(arg);
+    else if (arg === "--repo" && first + 1 < argv.length) global.push(arg, argv[++first]!);
+    else break;
+  }
+  const [cmd, ...after] = argv.slice(first);
+  const rest = [...global, ...after];
+  const flags = splitDashDash(rest).before;
+  if (cmd !== undefined && cmd !== "help" && !cmd.startsWith("-") && (flags.includes("--help") || flags.includes("-h"))) return printHelp(cmd);
   switch (cmd) {
     case undefined:
     case "help":
     case "--help":
-    case "-h":
-      process.stdout.write(HELP);
-      return;
+    case "-h": {
+      // `va help checks` prints the help for checks.
+      const topic = cmd === "help" ? flags.find((a) => !a.startsWith("-")) : undefined;
+      return printHelp(topic);
+    }
     case "--version":
     case "-v":
     case "version":
       out({ version: packageVersion() }, jsonErrors, () => packageVersion());
       return;
     case "mcp": {
+      // Each tool call names its repo, or the server uses the folder the agent started it in.
+      if (rest.length) die("va mcp takes no flags. Each tool call names the repo it acts on; without one, the server uses the folder the agent started it in.");
       const { runMcpServer } = await import("./mcp/server.js");
       await runMcpServer();
       return;
@@ -423,7 +477,7 @@ async function main(argv: string[]): Promise<void> {
       const before = splitDashDash(rest).before;
       let at = -1;
       for (let i = 0; i < before.length && at === -1; i++) {
-        if (before[i] === "--repo") i += 1;
+        if (VALUE_FLAGS.has(before[i]!)) i += 1;
         else if (!before[i]!.startsWith("-")) at = i;
       }
       const sub = at === -1 ? "list" : rest[at]!;
@@ -454,9 +508,9 @@ async function main(argv: string[]): Promise<void> {
           {
             positionals: 1,
             // An unquoted --covers src/* reaches va as several files; only the first is the flag's value.
-            hint: (word) =>
-              existsSync(resolve(word)) || word.includes("/")
-                ? "Quote a glob so the shell does not expand it, as in --covers 'src/*'."
+            hint: (_, afterOption) =>
+              afterOption === "covers"
+                ? "Quote a glob so the shell does not expand it, as in --covers 'src/*'. Put the check's command after --."
                 : "Put the command after --, as in va checks add <id> --lane <lane> -- npm test.",
           },
         );
@@ -568,7 +622,8 @@ async function main(argv: string[]): Promise<void> {
       let edits: Edit[] | undefined;
       if (values.edit) {
         if (values.find === undefined || values.replace === undefined) die("--edit needs --find and --replace");
-        edits = [{ file: values.edit, find: values.find, replace: values.replace, all: values.all }];
+        // From the current folder, as --patch and va attach read their files.
+        edits = [{ file: resolve(values.edit), find: values.find, replace: values.replace, all: values.all }];
       }
       const res = await checkCanFail(repoFrom(values), {
         checkId: values.check,
