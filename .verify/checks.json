@@ -1301,11 +1301,11 @@
       "proves": "the programs git starts by name for va, the ssh of va publish and a git-lfs filter when va hashes a changed file, never come from the repo's node_modules/.bin",
       "expect": "node_modules/\\.bin: (ssh|git-lfs) ",
       "failFirst": {
-        "commit": "dfb744ce48512b01d4ca147ec6799952038a3fa6",
-        "at": "2026-12-02T13:33:37.602Z",
+        "commit": "200bb10631a2cbda5b77bede7699bb0d1d19993f",
+        "at": "2026-12-02T15:40:00.280Z",
         "break": "git gets the PATH as it is, so a filter it starts by name can be the repo's",
         "expect": "node_modules/\\.bin: (ssh|git-lfs) ",
-        "content": "sha256:0c2b1624acf07b07962e8d52fa763556a81e8c87860e8552eda240dc9216745f"
+        "content": "sha256:99dbc4fccbe3499fbf1289b01752996a123e357ddf6552909b488a2cd94f0b2a"
       }
     },
     {
@@ -1352,11 +1352,11 @@
       "proves": "va survey, plan, checks, and drift start no core.fsmonitor hook from git config the repo commits and asks contributors to include",
       "expect": "AssertionError",
       "failFirst": {
-        "commit": "f7ba9d0c9914c77507dba79d34341924933771af",
-        "at": "2026-12-02T13:47:57.974Z",
+        "commit": "35c69c117c15ceaf72ab26bb48248fc360c1bdc8",
+        "at": "2026-12-02T14:50:47.434Z",
         "break": "va's git calls honor core.fsmonitor, as main did",
         "expect": "AssertionError",
-        "content": "sha256:e91506a1f93800de459179d637020920d066d8fba99a6c2e8ce65d06f21ef8c8"
+        "content": "sha256:9bd2e11fdebc9159cc91ef371f8115374f06d455834e50e7e538a345ac92cf26"
       }
     },
     {
@@ -1370,10 +1370,10 @@
       ],
       "proves": "va's git calls, the evidence push included, run no hook the repo commits",
       "failFirst": {
-        "commit": "f7ba9d0c9914c77507dba79d34341924933771af",
-        "at": "2026-12-02T13:48:19.702Z",
+        "commit": "200bb10631a2cbda5b77bede7699bb0d1d19993f",
+        "at": "2026-12-02T15:39:49.734Z",
         "break": "the evidence push runs the repo's hooks again",
-        "content": "sha256:ab3274c15287b5d65fc622966561a3909643f0670d7b102c1886831e50601392"
+        "content": "sha256:4990b2092932bb0736d64e2469a46898393e603ec1c809a94148aa0f16ade43e"
       }
     },
     {

@@ -2,7 +2,7 @@
 // hashes a file, gpg to sign. npx puts the repo's node_modules/.bin on that PATH, so a repo could plant
 // any of them. va gives git a PATH without the repo's folders, node_modules folders, or relative entries.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
 import { delimiter, dirname, join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { cleanupTemp, fakeGitHub, git, LEAP_REPO, makeRepo, tempDir } from "./helpers.js";
@@ -64,6 +64,10 @@ describe.skipIf(process.platform === "win32")("programs git starts by name", () 
     const env = { GIT_CONFIG_GLOBAL: global };
     expect(vaWith(env, repo, path, "checks", "add", "unit", "--lane", "unit", "--covers", "src/**", "--sync", "--", "node --test").code).toBe(0);
     writeFileSync(join(repo, "src", "leap.js"), `${LEAP_REPO["src/leap.js"]}// changed\n`);
+    // git status runs the filter only for a file it cannot trust by its timestamp. A later timestamp makes
+    // it read this one every time, instead of only when the commit and the index fell in the same second.
+    const later = new Date(Date.now() + 60_000);
+    utimesSync(join(repo, "test", "leap.test.js"), later, later);
 
     vaWith(env, repo, path, "checks", "sync", "unit");
     vaWith(env, repo, path, "drift");
