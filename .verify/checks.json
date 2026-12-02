@@ -207,11 +207,11 @@
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1",
       "syncContent": "sha256:6ec24769a47218cccccf2333871f27bdfcb45373df3ee3f794ff41c26b9a02d2",
       "failFirst": {
-        "commit": "10cd0e15f6c6d40d919b78387a7d1216e5fa0a87",
-        "at": "2026-12-02T01:48:47.021Z",
+        "commit": "56614e0a37a2208e82b15b341d57a046596c8fcf",
+        "at": "2026-12-02T01:55:46.037Z",
         "break": "the registry is main's, which keeps a proof when expect changes",
         "expect": "AssertionError|expected",
-        "content": "sha256:554e08bd9af7287d5acd8e1e681e65a42474efbf4d64eb39b8a9c913ce4a184d"
+        "content": "sha256:54257e5a8b8c083152f3dbcdeff2eb6573c4dfc2116d68e3976ddc6cf8325366"
       }
     },
     {
@@ -253,11 +253,11 @@
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1",
       "syncContent": "sha256:3fb38a034cdce01224882bf59bd90a0d92dfb005cba37b8c79c090cb96cd5043",
       "failFirst": {
-        "commit": "10cd0e15f6c6d40d919b78387a7d1216e5fa0a87",
-        "at": "2026-12-02T01:48:13.907Z",
+        "commit": "56614e0a37a2208e82b15b341d57a046596c8fcf",
+        "at": "2026-12-02T01:55:08.012Z",
         "break": "va run is main's, which counts any failure of a repro check as the bug",
         "expect": "AssertionError|expected",
-        "content": "sha256:59b5d9fc49a346adc7e8fff43f59b90b6298707131a1ef5a83d58543fe7f6138"
+        "content": "sha256:a9e8f79b5977c59cfd0f5c544bc82b7140708e1d79e2ad322ebcfaf6eddb1a00"
       }
     },
     {
