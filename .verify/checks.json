@@ -2224,11 +2224,11 @@
       ],
       "proves": "the held-out regression set is well formed (10 to 15 regressions per app, patches that apply cleanly and touch only product files, about 40% runtime, nothing hidden in a run folder), and the harness's --set flag reaches check, run, score, and report",
       "failFirst": {
-        "commit": "716a5709f3059c8786d4c22c6aa55910e68a0ebf",
-        "at": "2026-12-02T02:40:20.857Z",
+        "commit": "7eb6e462adf2623f5be1111d47a4e63cc7b85849",
+        "at": "2026-12-02T14:30:47.323Z",
         "break": "the report ignores the set a batch ran on and reads v1's fixtures",
         "expect": "score and report follow the set a batch was run on",
-        "content": "sha256:d402b044ec09fb762bd9127d2d53be4c8a379e9b4c86154e15ed93e7d1b3c894"
+        "content": "sha256:9f35f2fdc7e35dee008ecf45cd6f8052debcf539b24175d5657be27de063b7e4"
       }
     },
     {
@@ -2263,10 +2263,11 @@
       ],
       "proves": "the regression benchmark's scorer: clean-run verdicts, catches that count only on green repos, timeouts, leftover servers killed, patches applied and restored byte for byte, and in-place scoring of a real fixture",
       "failFirst": {
-        "commit": "fb0bde82a8dad1a9a12fa5f71cac41556cdba5bb",
-        "at": "2026-12-02T01:46:08.378Z",
-        "break": "the report drops the comparison with the baseline batch",
-        "expect": "with minus with v1"
+        "commit": "7eb6e462adf2623f5be1111d47a4e63cc7b85849",
+        "at": "2026-12-02T14:30:11.463Z",
+        "break": "the report's green-only column keeps the false alarms in, like the other columns",
+        "expect": "green repos only",
+        "content": "sha256:e437090c97e14ea8cd3275da961748062611d3693367cd39696a0987b0125702"
       }
     },
     {
