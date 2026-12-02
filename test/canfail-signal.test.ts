@@ -73,6 +73,51 @@ describe("a can-fail run stopped by a signal during the broken pass", () => {
   }
 });
 
+// A run stopped during the broken pass puts the files back and exits without running the check again on
+// them, so build output the check wrote from the break is still there. It says so, and names what it put back.
+describe("the message from a can-fail run stopped during the broken pass", () => {
+  // Passes on the original a.txt. On the break it writes <dir>/broken, then waits to be stopped.
+  const WAITER = `
+const fs = require("node:fs"), path = require("node:path");
+if (!fs.readFileSync("a.txt", "utf8").includes("BROKEN")) process.exit(0);
+fs.writeFileSync(path.join(process.argv[2], "broken"), "");
+setTimeout(() => process.exit(1), 30000);
+`;
+  for (const signal of ["SIGINT", "SIGTERM"] as const) {
+    it(`says after ${signal} that the check did not run again on the restored files`, async () => {
+      const repo = makeRepo({ "a.txt": "a original\n" });
+      const dir = tempDir("va-signal-");
+      writeFileSync(join(dir, "waiter.cjs"), WAITER);
+      const va = spawn(process.execPath, [CLI, "can-fail", "--edit", "a.txt", "--find", "original", "--replace", "BROKEN", "--", `node "${join(dir, "waiter.cjs")}" "${dir}"`], {
+        cwd: repo,
+        env: { ...process.env, NO_COLOR: "1" },
+        stdio: ["ignore", "ignore", "pipe"],
+      });
+      let err = "";
+      va.stderr!.on("data", (d: Buffer) => (err += d.toString()));
+      const exited = new Promise<number | null>((r) => va.on("close", (code) => r(code)));
+      await until(() => existsSync(join(dir, "broken")), "the broken pass");
+      va.kill(signal);
+      expect(await exited).toBe({ SIGINT: 130, SIGTERM: 143 }[signal]);
+      expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("a original\n");
+      expect(err).toContain(
+        `va can-fail stopped on ${signal} during the broken run and put back a.txt. The check did not run again on the restored files, so build output it wrote during the broken run may be out of date. Run the check once before you trust that output.`,
+      );
+    });
+  }
+
+  it("is in va restore's output after a run that was killed outright", () => {
+    const repo = makeRepo({ "a.txt": "a original\n" });
+    const killed = spawnSync(process.execPath, [CLI, "can-fail", "--edit", "a.txt", "--find", "original", "--replace", "BROKEN", "--", "true"], { cwd: repo, env: { ...process.env, VA_FAULT: "break-file" } });
+    expect(killed.signal).toBe("SIGKILL");
+    const restore = spawnSync(process.execPath, [CLI, "restore"], { cwd: repo, encoding: "utf8", env: { ...process.env, NO_COLOR: "1" } });
+    expect(restore.status).toBe(0);
+    expect(restore.stdout).toBe(
+      "Restored a.txt.\nThe check did not run again on the restored files, so build output it wrote during the broken run may be out of date. Run the check once before you trust that output.\n",
+    );
+  });
+});
+
 // One MCP server serves several repos. A signal must put every repo back before the process exits.
 describe("an MCP server stopped by a signal while check_can_fail runs in two repos", () => {
   // Passes on the clean pass. On the broken pass it writes <dir>/<tag>-broken and sleeps until killed.

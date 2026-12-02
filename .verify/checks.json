@@ -556,6 +556,27 @@
       }
     },
     {
+      "id": "can-fail-stop-message",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-signal.test.ts -t 'message from a can-fail run'",
+      "covers": [
+        "src/core/canFail.ts",
+        "src/cli.ts",
+        "src/format.ts",
+        "test/canfail-signal.test.ts"
+      ],
+      "proves": "a can-fail run stopped during its broken pass, and va restore after a killed run, say the check did not run again on the restored files",
+      "syncCommit": "0974a67e2976e98b4144c39bb752302ec2bd5b28",
+      "syncContent": "sha256:880453bf680a65a166cdb290570629a7498d4b4d3589e077920eeb711297e8bc",
+      "failFirst": {
+        "commit": "0974a67e2976e98b4144c39bb752302ec2bd5b28",
+        "at": "2026-12-02T17:47:36.275Z",
+        "break": "the signal handler and va restore as main has them, which say nothing about build output",
+        "expect": "to contain 'va can-fail stopped on SIG",
+        "content": "sha256:880453bf680a65a166cdb290570629a7498d4b4d3589e077920eeb711297e8bc"
+      }
+    },
+    {
       "id": "can-fail-strays",
       "lane": "unit",
       "command": "npx vitest run test/canfail-strays.test.ts",

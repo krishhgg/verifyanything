@@ -684,7 +684,10 @@ async function main(argv: string[]): Promise<void> {
         timeoutSeconds: timeoutFlag(values.timeout),
         expect: values.expect,
         times: wholeNumber("--times", values.times, 50, "", 3),
-      }, { onWait: (message) => void (!process.stderr.destroyed && process.stderr.write(`${onStderr.dim(message)}\n`)) });
+      }, {
+        onWait: (message) => void (!process.stderr.destroyed && process.stderr.write(`${onStderr.dim(message)}\n`)),
+        onStop: (message) => void (!process.stderr.destroyed && process.stderr.write(`${message}\n`)),
+      });
       out({ ...res.entry, explanation: res.explanation }, Boolean(values.json), () => formatCanFail(res));
       // A file that was not put back may still hold the break: never a success, whatever the verdict.
       if ((res.entry.verdict !== "can-fail" && res.entry.verdict !== "reproduces") || !res.entry.restored) process.exitCode = 1;
