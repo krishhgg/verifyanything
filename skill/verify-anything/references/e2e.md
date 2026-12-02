@@ -9,7 +9,7 @@ One script that starts the app, does the main thing a user does, checks the resu
 1. **Start it the way the README says.** Use the documented command (`npm start`, `python -m app`, the built binary) with the default settings: no `PORT`, no test flags, no env overrides the README does not tell users to set. If the default port can be taken on this machine, check it is free first and fail with a clear message, rather than moving to another port. A check that always overrides the port never notices that the default start is broken.
 2. **Wait until it is usable, not just running.** Poll the page, the health route, or the prompt until it answers with real content, with a deadline (30 seconds is plenty for most apps). Then fail with the last thing you saw.
 3. **Do the main action through the real interface.** Click the button in the browser, call the endpoint over HTTP, run the command in a terminal. Use what the README promises: add an item, check out, convert a file.
-4. **Check what the user sees and what was stored.** Assert the exact text, count, or total on screen or in the response. Then read the side effect back through a second path: reload the page, `GET` the record, read the file written.
+4. **Check what the user sees and what was stored.** Assert the exact text, count, or total on screen or in the response, against a value the test computes itself ([below](#numbers-the-page-shows)). Then read the side effect back through a second path: reload the page, `GET` the record, read the file written.
 5. **Stop what you started**, by the PID you recorded, also when the check fails (`trap` in shell, `finally` in code).
 
 Starting points by surface:
@@ -59,6 +59,31 @@ await expect(page.getByRole("status")).toHaveText(/^Thank you! Order #\d+ is pai
 The helper first puts every box a person cannot scroll back to its start, so an earlier scroll or click cannot hide a clipped control. Then it scrolls only what a person can scroll: the page, and boxes with `overflow: auto` or `scroll`. Then it asks the browser which element is on top at the control's centre and at four points around it. It fails a control that is cut off, covered, outside the window, not rendered, see-through, disabled, or that ignores clicks. Pass `{ scroll: false }` when the control must show without any scrolling, and `{ allowDisabled: true }` to check a control that is meant to be disabled.
 
 When it fails on a page you think is fine, read the message before you change anything. It names the cause in the page. Fix the page, or keep the failure as a [repro check](../SKILL.md#5-found-defects-become-repro-checks). Never loosen the helper, and never replace it with `toBeVisible()`.
+
+### Numbers the page shows
+
+A checkout that completes says nothing about whether the total on the page is right. Each price, total, count, and date a user reads is a promise. Check each one against a value the test computes itself.
+
+1. **Compute the expected value in the test, from the README's rule.** Write the rule in a few lines, in whole cents or other integers. Never import the app's own function for it: when that function breaks, the expected value breaks the same way and the check still passes.
+2. **Pick inputs that tell the rules apart.** One item at quantity one gives the same total under most wrong rules. Use several lines and quantities above one. Compute the likely wrong answers too, such as rounding each line instead of the total, or rounding down, and assert that the right answer differs from each. If one matches, change the input.
+3. **Assert the exact text.** `$10.15`, not a regular expression that matches any amount, and not only that the element exists. Check every number on the page, including the prices in a product list, not only the totals.
+4. **Read it back a second way.** Compare the page's total with what the server stored or charged, through its API or its database. That does not replace step 1, since both come from the app, but it catches a page and a server that compute differently.
+5. **Counts.** After adding, completing, filtering, and deleting, the count on the page must equal the count the test kept. Check it under each filter.
+6. **Dates and times.** Fix the clock (`page.clock.setFixedTime()` in Playwright, or the app's own clock setting) and the time zone (`timezoneId` in the browser context, `TZ` for a server). Then assert the exact text, for a date near midnight or at the end of a month, where zone and off-by-one mistakes show.
+
+```js
+// README: "Sales tax is 7.25% of the subtotal, rounded half up to the cent, once."
+const cart = [{ price: 199, qty: 3 }, { price: 349, qty: 1 }];
+const tax = (cents) => Math.floor((cents * 725 + 5000) / 10000); // half up, in integers
+const subtotal = cart.reduce((sum, l) => sum + l.price * l.qty, 0);
+const right = tax(subtotal);
+// This cart tells the README's rule from the likely wrong ones.
+expect(right).not.toBe(cart.reduce((sum, l) => sum + tax(l.price * l.qty), 0)); // rounded per line
+expect(right).not.toBe(Math.floor((subtotal * 725) / 10000)); // rounded down
+const money = (cents) => `$${Math.floor(cents / 100)}.${String(cents % 100).padStart(2, "0")}`;
+await expect(page.getByTestId("tax")).toHaveText(money(right)); // $0.69
+await expect(page.getByTestId("total")).toHaveText(money(subtotal + right)); // $10.15
+```
 
 ### Under load and over time
 
