@@ -1702,6 +1702,25 @@
       }
     },
     {
+      "id": "output-escapes",
+      "lane": "unit",
+      "command": "npx vitest run test/output-escapes.test.ts",
+      "covers": [
+        "src/format.ts",
+        "src/cli.ts",
+        "test/output-escapes.test.ts"
+      ],
+      "proves": "control characters in file names and labels print as escapes in va survey, va plan, va attach, va report, and the va publish plan, so no name can move the cursor, erase a line, or hide the rest of the plan a person approves",
+      "expect": "FAIL +test/output-escapes\\.test\\.ts",
+      "failFirst": {
+        "commit": "761f6414708d5124574dc2dab7ba165badc44c54",
+        "at": "2026-12-02T16:11:37.986Z",
+        "break": "the survey, plan, attach, report, and publish output as main has it, which prints file names raw",
+        "expect": "FAIL +test/output-escapes\\.test\\.ts",
+        "content": "sha256:0659736f7734a18a07ed920913f7cb4b18e3ffd14368f7709de5f600ae1140a7"
+      }
+    },
+    {
       "id": "plan-present-evidence",
       "lane": "unit",
       "command": "npx vitest run test/survey-plan.test.ts -t 'lanes the tests already cover'",

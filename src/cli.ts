@@ -49,6 +49,9 @@ import {
   errorLabel,
   green,
   onStderr,
+  show,
+  showAll,
+  showLines,
   yellow,
 } from "./format.js";
 
@@ -741,7 +744,7 @@ async function main(argv: string[]): Promise<void> {
       const { values, positionals } = parse(rest, { label: { type: "string" }, feature: { type: "string" }, proves: { type: "string" } }, { positionals: 1 });
       if (!positionals[0] || !values.label) die("Usage: va attach <file> --label <text> [--feature id] [--proves text]");
       const e = recordArtifact(repoFrom(values), { path: resolve(positionals[0]), label: values.label, feature: values.feature, proves: values.proves });
-      out(e, Boolean(values.json), () => `Kept ${bold(e.label)} from ${e.source} as ${e.path}.${e.masked ? ` Replaced ${e.maskedValues ?? "its"} credential${e.maskedValues === 1 ? "" : "s"} with *** in the copy.` : ""}`);
+      out(e, Boolean(values.json), () => `Kept ${bold(show(e.label))} from ${show(e.source)} as ${show(e.path)}.${e.masked ? ` Replaced ${e.maskedValues ?? "its"} credential${e.maskedValues === 1 ? "" : "s"} with *** in the copy.` : ""}`);
       return;
     }
     case "note": {
@@ -764,7 +767,7 @@ async function main(argv: string[]): Promise<void> {
       });
       const r = buildReport(repoFrom(values), { runId: values.run, notVerified: values["not-verified"], findings: values.finding, close: values.close });
       const closed = closeLine(r, values.close);
-      out({ path: r.path, markdown: r.markdown, entries: r.entries, ...(r.next ? { next: r.next } : {}) }, Boolean(values.json), () => `${r.markdown}\n${dim(`Written to ${r.path}`)}${closed ? `\n${closed}` : ""}`);
+      out({ path: r.path, markdown: r.markdown, entries: r.entries, ...(r.next ? { next: r.next } : {}) }, Boolean(values.json), () => `${showLines(r.markdown)}\n${dim(`Written to ${show(r.path)}`)}${closed ? `\n${show(closed)}` : ""}`);
       return;
     }
     case "publish": {
@@ -775,24 +778,26 @@ async function main(argv: string[]): Promise<void> {
       const remote = values.remote?.trim() ? values.remote : undefined;
       if (!values.yes) {
         const plan = planPublish(repo, { runId, remote });
+        // The person approves what this prints, so a file name must not be able to move the cursor or hide lines.
+        const p = showAll(plan);
         const size = (n: number): string => (n < 1024 ? `${n} B` : n < 1024 * 1024 ? `${(n / 1024).toFixed(1)} KB` : `${(n / (1024 * 1024)).toFixed(1)} MB`);
         out({ status: "needs_confirmation", plan }, Boolean(values.json), () =>
           [
-            `Would push ${plan.files.length} files to ${plan.remote} (${plan.remoteUrl}) as branch ${bold(plan.branch)}${plan.previous ? `, on top of the earlier push (${plan.previous.slice(0, 10)})` : ""}:`,
+            `Would push ${p.files.length} files to ${p.remote} (${p.remoteUrl}) as branch ${bold(p.branch)}${p.previous ? `, on top of the earlier push (${p.previous.slice(0, 10)})` : ""}:`,
             "  REPORT.md",
-            ...plan.artifacts.map((a) => {
+            ...p.artifacts.map((a) => {
               const masking = a.masking === "masked" ? `${a.maskedValues ?? "some"} credential${a.maskedValues === 1 ? "" : "s"} masked` : a.masking === "read" ? yellow("nothing masked") : yellow("not read, an image or video");
               return `  ${a.file}  from ${a.source}, ${size(a.bytes)}, ${masking}${a.outsideRepo ? yellow(", outside the repo") : ""}`;
             }),
-            ...(plan.unmasked.length
-              ? [yellow(`Pushed with nothing masked: ${plan.unmasked.map((u) => u.file).join(", ")}. va cannot read text in images or video, and its masking covers common credential formats, not every one. Look at each before you agree.`)]
+            ...(p.unmasked.length
+              ? [yellow(`Pushed with nothing masked: ${p.unmasked.map((u) => u.file).join(", ")}. va cannot read text in images or video, and its masking covers common credential formats, not every one. Look at each before you agree.`)]
               : []),
-            ...(plan.refused ?? []).map((r) => yellow(`Left out: ${r.label} (${r.file}). ${r.why}`)),
-            ...(plan.missing ? [yellow(`Left out because the file is gone: ${plan.missing.join(", ")}.`)] : []),
-            ...(plan.warning ? [yellow(plan.warning)] : []),
-            dim(plan.note),
+            ...(p.refused ?? []).map((r) => yellow(`Left out: ${r.label} (${r.file}). ${r.why}`)),
+            ...(p.missing ? [yellow(`Left out because the file is gone: ${p.missing.join(", ")}.`)] : []),
+            ...(p.warning ? [yellow(p.warning)] : []),
+            dim(p.note),
             "",
-            `Rerun with ${bold(`--yes --plan ${plan.fingerprint}`)} to push exactly this.`,
+            `Rerun with ${bold(`--yes --plan ${p.fingerprint}`)} to push exactly this.`,
           ].join("\n"),
         );
         // Nothing was pushed yet; exits 1 as setup does when it needs confirmation.
@@ -806,7 +811,7 @@ async function main(argv: string[]): Promise<void> {
         r.status === "unchanged"
           ? `Nothing new since the earlier push. ${r.branch} is still at ${r.commit.slice(0, 10)}.`
           : `${green("Pushed")} ${r.branch} (${r.commit.slice(0, 10)})${r.previous ? `, on top of the earlier push (${r.previous.slice(0, 10)})` : ""}.`;
-      out(r, Boolean(values.json), () => `${pushed}\n\n${r.markdown}\n${dim(`Written to ${r.reportPath}`)}`);
+      out(r, Boolean(values.json), () => `${pushed}\n\n${showLines(r.markdown)}\n${dim(`Written to ${show(r.reportPath)}`)}`);
       return;
     }
     case "drift": {

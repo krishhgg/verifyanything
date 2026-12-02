@@ -43,11 +43,28 @@ export function show(text: string): string {
   });
 }
 
+/** Like show(), for text of several lines: control characters become escapes and the line breaks stay. */
+export function showLines(text: string): string {
+  return text.split("\n").map(show).join("\n");
+}
+
+/**
+ * A copy of a value built from the repo, such as a survey, with every string in it passed through show(),
+ * for a formatter that prints its fields: file names, script text, and claims built from them.
+ */
+export function showAll<T>(value: T): T {
+  if (typeof value === "string") return show(value) as T;
+  if (Array.isArray(value)) return value.map((v) => showAll(v)) as T;
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, showAll(v)])) as T;
+  return value;
+}
+
 function ms(n: number): string {
   return n < 1000 ? `${n}ms` : `${(n / 1000).toFixed(1)}s`;
 }
 
-export function formatSurvey(s: Survey): string {
+export function formatSurvey(survey: Survey): string {
+  const s = showAll(survey);
   const out: string[] = [];
   out.push(bold(`${s.name}`) + dim(`  ${s.root}`));
   out.push(`${s.files.total} files${s.files.truncated ? " (truncated)" : ""}. ${s.languages.slice(0, 4).map((l) => `${l.name} ${l.files}`).join(", ") || "no code files"}.${s.packageManager ? ` Package manager: ${s.packageManager}.` : ""}`);
@@ -94,7 +111,9 @@ const VERDICT_COLOR: Record<string, (s: string) => string> = {
   skip: dim,
 };
 
-export function formatPlan(p: VerificationPlan, written?: string): string {
+export function formatPlan(plan: VerificationPlan, writtenTo?: string): string {
+  const p = showAll(plan);
+  const written = writtenTo === undefined ? undefined : show(writtenTo);
   const out: string[] = [bold(`Verification plan for ${p.name}`), "", p.summary, ""];
   for (const l of p.lanes) {
     const c = VERDICT_COLOR[l.verdict] ?? ((s: string) => s);
@@ -218,7 +237,8 @@ export function formatDrift(d: DriftReport): string {
   return out.join("\n");
 }
 
-export function formatDoctor(r: DoctorReport): string {
+export function formatDoctor(report: DoctorReport): string {
+  const r = showAll(report);
   const out: string[] = [];
   const areas = ["core", "e2e", "determinism", "property", "formal", "skills"] as const;
   for (const area of areas) {
@@ -322,7 +342,8 @@ export function formatSetupResults(results: ActionResult[]): string {
 }
 
 /** What `va restore` did, what it could not do, and what to run next. */
-export function formatRecovery(r: RecoveryResult): string {
+export function formatRecovery(recovery: RecoveryResult): string {
+  const r = showAll(recovery);
   if (!r.recovered) return r.cleared ? `${r.cleared}\nNothing to restore.` : "Nothing to restore.";
   const out: string[] = r.cleared ? [r.cleared] : [];
   if (r.files.length) out.push(`Restored ${r.files.join(", ")}.`);
