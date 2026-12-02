@@ -723,6 +723,25 @@
       }
     },
     {
+      "id": "doctor-probe-path",
+      "lane": "unit",
+      "command": "npx vitest run test/doctor-probe-path.test.ts",
+      "covers": [
+        "src/core/doctor.ts",
+        "src/core/exec.ts",
+        "test/doctor-probe-path.test.ts"
+      ],
+      "proves": "va doctor finds git from /, a tool under the home folder from the home folder, and Hypothesis in the repo's virtualenv by its metadata, while it still runs no program from the repo it checks or the repo the current folder is in, and never runs the virtualenv's Python",
+      "expect": "not found|not installed",
+      "failFirst": {
+        "commit": "7aeba088ac0500d9e18bc71d22f9bd0710e99438",
+        "at": "2026-12-02T13:33:31.494Z",
+        "break": "a probe runs any full path it is given",
+        "expect": "toEqual|\\[\\]",
+        "content": "sha256:b18c268a3d24560d255f520b98c460dcf1a293ade227758002a98f295119826f"
+      }
+    },
+    {
       "id": "drift-covers",
       "lane": "unit",
       "command": "npx vitest run test/drift-covers.test.ts",

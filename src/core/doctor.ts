@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
-import { join, resolve } from "node:path";
+import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { inProbeFolder, probe, probeEnv, probeProgram, programFile } from "./exec.js";
 import { clientStatus, makeContext, resolveHome, skillRoots, type ClientStatus, type SetupContext } from "../setup/clients.js";
 
@@ -92,6 +92,106 @@ function javaVersion(avoid: string[]): { line: string; major: number } | undefin
 }
 
 /**
+ * The folders whose programs doctor never runs: the repo it checks. A home folder is the person's own,
+ * not a repo, even when doctor checks it, as when it runs there with no repo given: its tool folders,
+ * such as ~/.local/bin, ~/.cargo/bin, or sdkman's, are where the person installs tools.
+ */
+function avoidFor(repo: string | undefined): string[] {
+  if (!repo) return [];
+  return within(homedir(), repo) ? [] : [repo];
+}
+
+/** A path with links resolved, or the path itself when it cannot be resolved. */
+function realOr(path: string): string {
+  try {
+    return realpathSync(path);
+  } catch {
+    return path;
+  }
+}
+
+/**
+ * Whether `path` is `folder` or inside it, by whole folder names (`<repo>/..tools` is inside the repo),
+ * as written or with links resolved.
+ */
+function within(path: string, folder: string): boolean {
+  const test = (p: string, f: string): boolean => {
+    const rel = relative(f, p);
+    return rel === "" || (rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));
+  };
+  return test(resolve(path), resolve(folder)) || test(realOr(path), realOr(folder));
+}
+
+/** The virtualenvs in the repo, each with the pyvenv.cfg every virtualenv has: the active one, if it is in the repo, then .venv and venv. */
+function repoVenvs(repo: string): string[] {
+  const active = process.env.VIRTUAL_ENV ? resolve(process.env.VIRTUAL_ENV) : undefined;
+  const all = [...(active && active !== resolve(repo) && within(active, repo) ? [active] : []), join(repo, ".venv"), join(repo, "venv")];
+  return [...new Set(all)].filter((v) => existsSync(join(v, "pyvenv.cfg")));
+}
+
+/**
+ * The version of a package installed in a virtualenv, read from its .dist-info metadata, without
+ * running the virtualenv's Python: that is a repo file, and .pth files in its site-packages run at startup.
+ */
+function venvPackageVersion(venv: string, name: string): string | undefined {
+  const sites: string[] = [join(venv, "Lib", "site-packages")];
+  try {
+    for (const d of readdirSync(join(venv, "lib"))) if (/^python\d/.test(d)) sites.push(join(venv, "lib", d, "site-packages"));
+  } catch {
+    // No lib folder: a Windows virtualenv, or none.
+  }
+  for (const site of sites) {
+    let entries: string[];
+    try {
+      entries = readdirSync(site);
+    } catch {
+      continue;
+    }
+    for (const e of entries) {
+      const m = new RegExp(`^${name}-([^-]+)\\.dist-info$`, "i").exec(e);
+      if (!m) continue;
+      try {
+        if (!statSync(join(site, e)).isDirectory()) continue;
+        const version = /^Version:\s*(\S+)/m.exec(readFileSync(join(site, e, "METADATA"), "utf8"))?.[1];
+        return version ?? m[1];
+      } catch {
+        return m[1];
+      }
+    }
+  }
+  return undefined;
+}
+
+/** The Python a person runs in a virtualenv, by full path and quoted when it needs to be, to name in a remedy. */
+function venvPython(venv: string): string {
+  const windows = existsSync(join(venv, "Scripts")) && !existsSync(join(venv, "bin"));
+  const python = windows ? join(venv, "Scripts", "python.exe") : join(venv, "bin", "python");
+  if (!/[\s"'$`\\&|;()<>*?!#~]/.test(windows ? python.replace(/\\/g, "") : python)) return python;
+  return windows ? `"${python}"` : `'${python.replace(/'/g, "'\\''")}'`;
+}
+
+/**
+ * The Python a virtualenv is based on, when the virtualenv includes that Python's packages
+ * (include-system-site-packages = true in pyvenv.cfg), and it sits outside the repo.
+ */
+function basePython(venv: string, repo: string): string | undefined {
+  let cfg: string;
+  try {
+    cfg = readFileSync(join(venv, "pyvenv.cfg"), "utf8");
+  } catch {
+    return undefined;
+  }
+  if (!/^\s*include-system-site-packages\s*=\s*true\s*$/im.test(cfg)) return undefined;
+  const key = (name: string): string | undefined => new RegExp(`^\\s*${name}\\s*=\\s*(.+?)\\s*$`, "m").exec(cfg)?.[1];
+  // The Python that made the virtualenv: the one it names, then the one of its version in its home folder.
+  const home = key("home");
+  const version = /^(\d+)\.(\d+)/.exec(key("version_info") ?? key("version") ?? "");
+  const candidates = [key("executable"), ...(home ? [version ? join(home, `python${version[1]}.${version[2]}`) : undefined, join(home, "python3"), join(home, "python"), join(home, "python.exe")] : [])];
+  // The file pyvenv.cfg names is the repo's to write: never one in the repo, by any path.
+  return candidates.find((p): p is string => p !== undefined && isAbsolute(p) && existsSync(p) && !within(p, repo));
+}
+
+/**
  * Which tools each lane needs and whether they are installed. It only looks: no program from the repo
  * runs, and no tool reads the repo's config. Probes run from an empty folder of their own, with the
  * repo's folders and node_modules taken off PATH (see probe in exec.ts). Kani is found by its cargo-kani
@@ -99,7 +199,7 @@ function javaVersion(avoid: string[]): { line: string; major: number } | undefin
  */
 export function runDoctor(repoInput?: string, opts: { home?: string } = {}): DoctorReport {
   const repo = repoInput ? resolve(repoInput) : undefined;
-  const avoid = repo ? [repo] : [];
+  const avoid = avoidFor(repo);
   const home = homeOf(opts.home);
   const ctx = makeContext({ home });
   const probes: Probe[] = [];
@@ -174,9 +274,34 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
 
   // property
   if (repo && (existsSync(join(repo, "pyproject.toml")) || existsSync(join(repo, "requirements.txt")) || existsSync(join(repo, "setup.py")))) {
-    // The installed package's metadata gives its version without importing it, so none of its code runs either.
-    const hyp = probe("python3", ["-E", "-c", "import importlib.metadata as m; print(m.version('hypothesis'))"], { avoid });
-    add({ id: "hypothesis", area: "property", label: "Hypothesis (Python)", ok: hyp.ok, detail: hyp.ok ? `hypothesis ${hyp.output}` : "not installed", remedy: hyp.ok ? undefined : "pip install hypothesis" });
+    // The repo's tests run in its virtualenv when it has one. Doctor reads that virtualenv's metadata and
+    // never runs its Python. Without one, it asks the Python on PATH, outside the repo. The installed
+    // package's metadata gives its version without importing it, so none of its code runs either.
+    const venv = repoVenvs(repo)[0];
+    if (venv) {
+      const version = venvPackageVersion(venv, "hypothesis");
+      // A virtualenv that includes its base Python's packages can import Hypothesis from there. That Python
+      // is outside the repo; -I keeps it to its own packages, as the virtualenv sees them.
+      const base = version ? undefined : basePython(venv, repo);
+      const inherited = base ? probe(base, ["-I", "-c", "import importlib.metadata as m; print(m.version('hypothesis'))"], { avoid }) : undefined;
+      const ok = Boolean(version) || Boolean(inherited?.ok);
+      add({
+        id: "hypothesis",
+        area: "property",
+        label: "Hypothesis (Python)",
+        ok,
+        detail: version
+          ? `hypothesis ${version} in ${venv} (read from its metadata; doctor does not run the repo's Python)`
+          : inherited?.ok
+            ? `hypothesis ${inherited.output} from ${base}, whose packages ${venv} includes`
+            : `not installed in ${venv}`,
+        // That command runs the virtualenv's Python, a repo file: say so, since an agent may follow it as written.
+        remedy: ok ? undefined : `If you or your tools made ${venv}: ${venvPython(venv)} -m pip install hypothesis`,
+      });
+    } else {
+      const hyp = probe("python3", ["-E", "-c", "import importlib.metadata as m; print(m.version('hypothesis'))"], { avoid });
+      add({ id: "hypothesis", area: "property", label: "Hypothesis (Python)", ok: hyp.ok, detail: hyp.ok ? `hypothesis ${hyp.output}` : "not installed", remedy: hyp.ok ? undefined : "pip install hypothesis" });
+    }
   }
   if (repo && existsSync(join(repo, "package.json"))) {
     const fc = existsSync(join(repo, "node_modules", "fast-check"));

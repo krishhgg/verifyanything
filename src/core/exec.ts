@@ -403,9 +403,9 @@ function pathFolders(env: NodeJS.ProcessEnv, windows: boolean): string[] {
  */
 function trustedFolder(dir: string, cwd: string, avoid: readonly string[], windows: boolean): boolean {
   if (windows ? !fullWindowsPath(dir) : !posix.isAbsolute(dir)) return false;
-  const same = windows
-    ? win32.normalize(dir).replace(/[\\/]+$/, "").toLowerCase() === win32.normalize(cwd).replace(/[\\/]+$/, "").toLowerCase()
-    : posix.resolve(dir) === posix.resolve(cwd);
+  // The current folder by any name: as written, or through a link to it.
+  const key = (p: string): string => (windows ? win32.normalize(p).replace(/[\\/]+$/, "").toLowerCase() : posix.resolve(p));
+  const same = key(dir) === key(cwd) || key(real(dir)) === key(real(cwd));
   return !same && !nodeModulesFolder(dir) && !avoid.some((a) => inside(dir, a, windows));
 }
 
@@ -633,18 +633,37 @@ export function inProbeFolder<T>(fn: (dir: string) => T): T {
 
 const CODE_LOADING_VARS = /^(?:PYTHON\w*|JAVA_TOOL_OPTIONS|_JAVA_OPTIONS|JDK_JAVA_OPTIONS|CLASSPATH|LD_PRELOAD|LD_LIBRARY_PATH|LD_AUDIT|DYLD_\w+|GIT_\w+|BASH_ENV|ENV|NODE_OPTIONS|RUBYOPT|RUBYLIB|PERL5OPT|PERL5LIB|CARGO_\w+|RUSTC_WRAPPER|RUSTC_WORKSPACE_WRAPPER|RUSTFLAGS)$/i;
 
+/**
+ * The git repo the current folder is in, or none. A probe skips its folders as it skips those of the
+ * repo it checks. The current folder itself is skipped anyway; the folders under it only when they are
+ * a repo's. Run from / or the home folder, everything is under the current folder, the person's own
+ * tool folders such as /usr/bin or ~/.local/bin included.
+ */
+function cwdRepo(): string[] {
+  const cwd = process.cwd();
+  const top = repoFolder(cwd);
+  return top !== (process.platform === "win32" ? win32 : posix).resolve(cwd) || existsSync(join(cwd, ".git")) ? [top] : [];
+}
+
 /** The environment a probe runs with: no variables that load code, and only the PATH entries a probe may use. */
 export function probeEnv(avoid: string[] = []): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {};
   for (const [k, v] of Object.entries(process.env)) if (!CODE_LOADING_VARS.test(k)) env[k] = v;
-  return trustedPathEnv(env, [process.cwd(), ...avoid]);
+  return trustedPathEnv(env, [...cwdRepo(), ...avoid]);
 }
 
-/** The full path of a program a probe may run, from a PATH folder outside the current folder and `avoid`, or undefined. */
+/**
+ * The full path of a program a probe may run, from a PATH folder outside the current folder's repo and
+ * `avoid`, or undefined. A full path, such as one a repo's config names, must lie outside them too.
+ */
 export function probeProgram(name: string, avoid: string[] = []): string | undefined {
-  // A full path is the caller's own choice, not a lookup.
-  if (isAbsolute(name) || (process.platform === "win32" && fullWindowsPath(name))) return name;
-  return programFile(name, [process.cwd(), ...avoid]);
+  const refused = [...cwdRepo(), ...avoid];
+  const windows = process.platform === "win32";
+  if (isAbsolute(name) || (windows && fullWindowsPath(name))) {
+    const dir = (windows ? win32 : posix).dirname(name);
+    return nodeModulesFolder(dir) || refused.some((a) => inside(name, a, windows)) ? undefined : name;
+  }
+  return programFile(name, refused);
 }
 
 /**
