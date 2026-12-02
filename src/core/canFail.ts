@@ -257,7 +257,8 @@ const stepCounts = new Map<string, number>();
 /**
  * Records a step in the trace, then runs the test-only hooks at it. VA_FAULT=<step>[#n] kills this process
  * with SIGKILL the nth time it reaches <step>, so no handler or finally block runs, as with kill -9.
- * VA_PAUSE=<step>[#n]@<file> writes <file>.paused and waits at that step until <file> exists. Neither is set
+ * VA_PAUSE=<step>[#n]@<file> writes <file>.paused and waits at that step until <file> exists. VA_FAIL=<step>[#n]
+ * throws an error there. None is set
  * in normal use.
  */
 function step(name: string, trace?: Trace, detail: Omit<TraceEvent, "step"> = {}): void {
@@ -278,6 +279,9 @@ function step(name: string, trace?: Trace, detail: Omit<TraceEvent, "step"> = {}
   }
   const fault = process.env.VA_FAULT;
   if (fault && at(fault)) process.kill(process.pid, "SIGKILL");
+  // VA_FAIL=<step>[#n] throws there instead, as a failed system call would.
+  const fail = process.env.VA_FAIL;
+  if (fail && at(fail)) throw new Error(`injected failure at ${name}`);
 }
 
 /** Resolves symlinks in the longest existing prefix, so /var and /private/var on macOS compare equal. */
@@ -502,6 +506,7 @@ function restoreSnapshots(repo: string, id: string, snapshots: Snapshot[], phase
         if (s.mode !== undefined && s.brokenMode !== undefined && s.brokenMode !== s.mode) {
           const mode = statSync(abs).mode & 0o7777;
           if (mode === s.brokenMode) {
+            step("chmod");
             chmodSync(abs, s.mode);
             outcome = "restored";
           } else if (mode !== s.mode) {
@@ -548,6 +553,8 @@ function restoreSnapshots(repo: string, id: string, snapshots: Snapshot[], phase
       if (hashOf(abs) !== s.sha256) errors.push(`${s.path} did not restore byte for byte`);
       else outcome = "restored";
     } catch (e) {
+      // Whatever was decided before the failure, the file was not put back, so the lock keeps it.
+      outcome = "error";
       errors.push(`Could not restore ${s.path}: ${(e as Error).message}. It still holds the break.`);
     } finally {
       if (outcome === "restored") restored.push(s.path);

@@ -2,12 +2,12 @@
 // failed. It must say so with a non-zero exit, record no proof, keep the lock so checks refuse and
 // `va restore` still has the backup, and `va restore` must say what it could not do.
 import { afterAll, describe, expect, it } from "vitest";
-import { chmodSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { chmodSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { checkCanFail } from "../src/core/canFail.js";
 import { loadRegistry, upsertCheck } from "../src/core/checks.js";
-import { cleanupTemp, makeRepo } from "./helpers.js";
+import { cleanupTemp, git, makeRepo } from "./helpers.js";
 
 afterAll(cleanupTemp);
 
@@ -112,5 +112,24 @@ describe.skipIf(process.platform === "win32")("a can-fail run that cannot put a 
     expect(orig.code, orig.out + orig.err).toBe(0);
     expect(readFileSync(join(repo, "b.txt"), "utf8")).toBe("b original\n");
     expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("a new work\n");
+  });
+
+  it("keeps the lock when putting back a file's mode fails, so the next va restore tries again", () => {
+    const repo = makeRepo({ "tool.sh": "#!/bin/sh\necho hi\n" });
+    chmodSync(join(repo, "tool.sh"), 0o755);
+    git(repo, "commit", "-qam", "executable");
+    const patch = join(repo, "..", `mode-${Date.now()}.diff`);
+    writeFileSync(patch, "diff --git a/tool.sh b/tool.sh\nold mode 100755\nnew mode 100644\n");
+    const killed = spawnSync(process.execPath, [CLI, "can-fail", "--patch", patch, "--", "true"], { cwd: repo, env: { ...process.env, VA_FAULT: "broken-pass" } });
+    expect(killed.signal).toBe("SIGKILL");
+    expect(statSync(join(repo, "tool.sh")).mode & 0o111).toBe(0);
+    // The chmod fails, as it does on a file a check recreated as another user.
+    const failed = spawnSync(process.execPath, [CLI, "restore"], { cwd: repo, encoding: "utf8", env: { ...process.env, NO_COLOR: "1", VA_FAIL: "chmod" } });
+    expect(failed.status).toBe(1);
+    expect(failed.stdout).toMatch(/Could not restore tool\.sh/);
+    const again = va(repo, "restore");
+    expect(again.code, again.out + again.err).toBe(0);
+    expect(again.out).toMatch(/^Restored tool\.sh\./);
+    expect(statSync(join(repo, "tool.sh")).mode & 0o111).not.toBe(0);
   });
 });
