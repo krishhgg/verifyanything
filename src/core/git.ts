@@ -109,9 +109,11 @@ export function remoteUrl(cwd: string, remote = "origin"): string | undefined {
 /**
  * Passed to every diff, status, and log that decides what changed. A repo can hide submodule changes with
  * submodule.<name>.ignore in .gitmodules or diff.ignoreSubmodules in its config, which would hide a
- * submodule bump from drift and affected. This flag overrides both.
+ * submodule bump from drift and affected. This flag overrides both. It still sees a bump and an edit to a
+ * file the submodule tracks, but not an untracked file inside it, such as a build output: that changes
+ * nothing the superproject records, and no commit in the superproject could take it.
  */
-const SUBMODULES = "--ignore-submodules=none";
+const SUBMODULES = "--ignore-submodules=untracked";
 
 /** Tracked and untracked (not ignored) files, repo-relative. */
 export function listGitFiles(cwd: string): string[] | undefined {
@@ -266,7 +268,8 @@ export function worktreeBlobs(cwd: string, wanted: (path: string) => boolean = (
       byPath.set(path, { path, mode: "120000", id });
       continue;
     }
-    const mode = diskModes ? (stat.mode & 0o111 ? "100755" : "100644") : (byPath.get(path)?.mode ?? "100644");
+    // git add records 100755 only when the owner may execute the file; a group or other bit alone gives 100644.
+    const mode = diskModes ? (stat.mode & 0o100 ? "100755" : "100644") : (byPath.get(path)?.mode ?? "100644");
     files.push({ path, mode });
   }
   for (let i = 0; i < files.length; i += 200) {
