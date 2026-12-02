@@ -68,7 +68,7 @@ describe("running a check while can-fail has a break on disk", () => {
       await reached(join(dir, "broken"));
       const run = va(repo, "run", "--", "true");
       expect(run.code).toBe(1);
-      expect(run.err).toMatch(new RegExp(`A can-fail run \\(pid ${child.pid}, started .*\\) has a break on disk in this repo, so this check would run against it\\. Wait for it to finish, then rerun\\.`));
+      expect(run.err).toMatch(new RegExp(`A can-fail run \\(pid ${child.pid}, started .*\\) has a break on disk in this repo, so this check would run against it\\. Its lock is \\.verify/can-fail\\.lock/\\d+\\.json\\. Wait for it to finish, then rerun\\.`));
       const affected = va(repo, "affected", "--run");
       expect(affected.code).toBe(1);
       expect(affected.err).toMatch(/has a break on disk/);

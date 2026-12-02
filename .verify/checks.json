@@ -478,6 +478,26 @@
       }
     },
     {
+      "id": "can-fail-stale-lock",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-stale-lock.test.ts",
+      "covers": [
+        "src/core/canFail.ts",
+        "src/cli.ts",
+        "src/format.ts",
+        "src/mcp/server.ts",
+        "test/canfail-stale-lock.test.ts"
+      ],
+      "expect": "AssertionError|expected",
+      "failFirst": {
+        "commit": "1b52e894007e3e90235d24d2580ef56881cf130c",
+        "at": "2026-12-02T10:10:45.417Z",
+        "break": "va takes a live pid for the lock's owner even when a new process took it",
+        "expect": "holds the lock",
+        "content": "sha256:fa54e872aa4aa27bdcae0398bd18b17e03e6bf3bd70b86cb93e274128cd0c259"
+      }
+    },
+    {
       "id": "can-fail-trace",
       "lane": "unit",
       "command": "npx vitest run test/canfail-trace.test.ts",

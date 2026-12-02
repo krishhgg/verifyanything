@@ -73,7 +73,7 @@ describe("two can-fail runs in one repo", () => {
     if (bBroke) b.child.kill("SIGKILL");
     g.release("B-broken");
     const bEnd = await b.done;
-    if (!bBroke) expect(bEnd.stderr).toMatch(/Another can-fail run \(pid \d+\) is changing files in this repo/);
+    if (!bBroke) expect(bEnd.stderr).toMatch(/Another can-fail run \(pid \d+, started [^)]+\) holds the lock \.verify\/can-fail\.lock\/\d+\.json and may be changing files in this repo\. Wait for it to finish/);
 
     const restore = spawnSync(process.execPath, [CLI, "restore"], { cwd: repo, encoding: "utf8" });
     expect(restore.status).toBe(0);
@@ -89,7 +89,7 @@ describe("two can-fail runs in one repo", () => {
     await g.reached("A-broken");
     const busy = spawnSync(process.execPath, [CLI, "restore"], { cwd: repo, encoding: "utf8" });
     expect(busy.status).not.toBe(0);
-    expect(busy.stderr).toMatch(/Another can-fail run \(pid \d+\) is changing files in this repo/);
+    expect(busy.stderr).toMatch(/Another can-fail run \(pid \d+, started [^)]+\) holds the lock \.verify\/can-fail\.lock\/\d+\.json and may be changing files in this repo\. Wait for it to finish/);
     expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("a BROKEN\n");
 
     a.child.kill("SIGKILL");
@@ -116,7 +116,7 @@ describe("two can-fail runs in one repo", () => {
     );
     g.release("A-broken");
     const firstResult = await first;
-    expect(secondResult).toMatch(/Another can-fail run \(pid \d+\) is changing files in this repo/);
+    expect(secondResult).toMatch(/Another can-fail run \(pid \d+, started [^)]+\) holds the lock \.verify\/can-fail\.lock\/\d+\.json and may be changing files in this repo\. Wait for it to finish/);
     expect(firstResult.entry.verdict).toBe("can-fail");
     expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("a original\n");
     expect(readFileSync(join(repo, "b.txt"), "utf8")).toBe("b original\n");

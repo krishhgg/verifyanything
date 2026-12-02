@@ -305,8 +305,8 @@ export function formatSetupResults(results: ActionResult[]): string {
 
 /** What `va restore` did, what it could not do, and what to run next. */
 export function formatRecovery(r: RecoveryResult): string {
-  if (!r.recovered) return "Nothing to restore.";
-  const out: string[] = [];
+  if (!r.recovered) return r.cleared ? `${r.cleared}\nNothing to restore.` : "Nothing to restore.";
+  const out: string[] = r.cleared ? [r.cleared] : [];
   if (r.files.length) out.push(`Restored ${r.files.join(", ")}.`);
   out.push(...r.problems);
   if (r.retry) out.push("Fix what stopped the restore, then run va restore again.");
