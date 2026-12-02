@@ -3,7 +3,7 @@
 // the check could never reach in sync. And a check whose covers match no file at all, after a typo or a
 // folder rename, was in sync forever, since nothing it names can change.
 import { afterAll, describe, expect, it } from "vitest";
-import { syncCheck, upsertCheck, verificationDrift, type DriftItem } from "../src/core/checks.js";
+import { affectedChecks, recordFailFirst, syncCheck, upsertCheck, verificationDrift, type DriftItem } from "../src/core/checks.js";
 import { cleanupTemp, git, makeRepo, writeFiles } from "./helpers.js";
 
 afterAll(cleanupTemp);
@@ -36,6 +36,56 @@ describe("drift and va's own state files", () => {
     writeFiles(repo, { "config/app.json": '{"a":1}\n' });
     commitAll(repo, "change config");
     expect(driftOf(repo, "config")).toMatchObject({ status: "needs-review", changedFiles: ["config/app.json"] });
+  });
+});
+
+// The skill has agents write and commit .verify/PROMISES.md, so a rules check over it is natural. Only the
+// files va writes itself under .verify/ are left out of drift; a file people write there is code like any other.
+describe("drift and files people write under .verify/", () => {
+  const PROMISES = "| promise | check |\n| a | t |\n";
+
+  function promisesCheck(): string {
+    const repo = makeRepo({ ".verify/PROMISES.md": PROMISES, ".gitignore": ".verify/runs/\n" });
+    upsertCheck(repo, { id: "promises", lane: "rules", command: "grep -q '| a | t |' .verify/PROMISES.md", covers: [".verify/PROMISES.md"], syncCommit: "HEAD" });
+    expect(recordFailFirst(repo, "promises", { commit: git(repo, "rev-parse", "HEAD"), at: new Date().toISOString(), break: "row a names another check" })).toBe(true);
+    commitAll(repo, "register promises");
+    expect(driftOf(repo, "promises")).toMatchObject({ status: "in-sync", failFirstOn: "current-code" });
+    return repo;
+  }
+
+  it("sees a committed change to .verify/PROMISES.md", () => {
+    const repo = promisesCheck();
+    writeFiles(repo, { ".verify/PROMISES.md": `${PROMISES}| b | not covered |\n` });
+    commitAll(repo, "add a promise");
+    expect(driftOf(repo, "promises")).toMatchObject({ status: "needs-review", changedFiles: [".verify/PROMISES.md"], failFirstOn: "older-code" });
+    expect(affectedChecks(repo, "HEAD~1").affected.map((a) => a.check.id)).toEqual(["promises"]);
+  });
+
+  it("sees an uncommitted change to .verify/PROMISES.md", () => {
+    const repo = promisesCheck();
+    writeFiles(repo, { ".verify/PROMISES.md": `${PROMISES}| b | not covered |\n` });
+    expect(driftOf(repo, "promises")).toMatchObject({ status: "uncommitted", changedFiles: [".verify/PROMISES.md"] });
+  });
+
+  it("still leaves out the registry and the plan va writes", () => {
+    const repo = makeRepo({ "src/a.ts": "a\n", ".verify/PROMISES.md": PROMISES });
+    upsertCheck(repo, { id: "all", lane: "rules", command: "true", covers: ["**"], syncCommit: "HEAD" });
+    commitAll(repo, "register");
+    writeFiles(repo, { ".verify/PLAN.md": "# plan\n", ".verify/plan.json": "{}\n" });
+    syncCheck(repo, "all");
+    commitAll(repo, "plan and sync");
+    expect(driftOf(repo, "all")).toMatchObject({ status: "in-sync", changedFiles: [] });
+  });
+
+  it("calls a check that covers only va's own files unknown, and says why", () => {
+    const repo = makeRepo({ "src/a.ts": "a\n" });
+    upsertCheck(repo, { id: "unit", lane: "unit", command: "true", covers: ["src/**"] });
+    const res = upsertCheck(repo, { id: "registry", lane: "rules", command: "true", covers: [".verify/checks.json"], syncCommit: "HEAD" });
+    expect(res.warning).toContain(`Cover ".verify/checks.json" matches only files va writes itself`);
+    commitAll(repo, "register");
+    const d = driftOf(repo, "registry");
+    expect(d.status).toBe("unknown");
+    expect(d.reason).toContain(`Cover ".verify/checks.json" matches only files va writes itself`);
   });
 });
 

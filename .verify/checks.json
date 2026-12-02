@@ -695,10 +695,11 @@
       "expect": "expected 'uncommitted' to be 'in-sync'|expected 'in-sync' to be 'unknown'",
       "syncCommit": "f09ba71eff33d2b4b5ec31c78b24aa0ba33204cd",
       "failFirst": {
-        "commit": "de981ad67edcb48375aec1225f80f2941d6bcab2",
-        "at": "2026-12-01T22:04:02.280Z",
+        "commit": "926a7cb836e4e0d19c3ec56caab4c742474d75d3",
+        "at": "2026-12-02T11:34:46.737Z",
         "break": "drift calls a check whose covers match no file in sync, as main did",
-        "expect": "expected 'in-sync' to be 'unknown'"
+        "expect": "expected 'uncommitted' to be 'in-sync'|expected 'in-sync' to be 'unknown'",
+        "content": "sha256:36a8683ac78c52d93b75646e76185a60adc6e5d078b6da471cade540cefdf103"
       },
       "syncContent": "sha256:da9e1e18745e073010b7ce4a3ed042fbaf6eca3a0ae90f7189fb01bee9bff8ec"
     },
@@ -820,6 +821,24 @@
         "break": "worktreeBlobs hashes a batch through gitOrThrow, so one unreadable file throws, as on main",
         "expect": "Permission denied|could not open",
         "content": "sha256:7325f83745d42d4577f4b890b51c1239058ecd865aa321f72d45eefa4f2e77de"
+      }
+    },
+    {
+      "id": "drift-verify-files",
+      "lane": "unit",
+      "command": "npx vitest run test/drift-covers.test.ts -t 'files people write under .verify'",
+      "covers": [
+        "src/core/checks.ts",
+        "test/drift-covers.test.ts"
+      ],
+      "proves": "drift, proof hashes, and affected count a file people write under .verify/, such as PROMISES.md, and leave out only the files va writes itself; a check that covers only those is unknown in drift and warned about when added",
+      "expect": "needs-review|uncommitted",
+      "failFirst": {
+        "commit": "926a7cb836e4e0d19c3ec56caab4c742474d75d3",
+        "at": "2026-12-02T11:34:09.638Z",
+        "break": "drift treats every file under .verify/ as va's own, as main did",
+        "expect": "needs-review|uncommitted",
+        "content": "sha256:36a8683ac78c52d93b75646e76185a60adc6e5d078b6da471cade540cefdf103"
       }
     },
     {
