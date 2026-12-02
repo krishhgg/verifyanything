@@ -7,7 +7,7 @@ import { planVerification, writePlan } from "../core/plan.js";
 import { affectedChecks, loadRegistry, MAX_TIMEOUT_SECONDS, runAndRecord, runChecksTogether, syncCheck, upsertCheck, verificationDrift, removeCheck } from "../core/checks.js";
 import { checkCanFail, recoverInterruptedBreak } from "../core/canFail.js";
 import { checkDeterminism, MAX_TIMES } from "../core/determinism.js";
-import { recordArtifact, recordNote, showsBug, startRun } from "../core/evidence.js";
+import { recordArtifact, recordNote, showsBug, startRun, type OutputSummary } from "../core/evidence.js";
 import { buildReport, closeLine } from "../core/report.js";
 import { planPublish, publishEvidence } from "../core/publish.js";
 import { runDoctor } from "../core/doctor.js";
@@ -119,6 +119,11 @@ export function capText(value: string, file: string): string {
 
 function text(value: string, file: string): { content: { type: "text"; text: string }[] } {
   return { content: [{ type: "text", text: capText(value, file) }] };
+}
+
+/** How a run ended, when it did not simply exit: a timeout, a signal, or a command that never started. */
+function ending(r: OutputSummary): { timedOut?: true; signal?: string; spawnError?: string } {
+  return { ...(r.timedOut ? { timedOut: true } : {}), ...(r.signal ? { signal: r.signal } : {}), ...(r.spawnError ? { spawnError: r.spawnError } : {}) };
 }
 
 function fail(e: unknown): { content: { type: "text"; text: string }[]; isError: true } {
@@ -361,6 +366,7 @@ export function createServer(): McpServer {
                   }
                 : {}),
               exitCode: entry.result.exitCode,
+              ...ending(entry.result),
               durationMs: entry.result.durationMs,
               tail: entry.result.passed || showsBug(entry) ? undefined : entry.result.tail,
             });
@@ -402,7 +408,7 @@ export function createServer(): McpServer {
         const res = await cancellable(extra, () => checkCanFail(repoOf(repo), input));
         const e = res.entry;
         // A file that was not put back may still hold the break, so the call failed whatever the verdict.
-        const result = json({ verdict: e.verdict, explanation: res.explanation, brokenFiles: e.brokenFiles, restored: e.restored, crash: e.crash, times: e.times, cleanPasses: e.cleanPasses, brokenPasses: e.brokenPasses, clean: { passed: res.entry.clean.passed, exitCode: res.entry.clean.exitCode, tail: res.entry.clean.passed ? undefined : res.entry.clean.tail }, broken: res.entry.broken && { passed: res.entry.broken.passed, exitCode: res.entry.broken.exitCode, tail: res.entry.broken.tail }, ...(e.rerun ? { unbrokenAgain: { passed: e.rerun.passed, exitCode: e.rerun.exitCode, tail: e.rerun.tail } } : {}) });
+        const result = json({ verdict: e.verdict, explanation: res.explanation, brokenFiles: e.brokenFiles, restored: e.restored, crash: e.crash, times: e.times, cleanPasses: e.cleanPasses, brokenPasses: e.brokenPasses, clean: { passed: e.clean.passed, exitCode: e.clean.exitCode, ...ending(e.clean), tail: e.clean.passed ? undefined : e.clean.tail }, broken: e.broken && { passed: e.broken.passed, exitCode: e.broken.exitCode, ...ending(e.broken), tail: e.broken.tail }, ...(e.rerun ? { unbrokenAgain: { passed: e.rerun.passed, exitCode: e.rerun.exitCode, ...ending(e.rerun), tail: e.rerun.tail } } : {}) });
         return e.restored ? result : { ...result, isError: true };
       } catch (e) {
         return fail(e);
@@ -465,9 +471,7 @@ export function createServer(): McpServer {
             lines: r.lines,
             exitCode: r.result.exitCode,
             passed: r.result.passed,
-            ...(r.result.timedOut ? { timedOut: true } : {}),
-            ...(r.result.signal ? { signal: r.result.signal } : {}),
-            ...(r.result.spawnError ? { spawnError: r.result.spawnError } : {}),
+            ...ending(r.result),
           })),
           ...(e.unexpectedExit !== undefined ? { next: `If exit code ${e.unexpectedExit} is expected, call again with expectExit: ${e.unexpectedExit}.` } : {}),
         });
