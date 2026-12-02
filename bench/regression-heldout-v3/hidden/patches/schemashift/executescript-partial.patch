@@ -1,0 +1,18 @@
+diff --git a/schemashift/core.py b/schemashift/core.py
+index 70aedaf..8aee864 100644
+--- a/schemashift/core.py
++++ b/schemashift/core.py
+@@ -129,10 +129,10 @@ def up(db_path, directory, to=None, log=print):
+                 if conn.execute(f"SELECT 1 FROM {TABLE} WHERE version = ?", (m.version,)).fetchone():
+                     conn.execute("ROLLBACK")
+                     continue
+-                for statement in split_statements(m.up):
+-                    conn.execute(statement)
++                conn.executescript(m.up)
+                 conn.execute(f"INSERT INTO {TABLE} VALUES (?, ?, ?, ?)", (m.version, m.name, m.checksum, now_utc()))
+-                conn.execute("COMMIT")
++                if conn.in_transaction:
++                    conn.execute("COMMIT")
+             except sqlite3.Error as e:
+                 if conn.in_transaction:
+                     conn.execute("ROLLBACK")

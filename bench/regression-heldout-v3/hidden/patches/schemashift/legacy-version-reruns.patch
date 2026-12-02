@@ -1,0 +1,13 @@
+diff --git a/schemashift/core.py b/schemashift/core.py
+index 70aedaf..221dbad 100644
+--- a/schemashift/core.py
++++ b/schemashift/core.py
+@@ -93,7 +93,7 @@ def ensure_table(conn, migrations):
+                 legacy = row[0] if row and row[0] is not None else 0
+                 # 1.x stored the version it had applied last: everything up to it is done.
+                 for m in migrations:
+-                    if m.version <= legacy:
++                    if m.version < legacy:
+                         conn.execute(f"INSERT INTO {TABLE} VALUES (?, ?, ?, ?)", (m.version, m.name, m.checksum, now_utc()))
+         conn.execute("COMMIT")
+     except BaseException:

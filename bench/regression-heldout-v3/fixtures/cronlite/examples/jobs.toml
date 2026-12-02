@@ -1,0 +1,11 @@
+# Times below are in this zone. Leave it out to use the machine's own.
+timezone = "Europe/Berlin"
+
+[jobs.backup]
+schedule = "30 2 * * *"        # 02:30 every day
+command = "echo backing up"
+timeout = 3600
+
+[jobs.heartbeat]
+schedule = "*/10 * * * * *"    # every 10 seconds (6 fields: seconds first)
+command = "date"

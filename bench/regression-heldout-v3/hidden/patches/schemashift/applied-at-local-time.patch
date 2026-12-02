@@ -1,0 +1,13 @@
+diff --git a/schemashift/core.py b/schemashift/core.py
+index 70aedaf..ba34db3 100644
+--- a/schemashift/core.py
++++ b/schemashift/core.py
+@@ -68,7 +68,7 @@ def discover(directory):
+ 
+ 
+ def now_utc():
+-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
++    return datetime.now().strftime("%Y-%m-%dT%H:%M:%SZ")
+ 
+ 
+ def connect(db_path):

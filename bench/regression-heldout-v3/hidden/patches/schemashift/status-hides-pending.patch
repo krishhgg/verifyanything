@@ -1,0 +1,12 @@
+diff --git a/schemashift/core.py b/schemashift/core.py
+index 70aedaf..bd65cec 100644
+--- a/schemashift/core.py
++++ b/schemashift/core.py
+@@ -187,6 +187,7 @@ def status(db_path, directory):
+     return [
+         {"version": m.version, "name": m.name, "file": m.filename, "applied": m.version in done, "applied_at": done.get(m.version, {}).get("applied_at")}
+         for m in migrations
++        if m.version in done
+     ]
+ 
+ 

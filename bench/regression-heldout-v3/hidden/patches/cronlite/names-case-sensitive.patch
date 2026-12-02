@@ -1,0 +1,15 @@
+diff --git a/cronlite/expr.py b/cronlite/expr.py
+index c22cd64..ebb914c 100644
+--- a/cronlite/expr.py
++++ b/cronlite/expr.py
+@@ -23,8 +23,8 @@ class CronError(ValueError):
+ 
+ def _parse_field(text, lo, hi, names, label):
+     def value(token):
+-        if token.upper() in (names or {}):
+-            return names[token.upper()]
++        if token in (names or {}):
++            return names[token]
+         if not token.isdigit():
+             raise CronError(f"{label}: {token!r} is not a number")
+         return int(token)

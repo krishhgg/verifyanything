@@ -1,0 +1,13 @@
+diff --git a/schemashift/core.py b/schemashift/core.py
+index 70aedaf..afb78e5 100644
+--- a/schemashift/core.py
++++ b/schemashift/core.py
+@@ -12,7 +12,7 @@ FILE_RE = re.compile(r"^(\d+)_([A-Za-z0-9][A-Za-z0-9_\-]*)\.sql$")
+ DOWN_RE = re.compile(r"^--\s*migrate:down\s*$", re.IGNORECASE | re.MULTILINE)
+ TABLE = "schemashift_migrations"
+ LEGACY_TABLE = "schema_version"
+-BUSY_TIMEOUT_S = 30
++BUSY_TIMEOUT_S = 5
+ 
+ 
+ class Refused(Exception):

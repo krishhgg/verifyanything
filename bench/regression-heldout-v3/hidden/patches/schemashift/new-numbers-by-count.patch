@@ -1,0 +1,13 @@
+diff --git a/schemashift/core.py b/schemashift/core.py
+index 70aedaf..0532c10 100644
+--- a/schemashift/core.py
++++ b/schemashift/core.py
+@@ -195,7 +195,7 @@ def new(directory, name):
+         raise Refused("a migration name uses letters, digits, _ and -")
+     os.makedirs(directory, exist_ok=True)
+     versions = [int(FILE_RE.match(f).group(1)) for f in os.listdir(directory) if FILE_RE.match(f)]
+-    version = max(versions, default=0) + 1
++    version = len(versions) + 1
+     path = os.path.join(directory, f"{version:04d}_{name}.sql")
+     with open(path, "x", encoding="utf-8") as f:
+         f.write("-- Write the change here.\n\n-- migrate:down\n-- Write how to undo it here.\n")

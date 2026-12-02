@@ -1,0 +1,14 @@
+diff --git a/schemashift/core.py b/schemashift/core.py
+index 70aedaf..a56175c 100644
+--- a/schemashift/core.py
++++ b/schemashift/core.py
+@@ -46,7 +46,8 @@ def read_migration(path):
+     parts = DOWN_RE.split(text, maxsplit=1)
+     up = parts[0]
+     down = parts[1] if len(parts) > 1 else None
+-    checksum = hashlib.sha256(up.encode("utf-8")).hexdigest()
++    with open(path, "rb") as f:
++        checksum = hashlib.sha256(f.read()).hexdigest()
+     return Migration(int(m.group(1)), m.group(2), filename, up, down, checksum)
+ 
+ 

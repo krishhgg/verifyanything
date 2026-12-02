@@ -1,0 +1,13 @@
+diff --git a/schemashift/core.py b/schemashift/core.py
+index 70aedaf..fb65713 100644
+--- a/schemashift/core.py
++++ b/schemashift/core.py
+@@ -106,7 +106,7 @@ def applied(conn):
+ 
+ 
+ def check_unchanged(migrations, done):
+-    for m in migrations:
++    for m in migrations[:-1]:
+         if m.version in done and done[m.version]["checksum"] != m.checksum:
+             raise Refused(f"{m.filename} was changed after it was applied. Put it back, or add a new migration instead.")
+ 

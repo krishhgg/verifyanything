@@ -1,0 +1,13 @@
+diff --git a/cronlite/daemon.py b/cronlite/daemon.py
+index 71bcfee..e05e03f 100644
+--- a/cronlite/daemon.py
++++ b/cronlite/daemon.py
+@@ -149,7 +149,7 @@ class Scheduler:
+             self.log.write({"job": job.name, "scheduled": iso(scheduled), "skipped": "the previous run is still going"})
+             return
+         started = utcnow()
+-        proc = subprocess.Popen(job.command, shell=True, cwd=self.cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
++        proc = subprocess.Popen(job.command, shell=True, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
+         self.running[job.name] = proc
+         self.state.record(job.name, scheduled)
+         worker = threading.Thread(target=self._collect, args=(job, scheduled, started, proc), daemon=True)

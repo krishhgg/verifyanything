@@ -22,5 +22,37 @@
       "public/"
     ],
     "web": true
+  },
+  "schemashift": {
+    "product": [
+      "schemashift/",
+      "bin/"
+    ],
+    "test": [
+      "python3",
+      [
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests"
+      ]
+    ]
+  },
+  "cronlite": {
+    "product": [
+      "cronlite/",
+      "bin/"
+    ],
+    "test": [
+      "python3",
+      [
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests"
+      ]
+    ]
   }
 }

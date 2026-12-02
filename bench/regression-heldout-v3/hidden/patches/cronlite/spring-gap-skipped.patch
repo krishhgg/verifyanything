@@ -1,0 +1,19 @@
+diff --git a/cronlite/expr.py b/cronlite/expr.py
+index c22cd64..aeae94f 100644
+--- a/cronlite/expr.py
++++ b/cronlite/expr.py
+@@ -103,13 +103,7 @@ def _instants(naive, tz):
+     if _exists(first):
+         # A time that happens twice (clocks going back) runs once, the first time.
+         return [first]
+-    # A time skipped when clocks go forward runs once, right after the change.
+-    probe = naive.replace(second=0)
+-    while True:
+-        probe += timedelta(minutes=1)
+-        candidate = probe.replace(tzinfo=tz, fold=0)
+-        if _exists(candidate):
+-            return [candidate]
++    return []
+ 
+ 
+ def next_after(cron, after, tz):

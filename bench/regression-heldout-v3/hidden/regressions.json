@@ -423,6 +423,285 @@
           "src/store.js"
         ]
       }
+    ],
+    "schemashift": [
+      {
+        "id": "backup-files-read",
+        "kind": "runtime",
+        "shows": "edge-input",
+        "userSees": "An editor's backup copy such as 0002_add_email.sql.orig next to the migration makes up refuse to run: two files have the same version.",
+        "story": "Match migration names more loosely",
+        "patch": "patches/schemashift/backup-files-read.patch",
+        "files": [
+          "schemashift/core.py"
+        ]
+      },
+      {
+        "id": "legacy-empty-table-crash",
+        "kind": "runtime",
+        "shows": "restart",
+        "userSees": "Opening a schemashift 1.x database that had applied no migration yet crashes with a TypeError traceback.",
+        "story": "Read the legacy version directly",
+        "patch": "patches/schemashift/legacy-empty-table-crash.patch",
+        "files": [
+          "schemashift/core.py"
+        ]
+      },
+      {
+        "id": "status-hides-pending",
+        "kind": "runtime",
+        "shows": "interop",
+        "userSees": "status and status --json list only applied migrations, so a CI step that checks for pending ones always sees none.",
+        "story": "List only what is applied; pending files are in the folder anyway",
+        "patch": "patches/schemashift/status-hides-pending.patch",
+        "files": [
+          "schemashift/core.py"
+        ]
+      },
+      {
+        "id": "comments-stripped-from-strings",
+        "kind": "runtime",
+        "shows": "edge-input",
+        "userSees": "A migration with a string containing -- (a URL like https://a--b.example, or text like 'well--said') fails, or stores the text cut short.",
+        "story": "Strip comments before splitting statements; they confused the splitter",
+        "patch": "patches/schemashift/comments-stripped-from-strings.patch",
+        "files": [
+          "schemashift/sqlsplit.py"
+        ]
+      },
+      {
+        "id": "lock-wait-five-seconds",
+        "kind": "runtime",
+        "shows": "concurrency",
+        "userSees": "A deploy that starts while another deploy's migration runs for more than 5 seconds fails with database is locked instead of waiting.",
+        "story": "Wait 5 seconds for the lock; 30 felt like a hang",
+        "patch": "patches/schemashift/lock-wait-five-seconds.patch",
+        "files": [
+          "schemashift/core.py"
+        ]
+      },
+      {
+        "id": "new-numbers-by-count",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "After a gap in the numbers (1, 2, 5), new creates 0004 instead of 0006, a file that sorts before migrations already applied.",
+        "story": "Number new migrations by how many there are",
+        "patch": "patches/schemashift/new-numbers-by-count.patch",
+        "files": [
+          "schemashift/core.py"
+        ]
+      },
+      {
+        "id": "edit-check-skips-newest",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "Editing the newest migration after it was applied is not caught: up exits 0.",
+        "story": "Skip the newest file in the edit check; it is often still being written",
+        "patch": "patches/schemashift/edit-check-skips-newest.patch",
+        "files": [
+          "schemashift/core.py"
+        ]
+      },
+      {
+        "id": "executescript-partial",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "When a statement in a migration fails, the statements before it stay applied, and rerunning fails with table already exists.",
+        "story": "Run migrations with executescript, which handles whole scripts",
+        "patch": "patches/schemashift/executescript-partial.patch",
+        "files": [
+          "schemashift/core.py"
+        ]
+      },
+      {
+        "id": "no-recheck-under-lock",
+        "kind": "runtime",
+        "shows": "concurrency",
+        "userSees": "When two deploys run at once, the second applies a migration the first just applied, and fails with table already exists or inserts seed rows twice.",
+        "story": "Drop the second applied check; pending migrations were already filtered",
+        "patch": "patches/schemashift/no-recheck-under-lock.patch",
+        "files": [
+          "schemashift/core.py"
+        ]
+      },
+      {
+        "id": "checksum-raw-bytes",
+        "kind": "runtime",
+        "shows": "edge-input",
+        "userSees": "After a Windows checkout turns line endings into CRLF, up refuses every applied migration as edited.",
+        "story": "Checksum the file bytes; decoding first was slow",
+        "patch": "patches/schemashift/checksum-raw-bytes.patch",
+        "files": [
+          "schemashift/core.py"
+        ]
+      },
+      {
+        "id": "legacy-version-reruns",
+        "kind": "runtime",
+        "shows": "restart",
+        "userSees": "Upgrading a schemashift 1.x database reruns the last migration 1.x applied and fails with duplicate column or table already exists.",
+        "story": "Treat the legacy version as the next one to run",
+        "patch": "patches/schemashift/legacy-version-reruns.patch",
+        "files": [
+          "schemashift/core.py"
+        ]
+      },
+      {
+        "id": "applied-at-local-time",
+        "kind": "runtime",
+        "shows": "locale",
+        "userSees": "On a machine set to Tokyo time, applied_at is 9 hours ahead while still ending in Z.",
+        "story": "Use datetime.now(); the format string adds the Z",
+        "patch": "patches/schemashift/applied-at-local-time.patch",
+        "files": [
+          "schemashift/core.py"
+        ]
+      }
+    ],
+    "cronlite": [
+      {
+        "id": "names-case-sensitive",
+        "kind": "runtime",
+        "shows": "edge-input",
+        "userSees": "A schedule written with lowercase names, such as 0 9 * * mon-fri, is refused as not a number.",
+        "story": "Match names exactly as listed",
+        "patch": "patches/cronlite/names-case-sensitive.patch",
+        "files": [
+          "cronlite/expr.py"
+        ]
+      },
+      {
+        "id": "state-in-start-folder",
+        "kind": "runtime",
+        "shows": "restart",
+        "userSees": "Started from another folder, cronlite keeps its state there instead of next to the jobs file, so after a restart from elsewhere missed jobs never catch up.",
+        "story": "Keep the state file in the current folder by default",
+        "patch": "patches/cronlite/state-in-start-folder.patch",
+        "files": [
+          "cronlite/daemon.py"
+        ]
+      },
+      {
+        "id": "skips-not-logged",
+        "kind": "runtime",
+        "shows": "concurrency",
+        "userSees": "When a job's previous run is still going, the skipped run leaves no trace in the log.",
+        "story": "Do not log skipped runs; they are noise",
+        "patch": "patches/cronlite/skips-not-logged.patch",
+        "files": [
+          "cronlite/daemon.py"
+        ]
+      },
+      {
+        "id": "binary-output-sticks",
+        "kind": "runtime",
+        "shows": "edge-input",
+        "userSees": "A job that prints bytes that are not UTF-8 is never logged, and every later run of it is skipped as still going.",
+        "story": "Decode job output strictly; replacement characters hid encoding bugs",
+        "patch": "patches/cronlite/binary-output-sticks.patch",
+        "files": [
+          "cronlite/daemon.py"
+        ]
+      },
+      {
+        "id": "catch-up-runs-oldest",
+        "kind": "runtime",
+        "shows": "restart",
+        "userSees": "After a restart, the catch-up run is logged for the first time it missed instead of the latest one.",
+        "story": "Run the first missed time; it is cheaper to find",
+        "patch": "patches/cronlite/catch-up-runs-oldest.patch",
+        "files": [
+          "cronlite/daemon.py"
+        ]
+      },
+      {
+        "id": "jobs-run-from-start-folder",
+        "kind": "runtime",
+        "shows": "entry-point",
+        "userSees": "When cronlite is started from another folder, jobs with relative paths such as ./backup.sh fail with not found.",
+        "story": "Run jobs from wherever cronlite was started",
+        "patch": "patches/cronlite/jobs-run-from-start-folder.patch",
+        "files": [
+          "cronlite/daemon.py"
+        ]
+      },
+      {
+        "id": "spring-gap-skipped",
+        "kind": "runtime",
+        "shows": "locale",
+        "userSees": "A job at 02:30 Berlin time does not run at all on the day the clocks go forward.",
+        "story": "Skip wall-clock times that do not exist",
+        "patch": "patches/cronlite/spring-gap-skipped.patch",
+        "files": [
+          "cronlite/expr.py"
+        ]
+      },
+      {
+        "id": "timezone-key-ignored",
+        "kind": "runtime",
+        "shows": "locale",
+        "userSees": "On a server set to UTC, jobs in a file with timezone = \"Asia/Tokyo\" run 9 hours late, on UTC time.",
+        "story": "Read the zone from a tz key, like the --tz flag",
+        "patch": "patches/cronlite/timezone-key-ignored.patch",
+        "files": [
+          "cronlite/daemon.py"
+        ]
+      },
+      {
+        "id": "restart-reruns-last",
+        "kind": "runtime",
+        "shows": "restart",
+        "userSees": "Restarting cronlite runs again the job it had just run, for the same time.",
+        "story": "Look back a second so a run due exactly at restart is not lost",
+        "patch": "patches/cronlite/restart-reruns-last.patch",
+        "files": [
+          "cronlite/daemon.py"
+        ]
+      },
+      {
+        "id": "jobs-run-inline",
+        "kind": "runtime",
+        "shows": "concurrency",
+        "userSees": "While a slow job runs, every other job stops running until it finishes.",
+        "story": "Collect job output inline; threads made the log order confusing",
+        "patch": "patches/cronlite/jobs-run-inline.patch",
+        "files": [
+          "cronlite/daemon.py"
+        ]
+      },
+      {
+        "id": "big-output-hangs",
+        "kind": "runtime",
+        "shows": "edge-input",
+        "userSees": "A job that prints more than 64 KiB never finishes: it hangs, is never logged, and its later runs are all skipped.",
+        "story": "Wait for the job, then read its output",
+        "patch": "patches/cronlite/big-output-hangs.patch",
+        "files": [
+          "cronlite/daemon.py"
+        ]
+      },
+      {
+        "id": "timeout-kills-shell-only",
+        "kind": "runtime",
+        "shows": "timing",
+        "userSees": "A job that hits its timeout keeps running in the background, and its log entry only appears when it ends on its own.",
+        "story": "Use proc.kill(); simpler than killpg",
+        "patch": "patches/cronlite/timeout-kills-shell-only.patch",
+        "files": [
+          "cronlite/daemon.py"
+        ]
+      },
+      {
+        "id": "rotation-keeps-old-handle",
+        "kind": "runtime",
+        "shows": "long-run",
+        "userSees": "Once the log reaches its size limit, cronlite.log disappears and every later run goes into an ever-growing cronlite.log.1.",
+        "story": "Rotate by renaming; the open handle keeps working",
+        "patch": "patches/cronlite/rotation-keeps-old-handle.patch",
+        "files": [
+          "cronlite/daemon.py"
+        ]
+      }
     ]
   }
 }
