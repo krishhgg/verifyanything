@@ -723,6 +723,24 @@
       }
     },
     {
+      "id": "doctor-playwright",
+      "lane": "unit",
+      "command": "npx vitest run test/doctor-playwright.test.ts",
+      "covers": [
+        "src/core/doctor.ts",
+        "test/doctor-playwright.test.ts"
+      ],
+      "proves": "va doctor passes Playwright browsers only at the revisions the repo's playwright-core needs and only once installed, looks where Playwright looks (XDG_CACHE_HOME on the real home, PLAYWRIGHT_BROWSERS_PATH=0 and relative paths), reports a browsers path that is a file instead of crashing, and counts playwright-core alone as Playwright, found through pnpm's links",
+      "expect": "chromium-|playwright-core|not a folder|ENOTDIR",
+      "failFirst": {
+        "commit": "d5d673dc728192b22a35c654b08d02a10276e893",
+        "at": "2026-12-02T12:08:50.249Z",
+        "break": "doctor passes any chromium folder, ignores XDG_CACHE_HOME and PLAYWRIGHT_BROWSERS_PATH=0, crashes on a file path, and misses playwright-core, as on main",
+        "expect": "chromium-|playwright-core|not a folder|ENOTDIR",
+        "content": "sha256:52b3c3d67915ac164ccf6913692f4856ab74f2d7b6fa7ed05aeda7463b2d4606"
+      }
+    },
+    {
       "id": "doctor-probe-path",
       "lane": "unit",
       "command": "npx vitest run test/doctor-probe-path.test.ts",
