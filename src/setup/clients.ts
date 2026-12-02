@@ -212,9 +212,30 @@ export interface SetupContext {
   launcher: Launcher;
 }
 
+/**
+ * The home setup acts on: --home, then VA_HOME, then the real one. An empty --home is a mistake, and an
+ * empty VA_HOME counts as unset; either would make the current folder the home. A folder that does not
+ * exist is refused, so a typo never becomes a new home. A path that is the real home, however it is
+ * spelled, is the real home, so CODEX_HOME and CLAUDE_CONFIG_DIR still apply.
+ */
+export function resolveHome(given?: string): { home: string; realHome: boolean } {
+  if (given === "") throw new Error("--home needs a folder, such as --home /tmp/test-home. Leave it out to use your home folder.");
+  const from = given !== undefined ? "--home" : process.env.VA_HOME ? "VA_HOME" : undefined;
+  if (!from) return { home: homedir(), realHome: true };
+  const home = resolve(given ?? process.env.VA_HOME!);
+  let folder = false;
+  try {
+    folder = statSync(home).isDirectory();
+  } catch {
+    // Missing, or not readable: not a home setup can use.
+  }
+  if (!folder) throw new Error(`No folder at ${home}, which ${from} names. Fix the path, or ${from === "VA_HOME" ? "unset VA_HOME" : "leave out --home"} to use your home folder.`);
+  const real = realpathOr(home) === realpathOr(homedir());
+  return { home: real ? homedir() : home, realHome: real };
+}
+
 export function makeContext(opts: { home?: string; launcher?: "auto" | "npx" | "local" } = {}): SetupContext {
-  const home = opts.home ?? process.env.VA_HOME ?? homedir();
-  return { home, realHome: home === homedir(), launcher: resolveLauncher(opts.launcher) };
+  return { ...resolveHome(opts.home), launcher: resolveLauncher(opts.launcher) };
 }
 
 type Registration =
@@ -253,6 +274,21 @@ export function ignoredAgentVariables(ctx: SetupContext): string[] {
 
 /** Where Claude Code keeps its files: $CLAUDE_CONFIG_DIR, or ~/.claude with the config at ~/.claude.json. */
 const claudeDir = (ctx: SetupContext): string => envDir(ctx, "CLAUDE_CONFIG_DIR") ?? join(ctx.home, ".claude");
+
+/**
+ * The file Claude Code keeps user MCP servers in. Claude Code 2.x still reads and writes the legacy
+ * <config dir>/.config.json whenever that is a file, even when ~/.claude.json exists too; otherwise it
+ * uses .claude.json in $CLAUDE_CONFIG_DIR or the home.
+ */
+function claudeConfig(ctx: SetupContext): string {
+  const legacy = join(claudeDir(ctx), ".config.json");
+  try {
+    if (statSync(legacy).isFile()) return legacy;
+  } catch {
+    // No legacy file.
+  }
+  return join(envDir(ctx, "CLAUDE_CONFIG_DIR") ?? ctx.home, ".claude.json");
+}
 /** Where Codex keeps its config and skills: $CODEX_HOME, or ~/.codex. */
 const codexDir = (ctx: SetupContext): string => envDir(ctx, "CODEX_HOME") ?? join(ctx.home, ".codex");
 
@@ -260,7 +296,7 @@ const CLIENTS: Record<ClientId, ClientDef> = {
   "claude-code": {
     id: "claude-code",
     label: "Claude Code",
-    configPath: (ctx) => join(envDir(ctx, "CLAUDE_CONFIG_DIR") ?? ctx.home, ".claude.json"),
+    configPath: claudeConfig,
     skillRoot: (ctx) => join(claudeDir(ctx), "skills"),
     format: "json",
     serversKey: "mcpServers",

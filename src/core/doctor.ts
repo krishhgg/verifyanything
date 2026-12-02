@@ -3,7 +3,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { probe, which } from "./exec.js";
-import { clientStatus, makeContext, skillRoots, type ClientStatus, type SetupContext } from "../setup/clients.js";
+import { clientStatus, makeContext, resolveHome, skillRoots, type ClientStatus, type SetupContext } from "../setup/clients.js";
 
 export interface Probe {
   id: string;
@@ -22,7 +22,7 @@ export interface DoctorReport {
 
 /** The home doctor looks in: --home, then VA_HOME, then the real one, as setup does. */
 function homeOf(home?: string): string {
-  return home ?? process.env.VA_HOME ?? homedir();
+  return resolveHome(home).home;
 }
 
 function playwrightBrowsersDir(home: string): string {
