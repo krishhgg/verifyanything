@@ -3355,6 +3355,17 @@
       }
     },
     {
+      "id": "skill-browser",
+      "lane": "unit",
+      "command": "npx vitest run test/skill-browser.test.ts",
+      "covers": [
+        "skill/verify-anything/references/e2e.md",
+        "test/skill-browser.test.ts"
+      ],
+      "proves": "the browser drive recipe installs Playwright from the public registry with scripts off, and runs its browser installer by path, so a repo's .npmrc cannot choose the code that installs or runs",
+      "expect": "the browser drive recipe"
+    },
+    {
       "id": "skill-fast-path",
       "lane": "unit",
       "command": "npx vitest run test/skill-fast-path.test.ts",
