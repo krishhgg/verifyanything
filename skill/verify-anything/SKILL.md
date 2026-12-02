@@ -26,6 +26,7 @@ Every tool call sends the whole conversation again, so a run costs more with eac
 - **Read little.** On the fast path, read this file and the repo. Open a reference only when you start its lane, and read only the section linked.
 - **Use the CLI's short output for survey, plan, and doctor.** `va plan --write` prints a summary of about 2,000 characters and saves the full plan to `.verify/PLAN.md`. `plan_verification` returns all of it as JSON, about 16,000 characters.
 - **Do repeated steps in one shell command.** Register the checks in one command, run their proofs in the next (`va can-fail ... && va can-fail ...`), and attach the evidence and write the report in a third. One MCP call per proof costs one turn each.
+- **Wait for a batch in the foreground.** Give the shell command a timeout above the batch's total, about three runs of the check per proof. A batch started in the background and checked on costs a call per look.
 - **Keep long output out.** Pipe tests and builds through `tail -n 40`, and read a failure's own lines.
 - **Report once,** at the end, after the last change.
 
@@ -37,18 +38,18 @@ Every tool call sends the whole conversation again, so a run costs more with eac
 | Save a check every later agent can run | `register_check` | `va checks add <id> --lane <lane> --covers <glob> -- <cmd>` |
 | Run a check and keep its output | `run_check` | `va run --check <id>` |
 | Run the checks a change touches | `run_affected_checks` | `va affected --run` |
-| Prove a check can fail | `check_can_fail` | `va can-fail` |
+| Prove a check can fail | `check_can_fail` | `va can-fail --check <id> --edit <file> --find <text> --replace <text> --expect <regex> --describe <text>` |
 | Put files back after a cut-off can-fail | `restore_interrupted_break` | `va restore` |
 | Prove runs repeat exactly | `check_determinism` | `va same` |
 | Start a fresh evidence run for a change | `new_evidence_run` | `va new-run` |
-| Keep a screenshot, video, or transcript | `record_artifact` | `va attach` |
+| Keep a screenshot, video, or transcript | `record_artifact` | `va attach <file> --label <text> --proves <text>` |
 | Record a gap or a finding | `record_note` | `va note` |
 | Keep a check that shows a bug until it is fixed | `register_check` with `reproduces` | `va checks add <id> --reproduces "<finding>" ...` |
-| PR-ready Markdown of everything above, and close the run | `evidence_report` with `close: true` | `va report --close` |
+| PR-ready Markdown of everything above, and close the run | `evidence_report` with `close: true` | `va report --not-verified <text>... --close` |
 | Make images render in a PR (pushes a branch to a github.com remote; show the plan, then confirm with its fingerprint) | `publish_evidence` | `va publish`, then `va publish --yes --plan <fingerprint>` |
 | Checks whose code changed since they were confirmed | `verification_drift` | `va drift` |
 
-Evidence lands in `.verify/runs/<run>/`, which is gitignored. Save screenshots and captures outside the repo, in a temp folder; `attach` copies them into the run. The check registry `.verify/checks.json`, the plan `.verify/PLAN.md`, and the promise table `.verify/PROMISES.md` are meant to be committed. Never capture a screen that shows a token, a password, or a session cookie: va masks credentials in text, but not in images. Before you attach logs or publish, read [references/evidence.md](references/evidence.md).
+Evidence lands in `.verify/runs/<run>/`, which is gitignored. Save screenshots and captures outside the repo, in a temp folder; `attach` copies them into the run. The check registry `.verify/checks.json`, the plan `.verify/PLAN.md`, and the promise table `.verify/PROMISES.md` are meant to be committed. Never capture a screen that shows a token, a password, or a session cookie: va masks credentials in text, but not in images. Before you publish, or attach a log that may hold a secret, read [references/evidence.md](references/evidence.md).
 
 If the tools are missing entirely, tell the person to run `npx verifyanything setup` in a new terminal, which starts in their home folder, and then restart the agent. Carry on with the CLI meanwhile, as above.
 

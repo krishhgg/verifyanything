@@ -36,7 +36,7 @@ const CLI_LINE = `The va CLI does the same as these tools, and with --json it re
 
 /** What makes a run slow and costly, for agents that start from the MCP server rather than the skill. */
 const COST_LINE =
-  "Keep tool calls few: each call sends the whole conversation again. Run several registrations, proofs, or attachments in one shell command with the CLI, and read the CLI's short output of va survey, va plan --write, and va doctor rather than the full JSON these tools return.";
+  "Keep tool calls few: each call sends the whole conversation again. Run several registrations, proofs, or attachments in one shell command with the CLI, wait for it in the foreground rather than polling a log, and read the CLI's short output of va survey, va plan --write, and va doctor rather than the full JSON these tools return.";
 
 const INSTRUCTIONS = `Verify Anything sets up and runs the checks that prove a change works in any repository, and collects the proof for the PR.
 

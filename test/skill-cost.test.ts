@@ -38,6 +38,7 @@ describe("the skill keeps a run cheap", () => {
     expect(cheap).toMatch(/one shell command[^\n]*`va can-fail \.\.\. && va can-fail \.\.\.`/);
     expect(cheap).toMatch(/`va plan --write` prints a summary/);
     expect(cheap).toMatch(/Open a reference only when you start its lane/);
+    expect(cheap).toMatch(/Wait for a batch in the foreground[^\n]*checked on costs a call per look/);
     const deepen = SKILL.slice(SKILL.indexOf("### 4. Deepen"), SKILL.indexOf("1. **Every promise"));
     expect(deepen).toMatch(/^Run `va plan --write`/m);
     expect(deepen).not.toMatch(/Call `plan_verification`/);
