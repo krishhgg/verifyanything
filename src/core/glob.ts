@@ -85,7 +85,7 @@ export function globProblem(glob: string): string | undefined {
   try {
     expandBraces(glob);
   } catch (e) {
-    if (e instanceof TooManyPatterns) return `expands to more than ${MAX_BRACE_PATTERNS} patterns. Split it into smaller covers, or list fewer alternatives in its braces.`;
+    if (e instanceof TooManyPatterns) return `${e.reason}. Split it into smaller covers, or list fewer alternatives in its braces.`;
     throw e;
   }
   return undefined;
@@ -96,7 +96,11 @@ export function shortGlob(glob: string): string {
   return glob.length > 60 ? `${glob.slice(0, 60)}...` : glob;
 }
 
-class TooManyPatterns extends Error {}
+class TooManyPatterns extends Error {
+  constructor(readonly reason: string) {
+    super(reason);
+  }
+}
 
 /**
  * Expands `{a,b}` alternatives. Braces with no top-level comma, or with no closing brace, stay literal.
@@ -108,7 +112,10 @@ export function expandBraces(glob: string): string[] {
   try {
     return expand(glob);
   } catch (e) {
-    if (e instanceof TooManyPatterns) throw new TooManyPatterns(`The glob "${shortGlob(glob)}" expands to more than ${MAX_BRACE_PATTERNS} patterns.`);
+    if (e instanceof TooManyPatterns) {
+      e.message = `The glob "${shortGlob(glob)}" ${e.reason}.`;
+      throw e;
+    }
     throw e;
   }
 }
@@ -122,9 +129,9 @@ function expand(glob: string): string[] {
     const post = expand(glob.slice(close + 1));
     const parts = braceParts(body);
     const middles = parts.length > 1 ? parts.flatMap(expand) : expand(body).map((b) => `{${b}}`);
-    if (middles.length * post.length > MAX_BRACE_PATTERNS) throw new TooManyPatterns();
+    if (middles.length * post.length > MAX_BRACE_PATTERNS) throw new TooManyPatterns(`expands to more than ${MAX_BRACE_PATTERNS} patterns`);
     const length = (list: string[]): number => list.reduce((n, x) => n + x.length, 0);
-    if (middles.length * post.length * pre.length + length(middles) * post.length + length(post) * middles.length > MAX_EXPANDED_LENGTH) throw new TooManyPatterns();
+    if (middles.length * post.length * pre.length + length(middles) * post.length + length(post) * middles.length > MAX_EXPANDED_LENGTH) throw new TooManyPatterns(`expands to more than ${MAX_EXPANDED_LENGTH} characters`);
     return [...new Set(middles.flatMap((m) => post.map((p) => pre + m + p)))];
   }
   return [glob];
