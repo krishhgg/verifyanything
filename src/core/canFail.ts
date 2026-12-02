@@ -308,6 +308,11 @@ function restoreSnapshots(repo: string, id: string, snapshots: Snapshot[], phase
       const now = hashOf(abs);
       if (now === s.sha256) {
         outcome = "original";
+        // A patch can change only the mode.
+        if (s.mode !== undefined && (statSync(abs).mode & 0o7777) !== s.mode) {
+          chmodSync(abs, s.mode);
+          outcome = "restored";
+        }
         continue;
       }
       const holdsBreak = s.brokenExists ? now !== undefined && now === s.brokenSha256 : now === undefined;
@@ -630,8 +635,11 @@ export function recoverInterruptedBreak(repoInput: string): RecoveryResult {
   return lock.recovery;
 }
 
-/** What `git apply` makes of each touched file, worked out in a scratch copy so the repo is not touched. */
-function patchedContents(repo: string, patchFile: string, paths: string[], strip: number): Map<string, Buffer | undefined> {
+/**
+ * What `git apply` makes of each touched file, worked out in a scratch copy so the repo is not touched:
+ * its bytes, or undefined once deleted, and its mode, which a patch can set.
+ */
+function patchedContents(repo: string, patchFile: string, paths: string[], strip: number): Map<string, { content?: Buffer; mode?: number }> {
   const scratch = realpathSync(mkdtempSync(join(tmpdir(), "va-patch-")));
   try {
     for (const p of paths) {
@@ -650,27 +658,79 @@ function patchedContents(repo: string, patchFile: string, paths: string[], strip
       const err = e as { stderr?: Buffer };
       throw new Error(`The patch does not apply: ${err.stderr?.toString().trim() ?? "unknown error"}`);
     }
-    return new Map(paths.map((p) => [p, existsSync(join(scratch, p)) ? readFileSync(join(scratch, p)) : undefined]));
+    return new Map(paths.map((p) => [p, existsSync(join(scratch, p)) ? { content: readFileSync(join(scratch, p)), mode: statSync(join(scratch, p)).mode & 0o7777 } : {}]));
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }
 }
 
+/** A file name from a patch header, without a timestamp after a tab or git's quotes. */
+function headerPath(text: string): string | undefined {
+  const path = text.replace(/\t.*$/, "").trim().replace(/^"(.*)"$/, "$1");
+  return path === "/dev/null" ? undefined : path;
+}
+
 /**
- * How many leading path parts to strip: 1 for a git diff (a/ and b/ prefixes), 0 for a diff without them,
- * such as `mutmut show` prints. Throws git's own -p1 error when neither applies.
+ * Whether one file's old and new names carry a prefix: 1 when they differ only in their first part, as
+ * a/ and b/ in a git diff or the two folders of `diff -ru old new`, and 0 when they are the same.
  */
-function stripLevel(repo: string, patchFile: string): number {
-  let firstError = "";
-  for (const strip of [1, 0]) {
-    try {
-      execFileSync("git", ["apply", "--check", `-p${strip}`, "--whitespace=nowarn", patchFile], { cwd: repo, stdio: ["ignore", "pipe", "pipe"] });
-      return strip;
-    } catch (e) {
-      firstError ||= (e as { stderr?: Buffer }).stderr?.toString().trim() || "unknown error";
-    }
+function prefixParts(oldPath: string | undefined, newPath: string | undefined): number | undefined {
+  if (oldPath && newPath) {
+    if (oldPath === newPath) return 0;
+    const rest = (p: string): string => p.split("/").slice(1).join("/");
+    if (rest(oldPath) !== "" && rest(oldPath) === rest(newPath)) return 1;
+    // A rename.
+    return oldPath.startsWith("a/") && newPath.startsWith("b/") ? 1 : 0;
   }
-  throw new Error(`The patch does not apply: ${firstError}`);
+  if (oldPath) return oldPath.startsWith("a/") ? 1 : 0;
+  if (newPath) return newPath.startsWith("b/") ? 1 : 0;
+  return undefined;
+}
+
+/**
+ * How many leading path parts to strip: 1 for a git diff (a/ and b/ prefixes) or a diff between two
+ * folders, 0 for a diff whose paths start at the repo root, such as `mutmut show` prints. It reads the
+ * file names the patch gives. Trying -p1 and then -p0 is not safe: a git patch that rightly fails with
+ * -p1, such as one adding a file that exists, can apply with -p0 to another file, such as b/src/f.js.
+ */
+function stripLevel(repo: string, patchFile: string, patch: string): number {
+  const levels = new Set<number>();
+  const lines = patch.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]!;
+    const hunk = /^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@/.exec(line);
+    if (hunk) {
+      // Skip the hunk's lines, so a removed "-- x" or an added "++ x" is not read as a file name.
+      let olds = Number(hunk[1] ?? 1);
+      let news = Number(hunk[2] ?? 1);
+      while ((olds > 0 || news > 0) && i + 1 < lines.length) {
+        const body = lines[++i]!;
+        if (body.startsWith("-")) olds--;
+        else if (body.startsWith("+")) news--;
+        else if (!body.startsWith("\\")) (olds--, news--);
+      }
+      continue;
+    }
+    let level: number | undefined;
+    const git = /^diff --git (.*)$/.exec(line)?.[1];
+    if (git !== undefined) {
+      // Both names in one line, so only a line whose two halves name the same file can be split.
+      const half = (git.length - 1) / 2;
+      const [a, b] = [git.slice(0, half), git.slice(half + 1)];
+      if (git[half] === " ") level = a === b ? 0 : a.startsWith("a/") && b.startsWith("b/") && a.slice(2) === b.slice(2) ? 1 : undefined;
+    } else if (line.startsWith("--- ") && lines[i + 1]?.startsWith("+++ ")) {
+      level = prefixParts(headerPath(line.slice(4)), headerPath(lines[++i]!.slice(4)));
+    }
+    if (level !== undefined) levels.add(level);
+  }
+  if (levels.size > 1) throw new Error("The patch writes some paths with a/ and b/ prefixes and some without, so va cannot tell which files it changes. Write every path the same way.");
+  const strip = levels.has(0) ? 0 : 1;
+  try {
+    execFileSync("git", ["apply", "--check", `-p${strip}`, "--whitespace=nowarn", patchFile], { cwd: repo, stdio: ["ignore", "pipe", "pipe"] });
+  } catch (e) {
+    throw new Error(`The patch does not apply: ${(e as { stderr?: Buffer }).stderr?.toString().trim() || "unknown error"}`);
+  }
+  return strip;
 }
 
 function touchedByPatch(repo: string, patchFile: string, strip: number): string[] {
@@ -757,7 +817,8 @@ async function breakAndRun(
     if (!read.has(rel)) read.set(rel, existsSync(join(repo, rel)) ? readFileSync(join(repo, rel)) : undefined);
     return read.get(rel);
   };
-  let writes: { path: string; content?: Buffer }[] = [];
+  // `mode`: the mode a patch gives the file. Other breaks keep the file's own.
+  let writes: { path: string; content?: Buffer; mode?: number }[] = [];
   let description = input.description;
   let untracked: string[] = [];
   if (input.edits?.length) {
@@ -777,11 +838,11 @@ async function breakAndRun(
     if (!isGitRepo(repo)) throw new Error("Applying a patch needs a git repository. Use edits instead.");
     const patchFile = join(backupDir, "break.patch");
     writeFileSync(patchFile, input.patch.endsWith("\n") ? input.patch : input.patch + "\n");
-    const strip = stripLevel(repo, patchFile);
+    const strip = stripLevel(repo, patchFile, input.patch);
     const paths = touchedByPatch(repo, patchFile, strip).map((path) => safeRepoPath(repo, path));
     for (const p of paths) current(p);
     const after = patchedContents(repo, patchFile, paths, strip);
-    writes = paths.map((path) => ({ path, content: after.get(path) }));
+    writes = paths.map((path) => ({ path, ...after.get(path) }));
     description ??= `applied a patch to ${writes.map((w) => w.path).join(", ")}`;
   } else if (input.againstRef) {
     if (!isGitRepo(repo)) throw new Error("againstRef needs a git repository.");
@@ -864,7 +925,7 @@ async function breakAndRun(
         step("break-stopped", trace, { file: w.path });
         break;
       }
-      writeWhole(abs, w.content, id, snapshots[i]!.mode);
+      writeWhole(abs, w.content, id, w.mode ?? snapshots[i]!.mode);
       step("break-file", trace, { file: w.path });
     }
     if (!changedFirst) {
