@@ -178,15 +178,16 @@
         "src/cli.ts",
         "test/canfail-patch.test.ts"
       ],
-      "proves": "can-fail applies a diff with or without a/ and b/ prefixes, and says plainly when a patch is empty or does not apply",
+      "proves": "can-fail reads a patch's strip level from its file names: a git header with any prefixes (a/ b/, i/ w/), a diff between two folders, or paths from the repo root, and refuses a patch that mixes them. A git patch that does not apply is refused, never applied to another path such as b/src/f.js. The broken pass gives each file the mode the patch sets, the restore puts the mode back only while the file still has the break's mode and reports a mode someone else set, and can-fail says plainly when a patch is empty or does not apply.",
       "expect": "AssertionError|expected|does not apply",
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1",
       "failFirst": {
-        "commit": "805cedef87c85ade9e245f5390801e6b2f1ac6d2",
-        "at": "2026-12-01T13:04:13.941Z",
-        "break": "can-fail only tries -p1, so a diff without a/ and b/ prefixes does not apply",
-        "expect": "AssertionError|expected|does not apply"
-      },
-      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
+        "commit": "cb6aa0c041d23f4804d979389ae47351845f340c",
+        "at": "2026-12-02T00:54:22.846Z",
+        "break": "can-fail is main's, which retries a patch with -p0 and drops the modes a patch sets",
+        "expect": "promise resolved|expected 'wrong-reason' to be 'can-fail'|expected 'never-fails' to be 'can-fail'",
+        "content": "sha256:7fac2739bfbd1e8658a41dcafe0985f97ee6de8241ddcc988a08c1b303e13600"
+      }
     },
     {
       "id": "can-fail-reason",
