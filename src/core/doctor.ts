@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
-import { isAbsolute, join, relative, resolve, sep } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { inProbeFolder, probe, probeEnv, probeProgram, programFile } from "./exec.js";
 import { clientStatus, makeContext, resolveHome, skillRoots, type ClientStatus, type SetupContext } from "../setup/clients.js";
 
@@ -25,11 +25,83 @@ function homeOf(home?: string): string {
   return resolveHome(home).home;
 }
 
-function playwrightBrowsersDir(home: string): string {
-  if (process.env.PLAYWRIGHT_BROWSERS_PATH) return process.env.PLAYWRIGHT_BROWSERS_PATH;
-  if (process.platform === "darwin") return join(home, "Library", "Caches", "ms-playwright");
-  if (process.platform === "win32") return join(home === homedir() ? (process.env.LOCALAPPDATA ?? home) : join(home, "AppData", "Local"), "ms-playwright");
-  return join(home, ".cache", "ms-playwright");
+/**
+ * The playwright-core the repo's Playwright loads: the package itself, or the one @playwright/test or
+ * playwright finds from the folder it really sits in, as Node finds it, so pnpm's layout works too.
+ */
+function repoPlaywrightCore(repo: string): string | undefined {
+  // The runner's own first: a repo may also install another playwright-core beside it.
+  for (const name of ["@playwright/test", "playwright", "playwright-core"]) {
+    let real: string;
+    try {
+      real = realpathSync(join(repo, "node_modules", name));
+    } catch {
+      continue;
+    }
+    for (let d = real; ; d = dirname(d)) {
+      const core = name === "playwright-core" && d === real ? real : basename(d) === "node_modules" ? undefined : join(d, "node_modules", "playwright-core");
+      if (core && existsSync(join(core, "browsers.json"))) return realpathSync(core);
+      if (dirname(d) === d) break;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Where Playwright keeps its browsers, as playwright-core works it out: PLAYWRIGHT_BROWSERS_PATH, where
+ * 0 means a folder inside playwright-core and a relative path counts from INIT_CWD, which npm sets,
+ * or else from where the tests run (the repo); otherwise the cache folder, which on Linux follows XDG_CACHE_HOME. A stand-in home ignores
+ * XDG_CACHE_HOME and LOCALAPPDATA.
+ */
+function playwrightBrowsersDir(home: string, realHome: boolean, core: string | undefined, base: string): string {
+  const env = process.env.PLAYWRIGHT_BROWSERS_PATH;
+  let dir: string;
+  if (env === "0") dir = join(core ?? join(base, "node_modules", "playwright-core"), ".local-browsers");
+  else if (env) dir = env;
+  else if (process.platform === "darwin") dir = join(home, "Library", "Caches", "ms-playwright");
+  else if (process.platform === "win32") dir = join(realHome && process.env.LOCALAPPDATA ? process.env.LOCALAPPDATA : join(home, "AppData", "Local"), "ms-playwright");
+  else dir = join(realHome && process.env.XDG_CACHE_HOME ? process.env.XDG_CACHE_HOME : join(home, ".cache"), "ms-playwright");
+  // npm sets INIT_CWD to the folder it ran in, and Playwright reads a relative path from there first.
+  return isAbsolute(dir) ? dir : resolve(process.env.INIT_CWD || base, dir);
+}
+
+/** The browser folders Playwright installs, by name, or why doctor cannot list them. */
+function browserFolders(dir: string): { names: string[] } | { problem: string } {
+  try {
+    if (!statSync(dir).isDirectory()) return { problem: `${dir} is not a folder` };
+    return { names: readdirSync(dir) };
+  } catch (e) {
+    const code = (e as NodeJS.ErrnoException).code;
+    return code === "ENOENT" ? { names: [] } : { problem: `cannot read ${dir} (${code})` };
+  }
+}
+
+/**
+ * The folder names that hold each engine at the revision the repo's playwright-core needs, from its
+ * browsers.json: <name>-<revision>, with - in the name written as _. Chromium runs from either its full
+ * build or its headless shell.
+ */
+function neededFolders(core: string): { version: string; engines: { engine: string; folders: string[] }[] } | undefined {
+  try {
+    const version = (JSON.parse(readFileSync(join(core, "package.json"), "utf8")) as { version?: string }).version ?? "";
+    const browsers = (JSON.parse(readFileSync(join(core, "browsers.json"), "utf8")) as { browsers: { name: string; revision: string; revisionOverrides?: Record<string, string> }[] }).browsers;
+    const folders = (name: string): string[] => {
+      const b = browsers.find((x) => x.name === name);
+      if (!b) return [];
+      const prefix = name.replace(/-/g, "_");
+      return [`${prefix}-${b.revision}`, ...Object.entries(b.revisionOverrides ?? {}).map(([plat, rev]) => `${prefix}_${plat}_special-${rev}`.replace(/-(?=.*-)/g, "_"))];
+    };
+    return {
+      version,
+      engines: [
+        { engine: "chromium", folders: [...folders("chromium"), ...folders("chromium-headless-shell")] },
+        { engine: "firefox", folders: folders("firefox") },
+        { engine: "webkit", folders: folders("webkit") },
+      ].filter((e) => e.folders.length),
+    };
+  } catch {
+    return undefined;
+  }
 }
 
 export function findTlaJar(home = homeOf()): string | undefined {
@@ -219,7 +291,10 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
     const p = join(repo, "node_modules", ".bin", bin);
     return existsSync(p) ? p : undefined;
   };
-  const pw = localBin("playwright");
+  // playwright-core alone drives a browser too: its command is playwright-core.
+  const core = repo ? repoPlaywrightCore(repo) : undefined;
+  const pw = localBin("playwright") ?? (core ? `${localBin("playwright-core") ?? core} (playwright-core)` : undefined);
+  const coreOnly = !localBin("playwright") && Boolean(core);
   add({
     id: "playwright",
     area: "e2e",
@@ -228,16 +303,39 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
     detail: pw ? pw : repo ? "not installed in node_modules" : "no repo given",
     remedy: pw ? undefined : "For a web app: npm init playwright@latest (or use e2e from TesterArmy: npx e2e init).",
   });
-  const browsersDir = playwrightBrowsersDir(home);
-  const browsers = existsSync(browsersDir) ? readdirSync(browsersDir).filter((d) => /^(chromium|firefox|webkit)/.test(d)) : [];
-  add({
-    id: "playwright-browsers",
-    area: "e2e",
-    label: "Playwright browsers",
-    ok: browsers.length > 0,
-    detail: browsers.length ? browsers.join(", ") : `none in ${browsersDir}`,
-    remedy: browsers.length ? undefined : "npx playwright install chromium",
-  });
+  const install = coreOnly ? "npx playwright-core install chromium" : "npx playwright install chromium";
+  const browsersDir = playwrightBrowsersDir(home, ctx.realHome, core, repo ?? process.cwd());
+  const listed = browserFolders(browsersDir);
+  const needed = core ? neededFolders(core) : undefined;
+  if ("problem" in listed) {
+    add({ id: "playwright-browsers", area: "e2e", label: "Playwright browsers", ok: false, detail: listed.problem, remedy: "Point PLAYWRIGHT_BROWSERS_PATH at a folder, or unset it, then install the browsers: " + install });
+  } else if (needed) {
+    // A browser counts once Playwright finished installing it, at the revision this repo's Playwright needs.
+    const done = (f: string): boolean => listed.names.includes(f) && existsSync(join(browsersDir, f, "INSTALLATION_COMPLETE"));
+    const ready = needed.engines.flatMap((e) => e.folders.filter(done));
+    const present = listed.names.filter((d) => /^(chromium|firefox|webkit)/.test(d));
+    const wanted = needed.engines.map((e) => e.folders[0]!).join(", ");
+    add({
+      id: "playwright-browsers",
+      area: "e2e",
+      label: "Playwright browsers",
+      ok: ready.length > 0,
+      detail: ready.length
+        ? `${ready.join(", ")} in ${browsersDir}`
+        : `this repo's Playwright ${needed.version} needs one of ${wanted}; ${browsersDir} has ${present.length ? present.map((d) => (done(d) ? d : `${d} (unfinished)`)).join(", ") : "none"}`,
+      remedy: ready.length ? undefined : install,
+    });
+  } else {
+    const browsers = listed.names.filter((d) => /^(chromium|firefox|webkit)/.test(d));
+    add({
+      id: "playwright-browsers",
+      area: "e2e",
+      label: "Playwright browsers",
+      ok: browsers.length > 0,
+      detail: browsers.length ? browsers.join(", ") : `none in ${browsersDir}`,
+      remedy: browsers.length ? undefined : install,
+    });
+  }
   const e2eBin = localBin("e2e");
   add({ id: "e2e", area: "e2e", label: "e2e (TesterArmy) in this repo", ok: Boolean(e2eBin), detail: e2eBin ?? "not installed", remedy: e2eBin ? undefined : "Optional for web and mobile apps: npx e2e init" });
   const ffmpeg = programFile("ffmpeg", avoid);
