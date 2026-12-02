@@ -2,9 +2,10 @@ import { closeSync, copyFileSync, existsSync, lstatSync, mkdirSync, openSync, re
 import { hostname } from "node:os";
 import { join, resolve, relative, extname, basename, isAbsolute, posix, sep } from "node:path";
 import { createHash, randomBytes } from "node:crypto";
-import { currentBranch, dirtyFiles, headCommit, isGitRepo } from "./git.js";
+import { currentBranch, dirtyFiles, headCommit, isGitRepo, worktreeBlobs } from "./git.js";
 import { execGit, tail, type CommandResult, passed } from "./exec.js";
 import { artifactKind, HEAD_BYTES, keepingOf, MASK_LIMIT, maskedText, nameRefusal, TOO_LARGE, type Refusal } from "./keep.js";
+import { matchesAny } from "./glob.js";
 
 export const VERIFY_DIR = ".verify";
 
@@ -16,6 +17,11 @@ export interface Checkout {
   dirtyFiles: number;
   /** A fingerprint of those changes, so two moments with the same count can still be told apart. Absent when there were none. */
   changes?: string;
+  /**
+   * For each registered check with results in the run, a fingerprint of the files it covers, as `va checks`
+   * reads them. A result whose covered files are the same is a result on this code, whatever else changed.
+   */
+  covered?: Record<string, string>;
 }
 
 export interface RunInfo extends Checkout {
@@ -65,6 +71,8 @@ interface EntryBase {
   dirty?: number;
   /** A fingerprint of those uncommitted changes, so the report can tell when they changed after the result. */
   changes?: string;
+  /** For a registered check's result or proof: a fingerprint of the files the check covers (see coveredOf). */
+  covered?: string;
 }
 
 export interface CheckEntry extends EntryBase {
@@ -373,7 +381,7 @@ export function startRun(repoInput: string, opts: { closedAs?: Checkout; reporte
       // A current run whose run.json is broken cannot be closed. Leave it on disk and start a fresh one.
       if (!(e instanceof BrokenRunFile)) throw e;
     }
-    if (open && !open.closed) markClosed(repo, open, opts.closedAs ?? checkedOut(repo));
+    if (open && !open.closed) markClosed(repo, open, opts.closedAs ?? { ...checkedOut(repo), covered: coveredOf(repo, checkIds(readEntries(open))) });
     return createRun(repo, opts.reported && open ? { after: open.runId } : {});
   });
 }
@@ -453,13 +461,93 @@ function changesFingerprint(repo: string, paths: string[]): string | undefined {
   return `sha256:${hash.digest("hex")}`;
 }
 
-/** The commit, branch, and uncommitted changes checked out now. */
+/** Files va writes under .verify/, which no check covers; files people write there, such as PROMISES.md, count. As checks.ts reads it. */
+const VA_FILES = new Set(["checks.json", "PLAN.md", "plan.json", ".gitignore", "can-fail.lock"]);
+function vaOwnState(path: string): boolean {
+  if (!path.startsWith(`${VERIFY_DIR}/`)) return false;
+  const rest = path.slice(VERIFY_DIR.length + 1);
+  return VA_FILES.has(rest) || rest.startsWith("runs/") || rest.startsWith("can-fail.lock/");
+}
+
+/**
+ * For each check id, a fingerprint of the files on disk that the registered check covers: each path, mode,
+ * and blob id, as `va checks` reads covered files. A check that is gone, covers nothing, or a registry that
+ * cannot be read gives none. The registry is read here, not through checks.ts, which imports this module.
+ */
+export function coveredOf(repo: string, ids: Iterable<string>, listing?: { path: string; mode: string; id: string }[]): Record<string, string> {
+  const out: Record<string, string> = {};
+  let checks: { id?: unknown; covers?: unknown }[];
+  try {
+    const parsed = JSON.parse(readFileSync(join(repo, VERIFY_DIR, "checks.json"), "utf8").replace(/^\uFEFF/, "")) as { checks?: unknown } | null;
+    // An entry that is not an object names no check; va checks says what is wrong with it.
+    checks = Array.isArray(parsed?.checks) ? (parsed.checks as unknown[]).filter((c): c is { id?: unknown; covers?: unknown } => typeof c === "object" && c !== null) : [];
+  } catch {
+    return out;
+  }
+  let blobs: { path: string; mode: string; id: string }[] | undefined | null = listing ?? null;
+  for (const id of new Set(ids)) {
+    const covers = checks.find((c) => c.id === id)?.covers;
+    if (!Array.isArray(covers) || !covers.length || !covers.every((g) => typeof g === "string")) continue;
+    blobs ??= worktreeBlobs(repo, (p) => !vaOwnState(p));
+    if (!blobs) return out;
+    let matched: { path: string; mode: string; id: string }[];
+    try {
+      matched = blobs.filter((f) => matchesAny(f.path, covers as string[]));
+    } catch {
+      continue; // A cover va checks would refuse: compare the whole tree instead.
+    }
+    // No file matched (sub/** sees only the submodule's gitlink): nothing to compare, so compare the whole tree.
+    if (!matched.length) continue;
+    const hash = createHash("sha256");
+    for (const b of matched.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))) {
+      // A submodule is listed by its commit; its own uncommitted changes count too, as changesFingerprint counts them.
+      const inside = b.mode === "160000" ? ` ${checkedOut(join(repo, b.path)).changes ?? "clean"}` : "";
+      hash.update(`${b.path}\0${b.mode} ${b.id}${inside}\n`);
+    }
+    out[id] = `sha256:${hash.digest("hex")}`;
+  }
+  return out;
+}
+
+/** The checks with a result or a proof in these entries. */
+export function checkIds(entries: Entry[]): string[] {
+  return entries.flatMap((e) => ((e.type === "check" || e.type === "can-fail") && e.checkId !== undefined ? [e.checkId] : []));
+}
+
+/** The branch HEAD names in a repository with no commits yet, which rev-parse cannot give. */
+function unbornBranch(repo: string): string | undefined {
+  try {
+    return execGit(["symbolic-ref", "--quiet", "--short", "HEAD"], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * The commit, branch, and uncommitted changes checked out now. In a repository with no commits yet there
+ * is a branch but no commit; outside git there is neither.
+ */
 export function checkedOut(repo: string): Checkout {
   if (!isGitRepo(repo)) return { dirtyFiles: 0 };
   const paths = uncommittedPaths(repo);
   const changes = changesFingerprint(repo, paths);
-  return { head: headCommit(repo), branch: currentBranch(repo), dirtyFiles: paths.length, ...(changes ? { changes } : {}) };
+  const head = headCommit(repo);
+  // With checks registered, keep the files on disk as of this moment: a check reads its starting code here,
+  // and its result is filed under the covered files the command started on (addEntry).
+  if (existsSync(join(repo, VERIFY_DIR, "checks.json"))) {
+    const blobs = worktreeBlobs(repo, (p) => !vaOwnState(p));
+    if (blobs) {
+      listings.delete(listingKey(repo, head, changes));
+      listings.set(listingKey(repo, head, changes), blobs);
+      if (listings.size > 8) listings.delete(listings.keys().next().value!);
+    }
+  }
+  return { head, branch: head ? currentBranch(repo) : unbornBranch(repo), dirtyFiles: paths.length, ...(changes ? { changes } : {}) };
 }
+
+/** The files on disk at the latest checkedOut calls, by repo and the code they were read at. */
+const listings = new Map<string, { path: string; mode: string; id: string }[]>();
+const listingKey = (repo: string, head: string | undefined, changes: string | undefined): string => `${repo}\0${head ?? ""}\0${changes ?? ""}`;
 
 /**
  * The fields an entry keeps about the code it was recorded on. Work that runs a command takes this before
@@ -571,6 +659,20 @@ export function movedNote(startedIn: string | undefined, runId: string): string 
  */
 export function addEntry(run: RunInfo, entry: Entry): void {
   if (entry.type !== "note" && !("head" in entry)) Object.assign(entry, entryCode(checkedOut(run.repo)));
+  if ((entry.type === "check" || entry.type === "can-fail") && entry.checkId !== undefined && entry.covered === undefined) {
+    // The covered files as the command started on them: the listing checkedOut kept when the run read its
+    // starting code. Without one, the files now stand for them only if the code is still what it was.
+    const start = listings.get(listingKey(run.repo, entry.head, entry.changes));
+    let usable = Boolean(start);
+    if (!start) {
+      const now = checkedOut(run.repo);
+      usable = now.head === entry.head && now.changes === entry.changes;
+    }
+    if (usable) {
+      const covered = coveredOf(run.repo, [entry.checkId], start)[entry.checkId];
+      if (covered) entry.covered = covered;
+    }
+  }
   for (const key of ["head", "dirty", "changes"] as const) if (entry[key] === undefined) delete entry[key];
   // A sequence number keeps entries in the order they were recorded; timestamps alone tie within a millisecond.
   const dir = join(run.dir, "entries");

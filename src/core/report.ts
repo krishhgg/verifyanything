@@ -3,7 +3,7 @@ import { loadRegistry } from "./checks.js";
 import { join, resolve } from "node:path";
 import { maskSecrets } from "./secrets.js";
 import { bare, clause, trimEndWhile } from "./text.js";
-import { addEntry, checkedOut, currentRun, currentRunId, loadRun, newEntryId, readEntries, showsBug, startRun, withStateLock, type Checkout, type Entry, type RunInfo } from "./evidence.js";
+import { addEntry, checkedOut, checkIds, coveredOf, currentRun, currentRunId, loadRun, newEntryId, readEntries, showsBug, startRun, withStateLock, type Checkout, type Entry, type RunInfo } from "./evidence.js";
 
 export { checkedOut };
 
@@ -114,8 +114,8 @@ export type ReportSubject = Checkout;
  * the PR shows. A closed run's report keeps naming the code checked out when it was closed, which its
  * close-time report named. A run closed before runs kept that falls back to where it started.
  */
-export function reportSubject(repo: string, run: RunInfo): ReportSubject {
-  if (run.runId === currentRunId(repo)) return checkedOut(repo);
+export function reportSubject(repo: string, run: RunInfo, entries: Entry[] = readEntries(run)): ReportSubject {
+  if (run.runId === currentRunId(repo)) return { ...checkedOut(repo), covered: coveredOf(repo, checkIds(entries)) };
   if (run.closed) {
     const { at: _at, ...code } = run.closed;
     return code;
@@ -123,21 +123,34 @@ export function reportSubject(repo: string, run: RunInfo): ReportSubject {
   return { head: run.head, branch: run.branch, dirtyFiles: run.dirtyFiles, ...(run.changes ? { changes: run.changes } : {}) };
 }
 
-type Code = { head?: string; dirty?: number; changes?: string };
+type Code = { head?: string; dirty?: number; changes?: string; checkId?: string; covered?: string };
 
 /**
  * Where a result was recorded, against the code the report names. here: on that code. uncommitted: on
  * that commit with the same uncommitted changes as now. changed: on that commit, but the uncommitted
- * files changed after it. elsewhere: on another commit. A result with no commit (notes, or outside git)
+ * files changed after it. elsewhere: on another commit. unborn: recorded on uncommitted files before the
+ * repository's first commit, when the report names a commit. A result with no commit, reported with none,
+ * compares its uncommitted files the same way. A result that names no code at all (recorded outside git)
  * counts as here.
  */
-function placeOf(e: Code, subject: ReportSubject): "here" | "uncommitted" | "changed" | "elsewhere" {
-  if (!e.head) return "here";
+function placeOf(e: Code, subject: ReportSubject): "here" | "uncommitted" | "changed" | "elsewhere" | "unborn" {
+  // A registered check's covered files decide, as they do for va checks and va affected: writing AGENTS.md
+  // after a proof leaves the proof on this code.
+  const coveredNow = e.checkId !== undefined ? subject.covered?.[e.checkId] : undefined;
+  if (e.covered !== undefined && coveredNow !== undefined) {
+    if (coveredNow === e.covered) return e.dirty && subject.dirtyFiles && e.head === subject.head ? "uncommitted" : "here";
+    // The covered files changed on this commit, even where the count of uncommitted files did not (.verify/PROMISES.md).
+    if (e.head === subject.head) return "changed";
+  }
+  if (!e.head && subject.head) return e.dirty || e.changes ? "unborn" : "here";
   if (e.head !== subject.head) return "elsewhere";
   if (!e.dirty) return subject.dirtyFiles ? "changed" : "here";
   if (!subject.dirtyFiles) return "changed";
   // A result saved before entries kept a fingerprint cannot be compared, so it is taken as recorded on these changes.
-  return e.changes === undefined || subject.changes === undefined || e.changes === subject.changes ? "uncommitted" : "changed";
+  const same = e.changes === undefined || subject.changes === undefined || e.changes === subject.changes;
+  // With no commit yet, every file is uncommitted: the same files are this code.
+  if (!subject.head) return same ? "here" : "changed";
+  return same ? "uncommitted" : "changed";
 }
 
 /** Whether a result was recorded on exactly the code the report names. */
@@ -163,10 +176,12 @@ function elsewhere(subject: ReportSubject, marks: (Code & { name: string })[]): 
   const byCommit = new Map<string, { head: string; dirty: boolean; names: string[] }>();
   const dirtyHere: string[] = [];
   const changed: string[] = [];
+  const unborn: string[] = [];
   for (const r of marks) {
     const place = placeOf(r, subject);
     if (place === "uncommitted") dirtyHere.push(r.name);
     else if (place === "changed") changed.push(r.name);
+    else if (place === "unborn") unborn.push(r.name);
     else if (place === "elsewhere") {
       const key = `${r.head} ${Boolean(r.dirty)}`;
       const group = byCommit.get(key) ?? { head: r.head!, dirty: Boolean(r.dirty), names: [] };
@@ -180,6 +195,7 @@ function elsewhere(subject: ReportSubject, marks: (Code & { name: string })[]): 
     const groups = [...byCommit.values()].map((g) => `${listOf(g.names)} on ${mdCode(g.head.slice(0, 10))}${g.dirty ? " with uncommitted changes" : ""}`);
     lines.push(`Recorded on ${commits === 1 ? "another commit" : "other commits"}: ${groups.join("; ")}.`);
   }
+  if (unborn.length) lines.push(`Recorded before this repository's first commit: ${listOf(unborn)}. Rerun them on this commit.`);
   if (dirtyHere.length) lines.push(`Recorded with uncommitted changes on top of this commit: ${listOf(dirtyHere)}.`);
   if (changed.length) lines.push(`Uncommitted files changed after these ran: ${listOf(changed)}. Rerun them on this code.`);
   return lines;
@@ -191,8 +207,9 @@ function elsewhere(subject: ReportSubject, marks: (Code & { name: string })[]): 
  */
 export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string) => string = (p) => p, subject: ReportSubject = run): string {
   const out: string[] = ["## Verification", ""];
+  // A branch with no commit is a repository whose first commit is still to come.
   const where = [
-    subject.head ? `Commit ${mdCode(subject.head.slice(0, 10))}` : "Not a git checkout",
+    subject.head ? `Commit ${mdCode(subject.head.slice(0, 10))}` : subject.branch ? "No commits yet" : "Not a git checkout",
     subject.branch ? ` on ${mdCode(subject.branch)}` : "",
     subject.dirtyFiles ? `, ${subject.dirtyFiles} uncommitted file${subject.dirtyFiles === 1 ? "" : "s"}` : "",
     `. Run ${mdCode(run.runId)}.`,
@@ -273,6 +290,8 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
     for (const c of seen) {
       const who = mdCode(c.checkId ?? c.name);
       const what = mdText(clause(c.breakDescription));
+      // The code the proof's unbroken side ran on: this code, or another commit or other uncommitted changes.
+      const here = onThisCode(c, subject) ? "this code" : "the code it ran on";
       const files = c.brokenFiles.length ? ` (${c.brokenFiles.slice(0, 4).map((f) => mdCode(f)).join(", ")}${c.brokenFiles.length > 4 ? ", ..." : ""})` : "";
       switch (c.verdict) {
         case "can-fail":
@@ -280,11 +299,15 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
           else if (onThisCode(c, subject)) out.push(`- ${who} passes on this code and fails when ${what}${files}${c.times ? `, on all ${c.times} runs` : ""}.`);
           else out.push(`- ${who} fails when ${what}${files}, but that proof ran on other code. Prove it again on this code.`);
           break;
-        case "wrong-reason":
-          out.push(`- **${who} failed for another reason** when ${what}${files}: ${c.expect && !c.crash?.startsWith("timed out") ? `the output does not match ${mdCode(c.expect)}` : `the broken run stopped early: ${mdCode(c.crash ?? "")}`}.`);
+        case "wrong-reason": {
+          // A repro check is judged with the sides swapped: the run that had to fail is the one on the current code, and the fix passed.
+          const reason = c.expect && !c.crash?.startsWith("timed out") ? `the output does not match ${mdCode(c.expect)}` : `the ${c.reproduces ? "run" : "broken run"} stopped early: ${mdCode(c.crash ?? "")}`;
+          if (c.reproduces) out.push(`- **${who} failed for another reason on ${here}**: ${reason}. It passed when ${what}${files}.`);
+          else out.push(`- **${who} failed for another reason** when ${what}${files}: ${reason}.`);
           break;
+        }
         case "does-not-reproduce":
-          out.push(`- **${who} passes on this code**, so it does not reproduce: ${mdText(bare(c.reproduces ?? ""))}.`);
+          out.push(`- **${who} passes on ${here}**, so it does not reproduce: ${mdText(bare(c.reproduces ?? ""))}.`);
           break;
         case "fix-fails":
           out.push(`- **${who} still fails with the fix** (${what}).`);
@@ -301,7 +324,8 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
           out.push(`- **${who} fails on the unbroken code**, so the fail-first run proves nothing yet.`);
           break;
         case "inverted":
-          out.push(`- **${who} fails on this code and passes when broken.** The check or the break is backwards.`);
+          if (c.reproduces) out.push(`- **${who} passes on ${here} and fails when ${what}${files}.** The check or the fix is backwards.`);
+          else out.push(`- **${who} fails on ${here} and passes when broken.** The check or the break is backwards.`);
           break;
         default:
           out.push(`- ${who} could not run.`);
@@ -423,7 +447,7 @@ function writeReport(repo: string, opts: ReportOptions): BuiltReport {
   for (const text of opts.notVerified ?? []) note("not-verified", text);
   for (const text of opts.findings ?? []) note("finding", text);
   const entries = presentEntries(run, readEntries(run));
-  const subject = reportSubject(repo, run);
+  const subject = reportSubject(repo, run, entries);
   const markdown = renderReport(run, entries, opts.linkFor, subject);
   const path = join(run.dir, "REPORT.md");
   writeFileSync(path, markdown);

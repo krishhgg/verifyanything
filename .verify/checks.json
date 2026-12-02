@@ -2312,6 +2312,44 @@
       }
     },
     {
+      "id": "report-covered",
+      "lane": "unit",
+      "command": "npx vitest run test/report-covered.test.ts",
+      "covers": [
+        "src/core/report.ts",
+        "src/core/evidence.ts",
+        "test/report-covered.test.ts"
+      ],
+      "proves": "a registered check's result or proof stays on this code when only files the check does not cover changed after it (AGENTS.md, CLAUDE.md), as va checks says, in the open report, the closed run's report, and the report publish pushes; a change to a covered file still asks for a rerun",
+      "expect": "stays on this code when only files the check does not cover changed",
+      "failFirst": {
+        "commit": "d0a5d905bc63c849d24a65894c8cb31a6be6248e",
+        "at": "2026-12-02T14:39:41.281Z",
+        "break": "the report compares every uncommitted file again, as before",
+        "expect": "stays on this code when only files the check does not cover changed",
+        "content": "sha256:5d450d61dec7a879b88df795f46a05c8df5f5df3017da998ed0edfa626842cd6"
+      }
+    },
+    {
+      "id": "report-wording",
+      "lane": "unit",
+      "command": "npx vitest run test/report-wording.test.ts",
+      "covers": [
+        "src/core/report.ts",
+        "src/core/evidence.ts",
+        "test/report-wording.test.ts"
+      ],
+      "proves": "the report names a repository with no commits yet, never vouches for the first commit with a result recorded on uncommitted files before it, and words a repro check's wrong-reason, inverted, and does-not-reproduce proofs the way can-fail does, saying 'the code it ran on' for a proof on other code",
+      "expect": "does not vouch for the first commit",
+      "failFirst": {
+        "commit": "d0a5d905bc63c849d24a65894c8cb31a6be6248e",
+        "at": "2026-12-02T14:40:06.685Z",
+        "break": "a result with no commit counts as recorded on the reported commit, as before",
+        "expect": "does not vouch for the first commit",
+        "content": "sha256:c1f0f585b341db1557eb5b3920cccf3152bb90f9ecf7672e35e4e70e943668f7"
+      }
+    },
+    {
       "id": "run-close",
       "lane": "unit",
       "command": "npx vitest run test/run-close.test.ts",
@@ -2406,11 +2444,11 @@
       ],
       "proves": "The report and every text artifact mask common credential formats (Authorization with any scheme, curl -u, mysql -p, PEM private keys, URL passwords holding @ or /, password and auth keys, and token prefixes such as glpat-, npm_, hf_, SG.), and attach refuses credential files, agents' sign-in files, gh's hosts.yml, and va's own command logs.",
       "failFirst": {
-        "commit": "c5c114e65142cf7b90ffc414654bc5a8fe3d320f",
-        "at": "2026-12-02T12:21:47.229Z",
+        "commit": "fdbd8c6933b099544864c144aa9c3458f82a88e6",
+        "at": "2026-12-02T14:28:34.609Z",
         "break": "a masked private key takes the line breaks around it",
         "expect": "masks a whole PEM private key",
-        "content": "sha256:b440a7ca8160d4ecee73e33cf07cdf6345794ec6aede2a5347e886ff6ecebbd7"
+        "content": "sha256:b01ea8200f3a9ebfc043ab9774ee75e3a088d568c5a6e4ac24f365b38cfff59c"
       }
     },
     {
