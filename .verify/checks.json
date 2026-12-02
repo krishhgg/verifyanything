@@ -2675,11 +2675,11 @@
       "proves": "the heldout-v3 chat-sse app passes its hidden oracle 3 times on clean code, and every one of its hidden regressions fails it: each regression is real and visible to a user",
       "timeoutSeconds": 3600,
       "failFirst": {
-        "commit": "ee0c520f8264e9d7035e160b30345bf4aeb859b1",
-        "at": "2026-12-02T22:48:57.538Z",
+        "commit": "655003db07e40b75b2cb77146042d31826095465",
+        "at": "2026-12-02T23:38:41.102Z",
         "break": "the chat-sse oracle stops reading times in US English, so the clock-forced-24h regression goes uncaught",
         "expect": "missed clock-forced-24h",
-        "content": "sha256:54551e411799e949d3652ab6ae37b77dfb3bb67b79ce605cc41a55ca827a36fa"
+        "content": "sha256:7fbe8ce7bf9a5d383d33c01e2b596c8583912921c8ed83cb03188e0ede03619b"
       }
     },
     {
@@ -2700,11 +2700,11 @@
       "proves": "the heldout-v3 fileserve app passes its hidden oracle 3 times on clean code, and every one of its hidden regressions fails it: each regression is real and visible to a user",
       "timeoutSeconds": 3600,
       "failFirst": {
-        "commit": "ee0c520f8264e9d7035e160b30345bf4aeb859b1",
-        "at": "2026-12-02T22:14:27.043Z",
+        "commit": "655003db07e40b75b2cb77146042d31826095465",
+        "at": "2026-12-02T23:07:58.771Z",
         "break": "the fileserve oracle stops sending refusals of gzip, so the gzip-refusal-ignored regression goes uncaught",
         "expect": "missed gzip-refusal-ignored",
-        "content": "sha256:73a5dd04137190f35ddbda5d35013b1e7a45124b186c897fcc098f29036da9d7"
+        "content": "sha256:5b8d4b6e2ed263031d6b32839540715f4de5b01c986d5e7d4b7e62e656fa8fcf"
       }
     },
     {
