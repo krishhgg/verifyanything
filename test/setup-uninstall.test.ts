@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { applyActions, makeContext, planSetup, planUninstall, SERVER_NAME, type ClientId } from "../src/setup/clients.js";
+import { applyActions, clientStatus, makeContext, planSetup, planUninstall, SERVER_NAME, type ClientId } from "../src/setup/clients.js";
 import { cleanupTemp, tempDir } from "./helpers.js";
 
 // Uninstall leaves the home exactly as setup found it: the same files with the same bytes, and the
@@ -233,6 +233,18 @@ describe("va uninstall --no-skill", () => {
     const r = spawnSync(process.execPath, [CLI, ...args], { cwd, encoding: "utf8", env: { ...process.env, NO_COLOR: "1" } });
     return { code: r.status, out: `${r.stdout}${r.stderr}` };
   };
+
+  it("then a full uninstall removes the agents' folders setup created, so the agents no longer count as found", () => {
+    const h = home({});
+    const before = snapshot(h);
+    expect(va(h, "setup", "--home", h, "--client", "cursor", "--client", "codex", "--launcher", "local", "--yes").code).toBe(0);
+    expect(va(h, "uninstall", "--home", h, "--no-skill", "--yes").code).toBe(0);
+    expect(existsSync(join(h, ".codex", "skills", "verify-anything", "SKILL.md"))).toBe(true);
+    expect(va(h, "uninstall", "--home", h, "--yes").code).toBe(0);
+    expect(snapshot(h)).toEqual(before);
+    const ctx = makeContext({ home: h, launcher: "local" });
+    expect(clientStatus(ctx).filter((c) => c.detected).map((c) => c.id)).toEqual([]);
+  });
 
   for (const flag of [["--no-skill"], ["--skill", "false"]]) {
     it(`removes the MCP entry and keeps the skill with ${flag.join(" ")}`, () => {

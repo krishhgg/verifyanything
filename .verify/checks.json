@@ -3108,6 +3108,24 @@
       }
     },
     {
+      "id": "uninstall-agent-folders",
+      "lane": "unit",
+      "command": "npx vitest run test/setup-uninstall.test.ts -t 'full uninstall removes'",
+      "covers": [
+        "src/setup/clients.ts",
+        "test/setup-uninstall.test.ts"
+      ],
+      "proves": "va uninstall --no-skill followed by va uninstall leaves the home as setup found it: the ~/.codex or ~/.cursor folder setup created goes with the skill, so the agent no longer counts as found",
+      "expect": "snapshot|\\.codex/|\\.cursor/|toEqual",
+      "failFirst": {
+        "commit": "279842914944dc78e5f886a2a01daa075020e6b8",
+        "at": "2026-12-02T14:05:04.219Z",
+        "break": "uninstall --no-skill deletes the record that lists the agent folder setup created, as on main",
+        "expect": "snapshot|\\.codex/|\\.cursor/|toEqual",
+        "content": "sha256:745a3ac692df2829772a4883b51252ff7886e04cebb5fac37f1616463722cfaf"
+      }
+    },
+    {
       "id": "uninstall-no-skill",
       "lane": "unit",
       "command": "npx vitest run test/setup-uninstall.test.ts -t 'va uninstall --no-skill'",
