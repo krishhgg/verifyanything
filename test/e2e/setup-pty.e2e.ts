@@ -161,7 +161,11 @@ describe("interactive setup in a real terminal", () => {
     });
     expect(r.error, r.screen).toBeNull();
     expect(r.screen).not.toContain("Also install the verify-anything skill");
-    expect(r.screen).not.toMatch(/skill/i);
+    // The plan prints the launcher's path, which may hold "skill" (a checkout in wt-skill/), so look for
+    // the skill's own lines: its plan line, its result lines, and the note about ~/.agents.
+    expect(r.screen).not.toMatch(/the verify-anything skill/i);
+    expect(r.screen).not.toMatch(/ skill: /);
+    expect(r.screen).not.toContain("~/.agents/skills");
     for (const dir of [".claude/skills", ".codex/skills", ".cursor/skills", ".agents"]) expect(existsSync(join(home, dir)), dir).toBe(false);
   });
 
