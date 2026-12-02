@@ -6,7 +6,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterAll, describe, expect, it } from "vitest";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { upsertCheck } from "../src/core/checks.js";
+import { saveRegistry } from "../src/core/checks.js";
 import { recordArtifact } from "../src/core/evidence.js";
 import { capResult, capText, createServer, RESULT_LIMIT } from "../src/mcp/server.js";
 import { cleanupTemp, fakeGitHub, makeRepo, tempDir } from "./helpers.js";
@@ -35,7 +35,10 @@ async function callTool(name: string, args: Record<string, unknown>): Promise<{ 
 describe("tool results", () => {
   it("stay under the limit and still parse when a list is long", async () => {
     const repo = makeRepo({ "a.txt": "a\n" });
-    for (let i = 0; i < 400; i++) upsertCheck(repo, { id: `check-${i}`, lane: "unit", command: `npm test -- --grep "case number ${i} of a long suite"`, covers: [`src/feature-${i}/**`], proves: `case ${i} keeps working` });
+    // list_checks reads checks.json and nothing else, so the 400 checks go in with one write. Registering
+    // them one at a time runs git for each and took over a minute on a busy machine.
+    const checks = Array.from({ length: 400 }, (_, i) => ({ id: `check-${i}`, lane: "unit" as const, command: `npm test -- --grep "case number ${i} of a long suite"`, covers: [`src/feature-${i}/**`], proves: `case ${i} keeps working` }));
+    saveRegistry(repo, { version: 1, checks });
     const text = await call("list_checks", { repo });
     expect(text.length).toBeLessThanOrEqual(RESULT_LIMIT);
     const r = JSON.parse(text) as { checks: unknown[]; cut?: string };
@@ -49,14 +52,16 @@ describe("tool results", () => {
     const repo = makeRepo({ "a.txt": "a\n", ".gitignore": ".verify/\n" });
     fakeGitHub(repo);
     const dir = tempDir("va-shots-");
-    for (let i = 0; i < 200; i++) {
+    // Long labels make the plan too long to show with 40 artifacts. Attaching 200 with short labels took
+    // over 40 s on a busy machine.
+    for (let i = 0; i < 40; i++) {
       const file = join(dir, `screenshot-of-a-long-feature-name-number-${i}.png`);
       writeFileSync(file, `png ${i}`);
-      recordArtifact(repo, { path: file, label: `the checkout page after step ${i} of a long scripted walk through` });
+      recordArtifact(repo, { path: file, label: `the checkout page after step ${i} of a long scripted walk through ${"every page of the store, ".repeat(50)}` });
     }
     const r = await callTool("publish_evidence", { repo });
     expect(r.isError).toBe(true);
-    expect(r.text).toContain("200 artifacts");
+    expect(r.text).toContain("40 artifacts");
     expect(r.text).toContain("va publish");
     expect(r.text).not.toMatch(/fingerprint: "[0-9a-f]{12}"/);
     expect(r.text.length).toBeLessThanOrEqual(RESULT_LIMIT);

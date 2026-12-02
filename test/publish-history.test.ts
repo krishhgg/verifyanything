@@ -154,9 +154,11 @@ describe("a cancelled publish", () => {
     let settled = false;
     const publish = withCancel(ac.signal, async () => publishEvidence(repo));
     publish.then(() => (settled = true), () => (settled = true));
-    // This wait runs only if publishing leaves the event loop free while git runs.
-    while (!existsSync(join(dir, "started"))) await new Promise((r) => setTimeout(r, 20));
-    expect(settled).toBe(false);
+    // Wait for the fake ssh to start, yielding to the event loop at least once. A publish that held the event
+    // loop until git finished has settled by then, and its handlers have run, so settled says so.
+    do await new Promise((r) => setTimeout(r, 20));
+    while (!existsSync(join(dir, "started")));
+    expect(settled, "publish settled before it could be cancelled, so it held the event loop while git ran").toBe(false);
     const pid = Number(readFileSync(join(dir, "ssh.pid"), "utf8"));
     ac.abort();
     await expect(publish).rejects.toBeInstanceOf(CommandCancelled);

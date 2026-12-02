@@ -12,10 +12,11 @@ afterAll(cleanupTemp);
 const CLI = join(import.meta.dirname, "..", "dist", "cli.js");
 
 /**
- * A process that holds the state lock for `ms`: with `turns`, it hands the lock to a new owner every
- * `turns` ms without ever freeing it, as live calls taking turns do; without, one owner keeps it.
+ * A process that holds the state lock for `ms`, or until it is killed when `ms` is undefined: with `turns`,
+ * it hands the lock to a new owner every `turns` ms without ever freeing it, as live calls taking turns do;
+ * without, one owner keeps it.
  */
-function holder(lock: string, ms: number, turns?: number): ChildProcess {
+function holder(lock: string, ms: number | undefined, turns?: number): ChildProcess {
   const script = `
     const fs = require("node:fs");
     const write = (n) => { fs.writeFileSync(${JSON.stringify(lock)} + ".tmp", JSON.stringify({ pid: process.pid, host: require("node:os").hostname(), at: new Date().toISOString(), id: "turn" + n })); fs.renameSync(${JSON.stringify(lock)} + ".tmp", ${JSON.stringify(lock)}); };
@@ -23,7 +24,8 @@ function holder(lock: string, ms: number, turns?: number): ChildProcess {
     write(n);
     process.stdout.write("held\\n");
     const t = ${turns ?? 0} ? setInterval(() => write(++n), ${turns ?? 0}) : undefined;
-    setTimeout(() => { if (t) clearInterval(t); fs.rmSync(${JSON.stringify(lock)}, { force: true }); process.exit(0); }, ${ms});
+    if (${ms ?? 0}) setTimeout(() => { if (t) clearInterval(t); fs.rmSync(${JSON.stringify(lock)}, { force: true }); process.exit(0); }, ${ms ?? 0});
+    else setInterval(() => {}, 60_000);
   `;
   return spawn(process.execPath, ["-e", script], { stdio: ["ignore", "pipe", "inherit"] });
 }
@@ -43,13 +45,15 @@ describe("waiting for the state lock", () => {
     const repo = makeRepo({ "a.txt": "a\n" });
     mkdirSync(join(repo, ".verify", "runs"), { recursive: true });
     const lock = join(repo, ".verify", "runs", "state.lock");
-    const p = holder(lock, 1500, 150);
+    // A turn every 100 ms against a 1 s timeout: a busy machine would have to stall the holder for most of
+    // a second before the waiter could see one holder keep the lock for the whole timeout.
+    const p = holder(lock, 3000, 100);
     await held(p);
-    const r = note(repo, { VA_LOCK_TIMEOUT_MS: "500" });
+    const r = note(repo, { VA_LOCK_TIMEOUT_MS: "1000" });
     await exited(p);
     expect(r.err).toBe("");
     expect(r.code).toBe(0);
-    expect(r.ms).toBeGreaterThan(1000);
+    expect(r.ms).toBeGreaterThan(2000);
     expect(existsSync(lock)).toBe(false);
   });
 
@@ -57,7 +61,8 @@ describe("waiting for the state lock", () => {
     const repo = makeRepo({ "a.txt": "a\n" });
     mkdirSync(join(repo, ".verify", "runs"), { recursive: true });
     const lock = join(repo, ".verify", "runs", "state.lock");
-    const p = holder(lock, 3000);
+    // Held until the test kills it, so a waiter that starts late on a busy machine still finds it held.
+    const p = holder(lock, undefined);
     await held(p);
     const r = note(repo, { VA_LOCK_TIMEOUT_MS: "500" });
     p.kill();
@@ -70,9 +75,10 @@ describe("waiting for the state lock", () => {
     const repo = makeRepo({ "a.txt": "a\n" });
     mkdirSync(join(repo, ".verify", "runs"), { recursive: true });
     const lock = join(repo, ".verify", "runs", "state.lock");
-    const p = holder(lock, 4000, 150);
+    // Turns as in the first test, kept up until the test kills the holder.
+    const p = holder(lock, undefined, 100);
     await held(p);
-    const r = note(repo, { VA_LOCK_TIMEOUT_MS: "500", VA_LOCK_WAIT_MS: "1500" });
+    const r = note(repo, { VA_LOCK_TIMEOUT_MS: "1000", VA_LOCK_WAIT_MS: "2500" });
     p.kill();
     await exited(p);
     expect(r.code).not.toBe(0);

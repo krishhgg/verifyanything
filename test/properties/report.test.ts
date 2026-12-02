@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { afterAll } from "vitest";
 import { currentRun, readEntries, recordNote } from "../../src/core/evidence.js";
 import { buildReport, encodePath, maskSecrets, mdCode, mdText, renderReport } from "../../src/core/report.js";
+import { expectLinear } from "../growth.js";
 import { cleanupTemp, makeRepo } from "../helpers.js";
 
 afterAll(cleanupTemp);
@@ -583,11 +584,10 @@ describe("credentials in the report", () => {
   });
 
   it("takes linear time on long runs of punctuation-separated words", () => {
-    for (const text of ["a-".repeat(16000), "a.".repeat(16000), `x://${"a".repeat(64000)}`, "-".repeat(64000)]) {
-      const started = performance.now();
-      maskSecrets(text);
-      expect(performance.now() - started, text.slice(0, 10)).toBeLessThan(250);
-    }
+    expectLinear("a-", (k) => "a-".repeat(k), 1000, maskSecrets);
+    expectLinear("a.", (k) => "a.".repeat(k), 1000, maskSecrets);
+    expectLinear("x://aaa", (k) => `x://${"a".repeat(k)}`, 4000, maskSecrets);
+    expectLinear("---", (k) => "-".repeat(k), 4000, maskSecrets);
   });
 
   it("masks credentials in a pushed report end to end", () => {
