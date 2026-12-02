@@ -6,8 +6,8 @@
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { upsertCheck } from "../src/core/checks.js";
-import { cleanupTemp, makeRepo, writeFiles } from "./helpers.js";
+import { upsertCheck, verificationDrift } from "../src/core/checks.js";
+import { cleanupTemp, git, makeRepo, writeFiles } from "./helpers.js";
 
 afterAll(cleanupTemp);
 
@@ -52,6 +52,71 @@ describe("changing a proven check's covers", () => {
     expect(firstLine(repo)).toMatch(/^t \[unit\] seen failing on older code/);
     widen(repo);
     expect(firstLine(repo)).toMatch(/^t \[unit\] seen failing on older code/);
+  });
+});
+
+// A proof's hash names only the files its covers matched when it ran. A file the new covers bring in may
+// have changed since then, so the proof moves onto it only when the file is as the proof's commit has it.
+// A proof recorded with no covers, or with covers that matched nothing, hashed no files at all.
+describe("covers added to a proven check after its code changed", () => {
+  const commit = (repo: string, message: string): void => {
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", message);
+  };
+  const add = (repo: string, ...covers: string[]): void => {
+    const r = va(repo, "checks", "add", "t", "--lane", "unit", ...covers.flatMap((c) => ["--covers", c]), "--sync", "--", "grep", "-q", "GOOD", "src/a.txt");
+    expect(r.code, r.err).toBe(0);
+    commit(repo, "cover the code");
+  };
+  /** Check t registered with `covers`, proven, committed, and then src/a.txt rewritten in a commit. */
+  function provenThenRewritten(covers: string[], rewrite = "src/a.txt"): string {
+    const repo = makeRepo({ "src/a.txt": "GOOD\n", "src/b.txt": "b\n", ".gitignore": ".verify/runs/\n" });
+    expect(va(repo, "checks", "add", "t", "--lane", "unit", ...covers.flatMap((c) => ["--covers", c]), "--", "grep", "-q", "GOOD", "src/a.txt").code).toBe(0);
+    expect(va(repo, "can-fail", "--check", "t", "--edit", "src/a.txt", "--find", "GOOD", "--replace", "BAD").code).toBe(0);
+    commit(repo, "prove t");
+    writeFiles(repo, { [rewrite]: rewrite === "src/a.txt" ? "GOOD\nrewritten\n" : "rewritten\n" });
+    commit(repo, `rewrite ${rewrite}`);
+    return repo;
+  }
+  const strict = (repo: string): { code: number | null; out: string } => va(repo, "drift", "--strict");
+
+  it("puts a proof recorded with no covers on older code", () => {
+    const repo = provenThenRewritten([]);
+    add(repo, "src/**");
+    expect(verificationDrift(repo).checks[0]).toMatchObject({ status: "in-sync", failFirstOn: "older-code" });
+    const r = strict(repo);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain("seen failing on older code");
+  });
+
+  it("puts a proof whose covers matched nothing on older code", () => {
+    const repo = provenThenRewritten(["scr/**"]);
+    add(repo, "src/**");
+    expect(verificationDrift(repo).checks[0]).toMatchObject({ status: "in-sync", failFirstOn: "older-code" });
+    expect(strict(repo).code).toBe(1);
+  });
+
+  it("puts a proof on older code when its covers widen to a file that changed after it", () => {
+    const repo = provenThenRewritten(["src/a.txt"], "src/b.txt");
+    add(repo, "src/**");
+    expect(verificationDrift(repo).checks[0]).toMatchObject({ status: "in-sync", failFirstOn: "older-code" });
+    expect(strict(repo).code).toBe(1);
+  });
+
+  it("keeps a proof recorded with no covers on the current code when nothing changed since", () => {
+    const repo = makeRepo({ "src/a.txt": "GOOD\n", ".gitignore": ".verify/runs/\n" });
+    expect(va(repo, "checks", "add", "t", "--lane", "unit", "--", "grep", "-q", "GOOD", "src/a.txt").code).toBe(0);
+    expect(va(repo, "can-fail", "--check", "t", "--edit", "src/a.txt", "--find", "GOOD", "--replace", "BAD").code).toBe(0);
+    commit(repo, "prove t");
+    add(repo, "src/**");
+    expect(verificationDrift(repo).checks[0]).toMatchObject({ status: "in-sync", failFirstOn: "current-code" });
+    expect(strict(repo).code).toBe(0);
+  });
+
+  it("keeps a proof on the current code when its covers narrow", () => {
+    const repo = provenThenRewritten(["src/**"], "README.md");
+    add(repo, "src/a.txt");
+    expect(verificationDrift(repo).checks[0]).toMatchObject({ status: "in-sync", failFirstOn: "current-code" });
   });
 });
 
