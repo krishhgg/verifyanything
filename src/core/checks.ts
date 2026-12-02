@@ -2,13 +2,14 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, readlinkSync, realpathSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, posix, resolve, sep } from "node:path";
-import { addEntryToCurrentRun, checkedOut, ensureVerifyDir, entryCode, VERIFY_DIR, currentRun, newEntryId, saveOutputs, withStateLock, writeFileAtomic, type CheckEntry } from "./evidence.js";
+import { addEntryToCurrentRun, checkedOut, ensureVerifyDir, entryCode, currentRun, newEntryId, saveOutputs, withStateLock, writeFileAtomic, type CheckEntry } from "./evidence.js";
 import { passed, runCommand, type CommandResult } from "./exec.js";
 import { loadCrash } from "./crash.js";
 import { changedFilesBetween, changedFilesSince, commitSubjects, dirtyFiles, hasRemote, headCommit, isAncestor, isGitRepo, listGitFiles, resolveRef, treeBlobs, UNREADABLE, worktreeBlobs } from "./git.js";
 import { bracesClosed, expandBraces, forwardSlashes, globProblem, matchesAny, shortGlob } from "./glob.js";
 import { guardCheckRun } from "./canFail.js";
 import { LANES, type Lane } from "./types.js";
+import { isVerifyState, VERIFY_DIR } from "./verifyDir.js";
 
 export interface FailFirstRecord {
   commit?: string;
@@ -859,21 +860,6 @@ function verifySkillIssues(repo: string, checks: CheckDef[]): FeatureMapIssue[] 
     }
   }
   return issues;
-}
-
-// The files va writes itself under .verify/: the registry, the plan, the .gitignore it creates, and the
-// can-fail lock. Evidence runs go under runs/.
-const VA_FILES = new Set(["checks.json", "PLAN.md", "plan.json", ".gitignore", "can-fail.lock"]);
-
-/**
- * A file va writes itself under .verify/. None is code a check covers: every sync rewrites checks.json, so
- * a cover such as ** that counted it would never reach in sync. A file people write there, such as the
- * promise table PROMISES.md, counts like any other file.
- */
-function isVerifyState(path: string): boolean {
-  if (!path.startsWith(`${VERIFY_DIR}/`)) return false;
-  const rest = path.slice(VERIFY_DIR.length + 1);
-  return VA_FILES.has(rest) || rest.startsWith("runs/") || rest.startsWith("can-fail.lock/");
 }
 
 /** Why a cover that matches only files va writes can never show a change. */

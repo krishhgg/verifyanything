@@ -1627,6 +1627,25 @@
       "syncContent": "sha256:ae6c6e24f91d65701c4b88d3b07a01d36c0b4ed9ad366ece1b68db0e6ae10a7d"
     },
     {
+      "id": "module-load",
+      "lane": "unit",
+      "command": "npx vitest run test/module-load.test.ts",
+      "covers": [
+        "src/**",
+        "test/module-load.test.ts"
+      ],
+      "proves": "every module in dist/ loads when it is imported first, alone or with the others in several orders, and the CLI starts",
+      "syncCommit": "bb51a2de1f02a3960915c0039935afe4fc27062a",
+      "syncContent": "sha256:604ccec9c5e3e5a19a0944144eca0e7d7d4d437d91e24077d3365c373bd8902d",
+      "failFirst": {
+        "commit": "bb51a2de1f02a3960915c0039935afe4fc27062a",
+        "at": "2026-12-02T17:51:06.988Z",
+        "break": "canFail.ts reads MAX_TIMEOUT_SECONDS from checks.ts while it loads, inside their import cycle",
+        "expect": "before initialization",
+        "content": "sha256:604ccec9c5e3e5a19a0944144eca0e7d7d4d437d91e24077d3365c373bd8902d"
+      }
+    },
+    {
       "id": "mutation-checks",
       "lane": "unit",
       "command": "npx vitest run test/mutation/checks.test.ts",
