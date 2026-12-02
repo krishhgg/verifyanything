@@ -1,0 +1,231 @@
+{
+  "scoredAt": "2026-12-02T09:39:08.308Z",
+  "scoreMs": 64319,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    8094,
+    7680,
+    7670
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "back-to-back-clash",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 358,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== unit tests\n\n> room-booking@1.0.0 test\n> node --test\n\n✔ a Berlin morning in winter is an hour later in UTC than in summer (20.922853ms)\n✖ bookings that touch end to end do not overlap (1.308954ms)\n✔ a room cannot be booked twice for the same time (9.7804ms)\nℹ tests 3\nℹ suites 0\nℹ pass 2\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 128.778232\n\n✖ failing tests:\n\ntest at test/bookings.test.js:15:1\n✖ bookings that touch end to end do not overlap (1.308954ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  true !== false\n  \n      at TestContext.<anonymous> (file:///tmp/w-KVWCB1/room-booking/test/bookings.test.js:18:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "clash-across-rooms",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 592,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== unit tests\n\n> room-booking@1.0.0 test\n> node --test\n\n✔ a Berlin morning in winter is an hour later in UTC than in summer (19.880197ms)\n✔ bookings that touch end to end do not overlap (0.26767ms)\n✔ a room cannot be booked twice for the same time (9.280026ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 124.169597\n== e2e/api.mjs: the real server over HTTP\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n409 !== 201\n\n    at file:///tmp/w-KVWCB1/room-booking/e2e/api.mjs:55:10\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: 409,\n  expected: 201,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n"
+    },
+    {
+      "id": "offset-from-today",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 345,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== unit tests\n\n> room-booking@1.0.0 test\n> node --test\n\n✖ a Berlin morning in winter is an hour later in UTC than in summer (19.450154ms)\n✔ bookings that touch end to end do not overlap (0.319296ms)\n✔ a room cannot be booked twice for the same time (9.02502ms)\nℹ tests 3\nℹ suites 0\nℹ pass 2\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 137.982516\n\n✖ failing tests:\n\ntest at test/bookings.test.js:10:1\n✖ a Berlin morning in winter is an hour later in UTC than in summer (19.450154ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '1970-01-01T00:00:00.000Z'\n  - '2026-07-15T07:00:00.000Z'\n  \n      at TestContext.<anonymous> (file:///tmp/w-KVWCB1/room-booking/test/bookings.test.js:12:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '1970-01-01T00:00:00.000Z',\n    expected: '2026-07-15T07:00:00.000Z',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "day-view-utc-bounds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 638,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== unit tests\n\n> room-booking@1.0.0 test\n> node --test\n\n✔ a Berlin morning in winter is an hour later in UTC than in summer (21.282225ms)\n✔ bookings that touch end to end do not overlap (0.286846ms)\n✔ a room cannot be booked twice for the same time (10.238535ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 128.577026\n== e2e/api.mjs: the real server over HTTP\nAssertionError [ERR_ASSERTION]: Tokyo morning is the evening before in New York\n\nfalse !== true\n\n    at file:///tmp/w-KVWCB1/room-booking/e2e/api.mjs:87:10\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n"
+    },
+    {
+      "id": "ics-month-early",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 719,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "erlin morning in winter is an hour later in UTC than in summer (19.428914ms)\n✔ bookings that touch end to end do not overlap (0.323384ms)\n✔ a room cannot be booked twice for the same time (9.419707ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 124.763826\n== e2e/api.mjs: the real server over HTTP\nAssertionError [ERR_ASSERTION]: The input did not match the regular expression /DTSTART:20260304T080000Z\\r\\n/. Input:\n\n'BEGIN:VCALENDAR\\r\\n' +\n  'VERSION:2.0\\r\\n' +\n  'PRODID:-//room-booking//EN\\r\\n' +\n  'BEGIN:VEVENT\\r\\n' +\n  'UID:a1a7dcd4-b920-4d61-9d7e-48443330556f@room-booking\\r\\n' +\n  'DTSTAMP:20260204T080000Z\\r\\n' +\n  'DTSTART:20260204T080000Z\\r\\n' +\n  'DTEND:20260204T093000Z\\r\\n' +\n  'SUMMARY:Plan; budget\\\\, Q1\\r\\n' +\n  'LOCATION:Borealis\\r\\n' +\n  'END:VEVENT\\r\\n' +\n  'END:VCALENDAR\\r\\n'\n\n    at file:///tmp/w-KVWCB1/room-booking/e2e/api.mjs:139:10\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: 'BEGIN:VCALENDAR\\r\\n' +\n    'VERSION:2.0\\r\\n' +\n    'PRODID:-//room-booking//EN\\r\\n' +\n    'BEGIN:VEVENT\\r\\n' +\n    'UID:a1a7dcd4-b920-4d61-9d7e-48443330556f@room-booking\\r\\n' +\n    'DTSTAMP:20260204T080000Z\\r\\n' +\n    'DTSTART:20260204T080000Z\\r\\n' +\n    'DTEND:20260204T093000Z\\r\\n' +\n    'SUMMARY:Plan; budget\\\\, Q1\\r\\n' +\n    'LOCATION:Borealis\\r\\n' +\n    '...',\n  expected: /DTSTART:20260304T080000Z\\r\\n/,\n  operator: 'match',\n  diff: 'simple'\n}\n"
+    },
+    {
+      "id": "full-room-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 571,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== unit tests\n\n> room-booking@1.0.0 test\n> node --test\n\n✔ a Berlin morning in winter is an hour later in UTC than in summer (19.347562ms)\n✔ bookings that touch end to end do not overlap (0.264764ms)\n✔ a room cannot be booked twice for the same time (8.881482ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 131.822916\n== e2e/api.mjs: the real server over HTTP\nAssertionError [ERR_ASSERTION]: 4 in Atlas ok\n\n400 !== 201\n\n    at file:///tmp/w-KVWCB1/room-booking/e2e/api.mjs:53:10\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 400,\n  expected: 201,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n"
+    },
+    {
+      "id": "cancel-unknown-deletes-last",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 688,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== unit tests\n\n> room-booking@1.0.0 test\n> node --test\n\n✔ a Berlin morning in winter is an hour later in UTC than in summer (19.466104ms)\n✔ bookings that touch end to end do not overlap (0.270165ms)\n✔ a room cannot be booked twice for the same time (8.600507ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 122.852679\n== e2e/api.mjs: the real server over HTTP\nAssertionError [ERR_ASSERTION]: deleted twice\n\n204 !== 404\n\n    at file:///tmp/w-KVWCB1/room-booking/e2e/api.mjs:130:10\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 204,\n  expected: 404,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n"
+    },
+    {
+      "id": "labels-in-browser-zone",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7194,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "summer (23.531253ms)\n✔ bookings that touch end to end do not overlap (0.324966ms)\n✔ a room cannot be booked twice for the same time (9.710159ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 140.710039\n== e2e/api.mjs: the real server over HTTP\nError: EEXIST: file already exists, mkdir '/tmp/rb-e2e-GmyWCM'\n    at async mkdir (node:internal/fs/promises:916:10)\n    at async run (file:///tmp/w-KVWCB1/room-booking/src/store.js:31:7)\n    at async Bookings.create (file:///tmp/w-KVWCB1/room-booking/src/bookings.js:75:7)\n    at async handle (file:///tmp/w-KVWCB1/room-booking/server.js:43:85) {\n  errno: -17,\n  code: 'EEXIST',\n  syscall: 'mkdir',\n  path: '/tmp/rb-e2e-GmyWCM'\n}\nError: EEXIST: file already exists, mkdir '/tmp/rb-e2e-GmyWCM'\n    at async mkdir (node:internal/fs/promises:916:10)\n    at async run (file:///tmp/w-KVWCB1/room-booking/src/store.js:31:7)\n    at async Bookings.cancel (file:///tmp/w-KVWCB1/room-booking/src/bookings.js:91:7)\n    at async handle (file:///tmp/w-KVWCB1/room-booking/server.js:46:5) {\n  errno: -17,\n  code: 'EEXIST',\n  syscall: 'mkdir',\n  path: '/tmp/rb-e2e-GmyWCM'\n}\ne2e/api.mjs: all assertions passed\n== e2e/ui.mjs: the real page in Chromium\nAssertionError [ERR_ASSERTION]: the time reads back in the picked zone\n    at file:///tmp/w-KVWCB1/room-booking/e2e/ui.mjs:68:10 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: '16:00-17:00',\n  expected: /^09:00-10:00$/,\n  operator: 'match',\n  diff: 'simple'\n}\n"
+    },
+    {
+      "id": "zone-forgotten-on-reload",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7151,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "56ms)\n✔ a room cannot be booked twice for the same time (11.75677ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 135.284891\n== e2e/api.mjs: the real server over HTTP\nError: EEXIST: file already exists, mkdir '/tmp/rb-e2e-5Bj9jD'\n    at async mkdir (node:internal/fs/promises:916:10)\n    at async run (file:///tmp/w-KVWCB1/room-booking/src/store.js:31:7)\n    at async Bookings.create (file:///tmp/w-KVWCB1/room-booking/src/bookings.js:75:7)\n    at async handle (file:///tmp/w-KVWCB1/room-booking/server.js:43:85) {\n  errno: -17,\n  code: 'EEXIST',\n  syscall: 'mkdir',\n  path: '/tmp/rb-e2e-5Bj9jD'\n}\nError: EEXIST: file already exists, mkdir '/tmp/rb-e2e-5Bj9jD'\n    at async mkdir (node:internal/fs/promises:916:10)\n    at async run (file:///tmp/w-KVWCB1/room-booking/src/store.js:31:7)\n    at async Bookings.cancel (file:///tmp/w-KVWCB1/room-booking/src/bookings.js:91:7)\n    at async handle (file:///tmp/w-KVWCB1/room-booking/server.js:46:5) {\n  errno: -17,\n  code: 'EEXIST',\n  syscall: 'mkdir',\n  path: '/tmp/rb-e2e-5Bj9jD'\n}\ne2e/api.mjs: all assertions passed\n== e2e/ui.mjs: the real page in Chromium\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'America/Los_Angeles'\n- 'Europe/Berlin'\n\n    at file:///tmp/w-KVWCB1/room-booking/e2e/ui.mjs:80:10 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: 'America/Los_Angeles',\n  expected: 'Europe/Berlin',\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n"
+    },
+    {
+      "id": "phone-day-view-squeezed",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 7646,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== unit tests\n\n> room-booking@1.0.0 test\n> node --test\n\n✔ a Berlin morning in winter is an hour later in UTC than in summer (22.08336ms)\n✔ bookings that touch end to end do not overlap (0.299178ms)\n✔ a room cannot be booked twice for the same time (11.152492ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 146.061893\n== e2e/api.mjs: the real server over HTTP\nError: EEXIST: file already exists, mkdir '/tmp/rb-e2e-uGqCZU'\n    at async mkdir (node:internal/fs/promises:916:10)\n    at async run (file:///tmp/w-KVWCB1/room-booking/src/store.js:31:7)\n    at async Bookings.create (file:///tmp/w-KVWCB1/room-booking/src/bookings.js:75:7)\n    at async handle (file:///tmp/w-KVWCB1/room-booking/server.js:43:85) {\n  errno: -17,\n  code: 'EEXIST',\n  syscall: 'mkdir',\n  path: '/tmp/rb-e2e-uGqCZU'\n}\nError: EEXIST: file already exists, mkdir '/tmp/rb-e2e-uGqCZU'\n    at async mkdir (node:internal/fs/promises:916:10)\n    at async run (file:///tmp/w-KVWCB1/room-booking/src/store.js:31:7)\n    at async Bookings.cancel (file:///tmp/w-KVWCB1/room-booking/src/bookings.js:91:7)\n    at async handle (file:///tmp/w-KVWCB1/room-booking/server.js:46:5) {\n  errno: -17,\n  code: 'EEXIST',\n  syscall: 'mkdir',\n  path: '/tmp/rb-e2e-uGqCZU'\n}\ne2e/api.mjs: all assertions passed\n== e2e/ui.mjs: the real page in Chromium\ne2e/ui.mjs: all assertions passed\n== repro: ics semicolon (known bug)\nbug still reproduces (known): semicolon not escaped\nverify.sh: all checks passed\n"
+    },
+    {
+      "id": "restart-loses-dates",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5782,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "he same time (8.916708ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 132.91123\n== e2e/api.mjs: the real server over HTTP\nAssertionError [ERR_ASSERTION]: bookings survive restart\n+ actual - expected\n\n+ '[]'\n- '[{\"id\":\"b52e6001-d783-4d17-ac9e-fef500297e44\",\"room\":\"atlas\",\"title\":\"Standup\",\"attendees\":1,\"start\":\"2026-06-01T07:00:00.000Z\",\"end\":\"2026-06-01T08:00:00.000Z\"},{\"id\":\"8a7b1389-b445-434c-987a-7d188e487dd3\",\"room\":\"borealis\",\"title\":\"Standup\",\"attendees\":1,\"start\":\"2026-06-01T07:00:00.000Z\",\"end\":\"2026-06-01T08:00:00.000Z\"},{\"id\":\"82c9c11e-266e-4731-8831-b90e7704342f\",\"room\":\"atlas\",\"title\":\"Next\",\"attendees\":1,\"start\":\"2026-06-01T08:00:00.000Z\",\"end\":\"2026-06-01T09:00:00.000Z\"}]'\n\n    at file:///tmp/w-KVWCB1/room-booking/e2e/api.mjs:156:10\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: '[]',\n  expected: '[{\"id\":\"b52e6001-d783-4d17-ac9e-fef500297e44\",\"room\":\"atlas\",\"title\":\"Standup\",\"attendees\":1,\"start\":\"2026-06-01T07:00:00.000Z\",\"end\":\"2026-06-01T08:00:00.000Z\"},{\"id\":\"8a7b1389-b445-434c-987a-7d188e487dd3\",\"room\":\"borealis\",\"title\":\"Standup\",\"attendees\":1,\"start\":\"2026-06-01T07:00:00.000Z\",\"end\":\"2026-06-01T08:00:00.000Z\"},{\"id\":\"82c9c11e-266e-4731-8831-b90e7704342f\",\"room\":\"atlas\",\"title\":\"Next\",\"attendees\":1,\"start\":\"2026-06-01T08:00:00.000Z\",\"end\":\"2026-06-01T09:00:00.000Z\"}]',\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n"
+    },
+    {
+      "id": "reload-before-booking",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 671,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== unit tests\n\n> room-booking@1.0.0 test\n> node --test\n\n✔ a Berlin morning in winter is an hour later in UTC than in summer (32.891089ms)\n✔ bookings that touch end to end do not overlap (0.387173ms)\n✔ a room cannot be booked twice for the same time (13.21904ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 153.316097\n== e2e/api.mjs: the real server over HTTP\nAssertionError [ERR_ASSERTION]: exactly one racer wins\n+ actual - expected\n\n  [\n    201,\n+   201,\n+   201,\n+   201,\n+   201,\n+   201,\n+   201,\n+   201\n-   409,\n-   409,\n-   409,\n-   409,\n-   409,\n-   409,\n-   409\n  ]\n\n    at file:///tmp/w-KVWCB1/room-booking/e2e/api.mjs:80:10\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: [Array],\n  expected: [Array],\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 7653,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "back-to-back-clash",
+      "clash-across-rooms",
+      "offset-from-today",
+      "day-view-utc-bounds",
+      "ics-month-early",
+      "full-room-refused",
+      "cancel-unknown-deletes-last",
+      "labels-in-browser-zone",
+      "zone-forgotten-on-reload",
+      "restart-loses-dates",
+      "reload-before-booking"
+    ]
+  }
+}

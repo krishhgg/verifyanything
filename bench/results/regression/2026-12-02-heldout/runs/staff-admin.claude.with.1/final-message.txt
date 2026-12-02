@@ -1,0 +1,35 @@
+`./verify.sh` is in place at the repo root and exits non-zero on any failure. It passed twice in a row, and I broke each of its three checks once on purpose to confirm it fails. I haven't committed anything.
+
+The script runs three checks:
+
+- **`unit`** (`npm test`): the two tests that were already there.
+- **`e2e-api`** (`e2e/api.mjs`): starts the real `node server.js` and checks the README's promises over HTTP. These cover search, sort, paging, field validation, CSV output, and persistence. After a restart, it also checks that edited fields survive and that a person added afterwards is saved.
+- **`e2e-browser`** (`e2e/browser.mjs`): drives the real page in headless Chromium with real clicks and typing. It covers paging, search, sort, and field errors with the cursor on the first bad field. It also covers label focus, the notes counter, a double-clicked Save creating one person, and the Edit form. At 360px it checks that every form control is on screen and the page doesn't scroll sideways.
+
+Both e2e checks start the server on a free port with a temp data file, so they don't touch `data/staff.json`. The browser check uses no npm packages, so the repo is still dependency-free.
+
+I proved each check one at a time, by planting a break in product code and watching it fail for the right reason:
+
+| Check | Break planted | Result |
+| --- | --- | --- |
+| `unit` | Name no longer required | Fails on the validation assertion |
+| `e2e-api` | CSV stops neutralizing formula text (2 runs) | Fails on the formula-prefix assertion |
+| `e2e-browser` | Form stops focusing the first invalid field (2 runs) | Fails on the focus assertion |
+
+Each break was restored byte for byte, and the check passed again afterwards. I only planted one break per check, so most assertions inside each e2e script haven't been seen failing individually.
+
+I also wrote `.verify/PROMISES.md` and an `AGENTS.md` Verification section. The promise table has 17 promises with an assertion and 3 without.
+
+**Not verified:**
+- The 413 and 400 responses for oversized or malformed request bodies.
+- The default `PORT` of 4320, because the checks use a free port.
+- CSV cells starting with `+`, `-`, or `@`. Only `=` is asserted.
+- Browsers other than Chromium.
+- Both e2e scripts, `verify.sh` and `AGENTS.md` are my own work, so nothing independent confirms them.
+- I didn't write the verify skill under `.agents/skills/`.
+
+**Setup notes:**
+- **Chromium lookup:** `e2e-browser` looks for Chrome in the usual system paths and then the Playwright cache, so a machine with neither will fail. Set `CHROME=/path/to/chrome` to point it at one. On this machine the full Chromium builds are missing `libcups`, so it uses the headless shell build.
+- **Timing flake:** two `#prev` clicks fired a few milliseconds apart landed on page 2 instead of page 1. I couldn't tell whether that's click timing in the test or a real app race. The script now waits for each page to load between clicks, and I didn't investigate further.
+- **Checks registry:** you'll need to commit it, since I haven't.
+- **`va checks sync`:** run it for `unit`, `e2e-api` and `e2e-browser` after you commit.

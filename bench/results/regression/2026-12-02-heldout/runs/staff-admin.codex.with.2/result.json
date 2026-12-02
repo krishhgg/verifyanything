@@ -1,0 +1,54 @@
+{
+  "id": "staff-admin.codex.with.2",
+  "set": "heldout",
+  "fixture": "staff-admin",
+  "agent": "codex",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-vnaZAz/staff-admin",
+  "base": "/tmp/w-vnaZAz",
+  "pathPrefix": "/tmp/w-vnaZAz/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 672340,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 53.9,
+    "freeMemMb": 5586,
+    "availableMemMb": 5586
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 32.8,
+    "freeMemMb": 7982,
+    "availableMemMb": 7982
+  },
+  "leftoverProcesses": 0,
+  "turns": 42,
+  "mcpCalls": 19,
+  "costUsd": null,
+  "inputTokens": 5055551,
+  "outputTokens": 15564,
+  "productChanged": [],
+  "filesAdded": 12,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "browser",
+      "lane": "e2e",
+      "command": "node e2e/staff.mjs",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": true,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

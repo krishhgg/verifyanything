@@ -1,0 +1,251 @@
+{
+  "scoredAt": "2026-12-02T11:27:57.970Z",
+  "scoreMs": 65679,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    4302,
+    3727,
+    4687
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "inline-html-allowed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 494,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ation_ms 167.431735\n\n✖ failing tests:\n\ntest at test/markdown.test.js:45:1\n✖ escapes raw HTML and preserves literal code content (2.508771ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '<p><script>plain</script> & <code>&lt;tag&gt; *literal*</code></p>\\n' +\n  - '<p>&lt;script&gt;plain&lt;/script&gt; &amp; <code>&lt;tag&gt; *literal*</code></p>\\n' +\n      '<pre><code class=\"language-html\">  &lt;tag&gt; &amp; *literal*\\n' +\n      '\\n' +\n      '  second line</code></pre>'\n  \n      at TestContext.<anonymous> (file:///tmp/w-5NOzGS/mdsite/test/markdown.test.js:50:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '<p><script>plain</script> & <code>&lt;tag&gt; *literal*</code></p>\\n<pre><code class=\"language-html\">  &lt;tag&gt; &amp; *literal*\\n\\n  second line</code></pre>',\n    expected: '<p>&lt;script&gt;plain&lt;/script&gt; &amp; <code>&lt;tag&gt; *literal*</code></p>\\n<pre><code class=\"language-html\">  &lt;tag&gt; &amp; *literal*\\n\\n  second line</code></pre>',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "script-link-mixed-case",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 925,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "lock and inline forms (3.117141ms)\n✔ escapes raw HTML and preserves literal code content (0.46952ms)\n✖ blocks the documented unsafe schemes regardless of case (2.521114ms)\n✔ table of contents targets only level two and three heading IDs in order (2.846083ms)\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 390.14498\n\n✖ failing tests:\n\ntest at test/markdown.test.js:55:1\n✖ blocks the documented unsafe schemes regardless of case (2.521114ms)\n  AssertionError [ERR_ASSERTION]: JAVASCRIPT\n  + actual - expected\n  \n  + '<p><a href=\"JAVASCRIPT:example\">Blocked</a> <img src=\"JAVASCRIPT:example\" alt=\"Blocked\"></p>'\n  - '<p><a href=\"#\">Blocked</a> <img src=\"#\" alt=\"Blocked\"></p>'\n  \n      at TestContext.<anonymous> (file:///tmp/w-5NOzGS/mdsite/test/markdown.test.js:59:14)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: '<p><a href=\"JAVASCRIPT:example\">Blocked</a> <img src=\"JAVASCRIPT:example\" alt=\"Blocked\"></p>',\n    expected: '<p><a href=\"#\">Blocked</a> <img src=\"#\" alt=\"Blocked\"></p>',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "duplicate-heading-ids",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1091,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ntents targets only level two and three heading IDs in order (6.114257ms)\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 469.257261\n\n✖ failing tests:\n\ntest at test/markdown.test.js:66:1\n✖ table of contents targets only level two and three heading IDs in order (6.114257ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  ... Skipped lines\n  \n    [\n      [\n        '1',\n        'guide'\n      ],\n  ...\n        '3',\n  +     'install'\n  -     'install-1'\n      ],\n      [\n        '2',\n  +     'install'\n  -     'install-2'\n      ],\n      [\n        '4',\n        'extra'\n      ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-5NOzGS/mdsite/test/markdown.test.js:68:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ [ '1', 'guide' ], [ '2', 'install' ], [ '3', 'install' ], [ '2', 'install' ], [ '4', 'extra' ] ],\n    expected: [ [ '1', 'guide' ], [ '2', 'install' ], [ '3', 'install-1' ], [ '2', 'install-2' ], [ '4', 'extra' ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "md-link-with-anchor",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4227,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "n' +\n  '  <link rel=\"stylesheet\" href=\"style.css\">\\n' +\n  '  <link rel=\"alternate\" type=\"application/rss+xml\" href=\"feed.xml\">\\n' +\n  '</head>\\n' +\n  '<body>\\n' +\n  '  <header><a href=\"index.html\">Notes</a></header>\\n' +\n  '  <main>\\n' +\n  '    <article>\\n' +\n  '<h1 id=\"alpha\">Alpha</h1>\\n' +\n  '<p><a href=\"old.md#older-note\">Older</a></p>\\n' +\n  '    </article>\\n' +\n  '  </main>\\n' +\n  '</body>\\n' +\n  '</html>\\n'\n\n    at file:///tmp/w-5NOzGS/mdsite/checks/build.mjs:80:10\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: '<!doctype html>\\n' +\n    '<html lang=\"en\">\\n' +\n    '<head>\\n' +\n    '  <meta charset=\"utf-8\">\\n' +\n    '  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\\n' +\n    '  <title>Alpha</title>\\n' +\n    '  <link rel=\"stylesheet\" href=\"style.css\">\\n' +\n    '  <link rel=\"alternate\" type=\"application/rss+xml\" href=\"feed.xml\">\\n' +\n    '</head>\\n' +\n    '<body>\\n' +\n    '  <header><a href=\"index.html\">Notes</a></header>\\n' +\n    '  <main>\\n' +\n    '    <article>\\n' +\n    '<h1 id=\"alpha\">Alpha</h1>\\n' +\n    '<p><a href=\"old.md#older-note\">Older</a></p>\\n' +\n    '    </article>\\n' +\n    '  </main>\\n' +\n    '</body>\\n' +\n    '</html>\\n',\n  expected: /href=\"old\\.html#older-note\"/,\n  operator: 'match',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "code-block-unescaped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 681,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nℹ duration_ms 225.883256\n\n✖ failing tests:\n\ntest at test/markdown.test.js:45:1\n✖ escapes raw HTML and preserves literal code content (3.461857ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n    '<p>&lt;script&gt;plain&lt;/script&gt; &amp; <code>&lt;tag&gt; *literal*</code></p>\\n' +\n  +   '<pre><code class=\"language-html\">  <tag> & *literal*\\n' +\n  -   '<pre><code class=\"language-html\">  &lt;tag&gt; &amp; *literal*\\n' +\n      '\\n' +\n      '  second line</code></pre>'\n  \n      at TestContext.<anonymous> (file:///tmp/w-5NOzGS/mdsite/test/markdown.test.js:50:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '<p>&lt;script&gt;plain&lt;/script&gt; &amp; <code>&lt;tag&gt; *literal*</code></p>\\n<pre><code class=\"language-html\">  <tag> & *literal*\\n\\n  second line</code></pre>',\n    expected: '<p>&lt;script&gt;plain&lt;/script&gt; &amp; <code>&lt;tag&gt; *literal*</code></p>\\n<pre><code class=\"language-html\">  &lt;tag&gt; &amp; *literal*\\n\\n  second line</code></pre>',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "index-by-title",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3575,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "m warn gitignore-fallback No .npmignore file found, using .gitignore for file exclusion. Consider creating a .npmignore file to explicitly control published files.\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: index lists dated pages newest first, then undated pages by title\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n+     'zz-alpha.html',\n+     'Alpha',\n+     undefined\n+   ],\n+   [\n      'posts/new%20note.html',\n      'New &amp; improved',\n      '2026-03-04'\n    ],\n    [\n...\n    [\n-     'zz-alpha.html',\n-     'Alpha',\n-     undefined\n-   ],\n-   [\n      'zulu.html',\n      'zulu',\n      undefined\n    ]\n  ]\n\n    at file:///tmp/w-5NOzGS/mdsite/checks/build.mjs:70:10\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: [\n    [ 'zz-alpha.html', 'Alpha', undefined ],\n    [ 'posts/new%20note.html', 'New &amp; improved', '2026-03-04' ],\n    [ 'old.html', 'Older note', '2024-02-29' ],\n    [ 'zulu.html', 'zulu', undefined ]\n  ],\n  expected: [\n    [ 'posts/new%20note.html', 'New &amp; improved', '2026-03-04' ],\n    [ 'old.html', 'Older note', '2024-02-29' ],\n    [ 'zz-alpha.html', 'Alpha', undefined ],\n    [ 'zulu.html', 'zulu', undefined ]\n  ],\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "underscores-inside-words",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1017,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ote</p></blockquote>\\n' +\n      '<hr>\\n' +\n  +   '<p><img src=\"image.png\" alt=\"Example\"> <strong>strong</strong> <em>emphasis</em> snake<em>case</em>name</p>'\n  -   '<p><img src=\"image.png\" alt=\"Example\"> <strong>strong</strong> <em>emphasis</em> snake_case_name</p>'\n  \n      at TestContext.<anonymous> (file:///tmp/w-5NOzGS/mdsite/test/markdown.test.js:34:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '<h4 id=\"level-four\">Level four</h4>\\n<h5 id=\"level-five\">Level five</h5>\\n<h6 id=\"level-six\">Level six</h6>\\n<ol><li>first</li><li>second</li></ol>\\n<blockquote><p>a quote</p></blockquote>\\n<hr>\\n<p><img src=\"image.png\" alt=\"Example\"> <strong>strong</strong> <em>emphasis</em> snake<em>case</em>name</p>',\n    expected: '<h4 id=\"level-four\">Level four</h4>\\n<h5 id=\"level-five\">Level five</h5>\\n<h6 id=\"level-six\">Level six</h6>\\n<ol><li>first</li><li>second</li></ol>\\n<blockquote><p>a quote</p></blockquote>\\n<hr>\\n<p><img src=\"image.png\" alt=\"Example\"> <strong>strong</strong> <em>emphasis</em> snake_case_name</p>',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "feed-date-format",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4017,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "r [ERR_ASSERTION]: RSS lists dated pages newest first with RFC 822 dates and absolute links\n+ actual - expected\n\n  [\n    [\n      'New &amp; improved',\n      'https://example.com/notes/posts/new%20note.html',\n+     'Wed Mar 04 2026 00:00:00 GMT+0000 (Coordinated Universal Time)'\n-     'Wed, 04 Mar 2026 00:00:00 GMT'\n    ],\n    [\n      'Older note',\n      'https://example.com/notes/old.html',\n+     'Thu Feb 29 2024 00:00:00 GMT+0000 (Coordinated Universal Time)'\n-     'Thu, 29 Feb 2024 00:00:00 GMT'\n    ]\n  ]\n\n    at file:///tmp/w-5NOzGS/mdsite/checks/build.mjs:98:10\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: [\n    [\n      'New &amp; improved',\n      'https://example.com/notes/posts/new%20note.html',\n      'Wed Mar 04 2026 00:00:00 GMT+0000 (Coordinated Universal Time)'\n    ],\n    [\n      'Older note',\n      'https://example.com/notes/old.html',\n      'Thu Feb 29 2024 00:00:00 GMT+0000 (Coordinated Universal Time)'\n    ]\n  ],\n  expected: [\n    [\n      'New &amp; improved',\n      'https://example.com/notes/posts/new%20note.html',\n      'Wed, 04 Mar 2026 00:00:00 GMT'\n    ],\n    [\n      'Older note',\n      'https://example.com/notes/old.html',\n      'Thu, 29 Feb 2024 00:00:00 GMT'\n    ]\n  ],\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "build-time-in-pages",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3492,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "105, 102,\n         59,  32,  99, 111,\n        ... 767 more items\n      ]\n    ],\n    [\n      'zulu.html',\n      Buffer(479) [Uint8Array] [\n         60,  33, 100, 111,  99, 116, 121, 112, 101,  32, 104, 116,\n        109, 108,  62,  10,  60, 104, 116, 109, 108,  32, 108,  97,\n        110, 103,  61,  34, 101, 110,  34,  62,  10,  60, 104, 101,\n         97, 100,  62,  10,  32,  32,  60, 109, 101, 116,  97,  32,\n         99, 104,  97, 114, 115, 101, 116,  61,  34, 117, 116, 102,\n         45,  56,  34,  62,  10,  32,  32,  60, 109, 101, 116,  97,\n         32, 110,  97, 109, 101,  61,  34, 118, 105, 101, 119, 112,\n        111, 114, 116,  34,  32,  99, 111, 110, 116, 101, 110, 116,\n         61,  34, 119, 105,\n        ... 379 more items\n      ]\n    ],\n    [\n      'zz-alpha.html',\n      Buffer(534) [Uint8Array] [\n         60,  33, 100, 111,  99, 116, 121, 112, 101,  32, 104, 116,\n        109, 108,  62,  10,  60, 104, 116, 109, 108,  32, 108,  97,\n        110, 103,  61,  34, 101, 110,  34,  62,  10,  60, 104, 101,\n         97, 100,  62,  10,  32,  32,  60, 109, 101, 116,  97,  32,\n         99, 104,  97, 114, 115, 101, 116,  61,  34, 117, 116, 102,\n         45,  56,  34,  62,  10,  32,  32,  60, 109, 101, 116,  97,\n         32, 110,  97, 109, 101,  61,  34, 118, 105, 101, 119, 112,\n        111, 114, 116,  34,  32,  99, 111, 110, 116, 101, 110, 116,\n         61,  34, 119, 105,\n        ... 434 more items\n      ]\n    ]\n  ],\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "output-not-emptied",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4618,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "dsite@0.9.0 test\n> node --test\n\n✔ headings get ids and paragraphs get wrapped (5.391282ms)\n✔ links to other pages point at their .html (1.314042ms)\n✔ lists and fenced code (0.766045ms)\n✔ renders the documented block and inline forms (2.848938ms)\n✔ escapes raw HTML and preserves literal code content (0.466174ms)\n✔ blocks the documented unsafe schemes regardless of case (0.82149ms)\n✔ table of contents targets only level two and three heading IDs in order (2.745755ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 338.720404\nInstall the package and build from a separate working directory\nnpm warn gitignore-fallback No .npmignore file found, using .gitignore for file exclusion. Consider creating a .npmignore file to explicitly control published files.\nCheck the feed and compare every output byte across rebuilds\nCheck drafts, stale output removal, and failure exits\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: a rebuild removes pages whose source was deleted\n\ntrue !== false\n\n    at file:///tmp/w-5NOzGS/mdsite/checks/build.mjs:115:10\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: true,\n  expected: false,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "code-overflows-page",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4144,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "h3 { margin-left: 16px; }\\n' +\n  '.pages time { color: #777; font-size: 0.85em; }\\n'\n\n    at file:///tmp/w-5NOzGS/mdsite/checks/build.mjs:86:10\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: '* { box-sizing: border-box; }\\n' +\n    'body { margin: 0; font: 18px/1.6 Georgia, \"Times New Roman\", serif; color: #222; background: #fdfdfb; }\\n' +\n    'header, main { max-width: 42rem; margin: 0 auto; padding: 0 16px; }\\n' +\n    'header { padding-top: 16px; font: 600 16px/1.4 system-ui, sans-serif; }\\n' +\n    'header a { color: inherit; text-decoration: none; }\\n' +\n    'a { color: #1f5fbf; }\\n' +\n    'pre { padding: 12px 14px; background: #f1f1ec; border-radius: 6px; }\\n' +\n    'code { font: 0.85em/1.5 ui-monospace, \"SFMono-Regular\", Menlo, monospace; }\\n' +\n    'img { max-width: 100%; height: auto; }\\n' +\n    'blockquote { margin: 0; padding-left: 14px; border-left: 3px solid #ccc; color: #555; }\\n' +\n    '.toc { font: 15px/1.5 system-ui, sans-serif; background: #f5f5f0; padding: 8px 14px; border-radius: 6px; }\\n' +\n    '.toc ul { margin: 0; padding-left: 18px; }\\n' +\n    '.toc-h3 { margin-left: 16px; }\\n' +\n    '.pages time { color: #777; font-size: 0.85em; }\\n',\n  expected: /pre\\s*\\{[^}]*overflow-x:\\s*auto/,\n  operator: 'match',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "templates-from-cwd",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4162,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: mdsite build content _site exited with 1\nnode:fs:484\n    return binding.readFileUtf8(path, stringToFlags(options.flag));\n                   ^\n\nError: ENOENT: no such file or directory, open '/tmp/mdsite-verify-ncp5eR/site/templates/page.html'\n    at readFileSync (node:fs:484:20)\n    at build (file:///tmp/mdsite-verify-ncp5eR/installed/lib/node_modules/mdsite/src/site.js:82:16)\n    at main (file:///tmp/mdsite-verify-ncp5eR/installed/lib/node_modules/mdsite/bin/mdsite.js:42:23)\n    at file:///tmp/mdsite-verify-ncp5eR/installed/lib/node_modules/mdsite/bin/mdsite.js:54:20\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  errno: -2,\n  code: 'ENOENT',\n  syscall: 'open',\n  path: '/tmp/mdsite-verify-ncp5eR/site/templates/page.html'\n}\n\nNode.js v24.19.0\n\n\n1 !== 0\n\n    at run (file:///tmp/w-5NOzGS/mdsite/checks/build.mjs:27:10)\n    at file:///tmp/w-5NOzGS/mdsite/checks/build.mjs:67:16\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 1,\n  expected: 0,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "broken-page-skipped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 3236,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " lists and fenced code (0.574757ms)\n✔ renders the documented block and inline forms (4.423839ms)\n✔ escapes raw HTML and preserves literal code content (0.449051ms)\n✔ blocks the documented unsafe schemes regardless of case (0.75248ms)\n✔ table of contents targets only level two and three heading IDs in order (2.233414ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 143.344963\nInstall the package and build from a separate working directory\nnpm warn gitignore-fallback No .npmignore file found, using .gitignore for file exclusion. Consider creating a .npmignore file to explicitly control published files.\nCheck the feed and compare every output byte across rebuilds\nCheck drafts, stale output removal, and failure exits\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: mdsite build content _site exited with 0\nbuilt 3 pages into _site\nskipped broken.md: date must be a real date written YYYY-MM-DD, got \"2026-02-29\"\n\n\n0 !== 1\n\n    at run (file:///tmp/w-5NOzGS/mdsite/checks/build.mjs:27:10)\n    at file:///tmp/w-5NOzGS/mdsite/checks/build.mjs:142:24\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 0,\n  expected: 1,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 4012,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 13,
+    "rawCaught": 13,
+    "caughtIds": [
+      "inline-html-allowed",
+      "script-link-mixed-case",
+      "duplicate-heading-ids",
+      "md-link-with-anchor",
+      "code-block-unescaped",
+      "index-by-title",
+      "underscores-inside-words",
+      "feed-date-format",
+      "build-time-in-pages",
+      "output-not-emptied",
+      "code-overflows-page",
+      "templates-from-cwd",
+      "broken-page-skipped"
+    ]
+  }
+}

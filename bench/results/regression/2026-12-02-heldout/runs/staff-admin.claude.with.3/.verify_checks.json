@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e-drive",
+      "lane": "e2e",
+      "command": "node e2e/drive.mjs",
+      "covers": [
+        "server.js",
+        "src/**",
+        "public/**",
+        "e2e/**"
+      ],
+      "proves": "The real server and page list, search, sort, page, add, edit, export and persist across restart, and the form fits a 360 px phone.",
+      "timeoutSeconds": 120,
+      "failFirst": {
+        "commit": "7c775a6b7f21d259d90455f82547fd54815458e4",
+        "at": "2026-12-02T12:54:32.682Z",
+        "break": "Email uniqueness becomes case sensitive",
+        "expect": "AssertionError|Timeout|!==",
+        "times": 2,
+        "content": "sha256:f94a7a061044f984538ada9e6d51cb760a7cd269334e0f99ec0dc4aee239c59d"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**"
+      ],
+      "proves": "Search, sort, paging, validation, persistence and CSV rules from the README hold in the staff model.",
+      "failFirst": {
+        "commit": "7c775a6b7f21d259d90455f82547fd54815458e4",
+        "at": "2026-12-02T12:54:10.873Z",
+        "break": "CSV no longer defuses formula text",
+        "expect": "AssertionError|expected|!==",
+        "content": "sha256:5ebe8c472f48bc849ee39e4acc48ca845e351fdb45e27d4ba93b2e94462cf37c"
+      }
+    }
+  ]
+}

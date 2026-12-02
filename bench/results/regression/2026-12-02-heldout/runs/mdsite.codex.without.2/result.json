@@ -1,0 +1,41 @@
+{
+  "id": "mdsite.codex.without.2",
+  "set": "heldout",
+  "fixture": "mdsite",
+  "agent": "codex",
+  "arm": "without",
+  "n": 2,
+  "repo": "/tmp/w-06iF4F/mdsite",
+  "base": "/tmp/w-06iF4F",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 104480,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 33,
+    "freeMemMb": 9161,
+    "availableMemMb": 9161
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 30.6,
+    "freeMemMb": 9725,
+    "availableMemMb": 9725
+  },
+  "leftoverProcesses": 0,
+  "turns": 7,
+  "mcpCalls": 0,
+  "costUsd": null,
+  "inputTokens": 276336,
+  "outputTokens": 3955,
+  "productChanged": [],
+  "filesAdded": 2,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

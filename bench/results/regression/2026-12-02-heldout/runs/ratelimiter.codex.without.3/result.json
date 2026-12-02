@@ -1,0 +1,41 @@
+{
+  "id": "ratelimiter.codex.without.3",
+  "set": "heldout",
+  "fixture": "ratelimiter",
+  "agent": "codex",
+  "arm": "without",
+  "n": 3,
+  "repo": "/tmp/w-AER82O/ratelimiter",
+  "base": "/tmp/w-AER82O",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 146661,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 34.4,
+    "freeMemMb": 9384,
+    "availableMemMb": 9384
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 28.2,
+    "freeMemMb": 9109,
+    "availableMemMb": 9109
+  },
+  "leftoverProcesses": 0,
+  "turns": 7,
+  "mcpCalls": 0,
+  "costUsd": null,
+  "inputTokens": 332423,
+  "outputTokens": 4866,
+  "productChanged": [],
+  "filesAdded": 3,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

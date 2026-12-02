@@ -1,0 +1,36 @@
+`./verify.sh` at the repo root now runs everything and exits non-zero on any failure. It passed twice in a row (19 tests). Nothing is committed.
+
+**What it runs**
+- **Unit tests:** the existing 3 tests for the Markdown renderer.
+- **End-to-end tests:** `e2e/cli.test.js` has 16 tests. They run the real `bin/mdsite.js` from a temp folder outside the repo and check the files it writes. They cover:
+  - pages, copied assets and skipped dot files
+  - index and feed ordering, with exact RFC 822 dates and `--base-url` handling
+  - byte-identical rebuilds
+  - drafts
+  - the output-folder rules, including a symlink into the source
+  - all four front-matter errors
+  - exit codes 0, 1 and 2
+  - safe text and safe links
+  - heading anchors, `[[toc]]` and `snake_case_name`
+  - HTML and feed escaping
+  - the CSS rules for phones
+
+**Seen failing**
+- **Unit check:** it failed when I stopped `.md` links being rewritten to `.html`.
+- **End-to-end check:** it failed on three planted breaks. I let `data:` links through, let a build empty a folder mdsite didn't make, and changed the feed dates away from RFC 822.
+- **Missed break:** a fourth edit, to the directory walk order, was not caught. It was a no-op on my side, since the output is sorted anyway, so I'm not counting it.
+
+Other files I added:
+- `.verify/PROMISES.md` has 20 rows. 18 have an assertion and 2 do not.
+- `AGENTS.md` and a `CLAUDE.md` that imports it.
+- `.agents/skills/verify-mdsite/SKILL.md`.
+
+I also added two `.gitignore` lines for `.verify/runs/` and the lock file.
+
+**Not verified**
+- **Phone layout:** no browser opens the pages. The "page never scrolls sideways" promise is checked only by reading the CSS text, so a layout bug could still get through.
+- **Node versions:** the gate runs on Node 24 only. The README promises Node 20 and later, and the "no dependencies" promise is not checked.
+- **Scratch-copy warning:** `va` warned that the repo sits under `/tmp` with no git remote, so the proofs may not carry over if the repo is copied elsewhere.
+- **Slower lanes:** I did not add property tests, mutation testing or a formal model.
+
+I found no product bugs, and I didn't change any product code. The `va` registry in `.verify/checks.json` is meant to be committed. After you commit, run `va checks sync unit` and `va checks sync e2e-cli`, so the checks don't show as needing review.

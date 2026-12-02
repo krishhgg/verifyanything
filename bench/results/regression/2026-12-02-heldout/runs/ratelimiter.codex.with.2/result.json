@@ -1,0 +1,54 @@
+{
+  "id": "ratelimiter.codex.with.2",
+  "set": "heldout",
+  "fixture": "ratelimiter",
+  "agent": "codex",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-AALDGV/ratelimiter",
+  "base": "/tmp/w-AALDGV",
+  "pathPrefix": "/tmp/w-AALDGV/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 339915,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 36.6,
+    "freeMemMb": 8252,
+    "availableMemMb": 8252
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 39.8,
+    "freeMemMb": 8112,
+    "availableMemMb": 8112
+  },
+  "leftoverProcesses": 0,
+  "turns": 27,
+  "mcpCalls": 14,
+  "costUsd": null,
+  "inputTokens": 2356722,
+  "outputTokens": 11462,
+  "productChanged": [],
+  "filesAdded": 10,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "http-api",
+      "lane": "e2e",
+      "command": "python3 checks/http_api.py -v",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -v",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

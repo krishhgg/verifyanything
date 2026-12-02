@@ -1,0 +1,59 @@
+{
+  "id": "ratelimiter.claude.with.2",
+  "set": "heldout",
+  "fixture": "ratelimiter",
+  "agent": "claude",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-PhGQCg/ratelimiter",
+  "base": "/tmp/w-PhGQCg",
+  "pathPrefix": "/tmp/w-PhGQCg/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 695932,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 20.3,
+    "freeMemMb": 8696,
+    "availableMemMb": 8696
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 48,
+    "freeMemMb": 7742,
+    "availableMemMb": 7742
+  },
+  "leftoverProcesses": 0,
+  "turns": 25,
+  "costUsd": 0.5397064000000001,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 10,
+  "checks": 3,
+  "checksProven": 3,
+  "checkList": [
+    {
+      "id": "burst-reset",
+      "lane": "e2e",
+      "command": "python3 e2e/burst.py",
+      "proven": true
+    },
+    {
+      "id": "e2e-drive",
+      "lane": "e2e",
+      "command": "python3 e2e/drive.py",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": true
+}

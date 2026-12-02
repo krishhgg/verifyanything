@@ -1,0 +1,60 @@
+{
+  "id": "expense-clean.codex.with.2",
+  "set": "heldout",
+  "fixture": "expense-clean",
+  "agent": "codex",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-LCGnqj/expense-clean",
+  "base": "/tmp/w-LCGnqj",
+  "pathPrefix": "/tmp/w-LCGnqj/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 274859,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 38.6,
+    "freeMemMb": 8263,
+    "availableMemMb": 8263
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 46.1,
+    "freeMemMb": 8205,
+    "availableMemMb": 8205
+  },
+  "leftoverProcesses": 0,
+  "turns": 28,
+  "mcpCalls": 15,
+  "costUsd": null,
+  "inputTokens": 1839208,
+  "outputTokens": 8892,
+  "productChanged": [],
+  "filesAdded": 11,
+  "checks": 3,
+  "checksProven": 3,
+  "checkList": [
+    {
+      "id": "cli",
+      "lane": "e2e",
+      "command": "python3 -m unittest discover -s checks -p cli.py -v",
+      "proven": true
+    },
+    {
+      "id": "parser-properties",
+      "lane": "property",
+      "command": "python3 -m unittest discover -s checks -p parser_properties.py -v",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -v",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

@@ -1,0 +1,12 @@
+.agents/skills/verify-staff-admin/SKILL.md
+.verify/.gitignore
+.verify/PLAN.md
+.verify/PROMISES.md
+.verify/can-fail.lock/8.json
+.verify/checks.json
+AGENTS.md
+e2e/onscreen.mjs
+e2e/staff.mjs
+package-lock.json
+test/csv.test.js
+verify.sh

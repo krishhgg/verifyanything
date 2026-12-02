@@ -1,0 +1,3 @@
+That notification is for my own wait loop, which was stopped at its time limit. It was only watching for the mutation run to finish. The run had already finished, and its results are in my last message.
+
+The git status was clean apart from the new test files and `verify.sh`, so `src/` and `server.js` are unchanged. Nothing else is running.

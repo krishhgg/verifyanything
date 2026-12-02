@@ -1,0 +1,248 @@
+{
+  "scoredAt": "2026-12-02T13:54:49.608Z",
+  "scoreMs": 277689,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    11123,
+    9754,
+    6761
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "rising-diagonal-missed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9539,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ", tokens, turn order and legal coordinates (473.442902ms)\n✔ simultaneous moves with one token put exactly one stone on the board (202.451729ms)\n✔ a fifth stone ends the game and later moves leave it unchanged (1032.770636ms)\n✔ a full board without five ends in a draw (3497.350074ms)\n✔ waiting spectators get join and move updates before the wait limit (399.73155ms)\n✔ a wait without an update returns the current state at the configured limit (478.787079ms)\n✔ restart preserves games, tokens and the original deadline, and resumes the clock (2838.260238ms)\nℹ tests 13\nℹ suites 0\nℹ pass 12\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 9172.5448\n\n✖ failing tests:\n\ntest at test/rules.test.js:23:3\n✖ five diagonally down and left wins at the edge (2.742439ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  false !== true\n  \n      at TestContext.<anonymous> (file:///tmp/w-PBPBEp/five-row/test/rules.test.js:26:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "edge-stone-not-counted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7980,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " seats, tokens, turn order and legal coordinates (420.355652ms)\n✔ simultaneous moves with one token put exactly one stone on the board (264.066569ms)\n✔ a fifth stone ends the game and later moves leave it unchanged (448.131677ms)\n✔ a full board without five ends in a draw (2385.748773ms)\n✔ waiting spectators get join and move updates before the wait limit (493.88842ms)\n✔ a wait without an update returns the current state at the configured limit (609.765163ms)\n✔ restart preserves games, tokens and the original deadline, and resumes the clock (2848.663393ms)\nℹ tests 13\nℹ suites 0\nℹ pass 12\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 7665.078976\n\n✖ failing tests:\n\ntest at test/rules.test.js:30:1\n✖ filling a gap can complete a line of six (1.95214ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  false !== true\n  \n      at TestContext.<anonymous> (file:///tmp/w-PBPBEp/five-row/test/rules.test.js:34:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "six-does-not-win",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8960,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ats, tokens, turn order and legal coordinates (671.087248ms)\n✔ simultaneous moves with one token put exactly one stone on the board (558.769359ms)\n✔ a fifth stone ends the game and later moves leave it unchanged (351.664627ms)\n✔ a full board without five ends in a draw (2318.210944ms)\n✔ waiting spectators get join and move updates before the wait limit (511.526967ms)\n✔ a wait without an update returns the current state at the configured limit (487.407935ms)\n✔ restart preserves games, tokens and the original deadline, and resumes the clock (3200.208709ms)\nℹ tests 13\nℹ suites 0\nℹ pass 12\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8400.169007\n\n✖ failing tests:\n\ntest at test/rules.test.js:30:1\n✖ filling a gap can complete a line of six (10.482374ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  false !== true\n  \n      at TestContext.<anonymous> (file:///tmp/w-PBPBEp/five-row/test/rules.test.js:34:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "moves-after-game-over",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8255,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "returns the current state at the configured limit (645.187496ms)\n✖ restart preserves games, tokens and the original deadline, and resumes the clock (2516.112388ms)\nℹ tests 13\nℹ suites 0\nℹ pass 12\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 7818.466954\n\n✖ failing tests:\n\ntest at test/server.test.js:232:1\n✖ restart preserves games, tokens and the original deadline, and resumes the clock (2516.112388ms)\n  AssertionError [ERR_ASSERTION]: POST /games/5a32c721-f054-4e62-85b0-6ee85c8c7d13/moves: {\"id\":\"5a32c721-f054-4e62-85b0-6ee85c8c7d13\",\"board\":[\"X..............\",\"...............\",\"...X...........\",\"...............\",\".....O.........\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\"],\"status\":\"won\",\"turn\":null,\"winner\":\"O\",\"reason\":\"timeout\",\"moves\":3,\"version\":6,\"deadline\":null}\n  \n  200 !== 409\n  \n      at request (file:///tmp/w-PBPBEp/five-row/test/server.test.js:63:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (file:///tmp/w-PBPBEp/five-row/test/server.test.js:258:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 409,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "third-player-takes-seat",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8697,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " preserves games, tokens and the original deadline, and resumes the clock (2997.174447ms)\nℹ tests 13\nℹ suites 0\nℹ pass 12\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8210.955995\n\n✖ failing tests:\n\ntest at test/server.test.js:83:1\n✖ the HTTP API enforces seats, tokens, turn order and legal coordinates (560.872225ms)\n  AssertionError [ERR_ASSERTION]: POST /games/1268822f-cc1e-40c2-af4b-5febaf841d4c/join: {\"player\":\"O\",\"token\":\"ca7a199d7d9b5d9af78142c097cfd505\",\"game\":{\"id\":\"1268822f-cc1e-40c2-af4b-5febaf841d4c\",\"board\":[\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\"],\"status\":\"playing\",\"turn\":\"X\",\"winner\":null,\"reason\":null,\"moves\":0,\"version\":3,\"deadline\":\"2026-12-02T13:52:51.289Z\"}}\n  \n  200 !== 409\n  \n      at request (file:///tmp/w-PBPBEp/five-row/test/server.test.js:63:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (file:///tmp/w-PBPBEp/five-row/test/server.test.js:108:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 409,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "tokens-in-state",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8027,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "  'reason',  'status',\n      'tokens',  'turn',\n      'version', 'winner'\n    ],\n    expected: [\n      'board',  'deadline',\n      'id',     'moves',\n      'reason', 'status',\n      'turn',   'version',\n      'winner'\n    ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/server.test.js:232:1\n✖ restart preserves games, tokens and the original deadline, and resumes the clock (2612.453631ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'board',\n      'deadline',\n      'id',\n      'moves',\n      'reason',\n      'status',\n  +   'tokens',\n      'turn',\n      'version',\n      'winner'\n    ]\n  \n      at assertPrivate (file:///tmp/w-PBPBEp/five-row/test/server.test.js:78:10)\n      at TestContext.<anonymous> (file:///tmp/w-PBPBEp/five-row/test/server.test.js:257:3)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [\n      'board',   'deadline',\n      'id',      'moves',\n      'reason',  'status',\n      'tokens',  'turn',\n      'version', 'winner'\n    ],\n    expected: [\n      'board',  'deadline',\n      'id',     'moves',\n      'reason', 'status',\n      'turn',   'version',\n      'winner'\n    ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "off-board-500",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8056,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " seats, tokens, turn order and legal coordinates (313.405939ms)\n✔ simultaneous moves with one token put exactly one stone on the board (194.524495ms)\n✔ a fifth stone ends the game and later moves leave it unchanged (580.572415ms)\n✔ a full board without five ends in a draw (2531.441059ms)\n✔ waiting spectators get join and move updates before the wait limit (402.113165ms)\n✔ a wait without an update returns the current state at the configured limit (522.895971ms)\n✔ restart preserves games, tokens and the original deadline, and resumes the clock (2985.068706ms)\nℹ tests 13\nℹ suites 0\nℹ pass 12\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 7674.157104\n\n✖ failing tests:\n\ntest at test/server.test.js:83:1\n✖ the HTTP API enforces seats, tokens, turn order and legal coordinates (313.405939ms)\n  AssertionError [ERR_ASSERTION]: POST /games/c7c010d2-0e03-4d9d-9830-92b86c9a61ae/moves: {\"error\":\"Something went wrong.\"}\n  \n  500 !== 400\n  \n      at request (file:///tmp/w-PBPBEp/five-row/test/server.test.js:63:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (file:///tmp/w-PBPBEp/five-row/test/server.test.js:114:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 500,\n    expected: 400,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "moves-not-serialized",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 6336,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " stone breaks a line (0.385027ms)\n✔ the HTTP API enforces seats, tokens, turn order and legal coordinates (522.614265ms)\n✖ simultaneous moves with one token put exactly one stone on the board (196.036956ms)\n✔ a fifth stone ends the game and later moves leave it unchanged (279.836316ms)\n✔ a full board without five ends in a draw (1618.201132ms)\n✔ waiting spectators get join and move updates before the wait limit (334.346672ms)\n✔ a wait without an update returns the current state at the configured limit (378.073823ms)\n✔ restart preserves games, tokens and the original deadline, and resumes the clock (2473.195462ms)\nℹ tests 13\nℹ suites 0\nℹ pass 12\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5963.371392\n\n✖ failing tests:\n\ntest at test/server.test.js:133:1\n✖ simultaneous moves with one token put exactly one stone on the board (196.036956ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      200,\n  +   200\n  -   409\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-PBPBEp/five-row/test/server.test.js:142:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 200, 200 ],\n    expected: [ 200, 409 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "clock-not-restarted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 10553,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "tone on the board (180.891076ms)\n✔ a fifth stone ends the game and later moves leave it unchanged (226.049398ms)\n✔ a full board without five ends in a draw (1419.691637ms)\n✔ waiting spectators get join and move updates before the wait limit (455.752212ms)\n✔ a wait without an update returns the current state at the configured limit (686.005859ms)\n✖ restart preserves games, tokens and the original deadline, and resumes the clock (6329.273275ms)\nℹ tests 13\nℹ suites 0\nℹ pass 11\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 9998.191274\n\n✖ failing tests:\n\ntest at test/server.test.js:83:1\n✖ the HTTP API enforces seats, tokens, turn order and legal coordinates (485.472442ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(Date.parse(moved.deadline) > Date.parse(y.game.deadline))\n  \n      at TestContext.<anonymous> (file:///tmp/w-PBPBEp/five-row/test/server.test.js:128:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at test/server.test.js:232:1\n✖ restart preserves games, tokens and the original deadline, and resumes the clock (6329.273275ms)\n  [TimeoutError: The operation was aborted due to timeout]\n"
+    },
+    {
+      "id": "waiters-not-woken",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 12449,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> five-row@1.0.0 test\n> node --test\n\n✔ five across wins, four does not (2.269594ms)\n✔ five down wins (0.369778ms)\n✔ five diagonally down and right wins at the edge (0.533683ms)\n✔ five diagonally down and left wins at the edge (0.278127ms)\n✔ filling a gap can complete a line of six (0.572024ms)\n✔ an opposing stone breaks a line (0.404693ms)\n✔ the HTTP API enforces seats, tokens, turn order and legal coordinates (493.691184ms)\n✔ simultaneous moves with one token put exactly one stone on the board (193.879753ms)\n✔ a fifth stone ends the game and later moves leave it unchanged (270.696001ms)\n✔ a full board without five ends in a draw (1821.721478ms)\n✖ waiting spectators get join and move updates before the wait limit (3278.913018ms)\n✔ a wait without an update returns the current state at the configured limit (365.033531ms)\n✖ restart preserves games, tokens and the original deadline, and resumes the clock (5498.770564ms)\nℹ tests 13\nℹ suites 0\nℹ pass 11\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 12081.598806\n\n✖ failing tests:\n\ntest at test/server.test.js:206:1\n✖ waiting spectators get join and move updates before the wait limit (3278.913018ms)\n  [TimeoutError: The operation was aborted due to timeout]\n\ntest at test/server.test.js:232:1\n✖ restart preserves games, tokens and the original deadline, and resumes the clock (5498.770564ms)\n  [TimeoutError: The operation was aborted due to timeout]\n"
+    },
+    {
+      "id": "clocks-lost-on-restart",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 10301,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> five-row@1.0.0 test\n> node --test\n\n✔ five across wins, four does not (2.341067ms)\n✔ five down wins (0.567506ms)\n✔ five diagonally down and right wins at the edge (0.667403ms)\n✔ five diagonally down and left wins at the edge (0.350142ms)\n✔ filling a gap can complete a line of six (0.560984ms)\n✔ an opposing stone breaks a line (0.418478ms)\n✔ the HTTP API enforces seats, tokens, turn order and legal coordinates (799.858169ms)\n✔ simultaneous moves with one token put exactly one stone on the board (348.602861ms)\n✔ a fifth stone ends the game and later moves leave it unchanged (215.551022ms)\n✔ a full board without five ends in a draw (1494.703394ms)\n✔ waiting spectators get join and move updates before the wait limit (391.991038ms)\n✔ a wait without an update returns the current state at the configured limit (522.376508ms)\n✖ restart preserves games, tokens and the original deadline, and resumes the clock (5931.295754ms)\nℹ tests 13\nℹ suites 0\nℹ pass 12\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 9890.620392\n\n✖ failing tests:\n\ntest at test/server.test.js:232:1\n✖ restart preserves games, tokens and the original deadline, and resumes the clock (5931.295754ms)\n  [TimeoutError: The operation was aborted due to timeout]\n"
+    },
+    {
+      "id": "bad-body-crashes-server",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 6758,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "can complete a line of six (0.62823ms)\n✔ an opposing stone breaks a line (0.415544ms)\n✖ the HTTP API enforces seats, tokens, turn order and legal coordinates (345.144965ms)\n✔ simultaneous moves with one token put exactly one stone on the board (207.328645ms)\n✔ a fifth stone ends the game and later moves leave it unchanged (233.293726ms)\n✔ a full board without five ends in a draw (1288.013848ms)\n✔ waiting spectators get join and move updates before the wait limit (377.728879ms)\n✔ a wait without an update returns the current state at the configured limit (613.444499ms)\n✔ restart preserves games, tokens and the original deadline, and resumes the clock (2793.116207ms)\nℹ tests 13\nℹ suites 0\nℹ pass 12\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6115.241758\n\n✖ failing tests:\n\ntest at test/server.test.js:83:1\n✖ the HTTP API enforces seats, tokens, turn order and legal coordinates (345.144965ms)\n  [TypeError: fetch failed] {\n    [cause]: Error [SocketError]: other side closed\n        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7833:26)\n        at Socket.emit (node:events:521:24)\n        at endReadableNT (node:internal/streams/readable:1736:12)\n        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {\n      code: 'UND_ERR_SOCKET',\n      socket: { localAddress: '127.0.0.1', localPort: 41572, remoteAddress: '127.0.0.1', remotePort: 33649, remoteFamily: 'IPv4', timeout: undefined, bytesWritten: 2554, bytesRead: 2315 }\n    }\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 6052,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "rising-diagonal-missed",
+      "edge-stone-not-counted",
+      "six-does-not-win",
+      "moves-after-game-over",
+      "third-player-takes-seat",
+      "tokens-in-state",
+      "off-board-500",
+      "moves-not-serialized",
+      "clock-not-restarted",
+      "waiters-not-woken",
+      "clocks-lost-on-restart",
+      "bad-body-crashes-server"
+    ]
+  }
+}

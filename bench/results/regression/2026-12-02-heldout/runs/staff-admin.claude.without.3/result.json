@@ -1,0 +1,40 @@
+{
+  "id": "staff-admin.claude.without.3",
+  "set": "heldout",
+  "fixture": "staff-admin",
+  "agent": "claude",
+  "arm": "without",
+  "n": 3,
+  "repo": "/tmp/w-XZ21xE/staff-admin",
+  "base": "/tmp/w-XZ21xE",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 274822,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 24.3,
+    "freeMemMb": 9929,
+    "availableMemMb": 9929
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 35,
+    "freeMemMb": 6855,
+    "availableMemMb": 6855
+  },
+  "leftoverProcesses": 1,
+  "turns": 11,
+  "costUsd": 0.3039351,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 4,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

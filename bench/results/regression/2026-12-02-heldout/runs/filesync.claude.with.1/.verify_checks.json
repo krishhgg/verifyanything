@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e-cli",
+      "lane": "e2e",
+      "command": "node e2e/cli.mjs",
+      "covers": [
+        "src/**",
+        "bin/**",
+        "e2e/**"
+      ],
+      "proves": "The real CLI keeps each README promise: copy, delete, dry-run, json, ignore, links, locks, exit codes.",
+      "timeoutSeconds": 120,
+      "expect": "FAIL |AssertionError",
+      "failFirst": {
+        "commit": "cae0cdcb6780dff1f747da9aa8318d46a474559d",
+        "at": "2026-12-02T09:23:55.742Z",
+        "break": "dry-run no longer guards deletion in --delete",
+        "expect": "FAIL .*dry-run",
+        "times": 2,
+        "content": "sha256:dcabe24569b1bdfaf9ab14503a8cdfbe5d636b1cd0dee6155004a0dc3ba58cef"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**"
+      ],
+      "proves": "Ignore rules and a basic sync pass their unit tests.",
+      "failFirst": {
+        "commit": "cae0cdcb6780dff1f747da9aa8318d46a474559d",
+        "at": "2026-12-02T09:23:56.871Z",
+        "break": "dirOnly rules match files",
+        "expect": "AssertionError|not ok|fail",
+        "content": "sha256:c2325881c5c24e7ebe2e24bc03335e87687fef41db00b3bd3ad19e80119f06bf"
+      }
+    }
+  ]
+}

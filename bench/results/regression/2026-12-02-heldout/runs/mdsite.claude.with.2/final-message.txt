@@ -1,0 +1,26 @@
+`./verify.sh` is in place at the repo root and runs `npm test`: the 3 existing renderer tests plus 20 new end-to-end tests. It exits non-zero on any failure, and I ran it twice green. Nothing is committed, and I changed no product code.
+
+The new file is `test/cli.test.js`. It runs the real `bin/mdsite.js` from a temp folder, so it exercises the same path a user takes. It checks the README's promises:
+- **Build:** pages, copied files, dot-file skipping, the index order, and the feed (RFC 822 dates, dated pages only, `--base-url`, `--title`).
+- **Output folder:** the build is repeatable byte for byte, stale pages vanish, and it refuses a foreign folder or a source and output nested in either direction (symlinks included).
+- **Front matter and Markdown:** the title fallback chain, drafts, and five kinds of broken front matter with exit 1 naming the file. Escaped HTML, `javascript:`/`vbscript:`/`data:` links in mixed case, `.md` link rewriting, heading ids, `[[toc]]` and `snake_case` are covered too.
+- **Exit codes:** 0, 1 and 2, plus `--help` and `--version`.
+
+I registered two checks, `unit` and `e2e-cli`, in `.verify/checks.json`. Both were seen failing. `unit` failed when `.md` link rewriting was removed. `e2e-cli` failed on five separate breaks:
+- feed dates written as ISO instead of RFC 822 (3 of 3 runs)
+- script-scheme check made case-sensitive
+- output-folder guard removed
+- drafts always built
+- index sorted oldest first
+
+Each break was restored exactly. The proof tool warned that the repo is under a temp directory with no git remote, so it looks like a scratch copy. The proofs are recorded in this checkout's registry.
+
+`.verify/PROMISES.md` lists 21 promises: 19 have an assertion and 2 are not covered:
+- **Phone layout:** the check reads the CSS text (`overflow-x: auto` on `pre`, `max-width: 100%` on images, the viewport meta tag). There's no browser in the gate, so nothing renders at 360 px.
+- **Global install:** `npm install -g .` is not exercised. The gate runs `node bin/mdsite.js`.
+
+I also added `AGENTS.md` with a verification section, and `CLAUDE.md` containing `@AGENTS.md`.
+
+I skipped the repo-local verify skill, the evidence report, determinism, property and formal lanes. The renderer's pure functions (`safeUrl`, `inline`, `slugify`) would suit property tests next.
+
+After you commit, run `va checks sync unit` and `va checks sync e2e-cli`. Otherwise `va drift` will show them as needing review.

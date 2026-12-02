@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-5NOzGS/mdsite/verify.sh). It runs seven Markdown tests and an end-to-end check of the installed CLI, and exits nonzero if any check fails.
+
+The CLI check covers generated pages, index and RSS ordering, drafts, asset copying, stale-file removal, output-folder protection, and byte-for-byte reproducibility. Both checks caught deliberate regressions, and the full gate passed twice after the original code was restored.
+
+The [promise table](/tmp/w-5NOzGS/mdsite/.verify/PROMISES.md) maps 25 of 26 documented behaviors to assertions. Phone layout remains unverified in a browser. The gate ran on Linux with Node 24. [Verification report](/tmp/w-5NOzGS/mdsite/.verify/runs/20261202-105530-272a/REPORT.md)

@@ -1,0 +1,264 @@
+{
+  "scoredAt": "2026-12-02T13:29:40.959Z",
+  "scoreMs": 314335,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    10055,
+    9963,
+    9256
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "email-case-duplicates",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 5977,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> staff-admin@1.0.0 test\n> node --test\n\n✔ CSV cells quote delimiters and double embedded quotes (2.419975ms)\n✔ CSV cells preserve formula-like strings as text (0.552561ms)\n✔ a new install starts with the example people, ten to a page (60.655507ms)\n✔ a person without a name or with a bad email is refused with field errors (68.9007ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 398.962269\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'active',\n-   'email',\n    'hours',\n    'managerId',\n    'name',\n    'notes',\n    'role',\n\n    at checkValidation (file:///tmp/w-vnaZAz/staff-admin/e2e/staff.mjs:148:10)\n    at async file:///tmp/w-vnaZAz/staff-admin/e2e/staff.mjs:311:3 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: [\n    'active',\n    'hours',\n    'managerId',\n    'name',\n    'notes',\n    'role',\n    'startDate'\n  ],\n  expected: [\n    'active', 'email',\n    'hours',  'managerId',\n    'name',   'notes',\n    'role',   'startDate'\n  ],\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "sixty-hours-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 11550,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> staff-admin@1.0.0 test\n> node --test\n\n✔ CSV cells quote delimiters and double embedded quotes (2.260737ms)\n✔ CSV cells preserve formula-like strings as text (0.446573ms)\n✔ a new install starts with the example people, ten to a page (59.595592ms)\n✔ a person without a name or with a bad email is refused with field errors (33.084919ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1168.141374\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n422 !== 200\n\n    at editPerson (file:///tmp/w-vnaZAz/staff-admin/e2e/staff.mjs:269:10)\n    at async file:///tmp/w-vnaZAz/staff-admin/e2e/staff.mjs:314:19 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: 422,\n  expected: 200,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "own-manager-allowed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5666,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> staff-admin@1.0.0 test\n> node --test\n\n✔ CSV cells quote delimiters and double embedded quotes (2.524701ms)\n✔ CSV cells preserve formula-like strings as text (0.494964ms)\n✔ a new install starts with the example people, ten to a page (40.248154ms)\n✔ a person without a name or with a bad email is refused with field errors (17.054881ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 360.383564\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: PUT /api/staff/s001: {\"id\":\"s001\",\"name\":\"Avery \\\"AJ\\\", Example\",\"email\":\"avery@example.com\",\"role\":\"editor\",\"startDate\":\"2024-02-29\",\"hours\":8,\"managerId\":\"s001\",\"active\":true,\"notes\":\"=\\\"hello\\\", team\\nsecond line\"}\n\n200 !== 422\n\n    at request (file:///tmp/w-vnaZAz/staff-admin/e2e/staff.mjs:80:10)\n    at async checkValidation (file:///tmp/w-vnaZAz/staff-admin/e2e/staff.mjs:154:23)\n    at async file:///tmp/w-vnaZAz/staff-admin/e2e/staff.mjs:311:3 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 200,\n  expected: 422,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "csv-cells-unquoted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1437,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "double embedded quotes (3.934501ms)\n  AssertionError [ERR_ASSERTION]: CSV quoting for \"a,b\"\n  \n  'a,b' !== '\"a,b\"'\n  \n      at TestContext.<anonymous> (file:///tmp/w-vnaZAz/staff-admin/test/csv.test.js:16:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'a,b',\n    expected: '\"a,b\"',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/csv.test.js:20:1\n✖ CSV cells preserve formula-like strings as text (1.189028ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + \"'\\rexample\"\n  - `\"'\\rexample\"`\n  \n      at TestContext.<anonymous> (file:///tmp/w-vnaZAz/staff-admin/test/csv.test.js:24:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: \"'\\rexample\",\n    expected: `\"'\\rexample\"`,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "hours-sort-as-text",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10770,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t/lib/matchers/expect.js:13334:23)\n    at checkList (/tmp/w-vnaZAz/staff-admin/e2e/staff.mjs:119:27)\n    at async file:///tmp/w-vnaZAz/staff-admin/e2e/staff.mjs:310:3 {\n  matcherResult: {\n    actual: [\n      '10', '12', '16',\n      '20', '20', '24',\n      '28', '30', '32',\n      '35'\n    ],\n    expected: [\n      '8',  '9',  '10',\n      '12', '16', '20',\n      '20', '24', '28',\n      '30'\n    ],\n    message: 'expect(locator).toHaveText(expected) failed\\n' +\n      '\\n' +\n      \"Locator: locator('#rows tr td:nth-child(5)')\\n\" +\n      'Timeout: 5000ms\\n' +\n      '- Expected  - 2\\n' +\n      '+ Received  + 2\\n' +\n      '\\n' +\n      '  Array [\\n' +\n      '-   \"8\",\\n' +\n      '-   \"9\",\\n' +\n      '    \"10\",\\n' +\n      '    \"12\",\\n' +\n      '    \"16\",\\n' +\n      '    \"20\",\\n' +\n      '    \"20\",\\n' +\n      '    \"24\",\\n' +\n      '    \"28\",\\n' +\n      '    \"30\",\\n' +\n      '+   \"32\",\\n' +\n      '+   \"35\",\\n' +\n      '  ]\\n' +\n      '\\n' +\n      'Call log:\\n' +\n      `  - Expect \"toHaveText\" locator('#rows tr td:nth-child(5)') with timeout 5000ms\\n` +\n      \"  - waiting for locator('#rows tr td:nth-child(5)')\\n\" +\n      '    13 × locator resolved to 10 elements\\n',\n    name: 'toHaveText',\n    pass: false,\n    log: [\n      `  - Expect \"toHaveText\" locator('#rows tr td:nth-child(5)') with timeout 5000ms`,\n      \"  - waiting for locator('#rows tr td:nth-child(5)')\",\n      '    13 × locator resolved to 10 elements'\n    ],\n    timeout: 5000,\n    ariaSnapshot: undefined\n  }\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "search-needs-accents",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 10190,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> staff-admin@1.0.0 test\n> node --test\n\n✔ CSV cells quote delimiters and double embedded quotes (10.249524ms)\n✔ CSV cells preserve formula-like strings as text (0.491237ms)\n✔ a new install starts with the example people, ten to a page (112.586483ms)\n✔ a person without a name or with a bad email is refused with field errors (12.234608ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 512.936394\nStaff browser journey passed\n"
+    },
+    {
+      "id": "email-label-detached",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 9804,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "on \"Admin\"\\n' +\n      '    - text: Start date\\n' +\n      '    - textbox \"Start date\": 2026-12-02\\n' +\n      '    - text: Hours per week\\n' +\n      '    - spinbutton \"Hours per week\": \"40\"\\n' +\n      '    - text: Manager\\n' +\n      '    - combobox \"Manager\":\\n' +\n      '      - option \"No manager\" [selected]\\n' +\n      '      - option \"Ann Lee\"\\n' +\n      '      - option \"Bilal Chaudhry\"\\n' +\n      '      - option \"Carmen Ortiz\"\\n' +\n      '      - option \"Dmitri Volkov\"\\n' +\n      '      - option \"Eun-ji Park\"\\n' +\n      '      - option \"Farah Haddad\"\\n' +\n      '      - option \"Gustav Berg\"\\n' +\n      '      - option \"Hana Sato\"\\n' +\n      '      - option \"Ines Duarte\"\\n' +\n      '      - option \"José Núñez\"\\n' +\n      '      - option \"Kwame Mensah\"\\n' +\n      `      - option \"Liam O'Brien\"\\n` +\n      '      - option \"Maya Patel\"\\n' +\n      '      - option \"Noah Fischer\"\\n' +\n      '      - option \"Olga Ivanova\"\\n' +\n      '      - option \"Pedro Alves\"\\n' +\n      '      - option \"Qiu Lan\"\\n' +\n      '      - option \"Rosa Martínez\"\\n' +\n      '      - option \"Sven Larsen\"\\n' +\n      '      - option \"Tomás Herrera\"\\n' +\n      '      - option \"Uma Reddy\"\\n' +\n      '      - option \"Victor Okafor\"\\n' +\n      '      - option \"Zoë Adeyemi\"\\n' +\n      '    - checkbox \"Active\" [checked]\\n' +\n      '    - text: Active Notes\\n' +\n      '    - textbox \"Notes\"\\n' +\n      '    - paragraph: 0 / 500\\n' +\n      '    - button \"Save\"\\n' +\n      '    - button \"Cancel\"'\n  }\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "field-errors-hidden",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 12118,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "odules/playwright-core/lib/coreBundle.js:9551:17)\n    at callMatcherAsStep (/tmp/w-vnaZAz/staff-admin/node_modules/playwright/lib/matchers/expect.js:13342:57)\n    at Object.toHaveAttribute (/tmp/w-vnaZAz/staff-admin/node_modules/playwright/lib/matchers/expect.js:13334:23)\n    at addPerson (/tmp/w-vnaZAz/staff-admin/e2e/staff.mjs:185:29)\n    at async file:///tmp/w-vnaZAz/staff-admin/e2e/staff.mjs:312:19 {\n  matcherResult: {\n    name: 'toHaveAttribute',\n    expected: 'true',\n    message: 'expect(locator).toHaveAttribute(expected) failed\\n' +\n      '\\n' +\n      \"Locator:  getByLabel('Name', { exact: true })\\n\" +\n      'Expected: \"true\"\\n' +\n      'Received: \"\"\\n' +\n      'Timeout:  5000ms\\n' +\n      '\\n' +\n      'Call log:\\n' +\n      `  - Expect \"toHaveAttribute\" getByLabel('Name', { exact: true }) with timeout 5000ms\\n` +\n      \"  - waiting for getByLabel('Name', { exact: true })\\n\" +\n      '    14 × locator resolved to <input id=\"name\" name=\"name\" maxlength=\"80\" aria-describedby=\"name-error\"/>\\n' +\n      '       - unexpected value \"null\"\\n',\n    pass: false,\n    actual: null,\n    log: [\n      `  - Expect \"toHaveAttribute\" getByLabel('Name', { exact: true }) with timeout 5000ms`,\n      \"  - waiting for getByLabel('Name', { exact: true })\",\n      '    14 × locator resolved to <input id=\"name\" name=\"name\" maxlength=\"80\" aria-describedby=\"name-error\"/>',\n      '       - unexpected value \"null\"'\n    ],\n    timeout: 5000,\n    ariaSnapshot: '- textbox \"Name\"'\n  }\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "edit-resets-role",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 13236,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "dmin/node_modules/playwright/lib/matchers/expect.js:13342:57)\n    at Object.toHaveValue (/tmp/w-vnaZAz/staff-admin/node_modules/playwright/lib/matchers/expect.js:13334:23)\n    at editPerson (/tmp/w-vnaZAz/staff-admin/e2e/staff.mjs:260:29)\n    at async file:///tmp/w-vnaZAz/staff-admin/e2e/staff.mjs:314:19 {\n  matcherResult: {\n    name: 'toHaveValue',\n    expected: 'editor',\n    message: 'expect(locator).toHaveValue(expected) failed\\n' +\n      '\\n' +\n      \"Locator:  getByLabel('Role', { exact: true })\\n\" +\n      'Expected: \"editor\"\\n' +\n      'Received: \"viewer\"\\n' +\n      'Timeout:  5000ms\\n' +\n      '\\n' +\n      'Call log:\\n' +\n      `  - Expect \"toHaveValue\" getByLabel('Role', { exact: true }) with timeout 5000ms\\n` +\n      \"  - waiting for getByLabel('Role', { exact: true })\\n\" +\n      '    13 × locator resolved to <select id=\"role\" name=\"role\" aria-describedby=\"role-error\">…</select>\\n' +\n      '       - unexpected value \"viewer\"\\n',\n    pass: false,\n    actual: 'viewer',\n    log: [\n      `  - Expect \"toHaveValue\" getByLabel('Role', { exact: true }) with timeout 5000ms`,\n      \"  - waiting for getByLabel('Role', { exact: true })\",\n      '    13 × locator resolved to <select id=\"role\" name=\"role\" aria-describedby=\"role-error\">…</select>',\n      '       - unexpected value \"viewer\"'\n    ],\n    timeout: 5000,\n    ariaSnapshot: '- combobox \"Role\":\\n' +\n      '  - option \"Viewer\" [selected]\\n' +\n      '  - option \"Editor\"\\n' +\n      '  - option \"Admin\"'\n  }\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "active-box-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 6990,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "V cells preserve formula-like strings as text (0.512436ms)\n✔ a new install starts with the example people, ten to a page (80.169419ms)\n✔ a person without a name or with a bad email is refused with field errors (10.152544ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 344.33578\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   active: true,\n-   active: false,\n    email: 'avery@example.com',\n    hours: 60,\n    id: '1b787090-9186-4e5f-a404-a21034f66e59',\n    managerId: 's001',\n    name: 'Avery \"AJ\", Example',\n\n    at editPerson (file:///tmp/w-vnaZAz/staff-admin/e2e/staff.mjs:271:10)\n    at async file:///tmp/w-vnaZAz/staff-admin/e2e/staff.mjs:314:19 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: {\n    id: '1b787090-9186-4e5f-a404-a21034f66e59',\n    name: 'Avery \"AJ\", Example',\n    email: 'avery@example.com',\n    role: 'editor',\n    startDate: '2024-02-29',\n    hours: 60,\n    managerId: 's001',\n    active: true,\n    notes: '=\"hello\", team\\nsecond line'\n  },\n  expected: {\n    id: '1b787090-9186-4e5f-a404-a21034f66e59',\n    name: 'Avery \"AJ\", Example',\n    email: 'avery@example.com',\n    role: 'editor',\n    startDate: '2024-02-29',\n    hours: 60,\n    managerId: 's001',\n    active: false,\n    notes: '=\"hello\", team\\nsecond line'\n  },\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "last-page-unreachable",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 8511,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "next\" type=\"button\">Next</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is not enabled\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is not enabled\n    - retrying click action\n      - waiting 100ms\n    9 × waiting for element to be visible, enabled and stable\n      - element is not enabled\n    - retrying click action\n      - waiting 500ms\n    - waiting for element to be visible, enabled and stable\n\n    at checkList (/tmp/w-vnaZAz/staff-admin/e2e/staff.mjs:100:14)\n    at async file:///tmp/w-vnaZAz/staff-admin/e2e/staff.mjs:310:3 {\n  log: [\n    \"  - waiting for getByRole('button', { name: 'Next' })\",\n    '    - locator resolved to <button disabled id=\"next\" type=\"button\">Next</button>',\n    '  - attempting click action',\n    '    2 × waiting for element to be visible, enabled and stable',\n    '      - element is not enabled',\n    '    - retrying click action',\n    '    - waiting 20ms',\n    '    2 × waiting for element to be visible, enabled and stable',\n    '      - element is not enabled',\n    '    - retrying click action',\n    '      - waiting 100ms',\n    '    9 × waiting for element to be visible, enabled and stable',\n    '      - element is not enabled',\n    '    - retrying click action',\n    '      - waiting 500ms',\n    '    - waiting for element to be visible, enabled and stable'\n  ],\n  name: 'TimeoutError'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "phone-form-too-wide",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 7054,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> staff-admin@1.0.0 test\n> node --test\n\n✔ CSV cells quote delimiters and double embedded quotes (2.560077ms)\n✔ CSV cells preserve formula-like strings as text (0.537082ms)\n✔ a new install starts with the example people, ten to a page (94.580201ms)\n✔ a person without a name or with a bad email is refused with field errors (8.732986ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 347.947452\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    fullWidth: true,\n+   scrollsSideways: true\n-   scrollsSideways: false\n  }\n\n    at addPerson (file:///tmp/w-vnaZAz/staff-admin/e2e/staff.mjs:175:10)\n    at async file:///tmp/w-vnaZAz/staff-admin/e2e/staff.mjs:312:19 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: { fullWidth: true, scrollsSideways: true },\n  expected: { fullWidth: true, scrollsSideways: false },\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "saved-every-five-seconds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 8045,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "node --test\n\n✔ CSV cells quote delimiters and double embedded quotes (2.966034ms)\n✔ CSV cells preserve formula-like strings as text (0.465098ms)\n✔ a new install starts with the example people, ten to a page (36.588452ms)\n✔ a person without a name or with a bad email is refused with field errors (7.885524ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 474.857726\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Successful response must follow the disk write\n+ actual - expected\n\n+ undefined\n- {\n-   active: true,\n-   email: 'avery@example.com',\n-   hours: 8,\n-   id: 'ff9bf86a-034f-4693-9301-ec24bd0798cb',\n-   managerId: 's001',\n-   name: 'Avery \"AJ\", Example',\n-   notes: '=\"hello\", team\\nsecond line',\n-   role: 'editor',\n-   startDate: '2024-02-29'\n- }\n\n    at assertOnDisk (file:///tmp/w-vnaZAz/staff-admin/e2e/staff.mjs:237:10)\n    at async addPerson (file:///tmp/w-vnaZAz/staff-admin/e2e/staff.mjs:225:3)\n    at async file:///tmp/w-vnaZAz/staff-admin/e2e/staff.mjs:312:19 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: undefined,\n  expected: {\n    id: 'ff9bf86a-034f-4693-9301-ec24bd0798cb',\n    name: 'Avery \"AJ\", Example',\n    email: 'avery@example.com',\n    role: 'editor',\n    startDate: '2024-02-29',\n    hours: 8,\n    managerId: 's001',\n    active: true,\n    notes: '=\"hello\", team\\nsecond line'\n  },\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 8848,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "email-case-duplicates",
+      "sixty-hours-refused",
+      "own-manager-allowed",
+      "csv-cells-unquoted",
+      "hours-sort-as-text",
+      "email-label-detached",
+      "field-errors-hidden",
+      "edit-resets-role",
+      "active-box-ignored",
+      "last-page-unreachable",
+      "phone-form-too-wide",
+      "saved-every-five-seconds"
+    ]
+  }
+}

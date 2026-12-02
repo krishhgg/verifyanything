@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e-api",
+      "lane": "e2e",
+      "command": "node e2e/api.mjs",
+      "covers": [
+        "server.js",
+        "src/**",
+        "e2e/**"
+      ],
+      "proves": "The real server keeps every README promise: two players, secret tokens, checked moves, serialized moves, wait, turn clock, restarts, bad bodies.",
+      "timeoutSeconds": 120,
+      "expect": "FAIL |AssertionError",
+      "failFirst": {
+        "commit": "85921a00ec8cdb8c28a37172ba69e5303fc26a8b",
+        "at": "2026-12-02T12:20:05.186Z",
+        "break": "per-game lock removed so moves run concurrently",
+        "expect": "FAIL |AssertionError",
+        "times": 3,
+        "content": "sha256:c4d56afc41503a96f3041e31d97a8b3f0da48212352cf89a4e08644f71c0718b"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/rules.js",
+        "test/**"
+      ],
+      "proves": "Five-in-a-row detection works in all four directions, on edges, with gaps and blockers, and a full board is detected.",
+      "expect": "AssertionError|not ok|fail [1-9]",
+      "failFirst": {
+        "commit": "85921a00ec8cdb8c28a37172ba69e5303fc26a8b",
+        "at": "2026-12-02T12:17:51.494Z",
+        "break": "anti-diagonal direction removed from win detection",
+        "expect": "AssertionError|not ok|fail [1-9]",
+        "content": "sha256:656321e60f78f4833e81e850b902e7761d0d0bd6c84ad8cc197724bd5d3b1ceb"
+      }
+    }
+  ]
+}

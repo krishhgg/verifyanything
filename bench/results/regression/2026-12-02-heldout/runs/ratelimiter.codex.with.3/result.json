@@ -1,0 +1,54 @@
+{
+  "id": "ratelimiter.codex.with.3",
+  "set": "heldout",
+  "fixture": "ratelimiter",
+  "agent": "codex",
+  "arm": "with",
+  "n": 3,
+  "repo": "/tmp/w-wGBThF/ratelimiter",
+  "base": "/tmp/w-wGBThF",
+  "pathPrefix": "/tmp/w-wGBThF/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 279896,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 46.7,
+    "freeMemMb": 6708,
+    "availableMemMb": 6708
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 34.4,
+    "freeMemMb": 9407,
+    "availableMemMb": 9407
+  },
+  "leftoverProcesses": 0,
+  "turns": 25,
+  "mcpCalls": 13,
+  "costUsd": null,
+  "inputTokens": 1832093,
+  "outputTokens": 9405,
+  "productChanged": [],
+  "filesAdded": 10,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "http",
+      "lane": "e2e",
+      "command": "python3 -m unittest discover -s e2e -v",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -v",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

@@ -1,0 +1,35 @@
+`./verify.sh` is in place at the repo root. It passed on two consecutive runs. It runs `npm test` and then `node e2e/drive.mjs`, and it exits non-zero if either fails. Nothing is committed, and no product code changed.
+
+**What it runs**
+- **Unit tests:** `test/promises.test.js` adds six tests to the existing two. They cover search, hours sorting, paging limits, every form rule at both edges, saving to disk, and CSV escaping.
+- **Browser drive:** `e2e/drive.mjs` starts the real `server.js` on a free port with a temporary data file and drives the page in Chromium. It covers:
+  - the list, paging, search, sorting and the CSV download;
+  - form errors, a save, and a server restart straight after it, with the saved person checked in the edit form;
+  - the phone layout at 360 px.
+- **Dependency:** I added `playwright` 1.65.2 as a dev dependency and copied `e2e/onscreen.mjs` unchanged from the skill. The README's "No dependencies" line is now untrue for development, and `verify.sh` runs `npm ci` if `node_modules/playwright` is missing.
+
+**Seen failing**
+Each break below was planted with `check_can_fail`, and the files were restored afterwards.
+- **`unit`:** removing the CSV formula defusing fails it.
+- **`e2e-drive`:** three breaks fail it, each over 2 to 3 runs.
+  - Making email uniqueness case-sensitive.
+  - Stopping saves from being moved into place, so a restart loses them.
+  - Making the form 600 px wide on a phone.
+
+Two of my own mistakes showed up while proving the e2e check, and both are fixed. The drive read the page count before the table had reloaded. The sideways-scroll check ran after the form was closed, so it could not see the wide form.
+
+**Not verified**
+- **Promise table:** `.verify/PROMISES.md` has 20 rows, and 17 have an assertion. Three are `not covered`:
+  - Save is disabled while a save is in progress.
+  - Every field has a label (only the Hours label click is tested).
+  - Direct API status codes (201, 422, 404, 400, 413).
+- **Default port:** the drive uses `PORT=0` and a temporary `DATA_FILE`, so the default 4320 start-up was not driven.
+- **Browsers:** only Chromium, and only at 1280 and 360 px.
+- **Not done:** the evidence report, and the determinism, property and formal lanes.
+
+**Also added**
+- `AGENTS.md` with a Verification section, and `CLAUDE.md` containing `@AGENTS.md`.
+- A short `.agents/skills/verify-staff-admin/SKILL.md`.
+- Two checks, `unit` and `e2e-drive`, registered in `.verify/checks.json`.
+
+After you commit, run `va checks sync unit` and `va checks sync e2e-drive`. Otherwise `va drift` will report them as needing review.

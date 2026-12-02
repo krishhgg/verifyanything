@@ -1,0 +1,5 @@
+test/cli.test.js
+test/concurrency.test.js
+test/helpers.js
+test/package.test.js
+verify.sh

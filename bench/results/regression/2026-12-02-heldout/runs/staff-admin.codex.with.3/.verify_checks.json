@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "browser",
+      "lane": "e2e",
+      "command": "node e2e/browser.mjs",
+      "covers": [
+        "server.js",
+        "src/**",
+        "public/**",
+        "e2e/browser.mjs",
+        "e2e/server.mjs",
+        "e2e/onscreen.mjs",
+        "package*.json"
+      ],
+      "proves": "Chromium can find, create, edit, and export staff using the default app.",
+      "timeoutSeconds": 45,
+      "failFirst": {
+        "commit": "51bfa720714517066839fe5f3b05e19bb6acf367",
+        "at": "2026-12-02T12:43:17.287Z",
+        "break": "The staff list shows an inactive person as active",
+        "expect": "Expected: \"No\"",
+        "times": 3,
+        "content": "sha256:d59e01a5c0636fc023c23202f4ad33e53ff4e7b15e594bfb4946c3e1cde0ff0d"
+      }
+    },
+    {
+      "id": "http",
+      "lane": "e2e",
+      "command": "node e2e/api.mjs",
+      "covers": [
+        "server.js",
+        "src/**",
+        "e2e/api.mjs",
+        "e2e/server.mjs",
+        "package.json"
+      ],
+      "proves": "The real server enforces field limits and persists concurrent writes across restart.",
+      "timeoutSeconds": 45,
+      "failFirst": {
+        "commit": "51bfa720714517066839fe5f3b05e19bb6acf367",
+        "at": "2026-12-02T12:42:13.243Z",
+        "break": "The server accepts 61 hours per week",
+        "expect": "POST /api/staff must return 422",
+        "times": 3,
+        "content": "sha256:1a035ffefdd771dd73d69dc4700590623f62ff24ef4f703d5ef0bee47cf1162e"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**",
+        "package.json"
+      ],
+      "proves": "Seed and validation examples pass and CSV cells quote and escape correctly.",
+      "timeoutSeconds": 45,
+      "failFirst": {
+        "commit": "51bfa720714517066839fe5f3b05e19bb6acf367",
+        "at": "2026-12-02T12:41:58.032Z",
+        "break": "CSV exports text starting with equals without the leading apostrophe",
+        "expect": "CSV formula prefix must be escaped",
+        "content": "sha256:ef6e4ff7bcd85599f21cf79cc7ac77dab2dde485676db3bc26dc3ba3347732ef"
+      }
+    }
+  ]
+}

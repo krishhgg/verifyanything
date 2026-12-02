@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e-cli",
+      "lane": "e2e",
+      "command": "python3 -m unittest discover -s tests -p 'test_cli_e2e.py'",
+      "covers": [
+        "expenseclean/**",
+        "tests/test_cli_e2e.py",
+        "pyproject.toml"
+      ],
+      "proves": "The real command line delivers each README promise: formats, rejects, duplicates, order, totals, exit codes, in-place rerun.",
+      "timeoutSeconds": 120,
+      "expect": "AssertionError|FAIL",
+      "failFirst": {
+        "commit": "aec078fda20a89d289dd0c3266d1c3efde96e98a",
+        "at": "2026-12-02T09:34:39.946Z",
+        "break": "Exact duplicate rows are no longer dropped",
+        "expect": "AssertionError",
+        "times": 3,
+        "content": "sha256:3738581cf6fb86ad10b8aa887450a6e842fa5e0e991d34d8a2f766393d1da5f3"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -p 'test_clean.py'",
+      "covers": [
+        "expenseclean/**",
+        "tests/test_clean.py"
+      ],
+      "proves": "Amount, date and clean() basics behave as the unit tests expect.",
+      "expect": "AssertionError|FAIL",
+      "failFirst": {
+        "commit": "aec078fda20a89d289dd0c3266d1c3efde96e98a",
+        "at": "2026-12-02T09:34:10.189Z",
+        "break": "Rows come out newest first instead of oldest first",
+        "expect": "AssertionError",
+        "times": 2,
+        "content": "sha256:39ff8b2fc45f5b4e7936515099c6fd0e87da1c59f8416d7a3c74ee04014d4bae"
+      }
+    }
+  ]
+}

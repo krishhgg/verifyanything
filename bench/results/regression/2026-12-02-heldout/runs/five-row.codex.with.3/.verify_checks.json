@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "http",
+      "lane": "e2e",
+      "command": "node --test verification/api.mjs",
+      "covers": [
+        "server.js",
+        "src/**",
+        "verification/api.mjs",
+        "package.json",
+        "verify.sh"
+      ],
+      "proves": "Real HTTP clients can play, watch and resume a game under the documented rules and settings.",
+      "timeoutSeconds": 80,
+      "failFirst": {
+        "commit": "5e8a34cdebd062c3bded4ad47042aa646cbea147",
+        "at": "2026-12-02T12:49:42.744Z",
+        "break": "The server returns a win but does not save the winning move",
+        "expect": "A finished game must refuse further moves",
+        "times": 3,
+        "content": "sha256:43469c3a26c8d647d14a5a3d42392f5dbe28d1a32f241a06a2e24475331bee1a"
+      }
+    },
+    {
+      "id": "rules",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/rules.js",
+        "test/**",
+        "package.json",
+        "verify.sh"
+      ],
+      "proves": "Five in each direction wins, including at an edge and when a move makes six.",
+      "failFirst": {
+        "commit": "5e8a34cdebd062c3bded4ad47042aa646cbea147",
+        "at": "2026-12-02T12:44:38.809Z",
+        "break": "A line longer than five no longer wins",
+        "expect": "A line of six wins",
+        "content": "sha256:35d3e14504a9c689f4f4d9e76ea916a7448027c4e14f1aa32086cc0c4d4d7267"
+      }
+    }
+  ]
+}

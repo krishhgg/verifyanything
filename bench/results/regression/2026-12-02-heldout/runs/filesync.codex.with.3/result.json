@@ -1,0 +1,54 @@
+{
+  "id": "filesync.codex.with.3",
+  "set": "heldout",
+  "fixture": "filesync",
+  "agent": "codex",
+  "arm": "with",
+  "n": 3,
+  "repo": "/tmp/w-Pd9yfe/filesync",
+  "base": "/tmp/w-Pd9yfe",
+  "pathPrefix": "/tmp/w-Pd9yfe/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 256153,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 31.8,
+    "freeMemMb": 9950,
+    "availableMemMb": 9950
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 15.8,
+    "freeMemMb": 9174,
+    "availableMemMb": 9174
+  },
+  "leftoverProcesses": 0,
+  "turns": 26,
+  "mcpCalls": 15,
+  "costUsd": null,
+  "inputTokens": 1833893,
+  "outputTokens": 8572,
+  "productChanged": [],
+  "filesAdded": 9,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "cli",
+      "lane": "e2e",
+      "command": "node --test verification/cli.mjs",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

@@ -1,0 +1,42 @@
+`./verify.sh` is in place and exits non-zero on any failure. It passed twice in a row on a clean tree. It found one real bug in the product, which I left unfixed.
+
+**What the gate runs**
+- **Unit tests:** the existing `npm test`.
+- **`e2e/api.mjs`:** starts the real server on a free port and checks the README promises over HTTP. These cover:
+  - room capacity and the 15-minute steps;
+  - the 4-hour limit;
+  - double booking, including 8 simultaneous requests where exactly one wins;
+  - daylight-saving offsets and the skipped-hour refusal;
+  - the day view across midnight, in Berlin and Tokyo;
+  - cancel, the `.ics` export, and two server restarts.
+- **`e2e/browser.mjs`:** drives the real page in headless Chromium over the DevTools protocol, so the repo still needs no dependencies. It covers:
+  - picking a zone and having it survive a reload;
+  - booking, and the same booking read in another zone;
+  - the capacity and conflict errors, and cancel;
+  - a server restart;
+  - a 360px phone layout.
+- **`e2e/repro-ics-semicolon.mjs`:** pins the bug below.
+
+**Seen failing:** I planted a break for each of the first three checks. Each one failed with the expected message, and the files were restored afterwards.
+- **Unit:** touching bookings counted as overlapping.
+- **API:** the capacity limit was off by one.
+- **Browser:** the chosen zone was no longer saved.
+- **Repro check:** a candidate fix made it pass, and the unfixed code failed it.
+
+**Bug found, not fixed:** `src/ics.js` writes `"\;"` in a JS string, which is just `;`. A title like `Plan; budget` is exported to `.ics` without escaping the semicolon. `verify.sh` passes while the bug is present. It fails once someone fixes it, with a message saying to move that check into the main ones.
+
+**Other files**
+- `.verify/PROMISES.md` has 16 rows. 13 name an assertion. 3 say `not covered`:
+  - a failed save changes nothing;
+  - the default zone is the computer's zone;
+  - `PORT` and `DATA_DIR` defaults, the body size limit and bad JSON.
+- I added `AGENTS.md` with a Verification section and a `CLAUDE.md` that imports it.
+- Nothing is committed.
+
+**Caveats**
+- The browser check flaked once, during a proof run. It timed out waiting for the page on an unbroken run, and I couldn't reproduce it afterwards. I added a navigation retry. After that it passed 12 of 12 runs under CPU load and 3 of 3 inside the proof.
+- The browser check needs a Chrome or Chromium. It finds the Playwright headless shell in `~/.cache/ms-playwright`, or uses `CHROME=/path`. The full Chromium build there fails to start because `libcups.so.2` is missing.
+- The proofs ran on a copy under `/tmp` with no git remote, so the tool warned that it may be a scratch copy. The proofs are recorded in `.verify/checks.json` here.
+- The evidence report flags the fail-first proofs as made on earlier code, because the files were uncommitted. Rerun them after you commit.
+- The phone-layout assertions and the unit tests (only one break tried) have not been seen failing beyond that.
+- I did not do determinism, property or formal checks.

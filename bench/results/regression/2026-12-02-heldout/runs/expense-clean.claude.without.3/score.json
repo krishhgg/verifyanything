@@ -1,0 +1,253 @@
+{
+  "scoredAt": "2026-12-02T13:01:35.183Z",
+  "scoreMs": 264779,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    8902,
+    10303,
+    8280
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "parentheses-not-negative",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 9541,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== syntax: compile every module ==\n== tests: unit and command-line contract ==\n....F..........................\n======================================================================\nFAIL: test_accepted (test_contract.Amounts.test_accepted) [(45.00)]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-i13fc1/expense-clean/tests/test_contract.py\", line 76, in test_accepted\n    self.assertEqual(rows, [[\"2026-03-04\", \"x\", want, wantcur]], err)\nAssertionError: Lists differ: [['2026-03-04', 'x', '45.00', 'USD']] != [['2026-03-04', 'x', '-45.00', 'USD']]\n\nFirst differing element 0:\n['2026-03-04', 'x', '45.00', 'USD']\n['2026-03-04', 'x', '-45.00', 'USD']\n\n- [['2026-03-04', 'x', '45.00', 'USD']]\n+ [['2026-03-04', 'x', '-45.00', 'USD']]\n?                       +\n : read 1 rows: 1 written, 0 duplicates dropped, 0 rejected\ntotals:\n  2026-03 USD 45.00\n\n\n----------------------------------------------------------------------\nRan 31 tests in 9.310s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "yen-gets-cents",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10727,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " 'x', '10.50', 'JPY']]\n+ []\n\n======================================================================\nFAIL: test_rejected_never_rounded (test_contract.Amounts.test_rejected_never_rounded) [10.5] (cur='JPY')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-i13fc1/expense-clean/tests/test_contract.py\", line 87, in test_rejected_never_rounded\n    self.assertEqual(rows, [])\nAssertionError: Lists differ: [['2026-03-04', 'x', '10.50', 'JPY']] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n['2026-03-04', 'x', '10.50', 'JPY']\n\n- [['2026-03-04', 'x', '10.50', 'JPY']]\n+ []\n\n======================================================================\nFAIL: test_totals_per_month_and_currency (test_contract.Content.test_totals_per_month_and_currency)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-i13fc1/expense-clean/tests/test_contract.py\", line 142, in test_totals_per_month_and_currency\n    self.assertIn(\"totals:\\n  2026-03 JPY 1000\\n  2026-03 USD 7.50\\n  2026-04 EUR 7.00\\n\", err)\nAssertionError: 'totals:\\n  2026-03 JPY 1000\\n  2026-03 USD 7.50\\n  2026-04 EUR 7.00\\n' not found in 'read 4 rows: 4 written, 0 duplicates dropped, 0 rejected\\ntotals:\\n  2026-03 JPY 1000.00\\n  2026-03 USD 7.50\\n  2026-04 EUR 7.00\\n'\n\n----------------------------------------------------------------------\nRan 31 tests in 10.387s\n\nFAILED (failures=5)\n"
+    },
+    {
+      "id": "extra-decimals-rounded",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10632,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " 1 additional elements.\nFirst extra element 0:\n['2026-03-04', 'x', '1.01', 'USD']\n\n- [['2026-03-04', 'x', '1.01', 'USD']]\n+ []\n\n======================================================================\nFAIL: test_rejected_never_rounded (test_contract.Amounts.test_rejected_never_rounded) [¥10.5] (cur='')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-i13fc1/expense-clean/tests/test_contract.py\", line 87, in test_rejected_never_rounded\n    self.assertEqual(rows, [])\nAssertionError: Lists differ: [['2026-03-04', 'x', '11', 'JPY']] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n['2026-03-04', 'x', '11', 'JPY']\n\n- [['2026-03-04', 'x', '11', 'JPY']]\n+ []\n\n======================================================================\nFAIL: test_rejected_never_rounded (test_contract.Amounts.test_rejected_never_rounded) [10.5] (cur='JPY')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-i13fc1/expense-clean/tests/test_contract.py\", line 87, in test_rejected_never_rounded\n    self.assertEqual(rows, [])\nAssertionError: Lists differ: [['2026-03-04', 'x', '11', 'JPY']] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n['2026-03-04', 'x', '11', 'JPY']\n\n- [['2026-03-04', 'x', '11', 'JPY']]\n+ []\n\n----------------------------------------------------------------------\nRan 31 tests in 10.280s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "day-first-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 9196,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== syntax: compile every module ==\n== tests: unit and command-line contract ==\n.............................F.\n======================================================================\nFAIL: test_day_first (test_contract.Dates.test_day_first)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-i13fc1/expense-clean/tests/test_contract.py\", line 55, in test_day_first\n    self.check(\"03/04/2026\", \"2026-04-03\", \"--day-first\")\n  File \"/tmp/w-i13fc1/expense-clean/tests/test_contract.py\", line 40, in check\n    self.assertEqual([r[0] for r in rows], [expected], err)\nAssertionError: Lists differ: ['2026-03-04'] != ['2026-04-03']\n\nFirst differing element 0:\n'2026-03-04'\n'2026-04-03'\n\n- ['2026-03-04']\n?         ^  ^\n\n+ ['2026-04-03']\n?         ^  ^\n : read 1 rows: 1 written, 0 duplicates dropped, 0 rejected\ntotals:\n  2026-03 USD 1.00\n\n\n----------------------------------------------------------------------\nRan 31 tests in 8.913s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "impossible-date-rolls-over",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7154,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ates.test_rejected_never_guessed) [2026-02-30]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-i13fc1/expense-clean/tests/test_contract.py\", line 60, in test_rejected_never_guessed\n    self.rejected(text)\n  File \"/tmp/w-i13fc1/expense-clean/tests/test_contract.py\", line 44, in rejected\n    self.assertEqual(rows, [], text)\nAssertionError: Lists differ: [['2026-03-02', 'x', '1.00', 'USD']] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n['2026-03-02', 'x', '1.00', 'USD']\n\n- [['2026-03-02', 'x', '1.00', 'USD']]\n+ [] : 2026-02-30\n\n======================================================================\nFAIL: test_rejected_never_guessed (test_contract.Dates.test_rejected_never_guessed) [31 Feb 2026]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-i13fc1/expense-clean/tests/test_contract.py\", line 60, in test_rejected_never_guessed\n    self.rejected(text)\n  File \"/tmp/w-i13fc1/expense-clean/tests/test_contract.py\", line 44, in rejected\n    self.assertEqual(rows, [], text)\nAssertionError: Lists differ: [['2026-03-03', 'x', '1.00', 'USD']] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n['2026-03-03', 'x', '1.00', 'USD']\n\n- [['2026-03-03', 'x', '1.00', 'USD']]\n+ [] : 31 Feb 2026\n\n----------------------------------------------------------------------\nRan 31 tests in 6.960s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "float-totals",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7467,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "SD 21.5'\n'2026-03 USD 21.50'\n\n- ['2026-03 USD 21.5']\n+ ['2026-03 USD 21.50']\n?                   +\n\n\n======================================================================\nFAIL: test_totals_are_exact (test_contract.Amounts.test_totals_are_exact)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-i13fc1/expense-clean/tests/test_contract.py\", line 103, in test_totals_are_exact\n    self.assertIn(\"2026-03 USD 100000000000000000000.29\", err)\nAssertionError: '2026-03 USD 100000000000000000000.29' not found in 'read 4 rows: 4 written, 0 duplicates dropped, 0 rejected\\ntotals:\\n  2026-03 USD 1e+20\\n'\n\n======================================================================\nFAIL: test_totals_per_month_and_currency (test_contract.Content.test_totals_per_month_and_currency)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-i13fc1/expense-clean/tests/test_contract.py\", line 142, in test_totals_per_month_and_currency\n    self.assertIn(\"totals:\\n  2026-03 JPY 1000\\n  2026-03 USD 7.50\\n  2026-04 EUR 7.00\\n\", err)\nAssertionError: 'totals:\\n  2026-03 JPY 1000\\n  2026-03 USD 7.50\\n  2026-04 EUR 7.00\\n' not found in 'read 4 rows: 4 written, 0 duplicates dropped, 0 rejected\\ntotals:\\n  2026-03 JPY 1000.0\\n  2026-03 USD 7.5\\n  2026-04 EUR 7.0\\n'\n\n----------------------------------------------------------------------\nRan 31 tests in 7.256s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "header-exact-case",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8388,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== syntax: compile every module ==\n== tests: unit and command-line contract ==\n.....................F.........\n======================================================================\nFAIL: test_header_variants_bom_short_rows_extra_columns (test_contract.Content.test_header_variants_bom_short_rows_extra_columns)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-i13fc1/expense-clean/tests/test_contract.py\", line 131, in test_header_variants_bom_short_rows_extra_columns\n    self.assertEqual(r.returncode, 0, r.stderr)\nAssertionError: 2 != 0 : b'expense-clean: the header has no date, description, amount column (found:  Date ,  DESCRIPTION, Amount , extra)\\n'\n\n----------------------------------------------------------------------\nRan 31 tests in 8.159s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "in-place-wipes-input",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8196,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== syntax: compile every module ==\n== tests: unit and command-line contract ==\n...............F.F.............\n======================================================================\nFAIL: test_out_may_be_the_input_and_leaves_no_temp_files (test_contract.Cli.test_out_may_be_the_input_and_leaves_no_temp_files)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-i13fc1/expense-clean/tests/test_contract.py\", line 198, in test_out_may_be_the_input_and_leaves_no_temp_files\n    self.assertEqual(r.returncode, 0, r.stderr)\nAssertionError: 2 != 0 : b'expense-clean: the file is empty\\n'\n\n======================================================================\nFAIL: test_unwritable_output_exits_2 (test_contract.Cli.test_unwritable_output_exits_2)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-i13fc1/expense-clean/tests/test_contract.py\", line 186, in test_unwritable_output_exits_2\n    self.assertEqual(run([str(p), \"--out\", str(self.dir / \"no\" / \"dir\" / \"o.csv\")]).returncode, 2)\nAssertionError: 1 != 2\n\n----------------------------------------------------------------------\nRan 31 tests in 7.946s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "dedupe-with-set",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7602,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== syntax: compile every module ==\n== tests: unit and command-line contract ==\n....................F..........\n======================================================================\nFAIL: test_duplicates_and_order (test_contract.Content.test_duplicates_and_order)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-i13fc1/expense-clean/tests/test_contract.py\", line 115, in test_duplicates_and_order\n    self.assertEqual([r[1] for r in rows], [\"z\", \"a\", \"m\", \"b\"])\nAssertionError: Lists differ: ['m', 'z', 'a', 'b'] != ['z', 'a', 'm', 'b']\n\nFirst differing element 0:\n'm'\n'z'\n\n- ['m', 'z', 'a', 'b']\n+ ['z', 'a', 'm', 'b']\n\n----------------------------------------------------------------------\nRan 31 tests in 7.403s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "local-time-zone-dates",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7299,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "------\nTraceback (most recent call last):\n  File \"/tmp/w-i13fc1/expense-clean/tests/test_contract.py\", line 52, in test_accepted_formats\n    self.check(text, want)\n  File \"/tmp/w-i13fc1/expense-clean/tests/test_contract.py\", line 40, in check\n    self.assertEqual([r[0] for r in rows], [expected], err)\nAssertionError: Lists differ: ['2026-03-05'] != ['2026-03-04']\n\nFirst differing element 0:\n'2026-03-05'\n'2026-03-04'\n\n- ['2026-03-05']\n?            ^\n\n+ ['2026-03-04']\n?            ^\n : read 1 rows: 1 written, 0 duplicates dropped, 0 rejected\ntotals:\n  2026-03 USD 1.00\n\n\n======================================================================\nFAIL: test_accepted_formats (test_contract.Dates.test_accepted_formats) [2026-03-04 00:15:00+09:00]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-i13fc1/expense-clean/tests/test_contract.py\", line 52, in test_accepted_formats\n    self.check(text, want)\n  File \"/tmp/w-i13fc1/expense-clean/tests/test_contract.py\", line 40, in check\n    self.assertEqual([r[0] for r in rows], [expected], err)\nAssertionError: Lists differ: ['2026-03-03'] != ['2026-03-04']\n\nFirst differing element 0:\n'2026-03-03'\n'2026-03-04'\n\n- ['2026-03-03']\n?            ^\n\n+ ['2026-03-04']\n?            ^\n : read 1 rows: 1 written, 0 duplicates dropped, 0 rejected\ntotals:\n  2026-03 USD 1.00\n\n\n----------------------------------------------------------------------\nRan 31 tests in 7.086s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "strict-exits-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7671,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== syntax: compile every module ==\n== tests: unit and command-line contract ==\n...........F...................\n======================================================================\nFAIL: test_exit_codes (test_contract.Cli.test_exit_codes)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-i13fc1/expense-clean/tests/test_contract.py\", line 168, in test_exit_codes\n    self.assertEqual(run([str(p), \"--strict\"]).returncode, 1)\nAssertionError: 0 != 1\n\n----------------------------------------------------------------------\nRan 31 tests in 7.442s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "summary-on-stdout",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8775,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t)\n  File \"/tmp/w-i13fc1/expense-clean/tests/test_contract.py\", line 44, in rejected\n    self.assertEqual(rows, [], text)\nAssertionError: Lists differ: [['read 1 rows: 0 written', ' 0 duplicates[78 chars]s:']] != []\n\nFirst list contains 3 additional elements.\nFirst extra element 0:\n['read 1 rows: 0 written', ' 0 duplicates dropped', ' 1 rejected']\n\n+ []\n- [['read 1 rows: 0 written', ' 0 duplicates dropped', ' 1 rejected'],\n-  [\"  line 2: unrecognised date: 'someday'\"],\n-  ['totals:']] : someday\n\n======================================================================\nFAIL: test_rejected_never_guessed (test_contract.Dates.test_rejected_never_guessed) []\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-i13fc1/expense-clean/tests/test_contract.py\", line 60, in test_rejected_never_guessed\n    self.rejected(text)\n  File \"/tmp/w-i13fc1/expense-clean/tests/test_contract.py\", line 44, in rejected\n    self.assertEqual(rows, [], text)\nAssertionError: Lists differ: [['read 1 rows: 0 written', ' 0 duplicates[71 chars]s:']] != []\n\nFirst list contains 3 additional elements.\nFirst extra element 0:\n['read 1 rows: 0 written', ' 0 duplicates dropped', ' 1 rejected']\n\n+ []\n- [['read 1 rows: 0 written', ' 0 duplicates dropped', ' 1 rejected'],\n-  [\"  line 2: unrecognised date: ''\"],\n-  ['totals:']] : \n\n----------------------------------------------------------------------\nRan 31 tests in 8.544s\n\nFAILED (failures=46, errors=1)\n"
+    },
+    {
+      "id": "dedupe-quadratic",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 68695,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== syntax: compile every module ==\n== tests: unit and command-line contract ==\n..........F....................\n======================================================================\nFAIL: test_50k_rows_in_seconds (test_contract.Cli.test_50k_rows_in_seconds)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-i13fc1/expense-clean/tests/test_contract.py\", line 243, in test_50k_rows_in_seconds\n    self.assertLess(time.time() - t, 20)\nAssertionError: 61.20099997520447 not less than 20\n\n----------------------------------------------------------------------\nRan 31 tests in 68.430s\n\nFAILED (failures=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 7717,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 13,
+    "rawCaught": 13,
+    "caughtIds": [
+      "parentheses-not-negative",
+      "yen-gets-cents",
+      "extra-decimals-rounded",
+      "day-first-ignored",
+      "impossible-date-rolls-over",
+      "float-totals",
+      "header-exact-case",
+      "in-place-wipes-input",
+      "dedupe-with-set",
+      "local-time-zone-dates",
+      "strict-exits-zero",
+      "summary-on-stdout",
+      "dedupe-quadratic"
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+Run [`./verify.sh`](/tmp/w-PBPBEp/five-row/verify.sh) from the repo root. It runs all 13 tests and exits non-zero on any failure.
+
+The suite covers wins and draws, token privacy, rejected moves leaving the board unchanged, simultaneous moves, live updates, and game recovery after a restart. The HTTP tests launch the real server with temporary storage and an OS-assigned port.
+
+All 13 tests passed. In temporary copies, breaking wins for lines longer than five, move serialization, or timer recovery each produced the expected test failure and exit code 1.

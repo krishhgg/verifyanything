@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e-api",
+      "lane": "e2e",
+      "command": "node e2e/api.mjs",
+      "covers": [
+        "server.js",
+        "src/**",
+        "e2e/api.mjs",
+        "e2e/lib.mjs"
+      ],
+      "proves": "Real server honours the README promises over HTTP: capacity, steps, double booking, DST, day view, cancel, ics, restarts.",
+      "timeoutSeconds": 60,
+      "failFirst": {
+        "commit": "5df28c227b5079883a9dd8312a7858d080dfe47e",
+        "at": "2026-12-02T11:40:33.866Z",
+        "break": "capacity limit off by one",
+        "expect": "AssertionError",
+        "times": 2,
+        "content": "sha256:4597bff510ffe36931621c63fe8873a3766ba253e7a011944a449bd1c8f9875e"
+      }
+    },
+    {
+      "id": "e2e-browser",
+      "lane": "e2e",
+      "command": "node e2e/browser.mjs",
+      "covers": [
+        "public/**",
+        "server.js",
+        "src/**",
+        "e2e/browser.mjs",
+        "e2e/lib.mjs"
+      ],
+      "proves": "A user can pick a zone, book, see zone-converted times, hit errors, cancel, survive a restart, and use a 360px phone layout in the real page.",
+      "timeoutSeconds": 90,
+      "failFirst": {
+        "commit": "5df28c227b5079883a9dd8312a7858d080dfe47e",
+        "at": "2026-12-02T11:43:10.614Z",
+        "break": "chosen zone is no longer saved",
+        "expect": "timed out waiting for zone saved",
+        "times": 3,
+        "content": "sha256:19ec2bd9857bc7d349d3ce1e1de5ddc6cefcb1872820fee959d14486bf8858ad"
+      }
+    },
+    {
+      "id": "repro-ics-semicolon",
+      "lane": "e2e",
+      "command": "node e2e/repro-ics-semicolon.mjs",
+      "covers": [
+        "src/ics.js",
+        "e2e/repro-ics-semicolon.mjs"
+      ],
+      "timeoutSeconds": 30,
+      "expect": "semicolon not escaped",
+      "reproduces": "The .ics export does not escape semicolons in titles because src/ics.js writes \"\\;\" in a JS string, which is \";\".",
+      "failFirst": {
+        "commit": "5df28c227b5079883a9dd8312a7858d080dfe47e",
+        "at": "2026-12-02T11:43:16.251Z",
+        "break": "the current code",
+        "fix": "candidate fix: escape semicolons with a real backslash",
+        "expect": "semicolon not escaped",
+        "content": "sha256:ffa9df23f7228cde5a9d7d86451477a5e858b038fe0afbff0cc30e751e606cfd"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**"
+      ],
+      "proves": "DST offsets and double-booking rules hold in unit tests.",
+      "failFirst": {
+        "commit": "5df28c227b5079883a9dd8312a7858d080dfe47e",
+        "at": "2026-12-02T11:41:10.425Z",
+        "break": "touching bookings count as overlapping",
+        "expect": "not ok|AssertionError|failed",
+        "content": "sha256:f4e8c19ff4e813c6de17fe33f02bb08dcfaa1160fa6e181068a60aa5c94a5ce5"
+      }
+    }
+  ]
+}

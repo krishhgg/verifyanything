@@ -1,0 +1,247 @@
+{
+  "scoredAt": "2026-12-02T13:00:44.474Z",
+  "scoreMs": 79451,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    5586,
+    5692,
+    5857
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "inline-html-allowed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4052,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "e_names stay as written; _word_ at word edges is emphasis (0.374338ms)\n✔ front matter: fields, quotes, CRLF, and a page with none (5.4728ms)\n✔ front matter errors are BuildErrors that name the file (1.381578ms)\n✔ headings get ids and paragraphs get wrapped (5.063928ms)\n✔ links to other pages point at their .html (1.340631ms)\n✔ lists and fenced code (0.880122ms)\nℹ tests 39\nℹ suites 0\nℹ pass 38\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3488.717529\n\n✖ failing tests:\n\ntest at test/markdown-contract.test.js:25:1\n✖ HTML in text is shown as text, never run (2.186139ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '<p><script>alert(1)</script></p>'\n  - '<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>'\n        ^\n  \n      at TestContext.<anonymous> (file:///tmp/w-WFTZVI/mdsite/test/markdown-contract.test.js:26:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '<p><script>alert(1)</script></p>',\n    expected: '<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "script-link-mixed-case",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3718,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "es stay as written; _word_ at word edges is emphasis (0.585242ms)\n✔ front matter: fields, quotes, CRLF, and a page with none (2.766903ms)\n✔ front matter errors are BuildErrors that name the file (1.641593ms)\n✔ headings get ids and paragraphs get wrapped (4.711591ms)\n✔ links to other pages point at their .html (1.256615ms)\n✔ lists and fenced code (0.961153ms)\nℹ tests 39\nℹ suites 0\nℹ pass 38\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3202.364844\n\n✖ failing tests:\n\ntest at test/markdown-contract.test.js:36:1\n✖ script links become # in any case, and with control characters in the scheme (2.789204ms)\n  AssertionError [ERR_ASSERTION]: \"\\u0001javascript:x\"\n  + actual - expected\n  \n  + '<p><a href=\"\\x01javascript:x\">x</a></p>'\n  - '<p><a href=\"#\">x</a></p>'\n                 ^\n  \n      at TestContext.<anonymous> (file:///tmp/w-WFTZVI/mdsite/test/markdown-contract.test.js:39:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: '<p><a href=\"\\x01javascript:x\">x</a></p>',\n    expected: '<p><a href=\"#\">x</a></p>',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "duplicate-heading-ids",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3931,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "act.test.js:69:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 3,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/markdown-contract.test.js:72:1\n✖ [[toc]] lists ## and ### headings only, linked to their ids (2.99066ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(nav.includes('href=\"#one\"') && nav.includes('href=\"#two\"') && nav.includes('href=\"#one-1\"'))\n  \n      at TestContext.<anonymous> (file:///tmp/w-WFTZVI/mdsite/test/markdown-contract.test.js:75:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "md-link-with-anchor",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3681,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "en; _word_ at word edges is emphasis (0.958929ms)\n✔ front matter: fields, quotes, CRLF, and a page with none (2.447787ms)\n✔ front matter errors are BuildErrors that name the file (1.348085ms)\n✔ headings get ids and paragraphs get wrapped (4.709016ms)\n✔ links to other pages point at their .html (1.487776ms)\n✔ lists and fenced code (0.624115ms)\nℹ tests 39\nℹ suites 0\nℹ pass 38\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3137.538813\n\n✖ failing tests:\n\ntest at test/markdown-contract.test.js:53:1\n✖ links to .md files, with or without an anchor, point at .html (2.327192ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '<p><a href=\"guide.md#install\">g</a></p>'\n  - '<p><a href=\"guide.html#install\">g</a></p>'\n  \n      at TestContext.<anonymous> (file:///tmp/w-WFTZVI/mdsite/test/markdown-contract.test.js:55:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '<p><a href=\"guide.md#install\">g</a></p>',\n    expected: '<p><a href=\"guide.html#install\">g</a></p>',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "code-block-unescaped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3694,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "e_names stay as written; _word_ at word edges is emphasis (0.320497ms)\n✔ front matter: fields, quotes, CRLF, and a page with none (2.396051ms)\n✔ front matter errors are BuildErrors that name the file (1.258819ms)\n✔ headings get ids and paragraphs get wrapped (3.072733ms)\n✔ links to other pages point at their .html (0.937018ms)\n✔ lists and fenced code (0.582176ms)\nℹ tests 39\nℹ suites 0\nℹ pass 38\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3198.031408\n\n✖ failing tests:\n\ntest at test/markdown-contract.test.js:25:1\n✖ HTML in text is shown as text, never run (2.842674ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '<pre><code><b>&</b></code></pre>'\n  - '<pre><code>&lt;b&gt;&amp;&lt;/b&gt;</code></pre>'\n  \n      at TestContext.<anonymous> (file:///tmp/w-WFTZVI/mdsite/test/markdown-contract.test.js:32:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '<pre><code><b>&</b></code></pre>',\n    expected: '<pre><code>&lt;b&gt;&amp;&lt;/b&gt;</code></pre>',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "index-by-title",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4235,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " with none (3.320656ms)\n✔ front matter errors are BuildErrors that name the file (3.303033ms)\n✔ headings get ids and paragraphs get wrapped (4.020542ms)\n✔ links to other pages point at their .html (0.924454ms)\n✔ lists and fenced code (0.654872ms)\nℹ tests 39\nℹ suites 0\nℹ pass 38\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3677.523143\n\n✖ failing tests:\n\ntest at test/cli.test.js:61:1\n✖ index lists dated pages newest first, then undated pages by title, with index.md above the list (93.754236ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   'about.html',\n      'posts/hello.html',\n      'posts/older.html',\n  -   'about.html',\n      'zeta.html'\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-WFTZVI/mdsite/test/cli.test.js:66:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'about.html', 'posts/hello.html', 'posts/older.html', 'zeta.html' ],\n    expected: [ 'posts/hello.html', 'posts/older.html', 'about.html', 'zeta.html' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "underscores-inside-words",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4186,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "; _word_ at word edges is emphasis (2.756563ms)\n✔ front matter: fields, quotes, CRLF, and a page with none (2.392694ms)\n✔ front matter errors are BuildErrors that name the file (1.637305ms)\n✔ headings get ids and paragraphs get wrapped (5.121876ms)\n✔ links to other pages point at their .html (1.227811ms)\n✔ lists and fenced code (0.899539ms)\nℹ tests 39\nℹ suites 0\nℹ pass 38\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3583.273325\n\n✖ failing tests:\n\ntest at test/markdown-contract.test.js:80:1\n✖ snake_case_names stay as written; _word_ at word edges is emphasis (2.756563ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '<p>use snake<em>case</em>name here</p>'\n  - '<p>use snake_case_name here</p>'\n                 ^\n  \n      at TestContext.<anonymous> (file:///tmp/w-WFTZVI/mdsite/test/markdown-contract.test.js:81:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '<p>use snake<em>case</em>name here</p>',\n    expected: '<p>use snake_case_name here</p>',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "feed-date-format",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4147,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ms)\n✔ [[toc]] lists ## and ### headings only, linked to their ids (0.786588ms)\n✔ snake_case_names stay as written; _word_ at word edges is emphasis (0.405747ms)\n✔ front matter: fields, quotes, CRLF, and a page with none (2.861429ms)\n✔ front matter errors are BuildErrors that name the file (4.763678ms)\n✔ headings get ids and paragraphs get wrapped (4.993957ms)\n✔ links to other pages point at their .html (1.389132ms)\n✔ lists and fenced code (2.184997ms)\nℹ tests 39\nℹ suites 0\nℹ pass 38\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3565.246885\n\n✖ failing tests:\n\ntest at test/cli.test.js:75:1\n✖ feed.xml is RSS 2.0 with dated pages only, newest first, RFC 822 dates, and absolute links (110.203459ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(feed.includes(\"<pubDate>Wed, 04 Mar 2026 00:00:00 GMT</pubDate>\"))\n  \n      at TestContext.<anonymous> (file:///tmp/w-WFTZVI/mdsite/test/cli.test.js:80:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "build-time-in-pages",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5571,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "left: 16px; }\\n.pages time { color: #777; font-size: 0.85em; }\\n', 'zeta.html': '<!doctype html>\\n<html lang=\"en\">\\n<head>\\n  <meta charset=\"utf-8\">\\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\\n  <title>zeta</title>\\n  <link rel=\"stylesheet\" href=\"style.css\">\\n  <link rel=\"alternate\" type=\"application/rss+xml\" href=\"feed.xml\">\\n</head>\\n<body>\\n  <header><a href=\"index.html\">Notes</a></header>\\n  <main>\\n    <article>\\n<p>Plain page.</p>\\n    </article>\\n  </main>\\n  <footer>Built 2026-12-02T13:00:17.821Z</footer>\\n</body>\\n</html>\\n' },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/cli.test.js:120:1\n✖ rebuilding into the same folder removes pages that were deleted (291.341579ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(!read(out, \"index.html\").includes(\"B\"))\n  \n      at TestContext.<anonymous> (file:///tmp/w-WFTZVI/mdsite/test/cli.test.js:129:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "output-not-emptied",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4642,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "no letters still gets an id, and ids never collide (1.376949ms)\n✔ [[toc]] lists ## and ### headings only, linked to their ids (1.088481ms)\n✔ snake_case_names stay as written; _word_ at word edges is emphasis (0.549435ms)\n✔ front matter: fields, quotes, CRLF, and a page with none (2.527677ms)\n✔ front matter errors are BuildErrors that name the file (1.369545ms)\n✔ headings get ids and paragraphs get wrapped (4.827126ms)\n✔ links to other pages point at their .html (1.2542ms)\n✔ lists and fenced code (0.850517ms)\nℹ tests 39\nℹ suites 0\nℹ pass 38\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3870.233973\n\n✖ failing tests:\n\ntest at test/cli.test.js:120:1\n✖ rebuilding into the same folder removes pages that were deleted (181.199857ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(!existsSync(join(out, \"b.html\")))\n  \n      at TestContext.<anonymous> (file:///tmp/w-WFTZVI/mdsite/test/cli.test.js:128:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "code-overflows-page",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4585,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ontext.<anonymous> (file:///tmp/w-WFTZVI/mdsite/test/cli.test.js:106:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '* { box-sizing: border-box; }\\nbody { margin: 0; font: 18px/1.6 Georgia, \"Times New Roman\", serif; color: #222; background: #fdfdfb; }\\nheader, main { max-width: 42rem; margin: 0 auto; padding: 0 16px; }\\nheader { padding-top: 16px; font: 600 16px/1.4 system-ui, sans-serif; }\\nheader a { color: inherit; text-decoration: none; }\\na { color: #1f5fbf; }\\npre { padding: 12px 14px; background: #f1f1ec; border-radius: 6px; }\\ncode { font: 0.85em/1.5 ui-monospace, \"SFMono-Regular\", Menlo, monospace; }\\nimg { max-width: 100%; height: auto; }\\nblockquote { margin: 0; padding-left: 14px; border-left: 3px solid #ccc; color: #555; }\\n.toc { font: 15px/1.5 system-ui, sans-serif; background: #f5f5f0; padding: 8px 14px; border-radius: 6px; }\\n.toc ul { margin: 0; padding-left: 18px; }\\n.toc-h3 { margin-left: 16px; }\\n.pages time { color: #777; font-size: 0.85em; }\\n',\n    expected: /pre\\s*\\{[^}]*overflow-x:\\s*auto/,\n    operator: 'match',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "templates-from-cwd",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3638,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ont matter exits 1 and names the file (93.92069ms)\n  AssertionError [ERR_ASSERTION]: bad-date.md: node:fs:484\n      return binding.readFileUtf8(path, stringToFlags(options.flag));\n                     ^\n  \n  Error: ENOENT: no such file or directory, open '/tmp/mdsite-test-MGXJsq/templates/page.html'\n      at readFileSync (node:fs:484:20)\n      at build (file:///tmp/w-WFTZVI/mdsite/src/site.js:82:16)\n      at main (file:///tmp/w-WFTZVI/mdsite/bin/mdsite.js:42:23)\n      at file:///tmp/w-WFTZVI/mdsite/bin/mdsite.js:54:20\n      at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n      at async node:internal/modules/esm/loader:643:26\n      at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n    errno: -2,\n    code: 'ENOENT',\n    syscall: 'open',\n    path: '/tmp/mdsite-test-MGXJsq/templates/page.html'\n  }\n  \n  Node.js v24.19.0\n  \n      at TestContext.<anonymous> (file:///tmp/w-WFTZVI/mdsite/test/cli.test.js:203:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "broken-page-skipped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4200,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s)\n✔ headings get ids, repeated headings get -1, -2 (0.688394ms)\n✔ a heading with no letters still gets an id, and ids never collide (0.636558ms)\n✔ [[toc]] lists ## and ### headings only, linked to their ids (0.703713ms)\n✔ snake_case_names stay as written; _word_ at word edges is emphasis (0.431665ms)\n✔ front matter: fields, quotes, CRLF, and a page with none (3.005127ms)\n✔ front matter errors are BuildErrors that name the file (1.520237ms)\n✔ headings get ids and paragraphs get wrapped (4.766173ms)\n✔ links to other pages point at their .html (1.278215ms)\n✔ lists and fenced code (0.946967ms)\nℹ tests 39\nℹ suites 0\nℹ pass 38\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3556.710614\n\n✖ failing tests:\n\ntest at test/cli.test.js:193:1\n✖ broken front matter exits 1 and names the file (77.220701ms)\n  AssertionError [ERR_ASSERTION]: bad-date.md\n  \n  0 !== 1\n  \n      at TestContext.<anonymous> (file:///tmp/w-WFTZVI/mdsite/test/cli.test.js:202:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 6091,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 13,
+    "rawCaught": 13,
+    "caughtIds": [
+      "inline-html-allowed",
+      "script-link-mixed-case",
+      "duplicate-heading-ids",
+      "md-link-with-anchor",
+      "code-block-unescaped",
+      "index-by-title",
+      "underscores-inside-words",
+      "feed-date-format",
+      "build-time-in-pages",
+      "output-not-emptied",
+      "code-overflows-page",
+      "templates-from-cwd",
+      "broken-page-skipped"
+    ]
+  }
+}

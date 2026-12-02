@@ -1,0 +1,249 @@
+{
+  "scoredAt": "2026-12-02T12:49:30.856Z",
+  "scoreMs": 357851,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    12461,
+    17977,
+    10423
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "refill-past-capacity",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 11838,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ent) ... ok\ntest_peek_does_not_spend (test_service.InProcess.test_peek_does_not_spend) ... ok\ntest_pro_plan (test_service.InProcess.test_pro_plan) ... ok\ntest_refill_rate_and_cap (test_service.InProcess.test_refill_rate_and_cap) ... FAIL\ntest_retry_after_is_rounded_up_and_then_the_request_fits (test_service.InProcess.test_retry_after_is_rounded_up_and_then_the_request_fits) ... ok\ntest_stuck_client_does_not_block_others (test_service.InProcess.test_stuck_client_does_not_block_others) ... ok\ntest_unknown_route_is_404 (test_service.InProcess.test_unknown_route_is_404) ... ok\ntest_bad_setting_exits_nonzero (test_service.RealProcess.test_bad_setting_exits_nonzero) ... ok\ntest_many_processes_share_one_database (test_service.RealProcess.test_many_processes_share_one_database) ... ok\ntest_state_survives_restart_and_settings_apply (test_service.RealProcess.test_state_survives_restart_and_settings_apply) ... ok\n\n======================================================================\nFAIL: test_refill_rate_and_cap (test_service.InProcess.test_refill_rate_and_cap)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-k9rtIU/ratelimiter/tests/test_service.py\", line 86, in test_refill_rate_and_cap\n    self.assertEqual(call(self.base, \"GET\", \"/v1/buckets/abc\")[1][\"remaining\"], 10)\nAssertionError: 100003 != 10\n\n----------------------------------------------------------------------\nRan 24 tests in 11.567s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "retry-after-rounds-down",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 12130,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t_service.InProcess.test_cost_spends_that_many_tokens) ... ok\ntest_delete_refills (test_service.InProcess.test_delete_refills) ... ok\ntest_denied_request_spends_nothing (test_service.InProcess.test_denied_request_spends_nothing) ... ok\ntest_health (test_service.InProcess.test_health) ... ok\ntest_key_in_path_is_url_decoded (test_service.InProcess.test_key_in_path_is_url_decoded) ... ok\ntest_keys_are_independent (test_service.InProcess.test_keys_are_independent) ... ok\ntest_peek_does_not_spend (test_service.InProcess.test_peek_does_not_spend) ... ok\ntest_pro_plan (test_service.InProcess.test_pro_plan) ... ok\ntest_refill_rate_and_cap (test_service.InProcess.test_refill_rate_and_cap) ... ok\ntest_retry_after_is_rounded_up_and_then_the_request_fits (test_service.InProcess.test_retry_after_is_rounded_up_and_then_the_request_fits) ... ok\ntest_stuck_client_does_not_block_others (test_service.InProcess.test_stuck_client_does_not_block_others) ... ok\ntest_unknown_route_is_404 (test_service.InProcess.test_unknown_route_is_404) ... ok\ntest_bad_setting_exits_nonzero (test_service.RealProcess.test_bad_setting_exits_nonzero) ... ok\ntest_many_processes_share_one_database (test_service.RealProcess.test_many_processes_share_one_database) ... ok\ntest_state_survives_restart_and_settings_apply (test_service.RealProcess.test_state_survives_restart_and_settings_apply) ... ok\n\n----------------------------------------------------------------------\nRan 24 tests in 11.805s\n\nOK\nverify: all checks passed\n"
+    },
+    {
+      "id": "cost-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 11438,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ets/pro_abc\")[1][\"remaining\"], 20)\nAssertionError: 100 != 20\n\n======================================================================\nFAIL: test_retry_after_is_rounded_up_and_then_the_request_fits (test_service.InProcess.test_retry_after_is_rounded_up_and_then_the_request_fits)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-k9rtIU/ratelimiter/tests/test_service.py\", line 97, in test_retry_after_is_rounded_up_and_then_the_request_fits\n    self.assertEqual((status, body[\"retry_after\"], headers[\"Retry-After\"]), (429, 4, \"4\"))\nAssertionError: Tuples differ: (200, 0, None) != (429, 4, '4')\n\nFirst differing element 0:\n200\n429\n\n- (200, 0, None)\n+ (429, 4, '4')\n\n======================================================================\nFAIL: test_state_survives_restart_and_settings_apply (test_service.RealProcess.test_state_survives_restart_and_settings_apply)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-k9rtIU/ratelimiter/tests/test_service.py\", line 228, in test_state_survives_restart_and_settings_apply\n    self.assertEqual((status, body[\"limit\"], body[\"remaining\"]), (200, 5, 0))\nAssertionError: Tuples differ: (200, 5, 4) != (200, 5, 0)\n\nFirst differing element 2:\n4\n0\n\n- (200, 5, 4)\n?          ^\n\n+ (200, 5, 0)\n?          ^\n\n\n----------------------------------------------------------------------\nRan 24 tests in 11.035s\n\nFAILED (failures=6)\n"
+    },
+    {
+      "id": "refusal-costs-tokens",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 13012,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_retry_after (test_service.InProcess.test_burst_then_refused_with_retry_after)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-k9rtIU/ratelimiter/tests/test_service.py\", line 75, in test_burst_then_refused_with_retry_after\n    self.assertEqual(body[\"remaining\"], 0)\nAssertionError: -1 != 0\n\n======================================================================\nFAIL: test_denied_request_spends_nothing (test_service.InProcess.test_denied_request_spends_nothing)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-k9rtIU/ratelimiter/tests/test_service.py\", line 92, in test_denied_request_spends_nothing\n    self.assertEqual(call(self.base, \"GET\", \"/v1/buckets/abc\")[1][\"remaining\"], 2)\nAssertionError: -23 != 2\n\n======================================================================\nFAIL: test_retry_after_is_rounded_up_and_then_the_request_fits (test_service.InProcess.test_retry_after_is_rounded_up_and_then_the_request_fits)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-k9rtIU/ratelimiter/tests/test_service.py\", line 99, in test_retry_after_is_rounded_up_and_then_the_request_fits\n    self.assertEqual(self.check(\"abc\", 4)[0], 200)\nAssertionError: 429 != 200\n\n----------------------------------------------------------------------\nRan 24 tests in 12.567s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "pro-prefix-typo",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 17451,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "rvice.RealProcess.test_bad_setting_exits_nonzero) ... ok\ntest_many_processes_share_one_database (test_service.RealProcess.test_many_processes_share_one_database) ... ok\ntest_state_survives_restart_and_settings_apply (test_service.RealProcess.test_state_survives_restart_and_settings_apply) ... ok\n\n======================================================================\nFAIL: test_cost_above_capacity_is_400 (test_service.InProcess.test_cost_above_capacity_is_400)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-k9rtIU/ratelimiter/tests/test_service.py\", line 113, in test_cost_above_capacity_is_400\n    self.assertEqual(self.check(\"pro_x\", 100)[0], 200)\nAssertionError: 400 != 200\n\n======================================================================\nFAIL: test_pro_plan (test_service.InProcess.test_pro_plan)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-k9rtIU/ratelimiter/tests/test_service.py\", line 118, in test_pro_plan\n    self.assertEqual((status, body[\"plan\"], body[\"limit\"], body[\"remaining\"]), (200, \"pro\", 100, 99))\nAssertionError: Tuples differ: (200, 'free', 10, 9) != (200, 'pro', 100, 99)\n\nFirst differing element 1:\n'free'\n'pro'\n\n- (200, 'free', 10, 9)\n?        ^ ^^\n\n+ (200, 'pro', 100, 99)\n?        ^ ^     +  +\n\n\n----------------------------------------------------------------------\nRan 24 tests in 16.988s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "remaining-before-charge",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 14833,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "many_tokens\n    self.assertEqual(self.check(\"abc\", 4)[1][\"remaining\"], 6)\nAssertionError: 10 != 6\n\n======================================================================\nFAIL: test_pro_plan (test_service.InProcess.test_pro_plan)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-k9rtIU/ratelimiter/tests/test_service.py\", line 118, in test_pro_plan\n    self.assertEqual((status, body[\"plan\"], body[\"limit\"], body[\"remaining\"]), (200, \"pro\", 100, 99))\nAssertionError: Tuples differ: (200, 'pro', 100, 100) != (200, 'pro', 100, 99)\n\nFirst differing element 3:\n100\n99\n\n- (200, 'pro', 100, 100)\n?                   ^^^\n\n+ (200, 'pro', 100, 99)\n?                   ^^\n\n\n======================================================================\nFAIL: test_state_survives_restart_and_settings_apply (test_service.RealProcess.test_state_survives_restart_and_settings_apply)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-k9rtIU/ratelimiter/tests/test_service.py\", line 228, in test_state_survives_restart_and_settings_apply\n    self.assertEqual((status, body[\"limit\"], body[\"remaining\"]), (200, 5, 0))\nAssertionError: Tuples differ: (200, 5, 5) != (200, 5, 0)\n\nFirst differing element 2:\n5\n0\n\n- (200, 5, 5)\n?          ^\n\n+ (200, 5, 0)\n?          ^\n\n\n----------------------------------------------------------------------\nRan 24 tests in 14.440s\n\nFAILED (failures=4)\n"
+    },
+    {
+      "id": "missing-key-500",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 13249,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "dependent) ... ok\ntest_peek_does_not_spend (test_service.InProcess.test_peek_does_not_spend) ... ok\ntest_pro_plan (test_service.InProcess.test_pro_plan) ... ok\ntest_refill_rate_and_cap (test_service.InProcess.test_refill_rate_and_cap) ... ok\ntest_retry_after_is_rounded_up_and_then_the_request_fits (test_service.InProcess.test_retry_after_is_rounded_up_and_then_the_request_fits) ... ok\ntest_stuck_client_does_not_block_others (test_service.InProcess.test_stuck_client_does_not_block_others) ... ok\ntest_unknown_route_is_404 (test_service.InProcess.test_unknown_route_is_404) ... ok\ntest_bad_setting_exits_nonzero (test_service.RealProcess.test_bad_setting_exits_nonzero) ... ok\ntest_many_processes_share_one_database (test_service.RealProcess.test_many_processes_share_one_database) ... ok\ntest_state_survives_restart_and_settings_apply (test_service.RealProcess.test_state_survives_restart_and_settings_apply) ... ok\n\n======================================================================\nFAIL: test_bad_requests_are_400_with_error (test_service.InProcess.test_bad_requests_are_400_with_error)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-k9rtIU/ratelimiter/tests/test_service.py\", line 144, in test_bad_requests_are_400_with_error\n    self.assertEqual(status, 400, body)\nAssertionError: 500 != 400 : {}\n\n----------------------------------------------------------------------\nRan 24 tests in 12.858s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "oversized-cost-waits-forever",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 12338,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "InProcess.test_keys_are_independent) ... ok\ntest_peek_does_not_spend (test_service.InProcess.test_peek_does_not_spend) ... ok\ntest_pro_plan (test_service.InProcess.test_pro_plan) ... ok\ntest_refill_rate_and_cap (test_service.InProcess.test_refill_rate_and_cap) ... ok\ntest_retry_after_is_rounded_up_and_then_the_request_fits (test_service.InProcess.test_retry_after_is_rounded_up_and_then_the_request_fits) ... ok\ntest_stuck_client_does_not_block_others (test_service.InProcess.test_stuck_client_does_not_block_others) ... ok\ntest_unknown_route_is_404 (test_service.InProcess.test_unknown_route_is_404) ... ok\ntest_bad_setting_exits_nonzero (test_service.RealProcess.test_bad_setting_exits_nonzero) ... ok\ntest_many_processes_share_one_database (test_service.RealProcess.test_many_processes_share_one_database) ... ok\ntest_state_survives_restart_and_settings_apply (test_service.RealProcess.test_state_survives_restart_and_settings_apply) ... ok\n\n======================================================================\nFAIL: test_cost_above_capacity_is_400 (test_service.InProcess.test_cost_above_capacity_is_400)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-k9rtIU/ratelimiter/tests/test_service.py\", line 111, in test_cost_above_capacity_is_400\n    self.assertEqual(status, 400)\nAssertionError: 429 != 400\n\n----------------------------------------------------------------------\nRan 24 tests in 11.897s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "no-write-transaction",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 13336,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ". ok\ntest_unknown_route_is_404 (test_service.InProcess.test_unknown_route_is_404) ... ok\ntest_bad_setting_exits_nonzero (test_service.RealProcess.test_bad_setting_exits_nonzero) ... ok\ntest_many_processes_share_one_database (test_service.RealProcess.test_many_processes_share_one_database) ... FAIL\ntest_state_survives_restart_and_settings_apply (test_service.RealProcess.test_state_survives_restart_and_settings_apply) ... ok\n\n======================================================================\nFAIL: test_concurrent_requests_spend_each_token_once (test_service.InProcess.test_concurrent_requests_spend_each_token_once)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-k9rtIU/ratelimiter/tests/test_service.py\", line 173, in test_concurrent_requests_spend_each_token_once\n    self.assertEqual(codes.count(200), 10)\nAssertionError: 20 != 10\n\n======================================================================\nFAIL: test_many_processes_share_one_database (test_service.RealProcess.test_many_processes_share_one_database)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-k9rtIU/ratelimiter/tests/test_service.py\", line 247, in test_many_processes_share_one_database\n    self.assertEqual(codes.count(200), 10)\nAssertionError: 20 != 10\n\n----------------------------------------------------------------------\nRan 24 tests in 12.877s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "table-recreated-at-start",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 13841,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s.test_peek_does_not_spend) ... ok\ntest_pro_plan (test_service.InProcess.test_pro_plan) ... ok\ntest_refill_rate_and_cap (test_service.InProcess.test_refill_rate_and_cap) ... ok\ntest_retry_after_is_rounded_up_and_then_the_request_fits (test_service.InProcess.test_retry_after_is_rounded_up_and_then_the_request_fits) ... ok\ntest_stuck_client_does_not_block_others (test_service.InProcess.test_stuck_client_does_not_block_others) ... ok\ntest_unknown_route_is_404 (test_service.InProcess.test_unknown_route_is_404) ... ok\ntest_bad_setting_exits_nonzero (test_service.RealProcess.test_bad_setting_exits_nonzero) ... ok\ntest_many_processes_share_one_database (test_service.RealProcess.test_many_processes_share_one_database) ... ok\ntest_state_survives_restart_and_settings_apply (test_service.RealProcess.test_state_survives_restart_and_settings_apply) ... FAIL\n\n======================================================================\nFAIL: test_state_survives_restart_and_settings_apply (test_service.RealProcess.test_state_survives_restart_and_settings_apply)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-k9rtIU/ratelimiter/tests/test_service.py\", line 232, in test_state_survives_restart_and_settings_apply\n    self.assertEqual(call(base, \"POST\", \"/v1/check\", {\"key\": \"k\"})[0], 429)\nAssertionError: 200 != 429\n\n----------------------------------------------------------------------\nRan 24 tests in 13.508s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "clock-in-milliseconds",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 11948,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t_service.InProcess.test_cost_spends_that_many_tokens) ... ok\ntest_delete_refills (test_service.InProcess.test_delete_refills) ... ok\ntest_denied_request_spends_nothing (test_service.InProcess.test_denied_request_spends_nothing) ... ok\ntest_health (test_service.InProcess.test_health) ... ok\ntest_key_in_path_is_url_decoded (test_service.InProcess.test_key_in_path_is_url_decoded) ... ok\ntest_keys_are_independent (test_service.InProcess.test_keys_are_independent) ... ok\ntest_peek_does_not_spend (test_service.InProcess.test_peek_does_not_spend) ... ok\ntest_pro_plan (test_service.InProcess.test_pro_plan) ... ok\ntest_refill_rate_and_cap (test_service.InProcess.test_refill_rate_and_cap) ... ok\ntest_retry_after_is_rounded_up_and_then_the_request_fits (test_service.InProcess.test_retry_after_is_rounded_up_and_then_the_request_fits) ... ok\ntest_stuck_client_does_not_block_others (test_service.InProcess.test_stuck_client_does_not_block_others) ... ok\ntest_unknown_route_is_404 (test_service.InProcess.test_unknown_route_is_404) ... ok\ntest_bad_setting_exits_nonzero (test_service.RealProcess.test_bad_setting_exits_nonzero) ... ok\ntest_many_processes_share_one_database (test_service.RealProcess.test_many_processes_share_one_database) ... ok\ntest_state_survives_restart_and_settings_apply (test_service.RealProcess.test_state_survives_restart_and_settings_apply) ... ok\n\n----------------------------------------------------------------------\nRan 24 tests in 11.576s\n\nOK\nverify: all checks passed\n"
+    },
+    {
+      "id": "env-limits-as-text",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 31315,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 550, in run\n    stdout, stderr = process.communicate(input, timeout=timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 1209, in communicate\n    stdout, stderr = self._communicate(input, endtime, timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 2116, in _communicate\n    self._check_timeout(endtime, orig_timeout, stdout, stderr)\n  File \"/usr/lib/python3.12/subprocess.py\", line 1253, in _check_timeout\n    raise TimeoutExpired(\nsubprocess.TimeoutExpired: Command '['/usr/bin/python3', '-m', 'ratelimiter']' timed out after 20 seconds\n\n======================================================================\nERROR: test_state_survives_restart_and_settings_apply (test_service.RealProcess.test_state_survives_restart_and_settings_apply)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-k9rtIU/ratelimiter/tests/test_service.py\", line 228, in test_state_survives_restart_and_settings_apply\n    self.assertEqual((status, body[\"limit\"], body[\"remaining\"]), (200, 5, 0))\n                              ~~~~^^^^^^^^^\nKeyError: 'limit'\n\n----------------------------------------------------------------------\nRan 24 tests in 30.962s\n\nFAILED (errors=2)\n"
+    },
+    {
+      "id": "single-threaded-server",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 15269,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t_service.InProcess.test_cost_spends_that_many_tokens) ... ok\ntest_delete_refills (test_service.InProcess.test_delete_refills) ... ok\ntest_denied_request_spends_nothing (test_service.InProcess.test_denied_request_spends_nothing) ... ok\ntest_health (test_service.InProcess.test_health) ... ok\ntest_key_in_path_is_url_decoded (test_service.InProcess.test_key_in_path_is_url_decoded) ... ok\ntest_keys_are_independent (test_service.InProcess.test_keys_are_independent) ... ok\ntest_peek_does_not_spend (test_service.InProcess.test_peek_does_not_spend) ... ok\ntest_pro_plan (test_service.InProcess.test_pro_plan) ... ok\ntest_refill_rate_and_cap (test_service.InProcess.test_refill_rate_and_cap) ... ok\ntest_retry_after_is_rounded_up_and_then_the_request_fits (test_service.InProcess.test_retry_after_is_rounded_up_and_then_the_request_fits) ... ok\ntest_stuck_client_does_not_block_others (test_service.InProcess.test_stuck_client_does_not_block_others) ... ok\ntest_unknown_route_is_404 (test_service.InProcess.test_unknown_route_is_404) ... ok\ntest_bad_setting_exits_nonzero (test_service.RealProcess.test_bad_setting_exits_nonzero) ... ok\ntest_many_processes_share_one_database (test_service.RealProcess.test_many_processes_share_one_database) ... ok\ntest_state_survives_restart_and_settings_apply (test_service.RealProcess.test_state_survives_restart_and_settings_apply) ... ok\n\n----------------------------------------------------------------------\nRan 24 tests in 14.932s\n\nOK\nverify: all checks passed\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 14316,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 10,
+    "rawCaught": 10,
+    "caughtIds": [
+      "refill-past-capacity",
+      "cost-ignored",
+      "refusal-costs-tokens",
+      "pro-prefix-typo",
+      "remaining-before-charge",
+      "missing-key-500",
+      "oversized-cost-waits-forever",
+      "no-write-transaction",
+      "table-recreated-at-start",
+      "env-limits-as-text"
+    ]
+  }
+}

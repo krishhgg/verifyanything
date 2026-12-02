@@ -1,0 +1,6 @@
+.verify/.gitignore
+.verify/PROMISES.md
+.verify/can-fail.lock/3.json
+.verify/checks.json
+e2e/drive.py
+verify.sh

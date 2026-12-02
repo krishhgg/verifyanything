@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-El9pK3/staff-admin/verify.sh). It runs the unit, HTTP, and headless Chromium suites against temporary staff data and exits non-zero if any suite fails.
+
+All 9 tests passed. They cover search, sorting, pagination, CSV export, form validation and accessibility, duplicate-submit protection, mobile layout, and persistence across a server restart.
+
+I also confirmed that removing duplicate-email validation or focus on the first invalid field makes `./verify.sh` fail. Both regressions were tested in temporary copies.

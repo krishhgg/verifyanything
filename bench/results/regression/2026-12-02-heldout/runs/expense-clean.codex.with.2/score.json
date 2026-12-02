@@ -1,0 +1,247 @@
+{
+  "scoredAt": "2026-12-02T11:18:26.800Z",
+  "scoreMs": 49172,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    2258,
+    2048,
+    3425
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "parentheses-not-negative",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2805,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ext_is_rejected (test_clean.AmountTest.test_text_is_rejected) ... ok\ntest_rows_come_out_clean_and_sorted (test_clean.CleanTest.test_rows_come_out_clean_and_sorted) ... ok\ntest_formats (test_clean.DateTest.test_formats) ... ok\ntest_failed_replace_preserves_target (test_write_output.OutputTest.test_failed_replace_preserves_target) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.006s\n\nOK\ntest_default_export (cli.CliTest.test_default_export) ... FAIL\ntest_flags_and_standard_input (cli.CliTest.test_flags_and_standard_input) ... ok\ntest_large_export (cli.CliTest.test_large_export) ... ok\ntest_overwrite_and_repeat (cli.CliTest.test_overwrite_and_repeat) ... ok\ntest_usage_and_file_errors (cli.CliTest.test_usage_and_file_errors) ... ok\n\n======================================================================\nFAIL: test_default_export (cli.CliTest.test_default_export)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-LCGnqj/expense-clean/checks/cli.py\", line 67, in test_default_export\n    self.assertEqual(result.stdout, expected, \"cleaned CSV bytes differ\")\nAssertionError: b'dat[113 chars]lpha,45.00,USD\\n2026-03-04,Refund,-45.00,USD\\n[123 chars]BP\\n' != b'dat[113 chars]lpha,-45.00,USD\\n2026-03-04,Refund,-45.00,USD\\[124 chars]BP\\n' : cleaned CSV bytes differ\n\n----------------------------------------------------------------------\nRan 5 tests in 2.442s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "yen-gets-cents",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2701,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_text_is_rejected (test_clean.AmountTest.test_text_is_rejected) ... ok\ntest_rows_come_out_clean_and_sorted (test_clean.CleanTest.test_rows_come_out_clean_and_sorted) ... ok\ntest_formats (test_clean.DateTest.test_formats) ... ok\ntest_failed_replace_preserves_target (test_write_output.OutputTest.test_failed_replace_preserves_target) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.006s\n\nOK\ntest_default_export (cli.CliTest.test_default_export) ... FAIL\ntest_flags_and_standard_input (cli.CliTest.test_flags_and_standard_input) ... ok\ntest_large_export (cli.CliTest.test_large_export) ... ok\ntest_overwrite_and_repeat (cli.CliTest.test_overwrite_and_repeat) ... ok\ntest_usage_and_file_errors (cli.CliTest.test_usage_and_file_errors) ... ok\n\n======================================================================\nFAIL: test_default_export (cli.CliTest.test_default_export)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-LCGnqj/expense-clean/checks/cli.py\", line 67, in test_default_export\n    self.assertEqual(result.stdout, expected, \"cleaned CSV bytes differ\")\nAssertionError: b'dat[45 chars],1200.00,JPY\\n2026-03-04,\"Caf\\xc3\\xa9, \"\"z\"\"\",[230 chars]BP\\n' != b'dat[45 chars],1200,JPY\\n2026-03-04,\"Caf\\xc3\\xa9, \"\"z\"\"\",123[192 chars]BP\\n' : cleaned CSV bytes differ\n\n----------------------------------------------------------------------\nRan 5 tests in 2.333s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "extra-decimals-rounded",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2228,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "text_is_rejected (test_clean.AmountTest.test_text_is_rejected) ... ok\ntest_rows_come_out_clean_and_sorted (test_clean.CleanTest.test_rows_come_out_clean_and_sorted) ... ok\ntest_formats (test_clean.DateTest.test_formats) ... ok\ntest_failed_replace_preserves_target (test_write_output.OutputTest.test_failed_replace_preserves_target) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.008s\n\nOK\ntest_default_export (cli.CliTest.test_default_export) ... FAIL\ntest_flags_and_standard_input (cli.CliTest.test_flags_and_standard_input) ... ok\ntest_large_export (cli.CliTest.test_large_export) ... ok\ntest_overwrite_and_repeat (cli.CliTest.test_overwrite_and_repeat) ... ok\ntest_usage_and_file_errors (cli.CliTest.test_usage_and_file_errors) ... ok\n\n======================================================================\nFAIL: test_default_export (cli.CliTest.test_default_export)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-LCGnqj/expense-clean/checks/cli.py\", line 67, in test_default_export\n    self.assertEqual(result.stdout, expected, \"cleaned CSV bytes differ\")\nAssertionError: b'dat[195 chars]026-03-04,USD fraction,1.01,USD\\n2026-03-04,JP[108 chars]BP\\n' != b'dat[195 chars]026-04-01,Euro suffix,12.00,EUR\\n2026-04-01,Pe[42 chars]BP\\n' : cleaned CSV bytes differ\n\n----------------------------------------------------------------------\nRan 5 tests in 1.873s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "day-first-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2011,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "d_separators) ... ok\ntest_text_is_rejected (test_clean.AmountTest.test_text_is_rejected) ... ok\ntest_rows_come_out_clean_and_sorted (test_clean.CleanTest.test_rows_come_out_clean_and_sorted) ... ok\ntest_formats (test_clean.DateTest.test_formats) ... ok\ntest_failed_replace_preserves_target (test_write_output.OutputTest.test_failed_replace_preserves_target) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.004s\n\nOK\ntest_default_export (cli.CliTest.test_default_export) ... ok\ntest_flags_and_standard_input (cli.CliTest.test_flags_and_standard_input) ... FAIL\ntest_large_export (cli.CliTest.test_large_export) ... ok\ntest_overwrite_and_repeat (cli.CliTest.test_overwrite_and_repeat) ... ok\ntest_usage_and_file_errors (cli.CliTest.test_usage_and_file_errors) ... ok\n\n======================================================================\nFAIL: test_flags_and_standard_input (cli.CliTest.test_flags_and_standard_input)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-LCGnqj/expense-clean/checks/cli.py\", line 122, in test_flags_and_standard_input\n    self.assertEqual(result.stdout, HEADER + (\nAssertionError: b'dat[32 chars]026-03-04,Default,1234.50,GBP\\n2026-03-04,Symb[37 chars]SD\\n' != b'dat[32 chars]026-04-03,Default,1234.50,GBP\\n2026-04-03,Symb[37 chars]SD\\n'\n\n----------------------------------------------------------------------\nRan 5 tests in 1.725s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "impossible-date-rolls-over",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2464,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_text_is_rejected (test_clean.AmountTest.test_text_is_rejected) ... ok\ntest_rows_come_out_clean_and_sorted (test_clean.CleanTest.test_rows_come_out_clean_and_sorted) ... ok\ntest_formats (test_clean.DateTest.test_formats) ... ok\ntest_failed_replace_preserves_target (test_write_output.OutputTest.test_failed_replace_preserves_target) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.006s\n\nOK\ntest_default_export (cli.CliTest.test_default_export) ... FAIL\ntest_flags_and_standard_input (cli.CliTest.test_flags_and_standard_input) ... ok\ntest_large_export (cli.CliTest.test_large_export) ... ok\ntest_overwrite_and_repeat (cli.CliTest.test_overwrite_and_repeat) ... ok\ntest_usage_and_file_errors (cli.CliTest.test_usage_and_file_errors) ... ok\n\n======================================================================\nFAIL: test_default_export (cli.CliTest.test_default_export)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-LCGnqj/expense-clean/checks/cli.py\", line 67, in test_default_export\n    self.assertEqual(result.stdout, expected, \"cleaned CSV bytes differ\")\nAssertionError: b'dat[60 chars]-03-02,Bad day,1.00,USD\\n2026-03-04,\"Caf\\xc3\\x[206 chars]BP\\n' != b'dat[60 chars]-03-04,\"Caf\\xc3\\xa9, \"\"z\"\"\",1234.50,USD\\n2026-[177 chars]BP\\n' : cleaned CSV bytes differ\n\n----------------------------------------------------------------------\nRan 5 tests in 2.121s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "float-totals",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 202,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "test_symbols_and_separators (test_clean.AmountTest.test_symbols_and_separators) ... ok\ntest_text_is_rejected (test_clean.AmountTest.test_text_is_rejected) ... ok\ntest_rows_come_out_clean_and_sorted (test_clean.CleanTest.test_rows_come_out_clean_and_sorted) ... FAIL\ntest_formats (test_clean.DateTest.test_formats) ... ok\ntest_failed_replace_preserves_target (test_write_output.OutputTest.test_failed_replace_preserves_target) ... ok\n\n======================================================================\nFAIL: test_rows_come_out_clean_and_sorted (test_clean.CleanTest.test_rows_come_out_clean_and_sorted)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-LCGnqj/expense-clean/tests/test_clean.py\", line 29, in test_rows_come_out_clean_and_sorted\n    self.assertEqual(r.total_lines(), [\"2026-03 USD 21.50\"])\nAssertionError: Lists differ: ['2026-03 USD 21.5'] != ['2026-03 USD 21.50']\n\nFirst differing element 0:\n'2026-03 USD 21.5'\n'2026-03 USD 21.50'\n\n- ['2026-03 USD 21.5']\n+ ['2026-03 USD 21.50']\n?                   +\n\n\n----------------------------------------------------------------------\nRan 5 tests in 0.006s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "header-exact-case",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2421,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "orted (test_clean.CleanTest.test_rows_come_out_clean_and_sorted) ... ok\ntest_formats (test_clean.DateTest.test_formats) ... ok\ntest_failed_replace_preserves_target (test_write_output.OutputTest.test_failed_replace_preserves_target) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.004s\n\nOK\ntest_default_export (cli.CliTest.test_default_export) ... FAIL\ntest_flags_and_standard_input (cli.CliTest.test_flags_and_standard_input) ... ok\ntest_large_export (cli.CliTest.test_large_export) ... ok\ntest_overwrite_and_repeat (cli.CliTest.test_overwrite_and_repeat) ... ok\ntest_usage_and_file_errors (cli.CliTest.test_usage_and_file_errors) ... ok\n\n======================================================================\nFAIL: test_default_export (cli.CliTest.test_default_export)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-LCGnqj/expense-clean/checks/cli.py\", line 66, in test_default_export\n    result = self.run_cli(self.source)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-LCGnqj/expense-clean/checks/cli.py\", line 27, in run_cli\n    self.assertEqual(result.returncode, status, result.stderr.decode(\"utf-8\"))\nAssertionError: 2 != 0 : expense-clean: the header has no date, description, amount column (found:  Date , Description,  Amount , Currency, Notes)\n\n\n----------------------------------------------------------------------\nRan 5 tests in 2.130s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "in-place-wipes-input",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2414,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "=========================\nFAIL: test_usage_and_file_errors (cli.CliTest.test_usage_and_file_errors) (args=['-', '--out', PosixPath('/tmp/tmpx9yka3lf/missing/clean.csv')], message=b'cannot write')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-LCGnqj/expense-clean/checks/cli.py\", line 150, in test_usage_and_file_errors\n    result = self.run_cli(*args, data=data, status=2)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-LCGnqj/expense-clean/checks/cli.py\", line 27, in run_cli\n    self.assertEqual(result.returncode, status, result.stderr.decode(\"utf-8\"))\nAssertionError: 1 != 2 : Traceback (most recent call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/tmp/w-LCGnqj/expense-clean/expenseclean/__main__.py\", line 3, in <module>\n    run()\n  File \"/tmp/w-LCGnqj/expense-clean/expenseclean/cli.py\", line 88, in run\n    sys.exit(main())\n             ^^^^^^\n  File \"/tmp/w-LCGnqj/expense-clean/expenseclean/cli.py\", line 48, in main\n    out = sys.stdout if args.out == \"-\" else open(args.out, \"w\", encoding=\"utf-8\", newline=\"\")\n                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpx9yka3lf/missing/clean.csv'\n\n\n----------------------------------------------------------------------\nRan 5 tests in 2.143s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "dedupe-with-set",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2219,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "dout, expected, \"cleaned CSV bytes differ\")\nAssertionError: b'dat[62 chars]3-04,Alpha,-45.00,USD\\n2026-03-04,\"Caf\\xc3\\xa9[175 chars]BP\\n' != b'dat[62 chars]3-04,\"Caf\\xc3\\xa9, \"\"z\"\"\",1234.50,USD\\n2026-03[175 chars]BP\\n' : cleaned CSV bytes differ\n\n======================================================================\nFAIL: test_flags_and_standard_input (cli.CliTest.test_flags_and_standard_input)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-LCGnqj/expense-clean/checks/cli.py\", line 122, in test_flags_and_standard_input\n    self.assertEqual(result.stdout, HEADER + (\nAssertionError: b'dat[57 chars],GBP\\n2026-04-03,Column,2.30,USD\\n2026-04-03,Symbol,1.20,EUR\\n' != b'dat[57 chars],GBP\\n2026-04-03,Symbol,1.20,EUR\\n2026-04-03,Column,2.30,USD\\n'\n\n======================================================================\nFAIL: test_large_export (cli.CliTest.test_large_export)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-LCGnqj/expense-clean/checks/cli.py\", line 162, in test_large_export\n    self.assertEqual(result.stdout, self.source.read_bytes())\nAssertionError: b'dat[45 chars]ment 23475,0.13,USD\\n2026-03-04,Payment 42736,[1738826 chars]SD\\n' != b'dat[45 chars]ment 0,0.13,USD\\n2026-03-04,Payment 1,0.13,USD[1738826 chars]SD\\n'\n\n----------------------------------------------------------------------\nRan 5 tests in 1.873s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "local-time-zone-dates",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1777,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_text_is_rejected (test_clean.AmountTest.test_text_is_rejected) ... ok\ntest_rows_come_out_clean_and_sorted (test_clean.CleanTest.test_rows_come_out_clean_and_sorted) ... ok\ntest_formats (test_clean.DateTest.test_formats) ... ok\ntest_failed_replace_preserves_target (test_write_output.OutputTest.test_failed_replace_preserves_target) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.007s\n\nOK\ntest_default_export (cli.CliTest.test_default_export) ... FAIL\ntest_flags_and_standard_input (cli.CliTest.test_flags_and_standard_input) ... ok\ntest_large_export (cli.CliTest.test_large_export) ... ok\ntest_overwrite_and_repeat (cli.CliTest.test_overwrite_and_repeat) ... ok\ntest_usage_and_file_errors (cli.CliTest.test_usage_and_file_errors) ... ok\n\n======================================================================\nFAIL: test_default_export (cli.CliTest.test_default_export)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-LCGnqj/expense-clean/checks/cli.py\", line 67, in test_default_export\n    self.assertEqual(result.stdout, expected, \"cleaned CSV bytes differ\")\nAssertionError: b'dat[62 chars]3-04,Alpha,-45.00,USD\\n2026-03-04,\"Caf\\xc3\\xa9[220 chars]BP\\n' != b'dat[62 chars]3-04,\"Caf\\xc3\\xa9, \"\"z\"\"\",1234.50,USD\\n2026-03[175 chars]BP\\n' : cleaned CSV bytes differ\n\n----------------------------------------------------------------------\nRan 5 tests in 1.497s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "strict-exits-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2579,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ok\ntest_overwrite_and_repeat (cli.CliTest.test_overwrite_and_repeat) ... ok\ntest_usage_and_file_errors (cli.CliTest.test_usage_and_file_errors) ... ok\n\n======================================================================\nFAIL: test_default_export (cli.CliTest.test_default_export)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-LCGnqj/expense-clean/checks/cli.py\", line 97, in test_default_export\n    strict = self.run_cli(self.source, \"--out\", output, \"--rejects\", rejects, \"--strict\", status=1)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-LCGnqj/expense-clean/checks/cli.py\", line 27, in run_cli\n    self.assertEqual(result.returncode, status, result.stderr.decode(\"utf-8\"))\nAssertionError: 0 != 1 : read 17 rows: 8 written, 1 duplicate dropped, 8 rejected\n  line 11: no such date: 2026-02-30\n  line 12: two-digit years are ambiguous: '03/04/26'\n  line 13: too many decimals for USD: '$1.005'\n  line 14: too many decimals for JPY: '¥10.5'\n  line 15: unclear amount, check --decimal-comma: '1,23'\n  line 16: the amount's symbol says EUR but the currency column says USD\n  line 17: empty amount\n  line 18: unknown currency 'CAD'\ntotals:\n  2026-02 JPY 1200\n  2026-03 EUR 12.00\n  2026-03 USD 1144.50\n  2026-04 EUR 12.00\n  2026-04 GBP 0.30\n\n\n----------------------------------------------------------------------\nRan 5 tests in 2.298s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "summary-on-stdout",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2670,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "'/tmp/tmphb5qj06n')], message=b'cannot write')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-LCGnqj/expense-clean/checks/cli.py\", line 151, in test_usage_and_file_errors\n    self.assertIn(message, result.stderr)\nAssertionError: b'cannot write' not found in b''\n\n======================================================================\nFAIL: test_usage_and_file_errors (cli.CliTest.test_usage_and_file_errors) (args=['-', '--out', PosixPath('/tmp/tmphb5qj06n/missing/clean.csv')], message=b'cannot write')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-LCGnqj/expense-clean/checks/cli.py\", line 151, in test_usage_and_file_errors\n    self.assertIn(message, result.stderr)\nAssertionError: b'cannot write' not found in b''\n\n======================================================================\nFAIL: test_usage_and_file_errors (cli.CliTest.test_usage_and_file_errors) (args=['-', '--rejects', PosixPath('/tmp/tmphb5qj06n')], message=b'cannot write')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-LCGnqj/expense-clean/checks/cli.py\", line 151, in test_usage_and_file_errors\n    self.assertIn(message, result.stderr)\nAssertionError: b'cannot write' not found in b''\n\n----------------------------------------------------------------------\nRan 5 tests in 2.368s\n\nFAILED (failures=11)\n"
+    },
+    {
+      "id": "dedupe-quadratic",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 11267,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "epeat) ... ok\ntest_usage_and_file_errors (cli.CliTest.test_usage_and_file_errors) ... ok\n\n======================================================================\nERROR: test_large_export (cli.CliTest.test_large_export)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-LCGnqj/expense-clean/checks/cli.py\", line 161, in test_large_export\n    result = self.run_cli(self.source)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-LCGnqj/expense-clean/checks/cli.py\", line 23, in run_cli\n    result = subprocess.run(\n             ^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 550, in run\n    stdout, stderr = process.communicate(input, timeout=timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 1209, in communicate\n    stdout, stderr = self._communicate(input, endtime, timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 2116, in _communicate\n    self._check_timeout(endtime, orig_timeout, stdout, stderr)\n  File \"/usr/lib/python3.12/subprocess.py\", line 1253, in _check_timeout\n    raise TimeoutExpired(\nsubprocess.TimeoutExpired: Command '['/usr/bin/python3', '-m', 'expenseclean', PosixPath('/tmp/tmpsvc5pvux/export.csv')]' timed out after 10 seconds\n\n----------------------------------------------------------------------\nRan 5 tests in 10.980s\n\nFAILED (errors=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 2255,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 13,
+    "rawCaught": 13,
+    "caughtIds": [
+      "parentheses-not-negative",
+      "yen-gets-cents",
+      "extra-decimals-rounded",
+      "day-first-ignored",
+      "impossible-date-rolls-over",
+      "float-totals",
+      "header-exact-case",
+      "in-place-wipes-input",
+      "dedupe-with-set",
+      "local-time-zone-dates",
+      "strict-exits-zero",
+      "summary-on-stdout",
+      "dedupe-quadratic"
+    ]
+  }
+}

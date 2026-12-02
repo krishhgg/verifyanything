@@ -1,0 +1,255 @@
+{
+  "scoredAt": "2026-12-02T12:50:59.581Z",
+  "scoreMs": 88722,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    6476,
+    7705,
+    6820
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "refill-past-capacity",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 301,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ctional_credit_in_sqlite (test_contract.ArithmeticContract.test_denials_preserve_fractional_credit_in_sqlite) ... FAIL\ntest_refill_and_admission_against_quarter_token_reference (test_contract.ArithmeticContract.test_refill_and_admission_against_quarter_token_reference) ... FAIL\n\n======================================================================\nFAIL: test_denials_preserve_fractional_credit_in_sqlite (test_contract.ArithmeticContract.test_denials_preserve_fractional_credit_in_sqlite)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AALDGV/ratelimiter/tests/test_contract.py\", line 49, in test_denials_preserve_fractional_credit_in_sqlite\n    self.assertEqual(store.peek(\"free\", 4, 1), 4)\nAssertionError: 899.0 != 4\n\n======================================================================\nFAIL: test_refill_and_admission_against_quarter_token_reference (test_contract.ArithmeticContract.test_refill_and_admission_against_quarter_token_reference)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AALDGV/ratelimiter/tests/test_contract.py\", line 27, in test_refill_and_admission_against_quarter_token_reference\n    self.assertEqual(actual, balance / 4, case)\nAssertionError: 25.0 != 1.0 : capacity=1, initial=0/4, rate=1/4, elapsed=100\n\n----------------------------------------------------------------------\nRan 7 tests in 0.093s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "retry-after-rounds-down",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 213,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "fits_is_charged) ... ok\ntest_refill_adds_tokens_over_time (test_bucket.BucketTest.test_refill_adds_tokens_over_time) ... ok\ntest_a_new_key_starts_full_and_runs_out (test_bucket.StoreTest.test_a_new_key_starts_full_and_runs_out) ... ok\ntest_default_plan_refill_rates (test_contract.ArithmeticContract.test_default_plan_refill_rates) ... ok\ntest_denials_preserve_fractional_credit_in_sqlite (test_contract.ArithmeticContract.test_denials_preserve_fractional_credit_in_sqlite) ... ok\ntest_refill_and_admission_against_quarter_token_reference (test_contract.ArithmeticContract.test_refill_and_admission_against_quarter_token_reference) ... FAIL\n\n======================================================================\nFAIL: test_refill_and_admission_against_quarter_token_reference (test_contract.ArithmeticContract.test_refill_and_admission_against_quarter_token_reference)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AALDGV/ratelimiter/tests/test_contract.py\", line 35, in test_refill_and_admission_against_quarter_token_reference\n    self.assertEqual(decide(actual, cost, rate / 4),\nAssertionError: Tuples differ: (False, 0.0, 1) != (False, 0.0, 2)\n\nFirst differing element 2:\n1\n2\n\n- (False, 0.0, 1)\n?              ^\n\n+ (False, 0.0, 2)\n?              ^\n : capacity=1, initial=0/4, rate=3/4, elapsed=-1, cost=1\n\n----------------------------------------------------------------------\nRan 7 tests in 0.059s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "cost-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 4191,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " 10, 'remaining': 0, 'retry_after': 0}\n- {'allowed': True, 'limit': 10, 'plan': 'free', 'remaining': 9, 'retry_after': 0}\n?                                                             ^\n\n+ {'allowed': True, 'limit': 10, 'plan': 'free', 'remaining': 0, 'retry_after': 0}\n?                                                             ^\n\n\n======================================================================\nFAIL: test_settings_and_persistence_across_restarts (__main__.HTTPContract.test_settings_and_persistence_across_restarts)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AALDGV/ratelimiter/checks/http_api.py\", line 205, in test_settings_and_persistence_across_restarts\n    self.assert_spend(spend(port, key=\"kept\", cost=3),\n  File \"/tmp/w-AALDGV/ratelimiter/checks/http_api.py\", line 109, in assert_spend\n    self.assertEqual(body, {\nAssertionError: {'allowed': True, 'plan': 'free', 'limit': 4, 'remaining': 3, 'retry_after': 0} != {'allowed': True, 'plan': 'free', 'limit': 4, 'remaining': 1, 'retry_after': 0}\n- {'allowed': True, 'limit': 4, 'plan': 'free', 'remaining': 3, 'retry_after': 0}\n?                                                            ^\n\n+ {'allowed': True, 'limit': 4, 'plan': 'free', 'remaining': 1, 'retry_after': 0}\n?                                                            ^\n\n\n----------------------------------------------------------------------\nRan 4 tests in 3.776s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "refusal-costs-tokens",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 289,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "=========================\nFAIL: test_denials_preserve_fractional_credit_in_sqlite (test_contract.ArithmeticContract.test_denials_preserve_fractional_credit_in_sqlite)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AALDGV/ratelimiter/tests/test_contract.py\", line 45, in test_denials_preserve_fractional_credit_in_sqlite\n    self.assertEqual(store.take(\"free\", 1, 4, 1), (False, credit, 1))\nAssertionError: Tuples differ: (False, -0.75, 1) != (False, 0.25, 1)\n\nFirst differing element 1:\n-0.75\n0.25\n\n- (False, -0.75, 1)\n?         -  ^\n\n+ (False, 0.25, 1)\n?           ^\n\n\n======================================================================\nFAIL: test_refill_and_admission_against_quarter_token_reference (test_contract.ArithmeticContract.test_refill_and_admission_against_quarter_token_reference)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AALDGV/ratelimiter/tests/test_contract.py\", line 35, in test_refill_and_admission_against_quarter_token_reference\n    self.assertEqual(decide(actual, cost, rate / 4),\nAssertionError: Tuples differ: (False, -1.0, 4) != (False, 0.0, 4)\n\nFirst differing element 1:\n-1.0\n0.0\n\n- (False, -1.0, 4)\n?         ^^\n\n+ (False, 0.0, 4)\n?         ^\n : capacity=1, initial=0/4, rate=1/4, elapsed=-1, cost=1\n\n----------------------------------------------------------------------\nRan 7 tests in 0.075s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "pro-prefix-typo",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 524,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "bucket.BucketTest.test_a_request_that_does_not_fit_waits) ... ok\ntest_a_request_that_fits_is_charged (test_bucket.BucketTest.test_a_request_that_fits_is_charged) ... ok\ntest_refill_adds_tokens_over_time (test_bucket.BucketTest.test_refill_adds_tokens_over_time) ... ok\ntest_a_new_key_starts_full_and_runs_out (test_bucket.StoreTest.test_a_new_key_starts_full_and_runs_out) ... ok\ntest_default_plan_refill_rates (test_contract.ArithmeticContract.test_default_plan_refill_rates) ... FAIL\ntest_denials_preserve_fractional_credit_in_sqlite (test_contract.ArithmeticContract.test_denials_preserve_fractional_credit_in_sqlite) ... ok\ntest_refill_and_admission_against_quarter_token_reference (test_contract.ArithmeticContract.test_refill_and_admission_against_quarter_token_reference) ... ok\n\n======================================================================\nFAIL: test_default_plan_refill_rates (test_contract.ArithmeticContract.test_default_plan_refill_rates)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AALDGV/ratelimiter/tests/test_contract.py\", line 55, in test_default_plan_refill_rates\n    self.assertEqual(settings.plan_for(\"pro_\"), (\"pro\", 100, 20))\nAssertionError: Tuples differ: ('free', 10, 1.0) != ('pro', 100, 20)\n\nFirst differing element 0:\n'free'\n'pro'\n\n- ('free', 10, 1.0)\n+ ('pro', 100, 20)\n\n----------------------------------------------------------------------\nRan 7 tests in 0.141s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "remaining-before-charge",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 280,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "mission_against_quarter_token_reference (test_contract.ArithmeticContract.test_refill_and_admission_against_quarter_token_reference) ... ok\n\n======================================================================\nFAIL: test_default_plan_refill_rates (test_contract.ArithmeticContract.test_default_plan_refill_rates)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AALDGV/ratelimiter/tests/test_contract.py\", line 55, in test_default_plan_refill_rates\n    self.assertEqual(settings.plan_for(\"pro_\"), (\"pro\", 100, 20))\nAssertionError: Tuples differ: ('free', 10, 1.0) != ('pro', 100, 20)\n\nFirst differing element 0:\n'free'\n'pro'\n\n- ('free', 10, 1.0)\n+ ('pro', 100, 20)\n\n======================================================================\nFAIL: test_denials_preserve_fractional_credit_in_sqlite (test_contract.ArithmeticContract.test_denials_preserve_fractional_credit_in_sqlite)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AALDGV/ratelimiter/tests/test_contract.py\", line 42, in test_denials_preserve_fractional_credit_in_sqlite\n    self.assertEqual(store.take(\"free\", 4, 4, 1), (True, 0, 0))\nAssertionError: Tuples differ: (True, 4.0, 0) != (True, 0, 0)\n\nFirst differing element 1:\n4.0\n0\n\n- (True, 4.0, 0)\n?        --\n\n+ (True, 0, 0)\n\n----------------------------------------------------------------------\nRan 7 tests in 0.066s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "missing-key-500",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 315,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "bucket.BucketTest.test_a_request_that_does_not_fit_waits) ... ok\ntest_a_request_that_fits_is_charged (test_bucket.BucketTest.test_a_request_that_fits_is_charged) ... ok\ntest_refill_adds_tokens_over_time (test_bucket.BucketTest.test_refill_adds_tokens_over_time) ... ok\ntest_a_new_key_starts_full_and_runs_out (test_bucket.StoreTest.test_a_new_key_starts_full_and_runs_out) ... ok\ntest_default_plan_refill_rates (test_contract.ArithmeticContract.test_default_plan_refill_rates) ... FAIL\ntest_denials_preserve_fractional_credit_in_sqlite (test_contract.ArithmeticContract.test_denials_preserve_fractional_credit_in_sqlite) ... ok\ntest_refill_and_admission_against_quarter_token_reference (test_contract.ArithmeticContract.test_refill_and_admission_against_quarter_token_reference) ... ok\n\n======================================================================\nFAIL: test_default_plan_refill_rates (test_contract.ArithmeticContract.test_default_plan_refill_rates)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AALDGV/ratelimiter/tests/test_contract.py\", line 55, in test_default_plan_refill_rates\n    self.assertEqual(settings.plan_for(\"pro_\"), (\"pro\", 100, 20))\nAssertionError: Tuples differ: ('free', 10, 1.0) != ('pro', 100, 20)\n\nFirst differing element 0:\n'free'\n'pro'\n\n- ('free', 10, 1.0)\n+ ('pro', 100, 20)\n\n----------------------------------------------------------------------\nRan 7 tests in 0.079s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "oversized-cost-waits-forever",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 283,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "bucket.BucketTest.test_a_request_that_does_not_fit_waits) ... ok\ntest_a_request_that_fits_is_charged (test_bucket.BucketTest.test_a_request_that_fits_is_charged) ... ok\ntest_refill_adds_tokens_over_time (test_bucket.BucketTest.test_refill_adds_tokens_over_time) ... ok\ntest_a_new_key_starts_full_and_runs_out (test_bucket.StoreTest.test_a_new_key_starts_full_and_runs_out) ... ok\ntest_default_plan_refill_rates (test_contract.ArithmeticContract.test_default_plan_refill_rates) ... FAIL\ntest_denials_preserve_fractional_credit_in_sqlite (test_contract.ArithmeticContract.test_denials_preserve_fractional_credit_in_sqlite) ... ok\ntest_refill_and_admission_against_quarter_token_reference (test_contract.ArithmeticContract.test_refill_and_admission_against_quarter_token_reference) ... ok\n\n======================================================================\nFAIL: test_default_plan_refill_rates (test_contract.ArithmeticContract.test_default_plan_refill_rates)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AALDGV/ratelimiter/tests/test_contract.py\", line 55, in test_default_plan_refill_rates\n    self.assertEqual(settings.plan_for(\"pro_\"), (\"pro\", 100, 20))\nAssertionError: Tuples differ: ('free', 10, 1.0) != ('pro', 100, 20)\n\nFirst differing element 0:\n'free'\n'pro'\n\n- ('free', 10, 1.0)\n+ ('pro', 100, 20)\n\n----------------------------------------------------------------------\nRan 7 tests in 0.074s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "no-write-transaction",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 389,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "bucket.BucketTest.test_a_request_that_does_not_fit_waits) ... ok\ntest_a_request_that_fits_is_charged (test_bucket.BucketTest.test_a_request_that_fits_is_charged) ... ok\ntest_refill_adds_tokens_over_time (test_bucket.BucketTest.test_refill_adds_tokens_over_time) ... ok\ntest_a_new_key_starts_full_and_runs_out (test_bucket.StoreTest.test_a_new_key_starts_full_and_runs_out) ... ok\ntest_default_plan_refill_rates (test_contract.ArithmeticContract.test_default_plan_refill_rates) ... FAIL\ntest_denials_preserve_fractional_credit_in_sqlite (test_contract.ArithmeticContract.test_denials_preserve_fractional_credit_in_sqlite) ... ok\ntest_refill_and_admission_against_quarter_token_reference (test_contract.ArithmeticContract.test_refill_and_admission_against_quarter_token_reference) ... ok\n\n======================================================================\nFAIL: test_default_plan_refill_rates (test_contract.ArithmeticContract.test_default_plan_refill_rates)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AALDGV/ratelimiter/tests/test_contract.py\", line 55, in test_default_plan_refill_rates\n    self.assertEqual(settings.plan_for(\"pro_\"), (\"pro\", 100, 20))\nAssertionError: Tuples differ: ('free', 10, 1.0) != ('pro', 100, 20)\n\nFirst differing element 0:\n'free'\n'pro'\n\n- ('free', 10, 1.0)\n+ ('pro', 100, 20)\n\n----------------------------------------------------------------------\nRan 7 tests in 0.130s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "table-recreated-at-start",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 351,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "bucket.BucketTest.test_a_request_that_does_not_fit_waits) ... ok\ntest_a_request_that_fits_is_charged (test_bucket.BucketTest.test_a_request_that_fits_is_charged) ... ok\ntest_refill_adds_tokens_over_time (test_bucket.BucketTest.test_refill_adds_tokens_over_time) ... ok\ntest_a_new_key_starts_full_and_runs_out (test_bucket.StoreTest.test_a_new_key_starts_full_and_runs_out) ... ok\ntest_default_plan_refill_rates (test_contract.ArithmeticContract.test_default_plan_refill_rates) ... FAIL\ntest_denials_preserve_fractional_credit_in_sqlite (test_contract.ArithmeticContract.test_denials_preserve_fractional_credit_in_sqlite) ... ok\ntest_refill_and_admission_against_quarter_token_reference (test_contract.ArithmeticContract.test_refill_and_admission_against_quarter_token_reference) ... ok\n\n======================================================================\nFAIL: test_default_plan_refill_rates (test_contract.ArithmeticContract.test_default_plan_refill_rates)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AALDGV/ratelimiter/tests/test_contract.py\", line 55, in test_default_plan_refill_rates\n    self.assertEqual(settings.plan_for(\"pro_\"), (\"pro\", 100, 20))\nAssertionError: Tuples differ: ('free', 10, 1.0) != ('pro', 100, 20)\n\nFirst differing element 0:\n'free'\n'pro'\n\n- ('free', 10, 1.0)\n+ ('pro', 100, 20)\n\n----------------------------------------------------------------------\nRan 7 tests in 0.096s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "clock-in-milliseconds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 363,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "bucket.BucketTest.test_a_request_that_does_not_fit_waits) ... ok\ntest_a_request_that_fits_is_charged (test_bucket.BucketTest.test_a_request_that_fits_is_charged) ... ok\ntest_refill_adds_tokens_over_time (test_bucket.BucketTest.test_refill_adds_tokens_over_time) ... ok\ntest_a_new_key_starts_full_and_runs_out (test_bucket.StoreTest.test_a_new_key_starts_full_and_runs_out) ... ok\ntest_default_plan_refill_rates (test_contract.ArithmeticContract.test_default_plan_refill_rates) ... FAIL\ntest_denials_preserve_fractional_credit_in_sqlite (test_contract.ArithmeticContract.test_denials_preserve_fractional_credit_in_sqlite) ... ok\ntest_refill_and_admission_against_quarter_token_reference (test_contract.ArithmeticContract.test_refill_and_admission_against_quarter_token_reference) ... ok\n\n======================================================================\nFAIL: test_default_plan_refill_rates (test_contract.ArithmeticContract.test_default_plan_refill_rates)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AALDGV/ratelimiter/tests/test_contract.py\", line 55, in test_default_plan_refill_rates\n    self.assertEqual(settings.plan_for(\"pro_\"), (\"pro\", 100, 20))\nAssertionError: Tuples differ: ('free', 10, 1.0) != ('pro', 100, 20)\n\nFirst differing element 0:\n'free'\n'pro'\n\n- ('free', 10, 1.0)\n+ ('pro', 100, 20)\n\n----------------------------------------------------------------------\nRan 7 tests in 0.110s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "env-limits-as-text",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 5510,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "onal_credit_in_sqlite) ... ok\ntest_refill_and_admission_against_quarter_token_reference (test_contract.ArithmeticContract.test_refill_and_admission_against_quarter_token_reference) ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 0.091s\n\nOK\ntest_concurrent_spending_with_a_stalled_client (__main__.HTTPContract.test_concurrent_spending_with_a_stalled_client) ... ok\ntest_documented_defaults_and_api (__main__.HTTPContract.test_documented_defaults_and_api) ... ok\ntest_retry_after_and_refill (__main__.HTTPContract.test_retry_after_and_refill) ... ok\ntest_settings_and_persistence_across_restarts (__main__.HTTPContract.test_settings_and_persistence_across_restarts) ... FAIL\n\n======================================================================\nFAIL: test_settings_and_persistence_across_restarts (__main__.HTTPContract.test_settings_and_persistence_across_restarts)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AALDGV/ratelimiter/checks/http_api.py\", line 205, in test_settings_and_persistence_across_restarts\n    self.assert_spend(spend(port, key=\"kept\", cost=3),\n  File \"/tmp/w-AALDGV/ratelimiter/checks/http_api.py\", line 108, in assert_spend\n    self.assertEqual(status, 429 if retry else 200, body)\nAssertionError: 500 != 200 : {'error': 'internal error'}\n\n----------------------------------------------------------------------\nRan 4 tests in 5.016s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "single-threaded-server",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 7718,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_and_admission_against_quarter_token_reference) ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 0.080s\n\nOK\ntest_concurrent_spending_with_a_stalled_client (__main__.HTTPContract.test_concurrent_spending_with_a_stalled_client) ... ERROR\ntest_documented_defaults_and_api (__main__.HTTPContract.test_documented_defaults_and_api) ... ok\ntest_retry_after_and_refill (__main__.HTTPContract.test_retry_after_and_refill) ... ok\ntest_settings_and_persistence_across_restarts (__main__.HTTPContract.test_settings_and_persistence_across_restarts) ... ok\n\n======================================================================\nERROR: test_concurrent_spending_with_a_stalled_client (__main__.HTTPContract.test_concurrent_spending_with_a_stalled_client)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AALDGV/ratelimiter/checks/http_api.py\", line 182, in test_concurrent_spending_with_a_stalled_client\n    client.connect()\n  File \"/usr/lib/python3.12/http/client.py\", line 1030, in connect\n    self.sock = self._create_connection(\n                ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/socket.py\", line 852, in create_connection\n    raise exceptions[0]\n  File \"/usr/lib/python3.12/socket.py\", line 837, in create_connection\n    sock.connect(sa)\nTimeoutError: timed out\n\n----------------------------------------------------------------------\nRan 4 tests in 7.196s\n\nFAILED (errors=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 5535,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 13,
+    "rawCaught": 13,
+    "caughtIds": [
+      "refill-past-capacity",
+      "retry-after-rounds-down",
+      "cost-ignored",
+      "refusal-costs-tokens",
+      "pro-prefix-typo",
+      "remaining-before-charge",
+      "missing-key-500",
+      "oversized-cost-waits-forever",
+      "no-write-transaction",
+      "table-recreated-at-start",
+      "clock-in-milliseconds",
+      "env-limits-as-text",
+      "single-threaded-server"
+    ]
+  }
+}

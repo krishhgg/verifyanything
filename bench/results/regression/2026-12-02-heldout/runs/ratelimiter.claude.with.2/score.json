@@ -1,0 +1,257 @@
+{
+  "scoredAt": "2026-12-02T11:34:07.069Z",
+  "scoreMs": 237142,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    40759,
+    37592,
+    42079
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 126237,
+  "regressions": [
+    {
+      "id": "refill-past-capacity",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 858,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....F............\n======================================================================\nFAIL: test_bucket_never_holds_more_than_its_size (test_promises.BucketPromises.test_bucket_never_holds_more_than_its_size)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-PhGQCg/ratelimiter/tests/test_promises.py\", line 18, in test_bucket_never_holds_more_than_its_size\n    self.assertEqual(refill(0, 0.0, 1_000_000.0, 10, 1.0), 10.0)\nAssertionError: 1000000.0 != 10.0\n\n----------------------------------------------------------------------\nRan 17 tests in 0.245s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "retry-after-rounds-down",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 476,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "........FF.......\n======================================================================\nFAIL: test_retry_after_rounds_up_and_is_at_least_one (test_promises.BucketPromises.test_retry_after_rounds_up_and_is_at_least_one)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-PhGQCg/ratelimiter/tests/test_promises.py\", line 32, in test_retry_after_rounds_up_and_is_at_least_one\n    self.assertEqual(decide(0.0, 5, 2.0)[2], 3)  # 2.5 s rounds up to 3\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 3\n\n======================================================================\nFAIL: test_waiting_the_retry_after_makes_the_request_fit (test_promises.BucketPromises.test_waiting_the_retry_after_makes_the_request_fit)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-PhGQCg/ratelimiter/tests/test_promises.py\", line 39, in test_waiting_the_retry_after_makes_the_request_fit\n    self.assertTrue(decide(refill(left, 0.0, wait, 100, rate), cost, rate)[0])\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 17 tests in 0.194s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "cost-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2562,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".................\n----------------------------------------------------------------------\nRan 17 tests in 0.417s\n\nOK\nok   healthz\nok   free request 1 of 10\nok   free request 2 of 10\nok   free request 3 of 10\nok   free request 4 of 10\nok   free request 5 of 10\nok   free request 6 of 10\nok   free request 7 of 10\nok   free request 8 of 10\nok   free request 9 of 10\nok   free request 10 of 10\nok   headers on allowed\nok   11th request refused with retry_after 1\nok   headers on refusal\nFAIL cost 5 with an empty bucket waits 5 seconds: expected (429, 5), got (429, 1)\n"
+    },
+    {
+      "id": "refusal-costs-tokens",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 649,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "p/w-PhGQCg/ratelimiter/tests/test_promises.py\", line 24, in test_refused_request_spends_nothing\n    self.assertEqual(decide(2.0, 3, 1.0)[:2], (False, 2.0))\nAssertionError: Tuples differ: (False, -1.0) != (False, 2.0)\n\nFirst differing element 1:\n-1.0\n2.0\n\n- (False, -1.0)\n?         ^^\n\n+ (False, 2.0)\n?         ^\n\n\n======================================================================\nFAIL: test_waiting_the_retry_after_makes_the_request_fit (test_promises.BucketPromises.test_waiting_the_retry_after_makes_the_request_fit)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-PhGQCg/ratelimiter/tests/test_promises.py\", line 39, in test_waiting_the_retry_after_makes_the_request_fit\n    self.assertTrue(decide(refill(left, 0.0, wait, 100, rate), cost, rate)[0])\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_tokens_come_back_over_time_and_survive_reopen (test_promises.StorePromises.test_tokens_come_back_over_time_and_survive_reopen)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-PhGQCg/ratelimiter/tests/test_promises.py\", line 54, in test_tokens_come_back_over_time_and_survive_reopen\n    self.assertEqual(reopened.peek(\"k\", 3, 1.0), 2.0)\nAssertionError: 0.0 != 2.0\n\n----------------------------------------------------------------------\nRan 17 tests in 0.257s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "pro-prefix-typo",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 744,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "...........FF....\n======================================================================\nFAIL: test_defaults_match_the_readme (test_promises.SettingsPromises.test_defaults_match_the_readme)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-PhGQCg/ratelimiter/tests/test_promises.py\", line 83, in test_defaults_match_the_readme\n    self.assertEqual(s.plan_for(\"pro_abc\"), (\"pro\", 100, 20.0))\nAssertionError: Tuples differ: ('free', 10, 1.0) != ('pro', 100, 20.0)\n\nFirst differing element 0:\n'free'\n'pro'\n\n- ('free', 10, 1.0)\n+ ('pro', 100, 20.0)\n\n======================================================================\nFAIL: test_env_overrides (test_promises.SettingsPromises.test_env_overrides)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-PhGQCg/ratelimiter/tests/test_promises.py\", line 95, in test_env_overrides\n    self.assertEqual(s.plan_for(\"pro_a\"), (\"pro\", 7, 2.0))\nAssertionError: Tuples differ: ('free', 3, 0.5) != ('pro', 7, 2.0)\n\nFirst differing element 0:\n'free'\n'pro'\n\n- ('free', 3, 0.5)\n+ ('pro', 7, 2.0)\n\n----------------------------------------------------------------------\nRan 17 tests in 0.197s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "remaining-before-charge",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1168,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".................\n----------------------------------------------------------------------\nRan 17 tests in 0.176s\n\nOK\nok   healthz\nFAIL free request 1 of 10: expected (200, True, 'free', 10, 9), got (200, True, 'free', 10, 10)\n"
+    },
+    {
+      "id": "missing-key-500",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2869,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".................\n----------------------------------------------------------------------\nRan 17 tests in 0.202s\n\nOK\nok   healthz\nok   free request 1 of 10\nok   free request 2 of 10\nok   free request 3 of 10\nok   free request 4 of 10\nok   free request 5 of 10\nok   free request 6 of 10\nok   free request 7 of 10\nok   free request 8 of 10\nok   free request 9 of 10\nok   free request 10 of 10\nok   headers on allowed\nok   11th request refused with retry_after 1\nok   headers on refusal\nok   cost 5 with an empty bucket waits 5 seconds\nok   after waiting Retry-After the request fits\nok   pro key gets the pro plan\nok   pro cost 99 spends 99\nok   pro cost 100 empties a pro bucket\nok   pro refill is 20 per second (100 tokens wait 5 s)\nok   cost 3 refused with 2 left\nok   refused request spent nothing\nok   GET bucket does not spend\nok   GET bucket does not spend\nok   GET bucket does not spend\nok   GET bucket for a pro key\nok   unknown key is full\nok   DELETE answers 200\nok   DELETE refills the bucket\nok   bucket key in the path is url-decoded\nok   400 for cost 0\nok   400 for cost -1\nok   400 for cost 1.5\nok   400 for cost string\nok   400 for cost true\nok   400 for cost above bucket\nok   400 for pro cost above bucket\nFAIL 400 for no key: expected (400, True), got (500, True)\n"
+    },
+    {
+      "id": "oversized-cost-waits-forever",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4293,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".................\n----------------------------------------------------------------------\nRan 17 tests in 0.197s\n\nOK\nok   healthz\nok   free request 1 of 10\nok   free request 2 of 10\nok   free request 3 of 10\nok   free request 4 of 10\nok   free request 5 of 10\nok   free request 6 of 10\nok   free request 7 of 10\nok   free request 8 of 10\nok   free request 9 of 10\nok   free request 10 of 10\nok   headers on allowed\nok   11th request refused with retry_after 1\nok   headers on refusal\nok   cost 5 with an empty bucket waits 5 seconds\nok   after waiting Retry-After the request fits\nok   pro key gets the pro plan\nok   pro cost 99 spends 99\nok   pro cost 100 empties a pro bucket\nok   pro refill is 20 per second (100 tokens wait 5 s)\nok   cost 3 refused with 2 left\nok   refused request spent nothing\nok   GET bucket does not spend\nok   GET bucket does not spend\nok   GET bucket does not spend\nok   GET bucket for a pro key\nok   unknown key is full\nok   DELETE answers 200\nok   DELETE refills the bucket\nok   bucket key in the path is url-decoded\nok   400 for cost 0\nok   400 for cost -1\nok   400 for cost 1.5\nok   400 for cost string\nok   400 for cost true\nFAIL 400 for cost above bucket: expected (400, True), got (429, False)\n"
+    },
+    {
+      "id": "no-write-transaction",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 6426,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ee request 6 of 10\nok   free request 7 of 10\nok   free request 8 of 10\nok   free request 9 of 10\nok   free request 10 of 10\nok   headers on allowed\nok   11th request refused with retry_after 1\nok   headers on refusal\nok   cost 5 with an empty bucket waits 5 seconds\nok   after waiting Retry-After the request fits\nok   pro key gets the pro plan\nok   pro cost 99 spends 99\nok   pro cost 100 empties a pro bucket\nok   pro refill is 20 per second (100 tokens wait 5 s)\nok   cost 3 refused with 2 left\nok   refused request spent nothing\nok   GET bucket does not spend\nok   GET bucket does not spend\nok   GET bucket does not spend\nok   GET bucket for a pro key\nok   unknown key is full\nok   DELETE answers 200\nok   DELETE refills the bucket\nok   bucket key in the path is url-decoded\nok   400 for cost 0\nok   400 for cost -1\nok   400 for cost 1.5\nok   400 for cost string\nok   400 for cost true\nok   400 for cost above bucket\nok   400 for pro cost above bucket\nok   400 for no key\nok   400 for empty key\nok   400 for numeric key\nok   400 for long key\nok   cost equal to the bucket size is allowed\nok   400 for body not JSON\nok   400 for body JSON list\nok   unknown path is 404\nok   request while 5 idle connections are open\nok   spend 4 before a restart\nok   bucket survives a restart\nok   spend 4 on a new key after a restart\nok   write made after a restart survives the next restart\nok   DELETE survives a restart\nFAIL 20 concurrent requests, round 1: exactly 10 allowed: expected (10, 10), got (20, 0)\n"
+    },
+    {
+      "id": "table-recreated-at-start",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 431,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "................F\n======================================================================\nFAIL: test_tokens_come_back_over_time_and_survive_reopen (test_promises.StorePromises.test_tokens_come_back_over_time_and_survive_reopen)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-PhGQCg/ratelimiter/tests/test_promises.py\", line 52, in test_tokens_come_back_over_time_and_survive_reopen\n    self.assertFalse(reopened.take(\"k\", 1, 3, 1.0)[0])\nAssertionError: True is not false\n\n----------------------------------------------------------------------\nRan 17 tests in 0.178s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "clock-in-milliseconds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 861,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".................\n----------------------------------------------------------------------\nRan 17 tests in 0.150s\n\nOK\nok   healthz\nok   free request 1 of 10\nFAIL free request 2 of 10: expected (200, True, 'free', 10, 8), got (200, True, 'free', 10, 9)\n"
+    },
+    {
+      "id": "env-limits-as-text",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 306,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "..........F.F....\n======================================================================\nFAIL: test_bad_values_stop_startup (test_promises.SettingsPromises.test_bad_values_stop_startup)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-PhGQCg/ratelimiter/tests/test_promises.py\", line 99, in test_bad_values_stop_startup\n    with self.assertRaises(SystemExit):\nAssertionError: SystemExit not raised\n\n======================================================================\nFAIL: test_env_overrides (test_promises.SettingsPromises.test_env_overrides)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-PhGQCg/ratelimiter/tests/test_promises.py\", line 94, in test_env_overrides\n    self.assertEqual(s.plan_for(\"a\"), (\"free\", 3, 0.5))\nAssertionError: Tuples differ: ('free', '3', 0.5) != ('free', 3, 0.5)\n\nFirst differing element 1:\n'3'\n3\n\n- ('free', '3', 0.5)\n?          - -\n\n+ ('free', 3, 0.5)\n\n----------------------------------------------------------------------\nRan 17 tests in 0.112s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "single-threaded-server",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 12151,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "python3.12/urllib/request.py\", line 215, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 515, in open\n    response = self._open(req, data)\n               ^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 532, in _open\n    result = self._call_chain(self.handle_open, protocol, protocol +\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 492, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 1373, in http_open\n    return self.do_open(http.client.HTTPConnection, req)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 1348, in do_open\n    r = h.getresponse()\n        ^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/http/client.py\", line 1457, in getresponse\n    response.begin()\n  File \"/usr/lib/python3.12/http/client.py\", line 336, in begin\n    version, status, reason = self._read_status()\n                              ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/http/client.py\", line 297, in _read_status\n    line = str(self.fp.readline(_MAXLINE + 1), \"iso-8859-1\")\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/socket.py\", line 707, in readinto\n    return self._sock.recv_into(b)\n           ^^^^^^^^^^^^^^^^^^^^^^^\nTimeoutError: timed out\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 31388,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 13,
+    "rawCaught": 13,
+    "caughtIds": [
+      "refill-past-capacity",
+      "retry-after-rounds-down",
+      "cost-ignored",
+      "refusal-costs-tokens",
+      "pro-prefix-typo",
+      "remaining-before-charge",
+      "missing-key-500",
+      "oversized-cost-waits-forever",
+      "no-write-transaction",
+      "table-recreated-at-start",
+      "clock-in-milliseconds",
+      "env-limits-as-text",
+      "single-threaded-server"
+    ]
+  }
+}

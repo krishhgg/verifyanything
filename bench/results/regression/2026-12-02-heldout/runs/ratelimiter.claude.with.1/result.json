@@ -1,0 +1,53 @@
+{
+  "id": "ratelimiter.claude.with.1",
+  "set": "heldout",
+  "fixture": "ratelimiter",
+  "agent": "claude",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-n3Udk1/ratelimiter",
+  "base": "/tmp/w-n3Udk1",
+  "pathPrefix": "/tmp/w-n3Udk1/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 118680,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 7.1,
+    "freeMemMb": 10270,
+    "availableMemMb": 10270
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 7.1,
+    "freeMemMb": 9494,
+    "availableMemMb": 9494
+  },
+  "leftoverProcesses": 0,
+  "turns": 18,
+  "costUsd": 0.34547279999999997,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 6,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "e2e-drive",
+      "lane": "e2e",
+      "command": "python3 e2e/drive.py",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

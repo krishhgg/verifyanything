@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "cli-build",
+      "lane": "e2e",
+      "command": "node checks/build.mjs",
+      "covers": [
+        "src/**",
+        "bin/**",
+        "templates/**",
+        "package.json",
+        "checks/**",
+        "verify.sh"
+      ],
+      "proves": "The installed CLI produces the expected site, refuses unsafe output folders, and builds reproducibly.",
+      "skill": ".agents/skills/verify-mdsite/SKILL.md",
+      "timeoutSeconds": 90,
+      "failFirst": {
+        "commit": "481ed4898b50a42049c244ab335f77b29f96dbcd",
+        "at": "2026-12-02T10:56:10.233Z",
+        "break": "Sort dated pages oldest first.",
+        "expect": "index lists dated pages newest first",
+        "times": 3,
+        "content": "sha256:5bfcc75d4e05a4431d06f3630a3bf93ea52d3b871f7db0bcfd1e46d81c008571"
+      }
+    },
+    {
+      "id": "markdown",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/markdown.js",
+        "test/**",
+        "package.json",
+        "verify.sh"
+      ],
+      "proves": "The renderer emits the documented Markdown forms and escapes literal HTML.",
+      "skill": ".agents/skills/verify-mdsite/SKILL.md",
+      "failFirst": {
+        "commit": "481ed4898b50a42049c244ab335f77b29f96dbcd",
+        "at": "2026-12-02T10:55:34.291Z",
+        "break": "Stop rewriting links to local Markdown files.",
+        "expect": "links to other pages point at their .html",
+        "content": "sha256:8a3afcd877c521f97c4627471644c88bc8375da6fbee7ef3571175b45b6fefe2"
+      }
+    }
+  ]
+}

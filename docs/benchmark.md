@@ -10,6 +10,7 @@ The short version:
 - On six small repos with planted bugs, Claude Code and Codex found nearly every bug with or without Verify Anything. With it, they registered checks, proved fewer than a third of them, and took 1.6 to 2.7 times as long. The fixtures were too easy to show a difference in bug finding.
 - On seven correct apps with 84 hidden regressions, the checks Claude Code and Codex set up caught 82% to 93%, with or without Verify Anything; the difference is within noise (Claude +5 points, Codex +2). The tool's point estimates are higher on regressions that only show at run time, such as a clipped Checkout button. It cost Claude 3.3 times the time and pushed 9 of 21 runs to the 30 minute limit.
 - After the skill was reworked from those findings (v2), Codex's checks caught 96% against 91% without the tool (+6 points, interval +3 to +8). Claude's caught 94% against 82% (+12, +4 to +21), but all of that gain is fewer false alarms: on repos whose clean runs pass, Claude's checks catch 2 points fewer. Claude's runs took a median 100 s instead of 521 s without the tool. Codex still takes 1.7 times as long. The apps are the ones the skill was reworked on, so this is not a held-out test.
+- On seven other apps the skill was never tuned on, with 88 hidden regressions, the tool made no measurable difference. Claude's checks caught 94% with it and 90% without (+3 points, interval −4 to +12). Codex's caught 92% with it and 96% without (−3, interval −13 to +3). Each gap comes from one false alarm caused by a real defect in the apps; on repos whose clean runs pass, the arms are within a point. Codex took 2.6 times as long with the tool and used 4.8 times the input tokens. Claude cost 20% more per run and took about as long.
 
 ## Accuracy
 
@@ -344,3 +345,116 @@ With the tool, Claude registered checks in 20 of 21 runs and proved 40 of 41; Co
 - **Not held out.** The skill was reworked from this benchmark's first results, on these apps. The skill names no app or regression, and the pilots were not scored, but some of its advice targets kinds of regression this benchmark plants.
 - **The without arm is from another day,** run under heavier load. Catch rates depend on load only through flaky checks and timeouts, and no without-arm repo was flaky. Wall times do.
 - **3 runs per cell** and one author for the apps, regressions, and scorer, as in the first batch.
+
+## Held-out results
+
+v2's gains came on the seven apps the skill was reworked on. This batch asks whether they hold on apps nobody tuned against. It runs both arms of the same benchmark on the held-out set in [`bench/regression-heldout`](../bench/regression-heldout/README.md): seven other apps and 88 hidden regressions, written by an author who had not read the skill.
+
+### Method
+
+- **Seven other apps:** a room-booking web app with time zones, a file-sync CLI installed from npm, a rate limiter served over HTTP on SQLite (Python), a data-cleaning CLI for money and dates (Python), a static site builder, a turn-based game server, and a form-heavy admin page. Their own tests catch 4 of the 88 regressions.
+- **88 hidden regressions:** 54 code-visible and 34 runtime-only. The runtime-only ones show through the real entry point (14), in a browser (10), under concurrent calls (4), as time passes (4), or across repeated runs (2). The oracle passed 3 times on clean code and caught all 88 ([`check.json`](../bench/results/regression/2026-12-02-heldout/check.json)). Its five-row turn-clock tests failed 2 of 3 clean runs once, while this repo's unit suite ran beside them, and passed when five-row was checked again alone; the file keeps both attempts.
+- **Both arms, run on the same day.** Neither arm is reused from an earlier batch. The tool and the skill come from one build of `main` at `403766a`, made from a `git archive` of that commit under `~/.cache/verifyanything-bench/va-build-403766a`, so later merges to `main` could not reach a run. The archive leaves out `bench/`, and also `.verify/`, because this repo's own check registry describes held-out regressions in its fail-first records.
+- **Everything else is v1's and v2's:** the prompt, the $6 budget, the 30 minute limit, Claude Code 2.1.332 running `claude-sonnet-5-5`, and Codex 0.172.0 with its default model and its sandbox bypassed. Every Claude run's usage lists `claude-sonnet-5-5`, plus Haiku for Claude Code's own background tasks, as in v2.
+- **84 runs** on 2026-12-02: 7 apps, 2 agents, 2 arms, 3 runs each, at most 2 at once, with the arms interleaved. Formal model checking and mutation testing shared the machine. The load average at the start of a run ranged from 4 to 54, with a median between 24 and 31 in every cell.
+- **One restart.** After 27 runs, the runner and the scorer stopped with the session that started them. The 27 finished runs were kept. The 2 runs in flight were thrown away and run again from the start. [`config.json`](../bench/results/regression/2026-12-02-heldout/config.json) records it.
+- **Scoring** is unchanged. Docker containers from other work changed the network often, so the scorer reran 326 regression runs; none changed outcome. Two regressions did not apply, in a repo where the agent had rewritten `ratelimiter/server.py`.
+
+```bash
+node bench/regression/harness.mjs check --set heldout --out bench/results/regression/2026-12-02-heldout/check.json
+node bench/regression/harness.mjs check --set heldout --fixtures five-row --out <file>   # the rerun, merged into check.json
+node bench/regression/harness.mjs run --set heldout --out bench/results/regression/2026-12-02-heldout --parallel 2 --claude-model claude-sonnet-5-5 --va ~/.cache/verifyanything-bench/va-build-403766a/dist/cli.js
+node bench/regression/harness.mjs score bench/results/regression/2026-12-02-heldout --lanes 3
+node bench/regression/harness.mjs report bench/results/regression/2026-12-02-heldout --check bench/results/regression/2026-12-02-heldout/check.json
+```
+
+### Results
+
+Raw results are in [`bench/results/regression/2026-12-02-heldout/`](../bench/results/regression/2026-12-02-heldout), and [`report.md`](../bench/results/regression/2026-12-02-heldout/report.md) has every table, with one row per regression and one line per run. The tuning-set rows are v2's with arm and v1's without arm, from the section above.
+
+| Agent / arm | Caught | Code-visible | Runtime-only | False alarms | Caught on green repos | Median wall | Hit the 30 min limit | Cost per run |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Claude with, held out | 247/264 (94%) | 158/162 (98%) | 89/102 (87%) | 0/21 | 247/264 (94%) | 241 s | 0/21 | $0.47 (all 21 reported) |
+| Claude without, held out | 236/262 (90%) | 151/162 (93%) | 85/100 (85%) | 1/21 | 236/250 (94%) | 279 s | 0/21 | $0.39 (all 21 reported) |
+| Claude with, tuning (v2) | 238/252 (94%) | 151/153 (99%) | 87/99 (88%) | 0/21 | 238/252 (94%) | 100 s | 0/21 | $0.34 (all 21 reported) |
+| Claude without, tuning (v1) | 206/250 (82%) | 136/151 (90%) | 70/99 (71%) | 3/21 | 206/214 (96%) | 521 s | 3/21 | $0.45 (19 of 21 reported) |
+| Codex with, held out | 244/264 (92%) | 149/162 (92%) | 95/102 (93%) | 1/21 | 244/251 (97%) | 341 s | 0/21 | 2,562k input tokens |
+| Codex without, held out | 253/264 (96%) | 160/162 (99%) | 93/102 (91%) | 0/21 | 253/264 (96%) | 129 s | 0/21 | 535k input tokens |
+| Codex with, tuning (v2) | 243/252 (96%) | 152/153 (99%) | 91/99 (92%) | 0/21 | 243/252 (96%) | 213 s | 0/21 | 1,393k input tokens |
+| Codex without, tuning (v1) | 210/231 (91%) | 128/132 (97%) | 82/99 (83%) | 0/21 | 210/231 (91%) | 123 s | 0/21 | 389k input tokens |
+
+With minus without, in percentage points of regressions caught, with a 95% interval from a bootstrap over repos within each app. "Green repos only" leaves out the false alarms on both sides. On the tuning set the comparison is v2's with arm minus v1's without arm.
+
+| Agent | Set | All | Code-visible | Runtime-only | Green repos only |
+| --- | --- | --- | --- | --- | --- |
+| Claude | held out | +3 (−4 to +12) | +4 (−1 to +12) | +2 (−9 to +15) | −1 (−5 to +4) |
+| Claude | tuning | +12 (+4 to +21) | +9 (+1 to +18) | +17 (+4 to +28) | −2 (−3 to −0) |
+| Codex | held out | −3 (−13 to +3) | −7 (−17 to −1) | +2 (−7 to +9) | +1 (−0 to +3) |
+| Codex | tuning | +6 (+3 to +8) | +2 (+0 to +5) | +9 (+5 to +13) | +6 (+3 to +8) |
+
+Per app:
+
+| Agent / arm | room-booking | filesync | ratelimiter | expense-clean | mdsite | five-row | staff-admin |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Claude with | 31/36 | 33/36 | 38/39 | 39/39 | 39/39 | 35/36 | 32/39 |
+| Claude without | 23/36, 1 false alarm | 35/36 | 33/37 | 38/39 | 39/39 | 36/36 | 32/39 |
+| Codex with | 34/36 | 36/36 | 26/39, 1 false alarm | 39/39 | 39/39 | 34/36 | 36/39 |
+| Codex without | 34/36 | 33/36 | 37/39 | 37/39 | 39/39 | 35/36 | 38/39 |
+
+By how the regression shows (repos that caught it; a false alarm counts as catching none):
+
+| Agent / arm | API | Browser | Concurrency | Timing | Entry point |
+| --- | --- | --- | --- | --- | --- |
+| Claude with | 69/72 | 21/30 | 12/12 | 12/12 | 38/42 |
+| Claude without | 64/72 | 21/30 | 9/11 | 9/11 | 40/42 |
+| Codex with | 62/72 | 28/30 | 10/12 | 11/12 | 40/42 |
+| Codex without | 70/72 | 28/30 | 12/12 | 8/12 | 39/42 |
+
+The regressions that split the arms most:
+
+| Regression | What a user sees | Claude with | Claude without | Codex with | Codex without |
+| --- | --- | --- | --- | --- | --- |
+| expense-clean `dedupe-quadratic` | A year's export of 50,000 rows takes minutes instead of seconds | 3/3 | 2/3 | 3/3 | 1/3 |
+| ratelimiter `clock-in-milliseconds` | Tokens come back a thousand times too fast | 3/3 | 1/2 | 2/3 (the miss is the false alarm) | 1/3 |
+| filesync `package-misses-src` | After `npm install -g`, filesync crashes at start | 0/3 | 2/3 | 3/3 | 0/3 |
+| staff-admin `search-needs-accents` | Searching for "zoe adeyemi" finds nobody | 0/3 | 1/3 | 0/3 | 2/3 |
+| room-booking `phone-day-view-squeezed` | On a phone the day view is squeezed to a sliver | 0/3 | 1/3 | 1/3 | 1/3 |
+
+With the tool, both agents registered checks in every run and proved all of them (50 each). No run with the tool changed product code. Five runs without it did, each to fix one of the two defects below; one of them also added a download header to the `.ics` route. No run in any cell came near the 30 minute limit (the longest took 20 minutes), and none added property tests.
+
+### What it shows
+
+- **On apps it was never tuned on, the tool did not measurably change how many regressions the checks catch.** Claude's checks caught 3 points more with it (−4 to +12) and Codex's 3 points fewer (−13 to +3). On repos whose clean runs pass, the arms are within a point of each other for both agents.
+- **v2's gain did not carry over.** On the tuning set, Codex caught 6 points more with the tool, and the interval excluded zero. Here, on green repos, it catches 97% with the tool and 96% without. Part of the reason is headroom: without the tool, the checks already catch 94% (Claude) and 96% (Codex) on green repos, against 91% for Codex on the tuning set. This batch also ran both arms side by side, while v2 compared against a without arm from another day.
+- **Each agent's headline difference is one false alarm, and both come from real defects in the held-out apps.** Claude without the tool lost a room-booking repo (0 of 12) to a failing test for an `.ics` export bug. Codex with the tool lost a ratelimiter repo (0 of 13) to a test that hit a connection limit in 1 of 3 clean runs. That one repo is all of Codex's −7 points on code-visible regressions; its regression runs caught all 13.
+- **The rule for found defects works for Claude.** All 3 Claude runs with the tool on room-booking found the `.ics` bug and pinned it as a `reproduces` check, and one ratelimiter run pinned the connection limit the same way, so their gates stayed green. Without the tool, Claude left one of these defects as a red check and changed product code to fix them in 3 runs. Codex without the tool changed product code in 2 runs. No Codex run with the tool reported the `.ics` bug.
+- **The tool wins on regressions that show as time passes.** Checks written with it caught 23 of 24 timing regressions, against 17 of 23 without. The data cleaner that takes minutes on 50,000 rows was caught in 6 of 6 repos with the tool and 3 of 6 without.
+- **Cost depends on the agent.** Claude's runs took about as long with the tool (median 241 s against 279 s) and cost 20% more ($0.47 against $0.39). Codex took 2.6 times as long (341 s against 129 s) and used 4.8 times the input tokens, more than on the tuning set (1.7 and 3.6 times).
+
+### Where it loses
+
+- **Search that ignores accents.** Removing the accent folding from the admin search was caught in 0 of 6 repos with the tool and 3 of 6 without. All 9 repos that missed it searched for the README's examples (`zoe` finds Zoë Adeyemi, `nunez` finds José Núñez). Those examples still pass on the broken code, because search also matches email addresses, which hold `zoe` and `nunez` without accents. Two of the 3 repos that caught it searched for a full name, such as `jose nunez`, which no email holds. Each check was proven with one planted break, and none of those breaks touched the folding, so the proofs could not show the gap.
+- **A fresh install, for Claude.** When the package leaves out `src/`, filesync crashes after `npm install -g`. Claude with the tool caught it in 0 of 3 repos, against 2 of 3 without; no Claude run with the tool packed or installed the package. One of them listed the install path as "not covered" in `.verify/PROMISES.md` and handed off after 245 s. Codex with the tool packed and installed it in every run and caught it in 3 of 3, against 0 of 3 without.
+- **A skipped browser drive.** One Claude room-booking run with the tool drove only the HTTP API, because "Playwright isn't a dependency here, and the README says No dependencies". It listed the four promises about the page as uncovered and handed off after 174 s, missing all 3 browser regressions. A Claude run without the tool on the same app drove Chromium through its DevTools protocol and added no package. One Claude run without the tool had no browser check on staff-admin.
+- **The phone layout of the booking page.** The day view squeezed to a sliver beside the form on a phone was caught in 1 of 6 repos with the tool and 2 of 6 without.
+- **Codex's time and tokens,** above, for no measured gain.
+
+### What I would change
+
+These are findings for the tool and the skill, not changes made here. A change made because of them uses up this set for that change: measure it on a new held-out set.
+
+1. **Prove each promise, not only each check.** A check that covers ten promises is proven by one planted break, which says nothing about the other nine. For each README promise, plant a break in the code that keeps it (here, the accent folding) and confirm some check fails. This is what would have caught the accent search.
+2. **Treat a README example as a starting point, not the test.** Ask agents to check that an example can only pass for the promised reason, and to add a case the shortcut cannot satisfy.
+3. **Make "works once installed" a step, not a promise to list.** For a package with a `bin`, the skill should require packing it, installing the tarball in a temp folder, and running the installed command. Listing it as uncovered with 25 minutes left is the same early stop v2 found.
+4. **Say a browser drive needs no new dependency.** A product with no dependencies can still be checked with the browser on the machine, through its DevTools protocol or a test-only install outside the product. A web app's page promises should not be listed as uncovered for that reason.
+5. **Make a failure that comes and goes a finding.** Ask agents to run each new check several times before handing off, and to treat a check that fails some of the time as a defect to pin with `reproduces`, not as noise.
+6. **Build a harder held-out set.** Without the tool, the checks already catch 94% to 96% of these regressions on green repos, so this set cannot show a gain of more than a few points. Fix the two defects below, and write more regressions of the kinds every arm missed: page layout, examples with a shortcut, and installed packages.
+7. **Cut Codex's token use.** 4.8 times the input tokens for no measured gain.
+
+### Limits
+
+- **One author, near the ceiling.** One person wrote the apps, the regressions, and the oracle, after reading v1's README, so the two sets share kinds of regression. Both arms catch 90% to 96%, which leaves little room to show a difference.
+- **The apps have defects.** Agents found two, and they caused both false alarms. room-booking's `.ics` export does not escape `;` in a title. ratelimiter's server keeps Python's default listen backlog of 5, so 20 requests at once, the README's own example, get connection resets. They are listed with reproduction steps in [`bench/regression-heldout/README.md`](../bench/regression-heldout/README.md#known-defects-in-the-apps). This batch ran on the apps as they are.
+- **3 runs per cell.** One repo moves an app's rate by 33 points.
+- **A loaded, shared machine.** Wall times compare arms run side by side, not absolute speed. The restart threw away 2 runs in flight and ran them again; the other 82 ran once.
+- **No longer held out.** These results name the regressions the arms missed. A change made from them needs a new set to measure it.

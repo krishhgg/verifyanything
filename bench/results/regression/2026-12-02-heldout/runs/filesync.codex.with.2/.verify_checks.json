@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "installed-cli",
+      "lane": "e2e",
+      "command": "node --test .verify/cli.mjs",
+      "covers": [
+        "src/**",
+        "bin/**",
+        "package.json",
+        ".verify/cli.mjs"
+      ],
+      "proves": "The packaged command performs real syncs and reports results on temporary filesystem fixtures.",
+      "failFirst": {
+        "commit": "83139b5af57350a4987c5e567b14a49bbced0a13",
+        "at": "2026-12-02T10:36:33.475Z",
+        "break": "Deletion treats a destination-only folder containing ignored files as disposable.",
+        "expect": "deletion must preserve ignored descendants",
+        "times": 3,
+        "content": "sha256:7781f60a4fb389e447bb960ccbb2132d759fe2c2fbd77975af19768de4a3d155"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**",
+        "package.json"
+      ],
+      "proves": "The sync and ignore tests enforce direct filesystem and pattern behavior.",
+      "failFirst": {
+        "commit": "83139b5af57350a4987c5e567b14a49bbced0a13",
+        "at": "2026-12-02T10:35:58.145Z",
+        "break": "A second contender can overwrite the destination lock.",
+        "expect": "exactly one contender must acquire the lock",
+        "times": 3,
+        "content": "sha256:3b0f8fcfb52b0a60be4882b42f0130608c3a79c22540b18532469494381d2edf"
+      }
+    }
+  ]
+}

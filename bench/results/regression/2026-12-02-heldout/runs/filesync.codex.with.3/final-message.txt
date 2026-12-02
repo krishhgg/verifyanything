@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-Pd9yfe/filesync/verify.sh). It runs the 2 existing unit tests and 10 tests against an offline installation of the `filesync` CLI. The CLI tests check exit codes, output, and filesystem state, including what survives deletion, failed copies, and lock recovery.
+
+The gate passed twice on Linux with Node 24. Both suites caught deliberately introduced regressions, and `./verify.sh` exited `1` when checksum handling was broken. The original source files were restored.
+
+The [promise table](/tmp/w-Pd9yfe/filesync/.verify/PROMISES.md) records 16 fully covered behaviors out of 18. The remaining gaps are simultaneous acquisition of a fresh lock and what a concurrent reader sees during an active copy. [Verification evidence](/tmp/w-Pd9yfe/filesync/.verify/runs/20261202-115931-616e/REPORT.md)

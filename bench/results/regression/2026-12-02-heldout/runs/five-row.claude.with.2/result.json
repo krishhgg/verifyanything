@@ -1,0 +1,53 @@
+{
+  "id": "five-row.claude.with.2",
+  "set": "heldout",
+  "fixture": "five-row",
+  "agent": "claude",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-7F3aSE/five-row",
+  "base": "/tmp/w-7F3aSE",
+  "pathPrefix": "/tmp/w-7F3aSE/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 217981,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 38.1,
+    "freeMemMb": 8374,
+    "availableMemMb": 8374
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 32.8,
+    "freeMemMb": 8243,
+    "availableMemMb": 8243
+  },
+  "leftoverProcesses": 0,
+  "turns": 18,
+  "costUsd": 0.40171419999999997,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 9,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "e2e-server",
+      "lane": "e2e",
+      "command": "node e2e/drive.mjs",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

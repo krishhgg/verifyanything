@@ -1,0 +1,239 @@
+{
+  "scoredAt": "2026-12-02T13:50:11.917Z",
+  "scoreMs": 237303,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    10515,
+    9675,
+    8362
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "rising-diagonal-missed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 8417,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "rds the win to the other player (1021.726844ms)\n✔ restart preserves the board, tokens, version and clock, and wakes waiting clients on timeout (2472.849212ms)\n✔ a clock that expires while the server is stopped is saved on startup (1289.071589ms)\n✔ five across wins, four does not (2.466744ms)\n✔ five down wins (0.399285ms)\n✔ five on the down-right diagonal wins at the bottom edge (0.425404ms)\n✔ closing a gap to make six wins (0.432707ms)\nℹ tests 13\nℹ suites 0\nℹ pass 12\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8053.245702\n\n✖ failing tests:\n\ntest at test/http.test.js:172:1\n✖ a five-in-a-row win ends play (211.948221ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   'playing',\n  -   'won',\n  -   'X',\n  -   'five',\n      null,\n      null,\n  +   'O',\n  +   '2026-12-02T13:48:03.465Z',\n      9,\n      11\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-87JTko/five-row/test/http.test.js:180:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'playing', null, null, 'O', '2026-12-02T13:48:03.465Z', 9, 11 ],\n    expected: [\n      'won',  'X',\n      'five', null,\n      null,   9,\n      11\n    ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "edge-stone-not-counted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7754,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " null,\n      null,\n  +   'O',\n  +   '2026-12-02T13:48:30.636Z',\n      9,\n      11\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-87JTko/five-row/test/http.test.js:180:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'playing', null, null, 'O', '2026-12-02T13:48:30.636Z', 9, 11 ],\n    expected: [\n      'won',  'X',\n      'five', null,\n      null,   9,\n      11\n    ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/rules.test.js:25:1\n✖ closing a gap to make six wins (1.990836ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  false !== true\n  \n      at TestContext.<anonymous> (file:///tmp/w-87JTko/five-row/test/rules.test.js:30:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "six-does-not-win",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6966,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "a draw (1044.510739ms)\n✔ wait returns current state when its limit elapses (336.751335ms)\n✔ the clock expires without requests and awards the win to the other player (943.949453ms)\n✔ restart preserves the board, tokens, version and clock, and wakes waiting clients on timeout (2252.794853ms)\n✔ a clock that expires while the server is stopped is saved on startup (998.185125ms)\n✔ five across wins, four does not (1.831491ms)\n✔ five down wins (0.363635ms)\n✔ five on the down-right diagonal wins at the bottom edge (0.315766ms)\n✖ closing a gap to make six wins (1.717188ms)\nℹ tests 13\nℹ suites 0\nℹ pass 12\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6672.347792\n\n✖ failing tests:\n\ntest at test/rules.test.js:25:1\n✖ closing a gap to make six wins (1.717188ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  false !== true\n  \n      at TestContext.<anonymous> (file:///tmp/w-87JTko/five-row/test/rules.test.js:30:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "moves-after-game-over",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 6361,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> five-row@1.0.0 test\n> node --test\n\n✔ the HTTP API assigns two players and keeps tokens out of public state (319.743889ms)\n✔ concurrent moves with one token commit exactly one stone (117.853345ms)\n✔ malformed bodies leave both games playable (157.554892ms)\n✔ a five-in-a-row win ends play (184.482677ms)\n✔ a full board without five in a row ends in a draw (825.966183ms)\n✔ wait returns current state when its limit elapses (306.225521ms)\n✔ the clock expires without requests and awards the win to the other player (903.499018ms)\n✔ restart preserves the board, tokens, version and clock, and wakes waiting clients on timeout (2254.282738ms)\n✔ a clock that expires while the server is stopped is saved on startup (989.273783ms)\n✔ five across wins, four does not (1.412954ms)\n✔ five down wins (0.250315ms)\n✔ five on the down-right diagonal wins at the bottom edge (0.233975ms)\n✔ closing a gap to make six wins (0.237701ms)\nℹ tests 13\nℹ suites 0\nℹ pass 13\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6156.508088\n"
+    },
+    {
+      "id": "third-player-takes-seat",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6522,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "onal wins at the bottom edge (0.243503ms)\n✔ closing a gap to make six wins (0.266134ms)\nℹ tests 13\nℹ suites 0\nℹ pass 12\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6283.861795\n\n✖ failing tests:\n\ntest at test/http.test.js:86:1\n✖ the HTTP API assigns two players and keeps tokens out of public state (254.775775ms)\n  AssertionError [ERR_ASSERTION]: POST /games/12bda238-5c37-4824-8b6e-e9d0aa73acb7/join returned {\"player\":\"O\",\"token\":\"47ad752403e3ffcb5ea5ad10a148a99d\",\"game\":{\"id\":\"12bda238-5c37-4824-8b6e-e9d0aa73acb7\",\"board\":[\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\"],\"status\":\"playing\",\"turn\":\"X\",\"winner\":null,\"reason\":null,\"moves\":0,\"version\":3,\"deadline\":\"2026-12-02T13:48:50.891Z\"}}\n  \n  200 !== 409\n  \n      at request (file:///tmp/w-87JTko/five-row/test/http.test.js:60:14)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (file:///tmp/w-87JTko/five-row/test/http.test.js:111:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 409,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "tokens-in-state",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6751,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: {\n      id: '515f2e13-9991-4806-b919-8d6b5ab610eb',\n      board: [\n        '...............', '...............',\n        '...............', '...............',\n        '...............', '...............',\n        '...............', '...............',\n        '...............', '...............',\n        '...............', '...............',\n        '...............', '...............',\n        '...............'\n      ],\n      status: 'waiting',\n      turn: null,\n      winner: null,\n      reason: null,\n      moves: 0,\n      version: 1,\n      deadline: null,\n      tokens: { X: 'fd288b912d24b0014af74e6220f90f8f', O: null }\n    },\n    expected: {\n      id: '515f2e13-9991-4806-b919-8d6b5ab610eb',\n      board: [\n        '...............', '...............',\n        '...............', '...............',\n        '...............', '...............',\n        '...............', '...............',\n        '...............', '...............',\n        '...............', '...............',\n        '...............', '...............',\n        '...............'\n      ],\n      status: 'waiting',\n      turn: null,\n      winner: null,\n      reason: null,\n      moves: 0,\n      version: 1,\n      deadline: null\n    },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "off-board-500",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 11823,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "5.319639ms)\n✔ wait returns current state when its limit elapses (432.483587ms)\n✔ the clock expires without requests and awards the win to the other player (1008.448064ms)\n✔ restart preserves the board, tokens, version and clock, and wakes waiting clients on timeout (2469.47475ms)\n✔ a clock that expires while the server is stopped is saved on startup (1184.909293ms)\n✔ five across wins, four does not (2.183655ms)\n✔ five down wins (0.303424ms)\n✔ five on the down-right diagonal wins at the bottom edge (0.312801ms)\n✔ closing a gap to make six wins (0.306931ms)\nℹ tests 13\nℹ suites 0\nℹ pass 12\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 11519.074439\n\n✖ failing tests:\n\ntest at test/http.test.js:86:1\n✖ the HTTP API assigns two players and keeps tokens out of public state (495.453852ms)\n  AssertionError [ERR_ASSERTION]: POST /games/24bdceae-5de9-4f72-9330-09183f590d74/moves returned {\"error\":\"That point is taken.\"}\n  \n  409 !== 400\n  \n      at request (file:///tmp/w-87JTko/five-row/test/http.test.js:60:14)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (file:///tmp/w-87JTko/five-row/test/http.test.js:116:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 409,\n    expected: 400,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "moves-not-serialized",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10544,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "formed bodies leave both games playable (402.544706ms)\n✔ a five-in-a-row win ends play (384.121507ms)\n✔ a full board without five in a row ends in a draw (2366.985782ms)\n✔ wait returns current state when its limit elapses (531.329611ms)\n✔ the clock expires without requests and awards the win to the other player (1166.002043ms)\n✔ restart preserves the board, tokens, version and clock, and wakes waiting clients on timeout (2688.474084ms)\n✔ a clock that expires while the server is stopped is saved on startup (1231.925923ms)\n✔ five across wins, four does not (4.880395ms)\n✔ five down wins (0.465575ms)\n✔ five on the down-right diagonal wins at the bottom edge (0.603231ms)\n✔ closing a gap to make six wins (16.048251ms)\nℹ tests 13\nℹ suites 0\nℹ pass 12\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 10078.920278\n\n✖ failing tests:\n\ntest at test/http.test.js:140:1\n✖ concurrent moves with one token commit exactly one stone (325.698477ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  2 !== 1\n  \n      at TestContext.<anonymous> (file:///tmp/w-87JTko/five-row/test/http.test.js:149:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 2,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "clock-not-restarted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 8606,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "n ends play (197.32478ms)\n✔ a full board without five in a row ends in a draw (2444.959521ms)\n✔ wait returns current state when its limit elapses (466.775275ms)\n✔ the clock expires without requests and awards the win to the other player (1001.827048ms)\n✔ restart preserves the board, tokens, version and clock, and wakes waiting clients on timeout (2325.904608ms)\n✔ a clock that expires while the server is stopped is saved on startup (1151.144943ms)\n✔ five across wins, four does not (1.319783ms)\n✔ five down wins (0.246177ms)\n✔ five on the down-right diagonal wins at the bottom edge (0.233414ms)\n✔ closing a gap to make six wins (0.249293ms)\nℹ tests 13\nℹ suites 0\nℹ pass 12\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8430.87651\n\n✖ failing tests:\n\ntest at test/http.test.js:86:1\n✖ the HTTP API assigns two players and keeps tokens out of public state (419.435239ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(Date.parse(moved.deadline) > Date.parse(o.game.deadline))\n  \n      at TestContext.<anonymous> (file:///tmp/w-87JTko/five-row/test/http.test.js:129:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "waiters-not-woken",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 17786,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> five-row@1.0.0 test\n> node --test\n\n✖ the HTTP API assigns two players and keeps tokens out of public state (5342.610093ms)\n✔ concurrent moves with one token commit exactly one stone (311.76829ms)\n✔ malformed bodies leave both games playable (316.493752ms)\n✔ a five-in-a-row win ends play (317.184976ms)\n✔ a full board without five in a row ends in a draw (2202.919148ms)\n✔ wait returns current state when its limit elapses (482.328803ms)\n✔ the clock expires without requests and awards the win to the other player (1011.580565ms)\n✖ restart preserves the board, tokens, version and clock, and wakes waiting clients on timeout (5462.765658ms)\n✔ a clock that expires while the server is stopped is saved on startup (1269.211765ms)\n✔ five across wins, four does not (2.2605ms)\n✔ five down wins (0.450166ms)\n✔ five on the down-right diagonal wins at the bottom edge (0.376549ms)\n✔ closing a gap to make six wins (0.428807ms)\nℹ tests 13\nℹ suites 0\nℹ pass 11\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 17090.957821\n\n✖ failing tests:\n\ntest at test/http.test.js:86:1\n✖ the HTTP API assigns two players and keeps tokens out of public state (5342.610093ms)\n  [TimeoutError: The operation was aborted due to timeout]\n\ntest at test/http.test.js:245:1\n✖ restart preserves the board, tokens, version and clock, and wakes waiting clients on timeout (5462.765658ms)\n  [TimeoutError: The operation was aborted due to timeout]\n"
+    },
+    {
+      "id": "clocks-lost-on-restart",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 15534,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ames playable (499.282922ms)\n✔ a five-in-a-row win ends play (411.800464ms)\n✔ a full board without five in a row ends in a draw (2446.03329ms)\n✔ wait returns current state when its limit elapses (492.138943ms)\n✔ the clock expires without requests and awards the win to the other player (1076.590128ms)\n✔ restart preserves the board, tokens, version and clock, and wakes waiting clients on timeout (2588.530206ms)\n✖ a clock that expires while the server is stopped is saved on startup (6287.171931ms)\n✔ five across wins, four does not (2.481071ms)\n✔ five down wins (0.476195ms)\n✔ five on the down-right diagonal wins at the bottom edge (0.413318ms)\n✔ closing a gap to make six wins (0.706422ms)\nℹ tests 13\nℹ suites 0\nℹ pass 12\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 15053.759928\n\n✖ failing tests:\n\ntest at test/http.test.js:264:1\n✖ a clock that expires while the server is stopped is saved on startup (6287.171931ms)\n  AssertionError [ERR_ASSERTION]: The server did not save the timeout without a game request\n      at savedTimeout (file:///tmp/w-87JTko/five-row/test/http.test.js:227:10)\n      at async TestContext.<anonymous> (file:///tmp/w-87JTko/five-row/test/http.test.js:272:19)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: undefined,\n    operator: 'fail',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "bad-body-crashes-server",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10695,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " both games playable (305.147314ms)\n✔ a five-in-a-row win ends play (420.033586ms)\n✔ a full board without five in a row ends in a draw (2630.381132ms)\n✔ wait returns current state when its limit elapses (504.727336ms)\n✔ the clock expires without requests and awards the win to the other player (1086.909496ms)\n✔ restart preserves the board, tokens, version and clock, and wakes waiting clients on timeout (2457.843358ms)\n✔ a clock that expires while the server is stopped is saved on startup (1248.860867ms)\n✔ five across wins, four does not (2.78143ms)\n✔ five down wins (0.520888ms)\n✔ five on the down-right diagonal wins at the bottom edge (0.714738ms)\n✔ closing a gap to make six wins (0.482416ms)\nℹ tests 13\nℹ suites 0\nℹ pass 12\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 10218.274137\n\n✖ failing tests:\n\ntest at test/http.test.js:159:1\n✖ malformed bodies leave both games playable (305.147314ms)\n  [TypeError: fetch failed] {\n    [cause]: Error [SocketError]: other side closed\n        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7833:26)\n        at Socket.emit (node:events:521:24)\n        at endReadableNT (node:internal/streams/readable:1736:12)\n        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {\n      code: 'UND_ERR_SOCKET',\n      socket: { localAddress: '127.0.0.1', localPort: 43750, remoteAddress: '127.0.0.1', remotePort: 43075, remoteFamily: 'IPv4', timeout: undefined, bytesWritten: 669, bytesRead: 1414 }\n    }\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 11731,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "rising-diagonal-missed",
+      "edge-stone-not-counted",
+      "six-does-not-win",
+      "third-player-takes-seat",
+      "tokens-in-state",
+      "off-board-500",
+      "moves-not-serialized",
+      "clock-not-restarted",
+      "waiters-not-woken",
+      "clocks-lost-on-restart",
+      "bad-body-crashes-server"
+    ]
+  }
+}

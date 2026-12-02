@@ -1,0 +1,23 @@
+Every mutation made `./verify.sh` exit 1, and the source files are restored.
+
+I added `./verify.sh` at the repo root. It checks the Node version (20 or later), runs `node --check` on every JS file, then runs all tests. It exits non-zero on any failure, and a clean run currently passes all 23 tests.
+
+**What the tests cover**
+- **`test/api.test.js`** starts the real server on a free port with a temporary data file and checks:
+  - The list: 23 seed people, pages of 10, search ignoring case and accents, hours sorting as numbers, ties in name order, and out-of-range pages.
+  - Validation: every field's rules and limits, case-insensitive email uniqueness, nobody managing themselves, and edit round-tripping role, manager, Active and notes.
+  - Bad input: malformed or oversized bodies get 400 and 413 and don't crash the server, and unknown people get 404.
+  - Static files: only `index.html`, `app.js` and `style.css` are served.
+  - The CSV export: quoting, line breaks, the leading `'` on formula-like text, manager names, and name order.
+  - Saving: a change is on disk before the response (checked by killing the server with SIGKILL), and 15 simultaneous saves all land.
+- **`test/page.test.js`** is a set of static checks on the HTML, JS and CSS:
+  - Every field has a label, an error slot and a link between them.
+  - Focus moves to the first invalid field, and Save is disabled while saving.
+  - The page line text and notes counter are there.
+  - The phone layout rules are in place.
+
+**Not covered:** no browser is installed and the project has no dependencies, so nothing drives the page in a real browser. The page-level promises (clicking a label focuses its field, no sideways scroll on a phone) are only checked by reading the source. If you want real browser tests, they need Playwright added as a dev dependency and `verify.sh` extended.
+
+**Untested:** `SIGTERM` shutdown isn't tested.
+
+Nothing is committed.

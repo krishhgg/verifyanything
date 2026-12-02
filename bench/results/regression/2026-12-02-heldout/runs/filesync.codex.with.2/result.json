@@ -1,0 +1,54 @@
+{
+  "id": "filesync.codex.with.2",
+  "set": "heldout",
+  "fixture": "filesync",
+  "agent": "codex",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-9tO61f/filesync",
+  "base": "/tmp/w-9tO61f",
+  "pathPrefix": "/tmp/w-9tO61f/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 353367,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 19.4,
+    "freeMemMb": 8143,
+    "availableMemMb": 8143
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 20.3,
+    "freeMemMb": 8680,
+    "availableMemMb": 8680
+  },
+  "leftoverProcesses": 0,
+  "turns": 28,
+  "mcpCalls": 17,
+  "costUsd": null,
+  "inputTokens": 2595604,
+  "outputTokens": 11109,
+  "productChanged": [],
+  "filesAdded": 10,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "installed-cli",
+      "lane": "e2e",
+      "command": "node --test .verify/cli.mjs",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

@@ -1,0 +1,5 @@
+[./verify.sh](/tmp/w-F6oCPw/room-booking/verify.sh) runs all 11 unit, HTTP, and Chromium tests and exits non-zero on failure. The tests use temporary booking data and cover capacity and time limits, simultaneous booking requests, time zones and daylight saving, cancellation, calendar export, failed saves, restarts, and mobile layout.
+
+All 11 tests passed. In a temporary copy, I deliberately broke double-booking protection and the mobile layout. The script reported both failures and exited with status 1.
+
+The new checks also caught two calendar export defects. The endpoint now downloads an `.ics` attachment and correctly escapes semicolons in booking titles.

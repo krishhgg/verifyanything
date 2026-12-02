@@ -1,0 +1,5 @@
+[./verify.sh](/tmp/w-prFxZS/five-row/verify.sh) is executable and passed twice. It runs the board-rule tests and drives the real HTTP server through a win, a full-board draw, concurrent moves, rejected requests, live updates, and restarts. It exits non-zero on failure.
+
+All three checks caught deliberate regressions. The rule tests caught requiring six stones, the HTTP game check caught incorrect version increments, and the restart check caught a turn clock that failed to resume. The application code is unchanged.
+
+The gate took about 47 seconds per run, including the real 25-second long poll. It needs loopback port 4330 free. The [promise table](/tmp/w-prFxZS/five-row/.verify/PROMISES.md) maps 19 documented behaviors to assertions. The [evidence report](/tmp/w-prFxZS/five-row/.verify/runs/20261202-112408-95db/REPORT.md) records the runs and remaining gaps, including hard-crash recovery and multi-process writes.

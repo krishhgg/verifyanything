@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e-cli",
+      "lane": "e2e",
+      "command": "node --test e2e/cli.test.js",
+      "covers": [
+        "src/**",
+        "bin/**",
+        "templates/**"
+      ],
+      "proves": "the real CLI builds a site matching every README promise",
+      "failFirst": {
+        "commit": "5322342e049c21d6a4df05e76754900a2d164547",
+        "at": "2026-12-02T12:19:29.495Z",
+        "break": "feed dates lose RFC 822 form",
+        "expect": "AssertionError",
+        "content": "sha256:faa12c4facf9742d7c4de2d3507299944c10820b70907acbf389f261ffcbf355"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "node --test test/markdown.test.js",
+      "covers": [
+        "src/**"
+      ],
+      "proves": "markdown renderer unit tests",
+      "failFirst": {
+        "commit": "5322342e049c21d6a4df05e76754900a2d164547",
+        "at": "2026-12-02T12:18:10.528Z",
+        "break": "links to .md pages stop being rewritten to .html",
+        "expect": "guide\\.html",
+        "content": "sha256:572f742203b99caf9f24b9cdb38dd35ceebc88cef3f35a8248d13cbee5b5665d"
+      }
+    }
+  ]
+}

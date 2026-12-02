@@ -1,0 +1,12 @@
+.verify/.gitignore
+.verify/PROMISES.md
+.verify/can-fail.lock/4.json
+.verify/checks.json
+AGENTS.md
+CLAUDE.md
+e2e/api.mjs
+e2e/onscreen.mjs
+e2e/repro-ics-semicolon.mjs
+e2e/ui.mjs
+package-lock.json
+verify.sh

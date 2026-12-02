@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "cli",
+      "lane": "e2e",
+      "command": "python3 verification/cli.py",
+      "covers": [
+        "expenseclean/**",
+        "verification/cli.py"
+      ],
+      "proves": "Runs the documented module CLI and checks CSV bytes, files, summaries, exit codes and a 50,000-row export.",
+      "skill": ".agents/skills/verify-expense-clean",
+      "failFirst": {
+        "commit": "f01091ecb2990765b9bd0dabd2c5c0085bc94028",
+        "at": "2026-12-02T12:07:29.076Z",
+        "break": "Cleaned expenses are sorted newest first",
+        "expect": "Cleaned stdout CSV differs",
+        "times": 3,
+        "content": "sha256:c2d6b0a6bda78b720bde816c61a0cb1e0fbcdae91bae92b41ec29332cd9f8c30"
+      }
+    },
+    {
+      "id": "parser-properties",
+      "lane": "property",
+      "command": "python3 -m unittest discover -s verification -p parser_properties.py -v",
+      "covers": [
+        "expenseclean/dates.py",
+        "expenseclean/money.py",
+        "verification/parser_properties.py"
+      ],
+      "proves": "Checks Gregorian leap days and grouped amounts in both decimal conventions against calendar and integer minor units.",
+      "failFirst": {
+        "commit": "f01091ecb2990765b9bd0dabd2c5c0085bc94028",
+        "at": "2026-12-02T12:07:02.511Z",
+        "break": "Negative accounting amounts become positive",
+        "expect": "Amount lost minor units",
+        "content": "sha256:ab4799a9742195110e5d1187442e690329ba1cebe523ad3b387ede2f808c2d5c"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -v",
+      "covers": [
+        "expenseclean/**",
+        "tests/**"
+      ],
+      "proves": "Exercises the original cleaner examples and checks that failed atomic replacement preserves the destination.",
+      "failFirst": {
+        "commit": "f01091ecb2990765b9bd0dabd2c5c0085bc94028",
+        "at": "2026-12-02T12:06:56.161Z",
+        "break": "A failed rename leaks the temporary output file",
+        "expect": "FAIL: test_destination_survives_failed_replace",
+        "content": "sha256:fc063bba2a37ea1abb81ba160a29a16664c22b1fddbd06db9d25157be480db32"
+      }
+    }
+  ]
+}

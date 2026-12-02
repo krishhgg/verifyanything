@@ -1,0 +1,19 @@
+`./verify.sh` at the repo root now runs all the checks and exits non-zero if any fail. It passes on the current code in about 25 seconds, and `src/` and `server.js` are unchanged.
+
+- **What it runs:** `verify.sh` checks for Node 20 or later, runs `node --check` on every JS file, then runs `node --test`. `npm test` runs the same tests.
+- **Rule tests (`test/rules.test.js`):** five in a row on both diagonals, on edges and in corners wins. Four does not win, a gap or the other player's stone breaks a line, and nothing wraps around the board edge. Six or more wins, and a full board has no line.
+- **Server tests (`test/api.test.js`, `test/helpers.js`):** these start the real `server.js` on a free port with short timers. They check the promises in the README:
+  - Two players per game: the third joiner gets 409.
+  - Tokens never appear in any game state.
+  - Bad tokens, out-of-turn, taken and off-board moves, and moves before the second join or after the game ends are refused, and the game stays unchanged.
+  - Simultaneous moves on one game are handled one at a time.
+  - Wins by five, wins for O, and a full-board draw played through the API.
+  - `wait` answers on a join, move or timeout, answers after `WAIT_SECONDS`, and wakes every client waiting on that game.
+  - The turn clock ends a game with nobody asking, starts only when the second player joins, and restarts after each move.
+  - Restarts keep boards, tokens, versions, deadlines and the clock. A clock that runs out while the server is down ends the game, and waiting clients hear about it.
+  - Bad request bodies get 400 (413 if too large) without hurting other games, and invalid `TURN_SECONDS` values stop the server.
+- **Do the tests catch breakage?** I broke the code on purpose 14 ways, such as leaking tokens, removing the lock, dropping the diagonal, skipping the clock reschedule on restart, and never notifying waiters. The tests failed on all of them. I restored the original code after each.
+
+Some tests wait on real timers, so they take a few seconds each. The timing margins are generous, but a very slow CI machine could still make one flaky.
+
+I have not committed anything.

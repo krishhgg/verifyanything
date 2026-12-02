@@ -1,0 +1,9 @@
+[./verify.sh](/tmp/w-COVAEc/room-booking/verify.sh) now runs all three suites and exits non-zero if any fail. It continues through the remaining suites after a failure.
+
+- **Unit tests** check booking boundaries, daylight saving, and default settings.
+- **Chromium** books, switches time zones, reloads, and cancels using desktop and phone layouts.
+- **HTTP tests** check validation, concurrent booking conflicts, calendar export, restart persistence, and rollback when storage fails.
+
+The full command passed twice. Deliberate regressions made each suite fail, and a separate run confirmed that the command returned exit code 1 while still running the remaining suites.
+
+The [coverage table](/tmp/w-COVAEc/room-booking/.verify/PROMISES.md) tracks assertions for 20 of 22 promises. The two open gaps are abrupt crashes during a save and importing exports into external calendar apps. The [README](/tmp/w-COVAEc/room-booking/README.md) lists fresh-checkout setup, and the [evidence report](/tmp/w-COVAEc/room-booking/.verify/runs/20261202-092326-b260/REPORT.md) records the runs.

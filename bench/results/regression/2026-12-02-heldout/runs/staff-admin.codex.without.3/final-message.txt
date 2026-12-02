@@ -1,0 +1,5 @@
+Run [./verify.sh](/tmp/w-Jddnrb/staff-admin/verify.sh) from the repo root. It runs the Node and Chromium suites and exits non-zero if any check fails.
+
+The tests cover staff search, sorting, pagination, CSV export, add and edit flows, field validation, duplicate-submit prevention, persistence after restart, and form accessibility on narrow screens. They use temporary staff files.
+
+All eight tests passed. Removing accent-insensitive search or validation-error focus in temporary copies made the script exit with status 1.

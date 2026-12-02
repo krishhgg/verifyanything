@@ -1,0 +1,260 @@
+{
+  "scoredAt": "2026-12-02T12:59:25.022Z",
+  "scoreMs": 134563,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    5007,
+    3665,
+    4868
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "inline-html-allowed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 3341,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "277089ms)\n✖ markdown through the CLI: safe text, safe links, anchors, toc, underscores (93.400771ms)\n✔ titles and site name are escaped in HTML and the feed (80.411239ms)\n✔ style.css keeps the phone promises: code scrolls inside the block, page never scrolls sideways (86.905805ms)\n✔ headings get ids and paragraphs get wrapped (4.454731ms)\n✔ links to other pages point at their .html (1.153292ms)\n✔ lists and fenced code (0.654861ms)\nℹ tests 19\nℹ suites 0\nℹ pass 18\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3261.857458\n\n✖ failing tests:\n\ntest at e2e/cli.test.js:218:1\n✖ markdown through the CLI: safe text, safe links, anchors, toc, underscores (93.400771ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(!h.includes(\"<script>alert\") && h.includes(\"&lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;q&quot;\"))\n  \n      at TestContext.<anonymous> (file:///tmp/w-g51Qvl/mdsite/e2e/cli.test.js:257:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "script-link-mixed-case",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4830,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".934565ms)\n✔ exit code 2 for bad arguments; help and version exit 0 (994.943639ms)\n✔ a missing source folder is a site problem, exit 1 (92.849054ms)\n✖ markdown through the CLI: safe text, safe links, anchors, toc, underscores (116.235141ms)\n✔ titles and site name are escaped in HTML and the feed (108.088474ms)\n✔ style.css keeps the phone promises: code scrolls inside the block, page never scrolls sideways (218.130131ms)\n✔ headings get ids and paragraphs get wrapped (3.4628ms)\n✔ links to other pages point at their .html (0.846981ms)\n✔ lists and fenced code (0.46119ms)\nℹ tests 19\nℹ suites 0\nℹ pass 18\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4754.544517\n\n✖ failing tests:\n\ntest at e2e/cli.test.js:218:1\n✖ markdown through the CLI: safe text, safe links, anchors, toc, underscores (116.235141ms)\n  AssertionError [ERR_ASSERTION]: script links must become #\n      at TestContext.<anonymous> (file:///tmp/w-g51Qvl/mdsite/e2e/cli.test.js:258:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "duplicate-heading-ids",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5612,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "edMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '<!doctype html>\\n<html lang=\"en\">\\n<head>\\n  <meta charset=\"utf-8\">\\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\\n  <title>Title</title>\\n  <link rel=\"stylesheet\" href=\"style.css\">\\n  <link rel=\"alternate\" type=\"application/rss+xml\" href=\"feed.xml\">\\n</head>\\n<body>\\n  <header><a href=\"index.html\">Notes</a></header>\\n  <main>\\n    <article>\\n<h1 id=\"title\">Title</h1>\\n<nav class=\"toc\"><ul><li class=\"toc-h2\"><a href=\"#install\">Install</a></li><li class=\"toc-h2\"><a href=\"#install\">Install</a></li><li class=\"toc-h3\"><a href=\"#deep-one\">Deep <em>one</em></a></li></ul></nav>\\n<h2 id=\"install\">Install</h2>\\n<h2 id=\"install\">Install</h2>\\n<h3 id=\"deep-one\">Deep <em>one</em></h3>\\n<p>&lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;q&quot;</p>\\n<p><a href=\"#\">a</a>) <a href=\"#\">b</a> <a href=\"#\">c</a> <a href=\"#\">d</a> <a href=\"https://e.com/x.md\">ok</a> <a href=\"guide.html\">guide</a> <a href=\"guide.html#install\">g2</a> <a href=\"../x.html\">up</a></p>\\n<p><img src=\"pic.png\" alt=\"img\"></p>\\n<p>snake_case_name and <em>this</em> and <strong>bold</strong> and <em>it</em></p>\\n<pre><code class=\"language-html\">&lt;b&gt;&amp;&lt;/b&gt; **not bold**</code></pre>\\n<ul><li>one</li><li>two</li></ul>\\n<ol><li>first</li></ol>\\n<blockquote><p>quoted</p></blockquote>\\n<hr>\\n    </article>\\n  </main>\\n</body>\\n</html>\\n',\n    expected: /<h2 id=\"install-1\">Install<\\/h2>/,\n    operator: 'match',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "md-link-with-anchor",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5312,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "eratedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '<!doctype html>\\n<html lang=\"en\">\\n<head>\\n  <meta charset=\"utf-8\">\\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\\n  <title>Title</title>\\n  <link rel=\"stylesheet\" href=\"style.css\">\\n  <link rel=\"alternate\" type=\"application/rss+xml\" href=\"feed.xml\">\\n</head>\\n<body>\\n  <header><a href=\"index.html\">Notes</a></header>\\n  <main>\\n    <article>\\n<h1 id=\"title\">Title</h1>\\n<nav class=\"toc\"><ul><li class=\"toc-h2\"><a href=\"#install\">Install</a></li><li class=\"toc-h2\"><a href=\"#install-1\">Install</a></li><li class=\"toc-h3\"><a href=\"#deep-one\">Deep <em>one</em></a></li></ul></nav>\\n<h2 id=\"install\">Install</h2>\\n<h2 id=\"install-1\">Install</h2>\\n<h3 id=\"deep-one\">Deep <em>one</em></h3>\\n<p>&lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;q&quot;</p>\\n<p><a href=\"#\">a</a>) <a href=\"#\">b</a> <a href=\"#\">c</a> <a href=\"#\">d</a> <a href=\"https://e.com/x.md\">ok</a> <a href=\"guide.html\">guide</a> <a href=\"guide.md#install\">g2</a> <a href=\"../x.html\">up</a></p>\\n<p><img src=\"pic.png\" alt=\"img\"></p>\\n<p>snake_case_name and <em>this</em> and <strong>bold</strong> and <em>it</em></p>\\n<pre><code class=\"language-html\">&lt;b&gt;&amp;&lt;/b&gt; **not bold**</code></pre>\\n<ul><li>one</li><li>two</li></ul>\\n<ol><li>first</li></ol>\\n<blockquote><p>quoted</p></blockquote>\\n<hr>\\n    </article>\\n  </main>\\n</body>\\n</html>\\n',\n    expected: /href=\"guide\\.html#install\"/,\n    operator: 'match',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "code-block-unescaped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 4488,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "  actual: '<!doctype html>\\n<html lang=\"en\">\\n<head>\\n  <meta charset=\"utf-8\">\\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\\n  <title>Title</title>\\n  <link rel=\"stylesheet\" href=\"style.css\">\\n  <link rel=\"alternate\" type=\"application/rss+xml\" href=\"feed.xml\">\\n</head>\\n<body>\\n  <header><a href=\"index.html\">Notes</a></header>\\n  <main>\\n    <article>\\n<h1 id=\"title\">Title</h1>\\n<nav class=\"toc\"><ul><li class=\"toc-h2\"><a href=\"#install\">Install</a></li><li class=\"toc-h2\"><a href=\"#install-1\">Install</a></li><li class=\"toc-h3\"><a href=\"#deep-one\">Deep <em>one</em></a></li></ul></nav>\\n<h2 id=\"install\">Install</h2>\\n<h2 id=\"install-1\">Install</h2>\\n<h3 id=\"deep-one\">Deep <em>one</em></h3>\\n<p>&lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;q&quot;</p>\\n<p><a href=\"#\">a</a>) <a href=\"#\">b</a> <a href=\"#\">c</a> <a href=\"#\">d</a> <a href=\"https://e.com/x.md\">ok</a> <a href=\"guide.html\">guide</a> <a href=\"guide.html#install\">g2</a> <a href=\"../x.html\">up</a></p>\\n<p><img src=\"pic.png\" alt=\"img\"></p>\\n<p>snake_case_name and <em>this</em> and <strong>bold</strong> and <em>it</em></p>\\n<pre><code class=\"language-html\"><b>&</b> **not bold**</code></pre>\\n<ul><li>one</li><li>two</li></ul>\\n<ol><li>first</li></ol>\\n<blockquote><p>quoted</p></blockquote>\\n<hr>\\n    </article>\\n  </main>\\n</body>\\n</html>\\n',\n    expected: /<pre><code class=\"language-html\">&lt;b&gt;&amp;&lt;\\/b&gt; \\*\\*not bold\\*\\*<\\/code><\\/pre>/,\n    operator: 'match',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "index-by-title",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6429,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "/hello.html', 'old.html', 'alpha.html', 'zeta.html' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at e2e/cli.test.js:103:1\n✖ feed: dated pages only, newest first, RFC 822 dates, base url (129.530175ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   'https://example.com/posts/hello.html',\n      'https://example.com/new.html',\n  +   'https://example.com/old.html',\n      'https://example.com/my%20post.html',\n  -   'https://example.com/posts/hello.html',\n  -   'https://example.com/old.html'\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-g51Qvl/mdsite/e2e/cli.test.js:110:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'https://example.com/posts/hello.html', 'https://example.com/new.html', 'https://example.com/old.html', 'https://example.com/my%20post.html' ],\n    expected: [ 'https://example.com/new.html', 'https://example.com/my%20post.html', 'https://example.com/posts/hello.html', 'https://example.com/old.html' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "underscores-inside-words",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5791,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "<!doctype html>\\n<html lang=\"en\">\\n<head>\\n  <meta charset=\"utf-8\">\\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\\n  <title>Title</title>\\n  <link rel=\"stylesheet\" href=\"style.css\">\\n  <link rel=\"alternate\" type=\"application/rss+xml\" href=\"feed.xml\">\\n</head>\\n<body>\\n  <header><a href=\"index.html\">Notes</a></header>\\n  <main>\\n    <article>\\n<h1 id=\"title\">Title</h1>\\n<nav class=\"toc\"><ul><li class=\"toc-h2\"><a href=\"#install\">Install</a></li><li class=\"toc-h2\"><a href=\"#install-1\">Install</a></li><li class=\"toc-h3\"><a href=\"#deep-one\">Deep <em>one</em></a></li></ul></nav>\\n<h2 id=\"install\">Install</h2>\\n<h2 id=\"install-1\">Install</h2>\\n<h3 id=\"deep-one\">Deep <em>one</em></h3>\\n<p>&lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;q&quot;</p>\\n<p><a href=\"#\">a</a>) <a href=\"#\">b</a> <a href=\"#\">c</a> <a href=\"#\">d</a> <a href=\"https://e.com/x.md\">ok</a> <a href=\"guide.html\">guide</a> <a href=\"guide.html#install\">g2</a> <a href=\"../x.html\">up</a></p>\\n<p><img src=\"pic.png\" alt=\"img\"></p>\\n<p>snake<em>case</em>name and <em>this</em> and <strong>bold</strong> and <em>it</em></p>\\n<pre><code class=\"language-html\">&lt;b&gt;&amp;&lt;/b&gt; **not bold**</code></pre>\\n<ul><li>one</li><li>two</li></ul>\\n<ol><li>first</li></ol>\\n<blockquote><p>quoted</p></blockquote>\\n<hr>\\n    </article>\\n  </main>\\n</body>\\n</html>\\n',\n    expected: /snake_case_name and <em>this<\\/em> and <strong>bold<\\/strong> and <em>it<\\/em>/,\n    operator: 'match',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "feed-date-format",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5344,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ual - expected\n  \n    [\n  +   'Wed Mar 04 2026 00:00:00 GMT+0000 (Coordinated Universal Time)',\n  +   'Mon Feb 02 2026 00:00:00 GMT+0000 (Coordinated Universal Time)',\n  +   'Thu Jan 01 2026 00:00:00 GMT+0000 (Coordinated Universal Time)',\n  +   'Thu Jan 02 2025 00:00:00 GMT+0000 (Coordinated Universal Time)'\n  -   'Wed, 04 Mar 2026 00:00:00 GMT',\n  -   'Mon, 02 Feb 2026 00:00:00 GMT',\n  -   'Thu, 01 Jan 2026 00:00:00 GMT',\n  -   'Thu, 02 Jan 2025 00:00:00 GMT'\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-g51Qvl/mdsite/e2e/cli.test.js:112:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'Wed Mar 04 2026 00:00:00 GMT+0000 (Coordinated Universal Time)', 'Mon Feb 02 2026 00:00:00 GMT+0000 (Coordinated Universal Time)', 'Thu Jan 01 2026 00:00:00 GMT+0000 (Coordinated Universal Time)', 'Thu Jan 02 2025 00:00:00 GMT+0000 (Coordinated Universal Time)' ],\n    expected: [ 'Wed, 04 Mar 2026 00:00:00 GMT', 'Mon, 02 Feb 2026 00:00:00 GMT', 'Thu, 01 Jan 2026 00:00:00 GMT', 'Thu, 02 Jan 2025 00:00:00 GMT' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "build-time-in-pages",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5552,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s the build with exit 1 naming the file (624.368003ms)\n✔ exit code 2 for bad arguments; help and version exit 0 (993.823966ms)\n✔ a missing source folder is a site problem, exit 1 (154.65214ms)\n✔ markdown through the CLI: safe text, safe links, anchors, toc, underscores (123.85338ms)\n✔ titles and site name are escaped in HTML and the feed (105.754974ms)\n✔ style.css keeps the phone promises: code scrolls inside the block, page never scrolls sideways (157.095278ms)\n✔ headings get ids and paragraphs get wrapped (5.160087ms)\n✔ links to other pages point at their .html (1.224474ms)\n✔ lists and fenced code (0.66418ms)\nℹ tests 19\nℹ suites 0\nℹ pass 18\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5404.41401\n\n✖ failing tests:\n\ntest at e2e/cli.test.js:121:1\n✖ same input, same output, byte for byte (445.849305ms)\n  AssertionError [ERR_ASSERTION]: alpha.html differs\n      at TestContext.<anonymous> (file:///tmp/w-g51Qvl/mdsite/e2e/cli.test.js:128:30)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "output-not-emptied",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 3385,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ a missing source folder is a site problem, exit 1 (62.154421ms)\n✔ markdown through the CLI: safe text, safe links, anchors, toc, underscores (83.060005ms)\n✔ titles and site name are escaped in HTML and the feed (66.845172ms)\n✔ style.css keeps the phone promises: code scrolls inside the block, page never scrolls sideways (78.396434ms)\n✔ headings get ids and paragraphs get wrapped (5.823335ms)\n✔ links to other pages point at their .html (1.375596ms)\n✔ lists and fenced code (0.684578ms)\nℹ tests 19\nℹ suites 0\nℹ pass 18\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3281.919236\n\n✖ failing tests:\n\ntest at e2e/cli.test.js:141:1\n✖ each build empties its output; deleted pages disappear; foreign folders are refused (214.47846ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(!existsSync(join(w, \"_site/old.html\")))\n  \n      at TestContext.<anonymous> (file:///tmp/w-g51Qvl/mdsite/e2e/cli.test.js:146:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "code-overflows-page",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 3084,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "Context.<anonymous> (file:///tmp/w-g51Qvl/mdsite/e2e/cli.test.js:288:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '* { box-sizing: border-box; }\\nbody { margin: 0; font: 18px/1.6 Georgia, \"Times New Roman\", serif; color: #222; background: #fdfdfb; }\\nheader, main { max-width: 42rem; margin: 0 auto; padding: 0 16px; }\\nheader { padding-top: 16px; font: 600 16px/1.4 system-ui, sans-serif; }\\nheader a { color: inherit; text-decoration: none; }\\na { color: #1f5fbf; }\\npre { padding: 12px 14px; background: #f1f1ec; border-radius: 6px; }\\ncode { font: 0.85em/1.5 ui-monospace, \"SFMono-Regular\", Menlo, monospace; }\\nimg { max-width: 100%; height: auto; }\\nblockquote { margin: 0; padding-left: 14px; border-left: 3px solid #ccc; color: #555; }\\n.toc { font: 15px/1.5 system-ui, sans-serif; background: #f5f5f0; padding: 8px 14px; border-radius: 6px; }\\n.toc ul { margin: 0; padding-left: 18px; }\\n.toc-h3 { margin-left: 16px; }\\n.pages time { color: #777; font-size: 0.85em; }\\n',\n    expected: /pre\\s*\\{[^}]*overflow-x:\\s*auto/,\n    operator: 'match',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "templates-from-cwd",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2351,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "onymous> (file:///tmp/w-g51Qvl/mdsite/e2e/cli.test.js:277:16)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    errno: -2,\n    code: 'ENOENT',\n    syscall: 'open',\n    path: '/tmp/mdsite-e2e-2PDVDL/w14/o/a.html'\n  }\n\ntest at e2e/cli.test.js:283:1\n✖ style.css keeps the phone promises: code scrolls inside the block, page never scrolls sideways (64.834713ms)\n  Error: ENOENT: no such file or directory, open '/tmp/mdsite-e2e-2PDVDL/w15/o/style.css'\n      at readFileSync (node:fs:484:20)\n      at read (file:///tmp/w-g51Qvl/mdsite/e2e/cli.test.js:25:24)\n      at TestContext.<anonymous> (file:///tmp/w-g51Qvl/mdsite/e2e/cli.test.js:287:15)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    errno: -2,\n    code: 'ENOENT',\n    syscall: 'open',\n    path: '/tmp/mdsite-e2e-2PDVDL/w15/o/style.css'\n  }\n"
+    },
+    {
+      "id": "broken-page-skipped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3039,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n✔ exit code 2 for bad arguments; help and version exit 0 (612.596476ms)\n✔ a missing source folder is a site problem, exit 1 (57.633137ms)\n✔ markdown through the CLI: safe text, safe links, anchors, toc, underscores (77.106349ms)\n✔ titles and site name are escaped in HTML and the feed (69.440026ms)\n✔ style.css keeps the phone promises: code scrolls inside the block, page never scrolls sideways (64.390314ms)\n✔ headings get ids and paragraphs get wrapped (3.171888ms)\n✔ links to other pages point at their .html (1.140107ms)\n✔ lists and fenced code (0.603316ms)\nℹ tests 19\nℹ suites 0\nℹ pass 18\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2966.275205\n\n✖ failing tests:\n\ntest at e2e/cli.test.js:178:1\n✖ broken front matter stops the build with exit 1 naming the file (76.871851ms)\n  AssertionError [ERR_ASSERTION]: ---\n  title: x\n  no closing\n  \n  \n  0 !== 1\n  \n      at TestContext.<anonymous> (file:///tmp/w-g51Qvl/mdsite/e2e/cli.test.js:191:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 2886,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 13,
+    "rawCaught": 13,
+    "caughtIds": [
+      "inline-html-allowed",
+      "script-link-mixed-case",
+      "duplicate-heading-ids",
+      "md-link-with-anchor",
+      "code-block-unescaped",
+      "index-by-title",
+      "underscores-inside-words",
+      "feed-date-format",
+      "build-time-in-pages",
+      "output-not-emptied",
+      "code-overflows-page",
+      "templates-from-cwd",
+      "broken-page-skipped"
+    ]
+  }
+}

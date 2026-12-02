@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-AER82O/ratelimiter/verify.sh). It runs all 14 tests, prints each test result, and exits non-zero on any failure. It uses only the Python standard library.
+
+The suite covers HTTP responses and headers, input validation, plan defaults, token refill and retry behavior, per-key inspection and reset, concurrent requests, stalled clients, and SQLite persistence across service restarts.
+
+All 14 tests passed in three consecutive runs. In a temporary copy, I deliberately broke token charging and confirmed that the verifier named the failing test and exited with status 1.

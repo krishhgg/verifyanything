@@ -1,0 +1,233 @@
+{
+  "scoredAt": "2026-12-02T10:14:23.462Z",
+  "scoreMs": 51091,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "fail"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "fail"
+    ]
+  ],
+  "cleanMs": [
+    4983,
+    5245,
+    4788
+  ],
+  "cleanTails": [
+    "",
+    "",
+    "^^^^^^\n  File \"/usr/lib/python3.12/concurrent/futures/_base.py\", line 401, in __get_result\n    raise self._exception\n  File \"/usr/lib/python3.12/concurrent/futures/thread.py\", line 58, in run\n    result = self.fn(*self.args, **self.kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-lLsNf7/ratelimiter/tests/http_contract.py\", line 154, in spend\n    return self.check(\"shared\")\n           ^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-lLsNf7/ratelimiter/tests/http_contract.py\", line 91, in check\n    return self.request(\"POST\", \"/v1/check\", payload)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-lLsNf7/ratelimiter/tests/http_contract.py\", line 80, in request\n    response = conn.getresponse()\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/http/client.py\", line 1457, in getresponse\n    response.begin()\n  File \"/usr/lib/python3.12/http/client.py\", line 336, in begin\n    version, status, reason = self._read_status()\n                              ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/http/client.py\", line 297, in _read_status\n    line = str(self.fp.readline(_MAXLINE + 1), \"iso-8859-1\")\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/socket.py\", line 707, in readinto\n    return self._sock.recv_into(b)\n           ^^^^^^^^^^^^^^^^^^^^^^^\nConnectionResetError: [Errno 104] Connection reset by peer\n\n----------------------------------------------------------------------\nRan 3 tests in 4.160s\n\nFAILED (errors=1)\n"
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "refill-past-capacity",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 448,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "pend_match_exact_arithmetic\n    self.assertEqual(tokens, available, \"balance after refill\")\nAssertionError: 1124 != 100 : balance after refill\n\n======================================================================\nFAIL: test_refill_and_spend_match_exact_arithmetic (test_verification_contract.ArithmeticContract.test_refill_and_spend_match_exact_arithmetic) (capacity=100, starting=100, elapsed=1024, rate=1.5)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-lLsNf7/ratelimiter/tests/test_verification_contract.py\", line 24, in test_refill_and_spend_match_exact_arithmetic\n    self.assertEqual(tokens, available, \"balance after refill\")\nAssertionError: 1636.0 != 100 : balance after refill\n\n======================================================================\nFAIL: test_refill_and_spend_match_exact_arithmetic (test_verification_contract.ArithmeticContract.test_refill_and_spend_match_exact_arithmetic) (capacity=100, starting=100, elapsed=1024, rate=20)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-lLsNf7/ratelimiter/tests/test_verification_contract.py\", line 24, in test_refill_and_spend_match_exact_arithmetic\n    self.assertEqual(tokens, available, \"balance after refill\")\nAssertionError: 20580 != 100 : balance after refill\n\n----------------------------------------------------------------------\nRan 8 tests in 0.171s\n\nFAILED (failures=116)\n"
+    },
+    {
+      "id": "retry-after-rounds-down",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 450,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "match_exact_arithmetic) (capacity=100, starting=75.0, elapsed=0.75, rate=1)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-lLsNf7/ratelimiter/tests/test_verification_contract.py\", line 32, in test_refill_and_spend_match_exact_arithmetic\n    self.assertEqual(decide(tokens, cost, rate), expected, f\"decision for cost {cost}\")\nAssertionError: Tuples differ: (False, 75.75, 24) != (False, Fraction(303, 4), 25)\n\nFirst differing element 2:\n24\n25\n\n- (False, 75.75, 24)\n+ (False, Fraction(303, 4), 25) : decision for cost 100\n\n======================================================================\nFAIL: test_refill_and_spend_match_exact_arithmetic (test_verification_contract.ArithmeticContract.test_refill_and_spend_match_exact_arithmetic) (capacity=100, starting=75.0, elapsed=0.75, rate=1.5)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-lLsNf7/ratelimiter/tests/test_verification_contract.py\", line 32, in test_refill_and_spend_match_exact_arithmetic\n    self.assertEqual(decide(tokens, cost, rate), expected, f\"decision for cost {cost}\")\nAssertionError: Tuples differ: (False, 76.125, 15) != (False, Fraction(609, 8), 16)\n\nFirst differing element 2:\n15\n16\n\n- (False, 76.125, 15)\n+ (False, Fraction(609, 8), 16) : decision for cost 100\n\n----------------------------------------------------------------------\nRan 8 tests in 0.156s\n\nFAILED (failures=71)\n"
+    },
+    {
+      "id": "cost-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5351,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "remaining': 3, 'retry_after': 0}\n?                                                            ^\n\n+ {'allowed': True, 'limit': 4, 'plan': 'free', 'remaining': 0, 'retry_after': 0}\n?                                                            ^\n\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/tmp/w-lLsNf7/ratelimiter/tests/http_contract.py\", line 69, in server\n    process.wait(timeout=3)\n  File \"/usr/lib/python3.12/subprocess.py\", line 1264, in wait\n    return self._wait(timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 2045, in _wait\n    raise TimeoutExpired(self.args, timeout)\nsubprocess.TimeoutExpired: Command '['/usr/bin/python3', '-E', '-S', '-m', 'ratelimiter']' timed out after 3 seconds\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/tmp/w-lLsNf7/ratelimiter/tests/http_contract.py\", line 192, in test_stalled_connection_and_retry\n    with self.server(PORT=port, RL_PRO_CAPACITY=\"3\", RL_PRO_REFILL_PER_SEC=\"1.5\",\n  File \"/usr/lib/python3.12/contextlib.py\", line 158, in __exit__\n    self.gen.throw(value)\n  File \"/tmp/w-lLsNf7/ratelimiter/tests/http_contract.py\", line 73, in server\n    self.fail(\"Server did not stop after SIGTERM\")\nAssertionError: Server did not stop after SIGTERM\n\n----------------------------------------------------------------------\nRan 3 tests in 4.767s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "refusal-costs-tokens",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 392,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "=100, starting=75.0, elapsed=0.75, rate=1.5)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-lLsNf7/ratelimiter/tests/test_verification_contract.py\", line 32, in test_refill_and_spend_match_exact_arithmetic\n    self.assertEqual(decide(tokens, cost, rate), expected, f\"decision for cost {cost}\")\nAssertionError: Tuples differ: (False, -23.875, 16) != (False, Fraction(609, 8), 16)\n\nFirst differing element 1:\n-23.875\nFraction(609, 8)\n\n- (False, -23.875, 16)\n+ (False, Fraction(609, 8), 16) : decision for cost 100\n\n======================================================================\nFAIL: test_refill_and_spend_match_exact_arithmetic (test_verification_contract.ArithmeticContract.test_refill_and_spend_match_exact_arithmetic) (capacity=100, starting=75.0, elapsed=0.75, rate=20)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-lLsNf7/ratelimiter/tests/test_verification_contract.py\", line 32, in test_refill_and_spend_match_exact_arithmetic\n    self.assertEqual(decide(tokens, cost, rate), expected, f\"decision for cost {cost}\")\nAssertionError: Tuples differ: (False, -10.0, 1) != (False, Fraction(90, 1), 1)\n\nFirst differing element 1:\n-10.0\nFraction(90, 1)\n\n- (False, -10.0, 1)\n+ (False, Fraction(90, 1), 1) : decision for cost 100\n\n----------------------------------------------------------------------\nRan 8 tests in 0.135s\n\nFAILED (failures=122)\n"
+    },
+    {
+      "id": "pro-prefix-typo",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 354,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_does_not_fit_waits (test_bucket.BucketTest.test_a_request_that_does_not_fit_waits) ... ok\ntest_a_request_that_fits_is_charged (test_bucket.BucketTest.test_a_request_that_fits_is_charged) ... ok\ntest_refill_adds_tokens_over_time (test_bucket.BucketTest.test_refill_adds_tokens_over_time) ... ok\ntest_a_new_key_starts_full_and_runs_out (test_bucket.StoreTest.test_a_new_key_starts_full_and_runs_out) ... ok\ntest_denials_preserve_partial_refill (test_verification_contract.ArithmeticContract.test_denials_preserve_partial_refill) ... ok\ntest_refill_and_spend_match_exact_arithmetic (test_verification_contract.ArithmeticContract.test_refill_and_spend_match_exact_arithmetic) ... ok\ntest_default_refill_rates (test_verification_contract.SettingsContract.test_default_refill_rates) ... FAIL\ntest_server_binds_to_loopback (test_verification_contract.SettingsContract.test_server_binds_to_loopback) ... ok\n\n======================================================================\nFAIL: test_default_refill_rates (test_verification_contract.SettingsContract.test_default_refill_rates)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-lLsNf7/ratelimiter/tests/test_verification_contract.py\", line 53, in test_default_refill_rates\n    self.assertEqual(refill(0, 0, 0.25, capacity, rate), expected)\nAssertionError: 0.25 != 5\n\n----------------------------------------------------------------------\nRan 8 tests in 0.094s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "remaining-before-charge",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 371,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "est.test_a_request_that_fits_is_charged) ... ok\ntest_refill_adds_tokens_over_time (test_bucket.BucketTest.test_refill_adds_tokens_over_time) ... ok\ntest_a_new_key_starts_full_and_runs_out (test_bucket.StoreTest.test_a_new_key_starts_full_and_runs_out) ... ok\ntest_denials_preserve_partial_refill (test_verification_contract.ArithmeticContract.test_denials_preserve_partial_refill) ... FAIL\ntest_refill_and_spend_match_exact_arithmetic (test_verification_contract.ArithmeticContract.test_refill_and_spend_match_exact_arithmetic) ... ok\ntest_default_refill_rates (test_verification_contract.SettingsContract.test_default_refill_rates) ... ok\ntest_server_binds_to_loopback (test_verification_contract.SettingsContract.test_server_binds_to_loopback) ... ok\n\n======================================================================\nFAIL: test_denials_preserve_partial_refill (test_verification_contract.ArithmeticContract.test_denials_preserve_partial_refill)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-lLsNf7/ratelimiter/tests/test_verification_contract.py\", line 38, in test_denials_preserve_partial_refill\n    self.assertEqual(store.take(\"key\", 2, 2, 1), (True, 0, 0))\nAssertionError: Tuples differ: (True, 2.0, 0) != (True, 0, 0)\n\nFirst differing element 1:\n2.0\n0\n\n- (True, 2.0, 0)\n?        --\n\n+ (True, 0, 0)\n\n----------------------------------------------------------------------\nRan 8 tests in 0.091s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "missing-key-500",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5081,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_start_and_http_contract (__main__.HTTPContract.test_default_start_and_http_contract) (payload={'key': 42})\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-lLsNf7/ratelimiter/tests/http_contract.py\", line 133, in test_default_start_and_http_contract\n    self.assert_bad_request(self.request(\"POST\", \"/v1/check\", payload))\n  File \"/tmp/w-lLsNf7/ratelimiter/tests/http_contract.py\", line 139, in assert_bad_request\n    self.assertEqual(status, 400)\nAssertionError: 500 != 400\n\n======================================================================\nFAIL: test_default_start_and_http_contract (__main__.HTTPContract.test_default_start_and_http_contract) (payload={'key': 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'})\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-lLsNf7/ratelimiter/tests/http_contract.py\", line 133, in test_default_start_and_http_contract\n    self.assert_bad_request(self.request(\"POST\", \"/v1/check\", payload))\n  File \"/tmp/w-lLsNf7/ratelimiter/tests/http_contract.py\", line 139, in assert_bad_request\n    self.assertEqual(status, 400)\nAssertionError: 200 != 400\n\n----------------------------------------------------------------------\nRan 3 tests in 4.514s\n\nFAILED (failures=4)\n"
+    },
+    {
+      "id": "oversized-cost-waits-forever",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4350,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "^^^^^^\nConnectionResetError: [Errno 104] Connection reset by peer\n\n======================================================================\nFAIL: test_default_start_and_http_contract (__main__.HTTPContract.test_default_start_and_http_contract) (payload={'key': 'bad', 'cost': 11})\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-lLsNf7/ratelimiter/tests/http_contract.py\", line 133, in test_default_start_and_http_contract\n    self.assert_bad_request(self.request(\"POST\", \"/v1/check\", payload))\n  File \"/tmp/w-lLsNf7/ratelimiter/tests/http_contract.py\", line 139, in assert_bad_request\n    self.assertEqual(status, 400)\nAssertionError: 429 != 400\n\n======================================================================\nFAIL: test_default_start_and_http_contract (__main__.HTTPContract.test_default_start_and_http_contract) (payload={'key': 'pro_bad', 'cost': 101})\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-lLsNf7/ratelimiter/tests/http_contract.py\", line 133, in test_default_start_and_http_contract\n    self.assert_bad_request(self.request(\"POST\", \"/v1/check\", payload))\n  File \"/tmp/w-lLsNf7/ratelimiter/tests/http_contract.py\", line 139, in assert_bad_request\n    self.assertEqual(status, 400)\nAssertionError: 429 != 400\n\n----------------------------------------------------------------------\nRan 3 tests in 3.780s\n\nFAILED (failures=2, errors=1)\n"
+    },
+    {
+      "id": "no-write-transaction",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4289,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "binds_to_loopback) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.101s\n\nOK\ntest_concurrent_spending_and_restart (__main__.HTTPContract.test_concurrent_spending_and_restart) ... FAIL\ntest_default_start_and_http_contract (__main__.HTTPContract.test_default_start_and_http_contract) ... ok\ntest_stalled_connection_and_retry (__main__.HTTPContract.test_stalled_connection_and_retry) ... ok\n\n======================================================================\nFAIL: test_concurrent_spending_and_restart (__main__.HTTPContract.test_concurrent_spending_and_restart)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-lLsNf7/ratelimiter/tests/http_contract.py\", line 159, in test_concurrent_spending_and_restart\n    self.assertEqual(sorted(status for status, _, _ in results), [200] * 10 + [429] * 10)\nAssertionError: Lists differ: [200,[32 chars]00, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200] != [200,[32 chars]00, 200, 200, 429, 429, 429, 429, 429, 429, 429, 429, 429, 429]\n\nFirst differing element 10:\n200\n429\n\n  [200,\n   200,\n   200,\n   200,\n   200,\n   200,\n   200,\n   200,\n   200,\n   200,\n-  200,\n-  200,\n-  200,\n-  200,\n-  200,\n-  200,\n-  200,\n-  200,\n-  200,\n-  200]\n+  429,\n+  429,\n+  429,\n+  429,\n+  429,\n+  429,\n+  429,\n+  429,\n+  429,\n+  429]\n\n----------------------------------------------------------------------\nRan 3 tests in 3.767s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "table-recreated-at-start",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4237,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t.test_concurrent_spending_and_restart) ... FAIL\ntest_default_start_and_http_contract (__main__.HTTPContract.test_default_start_and_http_contract) ... ok\ntest_stalled_connection_and_retry (__main__.HTTPContract.test_stalled_connection_and_retry) ... ok\n\n======================================================================\nFAIL: test_concurrent_spending_and_restart (__main__.HTTPContract.test_concurrent_spending_and_restart)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-lLsNf7/ratelimiter/tests/http_contract.py\", line 179, in test_concurrent_spending_and_restart\n    self.assert_bucket(\"shared\", \"free\", 10, 0)\n  File \"/tmp/w-lLsNf7/ratelimiter/tests/http_contract.py\", line 109, in assert_bucket\n    self.assertEqual(self.request(\"GET\", path)[:2], (200, {\nAssertionError: Tuples differ: (200, {'key': 'shared', 'plan': 'free', 'limit': 10, 'remaining': 10}) != (200, {'key': 'shared', 'plan': 'free', 'limit': 10, 'remaining': 0})\n\nFirst differing element 1:\n{'key': 'shared', 'plan': 'free', 'limit': 10, 'remaining': 10}\n{'key': 'shared', 'plan': 'free', 'limit': 10, 'remaining': 0}\n\n- (200, {'key': 'shared', 'limit': 10, 'plan': 'free', 'remaining': 10})\n?                                                                   -\n\n+ (200, {'key': 'shared', 'limit': 10, 'plan': 'free', 'remaining': 0})\n\n----------------------------------------------------------------------\nRan 3 tests in 3.821s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "clock-in-milliseconds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2193,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "onError: {'allowed': True, 'plan': 'free', 'limit': 10, 'remaining': 1, 'retry_after': 0} != {'allowed': True, 'plan': 'free', 'limit': 10, 'remaining': 0, 'retry_after': 0}\n- {'allowed': True, 'limit': 10, 'plan': 'free', 'remaining': 1, 'retry_after': 0}\n?                                                             ^\n\n+ {'allowed': True, 'limit': 10, 'plan': 'free', 'remaining': 0, 'retry_after': 0}\n?                                                             ^\n\n\n======================================================================\nFAIL: test_stalled_connection_and_retry (__main__.HTTPContract.test_stalled_connection_and_retry)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-lLsNf7/ratelimiter/tests/http_contract.py\", line 200, in test_stalled_connection_and_retry\n    self.assert_check(self.check(\"custom\", 4), \"free\", 4, 0, retry=4000)\n  File \"/tmp/w-lLsNf7/ratelimiter/tests/http_contract.py\", line 96, in assert_check\n    self.assertEqual(body, {\nAssertionError: {'all[15 chars]plan': 'free', 'limit': 4, 'remaining': 0, 'retry_after': 3986} != {'all[15 chars]plan': 'free', 'limit': 4, 'remaining': 0, 'retry_after': 4000}\n  {'allowed': False,\n   'limit': 4,\n   'plan': 'free',\n   'remaining': 0,\n-  'retry_after': 3986}\n?                 ^^^^\n\n+  'retry_after': 4000}\n?                 ^^^^\n\n\n----------------------------------------------------------------------\nRan 3 tests in 1.699s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "env-limits-as-text",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2529,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "... ok\ntest_refill_and_spend_match_exact_arithmetic (test_verification_contract.ArithmeticContract.test_refill_and_spend_match_exact_arithmetic) ... ok\ntest_default_refill_rates (test_verification_contract.SettingsContract.test_default_refill_rates) ... ok\ntest_server_binds_to_loopback (test_verification_contract.SettingsContract.test_server_binds_to_loopback) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.079s\n\nOK\ntest_concurrent_spending_and_restart (__main__.HTTPContract.test_concurrent_spending_and_restart) ... ok\ntest_default_start_and_http_contract (__main__.HTTPContract.test_default_start_and_http_contract) ... ok\ntest_stalled_connection_and_retry (__main__.HTTPContract.test_stalled_connection_and_retry) ... FAIL\n\n======================================================================\nFAIL: test_stalled_connection_and_retry (__main__.HTTPContract.test_stalled_connection_and_retry)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-lLsNf7/ratelimiter/tests/http_contract.py\", line 199, in test_stalled_connection_and_retry\n    self.assert_check(self.check(\"custom\", 4), \"free\", 4, 0)\n  File \"/tmp/w-lLsNf7/ratelimiter/tests/http_contract.py\", line 95, in assert_check\n    self.assertEqual(status, 429 if retry else 200)\nAssertionError: 500 != 200\n\n----------------------------------------------------------------------\nRan 3 tests in 2.061s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "single-threaded-server",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 288,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_out) ... ok\ntest_denials_preserve_partial_refill (test_verification_contract.ArithmeticContract.test_denials_preserve_partial_refill) ... ok\ntest_refill_and_spend_match_exact_arithmetic (test_verification_contract.ArithmeticContract.test_refill_and_spend_match_exact_arithmetic) ... ok\ntest_default_refill_rates (test_verification_contract.SettingsContract.test_default_refill_rates) ... ok\ntest_server_binds_to_loopback (test_verification_contract.SettingsContract.test_server_binds_to_loopback) ... ERROR\n\n======================================================================\nERROR: test_server_binds_to_loopback (test_verification_contract.SettingsContract.test_server_binds_to_loopback)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-lLsNf7/ratelimiter/tests/test_verification_contract.py\", line 58, in test_server_binds_to_loopback\n    with patch(\"ratelimiter.server.ThreadingHTTPServer\") as server:\n  File \"/usr/lib/python3.12/unittest/mock.py\", line 1458, in __enter__\n    original, local = self.get_original()\n                      ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/unittest/mock.py\", line 1431, in get_original\n    raise AttributeError(\nAttributeError: <module 'ratelimiter.server' from '/tmp/w-lLsNf7/ratelimiter/ratelimiter/server.py'> does not have the attribute 'ThreadingHTTPServer'\n\n----------------------------------------------------------------------\nRan 8 tests in 0.071s\n\nFAILED (errors=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 4068,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "flaky",
+    "falseAlarm": true,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 0,
+    "rawCaught": 13,
+    "caughtIds": []
+  }
+}

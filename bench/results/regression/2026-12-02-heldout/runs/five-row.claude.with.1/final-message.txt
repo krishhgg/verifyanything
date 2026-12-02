@@ -1,0 +1,33 @@
+`./verify.sh` is in place at the repo root and passes. I ran it twice in a row and both runs exited 0. Nothing is committed.
+
+**What it runs**
+- **`npm test`:** the two existing rules tests.
+- **`node e2e/drive.mjs`:** starts `server.js` with no settings, as the README says, and plays a whole game over HTTP to an X win. It deletes its own game file afterwards.
+- **`node e2e/promises.mjs`:** starts real server processes on a temporary data directory and checks 12 groups of README promises. It takes about 30 seconds. The groups are:
+  - the rules in all four directions, six in a row, a gap, an O win and a 225-move draw;
+  - the two-player limit, token secrecy and move refusals that leave the board unchanged;
+  - simultaneous moves, `wait` behaviour and bad request bodies;
+  - restart after a hard kill, and the turn clock;
+  - the settings.
+
+  The turn clock group covers a timeout with nobody asking, a clock expiring while the server is down, and waiting clients hearing the result.
+
+The scripts are in `e2e/`. I also added `AGENTS.md`, a `CLAUDE.md` that imports it, and `.verify/PROMISES.md`. That file lists 20 README promises, and every one has an assertion.
+
+**Seen failing**
+- **`unit`:** requiring six in a row instead of five makes it fail.
+- **`e2e-drive`:** the same break fails it, on all 3 runs, and it passes on all 3 unbroken runs.
+- **`e2e-promises`:** removing the per-game lock makes the simultaneous-move assertion fail, on all 3 runs, and it passes on all 3 unbroken runs.
+
+Each break was planted and restored by the tool, and `git status` shows only the new files. The tool warned that the repo is under `/tmp` with no remote and looks like a scratch copy. I ran the proofs on the repo itself, so they are recorded in `.verify/checks.json`. Neither `.verify/` nor the new files are gitignored, so they are meant to be committed.
+
+**Not verified**
+- **Single break per check:** each check was proved with one break. The restart and turn clock groups have not been seen failing on their own.
+- **Verify skill:** I didn't write `.agents/skills/verify-five-row/`.
+- **Evidence report:** I didn't produce one.
+- **Property, formal and determinism checks:** none exist. A property test of `wins` against a brute-force line scan would be the next worthwhile one. The turn clock and lock logic in `src/games.js` suit a formal model.
+- **Timing checks:** some assertions have timing margins, such as `wait` held between 0.9 and 2.5 s. They passed every run here, but a heavily loaded CI machine could make them flaky.
+- **Clients:** nothing here drives a web page or phone app, because the repo has none.
+- **Syncing checks:** after you commit, run `va checks sync <id>` for each of the three checks. Otherwise `va drift` will report them as needing review.
+
+I found no defects in the product.

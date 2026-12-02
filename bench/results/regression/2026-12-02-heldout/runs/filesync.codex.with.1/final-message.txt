@@ -1,0 +1,7 @@
+[./verify.sh](/tmp/w-xOIse8/filesync/verify.sh) now runs both suites even if one fails and exits with status 1 if either fails. It packs and installs the CLI offline, then checks copying, deletion safeguards, dry runs, symlinks, lock recovery, and exit codes.
+
+All 15 tests passed twice on Linux with Node.js 24. Injected regressions proved that both suites detect failures and that the root script returns a nonzero exit status.
+
+The [promise table](/tmp/w-xOIse8/filesync/.verify/PROMISES.md) maps 34 of 35 documented behaviors to assertions. The remaining gap is whether a reader can observe a partially written file during replacement. The permission-error test ran as an unprivileged user and skips under root.
+
+[Verification report](/tmp/w-xOIse8/filesync/.verify/runs/20261202-091608-2085/REPORT.md)

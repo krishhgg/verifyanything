@@ -1,0 +1,255 @@
+{
+  "scoredAt": "2026-12-02T09:57:27.138Z",
+  "scoreMs": 443791,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    5857,
+    4729,
+    5215
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "parentheses-not-negative",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5240,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.003s\n\nOK\nF.............F....\n======================================================================\nFAIL: test_amount_formats (test_cli_e2e.Cli.test_amount_formats)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rEMWan/expense-clean/tests/test_cli_e2e.py\", line 109, in test_amount_formats\n    self.assertEqual(got[0][2], want, given)\nAssertionError: '45.00' != '-45.00'\n- 45.00\n+ -45.00\n? +\n : (45.00)\n\n======================================================================\nFAIL: test_readme_example_out_rejects_and_summary (test_cli_e2e.Cli.test_readme_example_out_rejects_and_summary)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rEMWan/expense-clean/tests/test_cli_e2e.py\", line 55, in test_readme_example_out_rejects_and_summary\n    self.assertEqual(out.read_bytes(),\nAssertionError: b'dat[36 chars]03-04,Coffee beans,1234.50,USD\\n2026-03-04,Refund,45.00,USD\\n' != b'dat[36 chars]03-04,Coffee beans,1234.50,USD\\n2026-03-04,Refund,-45.00,USD\\n'\n\n----------------------------------------------------------------------\nRan 19 tests in 5.045s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "yen-gets-cents",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4599,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " 0:\n['2026-03-04', 'x', '10.50', 'JPY']\n\n- [['2026-03-04', 'x', '10.50', 'JPY']]\n+ [] : ¥10.5\n\n======================================================================\nFAIL: test_currency_decimals_and_symbols (test_cli_e2e.Cli.test_currency_decimals_and_symbols)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rEMWan/expense-clean/tests/test_cli_e2e.py\", line 115, in test_currency_decimals_and_symbols\n    self.assertEqual(got[0][2:], [\"1200\", \"JPY\"])\nAssertionError: Lists differ: ['1200.00', 'JPY'] != ['1200', 'JPY']\n\nFirst differing element 0:\n'1200.00'\n'1200'\n\n- ['1200.00', 'JPY']\n?       ---\n\n+ ['1200', 'JPY']\n\n======================================================================\nFAIL: test_totals_per_currency_and_month (test_cli_e2e.Cli.test_totals_per_currency_and_month)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rEMWan/expense-clean/tests/test_cli_e2e.py\", line 158, in test_totals_per_currency_and_month\n    self.assertIn(\"  2026-03 JPY 1000\\n  2026-03 USD 1.00\\n  2026-04 USD 2.00\\n\", err)\nAssertionError: '  2026-03 JPY 1000\\n  2026-03 USD 1.00\\n  2026-04 USD 2.00\\n' not found in 'read 3 rows: 3 written, 0 duplicates dropped, 0 rejected\\ntotals:\\n  2026-03 JPY 1000.00\\n  2026-03 USD 1.00\\n  2026-04 USD 2.00\\n'\n\n----------------------------------------------------------------------\nRan 19 tests in 4.370s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "extra-decimals-rounded",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4966,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.002s\n\nOK\n.F.................\n======================================================================\nFAIL: test_amounts_never_rounded_or_guessed (test_cli_e2e.Cli.test_amounts_never_rounded_or_guessed)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rEMWan/expense-clean/tests/test_cli_e2e.py\", line 126, in test_amounts_never_rounded_or_guessed\n    self.assertEqual(got, [], bad)\nAssertionError: Lists differ: [['2026-03-04', 'x', '1.01', 'USD']] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n['2026-03-04', 'x', '1.01', 'USD']\n\n- [['2026-03-04', 'x', '1.01', 'USD']]\n+ [] : $1.005\n\n----------------------------------------------------------------------\nRan 19 tests in 4.775s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "day-first-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5858,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.003s\n\nOK\n.......F...........\n======================================================================\nFAIL: test_day_first (test_cli_e2e.Cli.test_day_first)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rEMWan/expense-clean/tests/test_cli_e2e.py\", line 90, in test_day_first\n    self.assertEqual(got[0][0], \"2026-04-03\")\nAssertionError: '2026-03-04' != '2026-04-03'\n- 2026-03-04\n?       ^  ^\n+ 2026-04-03\n?       ^  ^\n\n\n----------------------------------------------------------------------\nRan 19 tests in 5.618s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "impossible-date-rolls-over",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5439,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.002s\n\nOK\n......F............\n======================================================================\nFAIL: test_dates_never_guessed (test_cli_e2e.Cli.test_dates_never_guessed)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rEMWan/expense-clean/tests/test_cli_e2e.py\", line 95, in test_dates_never_guessed\n    self.assertEqual(got, [], bad)\nAssertionError: Lists differ: [['2026-03-02', 'x', '1.00', 'USD']] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n['2026-03-02', 'x', '1.00', 'USD']\n\n- [['2026-03-02', 'x', '1.00', 'USD']]\n+ [] : 02/30/2026\n\n----------------------------------------------------------------------\nRan 19 tests in 5.234s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "float-totals",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 93,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "..F.\n======================================================================\nFAIL: test_rows_come_out_clean_and_sorted (test_clean.CleanTest.test_rows_come_out_clean_and_sorted)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rEMWan/expense-clean/tests/test_clean.py\", line 29, in test_rows_come_out_clean_and_sorted\n    self.assertEqual(r.total_lines(), [\"2026-03 USD 21.50\"])\nAssertionError: Lists differ: ['2026-03 USD 21.5'] != ['2026-03 USD 21.50']\n\nFirst differing element 0:\n'2026-03 USD 21.5'\n'2026-03 USD 21.50'\n\n- ['2026-03 USD 21.5']\n+ ['2026-03 USD 21.50']\n?                   +\n\n\n----------------------------------------------------------------------\nRan 4 tests in 0.003s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "header-exact-case",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6330,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.002s\n\nOK\n..............F....\n======================================================================\nFAIL: test_readme_example_out_rejects_and_summary (test_cli_e2e.Cli.test_readme_example_out_rejects_and_summary)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rEMWan/expense-clean/tests/test_cli_e2e.py\", line 53, in test_readme_example_out_rejects_and_summary\n    self.assertEqual(p.returncode, 0, p.stderr)\nAssertionError: 2 != 0 : b'expense-clean: the header has no date, description, amount column (found: Date,  Description , AMOUNT, Extra)\\n'\n\n----------------------------------------------------------------------\nRan 19 tests in 6.138s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "in-place-wipes-input",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8708,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.003s\n\nOK\n..........F..F.....\n======================================================================\nFAIL: test_exit_codes (test_cli_e2e.Cli.test_exit_codes)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rEMWan/expense-clean/tests/test_cli_e2e.py\", line 179, in test_exit_codes\n    self.assertEqual(run([str(good), \"--out\", str(self.dir / \"nodir\" / \"o.csv\")]).returncode, 2)\nAssertionError: 1 != 2\n\n======================================================================\nFAIL: test_out_may_be_the_input_file (test_cli_e2e.Cli.test_out_may_be_the_input_file)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rEMWan/expense-clean/tests/test_cli_e2e.py\", line 188, in test_out_may_be_the_input_file\n    self.assertEqual(p.returncode, 0)\nAssertionError: 2 != 0\n\n----------------------------------------------------------------------\nRan 19 tests in 8.337s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "dedupe-with-set",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9154,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.003s\n\nOK\n.........F.........\n======================================================================\nFAIL: test_duplicates_and_order_and_totals (test_cli_e2e.Cli.test_duplicates_and_order_and_totals)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rEMWan/expense-clean/tests/test_cli_e2e.py\", line 147, in test_duplicates_and_order_and_totals\n    self.assertEqual([r[:2] for r in out], [[\"2026-03-04\", \"z\"], [\"2026-03-04\", \"a\"], [\"2026-03-04\", \"z\"], [\"2026-03-05\", \"b\"],\nAssertionError: Lists differ: [['2026-03-04', 'a'], ['2026-03-04', 'z'], ['2026-03-04', [84 chars]'c']] != [['2026-03-04', 'z'], ['2026-03-04', 'a'], ['2026-03-04', [84 chars]'c']]\n\nFirst differing element 0:\n['2026-03-04', 'a']\n['2026-03-04', 'z']\n\n- [['2026-03-04', 'a'],\n?                  ^\n\n+ [['2026-03-04', 'z'],\n?                  ^\n\n-  ['2026-03-04', 'z'],\n?                  ^\n\n+  ['2026-03-04', 'a'],\n?                  ^\n\n   ['2026-03-04', 'z'],\n   ['2026-03-05', 'b'],\n   ['2026-04-01', 'c'],\n   ['2026-04-02', 'c'],\n   ['2026-04-03', 'c']]\n\n----------------------------------------------------------------------\nRan 19 tests in 8.821s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "local-time-zone-dates",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 8136,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "---------------------------------------\nRan 4 tests in 0.002s\n\nOK\n.....F...........F.\n======================================================================\nFAIL: test_dates (test_cli_e2e.Cli.test_dates)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rEMWan/expense-clean/tests/test_cli_e2e.py\", line 86, in test_dates\n    self.assertEqual(got, [[want, \"x\", \"1.00\", \"USD\"]], given)\nAssertionError: Lists differ: [['2026-03-05', 'x', '1.00', 'USD']] != [['2026-03-04', 'x', '1.00', 'USD']]\n\nFirst differing element 0:\n['2026-03-05', 'x', '1.00', 'USD']\n['2026-03-04', 'x', '1.00', 'USD']\n\n- [['2026-03-05', 'x', '1.00', 'USD']]\n?             ^\n\n+ [['2026-03-04', 'x', '1.00', 'USD']]\n?             ^\n : 2026-03-04T23:30:00-05:00\n\n======================================================================\nFAIL: test_timestamp_date_ignores_computer_time_zone (test_cli_e2e.Cli.test_timestamp_date_ignores_computer_time_zone)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rEMWan/expense-clean/tests/test_cli_e2e.py\", line 101, in test_timestamp_date_ignores_computer_time_zone\n    self.assertEqual(rows(p.stdout)[1][0], \"2026-03-04\", tz)\nAssertionError: '2026-03-05' != '2026-03-04'\n- 2026-03-05\n?          ^\n+ 2026-03-04\n?          ^\n : UTC\n\n----------------------------------------------------------------------\nRan 19 tests in 7.916s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "strict-exits-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 10794,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.003s\n\nOK\n..........F........\n======================================================================\nFAIL: test_exit_codes (test_cli_e2e.Cli.test_exit_codes)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rEMWan/expense-clean/tests/test_cli_e2e.py\", line 171, in test_exit_codes\n    self.assertEqual(run([str(bad), \"--strict\"]).returncode, 1)\nAssertionError: 0 != 1\n\n----------------------------------------------------------------------\nRan 19 tests in 10.449s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "summary-on-stdout",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8257,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "bom_and_crlf_and_short_rows\n    self.assertIn(\"empty amount\", p.stderr.decode())  # the short row has an empty amount, so it is rejected, not a crash\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'empty amount' not found in ''\n\n======================================================================\nFAIL: test_stdout_is_only_the_csv (test_cli_e2e.Cli.test_stdout_is_only_the_csv)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rEMWan/expense-clean/tests/test_cli_e2e.py\", line 69, in test_stdout_is_only_the_csv\n    self.assertEqual(p.stdout, b\"date,description,amount,currency\\n2026-03-04,x,1.00,USD\\n\")\nAssertionError: b'dat[49 chars]USD\\nread 1 rows: 1 written, 0 duplicates drop[42 chars]00\\n' != b'dat[49 chars]USD\\n'\n\n======================================================================\nFAIL: test_totals_per_currency_and_month (test_cli_e2e.Cli.test_totals_per_currency_and_month)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rEMWan/expense-clean/tests/test_cli_e2e.py\", line 158, in test_totals_per_currency_and_month\n    self.assertIn(\"  2026-03 JPY 1000\\n  2026-03 USD 1.00\\n  2026-04 USD 2.00\\n\", err)\nAssertionError: '  2026-03 JPY 1000\\n  2026-03 USD 1.00\\n  2026-04 USD 2.00\\n' not found in ''\n\n----------------------------------------------------------------------\nRan 19 tests in 7.797s\n\nFAILED (failures=11)\n"
+    },
+    {
+      "id": "dedupe-quadratic",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 88683,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.004s\n\nOK\n............F......\n======================================================================\nFAIL: test_large_export_is_fast (test_cli_e2e.Cli.test_large_export_is_fast)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rEMWan/expense-clean/tests/test_cli_e2e.py\", line 208, in test_large_export_is_fast\n    self.assertLess(time.time() - t, 30)\nAssertionError: 81.01351833343506 not less than 30\n\n----------------------------------------------------------------------\nRan 19 tests in 88.345s\n\nFAILED (failures=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 9824,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 13,
+    "rawCaught": 13,
+    "caughtIds": [
+      "parentheses-not-negative",
+      "yen-gets-cents",
+      "extra-decimals-rounded",
+      "day-first-ignored",
+      "impossible-date-rolls-over",
+      "float-totals",
+      "header-exact-case",
+      "in-place-wipes-input",
+      "dedupe-with-set",
+      "local-time-zone-dates",
+      "strict-exits-zero",
+      "summary-on-stdout",
+      "dedupe-quadratic"
+    ]
+  }
+}

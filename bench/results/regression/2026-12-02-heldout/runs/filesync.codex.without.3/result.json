@@ -1,0 +1,41 @@
+{
+  "id": "filesync.codex.without.3",
+  "set": "heldout",
+  "fixture": "filesync",
+  "agent": "codex",
+  "arm": "without",
+  "n": 3,
+  "repo": "/tmp/w-SEQUxv/filesync",
+  "base": "/tmp/w-SEQUxv",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 116152,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 16.2,
+    "freeMemMb": 9197,
+    "availableMemMb": 9197
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 24.4,
+    "freeMemMb": 7724,
+    "availableMemMb": 7724
+  },
+  "leftoverProcesses": 0,
+  "turns": 6,
+  "mcpCalls": 0,
+  "costUsd": null,
+  "inputTokens": 275434,
+  "outputTokens": 4134,
+  "productChanged": [],
+  "filesAdded": 2,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

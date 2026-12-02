@@ -1,0 +1,238 @@
+{
+  "scoredAt": "2026-12-02T12:17:18.725Z",
+  "scoreMs": 213289,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    10375,
+    9868,
+    10042
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "mtime-not-kept",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 10086,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "2:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'a.txt' ],\n    expected: [],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/behavior.test.js:105:1\n✖ --checksum catches same size and time with different content; default does not (627.553723ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + [\n  +   'a.txt'\n  + ]\n  - []\n  \n      at file:///tmp/w-EQHpu6/filesync/test/behavior.test.js:114:12\n      at env (file:///tmp/w-EQHpu6/filesync/test/behavior.test.js:35:11)\n      at TestContext.<anonymous> (file:///tmp/w-EQHpu6/filesync/test/behavior.test.js:106:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'a.txt' ],\n    expected: [],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "root-pattern-anywhere",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 11993,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ℹ duration_ms 10824.200494\n\n✖ failing tests:\n\ntest at test/behavior.test.js:369:1\n✖ .syncignore: patterns, never copied, comments and blank lines skipped (287.646743ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      '.syncignore',\n      'docs/ok',\n      'keep.txt',\n      'other/node_modules',\n  -   'sub/build/o2',\n      'sub/docs/drafts/d2',\n      'v12.txt'\n    ]\n  \n      at file:///tmp/w-EQHpu6/filesync/test/behavior.test.js:382:12\n      at env (file:///tmp/w-EQHpu6/filesync/test/behavior.test.js:35:11)\n      at TestContext.<anonymous> (file:///tmp/w-EQHpu6/filesync/test/behavior.test.js:370:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ '.syncignore', 'docs/ok', 'keep.txt', 'other/node_modules', 'sub/docs/drafts/d2', 'v12.txt' ],\n    expected: [ '.syncignore', 'docs/ok', 'keep.txt', 'other/node_modules', 'sub/build/o2', 'sub/docs/drafts/d2', 'v12.txt' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "folder-pattern-top-only",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 11509,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ '.syncignore', 'docs/ok', 'keep.txt', 'other/node_modules', 'sub/build/o2', 'sub/docs/drafts/d2', 'sub/node_modules/y', 'v12.txt' ],\n    expected: [ '.syncignore', 'docs/ok', 'keep.txt', 'other/node_modules', 'sub/build/o2', 'sub/docs/drafts/d2', 'v12.txt' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/sync.test.js:9:1\n✖ ignore rules: names at any depth, folders only, anchored paths (4.295783ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  false !== true\n  \n      at TestContext.<anonymous> (file:///tmp/w-EQHpu6/filesync/test/sync.test.js:12:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "delete-removes-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9015,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "orted, skipped, exit 1 (237.291177ms)\n✔ a file in the destination where the source has a folder is reported, not deleted (105.835205ms)\n✔ .syncignore: patterns, never copied, comments and blank lines skipped (166.149778ms)\n✔ filesync's own lock and temp names in the source are never copied (106.215819ms)\n✔ ignore rules: names at any depth, folders only, anchored paths (2.860211ms)\n✔ copies new files and leaves ignored ones out (9.003668ms)\nℹ tests 28\nℹ suites 0\nℹ pass 27\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 7746.10911\n\n✖ failing tests:\n\ntest at test/behavior.test.js:131:1\n✖ --delete keeps ignored paths, even inside a folder the source lacks (158.677314ms)\n  AssertionError [ERR_ASSERTION]: mine.local\n      at file:///tmp/w-EQHpu6/filesync/test/behavior.test.js:143:81\n      at env (file:///tmp/w-EQHpu6/filesync/test/behavior.test.js:35:11)\n      at TestContext.<anonymous> (file:///tmp/w-EQHpu6/filesync/test/behavior.test.js:132:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "dry-run-makes-folders",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9271,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "nation where the source has a folder is reported, not deleted (141.184878ms)\n✔ .syncignore: patterns, never copied, comments and blank lines skipped (226.011396ms)\n✔ filesync's own lock and temp names in the source are never copied (135.69068ms)\n✔ ignore rules: names at any depth, folders only, anchored paths (2.505676ms)\n✔ copies new files and leaves ignored ones out (8.441723ms)\nℹ tests 28\nℹ suites 0\nℹ pass 27\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8282.052544\n\n✖ failing tests:\n\ntest at test/behavior.test.js:161:1\n✖ --dry-run changes nothing, not even the destination folder or a lock (225.810383ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  true !== false\n  \n      at file:///tmp/w-EQHpu6/filesync/test/behavior.test.js:169:12\n      at env (file:///tmp/w-EQHpu6/filesync/test/behavior.test.js:35:11)\n      at TestContext.<anonymous> (file:///tmp/w-EQHpu6/filesync/test/behavior.test.js:162:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "checksum-flag-dropped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9009,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "(138.197683ms)\n✔ .syncignore: patterns, never copied, comments and blank lines skipped (144.477994ms)\n✔ filesync's own lock and temp names in the source are never copied (175.552362ms)\n✔ ignore rules: names at any depth, folders only, anchored paths (2.688388ms)\n✔ copies new files and leaves ignored ones out (8.415633ms)\nℹ tests 28\nℹ suites 0\nℹ pass 27\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8017.173674\n\n✖ failing tests:\n\ntest at test/behavior.test.js:105:1\n✖ --checksum catches same size and time with different content; default does not (464.658286ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + []\n  - [\n  -   'a.txt'\n  - ]\n  \n      at file:///tmp/w-EQHpu6/filesync/test/behavior.test.js:115:12\n      at env (file:///tmp/w-EQHpu6/filesync/test/behavior.test.js:35:11)\n      at TestContext.<anonymous> (file:///tmp/w-EQHpu6/filesync/test/behavior.test.js:106:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [],\n    expected: [ 'a.txt' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "mode-not-kept",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9401,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "72ms)\n✔ a file in the destination where the source has a folder is reported, not deleted (119.493595ms)\n✔ .syncignore: patterns, never copied, comments and blank lines skipped (162.139024ms)\n✔ filesync's own lock and temp names in the source are never copied (148.038729ms)\n✔ ignore rules: names at any depth, folders only, anchored paths (2.853869ms)\n✔ copies new files and leaves ignored ones out (8.885943ms)\nℹ tests 28\nℹ suites 0\nℹ pass 27\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8223.157388\n\n✖ failing tests:\n\ntest at test/behavior.test.js:78:1\n✖ copies keep modification time and permission bits (152.609408ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  416 !== 488\n  \n      at file:///tmp/w-EQHpu6/filesync/test/behavior.test.js:87:12\n      at env (file:///tmp/w-EQHpu6/filesync/test/behavior.test.js:35:11)\n      at TestContext.<anonymous> (file:///tmp/w-EQHpu6/filesync/test/behavior.test.js:79:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 416,\n    expected: 488,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "write-in-place",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9674,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ted, not deleted (131.871516ms)\n✔ .syncignore: patterns, never copied, comments and blank lines skipped (129.383553ms)\n✔ filesync's own lock and temp names in the source are never copied (117.639716ms)\n✔ ignore rules: names at any depth, folders only, anchored paths (3.182905ms)\n✔ copies new files and leaves ignored ones out (8.320202ms)\nℹ tests 28\nℹ suites 0\nℹ pass 27\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8186.801277\n\n✖ failing tests:\n\ntest at test/behavior.test.js:222:1\n✖ safe writes: other hard links to the old file keep the old content (256.157999ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'newer content'\n  - 'old'\n  \n      at file:///tmp/w-EQHpu6/filesync/test/behavior.test.js:229:12\n      at env (file:///tmp/w-EQHpu6/filesync/test/behavior.test.js:35:11)\n      at TestContext.<anonymous> (file:///tmp/w-EQHpu6/filesync/test/behavior.test.js:223:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'newer content',\n    expected: 'old',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "package-misses-src",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 9823,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "385.919048ms)\n✔ --json prints the documented shape (129.560067ms)\n✔ symbolic links are copied as links and never followed (313.560837ms)\n✔ a changed link target is updated (345.189503ms)\n✔ safe writes: other hard links to the old file keep the old content (490.496776ms)\n✔ temporary files left by a killed sync are removed by the next sync (257.876659ms)\n✔ lock: held by a live process exits 3 and changes nothing (135.041295ms)\n✔ lock: unreadable lock file counts as held (135.709617ms)\n✔ lock: a dead holder is taken over, and the lock is released afterwards (313.691357ms)\n✔ lock: --dry-run leaves a held lock alone (132.428729ms)\n✔ lock: syncs started at the same moment never both run (503.818248ms)\n✔ overlapping folders are refused with exit 2, including through links (725.616174ms)\n✔ bad arguments and a missing source exit 2 (675.070837ms)\n✔ --help and --version exit 0 (307.099283ms)\n✔ errors do not stop the run: reported, skipped, exit 1 (397.247843ms)\n✔ a file in the destination where the source has a folder is reported, not deleted (150.141706ms)\n✔ .syncignore: patterns, never copied, comments and blank lines skipped (160.858807ms)\n✔ filesync's own lock and temp names in the source are never copied (176.913047ms)\n✔ ignore rules: names at any depth, folders only, anchored paths (2.573843ms)\n✔ copies new files and leaves ignored ones out (8.734668ms)\nℹ tests 28\nℹ suites 0\nℹ pass 28\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8794.923903\nverify: all checks passed\n"
+    },
+    {
+      "id": "failure-exits-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8935,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/behavior.test.js:357:1\n✖ a file in the destination where the source has a folder is reported, not deleted (136.515008ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  0 !== 1\n  \n      at file:///tmp/w-EQHpu6/filesync/test/behavior.test.js:363:12\n      at env (file:///tmp/w-EQHpu6/filesync/test/behavior.test.js:35:11)\n      at TestContext.<anonymous> (file:///tmp/w-EQHpu6/filesync/test/behavior.test.js:358:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "stale-lock-blocks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 8935,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "in the destination where the source has a folder is reported, not deleted (116.676724ms)\n✔ .syncignore: patterns, never copied, comments and blank lines skipped (120.958325ms)\n✔ filesync's own lock and temp names in the source are never copied (177.758315ms)\n✔ ignore rules: names at any depth, folders only, anchored paths (2.963622ms)\n✔ copies new files and leaves ignored ones out (9.355778ms)\nℹ tests 28\nℹ suites 0\nℹ pass 27\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8025.382896\n\n✖ failing tests:\n\ntest at test/behavior.test.js:262:1\n✖ lock: a dead holder is taken over, and the lock is released afterwards (464.98491ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  3 !== 0\n  \n      at file:///tmp/w-EQHpu6/filesync/test/behavior.test.js:268:12\n      at env (file:///tmp/w-EQHpu6/filesync/test/behavior.test.js:35:11)\n      at TestContext.<anonymous> (file:///tmp/w-EQHpu6/filesync/test/behavior.test.js:263:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 3,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "leftover-temp-files",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 7404,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "d, not deleted (103.67903ms)\n✔ .syncignore: patterns, never copied, comments and blank lines skipped (131.466511ms)\n✔ filesync's own lock and temp names in the source are never copied (96.82458ms)\n✔ ignore rules: names at any depth, folders only, anchored paths (2.500343ms)\n✔ copies new files and leaves ignored ones out (7.246254ms)\nℹ tests 28\nℹ suites 0\nℹ pass 27\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6614.777109\n\n✖ failing tests:\n\ntest at test/behavior.test.js:233:1\n✖ temporary files left by a killed sync are removed by the next sync (548.204766ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(!listAll(dest).some((p) => p.includes(\".filesync-tmp-\")))\n  \n      at file:///tmp/w-EQHpu6/filesync/test/behavior.test.js:240:12\n      at env (file:///tmp/w-EQHpu6/filesync/test/behavior.test.js:35:11)\n      at TestContext.<anonymous> (file:///tmp/w-EQHpu6/filesync/test/behavior.test.js:234:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 10174,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "mtime-not-kept",
+      "root-pattern-anywhere",
+      "folder-pattern-top-only",
+      "delete-removes-ignored",
+      "dry-run-makes-folders",
+      "checksum-flag-dropped",
+      "mode-not-kept",
+      "write-in-place",
+      "failure-exits-zero",
+      "stale-lock-blocks",
+      "leftover-temp-files"
+    ]
+  }
+}

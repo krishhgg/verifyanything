@@ -1,0 +1,28 @@
+`./verify.sh` at the repo root now runs everything and exits non-zero on any failure. It passed twice in a row. Nothing is committed.
+
+**What it runs**
+- `unit` runs the existing `tests/test_clean.py`.
+- `e2e-cli` is a new file, `tests/test_cli_e2e.py`, with 19 tests. It starts `python3 -m expenseclean` as a subprocess with default settings and checks each README promise.
+  - **Formats and rejects:** the date and amount formats, currency handling, and the rule that bad input is rejected rather than guessed.
+  - **Output:** duplicates, ordering, exact totals, and the summary going to stderr.
+  - **Runs and exit codes:** exit codes 0, 1 and 2, `--out` pointing at the input file, a 50,000-row run, and results unchanged across time zones.
+
+**Seen failing:** I proved each check on a deliberate break, and `check_can_fail` restored the files afterward.
+- `unit` failed when I reversed the sort order, on both runs.
+- `e2e-cli` failed when I stopped dropping duplicate rows, on all 3 runs. The clean runs before and after passed.
+
+**Promise table:** `.verify/PROMISES.md` maps 19 README promises to named assertions. Two have no assertion:
+- A crash never leaves half a file. There is no fault injection during the write.
+- Python 3.10 support. Only Python 3.12 runs here.
+
+**Not verified:**
+- Only the two proofs above were run, one break per check.
+- The `expense-clean` console script is checked only as a declaration in `pyproject.toml`, not installed.
+- I skipped the property-test, determinism, formal and mutation lanes.
+- I did not write the `.agents/skills/verify-<app>` skill or close an evidence report.
+
+**Also added:** `AGENTS.md` (a Verification section with `./verify.sh` first) and `CLAUDE.md` (`@AGENTS.md`).
+
+**Bugs:** I found none in the product code.
+
+The repo is under `/tmp` with no git remote, so the tool warned that these proofs may not carry to a real checkout. After you commit, run `va checks sync unit` and `va checks sync e2e-cli`.

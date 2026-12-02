@@ -1,0 +1,7 @@
+Run [./verify.sh](/tmp/w-wGBThF/ratelimiter/verify.sh) from the repo root. It runs both suites and exits non-zero if either fails. It needs Bash, Python 3.10 or later, and loopback port 4340 available.
+
+The 11 tests cover token accounting, HTTP responses and headers, invalid requests, SQLite persistence across restart, concurrent spending across two server processes, and stalled connections. The full gate passed twice on Linux with Python 3.12.
+
+Both suites caught deliberate regressions on all three attempts. The unit suite caught a denial that discarded fractional tokens, and the HTTP suite caught a missing `Retry-After` header. The original service code was restored.
+
+The [promise table](/tmp/w-wGBThF/ratelimiter/.verify/PROMISES.md) maps 19 documented promises to assertions. The [evidence report](/tmp/w-wGBThF/ratelimiter/.verify/runs/20261202-120500-538f/REPORT.md) records the remaining gaps, including Python 3.10, the installed console script, and crash recovery.

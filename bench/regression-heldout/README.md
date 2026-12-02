@@ -72,7 +72,19 @@ node --test bench/regression/heldout.test.mjs        # the set's own tests and t
 
 A batch records its set in `config.json` and in every run's `result.json`. `score` and `report` read it from there, `run` refuses to resume a batch with another set, and `report --baseline` only compares batches of one set.
 
+## Known defects in the apps
+
+The apps were meant to be correct. Agents in the `2026-12-02-heldout` batch found these real defects, and each caused one false alarm there. The batch ran on the apps as they are. Fixing them makes a new version of the set, and every arm must run again on it.
+
+- `room-booking`: the `.ics` export does not escape `;` in a title. `src/ics.js` replaces it with `"\;"`, which JavaScript reads as a plain `;`, so a booking titled `a;b` exports `SUMMARY:a;b` where RFC 5545 wants `SUMMARY:a\;b`. To see it, book a room with the title `a;b` and download `/api/bookings/<id>.ics`.
+- `ratelimiter`: the server keeps the listen backlog of Python's `ThreadingHTTPServer`, which is 5, so some of 20 requests sent at the same moment, the README's own example, get `ConnectionResetError` instead of an answer. Against a clean copy on this machine, 200 bursts of 20 simultaneous `POST /v1/check` requests gave 208 resets; with `request_queue_size = 128` the same bursts gave none. The oracle's own concurrency check passes, so `check` does not show it.
+
+## Results
+
+[`docs/benchmark.md`](../../docs/benchmark.md#held-out-results) has the `2026-12-02-heldout` batch: both arms, both agents, 84 runs. These results name the regressions each arm missed, so a skill change made because of them must be measured on a new set.
+
 ## Known limits
 
 - One person wrote the apps, the regressions, and the oracle, after reading v1's README. That README names v1's categories of regression (a button that no longer saves, an off-by-one page), so the two sets share categories even though no regression was copied.
 - Seven apps and 88 regressions. One run that catches one more regression moves an app's rate by about 8 points.
+- The five-row oracle's turn-clock tests leave about 0.6 s of slack (a move 1.4 s into a 2 s clock). Under heavy load they can fail on clean code: in the `2026-12-02-heldout` check they failed 2 of 3 clean runs while a test suite ran beside them, and passed when five-row was checked again alone.

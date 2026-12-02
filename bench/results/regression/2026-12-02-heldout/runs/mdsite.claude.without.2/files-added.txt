@@ -1,0 +1,3 @@
+test/cli.test.js
+test/frontmatter.test.js
+verify.sh

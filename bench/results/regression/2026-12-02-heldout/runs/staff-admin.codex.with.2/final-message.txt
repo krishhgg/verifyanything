@@ -1,0 +1,7 @@
+Added executable [verify.sh](/tmp/w-vnaZAz/staff-admin/verify.sh). It runs the unit tests and a Chromium journey through the real app, and exits non-zero when either check fails. Setup instructions are in the [README](/tmp/w-vnaZAz/staff-admin/README.md).
+
+The browser check covers search, sorting, pagination, form validation, phone-width controls, CSV export, and saves across server restarts. It uses temporary data and needs localhost port 4320 free.
+
+The gate passed twice on the final code. A temporary CSV regression failed the unit tests, and a save that returned success without writing to disk made `./verify.sh` exit 1. Both temporary changes were restored. [Browser failure proof](/tmp/w-vnaZAz/staff-admin/.verify/runs/20261202-113510-3f75/REPORT.md) · [Final run transcript](/tmp/w-vnaZAz/staff-admin/.verify/runs/20261202-114129-196e/REPORT.md)
+
+The [coverage table](/tmp/w-vnaZAz/staff-admin/.verify/PROMISES.md) maps 30 of 31 documented behaviors to assertions. The run used Node 24 and Chromium. Node 20, other browser engines, and physical devices remain unverified.

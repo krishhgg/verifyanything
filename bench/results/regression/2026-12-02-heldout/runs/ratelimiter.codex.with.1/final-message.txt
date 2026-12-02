@@ -1,0 +1,5 @@
+Run [./verify.sh](/tmp/w-lLsNf7/ratelimiter/verify.sh) from the repo root. It runs eight unit tests and three live HTTP scenarios, prints failing assertions, and exits nonzero on failure. The live suite uses disposable SQLite databases and needs port 4340 free.
+
+The checks cover token accounting, retry timing, all four HTTP endpoints, 20 concurrent callers competing for 10 tokens, stalled connections, and persistence across restarts. The script passed twice. Deliberately rounding retry waits down failed the unit suite, and making reset report success without saving caused the full script to exit 1. Both changes were restored.
+
+The [promise table](/tmp/w-lLsNf7/ratelimiter/.verify/PROMISES.md) maps 19 documented behaviors to assertions. The [evidence report](/tmp/w-lLsNf7/ratelimiter/.verify/runs/20261202-094627-9123/REPORT.md) records the results and limits. Testing ran on Linux with Python 3.12.3 and covered graceful restarts in a single service process.

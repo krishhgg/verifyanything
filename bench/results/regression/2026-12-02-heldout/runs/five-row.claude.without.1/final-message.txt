@@ -1,0 +1,35 @@
+`./verify.sh` at the repo root now runs everything and exits non-zero on any failure. It passes on the current code: 42 tests in about 17 seconds. I haven't committed anything.
+
+**What it runs**
+1. It checks for Node 20 or later, which the README requires.
+2. It runs `node --check` on every JS file.
+3. It runs `node --test` on the files in `test/`.
+
+**What the tests cover**
+- **Rules** (`test/rules.extra.test.js`): five and six in a line win across, down and on both diagonals. Four, a gap, an opposing stone and wrap-around from one row to the next don't win. Lines along the edges and corner to corner win.
+- **API** (`test/api.test.js`): these tests start the real `server.js` on a free port, so they check what clients actually see. They cover each guarantee in the README:
+  - Two players per game, with `409` for a third.
+  - Tokens never appear in any view of a game.
+  - Every refused move gets the right status and leaves the game unchanged.
+  - Racing moves and racing joins are handled one at a time.
+  - A full board with no line is a draw.
+  - A broken body gets `400` and other games keep working.
+  - `wait` answers immediately, on a change, and after `WAIT_SECONDS`.
+  - The turn clock times out with nobody asking the server, and each move restarts it.
+  - Games survive a restart, including a clock that runs out while the server is down.
+  - Invalid settings stop the server from starting.
+  - The server logs nothing to stderr during the run.
+- **Helpers** (`test/helpers.js`): the shared code that starts the server.
+
+**Checking the checks.** I broke the code in seven ways, and `./verify.sh` failed each time:
+- Removed the per-game lock.
+- Leaked tokens in the game view.
+- Skipped resuming clocks after a restart.
+- Broke the anti-diagonal.
+- Required six in a row.
+- Stopped resetting the clock on a move.
+- Made a bad body return `500`.
+
+I restored the code after each one, and the working tree is clean apart from the new files.
+
+I didn't change `npm test`. It still runs plain `node --test`, so it skips the syntax check and the Node version check.

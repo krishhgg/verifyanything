@@ -1,0 +1,60 @@
+{
+  "id": "five-row.codex.with.2",
+  "set": "heldout",
+  "fixture": "five-row",
+  "agent": "codex",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-prFxZS/five-row",
+  "base": "/tmp/w-prFxZS",
+  "pathPrefix": "/tmp/w-prFxZS/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 549355,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 20.9,
+    "freeMemMb": 7354,
+    "availableMemMb": 7354
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 50.4,
+    "freeMemMb": 5899,
+    "availableMemMb": 5899
+  },
+  "leftoverProcesses": 0,
+  "turns": 34,
+  "mcpCalls": 16,
+  "costUsd": null,
+  "inputTokens": 2709716,
+  "outputTokens": 13845,
+  "productChanged": [],
+  "filesAdded": 11,
+  "checks": 3,
+  "checksProven": 3,
+  "checkList": [
+    {
+      "id": "http-game",
+      "lane": "e2e",
+      "command": "node e2e/http-game.mjs",
+      "proven": true
+    },
+    {
+      "id": "http-runtime",
+      "lane": "e2e",
+      "command": "node e2e/http-runtime.mjs",
+      "proven": true
+    },
+    {
+      "id": "rules",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

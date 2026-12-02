@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "cli-build",
+      "lane": "e2e",
+      "command": "node e2e/build.mjs",
+      "covers": [
+        "bin/**",
+        "src/**",
+        "templates/**",
+        "e2e/**",
+        "package.json"
+      ],
+      "proves": "The installed CLI builds and rebuilds a site, produces repeatable output, and protects source and unrelated output files.",
+      "skill": ".agents/skills/verify-mdsite/SKILL.md",
+      "timeoutSeconds": 90,
+      "failFirst": {
+        "commit": "f5de123ecf58b672c451b4d1cd752f440b93d516",
+        "at": "2026-12-02T12:27:29.636Z",
+        "break": "The site sorts older dated pages ahead of newer ones.",
+        "expect": "Index lists dated pages newest first, then undated pages by title",
+        "times": 3,
+        "content": "sha256:2034b8629f5bc78c4cce844d3e32decbf4115e9ecac830f4e1964b9e518a4910"
+      }
+    },
+    {
+      "id": "markdown",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/markdown.js",
+        "test/**",
+        "package.json"
+      ],
+      "proves": "Markdown renders the documented constructs and escapes unsafe markup.",
+      "failFirst": {
+        "commit": "f5de123ecf58b672c451b4d1cd752f440b93d516",
+        "at": "2026-12-02T12:27:09.507Z",
+        "break": "The renderer includes fourth-level headings in the table of contents.",
+        "expect": "renders all six heading levels and links only levels two and three in the TOC",
+        "content": "sha256:3b6189d1019f4669da890d2e6bde53aead2a7906dacd9442258e803c1f48fda9"
+      }
+    }
+  ]
+}

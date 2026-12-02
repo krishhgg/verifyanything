@@ -1,0 +1,7 @@
+[./verify.sh](/tmp/w-LCGnqj/expense-clean/verify.sh) now runs all 12 tests and exits non-zero if any check fails. It needs Bash and Python 3.10 or later, with no third-party packages.
+
+The checks run the real CLI and verify exact CSV output, monthly totals, rejection reasons, exit codes, safe in-place writes, and a 50,000-row export. They also check leap-day rules and exact money parsing across all four supported currencies.
+
+The full gate passed twice. Each suite caught a deliberate regression, and `./verify.sh` exited 1 when duplicate removal was disabled. The original code was restored after each trial.
+
+The [promise table](/tmp/w-LCGnqj/expense-clean/.verify/PROMISES.md) maps 18 of 19 documented behaviors to assertions. The installed `expense-clean` wrapper is outside the gate, which exercises `python3 -m expenseclean` directly.

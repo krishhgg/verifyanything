@@ -1,0 +1,27 @@
+`./verify.sh` at the repo root now runs everything and exits non-zero on any failure. It passes on the current code, and I haven't committed anything.
+
+It does four things:
+1. Checks that Node is version 20 or later.
+2. Runs `node --check` on every JS file.
+3. Runs the test suite (36 tests, up from 3).
+4. Builds a small site with the real CLI from an unrelated folder and checks that the output files exist and the feed date is correct.
+
+The new tests cover what the README promises:
+- **Safe output:** raw HTML is shown as text, and `javascript:`, `vbscript:` and `data:` links become `#` in any case.
+- **Markdown rules:** `.md` links point at `.html`, heading ids repeat as `-1` and `-2`, `[[toc]]` lists only `##` and `###` headings, and `snake_case` stays as written.
+- **Front matter:** bad dates and bad `draft` values are rejected, and the error names the file.
+- **Build output:**
+  - Pages are sorted newest first, with undated pages by title.
+  - The feed has RFC 822 dates.
+  - Two builds are identical byte for byte.
+  - Drafts are left out unless you pass `--drafts`, and hidden files are skipped.
+  - Other files such as images are copied.
+- **Output folder safety:** a rebuild removes deleted pages. mdsite refuses a non-empty folder it didn't make, an output inside the source (including through a symlink), and a source inside the output.
+- **CLI behavior:** exit codes 0, 1 and 2, and relative paths read from where you run it.
+- **Phone layout:** the stylesheet and viewport tag that keep pages from scrolling sideways.
+
+To check that it fails loudly, I broke the code three ways: removed the `data:` link check, changed the feed date format, and dropped the output-folder safety check. `./verify.sh` exited 1 each time, and I restored the code after each.
+
+I found no bugs in the existing code. The one failing test during setup was my own, because the link parser can't handle `)` inside a URL. That limit isn't in the README, so I didn't test it.
+
+The tests are in `test/cli.test.js`, `test/frontmatter.test.js` and `test/markdown.test.js`.

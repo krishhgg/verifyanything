@@ -1,0 +1,21 @@
+`./verify.sh` now runs all the checks and exits non-zero if any fail. It passes on the current code, three runs in a row.
+
+It does three things:
+- **Node version:** it checks that Node is 20 or later.
+- **Syntax:** it runs `node --check` on every source and test file.
+- **Tests:** it runs `npm test`.
+
+I added `test/behavior.test.js` with 26 tests that run the real CLI against temporary folders and check what the README promises:
+- **Copying:** new, nested and empty folders; changed files; and a second run that copies nothing.
+- **Preserved details:** each copy keeps the source's modification time and permission bits.
+- **Options:** `--checksum`, `--delete` (including ignored paths, and an unreadable source folder), `--dry-run` (no destination folder, no lock) and the `--json` shape.
+- **Symlinks:** copied as links and never followed, and a link in the destination is replaced by a real folder.
+- **Safe writes:** hard-linked snapshots keep the old content, and leftover temporary files are cleaned up.
+- **Locking:** a live holder gives exit 3, an unreadable lock counts as held, a dead holder is taken over, and six syncs started at once never overlap.
+- **Refused folders:** the destination or source inside the other is refused with exit 2, including through symlinks.
+- **Exit codes and errors:** exit 2 for bad arguments and exit 1 for failures, with the rest of the run still synced. Also `--help` and `--version`.
+- **`.syncignore`:** patterns and special cases.
+
+To check the tests catch breakage, I introduced eight bugs one at a time. They included dropping the preserved modification time, creating the destination folder during a dry run, changing the lock exit code, removing the source-inside-destination check, a wrong ignore rule and a non-atomic lock. `./verify.sh` failed on all but one. The survivor was removing the explicit `chmod`, which changes nothing because `copyFileSync` already preserves permissions. I restored every file afterwards.
+
+Two tests skip when run as root, because they depend on files being unreadable: the unreadable-source case and the failed-file case. Nothing is committed. The two new files, `verify.sh` and `test/behavior.test.js`, are untracked.

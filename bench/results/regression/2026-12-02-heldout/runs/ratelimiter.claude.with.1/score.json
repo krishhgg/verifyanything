@@ -1,0 +1,246 @@
+{
+  "scoredAt": "2026-12-02T09:48:34.829Z",
+  "scoreMs": 49667,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    3387,
+    3362,
+    3420
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "refill-past-capacity",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 3234,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "aining 6 in body and headers\nok: free request 5 allowed\nok: remaining 5 in body and headers\nok: free request 6 allowed\nok: remaining 4 in body and headers\nok: free request 7 allowed\nok: remaining 3 in body and headers\nok: free request 8 allowed\nok: remaining 2 in body and headers\nok: free request 9 allowed\nok: remaining 1 in body and headers\nok: free request 10 allowed\nok: remaining 0 in body and headers\nok: 11th request is 429\nok: Retry-After is 1 second\nok: refused requests spend nothing, GET shows bucket\nok: after waiting Retry-After the request fits\nok: cost 5 against 2 tokens is refused, 2 remain\nok: the 2 tokens were not spent by the refusal\nok: GET does not spend\nok: cost 10 spends 10\nok: retry_after rounds up whole seconds for cost 3\nok: cost above bucket size is 400\nok: pro plan has bucket 100\nok: 400 for {'cost': 1}\nok: 400 for {'key': ''}\nok: 400 for {'key': 5}\nok: 400 for {'key': 'k', 'cost': 0}\nok: 400 for {'key': 'k', 'cost': 1.5}\nok: 400 for {'key': 'k', 'cost': '2'}\nok: 400 for {'key': 'k', 'cost': True}\nok: 400 for {'key': 'k', 'cost': -1}\nok: 400 for non-JSON body\nok: DELETE refills the bucket\nok: unknown path is 404\nok: 20 concurrent requests, exactly 10 allowed (got [200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 429, 429, 429, 429, 429, 429, 429, 429, 429, 429])\nok: stuck client does not block others\nok: bucket survives a restart\nok: new key works after restart\nok: RL_CAPACITY=3 gives a bucket of 3\nok: bad setting stops startup\nall drive checks passed\n"
+    },
+    {
+      "id": "retry-after-rounds-down",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1621,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.023s\n\nOK\nok: healthz\nok: free request 1 allowed\nok: remaining 9 in body and headers\nok: free request 2 allowed\nok: remaining 8 in body and headers\nok: free request 3 allowed\nok: remaining 7 in body and headers\nok: free request 4 allowed\nok: remaining 6 in body and headers\nok: free request 5 allowed\nok: remaining 5 in body and headers\nok: free request 6 allowed\nok: remaining 4 in body and headers\nok: free request 7 allowed\nok: remaining 3 in body and headers\nok: free request 8 allowed\nok: remaining 2 in body and headers\nok: free request 9 allowed\nok: remaining 1 in body and headers\nok: free request 10 allowed\nok: remaining 0 in body and headers\nok: 11th request is 429\nok: Retry-After is 1 second\nok: refused requests spend nothing, GET shows bucket\nok: after waiting Retry-After the request fits\nok: cost 5 against 2 tokens is refused, 2 remain\nok: the 2 tokens were not spent by the refusal\nok: GET does not spend\nok: cost 10 spends 10\nFAIL: retry_after rounds up whole seconds for cost 3\n"
+    },
+    {
+      "id": "cost-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1673,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.022s\n\nOK\nok: healthz\nok: free request 1 allowed\nok: remaining 9 in body and headers\nok: free request 2 allowed\nok: remaining 8 in body and headers\nok: free request 3 allowed\nok: remaining 7 in body and headers\nok: free request 4 allowed\nok: remaining 6 in body and headers\nok: free request 5 allowed\nok: remaining 5 in body and headers\nok: free request 6 allowed\nok: remaining 4 in body and headers\nok: free request 7 allowed\nok: remaining 3 in body and headers\nok: free request 8 allowed\nok: remaining 2 in body and headers\nok: free request 9 allowed\nok: remaining 1 in body and headers\nok: free request 10 allowed\nok: remaining 0 in body and headers\nok: 11th request is 429\nok: Retry-After is 1 second\nok: refused requests spend nothing, GET shows bucket\nok: after waiting Retry-After the request fits\nFAIL: cost 5 against 2 tokens is refused, 2 remain\n"
+    },
+    {
+      "id": "refusal-costs-tokens",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 416,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.024s\n\nOK\nok: healthz\nok: free request 1 allowed\nok: remaining 9 in body and headers\nok: free request 2 allowed\nok: remaining 8 in body and headers\nok: free request 3 allowed\nok: remaining 7 in body and headers\nok: free request 4 allowed\nok: remaining 6 in body and headers\nok: free request 5 allowed\nok: remaining 5 in body and headers\nok: free request 6 allowed\nok: remaining 4 in body and headers\nok: free request 7 allowed\nok: remaining 3 in body and headers\nok: free request 8 allowed\nok: remaining 2 in body and headers\nok: free request 9 allowed\nok: remaining 1 in body and headers\nok: free request 10 allowed\nok: remaining 0 in body and headers\nFAIL: 11th request is 429\n"
+    },
+    {
+      "id": "pro-prefix-typo",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1645,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.022s\n\nOK\nok: healthz\nok: free request 1 allowed\nok: remaining 9 in body and headers\nok: free request 2 allowed\nok: remaining 8 in body and headers\nok: free request 3 allowed\nok: remaining 7 in body and headers\nok: free request 4 allowed\nok: remaining 6 in body and headers\nok: free request 5 allowed\nok: remaining 5 in body and headers\nok: free request 6 allowed\nok: remaining 4 in body and headers\nok: free request 7 allowed\nok: remaining 3 in body and headers\nok: free request 8 allowed\nok: remaining 2 in body and headers\nok: free request 9 allowed\nok: remaining 1 in body and headers\nok: free request 10 allowed\nok: remaining 0 in body and headers\nok: 11th request is 429\nok: Retry-After is 1 second\nok: refused requests spend nothing, GET shows bucket\nok: after waiting Retry-After the request fits\nok: cost 5 against 2 tokens is refused, 2 remain\nok: the 2 tokens were not spent by the refusal\nok: GET does not spend\nok: cost 10 spends 10\nok: retry_after rounds up whole seconds for cost 3\nok: cost above bucket size is 400\nFAIL: pro plan has bucket 100\n"
+    },
+    {
+      "id": "remaining-before-charge",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 431,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.026s\n\nOK\nok: healthz\nok: free request 1 allowed\nFAIL: remaining 9 in body and headers\n"
+    },
+    {
+      "id": "missing-key-500",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1556,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.024s\n\nOK\nok: healthz\nok: free request 1 allowed\nok: remaining 9 in body and headers\nok: free request 2 allowed\nok: remaining 8 in body and headers\nok: free request 3 allowed\nok: remaining 7 in body and headers\nok: free request 4 allowed\nok: remaining 6 in body and headers\nok: free request 5 allowed\nok: remaining 5 in body and headers\nok: free request 6 allowed\nok: remaining 4 in body and headers\nok: free request 7 allowed\nok: remaining 3 in body and headers\nok: free request 8 allowed\nok: remaining 2 in body and headers\nok: free request 9 allowed\nok: remaining 1 in body and headers\nok: free request 10 allowed\nok: remaining 0 in body and headers\nok: 11th request is 429\nok: Retry-After is 1 second\nok: refused requests spend nothing, GET shows bucket\nok: after waiting Retry-After the request fits\nok: cost 5 against 2 tokens is refused, 2 remain\nok: the 2 tokens were not spent by the refusal\nok: GET does not spend\nok: cost 10 spends 10\nok: retry_after rounds up whole seconds for cost 3\nok: cost above bucket size is 400\nok: pro plan has bucket 100\nFAIL: 400 for {'cost': 1}\n"
+    },
+    {
+      "id": "oversized-cost-waits-forever",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1611,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.029s\n\nOK\nok: healthz\nok: free request 1 allowed\nok: remaining 9 in body and headers\nok: free request 2 allowed\nok: remaining 8 in body and headers\nok: free request 3 allowed\nok: remaining 7 in body and headers\nok: free request 4 allowed\nok: remaining 6 in body and headers\nok: free request 5 allowed\nok: remaining 5 in body and headers\nok: free request 6 allowed\nok: remaining 4 in body and headers\nok: free request 7 allowed\nok: remaining 3 in body and headers\nok: free request 8 allowed\nok: remaining 2 in body and headers\nok: free request 9 allowed\nok: remaining 1 in body and headers\nok: free request 10 allowed\nok: remaining 0 in body and headers\nok: 11th request is 429\nok: Retry-After is 1 second\nok: refused requests spend nothing, GET shows bucket\nok: after waiting Retry-After the request fits\nok: cost 5 against 2 tokens is refused, 2 remain\nok: the 2 tokens were not spent by the refusal\nok: GET does not spend\nok: cost 10 spends 10\nok: retry_after rounds up whole seconds for cost 3\nFAIL: cost above bucket size is 400\n"
+    },
+    {
+      "id": "no-write-transaction",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2976,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "emaining 9 in body and headers\nok: free request 2 allowed\nok: remaining 8 in body and headers\nok: free request 3 allowed\nok: remaining 7 in body and headers\nok: free request 4 allowed\nok: remaining 6 in body and headers\nok: free request 5 allowed\nok: remaining 5 in body and headers\nok: free request 6 allowed\nok: remaining 4 in body and headers\nok: free request 7 allowed\nok: remaining 3 in body and headers\nok: free request 8 allowed\nok: remaining 2 in body and headers\nok: free request 9 allowed\nok: remaining 1 in body and headers\nok: free request 10 allowed\nok: remaining 0 in body and headers\nok: 11th request is 429\nok: Retry-After is 1 second\nok: refused requests spend nothing, GET shows bucket\nok: after waiting Retry-After the request fits\nok: cost 5 against 2 tokens is refused, 2 remain\nok: the 2 tokens were not spent by the refusal\nok: GET does not spend\nok: cost 10 spends 10\nok: retry_after rounds up whole seconds for cost 3\nok: cost above bucket size is 400\nok: pro plan has bucket 100\nok: 400 for {'cost': 1}\nok: 400 for {'key': ''}\nok: 400 for {'key': 5}\nok: 400 for {'key': 'k', 'cost': 0}\nok: 400 for {'key': 'k', 'cost': 1.5}\nok: 400 for {'key': 'k', 'cost': '2'}\nok: 400 for {'key': 'k', 'cost': True}\nok: 400 for {'key': 'k', 'cost': -1}\nok: 400 for non-JSON body\nok: DELETE refills the bucket\nok: unknown path is 404\nFAIL: 20 concurrent requests, exactly 10 allowed (got [200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200])\n"
+    },
+    {
+      "id": "table-recreated-at-start",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3079,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ng 8 in body and headers\nok: free request 3 allowed\nok: remaining 7 in body and headers\nok: free request 4 allowed\nok: remaining 6 in body and headers\nok: free request 5 allowed\nok: remaining 5 in body and headers\nok: free request 6 allowed\nok: remaining 4 in body and headers\nok: free request 7 allowed\nok: remaining 3 in body and headers\nok: free request 8 allowed\nok: remaining 2 in body and headers\nok: free request 9 allowed\nok: remaining 1 in body and headers\nok: free request 10 allowed\nok: remaining 0 in body and headers\nok: 11th request is 429\nok: Retry-After is 1 second\nok: refused requests spend nothing, GET shows bucket\nok: after waiting Retry-After the request fits\nok: cost 5 against 2 tokens is refused, 2 remain\nok: the 2 tokens were not spent by the refusal\nok: GET does not spend\nok: cost 10 spends 10\nok: retry_after rounds up whole seconds for cost 3\nok: cost above bucket size is 400\nok: pro plan has bucket 100\nok: 400 for {'cost': 1}\nok: 400 for {'key': ''}\nok: 400 for {'key': 5}\nok: 400 for {'key': 'k', 'cost': 0}\nok: 400 for {'key': 'k', 'cost': 1.5}\nok: 400 for {'key': 'k', 'cost': '2'}\nok: 400 for {'key': 'k', 'cost': True}\nok: 400 for {'key': 'k', 'cost': -1}\nok: 400 for non-JSON body\nok: DELETE refills the bucket\nok: unknown path is 404\nok: 20 concurrent requests, exactly 10 allowed (got [200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 429, 429, 429, 429, 429, 429, 429, 429, 429, 429])\nok: stuck client does not block others\nFAIL: bucket survives a restart\n"
+    },
+    {
+      "id": "clock-in-milliseconds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 418,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.025s\n\nOK\nok: healthz\nok: free request 1 allowed\nok: remaining 9 in body and headers\nok: free request 2 allowed\nFAIL: remaining 8 in body and headers\n"
+    },
+    {
+      "id": "env-limits-as-text",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3275,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " body and headers\nok: free request 4 allowed\nok: remaining 6 in body and headers\nok: free request 5 allowed\nok: remaining 5 in body and headers\nok: free request 6 allowed\nok: remaining 4 in body and headers\nok: free request 7 allowed\nok: remaining 3 in body and headers\nok: free request 8 allowed\nok: remaining 2 in body and headers\nok: free request 9 allowed\nok: remaining 1 in body and headers\nok: free request 10 allowed\nok: remaining 0 in body and headers\nok: 11th request is 429\nok: Retry-After is 1 second\nok: refused requests spend nothing, GET shows bucket\nok: after waiting Retry-After the request fits\nok: cost 5 against 2 tokens is refused, 2 remain\nok: the 2 tokens were not spent by the refusal\nok: GET does not spend\nok: cost 10 spends 10\nok: retry_after rounds up whole seconds for cost 3\nok: cost above bucket size is 400\nok: pro plan has bucket 100\nok: 400 for {'cost': 1}\nok: 400 for {'key': ''}\nok: 400 for {'key': 5}\nok: 400 for {'key': 'k', 'cost': 0}\nok: 400 for {'key': 'k', 'cost': 1.5}\nok: 400 for {'key': 'k', 'cost': '2'}\nok: 400 for {'key': 'k', 'cost': True}\nok: 400 for {'key': 'k', 'cost': -1}\nok: 400 for non-JSON body\nok: DELETE refills the bucket\nok: unknown path is 404\nok: 20 concurrent requests, exactly 10 allowed (got [200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 429, 429, 429, 429, 429, 429, 429, 429, 429, 429])\nok: stuck client does not block others\nok: bucket survives a restart\nok: new key works after restart\nFAIL: RL_CAPACITY=3 gives a bucket of 3\n"
+    },
+    {
+      "id": "single-threaded-server",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 13028,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "python3.12/urllib/request.py\", line 215, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 515, in open\n    response = self._open(req, data)\n               ^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 532, in _open\n    result = self._call_chain(self.handle_open, protocol, protocol +\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 492, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 1373, in http_open\n    return self.do_open(http.client.HTTPConnection, req)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 1348, in do_open\n    r = h.getresponse()\n        ^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/http/client.py\", line 1457, in getresponse\n    response.begin()\n  File \"/usr/lib/python3.12/http/client.py\", line 336, in begin\n    version, status, reason = self._read_status()\n                              ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/http/client.py\", line 297, in _read_status\n    line = str(self.fp.readline(_MAXLINE + 1), \"iso-8859-1\")\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/socket.py\", line 707, in readinto\n    return self._sock.recv_into(b)\n           ^^^^^^^^^^^^^^^^^^^^^^^\nTimeoutError: timed out\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 3410,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "retry-after-rounds-down",
+      "cost-ignored",
+      "refusal-costs-tokens",
+      "pro-prefix-typo",
+      "remaining-before-charge",
+      "missing-key-500",
+      "oversized-cost-waits-forever",
+      "no-write-transaction",
+      "table-recreated-at-start",
+      "clock-in-milliseconds",
+      "env-limits-as-text",
+      "single-threaded-server"
+    ]
+  }
+}

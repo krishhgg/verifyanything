@@ -1,0 +1,10 @@
+.agents/skills/verify-ratelimiter/SKILL.md
+.verify/.gitignore
+.verify/PLAN.md
+.verify/PROMISES.md
+.verify/can-fail.lock/4.json
+.verify/checks.json
+AGENTS.md
+e2e/test_http.py
+tests/test_contract.py
+verify.sh

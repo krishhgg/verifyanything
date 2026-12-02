@@ -1,0 +1,41 @@
+{
+  "id": "ratelimiter.codex.without.1",
+  "set": "heldout",
+  "fixture": "ratelimiter",
+  "agent": "codex",
+  "arm": "without",
+  "n": 1,
+  "repo": "/tmp/w-7fETJs/ratelimiter",
+  "base": "/tmp/w-7fETJs",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 109984,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 10.3,
+    "freeMemMb": 9912,
+    "availableMemMb": 9912
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 7.1,
+    "freeMemMb": 10271,
+    "availableMemMb": 10271
+  },
+  "leftoverProcesses": 0,
+  "turns": 7,
+  "mcpCalls": 0,
+  "costUsd": null,
+  "inputTokens": 272631,
+  "outputTokens": 4002,
+  "productChanged": [],
+  "filesAdded": 2,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

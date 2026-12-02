@@ -1,0 +1,60 @@
+{
+  "set": "heldout",
+  "prompt": "Set up verification for this repo so that a future change that breaks what users rely on fails loudly. When you finish, `./verify.sh` at the repo root must run all of it and exit non-zero on any failure.",
+  "va": "~/.cache/verifyanything-bench/va-build-403766a/dist/cli.js",
+  "vaHead": null,
+  "versions": {
+    "claude": "2.1.332 (Claude Code)",
+    "codex": "codex-cli 0.172.0",
+    "node": "v24.19.0"
+  },
+  "skill": "~/.cache/verifyanything-bench/va-build-403766a/skill/verify-anything",
+  "timeoutMin": 30,
+  "maxBudgetUsd": 6,
+  "claudeModel": "claude-sonnet-5-5",
+  "codexModel": "default",
+  "runs": 3,
+  "fixtures": [
+    "room-booking",
+    "filesync",
+    "ratelimiter",
+    "expense-clean",
+    "mdsite",
+    "five-row",
+    "staff-admin"
+  ],
+  "agents": "claude,codex",
+  "arms": "with,without",
+  "parallel": 2,
+  "logs": "~/.cache/verifyanything-bench/regression-logs/2026-12-02-heldout",
+  "startedAt": "2026-12-02T09:15:09.164Z",
+  "resumes": [
+    {
+      "at": "2026-12-02T10:17:42.466Z",
+      "parallel": 2,
+      "va": "~/.cache/verifyanything-bench/va-build-403766a/dist/cli.js",
+      "versions": {
+        "claude": "2.1.332 (Claude Code)",
+        "codex": "codex-cli 0.172.0",
+        "node": "v24.19.0"
+      }
+    }
+  ],
+  "vaCommit": "403766a",
+  "vaNote": "Built from main at 403766a, from a git archive without bench/ and .verify/, so nothing on the MCP server path leads to hidden/. .verify/ was left out too because this repo's own check registry describes held-out regressions in its fail-first records. vaHead is null because the archive is not a git checkout. The dist/ and skill/ files match a build in a checkout of 403766a byte for byte.",
+  "modelNote": "claudeModel is the full id of the model v2 ran through the sonnet alias. Every Claude run's usage lists claude-sonnet-5-5, plus claude-haiku-5-5 for Claude Code's own background tasks, as in v2.",
+  "restartNote": "At about 10:16Z the runner and the scorer stopped together with the session that started them. 27 runs had finished and were kept. The two runs in flight (five-row.claude.without.1 and room-booking.codex.with.2) were discarded with their temp folders and run again from the start. The scorer stopped between regressions of mdsite.claude.with.1; that repo's product files matched the clean app, and it was scored again from the start.",
+  "parallelNote": "All 84 runs ran at most 2 at once, arms interleaved. Other work on this shared machine (formal model checking, mutation testing) ran throughout; each run's result.json records the load and free memory.",
+  "scoringLanes": [
+    {
+      "from": "2026-12-02T09:15Z",
+      "lanes": 1,
+      "note": "scored while the batch ran, never beside a live run of the same app"
+    },
+    {
+      "from": "2026-12-02T12:57Z",
+      "lanes": 3,
+      "note": "after every run had finished"
+    }
+  ]
+}

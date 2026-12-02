@@ -1,0 +1,28 @@
+`./verify.sh` now runs the whole check and exits non-zero on any failure. It passes on the current code in about 25 seconds, with a clean working tree apart from the two new files, `verify.sh` and `tests/test_cli.py`.
+
+- **Tests:** `tests/test_cli.py` adds 57 tests to the existing 4. Almost all of them run the real command line against the README's promises. They cover:
+  - the output format and the input handling, including the BOM, odd headers and short rows;
+  - every date and amount format and the cases that must be rejected, such as `$1.005`, `1,23`, `02/30/2026` and currency mismatches;
+  - duplicates, ordering, the rejects report, the exact monthly totals and the exit codes;
+  - `--out` pointing at the input file, the time zone and locale, and a 50,000-row file.
+- **`verify.sh` also checks:**
+  - the Python version;
+  - the syntax of every file;
+  - that the package imports only the standard library;
+  - that at least 50 tests ran, so a run that finds none can't pass;
+  - that no test is skipped;
+  - that the README quick-start commands give the documented output and that `--strict` exits 1.
+- **Checked against broken code:** I made seven deliberate breakages in the package, one at a time, and `verify.sh` failed on all seven. They were:
+  - allowing an extra decimal;
+  - removing the sort;
+  - removing de-duplication;
+  - making the timestamp date depend on the time zone;
+  - making `--strict` always exit 0;
+  - replacing the atomic rename with a plain write;
+  - dropping the negative sign.
+
+  I restored the code after each one.
+- **No bugs found:** every README promise I tested held, and I made no changes to the package. The two test failures along the way were mistakes in my own tests, which I fixed.
+- **Not tested:** Python 3.10 specifically. This machine has 3.12. The README says 3.10 or later, and the timestamp parsing is the likeliest place for a difference.
+
+I haven't committed anything. `PYTHON=python3.10 ./verify.sh` runs the whole thing under another interpreter.

@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e-api",
+      "lane": "e2e",
+      "command": "node e2e/api.mjs",
+      "covers": [
+        "server.js",
+        "src/**",
+        "e2e/api.mjs",
+        "e2e/lib.mjs"
+      ],
+      "proves": "The real server keeps its README promises: search, sort, paging, validation, persistence across restart, CSV.",
+      "expect": "FAIL:",
+      "failFirst": {
+        "commit": "76fa3a21aeb86f33811c989e21fbe16c868547f1",
+        "at": "2026-12-02T09:57:16.561Z",
+        "break": "CSV no longer neutralizes formula text",
+        "expect": "FAIL:",
+        "times": 2,
+        "content": "sha256:25e5237844cf70bd0a9e4b1be8d4c331d83c432e9daadb3904376126b5e21e42"
+      }
+    },
+    {
+      "id": "e2e-browser",
+      "lane": "e2e",
+      "command": "node e2e/browser.mjs",
+      "covers": [
+        "server.js",
+        "public/**",
+        "src/**",
+        "e2e/browser.mjs",
+        "e2e/lib.mjs"
+      ],
+      "proves": "The real page in headless Chromium lists, searches, sorts, pages, saves, shows field errors, and fits a 360px phone.",
+      "expect": "FAIL:|timed out",
+      "failFirst": {
+        "commit": "76fa3a21aeb86f33811c989e21fbe16c868547f1",
+        "at": "2026-12-02T09:57:41.629Z",
+        "break": "the form no longer moves the cursor to the first invalid field",
+        "expect": "FAIL:|timed out",
+        "times": 2,
+        "content": "sha256:e915ae8abe5f4c9cd74d0f75581d6c08602155abbc0df8872b629b12df4ddab0"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**"
+      ],
+      "proves": "Seed data and field validation behave as tested.",
+      "failFirst": {
+        "commit": "76fa3a21aeb86f33811c989e21fbe16c868547f1",
+        "at": "2026-12-02T09:57:08.048Z",
+        "break": "name is no longer required",
+        "expect": "AssertionError|not ok|fail",
+        "content": "sha256:84dfcec361b8891452515dba774417e01222bd9c2abe24d99aef8c4fdc609289"
+      }
+    }
+  ]
+}

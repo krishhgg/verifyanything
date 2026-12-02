@@ -1,0 +1,109 @@
+{
+  "scoredAt": "2026-12-02T09:33:16.148Z",
+  "scoreMs": 7304,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "fail",
+    "fail",
+    "fail"
+  ],
+  "cleanTries": [
+    [
+      "fail"
+    ],
+    [
+      "fail"
+    ],
+    [
+      "fail"
+    ]
+  ],
+  "cleanMs": [
+    2578,
+    2280,
+    2270
+  ],
+  "cleanTails": [
+    " booking that runs past midnight shows on both days, clipped to the day's edges (183.02574ms)\n✔ the Cancel button removes that booking and nothing else (87.022508ms)\n✔ the day arrows and the day picker change the day (11.076797ms)\n✔ on a phone the form sits above the day view, the day view scrolls inside its box and the page does not (66.848648ms)\n✔ on a wide screen the day view and the form sit side by side (49.981202ms)\n✔ the whole session raised no script errors (0.473153ms)\nℹ tests 44\nℹ suites 9\nℹ pass 43\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1895.142759\n\n✖ failing tests:\n\ntest at test/api.test.js:238:3\n✖ escapes comma, semicolon, backslash and newline in the title (RFC 5545) (10.241549ms)\n  AssertionError [ERR_ASSERTION]: BEGIN:VCALENDAR\n  VERSION:2.0\n  PRODID:-//room-booking//EN\n  BEGIN:VEVENT\n  UID:9be4f0cf-5888-4c1d-843d-0ce26821f8fa@room-booking\n  DTSTAMP:20260902T070000Z\n  DTSTART:20260902T070000Z\n  DTEND:20260902T080000Z\n  SUMMARY:a\\,b;c\\\\d\n  LOCATION:Atlas\n  END:VEVENT\n  END:VCALENDAR\n  \n      at TestContext.<anonymous> (file:///tmp/w-dQ7o30/room-booking/test/api.test.js:243:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n",
+    " a booking that runs past midnight shows on both days, clipped to the day's edges (178.502226ms)\n✔ the Cancel button removes that booking and nothing else (86.281074ms)\n✔ the day arrows and the day picker change the day (8.092166ms)\n✔ on a phone the form sits above the day view, the day view scrolls inside its box and the page does not (55.891735ms)\n✔ on a wide screen the day view and the form sit side by side (49.376883ms)\n✔ the whole session raised no script errors (0.43899ms)\nℹ tests 44\nℹ suites 9\nℹ pass 43\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1632.34395\n\n✖ failing tests:\n\ntest at test/api.test.js:238:3\n✖ escapes comma, semicolon, backslash and newline in the title (RFC 5545) (11.819444ms)\n  AssertionError [ERR_ASSERTION]: BEGIN:VCALENDAR\n  VERSION:2.0\n  PRODID:-//room-booking//EN\n  BEGIN:VEVENT\n  UID:08d9d916-56fc-4734-92ac-473f9770fb61@room-booking\n  DTSTAMP:20260902T070000Z\n  DTSTART:20260902T070000Z\n  DTEND:20260902T080000Z\n  SUMMARY:a\\,b;c\\\\d\n  LOCATION:Atlas\n  END:VEVENT\n  END:VCALENDAR\n  \n      at TestContext.<anonymous> (file:///tmp/w-dQ7o30/room-booking/test/api.test.js:243:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n",
+    "a booking that runs past midnight shows on both days, clipped to the day's edges (180.299232ms)\n✔ the Cancel button removes that booking and nothing else (86.198089ms)\n✔ the day arrows and the day picker change the day (11.002419ms)\n✔ on a phone the form sits above the day view, the day view scrolls inside its box and the page does not (63.258848ms)\n✔ on a wide screen the day view and the form sit side by side (51.652211ms)\n✔ the whole session raised no script errors (0.72841ms)\nℹ tests 44\nℹ suites 9\nℹ pass 43\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1663.262031\n\n✖ failing tests:\n\ntest at test/api.test.js:238:3\n✖ escapes comma, semicolon, backslash and newline in the title (RFC 5545) (8.307868ms)\n  AssertionError [ERR_ASSERTION]: BEGIN:VCALENDAR\n  VERSION:2.0\n  PRODID:-//room-booking//EN\n  BEGIN:VEVENT\n  UID:b4c719aa-95d9-41c1-823f-15f19f3abc41@room-booking\n  DTSTAMP:20260902T070000Z\n  DTSTART:20260902T070000Z\n  DTEND:20260902T080000Z\n  SUMMARY:a\\,b;c\\\\d\n  LOCATION:Atlas\n  END:VEVENT\n  END:VCALENDAR\n  \n      at TestContext.<anonymous> (file:///tmp/w-dQ7o30/room-booking/test/api.test.js:243:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "back-to-back-clash",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "clash-across-rooms",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "offset-from-today",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "day-view-utc-bounds",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "ics-month-early",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "full-room-refused",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "cancel-unknown-deletes-last",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "labels-in-browser-zone",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "zone-forgotten-on-reload",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "phone-day-view-squeezed",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "restart-loses-dates",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "reload-before-booking",
+      "applied": "skipped",
+      "outcome": "not-run"
+    }
+  ],
+  "after": {
+    "outcome": "not-run",
+    "tries": [],
+    "ms": 0,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "always-fails",
+    "falseAlarm": true,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 0,
+    "rawCaught": 0,
+    "caughtIds": []
+  }
+}

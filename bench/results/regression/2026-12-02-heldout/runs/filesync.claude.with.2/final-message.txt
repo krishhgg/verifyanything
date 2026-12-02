@@ -1,0 +1,23 @@
+`./verify.sh` now runs the whole gate and exits non-zero on any failure. It passed twice in a row. Nothing is committed, and the new files are untracked.
+
+The gate runs two registered checks:
+- **`npm test`** runs the 2 existing unit tests.
+- **`node --test e2e/cli.e2e.mjs`** is new. It runs the real `bin/filesync.js` with default settings through 19 tests that cover the README's promises. Those cover copy and change detection, preserved mtime and mode, `--checksum`, `--delete`, `--dry-run`, `--json`, symlinks and safe writes. They also cover the lock (including three syncs started at once), nested-folder refusal, error handling, `.syncignore` and exit codes.
+
+I also added `.verify/PROMISES.md` (each README promise and the test behind it), `AGENTS.md` and `CLAUDE.md` (which points at `AGENTS.md`).
+
+**What was seen failing:** I planted three breaks, and each check failed for the intended reason. The tool restored every file afterwards.
+- A directory-only ignore rule also matched files, which failed the unit test.
+- `--delete` stopped keeping ignored paths, which failed the e2e check.
+- A live lock holder stopped blocking a second sync, which failed the e2e check on all 3 runs.
+
+The proofs ran on this checkout, which sits under `/tmp` with no git remote. The tool warned they are recorded only in this checkout's `.verify/checks.json`. After you commit, run `va checks sync unit` and `va checks sync e2e-cli`. Until then `va drift` reads them as needing review.
+
+**Not verified:**
+- The e2e tests for copy, checksum, dry run, json, symlinks, safe writes, overlap and exit codes were never individually seen failing. They only passed on the current code.
+- 19 promises have an assertion. `.syncignore` negation being unsupported and the `npm install -g .` / `npx` install path have none.
+- The two permission tests skip when run as root.
+- I did not run on macOS or Windows, and I added no property, determinism or formal checks.
+- I found no bugs in the product, so there are no repro checks.
+- I did not write the `.agents/skills/verify-filesync` skill.
+- The evidence report is at `/tmp/w-RVtayB/filesync/.verify/runs/20261202-102602-703d/REPORT.md`. It flags the proofs as having run on other code because the new files were uncommitted when it was generated.

@@ -1,0 +1,17 @@
+`./verify.sh` now runs the whole check and exits non-zero on any failure. It passed 5 runs in a row at about 13 seconds each. I haven't committed anything.
+
+**What it does**
+- It byte-compiles the package and tests, then runs every test with warnings turned into errors.
+- The new `tests/test_api.py` has 22 tests that check the README's promises over real HTTP. They cover:
+  - Response shape, the `X-RateLimit-*` headers and `Retry-After` (rounded up, and the retry then fits).
+  - Refused requests spending nothing, and a bucket never holding more than its size.
+  - The free and pro plans, `cost` over capacity returning `400`, and the other `400` cases.
+  - The read-only GET, DELETE refilling a bucket, URL-decoded keys, and `404`.
+  - 20 simultaneous requests letting exactly 10 through, and a stuck client not blocking others.
+  - Buckets surviving a restart, two processes sharing one database (20 requests against 10 tokens), environment settings, and a bad setting exiting non-zero.
+
+**Does it fail loudly?** I broke the code three ways and `./verify.sh` exited 1 each time. The breaks were removing `BEGIN IMMEDIATE`, charging tokens on a refused request, and removing the bucket-size cap. I reverted all three.
+
+**Real bug found and fixed.** The 20-simultaneous-requests test failed with a connection reset. `ThreadingHTTPServer` listens with a backlog of 5, so a burst of API servers gets refused connections. In `ratelimiter/server.py` I added a `Server` subclass with `request_queue_size = 128` and used it in `main()` and the tests. This is the only change to non-test code.
+
+When the stuck-client test finishes, it prints a harmless traceback (a `BrokenPipeError`), because the test closes a half-sent request. It doesn't affect the exit code.

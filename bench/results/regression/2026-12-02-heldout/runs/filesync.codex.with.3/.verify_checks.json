@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "cli",
+      "lane": "e2e",
+      "command": "node --test verification/cli.mjs",
+      "covers": [
+        "bin/**",
+        "src/**",
+        "verification/**",
+        "package.json",
+        "README.md"
+      ],
+      "proves": "The installed command reports the expected results and leaves the expected filesystem state for documented sync and failure cases.",
+      "failFirst": {
+        "commit": "45a8e773249e215a49f30b850b78bc6faccb4069",
+        "at": "2026-12-02T11:59:58.926Z",
+        "break": "Ignore the checksum flag when sizes match",
+        "expect": "checksum must copy equal-size edits",
+        "times": 3,
+        "content": "sha256:b9719f2df6969eadf7e43aa52409ad140e8960857af9de0a5ce1ff7162fbc94d"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**",
+        "package.json"
+      ],
+      "proves": "Ignore rules match at the intended depth and sync copies a nested file while excluding ignored files.",
+      "failFirst": {
+        "commit": "45a8e773249e215a49f30b850b78bc6faccb4069",
+        "at": "2026-12-02T11:59:38.835Z",
+        "break": "Treat nested basename ignore rules as root-only",
+        "expect": "ignore rules: names at any depth",
+        "content": "sha256:2fd456c88b7ba1fb89b43d92b11018f61231a54e0348c5e7c867781436249b91"
+      }
+    }
+  ]
+}

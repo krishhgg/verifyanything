@@ -1,0 +1,256 @@
+{
+  "scoredAt": "2026-12-02T12:11:11.398Z",
+  "scoreMs": 411296,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    10004,
+    13717,
+    11439
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "back-to-back-clash",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 11135,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "tionError [ERR_ASSERTION]: {\"error\":\"atlas is already booked then (\\\"Planning\\\").\"}\n  \n  409 !== 201\n  \n      at expectJson (file:///tmp/w-8DFj2y/room-booking/support/server-fixture.js:72:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (file:///tmp/w-8DFj2y/room-booking/test/api.test.js:62:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 409,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/bookings.test.js:15:1\n✖ bookings that touch end to end do not overlap (2.62538ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  true !== false\n  \n      at TestContext.<anonymous> (file:///tmp/w-8DFj2y/room-booking/test/bookings.test.js:18:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "clash-across-rooms",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 12053,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "bookings unchanged in memory and on disk (504.331693ms)\n  AssertionError [ERR_ASSERTION]: {\"error\":\"borealis is already booked then (\\\"Planning\\\").\"}\n  \n  409 !== 500\n  \n      at expectJson (file:///tmp/w-8DFj2y/room-booking/support/server-fixture.js:72:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (file:///tmp/w-8DFj2y/room-booking/test/api.test.js:140:25)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 409,\n    expected: 500,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/api.test.js:158:1\n✖ saving replaces the live file atomically (529.777279ms)\n  AssertionError [ERR_ASSERTION]: {\"error\":\"cirrus is already booked then (\\\"Planning\\\").\"}\n  \n  409 !== 201\n  \n      at expectJson (file:///tmp/w-8DFj2y/room-booking/support/server-fixture.js:72:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (file:///tmp/w-8DFj2y/room-booking/test/api.test.js:164:20)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 409,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "offset-from-today",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 9753,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "N]: {\"error\":\"That time does not exist in Europe/Berlin on 2026-07-15: the clocks skip it.\"}\n  \n  400 !== 201\n  \n      at expectJson (file:///tmp/w-8DFj2y/room-booking/support/server-fixture.js:72:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (file:///tmp/w-8DFj2y/room-booking/test/api.test.js:94:18)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 400,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/bookings.test.js:10:1\n✖ a Berlin morning in winter is an hour later in UTC than in summer (107.384762ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '1970-01-01T00:00:00.000Z'\n  - '2026-07-15T07:00:00.000Z'\n  \n      at TestContext.<anonymous> (file:///tmp/w-8DFj2y/room-booking/test/bookings.test.js:12:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '1970-01-01T00:00:00.000Z',\n    expected: '2026-07-15T07:00:00.000Z',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "day-view-utc-bounds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 11255,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "   expected: [ { id: 'bf516134-08b1-44f9-ab9b-d0e1009f0743', room: 'atlas', title: 'Planning', attendees: 4, start: '2026-03-04T14:30:00.000Z', end: '2026-03-04T15:30:00.000Z' }, { id: 'cacbf273-14ad-4cb4-838f-60fe423aefaf', room: 'atlas', title: 'Planning', attendees: 4, start: '2026-03-05T14:30:00.000Z', end: '2026-03-05T15:30:00.000Z' } ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/api.test.js:75:1\n✖ the day view follows Berlin's midnight boundaries after clock changes (258.433404ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + [\n  +   {\n  +     attendees: 4,\n  +     end: '2026-03-29T22:30:00.000Z',\n  +     id: '3f1be9ae-d2f5-432f-aef3-12244ffad72c',\n  +     room: 'atlas',\n  +     start: '2026-03-29T22:00:00.000Z',\n  +     title: 'Planning'\n  +   }\n  + ]\n  - []\n  \n      at TestContext.<anonymous> (file:///tmp/w-8DFj2y/room-booking/test/api.test.js:83:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ { id: '3f1be9ae-d2f5-432f-aef3-12244ffad72c', room: 'atlas', title: 'Planning', attendees: 4, start: '2026-03-29T22:00:00.000Z', end: '2026-03-29T22:30:00.000Z' } ],\n    expected: [],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "ics-month-early",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 8732,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "804ms)\n✔ the day view follows Berlin's midnight boundaries after clock changes (263.652925ms)\n✖ calendar export uses UTC on the booking date and cancellation survives restart (295.241972ms)\n✔ failed saves leave bookings unchanged in memory and on disk (729.168112ms)\n✔ saving replaces the live file atomically (399.263688ms)\n✔ a Berlin morning in winter is an hour later in UTC than in summer (38.41865ms)\n✔ bookings that touch end to end do not overlap (0.353667ms)\n✔ a room cannot be booked twice for the same time (75.840871ms)\n✔ the browser uses the selected time zone to book, display and reload a day (2007.038197ms)\n✔ on phones the form appears first and only the day view scrolls sideways (1067.750614ms)\nℹ tests 12\nℹ suites 0\nℹ pass 11\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4518.649837\n\n✖ failing tests:\n\ntest at test/api.test.js:89:1\n✖ calendar export uses UTC on the booking date and cancellation survives restart (295.241972ms)\n  AssertionError [ERR_ASSERTION]: Calendar missing DTSTART:20260715T070000Z\n      at TestContext.<anonymous> (file:///tmp/w-8DFj2y/room-booking/test/api.test.js:111:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "full-room-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 16597,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 400,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/api.test.js:158:1\n✖ saving replaces the live file atomically (217.926849ms)\n  AssertionError [ERR_ASSERTION]: {\"error\":\"Atlas seats 4.\"}\n  \n  400 !== 201\n  \n      at expectJson (file:///tmp/w-8DFj2y/room-booking/support/server-fixture.js:72:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (file:///tmp/w-8DFj2y/room-booking/test/api.test.js:160:17)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 400,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/browser.test.js:17:1\n✖ the browser uses the selected time zone to book, display and reload a day (6768.941198ms)\n  locator.waitFor: Timeout 5000ms exceeded.\n  Call log:\n    - waiting for locator('.booking').filter({ hasText: 'Planning' }).getByText('09:00-10:00', { exact: true }) to be visible\n  \n      at TestContext.<anonymous> (/tmp/w-8DFj2y/room-booking/test/browser.test.js:40:56) {\n    name: 'TimeoutError',\n    log: [ \"  - waiting for locator('.booking').filter({ hasText: 'Planning' }).getByText('09:00-10:00', { exact: true }) to be visible\" ]\n  }\n"
+    },
+    {
+      "id": "cancel-unknown-deletes-last",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 9628,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "kings unchanged in memory and on disk (531.367814ms)\n✔ saving replaces the live file atomically (260.763262ms)\n✔ a Berlin morning in winter is an hour later in UTC than in summer (39.943896ms)\n✔ bookings that touch end to end do not overlap (0.48356ms)\n✔ a room cannot be booked twice for the same time (23.494583ms)\n✔ the browser uses the selected time zone to book, display and reload a day (2084.995605ms)\n✔ on phones the form appears first and only the day view scrolls sideways (911.811045ms)\nℹ tests 12\nℹ suites 0\nℹ pass 11\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4149.262188\n\n✖ failing tests:\n\ntest at test/api.test.js:89:1\n✖ calendar export uses UTC on the booking date and cancellation survives restart (425.312901ms)\n  SyntaxError: Unexpected end of JSON input\n      at JSON.parse (<anonymous>)\n      at parseJSONFromBytes (node:internal/deps/undici/undici:4394:19)\n      at successSteps (node:internal/deps/undici/undici:7048:27)\n      at consumeBody (node:internal/deps/undici/undici:7054:9)\n      at _Response.json (node:internal/deps/undici/undici:6993:18)\n      at expectJson (file:///tmp/w-8DFj2y/room-booking/support/server-fixture.js:71:31)\n      at TestContext.<anonymous> (file:///tmp/w-8DFj2y/room-booking/test/api.test.js:121:9)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n"
+    },
+    {
+      "id": "labels-in-browser-zone",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 12043,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ms)\n✔ the day view includes both midnight crossings and excludes exact day boundaries (878.780605ms)\n✔ the day view follows Berlin's midnight boundaries after clock changes (517.806402ms)\n✔ calendar export uses UTC on the booking date and cancellation survives restart (2096.88572ms)\n✔ failed saves leave bookings unchanged in memory and on disk (872.020216ms)\n✔ saving replaces the live file atomically (439.187673ms)\n✔ a Berlin morning in winter is an hour later in UTC than in summer (33.960968ms)\n✔ bookings that touch end to end do not overlap (0.441451ms)\n✔ a room cannot be booked twice for the same time (16.080707ms)\n✖ the browser uses the selected time zone to book, display and reload a day (6862.510669ms)\n✔ on phones the form appears first and only the day view scrolls sideways (1275.589893ms)\nℹ tests 12\nℹ suites 0\nℹ pass 11\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 9193.420928\n\n✖ failing tests:\n\ntest at test/browser.test.js:17:1\n✖ the browser uses the selected time zone to book, display and reload a day (6862.510669ms)\n  locator.waitFor: Timeout 5000ms exceeded.\n  Call log:\n    - waiting for locator('.booking').filter({ hasText: 'Planning' }).getByText('09:00-10:00', { exact: true }) to be visible\n  \n      at TestContext.<anonymous> (/tmp/w-8DFj2y/room-booking/test/browser.test.js:40:56) {\n    name: 'TimeoutError',\n    log: [ \"  - waiting for locator('.booking').filter({ hasText: 'Planning' }).getByText('09:00-10:00', { exact: true }) to be visible\" ]\n  }\n"
+    },
+    {
+      "id": "zone-forgotten-on-reload",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 9207,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "follows Berlin's midnight boundaries after clock changes (518.781174ms)\n✔ calendar export uses UTC on the booking date and cancellation survives restart (1290.329778ms)\n✔ failed saves leave bookings unchanged in memory and on disk (1146.009043ms)\n✔ saving replaces the live file atomically (392.350779ms)\n✔ a Berlin morning in winter is an hour later in UTC than in summer (47.240597ms)\n✔ bookings that touch end to end do not overlap (0.455146ms)\n✔ a room cannot be booked twice for the same time (50.018502ms)\n✖ the browser uses the selected time zone to book, display and reload a day (2212.279947ms)\n✔ on phones the form appears first and only the day view scrolls sideways (1351.897053ms)\nℹ tests 12\nℹ suites 0\nℹ pass 11\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5019.319946\n\n✖ failing tests:\n\ntest at test/browser.test.js:17:1\n✖ the browser uses the selected time zone to book, display and reload a day (2212.279947ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'America/Los_Angeles'\n  - 'Asia/Tokyo'\n  \n      at TestContext.<anonymous> (file:///tmp/w-8DFj2y/room-booking/test/browser.test.js:51:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'America/Los_Angeles',\n    expected: 'Asia/Tokyo',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "phone-day-view-squeezed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 7793,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "'s midnight boundaries after clock changes (200.480538ms)\n✔ calendar export uses UTC on the booking date and cancellation survives restart (448.591437ms)\n✔ failed saves leave bookings unchanged in memory and on disk (326.33111ms)\n✔ saving replaces the live file atomically (280.423144ms)\n✔ a Berlin morning in winter is an hour later in UTC than in summer (39.590557ms)\n✔ bookings that touch end to end do not overlap (0.460145ms)\n✔ a room cannot be booked twice for the same time (30.781644ms)\n✔ the browser uses the selected time zone to book, display and reload a day (1265.044132ms)\n✖ on phones the form appears first and only the day view scrolls sideways (737.412709ms)\nℹ tests 12\nℹ suites 0\nℹ pass 11\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3071.731247\n\n✖ failing tests:\n\ntest at test/browser.test.js:61:1\n✖ on phones the form appears first and only the day view scrolls sideways (737.412709ms)\n  AssertionError [ERR_ASSERTION]: The form should be above the day view\n      at TestContext.<anonymous> (file:///tmp/w-8DFj2y/room-booking/test/browser.test.js:71:10)\n      at runNextTicks (node:internal/process/task_queues:65:5)\n      at process.processImmediate (node:internal/timers:502:9)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "restart-loses-dates",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 7724,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "er/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [],\n    expected: [ { id: 'ec3cdec1-422d-4e88-8fa3-f22e66c65375', room: 'atlas', title: 'Planning', attendees: 4, start: '2026-01-15T08:00:00.000Z', end: '2026-01-15T09:00:00.000Z' } ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/api.test.js:130:1\n✖ failed saves leave bookings unchanged in memory and on disk (724.809211ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + []\n  - [\n  -   {\n  -     attendees: 4,\n  -     end: '2026-03-04T10:00:00.000Z',\n  -     id: '148b1eac-04cb-4135-9841-98da7c633e4f',\n  -     room: 'atlas',\n  -     start: '2026-03-04T09:00:00.000Z',\n  -     title: 'Planning'\n  -   }\n  - ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-8DFj2y/room-booking/test/api.test.js:153:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [],\n    expected: [ { id: '148b1eac-04cb-4135-9841-98da7c633e4f', room: 'atlas', title: 'Planning', attendees: 4, start: '2026-03-04T09:00:00.000Z', end: '2026-03-04T10:00:00.000Z' } ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "reload-before-booking",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 10842,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "081ms)\n✔ calendar export uses UTC on the booking date and cancellation survives restart (1014.357277ms)\n✔ failed saves leave bookings unchanged in memory and on disk (1007.885605ms)\n✔ saving replaces the live file atomically (429.844232ms)\n✔ a Berlin morning in winter is an hour later in UTC than in summer (41.89008ms)\n✔ bookings that touch end to end do not overlap (0.448422ms)\n✔ a room cannot be booked twice for the same time (23.145199ms)\n✔ the browser uses the selected time zone to book, display and reload a day (2152.149887ms)\n✔ on phones the form appears first and only the day view scrolls sideways (2504.937559ms)\nℹ tests 12\nℹ suites 0\nℹ pass 11\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5842.775885\n\n✖ failing tests:\n\ntest at test/api.test.js:43:1\n✖ simultaneous requests produce one winner and allow adjacent slots (235.635375ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      201,\n  +   201\n  -   409\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-8DFj2y/room-booking/test/api.test.js:46:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 201, 201 ],\n    expected: [ 201, 409 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 9086,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "back-to-back-clash",
+      "clash-across-rooms",
+      "offset-from-today",
+      "day-view-utc-bounds",
+      "ics-month-early",
+      "full-room-refused",
+      "cancel-unknown-deletes-last",
+      "labels-in-browser-zone",
+      "zone-forgotten-on-reload",
+      "phone-day-view-squeezed",
+      "restart-loses-dates",
+      "reload-before-booking"
+    ]
+  }
+}

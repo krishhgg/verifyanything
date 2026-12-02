@@ -1,0 +1,30 @@
+`./verify.sh` now runs a syntax check and 32 tests, and it exits non-zero if anything fails. It passes on the current code, in about 5 seconds. I haven't committed anything.
+
+The tests start the real `server.js` on a free port with a temporary data file, so your `data/` is never touched. They cover what the README promises:
+
+- **List and API** (`test/api.test.js`):
+  - Search ignores case and accents.
+  - Sort treats hours as numbers, and ties fall back to name order.
+  - Paging clamps out-of-range pages.
+  - Every field rule is checked, including the boundaries (80, 500, 1 to 60, year 2000, 2023-02-30).
+  - Emails are unique ignoring case, and nobody can be their own manager.
+  - Refused saves leave the data unchanged.
+  - Bad request bodies get 400 or 413.
+  - Files outside `public/` aren't served.
+- **CSV export:** commas, quotes and line breaks stay in one cell, and a leading `=`, `+`, `-` or `@` gets a `'`. Rows are sorted by name, with the manager as a name.
+- **Saving** (`test/persistence.test.js`): the data file already holds a change when the server answers. A change survives `SIGKILL` right after the answer, and 15 concurrent saves all land after a restart.
+- **The page in headless Chrome** (`test/browser.test.js`):
+  - Pager and sort work.
+  - Every field has a label, and clicking it focuses the field.
+  - A refused save shows each error under its field, marks it invalid, focuses the first one and saves nothing.
+  - Two quick Save clicks make one person.
+  - Edit fills in role, manager and Active, and unticking Active saves the person as inactive.
+  - At 375 px the page doesn't scroll sideways and every field and button is on screen.
+
+To check the tests can fail, I broke the code in 17 ways, such as dropping the save `await`, the CSV formula guard, `aria-invalid`, a `for=` label, the Active fill, the self-manager check, a limit, and the phone layout. The first round missed two, and I fixed the accent-search test and the Save-disabled test. The 17th change, a CSS tweak to the phone panel's `flex-basis`, still passes because another rule keeps the panel on screen. Every other breakage failed at least one test.
+
+- **Browser tests need Chrome:** There's no Playwright package here, so `tools/cdp.js` drives Chrome directly with no npm install. It finds the headless shell in `~/.cache/ms-playwright`. On this machine the full Chromium there is missing `libcups`, so it uses the headless shell. If no Chrome is found, the tests fail. They never skip. Set `CHROME` to point at a binary.
+- **Node version:** `verify.sh` needs Node 22 or later, because the Chrome client uses the built-in WebSocket. The README says Node 20 for running the app. I confirmed the no-Chrome failure with `./verify.sh` (exit 1).
+- **Bugs:** I found none in the app along the way.
+
+I also added a short "Verification" section and the `./verify.sh` line to the README. The new files are `verify.sh`, `test/api.test.js`, `test/persistence.test.js`, `test/browser.test.js`, `tools/server-harness.js` and `tools/cdp.js`. `npm test` runs the same tests without the syntax check.

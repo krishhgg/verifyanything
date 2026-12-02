@@ -1,0 +1,23 @@
+`./verify.sh` now runs the whole suite and exits non-zero on any failure. It passed 6 runs in a row after I fixed a flaky test. One mutation, removing the 10-second idle-connection timeout, is not caught.
+
+**What it runs.** It compiles the code, then runs `python3 -m unittest discover -s tests` with `ResourceWarning` treated as an error. The existing 4 unit tests are unchanged. I added `tests/test_service.py` with 20 tests that check the README's promises over real HTTP. A full run takes about 12 to 18 seconds.
+
+**What the new tests cover:**
+- **Endpoints:** the response shape, headers, and `429` handling. Also bad input returning `400`, `GET` not spending tokens, `DELETE` refilling, URL-decoded keys, `404`, and `/healthz`.
+- **Bucket rules:** the free and `pro_` plans, refill and the size cap, a refused request spending nothing, `Retry-After` rounded up and then actually working, and a `cost` above the bucket size returning `400`.
+- **Concurrency:** 20 simultaneous requests against a bucket of 10 let exactly 10 through, both in one process and across two separate server processes sharing one database.
+- **A real process:** state survives a restart, the `RL_*` settings apply, and an invalid `PORT`, `RL_CAPACITY` or `RL_REFILL_PER_SEC` exits non-zero.
+- **Stuck clients:** half-open connections don't delay other clients.
+
+**Check that the tests catch breakage.** I broke the code on purpose in six places and ran `./verify.sh` after each. It failed for five of them:
+- removing the bucket-size cap,
+- removing the 1-second floor on `Retry-After`,
+- weakening the locking in `store.take`,
+- removing the oversize-`cost` check,
+- changing the `pro_` prefix.
+
+It still passed when I removed the 10-second idle-connection timeout. Testing that would add 10 seconds to every run, so I left it out. Say if you want it.
+
+One test was flaky at first. The shared-database test could let 12 requests through instead of 10, because tokens refilled while it ran. I set that test's refill rate near zero, and it was stable afterwards.
+
+I haven't committed anything. The two new files are `verify.sh` and `tests/test_service.py`.

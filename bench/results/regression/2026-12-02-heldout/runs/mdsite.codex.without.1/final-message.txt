@@ -1,0 +1,5 @@
+Run `./verify.sh` from the repo root. It runs all 11 tests and exits non-zero if any fail.
+
+The suite covers Markdown rendering, CLI exit codes and diagnostics, generated pages and RSS, draft filtering, byte-for-byte repeatability, stale file cleanup, and protection against overwriting source or unrelated files. The mobile checks inspect the generated HTML and CSS without launching a browser.
+
+All 11 tests passed. In a temporary copy, disabling code-block scrolling triggered an assertion and made `./verify.sh` exit with status 1.

@@ -1,0 +1,4 @@
+test/cli.test.js
+test/helpers.js
+test/markdown-contract.test.js
+verify.sh

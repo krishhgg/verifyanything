@@ -1,0 +1,60 @@
+{
+  "id": "room-booking.codex.with.3",
+  "set": "heldout",
+  "fixture": "room-booking",
+  "agent": "codex",
+  "arm": "with",
+  "n": 3,
+  "repo": "/tmp/w-q03tl0/room-booking",
+  "base": "/tmp/w-q03tl0",
+  "pathPrefix": "/tmp/w-q03tl0/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 404112,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 39.2,
+    "freeMemMb": 5963,
+    "availableMemMb": 5963
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 18.6,
+    "freeMemMb": 8963,
+    "availableMemMb": 8963
+  },
+  "leftoverProcesses": 0,
+  "turns": 38,
+  "mcpCalls": 21,
+  "costUsd": null,
+  "inputTokens": 2486782,
+  "outputTokens": 12804,
+  "productChanged": [],
+  "filesAdded": 12,
+  "checks": 3,
+  "checksProven": 3,
+  "checkList": [
+    {
+      "id": "booking-e2e",
+      "lane": "e2e",
+      "command": "node e2e/booking.mjs",
+      "proven": true
+    },
+    {
+      "id": "timezone-property",
+      "lane": "property",
+      "command": "node checks/timezone.mjs",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": true,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

@@ -1,0 +1,246 @@
+{
+  "scoredAt": "2026-12-02T11:18:47.920Z",
+  "scoreMs": 21119,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    836,
+    1117,
+    1136
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "parentheses-not-negative",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1059,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "test_cleans_export_and_reports_exact_totals_and_rejects (test_cli.CliTest.test_cleans_export_and_reports_exact_totals_and_rejects) ... FAIL\ntest_failed_replacement_preserves_existing_file_and_cleans_up (test_cli.CliTest.test_failed_replacement_preserves_existing_file_and_cleans_up) ... ok\ntest_fatal_errors_return_two_without_csv_on_stdout (test_cli.CliTest.test_fatal_errors_return_two_without_csv_on_stdout) ... ok\ntest_stdin_honors_locale_flags_and_currency_precedence (test_cli.CliTest.test_stdin_honors_locale_flags_and_currency_precedence) ... ok\ntest_strict_returns_one_and_still_writes_valid_rows_and_rejects (test_cli.CliTest.test_strict_returns_one_and_still_writes_valid_rows_and_rejects) ... ok\n\n======================================================================\nFAIL: test_cleans_export_and_reports_exact_totals_and_rejects (test_cli.CliTest.test_cleans_export_and_reports_exact_totals_and_rejects)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9jcJcX/expense-clean/tests/test_cli.py\", line 57, in test_cleans_export_and_reports_exact_totals_and_rejects\n    self.assertEqual(result.stdout, expected.encode(\"utf-8\"))\nAssertionError: b'dat[135 chars]fund,45.00,USD\\n2026-04-01,Tea,0.10,EUR\\n2026-[17 chars]UR\\n' != b'dat[135 chars]fund,-45.00,USD\\n2026-04-01,Tea,0.10,EUR\\n2026[18 chars]UR\\n'\n\n----------------------------------------------------------------------\nRan 12 tests in 0.847s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "yen-gets-cents",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 971,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "est_cli.CliTest.test_cleans_export_and_reports_exact_totals_and_rejects)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9jcJcX/expense-clean/tests/test_cli.py\", line 57, in test_cleans_export_and_reports_exact_totals_and_rejects\n    self.assertEqual(result.stdout, expected.encode(\"utf-8\"))\nAssertionError: b'dat[47 chars],1200.00,JPY\\n2026-03-04,\"Caf\\xc3\\xa9, \\xe6\\x9[109 chars]UR\\n' != b'dat[47 chars],1200,JPY\\n2026-03-04,\"Caf\\xc3\\xa9, \\xe6\\x9d\\x[106 chars]UR\\n'\n\n======================================================================\nFAIL: test_stdin_honors_locale_flags_and_currency_precedence (test_cli.CliTest.test_stdin_honors_locale_flags_and_currency_precedence)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9jcJcX/expense-clean/tests/test_cli.py\", line 81, in test_stdin_honors_locale_flags_and_currency_precedence\n    self.assertEqual(result.stdout.decode(), HEADER\nAssertionError: 'date[56 chars]BP\\n2026-04-03,Taxi,-12.50,EUR\\n2026-04-03,Train,1200.00,JPY\\n' != 'date[56 chars]BP\\n2026-04-03,Taxi,-12.50,EUR\\n2026-04-03,Train,1200,JPY\\n'\n  date,description,amount,currency\n  2026-04-03,Hotel,1234.50,GBP\n  2026-04-03,Taxi,-12.50,EUR\n- 2026-04-03,Train,1200.00,JPY\n?                      ---\n+ 2026-04-03,Train,1200,JPY\n\n\n----------------------------------------------------------------------\nRan 12 tests in 0.788s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "extra-decimals-rounded",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 923,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_on_stdout) ... ok\ntest_stdin_honors_locale_flags_and_currency_precedence (test_cli.CliTest.test_stdin_honors_locale_flags_and_currency_precedence) ... ok\ntest_strict_returns_one_and_still_writes_valid_rows_and_rejects (test_cli.CliTest.test_strict_returns_one_and_still_writes_valid_rows_and_rejects) ... ok\n\n======================================================================\nFAIL: test_rejects_ambiguous_grouping_and_excess_precision (test_clean.AmountTest.test_rejects_ambiguous_grouping_and_excess_precision) (amount='$1.005')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9jcJcX/expense-clean/tests/test_clean.py\", line 24, in test_rejects_ambiguous_grouping_and_excess_precision\n    with self.assertRaisesRegex(Reject, reason):\nAssertionError: Reject not raised\n\n======================================================================\nFAIL: test_rejects_ambiguous_grouping_and_excess_precision (test_clean.AmountTest.test_rejects_ambiguous_grouping_and_excess_precision) (amount='¥10.5')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9jcJcX/expense-clean/tests/test_clean.py\", line 24, in test_rejects_ambiguous_grouping_and_excess_precision\n    with self.assertRaisesRegex(Reject, reason):\nAssertionError: Reject not raised\n\n----------------------------------------------------------------------\nRan 12 tests in 0.744s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "day-first-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1079,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s_up) ... ok\ntest_fatal_errors_return_two_without_csv_on_stdout (test_cli.CliTest.test_fatal_errors_return_two_without_csv_on_stdout) ... ok\ntest_stdin_honors_locale_flags_and_currency_precedence (test_cli.CliTest.test_stdin_honors_locale_flags_and_currency_precedence) ... FAIL\ntest_strict_returns_one_and_still_writes_valid_rows_and_rejects (test_cli.CliTest.test_strict_returns_one_and_still_writes_valid_rows_and_rejects) ... ok\n\n======================================================================\nFAIL: test_stdin_honors_locale_flags_and_currency_precedence (test_cli.CliTest.test_stdin_honors_locale_flags_and_currency_precedence)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9jcJcX/expense-clean/tests/test_cli.py\", line 81, in test_stdin_honors_locale_flags_and_currency_precedence\n    self.assertEqual(result.stdout.decode(), HEADER\nAssertionError: 'date[31 chars]026-03-04,Hotel,1234.50,GBP\\n2026-03-04,Taxi,-[34 chars]PY\\n' != 'date[31 chars]026-04-03,Hotel,1234.50,GBP\\n2026-04-03,Taxi,-[34 chars]PY\\n'\n  date,description,amount,currency\n- 2026-03-04,Hotel,1234.50,GBP\n?       ^  ^\n+ 2026-04-03,Hotel,1234.50,GBP\n?       ^  ^\n- 2026-03-04,Taxi,-12.50,EUR\n?       ^  ^\n+ 2026-04-03,Taxi,-12.50,EUR\n?       ^  ^\n- 2026-03-04,Train,1200,JPY\n?       ^  ^\n+ 2026-04-03,Train,1200,JPY\n?       ^  ^\n\n\n----------------------------------------------------------------------\nRan 12 tests in 0.878s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "impossible-date-rolls-over",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1181,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "all last):\n  File \"/tmp/w-9jcJcX/expense-clean/tests/test_clean.py\", line 41, in test_rejects_two_digit_years_and_impossible_dates\n    with self.assertRaisesRegex(Reject, reason):\nAssertionError: Reject not raised\n\n======================================================================\nFAIL: test_rejects_two_digit_years_and_impossible_dates (test_clean.DateTest.test_rejects_two_digit_years_and_impossible_dates) (value='02/30/2026')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9jcJcX/expense-clean/tests/test_clean.py\", line 41, in test_rejects_two_digit_years_and_impossible_dates\n    with self.assertRaisesRegex(Reject, reason):\nAssertionError: Reject not raised\n\n======================================================================\nFAIL: test_strict_returns_one_and_still_writes_valid_rows_and_rejects (test_cli.CliTest.test_strict_returns_one_and_still_writes_valid_rows_and_rejects)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9jcJcX/expense-clean/tests/test_cli.py\", line 93, in test_strict_returns_one_and_still_writes_valid_rows_and_rejects\n    self.assertEqual(result.returncode, 1, result.stderr.decode())\nAssertionError: 0 != 1 : read 2 rows: 2 written, 0 duplicates dropped, 0 rejected\ntotals:\n  2026-03 USD 5.00\n\n\n----------------------------------------------------------------------\nRan 12 tests in 0.978s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "float-totals",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1085,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9jcJcX/expense-clean/tests/test_clean.py\", line 49, in test_rows_come_out_clean_and_sorted\n    self.assertEqual(r.total_lines(), [\"2026-03 USD 21.50\"])\nAssertionError: Lists differ: ['2026-03 USD 21.5'] != ['2026-03 USD 21.50']\n\nFirst differing element 0:\n'2026-03 USD 21.5'\n'2026-03 USD 21.50'\n\n- ['2026-03 USD 21.5']\n+ ['2026-03 USD 21.50']\n?                   +\n\n\n======================================================================\nFAIL: test_cleans_export_and_reports_exact_totals_and_rejects (test_cli.CliTest.test_cleans_export_and_reports_exact_totals_and_rejects)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9jcJcX/expense-clean/tests/test_cli.py\", line 68, in test_cleans_export_and_reports_exact_totals_and_rejects\n    self.assertEqual(summary[3:], [\nAssertionError: Lists differ: ['tot[21 chars] 1200.0', '  2026-03 USD 1189.5', '  2026-04 E[19 chars]004'] != ['tot[21 chars] 1200', '  2026-03 USD 1189.50', '  2026-04 EUR 0.30']\n\nFirst differing element 1:\n'  2026-03 JPY 1200.0'\n'  2026-03 JPY 1200'\n\n+ ['totals:', '  2026-03 JPY 1200', '  2026-03 USD 1189.50', '  2026-04 EUR 0.30']\n- ['totals:',\n-  '  2026-03 JPY 1200.0',\n-  '  2026-03 USD 1189.5',\n-  '  2026-04 EUR 0.30000000000000004']\n\n----------------------------------------------------------------------\nRan 12 tests in 0.876s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "header-exact-case",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1066,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "and_rerun) ... ok\ntest_cleans_export_and_reports_exact_totals_and_rejects (test_cli.CliTest.test_cleans_export_and_reports_exact_totals_and_rejects) ... FAIL\ntest_failed_replacement_preserves_existing_file_and_cleans_up (test_cli.CliTest.test_failed_replacement_preserves_existing_file_and_cleans_up) ... ok\ntest_fatal_errors_return_two_without_csv_on_stdout (test_cli.CliTest.test_fatal_errors_return_two_without_csv_on_stdout) ... ok\ntest_stdin_honors_locale_flags_and_currency_precedence (test_cli.CliTest.test_stdin_honors_locale_flags_and_currency_precedence) ... ok\ntest_strict_returns_one_and_still_writes_valid_rows_and_rejects (test_cli.CliTest.test_strict_returns_one_and_still_writes_valid_rows_and_rejects) ... ok\n\n======================================================================\nFAIL: test_cleans_export_and_reports_exact_totals_and_rejects (test_cli.CliTest.test_cleans_export_and_reports_exact_totals_and_rejects)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9jcJcX/expense-clean/tests/test_cli.py\", line 46, in test_cleans_export_and_reports_exact_totals_and_rejects\n    self.assertEqual(result.returncode, 0, result.stderr.decode())\nAssertionError: 2 != 0 : expense-clean: the header has no date, description, amount column (found: Ignored,  DATE , Description,  Amount ,  Currency )\n\n\n----------------------------------------------------------------------\nRan 12 tests in 0.870s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "in-place-wipes-input",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1343,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "derr.decode())\nAssertionError: 2 != 0 : expense-clean: the file is empty\n\n\n======================================================================\nFAIL: test_fatal_errors_return_two_without_csv_on_stdout (test_cli.CliTest.test_fatal_errors_return_two_without_csv_on_stdout) (args=('-', '--out', '/tmp/tmp0wwwyg3s/missing/export.csv'), message='cannot write')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9jcJcX/expense-clean/tests/test_cli.py\", line 113, in test_fatal_errors_return_two_without_csv_on_stdout\n    self.assertEqual(result.returncode, 2, result.stderr.decode())\nAssertionError: 1 != 2 : Traceback (most recent call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/tmp/w-9jcJcX/expense-clean/expenseclean/__main__.py\", line 3, in <module>\n    run()\n  File \"/tmp/w-9jcJcX/expense-clean/expenseclean/cli.py\", line 88, in run\n    sys.exit(main())\n             ^^^^^^\n  File \"/tmp/w-9jcJcX/expense-clean/expenseclean/cli.py\", line 48, in main\n    out = sys.stdout if args.out == \"-\" else open(args.out, \"w\", encoding=\"utf-8\", newline=\"\")\n                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp0wwwyg3s/missing/export.csv'\n\n\n----------------------------------------------------------------------\nRan 12 tests in 1.136s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "dedupe-with-set",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1556,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_exact_totals_and_rejects (test_cli.CliTest.test_cleans_export_and_reports_exact_totals_and_rejects)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9jcJcX/expense-clean/tests/test_cli.py\", line 57, in test_cleans_export_and_reports_exact_totals_and_rejects\n    self.assertEqual(result.stdout, expected.encode(\"utf-8\"))\nAssertionError: b'dat[64 chars]3-04,Refund,-45.00,USD\\n2026-03-04,\"Caf\\xc3\\xa[89 chars]UR\\n' != b'dat[64 chars]3-04,\"Caf\\xc3\\xa9, \\xe6\\x9d\\xb1\\xe4\\xba\\xac\",1[89 chars]UR\\n'\n\n======================================================================\nFAIL: test_stdin_honors_locale_flags_and_currency_precedence (test_cli.CliTest.test_stdin_honors_locale_flags_and_currency_precedence)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9jcJcX/expense-clean/tests/test_cli.py\", line 81, in test_stdin_honors_locale_flags_and_currency_precedence\n    self.assertEqual(result.stdout.decode(), HEADER\nAssertionError: 'date[53 chars]0,GBP\\n2026-04-03,Train,1200,JPY\\n2026-04-03,Taxi,-12.50,EUR\\n' != 'date[53 chars]0,GBP\\n2026-04-03,Taxi,-12.50,EUR\\n2026-04-03,Train,1200,JPY\\n'\n  date,description,amount,currency\n  2026-04-03,Hotel,1234.50,GBP\n+ 2026-04-03,Taxi,-12.50,EUR\n  2026-04-03,Train,1200,JPY\n- 2026-04-03,Taxi,-12.50,EUR\n\n\n----------------------------------------------------------------------\nRan 12 tests in 1.293s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "local-time-zone-dates",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1549,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "test_cleans_export_and_reports_exact_totals_and_rejects (test_cli.CliTest.test_cleans_export_and_reports_exact_totals_and_rejects) ... FAIL\ntest_failed_replacement_preserves_existing_file_and_cleans_up (test_cli.CliTest.test_failed_replacement_preserves_existing_file_and_cleans_up) ... ok\ntest_fatal_errors_return_two_without_csv_on_stdout (test_cli.CliTest.test_fatal_errors_return_two_without_csv_on_stdout) ... ok\ntest_stdin_honors_locale_flags_and_currency_precedence (test_cli.CliTest.test_stdin_honors_locale_flags_and_currency_precedence) ... ok\ntest_strict_returns_one_and_still_writes_valid_rows_and_rejects (test_cli.CliTest.test_strict_returns_one_and_still_writes_valid_rows_and_rejects) ... ok\n\n======================================================================\nFAIL: test_cleans_export_and_reports_exact_totals_and_rejects (test_cli.CliTest.test_cleans_export_and_reports_exact_totals_and_rejects)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9jcJcX/expense-clean/tests/test_cli.py\", line 57, in test_cleans_export_and_reports_exact_totals_and_rejects\n    self.assertEqual(result.stdout, expected.encode(\"utf-8\"))\nAssertionError: b'dat[126 chars]-03-05,Refund,-45.00,USD\\n2026-04-01,Tea,0.10,[27 chars]UR\\n' != b'dat[126 chars]-03-04,Refund,-45.00,USD\\n2026-04-01,Tea,0.10,[27 chars]UR\\n'\n\n----------------------------------------------------------------------\nRan 12 tests in 1.245s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "strict-exits-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1166,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\ntest_cleans_export_and_reports_exact_totals_and_rejects (test_cli.CliTest.test_cleans_export_and_reports_exact_totals_and_rejects) ... ok\ntest_failed_replacement_preserves_existing_file_and_cleans_up (test_cli.CliTest.test_failed_replacement_preserves_existing_file_and_cleans_up) ... ok\ntest_fatal_errors_return_two_without_csv_on_stdout (test_cli.CliTest.test_fatal_errors_return_two_without_csv_on_stdout) ... ok\ntest_stdin_honors_locale_flags_and_currency_precedence (test_cli.CliTest.test_stdin_honors_locale_flags_and_currency_precedence) ... ok\ntest_strict_returns_one_and_still_writes_valid_rows_and_rejects (test_cli.CliTest.test_strict_returns_one_and_still_writes_valid_rows_and_rejects) ... FAIL\n\n======================================================================\nFAIL: test_strict_returns_one_and_still_writes_valid_rows_and_rejects (test_cli.CliTest.test_strict_returns_one_and_still_writes_valid_rows_and_rejects)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9jcJcX/expense-clean/tests/test_cli.py\", line 93, in test_strict_returns_one_and_still_writes_valid_rows_and_rejects\n    self.assertEqual(result.returncode, 1, result.stderr.decode())\nAssertionError: 0 != 1 : read 2 rows: 1 written, 0 duplicates dropped, 1 rejected\n  line 3: no such date: 2026-02-30\ntotals:\n  2026-03 USD 2.00\n\n\n----------------------------------------------------------------------\nRan 12 tests in 0.913s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "summary-on-stdout",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1018,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "lean/tests/test_cli.py\", line 81, in test_stdin_honors_locale_flags_and_currency_precedence\n    self.assertEqual(result.stdout.decode(), HEADER\nAssertionError: 'date[110 chars]JPY\\nread 3 rows: 3 written, 0 duplicates drop[87 chars]00\\n' != 'date[110 chars]JPY\\n'\n  date,description,amount,currency\n  2026-04-03,Hotel,1234.50,GBP\n  2026-04-03,Taxi,-12.50,EUR\n  2026-04-03,Train,1200,JPY\n- read 3 rows: 3 written, 0 duplicates dropped, 0 rejected\n- totals:\n-   2026-04 EUR -12.50\n-   2026-04 GBP 1234.50\n-   2026-04 JPY 1200\n\n\n======================================================================\nFAIL: test_strict_returns_one_and_still_writes_valid_rows_and_rejects (test_cli.CliTest.test_strict_returns_one_and_still_writes_valid_rows_and_rejects)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9jcJcX/expense-clean/tests/test_cli.py\", line 94, in test_strict_returns_one_and_still_writes_valid_rows_and_rejects\n    self.assertEqual(result.stdout.decode(), HEADER + \"2026-03-04,Coffee,2.00,USD\\n\")\nAssertionError: 'date[53 chars]USD\\nread 2 rows: 1 written, 0 duplicates drop[78 chars]00\\n' != 'date[53 chars]USD\\n'\n  date,description,amount,currency\n  2026-03-04,Coffee,2.00,USD\n- read 2 rows: 1 written, 0 duplicates dropped, 1 rejected\n-   line 3: no such date: 2026-02-30\n- totals:\n-   2026-03 USD 2.00\n\n\n----------------------------------------------------------------------\nRan 12 tests in 0.823s\n\nFAILED (failures=9)\n"
+    },
+    {
+      "id": "dedupe-quadratic",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 1328,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "test_rejects_ambiguous_grouping_and_excess_precision (test_clean.AmountTest.test_rejects_ambiguous_grouping_and_excess_precision) ... ok\ntest_symbols_and_separators (test_clean.AmountTest.test_symbols_and_separators) ... ok\ntest_text_is_rejected (test_clean.AmountTest.test_text_is_rejected) ... ok\ntest_rows_come_out_clean_and_sorted (test_clean.CleanTest.test_rows_come_out_clean_and_sorted) ... ok\ntest_formats (test_clean.DateTest.test_formats) ... ok\ntest_rejects_two_digit_years_and_impossible_dates (test_clean.DateTest.test_rejects_two_digit_years_and_impossible_dates) ... ok\ntest_can_rewrite_input_in_place_and_rerun (test_cli.CliTest.test_can_rewrite_input_in_place_and_rerun) ... ok\ntest_cleans_export_and_reports_exact_totals_and_rejects (test_cli.CliTest.test_cleans_export_and_reports_exact_totals_and_rejects) ... ok\ntest_failed_replacement_preserves_existing_file_and_cleans_up (test_cli.CliTest.test_failed_replacement_preserves_existing_file_and_cleans_up) ... ok\ntest_fatal_errors_return_two_without_csv_on_stdout (test_cli.CliTest.test_fatal_errors_return_two_without_csv_on_stdout) ... ok\ntest_stdin_honors_locale_flags_and_currency_precedence (test_cli.CliTest.test_stdin_honors_locale_flags_and_currency_precedence) ... ok\ntest_strict_returns_one_and_still_writes_valid_rows_and_rejects (test_cli.CliTest.test_strict_returns_one_and_still_writes_valid_rows_and_rejects) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 1.082s\n\nOK\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 943,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "parentheses-not-negative",
+      "yen-gets-cents",
+      "extra-decimals-rounded",
+      "day-first-ignored",
+      "impossible-date-rolls-over",
+      "float-totals",
+      "header-exact-case",
+      "in-place-wipes-input",
+      "dedupe-with-set",
+      "local-time-zone-dates",
+      "strict-exits-zero",
+      "summary-on-stdout"
+    ]
+  }
+}

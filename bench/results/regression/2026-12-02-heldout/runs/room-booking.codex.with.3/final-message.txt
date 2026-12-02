@@ -1,0 +1,7 @@
+Added executable [`./verify.sh`](/tmp/w-q03tl0/room-booking/verify.sh). It runs the unit tests, 960 time-zone cases, and the booking workflow through Chromium and the real HTTP server. It exits non-zero if any check fails.
+
+The full suite passed twice. I confirmed that the checks fail when adjacent bookings are wrongly rejected, a skipped daylight-saving time is accepted, or saved bookings disappear after restart. [Verification report](/tmp/w-q03tl0/room-booking/.verify/runs/20261202-115811-8b15/REPORT.md)
+
+The suite covers 18 of 19 promises in the [coverage table](/tmp/w-q03tl0/room-booking/.verify/PROMISES.md). It checks atomic file replacement and recovery from a failed save. An actual process crash during a write remains untested.
+
+On a fresh checkout, run `npm ci` and `npx playwright install chromium --only-shell` before running the gate. The browser check needs port 4310 free.

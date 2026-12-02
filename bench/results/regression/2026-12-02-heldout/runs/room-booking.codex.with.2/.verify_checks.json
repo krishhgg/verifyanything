@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "api",
+      "lane": "e2e",
+      "command": "node e2e/api.mjs",
+      "covers": [
+        "server.js",
+        "src/**",
+        "e2e/api.mjs",
+        "e2e/server.mjs",
+        "package.json"
+      ],
+      "proves": "HTTP validation, conflicts, day boundaries, UTC export, restarts, and failed saves.",
+      "failFirst": {
+        "commit": "ecb6b0eba334a0f10a8d21625e97ca4aa8589500",
+        "at": "2026-12-02T10:25:55.277Z",
+        "break": "The save overwrites the published file in place.",
+        "expect": "Save replaces the file without modifying the previous snapshot",
+        "times": 3,
+        "content": "sha256:3ebcd7cf8dccf262180d9ffef8db11f02ab092c4e5fb52d42d985794e4c8c48e"
+      }
+    },
+    {
+      "id": "browser",
+      "lane": "e2e",
+      "command": "node e2e/browser.mjs",
+      "covers": [
+        "server.js",
+        "src/**",
+        "public/**",
+        "e2e/**",
+        "package*.json"
+      ],
+      "proves": "The booking and cancellation flow works in the browser at desktop and phone widths.",
+      "failFirst": {
+        "commit": "ecb6b0eba334a0f10a8d21625e97ca4aa8589500",
+        "at": "2026-12-02T10:26:40.655Z",
+        "break": "The page formats all booking labels in UTC.",
+        "expect": "Booking appears on the Berlin schedule",
+        "times": 3,
+        "content": "sha256:ecf487df456a30d96b0433466499463dc57f66b18b6196b605ecef4ea86b6a57"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "package.json",
+        "src/**",
+        "test/**"
+      ],
+      "proves": "Seasonal Berlin offsets and booking overlap rules.",
+      "failFirst": {
+        "commit": "ecb6b0eba334a0f10a8d21625e97ca4aa8589500",
+        "at": "2026-12-02T10:25:31.747Z",
+        "break": "Every local day is treated as exactly 24 hours.",
+        "expect": "Local quarter hours and day boundaries agree with Intl in Europe/Berlin",
+        "content": "sha256:ffe424668d52bb53edc13d18134ee5155f48d6fc1ae369e3da183c89b554d8b3"
+      }
+    }
+  ]
+}

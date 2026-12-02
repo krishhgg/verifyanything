@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e",
+      "lane": "e2e",
+      "command": "npm run test:e2e",
+      "covers": [
+        "public/**",
+        "src/**",
+        "server.js",
+        "e2e/**",
+        "playwright.config.js",
+        "package*.json"
+      ],
+      "proves": "Staff can find, create, edit, and export records through Chromium, and HTTP writes validate and survive a restart.",
+      "timeoutSeconds": 75,
+      "failFirst": {
+        "commit": "66336169e4967c1617fb60ea056976daaa923dd4",
+        "at": "2026-12-02T10:11:22.017Z",
+        "break": "an edit updates memory without reaching disk",
+        "expect": "A successful edit is already on disk",
+        "times": 3,
+        "content": "sha256:15300bde9423d4d618808a877621aac30440e8ee95f735a3df4546dce37a4585"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**",
+        "package.json"
+      ],
+      "proves": "Staff seeds and validates records, and CSV cells preserve punctuation and guard formula-like strings.",
+      "failFirst": {
+        "commit": "66336169e4967c1617fb60ea056976daaa923dd4",
+        "at": "2026-12-02T10:09:53.711Z",
+        "break": "formula-like text loses its CSV apostrophe prefix",
+        "expect": "CSV formula guard",
+        "content": "sha256:d96b82072df4e264fce9842bc4da7578f1f3c4f3d39386489f9201a2f1fbbbf5"
+      }
+    }
+  ]
+}

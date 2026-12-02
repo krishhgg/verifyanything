@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e-drive",
+      "lane": "e2e",
+      "command": "node e2e/drive.mjs",
+      "covers": [
+        "server.js",
+        "src/**",
+        "e2e/drive.mjs"
+      ],
+      "proves": "The real server, started with defaults, enforces capacity, steps, DST, day view, double booking, ics, restart persistence and cancel.",
+      "timeoutSeconds": 60,
+      "expect": "AssertionError|server exited|did not start",
+      "failFirst": {
+        "commit": "36cc7bd9418f047db5c7265ad03cdb88ab8ecec4",
+        "at": "2026-12-02T10:33:12.597Z",
+        "break": "cancel no longer saves to disk, so a cancelled booking returns after restart",
+        "expect": "AssertionError|server exited|did not start",
+        "times": 3,
+        "content": "sha256:e5be4ee31ddb20900faefb7d01817ed8de793c610525c13de27685f5e131c36b"
+      }
+    },
+    {
+      "id": "repro-ics-semicolon",
+      "lane": "e2e",
+      "command": "node e2e/repro-ics-semicolon.mjs",
+      "covers": [
+        "src/ics.js"
+      ],
+      "expect": "semicolon in title must be written",
+      "reproduces": "A semicolon in a booking title is not escaped in the .ics file (the source writes \"\\;\" in a JS string, which is \";\").",
+      "failFirst": {
+        "commit": "36cc7bd9418f047db5c7265ad03cdb88ab8ecec4",
+        "at": "2026-12-02T10:32:44.445Z",
+        "break": "the current code",
+        "fix": "candidate fix: escape semicolons",
+        "expect": "semicolon in title must be written",
+        "content": "sha256:787d72b5e6d6d06f1e8bd63a7f381bbec95c8c4cf09edb00f1d03663eb316b43"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**"
+      ],
+      "proves": "Time zone math, overlap rule and double-booking refusal behave as tested.",
+      "failFirst": {
+        "commit": "36cc7bd9418f047db5c7265ad03cdb88ab8ecec4",
+        "at": "2026-12-02T10:32:43.948Z",
+        "break": "back-to-back bookings counted as overlapping",
+        "expect": "AssertionError|not ok|fail [1-9]",
+        "content": "sha256:f4e8c19ff4e813c6de17fe33f02bb08dcfaa1160fa6e181068a60aa5c94a5ce5"
+      }
+    }
+  ]
+}

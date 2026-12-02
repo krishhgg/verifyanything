@@ -1,0 +1,29 @@
+`./verify.sh` at the repo root now runs all the checks and exits non-zero on any failure. It passes on the current code, and I haven't committed anything.
+
+It does four things:
+- It checks that Node is 20 or later.
+- It syntax-checks every JS file.
+- It runs `node --test`: 39 tests, 36 of them new.
+- It runs `npm pack`, installs the tarball into a temp folder, and builds a small site from an unrelated folder. This catches a package that is missing `templates/`, a broken `bin` entry, or a wrong feed date.
+
+The tests follow what the README promises users:
+- **Command line (`test/cli.test.js`).** It runs the real `bin/mdsite.js` and covers:
+  - **Pages and index:** a page per file, copied images, skipped dot files and drafts, `--drafts`, and the index order with `index.md` above the list.
+  - **Feed and builds:** the RSS feed (dated pages only, RFC 822 dates), byte-identical rebuilds, and stale pages disappearing.
+  - **Output safety:** refusing an output folder it didn't make, one inside the source, or one that holds the source, including through a symlink.
+  - **Exit codes:** 0, 1 and 2, and a broken front-matter header exits 1 with the file name in the message.
+- **Markdown and front matter (`test/markdown-contract.test.js`).** It covers:
+  - **Escaping:** HTML is always escaped.
+  - **Links:** `javascript:`, `vbscript:` and `data:` links become `#` in any case or with control characters, and `.md` links point at `.html`.
+  - **Headings and text:** heading ids with `-1`/`-2` for repeats, `[[toc]]`, `snake_case` staying as written, and front-matter validation.
+- **Shared helpers.** `test/helpers.js` holds the shared test setup.
+
+To check the tests aren't empty, I broke the code 16 ways, such as dropping the `data:` rule, reversing the date order, removing the non-empty-folder guard, and returning the wrong exit code. `verify.sh` failed on every one, and I restored the files afterwards.
+
+The tests found no bugs in the existing code. The two test failures I hit were mistakes in my own tests.
+
+I also added a one-line mention of `./verify.sh` next to `npm test` in `README.md`.
+
+Two limits:
+- **Not covered:** exact CSS appearance beyond the two phone-readability rules, and Node versions other than the one installed here (v24).
+- **Run time:** the suite takes about 6 seconds because many tests start the real command.

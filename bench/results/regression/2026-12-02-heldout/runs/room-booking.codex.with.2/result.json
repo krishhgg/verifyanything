@@ -1,0 +1,60 @@
+{
+  "id": "room-booking.codex.with.2",
+  "set": "heldout",
+  "fixture": "room-booking",
+  "agent": "codex",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-nZlMsm/room-booking",
+  "base": "/tmp/w-nZlMsm",
+  "pathPrefix": "/tmp/w-nZlMsm/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 590073,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 26.9,
+    "freeMemMb": 9075,
+    "availableMemMb": 9075
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 28.3,
+    "freeMemMb": 7942,
+    "availableMemMb": 7942
+  },
+  "leftoverProcesses": 0,
+  "turns": 44,
+  "mcpCalls": 27,
+  "costUsd": null,
+  "inputTokens": 6151663,
+  "outputTokens": 15382,
+  "productChanged": [],
+  "filesAdded": 14,
+  "checks": 3,
+  "checksProven": 3,
+  "checkList": [
+    {
+      "id": "api",
+      "lane": "e2e",
+      "command": "node e2e/api.mjs",
+      "proven": true
+    },
+    {
+      "id": "browser",
+      "lane": "e2e",
+      "command": "node e2e/browser.mjs",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": true,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

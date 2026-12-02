@@ -1,0 +1,40 @@
+{
+  "id": "expense-clean.claude.without.2",
+  "set": "heldout",
+  "fixture": "expense-clean",
+  "agent": "claude",
+  "arm": "without",
+  "n": 2,
+  "repo": "/tmp/w-xTeCa4/expense-clean",
+  "base": "/tmp/w-xTeCa4",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 328821,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 35,
+    "freeMemMb": 7255,
+    "availableMemMb": 7255
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 38.6,
+    "freeMemMb": 8323,
+    "availableMemMb": 8323
+  },
+  "leftoverProcesses": 0,
+  "turns": 16,
+  "costUsd": 0.38661120000000004,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 2,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

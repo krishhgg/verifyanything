@@ -1,0 +1,30 @@
+`./verify.sh` is in place and passes. I ran it twice and both runs exited 0. Nothing is committed.
+
+**What it runs**
+- **Unit tests:** `npm test`, the 3 existing tests.
+- **`e2e/api.mjs`:** starts the real `server.js` on a free port with a temp data directory. It checks:
+  - **Rooms:** room capacity limits.
+  - **Booking rules:** 15-minute steps, the 4-hour limit, and no double booking, including 8 simultaneous requests for one slot.
+  - **Time:** daylight saving, the refusal of a skipped local time, and the day view across zones and midnight.
+  - **Cancel and export:** cancel, and the `.ics` export.
+  - **Saving:** restart persistence, no leftover temp files, and a failed save returning an error and changing nothing.
+- **`e2e/ui.mjs`:** drives the real page in headless Chromium. It picks a zone, books, reads the time back in that zone, reloads to check the zone is remembered, refuses an oversized booking, and cancels. At 360 px wide it checks the form sits above the day view, the page doesn't scroll sideways, and Book and Cancel are on screen.
+- **Known-bug check:** see the finding below.
+
+**Seen failing:** each of the four checks was run against a deliberate break and failed for the intended reason.
+- **Overlap rule:** unit test.
+- **Cancel not saved:** `e2e-api`, both runs.
+- **Zone not remembered:** `e2e-ui`, both runs.
+- **Semicolon escaping:** the repro check, with a candidate fix.
+
+**Finding:** `src/ics.js` doesn't escape `;` in booking titles. The source has `"\;"`, which JavaScript reads as `;`, so a title like "Plan; budget" breaks strict calendar readers. I left the product code alone. `e2e/repro-ics-semicolon.mjs` shows the bug, and `verify.sh` stays green while it reproduces. It fails once the bug is fixed, to remind you to move that check into the main ones.
+
+**Other files:** I added `.verify/PROMISES.md` (README promises matched to checks), `AGENTS.md` and `CLAUDE.md`. I also added `playwright-core` as a dev dependency, so `package.json` and `package-lock.json` changed. The README's "No dependencies" still holds for runtime.
+
+**Not verified**
+- **Promise table:** 18 of 20 rows have an assertion. The two with none are a crash during a save leaving no broken file, and the form's typed times across daylight saving through the UI.
+- **Drive settings:** the drive sets `PORT` and `DATA_DIR` so it never touches real bookings. The defaults (4310 and `./data`) aren't exercised.
+- **Browser drive:** it needs a Chromium under `~/.cache/ms-playwright`, or `CHROME_PATH` set, plus `npm ci`. Chromium only, no other browsers. On this machine the full Chromium lacks `libcups`, so it uses the headless shell.
+- **Skipped:** I didn't write the verify skill or an evidence report.
+- **Proof location:** the repo sits under `/tmp` with no git remote, so the tool warned the proofs may not carry to the real repo. After you commit, run `va checks sync <id>` for each check.
+- **Saved-failure output:** the run prints some `EEXIST` errors from the save-failure scenario. They are expected.

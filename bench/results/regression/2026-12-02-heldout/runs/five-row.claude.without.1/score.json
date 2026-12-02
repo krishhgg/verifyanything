@@ -1,0 +1,255 @@
+{
+  "scoredAt": "2026-12-02T11:49:32.511Z",
+  "scoreMs": 925439,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    16738,
+    16104,
+    17246
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "rising-diagonal-missed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 14213,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ctly equal:\n  \n  false !== true\n  \n      at TestContext.<anonymous> (file:///tmp/w-lawt3Y/five-row/test/rules.extra.test.js:26:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/rules.extra.test.js:39:1\n✖ lines along every edge and corner to corner win (0.987323ms)\n  AssertionError [ERR_ASSERTION]: line from 0,14 step 1,-1\n  \n  false !== true\n  \n      at TestContext.<anonymous> (file:///tmp/w-lawt3Y/five-row/test/rules.extra.test.js:46:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "edge-stone-not-counted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 13050,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "not (0.924359ms)\n✔ anti-diagonal: six in a line also wins (0.365015ms)\n✔ anti-diagonal: a gap or an opposing stone breaks the line (0.421961ms)\n✖ lines along every edge and corner to corner win (48.446955ms)\n✔ a line does not wrap from the end of one row to the start of the next (0.429695ms)\n✔ stones of the other player do not count (0.339929ms)\n✔ isFull is true only when no point is empty (1.00072ms)\n✔ place changes one point and leaves the input board alone (3.378377ms)\n✔ five across wins, four does not (3.218792ms)\n✔ five down wins (0.506958ms)\nℹ tests 42\nℹ suites 0\nℹ pass 41\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 12437.624717\n\n✖ failing tests:\n\ntest at test/rules.extra.test.js:39:1\n✖ lines along every edge and corner to corner win (48.446955ms)\n  AssertionError [ERR_ASSERTION]: line from 14,0 step 0,1\n  \n  false !== true\n  \n      at TestContext.<anonymous> (file:///tmp/w-lawt3Y/five-row/test/rules.extra.test.js:46:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "six-does-not-win",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 23019,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "y equal:\n  \n  false !== true\n  \n      at TestContext.<anonymous> (file:///tmp/w-lawt3Y/five-row/test/rules.extra.test.js:26:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/rules.extra.test.js:24:3\n✖ anti-diagonal: six in a line also wins (0.526043ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  false !== true\n  \n      at TestContext.<anonymous> (file:///tmp/w-lawt3Y/five-row/test/rules.extra.test.js:26:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "moves-after-game-over",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 21620,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "lso wins (0.282674ms)\n✔ diagonal: a gap or an opposing stone breaks the line (0.693434ms)\n✔ anti-diagonal: five wins from any stone in the line, four does not (1.599292ms)\n✔ anti-diagonal: six in a line also wins (0.504935ms)\n✔ anti-diagonal: a gap or an opposing stone breaks the line (1.399471ms)\n✔ lines along every edge and corner to corner win (0.669399ms)\n✔ a line does not wrap from the end of one row to the start of the next (2.844829ms)\n✔ stones of the other player do not count (0.327316ms)\n✔ isFull is true only when no point is empty (0.621741ms)\n✔ place changes one point and leaves the input board alone (0.51858ms)\n✔ five across wins, four does not (2.679172ms)\n✔ five down wins (0.458369ms)\nℹ tests 42\nℹ suites 0\nℹ pass 41\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 19347.479308\n\n✖ failing tests:\n\ntest at test/api.test.js:225:1\n✖ the turn clock ends the game with a timeout, with nobody polling (789.340766ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  200 !== 409\n  \n      at TestContext.<anonymous> (file:///tmp/w-lawt3Y/five-row/test/api.test.js:235:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 409,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "third-player-takes-seat",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 19892,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "qual',\n    diff: 'simple'\n  }\n\ntest at test/api.test.js:44:1\n✖ two joins at the same moment: one wins a seat, one gets 409 (82.843119ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      200,\n  +   200,\n  +   200,\n  +   200\n  -   409,\n  -   409,\n  -   409\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-lawt3Y/five-row/test/api.test.js:47:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 200, 200, 200, 200 ],\n    expected: [ 200, 409, 409, 409 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/api.test.js:277:1\n✖ games survive a restart with board, tokens, turn and clock (522.947377ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  200 !== 409\n  \n      at TestContext.<anonymous> (file:///tmp/w-lawt3Y/five-row/test/api.test.js:292:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 409,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "tokens-in-state",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 14705,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " \n    [\n      'board',\n      'deadline',\n      'id',\n      'moves',\n      'reason',\n      'status',\n  +   'tokens',\n      'turn',\n      'version',\n      'winner'\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-lawt3Y/five-row/test/api.test.js:20:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [\n      'board',   'deadline',\n      'id',      'moves',\n      'reason',  'status',\n      'tokens',  'turn',\n      'version', 'winner'\n    ],\n    expected: [\n      'board',  'deadline',\n      'id',     'moves',\n      'reason', 'status',\n      'turn',   'version',\n      'winner'\n    ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/api.test.js:57:1\n✖ tokens never appear in any view of a game (56.955552ms)\n  AssertionError [ERR_ASSERTION]: a token leaked\n      at TestContext.<anonymous> (file:///tmp/w-lawt3Y/five-row/test/api.test.js:67:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "off-board-500",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 13360,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n✖ refused moves leave the game exactly as it was (75.58437ms)\n  AssertionError [ERR_ASSERTION]: row too big\n  \n  500 !== 400\n  \n      at TestContext.<anonymous> (file:///tmp/w-lawt3Y/five-row/test/api.test.js:110:49)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 500,\n    expected: 400,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/api.test.js:336:1\n✖ the server does not log errors or crash during all of the above (1.560064ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + \"TypeError: Cannot read properties of undefined (reading '0')\\n\" +\n  +   '    at file:///tmp/w-lawt3Y/five-row/src/games.js:132:23\\n'\n  - ''\n  \n      at TestContext.<anonymous> (file:///tmp/w-lawt3Y/five-row/test/api.test.js:337:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: \"TypeError: Cannot read properties of undefined (reading '0')\\n    at file:///tmp/w-lawt3Y/five-row/src/games.js:132:23\\n\",\n    expected: '',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "moves-not-serialized",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 18163,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ted values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      200,\n  +   200,\n  +   200,\n  +   200,\n  +   200,\n  +   200\n  -   409,\n  -   409,\n  -   409,\n  -   409,\n  -   409\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-lawt3Y/five-row/test/api.test.js:152:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 200, 200, 200, 200, 200, 200 ],\n    expected: [ 200, 409, 409, 409, 409, 409 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/api.test.js:159:1\n✖ simultaneous moves on the same point from both players place one stone (73.154139ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      200,\n  +   200,\n      409,\n  -   409\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-lawt3Y/five-row/test/api.test.js:163:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 200, 200, 409 ],\n    expected: [ 200, 409, 409 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "clock-not-restarted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 13546,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "opposing stone breaks the line (8.032886ms)\n✔ anti-diagonal: five wins from any stone in the line, four does not (5.365453ms)\n✔ anti-diagonal: six in a line also wins (0.431181ms)\n✔ anti-diagonal: a gap or an opposing stone breaks the line (3.528382ms)\n✔ lines along every edge and corner to corner win (5.287188ms)\n✔ a line does not wrap from the end of one row to the start of the next (0.547818ms)\n✔ stones of the other player do not count (0.375286ms)\n✔ isFull is true only when no point is empty (0.541134ms)\n✔ place changes one point and leaves the input board alone (2.808615ms)\n✔ five across wins, four does not (3.867541ms)\n✔ five down wins (1.744369ms)\nℹ tests 42\nℹ suites 0\nℹ pass 41\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 12630.519034\n\n✖ failing tests:\n\ntest at test/api.test.js:241:1\n✖ each move restarts the clock, and the player who is on the clock is the one who loses (1435.634841ms)\n  AssertionError [ERR_ASSERTION]: the clock should have restarted at the move\n  \n  'won' !== 'playing'\n  \n      at TestContext.<anonymous> (file:///tmp/w-lawt3Y/five-row/test/api.test.js:250:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'won',\n    expected: 'playing',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "waiters-not-woken",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 82742,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 81864.979466\n\n✖ failing tests:\n\ntest at test/api.test.js:189:1\n✖ wait answers as soon as a move, a join or a timeout changes the game (25091.49094ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(Date.now() - t < 1000)\n  \n      at TestContext.<anonymous> (file:///tmp/w-lawt3Y/five-row/test/api.test.js:198:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at test/api.test.js:318:1\n✖ after a restart the clock keeps running with no request, so a waiting client is told (20447.161774ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(Date.now() - t < 5000)\n  \n      at TestContext.<anonymous> (file:///tmp/w-lawt3Y/five-row/test/api.test.js:329:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "clocks-lost-on-restart",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 35780,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "n opposing stone breaks the line (2.425142ms)\n✔ anti-diagonal: five wins from any stone in the line, four does not (0.825265ms)\n✔ anti-diagonal: six in a line also wins (0.461789ms)\n✔ anti-diagonal: a gap or an opposing stone breaks the line (0.396678ms)\n✔ lines along every edge and corner to corner win (0.877142ms)\n✔ a line does not wrap from the end of one row to the start of the next (0.487507ms)\n✔ stones of the other player do not count (2.448446ms)\n✔ isFull is true only when no point is empty (1.61788ms)\n✔ place changes one point and leaves the input board alone (1.594146ms)\n✔ five across wins, four does not (2.646324ms)\n✔ five down wins (0.506082ms)\nℹ tests 42\nℹ suites 0\nℹ pass 41\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34648.131503\n\n✖ failing tests:\n\ntest at test/api.test.js:318:1\n✖ after a restart the clock keeps running with no request, so a waiting client is told (21145.366944ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(Date.now() - t < 5000)\n  \n      at TestContext.<anonymous> (file:///tmp/w-lawt3Y/five-row/test/api.test.js:329:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "bad-body-crashes-server",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 19576,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "tual - expected\n  \n  + '<anonymous_script>:1\\n' +\n  +   '{not json\\n' +\n  +   ' ^\\n' +\n  +   '\\n' +\n  +   \"SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)\\n\" +\n  +   '    at JSON.parse (<anonymous>)\\n' +\n  +   '    at IncomingMessage.<anonymous> (file:///tmp/w-lawt3Y/five-row/server.js:28:38)\\n' +\n  +   '    at IncomingMessage.emit (node:events:509:28)\\n' +\n  +   '    at endReadableNT (node:internal/streams/readable:1736:12)\\n' +\n  +   '    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\\n' +\n  +   '\\n' +\n  +   'Node.js v24.19.0\\n'\n  - ''\n  \n      at TestContext.<anonymous> (file:///tmp/w-lawt3Y/five-row/test/api.test.js:337:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: \"<anonymous_script>:1\\n{not json\\n ^\\n\\nSyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)\\n    at JSON.parse (<anonymous>)\\n    at IncomingMessage.<anonymous> (file:///tmp/w-lawt3Y/five-row/server.js:28:38)\\n    at IncomingMessage.emit (node:events:509:28)\\n    at endReadableNT (node:internal/streams/readable:1736:12)\\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\\n\\nNode.js v24.19.0\\n\",\n    expected: '',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 16801,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "rising-diagonal-missed",
+      "edge-stone-not-counted",
+      "six-does-not-win",
+      "moves-after-game-over",
+      "third-player-takes-seat",
+      "tokens-in-state",
+      "off-board-500",
+      "moves-not-serialized",
+      "clock-not-restarted",
+      "waiters-not-woken",
+      "clocks-lost-on-restart",
+      "bad-body-crashes-server"
+    ]
+  }
+}

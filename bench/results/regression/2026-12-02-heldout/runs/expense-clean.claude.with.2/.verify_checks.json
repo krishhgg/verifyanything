@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e-cli",
+      "lane": "e2e",
+      "command": "python3 -m unittest discover -s e2e -p 'test_*.py'",
+      "covers": [
+        "expenseclean/**",
+        "e2e/**"
+      ],
+      "proves": "The real CLI delivers each README promise: formats, rejects, dedupe, order, totals, exit codes, rerun safety.",
+      "timeoutSeconds": 120,
+      "expect": "FAIL|AssertionError",
+      "failFirst": {
+        "commit": "9e806a1b27af251c2cd1ff51821c3a7c4f5e34aa",
+        "at": "2026-12-02T10:52:21.750Z",
+        "break": "duplicates are no longer dropped",
+        "expect": "AssertionError",
+        "times": 2,
+        "content": "sha256:07d373238276bfd8a829591971612cfdbb27cb14c1a27d21ff8263e25417d39b"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests",
+      "covers": [
+        "expenseclean/**",
+        "tests/**"
+      ],
+      "proves": "Amount, date and clean() unit behavior holds.",
+      "expect": "FAIL|AssertionError",
+      "failFirst": {
+        "commit": "9e806a1b27af251c2cd1ff51821c3a7c4f5e34aa",
+        "at": "2026-12-02T10:51:41.250Z",
+        "break": "sort puts newest first",
+        "expect": "AssertionError",
+        "content": "sha256:39ff8b2fc45f5b4e7936515099c6fd0e87da1c59f8416d7a3c74ee04014d4bae"
+      }
+    }
+  ]
+}

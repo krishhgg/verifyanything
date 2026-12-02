@@ -1,0 +1,12 @@
+.agents/skills/verify-room-booking/SKILL.md
+.verify/.gitignore
+.verify/PLAN.md
+.verify/PROMISES.md
+.verify/can-fail.lock/7.json
+.verify/checks.json
+AGENTS.md
+checks/timezone.mjs
+e2e/booking.mjs
+e2e/onscreen.mjs
+package-lock.json
+verify.sh

@@ -1,0 +1,59 @@
+{
+  "id": "five-row.claude.with.1",
+  "set": "heldout",
+  "fixture": "five-row",
+  "agent": "claude",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-pculPb/five-row",
+  "base": "/tmp/w-pculPb",
+  "pathPrefix": "/tmp/w-pculPb/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 320416,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 32.8,
+    "freeMemMb": 8585,
+    "availableMemMb": 8585
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 19.9,
+    "freeMemMb": 8423,
+    "availableMemMb": 8423
+  },
+  "leftoverProcesses": 0,
+  "turns": 21,
+  "costUsd": 0.4824044,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 10,
+  "checks": 3,
+  "checksProven": 3,
+  "checkList": [
+    {
+      "id": "e2e-drive",
+      "lane": "e2e",
+      "command": "node e2e/drive.mjs",
+      "proven": true
+    },
+    {
+      "id": "e2e-promises",
+      "lane": "e2e",
+      "command": "node e2e/promises.mjs",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

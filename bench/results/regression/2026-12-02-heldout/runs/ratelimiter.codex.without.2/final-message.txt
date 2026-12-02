@@ -1,0 +1,5 @@
+Added [verify.sh](/tmp/w-NK26gY/ratelimiter/verify.sh). It runs the full test suite, prints each test result, and exits non-zero on failure. It uses only Python’s standard library.
+
+All 12 tests passed. They cover HTTP responses and headers, invalid requests, refill and retry behavior, SQLite persistence, concurrent spending, and service responsiveness while a client stalls.
+
+I also introduced temporary regressions in retry rounding, response headers, and token accounting in a separate copy. Each made `verify.sh` exit with status 1.

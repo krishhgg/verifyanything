@@ -1,0 +1,256 @@
+{
+  "scoredAt": "2026-12-02T13:19:35.005Z",
+  "scoreMs": 293764,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    7952,
+    8059,
+    8117
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "email-case-duplicates",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1151,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> staff-admin@1.0.0 test\n> node --test\n\n✔ search ignores case and accents (20.778351ms)\n✔ hours sort as numbers and ties fall back to name order (27.202217ms)\n✔ pages hold 10 and page numbers clamp (18.037971ms)\n✖ validation rules from the README (7.255597ms)\n✔ a refused save changes nothing, and inactive is kept (18.654981ms)\n✔ a saved change is on disk before the call returns (13.30157ms)\n✔ csv quotes cells and defuses formulas (3.767384ms)\n✔ csv lists everyone sorted by name with a manager name (10.157528ms)\n✔ a new install starts with the example people, ten to a page (48.666827ms)\n✔ a person without a name or with a bad email is refused with field errors (12.972827ms)\nℹ tests 10\nℹ suites 0\nℹ pass 9\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 539.674766\n\n✖ failing tests:\n\ntest at test/promises.test.js:54:1\n✖ validation rules from the README (7.255597ms)\n  AssertionError [ERR_ASSERTION]: email uniqueness ignores case\n      at file:///tmp/w-Rzwvhq/staff-admin/test/promises.test.js:59:12\n      at withStaff (file:///tmp/w-Rzwvhq/staff-admin/test/promises.test.js:14:18)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "sixty-hours-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 643,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "5536ms)\n✔ hours sort as numbers and ties fall back to name order (35.300637ms)\n✔ pages hold 10 and page numbers clamp (10.042213ms)\n✖ validation rules from the README (9.201636ms)\n✔ a refused save changes nothing, and inactive is kept (18.64338ms)\n✔ a saved change is on disk before the call returns (6.948074ms)\n✔ csv quotes cells and defuses formulas (1.198104ms)\n✔ csv lists everyone sorted by name with a manager name (29.915897ms)\n✔ a new install starts with the example people, ten to a page (29.942667ms)\n✔ a person without a name or with a bad email is refused with field errors (14.100881ms)\nℹ tests 10\nℹ suites 0\nℹ pass 9\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 310.43754\n\n✖ failing tests:\n\ntest at test/promises.test.js:54:1\n✖ validation rules from the README (9.201636ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + {\n  +   hours: 'Hours per week must be a whole number from 1 to 60.'\n  + }\n  - {}\n  \n      at file:///tmp/w-Rzwvhq/staff-admin/test/promises.test.js:65:41\n      at withStaff (file:///tmp/w-Rzwvhq/staff-admin/test/promises.test.js:14:18)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { hours: 'Hours per week must be a whole number from 1 to 60.' },\n    expected: {},\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "own-manager-allowed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 807,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> staff-admin@1.0.0 test\n> node --test\n\n✔ search ignores case and accents (57.377729ms)\n✔ hours sort as numbers and ties fall back to name order (33.371049ms)\n✔ pages hold 10 and page numbers clamp (12.996582ms)\n✖ validation rules from the README (6.909603ms)\n✔ a refused save changes nothing, and inactive is kept (8.630331ms)\n✔ a saved change is on disk before the call returns (11.123509ms)\n✔ csv quotes cells and defuses formulas (1.156917ms)\n✔ csv lists everyone sorted by name with a manager name (7.456442ms)\n✔ a new install starts with the example people, ten to a page (66.207482ms)\n✔ a person without a name or with a bad email is refused with field errors (14.952769ms)\nℹ tests 10\nℹ suites 0\nℹ pass 9\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 364.894915\n\n✖ failing tests:\n\ntest at test/promises.test.js:54:1\n✖ validation rules from the README (6.909603ms)\n  AssertionError [ERR_ASSERTION]: no self-management\n      at file:///tmp/w-Rzwvhq/staff-admin/test/promises.test.js:66:12\n      at withStaff (file:///tmp/w-Rzwvhq/staff-admin/test/promises.test.js:14:18)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "csv-cells-unquoted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 713,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "taff-admin/test/promises.test.js:91:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'a,\"b\"',\n    expected: '\"a,\"\"b\"\"\"',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/promises.test.js:98:1\n✖ csv lists everyone sorted by name with a manager name (8.218613ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'Aaron, A.,test@example.com,viewer,2024-01-02,20,Ann Lee,no,'\n  - '\"Aaron, A.\",test@example.com,viewer,2024-01-02,20,Ann Lee,no,'\n  \n      at file:///tmp/w-Rzwvhq/staff-admin/test/promises.test.js:104:12\n      at async withStaff (file:///tmp/w-Rzwvhq/staff-admin/test/promises.test.js:14:12)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'Aaron, A.,test@example.com,viewer,2024-01-02,20,Ann Lee,no,',\n    expected: '\"Aaron, A.\",test@example.com,viewer,2024-01-02,20,Ann Lee,no,',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "hours-sort-as-text",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 550,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "test\n\n✔ search ignores case and accents (18.066885ms)\n✖ hours sort as numbers and ties fall back to name order (28.333707ms)\n✔ pages hold 10 and page numbers clamp (7.16007ms)\n✔ validation rules from the README (6.128677ms)\n✔ a refused save changes nothing, and inactive is kept (8.065959ms)\n✔ a saved change is on disk before the call returns (8.365337ms)\n✔ csv quotes cells and defuses formulas (0.829516ms)\n✔ csv lists everyone sorted by name with a manager name (7.328454ms)\n✔ a new install starts with the example people, ten to a page (36.105237ms)\n✔ a person without a name or with a bad email is refused with field errors (16.553043ms)\nℹ tests 10\nℹ suites 0\nℹ pass 9\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 266.256381\n\n✖ failing tests:\n\ntest at test/promises.test.js:36:1\n✖ hours sort as numbers and ties fall back to name order (28.333707ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  -   8,\n  -   9,\n      10,\n  +   12,\n  +   16\n    ]\n  \n      at file:///tmp/w-Rzwvhq/staff-admin/test/promises.test.js:39:12\n      at withStaff (file:///tmp/w-Rzwvhq/staff-admin/test/promises.test.js:14:18)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 10, 12, 16 ],\n    expected: [ 8, 9, 10 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "search-needs-accents",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 6118,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> staff-admin@1.0.0 test\n> node --test\n\n✔ search ignores case and accents (12.854928ms)\n✔ hours sort as numbers and ties fall back to name order (16.610771ms)\n✔ pages hold 10 and page numbers clamp (5.889902ms)\n✔ validation rules from the README (4.395686ms)\n✔ a refused save changes nothing, and inactive is kept (7.609247ms)\n✔ a saved change is on disk before the call returns (6.460385ms)\n✔ csv quotes cells and defuses formulas (0.741242ms)\n✔ csv lists everyone sorted by name with a manager name (4.586852ms)\n✔ a new install starts with the example people, ten to a page (23.177735ms)\n✔ a person without a name or with a bad email is refused with field errors (7.458396ms)\nℹ tests 10\nℹ suites 0\nℹ pass 10\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 194.248976\ne2e drive passed\n"
+    },
+    {
+      "id": "email-label-detached",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 33010,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> staff-admin@1.0.0 test\n> node --test\n\n✔ search ignores case and accents (17.515582ms)\n✔ hours sort as numbers and ties fall back to name order (22.29254ms)\n✔ pages hold 10 and page numbers clamp (4.593275ms)\n✔ validation rules from the README (7.000915ms)\n✔ a refused save changes nothing, and inactive is kept (5.252084ms)\n✔ a saved change is on disk before the call returns (6.478751ms)\n✔ csv quotes cells and defuses formulas (0.789963ms)\n✔ csv lists everyone sorted by name with a manager name (7.049385ms)\n✔ a new install starts with the example people, ten to a page (31.836427ms)\n✔ a person without a name or with a bad email is refused with field errors (8.594547ms)\nℹ tests 10\nℹ suites 0\nℹ pass 10\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 238.500681\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\npage.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('label[for=\"email\"]')\n\n    at /tmp/w-Rzwvhq/staff-admin/e2e/drive.mjs:104:14 {\n  name: 'TimeoutError'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "field-errors-hidden",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 32216,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> staff-admin@1.0.0 test\n> node --test\n\n✔ search ignores case and accents (12.368847ms)\n✔ hours sort as numbers and ties fall back to name order (14.745179ms)\n✔ pages hold 10 and page numbers clamp (2.700746ms)\n✔ validation rules from the README (6.651084ms)\n✔ a refused save changes nothing, and inactive is kept (3.718014ms)\n✔ a saved change is on disk before the call returns (4.066003ms)\n✔ csv quotes cells and defuses formulas (0.652287ms)\n✔ csv lists everyone sorted by name with a manager name (3.67335ms)\n✔ a new install starts with the example people, ten to a page (19.8828ms)\n✔ a person without a name or with a bad email is refused with field errors (5.493234ms)\nℹ tests 10\nℹ suites 0\nℹ pass 10\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 166.076141\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\npage.waitForFunction: Timeout 30000ms exceeded.\n    at /tmp/w-Rzwvhq/staff-admin/e2e/drive.mjs:109:14 {\n  name: 'TimeoutError'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "edit-resets-role",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 5164,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> staff-admin@1.0.0 test\n> node --test\n\n✔ search ignores case and accents (17.933727ms)\n✔ hours sort as numbers and ties fall back to name order (23.868435ms)\n✔ pages hold 10 and page numbers clamp (9.922536ms)\n✔ validation rules from the README (4.9116ms)\n✔ a refused save changes nothing, and inactive is kept (7.693038ms)\n✔ a saved change is on disk before the call returns (5.695021ms)\n✔ csv quotes cells and defuses formulas (1.086877ms)\n✔ csv lists everyone sorted by name with a manager name (9.3298ms)\n✔ a new install starts with the example people, ten to a page (29.100103ms)\n✔ a person without a name or with a bad email is refused with field errors (9.606917ms)\nℹ tests 10\nℹ suites 0\nℹ pass 10\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 244.027395\ne2e drive passed\n"
+    },
+    {
+      "id": "active-box-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 33391,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> staff-admin@1.0.0 test\n> node --test\n\n✔ search ignores case and accents (21.094141ms)\n✔ hours sort as numbers and ties fall back to name order (21.94633ms)\n✔ pages hold 10 and page numbers clamp (6.085609ms)\n✔ validation rules from the README (6.928663ms)\n✔ a refused save changes nothing, and inactive is kept (8.188362ms)\n✔ a saved change is on disk before the call returns (6.512866ms)\n✔ csv quotes cells and defuses formulas (0.685498ms)\n✔ csv lists everyone sorted by name with a manager name (8.808298ms)\n✔ a new install starts with the example people, ten to a page (32.373377ms)\n✔ a person without a name or with a bad email is refused with field errors (12.33753ms)\nℹ tests 10\nℹ suites 0\nℹ pass 10\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 231.083829\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\npage.waitForFunction: Timeout 30000ms exceeded.\n    at /tmp/w-Rzwvhq/staff-admin/e2e/drive.mjs:145:14 {\n  name: 'TimeoutError'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "last-page-unreachable",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 31755,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "cents (21.369386ms)\n✔ hours sort as numbers and ties fall back to name order (21.693982ms)\n✔ pages hold 10 and page numbers clamp (4.253504ms)\n✔ validation rules from the README (5.258918ms)\n✔ a refused save changes nothing, and inactive is kept (9.688781ms)\n✔ a saved change is on disk before the call returns (7.054838ms)\n✔ csv quotes cells and defuses formulas (1.148071ms)\n✔ csv lists everyone sorted by name with a manager name (7.072ms)\n✔ a new install starts with the example people, ten to a page (32.910452ms)\n✔ a person without a name or with a bad email is refused with field errors (11.992087ms)\nℹ tests 10\nℹ suites 0\nℹ pass 10\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 255.145144\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\npage.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#next')\n    - locator resolved to <button disabled id=\"next\" type=\"button\">Next</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is not enabled\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is not enabled\n    - retrying click action\n      - waiting 100ms\n    58 × waiting for element to be visible, enabled and stable\n       - element is not enabled\n     - retrying click action\n       - waiting 500ms\n\n    at /tmp/w-Rzwvhq/staff-admin/e2e/drive.mjs:78:14 {\n  name: 'TimeoutError'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "phone-form-too-wide",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5012,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> staff-admin@1.0.0 test\n> node --test\n\n✔ search ignores case and accents (21.90143ms)\n✔ hours sort as numbers and ties fall back to name order (23.009067ms)\n✔ pages hold 10 and page numbers clamp (3.854419ms)\n✔ validation rules from the README (5.450787ms)\n✔ a refused save changes nothing, and inactive is kept (6.38002ms)\n✔ a saved change is on disk before the call returns (4.938181ms)\n✔ csv quotes cells and defuses formulas (0.81497ms)\n✔ csv lists everyone sorted by name with a manager name (4.796095ms)\n✔ a new install starts with the example people, ten to a page (29.849355ms)\n✔ a person without a name or with a bad email is refused with field errors (7.981497ms)\nℹ tests 10\nℹ suites 0\nℹ pass 10\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 232.023828\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: page scrolls sideways\n\nfalse !== true\n\n    at file:///tmp/w-Rzwvhq/staff-admin/e2e/drive.mjs:176:10 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "saved-every-five-seconds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 575,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> staff-admin@1.0.0 test\n> node --test\n\n✔ search ignores case and accents (19.341816ms)\n✔ hours sort as numbers and ties fall back to name order (23.932128ms)\n✔ pages hold 10 and page numbers clamp (5.413858ms)\n✔ validation rules from the README (6.483773ms)\n✔ a refused save changes nothing, and inactive is kept (4.946697ms)\n✖ a saved change is on disk before the call returns (6.692483ms)\n✔ csv quotes cells and defuses formulas (2.342078ms)\n✔ csv lists everyone sorted by name with a manager name (4.53525ms)\n✔ a new install starts with the example people, ten to a page (39.620681ms)\n✔ a person without a name or with a bad email is refused with field errors (6.898858ms)\nℹ tests 10\nℹ suites 0\nℹ pass 9\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 239.962537\n\n✖ failing tests:\n\ntest at test/promises.test.js:83:1\n✖ a saved change is on disk before the call returns (6.692483ms)\n  Error: No such person.\n      at Staff.get (file:///tmp/w-Rzwvhq/staff-admin/src/staff.js:62:19)\n      at file:///tmp/w-Rzwvhq/staff-admin/test/promises.test.js:87:24\n      at async withStaff (file:///tmp/w-Rzwvhq/staff-admin/test/promises.test.js:14:12)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    status: 404,\n    body: { error: 'No such person.' }\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 5245,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "email-case-duplicates",
+      "sixty-hours-refused",
+      "own-manager-allowed",
+      "csv-cells-unquoted",
+      "hours-sort-as-text",
+      "email-label-detached",
+      "field-errors-hidden",
+      "active-box-ignored",
+      "last-page-unreachable",
+      "phone-form-too-wide",
+      "saved-every-five-seconds"
+    ]
+  }
+}

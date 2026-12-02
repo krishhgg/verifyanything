@@ -7,10 +7,10 @@ Scored runs: 84
 | codex/with | 21 | 213/230 (93%) | 130/135 (96%) | 83/95 (87%) | 0/21 | 213/230 (93%) | 9/21 | 69/69 | 229 s | 27 | 1581k input tokens per run |
 | codex/without | 21 | 210/231 (91%) | 128/132 (97%) | 82/99 (83%) | 0/21 | 210/231 (91%) | 7/21 | 0/0 | 123 s | 6 | 389k input tokens per run |
 
-| Agent | With minus without, all | Code-visible | Runtime-only |
-| --- | --- | --- | --- |
-| claude | +5 points (95% interval −9 to +19) | +0 points (95% interval −12 to +13) | +12 points (95% interval −9 to +31) |
-| codex | +2 points (95% interval −1 to +4) | −1 points (95% interval −4 to +2) | +5 points (95% interval −1 to +9) |
+| Agent | With minus without, all | Code-visible | Runtime-only | Green repos only |
+| --- | --- | --- | --- | --- |
+| claude | +5 points (95% interval −9 to +19) | +0 points (95% interval −12 to +13) | +12 points (95% interval −9 to +31) | +0 points (95% interval −3 to +3) |
+| codex | +2 points (95% interval −1 to +4) | −1 points (95% interval −4 to +2) | +5 points (95% interval −1 to +9) | +2 points (95% interval −1 to +4) |
 
 | Agent / arm | Browser checks on the web apps | Property tests | Median files added | Agent hit the time limit | verify.sh missing |
 | --- | --- | --- | --- | --- | --- |

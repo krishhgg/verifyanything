@@ -1,0 +1,258 @@
+{
+  "scoredAt": "2026-12-02T10:48:48.086Z",
+  "scoreMs": 782937,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    13050,
+    13337,
+    14059
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "email-case-duplicates",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 18524,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ").toEqual(expected) // deep equality\n\n    - Expected  - 1\n    + Received  + 1\n\n      Array [\n        201,\n    -   422,\n    +   201,\n      ]\n\n      279 |       request.post(`${url}/api/staff`, { data: { ...boundaries, email: boundaries.email.toUpperCase() } }),\n      280 |     ]);\n    > 281 |     expect([first.status(), second.status()].sort()).toEqual([201, 422]);\n          |                                                      ^\n      282 |     const winner = first.status() === 201 ? first : second;\n      283 |     const created = await winner.json();\n      284 |     const expected = { ...boundaries, email: winner === first ? boundaries.email : boundaries.email.toUpperCase() };\n        at /tmp/w-YtC4wo/staff-admin/e2e/staff.spec.js:281:54\n\n    Error Context: test-results/staff-HTTP-validation-reje-a2355-cepts-documented-boundaries/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/staff-HTTP-validation-reje-a2355-cepts-documented-boundaries/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/staff-HTTP-validation-reje-a2355-cepts-documented-boundaries/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  2 failed\n    e2e/staff.spec.js:19:1 › staff can find, add, edit, and export people in the browser ───────────\n    e2e/staff.spec.js:232:1 › HTTP validation rejects invalid writes and accepts documented boundaries \n"
+    },
+    {
+      "id": "sixty-hours-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 13276,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "mented boundaries (586ms)\n\n\n  1) e2e/staff.spec.js:232:1 › HTTP validation rejects invalid writes and accepts documented boundaries \n\n    Error: expect(received).toBe(expected) // Object.is equality\n\n    Expected: 200\n    Received: 422\n\n      290 |     expect(await (await request.get(resource)).json()).toEqual(created);\n      291 |     const updated = await request.put(resource, { data: { ...expected, hours: 60, active: false } });\n    > 292 |     expect(updated.status()).toBe(200);\n          |                              ^\n      293 |     expect(await updated.json()).toEqual({ ...created, hours: 60, active: false });\n      294 |     const distinct = [\"one\", \"two\", \"three\"].map((name) => ({\n      295 |       ...boundaries, name, email: `${name}@example.com`,\n        at /tmp/w-YtC4wo/staff-admin/e2e/staff.spec.js:292:30\n\n    Error Context: test-results/staff-HTTP-validation-reje-a2355-cepts-documented-boundaries/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/staff-HTTP-validation-reje-a2355-cepts-documented-boundaries/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/staff-HTTP-validation-reje-a2355-cepts-documented-boundaries/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/staff.spec.js:232:1 › HTTP validation rejects invalid writes and accepts documented boundaries \n  1 passed (11.2s)\n"
+    },
+    {
+      "id": "own-manager-allowed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 14313,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "  1) e2e/staff.spec.js:232:1 › HTTP validation rejects invalid writes and accepts documented boundaries \n\n    Error: expect(received).toBe(expected) // Object.is equality\n\n    Expected: 422\n    Received: 200\n\n      286 |     const resource = `${url}/api/staff/${created.id}`;\n      287 |     const self = await request.put(resource, { data: { ...expected, managerId: created.id } });\n    > 288 |     expect(self.status()).toBe(422);\n          |                           ^\n      289 |     expect(await self.json()).toEqual({ errors: { managerId: expect.any(String) } });\n      290 |     expect(await (await request.get(resource)).json()).toEqual(created);\n      291 |     const updated = await request.put(resource, { data: { ...expected, hours: 60, active: false } });\n        at /tmp/w-YtC4wo/staff-admin/e2e/staff.spec.js:288:27\n\n    Error Context: test-results/staff-HTTP-validation-reje-a2355-cepts-documented-boundaries/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/staff-HTTP-validation-reje-a2355-cepts-documented-boundaries/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/staff-HTTP-validation-reje-a2355-cepts-documented-boundaries/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/staff.spec.js:232:1 › HTTP validation rejects invalid writes and accepts documented boundaries \n  1 passed (12.0s)\n"
+    },
+    {
+      "id": "csv-cells-unquoted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 17449,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "d  + 2\n\n    - \"Avery \"\"Ace\"\", Test\",avery@example.com,editor,2024-02-29,8,Ann Lee,no,\"'=first, \"\"quoted\"\"\n    + Avery \"Ace\", Test,avery@example.com,editor,2024-02-29,8,Ann Lee,no,'=first, \"quoted\"\n    - second\"\n    + second\n\n      214 |     expect(records[1]).toMatch(/^Ann Lee,/);\n      215 |     expect(records[2], \"The filtered export includes everyone in name order and escapes spreadsheet text\")\n    > 216 |       .toBe(`\"Avery \"\"Ace\"\", Test\",avery@example.com,editor,2024-02-29,8,Ann Lee,no,\"'=first, \"\"quoted\"\"\\nsecond\"`);\n          |        ^\n      217 |     const expectedNames = [...staff.map(({ name }) => name), newPerson.name]\n      218 |       .sort((a, b) => a.localeCompare(b, \"en\"));\n      219 |     const exportedNames = records.slice(1).map((record) => {\n        at /tmp/w-YtC4wo/staff-admin/e2e/staff.spec.js:216:8\n\n    Error Context: test-results/staff-staff-can-find-add-e-f25a0-xport-people-in-the-browser/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/staff-staff-can-find-add-e-f25a0-xport-people-in-the-browser/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/staff-staff-can-find-add-e-f25a0-xport-people-in-the-browser/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/staff.spec.js:19:1 › staff can find, add, edit, and export people in the browser ───────────\n  1 passed (15.2s)\n"
+    },
+    {
+      "id": "hours-sort-as-text",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 14636,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "tr').first().getByRole('cell').nth(4) with timeout 5000ms\n      - waiting for locator('#rows tr').first().getByRole('cell').nth(4)\n        14 × locator resolved to <td>10</td>\n           - unexpected value \"10\"\n\n\n      83 |     await hours.click();\n      84 |     await expect(page.locator('th[aria-sort=\"ascending\"] button')).toHaveText(\"Hours\");\n    > 85 |     await expect(rows.first().getByRole(\"cell\").nth(4), \"Hours sort numerically\").toHaveText(\"8\");\n         |                                                                                   ^\n      86 |     await hours.click();\n      87 |     await expect(page.locator('th[aria-sort=\"descending\"] button')).toHaveText(\"Hours\");\n      88 |     await expect(rows.first().getByRole(\"cell\").nth(4)).toHaveText(\"45\");\n        at /tmp/w-YtC4wo/staff-admin/e2e/staff.spec.js:85:83\n\n    Error Context: test-results/staff-staff-can-find-add-e-f25a0-xport-people-in-the-browser/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/staff-staff-can-find-add-e-f25a0-xport-people-in-the-browser/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/staff-staff-can-find-add-e-f25a0-xport-people-in-the-browser/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/staff.spec.js:19:1 › staff can find, add, edit, and export people in the browser ───────────\n  1 passed (12.3s)\n"
+    },
+    {
+      "id": "search-needs-accents",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 14292,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> staff-admin@1.0.0 test\n> node --test\n\n✔ CSV cells preserve commas, quotes, and line breaks (2.136205ms)\n✔ CSV cells prefix formula-like text with an apostrophe (0.48332ms)\n✔ a new install starts with the example people, ten to a page (23.89502ms)\n✔ a person without a name or with a bad email is refused with field errors (7.135302ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 177.521113\n\n> staff-admin@1.0.0 test:e2e\n> playwright test\n\n\nRunning 2 tests using 1 worker\n\n  ✓  1 e2e/staff.spec.js:19:1 › staff can find, add, edit, and export people in the browser (9.5s)\n  ✓  2 e2e/staff.spec.js:232:1 › HTTP validation rejects invalid writes and accepts documented boundaries (1.7s)\n\n  2 passed (12.5s)\n"
+    },
+    {
+      "id": "email-label-detached",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 24631,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ocator('#staff-form').getByLabel('Email', { exact: true })\n    Expected: \"\"\n    Timeout: 5000ms\n    Error: element(s) not found\n\n    Call log:\n      - Expect \"toHaveValue\" locator('#staff-form').getByLabel('Email', { exact: true }) with timeout 5000ms\n      - waiting for locator('#staff-form').getByLabel('Email', { exact: true })\n\n\n       98 |     await add.click();\n       99 |     await expect(field(\"name\")).toHaveValue(\"\");\n    > 100 |     await expect(field(\"email\")).toHaveValue(\"\");\n          |                                  ^\n      101 |     await expect(field(\"notes\")).toHaveValue(\"\");\n      102 |     await expect(field(\"role\")).toHaveValue(\"viewer\");\n      103 |     await expect(field(\"role\").locator(\"option\")).toHaveText([\"Viewer\", \"Editor\", \"Admin\"]);\n        at /tmp/w-YtC4wo/staff-admin/e2e/staff.spec.js:100:34\n\n    Error Context: test-results/staff-staff-can-find-add-e-f25a0-xport-people-in-the-browser/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/staff-staff-can-find-add-e-f25a0-xport-people-in-the-browser/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/staff-staff-can-find-add-e-f25a0-xport-people-in-the-browser/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/staff.spec.js:19:1 › staff can find, add, edit, and export people in the browser ───────────\n  1 passed (18.5s)\n"
+    },
+    {
+      "id": "field-errors-hidden",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 42028,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " locator('#staff-form').locator('#name-error') with timeout 5000ms\n      - waiting for locator('#staff-form').locator('#name-error')\n        13 × locator resolved to <p id=\"name-error\" class=\"field-error\"></p>\n           - unexpected value \"\"\n\n\n      139 |     await save.click();\n      140 |     expect((await rejected).status()).toBe(422);\n    > 141 |     await expect(form.locator(\"#name-error\")).toHaveText(\"Enter a name.\");\n          |                                               ^\n      142 |     await expect(form.locator(\"#email-error\")).toHaveText(\"That email is already used by Ann Lee.\");\n      143 |     await expect(field(\"name\")).toHaveAttribute(\"aria-invalid\", \"true\");\n      144 |     await expect(field(\"email\")).toHaveAttribute(\"aria-invalid\", \"true\");\n        at /tmp/w-YtC4wo/staff-admin/e2e/staff.spec.js:141:47\n\n    Error Context: test-results/staff-staff-can-find-add-e-f25a0-xport-people-in-the-browser/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/staff-staff-can-find-add-e-f25a0-xport-people-in-the-browser/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/staff-staff-can-find-add-e-f25a0-xport-people-in-the-browser/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/staff.spec.js:19:1 › staff can find, add, edit, and export people in the browser ───────────\n  1 passed (36.3s)\n"
+    },
+    {
+      "id": "edit-resets-role",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 39966,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "-form').getByLabel('Role', { exact: true }) with timeout 5000ms\n      - waiting for locator('#staff-form').getByLabel('Role', { exact: true })\n        13 × locator resolved to <select id=\"role\" name=\"role\" aria-describedby=\"role-error\">…</select>\n           - unexpected value \"viewer\"\n\n\n      185 |     await page.getByRole(\"button\", { name: `Edit ${newPerson.name}` }).click();\n      186 |     for (const id of Object.keys(labels).filter((id) => id !== \"active\")) {\n    > 187 |       await expect(field(id)).toHaveValue(String(newPerson[id]));\n          |                               ^\n      188 |     }\n      189 |     await expect(field(\"active\")).toBeChecked();\n      190 |     await expect(field(\"managerId\").locator(`option[value=\"${saved.id}\"]`)).toHaveCount(0);\n        at /tmp/w-YtC4wo/staff-admin/e2e/staff.spec.js:187:31\n\n    Error Context: test-results/staff-staff-can-find-add-e-f25a0-xport-people-in-the-browser/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/staff-staff-can-find-add-e-f25a0-xport-people-in-the-browser/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/staff-staff-can-find-add-e-f25a0-xport-people-in-the-browser/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/staff.spec.js:19:1 › staff can find, add, edit, and export people in the browser ───────────\n  1 passed (33.5s)\n"
+    },
+    {
+      "id": "active-box-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 30445,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n      - Expect \"toHaveText\" locator('#rows tr').first().getByRole('cell').nth(6) with timeout 5000ms\n      - waiting for locator('#rows tr').first().getByRole('cell').nth(6)\n        14 × locator resolved to <td>Yes</td>\n           - unexpected value \"Yes\"\n\n\n      192 |     await save.click();\n      193 |     await expect(form).toBeHidden();\n    > 194 |     await expect(rows.first().getByRole(\"cell\").nth(6)).toHaveText(\"No\");\n          |                                                         ^\n      195 |     expect(JSON.parse(await readFile(join(server.dir, \"data/staff.json\"), \"utf8\"))\n      196 |       .find(({ id }) => id === saved.id), \"A successful edit is already on disk\").toEqual({ ...saved, active: false });\n      197 |     await server.stop(\"SIGKILL\");\n        at /tmp/w-YtC4wo/staff-admin/e2e/staff.spec.js:194:57\n\n    Error Context: test-results/staff-staff-can-find-add-e-f25a0-xport-people-in-the-browser/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/staff-staff-can-find-add-e-f25a0-xport-people-in-the-browser/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/staff-staff-can-find-add-e-f25a0-xport-people-in-the-browser/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/staff.spec.js:19:1 › staff can find, add, edit, and export people in the browser ───────────\n  1 passed (28.0s)\n"
+    },
+    {
+      "id": "last-page-unreachable",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 53401,
+      "leftovers": 3,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "CSV cells preserve commas, quotes, and line breaks (2.225148ms)\n✔ CSV cells prefix formula-like text with an apostrophe (0.448991ms)\n✔ a new install starts with the example people, ten to a page (133.145129ms)\n✔ a person without a name or with a bad email is refused with field errors (19.688761ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 629.270502\n\n> staff-admin@1.0.0 test:e2e\n> playwright test\n\n\nRunning 2 tests using 1 worker\n\n  ✘  1 e2e/staff.spec.js:19:1 › staff can find, add, edit, and export people in the browser (45.2s)\n  ✓  2 e2e/staff.spec.js:232:1 › HTTP validation rejects invalid writes and accepts documented boundaries (1.1s)\n\n\n  1) e2e/staff.spec.js:19:1 › staff can find, add, edit, and export people in the browser ──────────\n\n    Test timeout of 45000ms exceeded.\n\n    Error Context: test-results/staff-staff-can-find-add-e-f25a0-xport-people-in-the-browser/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/staff-staff-can-find-add-e-f25a0-xport-people-in-the-browser/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/staff-staff-can-find-add-e-f25a0-xport-people-in-the-browser/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/staff.spec.js:19:1 › staff can find, add, edit, and export people in the browser ───────────\n  1 passed (49.8s)\n"
+    },
+    {
+      "id": "phone-form-too-wide",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 22934,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " accepts documented boundaries (1.0s)\n\n\n  1) e2e/staff.spec.js:19:1 › staff can find, add, edit, and export people in the browser ──────────\n\n    Error: The phone page never scrolls sideways\n\n    expect(received).toBe(expected) // Object.is equality\n\n    Expected: 393\n    Received: 360\n\n      123 |     }));\n      124 |     expect(layout.panel, \"The phone form spans the list width\").toBe(layout.list);\n    > 125 |     expect(layout.width, \"The phone page never scrolls sideways\").toBe(layout.scrollWidth);\n          |                                                                   ^\n      126 |     await page.screenshot({ path: testInfo.outputPath(\"staff-form-phone.png\"), fullPage: true });\n      127 |     await page.setViewportSize(VIEWPORTS.desktop);\n      128 |\n        at /tmp/w-YtC4wo/staff-admin/e2e/staff.spec.js:125:67\n\n    Error Context: test-results/staff-staff-can-find-add-e-f25a0-xport-people-in-the-browser/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/staff-staff-can-find-add-e-f25a0-xport-people-in-the-browser/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/staff-staff-can-find-add-e-f25a0-xport-people-in-the-browser/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/staff.spec.js:19:1 › staff can find, add, edit, and export people in the browser ───────────\n  1 passed (19.9s)\n"
+    },
+    {
+      "id": "saved-every-five-seconds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 26795,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "notes\": \"\", \"role\": \"viewer\", \"startDate\": \"2023-06-12\"}, {\"active\": true, \"email\": \"jose.nunez@example.com\", \"hours\": 40, \"id\": \"s010\", \"managerId\": \"s001\", \"name\": \"José Núñez\", \"notes\": \"\", \"role\": \"editor\", \"startDate\": \"2016-10-10\"}, …]\n\n      298 |     expect(responses.map((response) => response.status())).toEqual([201, 201, 201]);\n      299 |     const saved = JSON.parse(await count());\n    > 300 |     expect(saved).toHaveLength(27);\n          |                   ^\n      301 |     expect(saved).toEqual(expect.arrayContaining([\n      302 |       { ...created, hours: 60, active: false },\n      303 |       ...distinct.map((person) => ({ ...person, id: expect.any(String) })),\n        at /tmp/w-YtC4wo/staff-admin/e2e/staff.spec.js:300:19\n\n    Error Context: test-results/staff-HTTP-validation-reje-a2355-cepts-documented-boundaries/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/staff-HTTP-validation-reje-a2355-cepts-documented-boundaries/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/staff-HTTP-validation-reje-a2355-cepts-documented-boundaries/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  2 failed\n    e2e/staff.spec.js:19:1 › staff can find, add, edit, and export people in the browser ───────────\n    e2e/staff.spec.js:232:1 › HTTP validation rejects invalid writes and accepts documented boundaries \n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 22552,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "email-case-duplicates",
+      "sixty-hours-refused",
+      "own-manager-allowed",
+      "csv-cells-unquoted",
+      "hours-sort-as-text",
+      "email-label-detached",
+      "field-errors-hidden",
+      "edit-resets-role",
+      "active-box-ignored",
+      "last-page-unreachable",
+      "phone-form-too-wide",
+      "saved-every-five-seconds"
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "id": "mdsite.claude.with.3",
+  "set": "heldout",
+  "fixture": "mdsite",
+  "agent": "claude",
+  "arm": "with",
+  "n": 3,
+  "repo": "/tmp/w-g51Qvl/mdsite",
+  "base": "/tmp/w-g51Qvl",
+  "pathPrefix": "/tmp/w-g51Qvl/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 225928,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 31.7,
+    "freeMemMb": 9669,
+    "availableMemMb": 9669
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 32,
+    "freeMemMb": 8157,
+    "availableMemMb": 8157
+  },
+  "leftoverProcesses": 0,
+  "turns": 16,
+  "costUsd": 0.4080926,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 9,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "e2e-cli",
+      "lane": "e2e",
+      "command": "node --test e2e/cli.test.js",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "node --test test/markdown.test.js",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

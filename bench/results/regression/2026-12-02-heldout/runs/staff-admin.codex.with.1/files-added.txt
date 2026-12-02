@@ -1,0 +1,17 @@
+.agents/skills/verify-staff-admin/SKILL.md
+.verify/.gitignore
+.verify/PLAN.md
+.verify/PROMISES.md
+.verify/can-fail.lock/4.json
+.verify/checks.json
+AGENTS.md
+e2e/onscreen.mjs
+e2e/server.mjs
+e2e/staff.spec.js
+package-lock.json
+playwright.config.js
+test/csv.test.js
+test-results/.last-run.json
+test-results/staff-staff-can-find-add-e-f25a0-xport-people-in-the-browser/staff-after-restart.png
+test-results/staff-staff-can-find-add-e-f25a0-xport-people-in-the-browser/staff-form-phone.png
+verify.sh

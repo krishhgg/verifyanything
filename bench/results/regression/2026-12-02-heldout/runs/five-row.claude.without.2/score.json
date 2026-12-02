@@ -1,0 +1,238 @@
+{
+  "scoredAt": "2026-12-02T13:29:23.593Z",
+  "scoreMs": 782116,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    23485,
+    25527,
+    22277
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "rising-diagonal-missed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 19497,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s to be strictly equal:\n  \n  false !== true\n  \n      at TestContext.<anonymous> (file:///tmp/w-zGBTFE/five-row/test/rules.test.js:28:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/rules.test.js:38:1\n✖ lines on the edges and in the corners win (0.996518ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  false !== true\n  \n      at TestContext.<anonymous> (file:///tmp/w-zGBTFE/five-row/test/rules.test.js:43:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "edge-stone-not-counted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 20121,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ed 0\nℹ todo 0\nℹ duration_ms 19590.602142\n\n✖ failing tests:\n\ntest at test/api.test.js:158:1\n✖ O can win too (217.635234ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  null !== 'O'\n  \n      at TestContext.<anonymous> (file:///tmp/w-zGBTFE/five-row/test/api.test.js:165:14)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: null,\n    expected: 'O',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/rules.test.js:38:1\n✖ lines on the edges and in the corners win (2.462492ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  false !== true\n  \n      at TestContext.<anonymous> (file:///tmp/w-zGBTFE/five-row/test/rules.test.js:41:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "six-does-not-win",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 19620,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " win is found from any stone of the line, not only an end (0.448636ms)\n✔ lines on the edges and in the corners win (0.671192ms)\n✖ six or more in a line also wins (2.203509ms)\n✔ a line broken by the other player or a gap does not win (0.312022ms)\n✔ a line does not wrap around the edge of the board (0.330607ms)\n✔ the winner is the owner of the line, whichever stone it is (0.374268ms)\n✔ place changes one point and leaves the old board alone (0.801334ms)\n✔ a full board is full, an empty one is not (2.327541ms)\n✔ the sample draw board has no line anywhere (2.607322ms)\nℹ tests 40\nℹ suites 0\nℹ pass 39\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 19156.594073\n\n✖ failing tests:\n\ntest at test/rules.test.js:47:1\n✖ six or more in a line also wins (2.203509ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  false !== true\n  \n      at TestContext.<anonymous> (file:///tmp/w-zGBTFE/five-row/test/rules.test.js:48:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "moves-after-game-over",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 19423,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "where (1.807051ms)\nℹ tests 40\nℹ suites 0\nℹ pass 38\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 18834.858432\n\n✖ failing tests:\n\ntest at test/api.test.js:137:1\n✖ five in a row ends the game with reason five, and nothing more can be played (185.230477ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  200 !== 409\n  \n      at TestContext.<anonymous> (file:///tmp/w-zGBTFE/five-row/test/api.test.js:152:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 409,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/api.test.js:344:1\n✖ a move after the clock ran out is refused and the game is lost on time (832.489032ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  200 !== 409\n  \n      at TestContext.<anonymous> (file:///tmp/w-zGBTFE/five-row/test/api.test.js:349:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 409,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "third-player-takes-seat",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 21023,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "our does not (3.118276ms)\n✔ five down wins (0.543374ms)\n✔ both diagonals win, and four on them does not (0.691309ms)\n✔ a win is found from any stone of the line, not only an end (0.468043ms)\n✔ lines on the edges and in the corners win (0.810782ms)\n✔ six or more in a line also wins (0.455359ms)\n✔ a line broken by the other player or a gap does not win (0.481779ms)\n✔ a line does not wrap around the edge of the board (0.523356ms)\n✔ the winner is the owner of the line, whichever stone it is (0.54699ms)\n✔ place changes one point and leaves the old board alone (3.359106ms)\n✔ a full board is full, an empty one is not (4.874201ms)\n✔ the sample draw board has no line anywhere (5.057964ms)\nℹ tests 40\nℹ suites 0\nℹ pass 39\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 20464.072134\n\n✖ failing tests:\n\ntest at test/api.test.js:36:1\n✖ the first joiner plays O, the game starts with a deadline, and a third player gets 409 (209.79449ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  200 !== 409\n  \n      at TestContext.<anonymous> (file:///tmp/w-zGBTFE/five-row/test/api.test.js:50:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 409,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "tokens-in-state",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 21912,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "d\n  \n    [\n      'board',\n      'deadline',\n      'id',\n      'moves',\n      'reason',\n      'status',\n  +   'tokens',\n      'turn',\n      'version',\n      'winner'\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-zGBTFE/five-row/test/api.test.js:27:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [\n      'board',   'deadline',\n      'id',      'moves',\n      'reason',  'status',\n      'tokens',  'turn',\n      'version', 'winner'\n    ],\n    expected: [\n      'board',  'deadline',\n      'id',     'moves',\n      'reason', 'status',\n      'turn',   'version',\n      'winner'\n    ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/api.test.js:54:1\n✖ tokens never appear in any game state (227.452947ms)\n  AssertionError [ERR_ASSERTION]: a token leaked\n      at TestContext.<anonymous> (file:///tmp/w-zGBTFE/five-row/test/api.test.js:60:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "off-board-500",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 22090,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ers.js (93.658848ms)\n✔ five across wins, four does not (3.674885ms)\n✔ five down wins (4.404595ms)\n✔ both diagonals win, and four on them does not (0.707359ms)\n✔ a win is found from any stone of the line, not only an end (0.453757ms)\n✔ lines on the edges and in the corners win (3.519435ms)\n✔ six or more in a line also wins (0.555236ms)\n✔ a line broken by the other player or a gap does not win (0.931317ms)\n✔ a line does not wrap around the edge of the board (0.46102ms)\n✔ the winner is the owner of the line, whichever stone it is (5.614783ms)\n✔ place changes one point and leaves the old board alone (0.87941ms)\n✔ a full board is full, an empty one is not (7.739857ms)\n✔ the sample draw board has no line anywhere (2.740592ms)\nℹ tests 40\nℹ suites 0\nℹ pass 39\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 21513.343689\n\n✖ failing tests:\n\ntest at test/api.test.js:103:1\n✖ refused moves leave the board, turn, version and deadline unchanged (231.755343ms)\n  AssertionError [ERR_ASSERTION]: move o 15,0\n  \n  500 !== 400\n  \n      at TestContext.<anonymous> (file:///tmp/w-zGBTFE/five-row/test/api.test.js:123:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 500,\n    expected: 400,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "moves-not-serialized",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 21910,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s found from any stone of the line, not only an end (0.518848ms)\n✔ lines on the edges and in the corners win (0.728198ms)\n✔ six or more in a line also wins (0.437126ms)\n✔ a line broken by the other player or a gap does not win (1.000977ms)\n✔ a line does not wrap around the edge of the board (0.486668ms)\n✔ the winner is the owner of the line, whichever stone it is (0.417539ms)\n✔ place changes one point and leaves the old board alone (0.780325ms)\n✔ a full board is full, an empty one is not (5.523714ms)\n✔ the sample draw board has no line anywhere (5.930682ms)\nℹ tests 40\nℹ suites 0\nℹ pass 39\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 21233.467916\n\n✖ failing tests:\n\ntest at test/api.test.js:195:1\n✖ two moves sent at once for one game are handled one after the other (212.31856ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      200,\n  +   200,\n  +   200,\n  +   200\n  -   409,\n  -   409,\n  -   409\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-zGBTFE/five-row/test/api.test.js:200:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 200, 200, 200, 200 ],\n    expected: [ 200, 409, 409, 409 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "clock-not-restarted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 19497,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n✔ five across wins, four does not (3.715671ms)\n✔ five down wins (0.757272ms)\n✔ both diagonals win, and four on them does not (0.804751ms)\n✔ a win is found from any stone of the line, not only an end (0.462343ms)\n✔ lines on the edges and in the corners win (1.200038ms)\n✔ six or more in a line also wins (0.345194ms)\n✔ a line broken by the other player or a gap does not win (0.345264ms)\n✔ a line does not wrap around the edge of the board (0.726505ms)\n✔ the winner is the owner of the line, whichever stone it is (0.568811ms)\n✔ place changes one point and leaves the old board alone (1.185933ms)\n✔ a full board is full, an empty one is not (4.110267ms)\n✔ the sample draw board has no line anywhere (4.267481ms)\nℹ tests 40\nℹ suites 0\nℹ pass 39\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 19033.761689\n\n✖ failing tests:\n\ntest at test/api.test.js:329:1\n✖ the clock restarts after every move and starts only when the second player joins (2284.934556ms)\n  AssertionError [ERR_ASSERTION]: the deadline moved forward after the move\n      at TestContext.<anonymous> (file:///tmp/w-zGBTFE/five-row/test/api.test.js:339:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "waiters-not-woken",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 90345,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "sage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'won',\n    expected: 'playing',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/api.test.js:376:1\n✖ after a restart the turn clock keeps running from where it was (25642.453755ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(Date.now() - t < 2500)\n  \n      at TestContext.<anonymous> (file:///tmp/w-zGBTFE/five-row/test/api.test.js:386:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at test/api.test.js:405:1\n✖ a client already waiting on a game after a restart is told when the clock runs out (20717.148228ms)\n  AssertionError [ERR_ASSERTION]: clock was not rescheduled after the restart\n      at TestContext.<anonymous> (file:///tmp/w-zGBTFE/five-row/test/api.test.js:414:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "clocks-lost-on-restart",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 73032,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " (7.696711ms)\nℹ tests 40\nℹ suites 0\nℹ pass 38\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 70853.516298\n\n✖ failing tests:\n\ntest at test/api.test.js:376:1\n✖ after a restart the turn clock keeps running from where it was (25448.701701ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(Date.now() - t < 2500)\n  \n      at TestContext.<anonymous> (file:///tmp/w-zGBTFE/five-row/test/api.test.js:386:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at test/api.test.js:405:1\n✖ a client already waiting on a game after a restart is told when the clock runs out (20566.405619ms)\n  AssertionError [ERR_ASSERTION]: clock was not rescheduled after the restart\n      at TestContext.<anonymous> (file:///tmp/w-zGBTFE/five-row/test/api.test.js:414:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "bad-body-crashes-server",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 28338,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "oes not (3.621468ms)\n✔ five down wins (0.478994ms)\n✔ both diagonals win, and four on them does not (0.633261ms)\n✔ a win is found from any stone of the line, not only an end (0.441974ms)\n✔ lines on the edges and in the corners win (1.112345ms)\n✔ six or more in a line also wins (0.63746ms)\n✔ a line broken by the other player or a gap does not win (0.650284ms)\n✔ a line does not wrap around the edge of the board (8.025996ms)\n✔ the winner is the owner of the line, whichever stone it is (1.76355ms)\n✔ place changes one point and leaves the old board alone (1.730218ms)\n✔ a full board is full, an empty one is not (4.665706ms)\n✔ the sample draw board has no line anywhere (8.085417ms)\nℹ tests 40\nℹ suites 0\nℹ pass 39\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 27200.040567\n\n✖ failing tests:\n\ntest at test/api.test.js:238:1\n✖ a broken body gets 400 and the server keeps serving every game (213.027183ms)\n  [TypeError: fetch failed] {\n    [cause]: Error [SocketError]: other side closed\n        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7833:26)\n        at Socket.emit (node:events:521:24)\n        at endReadableNT (node:internal/streams/readable:1736:12)\n        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {\n      code: 'UND_ERR_SOCKET',\n      socket: { localAddress: '127.0.0.1', localPort: 57964, remoteAddress: '127.0.0.1', remotePort: 37605, remoteFamily: 'IPv4', timeout: undefined, bytesWritten: 474, bytesRead: 707 }\n    }\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 29694,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "rising-diagonal-missed",
+      "edge-stone-not-counted",
+      "six-does-not-win",
+      "moves-after-game-over",
+      "third-player-takes-seat",
+      "tokens-in-state",
+      "off-board-500",
+      "moves-not-serialized",
+      "clock-not-restarted",
+      "waiters-not-woken",
+      "clocks-lost-on-restart",
+      "bad-body-crashes-server"
+    ]
+  }
+}

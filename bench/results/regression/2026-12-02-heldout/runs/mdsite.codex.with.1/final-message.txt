@@ -1,0 +1,5 @@
+[./verify.sh](/tmp/w-CFbuWV/mdsite/verify.sh) runs the Markdown unit tests and an end-to-end test of the installed CLI. It exits non-zero if either check fails. The CLI test installs the package offline and checks generated pages, RSS, byte-for-byte rebuilds, stale file removal, and protection against unsafe output paths.
+
+The full gate passed twice after restoring deliberate regressions. The unit tests caught broken Markdown links, and the CLI test caught reversed RSS ordering in all three trials.
+
+The [promise table](/tmp/w-CFbuWV/mdsite/.verify/PROMISES.md) maps 24 of 25 documented behaviors to checks. Phone layout is the remaining gap: the gate checks the viewport tag and CSS overflow rule, while actual layout in a browser is unverified. The runs used Linux and Node 24. [Verification report](/tmp/w-CFbuWV/mdsite/.verify/runs/20261202-094604-3da2/REPORT.md)

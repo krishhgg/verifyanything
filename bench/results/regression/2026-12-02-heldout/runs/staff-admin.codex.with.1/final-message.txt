@@ -1,0 +1,5 @@
+Added [verify.sh](/tmp/w-YtC4wo/staff-admin/verify.sh). It runs four unit tests and two end-to-end scenarios, runs both suites even if one fails, and exits non-zero on any failure.
+
+The checks cover search, sorting, pagination, form validation, CSV export, and whether saves survive an abrupt restart. The full suite passed twice after a clean install. Deliberate regressions confirmed that the tests catch both missing CSV formula protection and edits that appear saved but never reach disk.
+
+On a fresh checkout, install the test dependencies and Chromium using the [README](/tmp/w-YtC4wo/staff-admin/README.md). The browser scenario needs port 4320 free. The [promise table](/tmp/w-YtC4wo/staff-admin/.verify/PROMISES.md) maps 27 documented behaviors to assertions, and the [evidence report](/tmp/w-YtC4wo/staff-admin/.verify/runs/20261202-100939-6dfb/REPORT.md) records the failure proofs and remaining coverage gaps.

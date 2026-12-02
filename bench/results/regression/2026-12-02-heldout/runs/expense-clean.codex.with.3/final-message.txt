@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-fc3JH2/expense-clean/verify.sh). It runs all 15 tests with Bash and Python’s standard library and exits non-zero on the first failing suite.
+
+The tests exercise the real CLI, including CSV output, rejects, exit codes, exact totals, in-place writes, and a 50,000-row export. The full gate passed twice. Each suite caught a planted regression, and the gate returned exit 1 when a regression was present.
+
+The gate covers 24 of 27 entries in the [promise table](/tmp/w-fc3JH2/expense-clean/.verify/PROMISES.md). Two existing gaps remain: very large totals can lose cents, and stderr lists details for only the first 20 rejects. The installed console command passed a separate smoke test. [Verification report](/tmp/w-fc3JH2/expense-clean/.verify/runs/20261202-120641-4bae/REPORT.md)

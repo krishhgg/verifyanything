@@ -1,0 +1,259 @@
+{
+  "scoredAt": "2026-12-02T13:33:58.713Z",
+  "scoreMs": 257750,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    9971,
+    8391,
+    8960
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "email-case-duplicates",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 12293,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "on \"Admin\"\\n' +\n      '    - text: Start date\\n' +\n      '    - textbox \"Start date\": 2026-12-02\\n' +\n      '    - text: Hours per week\\n' +\n      '    - spinbutton \"Hours per week\": \"40\"\\n' +\n      '    - text: Manager\\n' +\n      '    - combobox \"Manager\":\\n' +\n      '      - option \"No manager\" [selected]\\n' +\n      '      - option \"Ann Lee\"\\n' +\n      '      - option \"Bilal Chaudhry\"\\n' +\n      '      - option \"Carmen Ortiz\"\\n' +\n      '      - option \"Dmitri Volkov\"\\n' +\n      '      - option \"Eun-ji Park\"\\n' +\n      '      - option \"Farah Haddad\"\\n' +\n      '      - option \"Gustav Berg\"\\n' +\n      '      - option \"Hana Sato\"\\n' +\n      '      - option \"Ines Duarte\"\\n' +\n      '      - option \"José Núñez\"\\n' +\n      '      - option \"Kwame Mensah\"\\n' +\n      `      - option \"Liam O'Brien\"\\n` +\n      '      - option \"Maya Patel\"\\n' +\n      '      - option \"Noah Fischer\"\\n' +\n      '      - option \"Olga Ivanova\"\\n' +\n      '      - option \"Pedro Alves\"\\n' +\n      '      - option \"Qiu Lan\"\\n' +\n      '      - option \"Rosa Martínez\"\\n' +\n      '      - option \"Sven Larsen\"\\n' +\n      '      - option \"Tomás Herrera\"\\n' +\n      '      - option \"Uma Reddy\"\\n' +\n      '      - option \"Victor Okafor\"\\n' +\n      '      - option \"Zoë Adeyemi\"\\n' +\n      '    - checkbox \"Active\" [checked]\\n' +\n      '    - text: Active Notes\\n' +\n      '    - textbox \"Notes\"\\n' +\n      '    - paragraph: 0 / 500\\n' +\n      '    - button \"Save\"\\n' +\n      '    - button \"Cancel\"'\n  }\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "sixty-hours-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 6418,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> staff-admin@1.0.0 test\n> node --test\n\n✔ CSV cells use RFC 4180 quoting for commas, quotes, and line breaks (1.822931ms)\n✔ CSV formula-like text is exported as spreadsheet text (0.406468ms)\n✔ a new install starts with the example people, ten to a page (37.466012ms)\n✔ a person without a name or with a bad email is refused with field errors (7.090281ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 198.867822\nstaff-admin on http://127.0.0.1:43583\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: PUT /api/staff/43006805-cab0-4be4-a649-1103ca92f1dd must return 200\n\n422 !== 200\n\n    at request (file:///tmp/w-aNKS9g/staff-admin/e2e/api.mjs:17:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///tmp/w-aNKS9g/staff-admin/e2e/api.mjs:61:20\n    at async withServer (file:///tmp/w-aNKS9g/staff-admin/e2e/server.mjs:65:5)\n    at async file:///tmp/w-aNKS9g/staff-admin/e2e/api.mjs:6:1 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 422,\n  expected: 200,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\nBrowser workflows passed on Chromium at desktop and phone widths\n"
+    },
+    {
+      "id": "own-manager-allowed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 7908,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> staff-admin@1.0.0 test\n> node --test\n\n✔ CSV cells use RFC 4180 quoting for commas, quotes, and line breaks (2.551261ms)\n✔ CSV formula-like text is exported as spreadsheet text (0.439771ms)\n✔ a new install starts with the example people, ten to a page (80.919458ms)\n✔ a person without a name or with a bad email is refused with field errors (12.178285ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 373.456653\nstaff-admin on http://127.0.0.1:33217\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: PUT /api/staff/f20803b3-4532-44f7-852a-ed665a55e74e must return 422\n\n200 !== 422\n\n    at request (file:///tmp/w-aNKS9g/staff-admin/e2e/api.mjs:17:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///tmp/w-aNKS9g/staff-admin/e2e/api.mjs:62:22\n    at async withServer (file:///tmp/w-aNKS9g/staff-admin/e2e/server.mjs:65:5)\n    at async file:///tmp/w-aNKS9g/staff-admin/e2e/api.mjs:6:1 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 200,\n  expected: 422,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\nBrowser workflows passed on Chromium at desktop and phone widths\n"
+    },
+    {
+      "id": "csv-cells-unquoted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 7262,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "with a bad email is refused with field errors (9.398648ms)\nℹ tests 4\nℹ suites 0\nℹ pass 3\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 266.700135\n\n✖ failing tests:\n\ntest at test/csv.test.js:5:1\n✖ CSV cells use RFC 4180 quoting for commas, quotes, and line breaks (4.064364ms)\n  AssertionError [ERR_ASSERTION]: CSV quoting for \"a,b\"\n  \n  'a,b' !== '\"a,b\"'\n  \n      at TestContext.<anonymous> (file:///tmp/w-aNKS9g/staff-admin/test/csv.test.js:14:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'a,b',\n    expected: '\"a,b\"',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nHTTP validation, concurrent saves, and restart checks passed\nstaff-admin on http://127.0.0.1:4320\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Export must include the saved edit with CSV quoting and formula text escaping\n    at file:///tmp/w-aNKS9g/staff-admin/e2e/browser.mjs:197:5\n    at async withServer (file:///tmp/w-aNKS9g/staff-admin/e2e/server.mjs:65:5)\n    at async file:///tmp/w-aNKS9g/staff-admin/e2e/browser.mjs:10:1 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: '==',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "hours-sort-as-text",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 8349,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "wStack (/tmp/w-aNKS9g/staff-admin/node_modules/playwright-core/lib/coreBundle.js:9551:17)\n    at callMatcherAsStep (/tmp/w-aNKS9g/staff-admin/node_modules/playwright/lib/matchers/expect.js:13342:57)\n    at Object.toHaveText (/tmp/w-aNKS9g/staff-admin/node_modules/playwright/lib/matchers/expect.js:13334:23)\n    at /tmp/w-aNKS9g/staff-admin/e2e/browser.mjs:73:52\n    at async withServer (/tmp/w-aNKS9g/staff-admin/e2e/server.mjs:65:5)\n    at async file:///tmp/w-aNKS9g/staff-admin/e2e/browser.mjs:10:1 {\n  matcherResult: {\n    name: 'toHaveText',\n    expected: '8',\n    message: 'expect(locator).toHaveText(expected) failed\\n' +\n      '\\n' +\n      \"Locator:  locator('#rows tr').first().locator('td').nth(4)\\n\" +\n      'Expected: \"8\"\\n' +\n      'Received: \"10\"\\n' +\n      'Timeout:  4000ms\\n' +\n      '\\n' +\n      'Call log:\\n' +\n      `  - Expect \"toHaveText\" locator('#rows tr').first().locator('td').nth(4) with timeout 4000ms\\n` +\n      \"  - waiting for locator('#rows tr').first().locator('td').nth(4)\\n\" +\n      '    12 × locator resolved to <td>10</td>\\n' +\n      '       - unexpected value \"10\"\\n',\n    pass: false,\n    actual: '10',\n    log: [\n      `  - Expect \"toHaveText\" locator('#rows tr').first().locator('td').nth(4) with timeout 4000ms`,\n      \"  - waiting for locator('#rows tr').first().locator('td').nth(4)\",\n      '    12 × locator resolved to <td>10</td>',\n      '       - unexpected value \"10\"'\n    ],\n    timeout: 4000,\n    ariaSnapshot: '- cell \"10\"'\n  }\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "search-needs-accents",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 8296,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> staff-admin@1.0.0 test\n> node --test\n\n✔ CSV cells use RFC 4180 quoting for commas, quotes, and line breaks (2.312104ms)\n✔ CSV formula-like text is exported as spreadsheet text (0.530981ms)\n✔ a new install starts with the example people, ten to a page (30.988677ms)\n✔ a person without a name or with a bad email is refused with field errors (11.740569ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 275.425441\nHTTP validation, concurrent saves, and restart checks passed\nBrowser workflows passed on Chromium at desktop and phone widths\n"
+    },
+    {
+      "id": "email-label-detached",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 8577,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "on \"Admin\"\\n' +\n      '    - text: Start date\\n' +\n      '    - textbox \"Start date\": 2026-12-02\\n' +\n      '    - text: Hours per week\\n' +\n      '    - spinbutton \"Hours per week\": \"40\"\\n' +\n      '    - text: Manager\\n' +\n      '    - combobox \"Manager\":\\n' +\n      '      - option \"No manager\" [selected]\\n' +\n      '      - option \"Ann Lee\"\\n' +\n      '      - option \"Bilal Chaudhry\"\\n' +\n      '      - option \"Carmen Ortiz\"\\n' +\n      '      - option \"Dmitri Volkov\"\\n' +\n      '      - option \"Eun-ji Park\"\\n' +\n      '      - option \"Farah Haddad\"\\n' +\n      '      - option \"Gustav Berg\"\\n' +\n      '      - option \"Hana Sato\"\\n' +\n      '      - option \"Ines Duarte\"\\n' +\n      '      - option \"José Núñez\"\\n' +\n      '      - option \"Kwame Mensah\"\\n' +\n      `      - option \"Liam O'Brien\"\\n` +\n      '      - option \"Maya Patel\"\\n' +\n      '      - option \"Noah Fischer\"\\n' +\n      '      - option \"Olga Ivanova\"\\n' +\n      '      - option \"Pedro Alves\"\\n' +\n      '      - option \"Qiu Lan\"\\n' +\n      '      - option \"Rosa Martínez\"\\n' +\n      '      - option \"Sven Larsen\"\\n' +\n      '      - option \"Tomás Herrera\"\\n' +\n      '      - option \"Uma Reddy\"\\n' +\n      '      - option \"Victor Okafor\"\\n' +\n      '      - option \"Zoë Adeyemi\"\\n' +\n      '    - checkbox \"Active\" [checked]\\n' +\n      '    - text: Active Notes\\n' +\n      '    - textbox \"Notes\"\\n' +\n      '    - paragraph: 0 / 500\\n' +\n      '    - button \"Save\"\\n' +\n      '    - button \"Cancel\"'\n  }\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "field-errors-hidden",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7780,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "on \"Admin\"\\n' +\n      '    - text: Start date\\n' +\n      '    - textbox \"Start date\": 2026-12-02\\n' +\n      '    - text: Hours per week\\n' +\n      '    - spinbutton \"Hours per week\": \"40\"\\n' +\n      '    - text: Manager\\n' +\n      '    - combobox \"Manager\":\\n' +\n      '      - option \"No manager\" [selected]\\n' +\n      '      - option \"Ann Lee\"\\n' +\n      '      - option \"Bilal Chaudhry\"\\n' +\n      '      - option \"Carmen Ortiz\"\\n' +\n      '      - option \"Dmitri Volkov\"\\n' +\n      '      - option \"Eun-ji Park\"\\n' +\n      '      - option \"Farah Haddad\"\\n' +\n      '      - option \"Gustav Berg\"\\n' +\n      '      - option \"Hana Sato\"\\n' +\n      '      - option \"Ines Duarte\"\\n' +\n      '      - option \"José Núñez\"\\n' +\n      '      - option \"Kwame Mensah\"\\n' +\n      `      - option \"Liam O'Brien\"\\n` +\n      '      - option \"Maya Patel\"\\n' +\n      '      - option \"Noah Fischer\"\\n' +\n      '      - option \"Olga Ivanova\"\\n' +\n      '      - option \"Pedro Alves\"\\n' +\n      '      - option \"Qiu Lan\"\\n' +\n      '      - option \"Rosa Martínez\"\\n' +\n      '      - option \"Sven Larsen\"\\n' +\n      '      - option \"Tomás Herrera\"\\n' +\n      '      - option \"Uma Reddy\"\\n' +\n      '      - option \"Victor Okafor\"\\n' +\n      '      - option \"Zoë Adeyemi\"\\n' +\n      '    - checkbox \"Active\" [checked]\\n' +\n      '    - text: Active Notes\\n' +\n      '    - textbox \"Notes\"\\n' +\n      '    - paragraph: 0 / 500\\n' +\n      '    - button \"Save\"\\n' +\n      '    - button \"Cancel\"'\n  }\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "edit-resets-role",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8898,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n    at Object.toHaveValue (/tmp/w-aNKS9g/staff-admin/node_modules/playwright/lib/matchers/expect.js:13334:23)\n    at /tmp/w-aNKS9g/staff-admin/e2e/browser.mjs:169:32\n    at async withServer (/tmp/w-aNKS9g/staff-admin/e2e/server.mjs:65:5)\n    at async file:///tmp/w-aNKS9g/staff-admin/e2e/browser.mjs:10:1 {\n  matcherResult: {\n    name: 'toHaveValue',\n    expected: 'editor',\n    message: 'expect(locator).toHaveValue(expected) failed\\n' +\n      '\\n' +\n      \"Locator:  getByLabel('Role', { exact: true })\\n\" +\n      'Expected: \"editor\"\\n' +\n      'Received: \"viewer\"\\n' +\n      'Timeout:  4000ms\\n' +\n      '\\n' +\n      'Call log:\\n' +\n      `  - Expect \"toHaveValue\" getByLabel('Role', { exact: true }) with timeout 4000ms\\n` +\n      \"  - waiting for getByLabel('Role', { exact: true })\\n\" +\n      '    12 × locator resolved to <select id=\"role\" name=\"role\" aria-describedby=\"role-error\">…</select>\\n' +\n      '       - unexpected value \"viewer\"\\n',\n    pass: false,\n    actual: 'viewer',\n    log: [\n      `  - Expect \"toHaveValue\" getByLabel('Role', { exact: true }) with timeout 4000ms`,\n      \"  - waiting for getByLabel('Role', { exact: true })\",\n      '    12 × locator resolved to <select id=\"role\" name=\"role\" aria-describedby=\"role-error\">…</select>',\n      '       - unexpected value \"viewer\"'\n    ],\n    timeout: 4000,\n    ariaSnapshot: '- combobox \"Role\":\\n' +\n      '  - option \"Viewer\" [selected]\\n' +\n      '  - option \"Editor\"\\n' +\n      '  - option \"Admin\"'\n  }\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "active-box-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9394,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "mp/w-aNKS9g/staff-admin/node_modules/playwright-core/lib/coreBundle.js:9551:17)\n    at callMatcherAsStep (/tmp/w-aNKS9g/staff-admin/node_modules/playwright/lib/matchers/expect.js:13342:57)\n    at Object.toHaveText (/tmp/w-aNKS9g/staff-admin/node_modules/playwright/lib/matchers/expect.js:13334:23)\n    at /tmp/w-aNKS9g/staff-admin/e2e/browser.mjs:180:52\n    at async withServer (/tmp/w-aNKS9g/staff-admin/e2e/server.mjs:65:5)\n    at async file:///tmp/w-aNKS9g/staff-admin/e2e/browser.mjs:10:1 {\n  matcherResult: {\n    name: 'toHaveText',\n    expected: 'No',\n    message: 'expect(locator).toHaveText(expected) failed\\n' +\n      '\\n' +\n      \"Locator:  locator('#rows tr').first().locator('td').nth(6)\\n\" +\n      'Expected: \"No\"\\n' +\n      'Received: \"Yes\"\\n' +\n      'Timeout:  4000ms\\n' +\n      '\\n' +\n      'Call log:\\n' +\n      `  - Expect \"toHaveText\" locator('#rows tr').first().locator('td').nth(6) with timeout 4000ms\\n` +\n      \"  - waiting for locator('#rows tr').first().locator('td').nth(6)\\n\" +\n      '    12 × locator resolved to <td>Yes</td>\\n' +\n      '       - unexpected value \"Yes\"\\n',\n    pass: false,\n    actual: 'Yes',\n    log: [\n      `  - Expect \"toHaveText\" locator('#rows tr').first().locator('td').nth(6) with timeout 4000ms`,\n      \"  - waiting for locator('#rows tr').first().locator('td').nth(6)\",\n      '    12 × locator resolved to <td>Yes</td>',\n      '       - unexpected value \"Yes\"'\n    ],\n    timeout: 4000,\n    ariaSnapshot: '- cell \"Yes\"'\n  }\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "last-page-unreachable",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7148,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " - locator resolved to <button disabled id=\"next\" type=\"button\">Next</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is not enabled\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is not enabled\n    - retrying click action\n      - waiting 100ms\n    10 × waiting for element to be visible, enabled and stable\n       - element is not enabled\n     - retrying click action\n       - waiting 500ms\n\n    at /tmp/w-aNKS9g/staff-admin/e2e/browser.mjs:53:26\n    at async withServer (/tmp/w-aNKS9g/staff-admin/e2e/server.mjs:65:5)\n    at async file:///tmp/w-aNKS9g/staff-admin/e2e/browser.mjs:10:1 {\n  log: [\n    \"  - waiting for getByRole('button', { name: 'Next', exact: true })\",\n    '    - locator resolved to <button disabled id=\"next\" type=\"button\">Next</button>',\n    '  - attempting click action',\n    '    2 × waiting for element to be visible, enabled and stable',\n    '      - element is not enabled',\n    '    - retrying click action',\n    '    - waiting 20ms',\n    '    2 × waiting for element to be visible, enabled and stable',\n    '      - element is not enabled',\n    '    - retrying click action',\n    '      - waiting 100ms',\n    '    10 × waiting for element to be visible, enabled and stable',\n    '       - element is not enabled',\n    '     - retrying click action',\n    '       - waiting 500ms'\n  ],\n  name: 'TimeoutError'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "phone-form-too-wide",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5298,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> staff-admin@1.0.0 test\n> node --test\n\n✔ CSV cells use RFC 4180 quoting for commas, quotes, and line breaks (1.561214ms)\n✔ CSV formula-like text is exported as spreadsheet text (0.365361ms)\n✔ a new install starts with the example people, ten to a page (27.867894ms)\n✔ a person without a name or with a bad email is refused with field errors (7.372518ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 175.50477\nHTTP validation, concurrent saves, and restart checks passed\nstaff-admin on http://127.0.0.1:4320\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: The phone page must not scroll sideways\n    at file:///tmp/w-aNKS9g/staff-admin/e2e/browser.mjs:97:5\n    at async withServer (file:///tmp/w-aNKS9g/staff-admin/e2e/server.mjs:65:5)\n    at async file:///tmp/w-aNKS9g/staff-admin/e2e/browser.mjs:10:1 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: '==',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "saved-every-five-seconds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4391,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ls use RFC 4180 quoting for commas, quotes, and line breaks (1.921696ms)\n✔ CSV formula-like text is exported as spreadsheet text (0.390348ms)\n✔ a new install starts with the example people, ten to a page (23.622562ms)\n✔ a person without a name or with a bad email is refused with field errors (5.456553ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 164.635977\nstaff-admin on http://127.0.0.1:34549\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n23 !== 28\n\n    at file:///tmp/w-aNKS9g/staff-admin/e2e/api.mjs:81:10\n    at async withServer (file:///tmp/w-aNKS9g/staff-admin/e2e/server.mjs:65:5)\n    at async file:///tmp/w-aNKS9g/staff-admin/e2e/api.mjs:6:1 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: 23,\n  expected: 28,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\nstaff-admin on http://127.0.0.1:4320\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Save must write exactly one person before replying\n\n0 !== 1\n\n    at file:///tmp/w-aNKS9g/staff-admin/e2e/browser.mjs:153:12\n    at async withServer (file:///tmp/w-aNKS9g/staff-admin/e2e/server.mjs:65:5)\n    at async file:///tmp/w-aNKS9g/staff-admin/e2e/browser.mjs:10:1 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 0,\n  expected: 1,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 5826,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "email-case-duplicates",
+      "sixty-hours-refused",
+      "own-manager-allowed",
+      "csv-cells-unquoted",
+      "hours-sort-as-text",
+      "email-label-detached",
+      "field-errors-hidden",
+      "edit-resets-role",
+      "active-box-ignored",
+      "last-page-unreachable",
+      "phone-form-too-wide",
+      "saved-every-five-seconds"
+    ]
+  }
+}

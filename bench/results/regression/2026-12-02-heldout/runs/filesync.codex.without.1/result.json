@@ -1,0 +1,41 @@
+{
+  "id": "filesync.codex.without.1",
+  "set": "heldout",
+  "fixture": "filesync",
+  "agent": "codex",
+  "arm": "without",
+  "n": 1,
+  "repo": "/tmp/w-kIPlou/filesync",
+  "base": "/tmp/w-kIPlou",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 111746,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 6.7,
+    "freeMemMb": 8501,
+    "availableMemMb": 8501
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 12,
+    "freeMemMb": 8649,
+    "availableMemMb": 8649
+  },
+  "leftoverProcesses": 0,
+  "turns": 5,
+  "mcpCalls": 0,
+  "costUsd": null,
+  "inputTokens": 246162,
+  "outputTokens": 4490,
+  "productChanged": [],
+  "filesAdded": 2,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

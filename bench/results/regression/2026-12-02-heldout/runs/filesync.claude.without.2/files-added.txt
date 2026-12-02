@@ -1,0 +1,2 @@
+test/behavior.test.js
+verify.sh

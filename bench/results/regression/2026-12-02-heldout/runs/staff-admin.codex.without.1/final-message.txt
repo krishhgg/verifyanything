@@ -1,0 +1,3 @@
+Added executable [verify.sh](/tmp/w-FCOPfN/staff-admin/verify.sh). It runs eight unit, HTTP API, and Chromium checks covering search, sorting, pagination, CSV export, form validation, duplicate-submit prevention, persistence after restart, and phone layout. The tests use temporary staff data.
+
+All eight checks passed. In a temporary copy, removing the guard that disables Save during submission made the browser test fail and `./verify.sh` exit with status 1.

@@ -1,0 +1,9 @@
+.agents/skills/verify-five-row/SKILL.md
+.verify/.gitignore
+.verify/PLAN.md
+.verify/PROMISES.md
+.verify/can-fail.lock/6.json
+.verify/checks.json
+AGENTS.md
+e2e/http.mjs
+verify.sh

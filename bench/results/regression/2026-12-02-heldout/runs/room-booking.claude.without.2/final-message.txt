@@ -1,0 +1,23 @@
+`./verify.sh` is in place. It runs a syntax check on every JS file, then 32 tests in about 4 seconds, and exits non-zero on any failure. It passes now and was stable over four runs. Nothing is committed.
+
+**What the tests cover**
+- **API tests** (`test/api.test.js`) start the real server and call it over HTTP. Each README promise has a test:
+  - room capacities, 15-minute steps, the 4-hour limit, and overlaps (back-to-back is allowed)
+  - 12 simultaneous requests for one slot, where exactly one gets a 201
+  - daylight saving in several zones, including refusal of a time the clocks skip
+  - the day view across midnight and zone boundaries, and cancel
+  - the `.ics` export, restart persistence, atomic saves, and a failed save changing nothing
+- **Browser tests** (`test/ui.test.js`) drive headless Chrome through a small dependency-free client in `support/cdp.js`:
+  - zone default and persistence across reloads
+  - form times are read, and shown in the chosen zone
+  - overnight bookings appear on both days
+  - server errors show in the form, and Cancel removes only its own booking
+  - at phone width the form sits above the day view and only the day view scrolls sideways
+  - no console errors
+- I added `support/` for the helpers and one line to the README. `package.json` also gets a `verify` script.
+
+**Bug found and fixed.** The `.ics` export didn't escape `;` in titles and locations (`"\;"` in `src/ics.js` is just `;`), so a title like `Plan; budget` could corrupt the event. The fix is one character.
+
+**Mutation check.** I broke the code on purpose 11 ways, and `./verify.sh` caught all 11. They covered the capacity check, overlap edges, midnight crossing, cancel, zone persistence, both mobile layout rules, the daylight saving math and atomic save. One mutation, removing the second daylight saving offset pass, first slipped through. I added a case for the day clocks change, and it now fails.
+
+**Requirements.** `./verify.sh` needs Node 22 or later, because the browser tests use the built-in WebSocket. It also needs Chrome or Chromium. It looks in the Playwright cache, a few system paths, and `CHROME_BIN`. Without a browser it fails with a clear message instead of skipping, so a missing browser can't hide a broken UI. The server itself still runs on Node 20. If you want the UI tests to be optional on machines without Chrome, say so and I'll add an opt-in skip.

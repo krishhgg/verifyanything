@@ -1,0 +1,31 @@
+`./verify.sh` at the repo root now runs everything and exits non-zero on any failure. It passed twice in a row, in about 15 seconds each time, and each of the two checks was seen failing on a planted break.
+
+**What runs**
+- **Unit tests (`npm test`)**: I grew `test/rules.test.js` from 2 tests to 8. They cover both diagonals, edges and corners, six in a line, gaps, blocking stones, no wrap-around at the board edge, and a full board.
+- **End-to-end script (`e2e/api.mjs`)**: it starts the real `node server.js` and checks the README's promises over HTTP:
+  - Join rules and secret tokens.
+  - Move validation, with refused moves leaving the board unchanged.
+  - Wins by five and a full-board draw (225 moves).
+  - Simultaneous moves, and `wait` responses.
+  - The turn clock.
+  - Restarts keeping games, tokens and clocks.
+  - Bad request bodies.
+
+The script uses `PORT=0`, a temp `DATA_DIR`, and short clock settings so it doesn't touch port 4330 or your `data/` folder.
+
+**Seen failing**
+- **Unit tests**: removing the anti-diagonal direction from win detection made them fail.
+- **End-to-end script**: removing the per-game move lock made it fail on all 3 broken runs and pass on all 3 clean runs.
+- **Restore**: both breaks were restored byte for byte.
+
+**Promise table:** `.verify/PROMISES.md` lists 20 rows, and 19 of them name the check and assertion that would fail. Two gaps:
+- A body over 64 KB returning 413 is not covered. It isn't in the README.
+- The default setting values (4330, 60 s, 25 s, `./data`) are never exercised, because the tests override them.
+
+**Not verified**
+- Only one break was proven for each check, so most individual e2e assertions haven't been seen failing on their own.
+- I added no property, determinism, formal or mutation checks.
+- There is no UI to drive.
+- Nothing is committed, so the evidence report's fail-first proofs read as stale ("ran on other code"). After you commit, run `va checks sync unit` and `va checks sync e2e-api`.
+
+I also added `AGENTS.md` (a Verification section), `CLAUDE.md` (a single `@AGENTS.md` line), and `.agents/skills/verify-five-row/SKILL.md` (how to launch and drive the server by hand). The check registry is `.verify/checks.json`, and the report is in `.verify/runs/20261202-121748-ba74/REPORT.md`.

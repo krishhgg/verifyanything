@@ -1,0 +1,247 @@
+{
+  "scoredAt": "2026-12-02T10:13:32.369Z",
+  "scoreMs": 155780,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    7534,
+    6545,
+    6764
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "refill-past-capacity",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6791,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "er_rounds_up (test_service.CheckTest.test_retry_after_rounds_up) ... ok\ntest_settings_come_from_the_environment (test_service.CheckTest.test_settings_come_from_the_environment) ... ok\ntest_unknown_path_is_404 (test_service.CheckTest.test_unknown_path_is_404) ... ok\ntest_a_bad_setting_stops_the_server_at_start (test_service.ConfigTest.test_a_bad_setting_stops_the_server_at_start) ... ok\ntest_a_stuck_client_does_not_block_others (test_service.GuaranteeTest.test_a_stuck_client_does_not_block_others) ... ok\ntest_buckets_survive_a_restart (test_service.GuaranteeTest.test_buckets_survive_a_restart) ... ok\ntest_concurrent_requests_spend_each_token_once (test_service.GuaranteeTest.test_concurrent_requests_spend_each_token_once) ... ok\ntest_two_server_processes_share_a_bucket (test_service.GuaranteeTest.test_two_server_processes_share_a_bucket) ... ok\n\n======================================================================\nFAIL: test_an_idle_bucket_never_holds_more_than_its_size (test_service.CheckTest.test_an_idle_bucket_never_holds_more_than_its_size)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ic2LQU/ratelimiter/tests/test_service.py\", line 124, in test_an_idle_bucket_never_holds_more_than_its_size\n    self.assertEqual(s.call(\"GET\", \"/v1/buckets/a\")[1][\"remaining\"], 2)\nAssertionError: 20 != 2\n\n----------------------------------------------------------------------\nRan 22 tests in 6.441s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "retry-after-rounds-down",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6690,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ice.CheckTest.test_retry_after_is_whole_seconds_and_waiting_that_long_works) ... ok\ntest_retry_after_rounds_up (test_service.CheckTest.test_retry_after_rounds_up) ... FAIL\ntest_settings_come_from_the_environment (test_service.CheckTest.test_settings_come_from_the_environment) ... ok\ntest_unknown_path_is_404 (test_service.CheckTest.test_unknown_path_is_404) ... ok\ntest_a_bad_setting_stops_the_server_at_start (test_service.ConfigTest.test_a_bad_setting_stops_the_server_at_start) ... ok\ntest_a_stuck_client_does_not_block_others (test_service.GuaranteeTest.test_a_stuck_client_does_not_block_others) ... ok\ntest_buckets_survive_a_restart (test_service.GuaranteeTest.test_buckets_survive_a_restart) ... ok\ntest_concurrent_requests_spend_each_token_once (test_service.GuaranteeTest.test_concurrent_requests_spend_each_token_once) ... ok\ntest_two_server_processes_share_a_bucket (test_service.GuaranteeTest.test_two_server_processes_share_a_bucket) ... ok\n\n======================================================================\nFAIL: test_retry_after_rounds_up (test_service.CheckTest.test_retry_after_rounds_up)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ic2LQU/ratelimiter/tests/test_service.py\", line 118, in test_retry_after_rounds_up\n    self.assertEqual(body[\"retry_after\"], 3)\nAssertionError: 2 != 3\n\n----------------------------------------------------------------------\nRan 22 tests in 6.405s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "cost-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4385,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "st_cost_is_spent_and_a_refusal_spends_nothing (test_service.CheckTest.test_cost_is_spent_and_a_refusal_spends_nothing)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ic2LQU/ratelimiter/tests/test_service.py\", line 98, in test_cost_is_spent_and_a_refusal_spends_nothing\n    self.assertEqual(s.check(\"a\", cost=8)[1][\"remaining\"], 2)\nAssertionError: 9 != 2\n\n======================================================================\nFAIL: test_retry_after_is_whole_seconds_and_waiting_that_long_works (test_service.CheckTest.test_retry_after_is_whole_seconds_and_waiting_that_long_works)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ic2LQU/ratelimiter/tests/test_service.py\", line 108, in test_retry_after_is_whole_seconds_and_waiting_that_long_works\n    self.assertEqual(status, 429)\nAssertionError: 200 != 429\n\n======================================================================\nFAIL: test_retry_after_rounds_up (test_service.CheckTest.test_retry_after_rounds_up)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ic2LQU/ratelimiter/tests/test_service.py\", line 118, in test_retry_after_rounds_up\n    self.assertEqual(body[\"retry_after\"], 3)\nAssertionError: 0 != 3\n\n----------------------------------------------------------------------\nRan 22 tests in 4.066s\n\nFAILED (failures=4)\n"
+    },
+    {
+      "id": "refusal-costs-tokens",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9497,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "Test.test_allowed_then_refused_with_headers)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ic2LQU/ratelimiter/tests/test_service.py\", line 85, in test_allowed_then_refused_with_headers\n    self.assertEqual(body[\"remaining\"], 0)\nAssertionError: -1 != 0\n\n======================================================================\nFAIL: test_cost_is_spent_and_a_refusal_spends_nothing (test_service.CheckTest.test_cost_is_spent_and_a_refusal_spends_nothing)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ic2LQU/ratelimiter/tests/test_service.py\", line 101, in test_cost_is_spent_and_a_refusal_spends_nothing\n    self.assertEqual(s.call(\"GET\", \"/v1/buckets/a\")[1][\"remaining\"], 2)\nAssertionError: -23 != 2\n\n======================================================================\nFAIL: test_retry_after_is_whole_seconds_and_waiting_that_long_works (test_service.CheckTest.test_retry_after_is_whole_seconds_and_waiting_that_long_works)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ic2LQU/ratelimiter/tests/test_service.py\", line 112, in test_retry_after_is_whole_seconds_and_waiting_that_long_works\n    self.assertEqual(s.check(\"a\")[0], 200)\nAssertionError: 429 != 200\n\n----------------------------------------------------------------------\nRan 22 tests in 9.251s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "pro-prefix-typo",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5937,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "': 100, 'remaining': 100}\n- {'key': 'pro_new', 'limit': 10, 'plan': 'free', 'remaining': 10}\n?                                          ^ ^^\n\n+ {'key': 'pro_new', 'limit': 100, 'plan': 'pro', 'remaining': 100}\n?                               +           ^ ^                  +\n\n\n======================================================================\nFAIL: test_pro_plan (test_service.CheckTest.test_pro_plan)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ic2LQU/ratelimiter/tests/test_service.py\", line 129, in test_pro_plan\n    self.assertEqual((status, body[\"plan\"], body[\"limit\"], body[\"remaining\"]), (200, \"pro\", 100, 99))\nAssertionError: Tuples differ: (200, 'free', 10, 9) != (200, 'pro', 100, 99)\n\nFirst differing element 1:\n'free'\n'pro'\n\n- (200, 'free', 10, 9)\n?        ^ ^^\n\n+ (200, 'pro', 100, 99)\n?        ^ ^     +  +\n\n\n======================================================================\nFAIL: test_settings_come_from_the_environment (test_service.CheckTest.test_settings_come_from_the_environment)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ic2LQU/ratelimiter/tests/test_service.py\", line 136, in test_settings_come_from_the_environment\n    self.assertEqual(s.check(\"pro_x\")[1][\"limit\"], 7)\nAssertionError: 10 != 7\n\n----------------------------------------------------------------------\nRan 22 tests in 5.668s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "remaining-before-charge",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6289,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ual((body[\"plan\"], body[\"limit\"], body[\"remaining\"]), (\"free\", 3, left))\nAssertionError: Tuples differ: ('free', 3, 3) != ('free', 3, 2)\n\nFirst differing element 2:\n3\n2\n\n- ('free', 3, 3)\n?             ^\n\n+ ('free', 3, 2)\n?             ^\n\n\n======================================================================\nFAIL: test_cost_is_spent_and_a_refusal_spends_nothing (test_service.CheckTest.test_cost_is_spent_and_a_refusal_spends_nothing)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ic2LQU/ratelimiter/tests/test_service.py\", line 98, in test_cost_is_spent_and_a_refusal_spends_nothing\n    self.assertEqual(s.check(\"a\", cost=8)[1][\"remaining\"], 2)\nAssertionError: 10 != 2\n\n======================================================================\nFAIL: test_pro_plan (test_service.CheckTest.test_pro_plan)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ic2LQU/ratelimiter/tests/test_service.py\", line 129, in test_pro_plan\n    self.assertEqual((status, body[\"plan\"], body[\"limit\"], body[\"remaining\"]), (200, \"pro\", 100, 99))\nAssertionError: Tuples differ: (200, 'pro', 100, 100) != (200, 'pro', 100, 99)\n\nFirst differing element 3:\n100\n99\n\n- (200, 'pro', 100, 100)\n?                   ^^^\n\n+ (200, 'pro', 100, 99)\n?                   ^^\n\n\n----------------------------------------------------------------------\nRan 22 tests in 6.019s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "missing-key-500",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6259,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "econds_and_waiting_that_long_works) ... ok\ntest_retry_after_rounds_up (test_service.CheckTest.test_retry_after_rounds_up) ... ok\ntest_settings_come_from_the_environment (test_service.CheckTest.test_settings_come_from_the_environment) ... ok\ntest_unknown_path_is_404 (test_service.CheckTest.test_unknown_path_is_404) ... ok\ntest_a_bad_setting_stops_the_server_at_start (test_service.ConfigTest.test_a_bad_setting_stops_the_server_at_start) ... ok\ntest_a_stuck_client_does_not_block_others (test_service.GuaranteeTest.test_a_stuck_client_does_not_block_others) ... ok\ntest_buckets_survive_a_restart (test_service.GuaranteeTest.test_buckets_survive_a_restart) ... ok\ntest_concurrent_requests_spend_each_token_once (test_service.GuaranteeTest.test_concurrent_requests_spend_each_token_once) ... ok\ntest_two_server_processes_share_a_bucket (test_service.GuaranteeTest.test_two_server_processes_share_a_bucket) ... ok\n\n======================================================================\nFAIL: test_bad_requests_get_400_with_an_error (test_service.CheckTest.test_bad_requests_get_400_with_an_error)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ic2LQU/ratelimiter/tests/test_service.py\", line 145, in test_bad_requests_get_400_with_an_error\n    self.assertEqual(status, 400, body)\nAssertionError: 500 != 400 : {}\n\n----------------------------------------------------------------------\nRan 22 tests in 5.946s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "oversized-cost-waits-forever",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10715,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t_long_works) ... ok\ntest_retry_after_rounds_up (test_service.CheckTest.test_retry_after_rounds_up) ... ok\ntest_settings_come_from_the_environment (test_service.CheckTest.test_settings_come_from_the_environment) ... ok\ntest_unknown_path_is_404 (test_service.CheckTest.test_unknown_path_is_404) ... ok\ntest_a_bad_setting_stops_the_server_at_start (test_service.ConfigTest.test_a_bad_setting_stops_the_server_at_start) ... ok\ntest_a_stuck_client_does_not_block_others (test_service.GuaranteeTest.test_a_stuck_client_does_not_block_others) ... ok\ntest_buckets_survive_a_restart (test_service.GuaranteeTest.test_buckets_survive_a_restart) ... ok\ntest_concurrent_requests_spend_each_token_once (test_service.GuaranteeTest.test_concurrent_requests_spend_each_token_once) ... ok\ntest_two_server_processes_share_a_bucket (test_service.GuaranteeTest.test_two_server_processes_share_a_bucket) ... ok\n\n======================================================================\nFAIL: test_bad_requests_get_400_with_an_error (test_service.CheckTest.test_bad_requests_get_400_with_an_error)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ic2LQU/ratelimiter/tests/test_service.py\", line 145, in test_bad_requests_get_400_with_an_error\n    self.assertEqual(status, 400, body)\nAssertionError: 429 != 400 : {'key': 'a', 'cost': 6}\n\n----------------------------------------------------------------------\nRan 22 tests in 10.412s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "no-write-transaction",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7324,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "(test_service.GuaranteeTest.test_a_stuck_client_does_not_block_others) ... ok\ntest_buckets_survive_a_restart (test_service.GuaranteeTest.test_buckets_survive_a_restart) ... ok\ntest_concurrent_requests_spend_each_token_once (test_service.GuaranteeTest.test_concurrent_requests_spend_each_token_once) ... FAIL\ntest_two_server_processes_share_a_bucket (test_service.GuaranteeTest.test_two_server_processes_share_a_bucket) ... ok\n\n======================================================================\nFAIL: test_concurrent_requests_spend_each_token_once (test_service.GuaranteeTest.test_concurrent_requests_spend_each_token_once)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ic2LQU/ratelimiter/tests/test_service.py\", line 193, in test_concurrent_requests_spend_each_token_once\n    self.assertEqual(sorted(statuses), [200] * 10 + [429] * 10)\nAssertionError: Lists differ: [200,[32 chars]00, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200] != [200,[32 chars]00, 200, 200, 429, 429, 429, 429, 429, 429, 429, 429, 429, 429]\n\nFirst differing element 10:\n200\n429\n\n  [200,\n   200,\n   200,\n   200,\n   200,\n   200,\n   200,\n   200,\n   200,\n   200,\n-  200,\n-  200,\n-  200,\n-  200,\n-  200,\n-  200,\n-  200,\n-  200,\n-  200,\n-  200]\n+  429,\n+  429,\n+  429,\n+  429,\n+  429,\n+  429,\n+  429,\n+  429,\n+  429,\n+  429]\n\n----------------------------------------------------------------------\nRan 22 tests in 7.001s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "table-recreated-at-start",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 14624,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "retry_after_is_whole_seconds_and_waiting_that_long_works) ... ok\ntest_retry_after_rounds_up (test_service.CheckTest.test_retry_after_rounds_up) ... ok\ntest_settings_come_from_the_environment (test_service.CheckTest.test_settings_come_from_the_environment) ... ok\ntest_unknown_path_is_404 (test_service.CheckTest.test_unknown_path_is_404) ... ok\ntest_a_bad_setting_stops_the_server_at_start (test_service.ConfigTest.test_a_bad_setting_stops_the_server_at_start) ... ok\ntest_a_stuck_client_does_not_block_others (test_service.GuaranteeTest.test_a_stuck_client_does_not_block_others) ... ok\ntest_buckets_survive_a_restart (test_service.GuaranteeTest.test_buckets_survive_a_restart) ... FAIL\ntest_concurrent_requests_spend_each_token_once (test_service.GuaranteeTest.test_concurrent_requests_spend_each_token_once) ... ok\ntest_two_server_processes_share_a_bucket (test_service.GuaranteeTest.test_two_server_processes_share_a_bucket) ... ok\n\n======================================================================\nFAIL: test_buckets_survive_a_restart (test_service.GuaranteeTest.test_buckets_survive_a_restart)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ic2LQU/ratelimiter/tests/test_service.py\", line 209, in test_buckets_survive_a_restart\n    self.assertEqual(s.check(\"a\")[0], 429)\nAssertionError: 200 != 429\n\n----------------------------------------------------------------------\nRan 22 tests in 14.259s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "clock-in-milliseconds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8811,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ers (test_service.GuaranteeTest.test_a_stuck_client_does_not_block_others) ... ok\ntest_buckets_survive_a_restart (test_service.GuaranteeTest.test_buckets_survive_a_restart) ... ok\ntest_concurrent_requests_spend_each_token_once (test_service.GuaranteeTest.test_concurrent_requests_spend_each_token_once) ... ok\ntest_two_server_processes_share_a_bucket (test_service.GuaranteeTest.test_two_server_processes_share_a_bucket) ... ok\n\n======================================================================\nFAIL: test_retry_after_is_whole_seconds_and_waiting_that_long_works (test_service.CheckTest.test_retry_after_is_whole_seconds_and_waiting_that_long_works)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ic2LQU/ratelimiter/tests/test_service.py\", line 108, in test_retry_after_is_whole_seconds_and_waiting_that_long_works\n    self.assertEqual(status, 429)\nAssertionError: 200 != 429\n\n======================================================================\nFAIL: test_retry_after_rounds_up (test_service.CheckTest.test_retry_after_rounds_up)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ic2LQU/ratelimiter/tests/test_service.py\", line 118, in test_retry_after_rounds_up\n    self.assertEqual(body[\"retry_after\"], 3)\nAssertionError: 0 != 3\n\n----------------------------------------------------------------------\nRan 22 tests in 8.456s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "env-limits-as-text",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 17691,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "---------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ic2LQU/ratelimiter/tests/test_service.py\", line 193, in test_concurrent_requests_spend_each_token_once\n    self.assertEqual(sorted(statuses), [200] * 10 + [429] * 10)\nAssertionError: Lists differ: [500, 500, 500, 500, 500, 500, 500, 500, 5[53 chars] 500] != [200, 200, 200, 200, 200, 200, 200, 200, 2[53 chars] 429]\n\nFirst differing element 0:\n500\n200\n\n- [500,\n?  ^\n\n+ [200,\n?  ^\n\n-  500,\n?  ^\n\n+  200,\n?  ^\n\n-  500,\n?  ^\n\n+  200,\n?  ^\n\n-  500,\n?  ^\n\n+  200,\n?  ^\n\n-  500,\n?  ^\n\n+  200,\n?  ^\n\n-  500,\n?  ^\n\n+  200,\n?  ^\n\n-  500,\n?  ^\n\n+  200,\n?  ^\n\n-  500,\n?  ^\n\n+  200,\n?  ^\n\n-  500,\n?  ^\n\n+  200,\n?  ^\n\n-  500,\n?  ^\n\n+  200,\n?  ^\n\n-  500,\n-  500,\n-  500,\n-  500,\n-  500,\n-  500,\n-  500,\n-  500,\n-  500,\n-  500]\n+  429,\n+  429,\n+  429,\n+  429,\n+  429,\n+  429,\n+  429,\n+  429,\n+  429,\n+  429]\n\n======================================================================\nFAIL: test_two_server_processes_share_a_bucket (test_service.GuaranteeTest.test_two_server_processes_share_a_bucket)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ic2LQU/ratelimiter/tests/test_service.py\", line 200, in test_two_server_processes_share_a_bucket\n    self.assertEqual(out.count(200), 10)\nAssertionError: 0 != 10\n\n----------------------------------------------------------------------\nRan 22 tests in 17.324s\n\nFAILED (failures=8, errors=3)\n"
+    },
+    {
+      "id": "single-threaded-server",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 17901,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "lient.py\", line 336, in begin\n    version, status, reason = self._read_status()\n                              ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/http/client.py\", line 297, in _read_status\n    line = str(self.fp.readline(_MAXLINE + 1), \"iso-8859-1\")\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/socket.py\", line 707, in readinto\n    return self._sock.recv_into(b)\n           ^^^^^^^^^^^^^^^^^^^^^^^\nTimeoutError: timed out\n\n======================================================================\nFAIL: test_concurrent_requests_spend_each_token_once (test_service.GuaranteeTest.test_concurrent_requests_spend_each_token_once)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ic2LQU/ratelimiter/tests/test_service.py\", line 193, in test_concurrent_requests_spend_each_token_once\n    self.assertEqual(sorted(statuses), [200] * 10 + [429] * 10)\nAssertionError: Lists differ: [200,[32 chars]00, 200, 200, 429, 429, 429, 429, 429, 429, 429, 429, 429] != [200,[32 chars]00, 200, 200, 429, 429, 429, 429, 429, 429, 429, 429, 429, 429]\n\nSecond list contains 1 additional elements.\nFirst extra element 19:\n429\n\n  [200,\n   200,\n   200,\n   200,\n   200,\n   200,\n   200,\n   200,\n   200,\n   200,\n   429,\n   429,\n   429,\n   429,\n   429,\n   429,\n   429,\n   429,\n+  429,\n   429]\n\n----------------------------------------------------------------------\nRan 22 tests in 17.593s\n\nFAILED (failures=1, errors=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 10379,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 13,
+    "rawCaught": 13,
+    "caughtIds": [
+      "refill-past-capacity",
+      "retry-after-rounds-down",
+      "cost-ignored",
+      "refusal-costs-tokens",
+      "pro-prefix-typo",
+      "remaining-before-charge",
+      "missing-key-500",
+      "oversized-cost-waits-forever",
+      "no-write-transaction",
+      "table-recreated-at-start",
+      "clock-in-milliseconds",
+      "env-limits-as-text",
+      "single-threaded-server"
+    ]
+  }
+}

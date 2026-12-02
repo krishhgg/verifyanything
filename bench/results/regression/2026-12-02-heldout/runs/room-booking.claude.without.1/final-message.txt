@@ -1,0 +1,31 @@
+`./verify.sh` is in place, but it exits 1 right now. It's catching a real bug in the app: `.ics` export doesn't escape semicolons in titles. A booking titled `a;b` comes out as `SUMMARY:a;b`, and RFC 5545 requires `a\;b`, so calendar apps can split the title at the semicolon.
+
+The cause is `src/ics.js:8`, where `"\;"` should be `"\\;"`. I didn't change app code, since you asked for verification only. It's a one-character fix if you want it.
+
+Three runs gave the same result, 43 passes and that one failure, with no leftover processes or temp files.
+
+**What `./verify.sh` runs**
+- **Syntax:** it runs `node --check` on every JS file.
+- **Tests:** it runs `npm test`, which I pointed at `test/*.test.js`. The helper files aren't treated as tests.
+
+**Coverage:** every item in the README's "What you can rely on" list has a test. The test files are `test/api.test.js` and `test/ui.test.js`, plus the original `test/bookings.test.js`.
+- **`test/api.test.js`** starts the real server on a free port with a temp data directory.
+  - It covers capacity limits, 15-minute steps, the 4-hour cap, double-booking (including six simultaneous requests for one slot), and daylight saving (including the hours right next to a clock change).
+  - It covers the day view across midnight and zones, cancel, `.ics` content, restarts, and failed saves (it makes the data directory read-only).
+- **`test/ui.test.js`** drives headless Chromium.
+  - It covers the zone default and persistence across reloads, times shown and typed in the picked zone, card placement, and form errors.
+  - It covers midnight clipping, Cancel, the day arrows, and the phone and desktop layouts (the page never scrolls sideways).
+  - It fails on any script error.
+
+**Does it catch breakage?** I broke the app in ten ways in a scratch copy, with the `.ics` bug patched there so it wouldn't hide the rest. The ten breaks were:
+- inclusive overlap, no capacity check, a 5-hour cap, and a non-atomic save;
+- zone not remembered, the phone media query removed, and page-level sideways scroll;
+- a wrong day filter, a one-pass DST offset, and the zone ignored when showing times.
+
+All ten made the suite fail. My first version missed the one-pass DST change, so I added tests at the clock-change boundary. The non-atomic save is only caught indirectly, through the restart and leftover-temp-file checks. A crash mid-write isn't simulated.
+
+**Requirements**
+- **Node 22 or later and a browser:** the tests need Node 22 or later (the DevTools client uses the built-in `WebSocket`), even though the server runs on 20. They also need Chrome or Chromium, found on `PATH` or in `~/.cache/ms-playwright`, or set `CHROME_BIN`. A missing browser fails the run instead of skipping the UI tests.
+- **No new packages:** the repo still has no dependencies.
+
+I added a short "Verify" section to the README. Nothing is committed.

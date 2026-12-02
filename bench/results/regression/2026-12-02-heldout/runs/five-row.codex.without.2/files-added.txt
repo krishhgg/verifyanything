@@ -1,0 +1,2 @@
+test/http.test.js
+verify.sh

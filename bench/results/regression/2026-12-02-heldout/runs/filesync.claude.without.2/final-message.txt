@@ -1,0 +1,21 @@
+`./verify.sh` is in place and passes. It checks that Node is version 20 or later, syntax-checks every `.js` file, and runs `npm test`. It exits non-zero if any step fails.
+
+The repo had two tests. I added `test/behavior.test.js` with 25 more, mostly running the real `bin/filesync.js` and checking the promises in the README:
+- **Copying:** new and changed files, a second run that copies nothing, kept modification times and permissions, and a different size or modification time triggering a re-copy.
+- **`--checksum`:** it catches changed content that size and time hide.
+- **`--delete`:** it removes extra files and folders. It keeps ignored paths, even inside a folder the source no longer has. An unreadable source folder keeps its copy in the destination.
+- **`--dry-run` and `--json`:** `--dry-run` creates no files, folders, destination or lock. `--json` prints the documented shape.
+- **Symlinks:** they are copied as links and never followed or written through.
+- **Safe writes:** a hard link to the old file keeps the old content, and temporary files left by a killed sync are removed.
+- **Locking:** a live lock gives exit 3, a dead one is taken over, an unreadable one counts as held, and 8 processes starting at the same moment produce exactly one winner.
+- **Overlap and errors:** nested folders, including through a symlink, give exit 2. A file where the source has a folder, and an unreadable source file, give exit 1 while the rest syncs.
+- **`.syncignore` and CLI:** every documented `.syncignore` pattern kind, and exit codes, `--help` and `--version`.
+- **Packaging:** `npm pack` includes `bin/` and `src/`, and the bin file is executable.
+
+I broke the code on purpose in nine ways to see whether the tests notice. Eight made the suite fail. The ninth, removing the permission copy, didn't. `copyFileSync` already preserves permissions, so that change has no effect and the test can't catch it. My first run missed removing the size comparison, so I added a test for it, and the suite now catches that too.
+
+Two things you may want to know:
+- Two of the tests (unreadable file and folder) are skipped when the suite runs as root, because root ignores file permissions.
+- I didn't test `logs/**/*.log` matching `logs/c.log`. `**` currently needs a slash on both sides, and the README doesn't say which way it should go. The test only covers a deeper path like `logs/a/b/c.log`. Say so if you want it pinned either way.
+
+The changes are not committed. `verify.sh` and `test/behavior.test.js` are untracked, and I made `bin/filesync.js` executable.

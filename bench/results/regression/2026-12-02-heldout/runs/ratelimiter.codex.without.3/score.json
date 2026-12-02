@@ -1,0 +1,262 @@
+{
+  "scoredAt": "2026-12-02T12:57:04.157Z",
+  "scoreMs": 211472,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    4399,
+    3308,
+    4853
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "refill-past-capacity",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 8493,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_reads_environment_settings) ... ok\ntest_stalled_body_does_not_block_health_requests (test_http.HTTPTest.test_stalled_body_does_not_block_health_requests) ... ok\n\n======================================================================\nFAIL: test_refill_caps_idle_buckets_and_handles_a_backwards_clock (test_bucket.BucketTest.test_refill_caps_idle_buckets_and_handles_a_backwards_clock)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AER82O/ratelimiter/tests/test_bucket.py\", line 14, in test_refill_caps_idle_buckets_and_handles_a_backwards_clock\n    self.assertEqual(refill(2, 100, 500, 10, 1.5), 10)\nAssertionError: 602.0 != 10\n\n======================================================================\nFAIL: test_denied_retries_preserve_tokens_and_the_quoted_wait_is_enough (test_bucket.StoreTest.test_denied_retries_preserve_tokens_and_the_quoted_wait_is_enough)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AER82O/ratelimiter/tests/test_bucket.py\", line 43, in test_denied_retries_preserve_tokens_and_the_quoted_wait_is_enough\n    self.assertEqual(store.take(\"k\", 3, 3, 2.0), (True, 0, 0))\nAssertionError: Tuples differ: (True, 0.5, 0) != (True, 0, 0)\n\nFirst differing element 1:\n0.5\n0\n\n- (True, 0.5, 0)\n?         --\n\n+ (True, 0, 0)\n\n----------------------------------------------------------------------\nRan 14 tests in 8.345s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "retry-after-rounds-down",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7257,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ed_body_does_not_block_health_requests) ... ok\n\n======================================================================\nFAIL: test_a_request_that_does_not_fit_waits (test_bucket.BucketTest.test_a_request_that_does_not_fit_waits)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AER82O/ratelimiter/tests/test_bucket.py\", line 21, in test_a_request_that_does_not_fit_waits\n    self.assertEqual(decide(0.5, 2, 1.0), (False, 0.5, 2))\nAssertionError: Tuples differ: (False, 0.5, 1) != (False, 0.5, 2)\n\nFirst differing element 2:\n1\n2\n\n- (False, 0.5, 1)\n?              ^\n\n+ (False, 0.5, 2)\n?              ^\n\n\n======================================================================\nFAIL: test_denied_retries_preserve_tokens_and_the_quoted_wait_is_enough (test_bucket.StoreTest.test_denied_retries_preserve_tokens_and_the_quoted_wait_is_enough)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AER82O/ratelimiter/tests/test_bucket.py\", line 39, in test_denied_retries_preserve_tokens_and_the_quoted_wait_is_enough\n    self.assertEqual(store.take(\"k\", 3, 3, 2.0), (False, 0.5, 2))\nAssertionError: Tuples differ: (False, 0.5, 1) != (False, 0.5, 2)\n\nFirst differing element 2:\n1\n2\n\n- (False, 0.5, 1)\n?              ^\n\n+ (False, 0.5, 2)\n?              ^\n\n\n----------------------------------------------------------------------\nRan 14 tests in 6.628s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "cost-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5100,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ": 'team/a+b', 'limit': 10, 'plan': 'free', 'remaining': 9})\n?                                                                     ^\n\n+ (200, {'key': 'team/a+b', 'limit': 10, 'plan': 'free', 'remaining': 0})\n?                                                                     ^\n\n\n======================================================================\nFAIL: test_restart_preserves_spent_tokens_and_reads_environment_settings (test_http.HTTPTest.test_restart_preserves_spent_tokens_and_reads_environment_settings)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AER82O/ratelimiter/tests/test_http.py\", line 189, in test_restart_preserves_spent_tokens_and_reads_environment_settings\n    self.assert_check(self.check(\"used\", cost=3),\n  File \"/tmp/w-AER82O/ratelimiter/tests/test_http.py\", line 79, in assert_check\n    self.assertEqual(body, {\nAssertionError: {'allowed': True, 'plan': 'free', 'limit': 3, 'remaining': 2, 'retry_after': 0} != {'allowed': True, 'plan': 'free', 'limit': 3, 'remaining': 0, 'retry_after': 0}\n- {'allowed': True, 'limit': 3, 'plan': 'free', 'remaining': 2, 'retry_after': 0}\n?                                                            ^\n\n+ {'allowed': True, 'limit': 3, 'plan': 'free', 'remaining': 0, 'retry_after': 0}\n?                                                            ^\n\n\n----------------------------------------------------------------------\nRan 14 tests in 4.802s\n\nFAILED (failures=4)\n"
+    },
+    {
+      "id": "refusal-costs-tokens",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 6303,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "k\n    self.assertEqual(body, {\nAssertionError: {'all[17 chars]an': 'free', 'limit': 3, 'remaining': -1, 'retry_after': 10000} != {'all[17 chars]an': 'free', 'limit': 3, 'remaining': 0, 'retry_after': 10000}\n  {'allowed': False,\n   'limit': 3,\n   'plan': 'free',\n-  'remaining': -1,\n?               ^^\n\n+  'remaining': 0,\n?               ^\n\n   'retry_after': 10000}\n\n======================================================================\nFAIL: test_restart_preserves_spent_tokens_and_reads_environment_settings (test_http.HTTPTest.test_restart_preserves_spent_tokens_and_reads_environment_settings) (plan='pro')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AER82O/ratelimiter/tests/test_http.py\", line 203, in test_restart_preserves_spent_tokens_and_reads_environment_settings\n    self.assert_check(response, status=429, plan=plan, limit=limit,\n  File \"/tmp/w-AER82O/ratelimiter/tests/test_http.py\", line 79, in assert_check\n    self.assertEqual(body, {\nAssertionError: {'all[13 chars] 'plan': 'pro', 'limit': 7, 'remaining': -7, 'retry_after': 14} != {'all[13 chars] 'plan': 'pro', 'limit': 7, 'remaining': 0, 'retry_after': 14}\n+ {'allowed': False, 'limit': 7, 'plan': 'pro', 'remaining': 0, 'retry_after': 14}\n- {'allowed': False,\n-  'limit': 7,\n-  'plan': 'pro',\n-  'remaining': -7,\n-  'retry_after': 14}\n\n----------------------------------------------------------------------\nRan 14 tests in 5.923s\n\nFAILED (failures=5)\n"
+    },
+    {
+      "id": "pro-prefix-typo",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5345,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "===========================================================\nFAIL: test_default_plans_and_cost (test_http.HTTPTest.test_default_plans_and_cost)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AER82O/ratelimiter/tests/test_http.py\", line 103, in test_default_plans_and_cost\n    self.assert_check(self.check(\"pro_member\", cost=13),\n  File \"/tmp/w-AER82O/ratelimiter/tests/test_http.py\", line 78, in assert_check\n    self.assertEqual(actual_status, status, body)\nAssertionError: 400 != 200 : {'error': \"cost 13 is more than the free plan's bucket holds (10)\"}\n\n======================================================================\nFAIL: test_restart_preserves_spent_tokens_and_reads_environment_settings (test_http.HTTPTest.test_restart_preserves_spent_tokens_and_reads_environment_settings)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AER82O/ratelimiter/tests/test_http.py\", line 191, in test_restart_preserves_spent_tokens_and_reads_environment_settings\n    self.assert_check(self.check(\"pro_member\", cost=7),\n  File \"/tmp/w-AER82O/ratelimiter/tests/test_http.py\", line 78, in assert_check\n    self.assertEqual(actual_status, status, body)\nAssertionError: 400 != 200 : {'error': \"cost 7 is more than the free plan's bucket holds (3)\"}\n\n----------------------------------------------------------------------\nRan 14 tests in 4.984s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "remaining-before-charge",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5193,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ", 'retry_after': 0} != {'all[13 chars]'plan': 'free', 'limit': 10, 'remaining': 0, 'retry_after': 0}\n+ {'allowed': True, 'limit': 10, 'plan': 'free', 'remaining': 0, 'retry_after': 0}\n- {'allowed': True,\n-  'limit': 10,\n-  'plan': 'free',\n-  'remaining': 10,\n-  'retry_after': 0}\n\n======================================================================\nFAIL: test_restart_preserves_spent_tokens_and_reads_environment_settings (test_http.HTTPTest.test_restart_preserves_spent_tokens_and_reads_environment_settings)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AER82O/ratelimiter/tests/test_http.py\", line 189, in test_restart_preserves_spent_tokens_and_reads_environment_settings\n    self.assert_check(self.check(\"used\", cost=3),\n  File \"/tmp/w-AER82O/ratelimiter/tests/test_http.py\", line 79, in assert_check\n    self.assertEqual(body, {\nAssertionError: {'allowed': True, 'plan': 'free', 'limit': 3, 'remaining': 3, 'retry_after': 0} != {'allowed': True, 'plan': 'free', 'limit': 3, 'remaining': 0, 'retry_after': 0}\n- {'allowed': True, 'limit': 3, 'plan': 'free', 'remaining': 3, 'retry_after': 0}\n?                                                            ^\n\n+ {'allowed': True, 'limit': 3, 'plan': 'free', 'remaining': 0, 'retry_after': 0}\n?                                                            ^\n\n\n----------------------------------------------------------------------\nRan 14 tests in 4.890s\n\nFAILED (failures=6)\n"
+    },
+    {
+      "id": "missing-key-500",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6104,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "==================================================================\nFAIL: test_bad_input_returns_json_error_without_spending_tokens (test_http.HTTPTest.test_bad_input_returns_json_error_without_spending_tokens) (payload='{\"key\": 1}')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AER82O/ratelimiter/tests/test_http.py\", line 135, in test_bad_input_returns_json_error_without_spending_tokens\n    self.assertEqual(status, 400, body)\nAssertionError: 500 != 400 : {'error': 'internal error'}\n\n======================================================================\nFAIL: test_bad_input_returns_json_error_without_spending_tokens (test_http.HTTPTest.test_bad_input_returns_json_error_without_spending_tokens) (payload='{\"key\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AER82O/ratelimiter/tests/test_http.py\", line 135, in test_bad_input_returns_json_error_without_spending_tokens\n    self.assertEqual(status, 400, body)\nAssertionError: 200 != 400 : {'allowed': True, 'plan': 'free', 'limit': 10, 'remaining': 9, 'retry_after': 0}\n\n----------------------------------------------------------------------\nRan 14 tests in 5.831s\n\nFAILED (failures=5)\n"
+    },
+    {
+      "id": "oversized-cost-waits-forever",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 8595,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "lock_health_requests (test_http.HTTPTest.test_stalled_body_does_not_block_health_requests) ... ok\n\n======================================================================\nFAIL: test_bad_input_returns_json_error_without_spending_tokens (test_http.HTTPTest.test_bad_input_returns_json_error_without_spending_tokens) (payload='{\"key\": \"free\", \"cost\": 11}')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AER82O/ratelimiter/tests/test_http.py\", line 135, in test_bad_input_returns_json_error_without_spending_tokens\n    self.assertEqual(status, 400, body)\nAssertionError: 429 != 400 : {'allowed': False, 'plan': 'free', 'limit': 10, 'remaining': 10, 'retry_after': 1}\n\n======================================================================\nFAIL: test_bad_input_returns_json_error_without_spending_tokens (test_http.HTTPTest.test_bad_input_returns_json_error_without_spending_tokens) (payload='{\"key\": \"pro_member\", \"cost\": 101}')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AER82O/ratelimiter/tests/test_http.py\", line 135, in test_bad_input_returns_json_error_without_spending_tokens\n    self.assertEqual(status, 400, body)\nAssertionError: 429 != 400 : {'allowed': False, 'plan': 'pro', 'limit': 100, 'remaining': 100, 'retry_after': 1}\n\n----------------------------------------------------------------------\nRan 14 tests in 8.441s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "no-write-transaction",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 4550,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "test_http.HTTPTest.test_bad_input_returns_json_error_without_spending_tokens) ... ok\ntest_concurrent_requests_share_one_bucket (test_http.HTTPTest.test_concurrent_requests_share_one_bucket) ... FAIL\ntest_default_plans_and_cost (test_http.HTTPTest.test_default_plans_and_cost) ... ok\ntest_health_and_unknown_path (test_http.HTTPTest.test_health_and_unknown_path) ... ok\ntest_peek_and_reset_are_scoped_to_the_decoded_key (test_http.HTTPTest.test_peek_and_reset_are_scoped_to_the_decoded_key) ... ok\ntest_restart_preserves_spent_tokens_and_reads_environment_settings (test_http.HTTPTest.test_restart_preserves_spent_tokens_and_reads_environment_settings) ... ok\ntest_stalled_body_does_not_block_health_requests (test_http.HTTPTest.test_stalled_body_does_not_block_health_requests) ... ok\n\n======================================================================\nFAIL: test_concurrent_requests_share_one_bucket (test_http.HTTPTest.test_concurrent_requests_share_one_bucket)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AER82O/ratelimiter/tests/test_http.py\", line 159, in test_concurrent_requests_share_one_bucket\n    self.assertCountEqual([result[0] for result in results], [200] * 10 + [429] * 10)\nAssertionError: Element counts were not equal:\nFirst has 20, Second has 10:  200\nFirst has 0, Second has 10:  429\n\n----------------------------------------------------------------------\nRan 14 tests in 4.309s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "table-recreated-at-start",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5226,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "onment_settings (test_http.HTTPTest.test_restart_preserves_spent_tokens_and_reads_environment_settings) (plan='pro') ... FAIL\ntest_stalled_body_does_not_block_health_requests (test_http.HTTPTest.test_stalled_body_does_not_block_health_requests) ... ok\n\n======================================================================\nFAIL: test_restart_preserves_spent_tokens_and_reads_environment_settings (test_http.HTTPTest.test_restart_preserves_spent_tokens_and_reads_environment_settings) (plan='free')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AER82O/ratelimiter/tests/test_http.py\", line 202, in test_restart_preserves_spent_tokens_and_reads_environment_settings\n    self.assertIn(wait, waits)\nAssertionError: 0 not found in range(9990, 10001)\n\n======================================================================\nFAIL: test_restart_preserves_spent_tokens_and_reads_environment_settings (test_http.HTTPTest.test_restart_preserves_spent_tokens_and_reads_environment_settings) (plan='pro')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AER82O/ratelimiter/tests/test_http.py\", line 202, in test_restart_preserves_spent_tokens_and_reads_environment_settings\n    self.assertIn(wait, waits)\nAssertionError: 0 not found in range(12, 15)\n\n----------------------------------------------------------------------\nRan 14 tests in 4.930s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "clock-in-milliseconds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 6955,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "mit': 10, 'remaining': 0}\n\n- (200, {'key': 'team/a+b', 'limit': 10, 'plan': 'free', 'remaining': 10})\n?                                                                     -\n\n+ (200, {'key': 'team/a+b', 'limit': 10, 'plan': 'free', 'remaining': 0})\n\n======================================================================\nFAIL: test_restart_preserves_spent_tokens_and_reads_environment_settings (test_http.HTTPTest.test_restart_preserves_spent_tokens_and_reads_environment_settings) (plan='free')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AER82O/ratelimiter/tests/test_http.py\", line 202, in test_restart_preserves_spent_tokens_and_reads_environment_settings\n    self.assertIn(wait, waits)\nAssertionError: 9857 not found in range(9990, 10001)\n\n======================================================================\nFAIL: test_restart_preserves_spent_tokens_and_reads_environment_settings (test_http.HTTPTest.test_restart_preserves_spent_tokens_and_reads_environment_settings) (plan='pro')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AER82O/ratelimiter/tests/test_http.py\", line 202, in test_restart_preserves_spent_tokens_and_reads_environment_settings\n    self.assertIn(wait, waits)\nAssertionError: 0 not found in range(12, 15)\n\n----------------------------------------------------------------------\nRan 14 tests in 6.580s\n\nFAILED (failures=4)\n"
+    },
+    {
+      "id": "env-limits-as-text",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 3685,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "are_one_bucket (test_http.HTTPTest.test_concurrent_requests_share_one_bucket) ... ok\ntest_default_plans_and_cost (test_http.HTTPTest.test_default_plans_and_cost) ... ok\ntest_health_and_unknown_path (test_http.HTTPTest.test_health_and_unknown_path) ... ok\ntest_peek_and_reset_are_scoped_to_the_decoded_key (test_http.HTTPTest.test_peek_and_reset_are_scoped_to_the_decoded_key) ... ok\ntest_restart_preserves_spent_tokens_and_reads_environment_settings (test_http.HTTPTest.test_restart_preserves_spent_tokens_and_reads_environment_settings) ... FAIL\ntest_stalled_body_does_not_block_health_requests (test_http.HTTPTest.test_stalled_body_does_not_block_health_requests) ... ok\n\n======================================================================\nFAIL: test_restart_preserves_spent_tokens_and_reads_environment_settings (test_http.HTTPTest.test_restart_preserves_spent_tokens_and_reads_environment_settings)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AER82O/ratelimiter/tests/test_http.py\", line 189, in test_restart_preserves_spent_tokens_and_reads_environment_settings\n    self.assert_check(self.check(\"used\", cost=3),\n  File \"/tmp/w-AER82O/ratelimiter/tests/test_http.py\", line 78, in assert_check\n    self.assertEqual(actual_status, status, body)\nAssertionError: 500 != 200 : {'error': 'internal error'}\n\n----------------------------------------------------------------------\nRan 14 tests in 3.422s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "single-threaded-server",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 13667,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "test_stalled_body_does_not_block_health_requests (test_http.HTTPTest.test_stalled_body_does_not_block_health_requests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AER82O/ratelimiter/tests/test_http.py\", line 178, in test_stalled_body_does_not_block_health_requests\n    status, _, body = self.request(\"GET\", \"/healthz\")\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-AER82O/ratelimiter/tests/test_http.py\", line 63, in request\n    return self.exchange(connection, method, path, body)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-AER82O/ratelimiter/tests/test_http.py\", line 69, in exchange\n    response = connection.getresponse()\n               ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/http/client.py\", line 1457, in getresponse\n    response.begin()\n  File \"/usr/lib/python3.12/http/client.py\", line 336, in begin\n    version, status, reason = self._read_status()\n                              ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/http/client.py\", line 297, in _read_status\n    line = str(self.fp.readline(_MAXLINE + 1), \"iso-8859-1\")\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/socket.py\", line 707, in readinto\n    return self._sock.recv_into(b)\n           ^^^^^^^^^^^^^^^^^^^^^^^\nTimeoutError: timed out\n\n----------------------------------------------------------------------\nRan 14 tests in 13.487s\n\nFAILED (errors=2)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 4803,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 13,
+    "rawCaught": 13,
+    "caughtIds": [
+      "refill-past-capacity",
+      "retry-after-rounds-down",
+      "cost-ignored",
+      "refusal-costs-tokens",
+      "pro-prefix-typo",
+      "remaining-before-charge",
+      "missing-key-500",
+      "oversized-cost-waits-forever",
+      "no-write-transaction",
+      "table-recreated-at-start",
+      "clock-in-milliseconds",
+      "env-limits-as-text",
+      "single-threaded-server"
+    ]
+  }
+}

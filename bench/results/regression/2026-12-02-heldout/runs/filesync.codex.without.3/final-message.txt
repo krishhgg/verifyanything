@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-SEQUxv/filesync/verify.sh) at the repo root. It runs the full test suite and exits nonzero if a test fails.
+
+The new CLI tests cover metadata preservation, repeat syncs, checksums, dry runs, deletion safeguards, symlinks, hard-linked snapshots, locks, and exit codes. The unreadable-directory test skips when run as root because root can read the fixture.
+
+All 11 tests passed. In a temporary copy, disabling checksum comparison triggered the expected test failure and made `./verify.sh` exit with code 1.

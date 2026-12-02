@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e-cli",
+      "lane": "e2e",
+      "command": "node --test e2e/cli.test.mjs",
+      "covers": [
+        "src/**",
+        "bin/**",
+        "e2e/**"
+      ],
+      "proves": "The real CLI keeps each README promise: copy, metadata, delete, dry run, json, links, safe writes, lock, overlap refusal, errors, ignore, exit codes.",
+      "timeoutSeconds": 120,
+      "expect": "AssertionError|failing tests",
+      "failFirst": {
+        "commit": "e05a2fbba1bb0ab46b06b6271772e1fd1818ba20",
+        "at": "2026-12-02T11:51:58.311Z",
+        "break": "copies no longer keep the source modification time",
+        "expect": "AssertionError|failing tests",
+        "times": 2,
+        "content": "sha256:14db6a7d82fa2cb14aa8947b36dbbf2bba5579301ccb839489216a6035d07acd"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "node --test test/*.test.js",
+      "covers": [
+        "src/**",
+        "test/**"
+      ],
+      "proves": "Ignore rules and basic copy behave as the unit tests expect.",
+      "failFirst": {
+        "commit": "e05a2fbba1bb0ab46b06b6271772e1fd1818ba20",
+        "at": "2026-12-02T11:52:02.326Z",
+        "break": "folder-only patterns also match files",
+        "content": "sha256:c2325881c5c24e7ebe2e24bc03335e87687fef41db00b3bd3ad19e80119f06bf"
+      }
+    }
+  ]
+}

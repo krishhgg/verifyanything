@@ -1,0 +1,231 @@
+{
+  "scoredAt": "2026-12-02T09:38:03.976Z",
+  "scoreMs": 37266,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    2475,
+    2144,
+    2159
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "mtime-not-kept",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2134,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "e:///tmp/w-kIPlou/filesync/test/cli.test.js:56:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 1796204253980.7593,\n    expected: 1577880000000,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/cli.test.js:133:1\n✖ copies symlinks verbatim and replaces destination symlinks without touching their targets (126.122459ms)\n  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^0 copied/m. Input:\n  \n  'copy file\\ncopy sub/data\\n2 copied, 0 deleted, 1 unchanged, 0 failed\\n'\n  \n      at TestContext.<anonymous> (file:///tmp/w-kIPlou/filesync/test/cli.test.js:153:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'copy file\\ncopy sub/data\\n2 copied, 0 deleted, 1 unchanged, 0 failed\\n',\n    expected: /^0 copied/m,\n    operator: 'match',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "root-pattern-anywhere",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2335,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ecovers a dead holder's lock, and releases its own (208.63054ms)\n✔ prints help and version and rejects bad arguments and overlapping directories (635.218754ms)\n✔ ignore rules: names at any depth, folders only, anchored paths (1.764224ms)\n✔ copies new files and leaves ignored ones out (5.539502ms)\nℹ tests 12\nℹ suites 0\nℹ pass 11\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2079.950096\n\n✖ failing tests:\n\ntest at test/cli.test.js:86:1\n✖ delete removes extras and keeps ignored paths even under destination-only folders (78.189318ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      '.syncignore',\n      'cache',\n      'docs/a/b/draft12.md',\n  -   'sub/build/output'\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-kIPlou/filesync/test/cli.test.js:101:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ '.syncignore', 'cache', 'docs/a/b/draft12.md' ],\n    expected: [ '.syncignore', 'cache', 'docs/a/b/draft12.md', 'sub/build/output' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "folder-pattern-top-only",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2174,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ache/data'\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-kIPlou/filesync/test/cli.test.js:101:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ '.syncignore', 'cache', 'docs/a/b/draft12.md', 'sub/build/output', 'sub/cache/data' ],\n    expected: [ '.syncignore', 'cache', 'docs/a/b/draft12.md', 'sub/build/output' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/sync.test.js:9:1\n✖ ignore rules: names at any depth, folders only, anchored paths (2.167767ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  false !== true\n  \n      at TestContext.<anonymous> (file:///tmp/w-kIPlou/filesync/test/sync.test.js:12:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "delete-removes-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2559,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "(node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'build', 'legacy/keep.tmp', 'legacy/remove.txt', 'obsolete' ],\n    expected: [ 'legacy/remove.txt', 'obsolete' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/cli.test.js:171:1\n✖ reports partial failures, preserves blocked paths, and continues copying (82.931181ms)\n  Error: ENOENT: no such file or directory, open '/tmp/filesync-cli-KBjxfq/dest/protected/keep.tmp'\n      at readFileSync (node:fs:484:20)\n      at read (file:///tmp/w-kIPlou/filesync/test/cli.test.js:41:10)\n      at TestContext.<anonymous> (file:///tmp/w-kIPlou/filesync/test/cli.test.js:188:16)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    errno: -2,\n    code: 'ENOENT',\n    syscall: 'open',\n    path: '/tmp/filesync-cli-KBjxfq/dest/protected/keep.tmp'\n  }\n"
+    },
+    {
+      "id": "dry-run-makes-folders",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2395,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "tial failures, preserves blocked paths, and continues copying (130.929374ms)\n✔ reports unreadable source folders and preserves their destination copies during deletion (66.521375ms)\n✔ refuses live and malformed locks, recovers a dead holder's lock, and releases its own (236.504371ms)\n✔ prints help and version and rejects bad arguments and overlapping directories (647.052421ms)\n✔ ignore rules: names at any depth, folders only, anchored paths (1.89087ms)\n✔ copies new files and leaves ignored ones out (5.514976ms)\nℹ tests 12\nℹ suites 0\nℹ pass 11\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2108.491554\n\n✖ failing tests:\n\ntest at test/cli.test.js:109:1\n✖ dry run reports changes with no writes, even when the destination is missing or locked (77.355312ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  true !== false\n  \n      at TestContext.<anonymous> (file:///tmp/w-kIPlou/filesync/test/cli.test.js:113:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "checksum-flag-dropped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2247,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "nd preserves their destination copies during deletion (70.35938ms)\n✔ refuses live and malformed locks, recovers a dead holder's lock, and releases its own (207.625435ms)\n✔ prints help and version and rejects bad arguments and overlapping directories (655.877889ms)\n✔ ignore rules: names at any depth, folders only, anchored paths (1.766017ms)\n✔ copies new files and leaves ignored ones out (5.407094ms)\nℹ tests 12\nℹ suites 0\nℹ pass 11\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2012.991149\n\n✖ failing tests:\n\ntest at test/cli.test.js:73:1\n✖ checksum detects equal-size changes with identical timestamps and skips identical contents (142.392726ms)\n  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^copy data$/m. Input:\n  \n  '0 copied, 0 deleted, 1 unchanged, 0 failed\\n'\n  \n      at TestContext.<anonymous> (file:///tmp/w-kIPlou/filesync/test/cli.test.js:79:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '0 copied, 0 deleted, 1 unchanged, 0 failed\\n',\n    expected: /^copy data$/m,\n    operator: 'match',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "mode-not-kept",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2231,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "without touching their targets (139.73817ms)\n✔ replaces files without overwriting hard-linked snapshots and cleans abandoned temporary files (74.947576ms)\n✔ reports partial failures, preserves blocked paths, and continues copying (154.7565ms)\n✔ reports unreadable source folders and preserves their destination copies during deletion (87.851108ms)\n✔ refuses live and malformed locks, recovers a dead holder's lock, and releases its own (283.48247ms)\n✔ prints help and version and rejects bad arguments and overlapping directories (692.211445ms)\n✔ ignore rules: names at any depth, folders only, anchored paths (1.656453ms)\n✔ copies new files and leaves ignored ones out (5.236656ms)\nℹ tests 12\nℹ suites 0\nℹ pass 11\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2025.357489\n\n✖ failing tests:\n\ntest at test/cli.test.js:44:1\n✖ copies nested files with their permissions and mtime, then skips them (66.434573ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  416 !== 489\n  \n      at TestContext.<anonymous> (file:///tmp/w-kIPlou/filesync/test/cli.test.js:57:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 416,\n    expected: 489,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "write-in-place",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2244,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "Context.<anonymous> (file:///tmp/w-kIPlou/filesync/test/cli.test.js:147:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/cli.test.js:156:1\n✖ replaces files without overwriting hard-linked snapshots and cleans abandoned temporary files (58.335401ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  'updated' !== 'old'\n  \n      at TestContext.<anonymous> (file:///tmp/w-kIPlou/filesync/test/cli.test.js:165:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'updated',\n    expected: 'old',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "package-misses-src",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 2210,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> filesync@1.2.0 test\n> node --test\n\n✔ copies nested files with their permissions and mtime, then skips them (246.602125ms)\n✔ checksum detects equal-size changes with identical timestamps and skips identical contents (190.8196ms)\n✔ delete removes extras and keeps ignored paths even under destination-only folders (65.976247ms)\n✔ dry run reports changes with no writes, even when the destination is missing or locked (160.705056ms)\n✔ copies symlinks verbatim and replaces destination symlinks without touching their targets (114.761109ms)\n✔ replaces files without overwriting hard-linked snapshots and cleans abandoned temporary files (66.351248ms)\n✔ reports partial failures, preserves blocked paths, and continues copying (118.858158ms)\n✔ reports unreadable source folders and preserves their destination copies during deletion (56.671105ms)\n✔ refuses live and malformed locks, recovers a dead holder's lock, and releases its own (223.113883ms)\n✔ prints help and version and rejects bad arguments and overlapping directories (653.745411ms)\n✔ ignore rules: names at any depth, folders only, anchored paths (1.573207ms)\n✔ copies new files and leaves ignored ones out (4.944521ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2005.8466\n"
+    },
+    {
+      "id": "failure-exits-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2265,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/cli.test.js:195:1\n✖ reports unreadable source folders and preserves their destination copies during deletion (67.526252ms)\n  AssertionError [ERR_ASSERTION]: filesync source dest --delete --json (signal null)\n  {\"copied\":[\"working\"],\"deleted\":[],\"unchanged\":0,\"failed\":[{\"path\":\"blocked\",\"error\":\"EACCES\"}],\"dryRun\":false}\n  \n  \n  0 !== 1\n  \n      at run (file:///tmp/w-kIPlou/filesync/test/cli.test.js:27:14)\n      at TestContext.<anonymous> (file:///tmp/w-kIPlou/filesync/test/cli.test.js:210:31)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "stale-lock-blocks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2438,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "4.052446ms)\n✖ refuses live and malformed locks, recovers a dead holder's lock, and releases its own (194.227843ms)\n✔ prints help and version and rejects bad arguments and overlapping directories (611.117417ms)\n✔ ignore rules: names at any depth, folders only, anchored paths (2.343696ms)\n✔ copies new files and leaves ignored ones out (342.388469ms)\nℹ tests 12\nℹ suites 0\nℹ pass 11\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2206.681204\n\n✖ failing tests:\n\ntest at test/cli.test.js:220:1\n✖ refuses live and malformed locks, recovers a dead holder's lock, and releases its own (194.227843ms)\n  AssertionError [ERR_ASSERTION]: filesync source dest (signal null)\n  filesync: another sync into /tmp/filesync-cli-xtvLZq/dest is running (pid 2564394); try again when it finishes\n  \n  \n  3 !== 0\n  \n      at run (file:///tmp/w-kIPlou/filesync/test/cli.test.js:27:14)\n      at TestContext.<anonymous> (file:///tmp/w-kIPlou/filesync/test/cli.test.js:235:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 3,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "leftover-temp-files",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2151,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "reserves their destination copies during deletion (63.105308ms)\n✔ refuses live and malformed locks, recovers a dead holder's lock, and releases its own (222.32384ms)\n✔ prints help and version and rejects bad arguments and overlapping directories (585.897132ms)\n✔ ignore rules: names at any depth, folders only, anchored paths (1.650402ms)\n✔ copies new files and leaves ignored ones out (17.731225ms)\nℹ tests 12\nℹ suites 0\nℹ pass 11\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1930.945349\n\n✖ failing tests:\n\ntest at test/cli.test.js:156:1\n✖ replaces files without overwriting hard-linked snapshots and cleans abandoned temporary files (67.781137ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   '.filesync-tmp-abandoned',\n      'data'\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-kIPlou/filesync/test/cli.test.js:168:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ '.filesync-tmp-abandoned', 'data' ],\n    expected: [ 'data' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 2155,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "mtime-not-kept",
+      "root-pattern-anywhere",
+      "folder-pattern-top-only",
+      "delete-removes-ignored",
+      "dry-run-makes-folders",
+      "checksum-flag-dropped",
+      "mode-not-kept",
+      "write-in-place",
+      "failure-exits-zero",
+      "stale-lock-blocks",
+      "leftover-temp-files"
+    ]
+  }
+}

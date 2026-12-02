@@ -1,0 +1,54 @@
+{
+  "id": "expense-clean.codex.with.1",
+  "set": "heldout",
+  "fixture": "expense-clean",
+  "agent": "codex",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-6PIOGl/expense-clean",
+  "base": "/tmp/w-6PIOGl",
+  "pathPrefix": "/tmp/w-6PIOGl/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 269680,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 10.9,
+    "freeMemMb": 10752,
+    "availableMemMb": 10752
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 8.3,
+    "freeMemMb": 9632,
+    "availableMemMb": 9633
+  },
+  "leftoverProcesses": 0,
+  "turns": 35,
+  "mcpCalls": 22,
+  "costUsd": null,
+  "inputTokens": 1272616,
+  "outputTokens": 8012,
+  "productChanged": [],
+  "filesAdded": 9,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "cli",
+      "lane": "e2e",
+      "command": "python3 checks/cli.py -v",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -v",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

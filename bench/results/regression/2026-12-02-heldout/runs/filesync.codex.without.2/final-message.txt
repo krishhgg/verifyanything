@@ -1,0 +1,5 @@
+Run [./verify.sh](/tmp/w-QHFm24/filesync/verify.sh) to execute the full suite. It exits nonzero if any test fails.
+
+Added 11 CLI regression tests covering copy fidelity, repeat runs, checksums, dry-run behavior, deletion safeguards, symlinks, hard-linked snapshots, locks, and exit codes.
+
+All 13 tests passed. In a temporary copy, removing the safeguard for unreadable source folders made the expected test fail and `./verify.sh` exit with status 1. That test skips when the current user can read directories with mode `000`.
