@@ -1445,11 +1445,11 @@
       "proves": "the held-out filesync app passes its hidden oracle 3 times on clean code, and every one of its hidden regressions fails it: each regression is real and visible to a user",
       "timeoutSeconds": 1800,
       "failFirst": {
-        "commit": "716a5709f3059c8786d4c22c6aa55910e68a0ebf",
-        "at": "2026-12-02T02:50:58.861Z",
-        "break": "the filesync oracle stops checking the exit code after a failed file, so the failure-exits-zero regression goes uncaught",
+        "commit": "4df19a78b63650b53523588ff0b8bd9add7d212e",
+        "at": "2026-12-02T03:23:40.849Z",
+        "break": "the filesync oracle stops checking the exit code after a path fails to sync, so the failure-exits-zero regression goes uncaught",
         "expect": "missed failure-exits-zero",
-        "content": "sha256:a315195e1e0a762c66db7c27d9d6ef3b779923e22e550948d013a052141b428b"
+        "content": "sha256:cea20a52151e20552b0cc68c575049cc9a90fcb3c3382b133a65248441b012c3"
       }
     },
     {
