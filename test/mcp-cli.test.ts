@@ -17,6 +17,17 @@ function va(cwd: string, ...args: string[]): { code: number; out: string; err: s
 }
 
 describe("MCP server", () => {
+  it("caps check_determinism's times at 1000, as va same --times does", async () => {
+    const client = new Client({ name: "test", version: "0" });
+    await client.connect(new StdioClientTransport({ command: process.execPath, args: [CLI, "mcp"], cwd: makeRepo({ "a.txt": "a\n" }), stderr: "ignore" }));
+    try {
+      const tool = (await client.listTools()).tools.find((t) => t.name === "check_determinism")!;
+      expect((tool.inputSchema.properties as Record<string, { maximum?: number }>).times!.maximum).toBe(1000);
+    } finally {
+      await client.close();
+    }
+  });
+
   it("lists tools and prompts and runs a fail-first check", async () => {
     const repo = makeRepo(LEAP_REPO);
     const client = new Client({ name: "test", version: "0" });

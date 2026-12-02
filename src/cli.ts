@@ -6,7 +6,7 @@ import { surveyRepo } from "./core/survey.js";
 import { planVerification, writePlan } from "./core/plan.js";
 import { affectedChecks, allCurrent, loadRegistry, MAX_TIMEOUT_SECONDS, removeCheck, runAndRecord, runChecksTogether, syncCheck, upsertCheck, verificationDrift } from "./core/checks.js";
 import { checkCanFail, recoverInterruptedBreak, type Edit } from "./core/canFail.js";
-import { checkDeterminism } from "./core/determinism.js";
+import { checkDeterminism, MAX_TIMES } from "./core/determinism.js";
 import { currentRunId, recordArtifact, recordNote, showsBug, startRun, type CheckEntry } from "./core/evidence.js";
 import { buildReport, closeLine } from "./core/report.js";
 import { planPublish, publishEvidence } from "./core/publish.js";
@@ -715,7 +715,7 @@ async function main(argv: string[]): Promise<void> {
       if (!commands.length) die("Usage: va same [--times 3] -- <command> [--also \"<other command>\"]");
       const e = await checkDeterminism(repoFrom(values), {
         commands,
-        times: wholeNumber("--times", values.times, 1000, "", 3),
+        times: wholeNumber("--times", values.times, MAX_TIMES, "", 3),
         match: values.match,
         ignore: values.ignore,
         files: values.file,

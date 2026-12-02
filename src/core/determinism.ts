@@ -189,9 +189,15 @@ function fileState(repo: string, path: string): string | undefined {
   return `${s.ino}:${s.size}:${s.mtimeMs}:${s.ctimeMs}`;
 }
 
+/** The most runs of each command one comparison makes. va same --times and check_determinism share it. */
+export const MAX_TIMES = 1000;
+
 export async function checkDeterminism(repoInput: string, input: DeterminismInput): Promise<DeterminismEntry> {
   const repo = resolve(repoInput);
   if (!input.commands.length) throw new Error("Pass at least one command.");
+  if (input.times !== undefined && !(Number.isInteger(input.times) && input.times >= 1 && input.times <= MAX_TIMES)) {
+    throw new Error(`times must be a whole number from 1 to ${MAX_TIMES}.`);
+  }
   const times = input.times ?? (input.commands.length === 1 ? 3 : 1);
   if (input.commands.length * times < 2) throw new Error("Need at least two runs to compare. Raise times or pass a second command.");
   if (input.expectExit !== undefined && !Number.isInteger(input.expectExit)) throw new Error("expectExit must be a whole number.");

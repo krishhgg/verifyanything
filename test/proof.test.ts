@@ -251,6 +251,18 @@ describe("check_determinism", () => {
     const none = await checkDeterminism(repo, { commands: ["echo nothing"], match: "hash=(\\w+)" });
     expect(none.verdict).toBe("inconclusive");
   });
+
+  // va same caps --times at 1000. The MCP tool and the core took any count, so an agent could start a
+  // million runs. All three now share one limit.
+  it("refuses times past 1000, or not a whole number, before it runs anything", async () => {
+    const repo = makeRepo(LEAP_REPO);
+    const marker = join(tempDir("va-times-"), "ran");
+    const command = `node -e "require('fs').appendFileSync(process.argv[1], 'x')" "${marker}"`;
+    for (const times of [0, 2.5, 1001]) {
+      await expect(checkDeterminism(repo, { commands: [command], times })).rejects.toThrow("times must be a whole number from 1 to 1000.");
+    }
+    expect(existsSync(marker)).toBe(false);
+  });
 });
 
 describe("checks, affected, drift, report", () => {

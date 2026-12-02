@@ -273,7 +273,8 @@ describe("va same records what it compared", () => {
   it("refuses inputs that cannot compare anything", async () => {
     await expect(checkDeterminism(repo, { commands: [] })).rejects.toThrow("Pass at least one command.");
     await expect(checkDeterminism(repo, { commands: ["echo x"], times: 1 })).rejects.toThrow("Need at least two runs to compare. Raise times or pass a second command.");
-    await expect(checkDeterminism(repo, { commands: ["echo a", "echo b"], times: 0 })).rejects.toThrow(/at least two runs/);
+    // 0 is not a count of runs: va same --times and check_determinism refuse it the same way.
+    await expect(checkDeterminism(repo, { commands: ["echo a", "echo b"], times: 0 })).rejects.toThrow("times must be a whole number from 1 to 1000.");
   });
 
   it("cuts the differing lines to the part around the first differing character", () => {
