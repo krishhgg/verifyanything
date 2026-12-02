@@ -734,6 +734,28 @@
       }
     },
     {
+      "id": "e2e-setup-exit",
+      "lane": "e2e",
+      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/setup-exit.e2e.ts",
+      "covers": [
+        "src/cli.ts",
+        "test/e2e/setup-exit.e2e.ts",
+        "test/e2e/pty*",
+        "test/e2e/support.ts"
+      ],
+      "proves": "interactive setup and uninstall in a real terminal exit 1 when a change fails or nothing is applied, and their closing lines name the failure instead of asking to press Space or saying done",
+      "expect": "expected 0 to be 1|press Space|Done\\.",
+      "syncCommit": "613271c547d0ddf4dddff1db68016b39b688f3d9",
+      "syncContent": "sha256:9a6e6abce3df2f6f7d0bff899140c0c8ff0e4924462fee086324c47f01fa8685",
+      "failFirst": {
+        "commit": "613271c547d0ddf4dddff1db68016b39b688f3d9",
+        "at": "2026-12-02T01:07:06.493Z",
+        "break": "the interactive branch of cmdSetup as on main: exit 0 after a failure, a cancel, or a no, with main's closing lines",
+        "expect": "expected 0 to be 1|press Space|Done\\.",
+        "content": "sha256:9a6e6abce3df2f6f7d0bff899140c0c8ff0e4924462fee086324c47f01fa8685"
+      }
+    },
+    {
       "id": "e2e-setup-pty",
       "lane": "e2e",
       "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/setup-pty.e2e.ts",
