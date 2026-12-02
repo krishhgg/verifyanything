@@ -16,6 +16,24 @@ import { withCancel } from "../core/exec.js";
 import { packageRoot, packageVersion } from "../setup/clients.js";
 import { LANES, type Lane, type Survey } from "../core/types.js";
 
+/**
+ * A path as the platform's shell reads it back. A path of plain characters stays bare. Otherwise it is
+ * quoted: in single quotes on Linux and macOS, so a space, $, a backtick, or an apostrophe stays text, and
+ * in double quotes on Windows, where a path cannot hold a double quote.
+ */
+export function shellPath(p: string, platform: NodeJS.Platform = process.platform): string {
+  if (/^[\w/.:@%+=,-]+$/.test(p)) return p;
+  return platform === "win32" ? `"${p}"` : `'${p.replaceAll("'", `'\\''`)}'`;
+}
+
+/**
+ * This server's own CLI: the Node running it and its script, by full path. An agent that needs the CLI
+ * (a result cut to fit, a plan too long to show) runs it this way. npx run inside a repo reads that
+ * repo's .npmrc, which can name the registry, and so the code, that runs.
+ */
+const CLI = `${shellPath(process.execPath)} ${shellPath(join(packageRoot(), "dist", "cli.js"))}`;
+const CLI_LINE = `The va CLI does the same as these tools, and with --json it returns results whole. If va is not installed, run it as ${CLI} --repo <repo> <command>, never through npx inside a repo: npx reads the repo's .npmrc, which can choose the code that runs.`;
+
 const INSTRUCTIONS = `Verify Anything sets up and runs the checks that prove a change works in any repository, and collects the proof for the PR.
 
 Typical flows:
@@ -23,7 +41,9 @@ Typical flows:
 - Verify a change: new_evidence_run, run_affected_checks, drive the changed feature with the repo's verify skill and record_artifact the proof, check_can_fail for new tests, evidence_report with close: true for the PR body, then publish_evidence only after the person approves its plan.
 - Maintain: verification_drift lists checks whose covered code changed since they were last confirmed.
 
-Rules: a check counts only after it has been seen failing; say what was not verified; coverage is a hint, never a gate. The verify-anything skill holds the full method.`;
+Rules: a check counts only after it has been seen failing; say what was not verified; coverage is a hint, never a gate. The verify-anything skill holds the full method.
+
+${CLI_LINE}`;
 
 const PASS_REPO = "Pass the repository's absolute path as repo.";
 
@@ -636,6 +656,7 @@ export function createServer(): McpServer {
               "5. Deepen, most valuable first: run-time behavior, determinism, property tests, then formal models. Add each check to verify.sh, register_check it, and prove it with check_can_fail.",
               "6. A check that fails because the product is wrong becomes a repro check: register_check it with reproduces, prove it with check_can_fail using a candidate fix, and keep the gate green.",
               "7. Hand off: run ./verify.sh twice, add the Verification section to AGENTS.md from the plan's rulesSection, and write the verify skill under .agents/skills/verify-<app>/. record_artifact .verify/PROMISES.md with the label Promise table, then evidence_report with notVerified listing what you did not verify, including each promise marked not covered, and close: true. Do not commit or push unless I ask. After I commit, sync each check with sync_check.",
+              CLI_LINE,
             ]
               .filter(Boolean)
               .join("\n"),
@@ -667,6 +688,7 @@ export function createServer(): McpServer {
               "5. If the change touched code a formal or determinism check covers, rerun that check.",
               "6. Call evidence_report with notVerified listing what you did not cover and close: true. Put the Markdown in the PR body.",
               "7. To make images render, call publish_evidence without confirm and show me the plan: the run, the remote, the branch, and every artifact with its source. Only after I agree, call it again with confirm: true and that plan's fingerprint.",
+              CLI_LINE,
             ].join("\n"),
           },
         },

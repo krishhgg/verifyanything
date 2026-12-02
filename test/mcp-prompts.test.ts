@@ -39,7 +39,9 @@ describe("MCP prompts and instructions", () => {
     const tools = new Set((await client.listTools()).tools.map((t) => t.name));
     const { prompts } = await client.listPrompts();
     const texts = [client.getInstructions() ?? "", ...(await Promise.all(prompts.map((p) => prompt(p.name, { base: "main", focus: "checkout" }))))];
-    for (const text of texts) {
+    for (const full of texts) {
+      // The CLI line names Node and the CLI by path, and a path may hold an underscore.
+      const text = full.split(/\s+/).filter((w) => !/[\\/]/.test(w)).join(" ");
       for (const name of text.match(/\b[a-z]+(?:_[a-z]+)+\b/g) ?? []) expect(tools, `${name} in ${text.slice(0, 60)}`).toContain(name);
     }
   });
