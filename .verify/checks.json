@@ -1558,11 +1558,11 @@
       "proves": "the held-out mdsite app passes its hidden oracle 3 times on clean code, and every one of its hidden regressions fails it: each regression is real and visible to a user",
       "timeoutSeconds": 1800,
       "failFirst": {
-        "commit": "2be812959e67156e4c41ed5a4c3392ff7de1042e",
-        "at": "2026-12-02T04:28:23.303Z",
+        "commit": "86b87ffdbbf79159ee9870e2f62e6fe1b5e0d746",
+        "at": "2026-12-02T05:12:40.004Z",
         "break": "the mdsite oracle stops reading the feed's dates, so the feed-date-format regression goes uncaught",
         "expect": "missed feed-date-format",
-        "content": "sha256:67fb137e309aa4856db79356154b3554e3f98db9c05b6cbd89dd7117b7ce03ea"
+        "content": "sha256:fff23ca3cc589fe16c5da034ae354e2e0d88a77c3f414aa615b2891d63667608"
       }
     },
     {
