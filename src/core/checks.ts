@@ -157,8 +157,8 @@ export interface CheckInput {
 /**
  * Covers are matched against repo-relative paths from git. Throws for a cover that can never match one:
  * an absolute path, a leading `/`, a `..` segment, or the repo folder itself. Returns a warning for each
- * cover that matches no file now. Either kind would leave the check out of affected runs and in sync in
- * drift forever, with nothing to say why.
+ * cover that matches no file now. Either kind would leave the check out of affected runs, and hide its
+ * changes from drift, with nothing to say why.
  */
 export function checkCovers(repoInput: string, covers: string[]): string[] {
   const repo = resolve(repoInput);
@@ -203,15 +203,18 @@ export function checkCovers(repoInput: string, covers: string[]): string[] {
     const literal = cover.replace(/^(?:\.\/)+/, "");
     const cls = /\[[^\]/]+\]/.exec(literal)?.[0];
     const escaped = literal.replace(/\[/g, "[[]");
-    if (cls && files.includes(literal) && matchesSome(escaped)) {
-      why = ` In a glob, ${cls} matches one character, not the text "${cls}". To name the file ${literal}, write "${escaped}".`;
+    if (cls && matchesSome(escaped)) {
+      const fix = files.includes(literal) ? `To name the file ${literal}, write "${escaped}".` : `To match the text, write "${escaped}".`;
+      why = ` In a glob, ${cls} matches one character, not the text "${cls}". ${fix}`;
     } else if (!bracesClosed(cover)) {
       why = " Its { has no closing }, so the braces are read as plain text.";
     }
     warnings.push(`Cover "${cover}" matches no file in the repo.${why}`);
   }
   if (warnings.length) {
-    warnings.push("Affected runs never select a check for a cover that matches nothing, and drift calls it in sync. Fix the glob and register the check again, or ignore this if those files do not exist yet.");
+    warnings.push(
+      "Affected runs never select a check for a cover that matches nothing, and drift cannot see a change through it. A check whose covers all match nothing shows as unknown in drift. Fix the glob and register the check again, or ignore this if those files do not exist yet.",
+    );
   }
   return warnings;
 }
@@ -245,6 +248,15 @@ export function upsertCheck(repoInput: string, input: CheckInput): { check: Chec
     // A new command, a switch between a repro check and a regular one, or an expect the proof did not
     // match has not been proven yet.
     const unproven = prev && (prev.command !== input.command || prev.reproduces !== reproduces || (expect !== undefined && expect !== prev.expect && expect !== prev.failFirst?.expect));
+    let failFirst = unproven ? undefined : prev?.failFirst;
+    // The proof's content hash names the files its covers matched. When those files are still as the proof
+    // left them, the proof is about the current code, so hash what the new covers match now. When they
+    // changed, the proof stays on older code until can-fail runs again.
+    if (failFirst?.content && !sameCovers && isGitRepo(repo) && workingContent(repo, prev!.covers) === failFirst.content) {
+      const { content: _, ...rest } = failFirst;
+      const content = workingContent(repo, covers);
+      failFirst = content ? { ...rest, content } : rest;
+    }
     const check: CheckDef = {
       id: input.id,
       lane: input.lane,
@@ -259,7 +271,7 @@ export function upsertCheck(repoInput: string, input: CheckInput): { check: Chec
       reproduces,
       syncCommit,
       syncContent,
-      failFirst: unproven ? undefined : prev?.failFirst,
+      failFirst,
     };
     for (const k of Object.keys(check) as (keyof CheckDef)[]) if (check[k] === undefined) delete check[k];
     if (idx >= 0) reg.checks[idx] = check;
