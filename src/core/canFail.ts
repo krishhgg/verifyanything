@@ -264,9 +264,12 @@ interface RestoreResult {
   errors: string[];
 }
 
+/** A path as one shell word, so a space, a glob, or a quote in it stays part of the name. */
+const shellWord = (path: string): string => (/^[A-Za-z0-9_./:=@%+,-]+$/.test(path) ? path : `'${path.replace(/'/g, `'\\''`)}'`);
+
 /** What to do about a file a 0.1.0 lock lists that no longer holds its original bytes. */
 function unverifiable(repo: string, s: Snapshot): string {
-  const putBack = s.existed && s.backup ? `put the original back from the repo root with: cp ${relative(repo, s.backup)} ${s.path}` : "delete it";
+  const putBack = s.existed && s.backup ? `put the original back from the repo root with: cp -- ${shellWord(relative(repo, s.backup))} ${shellWord(s.path)}` : "delete it";
   return `${s.path} differs from before an interrupted can-fail run. That run was from an older va, which did not record what its break wrote, so va cannot tell the break from later edits and left the file as it is. If ${s.path} holds only the break, ${putBack}. To keep it as it is, delete ${relative(repo, lockDir(repo))}. Then rerun.`;
 }
 

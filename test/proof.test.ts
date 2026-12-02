@@ -187,7 +187,7 @@ describe("check_can_fail", () => {
     const lock = join(repo, ".verify", "can-fail.lock");
     writeFileSync(lock, JSON.stringify({ pid: deadPid(), startedAt: "", backupDir, snapshots: [{ path: "src/leap.js", existed: true, sha256: createHash("sha256").update(original).digest("hex"), backup: join(backupDir, "0.bak") }] }));
     // The lock does not say what the break wrote, so "broken" may be the break or someone's edit.
-    const says = /src\/leap\.js differs from before an interrupted can-fail run\..*cannot tell the break from later edits.*cp \.verify\/runs\/x\/can-fail-old\/0\.bak src\/leap\.js.*delete \.verify\/can-fail\.lock/s;
+    const says = /src\/leap\.js differs from before an interrupted can-fail run\..*cannot tell the break from later edits.*cp -- \.verify\/runs\/x\/can-fail-old\/0\.bak src\/leap\.js.*delete \.verify\/can-fail\.lock/s;
     expect(() => recoverInterruptedBreak(repo)).toThrow(says);
     expect(readFileSync(join(repo, "src/leap.js"), "utf8")).toBe("broken\n");
     expect(statSync(lock).isFile()).toBe(true);
@@ -198,6 +198,29 @@ describe("check_can_fail", () => {
     expect(recoverInterruptedBreak(repo).recovered).toBe(false);
     expect(statSync(lock).isDirectory()).toBe(true);
     expect(() => assertNoBreakOnDisk(repo)).not.toThrow();
+  });
+
+  it("gives a command that restores only the named file, whatever its name holds", () => {
+    // Unquoted, sh would read src/[ab] it's.js as a glob, two words, and an open quote.
+    const name = "src/[ab] it's.js";
+    const repo = makeRepo({ ...LEAP_REPO, [name]: "original\n", "src/a.js": "other\n" });
+    const backupDir = join(repo, ".verify", "runs", "x", "can-fail-old");
+    mkdirSync(backupDir, { recursive: true });
+    copyFileSync(join(repo, name), join(backupDir, "0.bak"));
+    writeFileSync(join(repo, name), "broken\n");
+    writeFileSync(join(repo, ".verify", "can-fail.lock"), JSON.stringify({ pid: deadPid(), startedAt: "", backupDir, snapshots: [{ path: name, existed: true, sha256: createHash("sha256").update("original\n").digest("hex"), backup: join(backupDir, "0.bak") }] }));
+    let message = "";
+    try {
+      recoverInterruptedBreak(repo);
+    } catch (e) {
+      message = (e as Error).message;
+    }
+    const command = /with: (cp .*)\. To keep it as it is/s.exec(message)?.[1];
+    expect(command).toBeDefined();
+    spawnSync("sh", ["-c", command!], { cwd: repo });
+    expect(readFileSync(join(repo, name), "utf8")).toBe("original\n");
+    expect(readFileSync(join(repo, "src/a.js"), "utf8")).toBe("other\n");
+    expect(recoverInterruptedBreak(repo).recovered).toBe(false);
   });
 });
 
