@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
-import { join, resolve } from "node:path";
+import { isAbsolute, join, relative, resolve } from "node:path";
 import { inProbeFolder, probe, probeEnv, probeProgram, programFile } from "./exec.js";
 import { clientStatus, makeContext, resolveHome, skillRoots, type ClientStatus, type SetupContext } from "../setup/clients.js";
 
@@ -92,6 +92,65 @@ function javaVersion(avoid: string[]): { line: string; major: number } | undefin
 }
 
 /**
+ * The folders whose programs doctor never runs: the repo it checks. A home folder is the person's own,
+ * not a repo, even when doctor checks it, as when it runs there with no repo given: its tool folders,
+ * such as ~/.local/bin, ~/.cargo/bin, or sdkman's, are where the person installs tools.
+ */
+function avoidFor(repo: string | undefined): string[] {
+  if (!repo) return [];
+  const rel = relative(repo, homedir());
+  const holdsHome = rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
+  return holdsHome ? [] : [repo];
+}
+
+/** The virtualenvs in the repo: the active one, if it is in the repo, then .venv and venv. */
+function repoVenvs(repo: string): string[] {
+  const inRepo = (p: string): boolean => {
+    const rel = relative(repo, p);
+    return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
+  };
+  const active = process.env.VIRTUAL_ENV ? resolve(process.env.VIRTUAL_ENV) : undefined;
+  const all = [...(active && inRepo(active) ? [active] : []), join(repo, ".venv"), join(repo, "venv")];
+  return [...new Set(all)].filter((v) => existsSync(join(v, "pyvenv.cfg")) || existsSync(join(v, "bin")) || existsSync(join(v, "Scripts")));
+}
+
+/**
+ * The version of a package installed in a virtualenv, read from its .dist-info metadata, without
+ * running the virtualenv's Python: that is a repo file, and .pth files in its site-packages run at startup.
+ */
+function venvPackageVersion(venv: string, name: string): string | undefined {
+  const sites: string[] = [join(venv, "Lib", "site-packages")];
+  try {
+    for (const d of readdirSync(join(venv, "lib"))) if (/^python\d/.test(d)) sites.push(join(venv, "lib", d, "site-packages"));
+  } catch {
+    // No lib folder: a Windows virtualenv, or none.
+  }
+  for (const site of sites) {
+    let entries: string[];
+    try {
+      entries = readdirSync(site);
+    } catch {
+      continue;
+    }
+    for (const e of entries) {
+      const m = new RegExp(`^${name}-([^-]+)\\.dist-info$`, "i").exec(e);
+      if (!m) continue;
+      try {
+        if (!statSync(join(site, e)).isDirectory()) continue;
+        const version = /^Version:\s*(\S+)/m.exec(readFileSync(join(site, e, "METADATA"), "utf8"))?.[1];
+        return version ?? m[1];
+      } catch {
+        return m[1];
+      }
+    }
+  }
+  return undefined;
+}
+
+/** The Python a person runs in a virtualenv, by full path, to name in a remedy. */
+const venvPython = (venv: string): string => (existsSync(join(venv, "Scripts")) && !existsSync(join(venv, "bin")) ? join(venv, "Scripts", "python.exe") : join(venv, "bin", "python"));
+
+/**
  * Which tools each lane needs and whether they are installed. It only looks: no program from the repo
  * runs, and no tool reads the repo's config. Probes run from an empty folder of their own, with the
  * repo's folders and node_modules taken off PATH (see probe in exec.ts). Kani is found by its cargo-kani
@@ -99,7 +158,7 @@ function javaVersion(avoid: string[]): { line: string; major: number } | undefin
  */
 export function runDoctor(repoInput?: string, opts: { home?: string } = {}): DoctorReport {
   const repo = repoInput ? resolve(repoInput) : undefined;
-  const avoid = repo ? [repo] : [];
+  const avoid = avoidFor(repo);
   const home = homeOf(opts.home);
   const ctx = makeContext({ home });
   const probes: Probe[] = [];
@@ -174,9 +233,24 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
 
   // property
   if (repo && (existsSync(join(repo, "pyproject.toml")) || existsSync(join(repo, "requirements.txt")) || existsSync(join(repo, "setup.py")))) {
-    // The installed package's metadata gives its version without importing it, so none of its code runs either.
-    const hyp = probe("python3", ["-E", "-c", "import importlib.metadata as m; print(m.version('hypothesis'))"], { avoid });
-    add({ id: "hypothesis", area: "property", label: "Hypothesis (Python)", ok: hyp.ok, detail: hyp.ok ? `hypothesis ${hyp.output}` : "not installed", remedy: hyp.ok ? undefined : "pip install hypothesis" });
+    // The repo's tests run in its virtualenv when it has one. Doctor reads that virtualenv's metadata and
+    // never runs its Python. Without one, it asks the Python on PATH, outside the repo. The installed
+    // package's metadata gives its version without importing it, so none of its code runs either.
+    const venv = repoVenvs(repo)[0];
+    if (venv) {
+      const version = venvPackageVersion(venv, "hypothesis");
+      add({
+        id: "hypothesis",
+        area: "property",
+        label: "Hypothesis (Python)",
+        ok: Boolean(version),
+        detail: version ? `hypothesis ${version} in ${venv} (read from its metadata; doctor does not run the repo's Python)` : `not installed in ${venv}`,
+        remedy: version ? undefined : `${venvPython(venv)} -m pip install hypothesis`,
+      });
+    } else {
+      const hyp = probe("python3", ["-E", "-c", "import importlib.metadata as m; print(m.version('hypothesis'))"], { avoid });
+      add({ id: "hypothesis", area: "property", label: "Hypothesis (Python)", ok: hyp.ok, detail: hyp.ok ? `hypothesis ${hyp.output}` : "not installed", remedy: hyp.ok ? undefined : "pip install hypothesis" });
+    }
   }
   if (repo && existsSync(join(repo, "package.json"))) {
     const fc = existsSync(join(repo, "node_modules", "fast-check"));
