@@ -19,8 +19,8 @@ import { LANES, type Lane, type Survey } from "../core/types.js";
 const INSTRUCTIONS = `Verify Anything sets up and runs the checks that prove a change works in any repository, and collects the proof for the PR.
 
 Typical flows:
-- Set up verification: survey_repo, then plan_verification, then work through the recommended lanes (repo rules, a verify-<app> skill that drives the real app, determinism, property tests, formal checks). Register every scripted check with register_check and prove it can fail with check_can_fail.
-- Verify a change: run_affected_checks, drive the changed feature with the repo's verify skill, record_artifact for screenshots or video, check_can_fail for new tests, then evidence_report for the PR body.
+- Set up verification: a green gate first. survey_repo, run the existing tests, write ./verify.sh that runs every check, add one real drive of the app's entry point, register_check each, and prove each with check_can_fail. Then plan_verification, write .verify/PROMISES.md with the check and assertion behind each promise users rely on, and deepen lane by lane as time allows.
+- Verify a change: new_evidence_run, run_affected_checks, drive the changed feature with the repo's verify skill and record_artifact the proof, check_can_fail for new tests, evidence_report with close: true for the PR body, then publish_evidence only after the person approves its plan.
 - Maintain: verification_drift lists checks whose covered code changed since they were last confirmed.
 
 Rules: a check counts only after it has been seen failing; say what was not verified; coverage is a hint, never a gate. The verify-anything skill holds the full method.`;
@@ -559,7 +559,7 @@ export function createServer(): McpServer {
     "set_up_verification",
     {
       title: "Set up verification for this repo",
-      description: "Survey the repo, plan the lanes, and set up the checks with proof that each can fail.",
+      description: "Get a green gate that runs every check and drives the real app within minutes, prove each check can fail, then cover every promise users rely on and deepen lane by lane as time allows.",
       argsSchema: { focus: z.string().optional().describe("an area or bug to start with") },
     },
     ({ focus }) => ({
@@ -569,17 +569,18 @@ export function createServer(): McpServer {
           content: {
             type: "text",
             text: [
-              "Set up verification for this repository with Verify Anything.",
+              "Set up verification for this repository with Verify Anything, following the verify-anything skill.",
               focus ? `Start with: ${focus}.` : "",
-              "1. Call survey_repo, then plan_verification with write: true. Read the files the plan cites before trusting a lane.",
-              "2. Add the Verification section to AGENTS.md from the plan's rulesSection, keeping only commands that exist.",
-              "3. Build the e2e verify skill for the primary surface (Launch, Doctor, Drive, Evidence, Cleanup, Helpers, plus a feature map), then prove it once end to end and record screenshots or transcripts with record_artifact.",
-              "4. Write .verify/PROMISES.md: one row for each thing the README, the docs, or the UI tells a user, naming the check and the assertion that would fail if it broke, or `not covered`. Fill the gaps, and update each row as its assertion lands:",
+              "1. Run date and note the time. Unless I gave a budget, hand off a first pass within 30 minutes; stop adding checks once two thirds of it is gone.",
+              "2. Fast path, in the first 10 minutes: read the README, scripts, and tests, and call survey_repo. Install and run the existing tests. Write ./verify.sh (or use the repo's own verify command) that runs every check in order and fails when any fails. Script one real drive of the app's entry point, started the way the README says with default settings, and add it to verify.sh. register_check each command with its lane, covers, and proves, then run ./verify.sh and see it pass.",
+              "3. Prove each check once with check_can_fail: one realistic break, expect set to the failure it exists to report, and times: 3 for e2e checks. Never plant a break by hand. If a run is cut off, call restore_interrupted_break first.",
+              "4. Call plan_verification with write: true and doctor. Write .verify/PROMISES.md: one row for each thing the README, the docs, or the UI tells a user, naming the check and the assertion that would fail if it broke, or `not covered`. Fill the gaps, and update each row as its assertion lands:",
               "- Every price, total, count, and date on screen: assert the exact text against a value the test computes from the README's rule, with inputs where a wrong rule gives a different answer.",
               "- A restart: make every kind of write (create, edit, delete one from the middle), restart, check that the state is unchanged, then create an item and check that its id is new.",
               `- In a web app, the key controls on screen at desktop and phone sizes: copy ${ONSCREEN_HELPER} into the repo unchanged and use expectOnScreen and pressOnScreen, never toBeVisible().`,
-              "5. Work through the other recommended lanes in the plan's order. Register each scripted check with register_check (with covers and syncCommit HEAD) and prove it with check_can_fail.",
-              "6. Finish with evidence_report, listing what was not verified, including each promise marked not covered, and record_artifact .verify/PROMISES.md. Do not commit or push unless I ask.",
+              "5. Deepen, most valuable first: run-time behavior, determinism, property tests, then formal models. Add each check to verify.sh, register_check it, and prove it with check_can_fail.",
+              "6. A check that fails because the product is wrong becomes a repro check: register_check it with reproduces, prove it with check_can_fail using a candidate fix, and keep the gate green.",
+              "7. Hand off: run ./verify.sh twice, add the Verification section to AGENTS.md from the plan's rulesSection, and write the verify skill under .agents/skills/verify-<app>/. record_artifact .verify/PROMISES.md with the label Promise table, then evidence_report with notVerified listing what you did not verify, including each promise marked not covered, and close: true. Do not commit or push unless I ask. After I commit, sync each check with sync_check.",
             ]
               .filter(Boolean)
               .join("\n"),
@@ -593,7 +594,7 @@ export function createServer(): McpServer {
     "verify_change",
     {
       title: "Verify my change and bring back proof",
-      description: "Run the affected checks, drive the changed feature, prove new tests fail first, and write the PR evidence.",
+      description: "Start a fresh evidence run, run the affected checks, drive the changed feature, prove new tests fail first, write the PR evidence, and publish it only after I approve the plan.",
       argsSchema: { base: z.string().optional().describe("base branch, e.g. main") },
     },
     ({ base }) => ({
@@ -603,11 +604,14 @@ export function createServer(): McpServer {
           content: {
             type: "text",
             text: [
-              "Verify the current change with Verify Anything and bring back proof.",
-              `1. Call run_affected_checks${base ? ` with base ${base}` : ""}. Fix or report every failure.`,
-              "2. Drive the changed feature through the repo's verify-<app> skill. Keep screenshots, video, or transcripts with record_artifact, naming the feature and what each shows. If the change alters what a user is told, update its row in .verify/PROMISES.md and the assertion with it.",
-              `3. For every new or changed test, call check_can_fail. For a bug fix, use againstRef${base ? ` ${base}` : " with the base branch"} so the test is shown failing without the fix.`,
-              "4. Call evidence_report with notVerified listing what you did not cover. Put the Markdown in the PR body. Ask before publish_evidence pushes anything.",
+              "Verify the current change with Verify Anything and bring back proof, following the verify-anything skill.",
+              "1. Call new_evidence_run before you run anything, so the report holds only this change's results.",
+              `2. Call run_affected_checks${base ? ` with base ${base}` : ""}. Fix or report every failure; never weaken a check to pass.`,
+              "3. Drive the changed feature through the repo's verify-<app> skill. Keep screenshots, video, or transcripts with record_artifact, naming the feature and what each shows. If the change alters what a user is told, update its row in .verify/PROMISES.md and the assertion with it.",
+              `4. For every new or changed test, call check_can_fail. For a bug fix, use againstRef${base ? ` ${base}` : " with the base branch"} so the test is shown failing without the fix.`,
+              "5. If the change touched code a formal or determinism check covers, rerun that check.",
+              "6. Call evidence_report with notVerified listing what you did not cover and close: true. Put the Markdown in the PR body.",
+              "7. To make images render, call publish_evidence without confirm and show me the plan: the run, the remote, the branch, and every artifact with its source. Only after I agree, call it again with confirm: true and that plan's fingerprint.",
             ].join("\n"),
           },
         },
