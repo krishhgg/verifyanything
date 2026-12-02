@@ -2593,6 +2593,42 @@
       }
     },
     {
+      "id": "survey-registry-shape",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts -t 'checks is not a list'",
+      "covers": [
+        "src/core/survey.ts",
+        "test/survey-plan.test.ts"
+      ],
+      "proves": "A .verify/checks.json whose checks is not a list does not stop the survey.",
+      "expect": "TypeError",
+      "failFirst": {
+        "commit": "bb39aa9352bd3d53aab839a8f28d2e5c2edb0dd8",
+        "at": "2026-12-02T08:44:53.184Z",
+        "break": "the survey iterates the registry's checks without checking it is a list",
+        "expect": "TypeError",
+        "content": "sha256:26a1781459df010965d2dd431750b185e1dc06fb2a9d6982b9f45ef21d17d083"
+      }
+    },
+    {
+      "id": "survey-skill-links",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts -t 'through a .claude/skills link'",
+      "covers": [
+        "src/core/survey.ts",
+        "test/survey-plan.test.ts"
+      ],
+      "proves": "A skill a non-e2e check names through a .claude/skills link is matched to its real .agents/skills folder, so the survey reads it as that lane's skill.",
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "bb39aa9352bd3d53aab839a8f28d2e5c2edb0dd8",
+        "at": "2026-12-02T08:44:58.199Z",
+        "break": "registered skill folders are compared by the path the check names, not the real path",
+        "expect": "AssertionError",
+        "content": "sha256:26a1781459df010965d2dd431750b185e1dc06fb2a9d6982b9f45ef21d17d083"
+      }
+    },
+    {
       "id": "survey-sort",
       "lane": "unit",
       "command": "npx vitest run test/survey-plan.test.ts -t 'every locale'",

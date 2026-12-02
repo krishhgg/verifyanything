@@ -1,4 +1,5 @@
-import { basename as pathBasename, resolve } from "node:path";
+import { realpathSync } from "node:fs";
+import { basename as pathBasename, join, resolve } from "node:path";
 import { MAX_WALK_FILES, exists, listRepoFiles, readJson, readText, basename, dirname, extname } from "./files.js";
 import { currentBranch, dirtyFiles, headCommit, isGitRepo, remoteUrl } from "./git.js";
 import {
@@ -1060,15 +1061,25 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
   // .verify is left out of the file list, so the registry is looked for by name.
   const registry = exists(root, ".verify/checks.json") ? ".verify/checks.json" : undefined;
   // As drift reads them: a verify-<area>-formal skill, or one a registered check outside the e2e lane names,
-  // is that lane's skill, not the e2e verify skill that launches and drives the app.
+  // is that lane's skill, not the e2e verify skill that launches and drives the app. Folders are compared by
+  // real path, so a check that names the skill through a .claude/skills link still matches it.
+  const real = (rel: string): string | undefined => {
+    try {
+      return realpathSync(join(root, rel));
+    } catch {
+      return undefined;
+    }
+  };
   const laneSkills = new Map<string, string>();
-  for (const c of (registry ? readJson<{ checks?: { lane?: unknown; skill?: unknown }[] }>(root, registry)?.checks : undefined) ?? []) {
+  const registered = registry ? readJson<{ checks?: unknown }>(root, registry)?.checks : undefined;
+  for (const c of Array.isArray(registered) ? (registered as { lane?: unknown; skill?: unknown }[]) : []) {
     if (typeof c?.skill !== "string" || typeof c.lane !== "string" || c.lane === "e2e") continue;
-    const dir = c.skill.replace(/\\/g, "/").replace(/^\.\//, "").replace(/\/SKILL\.md$/, "").replace(/\/+$/, "");
-    laneSkills.set(dir, c.lane);
+    const dir = real(c.skill.replace(/\\/g, "/").replace(/\/SKILL\.md$/, ""));
+    if (dir) laneSkills.set(dir, c.lane);
   }
   for (const s of verifySkills) {
-    const byCheck = laneSkills.get(dirname(s));
+    const at = real(dirname(s));
+    const byCheck = at ? laneSkills.get(at) : undefined;
     const lane = basename(dirname(s)).endsWith("-formal") ? "formal" : byCheck;
     if (lane) {
       verification.push({ kind: "observed", claim: `${lane} verification skill ${dirname(s)}`, evidence: [{ path: s }, ...(byCheck && registry ? [{ path: registry }] : [])] });

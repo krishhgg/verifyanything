@@ -1,4 +1,4 @@
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { listRepoFiles } from "../src/core/files.js";
@@ -1551,5 +1551,25 @@ describe("existing verification the survey reads", () => {
     });
     const plan = planVerification(s);
     expect(plan.lanes.find((l) => l.lane === "e2e")!.targets).toEqual([".agents/skills/verify-web"]);
+  });
+
+  it("keeps surveying when the registry's checks is not a list", () => {
+    const repo = makeRepo({ "package.json": JSON.stringify(PKG), ".verify/checks.json": JSON.stringify({ version: 1, checks: {} }), ".agents/skills/verify-web/SKILL.md": "---\nname: verify-web\n---\n" });
+    const s = surveyRepo(repo);
+    expect(s.verification.map((v) => v.claim)).toContain("Verify Anything check registry");
+    expect(s.verification.map((v) => v.claim)).toContain("verification skill .agents/skills/verify-web (no feature map)");
+  });
+
+  it.skipIf(process.platform === "win32")("matches a skill a check names through a .claude/skills link to its real folder", () => {
+    const repo = makeRepo({
+      "package.json": JSON.stringify({ ...PKG, dependencies: { react: "^19" } }),
+      ".agents/skills/verify-replay/SKILL.md": "---\nname: verify-replay\n---\n# Replay\n",
+      ".verify/checks.json": JSON.stringify({ version: 1, checks: [{ id: "replay", lane: "determinism", command: "node replay.js", covers: [], skill: ".claude/skills/verify-replay/SKILL.md" }] }),
+    });
+    mkdirSync(join(repo, ".claude", "skills"), { recursive: true });
+    symlinkSync("../../.agents/skills/verify-replay", join(repo, ".claude", "skills", "verify-replay"), "dir");
+    const claims = surveyRepo(repo).verification.map((v) => v.claim);
+    expect(claims).toContain("determinism verification skill .agents/skills/verify-replay");
+    expect(claims.filter((c) => c.startsWith("verification skill "))).toEqual([]);
   });
 });
