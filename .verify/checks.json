@@ -1935,6 +1935,24 @@
       }
     },
     {
+      "id": "run-file-errors",
+      "lane": "unit",
+      "command": "npx vitest run test/evidence-state.test.ts -t 'a broken file in the current run'",
+      "covers": [
+        "src/core/evidence.ts",
+        "test/evidence-state.test.ts"
+      ],
+      "proves": "A run.json or entry file that is not valid JSON is named with its path and the next step, and va new-run starts a fresh run past a broken current one.",
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "399635774a72c299ba8758a0c6d006f948a399b0",
+        "at": "2026-12-02T07:11:41.454Z",
+        "break": "a broken run file fails with the bare JSON parse error",
+        "expect": "AssertionError",
+        "content": "sha256:11246ee38ef8e8c7bf119a11a0d7ec4bdead1b5f5cbf5d6fef24438ce21def1c"
+      }
+    },
+    {
       "id": "same-exit-code",
       "lane": "property",
       "command": "npx vitest run test/properties/determinism.test.ts -t 'exit code|in words'",
@@ -2598,6 +2616,24 @@
         "commit": "6167d575c8c995c42820b804b992558ac5c2c713",
         "at": "2026-12-01T12:05:41.992Z",
         "break": "the runner reports the first progress count instead of the final one"
+      }
+    },
+    {
+      "id": "verify-dir-links",
+      "lane": "unit",
+      "command": "npx vitest run test/evidence-state.test.ts -t 'link committed in the repo'",
+      "covers": [
+        "src/core/evidence.ts",
+        "test/evidence-state.test.ts"
+      ],
+      "proves": "va note, va run, and va checks add stop with a clear error when .verify, .verify/runs, or .verify/.gitignore is a symbolic link, and write nothing outside the repo.",
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "399635774a72c299ba8758a0c6d006f948a399b0",
+        "at": "2026-12-02T07:11:33.475Z",
+        "break": "va writes through a .verify link",
+        "expect": "AssertionError",
+        "content": "sha256:11246ee38ef8e8c7bf119a11a0d7ec4bdead1b5f5cbf5d6fef24438ce21def1c"
       }
     },
     {
