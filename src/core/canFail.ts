@@ -264,6 +264,12 @@ interface RestoreResult {
   errors: string[];
 }
 
+/** What to do about a file a 0.1.0 lock lists that no longer holds its original bytes. */
+function unverifiable(repo: string, s: Snapshot): string {
+  const putBack = s.existed && s.backup ? `put the original back from the repo root with: cp ${relative(repo, s.backup)} ${s.path}` : "delete it";
+  return `${s.path} differs from before an interrupted can-fail run. That run was from an older va, which did not record what its break wrote, so va cannot tell the break from later edits and left the file as it is. If ${s.path} holds only the break, ${putBack}. To keep it as it is, delete ${relative(repo, lockDir(repo))}. Then rerun.`;
+}
+
 /**
  * Puts back each file that still holds the break. A file that holds anything else was changed by someone
  * else while the break was applied: it is left as it is, and the original stays in the backup.
@@ -291,6 +297,13 @@ function restoreSnapshots(repo: string, id: string, snapshots: Snapshot[], phase
             conflicts.push(`${s.path}'s mode changed while the break was applied, so it was left as it is. Its mode before the run was ${s.mode.toString(8)}.`);
           }
         }
+        continue;
+      }
+      if (s.brokenExists === undefined) {
+        // A lock from va 0.1.0 does not record what its break wrote, so the break cannot be told from a
+        // later edit. The file stays as it is, and so does the lock, until the person picks one.
+        outcome = "kept";
+        errors.push(unverifiable(repo, s));
         continue;
       }
       const holdsBreak = s.brokenExists ? now !== undefined && now === s.brokenSha256 : now === undefined;
@@ -465,7 +478,10 @@ function writeGeneration(lock: HeldLock, patch: Partial<LockRecord>): void {
   renameSync(tmp, path);
 }
 
-/** Recovers a 0.1.0 lock file. It does not record what the break wrote, so files that changed are only reported. */
+/**
+ * Recovers a 0.1.0 lock file. It does not record what the break wrote, so a file that changed is left as
+ * it is, and the lock stays, so checks keep refusing to run, until the file is back or the lock is deleted.
+ */
 function recoverLegacy(repo: string, out: RecoveryResult): void {
   const path = lockDir(repo);
   let isFile = false;
