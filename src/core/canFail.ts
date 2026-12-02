@@ -161,7 +161,10 @@ interface Snapshot {
   sha256?: string;
   backup?: string;
   mode?: number;
-  /** The target, when the path was a symlink. It is put back as a symlink, never written into its target. */
+  /**
+   * The target, in base64 since it may not be UTF-8, when the path was a symlink. It is put back as a
+   * symlink, never written into its target.
+   */
   link?: string;
   /** Whether the file exists once the break is applied, and its sha256 then. */
   brokenExists: boolean;
@@ -333,6 +336,19 @@ function treeEntries(repo: string, ref: string, paths: string[]): Map<string, { 
   return entries;
 }
 
+/** The mode of each path in the index now, as `git ls-files -s` lists it. An untracked path has none. */
+function indexEntries(repo: string, paths: string[]): Map<string, string> {
+  const modes = new Map<string, string>();
+  for (let i = 0; i < paths.length; i += 500) {
+    const out = gitBytes(repo, ["ls-files", "-s", "-z", "--", ...paths.slice(i, i + 500)], "the index").toString("utf8");
+    for (const rec of out.split("\0").filter(Boolean)) {
+      const tab = rec.indexOf("\t");
+      modes.set(rec.slice(tab + 1), rec.slice(0, tab).split(" ")[0]!);
+    }
+  }
+  return modes;
+}
+
 /** A boolean git config value of the repo, or undefined when it is not set. */
 function gitConfigBool(repo: string, key: string): boolean | undefined {
   try {
@@ -372,9 +388,9 @@ function safeRepoPath(repo: string, file: string): string {
 }
 
 /** What a path holds: a file's bytes, or the target of a symlink, which is never followed. */
-type Body = Buffer | { link: string };
+type Body = Buffer | { link: Buffer };
 
-function isLink(body: Body | undefined): body is { link: string } {
+function isLink(body: Body | undefined): body is { link: Buffer } {
   return body !== undefined && !Buffer.isBuffer(body);
 }
 
@@ -383,7 +399,7 @@ function isLink(body: Body | undefined): body is { link: string } {
  * hex hash can equal, so a file and a symlink never compare as the same content.
  */
 function bodyHash(body: Body): string {
-  return isLink(body) ? `symlink:${sha(Buffer.from(body.link))}` : sha(body);
+  return isLink(body) ? `symlink:${sha(body.link)}` : sha(body);
 }
 
 /** What the path holds, without following a symlink at it, or undefined when nothing is there. */
@@ -395,7 +411,8 @@ function readBody(abs: string): Body | undefined {
     if ((e as NodeJS.ErrnoException).code === "ENOENT" || (e as NodeJS.ErrnoException).code === "ENOTDIR") return undefined;
     throw e;
   }
-  if (st.isSymbolicLink()) return { link: readlinkSync(abs) };
+  // As bytes: a target need not be UTF-8, and a string would replace what is not.
+  if (st.isSymbolicLink()) return { link: readlinkSync(abs, { encoding: "buffer" }) };
   return readFileSync(abs);
 }
 
@@ -502,7 +519,7 @@ function restoreSnapshots(repo: string, id: string, snapshots: Snapshot[], phase
         continue;
       }
       if (s.link !== undefined) {
-        writeWhole(abs, { link: s.link }, id);
+        writeWhole(abs, { link: Buffer.from(s.link, "base64") }, id);
         if (hashOf(abs) !== s.sha256) errors.push(`${s.path} did not restore as the symlink it was`);
         else outcome = "restored";
         continue;
@@ -1265,7 +1282,7 @@ async function breakAndRun(
     for (const edit of input.edits) {
       const rel = safeRepoPath(repo, edit.file);
       const body = current(rel);
-      if (isLink(body)) throw new Error(`${rel} is a symlink to ${body.link}, which does not exist.`);
+      if (isLink(body)) throw new Error(`${rel} is a symlink to ${body.link.toString()}, which does not exist.`);
       const text = byFile.get(rel) ?? body?.toString("latin1");
       if (text === undefined) throw new Error(`${rel} does not exist.`);
       const [find, replace] = [bytes(edit.find), bytes(edit.replace)];
@@ -1303,8 +1320,19 @@ async function breakAndRun(
     untracked = untrackedFiles(repo).filter((f) => !f.startsWith(`${VERIFY_DIR}/`) && !matchesAny(f, keep));
     const base = treeEntries(repo, ref, changed);
     // A submodule is a folder with its own checkout. Moving it is not a file write, so it stays as it is.
-    submodules = changed.filter((path) => base.get(path)?.mode === "160000" || lstatSync(join(repo, path), { throwIfNoEntry: false })?.isDirectory());
+    // A submodule is a gitlink, mode 160000, at the ref or in the index now.
+    const now = indexEntries(repo, changed);
+    submodules = changed.filter((path) => base.get(path)?.mode === "160000" || now.get(path) === "160000");
     const files = changed.filter((path) => !submodules.includes(path));
+    // A file in one version and a folder in the other cannot be put back one file at a time.
+    for (const path of files) {
+      const inside = files.find((other) => other.startsWith(`${path}/`));
+      const isDir = lstatSync(join(repo, path), { throwIfNoEntry: false })?.isDirectory();
+      if (inside || isDir) {
+        const [was, is] = base.has(path) ? ["a file", "a folder"] : ["a folder", "a file"];
+        throw new Error(`${path} is ${was} in ${ref} and ${is} now, and can-fail cannot swap a file and a folder. Pass keep with "${path}" and "${path}/**" to leave both as they are now, or prove this check another way.`);
+      }
+    }
     if (files.length === 0) {
       throw new Error(
         `Nothing to put back: every tracked file that differs from ${ref} matches the keep globs${submodules.length ? ` or is a submodule (${submodules.join(", ")})` : ""}, so the check would run against the same code.${untracked.length ? ` ${untouched(untracked)}` : ""}`,
@@ -1320,7 +1348,7 @@ async function breakAndRun(
       if (!entry) return { path: rel };
       if (entry.mode === "120000") {
         const target = gitBytes(repo, ["cat-file", "blob", entry.id], path);
-        return symlinks ? { path: rel, content: { link: target.toString("utf8") } } : { path: rel, content: target, mode: withExec(join(repo, rel), false) };
+        return symlinks ? { path: rel, content: { link: target } } : { path: rel, content: target, mode: withExec(join(repo, rel), false) };
       }
       return { path: rel, content: gitBytes(repo, [...attrSource, "cat-file", "--filters", `${ref}:${path}`], path), mode: withExec(join(repo, rel), entry.mode === "100755") };
     });
@@ -1334,7 +1362,7 @@ async function breakAndRun(
     const brokenExists = w.content !== undefined;
     const brokenSha256 = w.content === undefined ? undefined : bodyHash(w.content);
     if (body === undefined) return { path: w.path, existed: false, brokenExists, brokenSha256 };
-    if (isLink(body)) return { path: w.path, existed: true, sha256: bodyHash(body), link: body.link, brokenExists, brokenSha256 };
+    if (isLink(body)) return { path: w.path, existed: true, sha256: bodyHash(body), link: body.link.toString("base64"), brokenExists, brokenSha256 };
     const backup = join(backupDir, `${i}.bak`);
     writeFileSync(backup, body);
     return { path: w.path, existed: true, sha256: sha(body), backup, mode: statSync(abs).mode & 0o7777, brokenExists, brokenSha256, ...(w.mode !== undefined ? { brokenMode: w.mode } : {}) };

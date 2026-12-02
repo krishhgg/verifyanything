@@ -285,4 +285,37 @@ describe.skipIf(process.platform === "win32")("can-fail --against writes what a 
     expect(readFileSync(seen, "utf8")).toBe("v2.json\nv1.json\n");
     expect(readFileSync(join(repo, "current.json"), "utf8")).toBe("v2.json");
   });
+
+  it("keeps a symlink target that is not UTF-8 byte for byte", async () => {
+    const target = Buffer.from([0x66, 0xff]);
+    const repo = branch(
+      (r) => {
+        writeFiles(r, { "a.txt": "a\n" });
+        symlinkSync(target, join(r, "odd"));
+      },
+      (r) => {
+        rmSync(join(r, "odd"));
+        symlinkSync("plain", join(r, "odd"));
+        writeFiles(r, { "a.txt": "a fixed\n" });
+      },
+    );
+    const seen = join(tempDir("va-seen-"), "seen");
+    const res = await checkCanFail(repo, { command: `node -e "require('fs').appendFileSync('${seen}', require('fs').readlinkSync('odd', { encoding: 'buffer' }).toString('hex') + ' ')" && grep -q fixed a.txt`, againstRef: "main" });
+    expect(res.entry.verdict).toBe("can-fail");
+    // The broken run saw the base's target bytes, f and 0xff, and the branch's link came back.
+    expect(readFileSync(seen, "utf8").split(" ")[1]).toBe("66ff");
+    expect(readlinkSync(join(repo, "odd"))).toBe("plain");
+  });
+
+  it("refuses a file the branch turned into a folder, instead of calling the folder a submodule", async () => {
+    const repo = branch(
+      (r) => writeFiles(r, { tool: "a file\n" }),
+      (r) => {
+        rmSync(join(r, "tool"));
+        writeFiles(r, { "tool/entry": "in a folder\n" });
+      },
+    );
+    await expect(checkCanFail(repo, { command: "test -d tool", againstRef: "main" })).rejects.toThrow(/tool is a file in main and a folder now/);
+    expect(readFileSync(join(repo, "tool/entry"), "utf8")).toBe("in a folder\n");
+  });
 });
