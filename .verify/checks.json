@@ -472,6 +472,27 @@
       }
     },
     {
+      "id": "cli-output",
+      "lane": "unit",
+      "command": "npx vitest run test/cli-output.test.ts",
+      "covers": [
+        "src/cli.ts",
+        "src/format.ts",
+        "test/cli-output.test.ts"
+      ],
+      "proves": "stderr is colored only when stderr is a terminal, drift's status column lines up with color on, and a reader that closes the pipe early gets no stack trace and the usual exit code",
+      "expect": "to contain '\\\\u001b'|expected 'exit=1' to be 'exit=0'",
+      "syncCommit": "428daa7a296b2d01a6d15f9212c9aaf27613b811",
+      "syncContent": "sha256:dfa807b31d536841964f9bff8d29c00a707dfa1874093c43b7e66475d0ede2ea",
+      "failFirst": {
+        "commit": "428daa7a296b2d01a6d15f9212c9aaf27613b811",
+        "at": "2026-12-02T00:59:58.064Z",
+        "break": "cli.ts and format.ts as on main: one color setting from stdout, drift padded after coloring, and no handler for a closed pipe",
+        "expect": "to contain '\\\\u001b'|expected 'exit=1' to be 'exit=0'",
+        "content": "sha256:dfa807b31d536841964f9bff8d29c00a707dfa1874093c43b7e66475d0ede2ea"
+      }
+    },
+    {
       "id": "covers-backslash",
       "lane": "unit",
       "command": "npx vitest run test/covers-backslash.test.ts",
