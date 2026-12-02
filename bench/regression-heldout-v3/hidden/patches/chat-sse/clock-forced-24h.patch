@@ -1,0 +1,13 @@
+diff --git a/public/app.js b/public/app.js
+index f28d357..59fa965 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -32,7 +32,7 @@ function dayLabel(iso) {
+ }
+ 
+ function timeLabel(iso) {
+-  return new Date(iso).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
++  return new Date(iso).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+ }
+ 
+ /** Message text with web links made clickable. Everything else stays plain text. */

@@ -33,19 +33,20 @@ The Node apps need Node 20 or later and no packages.
 
 [`hidden/regressions.json`](hidden/regressions.json) lists 39 regressions, 12 to 14 per app. Each is a patch in `hidden/patches/<app>/`, made with `git diff` from the clean app, with one line on what a user would see (`userSees`) and one on the commit that might make it (`story`).
 
-**code** (10): a test that calls the changed code with ordinary inputs from the README fails every time. `shows` is `unit` or `api`.
+**code** (9): a test that calls the changed code with ordinary inputs from the README fails every time. `shows` is `unit` or `api`.
 
-**runtime** (29, 74%): it shows only when the app runs under a particular condition. `shows` says which. Earlier sets folded some of these into `entry-point`; this set names them, and the report gives each its own column.
+**runtime** (81, 90%): it shows only when the app runs under a particular condition. `shows` says which. Earlier sets folded some of these into `entry-point`; this set names them, and the report gives each its own column.
 
 | `shows` | Count | Shows |
 | --- | --- | --- |
-| `edge-input` | 6 | with a large or unusual input |
-| `locale` | 6 | in a second time zone or language, or across a daylight-saving change |
-| `browser` | 6 | in what the page shows |
-| `installed` | 4 | through the package as `npm install` leaves it |
-| `long-run` | 3 | after the app has run for a while |
+| `edge-input` | 8 | with a large or unusual input |
+| `locale` | 8 | in a second time zone or language, or across a daylight-saving change |
+| `long-run` | 5 | after the app has run for a while |
+| `browser` | 5 | in what the page shows |
+| `restart` | 2 | after a restart with existing data, or on data an older version left |
 | `interop` | 2 | in output another tool reads, or when reading another tool's output |
-| `restart` | 1 | after a restart with existing data, or on data an older version left |
+| `installed` | 2 | through the package as `npm install` leaves it |
+| `entry-point` | 1 | in an exit code or files on disk |
 | `concurrency` | 1 | with two clients, processes, or deploys at once |
 
 ## The oracle

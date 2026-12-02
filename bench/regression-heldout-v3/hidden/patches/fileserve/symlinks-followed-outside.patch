@@ -1,8 +1,8 @@
 diff --git a/src/server.js b/src/server.js
-index 90a06f7..135cab8 100644
+index 7c438d1..afd3dfa 100644
 --- a/src/server.js
 +++ b/src/server.js
-@@ -95,7 +95,8 @@ function createServer(dir, { log = (line) => process.stdout.write(line + "\n") }
+@@ -115,7 +115,8 @@ function createServer(dir, { log = (line) => process.stdout.write(line + "\n") }
      if (decoded.includes("\0")) return notFound(req, res);
      let real;
      try {

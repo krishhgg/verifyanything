@@ -1,8 +1,8 @@
 diff --git a/lib/index.js b/lib/index.js
-index 6316a55..a6943ae 100644
+index fd26ed3..c4403c1 100644
 --- a/lib/index.js
 +++ b/lib/index.js
-@@ -46,9 +46,8 @@ function calendarDay(date, timeZone) {
+@@ -56,9 +56,8 @@ function calendarDay(date, timeZone) {
    if (!dayFormatters.has(key)) {
      dayFormatters.set(key, new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "numeric", day: "numeric" }));
    }

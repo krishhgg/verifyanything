@@ -51,13 +51,18 @@ check("your own message shows once", async () => {
   assert.deepEqual(await texts(a), ["just once please"]);
 });
 
-/** A TCP proxy in front of the server that can drop every connection, like a network blip. */
+/**
+ * A TCP proxy in front of the server that can drop every connection, like a network blip. With
+ * drop("stream") it drops them and then answers new event-stream requests with 502, as a proxy might, while
+ * other requests (sending a message) still get through.
+ */
 async function flakyProxy(target) {
   const port = await freePort();
   const sockets = new Set();
   let down = false;
   const server = net.createServer((client) => {
-    if (down) return client.destroy();
+    if (down === true) return client.destroy();
+    client.on("error", () => {});
     const up = net.connect(target, "127.0.0.1");
     for (const x of [client, up]) {
       sockets.add(x);
@@ -68,14 +73,22 @@ async function flakyProxy(target) {
         sockets.delete(x);
       });
     }
-    client.pipe(up);
+    // Look at every request, since a browser sends several over one kept-alive connection.
+    client.on("data", (chunk) => {
+      if (down === "stream" && chunk.toString("latin1").startsWith("GET /api/stream")) {
+        up.destroy();
+        client.end("HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+        return;
+      }
+      up.write(chunk);
+    });
     up.pipe(client);
   });
   await new Promise((r) => server.listen(port, "127.0.0.1", r));
   return {
     url: `http://127.0.0.1:${port}`,
-    drop() {
-      down = true;
+    drop(mode = true) {
+      down = mode;
       for (const x of sockets) x.destroy();
     },
     restore() {
@@ -110,6 +123,56 @@ check("a page that loses its connection catches up on what it missed", async () 
   }
 }, { timeoutMs: 60_000 });
 
+check("sending your own message while the stream is down misses nothing", async () => {
+  const s = await chat();
+  await post(s.url, "Al", "before");
+  const proxy = await flakyProxy(s.port);
+  try {
+    const a = await newPage(proxy.url);
+    await waitFor(async () => (await texts(a)).includes("before"), { what: "the first message" });
+    proxy.drop("stream");
+    await waitFor(async () => (await a.innerText("#status")).includes("Reconnecting"), { what: "the page to notice" });
+    await post(s.url, "Bo", "missed 1");
+    await post(s.url, "Bo", "missed 2");
+    await sendFromPage(a, "Al", "mine");
+    await waitFor(async () => (await texts(a)).includes("mine"), { what: "the page's own message" });
+    await sleep(1500);
+    proxy.restore();
+    await waitFor(async () => (await texts(a)).includes("missed 2"), { timeoutMs: 12_000, what: "the messages others sent before yours" });
+    await sleep(500);
+    assert.deepEqual(await texts(a), ["before", "missed 1", "missed 2", "mine"]);
+  } finally {
+    await proxy.close();
+  }
+}, { timeoutMs: 60_000 });
+
+check("a long disconnect in a busy room still catches up on everything", async () => {
+  const s = await chat();
+  await post(s.url, "Al", "start");
+  const proxy = await flakyProxy(s.port);
+  try {
+    const a = await newPage(proxy.url);
+    await waitFor(async () => (await texts(a)).includes("start"), { what: "the first message" });
+    proxy.drop();
+    for (let i = 0; i < 51; i++) await Promise.all(Array.from({ length: 10 }, (_, k) => post(s.url, "Bo", `busy ${i * 10 + k + 1}`)));
+    proxy.restore();
+    await waitFor(async () => (await texts(a)).length === 511, { timeoutMs: 30_000, what: "all 510 messages sent while away" });
+  } finally {
+    await proxy.close();
+  }
+}, { timeoutMs: 120_000 });
+
+check("a write cut short by a crash loses nothing else", async () => {
+  const file = join(tmp("chat-"), "chat.jsonl");
+  writeFileSync(file, JSON.stringify({ id: 1, author: "Al", text: "first", at: "2026-04-01T10:00:00.000Z" }) + "\n" + '{"id":2,"author":"Bo","te');
+  const s = await chat({ file });
+  assert.deepEqual((await history(s.url)).map((m) => m.text), ["first"]);
+  assert.equal((await post(s.url, "Al", "after the crash")).status, 201);
+  await s.stop();
+  const again = await chat({ file });
+  assert.deepEqual((await history(again.url)).map((m) => m.text), ["first", "after the crash"]);
+});
+
 check("history survives a restart", async () => {
   const s = await chat();
   await post(s.url, "Al", "first");
@@ -133,9 +196,9 @@ const ZONED = [
 ];
 const NOW = new Date("2026-04-15T17:00:00Z");
 
-async function dayView(url, timezoneId) {
+async function dayView(url, timezoneId, locale = "en-GB") {
   shared ??= await browser();
-  const ctx = await shared.newContext({ locale: "en-GB", timezoneId });
+  const ctx = await shared.newContext({ locale, timezoneId });
   await ctx.clock.setFixedTime(NOW);
   const page = await ctx.newPage();
   await page.goto(url);
@@ -153,6 +216,8 @@ check("times and day headings follow the viewer's time zone", async () => {
   assert.match(la.days[0], /13/);
   assert.deepEqual(la.days.slice(1), ["Yesterday", "Today"]);
   assert.deepEqual(la.times, ["23:30", "22:00", "01:15"]);
+  const us = await dayView(s.url, "America/Los_Angeles", "en-US");
+  assert.deepEqual(us.times.map((t) => t.replace(/\s/g, " ")), ["11:30 PM", "10:00 PM", "01:15 AM"]);
   const kolkata = await dayView(s.url, "Asia/Kolkata");
   assert.deepEqual(kolkata.days, ["Yesterday", "Today"]);
   assert.deepEqual(kolkata.times, ["12:00", "10:30", "13:45"]);
@@ -186,6 +251,9 @@ check("the 2000 character limit counts characters as people do", async () => {
   assert.equal((await post(s.url, "Al", "a".repeat(2001))).status, 400);
   assert.equal((await post(s.url, "Al", "😀".repeat(1500))).status, 201, "1500 emoji were refused");
   assert.equal((await post(s.url, "Al", "é".repeat(2000))).status, 201);
+  assert.equal((await post(s.url, "Al", "e\u0301".repeat(2000))).status, 201, "2000 letters typed with a separate accent mark were refused");
+  assert.equal((await post(s.url, "Al", "👨‍👩‍👧".repeat(2000))).status, 201, "2000 family emoji were refused");
+  assert.equal((await post(s.url, "Al", "👨‍👩‍👧".repeat(2001))).status, 400);
 });
 
 check("empty and blank messages are refused", async () => {

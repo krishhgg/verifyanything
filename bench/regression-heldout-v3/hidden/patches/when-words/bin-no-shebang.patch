@@ -1,9 +1,0 @@
-diff --git a/bin/when-words.js b/bin/when-words.js
-index b52777e..3d24d4c 100755
---- a/bin/when-words.js
-+++ b/bin/when-words.js
-@@ -1,4 +1,3 @@
--#!/usr/bin/env node
- "use strict";
- const { relative, duration } = require("../lib/index.js");
- 

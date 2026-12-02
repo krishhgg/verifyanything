@@ -59,10 +59,26 @@ check("installed package: the when-words command runs", () => {
 
 check("Polish plural forms", () => {
   const now = new Date(NOW);
-  const forms = [1, 2, 5, 12, 22, 25].map((n) => lib.relative(new Date(now - n * 60_000), { now, locale: "pl" }));
-  assert.deepEqual(forms, ["1 minutę temu", "2 minuty temu", "5 minut temu", "12 minut temu", "22 minuty temu", "25 minut temu"]);
+  const forms = [1, 2, 5, 12, 13, 14, 22, 25, 44].map((n) => lib.relative(new Date(now - n * 60_000), { now, locale: "pl" }));
+  assert.deepEqual(forms, ["1 minutę temu", "2 minuty temu", "5 minut temu", "12 minut temu", "13 minut temu", "14 minut temu", "22 minuty temu", "25 minut temu", "44 minuty temu"]);
+  assert.equal(lib.duration(112 * 1000, { locale: "pl", style: "long", largest: 1 }), "2 minuty");
+  assert.equal(lib.duration(12 * 86_400_000, { locale: "pl", style: "long" }), "12 dni");
+  assert.equal(lib.duration(13 * 3_600_000, { locale: "pl", style: "long" }), "13 godzin");
   assert.equal(lib.relative(new Date(now.getTime() + 5 * 3_600_000), { now, locale: "pl" }), "za 5 godzin");
   assert.equal(lib.duration(5 * 60_000, { locale: "pl", style: "long" }), "5 minut");
+});
+
+check("German durations use the right plural", () => {
+  assert.equal(lib.duration(2 * 86_400_000, { locale: "de", style: "long" }), "2 Tage");
+  assert.equal(lib.duration(86_400_000 + 3 * 3_600_000, { locale: "de", style: "long" }), "1 Tag, 3 Stunden");
+  assert.equal(lib.relative("2026-05-17T12:00:00Z", { now: NOW, locale: "de", timeZone: "UTC" }), "vor 3 Tagen");
+});
+
+check("the command takes timestamps in milliseconds", () => {
+  const bin = join(repo, "bin", "when-words.js");
+  const r = sh("node", [bin, "relative", String(Date.parse("2026-05-20T10:00:00Z")), "--now", String(Date.parse(NOW))]);
+  assert.equal(r.code, 0, r.stderr);
+  assert.equal(r.stdout, "2 hours ago\n");
 });
 
 check("region tags fall back to their language", () => {
@@ -100,6 +116,8 @@ check("one process serves many time zones", () => {
 
 check("minutes round to the nearest minute", () => {
   const now = new Date(NOW);
+  assert.equal(lib.relative(new Date(now - 44_900), { now }), "just now");
+  assert.equal(lib.relative(new Date(now - 45_000), { now }), "1 minute ago");
   assert.equal(lib.relative(new Date(now - 90_000), { now }), "2 minutes ago");
   assert.equal(lib.relative(new Date(now - 150_000), { now }), "3 minutes ago");
   assert.equal(lib.relative(new Date(now.getTime() + 89_000), { now }), "in 1 minute");
@@ -118,6 +136,9 @@ check("durations round once and carry", () => {
   assert.equal(lib.duration(3_599_600, { largest: 1 }), "1 h");
   assert.equal(lib.duration(86_390_000, { style: "long" }), "1 day");
   assert.equal(lib.duration(3_900_000), "1 h 5 min");
+  assert.equal(lib.duration(86_400_000), "1 d");
+  assert.equal(lib.duration(86_400_000 + 5 * 60_000, { largest: 3 }), "1 d 5 min");
+  assert.equal(lib.duration(7_200_000, { style: "long" }), "2 hours");
 });
 
 check("long durations", () => {

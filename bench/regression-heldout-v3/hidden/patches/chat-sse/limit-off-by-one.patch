@@ -1,8 +1,8 @@
 diff --git a/src/store.js b/src/store.js
-index 8bb74fd..c3226c5 100644
+index 5aaa8ca..28b879f 100644
 --- a/src/store.js
 +++ b/src/store.js
-@@ -13,7 +13,7 @@ function validate({ author, text }) {
+@@ -19,7 +19,7 @@ function validate({ author, text }) {
    if (typeof author !== "string" || author.trim() === "") return "Enter your name.";
    if (length(author.trim()) > MAX_AUTHOR) return `Names are at most ${MAX_AUTHOR} characters.`;
    if (typeof text !== "string" || text.trim() === "") return "Write a message first.";

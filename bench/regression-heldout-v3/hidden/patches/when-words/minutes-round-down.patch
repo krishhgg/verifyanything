@@ -1,8 +1,8 @@
 diff --git a/lib/index.js b/lib/index.js
-index 6316a55..a9f3bed 100644
+index fd26ed3..781d061 100644
 --- a/lib/index.js
 +++ b/lib/index.js
-@@ -62,7 +62,7 @@ function relative(date, options = {}) {
+@@ -73,7 +73,7 @@ function relative(date, options = {}) {
    const seconds = Math.abs(diff) / 1000;
    if (seconds < 45) return s.now;
    const minutes = seconds / 60;

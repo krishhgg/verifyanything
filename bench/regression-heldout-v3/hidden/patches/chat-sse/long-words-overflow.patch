@@ -1,10 +1,10 @@
 diff --git a/public/style.css b/public/style.css
-index 5019000..1c72c05 100644
+index d9cdc4d..39c1629 100644
 --- a/public/style.css
 +++ b/public/style.css
 @@ -8,7 +8,7 @@ h1 { font-size: 1.4rem; margin: 1rem 0; }
  .msg { background: #fff; border: 1px solid #e3e3e3; border-radius: 8px; padding: .5rem .75rem; margin: .4rem 0; }
- .msg .author { font-weight: 600; }
+ .msg .author { font-weight: 600; overflow-wrap: anywhere; }
  .msg time { color: #777; font-size: .8rem; margin-left: .5rem; }
 -.msg .text { white-space: pre-wrap; overflow-wrap: anywhere; }
 +.msg .text { white-space: pre-wrap; }

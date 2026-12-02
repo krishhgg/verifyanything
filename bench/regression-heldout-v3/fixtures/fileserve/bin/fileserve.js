@@ -25,4 +25,11 @@ try {
 server.listen(port, host, () => {
   console.error(`Serving ${server.root} at http://${host}:${port}/`);
 });
-for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => server.close(() => process.exit(0)));
+// Stop at once: a download in progress would otherwise keep the server alive.
+for (const sig of ["SIGINT", "SIGTERM"]) {
+  process.on(sig, () => {
+    server.close();
+    server.closeAllConnections();
+    process.exit(0);
+  });
+}

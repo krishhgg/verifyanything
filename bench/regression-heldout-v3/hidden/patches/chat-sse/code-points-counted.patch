@@ -1,0 +1,17 @@
+diff --git a/src/store.js b/src/store.js
+index 5aaa8ca..02bbf41 100644
+--- a/src/store.js
++++ b/src/store.js
+@@ -8,11 +8,7 @@ const MAX_AUTHOR = 40;
+ const graphemes = new Intl.Segmenter("en", { granularity: "grapheme" });
+ 
+ /** Characters as people count them: an emoji (even a family built from several) or an accented letter is one. */
+-const length = (s) => {
+-  let n = 0;
+-  for (const _ of graphemes.segment(s)) n++;
+-  return n;
+-};
++const length = (s) => [...s].length;
+ 
+ /** Checks a new message. Returns an error message, or null when it is fine. */
+ function validate({ author, text }) {

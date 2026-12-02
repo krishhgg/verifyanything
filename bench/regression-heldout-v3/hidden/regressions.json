@@ -13,28 +13,6 @@
         ]
       },
       {
-        "id": "require-entry-missing",
-        "kind": "runtime",
-        "shows": "installed",
-        "userSees": "require(\"when-words\") in a CommonJS project fails with Cannot find module.",
-        "story": "Point the require condition at a .cjs entry like other dual packages",
-        "patch": "patches/when-words/require-entry-missing.patch",
-        "files": [
-          "package.json"
-        ]
-      },
-      {
-        "id": "bin-no-shebang",
-        "kind": "runtime",
-        "shows": "installed",
-        "userSees": "The installed when-words command fails with a shell syntax error; node bin/when-words.js still works.",
-        "story": "Drop the shebang line; npm runs bin scripts with node anyway",
-        "patch": "patches/when-words/bin-no-shebang.patch",
-        "files": [
-          "bin/when-words.js"
-        ]
-      },
-      {
         "id": "esm-drops-duration",
         "kind": "runtime",
         "shows": "installed",
@@ -43,17 +21,6 @@
         "patch": "patches/when-words/esm-drops-duration.patch",
         "files": [
           "lib/index.mjs"
-        ]
-      },
-      {
-        "id": "plural-one-other",
-        "kind": "runtime",
-        "shows": "locale",
-        "userSees": "Polish users read \"5 minuty temu\" instead of \"5 minut temu\": every number from 5 to 21 has the wrong form.",
-        "story": "Replace Intl.PluralRules with a plain one/other check; it is faster",
-        "patch": "patches/when-words/plural-one-other.patch",
-        "files": [
-          "lib/index.js"
         ]
       },
       {
@@ -68,12 +35,67 @@
         ]
       },
       {
-        "id": "region-tag-english",
+        "id": "default-zone-utc",
         "kind": "runtime",
         "shows": "locale",
-        "userSees": "A browser that sends de-AT or fr-CA gets English phrases instead of German or French.",
-        "story": "Match locales exactly so unsupported regions are not guessed",
-        "patch": "patches/when-words/region-tag-english.patch",
+        "userSees": "On a server set to Asia/Kolkata, calls without a timeZone count calendar days in UTC, so late-evening times read \"yesterday\" instead of \"2 days ago\".",
+        "story": "Default to UTC so results do not depend on the server's settings",
+        "patch": "patches/when-words/default-zone-utc.patch",
+        "files": [
+          "lib/index.js"
+        ]
+      },
+      {
+        "id": "polish-teens",
+        "kind": "runtime",
+        "shows": "locale",
+        "userSees": "Polish users read \"12 minuty temu\" instead of \"12 minut temu\": 12, 13, 14, 112 and the like take the 2-to-4 form.",
+        "story": "Hand-write the Polish plural rule; Intl.PluralRules is slow to create",
+        "patch": "patches/when-words/polish-teens.patch",
+        "files": [
+          "lib/index.js"
+        ]
+      },
+      {
+        "id": "german-duration-days",
+        "kind": "runtime",
+        "shows": "locale",
+        "userSees": "German long durations say \"2 Tagen\" instead of \"2 Tage\".",
+        "story": "Use one German plural for days throughout",
+        "patch": "patches/when-words/german-duration-days.patch",
+        "files": [
+          "locales/de.json"
+        ]
+      },
+      {
+        "id": "cli-now-timestamp",
+        "kind": "runtime",
+        "shows": "entry-point",
+        "userSees": "when-words relative <ms> --now <ms> exits 2 with \"not a valid date\" when --now is a timestamp in milliseconds.",
+        "story": "Pass --now straight to the library, which parses dates",
+        "patch": "patches/when-words/cli-now-timestamp.patch",
+        "files": [
+          "bin/when-words.js"
+        ]
+      },
+      {
+        "id": "just-now-at-45",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "Exactly 45 seconds ago reads \"just now\" instead of \"1 minute ago\".",
+        "story": "Count 45 seconds as just now",
+        "patch": "patches/when-words/just-now-at-45.patch",
+        "files": [
+          "lib/index.js"
+        ]
+      },
+      {
+        "id": "zero-units-shown",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "duration() of exactly one day shows \"1 d 0 h\" instead of \"1 d\".",
+        "story": "Show every unit after the first, so columns line up",
+        "patch": "patches/when-words/zero-units-shown.patch",
         "files": [
           "lib/index.js"
         ]
@@ -85,17 +107,6 @@
         "userSees": "In a long-running server, every request after the first counts days in the first request's time zone.",
         "story": "Share one day formatter across calls to avoid creating Intl objects",
         "patch": "patches/when-words/formatter-cache-first-zone.patch",
-        "files": [
-          "lib/index.js"
-        ]
-      },
-      {
-        "id": "large-duration-wraps",
-        "kind": "runtime",
-        "shows": "edge-input",
-        "userSees": "duration() of 30 days prints a negative or nonsense value instead of \"30 d\"; anything over 24.8 days is wrong.",
-        "story": "Truncate fractional milliseconds with | 0",
-        "patch": "patches/when-words/large-duration-wraps.patch",
         "files": [
           "lib/index.js"
         ]
@@ -121,82 +132,71 @@
         "files": [
           "lib/index.js"
         ]
-      },
-      {
-        "id": "week-starts-at-eight",
-        "kind": "code",
-        "shows": "unit",
-        "userSees": "Exactly 7 days ago reads \"7 days ago\" instead of \"1 week ago\".",
-        "story": "Show days up to a full week",
-        "patch": "patches/when-words/week-starts-at-eight.patch",
-        "files": [
-          "lib/index.js"
-        ]
       }
     ],
     "fileserve": [
       {
-        "id": "range-end-exclusive",
-        "kind": "code",
-        "shows": "api",
-        "userSees": "A request for bytes=0-99 gets 99 bytes, so resumed downloads come out one byte short per chunk.",
-        "story": "Treat the range end as exclusive, like Buffer.slice",
-        "patch": "patches/fileserve/range-end-exclusive.patch",
+        "id": "if-modified-since-in-ms",
+        "kind": "runtime",
+        "shows": "interop",
+        "userSees": "A browser or cache that revalidates with If-Modified-Since never gets 304, so every visit downloads every file again.",
+        "story": "Compare modification times directly",
+        "patch": "patches/fileserve/if-modified-since-in-ms.patch",
+        "files": [
+          "src/server.js"
+        ]
+      },
+      {
+        "id": "range-end-not-clamped",
+        "kind": "runtime",
+        "shows": "edge-input",
+        "userSees": "A download manager asking for bytes=0-999999 of a small file gets a Content-Length larger than the file, and the download hangs or fails.",
+        "story": "Trust the client's range end; clamping hid client bugs",
+        "patch": "patches/fileserve/range-end-not-clamped.patch",
         "files": [
           "src/range.js"
         ]
       },
       {
-        "id": "range-past-end-200",
-        "kind": "code",
-        "shows": "api",
-        "userSees": "A range that starts past the end of the file gets the whole file with 200 instead of 416.",
-        "story": "Serve the whole file when a range is out of bounds",
-        "patch": "patches/fileserve/range-past-end-200.patch",
+        "id": "range-start-32-bit",
+        "kind": "runtime",
+        "shows": "edge-input",
+        "userSees": "Seeking past 2 GiB in a long video fails: ranges that start beyond 2 GiB get an error instead of the bytes.",
+        "story": "Coerce range numbers to integers",
+        "patch": "patches/fileserve/range-start-32-bit.patch",
         "files": [
           "src/range.js"
         ]
       },
       {
-        "id": "unknown-type-html",
-        "kind": "code",
-        "shows": "api",
-        "userSees": "Files with an unknown extension open as web pages in the browser instead of downloading.",
-        "story": "Default to text/html so extensionless pages render",
-        "patch": "patches/fileserve/unknown-type-html.patch",
+        "id": "etag-in-seconds",
+        "kind": "runtime",
+        "shows": "long-run",
+        "userSees": "A file edited twice within one second keeps its ETag when the size stays the same, so browsers keep showing the old version.",
+        "story": "Use whole seconds in the ETag, like Last-Modified",
+        "patch": "patches/fileserve/etag-in-seconds.patch",
+        "files": [
+          "src/server.js"
+        ]
+      },
+      {
+        "id": "extension-case-sensitive",
+        "kind": "runtime",
+        "shows": "edge-input",
+        "userSees": "Photos named PHOTO.JPG download as application/octet-stream instead of showing in the browser.",
+        "story": "Look extensions up as they are",
+        "patch": "patches/fileserve/extension-case-sensitive.patch",
         "files": [
           "src/mime.js"
         ]
       },
       {
-        "id": "listing-sort-case",
-        "kind": "code",
-        "shows": "api",
-        "userSees": "Folder listings put every capitalized name before every lowercase one.",
-        "story": "Sort listing names by code point for a stable order",
-        "patch": "patches/fileserve/listing-sort-case.patch",
-        "files": [
-          "src/listing.js"
-        ]
-      },
-      {
-        "id": "suffix-range-ignored",
+        "id": "gzip-refusal-ignored",
         "kind": "runtime",
         "shows": "interop",
-        "userSees": "A player asking for the last 500 bytes (bytes=-500) gets the whole file with 200, so seeking to the end of a video stalls.",
-        "story": "Tighten the Range pattern to require a start byte",
-        "patch": "patches/fileserve/suffix-range-ignored.patch",
-        "files": [
-          "src/range.js"
-        ]
-      },
-      {
-        "id": "vary-only-when-gzipped",
-        "kind": "runtime",
-        "shows": "interop",
-        "userSees": "A cache in front of the server stores the plain response without Vary: Accept-Encoding and serves it in place of the gzipped one, or the other way round.",
-        "story": "Send Vary only on gzipped responses",
-        "patch": "patches/fileserve/vary-only-when-gzipped.patch",
+        "userSees": "A client that refuses gzip with Accept-Encoding: gzip;q=0 still gets gzipped text it cannot read.",
+        "story": "Simplify the Accept-Encoding check",
+        "patch": "patches/fileserve/gzip-refusal-ignored.patch",
         "files": [
           "src/server.js"
         ]
@@ -292,17 +292,6 @@
         ]
       },
       {
-        "id": "own-message-twice",
-        "kind": "runtime",
-        "shows": "browser",
-        "userSees": "Every message you send shows twice on your own page.",
-        "story": "Drop the seen set; the server never sends a message twice",
-        "patch": "patches/chat-sse/own-message-twice.patch",
-        "files": [
-          "public/app.js"
-        ]
-      },
-      {
         "id": "stream-starts-at-connect",
         "kind": "runtime",
         "shows": "browser",
@@ -347,17 +336,6 @@
         ]
       },
       {
-        "id": "text-as-html",
-        "kind": "runtime",
-        "shows": "browser",
-        "userSees": "A message containing HTML is rendered as HTML: <b> shows bold and an <img onerror> runs script on everyone's page.",
-        "story": "Linkify with one replace instead of building DOM nodes",
-        "patch": "patches/chat-sse/text-as-html.patch",
-        "files": [
-          "public/app.js"
-        ]
-      },
-      {
         "id": "long-words-overflow",
         "kind": "runtime",
         "shows": "browser",
@@ -369,14 +347,58 @@
         ]
       },
       {
-        "id": "emoji-count-double",
+        "id": "clock-forced-24h",
         "kind": "runtime",
-        "shows": "edge-input",
-        "userSees": "A message of 1500 emoji is refused as too long, though the page counter says it fits.",
-        "story": "Use String length; spreading long strings was slow",
-        "patch": "patches/chat-sse/emoji-count-double.patch",
+        "shows": "locale",
+        "userSees": "Viewers whose browser is set to US English see 22:30 instead of 10:30 PM.",
+        "story": "Use a 24-hour clock everywhere, like the server log",
+        "patch": "patches/chat-sse/clock-forced-24h.patch",
+        "files": [
+          "public/app.js"
+        ]
+      },
+      {
+        "id": "replay-capped-at-500",
+        "kind": "runtime",
+        "shows": "long-run",
+        "userSees": "After a long disconnect in a busy room, a page that missed more than 500 messages never shows the rest until reloaded.",
+        "story": "Cap the replay like the after= API",
+        "patch": "patches/chat-sse/replay-capped-at-500.patch",
+        "files": [
+          "src/app.js"
+        ]
+      },
+      {
+        "id": "crash-tail-kept",
+        "kind": "runtime",
+        "shows": "restart",
+        "userSees": "After the server is killed mid-write, the next message is glued onto the cut-off line and disappears at the following restart.",
+        "story": "Leave the history file as it is on start; the loader skips bad lines",
+        "patch": "patches/chat-sse/crash-tail-kept.patch",
         "files": [
           "src/store.js"
+        ]
+      },
+      {
+        "id": "code-points-counted",
+        "kind": "runtime",
+        "shows": "edge-input",
+        "userSees": "A 2000-character message written with separate accent marks, or with family or skin-tone emoji, is refused as too long.",
+        "story": "Count code points; the segmenter was slow on long messages",
+        "patch": "patches/chat-sse/code-points-counted.patch",
+        "files": [
+          "src/store.js"
+        ]
+      },
+      {
+        "id": "own-send-moves-reconnect-point",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "If you send a message while your connection is down, messages others sent before yours never show after it reconnects.",
+        "story": "Keep the stream position in step with what is shown",
+        "patch": "patches/chat-sse/own-send-moves-reconnect-point.patch",
+        "files": [
+          "public/app.js"
         ]
       },
       {
@@ -386,28 +408,6 @@
         "userSees": "A message of exactly 2000 characters is refused.",
         "story": "Tidy the length check",
         "patch": "patches/chat-sse/limit-off-by-one.patch",
-        "files": [
-          "src/store.js"
-        ]
-      },
-      {
-        "id": "after-includes-id",
-        "kind": "code",
-        "shows": "api",
-        "userSees": "GET /api/messages?after=<id> includes message id itself, so polling bots post every message twice.",
-        "story": "Make after= inclusive to match before=",
-        "patch": "patches/chat-sse/after-includes-id.patch",
-        "files": [
-          "src/store.js"
-        ]
-      },
-      {
-        "id": "blank-text-accepted",
-        "kind": "code",
-        "shows": "api",
-        "userSees": "Messages of only spaces or blank lines are accepted and show as empty bubbles.",
-        "story": "Allow whitespace in messages; people use it for spacing",
-        "patch": "patches/chat-sse/blank-text-accepted.patch",
         "files": [
           "src/store.js"
         ]

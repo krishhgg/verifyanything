@@ -1,8 +1,8 @@
 diff --git a/public/app.js b/public/app.js
-index 829aca5..08ea7d7 100644
+index f28d357..4759aec 100644
 --- a/public/app.js
 +++ b/public/app.js
-@@ -24,7 +24,7 @@ function dayLabel(iso) {
+@@ -32,7 +32,7 @@ function dayLabel(iso) {
  }
  
  function timeLabel(iso) {

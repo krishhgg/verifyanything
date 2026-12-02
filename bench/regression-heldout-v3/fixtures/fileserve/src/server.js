@@ -13,10 +13,26 @@ const { logLine } = require("./log");
 /** Files up to this size are kept in memory after the first read. */
 const CACHE_LIMIT = 64 * 1024;
 
+/** Whether an Accept-Encoding header allows gzip. A q of 0 refuses it. */
+function acceptsGzip(header = "") {
+  const q = {};
+  for (const part of header.split(",")) {
+    const [name, ...params] = part.split(";").map((x) => x.trim());
+    if (!name) continue;
+    const weight = params.find((p) => p.toLowerCase().startsWith("q="));
+    q[name.toLowerCase()] = weight ? Number(weight.slice(2)) : 1;
+  }
+  const value = q.gzip ?? q["x-gzip"] ?? q["*"] ?? 0;
+  return value > 0;
+}
+
 function createServer(dir, { log = (line) => process.stdout.write(line + "\n") } = {}) {
   const root = fs.realpathSync(dir);
   if (!fs.statSync(root).isDirectory()) throw new Error(`${dir} is not a folder`);
   const cache = new Map();
+  /** Whether a real path (every symlink followed) is inside the folder. */
+  const prefix = root.endsWith(path.sep) ? root : root + path.sep;
+  const inside = (real) => real === root || real.startsWith(prefix);
 
   /** A small file's bytes, from memory when the file has not changed since it was read. */
   async function cachedBody(file, stat) {
@@ -56,7 +72,7 @@ function createServer(dir, { log = (line) => process.stdout.write(line + "\n") }
       return pipeline(fs.createReadStream(file, range), res, () => {});
     }
 
-    const gzip = compressible(type) && stat.size >= 1024 && /\bgzip\b/.test(req.headers["accept-encoding"] ?? "");
+    const gzip = compressible(type) && stat.size >= 1024 && acceptsGzip(req.headers["accept-encoding"]);
     if (gzip) {
       res.writeHead(200, { ...headers, "Content-Encoding": "gzip" });
       if (req.method === "HEAD") return res.end();
@@ -74,7 +90,10 @@ function createServer(dir, { log = (line) => process.stdout.write(line + "\n") }
     for (const e of await fsp.readdir(folder, { withFileTypes: true })) {
       let st;
       try {
-        st = await fsp.stat(path.join(folder, e.name));
+        // Leave out links that lead outside the folder or nowhere: they could not be opened.
+        const real = await fsp.realpath(path.join(folder, e.name));
+        if (!inside(real)) continue;
+        st = await fsp.stat(real);
       } catch {
         continue;
       }
@@ -85,7 +104,8 @@ function createServer(dir, { log = (line) => process.stdout.write(line + "\n") }
 
   async function handle(req, res) {
     if (req.method !== "GET" && req.method !== "HEAD") return finish(req, res, 405, { Allow: "GET, HEAD" });
-    const url = new URL(req.url, "http://localhost");
+    // Read the path as it came: "//docs" is a path here, not a host.
+    const url = new URL(`http://localhost${req.url.startsWith("/") ? req.url : `/${req.url}`}`);
     let decoded;
     try {
       decoded = decodeURIComponent(url.pathname);
@@ -100,12 +120,12 @@ function createServer(dir, { log = (line) => process.stdout.write(line + "\n") }
       return notFound(req, res);
     }
     // Only files inside the folder, after following every symlink.
-    if (real !== root && !real.startsWith(root + path.sep)) return notFound(req, res);
+    if (!inside(real)) return notFound(req, res);
     const stat = await fsp.stat(real);
     if (stat.isDirectory()) {
       if (!url.pathname.endsWith("/")) return finish(req, res, 301, { Location: url.pathname + "/" + url.search });
-      const index = path.join(real, "index.html");
-      const indexStat = await fsp.stat(index).catch(() => null);
+      const index = await fsp.realpath(path.join(real, "index.html")).catch(() => null);
+      const indexStat = index && inside(index) ? await fsp.stat(index).catch(() => null) : null;
       if (indexStat?.isFile()) return serveFile(req, res, index, indexStat);
       return serveListing(req, res, real, decoded);
     }
@@ -115,6 +135,8 @@ function createServer(dir, { log = (line) => process.stdout.write(line + "\n") }
 
   const server = http.createServer((req, res) => {
     let bytes = 0;
+    // Read now: once a client hangs up, its address is gone from the socket.
+    const ip = req.socket.remoteAddress ?? "-";
     const write = res.write;
     const end = res.end;
     res.write = function (chunk, ...rest) {
@@ -125,8 +147,9 @@ function createServer(dir, { log = (line) => process.stdout.write(line + "\n") }
       if (chunk && typeof chunk !== "function") bytes += Buffer.byteLength(chunk);
       return end.call(this, chunk, ...rest);
     };
-    res.on("finish", () => {
-      log(logLine({ ip: req.socket.remoteAddress ?? "-", method: req.method, url: req.url, httpVersion: req.httpVersion, status: res.statusCode, bytes }));
+    // "close" comes for every response, including downloads the client gave up on.
+    res.on("close", () => {
+      log(logLine({ ip, method: req.method, url: req.url, httpVersion: req.httpVersion, status: res.statusCode, bytes }));
     });
     handle(req, res).catch((err) => {
       if (!res.headersSent) finish(req, res, 500, { "Content-Type": "text/plain; charset=utf-8" }, "Internal error\n");

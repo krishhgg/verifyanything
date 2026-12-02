@@ -1,13 +1,13 @@
 diff --git a/public/app.js b/public/app.js
-index 829aca5..d0bb135 100644
+index f28d357..2a6f00e 100644
 --- a/public/app.js
 +++ b/public/app.js
-@@ -109,7 +109,7 @@ async function loadEarlier() {
+@@ -117,7 +117,7 @@ async function loadEarlier() {
+ 
  function connect() {
-   // Start the stream after the newest message already shown, so nothing sent in between is lost.
-   const newest = state.messages.length ? state.messages[state.messages.length - 1].id : 0;
--  const es = new EventSource(`/api/stream?lastEventId=${newest}`);
+   // Start the stream after the newest message it delivered, so nothing sent in between is lost.
+-  const es = new EventSource(`/api/stream?lastEventId=${state.streamAt}`);
 +  const es = new EventSource("/api/stream");
    es.onopen = () => ($("status").textContent = "");
-   es.onerror = () => ($("status").textContent = "Reconnecting…");
-   es.onmessage = (e) => {
+   es.onerror = () => {
+     $("status").textContent = "Reconnecting…";

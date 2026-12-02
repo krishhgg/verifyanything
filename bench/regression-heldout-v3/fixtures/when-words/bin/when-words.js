@@ -28,6 +28,7 @@ try {
     const date = /^\d+$/.test(value) ? Number(value) : value;
     console.log(relative(date, { now, locale: flags.locale, timeZone: flags.tz }));
   } else if (command === "duration" && value !== undefined) {
+    if (!/^\d+(\.\d+)?$/.test(value)) fail(`duration needs a number of milliseconds, got ${JSON.stringify(value)}`);
     const ms = Number(value);
     console.log(duration(ms, { locale: flags.locale, style: flags.long ? "long" : "short", largest: flags.largest === undefined ? 2 : Number(flags.largest) }));
   } else fail("expected a command");

@@ -20,7 +20,7 @@ duration(3_900_000); // "1 h 5 min"
 
 ## relative(date, options)
 
-`date` and `options.now` can be a `Date`, a timestamp in milliseconds, or an ISO 8601 string. `now` defaults to the current time. An invalid date throws a `TypeError`.
+`date` and `options.now` can be a `Date`, a timestamp in milliseconds, or an ISO 8601 string. `now` defaults to the current time. Anything else, including `null` and a day that does not exist such as `"2026-02-30"`, throws a `TypeError`. An unknown `timeZone` throws a `RangeError`.
 
 | How far apart | Result |
 | --- | --- |
@@ -43,7 +43,7 @@ Shows a length of time with its largest units:
 - `style`: `"short"` gives "1 h 5 min"; `"long"` gives "1 hour, 5 minutes". Default `"short"`.
 - `largest`: how many units to show at most. Default 2.
 
-The value is rounded once, at the smallest unit shown, so 1 h 59 min 40 s is "2 h", never "1 h 60 min". Any length works, from milliseconds to years of milliseconds: 30 days is "30 d". Negative, `NaN`, and infinite values throw a `TypeError`.
+The value is rounded once, at the smallest unit shown, so 1 h 59 min 40 s is "2 h", never "1 h 60 min". Units that come out as zero are left out. Any length works, from milliseconds to years of milliseconds: 30 days is "30 d". Negative, `NaN`, and infinite values throw a `TypeError`.
 
 ## Languages
 
@@ -59,7 +59,7 @@ when-words relative 2026-05-19T23:30:00+02:00 --tz Europe/Berlin
 when-words duration 3900000 --long                                                 # 1 hour, 5 minutes
 ```
 
-Options: `--now <date>`, `--locale <tag>`, `--tz <zone>` for `relative`; `--locale <tag>`, `--long`, `--largest <n>` for `duration`. A bad date or option prints a message and exits with code 2.
+Dates on the command line are ISO 8601 times or timestamps in milliseconds. Options: `--now <date>`, `--locale <tag>`, `--tz <zone>` for `relative`; `--locale <tag>`, `--long`, `--largest <n>` for `duration`. A bad date or option prints a message and exits with code 2.
 
 ## Development
 

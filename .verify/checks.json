@@ -2700,11 +2700,11 @@
       "proves": "the heldout-v3 fileserve app passes its hidden oracle 3 times on clean code, and every one of its hidden regressions fails it: each regression is real and visible to a user",
       "timeoutSeconds": 3600,
       "failFirst": {
-        "commit": "b53bcb942f5164ed41467674e7ea25100cba2ee7",
-        "at": "2026-12-02T16:50:53.700Z",
+        "commit": "43fc3958c98247cb430cdf56476401387d848f4b",
+        "at": "2026-12-02T18:31:40.611Z",
         "break": "the fileserve oracle stops checking the Vary header, so the vary-only-when-gzipped regression goes uncaught",
         "expect": "missed vary-only-when-gzipped",
-        "content": "sha256:73c15d881c225f7f9fcccd5aff0bb6be290eeeb68f83942d2a38f0ab3a315cbd"
+        "content": "sha256:b8dd0d42d229bebe1c193b99f488d7d4f98d46c0213b4125aa8faa516c4b6604"
       }
     },
     {
@@ -2725,11 +2725,11 @@
       "proves": "the heldout-v3 when-words app passes its hidden oracle 3 times on clean code, and every one of its hidden regressions fails it: each regression is real and visible to a user",
       "timeoutSeconds": 3600,
       "failFirst": {
-        "commit": "013902fc07ff7123032d6b304f1e372cf3937528",
-        "at": "2026-12-02T17:28:00.957Z",
+        "commit": "43fc3958c98247cb430cdf56476401387d848f4b",
+        "at": "2026-12-02T18:20:03.765Z",
         "break": "the when-words oracle runs the command through node instead of the installed bin, so the bin-no-shebang regression goes uncaught",
         "expect": "missed bin-no-shebang",
-        "content": "sha256:2a39a080341b9180697b72a1cff1af11bb2e72edb7a87cb28f3620660b776fd5"
+        "content": "sha256:914709ce94d4b15cf793994ee3558c7d1b763e96a33edbd29737561793b67ef0"
       }
     },
     {

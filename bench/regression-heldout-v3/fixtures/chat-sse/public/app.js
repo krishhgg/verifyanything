@@ -1,9 +1,17 @@
 "use strict";
 const MAX = 2000;
-const state = { messages: [], seen: new Set(), hasMore: false };
+// streamAt is the newest message the stream (or the first page load) delivered. Your own sent messages do not
+// move it, so a reconnect still asks for anything older that it missed.
+const state = { messages: [], seen: new Set(), hasMore: false, streamAt: 0 };
 const $ = (id) => document.getElementById(id);
 
-const length = (s) => [...s].length;
+const graphemes = new Intl.Segmenter("en", { granularity: "grapheme" });
+/** Characters as people count them: an emoji (even a family built from several) or an accented letter is one. */
+const length = (s) => {
+  let n = 0;
+  for (const _ of graphemes.segment(s)) n++;
+  return n;
+};
 const pad = (n) => String(n).padStart(2, "0");
 
 /** The calendar day of a time, in the viewer's own time zone. */
@@ -95,6 +103,7 @@ async function loadLatest() {
   const page = await res.json();
   state.hasMore = page.hasMore;
   add(page.messages);
+  state.streamAt = Math.max(0, ...page.messages.map((m) => m.id));
   scrollToEnd();
 }
 
@@ -107,14 +116,20 @@ async function loadEarlier() {
 }
 
 function connect() {
-  // Start the stream after the newest message already shown, so nothing sent in between is lost.
-  const newest = state.messages.length ? state.messages[state.messages.length - 1].id : 0;
-  const es = new EventSource(`/api/stream?lastEventId=${newest}`);
+  // Start the stream after the newest message it delivered, so nothing sent in between is lost.
+  const es = new EventSource(`/api/stream?lastEventId=${state.streamAt}`);
   es.onopen = () => ($("status").textContent = "");
-  es.onerror = () => ($("status").textContent = "Reconnecting…");
+  es.onerror = () => {
+    $("status").textContent = "Reconnecting…";
+    // The browser retries a dropped stream on its own, but gives up for good on an error answer such as a
+    // proxy's 502. Then open a new stream from the newest message shown.
+    if (es.readyState === EventSource.CLOSED) setTimeout(connect, 1000);
+  };
   es.onmessage = (e) => {
     const atEnd = window.innerHeight + window.scrollY >= document.body.scrollHeight - 40;
-    add([JSON.parse(e.data)]);
+    const msg = JSON.parse(e.data);
+    state.streamAt = Math.max(state.streamAt, msg.id);
+    add([msg]);
     if (atEnd) scrollToEnd();
   };
 }

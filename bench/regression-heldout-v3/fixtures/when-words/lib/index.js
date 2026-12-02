@@ -33,9 +33,19 @@ function fill(forms, locale, n) {
   return form.replace("{n}", String(n));
 }
 
+const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})/;
+
 function toDate(value, name) {
+  const bad = () => new TypeError(`when-words: ${name} is not a valid date: ${String(value)}`);
+  if (!(value instanceof Date) && typeof value !== "number" && typeof value !== "string") throw bad();
   const d = value instanceof Date ? new Date(value.getTime()) : new Date(value);
-  if (Number.isNaN(d.getTime())) throw new TypeError(`when-words: ${name} is not a valid date: ${String(value)}`);
+  if (Number.isNaN(d.getTime())) throw bad();
+  // new Date() rolls days that do not exist (February 30) into the next month; refuse them instead.
+  const day = typeof value === "string" ? ISO_DAY.exec(value) : null;
+  if (day) {
+    const [, y, m, dd] = day.map(Number);
+    if (m < 1 || m > 12 || dd < 1 || dd > new Date(Date.UTC(y, m, 0)).getUTCDate()) throw bad();
+  }
   return d;
 }
 
@@ -57,6 +67,7 @@ function relative(date, options = {}) {
   const n = toDate(now, "now");
   const loc = pickLocale(locale);
   const s = stringsFor(loc);
+  calendarDay(n, timeZone); // an unknown time zone throws a RangeError here, however close the dates are
   const diff = d.getTime() - n.getTime();
   const dir = diff < 0 ? "past" : "future";
   const seconds = Math.abs(diff) / 1000;
@@ -105,3 +116,5 @@ function duration(ms, options = {}) {
 }
 
 module.exports = { relative, duration };
+// `import whenWords from "when-words"` and `require("when-words").default` give the same object.
+module.exports.default = module.exports;

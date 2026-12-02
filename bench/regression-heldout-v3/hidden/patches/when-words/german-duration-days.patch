@@ -1,0 +1,13 @@
+diff --git a/locales/de.json b/locales/de.json
+index 3a59636..b702d0a 100644
+--- a/locales/de.json
++++ b/locales/de.json
+@@ -73,7 +73,7 @@
+     "long": {
+       "day": {
+         "one": "{n} Tag",
+-        "other": "{n} Tage"
++        "other": "{n} Tagen"
+       },
+       "hour": {
+         "one": "{n} Stunde",

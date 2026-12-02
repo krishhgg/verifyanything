@@ -1,11 +1,11 @@
 diff --git a/src/store.js b/src/store.js
-index 8bb74fd..796c7f8 100644
+index 5aaa8ca..cadac39 100644
 --- a/src/store.js
 +++ b/src/store.js
-@@ -28,13 +28,7 @@ class Store {
-   load() {
-     if (!fs.existsSync(this.file)) return;
-     for (const line of fs.readFileSync(this.file, "utf8").split("\n")) {
+@@ -41,13 +41,7 @@ class Store {
+       fs.truncateSync(this.file, Buffer.byteLength(text));
+     }
+     for (const line of text.split("\n")) {
 -      if (!line.trim()) continue;
 -      let msg;
 -      try {

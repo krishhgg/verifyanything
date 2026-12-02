@@ -1,8 +1,8 @@
 diff --git a/public/app.js b/public/app.js
-index 829aca5..9da9086 100644
+index f28d357..3e05b12 100644
 --- a/public/app.js
 +++ b/public/app.js
-@@ -100,7 +100,7 @@ async function loadLatest() {
+@@ -109,7 +109,7 @@ async function loadLatest() {
  
  async function loadEarlier() {
    if (!state.messages.length) return;

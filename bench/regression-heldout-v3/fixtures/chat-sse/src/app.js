@@ -12,7 +12,7 @@ function json(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
-function readBody(req, limit = 64 * 1024) {
+function readBody(req, limit = 256 * 1024) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     let size = 0;

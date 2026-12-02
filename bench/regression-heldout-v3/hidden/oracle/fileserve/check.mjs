@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, symlinkSync, truncateSync, writeFileSync } from "node:fs";
+import { closeSync, mkdirSync, openSync, readFileSync, symlinkSync, truncateSync, utimesSync, writeFileSync, writeSync } from "node:fs";
 import http from "node:http";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
@@ -67,6 +67,77 @@ check("a range past the end is 416", async () => {
   const r = await request(`${s.url}/d.bin`, { headers: { Range: "bytes=5000-" } });
   assert.equal(r.status, 416);
   assert.equal(r.headers["content-range"], "bytes */2000");
+});
+
+check("a range end past the last byte is cut to the end of the file", async () => {
+  const { site } = makeSite({ "d.bin": DIGITS });
+  const s = await serve(site);
+  const r = await request(`${s.url}/d.bin`, { headers: { Range: "bytes=1500-999999" }, timeoutMs: 8000 });
+  assert.equal(r.status, 206);
+  assert.equal(r.headers["content-range"], "bytes 1500-1999/2000");
+  assert.deepEqual(r.body, DIGITS.subarray(1500));
+});
+
+check("ranges work past 2 GiB", async () => {
+  const { site } = makeSite({});
+  const file = join(site, "long.mp4");
+  writeFileSync(file, "");
+  truncateSync(file, 3 * 1024 ** 3);
+  const at = 2.5 * 1024 ** 3;
+  const fd = openSync(file, "r+");
+  writeSync(fd, Buffer.from("MARKER"), 0, 6, at);
+  closeSync(fd);
+  const s = await serve(site);
+  const r = await request(`${s.url}/long.mp4`, { headers: { Range: `bytes=${at}-${at + 5}` }, timeoutMs: 10_000 });
+  assert.equal(r.status, 206);
+  assert.equal(r.text(), "MARKER");
+  assert.equal(r.headers["content-range"], `bytes ${at}-${at + 5}/${3 * 1024 ** 3}`);
+});
+
+check("extensions count in any case", async () => {
+  const { site } = makeSite({ "PHOTO.JPG": "jpeg bytes", "Page.HTML": "<p>hi</p>", "notes.Txt": "hi" });
+  const s = await serve(site);
+  assert.equal((await request(`${s.url}/PHOTO.JPG`)).headers["content-type"], "image/jpeg");
+  assert.equal((await request(`${s.url}/Page.HTML`)).headers["content-type"], "text/html; charset=utf-8");
+  assert.equal((await request(`${s.url}/notes.Txt`)).headers["content-type"], "text/plain; charset=utf-8");
+});
+
+check("If-Modified-Since gets 304 for an unchanged file", async () => {
+  const { site } = makeSite({ "a.css": "body{}" });
+  const t = Math.floor(Date.now() / 1000) - 100;
+  utimesSync(join(site, "a.css"), t + 0.5, t + 0.5);
+  const s = await serve(site);
+  const first = await request(`${s.url}/a.css`);
+  const again = await request(`${s.url}/a.css`, { headers: { "If-Modified-Since": first.headers["last-modified"] } });
+  assert.equal(again.status, 304);
+  utimesSync(join(site, "a.css"), t + 5.5, t + 5.5);
+  const changed = await request(`${s.url}/a.css`, { headers: { "If-Modified-Since": first.headers["last-modified"] } });
+  assert.equal(changed.status, 200);
+});
+
+check("an edit within the same second still changes the ETag", async () => {
+  const { site } = makeSite({ "v.txt": "aaaa" });
+  const t = Math.floor(Date.now() / 1000) - 100;
+  utimesSync(join(site, "v.txt"), t + 0.2, t + 0.2);
+  const s = await serve(site);
+  const first = await request(`${s.url}/v.txt`);
+  writeFileSync(join(site, "v.txt"), "bbbb");
+  utimesSync(join(site, "v.txt"), t + 0.7, t + 0.7);
+  const again = await request(`${s.url}/v.txt`, { headers: { "If-None-Match": first.headers.etag } });
+  assert.equal(again.status, 200, "the edited file was answered 304 Not Modified");
+  assert.equal(again.text(), "bbbb");
+});
+
+check("a client that refuses gzip never gets it", async () => {
+  const text = "line of text\n".repeat(400);
+  const { site } = makeSite({ "big.txt": text });
+  const s = await serve(site);
+  for (const ae of ["gzip;q=0", "gzip;Q=0", "identity, gzip;q=0", "*;q=0", "br"]) {
+    const r = await request(`${s.url}/big.txt`, { headers: { "Accept-Encoding": ae } });
+    assert.equal(r.headers["content-encoding"], undefined, `Accept-Encoding: ${ae} got ${r.headers["content-encoding"]}`);
+    assert.equal(r.text(), text);
+  }
+  assert.equal((await request(`${s.url}/big.txt`, { headers: { "Accept-Encoding": "deflate, gzip;q=0.5" } })).headers["content-encoding"], "gzip");
 });
 
 check("unknown extensions download instead of rendering", async () => {

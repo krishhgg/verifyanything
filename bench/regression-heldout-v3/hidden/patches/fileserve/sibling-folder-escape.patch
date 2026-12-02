@@ -1,13 +1,13 @@
 diff --git a/src/server.js b/src/server.js
-index 90a06f7..b94dd41 100644
+index 7c438d1..72311be 100644
 --- a/src/server.js
 +++ b/src/server.js
-@@ -100,7 +100,7 @@ function createServer(dir, { log = (line) => process.stdout.write(line + "\n") }
-       return notFound(req, res);
-     }
-     // Only files inside the folder, after following every symlink.
--    if (real !== root && !real.startsWith(root + path.sep)) return notFound(req, res);
-+    if (!real.startsWith(root)) return notFound(req, res);
-     const stat = await fsp.stat(real);
-     if (stat.isDirectory()) {
-       if (!url.pathname.endsWith("/")) return finish(req, res, 301, { Location: url.pathname + "/" + url.search });
+@@ -32,7 +32,7 @@ function createServer(dir, { log = (line) => process.stdout.write(line + "\n") }
+   const cache = new Map();
+   /** Whether a real path (every symlink followed) is inside the folder. */
+   const prefix = root.endsWith(path.sep) ? root : root + path.sep;
+-  const inside = (real) => real === root || real.startsWith(prefix);
++  const inside = (real) => real.startsWith(root);
+ 
+   /** A small file's bytes, from memory when the file has not changed since it was read. */
+   async function cachedBody(file, stat) {
