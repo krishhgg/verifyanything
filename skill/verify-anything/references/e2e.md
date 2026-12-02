@@ -46,7 +46,7 @@ Tests that run code from the checkout still pass when the package leaves out a f
 3. **Run the installed command from the temp folder,** never from the repo, where `python -m` and Node's module lookup can load the checkout instead. Run the README's first real example, and check the output, the exit code, and the files written.
 4. **Keep your check files out of the package.** In a Python flat layout (the package folder at the repo root), a new top-level folder such as `e2e/` or `checks/` makes setuptools refuse to build. Put the script in `tests/` or `scripts/`, which setuptools skips. Then run the check once and read the build's output.
 
-Save the script as `tests/installed.sh`, add it to `verify.sh`, and register it with `--lane e2e`. To prove it, break what users get: a `files` list or package list that leaves out a folder the command imports, or a renamed entry point.
+Save the script as `tests/installed.sh`, add it to `verify.sh`, and register it with `--lane e2e`. Keep it to the install and the README's first example. It packs and installs on every run, so each proof against it pays that cost three times; test the other promises from the checkout, where a run takes a second. To prove it, break what users get: a `files` list or package list that leaves out a folder the command imports, or a renamed entry point.
 
 **npm.** A package with dependencies needs the registry or an npm cache that holds them. For a library without a `bin`, install the tarball into a scratch project (`npm init -y`, then `npm install "$tmp/$tarball"`) and import it the way the README does.
 
