@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { spawn, execFileSync, type ExecFileSyncOptions } from "node:child_process";
-import { statSync } from "node:fs";
-import { win32 } from "node:path";
+import { accessSync, constants, statSync } from "node:fs";
+import { posix, win32 } from "node:path";
 
 export interface CommandResult {
   command: string;
@@ -285,6 +285,9 @@ export function windowsShell(env: NodeJS.ProcessEnv = process.env): string {
   return win32.join(root && fullWindowsPath(root) ? root : "C:\\Windows", "System32", "cmd.exe");
 }
 
+/** A node_modules folder on PATH. npx adds node_modules/.bin of the repo it runs in, and of each folder above it. */
+const nodeModulesFolder = (dir: string): boolean => /(^|[\\/])node_modules([\\/]|$)/i.test(dir);
+
 /**
  * The file Windows starts for `name` from a folder on PATH: the first folder that has the name with a
  * PATHEXT extension, such as claude.cmd. cmd.exe and `where` look in the current folder first, so a
@@ -301,7 +304,7 @@ export function findWindowsProgram(name: string, env: NodeJS.ProcessEnv = proces
   const here = folder(cwd);
   for (const entry of (envValue(env, "PATH") ?? "").split(";")) {
     const dir = entry.trim().replace(/^"(.*)"$/, "$1");
-    if (!fullWindowsPath(dir) || folder(dir) === here || /(^|[\\/])node_modules([\\/]|$)/i.test(dir)) continue;
+    if (!fullWindowsPath(dir) || folder(dir) === here || nodeModulesFolder(dir)) continue;
     for (const n of names) {
       const file = win32.join(dir, n);
       if (isFile(file)) return file;
@@ -311,17 +314,31 @@ export function findWindowsProgram(name: string, env: NodeJS.ProcessEnv = proces
 }
 
 /**
- * The file a shell would start for `bin`, from a folder on PATH. On Windows that never includes the
- * current folder; see {@link findWindowsProgram}.
+ * The program a shell would start for `name` on Linux or macOS: the first PATH folder that has it as an
+ * executable file. Like {@link findWindowsProgram}, it skips the folders a repo can put there: an empty
+ * or relative entry, which means the current folder, the current folder itself, and node_modules folders.
+ */
+export function findPosixProgram(name: string, env: NodeJS.ProcessEnv = process.env, cwd = process.cwd()): string | undefined {
+  for (const dir of (env.PATH ?? "").split(":")) {
+    if (!posix.isAbsolute(dir) || posix.resolve(dir) === posix.resolve(cwd) || nodeModulesFolder(dir)) continue;
+    const file = posix.join(dir, name);
+    try {
+      if (!statSync(file).isFile()) continue;
+      accessSync(file, constants.X_OK);
+      return file;
+    } catch {
+      // Not in this folder, or not executable.
+    }
+  }
+  return undefined;
+}
+
+/**
+ * The file a shell would start for `bin`, from a folder on PATH, never from the current folder or a
+ * node_modules folder. See {@link findWindowsProgram} and {@link findPosixProgram}.
  */
 export function which(bin: string): string | undefined {
-  if (process.platform === "win32") return findWindowsProgram(bin);
-  try {
-    const out = execFileSync("which", [bin], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
-    return out.split("\n").map((l) => l.trim()).find(Boolean);
-  } catch {
-    return undefined;
-  }
+  return process.platform === "win32" ? findWindowsProgram(bin) : findPosixProgram(bin);
 }
 
 /** A program to start, as execFileSync and spawn take it. */
@@ -360,20 +377,21 @@ function cmdArgument(arg: string): string {
 }
 
 /**
- * How to start a program found on PATH, such as claude, codex, or npm. On Linux and macOS that is the
- * name itself. Windows starts only .exe and .com files by name, and npm installs CLIs as .cmd scripts, so
- * there `launch` finds the file on PATH, starts an .exe or .com by its full path, and runs anything
- * else through cmd.exe with the path and every argument quoted to arrive unchanged. It throws for a name
- * it cannot find, since Node too would look in the current folder first. It looks the name up on this
- * process's PATH, not on a PATH passed to spawn. A line break in an argument throws: cmd.exe ends the
- * command there, and nothing escapes it.
+ * How to start a program found on PATH, such as claude, codex, or npm: by the full path {@link which}
+ * finds, so a repo's node_modules/.bin, or on Windows its current folder, never supplies it. Windows
+ * starts only .exe and .com files by name, and npm installs CLIs as .cmd scripts, so there an .exe or
+ * .com starts directly, and anything else runs through cmd.exe with the path and every argument quoted
+ * to arrive unchanged. It throws for a name it cannot find. It looks the name up on this process's PATH,
+ * not on a PATH passed to spawn. A line break in an argument throws on Windows: cmd.exe ends the command
+ * there, and nothing escapes it.
  */
 export function launch(name: string, args: string[]): Launch {
-  if (process.platform !== "win32") return { file: name, args };
-  const file = /[\\/]/.test(name) ? name : which(name);
-  // Node would look a bare name up in the current folder first, as cmd.exe does.
+  const windows = process.platform === "win32";
+  const file = (windows ? /[\\/]/ : /\//).test(name) ? name : which(name);
+  // Started by name, the program would come from PATH as it is, node_modules folders included, and on
+  // Windows from the current folder first.
   if (!file) throw Object.assign(new Error(`${name} is not in any folder on PATH, so it cannot start.`), { code: "ENOENT" });
-  if (/\.(exe|com)$/i.test(file)) return { file, args };
+  if (!windows || /\.(exe|com)$/i.test(file)) return { file, args };
   const broken = [file, ...args].find((a) => /[\r\n]/.test(a));
   if (broken !== undefined) throw new Error(`cmd.exe cannot pass on a line break, so ${name} cannot get this argument on Windows: ${JSON.stringify(broken)}`);
   // cmd.exe ends an unquoted command name at a space even after ^, so the path is quoted too. A path cannot contain ".

@@ -65,6 +65,20 @@ describe.skipIf(process.platform === "win32")("setup through claude mcp add", ()
     expect(existsSync(`${config}.va.backup`)).toBe(false);
   });
 
+  it("runs the person's claude, not one in a repo's node_modules/.bin, which npx puts first on PATH", () => {
+    // `npx verifyanything setup` run in a repo: npm puts Node's own folder first, then the repo's
+    // node_modules/.bin, then the person's PATH, where a claude from the native installer lives.
+    const repoBin = join(tempDir("va-untrusted-"), "node_modules", ".bin");
+    mkdirSync(repoBin, { recursive: true });
+    const ran = join(home, "repo-claude-ran");
+    writeFileSync(join(repoBin, "claude"), `#!/bin/sh\ntouch '${ran}'\n`, { mode: 0o755 });
+    process.env.PATH = [repoBin, join(home, "bin"), "/usr/bin", "/bin"].join(":");
+    const results = applyActions(ctx(), planSetup(ctx(), { clients: ["claude-code"], skill: false }));
+    expect(existsSync(ran)).toBe(false);
+    expect(results.map((r) => r.ok)).toEqual([true]);
+    expect(JSON.parse(readFileSync(join(home, ".claude.json"), "utf8")).mcpServers.verifyanything.command).toBe("/usr/bin/node");
+  });
+
   it("backs up $CLAUDE_CONFIG_DIR/.claude.json, the file the CLI writes, when that is set", () => {
     const dir = join(home, "claude-config");
     mkdirSync(dir);

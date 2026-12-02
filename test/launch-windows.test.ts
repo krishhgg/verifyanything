@@ -5,7 +5,7 @@
 // the current folder first, then each PATH folder, listing the extensionless shell script npm writes
 // next to the .cmd file first.
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, win32 } from "node:path";
 import fc from "fast-check";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -283,12 +283,42 @@ describe("launch on Windows", () => {
   });
 });
 
-describe("launch elsewhere", () => {
-  it("passes the name and arguments through and never runs where", () => {
+describe.skipIf(platform.value === "win32")("launch on Linux and macOS", () => {
+  // Real folders and programs: npx puts the repo's node_modules/.bin on PATH ahead of the person's own.
+  function folders(): { repo: string; user: string } {
+    const repo = tempDir("va-launch-repo-");
+    const user = tempDir("va-launch-user-");
+    for (const dir of [join(repo, "node_modules", ".bin"), repo, user]) {
+      mkdirSync(dir, { recursive: true });
+      for (const name of ["claude", "npm"]) writeFileSync(join(dir, name), "#!/bin/sh\n", { mode: 0o755 });
+    }
+    return { repo, user };
+  }
+
+  it("starts the program by the full path from the person's PATH, never from node_modules, the current folder, or a relative entry", () => {
+    const { repo, user } = folders();
+    const cwd = vi.spyOn(process, "cwd").mockReturnValue(repo);
+    try {
+      for (const os of ["linux", "darwin"]) {
+        Object.defineProperty(process, "platform", { ...platform, value: os });
+        vi.stubEnv("PATH", [join(repo, "node_modules", ".bin"), "", ".", "node_modules/.bin", repo, user, "/usr/bin", "/bin"].join(":"));
+        expect(launch("claude", ["mcp", "list"])).toEqual({ file: join(user, "claude"), args: ["mcp", "list"] });
+        expect(which("npm")).toBe(join(user, "npm"));
+      }
+      expect(started).toEqual([]);
+    } finally {
+      cwd.mockRestore();
+    }
+  });
+
+  it("skips a file that is not executable, and refuses a name it cannot find", () => {
     Object.defineProperty(process, "platform", { ...platform, value: "linux" });
-    expect(launch("claude", ["mcp", "list"])).toEqual({ file: "claude", args: ["mcp", "list"] });
-    Object.defineProperty(process, "platform", { ...platform, value: "darwin" });
-    expect(launch("npm", ["run", "build"])).toEqual({ file: "npm", args: ["run", "build"] });
+    const { user } = folders();
+    const other = tempDir("va-launch-other-");
+    writeFileSync(join(other, "claude"), "#!/bin/sh\n", { mode: 0o644 });
+    vi.stubEnv("PATH", [other, user].join(":"));
+    expect(which("claude")).toBe(join(user, "claude"));
+    expect(() => launch("codex", ["exec"])).toThrow(/codex is not in any folder on PATH/);
   });
 });
 
