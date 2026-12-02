@@ -26,16 +26,17 @@
         "src/format.ts",
         "test/affected-base.test.ts"
       ],
-      "proves": "va affected runs every check when it has no base to compare with, as in a shallow CI checkout or on main with no remote, so committed breaks are never skipped",
-      "expect": "expected \\[\\] to deeply equal \\[ 'unit', 'docs' \\]",
+      "proves": "va affected runs every check when it has no base to compare with, or when HEAD is the base's commit or behind it under any name, as in a shallow CI checkout, on main with or without a remote, or on a detached HEAD, so committed breaks are never skipped",
+      "expect": "expected \\[\\] to deeply equal \\[ 'docs', 'unit' \\]",
       "syncCommit": "f09ba71eff33d2b4b5ec31c78b24aa0ba33204cd",
+      "syncContent": "sha256:c3e4626b2bbb446c045b2780ff2f2e11cd3efaba2803dd110d663873c1cb15f8",
       "failFirst": {
-        "commit": "528ba9c1e1c355115d3d841b076bb142cc43e075",
-        "at": "2026-12-01T22:23:42.224Z",
-        "break": "affected counts only uncommitted changes on the base branch itself, as main did",
-        "expect": "expected \\[\\] to deeply equal \\[ 'unit', 'docs' \\]"
-      },
-      "syncContent": "sha256:c3e4626b2bbb446c045b2780ff2f2e11cd3efaba2803dd110d663873c1cb15f8"
+        "commit": "27af5698efa3254f7872c9c1fc031352064d1a15",
+        "at": "2026-12-02T01:06:10.482Z",
+        "break": "affected compares the base with HEAD by branch name only, as on main",
+        "expect": "expected \\[\\] to deeply equal \\[ 'docs', 'unit' \\]",
+        "content": "sha256:4a3ee7ae3ce6ad2c2de760af31617ef14c8dcf3a4a410619d2f87bc1fde39efb"
+      }
     },
     {
       "id": "bench-cache",
