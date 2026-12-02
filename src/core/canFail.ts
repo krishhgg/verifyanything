@@ -333,6 +333,25 @@ function treeEntries(repo: string, ref: string, paths: string[]): Map<string, { 
   return entries;
 }
 
+/** A boolean git config value of the repo, or undefined when it is not set. */
+function gitConfigBool(repo: string, key: string): boolean | undefined {
+  try {
+    return execFileSync("git", ["config", "--bool", "--get", key], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() === "true";
+  } catch {
+    return undefined;
+  }
+}
+
+/** Whether git takes --attr-source (2.40 and later), which reads .gitattributes from a commit. */
+function gitSupportsAttrSource(repo: string): boolean {
+  try {
+    execFileSync("git", ["--attr-source=HEAD", "rev-parse", "HEAD"], { cwd: repo, stdio: "ignore" });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** The output of a git command, or an error that names the file it was for. */
 function gitBytes(repo: string, args: string[], what: string): Buffer {
   try {
@@ -359,9 +378,12 @@ function isLink(body: Body | undefined): body is { link: string } {
   return body !== undefined && !Buffer.isBuffer(body);
 }
 
-/** sha256 of a file's bytes. A symlink hashes its target with a prefix no file read can produce alone. */
+/**
+ * sha256 of a file's bytes, as hex. A symlink's is "symlink:" and the sha256 of its target, which no file's
+ * hex hash can equal, so a file and a symlink never compare as the same content.
+ */
 function bodyHash(body: Body): string {
-  return isLink(body) ? sha(Buffer.from(`symlink\0${body.link}`)) : sha(body);
+  return isLink(body) ? `symlink:${sha(Buffer.from(body.link))}` : sha(body);
 }
 
 /** What the path holds, without following a symlink at it, or undefined when nothing is there. */
@@ -1288,13 +1310,19 @@ async function breakAndRun(
         `Nothing to put back: every tracked file that differs from ${ref} matches the keep globs${submodules.length ? ` or is a submodule (${submodules.join(", ")})` : ""}, so the check would run against the same code.${untracked.length ? ` ${untouched(untracked)}` : ""}`,
       );
     }
-    // The bytes a checkout of the ref writes: smudge filters and line endings applied, a symlink as a symlink.
+    // The bytes a checkout of the ref writes: smudge filters and line endings applied with the ref's own
+    // .gitattributes, and a symlink as a symlink, or as a file holding its target where core.symlinks is false.
+    const symlinks = gitConfigBool(repo, "core.symlinks") !== false;
+    const attrSource = gitSupportsAttrSource(repo) ? [`--attr-source=${ref}`] : [];
     writes = files.map((path) => {
       const entry = base.get(path);
       const rel = safeRepoPathNoFollow(repo, path);
       if (!entry) return { path: rel };
-      if (entry.mode === "120000") return { path: rel, content: { link: gitBytes(repo, ["cat-file", "blob", entry.id], path).toString("utf8") } };
-      return { path: rel, content: gitBytes(repo, ["cat-file", "--filters", `${ref}:${path}`], path), mode: withExec(join(repo, rel), entry.mode === "100755") };
+      if (entry.mode === "120000") {
+        const target = gitBytes(repo, ["cat-file", "blob", entry.id], path);
+        return symlinks ? { path: rel, content: { link: target.toString("utf8") } } : { path: rel, content: target, mode: withExec(join(repo, rel), false) };
+      }
+      return { path: rel, content: gitBytes(repo, [...attrSource, "cat-file", "--filters", `${ref}:${path}`], path), mode: withExec(join(repo, rel), entry.mode === "100755") };
     });
     description ??= `product code put back to ${ref} (${writes.length} file${writes.length === 1 ? "" : "s"}), tests kept as they are now`;
   }

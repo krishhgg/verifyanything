@@ -231,4 +231,58 @@ describe.skipIf(process.platform === "win32")("can-fail --against writes what a 
     expect(res.explanation).toMatch(/Left as it is: vendor\/lib \(a submodule\)/);
     expect(existsSync(join(repo, "vendor/lib/lib.txt"))).toBe(true);
   });
+
+  it("uses the base's .gitattributes for line endings when the branch changed them", async () => {
+    const repo = branch(
+      (r) => writeFiles(r, { ".gitattributes": "*.txt text eol=lf\n", "a.txt": "one\n" }),
+      (r) => {
+        writeFiles(r, { ".gitattributes": "*.txt text eol=crlf\n" });
+        rmSync(join(r, "a.txt"));
+        git(r, "checkout", "--", "a.txt");
+        writeFiles(r, { "a.txt": "one\r\ntwo\r\n" });
+      },
+    );
+    // Passes only with CRLF line endings, which the branch has and a checkout of main does not.
+    const res = await checkCanFail(repo, { command: `node -e "process.exit(require('fs').readFileSync('a.txt', 'utf8').includes('\\r\\n') ? 0 : 1)"`, againstRef: "main" });
+    expect(res.entry.verdict).toBe("can-fail");
+  });
+
+  it("tells a symlink from a file whose bytes spell the link's hash input", async () => {
+    const bytes = "symlink\0target";
+    const repo = branch(
+      (r) => symlinkSync("target", join(r, "thing")),
+      (r) => {
+        rmSync(join(r, "thing"));
+        writeFileSync(join(r, "thing"), bytes);
+      },
+    );
+    const res = await checkCanFail(repo, { command: "test -f thing && ! test -L thing", againstRef: "main" });
+    expect(res.entry.verdict).toBe("can-fail");
+    expect(res.entry.restored).toBe(true);
+    expect(lstatSync(join(repo, "thing")).isSymbolicLink()).toBe(false);
+    expect(readFileSync(join(repo, "thing"), "utf8")).toBe(bytes);
+  });
+
+  it("writes a symlink as a plain file holding its target when core.symlinks is false, as a checkout does", async () => {
+    const repo = branch(
+      (r) => {
+        writeFiles(r, { "v1.json": "1\n", "v2.json": "2\n" });
+        symlinkSync("v1.json", join(r, "current.json"));
+      },
+      (r) => {
+        rmSync(join(r, "current.json"));
+        symlinkSync("v2.json", join(r, "current.json"));
+      },
+    );
+    git(repo, "config", "core.symlinks", "false");
+    rmSync(join(repo, "current.json"));
+    git(repo, "checkout", "--", "current.json");
+    expect(lstatSync(join(repo, "current.json")).isSymbolicLink()).toBe(false);
+    // A checkout of either branch leaves a plain file, so this passes on both.
+    const seen = join(tempDir("va-seen-"), "seen");
+    const res = await checkCanFail(repo, { command: `cat current.json >> ${seen}; echo >> ${seen}; test ! -L current.json`, againstRef: "main" });
+    expect(res.entry.verdict).toBe("never-fails");
+    expect(readFileSync(seen, "utf8")).toBe("v2.json\nv1.json\n");
+    expect(readFileSync(join(repo, "current.json"), "utf8")).toBe("v2.json");
+  });
 });
