@@ -438,17 +438,20 @@ export function getCheck(repoInput: string, id: string): CheckDef {
 
 /**
  * Records that a check was seen failing. A can-fail run reads the check, runs it for a while, then records
- * the result. Pass the command it ran and the `reproduces` it judged by (empty for a regular check), so a
- * proof is never stored on a check that changed in the meantime: a new command, or a switch between a
- * repro check and a regular one. Pass `content`, the covered files' hash when the run started, so the proof
- * names the code it ran on. Returns whether the record was stored.
+ * the result. Pass the command it ran, the `reproduces` it judged by (empty for a regular check), and the
+ * check's `expect` as the run read it (empty for none), so a proof is never stored on a check that changed
+ * in the meantime: a new command, a switch between a repro check and a regular one, or a new expect that
+ * the proof's own expect is not. Pass `content`, the covered files' hash when the run started, so the
+ * proof names the code it ran on. Returns whether the record was stored.
  */
-export function recordFailFirst(repoInput: string, id: string, record: FailFirstRecord, opts: { command?: string; reproduces?: string; content?: string } = {}): boolean {
+export function recordFailFirst(repoInput: string, id: string, record: FailFirstRecord, opts: { command?: string; reproduces?: string; expect?: string; content?: string } = {}): boolean {
   return withStateLock(repoInput, () => {
     const reg = loadRegistry(repoInput);
     const check = reg.checks.find((c) => c.id === id);
     if (!check || (opts.command !== undefined && check.command !== opts.command)) return false;
     if (opts.reproduces !== undefined && (check.reproduces ?? "") !== opts.reproduces) return false;
+    // As upsertCheck keeps a proof: a new expect clears it unless the proof matched that expect.
+    if (opts.expect !== undefined && check.expect !== undefined && check.expect !== opts.expect && check.expect !== record.expect) return false;
     const content = opts.content ?? (isGitRepo(repoInput) ? workingContent(repoInput, check.covers) : undefined);
     check.failFirst = content ? { ...record, content } : record;
     saveRegistry(repoInput, reg);

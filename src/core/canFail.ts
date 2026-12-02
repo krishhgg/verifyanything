@@ -1640,11 +1640,13 @@ export async function checkCanFail(repoInput: string, input: CanFailInput, opts:
   let expect = input.expect || undefined;
   let reproduces = input.reproduces || undefined;
   let covers: string[] | undefined;
+  let registeredExpect: string | undefined;
   // Before anything is read or written under .verify: a link or a submodule there leads outside the repo.
   ownLockDir(repo);
   if (input.checkId) {
     const check = getCheck(repo, input.checkId);
     covers = check.covers;
+    registeredExpect = check.expect;
     command = check.command;
     timeoutSeconds ??= check.timeoutSeconds;
     expect ??= check.expect;
@@ -1672,7 +1674,7 @@ export async function checkCanFail(repoInput: string, input: CanFailInput, opts:
     }
     // A check that started before the lock was taken would see the break. New ones refuse while the lock is held.
     await waitForCheckRuns(repo, lock.trace, opts.onWait);
-    return await breakAndRun(repo, input, command, timeoutSeconds, lock, held, run, backupDir, { covers });
+    return await breakAndRun(repo, input, command, timeoutSeconds, lock, held, run, backupDir, { covers, expect: registeredExpect });
   } finally {
     releaseLock(lock, held.state, held.snapshots);
   }
@@ -1688,7 +1690,7 @@ async function breakAndRun(
   run: ReturnType<typeof currentRun>,
   backupDir: string,
   /** The registered check as checkCanFail read it, for the proof. */
-  check: { covers?: string[] },
+  check: { covers?: string[]; expect?: string },
 ): Promise<CanFailResult> {
   const id = lock.record.id;
   const trace = lock.trace;
@@ -1978,8 +1980,8 @@ async function breakAndRun(
   // A covered file that changed during the unbroken runs leaves no single version of the code they passed on.
   // A file that was not put back may still hold the break, so nothing it ran proves anything yet.
   const proven = (verdict === "can-fail" || verdict === "reproduces") && input.checkId !== undefined && restored;
-  // Pass what the run used: if someone changed the check's command, or switched it between a repro check
-  // and a regular one, meanwhile, the proof is not its.
+  // Pass what the run used: if someone changed the check's command or expect, or switched it between a
+  // repro check and a regular one, meanwhile, the proof is not its.
   const recorded =
     proven && !changedInClean.length
       ? recordFailFirst(
@@ -1992,7 +1994,7 @@ async function breakAndRun(
             ...(input.expect ? { expect: input.expect } : {}),
             ...(times > 1 ? { times } : {}),
           },
-          { command, reproduces: repro ?? "", content: coveredAtStart && workingContent(repo, check.covers!, coveredAtStart) },
+          { command, reproduces: repro ?? "", expect: check.expect ?? "", content: coveredAtStart && workingContent(repo, check.covers!, coveredAtStart) },
         )
       : undefined;
   const changedLater = recorded && coveredAtStart ? changedBetween(coveredAtStart, coveredFilesNow(repo, check.covers!) ?? []) : [];
@@ -2049,7 +2051,7 @@ async function breakAndRun(
   let explanation = explanations[verdict];
   const moved = movedNote(entry.startedIn, wrote.runId);
   if (moved) explanation += ` ${moved}`;
-  if (recorded === false) explanation += " The check's command changed, it was switched between a repro check and a regular one, or it was removed, while this ran, so the proof was not recorded. Rerun can-fail on the check as it is now.";
+  if (recorded === false) explanation += " The check's command or expect changed, it was switched between a repro check and a regular one, or it was removed, while this ran, so the proof was not recorded. Rerun can-fail on the check as it is now.";
   if (proven && changedInClean.length) explanation += ` ${changedInClean.slice(0, 10).join(", ")} changed while the unbroken run ran, so no proof is recorded. Rerun can-fail once nothing else is editing the covered files.`;
   if (changedLater.length) explanation += ` Covered files changed while this ran (${changedLater.slice(0, 10).join(", ")}). The proof is recorded for the code as it was when the run started, so drift shows it as older code.`;
   if (untracked.length) explanation += ` ${untouched(untracked)}`;
