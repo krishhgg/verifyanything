@@ -1301,11 +1301,11 @@
       "proves": "the programs git starts by name for va, the ssh of va publish and a git-lfs filter when va hashes a changed file, never come from the repo's node_modules/.bin",
       "expect": "node_modules/\\.bin: (ssh|git-lfs) ",
       "failFirst": {
-        "commit": "ea1feaf606e25b05598ecb56f7f7360627fedcd9",
-        "at": "2026-12-02T06:07:51.613Z",
+        "commit": "200bb10631a2cbda5b77bede7699bb0d1d19993f",
+        "at": "2026-12-02T15:40:00.280Z",
         "break": "git gets the PATH as it is, so a filter it starts by name can be the repo's",
-        "expect": "node_modules/\\.bin: git-lfs ",
-        "content": "sha256:2315e4b9878bd8d3fb4ff74d41dca3e54ffdf791ca53490713947cff44d6c1d6"
+        "expect": "node_modules/\\.bin: (ssh|git-lfs) ",
+        "content": "sha256:99dbc4fccbe3499fbf1289b01752996a123e357ddf6552909b488a2cd94f0b2a"
       }
     },
     {
@@ -1324,6 +1324,42 @@
       }
     },
     {
+      "id": "git-log-no-signature",
+      "lane": "unit",
+      "command": "npx vitest run test/git-hooks.test.ts -t gpg.program",
+      "covers": [
+        "src/core/git.ts",
+        "test/git-hooks.test.ts"
+      ],
+      "proves": "drift lists commits without starting the gpg.program the repo's config names, even with log.showSignature set and a signed commit in the range",
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "3cece05a0b42f1f4081c5b128d7bb94bc7f13538",
+        "at": "2026-12-02T12:59:33.306Z",
+        "break": "drift's git log honors log.showSignature, as main did",
+        "expect": "AssertionError",
+        "content": "sha256:3ba11ea6f46debb55feabef870e81da145cc52ce2e6b91462cf53edcc800d470"
+      }
+    },
+    {
+      "id": "git-no-fsmonitor",
+      "lane": "unit",
+      "command": "npx vitest run test/git-hooks.test.ts -t 'fsmonitor hook'",
+      "covers": [
+        "src/core/exec.ts",
+        "test/git-hooks.test.ts"
+      ],
+      "proves": "va survey, plan, checks, and drift start no core.fsmonitor hook from git config the repo commits and asks contributors to include",
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "35c69c117c15ceaf72ab26bb48248fc360c1bdc8",
+        "at": "2026-12-02T14:50:47.434Z",
+        "break": "va's git calls honor core.fsmonitor, as main did",
+        "expect": "AssertionError",
+        "content": "sha256:9bd2e11fdebc9159cc91ef371f8115374f06d455834e50e7e538a345ac92cf26"
+      }
+    },
+    {
       "id": "git-no-hooks",
       "lane": "unit",
       "command": "npx vitest run test/git-hooks.test.ts",
@@ -1334,11 +1370,10 @@
       ],
       "proves": "va's git calls, the evidence push included, run no hook the repo commits",
       "failFirst": {
-        "commit": "60e03230252331ad9ab8277ab87fd1ec3c877c60",
-        "at": "2026-12-02T07:31:24.816Z",
+        "commit": "200bb10631a2cbda5b77bede7699bb0d1d19993f",
+        "at": "2026-12-02T15:39:49.734Z",
         "break": "the evidence push runs the repo's hooks again",
-        "expect": "expected true to be false",
-        "content": "sha256:75e6c222e5f693bb05593faef7a2a240397130a5aa58c602d3656206cf28b488"
+        "content": "sha256:4990b2092932bb0736d64e2469a46898393e603ec1c809a94148aa0f16ade43e"
       }
     },
     {
@@ -1357,6 +1392,42 @@
         "break": "path lists go through a 64 MB buffer again",
         "expect": "AssertionError",
         "content": "sha256:991f19367e0bc18bae783aef53ea1ba83479e046dcc1f29851d2fcffd077a0bb"
+      }
+    },
+    {
+      "id": "git-person-filters-kept",
+      "lane": "unit",
+      "command": "npx vitest run test/git-hooks.test.ts -t 'what git reads with a repo'\\''s filter turned off'",
+      "covers": [
+        "src/core/git.ts",
+        "test/git-hooks.test.ts"
+      ],
+      "proves": "with the repo's own filter turned off, file lists and files git trusts by timestamp read the same, a touched filtered file reads as changed, and a filter from the person's global config, such as git-lfs, still runs so that file reads unchanged",
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "3cece05a0b42f1f4081c5b128d7bb94bc7f13538",
+        "at": "2026-12-02T12:59:44.537Z",
+        "break": "va turns off a filter from the person's global config too",
+        "expect": "AssertionError",
+        "content": "sha256:3ba11ea6f46debb55feabef870e81da145cc52ce2e6b91462cf53edcc800d470"
+      }
+    },
+    {
+      "id": "git-repo-filters-off",
+      "lane": "unit",
+      "command": "npx vitest run test/git-hooks.test.ts -t 'clean filter'",
+      "covers": [
+        "src/core/git.ts",
+        "test/git-hooks.test.ts"
+      ],
+      "proves": "va's reads of the working tree start no clean filter that the repo's own config names, in the repo or in a submodule's own config, while survey, drift, checks, and affected read and hash changed files",
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "3cece05a0b42f1f4081c5b128d7bb94bc7f13538",
+        "at": "2026-12-02T12:59:23.003Z",
+        "break": "reads of the working tree leave the repo's filters on, as main did",
+        "expect": "AssertionError",
+        "content": "sha256:3ba11ea6f46debb55feabef870e81da145cc52ce2e6b91462cf53edcc800d470"
       }
     },
     {

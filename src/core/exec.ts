@@ -633,8 +633,10 @@ export function execProgram(name: string, args: string[], opts: ExecFileSyncOpti
 /**
  * Options that keep git from running hooks. A repo can point core.hooksPath at hooks it commits (husky
  * does on npm install), and a hook is the repo's code. va's own git calls need no hook, so none runs.
+ * core.fsmonitor names a hook too, which status, diff, and ls-files start; an empty value turns it off in
+ * every git version. It only makes git faster, so turning it off changes no answer.
  */
-export const GIT_NO_HOOKS = ["-c", `core.hooksPath=${devNull}`];
+export const GIT_NO_HOOKS = ["-c", `core.hooksPath=${devNull}`, "-c", "core.fsmonitor="];
 
 type GitOptions = {
   cwd: string;
