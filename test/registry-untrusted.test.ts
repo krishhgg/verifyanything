@@ -33,7 +33,7 @@ describe("a checks.json from someone else", () => {
 
   it("shows control characters in a check's text as escapes, so nothing in the command is hidden", () => {
     const command = "npm test\u001b[8m; touch HIDDEN #\u001b[0m";
-    const repo = makeRepo(registry([{ id: "unit", lane: "unit‮", command, covers: ["src/**"], proves: "a\u0007b" }]));
+    const repo = makeRepo(registry([{ id: "unit", lane: "unit", command, covers: ["src/**"], proves: "a\u0007b‮" }]));
     for (const args of [["checks"], ["drift"]]) {
       const r = va(repo, ...args);
       expect(r.code, r.err).toBe(0);
@@ -41,10 +41,17 @@ describe("a checks.json from someone else", () => {
     }
     const list = va(repo, "checks").out;
     expect(list).toContain("npm test\\x1b[8m; touch HIDDEN #\\x1b[0m");
-    expect(list).toContain("[unit\\u202e]");
-    expect(list).toContain("proves: a\\x07b");
+    expect(list).toContain("proves: a\\x07b\\u202e");
     // --json keeps the bytes, escaped the JSON way, for a program to read.
     expect(JSON.parse(va(repo, "checks", "--json").out).checks[0].command).toBe(command);
+  });
+
+  it("writes control characters as escapes in the error for a field it refuses", () => {
+    const repo = makeRepo(registry([{ id: "unit", lane: "unit\u202e\u001b[8m", command: "true", covers: ["src/**"] }]));
+    const r = va(repo, "checks");
+    expect(r.code).toBe(1);
+    expect(r.err).toContain('check "unit" has "lane": "unit\\u202e\\u001b[8m". Use one of:');
+    expect(r.err).not.toMatch(/[\u0000-\u0008\u000b-\u001f\u007f‮]/);
   });
 
   it("reads a checks.json that starts with a byte order mark, as Windows editors write it", () => {

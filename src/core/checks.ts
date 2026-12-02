@@ -92,37 +92,105 @@ export function loadRegistry(repoInput: string): Registry {
     throw new Error(`${file} is not valid JSON (${(e as Error).message}). ${restore}`);
   }
   if (!parsed || !Array.isArray(parsed.checks)) throw new Error(`${file} has no "checks" list. ${restore}`);
-  return { version: 1, checks: parsed.checks.map((check, i) => checkedEntry(file, check, i)) };
+  if (parsed.version !== undefined && parsed.version !== 1) throw new Error(`${file} has "version": ${shown(parsed.version)}, and this va reads version 1. Update va, or put back the committed copy with: git checkout -- ${VERIFY_DIR}/${REGISTRY}`);
+  const checks = parsed.checks.map((check, i) => checkedEntry(file, check, i));
+  // va finds a check by id, so a second entry with the same id would never run, be proven, or be synced.
+  // A merge that keeps both sides of a conflict in checks.json leaves one.
+  const first = new Map<string, number>();
+  checks.forEach((check, i) => {
+    const j = first.get(check.id);
+    if (j !== undefined) {
+      throw new Error(`${file}: checks ${j + 1} and ${i + 1} both have the id "${check.id}", so va would run, prove, and sync only the first. Keep one of them, or give the other its own id.`);
+    }
+    first.set(check.id, i);
+  });
+  return { version: 1, checks };
+}
+
+/** A full commit id, SHA-1 or SHA-256. A ref such as HEAD or main moves with each commit. */
+const COMMIT_ID = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i;
+
+/**
+ * A value from checks.json as an error message quotes it. The message reaches a terminal and the file may
+ * come from someone else's commit, so control characters and bidirectional marks are written as escapes.
+ */
+function shown(value: unknown): string {
+  return (JSON.stringify(value) ?? String(value)).replace(/[\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
 }
 
 /**
  * One entry of checks.json, read by hand-editing agents and people. A missing covers means the check
- * always runs. A field that would crash affected, drift, or `va checks` later is named here instead. The
- * file may come from someone else's commit, so an id that could carry shell syntax is refused.
+ * always runs. Every field va reads is checked here, so a value that would crash affected, drift, or
+ * `va checks` later, or make one of them say the wrong thing, is named with its fix instead. The file may
+ * come from someone else's commit, so an id that could carry shell syntax is refused.
  */
 function checkedEntry(file: string, entry: unknown, index: number): CheckDef {
   if (!entry || typeof entry !== "object" || Array.isArray(entry)) throw new Error(`${file}: check ${index + 1} is not an object.`);
   const check = entry as Partial<CheckDef> & Record<string, unknown>;
   if (typeof check.id !== "string" || !check.id) throw new Error(`${file}: check ${index + 1} has no "id".`);
-  if (!ID_RE.test(check.id)) throw new Error(`${file}: check ${index + 1} has the id ${JSON.stringify(check.id)}. ${ID_RULE}`);
+  if (!ID_RE.test(check.id)) throw new Error(`${file}: check ${index + 1} has the id ${shown(check.id)}. ${ID_RULE}`);
   const name = `check "${check.id}"`;
-  if (typeof check.command !== "string") throw new Error(`${file}: ${name} has no "command".`);
+  const at = `${file}: ${name}`;
+  if (typeof check.command !== "string") throw new Error(`${at} has no "command".`);
+  if (!check.command.trim()) throw new Error(`${at} has an empty "command". Write the command that runs the check.`);
+  if (!LANES.includes(check.lane as Lane)) {
+    const has = check.lane === undefined ? `has no "lane"` : `has "lane": ${shown(check.lane)}`;
+    throw new Error(`${at} ${has}. Use one of: ${LANES.join(", ")}.`);
+  }
+  for (const key of ["description", "proves", "skill", "reproduces", "syncContent"] as const) {
+    const value = check[key];
+    if (value !== undefined && typeof value !== "string") throw new Error(`${at} has "${key}": ${shown(value)}, which is not text. Write it in quotes, or remove it.`);
+  }
+  if (check.expect !== undefined) {
+    if (typeof check.expect !== "string") throw new Error(`${at} has "expect": ${shown(check.expect)}, which is not text. Write the regular expression in quotes, or remove it.`);
+    try {
+      new RegExp(check.expect, "m");
+    } catch (e) {
+      throw new Error(`${at} has "expect": ${shown(check.expect)}, which is not a valid regular expression (${(e as Error).message}). Fix it, or remove it.`);
+    }
+  }
+  // Drift diffs the sync commit against HEAD. A ref such as HEAD or main resolves again on every run, so it
+  // would never show a change. va checks sync records the full id.
+  if (check.syncCommit !== undefined && (typeof check.syncCommit !== "string" || !COMMIT_ID.test(check.syncCommit))) {
+    throw new Error(
+      `${at} has "syncCommit": ${shown(check.syncCommit)}, which is not a commit id. A ref such as HEAD or a branch name moves with each commit, so drift would never see a change. Write the full commit id, or remove "syncCommit" and, once the check is confirmed to describe the code, run: va checks sync ${check.id}`,
+    );
+  }
+  if (check.failFirst !== undefined) checkedProof(at, check.id, check.failFirst);
   // can-fail and run read the timeout from here, and setTimeout fires a longer one after 1 ms.
-  if (check.timeoutSeconds !== undefined) checkTimeoutSeconds(check.timeoutSeconds as number, `${file}: ${name} has "timeoutSeconds": ${JSON.stringify(check.timeoutSeconds)}, but timeoutSeconds`);
+  if (check.timeoutSeconds !== undefined) checkTimeoutSeconds(check.timeoutSeconds as number, `${at} has "timeoutSeconds": ${shown(check.timeoutSeconds)}, but timeoutSeconds`);
   if (check.covers === undefined) return { ...check, covers: [] } as CheckDef;
   if (!Array.isArray(check.covers)) {
-    const shown = JSON.stringify(check.covers);
-    const fix = typeof check.covers === "string" ? ` Write it as "covers": [${shown}].` : ` Write it as a list of globs, such as "covers": ["src/**"].`;
-    throw new Error(`${file}: ${name} has "covers": ${shown}, which is not a list.${fix}`);
+    const given = shown(check.covers);
+    const fix = typeof check.covers === "string" ? ` Write it as "covers": [${given}].` : ` Write it as a list of globs, such as "covers": ["src/**"].`;
+    throw new Error(`${file}: ${name} has "covers": ${given}, which is not a list.${fix}`);
   }
   const bad = check.covers.find((c) => typeof c !== "string");
-  if (bad !== undefined) throw new Error(`${file}: ${name} has a cover that is not a string: ${JSON.stringify(bad)}. Each cover is a glob in quotes, such as "src/**".`);
+  if (bad !== undefined) throw new Error(`${file}: ${name} has a cover that is not a string: ${shown(bad)}. Each cover is a glob in quotes, such as "src/**".`);
   // A glob this big would take minutes to match against every file.
   for (const cover of check.covers as string[]) {
     const problem = globProblem(forwardSlashes(cover));
-    if (problem) throw new Error(`${file}: ${name} has the cover ${JSON.stringify(shortGlob(cover))}, which ${problem}`);
+    if (problem) throw new Error(`${file}: ${name} has the cover ${shown(shortGlob(cover))}, which ${problem}`);
   }
   return check as CheckDef;
+}
+
+/** Throws when a check's failFirst is not a proof record as can-fail writes it. `at` names the file and the check. */
+function checkedProof(at: string, id: string, proof: unknown): void {
+  const again = `Remove "failFirst" and prove the check again with: va can-fail --check ${id}`;
+  if (!proof || typeof proof !== "object" || Array.isArray(proof)) throw new Error(`${at} has "failFirst": ${shown(proof)}, which is not a proof record. ${again}`);
+  const record = proof as Record<string, unknown>;
+  for (const key of ["at", "break", "expect", "crash", "fix", "content"]) {
+    const value = record[key];
+    if (value !== undefined && typeof value !== "string") throw new Error(`${at} has "failFirst" with "${key}": ${shown(value)}, which is not text. ${again}`);
+  }
+  // The commit the proof ran on. A ref such as HEAD would name whatever is checked out now.
+  if (record.commit !== undefined && (typeof record.commit !== "string" || !COMMIT_ID.test(record.commit))) {
+    throw new Error(`${at} has "failFirst" with "commit": ${shown(record.commit)}, which is not a commit id. ${again}`);
+  }
+  if (record.times !== undefined && !(Number.isInteger(record.times) && (record.times as number) >= 1)) {
+    throw new Error(`${at} has "failFirst" with "times": ${shown(record.times)}, which is not a whole number of runs. ${again}`);
+  }
 }
 
 /**

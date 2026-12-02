@@ -1634,6 +1634,60 @@
       }
     },
     {
+      "id": "registry-duplicate-ids",
+      "lane": "unit",
+      "command": "npx vitest run test/registry-load.test.ts -t 'one id'",
+      "covers": [
+        "src/core/checks.ts",
+        "test/registry-load.test.ts"
+      ],
+      "proves": "va refuses a checks.json in which two checks share an id, naming both entries, and runs neither, so a merge that kept both sides never runs the first check's command for the second",
+      "expect": "to throw an error",
+      "failFirst": {
+        "commit": "58ee1bc6f0ce73e4e55de15aa7471b80a7497d36",
+        "at": "2026-12-02T10:10:45.526Z",
+        "break": "loadRegistry no longer remembers which ids it has read, so a second check with the same id loads",
+        "expect": "to throw an error",
+        "content": "sha256:cd0d8231ed245951435cfa35d6a3266508728b3f903c43234f3a5416875d94bc"
+      }
+    },
+    {
+      "id": "registry-error-escapes",
+      "lane": "unit",
+      "command": "npx vitest run test/registry-untrusted.test.ts -t 'as escapes in the error'",
+      "covers": [
+        "src/core/checks.ts",
+        "test/registry-untrusted.test.ts"
+      ],
+      "proves": "an error for a checks.json field va refuses writes control characters and bidirectional marks from the file as escapes, so the message cannot hide or reorder text in the terminal",
+      "expect": "to contain|not to match",
+      "failFirst": {
+        "commit": "58ee1bc6f0ce73e4e55de15aa7471b80a7497d36",
+        "at": "2026-12-02T10:10:26.165Z",
+        "break": "error messages quote the file's value as JSON.stringify writes it, with bidirectional marks left raw",
+        "expect": "to contain|not to match",
+        "content": "sha256:5255a60969a12b24de0c637c9d2fd40f7b57ad5cfe888cf469689f8167fab3f6"
+      }
+    },
+    {
+      "id": "registry-field-types",
+      "lane": "unit",
+      "command": "npx vitest run test/registry-load.test.ts -t 'each field of a check'",
+      "covers": [
+        "src/core/checks.ts",
+        "test/registry-load.test.ts"
+      ],
+      "proves": "va names the file, the check, the field, and the fix for every checks.json field of the wrong type, an unknown lane, an expect that is not a regular expression, and a proof record va did not write, before any check runs, never a TypeError later",
+      "expect": "to throw an error",
+      "failFirst": {
+        "commit": "58ee1bc6f0ce73e4e55de15aa7471b80a7497d36",
+        "at": "2026-12-02T10:11:33.386Z",
+        "break": "loadRegistry no longer checks that the text fields are text",
+        "expect": "to throw an error",
+        "content": "sha256:cd0d8231ed245951435cfa35d6a3266508728b3f903c43234f3a5416875d94bc"
+      }
+    },
+    {
       "id": "registry-load",
       "lane": "unit",
       "command": "npx vitest run test/registry-load.test.ts",
@@ -1645,10 +1699,11 @@
       "expect": "not valid JSON|which is not a list|expected undefined to deeply equal \\[\\]",
       "syncCommit": "f09ba71eff33d2b4b5ec31c78b24aa0ba33204cd",
       "failFirst": {
-        "commit": "02cddab585f3c57d9509b2b043a5ca2d2e1f7fd4",
-        "at": "2026-12-01T21:22:20.032Z",
-        "break": "loadRegistry returns the entries unchecked, as main did",
-        "expect": "not valid JSON|which is not a list|expected undefined to deeply equal \\[\\]"
+        "commit": "58ee1bc6f0ce73e4e55de15aa7471b80a7497d36",
+        "at": "2026-12-02T10:12:44.727Z",
+        "break": "loadRegistry takes covers that are not a list, as main did",
+        "expect": "not valid JSON|which is not a list|expected undefined to deeply equal \\[\\]",
+        "content": "sha256:cd0d8231ed245951435cfa35d6a3266508728b3f903c43234f3a5416875d94bc"
       },
       "syncContent": "sha256:74e0ca23c90d08c563438952ce76289c6ec819642ac1ebb98cc59b3810bc580c"
     },
@@ -1675,6 +1730,24 @@
       }
     },
     {
+      "id": "registry-sync-commit",
+      "lane": "unit",
+      "command": "npx vitest run test/registry-load.test.ts -t syncCommit",
+      "covers": [
+        "src/core/checks.ts",
+        "test/registry-load.test.ts"
+      ],
+      "proves": "va refuses a syncCommit in checks.json that is not a full commit id, such as HEAD, main, or a short id, so drift never diffs a moving ref against HEAD and calls a rewritten check in sync",
+      "expect": "to throw an error",
+      "failFirst": {
+        "commit": "58ee1bc6f0ce73e4e55de15aa7471b80a7497d36",
+        "at": "2026-12-02T10:10:59.285Z",
+        "break": "loadRegistry accepts any text as the sync commit, as before",
+        "expect": "to throw an error",
+        "content": "sha256:cd0d8231ed245951435cfa35d6a3266508728b3f903c43234f3a5416875d94bc"
+      }
+    },
+    {
       "id": "registry-untrusted",
       "lane": "unit",
       "command": "npx vitest run test/registry-untrusted.test.ts",
@@ -1688,11 +1761,11 @@
       "syncCommit": "0a7875c3b897d067a79b276250f61a5b12249a9b",
       "syncContent": "sha256:451240c6b2ab107a6beff149f8e194eeb90ff577693d98a77bdcf5502b1dc053",
       "failFirst": {
-        "commit": "0a7875c3b897d067a79b276250f61a5b12249a9b",
-        "at": "2026-12-02T00:44:11.044Z",
-        "break": "loadRegistry takes any id and keeps a byte order mark, and va checks prints a check's text as stored, as on main",
+        "commit": "58ee1bc6f0ce73e4e55de15aa7471b80a7497d36",
+        "at": "2026-12-02T10:13:00.117Z",
+        "break": "loadRegistry takes any id, as main did",
         "expect": "expected \\[Function\\] to throw an error|not to match|is not valid JSON",
-        "content": "sha256:451240c6b2ab107a6beff149f8e194eeb90ff577693d98a77bdcf5502b1dc053"
+        "content": "sha256:fbc72e807e6a8cc10f260b25f8246ef92849e2663b88476daf34bc1b7fb36b50"
       }
     },
     {
