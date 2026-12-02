@@ -73,7 +73,7 @@ Connect your agent
       [--no-skill]         remove the MCP server only and keep the skill (same as --skill false)
   va doctor [repo] [--home <dir>]   which verification tools are ready, and how to install the rest
   va mcp                   run the MCP server on stdio (agents start this for you)
-  va --version             print the version
+  va version               print the version (also va --version or va -v)
 
 Understand a repo
   va survey [repo]         what a user touches, how it runs, existing tests, risky code

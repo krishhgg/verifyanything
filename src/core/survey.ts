@@ -2,6 +2,7 @@ import { realpathSync } from "node:fs";
 import { basename as pathBasename, join, resolve } from "node:path";
 import { MAX_WALK_FILES, exists, listRepoFiles, readJson, readText, basename, dirname, extname } from "./files.js";
 import { currentBranch, dirtyFiles, headCommit, isGitRepo, remoteUrl } from "./git.js";
+import { execGit } from "./exec.js";
 import {
   CODE_EXTS,
   PY_MANIFEST,
@@ -554,6 +555,15 @@ function shebangCommand(text: string): string | undefined {
   return [bin, ...words.slice(1)].join(" ");
 }
 
+/** The branch HEAD names in a repository with no commits yet, which rev-parse cannot resolve. */
+function unbornBranch(root: string): string | undefined {
+  try {
+    return execGit(["symbolic-ref", "--short", "-q", "HEAD"], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = {}): Survey {
   const root = resolve(rootInput);
   const maxWalk = opts.maxWalkFiles ?? MAX_WALK_FILES;
@@ -576,7 +586,7 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
   const git: Survey["git"] = { isRepo: gitRepo };
   if (gitRepo) {
     git.head = headCommit(root);
-    git.branch = currentBranch(root);
+    git.branch = currentBranch(root) ?? (git.head ? undefined : unbornBranch(root));
     git.remote = remoteUrl(root);
     git.dirtyFiles = dirtyFiles(root).length;
   } else {
