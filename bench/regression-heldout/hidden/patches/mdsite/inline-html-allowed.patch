@@ -1,8 +1,8 @@
 diff --git a/src/markdown.js b/src/markdown.js
-index 0fe8368..783d093 100644
+index 40310eb..0cecce9 100644
 --- a/src/markdown.js
 +++ b/src/markdown.js
-@@ -20,7 +20,7 @@ function emphasis(s) {
+@@ -22,7 +22,7 @@ function emphasis(s) {
  }
  
  function spans(text) {

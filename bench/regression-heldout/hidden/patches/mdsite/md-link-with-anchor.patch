@@ -1,11 +1,11 @@
 diff --git a/src/markdown.js b/src/markdown.js
-index 0fe8368..60e1c4f 100644
+index 40310eb..95bd559 100644
 --- a/src/markdown.js
 +++ b/src/markdown.js
-@@ -7,7 +7,7 @@ export const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ESC[c]);
- /** Links and images: no script URLs, and links to other pages' .md files point at their .html. */
- export function safeUrl(url) {
-   if (/^\s*(javascript|vbscript|data):/i.test(url)) return "#";
+@@ -9,7 +9,7 @@ export function safeUrl(url) {
+   // Browsers drop control characters and spaces around a URL's scheme before reading it, so check it the same way.
+   const scheme = url.replace(/[\u0000-\u0020\u007f]/g, "");
+   if (/^(javascript|vbscript|data):/i.test(scheme)) return "#";
 -  if (!/^[a-z][a-z0-9+.-]*:/i.test(url) && !url.startsWith("#")) return url.replace(/\.md(#|$)/, ".html$1");
 +  if (!/^[a-z][a-z0-9+.-]*:/i.test(url) && !url.startsWith("#")) return url.replace(/\.md$/, ".html");
    return url;

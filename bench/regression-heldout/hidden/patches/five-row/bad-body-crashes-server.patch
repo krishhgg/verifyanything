@@ -1,8 +1,8 @@
 diff --git a/server.js b/server.js
-index 9033e8e..101ac03 100644
+index f216a7b..101ac03 100644
 --- a/server.js
 +++ b/server.js
-@@ -22,18 +22,11 @@ function send(res, status, body) {
+@@ -22,21 +22,11 @@ function send(res, status, body) {
  }
  
  async function readJson(req) {
@@ -13,11 +13,14 @@ index 9033e8e..101ac03 100644
 -    if (size > 64 * 1024) throw new GameError(413, "The body is too large.");
 -    chunks.push(c);
 -  }
+-  let body;
 -  try {
--    return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+-    body = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
 -  } catch {
 -    throw new GameError(400, "The body must be JSON.");
 -  }
+-  if (!body || typeof body !== "object" || Array.isArray(body)) throw new GameError(400, "The body must be a JSON object.");
+-  return body;
 +  return new Promise((resolve) => {
 +    const chunks = [];
 +    req.on("data", (c) => chunks.push(c));

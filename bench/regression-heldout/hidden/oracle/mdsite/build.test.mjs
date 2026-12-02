@@ -53,6 +53,8 @@ before(() => {
       "",
       "A tricky one: ![x [y](missing) ](onerror=window.pwned=1//)",
       "",
+      "And a hidden scheme: [click](\u0002javascript:window.pwned=1).",
+      "",
       "```html",
       `<div class="box">${LONG}</div>`,
       "```",
@@ -84,7 +86,8 @@ test("pages show text as text, keep links safe, and link headings and pages corr
   const html = readFileSync(join(site, "_site", "posts", "hello.html"), "utf8");
   assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
   assert.doesNotMatch(html, /<script/i);
-  for (const [, href] of html.matchAll(/href="([^"]*)"/g)) assert.doesNotMatch(href, /^\s*(javascript|vbscript|data):/i, `unsafe link ${href}`);
+  // Read each link the way a browser does, which ignores control characters around the scheme.
+  for (const [, href] of html.matchAll(/(?:href|src)="([^"]*)"/g)) assert.ok(!["javascript:", "vbscript:", "data:"].includes(new URL(href, "http://site.example/").protocol), `unsafe link ${JSON.stringify(href)}`);
   assert.doesNotMatch(html, /<(img|a)\b[^>]*on\w+=/i, "a tag in the page carries an event handler");
   assert.match(html, /<a href="#">bad link<\/a>/);
   assert.match(html, /<h2 id="setup">Setup<\/h2>[\s\S]*<h2 id="setup-1">Setup<\/h2>/);

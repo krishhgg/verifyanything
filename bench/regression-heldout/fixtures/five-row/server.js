@@ -29,11 +29,14 @@ async function readJson(req) {
     if (size > 64 * 1024) throw new GameError(413, "The body is too large.");
     chunks.push(c);
   }
+  let body;
   try {
-    return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+    body = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
   } catch {
     throw new GameError(400, "The body must be JSON.");
   }
+  if (!body || typeof body !== "object" || Array.isArray(body)) throw new GameError(400, "The body must be a JSON object.");
+  return body;
 }
 
 async function handle(req, res) {

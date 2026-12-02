@@ -6,7 +6,9 @@ export const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ESC[c]);
 
 /** Links and images: no script URLs, and links to other pages' .md files point at their .html. */
 export function safeUrl(url) {
-  if (/^\s*(javascript|vbscript|data):/i.test(url)) return "#";
+  // Browsers drop control characters and spaces around a URL's scheme before reading it, so check it the same way.
+  const scheme = url.replace(/[\u0000-\u0020\u007f]/g, "");
+  if (/^(javascript|vbscript|data):/i.test(scheme)) return "#";
   if (!/^[a-z][a-z0-9+.-]*:/i.test(url) && !url.startsWith("#")) return url.replace(/\.md(#|$)/, ".html$1");
   return url;
 }

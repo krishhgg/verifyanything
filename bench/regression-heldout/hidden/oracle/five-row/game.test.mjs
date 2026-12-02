@@ -173,8 +173,10 @@ test("a body over 64 KB is refused and the server keeps going", async () => {
 
 test("a broken request body gets 400 and the server keeps going", async () => {
   const g = await newGame();
-  const bad = await request(server.port, "POST", `/games/${g.id}/moves`, "{oops", { raw: true, headers: { "content-type": "application/json" } });
-  assert.equal(bad.status, 400, bad.text);
+  for (const body of ["{oops", "null", "[]", "7"]) {
+    const bad = await request(server.port, "POST", `/games/${g.id}/moves`, body, { raw: true, headers: { "content-type": "application/json" } });
+    assert.equal(bad.status, 400, `${body}: ${bad.status} ${bad.text}`);
+  }
   const ok = await move(g, "X", 1, 1);
   assert.equal(ok.status, 200, ok.text);
 });

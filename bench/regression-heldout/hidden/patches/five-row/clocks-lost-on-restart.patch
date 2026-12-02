@@ -1,5 +1,5 @@
 diff --git a/server.js b/server.js
-index 9033e8e..425d24e 100644
+index f216a7b..7309d98 100644
 --- a/server.js
 +++ b/server.js
 @@ -14,7 +14,6 @@ const seconds = (name, fallback) => {

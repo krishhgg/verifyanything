@@ -1,8 +1,8 @@
 diff --git a/src/markdown.js b/src/markdown.js
-index 0fe8368..f03e090 100644
+index 40310eb..3a14e2a 100644
 --- a/src/markdown.js
 +++ b/src/markdown.js
-@@ -84,7 +84,7 @@ export function render(markdown) {
+@@ -86,7 +86,7 @@ export function render(markdown) {
        for (i++; i < lines.length && !/^```\s*$/.test(lines[i]); i++) body.push(lines[i]);
        i++;
        const cls = m[1] ? ` class="language-${m[1]}"` : "";
