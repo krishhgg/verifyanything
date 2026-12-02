@@ -43,7 +43,7 @@ Notes and artifacts take the same lock. Before that, they read `CURRENT` and wro
 | Property | Meaning |
 | --- | --- |
 | `NoLostEntry` | Every entry is in the run `CURRENT` names, or in a run someone closed on purpose. An entry in a run that `CURRENT` stopped naming by accident never reaches a report. |
-| `EntryOrder` | One client's entries in a run sort in the order that client recorded them. |
+| `EntryOrder` | One client's entries in a run sort in the order that client recorded them. Entry times are in milliseconds, so two entries can share one; the sequence number in each file name keeps them apart. |
 | `UniqueArtifactNames` | No two artifact entries name the same file. |
 | `ArtifactsKept` | Every artifact entry's file still holds the bytes that call copied. |
 | `ReportHasEveryResult` | A closed run's report lists every check result in that run. No result lands in a run after `va report --close` wrote its report. |
@@ -67,6 +67,8 @@ Notes and artifacts take the same lock. Before that, they read `CURRENT` and wro
 | `RunEvidence.close-unlocked.cfg` | `ReportHasEveryResult` | Check results take the lock, but `va report --close` reads the entries and only then takes the lock to start the next run. A result written in between lands after the report. | Seeded, to show why the close holds the lock throughout |
 | `RunEvidence.note-during-close.cfg` | `ReportHasEveryEntry` | A note reads `CURRENT` without the lock, `va report --close` writes the report and starts the next run, and the note lands in the closed run. | Main before the note lock |
 | `RunEvidence.order-on-main.cfg` | pass | Main before #44 kept one client's entries in order, because a client's count of entry files only grows. | Confirms old main |
+| `RunEvidence.time-only-names.cfg` | `EntryOrder` | Entry files named by time and a random id alone. One client records two entries in the same millisecond, and they can come back in either order. | Seeded, to show why entry files carry a sequence number |
+| `RunEvidence.artifact-replaced.cfg` | `ArtifactsKept` | Two processes copy to the same artifact name, and the second copy replaces the bytes the first entry points at. | Main before #44 |
 
 ## Bounds
 
