@@ -565,6 +565,9 @@ async function main(argv: string[]): Promise<void> {
         },
         { hint: afterDashDash("va can-fail -- npm test") },
       );
+      if (values.check && after.length) die("Pass --check or a command after --, not both. To label a command's run, use --name.");
+      if (values.keep && !values.against) die("--keep works only with --against: it names the files --against leaves as they are.");
+      if (values.all && !values.edit) die("--all works only with --edit: it replaces every match of --find.");
       let edits: Edit[] | undefined;
       if (values.edit) {
         if (values.find === undefined || values.replace === undefined) die("--edit needs --find and --replace");

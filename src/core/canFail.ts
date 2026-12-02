@@ -1033,6 +1033,9 @@ export async function checkCanFail(repoInput: string, input: CanFailInput, opts:
   const repo = resolve(repoInput);
   const modes = [input.edits?.length ? "edits" : undefined, input.patch !== undefined ? "patch" : undefined, input.againstRef ? "againstRef" : undefined].filter(Boolean);
   if (modes.length !== 1) throw new Error("Describe exactly one break: edits, a patch, or againstRef.");
+  // Running the registered command in place of the one given would file proof for a command that never ran.
+  if (input.checkId && input.command) throw new Error("Pass a check id or a command, not both. To label a command's run, pass a name.");
+  if (input.keep && !input.againstRef) throw new Error("keep works only with againstRef: it names the files againstRef leaves as they are.");
   if (input.patch !== undefined && !input.patch.trim()) throw new Error("The patch is empty. Pass a unified diff that changes at least one file.");
   let command = input.command;
   let timeoutSeconds = input.timeoutSeconds;
