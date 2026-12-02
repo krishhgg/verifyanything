@@ -178,7 +178,7 @@
         "src/cli.ts",
         "test/canfail-patch.test.ts"
       ],
-      "proves": "can-fail reads a patch's strip level from its file names: a git diff, a diff between two folders, or paths from the repo root, and refuses a patch that mixes them. A git patch that does not apply is refused, never applied to another path such as b/src/f.js. The broken pass gives each file the mode the patch sets, the restore puts the mode back, and can-fail says plainly when a patch is empty or does not apply.",
+      "proves": "can-fail reads a patch's strip level from its file names: a git header with any prefixes (a/ b/, i/ w/), a diff between two folders, or paths from the repo root, and refuses a patch that mixes them. A git patch that does not apply is refused, never applied to another path such as b/src/f.js. The broken pass gives each file the mode the patch sets, the restore puts the mode back only while the file still has the break's mode and reports a mode someone else set, and can-fail says plainly when a patch is empty or does not apply.",
       "expect": "AssertionError|expected|does not apply",
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1",
       "failFirst": {
