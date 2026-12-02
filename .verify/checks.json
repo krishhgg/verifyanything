@@ -97,11 +97,11 @@
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1",
       "syncContent": "sha256:88871f9314ea081fbbb76c92968c6e93776a3190e142c7c4ae9d3c63a8b4ebfc",
       "failFirst": {
-        "commit": "77046601f0204dce5a44015cd485b2d65d8865de",
-        "at": "2026-12-02T01:14:40.780Z",
-        "break": "against puts package.json and other dependency files back to the base again",
+        "commit": "ad64c56eb784afff3477d0196defdac13e1a67ac",
+        "at": "2026-12-02T02:58:49.212Z",
+        "break": "against writes git's stored blob instead of what a checkout writes",
         "expect": "AssertionError|expected|outside the repository",
-        "content": "sha256:f457338c3d745317091b6a39b636cc7358fa1a14c2e81d91f9e461b5a656d858"
+        "content": "sha256:fec52e0ea7a209483e25aaf51822d1a347793ee95d19f106f7950ead51658ade"
       }
     },
     {

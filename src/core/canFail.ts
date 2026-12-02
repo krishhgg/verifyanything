@@ -1,12 +1,12 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash } from "node:crypto";
-import { appendFileSync, chmodSync, copyFileSync, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, chmodSync, copyFileSync, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { hostname, tmpdir } from "node:os";
 import { basename, dirname, join, resolve, relative, isAbsolute } from "node:path";
 import { execFileSync } from "node:child_process";
 import { addEntryToCurrentRun, currentRun, currentRunId, ensureVerifyDir, movedNote, newEntryId, saveOutputs, VERIFY_DIR, type CanFailEntry, type CanFailVerdict } from "./evidence.js";
 import { CommandCancelled, currentCancelSignal, killRunningCommands, passed, runCommand, type CommandResult } from "./exec.js";
-import { fileAtRef, headCommit, isGitRepo, resolveRef, trackedFilesDifferentFromRef, untrackedFiles } from "./git.js";
+import { headCommit, isGitRepo, resolveRef, trackedFilesDifferentFromRef, untrackedFiles } from "./git.js";
 import { matchesAny } from "./glob.js";
 import { changedBetween, checkRegExp, coveredFilesNow, getCheck, recordFailFirst, scratchCopyWarning, workingContent } from "./checks.js";
 import { loadCrash } from "./crash.js";
@@ -157,14 +157,25 @@ export const DEFAULT_KEEP = [
 interface Snapshot {
   path: string;
   existed: boolean;
+  /** bodyHash of what the path held: the file's bytes, or the target of a symlink. */
   sha256?: string;
   backup?: string;
   mode?: number;
+  /**
+   * The target, in base64 since it may not be UTF-8, when the path was a symlink. It is put back as a
+   * symlink, never written into its target.
+   */
+  link?: string;
   /** Whether the file exists once the break is applied, and its sha256 then. */
   brokenExists: boolean;
   brokenSha256?: string;
   /** The mode a patch gave the file, when it sets one. */
   brokenMode?: number;
+}
+
+/** The file holds its original bytes and the mode the break gave it: a break that changed only the mode. */
+function holdsModeBreak(abs: string, s: Snapshot): boolean {
+  return s.mode !== undefined && s.brokenMode !== undefined && s.brokenMode !== s.mode && s.link === undefined && (statSync(abs).mode & 0o7777) === s.brokenMode;
 }
 
 /**
@@ -287,6 +298,86 @@ function canonical(path: string): string {
   return join(head, ...rest);
 }
 
+/**
+ * Like safeRepoPath, but resolves only the folders above the file. A symlink at the path itself stays the
+ * path, so a write replaces the link instead of writing into whatever it points at.
+ */
+function safeRepoPathNoFollow(repo: string, file: string): string {
+  const root = canonical(repo);
+  const abs = resolve(repo, file);
+  const rel = relative(root, join(canonical(dirname(abs)), basename(abs)));
+  if (!rel || rel.startsWith("..") || isAbsolute(rel)) throw new Error(`${file} is outside the repository.`);
+  if (rel.split(/[\\/]/)[0] === ".git") throw new Error(`Refusing to touch ${file}.`);
+  return rel.split("\\").join("/");
+}
+
+/**
+ * The file's mode now with the executable bits set where it is readable, or cleared, as a checkout of a
+ * blob with mode 100755 or 100644 leaves it. A file that does not exist yet gets 755 or its default.
+ */
+function withExec(abs: string, exec: boolean): number | undefined {
+  const st = lstatSync(abs, { throwIfNoEntry: false });
+  if (!st?.isFile()) return exec ? 0o755 : undefined;
+  const m = st.mode & 0o7777;
+  return exec ? m | ((m & 0o444) >> 2) : m & ~0o111;
+}
+
+/** The mode and object of each path at the ref, as `git ls-tree` lists them. A path missing there has no entry. */
+function treeEntries(repo: string, ref: string, paths: string[]): Map<string, { mode: string; id: string }> {
+  const entries = new Map<string, { mode: string; id: string }>();
+  for (let i = 0; i < paths.length; i += 500) {
+    const out = gitBytes(repo, ["ls-tree", "-z", ref, "--", ...paths.slice(i, i + 500)], ref).toString("utf8");
+    for (const rec of out.split("\0").filter(Boolean)) {
+      const tab = rec.indexOf("\t");
+      const [mode, , id] = rec.slice(0, tab).split(" ");
+      entries.set(rec.slice(tab + 1), { mode: mode!, id: id! });
+    }
+  }
+  return entries;
+}
+
+/** The mode of each path in the index now, as `git ls-files -s` lists it. An untracked path has none. */
+function indexEntries(repo: string, paths: string[]): Map<string, string> {
+  const modes = new Map<string, string>();
+  for (let i = 0; i < paths.length; i += 500) {
+    const out = gitBytes(repo, ["ls-files", "-s", "-z", "--", ...paths.slice(i, i + 500)], "the index").toString("utf8");
+    for (const rec of out.split("\0").filter(Boolean)) {
+      const tab = rec.indexOf("\t");
+      modes.set(rec.slice(tab + 1), rec.slice(0, tab).split(" ")[0]!);
+    }
+  }
+  return modes;
+}
+
+/** A boolean git config value of the repo, or undefined when it is not set. */
+function gitConfigBool(repo: string, key: string): boolean | undefined {
+  try {
+    return execFileSync("git", ["config", "--bool", "--get", key], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() === "true";
+  } catch {
+    return undefined;
+  }
+}
+
+/** Whether git takes --attr-source (2.40 and later), which reads .gitattributes from a commit. */
+function gitSupportsAttrSource(repo: string): boolean {
+  try {
+    execFileSync("git", ["--attr-source=HEAD", "rev-parse", "HEAD"], { cwd: repo, stdio: "ignore" });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The output of a git command, or an error that names the file it was for. */
+function gitBytes(repo: string, args: string[], what: string): Buffer {
+  try {
+    return execFileSync("git", ["-c", "core.quotePath=false", ...args], { cwd: repo, stdio: ["ignore", "pipe", "pipe"], maxBuffer: 256 * 1024 * 1024 });
+  } catch (e) {
+    const err = (e as { stderr?: Buffer }).stderr?.toString().trim();
+    throw new Error(`git could not read ${what}${err ? `: ${err}` : "."}`);
+  }
+}
+
 function safeRepoPath(repo: string, file: string): string {
   // Comparing real paths also refuses a symlink inside the repo that points outside it.
   const root = canonical(repo);
@@ -296,14 +387,39 @@ function safeRepoPath(repo: string, file: string): string {
   return rel.split("\\").join("/");
 }
 
-/** sha256 of the file, or undefined when it does not exist. */
-function hashOf(abs: string): string | undefined {
+/** What a path holds: a file's bytes, or the target of a symlink, which is never followed. */
+type Body = Buffer | { link: Buffer };
+
+function isLink(body: Body | undefined): body is { link: Buffer } {
+  return body !== undefined && !Buffer.isBuffer(body);
+}
+
+/**
+ * sha256 of a file's bytes, as hex. A symlink's is "symlink:" and the sha256 of its target, which no file's
+ * hex hash can equal, so a file and a symlink never compare as the same content.
+ */
+function bodyHash(body: Body): string {
+  return isLink(body) ? `symlink:${sha(body.link)}` : sha(body);
+}
+
+/** What the path holds, without following a symlink at it, or undefined when nothing is there. */
+function readBody(abs: string): Body | undefined {
+  let st;
   try {
-    return sha(readFileSync(abs));
+    st = lstatSync(abs);
   } catch (e) {
-    if ((e as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    if ((e as NodeJS.ErrnoException).code === "ENOENT" || (e as NodeJS.ErrnoException).code === "ENOTDIR") return undefined;
     throw e;
   }
+  // As bytes: a target need not be UTF-8, and a string would replace what is not.
+  if (st.isSymbolicLink()) return { link: readlinkSync(abs, { encoding: "buffer" }) };
+  return readFileSync(abs);
+}
+
+/** bodyHash of what the path holds, or undefined when nothing is there. */
+function hashOf(abs: string): string | undefined {
+  const body = readBody(abs);
+  return body === undefined ? undefined : bodyHash(body);
 }
 
 /** The temporary file a run writes next to `abs` before renaming it into place. */
@@ -312,18 +428,23 @@ function tempFor(abs: string, id: string): string {
 }
 
 /**
- * Replaces the file in one rename, so a kill never leaves it half written.
- * `content` undefined deletes the file.
+ * Replaces the file, or the symlink, in one rename, so a kill never leaves it half written. A symlink at
+ * `abs` is replaced, never followed. `content` undefined deletes it.
  */
-function writeWhole(abs: string, content: Buffer | undefined, id: string, mode?: number): void {
+function writeWhole(abs: string, content: Body | undefined, id: string, mode?: number): void {
   if (content === undefined) {
     rmSync(abs, { force: true });
     return;
   }
   mkdirSync(dirname(abs), { recursive: true });
   const tmp = tempFor(abs, id);
-  writeFileSync(tmp, content);
-  if (mode !== undefined) chmodSync(tmp, mode);
+  rmSync(tmp, { force: true });
+  if (isLink(content)) {
+    symlinkSync(content.link, tmp);
+  } else {
+    writeFileSync(tmp, content);
+    if (mode !== undefined) chmodSync(tmp, mode);
+  }
   step("temp-written");
   renameSync(tmp, abs);
 }
@@ -395,6 +516,12 @@ function restoreSnapshots(repo: string, id: string, snapshots: Snapshot[], phase
       if (!s.existed) {
         rmSync(abs, { force: true });
         outcome = "restored";
+        continue;
+      }
+      if (s.link !== undefined) {
+        writeWhole(abs, { link: Buffer.from(s.link, "base64") }, id);
+        if (hashOf(abs) !== s.sha256) errors.push(`${s.path} did not restore as the symlink it was`);
+        else outcome = "restored";
         continue;
       }
       const bytes = readFileSync(s.backup!);
@@ -607,19 +734,6 @@ function trustedSnapshots(repo: string, snapshots: unknown): Snapshot[] {
 }
 
 /**
- * Like safeRepoPath, but resolves only the folders above the file, so a path that names a symlink stays
- * that path.
- */
-function safeRepoPathNoFollow(repo: string, file: string): string {
-  const root = canonical(repo);
-  const abs = resolve(repo, file);
-  const rel = relative(root, join(canonical(dirname(abs)), basename(abs)));
-  if (!rel || rel.startsWith("..") || isAbsolute(rel)) throw new Error(`${file} is outside the repository.`);
-  if (rel.split(/[\\/]/)[0] === ".git") throw new Error(`Refusing to touch ${file}.`);
-  return rel.split("\\").join("/");
-}
-
-/**
  * Recovers a 0.1.0 lock file. It does not record what the break wrote, so a file that changed is left as
  * it is, and the lock stays, so checks keep refusing to run, until the file is back or the lock is deleted.
  */
@@ -746,8 +860,10 @@ export function assertNoBreakOnDisk(repoInput: string): void {
   const holdingBreak = (snapshots: Snapshot[]): string[] =>
     snapshots
       .filter((s) => {
-        const now = hashOf(join(repo, s.path));
-        return now !== s.sha256 && (s.brokenExists ? now === s.brokenSha256 : now === undefined);
+        const abs = join(repo, s.path);
+        const now = hashOf(abs);
+        if (now === s.sha256) return holdsModeBreak(abs, s);
+        return s.brokenExists ? now === s.brokenSha256 : now === undefined;
       })
       .map((s) => s.path);
   for (const gen of generations(dir).reverse()) {
@@ -1146,16 +1262,18 @@ async function breakAndRun(
 
   // Work out which files the break touches and what it writes. Each file is read once, so the snapshot is
   // exactly the content the break was computed from.
-  const read = new Map<string, Buffer | undefined>();
-  const current = (rel: string): Buffer | undefined => {
-    if (!read.has(rel)) read.set(rel, existsSync(join(repo, rel)) ? readFileSync(join(repo, rel)) : undefined);
+  const read = new Map<string, Body | undefined>();
+  const current = (rel: string): Body | undefined => {
+    if (!read.has(rel)) read.set(rel, readBody(join(repo, rel)));
     return read.get(rel);
   };
-  // `mode`: the mode a patch gives the file. Other breaks keep the file's own.
-  let writes: { path: string; content?: Buffer; mode?: number }[] = [];
+  // `mode`: the mode a patch gives the file, or for againstRef the executable bit the base has. Other
+  // breaks keep the file's own.
+  let writes: { path: string; content?: Body; mode?: number }[] = [];
   let description = input.description;
   let untracked: string[] = [];
   let keptSettings: string[] = [];
+  let submodules: string[] = [];
   if (input.edits?.length) {
     // Matched as bytes: the file, find, and replace each as one character per byte (latin1), so a file that
     // is not UTF-8 keeps every byte the edit does not touch.
@@ -1163,7 +1281,9 @@ async function breakAndRun(
     const byFile = new Map<string, string>();
     for (const edit of input.edits) {
       const rel = safeRepoPath(repo, edit.file);
-      const text = byFile.get(rel) ?? current(rel)?.toString("latin1");
+      const body = current(rel);
+      if (isLink(body)) throw new Error(`${rel} is a symlink to ${body.link.toString()}, which does not exist.`);
+      const text = byFile.get(rel) ?? body?.toString("latin1");
       if (text === undefined) throw new Error(`${rel} does not exist.`);
       const [find, replace] = [bytes(edit.find), bytes(edit.replace)];
       const count = text.split(find).length - 1;
@@ -1198,23 +1318,54 @@ async function breakAndRun(
     const changed = differing.filter((f) => !matchesAny(f, keep));
     if (!input.keep) keptSettings = differing.filter((f) => !f.startsWith(`${VERIFY_DIR}/`) && matchesAny(f, SETTINGS_KEEP));
     untracked = untrackedFiles(repo).filter((f) => !f.startsWith(`${VERIFY_DIR}/`) && !matchesAny(f, keep));
-    if (changed.length === 0) {
-      throw new Error(`Nothing to put back: every tracked file that differs from ${ref} matches the keep globs, so the check would run against the same code.${untracked.length ? ` ${untouched(untracked)}` : ""}`);
+    const base = treeEntries(repo, ref, changed);
+    // A submodule is a folder with its own checkout. Moving it is not a file write, so it stays as it is.
+    // A submodule is a gitlink, mode 160000, at the ref or in the index now.
+    const now = indexEntries(repo, changed);
+    submodules = changed.filter((path) => base.get(path)?.mode === "160000" || now.get(path) === "160000");
+    const files = changed.filter((path) => !submodules.includes(path));
+    // A file in one version and a folder in the other cannot be put back one file at a time.
+    for (const path of files) {
+      const inside = files.find((other) => other.startsWith(`${path}/`));
+      const isDir = lstatSync(join(repo, path), { throwIfNoEntry: false })?.isDirectory();
+      if (inside || isDir) {
+        const [was, is] = base.has(path) ? ["a file", "a folder"] : ["a folder", "a file"];
+        throw new Error(`${path} is ${was} in ${ref} and ${is} now, and can-fail cannot swap a file and a folder. Pass keep with "${path}" and "${path}/**" to leave both as they are now, or prove this check another way.`);
+      }
     }
-    writes = changed.map((path) => ({ path: safeRepoPath(repo, path), content: fileAtRef(repo, ref, path) }));
+    if (files.length === 0) {
+      throw new Error(
+        `Nothing to put back: every tracked file that differs from ${ref} matches the keep globs${submodules.length ? ` or is a submodule (${submodules.join(", ")})` : ""}, so the check would run against the same code.${untracked.length ? ` ${untouched(untracked)}` : ""}`,
+      );
+    }
+    // The bytes a checkout of the ref writes: smudge filters and line endings applied with the ref's own
+    // .gitattributes, and a symlink as a symlink, or as a file holding its target where core.symlinks is false.
+    const symlinks = gitConfigBool(repo, "core.symlinks") !== false;
+    const attrSource = gitSupportsAttrSource(repo) ? [`--attr-source=${ref}`] : [];
+    writes = files.map((path) => {
+      const entry = base.get(path);
+      const rel = safeRepoPathNoFollow(repo, path);
+      if (!entry) return { path: rel };
+      if (entry.mode === "120000") {
+        const target = gitBytes(repo, ["cat-file", "blob", entry.id], path);
+        return symlinks ? { path: rel, content: { link: target } } : { path: rel, content: target, mode: withExec(join(repo, rel), false) };
+      }
+      return { path: rel, content: gitBytes(repo, [...attrSource, "cat-file", "--filters", `${ref}:${path}`], path), mode: withExec(join(repo, rel), entry.mode === "100755") };
+    });
     description ??= `product code put back to ${ref} (${writes.length} file${writes.length === 1 ? "" : "s"}), tests kept as they are now`;
   }
 
   // Snapshot everything the break may touch before running anything.
   const snapshots: Snapshot[] = writes.map((w, i) => {
     const abs = join(repo, w.path);
-    const bytes = current(w.path);
+    const body = current(w.path);
     const brokenExists = w.content !== undefined;
-    const brokenSha256 = w.content === undefined ? undefined : sha(w.content);
-    if (bytes === undefined) return { path: w.path, existed: false, brokenExists, brokenSha256 };
+    const brokenSha256 = w.content === undefined ? undefined : bodyHash(w.content);
+    if (body === undefined) return { path: w.path, existed: false, brokenExists, brokenSha256 };
+    if (isLink(body)) return { path: w.path, existed: true, sha256: bodyHash(body), link: body.link.toString("base64"), brokenExists, brokenSha256 };
     const backup = join(backupDir, `${i}.bak`);
-    writeFileSync(backup, bytes);
-    return { path: w.path, existed: true, sha256: sha(bytes), backup, mode: statSync(abs).mode & 0o7777, brokenExists, brokenSha256, ...(w.mode !== undefined ? { brokenMode: w.mode } : {}) };
+    writeFileSync(backup, body);
+    return { path: w.path, existed: true, sha256: sha(body), backup, mode: statSync(abs).mode & 0o7777, brokenExists, brokenSha256, ...(w.mode !== undefined ? { brokenMode: w.mode } : {}) };
   });
   step("snapshot", trace, { files: writes.map((w) => w.path) });
 
@@ -1406,6 +1557,7 @@ async function breakAndRun(
   if (proven && changedInClean.length) explanation += ` ${changedInClean.slice(0, 10).join(", ")} changed while the unbroken run ran, so no proof is recorded. Rerun can-fail once nothing else is editing the covered files.`;
   if (changedLater.length) explanation += ` Covered files changed while this ran (${changedLater.slice(0, 10).join(", ")}). The proof is recorded for the code as it was when the run started, so drift shows it as older code.`;
   if (untracked.length) explanation += ` ${untouched(untracked)}`;
+  if (submodules.length) explanation += ` Left as it is: ${submodules.join(", ")} (a submodule${submodules.length === 1 ? "" : "s"}). can-fail does not move submodules.`;
   if (keptSettings.length) {
     const shown = keptSettings.slice(0, 10).join(", ") + (keptSettings.length > 10 ? `, and ${keptSettings.length - 10} more` : "");
     explanation += ` Kept as they are now, since they hold dependencies or test settings: ${shown}. If the fix is in one of them, pass keep with your own globs.`;

@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from "vitest";
-import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { checkCanFail, loadCrash } from "../src/core/canFail.js";
 import { getCheck, upsertCheck } from "../src/core/checks.js";
@@ -117,5 +117,206 @@ describe("loadCrash names a check that could not run on the broken code", () => 
     ["bash", "bash: line 1: mul-test: command not found\n", "bash: line 1: mul-test: command not found"],
   ])("from %s", (_tool, broken, line) => {
     expect(loadCrash("ok\n", broken)).toBe(line.trim());
+  });
+});
+
+// Each case: the files a checkout of main writes are what the broken run must see.
+describe.skipIf(process.platform === "win32")("can-fail --against writes what a checkout of the base writes", () => {
+  /** main gets what `base` writes, and the branch fix adds what `change` writes, each as one commit. */
+  function branch(base: (repo: string) => void, change: (repo: string) => void): string {
+    const repo = makeRepo({ "README.md": "r\n" });
+    base(repo);
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", "base");
+    git(repo, "checkout", "-q", "-b", "fix");
+    change(repo);
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", "fix");
+    return repo;
+  }
+
+  it("points a retargeted symlink back at its old target and leaves both targets alone", async () => {
+    const repo = branch(
+      (r) => {
+        writeFiles(r, { "v1.json": '{"version": 1}\n', "v2.json": '{"version": 2}\n' });
+        symlinkSync("v1.json", join(r, "current.json"));
+      },
+      (r) => {
+        rmSync(join(r, "current.json"));
+        symlinkSync("v2.json", join(r, "current.json"));
+      },
+    );
+    const seen = join(tempDir("va-seen-"), "seen");
+    const command = `{ readlink current.json; cat v1.json v2.json; } >> ${seen}; grep -q '"version": 2' current.json`;
+    const res = await checkCanFail(repo, { command, againstRef: "main" });
+    expect(res.entry.brokenFiles).toEqual(["current.json"]);
+    expect(res.entry.verdict).toBe("can-fail");
+    const both = '{"version": 1}\n{"version": 2}\n';
+    // The unbroken run, then the broken one; any run after the restore sees the branch again.
+    expect(readFileSync(seen, "utf8").startsWith(`v2.json\n${both}v1.json\n${both}`)).toBe(true);
+    expect(readlinkSync(join(repo, "current.json"))).toBe("v2.json");
+    expect(readFileSync(join(repo, "v2.json"), "utf8")).toBe('{"version": 2}\n');
+  });
+
+  it("restores a dangling tracked symlink as a symlink", async () => {
+    const repo = branch(
+      (r) => {
+        writeFiles(r, { "a.txt": "a\n" });
+        symlinkSync("gone.txt", join(r, "link"));
+      },
+      (r) => {
+        rmSync(join(r, "link"));
+        symlinkSync("also-gone.txt", join(r, "link"));
+        writeFiles(r, { "a.txt": "a fixed\n" });
+      },
+    );
+    const res = await checkCanFail(repo, { command: "grep -q fixed a.txt", againstRef: "main" });
+    expect(res.entry.verdict).toBe("can-fail");
+    expect(res.entry.restored).toBe(true);
+    expect(lstatSync(join(repo, "link")).isSymbolicLink()).toBe(true);
+    expect(readlinkSync(join(repo, "link"))).toBe("also-gone.txt");
+  });
+
+  it("runs the smudge filter, as a checkout does for Git LFS and other filters", async () => {
+    const repo = branch(
+      (r) => {
+        git(r, "config", "filter.rot.clean", "tr a-z n-za-m");
+        git(r, "config", "filter.rot.smudge", "tr a-z n-za-m");
+        writeFiles(r, { ".gitattributes": "data/*.csv filter=rot\n", "data/prices.csv": "item,price\napple,1\n" });
+      },
+      (r) => writeFiles(r, { "data/prices.csv": "item,price\napple,1\npear,2\n" }),
+    );
+    const res = await checkCanFail(repo, { command: "grep -q price data/prices.csv", againstRef: "main" });
+    expect(res.entry.verdict).toBe("never-fails");
+    expect(readFileSync(join(repo, "data/prices.csv"), "utf8")).toBe("item,price\napple,1\npear,2\n");
+  });
+
+  it("writes CRLF line endings where .gitattributes asks for them", async () => {
+    const repo = branch(
+      (r) => writeFiles(r, { ".gitattributes": "*.txt text eol=crlf\n", "a.txt": "one\r\n" }),
+      (r) => writeFiles(r, { "a.txt": "one\r\ntwo\r\n" }),
+    );
+    const res = await checkCanFail(repo, { command: `node -e "process.exit(require('fs').readFileSync('a.txt', 'utf8').includes('\\r\\n') ? 0 : 1)"`, againstRef: "main" });
+    expect(res.entry.verdict).toBe("never-fails");
+  });
+
+  it("puts back the executable bit the base had", async () => {
+    const repo = branch(
+      (r) => {
+        writeFiles(r, { "tool.sh": "#!/bin/sh\necho hi\n" });
+        chmodSync(join(r, "tool.sh"), 0o755);
+      },
+      (r) => chmodSync(join(r, "tool.sh"), 0o644),
+    );
+    expect(statSync(join(repo, "tool.sh")).mode & 0o111).toBe(0);
+    const res = await checkCanFail(repo, { command: "test ! -x tool.sh", againstRef: "main" });
+    expect(res.entry.verdict).toBe("can-fail");
+    expect(statSync(join(repo, "tool.sh")).mode & 0o111).toBe(0);
+  });
+
+  it("leaves a bumped submodule as it is and says so", async () => {
+    const lib = makeRepo({ "lib.txt": "v1\n" });
+    const repo = makeRepo({ "app.sh": "echo ok\n" });
+    git(repo, "-c", "protocol.file.allow=always", "submodule", "add", "-q", lib, "vendor/lib");
+    git(repo, "commit", "-q", "-m", "add lib");
+    git(repo, "checkout", "-q", "-b", "fix");
+    writeFiles(lib, { "lib.txt": "v2\n" });
+    git(lib, "commit", "-qam", "v2");
+    git(join(repo, "vendor/lib"), "-c", "protocol.file.allow=always", "pull", "-q", "origin", "main");
+    writeFiles(repo, { "app.sh": "echo fixed\n" });
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", "fix and bump");
+    const res = await checkCanFail(repo, { command: "grep -q fixed app.sh", againstRef: "main" });
+    expect(res.entry.verdict).toBe("can-fail");
+    expect(res.entry.brokenFiles).toEqual(["app.sh"]);
+    expect(res.explanation).toMatch(/Left as it is: vendor\/lib \(a submodule\)/);
+    expect(existsSync(join(repo, "vendor/lib/lib.txt"))).toBe(true);
+  });
+
+  it("uses the base's .gitattributes for line endings when the branch changed them", async () => {
+    const repo = branch(
+      (r) => writeFiles(r, { ".gitattributes": "*.txt text eol=lf\n", "a.txt": "one\n" }),
+      (r) => {
+        writeFiles(r, { ".gitattributes": "*.txt text eol=crlf\n" });
+        rmSync(join(r, "a.txt"));
+        git(r, "checkout", "--", "a.txt");
+        writeFiles(r, { "a.txt": "one\r\ntwo\r\n" });
+      },
+    );
+    // Passes only with CRLF line endings, which the branch has and a checkout of main does not.
+    const res = await checkCanFail(repo, { command: `node -e "process.exit(require('fs').readFileSync('a.txt', 'utf8').includes('\\r\\n') ? 0 : 1)"`, againstRef: "main" });
+    expect(res.entry.verdict).toBe("can-fail");
+  });
+
+  it("tells a symlink from a file whose bytes spell the link's hash input", async () => {
+    const bytes = "symlink\0target";
+    const repo = branch(
+      (r) => symlinkSync("target", join(r, "thing")),
+      (r) => {
+        rmSync(join(r, "thing"));
+        writeFileSync(join(r, "thing"), bytes);
+      },
+    );
+    const res = await checkCanFail(repo, { command: "test -f thing && ! test -L thing", againstRef: "main" });
+    expect(res.entry.verdict).toBe("can-fail");
+    expect(res.entry.restored).toBe(true);
+    expect(lstatSync(join(repo, "thing")).isSymbolicLink()).toBe(false);
+    expect(readFileSync(join(repo, "thing"), "utf8")).toBe(bytes);
+  });
+
+  it("writes a symlink as a plain file holding its target when core.symlinks is false, as a checkout does", async () => {
+    const repo = branch(
+      (r) => {
+        writeFiles(r, { "v1.json": "1\n", "v2.json": "2\n" });
+        symlinkSync("v1.json", join(r, "current.json"));
+      },
+      (r) => {
+        rmSync(join(r, "current.json"));
+        symlinkSync("v2.json", join(r, "current.json"));
+      },
+    );
+    git(repo, "config", "core.symlinks", "false");
+    rmSync(join(repo, "current.json"));
+    git(repo, "checkout", "--", "current.json");
+    expect(lstatSync(join(repo, "current.json")).isSymbolicLink()).toBe(false);
+    // A checkout of either branch leaves a plain file, so this passes on both.
+    const seen = join(tempDir("va-seen-"), "seen");
+    const res = await checkCanFail(repo, { command: `cat current.json >> ${seen}; echo >> ${seen}; test ! -L current.json`, againstRef: "main" });
+    expect(res.entry.verdict).toBe("never-fails");
+    expect(readFileSync(seen, "utf8").startsWith("v2.json\nv1.json\n")).toBe(true);
+    expect(readFileSync(join(repo, "current.json"), "utf8")).toBe("v2.json");
+  });
+
+  it("keeps a symlink target that is not UTF-8 byte for byte", async () => {
+    const target = Buffer.from([0x66, 0xff]);
+    const repo = branch(
+      (r) => {
+        writeFiles(r, { "a.txt": "a\n" });
+        symlinkSync(target, join(r, "odd"));
+      },
+      (r) => {
+        rmSync(join(r, "odd"));
+        symlinkSync("plain", join(r, "odd"));
+        writeFiles(r, { "a.txt": "a fixed\n" });
+      },
+    );
+    const seen = join(tempDir("va-seen-"), "seen");
+    const res = await checkCanFail(repo, { command: `node -e "require('fs').appendFileSync('${seen}', require('fs').readlinkSync('odd', { encoding: 'buffer' }).toString('hex') + ' ')" && grep -q fixed a.txt`, againstRef: "main" });
+    expect(res.entry.verdict).toBe("can-fail");
+    // The broken run saw the base's target bytes, f and 0xff, and the branch's link came back.
+    expect(readFileSync(seen, "utf8").split(" ")[1]).toBe("66ff");
+    expect(readlinkSync(join(repo, "odd"))).toBe("plain");
+  });
+
+  it("refuses a file the branch turned into a folder, instead of calling the folder a submodule", async () => {
+    const repo = branch(
+      (r) => writeFiles(r, { tool: "a file\n" }),
+      (r) => {
+        rmSync(join(r, "tool"));
+        writeFiles(r, { "tool/entry": "in a folder\n" });
+      },
+    );
+    await expect(checkCanFail(repo, { command: "test -d tool", againstRef: "main" })).rejects.toThrow(/tool is a file in main and a folder now/);
+    expect(readFileSync(join(repo, "tool/entry"), "utf8")).toBe("in a folder\n");
   });
 });
