@@ -1319,10 +1319,11 @@
       ],
       "proves": "Attach refuses files that look like secrets, the publish plan names every artifact with the file it came from, and a publish given a plan's fingerprint pushes nothing if the evidence changed since.",
       "failFirst": {
-        "commit": "8d271bc09650c9a97f0ab2b8500cf825a91f5566",
-        "at": "2026-12-01T21:59:12.037Z",
-        "break": "a publish ignores the plan it was given",
-        "expect": "changed since the plan"
+        "commit": "8f6710c40c0b22df9a6378753f8dd07fbae02dad",
+        "at": "2026-12-02T04:09:41.684Z",
+        "break": "va publish --yes pushes without a plan fingerprint",
+        "expect": "plan the person approved",
+        "content": "sha256:6bca0e1a42ac2f4a0bf202c9759d8c2fb578081d94fc4c17ad6f6fd03d5b1e52"
       }
     },
     {
