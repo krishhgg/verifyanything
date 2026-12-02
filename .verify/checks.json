@@ -126,6 +126,17 @@
       }
     },
     {
+      "id": "can-fail-args",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-args.test.ts",
+      "covers": [
+        "src/core/canFail.ts",
+        "src/cli.ts",
+        "test/canfail-args.test.ts"
+      ],
+      "expect": "AssertionError|expected|instead of rejecting"
+    },
+    {
       "id": "can-fail-closed-run",
       "lane": "unit",
       "command": "npx vitest run test/canfail-closed-run.test.ts",
