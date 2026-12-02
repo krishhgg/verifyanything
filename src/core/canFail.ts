@@ -257,7 +257,8 @@ const stepCounts = new Map<string, number>();
 /**
  * Records a step in the trace, then runs the test-only hooks at it. VA_FAULT=<step>[#n] kills this process
  * with SIGKILL the nth time it reaches <step>, so no handler or finally block runs, as with kill -9.
- * VA_PAUSE=<step>[#n]@<file> writes <file>.paused and waits at that step until <file> exists. Neither is set
+ * VA_PAUSE=<step>[#n]@<file> writes <file>.paused and waits at that step until <file> exists. VA_FAIL=<step>[#n]
+ * throws an error there. None is set
  * in normal use.
  */
 function step(name: string, trace?: Trace, detail: Omit<TraceEvent, "step"> = {}): void {
@@ -278,6 +279,9 @@ function step(name: string, trace?: Trace, detail: Omit<TraceEvent, "step"> = {}
   }
   const fault = process.env.VA_FAULT;
   if (fault && at(fault)) process.kill(process.pid, "SIGKILL");
+  // VA_FAIL=<step>[#n] throws there instead, as a failed system call would.
+  const fail = process.env.VA_FAIL;
+  if (fail && at(fail)) throw new Error(`injected failure at ${name}`);
 }
 
 /** Resolves symlinks in the longest existing prefix, so /var and /private/var on macOS compare equal. */
@@ -456,8 +460,12 @@ interface RestoreResult {
   restored: string[];
   /** Files someone changed while the break was applied. They are left as they are. */
   conflicts: string[];
+  /** The paths of those files. */
+  conflictPaths: string[];
   /** Restores that failed and can be retried. The lock stays until they succeed. */
   errors: string[];
+  /** The paths behind those errors. */
+  errorPaths: string[];
 }
 
 /** A path as one shell word, so a space, a glob, or a quote in it stays part of the name. */
@@ -470,12 +478,21 @@ function unverifiable(repo: string, s: Snapshot): string {
 }
 
 /**
+ * What to do with a file that holds neither its original nor the break: someone or the check changed it
+ * while the break was on disk. Without a choice it is left as it is and reported. "original" puts the
+ * backup back over it; "keep" keeps it as it is now. Only `va restore` passes a choice, when the person asks.
+ */
+export type Resolve = "original" | "keep";
+
+/**
  * Puts back each file that still holds the break. A file that holds anything else was changed by someone
  * else while the break was applied: it is left as it is, and the original stays in the backup.
  */
-function restoreSnapshots(repo: string, id: string, snapshots: Snapshot[], phase: "recover" | "restore" | "signal", trace?: Trace): RestoreResult {
+function restoreSnapshots(repo: string, id: string, snapshots: Snapshot[], phase: "recover" | "restore" | "signal", trace?: Trace, resolve?: Resolve): RestoreResult {
   const conflicts: string[] = [];
+  const conflictPaths: string[] = [];
   const errors: string[] = [];
+  const errorPaths: string[] = [];
   const restored: string[] = [];
   for (const s of snapshots) {
     const abs = join(repo, s.path);
@@ -488,12 +505,16 @@ function restoreSnapshots(repo: string, id: string, snapshots: Snapshot[], phase
         // A patch can change only the mode. Put it back only while the file has the mode the break gave it.
         if (s.mode !== undefined && s.brokenMode !== undefined && s.brokenMode !== s.mode) {
           const mode = statSync(abs).mode & 0o7777;
-          if (mode === s.brokenMode) {
+          if (mode === s.brokenMode || (mode !== s.mode && resolve === "original")) {
+            step("chmod");
             chmodSync(abs, s.mode);
             outcome = "restored";
           } else if (mode !== s.mode) {
             outcome = "kept";
-            conflicts.push(`${s.path}'s mode changed while the break was applied, so it was left as it is. Its mode before the run was ${s.mode.toString(8)}.`);
+            if (resolve !== "keep") {
+              conflicts.push(`${s.path}'s mode changed while the break was applied, so it was left as it is. Its mode before the run was ${s.mode.toString(8)}.`);
+              conflictPaths.push(s.path);
+            }
           }
         }
         continue;
@@ -506,11 +527,13 @@ function restoreSnapshots(repo: string, id: string, snapshots: Snapshot[], phase
         continue;
       }
       const holdsBreak = s.brokenExists ? now !== undefined && now === s.brokenSha256 : now === undefined;
-      if (!holdsBreak) {
+      if (!holdsBreak && resolve !== "original") {
         outcome = "kept";
+        if (resolve === "keep") continue;
         conflicts.push(
-          `${s.path} changed while the break was applied, so it was left as it is. ${s.existed && s.backup ? `The original is in ${relative(repo, s.backup)}.` : "It did not exist before the run."}`,
+          `${s.path} changed while the break was applied, so it was left as it is, and may still hold the break. ${s.existed && s.backup ? `The original is in ${relative(repo, s.backup)}.` : "It did not exist before the run."}`,
         );
+        conflictPaths.push(s.path);
         continue;
       }
       if (!s.existed) {
@@ -533,13 +556,16 @@ function restoreSnapshots(repo: string, id: string, snapshots: Snapshot[], phase
       if (hashOf(abs) !== s.sha256) errors.push(`${s.path} did not restore byte for byte`);
       else outcome = "restored";
     } catch (e) {
-      errors.push(`${s.path}: ${(e as Error).message}`);
+      // Whatever was decided before the failure, the file was not put back, so the lock keeps it.
+      outcome = "error";
+      errors.push(`Could not restore ${s.path}: ${(e as Error).message}. It still holds the break.`);
     } finally {
       if (outcome === "restored") restored.push(s.path);
+      if (outcome === "error") errorPaths.push(s.path);
       step(`${phase}-file`, trace, { file: s.path, outcome });
     }
   }
-  return { ok: !conflicts.length && !errors.length, restored, conflicts, errors };
+  return { ok: !conflicts.length && !errors.length, restored, conflicts, conflictPaths, errors, errorPaths };
 }
 
 /** Names untracked files that againstRef left as they are, and what to do if they belong to the change. */
@@ -616,6 +642,11 @@ export interface RecoveryResult {
   problems: string[];
   /** True when a restore failed: the lock stays so the next run or `va restore` tries again. */
   retry: boolean;
+  /**
+   * Files that changed while a break was on disk and were left as they are. The lock stays, and checks
+   * refuse, until `va restore --original` or `va restore --keep` settles them.
+   */
+  unresolved: string[];
 }
 
 interface HeldLock {
@@ -752,6 +783,7 @@ function recoverLegacy(repo: string, out: RecoveryResult): void {
     throw new Error(`Another can-fail run (pid ${legacy.pid}) is changing files in this repo. Wait for it to finish.`);
   }
   const res = restoreSnapshots(repo, legacy.id ?? "", legacy.snapshots, "recover");
+  // A 0.1.0 lock does not record what the break wrote, so a changed file is reported, never held.
   out.files.push(...res.restored);
   out.problems.push(...res.conflicts, ...res.errors);
   out.recovered = out.files.length > 0 || out.problems.length > 0;
@@ -766,9 +798,9 @@ function recoverLegacy(repo: string, out: RecoveryResult): void {
  * Takes the lock for run `id`, or throws if another run holds it. Then restores what runs that were killed
  * left broken, oldest lock generations last, and deletes their generations.
  */
-function acquireLock(repo: string, id: string, trace: Trace): HeldLock {
+function acquireLock(repo: string, id: string, trace: Trace, resolve?: Resolve): HeldLock {
   assertLockUntracked(repo);
-  const recovery: RecoveryResult = { recovered: false, files: [], problems: [], retry: false };
+  const recovery: RecoveryResult = { recovered: false, files: [], problems: [], retry: false, unresolved: [] };
   recoverLegacy(repo, recovery);
   if (recovery.retry) throw new Error(`Files from an interrupted run could not be restored: ${recovery.problems.join("; ")}`);
   const dir = lockDir(repo);
@@ -805,13 +837,23 @@ function acquireLock(repo: string, id: string, trace: Trace): HeldLock {
         const old = readGeneration(dir, g);
         if (old && (old.state === "breaking" || old.state === "failed") && old.snapshots) {
           old.snapshots = trustedSnapshots(repo, old.snapshots);
-          const res = restoreSnapshots(repo, old.id, old.snapshots, "recover", trace);
+          const res = restoreSnapshots(repo, old.id, old.snapshots, "recover", trace, resolve);
           recovery.files.push(...res.restored);
           recovery.problems.push(...res.conflicts, ...res.errors);
-          recovery.recovered = recovery.files.length > 0 || recovery.problems.length > 0;
-          if (res.errors.length) {
-            recovery.retry = true;
-            continue; // keep it, so the next run tries again
+          recovery.recovered = recovery.files.length > 0 || recovery.problems.length > 0 || resolve !== undefined;
+          if (res.errors.length) recovery.retry = true;
+          recovery.unresolved.push(...res.conflictPaths);
+          // Keep it while a file still needs a restore or a choice, so checks refuse and its backups stay.
+          // Only those files: a choice made for them must never reach a file this recovery already put back.
+          const unsettled = new Set([...res.conflictPaths, ...res.errorPaths]);
+          if (unsettled.size) {
+            if (unsettled.size < old.snapshots.length) {
+              const path = join(dir, `${g}.json`);
+              const tmp = `${path}.${id}.tmp`;
+              writeFileSync(tmp, JSON.stringify({ ...old, snapshots: old.snapshots.filter((s) => unsettled.has(s.path)) }, null, 2));
+              renameSync(tmp, path);
+            }
+            continue;
           }
         }
         rmSync(join(dir, `${g}.json`), { force: true });
@@ -826,9 +868,10 @@ function acquireLock(repo: string, id: string, trace: Trace): HeldLock {
   }
 }
 
-function releaseLock(lock: HeldLock, state: "done" | "failed"): void {
+function releaseLock(lock: HeldLock, state: "done" | "failed", snapshots?: Snapshot[]): void {
   try {
-    writeGeneration(lock, { state });
+    // A failed generation keeps only the files still to settle, for the next run or `va restore`.
+    writeGeneration(lock, { state, ...(snapshots ? { snapshots } : {}) });
     step("released", lock.trace);
   } finally {
     activeRuns.delete(lock.record.id);
@@ -876,6 +919,16 @@ export function assertNoBreakOnDisk(repoInput: string): void {
     }
     const left = (r.state === "breaking" || r.state === "failed") && r.snapshots ? holdingBreak(trustedSnapshots(repo, r.snapshots)) : [];
     if (left.length) throw new Error(`A can-fail run (${describe(r)}) was interrupted and left its break in ${left.join(", ")}. Run va restore, then rerun.`);
+    // A file that is not its original: other bytes, or for a mode-only break, another mode.
+    const off = (s: Snapshot): boolean => {
+      const abs = join(repo, s.path);
+      if (hashOf(abs) !== s.sha256) return true;
+      return s.brokenMode !== undefined && s.mode !== undefined && s.link === undefined && (statSync(abs).mode & 0o7777) !== s.mode;
+    };
+    const unsettled = (r.state === "breaking" || r.state === "failed") && r.snapshots ? r.snapshots.filter(off).map((s) => s.path) : [];
+    if (unsettled.length) {
+      throw new Error(`A can-fail run (${describe(r)}) could not put back ${unsettled.join(", ")}: it changed while the break was on disk, so it may still hold the break. Run va restore to see the backup and choose what to keep, then rerun.`);
+    }
   }
 }
 
@@ -1021,14 +1074,14 @@ async function waitForCheckRuns(repo: string, trace: Trace, onWait?: (message: s
 }
 
 /** Restores files left broken by a can-fail run that was killed before it could clean up. */
-export function recoverInterruptedBreak(repoInput: string): RecoveryResult {
+export function recoverInterruptedBreak(repoInput: string, opts: { resolve?: Resolve } = {}): RecoveryResult {
   const repo = resolve(repoInput);
   ensureVerifyDir(repo);
   const id = `restore-${newEntryId()}`;
   // Trace into the current evidence run if there is one; `va restore` does not start a run of its own.
   const runId = currentRunId(repo);
   const trace = new Trace(runId && existsSync(join(repo, VERIFY_DIR, "runs", runId)) ? join(repo, VERIFY_DIR, "runs", runId, `${id}.trace.ndjson`) : undefined);
-  const lock = acquireLock(repo, id, trace);
+  const lock = acquireLock(repo, id, trace, opts.resolve);
   releaseLock(lock, "done");
   return lock.recovery;
 }
@@ -1231,14 +1284,17 @@ export async function checkCanFail(repoInput: string, input: CanFailInput, opts:
   mkdirSync(backupDir, { recursive: true });
   // Hold the lock for the whole run, so no other run's break is on disk during either pass.
   const lock = acquireLock(repo, id, new Trace(join(backupDir, "trace.ndjson")));
-  const held: { state: "done" | "failed" } = { state: "done" };
+  const held: { state: "done" | "failed"; snapshots?: Snapshot[] } = { state: "done" };
   try {
     if (lock.recovery.retry) throw new Error(`Files from an interrupted run could not be restored: ${lock.recovery.problems.join("; ")}`);
+    if (lock.recovery.unresolved.length) {
+      throw new Error(`A can-fail run could not put back ${lock.recovery.unresolved.join(", ")}: ${lock.recovery.problems.join(" ")} Run va restore to choose what to keep, then rerun can-fail.`);
+    }
     // A check that started before the lock was taken would see the break. New ones refuse while the lock is held.
     await waitForCheckRuns(repo, lock.trace, opts.onWait);
     return await breakAndRun(repo, input, command, timeoutSeconds, lock, held, run, backupDir, { covers });
   } finally {
-    releaseLock(lock, held.state);
+    releaseLock(lock, held.state, held.snapshots);
   }
 }
 
@@ -1248,7 +1304,7 @@ async function breakAndRun(
   command: string,
   timeoutSeconds: number | undefined,
   lock: HeldLock,
-  held: { state: "done" | "failed" },
+  held: { state: "done" | "failed"; snapshots?: Snapshot[] },
   run: ReturnType<typeof currentRun>,
   backupDir: string,
   /** The registered check as checkCanFail read it, for the proof. */
@@ -1402,8 +1458,9 @@ async function breakAndRun(
     // A descendant that left the process group can hold the pipes open; do not wait on it forever.
     void Promise.race([stopped, new Promise((r) => setTimeout(r, 10_000))]).then(() => {
       const res = restoreSnapshots(repo, id, snapshots, "signal", trace);
+      const unsettled = new Set([...res.conflictPaths.filter((p) => applied.has(p)), ...res.errorPaths]);
       try {
-        releaseLock(lock, res.errors.length ? "failed" : "done");
+        releaseLock(lock, unsettled.size ? "failed" : "done", unsettled.size ? snapshots.filter((s) => unsettled.has(s.path)) : undefined);
       } catch {
         // The next run recovers from the lock as it is.
       }
@@ -1416,6 +1473,8 @@ async function breakAndRun(
   process.on("SIGTERM", onSignal);
   const brokenRuns: Pass[] = [];
   let changedFirst: string | undefined;
+  // The files the break was written to. A file it never reached holds the original or someone's edit.
+  const applied = new Set<string>();
   try {
     // Write the break only over the exact bytes the snapshot holds. A file that changed during the clean
     // pass was edited by someone else; stop, and let the restore below undo what was already written.
@@ -1427,6 +1486,7 @@ async function breakAndRun(
         break;
       }
       writeWhole(abs, w.content, id, w.mode ?? snapshots[i]!.mode);
+      applied.add(w.path);
       step("break-file", trace, { file: w.path });
     }
     if (!changedFirst) {
@@ -1441,15 +1501,19 @@ async function breakAndRun(
   } finally {
     const res = restoreSnapshots(repo, id, snapshots, "restore", trace);
     restored = res.ok;
-    restoreProblems = [...res.conflicts, ...res.errors];
-    if (res.errors.length) held.state = "failed";
+    // A file the break never reached, such as the one that stopped it, holds someone's edit, never the break.
+    restoreProblems = [...res.conflicts.filter((_, i) => applied.has(res.conflictPaths[i]!)), ...res.errors];
+    const unsettled = new Set([...res.conflictPaths.filter((p) => applied.has(p)), ...res.errorPaths]);
+    if (unsettled.size) {
+      held.state = "failed";
+      held.snapshots = snapshots.filter((s) => unsettled.has(s.path));
+    }
     process.removeListener("SIGINT", onSignal);
     process.removeListener("SIGTERM", onSignal);
   }
   if (changedFirst || !brokenRuns.length) {
-    // The file that stopped the break was never broken; only problems with other files are worth reporting.
-    const others = restoreProblems.filter((p) => !p.startsWith(`${changedFirst} `));
-    throw new Error(`${changedFirst} changed while the clean pass ran, so no break was left in place. Rerun can-fail once nothing else is editing it.${others.length ? ` ${others.join(" ")}` : ""}`);
+    // restoreProblems leaves out the files the break never reached, so only real restore problems are named.
+    throw new Error(`${changedFirst} changed while the clean pass ran, so no break was left in place. Rerun can-fail once nothing else is editing it.${restoreProblems.length ? ` ${restoreProblems.join(" ")}` : ""}`);
   }
 
   // A repro check must fail on the current code and pass with the candidate fix: judge with the sides swapped.
@@ -1496,7 +1560,8 @@ async function breakAndRun(
   const broken = entry.broken;
 
   // A covered file that changed during the unbroken runs leaves no single version of the code they passed on.
-  const proven = (verdict === "can-fail" || verdict === "reproduces") && input.checkId !== undefined;
+  // A file that was not put back may still hold the break, so nothing it ran proves anything yet.
+  const proven = (verdict === "can-fail" || verdict === "reproduces") && input.checkId !== undefined && restored;
   // Pass what the run used: if someone changed the check's command, or switched it between a repro check
   // and a regular one, meanwhile, the proof is not its.
   const recorded =
@@ -1565,6 +1630,8 @@ async function breakAndRun(
   if (prior.problems.length) explanation += ` Before this run: ${prior.problems.join(" ")}`;
   const scratch = scratchCopyWarning(repo);
   if (scratch) explanation += ` ${scratch}`;
-  if (!restored) explanation += ` WARNING: ${restoreProblems.join(" ")} Backups are in ${relative(repo, backupDir)}.`;
+  if (!restored) {
+    explanation += ` WARNING: ${restoreProblems.join(" ")} No proof is recorded, and checks refuse to run until you settle it: run va restore (restore_interrupted_break) to see the backup and choose what to keep.`;
+  }
   return { entry, explanation };
 }

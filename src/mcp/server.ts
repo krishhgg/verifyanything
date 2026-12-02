@@ -327,7 +327,9 @@ export function createServer(): McpServer {
         const { repo, ...input } = args;
         const res = await cancellable(extra, () => checkCanFail(repoOf(repo), input));
         const e = res.entry;
-        return json({ verdict: e.verdict, explanation: res.explanation, brokenFiles: e.brokenFiles, restored: e.restored, crash: e.crash, times: e.times, cleanPasses: e.cleanPasses, brokenPasses: e.brokenPasses, clean: { passed: res.entry.clean.passed, exitCode: res.entry.clean.exitCode, tail: res.entry.clean.passed ? undefined : res.entry.clean.tail }, broken: res.entry.broken && { passed: res.entry.broken.passed, exitCode: res.entry.broken.exitCode, tail: res.entry.broken.tail }, ...(e.rerun ? { unbrokenAgain: { passed: e.rerun.passed, exitCode: e.rerun.exitCode, tail: e.rerun.tail } } : {}) });
+        // A file that was not put back may still hold the break, so the call failed whatever the verdict.
+        const result = json({ verdict: e.verdict, explanation: res.explanation, brokenFiles: e.brokenFiles, restored: e.restored, crash: e.crash, times: e.times, cleanPasses: e.cleanPasses, brokenPasses: e.brokenPasses, clean: { passed: res.entry.clean.passed, exitCode: res.entry.clean.exitCode, tail: res.entry.clean.passed ? undefined : res.entry.clean.tail }, broken: res.entry.broken && { passed: res.entry.broken.passed, exitCode: res.entry.broken.exitCode, tail: res.entry.broken.tail }, ...(e.rerun ? { unbrokenAgain: { passed: e.rerun.passed, exitCode: e.rerun.exitCode, tail: e.rerun.tail } } : {}) });
+        return e.restored ? result : { ...result, isError: true };
       } catch (e) {
         return fail(e);
       }
@@ -338,12 +340,14 @@ export function createServer(): McpServer {
     "restore_interrupted_break",
     {
       title: "Restore files after an interrupted fail-first run",
-      description: "If a check_can_fail run was killed mid-break, restore the files it changed from its backups.",
-      inputSchema: { repo: repoArg },
+      description:
+        "If a check_can_fail run was killed mid-break, or could not put a file back, restore the files it changed from its backups. A file that changed while the break was on disk is left as it is and listed in unresolved; checks refuse until you settle it. Ask the person, then call again with resolve: original (put the backup back over it) or keep (keep it as it is now). retry: true means a restore failed; fix the cause and call again.",
+      inputSchema: { repo: repoArg, resolve: z.enum(["original", "keep"]).optional().describe("only for files in unresolved, and only after the person chose") },
     },
-    async ({ repo }) => {
+    async ({ repo, resolve }) => {
       try {
-        return json(recoverInterruptedBreak(repoOf(repo)));
+        const r = recoverInterruptedBreak(repoOf(repo), { resolve });
+        return r.retry || r.unresolved.length ? { ...json(r), isError: true } : json(r);
       } catch (e) {
         return fail(e);
       }
