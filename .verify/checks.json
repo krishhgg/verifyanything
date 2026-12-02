@@ -1315,10 +1315,11 @@
       "command": "npx vitest run test/setup-claude-cli.test.ts",
       "covers": [
         "src/setup/clients.ts",
+        "src/core/exec.ts",
         "src/format.ts",
         "test/setup-claude-cli.test.ts"
       ],
-      "proves": "with Claude Code on a real home, setup backs up ~/.claude.json, or $CLAUDE_CONFIG_DIR/.claude.json when set, before claude mcp add, reads back the file the CLI wrote, and uninstall deletes the backup only when the file matches it",
+      "proves": "with Claude Code on a real home, setup runs the person's claude, never one in a repo's node_modules/.bin that npx puts first on PATH, backs up ~/.claude.json, or $CLAUDE_CONFIG_DIR/.claude.json when set, before claude mcp add, reads back the file the CLI wrote, and uninstall deletes the backup only when the file matches it",
       "failFirst": {
         "commit": "eb7b7583353f2cfd0f9bc0390171b1eb03d6aeb1",
         "at": "2026-12-01T19:27:54.046Z",
@@ -1842,7 +1843,7 @@
         "src/setup/clients.ts",
         "test/launch-windows.test.ts"
       ],
-      "proves": "On Windows, npm-installed CLIs such as claude.cmd are found only in absolute PATH folders that are not the current folder or a node_modules folder, never through where, and start through cmd.exe by its full path, with the program path and every argument quoted, so cmd.exe acts on no special character and each argument arrives unchanged. A line break and a name not on PATH are refused, an .exe starts directly, and setup registers and removes the server through claude.cmd.",
+      "proves": "Programs such as claude and npm are found only in absolute PATH folders that are not the current folder or a node_modules folder, and start by full path. On Linux and macOS a file without the execute bit is skipped. On Windows the lookup never runs where, and npm-installed .cmd CLIs start through cmd.exe by its full path, with the program path and every argument quoted, so cmd.exe acts on no special character and each argument arrives unchanged. A line break and a name not on PATH are refused, an .exe starts directly, and setup registers and removes the server through claude.cmd.",
       "failFirst": {
         "commit": "6afaeb2d65e8d058dec58727586a42e6a27a82fe",
         "at": "2026-12-02T00:30:27.589Z",
