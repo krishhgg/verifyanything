@@ -4,17 +4,18 @@
 (*                                                                         *)
 (* Code: src/core/checks.ts. upsertCheck, removeCheck, syncCheck, and      *)
 (* recordFailFirst each load the file, change one check, and save it.      *)
-(* checkCanFail (src/core/canFail.ts) reads the check's command, runs it   *)
-(* twice, then calls recordFailFirst.                                      *)
+(* checkCanFail (src/core/canFail.ts) reads the check's command and        *)
+(* whether it is a repro check (its reproduces text), runs it, then calls  *)
+(* recordFailFirst with both.                                              *)
 (*                                                                         *)
 (* Clients are separate processes: two agents with their own MCP servers,  *)
 (* or CLI calls. Inside one Node process these functions run to the end    *)
 (* without yielding, so only separate processes interleave inside a        *)
 (* read-modify-write. A can-fail run awaits between reading the command    *)
-(* and recording the result, so even one process interleaves there.       *)
+(* and recording the result, so even one process interleaves there.        *)
 (*                                                                         *)
-(* The fixed write path: take the state lock (a create-exclusive file),   *)
-(* read, write checks.json to a temp file, rename it into place, release. *)
+(* The fixed write path: take the state lock (a create-exclusive file),    *)
+(* read, write checks.json to a temp file, rename it into place, release.  *)
 (* A lock whose owner died is broken under a second lock, the breaker, so  *)
 (* two waiters cannot both break it.                                       *)
 (***************************************************************************)
@@ -24,25 +25,33 @@ CONSTANTS
     Clients,
     Ids,                  \* check ids
     Cmds,                 \* commands a check can have
+    Reps,                 \* kinds of check: a regular check, or a repro check (reproduces set)
     MaxOps,               \* operations per client
     Crashes,              \* TRUE: a client may die at any step
     RecordChecksCommand,  \* recordFailFirst records only if the check still has the command that ran
+    RecordChecksReproduces, \* ... and only if it is still the kind of check the run judged it as
     BugNoLock,            \* read-modify-write without the lock (main before the fix)
     BugDirectWrite,       \* write checks.json in place (main before the fix)
     BugNoBreaker          \* break a stale lock by reading its owner, then deleting it
 
 None == "none"
 \* "No check with this id." A record, like a check, so TLC can compare them.
-Absent == [cmd |-> None, ff |-> None]
-\* ff is the command a fail-first proof was seen with. The real record does
-\* not store it; the model keeps it to check FailFirstMatchesCommand.
-Check == [cmd: Cmds, ff: Cmds \cup {None}]
+\* No fail-first proof. A record, like a proof, for the same reason.
+NoProof == [cmd |-> None, rep |-> None]
+Absent == [cmd |-> None, rep |-> None, ff |-> NoProof]
+\* rep is whether the check is a repro check. A repro check's proof fails on
+\* the current code and passes with a fix, the other way round from a regular
+\* check's, so a proof judged as one kind is not a proof of the other.
+\* ff is the command and kind a fail-first proof was seen with. The real
+\* record does not store them; the model keeps them to check
+\* FailFirstMatchesCommand and FailFirstMatchesKind.
+Check == [cmd: Cmds, rep: Reps, ff: [cmd: Cmds, rep: Reps] \cup {NoProof}]
 Empty == [i \in Ids |-> Absent]
 
-Ops == [kind: {"upsert"}, id: Ids, cmd: Cmds] \cup [kind: {"failfirst"}, id: Ids, cmd: Cmds \cup {None}]
-\* A can-fail run learns its command when it reads the check.
-StartOps == [kind: {"upsert"}, id: Ids, cmd: Cmds] \cup [kind: {"failfirst"}, id: Ids, cmd: {None}]
-NoOp == [kind |-> "upsert", id |-> CHOOSE i \in Ids : TRUE, cmd |-> CHOOSE x \in Cmds : TRUE]
+Ops == [kind: {"upsert"}, id: Ids, cmd: Cmds, rep: Reps] \cup [kind: {"failfirst"}, id: Ids, cmd: Cmds \cup {None}, rep: Reps \cup {None}]
+\* A can-fail run learns its command and kind when it reads the check.
+StartOps == [kind: {"upsert"}, id: Ids, cmd: Cmds, rep: Reps] \cup [kind: {"failfirst"}, id: Ids, cmd: {None}, rep: {None}]
+NoOp == [kind |-> "upsert", id |-> CHOOSE i \in Ids : TRUE, cmd |-> CHOOSE x \in Cmds : TRUE, rep |-> CHOOSE r \in Reps : TRUE]
 
 ClientPerms == Permutations(Clients)
 
@@ -81,13 +90,17 @@ Init ==
 \* What one operation does to the checks it read.
 Apply(checks, o) ==
     IF o.kind = "upsert"
-    \* A new command has not been seen failing, so its fail-first record is cleared.
+    \* A new command, or a switch between a repro check and a regular one, has
+    \* not been seen failing, so the fail-first record is cleared (upsertCheck).
     THEN [checks EXCEPT ![o.id] = [cmd |-> o.cmd,
-                                   ff |-> IF checks[o.id] # Absent /\ checks[o.id].cmd = o.cmd
-                                          THEN checks[o.id].ff ELSE None]]
-    ELSE IF checks[o.id] = Absent \/ (RecordChecksCommand /\ checks[o.id].cmd # o.cmd)
+                                   rep |-> o.rep,
+                                   ff |-> IF checks[o.id] # Absent /\ checks[o.id].cmd = o.cmd /\ checks[o.id].rep = o.rep
+                                          THEN checks[o.id].ff ELSE NoProof]]
+    ELSE IF \/ checks[o.id] = Absent
+            \/ RecordChecksCommand /\ checks[o.id].cmd # o.cmd
+            \/ RecordChecksReproduces /\ checks[o.id].rep # o.rep
     THEN checks
-    ELSE [checks EXCEPT ![o.id].ff = o.cmd]
+    ELSE [checks EXCEPT ![o.id].ff = [cmd |-> o.cmd, rep |-> o.rep]]
 
 Dead(c) == c \in Clients /\ pc[c] = "dead"
 
@@ -109,12 +122,13 @@ Start(c, o) ==
     /\ Go(c, IF o.kind = "failfirst" THEN "get" ELSE "lock")
     /\ UNCHANGED <<reg, lock, breaker, local, ops, want>>
 
-\* checkCanFail: getCheck reads the command without the lock, then runs it.
+\* checkCanFail: getCheck reads the command and reproduces without the lock,
+\* then runs it.
 \* A half-written file fails to parse, and the call returns an error.
 Get(c) ==
     /\ pc[c] = "get"
     /\ IF reg.ok /\ reg.checks[op[c].id] # Absent
-       THEN /\ op' = [op EXCEPT ![c].cmd = reg.checks[op[c].id].cmd]
+       THEN /\ op' = [op EXCEPT ![c].cmd = reg.checks[op[c].id].cmd, ![c].rep = reg.checks[op[c].id].rep]
             /\ Go(c, "lock")
             /\ UNCHANGED <<local, ops>>
        ELSE Done(c)
@@ -226,7 +240,7 @@ Next ==
 Spec == Init /\ [][Next]_vars
 
 -----------------------------------------------------------------------------
-(* Properties *)
+(* Properties                                                              *)
 
 \* No check or fail-first record that a finished call wrote is lost: whenever
 \* checks.json is readable, it equals the writes applied in the order they finished.
@@ -237,6 +251,11 @@ RegistryReadable == reg.ok \/ \E c \in Clients : pc[c] = "write2"
 
 \* A fail-first record belongs to the command the check has now.
 FailFirstMatchesCommand ==
-    reg.ok => \A i \in Ids : reg.checks[i] # Absent /\ reg.checks[i].ff # None => reg.checks[i].ff = reg.checks[i].cmd
+    reg.ok => \A i \in Ids : reg.checks[i] # Absent /\ reg.checks[i].ff # NoProof => reg.checks[i].ff.cmd = reg.checks[i].cmd
+
+\* A fail-first record belongs to the kind of check it is now: a proof judged
+\* as a regular check's is never kept on a repro check, or the other way round.
+FailFirstMatchesKind ==
+    reg.ok => \A i \in Ids : reg.checks[i] # Absent /\ reg.checks[i].ff # NoProof => reg.checks[i].ff.rep = reg.checks[i].rep
 
 =============================================================================
