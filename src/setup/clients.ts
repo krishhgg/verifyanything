@@ -139,12 +139,23 @@ export function cliName(): string {
 }
 
 /**
+ * Whether `cmd.exe /c` reads these arguments back as they are, once the agent quotes each one that has
+ * a space. cmd.exe keeps the quotes only around the first one, and only when they hold none of & < > ( )
+ * @ ^ |, such as the parentheses in C:\\Program Files (x86). The others must have no space and nothing
+ * cmd.exe acts on.
+ */
+function cmdReads([program, ...rest]: string[]): boolean {
+  return !/[&<>()@^|%!"]/.test(program!) && rest.every((a) => !/[\s&<>()^|%!"]/.test(a));
+}
+
+/**
  * On Windows, setup writes full paths. An agent starts its command from the folder it has open, and
  * Windows looks a bare name up in that folder before PATH, so a repo could ship its own cmd.exe or
- * npx.cmd. npx is a .cmd file there, and a .cmd or .bat file runs only through cmd.exe, so setup
- * writes `<cmd.exe> /c <npx.cmd> <args>`, the form Claude Code's docs give, with both paths in full. A
- * PATH folder with a Node version in it, such as the one fnm adds for each shell, is a link that may go
- * away, so setup writes the folder it links to.
+ * npx.cmd. npx is npx.cmd there, which runs npm's npx-cli.js with Node, so setup starts those two
+ * directly: cmd.exe would misread a folder such as C:\\Program Files (x86)\\nodejs. Any other .cmd or .bat
+ * file runs through `cmd.exe /c`, the form Claude Code's docs give. A PATH folder with a Node version in
+ * it, such as the one fnm adds for each shell, is a link that may go away, so setup writes the folder it
+ * links to.
  */
 function forPlatform(entry: { command: string; args: string[] }, node: NodeInstall): { command: string; args: string[]; problem?: string } {
   if (node.platform !== "win32") return entry;
@@ -159,7 +170,22 @@ function forPlatform(entry: { command: string; args: string[] }, node: NodeInsta
     }
     command = versioned(found) ? realpathOr(found) : found;
   }
-  return /\.(cmd|bat)$/i.test(command) ? { command: windowsShell(node.env), args: ["/c", command, ...entry.args] } : { command, args: entry.args };
+  if (!/\.(cmd|bat)$/i.test(command)) return { command, args: entry.args };
+  const dir = win32.dirname(command);
+  const npxScript = win32.join(dir, "node_modules", "npm", "bin", "npx-cli.js");
+  if (/^npx\.cmd$/i.test(win32.basename(command)) && existsSync(npxScript)) {
+    // npm's npx.cmd uses the node.exe next to it, if there is one.
+    const nodeExe = win32.join(dir, "node.exe");
+    return { command: existsSync(nodeExe) ? nodeExe : stableNodePath(node), args: [npxScript, ...entry.args] };
+  }
+  const args = [command, ...entry.args];
+  if (!cmdReads(args)) {
+    return {
+      ...entry,
+      problem: `Setup cannot start ${command} on Windows: it runs only through cmd.exe, and cmd.exe misreads a path with a space and any of & < > ( ) @ ^ | % !. Install Node.js in a folder without those characters, then rerun setup.`,
+    };
+  }
+  return { command: windowsShell(node.env), args: ["/c", ...args] };
 }
 
 /** The command and args inside a `cmd /c` wrapper, so an entry reads the same with or without one. */
