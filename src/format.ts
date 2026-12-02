@@ -68,7 +68,8 @@ export function formatSurvey(survey: Survey): string {
   const out: string[] = [];
   out.push(bold(`${s.name}`) + dim(`  ${s.root}`));
   out.push(`${s.files.total} files${s.files.truncated ? " (truncated)" : ""}. ${s.languages.slice(0, 4).map((l) => `${l.name} ${l.files}`).join(", ") || "no code files"}.${s.packageManager ? ` Package manager: ${s.packageManager}.` : ""}`);
-  if (s.git.isRepo) out.push(dim(`git ${s.git.branch ?? "detached"} @ ${s.git.head?.slice(0, 10)}${s.git.dirtyFiles ? `, ${s.git.dirtyFiles} uncommitted` : ""}${s.git.remote ? `, ${s.git.remote}` : ""}`));
+  const at = s.git.head ? `${s.git.branch ?? "detached"} @ ${s.git.head.slice(0, 10)}` : `${s.git.branch ?? "(no branch)"}, no commits yet`;
+  if (s.git.isRepo) out.push(dim(`git ${at}${s.git.dirtyFiles ? `, ${s.git.dirtyFiles} uncommitted` : ""}${s.git.remote ? `, ${s.git.remote}` : ""}`));
   out.push("", bold("What a user touches"));
   if (!s.surfaces.length) out.push("  unknown");
   for (const surf of s.surfaces) out.push(`  ${surf.primary ? green("primary ") : "        "}${surf.kind.padEnd(10)} ${surf.claim} ${dim(surf.evidence.map((e) => `${e.path}${e.line ? `:${e.line}` : ""}`).slice(0, 2).join(", "))}`);

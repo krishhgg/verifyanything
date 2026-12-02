@@ -3,7 +3,7 @@
 // with color on, as it does without. A reader that stops early, as `va report | head -1` does, closes the
 // pipe, and va must finish quietly instead of printing a stack trace.
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { bold, errorLabel, formatDrift, onStderr, red } from "../src/format.js";
@@ -65,5 +65,17 @@ describe("a reader that closes the pipe early", () => {
     const r = spawnSync("bash", ["-c", `"$0" "$1" report 2>"$2" | head -n 1 >/dev/null; echo "exit=\${PIPESTATUS[0]}"`, process.execPath, CLI, err], { cwd: repo, encoding: "utf8" });
     expect(r.stdout.trim()).toBe("exit=0");
     expect(readFileSync(err, "utf8")).toBe("");
+  });
+});
+
+describe("va survey's git line", () => {
+  it("names the branch of a repo with no commits yet, and prints no undefined", () => {
+    const repo = tempDir();
+    spawnSync("git", ["init", "-q", "-b", "main"], { cwd: repo });
+    writeFileSync(join(repo, "package.json"), '{"name":"n"}\n');
+    const r = spawnSync(process.execPath, [CLI, "survey"], { cwd: repo, encoding: "utf8", env: { ...process.env, NO_COLOR: "1" } });
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toContain("git main, no commits yet, 1 uncommitted");
+    expect(r.stdout).not.toMatch(/undefined|detached/);
   });
 });

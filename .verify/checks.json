@@ -683,6 +683,24 @@
       }
     },
     {
+      "id": "cli-version-help",
+      "lane": "unit",
+      "command": "npx vitest run test/cli-help.test.ts -t \"answers --help\"",
+      "covers": [
+        "src/cli.ts",
+        "test/cli-help.test.ts"
+      ],
+      "proves": "va version --help, va version -h, and va help version print the version line of the help and exit 0, as va version runs",
+      "expect": "FAIL +test/cli-help\\.test\\.ts .*answers --help",
+      "failFirst": {
+        "commit": "956f804cee4f14e67e6eda47f6f89603aefec0b6",
+        "at": "2026-12-02T15:09:12.479Z",
+        "break": "the help as main has it, which lists only va --version",
+        "expect": "FAIL +test/cli-help\\.test\\.ts .*answers --help",
+        "content": "sha256:50d2ee40e42805436cfaee97e9526ec698b33997ec4818454697a9f5168a577d"
+      }
+    },
+    {
       "id": "covers-backslash",
       "lane": "unit",
       "command": "npx vitest run test/covers-backslash.test.ts",
@@ -3317,6 +3335,25 @@
         "commit": "6484d50817cbb93bf71292e56eab638259d6795b",
         "at": "2026-12-01T16:18:13.175Z",
         "break": "import alone on its line is not read again"
+      }
+    },
+    {
+      "id": "survey-unborn",
+      "lane": "unit",
+      "command": "npx vitest run test/cli-output.test.ts -t \"no commits yet\"",
+      "covers": [
+        "src/core/survey.ts",
+        "src/format.ts",
+        "test/cli-output.test.ts"
+      ],
+      "proves": "va survey on a repo with no commits yet names its branch and says no commits yet, not detached @ undefined",
+      "expect": "FAIL +test/cli-output\\.test\\.ts .*no commits yet",
+      "failFirst": {
+        "commit": "956f804cee4f14e67e6eda47f6f89603aefec0b6",
+        "at": "2026-12-02T15:09:26.340Z",
+        "break": "the survey and its git line as main has them",
+        "expect": "FAIL +test/cli-output\\.test\\.ts .*no commits yet",
+        "content": "sha256:d38bbfd60ef9ca71cd6d8a18b9e3b74822c98756dee77e7a1e52a4622fbd6ae8"
       }
     },
     {

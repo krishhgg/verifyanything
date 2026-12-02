@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -60,5 +61,17 @@ describe("va help", () => {
     expect(HELP).toMatch(/--repo <path>/);
     expect(HELP).toMatch(/--json/);
     expect(HELP).toMatch(/va --version/);
+  });
+
+  it("answers --help for every command it runs, version included", () => {
+    const cli = join(import.meta.dirname, "..", "dist", "cli.js");
+    const va = (...args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8", env: { ...process.env, NO_COLOR: "1" } });
+    const plain = va("version");
+    expect(plain.status).toBe(0);
+    for (const args of [["version", "--help"], ["help", "version"], ["version", "-h"]]) {
+      const r = va(...args);
+      expect(r.status, `va ${args.join(" ")}: ${r.stderr}`).toBe(0);
+      expect(r.stdout).toMatch(/^ {2}va version .*print the version/m);
+    }
   });
 });
