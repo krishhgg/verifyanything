@@ -25,7 +25,8 @@
 (* A run takes the lock, then waits for every live check run before it    *)
 (* reads or breaks a file, so no check sees a break (ChecksIsolated).      *)
 (*                                                                         *)
-(* Each action names the function and the lines of canFail.ts it models.  *)
+(* Each action names the function in canFail.ts it models and the step   *)
+(* it logs there; test/spec-refs.test.ts checks that both still exist.    *)
 (* File contents are tokens: the original, a run's break, or an edit.     *)
 (* Two tokens are equal exactly when sha256 would say the bytes are.      *)
 (***************************************************************************)
@@ -147,11 +148,11 @@ Init ==
     /\ dlisted = [a \in Agents |-> {}]
 
 (***************************************************************************)
-(* restoreSnapshots, canFail.ts:190-222, one file per step.  Line 198: a  *)
-(* file that holds its original needs nothing.  Lines 199-204: a file     *)
-(* that holds anything but this run's break was changed by someone else,  *)
-(* so it is left as it is.  Lines 205-216: otherwise write the backup, or *)
-(* delete a file that did not exist, in one rename (writeWhole, 165-175). *)
+(* restoreSnapshots in canFail.ts, one file per step: step "restore-file", *)
+(* "recover-file", or "signal-file".  A file that holds its original      *)
+(* needs nothing.  A file that holds anything but this run's break was    *)
+(* changed by someone else, so it is left as it is.  Otherwise write the  *)
+(* backup, or delete a file that did not exist, in one rename (writeWhole).*)
 (* The model treats the hash check and the rename as one step.  With      *)
 (* CheckThenWrite they are two, which is what the code does: see          *)
 (* CanFail.check-then-write.cfg.                                          *)
@@ -180,12 +181,11 @@ RestoreStep(a, owner, snaps) ==
 LoopDone(a) == todo[a] = {} /\ armed[a] = Nobody
 
 (***************************************************************************)
-(* acquireLock, canFail.ts:334-381.  checkCanFail calls it first (line    *)
-(* 464); recoverInterruptedBreak (`va restore`, lines 392-398) calls it   *)
-(* and releases at once.                                                   *)
+(* acquireLock in canFail.ts.  checkCanFail calls it first;               *)
+(* recoverInterruptedBreak (`va restore`) calls it and releases at once.  *)
 (***************************************************************************)
 
-\* ownerActive, lines 270-275.  In this process, the run must still be in activeRuns; otherwise its process must be alive.
+\* ownerActive.  In this process, the run must still be in activeRuns; otherwise its process must be alive.
 OwnerActive(rec, a) ==
     /\ ~TakeoverIgnoresOwner
     /\ rec.state # "done"
@@ -193,7 +193,7 @@ OwnerActive(rec, a) ==
          THEN ~OwnerCheckByPidOnly /\ Running(rec.owner)
          ELSE ProcAlive(rec.proc)
 
-\* Lines 344-345: list the generations.
+\* Step "listed": list the generations.
 List(a) ==
     /\ \/ pc[a] = "list"
        \/ pc[a] = "idle" /\ a \in LockAgents /\ ~(LockAfterCleanPass /\ a \in Runs)
@@ -202,7 +202,7 @@ List(a) ==
     /\ pc' = [pc EXCEPT ![a] = "read"]
     /\ UNCHANGED <<chk, disk, truth, locks, tgt, snap, todo, armed, held, recq, cur, seen, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
 
-\* Lines 346-350: read the highest generation.  Gone: list again.  Held by an active run: refuse.
+\* Step "read", or "refused": read the highest generation.  Gone: list again.  Held by an active run: refuse.
 Read(a) ==
     /\ pc[a] = "read"
     /\ pc' = [pc EXCEPT ![a] =
@@ -212,7 +212,7 @@ Read(a) ==
                 ELSE "create"]
     /\ UNCHANGED <<chk, disk, truth, locks, tgt, snap, todo, armed, top, held, recq, cur, seen, deadAtList, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
 
-\* Lines 351-352, createExclusive (283-295): link a complete file to generation n+1.  If it exists, list again.
+\* Step "created", through createExclusive: link a complete file to generation n+1.  If it exists, list again.
 Create(a) ==
     /\ pc[a] = "create"
     /\ LET n == top[a] + 1 IN
@@ -224,7 +224,7 @@ Create(a) ==
                 /\ UNCHANGED <<chk, locks, held>>
     /\ UNCHANGED <<chk, disk, truth, tgt, snap, todo, armed, top, recq, cur, seen, deadAtList, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
 
-\* Lines 353-358: list again.  A newer generation means this one was created late, after a newer run
+\* Step "rechecked", or "backed-off": list again.  A newer generation means this one was created late, after a newer run
 \* cleaned up: delete it and start over.  Otherwise the older generations are the ones to recover.
 Verify(a) ==
     /\ pc[a] = "verify"
@@ -238,7 +238,7 @@ Verify(a) ==
               /\ UNCHANGED <<chk, locks, held>>
     /\ UNCHANGED <<chk, disk, truth, tgt, snap, todo, armed, top, cur, seen, deadAtList, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
 
-\* Lines 360-373: for each older generation, restore its snapshots if its break may be on disk, then delete it.
+\* For each older generation, restore its snapshots if its break may be on disk, then delete it (step "deleted-generation").
 Recover(a) ==
     /\ pc[a] = "recover"
     /\ IF recq[a] = {}
@@ -257,14 +257,14 @@ Recover(a) ==
                      /\ UNCHANGED <<chk, pc, todo, cur, seen, covered>>
     /\ UNCHANGED <<chk, disk, truth, tgt, snap, armed, top, held, deadAtList, down, edits, kills, interrupts, clobbered, restoredLive>>
 
-\* Line 363: restoreSnapshots on that generation's record.
+\* restoreSnapshots on that generation's record (step "recover-file").
 RecoverFile(a) ==
     /\ pc[a] = "recfile"
     /\ RestoreStep(a, seen[a].owner, seen[a].snaps)
     /\ restoredLive' = (restoredLive \/ Running(seen[a].owner))
     /\ UNCHANGED <<chk, truth, locks, pc, tgt, snap, top, held, recq, cur, seen, deadAtList, covered, down, edits, kills, interrupts>>
 
-\* Line 372: delete the generation once its files are restored.
+\* Delete the generation once its files are restored (step "deleted-generation").
 RecoverDelete(a) ==
     /\ pc[a] = "recfile"
     /\ LoopDone(a)
@@ -367,10 +367,10 @@ CEnd(c) ==
     /\ UNCHANGED <<disk, truth, locks, tgt, snap, todo, armed, top, held, recq, cur, seen, deadAtList, covered, down, edits, kills, interrupts, clobbered, restoredLive, clisted, dlisted>>
 
 (***************************************************************************)
-(* breakAndRun, canFail.ts:474-625.                                        *)
+(* breakAndRun in canFail.ts.                                             *)
 (***************************************************************************)
 
-\* Lines 483-535: read each file the break touches once, work out the break from it, and back it up.
+\* Step "snapshot": read each file the break touches once, work out the break from it, and back it up.
 Snapshot(r) ==
     /\ \/ pc[r] = "snapshot"
        \/ pc[r] = "idle" /\ LockAfterCleanPass
@@ -378,14 +378,15 @@ Snapshot(r) ==
     /\ pc' = [pc EXCEPT ![r] = "clean"]
     /\ UNCHANGED <<chk, disk, truth, locks, tgt, todo, armed, top, held, recq, cur, seen, deadAtList, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
 
-\* Lines 538-539: the clean pass.  The process waits here; anything else may happen meanwhile.
+\* Step "clean-pass": the clean pass.  The process waits here; anything else may happen meanwhile.
 CleanPass(r) ==
     /\ pc[r] = "clean"
     /\ pc' = [pc EXCEPT ![r] = IF LockAfterCleanPass THEN "list" ELSE IF JournalAfterBreak THEN "break" ELSE "journal"]
     /\ todo' = [todo EXCEPT ![r] = IF JournalAfterBreak THEN tgt[r] ELSE @]
     /\ UNCHANGED <<chk, disk, truth, locks, tgt, snap, armed, top, held, recq, cur, seen, deadAtList, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
 
-\* Line 542: record the snapshots in the lock (a rename over the generation file).  Lines 545-555 install the signal handlers.
+\* Step "journal": record the snapshots in the lock (writeGeneration, a rename over the generation file).  Then the
+\* signal handler is installed.
 Journal(r) ==
     /\ pc[r] = "journal"
     /\ locks' = [locks EXCEPT ![held[r]] = [owner |-> r, proc |-> ProcOf(r), state |-> "breaking", snaps |-> snap[r]]]
@@ -393,8 +394,8 @@ Journal(r) ==
     /\ todo' = [todo EXCEPT ![r] = IF JournalAfterBreak THEN @ ELSE tgt[r]]
     /\ UNCHANGED <<chk, disk, truth, tgt, snap, armed, top, held, recq, cur, seen, deadAtList, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
 
-\* Lines 561-568: write the break one file per step, each only over the bytes the snapshot holds.
-\* Lines 563-566: a file someone changed during the clean pass stops the break; the finally block restores.
+\* Step "break-file": write the break one file per step, each only over the bytes the snapshot holds.
+\* Step "break-stopped": a file someone changed during the clean pass stops the break; the finally block restores.
 ApplyBreak(r) ==
     /\ pc[r] = "break"
     /\ \E f \in todo[r] :
@@ -407,14 +408,14 @@ ApplyBreak(r) ==
                 /\ UNCHANGED disk
     /\ UNCHANGED <<chk, truth, locks, tgt, snap, armed, top, held, recq, cur, seen, deadAtList, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
 
-\* Lines 569-572: the broken pass.  The process waits here with its signal handlers installed.
+\* Step "broken-pass": the broken pass.  The process waits here with its signal handlers installed.
 BrokenPass(r) ==
     /\ pc[r] = "broken"
     /\ pc' = [pc EXCEPT ![r] = IF ReleaseBeforeRestore THEN "release" ELSE "restore"]
     /\ todo' = [todo EXCEPT ![r] = tgt[r]]
     /\ UNCHANGED <<chk, disk, truth, locks, tgt, snap, armed, top, held, recq, cur, seen, deadAtList, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
 
-\* Line 574: restoreSnapshots in the finally block.
+\* restoreSnapshots in the finally block (step "restore-file").
 Restore(r) ==
     /\ pc[r] = "restore"
     /\ RestoreStep(r, r, snap[r])
@@ -426,7 +427,8 @@ RestoreDone(r) ==
     /\ pc' = [pc EXCEPT ![r] = IF ReleaseBeforeRestore THEN "done" ELSE "release"]
     /\ UNCHANGED <<chk, disk, truth, locks, tgt, snap, todo, armed, top, held, recq, cur, seen, deadAtList, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
 
-\* releaseLock, lines 383-389, called at line 470 (or 396 for `va restore`): mark the generation done.
+\* releaseLock (step "released"), from checkCanFail's finally block or from recoverInterruptedBreak for
+\* `va restore`: mark the generation done.
 Release(a) ==
     /\ pc[a] = "release"
     /\ locks' = [locks EXCEPT ![held[a]] = IF ReleaseDeletesLock THEN NoRec ELSE [@ EXCEPT !.state = "done"]]
@@ -434,11 +436,12 @@ Release(a) ==
     /\ UNCHANGED <<chk, disk, truth, tgt, snap, todo, armed, top, held, recq, cur, seen, deadAtList, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
 
 (***************************************************************************)
-(* The SIGINT, SIGTERM, and SIGHUP handler, canFail.ts:545-553.  It runs only while *)
-(* the process waits on the broken pass: the code between awaits is       *)
-(* synchronous, so Node runs signal handlers only at an await.  It        *)
-(* restores the snapshots, releases the lock, and exits the process,      *)
-(* which also ends any other tool call that process was serving.          *)
+(* The SIGINT, SIGTERM, and SIGHUP handler, onStopSignal (step           *)
+(* "interrupted").  It runs only while the process waits on the broken    *)
+(* pass: the code between awaits is synchronous, so Node runs signal      *)
+(* handlers only at an await.  It restores the snapshots, releases the    *)
+(* lock, and exits the process, which also ends any other tool call that  *)
+(* process was serving.                                                    *)
 (***************************************************************************)
 AtAwait(a) == pc[a] \in {"idle", "drain", "clean", "broken", "checking", "dead"} \cup Final
 
@@ -455,13 +458,13 @@ Interrupt(r) ==
     /\ interrupts' = interrupts + 1
     /\ UNCHANGED <<chk, disk, truth, locks, tgt, snap, armed, top, held, recq, cur, seen, deadAtList, covered, down, edits, kills, clobbered, restoredLive>>
 
-\* Line 546: restoreSnapshots.
+\* restoreSnapshots (step "signal-file").
 SigRestore(r) ==
     /\ pc[r] = "sigrestore"
     /\ RestoreStep(r, r, snap[r])
     /\ UNCHANGED <<chk, truth, locks, pc, tgt, snap, top, held, recq, cur, seen, deadAtList, covered, down, edits, kills, interrupts, restoredLive>>
 
-\* Lines 547-552: release the lock and exit.
+\* releaseLock (step "released"), then exit.
 SigExit(r) ==
     /\ pc[r] = "sigrestore"
     /\ LoopDone(r)

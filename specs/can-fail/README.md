@@ -1,6 +1,6 @@
 # can-fail
 
-`CanFail.tla` models `va can-fail` as `src/core/canFail.ts` implements it. Each action names the function and lines it stands for.
+`CanFail.tla` models `va can-fail` as `src/core/canFail.ts` implements it. Each action names the function it stands for and the step it logs. `test/spec-refs.test.ts` (check `can-fail-spec-refs`) fails when a named function or step no longer exists, so the names cannot drift the way line numbers did.
 
 ## What the model covers
 
