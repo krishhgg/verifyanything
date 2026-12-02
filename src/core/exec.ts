@@ -276,7 +276,8 @@ export function windowsShell(env: NodeJS.ProcessEnv = process.env): string {
  * PATHEXT extension, such as claude.cmd. cmd.exe and `where` look in the current folder first, so a
  * repo could put its own claude.cmd or npx.cmd in front. This never does: it skips the current folder,
  * PATH entries that are relative or name the current folder, and files Windows cannot start by name,
- * such as the shell script npm puts next to claude.cmd.
+ * such as the shell script npm puts next to claude.cmd. It also skips node_modules folders: npx puts the
+ * node_modules\.bin of the repo it runs in, and of each folder above it, on PATH by full path.
  */
 export function findWindowsProgram(name: string, env: NodeJS.ProcessEnv = process.env, cwd = process.cwd()): string | undefined {
   const exts = (envValue(env, "PATHEXT") || ".COM;.EXE;.BAT;.CMD").split(";").map((e) => e.trim()).filter(Boolean);
@@ -286,7 +287,7 @@ export function findWindowsProgram(name: string, env: NodeJS.ProcessEnv = proces
   const here = folder(cwd);
   for (const entry of (envValue(env, "PATH") ?? "").split(";")) {
     const dir = entry.trim().replace(/^"(.*)"$/, "$1");
-    if (!fullWindowsPath(dir) || folder(dir) === here) continue;
+    if (!fullWindowsPath(dir) || folder(dir) === here || /(^|[\\/])node_modules([\\/]|$)/i.test(dir)) continue;
     for (const n of names) {
       const file = win32.join(dir, n);
       if (isFile(file)) return file;

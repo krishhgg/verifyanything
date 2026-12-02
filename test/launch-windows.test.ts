@@ -261,6 +261,13 @@ describe("launch on Windows", () => {
     }
   });
 
+  it("never takes claude from a node_modules folder on PATH, which npx puts there for the repo it runs in", () => {
+    const bin = "C:\\Users\\Ada Lovelace\\code\\untrusted\\node_modules\\.bin";
+    addFiles(`${bin}\\claude.cmd`);
+    vi.stubEnv("PATH", `${bin};${PATH}`);
+    expect(which("claude")).toBe(`${NPM_DIR}\\claude.cmd`);
+  });
+
   it("finds PATH under the name Windows gives it, Path", () => {
     vi.stubEnv("PATH", undefined);
     vi.stubEnv("Path", PATH);

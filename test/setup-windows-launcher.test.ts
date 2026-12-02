@@ -115,6 +115,15 @@ describe("the launcher setup writes on Windows", () => {
     expect(resolveLauncher("npx", { ...win(`${NODE_DIR}\\node.exe`, {}, repo), env: { ...rest, Path: env.PATH } })).toEqual(viaNode(NODE_DIR));
   });
 
+  it("never takes npx from a node_modules folder on PATH, which npx puts there for the repo setup runs in and each folder above it", () => {
+    // `npx verifyanything setup` run in a repo puts that repo's node_modules\.bin on PATH by its full path.
+    const repo = "C:\\Users\\Ada\\code\\untrusted";
+    const bins = [`${repo}\\packages\\app\\node_modules\\.bin`, `${repo}\\node_modules\\.bin`, "C:\\Users\\Ada\\code\\node_modules\\.bin"];
+    for (const bin of bins) addFiles(`${bin}\\npx.cmd`, npxScript(bin));
+    const env = { PATH: `${bins.join(";")};C:\\Windows\\system32;${NODE_DIR}` };
+    expect(resolveLauncher("npx", win(`${NODE_DIR}\\node.exe`, env, `${repo}\\packages\\app`))).toEqual(viaNode(NODE_DIR));
+  });
+
   it("takes cmd.exe from SystemRoot when ComSpec is missing or not a full path", () => {
     addFiles("C:\\Tools\\npx.cmd");
     const node = `${NODE_DIR}\\node.exe`;
