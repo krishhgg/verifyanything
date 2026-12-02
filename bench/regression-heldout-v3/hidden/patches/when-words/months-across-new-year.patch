@@ -1,0 +1,13 @@
+diff --git a/lib/index.js b/lib/index.js
+index 1bef0ca..e344ba6 100644
+--- a/lib/index.js
++++ b/lib/index.js
+@@ -86,7 +86,7 @@ function relative(date, options = {}) {
+   if (days === 1) return dir === "past" ? s.yesterday : s.tomorrow;
+   if (days < 7) return fill(s[dir].day, loc, days);
+   if (days < 28) return fill(s[dir].week, loc, Math.floor(days / 7));
+-  const months = Math.max(1, Math.abs(a.year * 12 + a.month - (b.year * 12 + b.month)));
++  const months = Math.max(1, Math.abs(a.month - b.month) + 12 * Math.abs(a.year - b.year));
+   if (months < 12) return fill(s[dir].month, loc, months);
+   return fill(s[dir].year, loc, Math.floor(months / 12));
+ }

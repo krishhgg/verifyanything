@@ -1,8 +1,8 @@
 diff --git a/public/app.js b/public/app.js
-index f28d357..2a6f00e 100644
+index dc208f4..3730042 100644
 --- a/public/app.js
 +++ b/public/app.js
-@@ -117,7 +117,7 @@ async function loadEarlier() {
+@@ -124,7 +124,7 @@ async function loadEarlier() {
  
  function connect() {
    // Start the stream after the newest message it delivered, so nothing sent in between is lost.

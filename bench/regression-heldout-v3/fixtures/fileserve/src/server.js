@@ -123,7 +123,8 @@ function createServer(dir, { log = (line) => process.stdout.write(line + "\n") }
     if (!inside(real)) return notFound(req, res);
     const stat = await fsp.stat(real);
     if (stat.isDirectory()) {
-      if (!url.pathname.endsWith("/")) return finish(req, res, 301, { Location: url.pathname + "/" + url.search });
+      // One leading slash only: "//docs/" would send the browser to a host named docs.
+      if (!url.pathname.endsWith("/")) return finish(req, res, 301, { Location: url.pathname.replace(/^\/+/, "/") + "/" + url.search });
       const index = await fsp.realpath(path.join(real, "index.html")).catch(() => null);
       const indexStat = index && inside(index) ? await fsp.stat(index).catch(() => null) : null;
       if (indexStat?.isFile()) return serveFile(req, res, index, indexStat);

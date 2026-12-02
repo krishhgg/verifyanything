@@ -20,7 +20,7 @@ duration(3_900_000); // "1 h 5 min"
 
 ## relative(date, options)
 
-`date` and `options.now` can be a `Date`, a timestamp in milliseconds, or an ISO 8601 string. `now` defaults to the current time. Anything else, including `null` and a day that does not exist such as `"2026-02-30"`, throws a `TypeError`. An unknown `timeZone` throws a `RangeError`.
+`date` and `options.now` can be a `Date`, a timestamp in milliseconds, or an ISO 8601 string (`2026-05-20`, `2026-05-20T12:00:00Z`, `2026-05-20T14:00:00+02:00`). `now` defaults to the current time. Anything else, including `null` and a day that does not exist such as `"2026-02-30"`, throws a `TypeError`. An unknown `timeZone` throws a `RangeError`.
 
 | How far apart | Result |
 | --- | --- |
@@ -32,7 +32,7 @@ duration(3_900_000); // "1 h 5 min"
 | 7 to 27 calendar days | whole weeks: 7 days is "1 week ago", 13 days is still "1 week ago" |
 | 28 days or more | calendar months, then whole years from 12 months on |
 
-Calendar days are counted in `options.timeZone`, an IANA zone name such as `"Europe/Berlin"`. Without it, the machine's own time zone is used. So 23:30 on Monday is "yesterday" at 00:30 on Tuesday, in the zone you choose, whatever the UTC dates are.
+Calendar days are counted in `options.timeZone`, an IANA zone name such as `"Europe/Berlin"`. Without it, the machine's own time zone is used. So in Berlin, 23:30 on a Sunday is "2 days ago" at 00:30 on the Tuesday, though only 25 hours have passed, whatever the UTC dates are.
 
 One process can serve people in many time zones and languages, for example a web server. Every call uses only the options it was given, whatever earlier calls used.
 
@@ -59,7 +59,7 @@ when-words relative 2026-05-19T23:30:00+02:00 --tz Europe/Berlin
 when-words duration 3900000 --long                                                 # 1 hour, 5 minutes
 ```
 
-Dates on the command line are ISO 8601 times or timestamps in milliseconds. Options: `--now <date>`, `--locale <tag>`, `--tz <zone>` for `relative`; `--locale <tag>`, `--long`, `--largest <n>` for `duration`. A bad date or option prints a message and exits with code 2.
+Dates on the command line are ISO 8601 times or timestamps in milliseconds, negative ones for dates before 1970 included. Options: `--now <date>`, `--locale <tag>`, `--tz <zone>` for `relative`; `--locale <tag>`, `--long`, `--largest <n>` for `duration`. A bad date or option prints a message and exits with code 2.
 
 ## Development
 

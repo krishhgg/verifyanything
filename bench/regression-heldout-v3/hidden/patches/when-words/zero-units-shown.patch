@@ -1,8 +1,8 @@
 diff --git a/lib/index.js b/lib/index.js
-index fd26ed3..0bddf76 100644
+index 1bef0ca..85bd0f2 100644
 --- a/lib/index.js
 +++ b/lib/index.js
-@@ -109,7 +109,7 @@ function duration(ms, options = {}) {
+@@ -113,7 +113,7 @@ function duration(ms, options = {}) {
    for (let i = 0; i <= last; i++) {
      const k = Math.floor(rest / SIZES_MS[i]);
      rest -= k * SIZES_MS[i];

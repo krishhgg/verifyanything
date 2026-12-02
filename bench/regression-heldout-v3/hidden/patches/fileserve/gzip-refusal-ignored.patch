@@ -1,5 +1,5 @@
 diff --git a/src/server.js b/src/server.js
-index 7c438d1..7f598e9 100644
+index 164aae1..37cca9d 100644
 --- a/src/server.js
 +++ b/src/server.js
 @@ -72,7 +72,7 @@ function createServer(dir, { log = (line) => process.stdout.write(line + "\n") }

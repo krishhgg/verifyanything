@@ -1,0 +1,13 @@
+diff --git a/src/app.js b/src/app.js
+index 4b7ded0..61d87ad 100644
+--- a/src/app.js
++++ b/src/app.js
+@@ -63,7 +63,7 @@ function createApp({ file }) {
+       if (url.searchParams.has("after")) {
+         const after = Number(url.searchParams.get("after"));
+         if (!Number.isInteger(after) || after < 0) return json(res, 400, { error: "after must be a message id" });
+-        return json(res, 200, { messages: store.after(after).slice(0, 500) });
++        return json(res, 200, { messages: store.after(after).slice(-500) });
+       }
+       const before = url.searchParams.has("before") ? Number(url.searchParams.get("before")) : null;
+       const limit = Math.min(100, Math.max(1, Number(url.searchParams.get("limit") ?? 50) || 50));

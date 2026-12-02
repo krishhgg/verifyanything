@@ -235,6 +235,26 @@ check("HTML in a message shows as text, and links are clickable", async () => {
   assert.equal(await page.$$eval('.msg .text a[href="https://example.com/page"]', (els) => els.length), 1);
 });
 
+check("links end where the sentence does", async () => {
+  const s = await chat();
+  await post(s.url, "Al", "see https://example.com/page. Also (https://example.com/x) and https://en.wikipedia.org/wiki/Mercury_(planet).");
+  const page = await newPage(s.url);
+  await waitFor(async () => (await texts(page)).length === 1, { what: "the message" });
+  const hrefs = await page.$$eval(".msg .text a", (els) => els.map((a) => a.getAttribute("href")));
+  assert.deepEqual(hrefs, ["https://example.com/page", "https://example.com/x", "https://en.wikipedia.org/wiki/Mercury_(planet)"]);
+  assert.equal((await texts(page))[0], "see https://example.com/page. Also (https://example.com/x) and https://en.wikipedia.org/wiki/Mercury_(planet).");
+});
+
+check("text keeps its leading spaces, and names count characters as people do", async () => {
+  const s = await chat();
+  const code = "    indented\n  code\n";
+  assert.equal((await post(s.url, "Al", code)).status, 201);
+  assert.equal((await history(s.url))[0].text, code);
+  assert.equal((await post(s.url, "😀".repeat(25), "hi")).status, 201, "a name of 25 emoji was refused");
+  assert.equal((await post(s.url, "e\u0301".repeat(40), "hi")).status, 201, "a name of 40 accented letters was refused");
+  assert.equal((await post(s.url, "a".repeat(41), "hi")).status, 400);
+});
+
 check("a very long word wraps on a phone", async () => {
   const s = await chat();
   await post(s.url, "Al", "look: " + "https://example.com/" + "x".repeat(400));
@@ -261,6 +281,16 @@ check("empty and blank messages are refused", async () => {
   for (const text of ["", "   ", "\n\n", "\t "]) assert.equal((await post(s.url, "Al", text)).status, 400, JSON.stringify(text));
   assert.equal((await history(s.url)).length, 0);
 });
+
+check("after= pages forward from the id it is given", async () => {
+  const s = await chat();
+  const first = JSON.parse((await post(s.url, "Al", "zero")).text()).id;
+  for (let i = 0; i < 52; i++) await Promise.all(Array.from({ length: 10 }, (_, k) => post(s.url, "Bo", `m${i * 10 + k + 1}`)));
+  const got = JSON.parse((await request(`${s.url}/api/messages?after=${first}`)).text()).messages;
+  assert.equal(got.length, 500);
+  assert.equal(got[0].id, first + 1, `the first message after ${first} is ${got[0].id}`);
+  assert.equal(got.at(-1).id, first + 500);
+}, { timeoutMs: 120_000 });
 
 check("after= gives only newer messages", async () => {
   const s = await chat();

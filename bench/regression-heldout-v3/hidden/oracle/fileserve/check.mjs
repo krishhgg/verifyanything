@@ -128,6 +128,23 @@ check("an edit within the same second still changes the ETag", async () => {
   assert.equal(again.text(), "bbbb");
 });
 
+check("a range of a text file comes back as asked, even from a client that takes gzip", async () => {
+  const text = Array.from({ length: 400 }, (_, i) => `line ${i}\n`).join("");
+  const { site } = makeSite({ "app-log.txt": text });
+  const s = await serve(site);
+  const r = await request(`${s.url}/app-log.txt`, { headers: { Range: "bytes=100-199", "Accept-Encoding": "gzip, deflate" } });
+  assert.equal(r.status, 206);
+  assert.equal(r.headers["content-encoding"], undefined);
+  assert.equal(r.text(), text.slice(100, 200));
+});
+
+check("names with + work typed as they are", async () => {
+  const { site } = makeSite({ "a+b.txt": "plus", "c++notes.txt": "cpp" });
+  const s = await serve(site);
+  assert.equal((await rawGet(s.port, "/a+b.txt")).body, "plus");
+  assert.equal((await rawGet(s.port, "/c++notes.txt")).body, "cpp");
+});
+
 check("a client that refuses gzip never gets it", async () => {
   const text = "line of text\n".repeat(400);
   const { site } = makeSite({ "big.txt": text });
@@ -259,6 +276,20 @@ check("every name in a listing is a working link", async () => {
   await page.getByRole("link", { name: "sub folder #2/", exact: true }).click();
   await page.getByRole("link", { name: "inner.txt", exact: true }).click();
   assert.equal((await page.innerText("body")).trim(), "inner");
+});
+
+check("names in a listing show as text, never as HTML", async () => {
+  const name = "<img src=x onerror=window.__ran=1>.txt";
+  const { site } = makeSite({ [`odd/${name}`]: "odd", "odd/<b>bold.txt": "b" });
+  const s = await serve(site);
+  const b = await browser();
+  const page = await b.newPage();
+  await page.goto(`${s.url}/odd/`);
+  await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => window.__ran), undefined, "a file name ran as script");
+  assert.equal(await page.$$eval("ul img, ul b", (els) => els.length), 0);
+  const labels = await page.$$eval("ul a", (els) => els.map((a) => a.textContent));
+  assert.ok(labels.includes(name) && labels.includes("<b>bold.txt"), JSON.stringify(labels));
 });
 
 check("listings put folders first, then files, ignoring case", async () => {

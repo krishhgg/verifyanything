@@ -33,7 +33,7 @@ function fill(forms, locale, n) {
   return form.replace("{n}", String(n));
 }
 
-const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})/;
+const ISO = /^(\d{4})-(\d{2})-(\d{2})(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?)?$/;
 
 function toDate(value, name) {
   const bad = () => new TypeError(`when-words: ${name} is not a valid date: ${String(value)}`);
@@ -41,7 +41,8 @@ function toDate(value, name) {
   const d = value instanceof Date ? new Date(value.getTime()) : new Date(value);
   if (Number.isNaN(d.getTime())) throw bad();
   // new Date() rolls days that do not exist (February 30) into the next month; refuse them instead.
-  const day = typeof value === "string" ? ISO_DAY.exec(value) : null;
+  const day = typeof value === "string" ? ISO.exec(value) : null;
+  if (typeof value === "string" && !day) throw bad();
   if (day) {
     const [, y, m, dd] = day.map(Number);
     if (m < 1 || m > 12 || dd < 1 || dd > new Date(Date.UTC(y, m, 0)).getUTCDate()) throw bad();
@@ -52,6 +53,9 @@ function toDate(value, name) {
 // One formatter per time zone: creating Intl formatters is slow.
 const dayFormatters = new Map();
 function calendarDay(date, timeZone) {
+  if (timeZone !== undefined && (typeof timeZone !== "string" || timeZone === "")) {
+    throw new RangeError(`when-words: unknown time zone ${JSON.stringify(timeZone)}`);
+  }
   const key = timeZone ?? "";
   if (!dayFormatters.has(key)) {
     dayFormatters.set(key, new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "numeric", day: "numeric" }));

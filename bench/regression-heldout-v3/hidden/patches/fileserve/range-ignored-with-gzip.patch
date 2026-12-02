@@ -1,0 +1,13 @@
+diff --git a/src/server.js b/src/server.js
+index 164aae1..d2e6d92 100644
+--- a/src/server.js
++++ b/src/server.js
+@@ -64,7 +64,7 @@ function createServer(dir, { log = (line) => process.stdout.write(line + "\n") }
+       return finish(req, res, 304, headers);
+     }
+ 
+-    const range = parseRange(req.headers.range, stat.size);
++    const range = compressible(type) && acceptsGzip(req.headers["accept-encoding"]) ? null : parseRange(req.headers.range, stat.size);
+     if (range === "unsatisfiable") return finish(req, res, 416, { ...headers, "Content-Range": `bytes */${stat.size}` });
+     if (range) {
+       res.writeHead(206, { ...headers, "Content-Range": `bytes ${range.start}-${range.end}/${stat.size}`, "Content-Length": range.end - range.start + 1 });

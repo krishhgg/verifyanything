@@ -1,0 +1,17 @@
+diff --git a/public/app.js b/public/app.js
+index dc208f4..a5ddbc7 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -42,11 +42,7 @@ function renderText(el, text) {
+   for (const m of text.matchAll(re)) {
+     // Punctuation that ends a sentence is not part of the link: "see https://example.com." links without the dot.
+     // A closing parenthesis stays when the link opened one, as in https://en.wikipedia.org/wiki/Mercury_(planet).
+-    let url = m[0];
+-    while (/[.,;:!?)\]'"]$/.test(url)) {
+-      if (url.endsWith(")") && (url.match(/\(/g) ?? []).length >= (url.match(/\)/g) ?? []).length) break;
+-      url = url.slice(0, -1);
+-    }
++    const url = m[0];
+     el.append(text.slice(last, m.index));
+     const a = document.createElement("a");
+     a.href = url;

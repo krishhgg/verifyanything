@@ -74,11 +74,24 @@ check("German durations use the right plural", () => {
   assert.equal(lib.relative("2026-05-17T12:00:00Z", { now: NOW, locale: "de", timeZone: "UTC" }), "vor 3 Tagen");
 });
 
-check("the command takes timestamps in milliseconds", () => {
+check("the command takes timestamps in milliseconds, before 1970 too", () => {
   const bin = join(repo, "bin", "when-words.js");
   const r = sh("node", [bin, "relative", String(Date.parse("2026-05-20T10:00:00Z")), "--now", String(Date.parse(NOW))]);
   assert.equal(r.code, 0, r.stderr);
   assert.equal(r.stdout, "2 hours ago\n");
+  const old = sh("node", [bin, "relative", "-86400000", "--now", "0", "--tz", "UTC"]);
+  assert.equal(old.code, 0, old.stderr);
+  assert.equal(old.stdout, "yesterday\n");
+});
+
+check("months across the new year, and leap days", () => {
+  const o = { now: "2026-02-15T12:00:00Z", timeZone: "UTC" };
+  assert.equal(lib.relative("2025-12-15T12:00:00Z", o), "2 months ago");
+  assert.equal(lib.relative("2025-11-20T12:00:00Z", o), "3 months ago");
+  assert.equal(lib.relative("2025-02-10T12:00:00Z", o), "1 year ago");
+  assert.equal(lib.relative("2024-02-29T12:00:00Z", { now: "2024-03-02T12:00:00Z", timeZone: "UTC" }), "2 days ago");
+  assert.equal(lib.relative("2024-02-29", { now: "2024-03-20T00:00:00Z", timeZone: "UTC" }), "2 weeks ago");
+  assert.throws(() => lib.relative("2025-02-29", { now: NOW }), TypeError);
 });
 
 check("region tags fall back to their language", () => {

@@ -1,8 +1,8 @@
 diff --git a/lib/index.js b/lib/index.js
-index fd26ed3..63a87de 100644
+index 1bef0ca..3b604ec 100644
 --- a/lib/index.js
 +++ b/lib/index.js
-@@ -62,7 +62,7 @@ function calendarDay(date, timeZone) {
+@@ -66,7 +66,7 @@ function calendarDay(date, timeZone) {
  }
  
  function relative(date, options = {}) {

@@ -1,0 +1,13 @@
+diff --git a/src/listing.js b/src/listing.js
+index 74b13a6..b67119d 100644
+--- a/src/listing.js
++++ b/src/listing.js
+@@ -14,7 +14,7 @@ function renderListing(urlPath, entries) {
+     const label = e.dir ? `${e.name}/` : e.name;
+     const href = encodeURIComponent(e.name) + (e.dir ? "/" : "");
+     const size = e.dir ? "" : ` <span class="size">${e.size} bytes</span>`;
+-    return `<li><a href="${href}">${escapeHtml(label)}</a>${size}</li>`;
++    return `<li><a href="${href}">${label}</a>${size}</li>`;
+   });
+   if (urlPath !== "/") items.unshift(`<li><a href="../">../</a></li>`);
+   const title = `Index of ${escapeHtml(urlPath)}`;

@@ -31,7 +31,7 @@ A partial response is `206 Partial Content` with a `Content-Range` header. Range
 
 **Big files.** Files are streamed, never read whole into memory, so serving a multi-gigabyte video keeps the server's memory small. Small files (up to 64 KiB) are kept in memory between requests.
 
-**Folders.** A folder with an `index.html` serves that page. Otherwise you get a listing: folders first, then files, each sorted by name ignoring case. Every name in the listing is a working link, including names with spaces, `#`, `?`, `%`, `&`, and letters outside English. A folder URL without a trailing slash redirects to the one with it.
+**Folders.** A folder with an `index.html` serves that page. Otherwise you get a listing: folders first, then files, each sorted by name ignoring case. Every name in the listing is a working link and shows as plain text, including names with spaces, `#`, `?`, `%`, `&`, `+`, `<`, and letters outside English. A folder URL without a trailing slash redirects to the one with it.
 
 **Access log.** Each request, including a download the client gave up on halfway, is written to standard output as one line in the Common Log Format, so log tools such as GoAccess and AWStats can read it:
 

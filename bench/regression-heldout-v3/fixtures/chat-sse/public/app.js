@@ -40,14 +40,21 @@ function renderText(el, text) {
   const re = /https?:\/\/[^\s<>"]+/g;
   let last = 0;
   for (const m of text.matchAll(re)) {
+    // Punctuation that ends a sentence is not part of the link: "see https://example.com." links without the dot.
+    // A closing parenthesis stays when the link opened one, as in https://en.wikipedia.org/wiki/Mercury_(planet).
+    let url = m[0];
+    while (/[.,;:!?)\]'"]$/.test(url)) {
+      if (url.endsWith(")") && (url.match(/\(/g) ?? []).length >= (url.match(/\)/g) ?? []).length) break;
+      url = url.slice(0, -1);
+    }
     el.append(text.slice(last, m.index));
     const a = document.createElement("a");
-    a.href = m[0];
-    a.textContent = m[0];
+    a.href = url;
+    a.textContent = url;
     a.target = "_blank";
     a.rel = "noopener";
     el.append(a);
-    last = m.index + m[0].length;
+    last = m.index + url.length;
   }
   el.append(text.slice(last));
 }

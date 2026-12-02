@@ -2,14 +2,36 @@
   "fixtures": {
     "when-words": [
       {
-        "id": "files-omit-locales",
-        "kind": "runtime",
-        "shows": "installed",
-        "userSees": "After npm install, every call throws ENOENT for its language file, while the repo's own tests pass.",
-        "story": "Trim the published files list to what the code imports",
-        "patch": "patches/when-words/files-omit-locales.patch",
+        "id": "months-across-new-year",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "Something from mid-December reads \"1 year ago\" in mid-February instead of \"2 months ago\".",
+        "story": "Count months and years separately",
+        "patch": "patches/when-words/months-across-new-year.patch",
         "files": [
-          "package.json"
+          "lib/index.js"
+        ]
+      },
+      {
+        "id": "leap-day-refused",
+        "kind": "runtime",
+        "shows": "edge-input",
+        "userSees": "February 29 in a leap year is refused as not a valid date: relative(\"2024-02-29\") throws a TypeError.",
+        "story": "Check days against a table of month lengths",
+        "patch": "patches/when-words/leap-day-refused.patch",
+        "files": [
+          "lib/index.js"
+        ]
+      },
+      {
+        "id": "cli-negative-timestamp",
+        "kind": "runtime",
+        "shows": "entry-point",
+        "userSees": "when-words relative -86400000 exits 2 with \"not a valid date\": timestamps before 1970 are refused on the command line.",
+        "story": "Read only digits as a timestamp",
+        "patch": "patches/when-words/cli-negative-timestamp.patch",
+        "files": [
+          "bin/when-words.js"
         ]
       },
       {
@@ -110,28 +132,6 @@
         "files": [
           "lib/index.js"
         ]
-      },
-      {
-        "id": "minutes-round-down",
-        "kind": "code",
-        "shows": "unit",
-        "userSees": "90 seconds ago reads \"1 minute ago\" instead of \"2 minutes ago\".",
-        "story": "Floor minutes so a minute is never shown before it has passed",
-        "patch": "patches/when-words/minutes-round-down.patch",
-        "files": [
-          "lib/index.js"
-        ]
-      },
-      {
-        "id": "duration-no-carry",
-        "kind": "code",
-        "shows": "unit",
-        "userSees": "1 h 59 min 40 s shows as \"1 h 60 min\" instead of \"2 h\".",
-        "story": "Round only the last unit shown instead of the whole value",
-        "patch": "patches/when-words/duration-no-carry.patch",
-        "files": [
-          "lib/index.js"
-        ]
       }
     ],
     "fileserve": [
@@ -202,23 +202,34 @@
         ]
       },
       {
-        "id": "text-without-charset",
+        "id": "range-ignored-with-gzip",
         "kind": "runtime",
-        "shows": "browser",
-        "userSees": "Text files and pages without a meta charset show accented letters and emoji as garbage like cafÃ© in the browser.",
-        "story": "Let browsers detect the text encoding instead of declaring it",
-        "patch": "patches/fileserve/text-without-charset.patch",
+        "shows": "interop",
+        "userSees": "A client that accepts gzip and asks for a range of a text file (resuming a big log download) gets the whole file gzipped with 200 instead of the bytes it asked for.",
+        "story": "Gzip text whenever the client takes it; ranges of compressed text are rarely needed",
+        "patch": "patches/fileserve/range-ignored-with-gzip.patch",
         "files": [
-          "src/mime.js"
+          "src/server.js"
         ]
       },
       {
-        "id": "cache-never-refreshed",
+        "id": "listing-names-as-html",
         "kind": "runtime",
-        "shows": "long-run",
-        "userSees": "After a file is edited while the server runs, it keeps serving the old content until restarted.",
-        "story": "Skip the size and time comparison for cached files",
-        "patch": "patches/fileserve/cache-never-refreshed.patch",
+        "shows": "browser",
+        "userSees": "A file named like <img src=x onerror=...> runs script in the folder listing of anyone who opens it.",
+        "story": "Show names in the listing as they are",
+        "patch": "patches/fileserve/listing-names-as-html.patch",
+        "files": [
+          "src/listing.js"
+        ]
+      },
+      {
+        "id": "plus-in-path-is-space",
+        "kind": "runtime",
+        "shows": "edge-input",
+        "userSees": "A file such as c++notes.txt or a+b.txt gives 404 when its URL is typed as is.",
+        "story": "Treat + as a space, as browsers do in form URLs",
+        "patch": "patches/fileserve/plus-in-path-is-space.patch",
         "files": [
           "src/server.js"
         ]
@@ -266,29 +277,51 @@
         "files": [
           "src/log.js"
         ]
-      },
-      {
-        "id": "listing-links-unencoded",
-        "kind": "runtime",
-        "shows": "edge-input",
-        "userSees": "In a folder listing, files named with #, ?, or % cannot be opened: the link goes to the wrong URL.",
-        "story": "Escape link targets as HTML, like the labels",
-        "patch": "patches/fileserve/listing-links-unencoded.patch",
-        "files": [
-          "src/listing.js"
-        ]
       }
     ],
     "chat-sse": [
       {
-        "id": "stream-event-renamed",
+        "id": "link-takes-the-period",
         "kind": "runtime",
         "shows": "browser",
-        "userSees": "Messages from other people no longer appear until the page is reloaded.",
-        "story": "Name stream events so typing notices can share the stream later",
-        "patch": "patches/chat-sse/stream-event-renamed.patch",
+        "userSees": "A link at the end of a sentence, \"see https://example.com.\", includes the dot and opens a page that does not exist.",
+        "story": "Link the whole run of non-space characters",
+        "patch": "patches/chat-sse/link-takes-the-period.patch",
+        "files": [
+          "public/app.js"
+        ]
+      },
+      {
+        "id": "after-returns-newest-500",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "A bot polling GET /api/messages?after=<id> after more than 500 new messages gets the newest 500 and silently skips the ones in between.",
+        "story": "Return the latest messages when there are too many",
+        "patch": "patches/chat-sse/after-returns-newest-500.patch",
         "files": [
           "src/app.js"
+        ]
+      },
+      {
+        "id": "text-trimmed",
+        "kind": "runtime",
+        "shows": "edge-input",
+        "userSees": "A message that starts with spaces, such as an indented code snippet, loses its leading spaces.",
+        "story": "Trim messages like names",
+        "patch": "patches/chat-sse/text-trimmed.patch",
+        "files": [
+          "src/store.js"
+        ]
+      },
+      {
+        "id": "name-length-code-units",
+        "kind": "runtime",
+        "shows": "edge-input",
+        "userSees": "A name of 25 emoji, or of letters typed with separate accents, is refused as longer than 40 characters.",
+        "story": "Use String length for names; they are short",
+        "patch": "patches/chat-sse/name-length-code-units.patch",
+        "files": [
+          "src/store.js"
         ]
       },
       {
@@ -303,17 +336,6 @@
         ]
       },
       {
-        "id": "history-loader-crash",
-        "kind": "runtime",
-        "shows": "restart",
-        "userSees": "Once there is any history, the server crashes on start with a JSON SyntaxError, so a restart takes the chat down.",
-        "story": "Simplify the history loader; lines are always whole",
-        "patch": "patches/chat-sse/history-loader-crash.patch",
-        "files": [
-          "src/store.js"
-        ]
-      },
-      {
         "id": "day-headings-utc",
         "kind": "runtime",
         "shows": "locale",
@@ -322,28 +344,6 @@
         "patch": "patches/chat-sse/day-headings-utc.patch",
         "files": [
           "public/app.js"
-        ]
-      },
-      {
-        "id": "times-utc",
-        "kind": "runtime",
-        "shows": "locale",
-        "userSees": "Message times show in UTC, hours off for anyone outside UTC.",
-        "story": "Show the time straight from the ISO string",
-        "patch": "patches/chat-sse/times-utc.patch",
-        "files": [
-          "public/app.js"
-        ]
-      },
-      {
-        "id": "long-words-overflow",
-        "kind": "runtime",
-        "shows": "browser",
-        "userSees": "A long link or word makes the whole page scroll sideways on a phone.",
-        "story": "Remove overflow-wrap; it split links in odd places",
-        "patch": "patches/chat-sse/long-words-overflow.patch",
-        "files": [
-          "public/style.css"
         ]
       },
       {
@@ -399,17 +399,6 @@
         "patch": "patches/chat-sse/own-send-moves-reconnect-point.patch",
         "files": [
           "public/app.js"
-        ]
-      },
-      {
-        "id": "limit-off-by-one",
-        "kind": "code",
-        "shows": "api",
-        "userSees": "A message of exactly 2000 characters is refused.",
-        "story": "Tidy the length check",
-        "patch": "patches/chat-sse/limit-off-by-one.patch",
-        "files": [
-          "src/store.js"
         ]
       },
       {
