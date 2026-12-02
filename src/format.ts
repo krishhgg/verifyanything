@@ -7,14 +7,29 @@ import type { CanFailResult } from "./core/canFail.js";
 import type { ActionResult, SetupAction } from "./setup/clients.js";
 import { clientLabel } from "./setup/clients.js";
 
-const useColor = process.stdout.isTTY && !process.env.NO_COLOR;
-const wrap = (open: number, close: number) => (s: string): string => (useColor ? `\x1b[${open}m${s}\x1b[${close}m` : s);
+/** Whether text for this stream gets color: only for a terminal, and never with NO_COLOR set. */
+const colorFor = (stream: NodeJS.WriteStream): boolean => Boolean(stream.isTTY) && !process.env.NO_COLOR;
+const wrapFor =
+  (stream: NodeJS.WriteStream) =>
+  (open: number, close: number) =>
+  (s: string): string =>
+    colorFor(stream) ? `\x1b[${open}m${s}\x1b[${close}m` : s;
+// These color text for stdout. Text for stderr uses `onStderr`, which decides by stderr.
+const wrap = wrapFor(process.stdout);
 export const bold = wrap(1, 22);
 export const dim = wrap(2, 22);
 export const red = wrap(31, 39);
 export const green = wrap(32, 39);
 export const yellow = wrap(33, 39);
 export const cyan = wrap(36, 39);
+
+/** Colors for text written to stderr, on only when stderr is a terminal. */
+export const onStderr = { red: wrapFor(process.stderr)(31, 39), dim: wrapFor(process.stderr)(2, 22) };
+
+/** The "error" that starts a line on stderr. */
+export function errorLabel(): string {
+  return onStderr.red("error");
+}
 
 /**
  * Text from the repo, such as a check's command from checks.json or a file name, with control characters
@@ -179,9 +194,11 @@ export function formatDrift(d: DriftReport): string {
   const out: string[] = [];
   if (!d.checks.length) out.push("No registered checks.");
   for (const c of d.checks) {
-    const s = c.status === "in-sync" ? green("in sync") : c.status === "needs-review" ? yellow("needs review") : c.status === "uncommitted" ? yellow("uncommitted") : dim("unknown");
+    // Padded before coloring: color codes count as characters, so padding after left the column ragged.
+    const [label, color] = c.status === "in-sync" ? ["in sync", green] : c.status === "needs-review" ? ["needs review", yellow] : c.status === "uncommitted" ? ["uncommitted", yellow] : ["unknown", dim];
+    const s = color(label.padEnd(12));
     const proof = c.failFirst === "never" ? yellow("  never seen failing") : c.failFirstOn === "older-code" ? yellow("  seen failing on older code") : "";
-    out.push(`${s.padEnd(12)} ${bold(show(c.id))} ${dim(`[${show(c.lane)}]`)}${proof}`);
+    out.push(`${s} ${bold(show(c.id))} ${dim(`[${show(c.lane)}]`)}${proof}`);
     out.push(dim(`  ${show(c.reason)}`));
     for (const f of c.changedFiles.slice(0, 6)) out.push(dim(`    ${show(f)}`));
     for (const cm of c.commits.slice(0, 4)) out.push(dim(`    ${cm.sha.slice(0, 8)} ${show(cm.subject)}`));

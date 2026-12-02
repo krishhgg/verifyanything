@@ -1,0 +1,69 @@
+// Color is for a person at a terminal, so each stream decides for itself: an error line written to stderr
+// is plain when stderr goes to a file, even while stdout is a terminal. Drift's status column lines up
+// with color on, as it does without. A reader that stops early, as `va report | head -1` does, closes the
+// pipe, and va must finish quietly instead of printing a stack trace.
+import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { afterAll, afterEach, describe, expect, it } from "vitest";
+import { bold, errorLabel, formatDrift, onStderr, red } from "../src/format.js";
+import type { DriftItem, DriftReport } from "../src/core/checks.js";
+import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
+
+afterAll(cleanupTemp);
+
+const CLI = join(import.meta.dirname, "..", "dist", "cli.js");
+const ESC = "\u001b";
+const plain = (s: string): string => s.replace(/\u001b\[\d+m/g, "");
+
+/** Makes stdout and stderr look like terminals or not, for the color helpers, until the test ends. */
+function terminals(stdout: boolean, stderr: boolean): void {
+  Object.defineProperty(process.stdout, "isTTY", { value: stdout, configurable: true });
+  Object.defineProperty(process.stderr, "isTTY", { value: stderr, configurable: true });
+}
+const saved = { out: process.stdout.isTTY, err: process.stderr.isTTY, noColor: process.env.NO_COLOR };
+afterEach(() => {
+  terminals(saved.out, saved.err);
+  if (saved.noColor === undefined) delete process.env.NO_COLOR;
+  else process.env.NO_COLOR = saved.noColor;
+});
+
+describe("color", () => {
+  it("is decided for stderr by stderr", () => {
+    delete process.env.NO_COLOR;
+    terminals(true, false);
+    expect(red("x")).toContain(ESC);
+    expect(errorLabel()).toBe("error");
+    expect(onStderr.dim("x")).toBe("x");
+    terminals(false, true);
+    expect(red("x")).toBe("x");
+    expect(errorLabel()).toContain(ESC);
+    expect(onStderr.dim("x")).toContain(ESC);
+  });
+
+  it("keeps drift's status column lined up", () => {
+    delete process.env.NO_COLOR;
+    const item = (id: string, status: DriftItem["status"]): DriftItem => ({ id, status, lane: "unit", reason: "r", changedFiles: [], commits: [], failFirst: "seen" });
+    const report: DriftReport = { checks: [item("a", "unknown"), item("bb", "in-sync")], featureMaps: [] };
+    terminals(false, false);
+    const without = formatDrift(report);
+    terminals(true, true);
+    const colored = formatDrift(report);
+    expect(colored).toContain(ESC);
+    expect(plain(colored)).toBe(without);
+    expect(without.split("\n").filter((l) => l.includes("[unit]"))).toEqual(["unknown      a [unit]", "in sync      bb [unit]"]);
+    expect(bold("x")).toContain(ESC);
+  });
+});
+
+describe("a reader that closes the pipe early", () => {
+  it.skipIf(process.platform === "win32")("leaves va report quiet, with the exit code it would have had", () => {
+    const repo = makeRepo({ "a.txt": "a\n" });
+    const long = "x".repeat(100_000);
+    for (let i = 0; i < 2; i++) expect(spawnSync(process.execPath, [CLI, "note", "--kind", "finding", long], { cwd: repo }).status).toBe(0);
+    const err = join(tempDir(), "err.txt");
+    const r = spawnSync("bash", ["-c", `"$0" "$1" report 2>"$2" | head -n 1 >/dev/null; echo "exit=\${PIPESTATUS[0]}"`, process.execPath, CLI, err], { cwd: repo, encoding: "utf8" });
+    expect(r.stdout.trim()).toBe("exit=0");
+    expect(readFileSync(err, "utf8")).toBe("");
+  });
+});
