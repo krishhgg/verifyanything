@@ -434,7 +434,7 @@ Release(a) ==
     /\ UNCHANGED <<chk, disk, truth, tgt, snap, todo, armed, top, held, recq, cur, seen, deadAtList, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
 
 (***************************************************************************)
-(* The SIGINT and SIGTERM handler, canFail.ts:545-553.  It runs only while *)
+(* The SIGINT, SIGTERM, and SIGHUP handler, canFail.ts:545-553.  It runs only while *)
 (* the process waits on the broken pass: the code between awaits is       *)
 (* synchronous, so Node runs signal handlers only at an await.  It        *)
 (* restores the snapshots, releases the lock, and exits the process,      *)

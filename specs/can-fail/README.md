@@ -31,7 +31,7 @@ Writes check hashes in both directions:
 The environment can act between any two steps:
 
 - SIGKILL a process. No handler runs.
-- SIGINT or SIGTERM a process while it waits on the broken pass. The handler stops the check's process group, waits for the check to exit, restores the files, releases the lock, and exits.
+- SIGINT, SIGTERM, or SIGHUP a process while it waits on the broken pass. The handler stops the check's process group, waits for the check to exit, restores the files, releases the lock, and exits. In an MCP server that runs can-fail in several repos at once, the one handler does this for every run before the process exits; the model has one repo, so `test/canfail-signal.test.ts` covers that case.
 - Start another run, `va restore`, or a check run, in its own process or as another tool call in the same MCP server.
 - Edit a file, or put back its original, the way a person or another agent would.
 

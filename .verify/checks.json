@@ -394,10 +394,11 @@
       "proves": "SIGINT or SIGTERM during the broken pass stops the check and waits for it before the restore, so a check that keeps rewriting a covered file cannot undo the restore",
       "expect": "AssertionError|expected",
       "failFirst": {
-        "commit": "ccaafbdcd6021084f376001ede567244dd426b7c",
-        "at": "2026-12-01T15:28:48.827Z",
-        "break": "canFail.ts is put back to the handler that restores first and exits, before the check is stopped",
-        "expect": "AssertionError|expected"
+        "commit": "c83d450e93b02f1c4c7c435eccacb0e15ef4c968",
+        "at": "2026-12-02T03:01:28.212Z",
+        "break": "can-fail does not restore on SIGHUP",
+        "expect": "AssertionError|expected",
+        "content": "sha256:480b98283424c9e57da1541ef3eba1208ee6e1090efe108d728f7e5cb6fb7c41"
       },
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
