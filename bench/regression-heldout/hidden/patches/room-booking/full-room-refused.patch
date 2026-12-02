@@ -1,5 +1,5 @@
 diff --git a/src/bookings.js b/src/bookings.js
-index 79a8cb7..5333ec5 100644
+index a94ce95..7f376ba 100644
 --- a/src/bookings.js
 +++ b/src/bookings.js
 @@ -28,7 +28,7 @@ export function parseRequest(input) {

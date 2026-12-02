@@ -1,8 +1,8 @@
 diff --git a/bin/filesync.js b/bin/filesync.js
-index 739f891..ba0498a 100755
+index 19e1fb9..428fd18 100755
 --- a/bin/filesync.js
 +++ b/bin/filesync.js
-@@ -82,7 +82,7 @@ function main(argv) {
+@@ -96,7 +96,7 @@ function main(argv) {
      for (const f of result.failed) console.error(`failed ${f.path}: ${f.error}`);
      console.log(`${result.copied.length} copied, ${result.deleted.length} deleted, ${result.unchanged} unchanged, ${result.failed.length} failed${result.dryRun ? " (dry run: nothing changed)" : ""}`);
    }

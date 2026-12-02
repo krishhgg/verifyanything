@@ -1,8 +1,8 @@
 diff --git a/src/bookings.js b/src/bookings.js
-index 79a8cb7..a9ab9fd 100644
+index a94ce95..5cf91dd 100644
 --- a/src/bookings.js
 +++ b/src/bookings.js
-@@ -83,7 +83,6 @@ export class Bookings {
+@@ -85,7 +85,6 @@ export class Bookings {
  
    async cancel(id) {
      const i = this.items.findIndex((x) => x.id === id);

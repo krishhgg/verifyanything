@@ -74,8 +74,10 @@ export class Bookings {
     try {
       await this.store.save(this.items);
     } catch (err) {
-      // Not saved: take it back out, so the server shows only what is on disk.
+      // Not saved: take it back out, so the server shows only what is on disk. A save queued meanwhile may already
+      // hold it, so save again after that one.
       this.items = this.items.filter((x) => x !== booking);
+      this.store.save(this.items).catch(() => {});
       throw err;
     }
     return booking;
@@ -89,6 +91,7 @@ export class Bookings {
       await this.store.save(this.items);
     } catch (err) {
       this.items.push(removed);
+      this.store.save(this.items).catch(() => {});
       throw err;
     }
   }

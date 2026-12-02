@@ -138,7 +138,11 @@ export function sync(source, dest, { deleteExtra = false, dryRun = false, checks
             continue;
           }
           if (!dryRun) {
-            if (destStat?.isDirectory()) rmSync(destPath, { recursive: true });
+            if (destStat?.isDirectory()) {
+              // A folder where the source has a file: replace it, unless it holds files .syncignore protects.
+              if (keepsSomething(dest, r, rules)) throw Object.assign(new Error("a folder in the destination holds ignored files where the source has a file"), { code: "EISDIR" });
+              rmSync(destPath, { recursive: true });
+            }
             copyFile(srcPath, srcStat, destPath);
           }
           result.copied.push(r);

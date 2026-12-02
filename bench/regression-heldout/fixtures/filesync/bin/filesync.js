@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-import { existsSync, readFileSync, statSync } from "node:fs";
-import { resolve, sep } from "node:path";
+import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { basename, dirname, join, resolve, sep } from "node:path";
 import { LockedError } from "../src/lock.js";
 import { sync } from "../src/sync.js";
 
@@ -30,6 +30,19 @@ function parseArgs(argv) {
   return { opts, paths };
 }
 
+/** The path with every symbolic link resolved, for the part of it that exists. */
+function physical(p) {
+  const rest = [];
+  for (let cur = p; ; cur = dirname(cur)) {
+    try {
+      return join(realpathSync(cur), ...rest.reverse());
+    } catch {
+      if (dirname(cur) === cur) return p;
+      rest.push(basename(cur));
+    }
+  }
+}
+
 function main(argv) {
   let parsed;
   try {
@@ -51,7 +64,8 @@ function main(argv) {
     console.error(`filesync: give a source and a destination folder\n\n${HELP}`);
     return 2;
   }
-  const [source, dest] = paths.map((p) => resolve(p));
+  // Compare real locations, so a link to the same folder can't hide an overlap.
+  const [source, dest] = paths.map((p) => physical(resolve(p)));
   if (!existsSync(source) || !statSync(source).isDirectory()) {
     console.error(`filesync: source folder ${paths[0]} not found`);
     return 2;

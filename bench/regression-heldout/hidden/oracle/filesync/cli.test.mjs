@@ -163,6 +163,26 @@ test("--delete leaves alone the copy of a source folder it could not read", { sk
   }
 });
 
+test("a destination folder with ignored files is not replaced by a source file of the same name", () => {
+  const src = freshSource("swap");
+  const dest = join(root, "swap", "dest");
+  tree(src, { local: "now a file" });
+  tree(dest, { "local/.env": "SECRET=1" });
+  const r = fsync(src, dest);
+  assert.equal(r.code, 1, r.stdout + r.stderr);
+  assert.match(r.stderr, /local/);
+  assert.equal(readFileSync(join(dest, "local/.env"), "utf8"), "SECRET=1");
+});
+
+test("a link to the destination's own folder can't hide a source inside it", () => {
+  const top = join(root, "alias", "top");
+  tree(join(top, "src"), { "keep.txt": "precious" });
+  symlinkSync(top, join(root, "alias", "link"));
+  const r = fsync(join(top, "src"), join(root, "alias", "link"), "--delete");
+  assert.equal(r.code, 2, r.stdout + r.stderr);
+  assert.equal(readFileSync(join(top, "src", "keep.txt"), "utf8"), "precious");
+});
+
 test("a link in the destination where the source has a folder is replaced, never written through", () => {
   const src = freshSource("dlink");
   const dest = join(root, "dlink", "dest");

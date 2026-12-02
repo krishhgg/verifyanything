@@ -106,6 +106,42 @@ test("a booking that could not be saved is not kept", { skip: process.getuid?.()
   assert.equal(retry.status, 201, retry.text);
 });
 
+test("when a save fails while another is queued, the failed booking does not end up on disk", async () => {
+  const { join } = await import("node:path");
+  const { pathToFileURL } = await import("node:url");
+  const { ROOT } = await import("./support.mjs");
+  const { Bookings } = await import(pathToFileURL(join(ROOT, "src", "bookings.js")).href);
+  // Saves run one at a time and each writes the list as it was when it was asked for; the first one fails.
+  const store = {
+    saved: null,
+    calls: 0,
+    queue: Promise.resolve(),
+    async load() {
+      return [];
+    },
+    save(items) {
+      const text = JSON.stringify(items);
+      const n = ++this.calls;
+      const run = async () => {
+        await new Promise((r) => setTimeout(r, 20));
+        if (n === 1) throw new Error("disk full");
+        this.saved = JSON.parse(text);
+      };
+      this.queue = this.queue.then(run, run);
+      return this.queue;
+    },
+  };
+  const b = await new Bookings(store).open();
+  const req = { room: "atlas", date: "2026-12-01", zone: "Europe/Berlin", attendees: 1 };
+  const first = b.create({ ...req, title: "Fails", start: "09:00", end: "10:00" });
+  const second = b.create({ ...req, title: "Works", start: "11:00", end: "12:00" });
+  await assert.rejects(first);
+  await second;
+  await new Promise((r) => setTimeout(r, 200));
+  assert.deepEqual(store.saved.map((x) => x.title), ["Works"]);
+  assert.deepEqual(b.items.map((x) => x.title), ["Works"]);
+});
+
 test("six people booking one slot at the same moment: exactly one gets it", async () => {
   for (let round = 0; round < 3; round++) {
     const date = `2026-08-2${round}`;

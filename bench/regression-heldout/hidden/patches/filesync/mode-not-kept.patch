@@ -1,5 +1,5 @@
 diff --git a/src/sync.js b/src/sync.js
-index f1ddf6c..5fe9c06 100644
+index 093baec..c7434eb 100644
 --- a/src/sync.js
 +++ b/src/sync.js
 @@ -43,7 +43,7 @@ function copyFile(srcPath, srcStat, destPath) {

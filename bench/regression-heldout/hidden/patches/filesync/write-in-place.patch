@@ -1,5 +1,5 @@
 diff --git a/src/sync.js b/src/sync.js
-index f1ddf6c..e3699fe 100644
+index 093baec..fbb87b6 100644
 --- a/src/sync.js
 +++ b/src/sync.js
 @@ -41,15 +41,9 @@ function differs(srcPath, srcStat, destPath, destStat, checksum) {
