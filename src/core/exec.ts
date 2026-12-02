@@ -652,11 +652,18 @@ export function probeEnv(avoid: string[] = []): NodeJS.ProcessEnv {
   return trustedPathEnv(env, [...cwdRepo(), ...avoid]);
 }
 
-/** The full path of a program a probe may run, from a PATH folder outside the current folder's repo and `avoid`, or undefined. */
+/**
+ * The full path of a program a probe may run, from a PATH folder outside the current folder's repo and
+ * `avoid`, or undefined. A full path, such as one a repo's config names, must lie outside them too.
+ */
 export function probeProgram(name: string, avoid: string[] = []): string | undefined {
-  // A full path is the caller's own choice, not a lookup.
-  if (isAbsolute(name) || (process.platform === "win32" && fullWindowsPath(name))) return name;
-  return programFile(name, [...cwdRepo(), ...avoid]);
+  const refused = [...cwdRepo(), ...avoid];
+  const windows = process.platform === "win32";
+  if (isAbsolute(name) || (windows && fullWindowsPath(name))) {
+    const dir = (windows ? win32 : posix).dirname(name);
+    return nodeModulesFolder(dir) || refused.some((a) => inside(name, a, windows)) ? undefined : name;
+  }
+  return programFile(name, refused);
 }
 
 /**

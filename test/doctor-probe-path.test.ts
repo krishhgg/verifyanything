@@ -148,6 +148,16 @@ describe.skipIf(process.platform === "win32")("Hypothesis in the repo's virtuale
     expect(readdirSync(marks)).toEqual([]);
   });
 
+  it("never runs a base Python that pyvenv.cfg names inside the repo doctor runs from", () => {
+    const marks = tempDir("va-marks-");
+    const here = makeRepo({ "README.md": "x\n" });
+    program(join(here, "tools", "python3"), "", marks);
+    const { repo, venv } = pythonRepo(marks);
+    writeFileSync(join(venv, "pyvenv.cfg"), `home = ${join(here, "tools")}\ninclude-system-site-packages = true\nversion = 3.12.0\n`);
+    expect(doctor(here, tempDir("va-doctor-home-"), [repo]).hypothesis!.ok).toBe(false);
+    expect(readdirSync(marks)).toEqual([]);
+  });
+
   it("asks the Python of the virtualenv's own version, or the one pyvenv.cfg names, not another in the same folder", () => {
     const marks = tempDir("va-marks-");
     const { repo, venv } = pythonRepo(marks);
