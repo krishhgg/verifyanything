@@ -35,7 +35,7 @@ Calls are:
 - artifacts: a copy to a temp file, then `addEntryToCurrentRun`, which moves the copy to the next free number and writes the entry;
 - new runs: `startRun`, as in `va new-run`;
 - check results, from `va run`, `run_check`, `va affected --run`, can-fail, and `va same`: `currentRun` when the check starts, then the command runs, then `addEntryToCurrentRun`;
-- closes: `va report --close`, which reads the run's entries, writes its report, and starts the next run.
+- closes: `va report --close`, which adds the gap it was given as a note, reads the run's entries, writes its report, and starts the next run. Right after a close, the run it started is empty; a close then reports the run the last close closed, adds its gap there, and starts no run.
 
 `currentRun` reads `runs/CURRENT` without a lock. When it names no run, `currentRun` takes the state lock, reads it again, and makes a run only if there is still none. `startRun` takes the lock too. `CURRENT` is written to a temp file and renamed. An artifact copy refuses to replace a file and tries the next number.
 
@@ -50,7 +50,8 @@ Notes and artifacts take the same lock. Before that, they read `CURRENT` and wro
 | `UniqueArtifactNames` | No two artifact entries name the same file. |
 | `ArtifactsKept` | Every artifact entry's file still holds the bytes that call copied. |
 | `ReportHasEveryResult` | A closed run's report lists every check result in that run. No result lands in a run after `va report --close` wrote its report. |
-| `ReportHasEveryEntry` | The same for every entry, notes and artifacts included. |
+| `ReportHasEveryEntry` | The same for every entry, notes and artifacts included. Both check each run's latest report: a second close that adds a gap to a closed run writes its report again. |
+| `FollowUpReportsEvidence` | A run a close started is never reported holding nothing but a close's gaps. A second close reports the results the first one closed, and publish, which follows the same rule, pushes them. |
 
 ## Configs
 
@@ -64,7 +65,7 @@ Notes and artifacts take the same lock. Before that, they read `CURRENT` and wro
 | `RegistryWrites.stale-fail-first.cfg` | `FailFirstMatchesCommand` | `register_check` changes a command while `check_can_fail` runs the old one. The old run's proof is then recorded on the new command, which was never seen failing. | Main before #75 |
 | `RegistryWrites.repro-switch.cfg` | `FailFirstMatchesKind` | `register_check` switches a check to a repro check, or back, while `check_can_fail` runs it. `recordFailFirst` checks only the command, so the run's proof is recorded on a check that was never proven as its new kind. | Main before #167 |
 | `RunEvidence.cfg` | pass | Run and artifact handling: notes, artifacts, and new runs, two processes with three calls each. | Fixed in #44 |
-| `RunEvidence.results.cfg` | pass | Every kind of call, check results and closes included, two processes with two calls each. No entry of any kind lands in a run after its report. | Fixed in #76 and the note lock |
+| `RunEvidence.results.cfg` | pass | Every kind of call, check results and closes included, two processes with two calls each. No entry of any kind lands in a run after its report, and a close right after a close reports the run the first one closed. | Fixed in #76 and the note lock |
 | `RunEvidence.racy-current.cfg` | `NoLostEntry` | Two processes find no run and both make one. `CURRENT` names one, and the other's first entry reaches no report. The same happens when a reader catches `CURRENT` half written. | Main before #44 |
 | `RunEvidence.artifact-overwrite.cfg` | `UniqueArtifactNames` | Two processes count the same artifacts and copy to the same name. The second copy replaces the first. | Main before #44 |
 | `RunEvidence.result-to-start-run.cfg` | `ReportHasEveryResult` | A check writes its result to the run it read when it started. `va report --close` closes that run while the command runs, and the result lands in it after its report. | Main before #76 |
@@ -72,6 +73,7 @@ Notes and artifacts take the same lock. Before that, they read `CURRENT` and wro
 | `RunEvidence.note-during-close.cfg` | `ReportHasEveryEntry` | A note reads `CURRENT` without the lock, `va report --close` writes the report and starts the next run, and the note lands in the closed run. | Main before the note lock |
 | `RunEvidence.order-on-main.cfg` | pass | Main before #44 kept one client's entries in order, because a client's count of entry files only grows. | Confirms old main |
 | `RunEvidence.time-only-names.cfg` | `EntryOrder` | Entry files named by time and a random id alone. One client records two entries in the same millisecond, and they can come back in either order. | Seeded, to show why entry files carry a sequence number |
+| `RunEvidence.close-empty.cfg` | `FollowUpReportsEvidence` | A second `va report --close` right after a close reports the new, empty run, adds its gap there, and closes it, so publish would push a report with no results. | Main before this fix |
 | `RunEvidence.artifact-replaced.cfg` | `ArtifactsKept` | Two processes copy to the same artifact name, and the second copy replaces the bytes the first entry points at. | Main before #44 |
 
 ## Bounds

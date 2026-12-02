@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
-import { currentRunId, entryCount, loadRun, readEntries, withFileLockAsync, withStateLock, type ArtifactEntry, type Entry, type RunInfo } from "./evidence.js";
+import { closedBefore, currentRunId, loadRun, readEntries, withFileLockAsync, withStateLock, type ArtifactEntry, type Entry, type RunInfo } from "./evidence.js";
 import { execGit, GIT_NO_HOOKS, runProgram } from "./exec.js";
 import { isGitRepo, redactUrl } from "./git.js";
 import { HEAD_BYTES, keepingOf, maskedText, nameRefusal, type Refusal } from "./keep.js";
@@ -124,9 +124,7 @@ function previousPush(repo: string, runDir: string, remote: string, urls: string
  */
 function defaultRun(repo: string): string | undefined {
   const id = currentRunId(repo);
-  const run = id ? loadRun(repo, id) : undefined;
-  if (run?.after && entryCount(run) === 0 && loadRun(repo, run.after)) return run.after;
-  return id;
+  return closedBefore(repo, id ? loadRun(repo, id) : undefined)?.runId ?? id;
 }
 
 /** A remote's URLs, with insteadOf rules applied: where git fetches from, and every URL a push goes to. */

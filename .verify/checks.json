@@ -1260,11 +1260,11 @@
       ],
       "proves": "TLC finds no way for concurrent processes to lose a check, a fail-first record, an evidence entry, or an artifact under the locked write path, or to write a check result into a run after va report --close wrote its report, and each seeded bug config still fails",
       "failFirst": {
-        "commit": "1c664611b42b3ea3a5cb66d4ef66b966031dc968",
-        "at": "2026-12-02T06:59:46.470Z",
-        "break": "recordFailFirst in the model no longer checks that the check is still the same kind",
-        "expect": "FailFirstMatchesKind",
-        "content": "sha256:35a56e64172503b0d1f18147b98ba71aa76f8fef7cab0c5b471e01afe4fe90b2"
+        "commit": "1c2f6df6becaf9acbf8896a414f580d349025718",
+        "at": "2026-12-02T13:46:34.441Z",
+        "break": "a close right after a close reports the new, empty run again",
+        "expect": "FollowUpReportsEvidence",
+        "content": "sha256:1138b2c2c5bbf7178f4fbb126f87acb372e04a590d4698c3e33f555746551321"
       }
     },
     {
@@ -2362,10 +2362,11 @@
       ],
       "proves": "Nothing lands in a run after report --close wrote its report: notes, artifacts, and va same results go to the next run. --close closes only the run it reports, and a repeated gap or finding is listed once.",
       "failFirst": {
-        "commit": "bbe171de75aab1ad54aacfd59f31a17ec6c5f542",
-        "at": "2026-12-01T21:56:59.770Z",
-        "break": "close starts a new run whichever run was reported",
-        "expect": "closes only the run it reports"
+        "commit": "248de03946ca1df9a09723d96d2cc5896d8a4c69",
+        "at": "2026-12-02T11:30:24.763Z",
+        "break": "a report right after a close is of the new, empty run, as before",
+        "expect": "called again right after a close",
+        "content": "sha256:76b9a879b9b536e51f781c597ee1ecdeb437a3d87949eeee8885e6be8269e2d2"
       }
     },
     {

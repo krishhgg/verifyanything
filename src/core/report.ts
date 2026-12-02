@@ -3,7 +3,7 @@ import { loadRegistry } from "./checks.js";
 import { join, resolve } from "node:path";
 import { maskSecrets } from "./secrets.js";
 import { bare, clause, trimEndWhile } from "./text.js";
-import { addEntry, checkedOut, checkIds, coveredOf, currentRun, currentRunId, loadRun, newEntryId, readEntries, showsBug, startRun, withStateLock, type Checkout, type Entry, type RunInfo } from "./evidence.js";
+import { addEntry, checkedOut, checkIds, closedBefore, coveredOf, currentRun, currentRunId, loadRun, newEntryId, readEntries, showsBug, startRun, withStateLock, type Checkout, type Entry, type RunInfo } from "./evidence.js";
 
 export { checkedOut };
 
@@ -414,10 +414,15 @@ export interface BuiltReport {
   entries: number;
   /** The run that close started. Undefined without close, or when the reported run was already closed. */
   next?: string;
+  /** The current run, when it is still empty and this report is of the run the last close closed. */
+  emptyCurrent?: string;
 }
 
-/** What close did, in one line for people and agents. Empty without close. */
+/** What close did, or which run the report is of when that is not the current one, in one line for people and agents. */
 export function closeLine(r: BuiltReport, close: boolean | undefined): string {
+  if (r.emptyCurrent) {
+    return `Run ${r.emptyCurrent} has no evidence yet, so this is the report of run ${r.run.runId}, which the last close closed, and publishing publishes it. New evidence goes to run ${r.emptyCurrent}.`;
+  }
   if (!close) return "";
   return r.next
     ? `Closed run ${r.run.runId}. New evidence goes to run ${r.next}. Until it has some, publishing publishes run ${r.run.runId}.`
@@ -435,7 +440,11 @@ export function buildReport(repoInput: string, opts: ReportOptions = {}): BuiltR
 const sameText = (s: string): string => s.replace(/\s+/g, " ").trim();
 
 function writeReport(repo: string, opts: ReportOptions): BuiltReport {
-  const run = opts.runId ? loadRun(repo, opts.runId) : currentRun(repo);
+  // Right after a close the current run is empty, and a report with no run id is of the run that close
+  // closed: a gap added now belongs with its results, and a second close must not close an empty run.
+  const current = opts.runId ? undefined : currentRun(repo);
+  const before = closedBefore(repo, current);
+  const run = opts.runId ? loadRun(repo, opts.runId) : (before ?? current);
   if (!run) throw new Error(`No run "${opts.runId}".`);
   // Asking for the same report again must not list a gap or a finding twice.
   const noted = new Set(readEntries(run).flatMap((e) => (e.type === "note" ? [`${e.kind} ${sameText(e.text)}`] : [])));
@@ -454,5 +463,5 @@ function writeReport(repo: string, opts: ReportOptions): BuiltReport {
   // Close closes the run it reports, keeping the code this report named. An older run is closed already,
   // and the current one stays open.
   const next = opts.close && run.runId === currentRunId(repo) ? startRun(repo, { closedAs: subject, reported: true }).runId : undefined;
-  return { markdown, path, run, entries: entries.length, ...(next ? { next } : {}) };
+  return { markdown, path, run, entries: entries.length, ...(next ? { next } : {}), ...(before ? { emptyCurrent: current!.runId } : {}) };
 }

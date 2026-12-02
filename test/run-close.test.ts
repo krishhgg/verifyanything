@@ -7,8 +7,10 @@ import { join } from "node:path";
 import { Worker } from "node:worker_threads";
 import { checkDeterminism } from "../src/core/determinism.js";
 import { currentRun, currentRunId, loadRun, readEntries, recordArtifact, recordNote, startRun, withStateLock } from "../src/core/evidence.js";
-import { buildReport, renderReport } from "../src/core/report.js";
-import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
+import { buildReport, closeLine, renderReport } from "../src/core/report.js";
+import { runAndRecord } from "../src/core/checks.js";
+import { planPublish } from "../src/core/publish.js";
+import { cleanupTemp, fakeGitHub, makeRepo, tempDir } from "./helpers.js";
 
 afterAll(cleanupTemp);
 
@@ -149,5 +151,28 @@ describe("report --close", () => {
     expect(md.match(/Safari not tested/g)).toHaveLength(1);
     expect(md.match(/Coupon total off by one cent/g)).toHaveLength(1);
     expect(readEntries(currentRun(repo)).filter((e) => e.type === "note")).toHaveLength(3);
+  });
+
+  it("called again right after a close, adds the gap to the run it just reported and closes nothing, so publish still pushes the results", async () => {
+    const repo = makeRepo({ "a.txt": "a\n" });
+    fakeGitHub(repo);
+    await runAndRecord(repo, { command: "node -e 0", name: "unit" });
+    const first = buildReport(repo, { close: true });
+    const next = currentRunId(repo)!;
+    expect(first.next).toBe(next);
+
+    const again = buildReport(repo, { close: true, notVerified: ["Did not test on Windows"] });
+    expect(again.run.runId).toBe(first.run.runId);
+    expect(again.markdown).toContain("| unit: `node -e 0` | pass |");
+    expect(again.markdown).toContain("- Did not test on Windows");
+    expect(again.next).toBeUndefined();
+    expect(currentRunId(repo)).toBe(next);
+    expect(readEntries(loadRun(repo, next)!)).toEqual([]);
+    expect(closeLine(again, true)).toBe(`Run ${next} has no evidence yet, so this is the report of run ${first.run.runId}, which the last close closed, and publishing publishes it. New evidence goes to run ${next}.`);
+    expect(planPublish(repo).runId).toBe(first.run.runId);
+
+    // Once the new run has evidence, a report is of it again.
+    recordNote(repo, "note", "next change");
+    expect(buildReport(repo).run.runId).toBe(next);
   });
 });
