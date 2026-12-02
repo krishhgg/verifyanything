@@ -3,9 +3,8 @@ import { createHash } from "node:crypto";
 import { appendFileSync, chmodSync, copyFileSync, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { hostname, tmpdir } from "node:os";
 import { basename, dirname, join, resolve, relative, isAbsolute } from "node:path";
-import { execFileSync } from "node:child_process";
 import { addEntryToCurrentRun, checkedOut, currentRun, currentRunId, ensureVerifyDir, entryCode, movedNote, newEntryId, saveOutputs, VERIFY_DIR, type CanFailEntry, type CanFailVerdict } from "./evidence.js";
-import { CommandCancelled, currentCancelSignal, killRunningCommands, passed, runCommand, type CommandResult } from "./exec.js";
+import { CommandCancelled, currentCancelSignal, execGit, killRunningCommands, passed, runCommand, type CommandResult } from "./exec.js";
 import { headCommit, isGitRepo, resolveRef, trackedFilesDifferentFromRef, untrackedFiles } from "./git.js";
 import { matchesAny } from "./glob.js";
 import { changedBetween, checkRegExp, coveredFilesNow, getCheck, recordFailFirst, scratchCopyWarning, workingContent } from "./checks.js";
@@ -387,7 +386,7 @@ function indexEntries(repo: string, paths: string[]): Map<string, string> {
 /** A boolean git config value of the repo, or undefined when it is not set. */
 function gitConfigBool(repo: string, key: string): boolean | undefined {
   try {
-    return execFileSync("git", ["config", "--bool", "--get", key], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() === "true";
+    return execGit(["config", "--bool", "--get", key], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() === "true";
   } catch {
     return undefined;
   }
@@ -396,7 +395,7 @@ function gitConfigBool(repo: string, key: string): boolean | undefined {
 /** Whether git takes --attr-source (2.40 and later), which reads .gitattributes from a commit. */
 function gitSupportsAttrSource(repo: string): boolean {
   try {
-    execFileSync("git", ["--attr-source=HEAD", "rev-parse", "HEAD"], { cwd: repo, stdio: "ignore" });
+    execGit(["--attr-source=HEAD", "rev-parse", "HEAD"], { cwd: repo, stdio: "ignore" });
     return true;
   } catch {
     return false;
@@ -406,7 +405,7 @@ function gitSupportsAttrSource(repo: string): boolean {
 /** The output of a git command, or an error that names the file it was for. */
 function gitBytes(repo: string, args: string[], what: string): Buffer {
   try {
-    return execFileSync("git", ["-c", "core.quotePath=false", ...args], { cwd: repo, stdio: ["ignore", "pipe", "pipe"], maxBuffer: 256 * 1024 * 1024 });
+    return execGit(["-c", "core.quotePath=false", ...args], { cwd: repo, stdio: ["ignore", "pipe", "pipe"], maxBuffer: 256 * 1024 * 1024 });
   } catch (e) {
     const err = (e as { stderr?: Buffer }).stderr?.toString().trim();
     throw new Error(`git could not read ${what}${err ? `: ${err}` : "."}`);
@@ -761,7 +760,7 @@ function assertLockUntracked(repo: string): void {
   if (!existsSync(lockDir(repo))) return;
   let tracked = "";
   try {
-    tracked = execFileSync("git", ["ls-files", "-z", "--", `${VERIFY_DIR}/${LOCK}`], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+    tracked = execGit(["ls-files", "-z", "--", `${VERIFY_DIR}/${LOCK}`], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
   } catch {
     return; // not a git repository
   }
@@ -1127,10 +1126,10 @@ function patchedContents(repo: string, patchFile: string, paths: string[], sourc
   try {
     // A repo of its own, with the repo's attributes and line-ending settings, so git apply converts line
     // endings and runs filters as it would in the repo.
-    execFileSync("git", ["init", "-q"], { cwd: scratch, stdio: "ignore", env: scratchEnv });
+    execGit(["init", "-q"], { cwd: scratch, repo, stdio: "ignore", env: scratchEnv });
     for (const key of ["core.autocrlf", "core.eol", "core.safecrlf"]) {
       const value = gitConfig(repo, key);
-      if (value !== undefined) execFileSync("git", ["config", key, value], { cwd: scratch, stdio: "ignore", env: scratchEnv });
+      if (value !== undefined) execGit(["config", key, value], { cwd: scratch, repo, stdio: "ignore", env: scratchEnv });
     }
     const attributes = new Set([".gitattributes"]);
     for (const p of [...paths, ...sources]) for (let d = dirname(p); d !== "." && d !== "/" && d !== ""; d = dirname(d)) attributes.add(`${d}/.gitattributes`);
@@ -1142,8 +1141,9 @@ function patchedContents(repo: string, patchFile: string, paths: string[], sourc
     const info = gitPath(repo, "info/attributes");
     if (info && existsSync(info)) copyFileSync(info, join(scratch, ".git", "info", "attributes"));
     try {
-      execFileSync("git", ["apply", `-p${strip}`, "--whitespace=nowarn", patchFile], {
+      execGit(["apply", `-p${strip}`, "--whitespace=nowarn", patchFile], {
         cwd: scratch,
+        repo,
         stdio: ["ignore", "pipe", "pipe"],
         // Keep git from finding a repository above the scratch directory.
         env: scratchEnv,
@@ -1219,7 +1219,7 @@ function stripLevel(repo: string, patchFile: string, patch: string): number {
   if (levels.size > 1) throw new Error("The patch writes some paths with a/ and b/ prefixes and some without, so va cannot tell which files it changes. Write every path the same way.");
   const strip = levels.has(0) ? 0 : 1;
   try {
-    execFileSync("git", ["apply", "--check", `-p${strip}`, "--whitespace=nowarn", patchFile], { cwd: repo, stdio: ["ignore", "pipe", "pipe"] });
+    execGit(["apply", "--check", `-p${strip}`, "--whitespace=nowarn", patchFile], { cwd: repo, stdio: ["ignore", "pipe", "pipe"] });
   } catch (e) {
     throw new Error(`The patch does not apply: ${(e as { stderr?: Buffer }).stderr?.toString().trim() || "unknown error"}`);
   }
@@ -1232,7 +1232,7 @@ function stripLevel(repo: string, patchFile: string, patch: string): number {
  * headers. `text` is the patch, one character per byte.
  */
 function touchedByPatch(repo: string, patchFile: string, strip: number, text: string): { paths: string[]; sources: string[] } {
-  const out = execFileSync("git", ["apply", `-p${strip}`, "--numstat", "-z", patchFile], { cwd: repo, encoding: "utf8" });
+  const out = execGit(["apply", `-p${strip}`, "--numstat", "-z", patchFile], { cwd: repo, encoding: "utf8" });
   // Each record: added \t deleted \t path \0. Older git wrote a rename as added \t deleted \t \0 old \0 new \0.
   const parts = out.split("\0").filter(Boolean);
   const files: string[] = [];
@@ -1261,7 +1261,7 @@ function gitUnquote(path: string): string {
 /** A git config value of the repo, or undefined when it is not set. */
 function gitConfig(repo: string, key: string): string | undefined {
   try {
-    return execFileSync("git", ["config", "--get", key], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() || undefined;
+    return execGit(["config", "--get", key], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() || undefined;
   } catch {
     return undefined;
   }
@@ -1270,7 +1270,7 @@ function gitConfig(repo: string, key: string): string | undefined {
 /** The absolute path git uses for a file under the repo's .git folder, such as info/attributes. */
 function gitPath(repo: string, rel: string): string | undefined {
   try {
-    return resolve(repo, execFileSync("git", ["rev-parse", "--git-path", rel], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim());
+    return resolve(repo, execGit(["rev-parse", "--git-path", rel], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim());
   } catch {
     return undefined;
   }

@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
-import { inProbeFolder, probe, probeEnv, probeProgram, which } from "./exec.js";
+import { inProbeFolder, probe, probeEnv, probeProgram, programFile } from "./exec.js";
 import { clientStatus, makeContext, resolveHome, skillRoots, type ClientStatus, type SetupContext } from "../setup/clients.js";
 
 export interface Probe {
@@ -140,7 +140,7 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
   });
   const e2eBin = localBin("e2e");
   add({ id: "e2e", area: "e2e", label: "e2e (TesterArmy) in this repo", ok: Boolean(e2eBin), detail: e2eBin ?? "not installed", remedy: e2eBin ? undefined : "Optional for web and mobile apps: npx e2e init" });
-  const ffmpeg = which("ffmpeg");
+  const ffmpeg = programFile("ffmpeg", avoid);
   add({ id: "ffmpeg", area: "e2e", label: "ffmpeg (turn recordings into GIFs)", ok: Boolean(ffmpeg), detail: ffmpeg ?? "not found", remedy: ffmpeg ? undefined : "Optional: install ffmpeg to convert video evidence to GIFs for PRs." });
 
   // formal
@@ -163,9 +163,9 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
     detail: jar ?? "not found",
     remedy: jar ? undefined : "mkdir -p ~/.cache/verifyanything && curl -L -o ~/.cache/verifyanything/tla2tools.jar https://github.com/tlaplus/tlaplus/releases/latest/download/tla2tools.jar",
   });
-  const lake = which("lake") ?? which("lean");
+  const lake = programFile("lake", avoid) ?? programFile("lean", avoid);
   add({ id: "lean", area: "formal", label: "Lean 4", ok: Boolean(lake), detail: lake ?? "not found", remedy: lake ? undefined : "Optional: curl https://elan.lean-lang.org/elan-init.sh -sSf | sh" });
-  const quint = which("quint");
+  const quint = programFile("quint", avoid);
   add({ id: "quint", area: "formal", label: "Quint", ok: Boolean(quint), detail: quint ?? "not found", remedy: quint ? undefined : "Optional: npm i -g @informalsystems/quint" });
   if (repo && existsSync(join(repo, "Cargo.toml"))) {
     const kani = probeProgram("cargo-kani", avoid);

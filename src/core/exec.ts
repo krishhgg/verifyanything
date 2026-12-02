@@ -1,8 +1,14 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { spawn, execFileSync, type ExecFileSyncOptions } from "node:child_process";
-import { accessSync, constants, mkdtempSync, rmSync, statSync } from "node:fs";
+import {
+  spawn,
+  execFileSync,
+  type ExecFileSyncOptions,
+  type ExecFileSyncOptionsWithBufferEncoding,
+  type ExecFileSyncOptionsWithStringEncoding,
+} from "node:child_process";
+import { accessSync, constants, existsSync, mkdtempSync, realpathSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { delimiter, isAbsolute, join, posix, relative, resolve as resolvePath, sep, win32 } from "node:path";
+import { isAbsolute, join, posix, win32 } from "node:path";
 
 export interface CommandResult {
   command: string;
@@ -62,10 +68,13 @@ export function passed(result: CommandResult): boolean {
   return result.exitCode === 0 && !result.timedOut && !result.spawnError;
 }
 
-function killTree(pid: number): void {
+/** Kills a command's process tree. `cwd` is the folder it ran in, whose repo taskkill must not come from. */
+function killTree(pid: number, cwd: string): void {
   try {
     if (process.platform === "win32") {
-      execFileSync("taskkill", ["/pid", String(pid), "/T", "/F"], { stdio: "ignore" });
+      // By full path: a bare taskkill would come from the working folder first.
+      const taskkill = programFile("taskkill", [repoFolder(cwd)]);
+      if (taskkill) execFileSync(taskkill, ["/pid", String(pid), "/T", "/F"], { stdio: "ignore" });
     } else {
       process.kill(-pid, "SIGKILL");
     }
@@ -74,13 +83,14 @@ function killTree(pid: number): void {
   }
 }
 
-// Process groups of commands still running. Each is detached from our own group, so a signal that kills
-// this process does not reach them; we kill them ourselves on the way out.
-const running = new Set<number>();
+// Process groups of commands still running, each with the folder its command runs in. Each is detached
+// from our own group, so a signal that kills this process does not reach them; we kill them ourselves on
+// the way out.
+const running = new Map<number, string>();
 const signals = (): NodeJS.Signals[] => (process.platform === "win32" ? [] : ["SIGINT", "SIGTERM", "SIGHUP"]);
 
 function killRunning(): void {
-  for (const pid of running) killTree(pid);
+  for (const [pid, cwd] of running) killTree(pid, cwd);
   running.clear();
 }
 
@@ -126,16 +136,30 @@ function release(pid: number | undefined): void {
  * process exits or is killed by SIGINT, SIGTERM, or SIGHUP. A descendant that calls setsid escapes this.
  */
 export function runCommand(command: string, opts: RunOptions): Promise<CommandResult> {
-  return start({ file: command, args: [], shell: true, shown: command, env: { CI: process.env.CI ?? "1" } }, opts);
+  // The command is the person's own and runs with their PATH. The shell itself starts by full path: Node
+  // starts a bare cmd.exe when %ComSpec% is unset, and Windows looks for that in the working folder first.
+  const shell = process.platform === "win32" ? windowsShell() : "/bin/sh";
+  return start({ file: command, args: [], shell, shown: command, env: { CI: process.env.CI ?? "1" } }, opts);
 }
 
 /**
  * Runs a program with arguments, no shell, the way runCommand runs a command: in its own process group,
  * stopped on timeout, on cancel, and when this process is killed. For git push and the like, which a
- * person must be able to cancel.
+ * person must be able to cancel. The program starts by the full path {@link launch} finds outside the
+ * repo `opts.cwd` is in.
  */
-export function runProgram(file: string, args: string[], opts: RunOptions): Promise<CommandResult> {
-  return start({ file, args, shell: false, shown: [file, ...args].join(" "), env: {} }, opts);
+export function runProgram(name: string, args: string[], opts: RunOptions): Promise<CommandResult> {
+  const shown = [name, ...args].join(" ");
+  const avoid = [repoFolder(opts.cwd)];
+  let l: Launch;
+  try {
+    l = launch(name, args, avoid);
+  } catch (e) {
+    const startedAt = new Date().toISOString();
+    const result = { command: shown, cwd: opts.cwd, startedAt, durationMs: 0, exitCode: null, signal: null, timedOut: false, stdout: "", stderr: "" };
+    return Promise.resolve({ ...result, spawnError: (e as Error).message, stdoutTruncated: false, stderrTruncated: false });
+  }
+  return start({ file: l.file, args: l.args, verbatim: l.windowsVerbatimArguments, shell: false, shown, env: {} }, opts);
 }
 
 /** The longest delay setTimeout holds, about 24.8 days. Past it, Node fires the timer after 1 ms. */
@@ -149,7 +173,17 @@ function timerMs(ms: number | undefined): number {
   return ms === undefined || Number.isNaN(ms) ? 10 * 60 * 1000 : Math.min(Math.max(ms, 1), MAX_TIMER_MS);
 }
 
-function start(what: { file: string; args: string[]; shell: boolean; shown: string; env: NodeJS.ProcessEnv }, opts: RunOptions): Promise<CommandResult> {
+interface Start {
+  file: string;
+  args: string[];
+  /** A shell to run `file` in, by full path, or false to start `file` itself. */
+  shell: string | false;
+  shown: string;
+  env: NodeJS.ProcessEnv;
+  verbatim?: boolean;
+}
+
+function start(what: Start, opts: RunOptions): Promise<CommandResult> {
   const maxBuffer = opts.maxBuffer ?? OUTPUT_LIMIT;
   const startedAt = new Date();
   const signal = opts.signal ?? cancelSignal.getStore();
@@ -171,6 +205,7 @@ function start(what: { file: string; args: string[]; shell: boolean; shown: stri
       cwd: opts.cwd,
       env: { ...process.env, ...what.env, ...opts.env },
       shell: what.shell,
+      windowsVerbatimArguments: what.verbatim,
       detached: process.platform !== "win32",
       stdio: ["ignore", "pipe", "pipe"],
     });
@@ -202,18 +237,18 @@ function start(what: { file: string; args: string[]; shell: boolean; shown: stri
       });
     };
 
-    if (child.pid) running.add(child.pid);
+    if (child.pid) running.set(child.pid, opts.cwd);
     let exited = false;
     let drain: NodeJS.Timeout | undefined;
     const timer = setTimeout(() => {
       // The shell has exited, so the command did not time out: only a helper it started still holds the output.
       if (exited) return;
       timedOut = true;
-      if (child.pid) killTree(child.pid);
+      if (child.pid) killTree(child.pid, opts.cwd);
     }, timerMs(opts.timeoutMs));
     const onAbort = (): void => {
       cancelled = true;
-      if (child.pid) killTree(child.pid);
+      if (child.pid) killTree(child.pid, opts.cwd);
     };
     signal?.addEventListener("abort", onAbort, { once: true });
 
@@ -251,7 +286,7 @@ function start(what: { file: string; args: string[]; shell: boolean; shown: stri
     // Kill the group as soon as the shell exits; their output so far stays readable.
     child.on("exit", (code, exitSignal) => {
       exited = true;
-      if (child.pid && process.platform !== "win32") killTree(child.pid);
+      if (child.pid && process.platform !== "win32") killTree(child.pid, opts.cwd);
       // A helper started in its own session (detached: true, as test harnesses start servers) is out of
       // reach of that kill and holds the output open for as long as it runs. Read what arrives for a
       // moment, then stop waiting for it.
@@ -330,23 +365,60 @@ export function windowsShell(env: NodeJS.ProcessEnv = process.env): string {
 /** A node_modules folder on PATH. npx adds node_modules/.bin of the repo it runs in, and of each folder above it. */
 const nodeModulesFolder = (dir: string): boolean => /(^|[\\/])node_modules([\\/]|$)/i.test(dir);
 
+/** A path with links resolved, or the path itself when it cannot be resolved. */
+function real(path: string): string {
+  try {
+    return realpathSync(path);
+  } catch {
+    return path;
+  }
+}
+
+/** Whether `path` is `folder` or inside it, as written or with links resolved. */
+function inside(path: string, folder: string, windows = process.platform === "win32"): boolean {
+  const p = windows ? win32 : posix;
+  const within = (a: string, b: string): boolean => {
+    const rel = p.relative(p.resolve(b), p.resolve(a));
+    // Only a whole ".." segment leaves the folder; a folder named "..tools" is inside it.
+    return rel === "" || (rel !== ".." && !rel.startsWith(`..${p.sep}`) && !p.isAbsolute(rel));
+  };
+  return within(path, folder) || within(real(path), real(folder));
+}
+
+/** The folders on PATH in `env`, in order. On Windows an entry may be quoted or padded with spaces. */
+function pathFolders(env: NodeJS.ProcessEnv, windows: boolean): string[] {
+  const value = envValue(env, "PATH") ?? "";
+  return windows ? value.split(";").map((d) => d.trim().replace(/^"(.*)"$/, "$1")) : value.split(":");
+}
+
+/**
+ * Whether va may start a program from the PATH folder `dir`. A repo can put a folder on PATH, or a
+ * program in front of the real one, in four ways, and each is refused: an empty or relative entry, which
+ * names the current folder or one below it; the current folder itself; a node_modules folder, which npx
+ * puts there for the repo it runs in and each folder above it; and a folder inside `avoid`, the repo
+ * being worked on.
+ */
+function trustedFolder(dir: string, cwd: string, avoid: readonly string[], windows: boolean): boolean {
+  if (windows ? !fullWindowsPath(dir) : !posix.isAbsolute(dir)) return false;
+  const same = windows
+    ? win32.normalize(dir).replace(/[\\/]+$/, "").toLowerCase() === win32.normalize(cwd).replace(/[\\/]+$/, "").toLowerCase()
+    : posix.resolve(dir) === posix.resolve(cwd);
+  return !same && !nodeModulesFolder(dir) && !avoid.some((a) => inside(dir, a, windows));
+}
+
 /**
  * The file Windows starts for `name` from a folder on PATH: the first folder that has the name with a
  * PATHEXT extension, such as claude.cmd. cmd.exe and `where` look in the current folder first, so a
- * repo could put its own claude.cmd or npx.cmd in front. This never does: it skips the current folder,
- * PATH entries that are relative or name the current folder, and files Windows cannot start by name,
- * such as the shell script npm puts next to claude.cmd. It also skips node_modules folders: npx puts the
- * node_modules\.bin of the repo it runs in, and of each folder above it, on PATH by full path.
+ * repo could put its own claude.cmd or npx.cmd in front. This never does: it skips the folders
+ * {@link trustedFolder} refuses, and files Windows cannot start by name, such as the shell script npm
+ * puts next to claude.cmd.
  */
-export function findWindowsProgram(name: string, env: NodeJS.ProcessEnv = process.env, cwd = process.cwd()): string | undefined {
+export function findWindowsProgram(name: string, env: NodeJS.ProcessEnv = process.env, cwd = process.cwd(), avoid: readonly string[] = []): string | undefined {
   const exts = (envValue(env, "PATHEXT") || ".COM;.EXE;.BAT;.CMD").split(";").map((e) => e.trim()).filter(Boolean);
   const ext = win32.extname(name).toUpperCase();
   const names = exts.some((e) => e.toUpperCase() === ext) ? [name] : exts.map((e) => `${name}${e.toLowerCase()}`);
-  const folder = (dir: string): string => win32.normalize(dir).replace(/[\\/]+$/, "").toLowerCase();
-  const here = folder(cwd);
-  for (const entry of (envValue(env, "PATH") ?? "").split(";")) {
-    const dir = entry.trim().replace(/^"(.*)"$/, "$1");
-    if (!fullWindowsPath(dir) || folder(dir) === here || nodeModulesFolder(dir)) continue;
+  for (const dir of pathFolders(env, true)) {
+    if (!trustedFolder(dir, cwd, avoid, true)) continue;
     for (const n of names) {
       const file = win32.join(dir, n);
       if (isFile(file)) return file;
@@ -357,12 +429,11 @@ export function findWindowsProgram(name: string, env: NodeJS.ProcessEnv = proces
 
 /**
  * The program a shell would start for `name` on Linux or macOS: the first PATH folder that has it as an
- * executable file. Like {@link findWindowsProgram}, it skips the folders a repo can put there: an empty
- * or relative entry, which means the current folder, the current folder itself, and node_modules folders.
+ * executable file. Like {@link findWindowsProgram}, it skips the folders {@link trustedFolder} refuses.
  */
-export function findPosixProgram(name: string, env: NodeJS.ProcessEnv = process.env, cwd = process.cwd()): string | undefined {
-  for (const dir of (env.PATH ?? "").split(":")) {
-    if (!posix.isAbsolute(dir) || posix.resolve(dir) === posix.resolve(cwd) || nodeModulesFolder(dir)) continue;
+export function findPosixProgram(name: string, env: NodeJS.ProcessEnv = process.env, cwd = process.cwd(), avoid: readonly string[] = []): string | undefined {
+  for (const dir of pathFolders(env, false)) {
+    if (!trustedFolder(dir, cwd, avoid, false)) continue;
     const file = posix.join(dir, name);
     try {
       if (!statSync(file).isFile()) continue;
@@ -375,12 +446,62 @@ export function findPosixProgram(name: string, env: NodeJS.ProcessEnv = process.
   return undefined;
 }
 
+/** Programs found so far, by everything the lookup depends on. A program that was not found is looked up again next time. */
+const found = new Map<string, string>();
+
+/**
+ * The full path of the program `name` from a folder on PATH, never from the current folder, a relative
+ * PATH entry, a node_modules folder, or a folder inside one in `avoid`. Every program va starts is
+ * found here and started by this path. A result is kept for the life of the process, while the file is
+ * still there. A name that is not found is looked up again, so a tool installed while the MCP server
+ * runs is found.
+ */
+export function programFile(name: string, avoid: readonly string[] = []): string | undefined {
+  const windows = process.platform === "win32";
+  const cwd = process.cwd();
+  const key = JSON.stringify([windows, name, envValue(process.env, "PATH"), windows ? envValue(process.env, "PATHEXT") : "", cwd, avoid]);
+  const known = found.get(key);
+  if (known !== undefined && isFile(known)) return known;
+  const file = windows ? findWindowsProgram(name, process.env, cwd, avoid) : findPosixProgram(name, process.env, cwd, avoid);
+  if (file === undefined) found.delete(key);
+  else found.set(key, file);
+  return file;
+}
+
 /**
  * The file a shell would start for `bin`, from a folder on PATH, never from the current folder or a
- * node_modules folder. See {@link findWindowsProgram} and {@link findPosixProgram}.
+ * node_modules folder. See {@link programFile}.
  */
 export function which(bin: string): string | undefined {
-  return process.platform === "win32" ? findWindowsProgram(bin) : findPosixProgram(bin);
+  return programFile(bin);
+}
+
+/**
+ * The repo `dir` belongs to: the nearest folder at or above it that holds .git, or `dir` itself when
+ * none does. va starts no program from inside it.
+ */
+export function repoFolder(dir: string): string {
+  const p = process.platform === "win32" ? win32 : posix;
+  const from = p.resolve(dir);
+  for (let d = from; ; d = p.dirname(d)) {
+    if (existsSync(p.join(d, ".git"))) return d;
+    if (p.dirname(d) === d) return from;
+  }
+}
+
+/** `env` with a PATH of only the folders {@link trustedFolder} accepts. */
+export function trustedPathEnv(env: NodeJS.ProcessEnv, avoid: readonly string[]): NodeJS.ProcessEnv {
+  const windows = process.platform === "win32";
+  const cwd = process.cwd();
+  const path = pathFolders(env, windows)
+    .filter((d) => trustedFolder(d, cwd, avoid, windows))
+    .join(windows ? ";" : ":");
+  const out: NodeJS.ProcessEnv = {};
+  // Windows names it Path, and a copy of process.env keeps that name; one PATH under any case is kept.
+  const key = Object.keys(env).find((k) => (windows ? k.toUpperCase() === "PATH" : k === "PATH")) ?? "PATH";
+  for (const [k, v] of Object.entries(env)) if (windows ? k.toUpperCase() !== "PATH" : k !== "PATH") out[k] = v;
+  out[key] = path;
+  return out;
 }
 
 /** A program to start, as execFileSync and spawn take it. */
@@ -419,17 +540,17 @@ function cmdArgument(arg: string): string {
 }
 
 /**
- * How to start a program found on PATH, such as claude, codex, or npm: by the full path {@link which}
- * finds, so a repo's node_modules/.bin, or on Windows its current folder, never supplies it. Windows
- * starts only .exe and .com files by name, and npm installs CLIs as .cmd scripts, so there an .exe or
- * .com starts directly, and anything else runs through cmd.exe with the path and every argument quoted
- * to arrive unchanged. It throws for a name it cannot find. It looks the name up on this process's PATH,
+ * How to start a program found on PATH, such as claude, codex, or npm: by the full path
+ * {@link programFile} finds outside `avoid`, so a repo's node_modules/.bin, or on Windows its current
+ * folder, never supplies it. Windows starts only .exe and .com files by name, and npm installs CLIs as
+ * .cmd scripts, so there an .exe or .com starts directly, and anything else runs through cmd.exe with
+ * the path and every argument quoted to arrive unchanged. It throws for a name it cannot find. It looks the name up on this process's PATH,
  * not on a PATH passed to spawn. A line break in an argument throws on Windows: cmd.exe ends the command
  * there, and nothing escapes it.
  */
-export function launch(name: string, args: string[]): Launch {
+export function launch(name: string, args: string[], avoid: readonly string[] = []): Launch {
   const windows = process.platform === "win32";
-  const file = (windows ? /[\\/]/ : /\//).test(name) ? name : which(name);
+  const file = (windows ? /[\\/]/ : /\//).test(name) ? name : programFile(name, avoid);
   // Started by name, the program would come from PATH as it is, node_modules folders included, and on
   // Windows from the current folder first.
   if (!file) throw Object.assign(new Error(`${name} is not in any folder on PATH, so it cannot start.`), { code: "ENOENT" });
@@ -447,6 +568,31 @@ export function execProgram(name: string, args: string[], opts: ExecFileSyncOpti
   const l = launch(name, args);
   // execFileSync hands its options to spawnSync, which reads windowsVerbatimArguments; @types/node leaves it out.
   const options: ExecFileSyncOptions & { windowsVerbatimArguments?: boolean } = { ...opts, windowsVerbatimArguments: l.windowsVerbatimArguments };
+  return execFileSync(l.file, l.args, options);
+}
+
+type GitOptions = {
+  cwd: string;
+  env?: NodeJS.ProcessEnv;
+  /** The repo the call works for, when `cwd` is a scratch folder outside it. */
+  repo?: string;
+};
+
+/**
+ * Runs git in `opts.cwd` and returns what execFileSync returns. git starts by the full path
+ * {@link programFile} finds outside the repo that folder is in, and outside `opts.repo`. It throws as
+ * execFileSync does, with code ENOENT when no git is found.
+ */
+export function execGit(args: string[], opts: GitOptions & Omit<ExecFileSyncOptionsWithStringEncoding, "cwd" | "env">): string;
+export function execGit(args: string[], opts: GitOptions & Omit<ExecFileSyncOptionsWithBufferEncoding, "cwd" | "env">): Buffer;
+export function execGit(args: string[], opts: GitOptions & Omit<ExecFileSyncOptions, "cwd" | "env">): string | Buffer {
+  const { repo, ...rest } = opts;
+  const avoid = [repoFolder(opts.cwd), ...(repo === undefined ? [] : [repo])];
+  const l = launch("git", args, avoid);
+  const options: ExecFileSyncOptions & { windowsVerbatimArguments?: boolean } = {
+    ...rest,
+    windowsVerbatimArguments: l.windowsVerbatimArguments,
+  };
   return execFileSync(l.file, l.args, options);
 }
 
@@ -472,38 +618,18 @@ export function inProbeFolder<T>(fn: (dir: string) => T): T {
 
 const CODE_LOADING_VARS = /^(?:PYTHON\w*|JAVA_TOOL_OPTIONS|_JAVA_OPTIONS|JDK_JAVA_OPTIONS|CLASSPATH|LD_PRELOAD|LD_LIBRARY_PATH|LD_AUDIT|DYLD_\w+|GIT_\w+|BASH_ENV|ENV|NODE_OPTIONS|RUBYOPT|RUBYLIB|PERL5OPT|PERL5LIB|CARGO_\w+|RUSTC_WRAPPER|RUSTC_WORKSPACE_WRAPPER|RUSTFLAGS)$/i;
 
-/** Whether `path` is `folder` or inside it. */
-function inside(path: string, folder: string): boolean {
-  const rel = relative(resolvePath(folder), resolvePath(path));
-  // Only a whole ".." segment leaves the folder; a folder named "..tools" is inside it.
-  return rel === "" || (rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));
-}
-
-/** The PATH entries a probe may use: full paths, outside node_modules and the folders to avoid. */
-function probePath(env: NodeJS.ProcessEnv, avoid: string[]): string[] {
-  const windows = process.platform === "win32";
-  const full = (dir: string): boolean => (windows ? fullWindowsPath(dir) : isAbsolute(dir));
-  return (envValue(env, "PATH") ?? "")
-    .split(windows ? ";" : delimiter)
-    .map((d) => d.trim().replace(/^"(.*)"$/, "$1"))
-    .filter((d) => d && full(d) && !/(^|[\\/])node_modules([\\/]|$)/i.test(d) && !avoid.some((a) => inside(d, a)));
-}
-
 /** The environment a probe runs with: no variables that load code, and only the PATH entries a probe may use. */
 export function probeEnv(avoid: string[] = []): NodeJS.ProcessEnv {
-  const all = [process.cwd(), ...avoid];
   const env: NodeJS.ProcessEnv = {};
-  for (const [k, v] of Object.entries(process.env)) if (!CODE_LOADING_VARS.test(k) && k.toUpperCase() !== "PATH") env[k] = v;
-  env.PATH = probePath(process.env, all).join(process.platform === "win32" ? ";" : delimiter);
-  return env;
+  for (const [k, v] of Object.entries(process.env)) if (!CODE_LOADING_VARS.test(k)) env[k] = v;
+  return trustedPathEnv(env, [process.cwd(), ...avoid]);
 }
 
-/** The full path of a program a probe may run, found on the probe's PATH, or undefined. */
+/** The full path of a program a probe may run, from a PATH folder outside the current folder and `avoid`, or undefined. */
 export function probeProgram(name: string, avoid: string[] = []): string | undefined {
   // A full path is the caller's own choice, not a lookup.
   if (isAbsolute(name) || (process.platform === "win32" && fullWindowsPath(name))) return name;
-  const env = probeEnv(avoid);
-  return process.platform === "win32" ? findWindowsProgram(name, env, process.cwd()) : findPosixProgram(name, env, process.cwd());
+  return programFile(name, [process.cwd(), ...avoid]);
 }
 
 /**

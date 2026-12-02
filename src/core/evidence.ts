@@ -1,10 +1,9 @@
 import { closeSync, copyFileSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
-import { execFileSync } from "node:child_process";
 import { hostname } from "node:os";
 import { join, resolve, relative, extname, basename, isAbsolute, posix, sep } from "node:path";
 import { createHash, randomBytes } from "node:crypto";
 import { currentBranch, dirtyFiles, headCommit, isGitRepo } from "./git.js";
-import { tail, type CommandResult, passed } from "./exec.js";
+import { execGit, tail, type CommandResult, passed } from "./exec.js";
 import { maskJsonText, maskSecrets } from "./secrets.js";
 
 export const VERIFY_DIR = ".verify";
@@ -456,7 +455,7 @@ const RUN_ID = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/;
 function refuseCommitted(repo: string, rels: string[]): void {
   let out: string;
   try {
-    out = execFileSync("git", ["ls-files", "-z", "--", ...rels], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+    out = execGit(["ls-files", "-z", "--", ...rels], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
   } catch {
     return; // Not a git repository: nothing is committed.
   }

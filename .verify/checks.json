@@ -1327,6 +1327,44 @@
       }
     },
     {
+      "id": "programs-planted",
+      "lane": "unit",
+      "command": "npx vitest run test/programs-planted.test.ts",
+      "covers": [
+        "src/**",
+        "test/programs-planted.test.ts",
+        "test/helpers.ts"
+      ],
+      "proves": "no va command and no MCP tool runs a git that a repo planted in node_modules/.bin, at its root, in a folder inside it, behind a relative PATH entry, or behind a link into it, and no file in src/ starts a program by a bare name",
+      "expect": "\"tools: git ",
+      "failFirst": {
+        "commit": "658943861c7410617322697559d07120f02ee72d",
+        "at": "2026-12-02T06:04:17.231Z",
+        "break": "the program lookup no longer skips PATH folders inside the repo",
+        "expect": "\"tools: git ",
+        "content": "sha256:e80a9af60c99a052a8b5e845a562e7ed80db7e093b4108b9657a5d4771a17d7b"
+      }
+    },
+    {
+      "id": "programs-windows",
+      "lane": "unit",
+      "command": "npx vitest run test/programs-windows.test.ts",
+      "covers": [
+        "src/core/exec.ts",
+        "src/core/git.ts",
+        "test/programs-windows.test.ts"
+      ],
+      "proves": "on Windows, git, git push, taskkill, and the check command's cmd.exe start by full path from PATH, never from the working folder, a relative entry, node_modules, or a folder inside the repo, and a found program is looked up once per process",
+      "expect": "\\+\\s+\"git\",",
+      "failFirst": {
+        "commit": "658943861c7410617322697559d07120f02ee72d",
+        "at": "2026-12-02T06:05:00.584Z",
+        "break": "git starts by its bare name, so Windows looks in the working folder first",
+        "expect": "\\+\\s+\"git\",",
+        "content": "sha256:1db3ec6730dd0a9d682cc6b6105fa012d74259c349b097b8d0d94684559843b6"
+      }
+    },
+    {
       "id": "prop-affected",
       "lane": "property",
       "command": "npx vitest run test/properties/affected.test.ts",
