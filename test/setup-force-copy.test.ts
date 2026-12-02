@@ -45,8 +45,8 @@ describe("setup --force over the person's own entry", () => {
     expect(results.map((r) => r.ok)).toEqual([true]);
     expect(results[0]!.message).toContain(`${path}.va.replaced`);
     expect(readFileSync(`${path}.va.replaced`, "utf8")).toBe(MINE[client]);
-    // The copy holds a secret, so it is as private as the config.
-    expect(statSync(`${path}.va.replaced`).mode & 0o777).toBe(0o600);
+    // The copy holds a secret, so it is as private as the config. Windows has no such mode bits.
+    if (process.platform !== "win32") expect(statSync(`${path}.va.replaced`).mode & 0o777).toBe(0o600);
     expect(readFileSync(path, "utf8")).not.toContain("s3cret");
 
     // Uninstall leaves the copy for the person.
