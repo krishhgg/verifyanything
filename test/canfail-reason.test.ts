@@ -66,6 +66,32 @@ describe("can-fail checks the reason for the failure", () => {
     expect(loadRegistry(repo).checks[0]!.failFirst).toBeUndefined();
   });
 
+  // A run that timed out shows only that the check never finished, not that the code has a bug.
+  it("says the check timed out on the current code when the unbroken run times out", async () => {
+    const repo = makeRepo({ "a.txt": "a ok\n" });
+    upsertCheck(repo, { id: "hang", lane: "e2e", command: "sleep 5", timeoutSeconds: 1 });
+    const res = await checkCanFail(repo, { checkId: "hang", edits: [{ file: "a.txt", find: "ok", replace: "no" }] });
+    expect(res.entry.verdict).toBe("baseline-fails");
+    expect(res.explanation).toMatch(/^The check timed out after 1s on the current code, so it never finished and the break proves nothing\. Make it finish, or raise its timeout, then rerun can-fail\./);
+    expect(res.explanation).not.toMatch(/bug|finding/);
+  });
+
+  it("says the check timed out on the current code when it hangs there and passes on the break", async () => {
+    const repo = makeRepo({ "a.txt": "a ok\n" });
+    upsertCheck(repo, { id: "hang", lane: "e2e", command: "if grep -q ok a.txt; then sleep 5; fi", timeoutSeconds: 1 });
+    const res = await checkCanFail(repo, { checkId: "hang", edits: [{ file: "a.txt", find: "ok", replace: "no" }] });
+    expect(res.entry.verdict).toBe("inverted");
+    expect(res.explanation).toMatch(/^The check timed out after 1s on the current code and passed on the broken code\. Make it finish, or raise its timeout, then rerun can-fail\./);
+  });
+
+  it("says the run with the fix timed out when a repro check hangs with the candidate fix", async () => {
+    const repo = makeRepo({ "f.txt": "BUG\n" });
+    upsertCheck(repo, { id: "repro", lane: "unit", command: "if grep -q FIXED f.txt; then sleep 5; fi; exit 1", timeoutSeconds: 1, reproduces: "f.txt says BUG" });
+    const res = await checkCanFail(repo, { checkId: "repro", edits: [{ file: "f.txt", find: "BUG", replace: "FIXED" }], description: "f.txt is fixed" });
+    expect(res.entry.verdict).toBe("fix-fails");
+    expect(res.explanation).toMatch(/^The check fails on the current code and timed out after 1s when f\.txt is fixed, so the run with the fix never finished\. Make it finish, or raise its timeout, then rerun can-fail\./);
+  });
+
   it("a repro check that crashes on the current code does not reproduce its bug", async () => {
     const repo = makeRepo({ ...DOUBLE, "f.js": "exports.double = (x) => x * 2 +;\n" });
     upsertCheck(repo, { id: "double", lane: "unit", command: "node t.js", reproduces: "double is broken" });

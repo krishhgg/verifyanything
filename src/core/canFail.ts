@@ -795,9 +795,10 @@ interface Judgement {
  * Every unbroken run must pass and every broken run must fail, for the reason `expect` names when given.
  * Runs that disagree make the check flaky. A broken run that timed out, or without `expect` one that
  * crashed while loading or compiling, did not fail for the check's reason: that is wrong-reason, with the
- * timeout or the crash line in `crash`.
+ * timeout or the crash line in `crash`. `timeoutSeconds` is the limit the runs had, which a timeout names:
+ * the time a run took past it depends on how busy the machine was.
  */
-function judge(cleanRuns: Pass[], brokenRuns: Pass[], expect: string | undefined): Judgement {
+function judge(cleanRuns: Pass[], brokenRuns: Pass[], expect: string | undefined, timeoutSeconds: number): Judgement {
   const n = cleanRuns.length;
   const cleanPasses = cleanRuns.filter((r) => r.passed).length;
   const brokenPasses = brokenRuns.filter((r) => r.passed).length;
@@ -813,7 +814,7 @@ function judge(cleanRuns: Pass[], brokenRuns: Pass[], expect: string | undefined
   const hung = brokenRuns.find((r) => r.result.timedOut);
   if (hung) {
     broken = hung;
-    return result("wrong-reason", `timed out after ${Math.round(hung.result.durationMs / 1000)}s`);
+    return result("wrong-reason", `timed out after ${timeoutSeconds}s`);
   }
   if (expect) {
     const re = checkRegExp(expect);
@@ -1924,7 +1925,7 @@ async function breakAndRun(
 
   // A repro check must fail on the current code and pass with the candidate fix: judge with the sides swapped.
   const repro = input.reproduces;
-  const judged = repro ? judge(brokenRuns, cleanRuns, input.expect) : judge(cleanRuns, brokenRuns, input.expect);
+  const judged = repro ? judge(brokenRuns, cleanRuns, input.expect, timeoutMs / 1000) : judge(cleanRuns, brokenRuns, input.expect, timeoutMs / 1000);
   let verdict = (repro && REPRO_VERDICT[judged.verdict]) || judged.verdict;
   // The unbroken side once more, on the restored files, whatever the verdict: a check that builds before it
   // tests wrote its build output from the break, and this run writes it again from the restored source. For
@@ -2001,11 +2002,19 @@ async function breakAndRun(
   const what = clause(entry.breakDescription);
   // Why the run that had to fail did not count: a timeout, or a crash quoted from its output.
   const stopped = crash?.startsWith("timed out") ? crash : crash ? `crashed before the check could run: "${crash}"` : undefined;
+  // The run that had to pass timed out: the unbroken run, or for a repro check the run with the fix. That
+  // shows only that the check never finished, not a bug in the code or a backwards check.
+  const neverFinished = judged.clean.result.timedOut ? `timed out after ${timeoutMs / 1000}s` : undefined;
+  const finishIt = "Make it finish, or raise its timeout, then rerun can-fail.";
   const explanations: Record<CanFailVerdict, string> = {
     "can-fail": `The check passes on the current code and fails when ${what}. It can catch this break.${all}`,
     "never-fails": `The check passed even when ${what}. It does not detect this break, so a pass proves nothing about it. Strengthen the check or pick a break it is meant to catch.`,
-    "baseline-fails": "The check already fails on the current code, so the break proves nothing. Either the code has a bug (a finding) or the check is broken. Read the unbroken output first.",
-    inverted: "The check fails on the current code and passes on the broken code. The check or the break is backwards.",
+    "baseline-fails": neverFinished
+      ? `The check ${neverFinished} on the current code, so it never finished and the break proves nothing. ${finishIt} Read the unbroken output first.`
+      : "The check already fails on the current code, so the break proves nothing. Either the code has a bug (a finding) or the check is broken. Read the unbroken output first.",
+    inverted: neverFinished
+      ? `The check ${neverFinished} on the current code and passed on the broken code. ${finishIt}`
+      : "The check fails on the current code and passes on the broken code. The check or the break is backwards.",
     "wrong-reason":
       input.expect && !crash?.startsWith("timed out")
         ? `The check failed when ${what}, but its output does not match /${input.expect}/, so it did not fail for the reason expected.${crash ? ` The broken run crashed instead: "${crash}".` : ""} Read broken.tail. Pick a break that keeps the code loading and changes its behavior, or correct expect.`
@@ -2023,8 +2032,12 @@ async function breakAndRun(
     const bug = bare(repro);
     explanations.reproduces = `The check fails on the current code and passes when ${fix}. It reproduces the bug: ${bug}.${all}`;
     explanations["does-not-reproduce"] = `The check passes on the current code, so it does not reproduce the bug (${bug}). Make it fail the way the bug does, or confirm the bug is still there.`;
-    explanations["fix-fails"] = `The check fails on the current code and still fails when ${fix}. The fix is incomplete, or the check fails for another reason. Read broken.tail, the run with the fix.`;
-    explanations.inverted = "The check passes on the current code and fails with the fix. The check or the fix is backwards.";
+    explanations["fix-fails"] = neverFinished
+      ? `The check fails on the current code and ${neverFinished} when ${fix}, so the run with the fix never finished. ${finishIt} Read broken.tail, the run with the fix.`
+      : `The check fails on the current code and still fails when ${fix}. The fix is incomplete, or the check fails for another reason. Read broken.tail, the run with the fix.`;
+    explanations.inverted = neverFinished
+      ? `The check passes on the current code and ${neverFinished} with the fix. ${finishIt}`
+      : "The check passes on the current code and fails with the fix. The check or the fix is backwards.";
     explanations["wrong-reason"] =
       input.expect && !crash?.startsWith("timed out")
         ? `The check fails on the current code, but its output does not match /${input.expect}/, so it may not fail because of the bug.${crash ? ` It crashed instead: "${crash}".` : ""} Read clean.tail, the run on the current code.`

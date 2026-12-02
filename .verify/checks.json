@@ -554,6 +554,25 @@
       }
     },
     {
+      "id": "can-fail-timeout-reason",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-reason.test.ts -t 'timed out'",
+      "covers": [
+        "src/core/canFail.ts",
+        "test/canfail-reason.test.ts"
+      ],
+      "proves": "when the run that had to pass timed out, can-fail says the check never finished, not that the code may have a bug",
+      "syncCommit": "83555f83925e153ea471626fc9d7bd70de2acd5a",
+      "syncContent": "sha256:1830abc9842607b985a6c2f0c0dfaea9c5d08b5d4c047e37a16e71a4bce5f305",
+      "failFirst": {
+        "commit": "83555f83925e153ea471626fc9d7bd70de2acd5a",
+        "at": "2026-12-02T17:46:37.402Z",
+        "break": "can-fail's explanations as main has them, which call a timed-out unbroken run a possible bug",
+        "expect": "to match /\\^The check timed out after 1s on the",
+        "content": "sha256:1830abc9842607b985a6c2f0c0dfaea9c5d08b5d4c047e37a16e71a4bce5f305"
+      }
+    },
+    {
       "id": "can-fail-trace",
       "lane": "unit",
       "command": "npx vitest run test/canfail-trace.test.ts",
