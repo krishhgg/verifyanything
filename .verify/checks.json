@@ -213,6 +213,25 @@
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
+      "id": "can-fail-entry-code",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-record.test.ts -t 'the code a can-fail entry is filed under'",
+      "covers": [
+        "src/core/canFail.ts",
+        "src/core/evidence.ts",
+        "test/canfail-record.test.ts"
+      ],
+      "proves": "A can-fail entry is filed under the commit and uncommitted changes its unbroken runs started on, even when HEAD or the files change before the entry is written.",
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "d369727e84aa9690c87e0c8c2cb84ee13ef6fdbd",
+        "at": "2026-12-02T05:52:18.859Z",
+        "break": "the can-fail entry is filed under the code checked out when it is written",
+        "expect": "AssertionError",
+        "content": "sha256:7e4c0f76df5c8d4ca84870420c56005635d9f3e2c2b6c3563ad956ec3920473d"
+      }
+    },
+    {
       "id": "can-fail-legacy-lock",
       "lane": "unit",
       "command": "npx vitest run test/proof.test.ts -t '0.1.0 lock|whatever its name'",
@@ -381,6 +400,25 @@
         "expect": "AssertionError|expected"
       },
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
+    },
+    {
+      "id": "can-fail-sentences",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-record.test.ts -t 'the can-fail explanation'",
+      "covers": [
+        "src/core/canFail.ts",
+        "src/core/text.ts",
+        "test/canfail-record.test.ts"
+      ],
+      "proves": "The can-fail explanation puts the break mid-sentence with a lowered first letter and one period, keeps an acronym as written, and ends a repro check's bug with one period.",
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "d369727e84aa9690c87e0c8c2cb84ee13ef6fdbd",
+        "at": "2026-12-02T05:52:23.562Z",
+        "break": "the explanation puts the break text in as written",
+        "expect": "AssertionError",
+        "content": "sha256:7d5bdba8a362cd858911904cc0390f252ad2b301dfd60522b264d362d80635cc"
+      }
     },
     {
       "id": "can-fail-signal",
