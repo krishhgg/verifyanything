@@ -127,10 +127,12 @@ async function init() {
   });
   $("prev").addEventListener("click", async () => {
     state.day = shiftDay(state.day, -1);
+    $("date").value = state.day;
     await render();
   });
   $("next").addEventListener("click", async () => {
     state.day = shiftDay(state.day, 1);
+    $("date").value = state.day;
     await render();
   });
   $("book-form").addEventListener("submit", async (e) => {

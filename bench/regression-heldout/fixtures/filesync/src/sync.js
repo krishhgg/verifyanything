@@ -59,6 +59,17 @@ function copyLink(target, destPath) {
   renameSync(tmp, destPath);
 }
 
+/**
+ * Makes sure `destDir` is a real folder before the walk writes into it. A symbolic link there is replaced, so a sync
+ * never writes through a link to somewhere outside the destination. A file there is in the way: that is reported.
+ */
+function prepareDir(destDir, rel) {
+  const st = rel ? statOrNull(destDir) : null;
+  if (st?.isSymbolicLink()) rmSync(destDir);
+  else if (st && !st.isDirectory()) throw Object.assign(new Error("a file in the destination is where the source has a folder"), { code: "ENOTDIR" });
+  mkdirSync(destDir, { recursive: true });
+}
+
 /** Removes temporary files a killed sync left in the destination. */
 function removeLeftovers(dir) {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -83,7 +94,7 @@ export function sync(source, dest, { deleteExtra = false, dryRun = false, checks
     const walk = (rel) => {
       const srcDir = join(source, rel);
       const destDir = join(dest, rel);
-      if (!dryRun) mkdirSync(destDir, { recursive: true });
+      if (!dryRun) prepareDir(destDir, rel);
       const entries = readdirSync(srcDir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
       for (const e of entries) {
         const r = rel ? `${rel}/${e.name}` : e.name;
@@ -131,12 +142,23 @@ export function sync(source, dest, { deleteExtra = false, dryRun = false, checks
   return result;
 }
 
-/** Deletes what is in the destination but not in the source. Ignored paths are left alone. */
+/** Whether a destination folder holds anything --delete must keep: an ignored path, or filesync's own files. */
+function keepsSomething(dest, rel, rules) {
+  for (const e of readdirSync(join(dest, rel), { withFileTypes: true })) {
+    const r = `${rel}/${e.name}`;
+    if (own(e.name) || isIgnored(rules, r, e.isDirectory())) return true;
+    if (e.isDirectory() && keepsSomething(dest, r, rules)) return true;
+  }
+  return false;
+}
+
+/** Deletes what is in the destination but not in the source. Ignored paths are left alone, at any depth. */
 function removeExtra(dest, rel, seen, rules, dryRun, result) {
   for (const e of readdirSync(join(dest, rel), { withFileTypes: true })) {
     const r = rel ? `${rel}/${e.name}` : e.name;
     if (own(e.name) || isIgnored(rules, r, e.isDirectory())) continue;
-    if (seen.has(r)) {
+    // A folder the source lacks still goes through the walk when it holds something to keep.
+    if (seen.has(r) || (e.isDirectory() && keepsSomething(dest, r, rules))) {
       if (e.isDirectory()) removeExtra(dest, r, seen, rules, dryRun, result);
       continue;
     }

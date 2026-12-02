@@ -57,6 +57,8 @@ test("book and cancel from the page", async () => {
     await page.goto(url());
     await page.waitForSelector("body[data-ready]");
     assert.equal(await page.inputValue("#zone"), "Asia/Tokyo");
+    await page.click("#next");
+    assert.equal(await page.inputValue("#date"), await page.inputValue("#day"), "the form's date did not follow the day shown");
     await page.selectOption("#room", "borealis");
     await page.fill("#title", "Design review");
     await page.fill("#date", "2026-09-10");

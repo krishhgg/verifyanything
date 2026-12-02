@@ -87,11 +87,12 @@ test("--delete removes what the source lacks and leaves ignored files alone", ()
   const src = freshSource("del");
   const dest = join(root, "del", "dest");
   assert.equal(fsync(src, dest).code, 0);
-  tree(dest, { "old.txt": "gone soon", "olddir/x.txt": "gone soon", ".env": "SECRET=1", "node_modules/local/keep.js": "keep", "build/local.js": "keep" });
+  tree(dest, { "old.txt": "gone soon", "olddir/x.txt": "gone soon", ".env": "SECRET=1", "node_modules/local/keep.js": "keep", "build/local.js": "keep", "local/.env": "KEEP=1", "local/stale.txt": "gone soon" });
   const r = json(fsync(src, dest, "--delete", "--json"));
-  assert.deepEqual(r.deleted.sort(), ["old.txt", "olddir"]);
+  assert.deepEqual(r.deleted.sort(), ["local/stale.txt", "old.txt", "olddir"]);
   assert.equal(existsSync(join(dest, "old.txt")), false);
   assert.equal(readFileSync(join(dest, ".env"), "utf8"), "SECRET=1");
+  assert.equal(readFileSync(join(dest, "local/.env"), "utf8"), "KEEP=1");
   assert.ok(existsSync(join(dest, "node_modules/local/keep.js")));
   assert.ok(existsSync(join(dest, "build/local.js")));
 });
@@ -122,19 +123,41 @@ test("replacing a file leaves other hard links to the old copy alone", () => {
   assert.equal(readFileSync(join(root, "link", "snapshot", "a.txt"), "utf8"), "alpha\n", "the snapshot's copy changed too");
 });
 
-test("an unreadable file is reported, the rest is synced, and the exit code is 1", () => {
+test("a path that can't be synced is reported, the rest is synced, and the exit code is 1", () => {
   const src = freshSource("err");
   const dest = join(root, "err", "dest");
+  // A file where the source has a folder fails the same way for every user, root included.
+  tree(dest, { scripts: "in the way" });
+  const r = fsync(src, dest);
+  assert.equal(r.code, 1, r.stdout + r.stderr);
+  assert.match(r.stderr, /scripts/);
+  assert.equal(readFileSync(join(dest, "scripts"), "utf8"), "in the way");
+  assert.equal(readFileSync(join(dest, "docs/guide.md"), "utf8"), "# Guide\n");
+  // Root can read any file, so the unreadable-file case only runs for other users.
+  if (process.getuid?.() === 0) return;
   writeFileSync(join(src, "secret.txt"), "no");
   chmodSync(join(src, "secret.txt"), 0o000);
   try {
-    const r = fsync(src, dest);
-    assert.equal(r.code, 1, r.stdout + r.stderr);
-    assert.match(r.stderr, /secret\.txt/);
-    assert.equal(readFileSync(join(dest, "docs/guide.md"), "utf8"), "# Guide\n");
+    const r2 = fsync(src, join(root, "err", "dest2"));
+    assert.equal(r2.code, 1, r2.stdout + r2.stderr);
+    assert.match(r2.stderr, /secret\.txt/);
+    assert.equal(readFileSync(join(root, "err", "dest2", "docs/guide.md"), "utf8"), "# Guide\n");
   } finally {
     chmodSync(join(src, "secret.txt"), 0o644);
   }
+});
+
+test("a link in the destination where the source has a folder is replaced, never written through", () => {
+  const src = freshSource("dlink");
+  const dest = join(root, "dlink", "dest");
+  const outside = join(root, "dlink", "outside");
+  tree(outside, { "guide.md": "not yours" });
+  mkdirSync(dest, { recursive: true });
+  symlinkSync(outside, join(dest, "docs"));
+  assert.equal(fsync(src, dest).code, 0);
+  assert.equal(readFileSync(join(outside, "guide.md"), "utf8"), "not yours", "the sync wrote through the link");
+  assert.ok(!lstatSync(join(dest, "docs")).isSymbolicLink());
+  assert.equal(readFileSync(join(dest, "docs/guide.md"), "utf8"), "# Guide\n");
 });
 
 test("a lock from a killed sync is taken over; a live one stops the second sync", async () => {
