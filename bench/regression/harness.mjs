@@ -796,7 +796,7 @@ function reportCommand(out, values) {
   const lines = [];
   const p = (s = "") => lines.push(s);
   const unscored = loadRuns(out).filter((r) => !r.score).length;
-  p(`Scored runs: ${repos.length}${unscored ? ` (${unscored} not scored yet)` : ""}`);
+  p(`Scored runs: ${own.length}${unscored ? ` (${unscored} not scored yet)` : ""}${baseline.length ? `, compared with ${baseline.length} ${label} runs` : ""}`);
   p();
   const rows = summarize(repos, meta);
   p("| Agent / arm | Repos | Caught | Code-visible | Runtime-only | False alarms | Caught on green repos | Product changed | Checks proven / registered | Median wall | Median turns | Cost |");

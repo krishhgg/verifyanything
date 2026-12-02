@@ -570,6 +570,7 @@ test("the report compares a batch with a baseline batch's arms, with intervals",
     fakeRun(before, { agent: "claude", arm: "without", catches: 3 });
     const r = await harness(["report", now, "--baseline", before, "--baseline-label", "v1"]);
     assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /^Scored runs: 1, compared with 2 v1 runs$/m);
     assert.match(r.out, /\| claude\/with v1 \| 1 \| 6\/12 \(50%\)/);
     assert.match(r.out, /\| claude\/without v1 \| 1 \| 3\/12 \(25%\)/);
     assert.match(r.out, /\| claude \| with minus with v1 \| \+50 points/);
