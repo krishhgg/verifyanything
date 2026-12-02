@@ -162,7 +162,8 @@ export function readJson<T = unknown>(root: string, rel: string): T | undefined 
   const text = readText(root, rel);
   if (text === undefined) return undefined;
   try {
-    return JSON.parse(text) as T;
+    // Some Windows editors start a UTF-8 file with a byte order mark, which JSON.parse rejects.
+    return JSON.parse(text.replace(/^\uFEFF/, "")) as T;
   } catch {
     return undefined;
   }

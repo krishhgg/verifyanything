@@ -2431,6 +2431,24 @@
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
+      "id": "survey-check-registry",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts -t 'reports the Verify Anything check registry'",
+      "covers": [
+        "src/core/survey.ts",
+        "test/survey-plan.test.ts"
+      ],
+      "proves": "The survey reports .verify/checks.json, which the file list leaves out with the rest of .verify.",
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "e97c6cc299fe8d9bd8836a14d80748348c3f92ff",
+        "at": "2026-12-02T07:50:11.077Z",
+        "break": "the survey looks for the registry in the file list, which leaves .verify out",
+        "expect": "AssertionError",
+        "content": "sha256:30e6f54cc6dbbe3fadce2a920a0c7fd3a0adffe270b5719155e6a3a218309ac1"
+      }
+    },
+    {
       "id": "survey-command-quoting",
       "lane": "unit",
       "command": "npx vitest run test/survey-plan.test.ts test/plan-steps.test.ts -t 'shell would split|names hold spaces|shell would act on'",
@@ -2467,6 +2485,43 @@
         "at": "2026-12-01T21:39:03.290Z",
         "break": "tracked files deleted from disk or outside a sparse checkout stay in the listing",
         "expect": "expected 2 to be \\+0|expected 1 to be 8|to match /git could not list/|to deeply equal"
+      }
+    },
+    {
+      "id": "survey-json-bom",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts -t 'byte order mark'",
+      "covers": [
+        "src/core/files.ts",
+        "test/survey-plan.test.ts"
+      ],
+      "proves": "The survey reads a package.json saved with a byte order mark, so its scripts and dependencies count.",
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "e97c6cc299fe8d9bd8836a14d80748348c3f92ff",
+        "at": "2026-12-02T07:50:57.383Z",
+        "break": "readJson keeps the byte order mark, so it treats the file as missing",
+        "expect": "AssertionError",
+        "content": "sha256:691e5bcf841f1291be0f392e9ce04531d4b5fdc16dfc7abe4800a82301869dec"
+      }
+    },
+    {
+      "id": "survey-lane-skills",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts -t 'verify-<area>-formal skill|outside the e2e lane'",
+      "covers": [
+        "src/core/survey.ts",
+        "src/core/plan.ts",
+        "test/survey-plan.test.ts"
+      ],
+      "proves": "The survey and plan read a verify-<area>-formal skill, or one a non-e2e check names, as that lane's skill, as drift does, never as the e2e verify skill.",
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "e97c6cc299fe8d9bd8836a14d80748348c3f92ff",
+        "at": "2026-12-02T07:50:17.756Z",
+        "break": "every verify-* skill counts as the e2e verify skill",
+        "expect": "AssertionError",
+        "content": "sha256:dd8ef885a91a7039deba0f0780d68628e96b69364da6cb8722ddbaa828bf228e"
       }
     },
     {
@@ -2535,6 +2590,42 @@
         "commit": "dc9d466bc7cbc8bad92c134a167ee0bc8959b272",
         "at": "2026-12-01T13:32:07.021Z",
         "break": "the MCP SDK marks an API service again, as on main"
+      }
+    },
+    {
+      "id": "survey-registry-shape",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts -t 'checks is not a list'",
+      "covers": [
+        "src/core/survey.ts",
+        "test/survey-plan.test.ts"
+      ],
+      "proves": "A .verify/checks.json whose checks is not a list does not stop the survey.",
+      "expect": "TypeError",
+      "failFirst": {
+        "commit": "bb39aa9352bd3d53aab839a8f28d2e5c2edb0dd8",
+        "at": "2026-12-02T08:44:53.184Z",
+        "break": "the survey iterates the registry's checks without checking it is a list",
+        "expect": "TypeError",
+        "content": "sha256:26a1781459df010965d2dd431750b185e1dc06fb2a9d6982b9f45ef21d17d083"
+      }
+    },
+    {
+      "id": "survey-skill-links",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts -t 'through a .claude/skills link'",
+      "covers": [
+        "src/core/survey.ts",
+        "test/survey-plan.test.ts"
+      ],
+      "proves": "A skill a non-e2e check names through a .claude/skills link is matched to its real .agents/skills folder, so the survey reads it as that lane's skill.",
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "bb39aa9352bd3d53aab839a8f28d2e5c2edb0dd8",
+        "at": "2026-12-02T08:44:58.199Z",
+        "break": "registered skill folders are compared by the path the check names, not the real path",
+        "expect": "AssertionError",
+        "content": "sha256:26a1781459df010965d2dd431750b185e1dc06fb2a9d6982b9f45ef21d17d083"
       }
     },
     {
