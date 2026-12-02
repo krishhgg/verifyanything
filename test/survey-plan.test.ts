@@ -6,6 +6,7 @@ import { matchesAny } from "../src/core/glob.js";
 import { surveyRepo } from "../src/core/survey.js";
 import { planVerification, planToMarkdown } from "../src/core/plan.js";
 import type { Survey, SurfaceKind } from "../src/core/types.js";
+import { expectLinear } from "./growth.js";
 import { cleanupTemp, git, makeRepo } from "./helpers.js";
 
 afterAll(cleanupTemp);
@@ -1027,10 +1028,7 @@ describe("lanes the tests already cover", () => {
     expect(verdict({ ...LEDGER, "specs/lone.als": "lone sig Bank {}\nrun {} for 3\n" }, "formal")).toBe("present");
     expect(verdict({ ...LEDGER, "specs/private.als": "private sig Ledger {}\nrun {} for 3\n" }, "formal")).toBe("present");
     // Reading a crafted .als file stays linear: a file of blank lines must not backtrack from every line.
-    const blank = makeRepo({ ...LEDGER, "specs/blank.als": "\n".repeat(128 * 1024) });
-    const t0 = performance.now();
-    surveyRepo(blank);
-    expect(performance.now() - t0).toBeLessThan(2000);
+    expectLinear(".als of blank lines", (k) => makeRepo({ ...LEDGER, "specs/blank.als": "\n".repeat(k) }), 8 * 1024, surveyRepo);
   });
 
   it("takes Hypothesis from a dependency entry, not from the word hypothesis in a description", () => {
@@ -1445,37 +1443,32 @@ describe("which files the survey reads", () => {
 });
 
 describe("survey time on crafted files", () => {
-  // Files are capped at 512 KB, so a survey of a small repo must stay fast whatever the files hold.
-  const timed = (files: Record<string, string>): { ms: number; survey: Survey } => {
-    const repo = makeRepo(files);
-    const t0 = performance.now();
-    const survey = surveyRepo(repo);
-    return { ms: performance.now() - t0, survey };
-  };
+  // Files are capped at 512 KB, so a survey of a small repo must stay fast whatever the files hold. Each
+  // file repeats a piece k times, and the survey's time from k = n to k = 16n must grow as linear work does.
+  const linear = (label: string, file: string, body: (k: number) => string, n: number): void => expectLinear(label, (k) => makeRepo({ [file]: body(k) }), n, surveyRepo);
+  const survey = (files: Record<string, string>): Survey => surveyRepo(makeRepo(files));
 
   it("reads a justfile in linear time, and a recipe's name and colon on one line", () => {
-    const { ms } = timed({ justfile: "build:\n    echo hi\n" + "a b\n".repeat(20_000) });
-    expect(ms).toBeLessThan(2000);
-    const many = timed({ justfile: Array.from({ length: 8000 }, (_, i) => `r${i}:\n    echo ${i}\n`).join("") });
-    expect(many.ms).toBeLessThan(2000);
-    const names = timed({ justfile: "build:\n    echo hi\nfoo bar\nbaz: build\n    echo baz\n" }).survey.commands.map((c) => c.name);
+    linear("justfile of lines with no colon", "justfile", (k) => "build:\n    echo hi\n" + "a b\n".repeat(k), 1250);
+    linear("justfile of many recipes", "justfile", (k) => Array.from({ length: k }, (_, i) => `r${i}:\n    echo ${i}\n`).join(""), 500);
+    const names = survey({ justfile: "build:\n    echo hi\nfoo bar\nbaz: build\n    echo baz\n" }).commands.map((c) => c.name);
     expect(names).toEqual(expect.arrayContaining(["just:build", "just:baz"]));
     expect(names).not.toContain("just:foo");
   });
 
   it("reads a test file with a long line of slashes that never close in linear time", () => {
-    const { ms, survey } = timed({ "test/a.test.js": "vi.useFakeTimers();\nconst x = " + "(/[".repeat(40_000) + "\n" });
-    expect(ms).toBeLessThan(2000);
-    expect(survey.verification.map((v) => v.claim).join(" ")).toMatch(/tests control the clock/);
+    const open = (k: number): string => "vi.useFakeTimers();\nconst x = " + "(/[".repeat(k) + "\n";
+    linear("slashes that never close", "test/a.test.js", open, 2500);
+    expect(survey({ "test/a.test.js": open(40_000) }).verification.map((v) => v.claim).join(" ")).toMatch(/tests control the clock/);
     // Every slash here sits in a character class that closes only at the line's end.
-    const nested = timed({ "test/b.test.js": "const y = (" + "/[".repeat(40_000) + "]\nvi.useFakeTimers();\n" });
-    expect(nested.ms).toBeLessThan(2000);
-    expect(nested.survey.verification.map((v) => v.claim).join(" ")).toMatch(/tests control the clock/);
+    const nested = (k: number): string => "const y = (" + "/[".repeat(k) + "]\nvi.useFakeTimers();\n";
+    linear("slashes in classes that close at the line's end", "test/b.test.js", nested, 2500);
+    expect(survey({ "test/b.test.js": nested(40_000) }).verification.map((v) => v.claim).join(" ")).toMatch(/tests control the clock/);
   });
 
   it("reads a regex literal of any length, so a backtick inside it does not open a template string", () => {
-    const { survey } = timed({ "test/a.test.js": "const re = /" + "a".repeat(501) + "`/;\nvi.useFakeTimers();\nexpect(page).toHaveScreenshot();\n" });
-    expect(survey.verification.map((v) => v.claim).join(" ")).toMatch(/tests control the clock/);
+    const s = survey({ "test/a.test.js": "const re = /" + "a".repeat(501) + "`/;\nvi.useFakeTimers();\nexpect(page).toHaveScreenshot();\n" });
+    expect(s.verification.map((v) => v.claim).join(" ")).toMatch(/tests control the clock/);
   });
 });
 

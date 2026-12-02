@@ -52,6 +52,10 @@ function taken(marks: string): string[] {
   return lines;
 }
 
+// Each test runs every va command or every MCP tool, one after another. Alone a test takes about 10 s; on a
+// busy machine one took over a minute. Each gets four minutes.
+const SLOW = 240_000;
+
 describe.skipIf(process.platform === "win32")("a repo that plants its own git", () => {
   it("never gets it run by a va command", () => {
     const { repo, marks, path } = plantedRepo();
@@ -106,7 +110,7 @@ describe.skipIf(process.platform === "win32")("a repo that plants its own git", 
     expect(va("checks", "rm", "unit").code).toBe(0);
 
     expect(ran).toEqual({});
-  });
+  }, SLOW);
 
   it("never gets it run by an MCP tool", async () => {
     const { repo, marks, path } = plantedRepo();
@@ -166,7 +170,7 @@ describe.skipIf(process.platform === "win32")("a repo that plants its own git", 
       await client.close();
     }
     expect(ran).toEqual({});
-  });
+  }, SLOW);
 });
 
 // A scan of src/ for a program started by a bare name, such as execFileSync("git", ...). Started that

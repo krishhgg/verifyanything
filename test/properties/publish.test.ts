@@ -452,13 +452,14 @@ describe("where publish pushes, and asking for nothing", () => {
 
   it("stops at once when ssh would ask for a passphrase or a host key, and says how to sign in", async () => {
     const repo = makeRepo({ "a.txt": "a\n" });
-    // Without BatchMode=yes this ssh waits, as a prompt would. With it, ssh gives up as real ssh does.
-    fakeGitHub(repo, { ssh: 'case " $* " in *" BatchMode=yes "*) echo "git@github.com: Permission denied (publickey)." >&2; exit 255;; esac\nsleep 60\n' });
+    const prompted = join(tempDir("va-ssh-"), "prompted");
+    // With BatchMode=yes this ssh gives up at once, as real ssh does. Without it, real ssh would wait for a
+    // prompt: this one leaves a mark instead, so the test needs no clock.
+    fakeGitHub(repo, { ssh: `case " $* " in *" BatchMode=yes "*) echo "git@github.com: Permission denied (publickey)." >&2; exit 255;; esac\ntouch "${prompted}"\necho "ssh: waiting for a passphrase" >&2\nexit 255\n` });
     recordNote(repo, "note", "x");
-    const started = Date.now();
     await expect(publishEvidence(repo)).rejects.toThrow(/git could not sign in to origin, and publish never waits for a prompt/);
-    expect(Date.now() - started).toBeLessThan(20_000);
-  }, 30_000);
+    expect(existsSync(prompted), "publish ran ssh without BatchMode=yes, so a real ssh would have waited for a prompt").toBe(false);
+  });
 
   it("never shows a credential from git's error", () => {
     const stderr = "fatal: unable to access 'https://x-access-token:ghs_SECRET@github.com/acme/leap.git/': The requested URL returned error: 500";
@@ -469,8 +470,14 @@ describe("where publish pushes, and asking for nothing", () => {
 
   it("runs one publish of a run at a time: a second one stops and says why, and the first pushes every file", async () => {
     const repo = makeRepo(Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`s${i}.txt`, `shot ${i}`])));
-    // A slow push, as over a real network.
-    const bare = fakeGitHub(repo, { ssh: 'for a; do last="$a"; done\nsleep 2\ncd "$(dirname "$0")" && exec sh -c "$(printf %s "$last" | sed \'s/^git-/git /\')"\n' });
+    const dir = tempDir("va-push-");
+    const started = join(dir, "started");
+    const go = join(dir, "go");
+    // A push that says when it starts, then waits for the go file before it talks to the remote. So the second
+    // publish starts while the first is pushing, however slowly each Node starts on a busy machine.
+    const bare = fakeGitHub(repo, {
+      ssh: `touch "${started}"\nn=0; while [ ! -f "${go}" ] && [ $n -lt 1200 ]; do sleep 0.05; n=$((n+1)); done\nfor a; do last="$a"; done\ncd "$(dirname "$0")" && exec sh -c "$(printf %s "$last" | sed 's/^git-/git /')"\n`,
+    });
     for (let i = 0; i < 20; i++) recordArtifact(repo, { path: `s${i}.txt`, label: `shot ${i}` });
     const plan = planPublish(repo);
     const publish = (): Promise<{ code: number | null; err: string }> =>
@@ -481,8 +488,9 @@ describe("where publish pushes, and asking for nothing", () => {
         p.on("close", (code) => done({ code, err }));
       });
     const first = publish();
-    await new Promise((r) => setTimeout(r, 800));
+    while (!existsSync(started)) await new Promise((r) => setTimeout(r, 20));
     const second = await publish();
+    writeFileSync(go, "");
     const a = await first;
     expect(a).toMatchObject({ code: 0, err: "" });
     expect(second.code).toBe(1);

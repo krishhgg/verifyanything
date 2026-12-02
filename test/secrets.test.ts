@@ -8,6 +8,7 @@ import { runAndRecord } from "../src/core/checks.js";
 import { currentRun, recordArtifact } from "../src/core/evidence.js";
 import { maskSecrets } from "../src/core/report.js";
 import { maskJsonText } from "../src/core/secrets.js";
+import { expectLinear } from "./growth.js";
 import { cleanupTemp, makeRepo, tempDir, writeFiles } from "./helpers.js";
 
 afterAll(cleanupTemp);
@@ -74,16 +75,23 @@ describe("maskSecrets", () => {
   });
 
   it("takes linear time on inputs built to make a rule rescan", () => {
-    const texts = [`${"x://a:".repeat(20000)}@h`, `${"x://a/".repeat(20000)}@h`, 'token=\\"'.repeat(20000), "Authorization: ".repeat(20000), "-p".repeat(40000), `mysql ${" -p".repeat(30000)}`, "password: [a] ".repeat(10000), "password: [\n".repeat(10000), "password='\n".repeat(10000), "--token '\n".repeat(10000)];
-    for (const text of texts) {
-      const started = performance.now();
-      maskSecrets(text);
-      expect(performance.now() - started, text.slice(0, 12)).toBeLessThan(400);
-    }
-    const json = `[${'{"a":"x://u:p@h","password":1},'.repeat(20000)}0]`;
-    const started = performance.now();
-    expect(maskJsonText(json)).not.toContain("u:p@");
-    expect(performance.now() - started).toBeLessThan(800);
+    // Each input repeats a piece k times. The time from k = n to k = 16n must grow as linear work does.
+    const texts: [string, (k: number) => string, number][] = [
+      ["x://a:", (k) => `${"x://a:".repeat(k)}@h`, 1250],
+      ["x://a/", (k) => `${"x://a/".repeat(k)}@h`, 1250],
+      ['token=\\"', (k) => 'token=\\"'.repeat(k), 1250],
+      ["Authorization: ", (k) => "Authorization: ".repeat(k), 1250],
+      ["-p", (k) => "-p".repeat(k), 2500],
+      ["mysql -p", (k) => `mysql ${" -p".repeat(k)}`, 1875],
+      ["password: [a] ", (k) => "password: [a] ".repeat(k), 625],
+      ["password: [\\n", (k) => "password: [\n".repeat(k), 625],
+      ["password='\\n", (k) => "password='\n".repeat(k), 625],
+      ["--token '\\n", (k) => "--token '\n".repeat(k), 625],
+    ];
+    for (const [label, make, n] of texts) expectLinear(label, make, n, maskSecrets);
+    const json = (k: number): string => `[${'{"a":"x://u:p@h","password":1},'.repeat(k)}0]`;
+    expect(maskJsonText(json(20000))).not.toContain("u:p@");
+    expectLinear("JSON objects", json, 1250, maskJsonText);
   });
 
   it("masks HTTP header pairs written as JSON, as a HAR or trace lists them", () => {
