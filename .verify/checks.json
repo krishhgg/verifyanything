@@ -654,14 +654,14 @@
       "proves": "the skill and the MCP server tell agents to run the va CLI from code no repo can choose: an installed va, setup's copy by full path, or npx from the home folder, never npx inside a repo",
       "expect": "FAIL +test/cli-instructions\\.test\\.ts > running the va CLI",
       "failFirst": {
-        "commit": "1d72d00f82f25b2857cc996ec5e948c583b62364",
-        "at": "2026-12-02T17:50:29.169Z",
+        "commit": "0caeba6479c57e5ef7a7a2988da492ae9a14753b",
+        "at": "2026-12-02T18:15:31.305Z",
         "break": "the skill stops warning against npx inside a repo",
         "expect": "Never run",
-        "content": "sha256:07f432017e34161166d087f9b497bdd0f4745a0491ae127217f4f01a07a0f29a"
+        "content": "sha256:bd4a9b78a4a97ef8938b06f5363189a95fd73323d722f5af47070023c1333794"
       },
-      "syncCommit": "1d72d00f82f25b2857cc996ec5e948c583b62364",
-      "syncContent": "sha256:07f432017e34161166d087f9b497bdd0f4745a0491ae127217f4f01a07a0f29a"
+      "syncCommit": "0caeba6479c57e5ef7a7a2988da492ae9a14753b",
+      "syncContent": "sha256:bd4a9b78a4a97ef8938b06f5363189a95fd73323d722f5af47070023c1333794"
     },
     {
       "id": "cli-output",
@@ -1578,14 +1578,14 @@
       ],
       "proves": "The MCP prompts and instructions follow the skill's order (a green gate and proofs before the plan; a fresh run, a close, and an approved plan's fingerprint when verifying a change) and name only tools the server registers.",
       "failFirst": {
-        "commit": "1d72d00f82f25b2857cc996ec5e948c583b62364",
-        "at": "2026-12-02T17:50:47.627Z",
+        "commit": "0caeba6479c57e5ef7a7a2988da492ae9a14753b",
+        "at": "2026-12-02T18:15:44.622Z",
         "break": "the setup prompt names a tool the server does not register",
         "expect": "restore_break",
-        "content": "sha256:2e56b5e7a796c1642454516aac542654aa2a83cfcaca648be0bb95668f8752fb"
+        "content": "sha256:f6e49be323d6871184c111b9296cdbf73688e2385564f3af313cb27b71931f16"
       },
-      "syncCommit": "1d72d00f82f25b2857cc996ec5e948c583b62364",
-      "syncContent": "sha256:2e56b5e7a796c1642454516aac542654aa2a83cfcaca648be0bb95668f8752fb"
+      "syncCommit": "0caeba6479c57e5ef7a7a2988da492ae9a14753b",
+      "syncContent": "sha256:f6e49be323d6871184c111b9296cdbf73688e2385564f3af313cb27b71931f16"
     },
     {
       "id": "mcp-result-size",
@@ -1617,14 +1617,14 @@
       "proves": "the set_up_verification prompt asks for the promise table, numbers the test computes, and a restart that makes a new item, and names the bundled on-screen helper by an absolute path that exists; verify_change keeps the table current",
       "expect": "does not exist|names no onscreen",
       "failFirst": {
-        "commit": "8effd6f37f19993163c2152b5c9c3c95d0cc77ba",
-        "at": "2026-12-02T17:33:08.473Z",
-        "break": "the setup prompt no longer asks to drive the installed copy",
-        "expect": "If users install it",
+        "commit": "0caeba6479c57e5ef7a7a2988da492ae9a14753b",
+        "at": "2026-12-02T18:15:59.298Z",
+        "break": "the prompt no longer says verify.sh must not call va",
+        "expect": "own command, never va",
         "content": "sha256:ae6c6e24f91d65701c4b88d3b07a01d36c0b4ed9ad366ece1b68db0e6ae10a7d"
       },
-      "syncCommit": "1d72d00f82f25b2857cc996ec5e948c583b62364",
-      "syncContent": "sha256:bac18766859276bcff0ee16adafd4bd70eab0df46e2b1127e30104133f3cc9a4"
+      "syncCommit": "0caeba6479c57e5ef7a7a2988da492ae9a14753b",
+      "syncContent": "sha256:ae6c6e24f91d65701c4b88d3b07a01d36c0b4ed9ad366ece1b68db0e6ae10a7d"
     },
     {
       "id": "mutation-checks",
@@ -3089,12 +3089,14 @@
       "proves": "the skill's fast path makes the first drive of a package users install run the installed copy, and of a web UI a real browser drive with the on-screen helper, and does not accept either as not covered",
       "expect": "skill's fast path",
       "failFirst": {
-        "commit": "566468940c650d4da8c56117b6c7ec8c8f5368d4",
-        "at": "2026-12-02T18:14:25.896Z",
+        "commit": "0caeba6479c57e5ef7a7a2988da492ae9a14753b",
+        "at": "2026-12-02T18:16:10.425Z",
         "break": "the fast path lets an agent list the install as not covered",
         "expect": "does not finish this step",
         "content": "sha256:77827b8754992e3af457c20f5038be3bcb0038a9f1560edce14ed5ad3811e29f"
-      }
+      },
+      "syncCommit": "0caeba6479c57e5ef7a7a2988da492ae9a14753b",
+      "syncContent": "sha256:77827b8754992e3af457c20f5038be3bcb0038a9f1560edce14ed5ad3811e29f"
     },
     {
       "id": "skill-gate-no-va",
@@ -3109,14 +3111,14 @@
       "proves": "the skill never tells an agent to put a va command in verify.sh, and its gate examples call commands directly, so the gate runs where va is not installed",
       "expect": "put a va command in verify.sh|call commands directly",
       "failFirst": {
-        "commit": "1d72d00f82f25b2857cc996ec5e948c583b62364",
-        "at": "2026-12-02T17:50:09.233Z",
+        "commit": "0caeba6479c57e5ef7a7a2988da492ae9a14753b",
+        "at": "2026-12-02T18:15:15.902Z",
         "break": "the skill tells agents to add va run to verify.sh again",
         "expect": "put a va command in verify.sh",
-        "content": "sha256:16c0cd59c13d0a33a2771dd6b7a4dbc832228dae0666e0dd154478477ec20e2c"
+        "content": "sha256:ebc064f9f67bbee2113406528d113ab9bb494fa5c3e8513d11f6c4b3164c17c7"
       },
-      "syncCommit": "1d72d00f82f25b2857cc996ec5e948c583b62364",
-      "syncContent": "sha256:16c0cd59c13d0a33a2771dd6b7a4dbc832228dae0666e0dd154478477ec20e2c"
+      "syncCommit": "0caeba6479c57e5ef7a7a2988da492ae9a14753b",
+      "syncContent": "sha256:ebc064f9f67bbee2113406528d113ab9bb494fa5c3e8513d11f6c4b3164c17c7"
     },
     {
       "id": "skill-install-recipes",
@@ -3129,12 +3131,14 @@
       "proves": "the npm, pip, and go install recipes in the e2e reference pass on a package users can install and run, fail on one that leaves out what its command needs or breaks the build, and leave the checkout as it was; the copy step keeps tracked and new files and drops ignored and deleted ones",
       "expect": "the npm recipe|the pip recipe|the go install recipe|files git would commit",
       "failFirst": {
-        "commit": "566468940c650d4da8c56117b6c7ec8c8f5368d4",
-        "at": "2026-12-02T18:14:14.209Z",
+        "commit": "0caeba6479c57e5ef7a7a2988da492ae9a14753b",
+        "at": "2026-12-02T18:16:47.845Z",
         "break": "the npm recipe installs from the checkout instead of the packed tarball",
         "expect": "the npm recipe",
         "content": "sha256:d3e447c269fd012646e773c4c30d762355c26526ca8cfdd10c3c3cf20a21f7b1"
-      }
+      },
+      "syncCommit": "0caeba6479c57e5ef7a7a2988da492ae9a14753b",
+      "syncContent": "sha256:d3e447c269fd012646e773c4c30d762355c26526ca8cfdd10c3c3cf20a21f7b1"
     },
     {
       "id": "skill-links",
@@ -3148,14 +3152,14 @@
       "proves": "every relative link and #anchor in the bundled skill and this repo's verify skill opens a file and heading that exist, and the skill's Tools table names only MCP tools the server registers",
       "expect": "has no heading with the anchor|does not exist|does not register",
       "failFirst": {
-        "commit": "566468940c650d4da8c56117b6c7ec8c8f5368d4",
-        "at": "2026-12-02T18:14:27.324Z",
-        "break": "a link in e2e.md names a heading that does not exist",
+        "commit": "0caeba6479c57e5ef7a7a2988da492ae9a14753b",
+        "at": "2026-12-02T18:15:17.358Z",
+        "break": "a link in SKILL.md points at a file that does not exist",
         "expect": "has no heading with the anchor|does not exist|does not register",
         "content": "sha256:da527f3bed897601d4ffa4aa4c6e17907a9d0e98b3575d42241bee3a0770ce13"
       },
-      "syncCommit": "1d72d00f82f25b2857cc996ec5e948c583b62364",
-      "syncContent": "sha256:ec89eafd1753898ee81cd801865cd9c2450d8c849d4b54117f914961d4850081"
+      "syncCommit": "0caeba6479c57e5ef7a7a2988da492ae9a14753b",
+      "syncContent": "sha256:da527f3bed897601d4ffa4aa4c6e17907a9d0e98b3575d42241bee3a0770ce13"
     },
     {
       "id": "skill-repro-wrapper",
@@ -3168,14 +3172,14 @@
       "proves": "the repro wrapper SKILL.md tells agents to paste into verify.sh passes while the bug's message shows, and fails when the command passes or fails another way",
       "expect": "not the bug|looks fixed|still reproduces",
       "failFirst": {
-        "commit": "1d72d00f82f25b2857cc996ec5e948c583b62364",
-        "at": "2026-12-02T17:49:54.575Z",
+        "commit": "0caeba6479c57e5ef7a7a2988da492ae9a14753b",
+        "at": "2026-12-02T18:15:02.535Z",
         "break": "the wrapper passes any failure, not only the bug's",
         "expect": "this is not the bug",
-        "content": "sha256:3cf5da276c774e6863648663d491086438621a7bdc7a410adcdf7e2ac18499a8"
+        "content": "sha256:022b9937a6920b86ba8a3fcd2ea1ffbeec8b82ec2b3daf48ea0a7abfbd843176"
       },
-      "syncCommit": "1d72d00f82f25b2857cc996ec5e948c583b62364",
-      "syncContent": "sha256:3cf5da276c774e6863648663d491086438621a7bdc7a410adcdf7e2ac18499a8"
+      "syncCommit": "0caeba6479c57e5ef7a7a2988da492ae9a14753b",
+      "syncContent": "sha256:022b9937a6920b86ba8a3fcd2ea1ffbeec8b82ec2b3daf48ea0a7abfbd843176"
     },
     {
       "id": "state-concurrency",
