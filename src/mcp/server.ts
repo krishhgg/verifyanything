@@ -1,6 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { isAbsolute, join, win32 } from "node:path";
+import { isAbsolute, join } from "node:path";
 import { z } from "zod";
 import { surveyRepo } from "../core/survey.js";
 import { planVerification, writePlan } from "../core/plan.js";
@@ -48,15 +48,23 @@ ${CLI_LINE}`;
 const PASS_REPO = "Pass the repository's absolute path as repo.";
 
 /**
+ * Some clients send "" for an argument the model left out. For an optional string it means the same as
+ * leaving it out. register_check's expect and reproduces are the exception: there "" clears the value.
+ */
+function given(value: string | undefined): string | undefined {
+  return value?.trim() ? value : undefined;
+}
+
+/**
  * The repo a tool acts on. A path that is not a folder is an error, never an empty repo. Without a repo
  * argument the server's own folder is used only when it is inside a git repository: agents often start
  * the server in a home folder, and a tool would then write .verify/ there.
  */
 function repoOf(repoArg?: string, opts: { anyFolder?: boolean } = {}): string {
-  // Some clients send "" for an argument the model left out. It means the same as leaving it out.
-  const repo = repoArg?.trim() ? repoArg : undefined;
+  const repo = given(repoArg);
   // A relative path would resolve against the server's folder, which is where an omitted repo is refused.
-  if (repo !== undefined && !isAbsolute(repo) && !win32.isAbsolute(repo)) throw new Error(`repo must be an absolute path, not "${repo}". ${PASS_REPO}`);
+  // Only this platform's absolute paths count: on Linux and macOS, C:/x and \\server\share are relative.
+  if (repo !== undefined && !isAbsolute(repo)) throw new Error(`repo must be an absolute path, not "${repo}". ${PASS_REPO}`);
   try {
     if (repo !== undefined || opts.anyFolder) return repoRoot(repo ?? process.cwd());
   } catch (e) {
@@ -288,7 +296,7 @@ export function createServer(): McpServer {
     },
     async ({ repo, id, ref }) => {
       try {
-        return json(syncCheck(repoOf(repo), id, ref));
+        return json(syncCheck(repoOf(repo), id, given(ref)));
       } catch (e) {
         return fail(e);
       }
@@ -311,7 +319,7 @@ export function createServer(): McpServer {
     },
     async ({ repo, checkId, command, name, timeoutSeconds }, extra) => {
       try {
-        return json(await cancellable(extra, () => runAndRecord(repoOf(repo), { checkId, command, name, timeoutSeconds })));
+        return json(await cancellable(extra, () => runAndRecord(repoOf(repo), { checkId: given(checkId), command: given(command), name: given(name), timeoutSeconds })));
       } catch (e) {
         return fail(e);
       }
@@ -329,7 +337,7 @@ export function createServer(): McpServer {
     async ({ repo, base, run }, extra) => {
       try {
         const root = repoOf(repo);
-        const res = affectedChecks(root, base);
+        const res = affectedChecks(root, given(base));
         const summary = {
           base: res.base ?? "(none found)",
           changedFiles: res.changed.length,
@@ -385,11 +393,12 @@ export function createServer(): McpServer {
         expect: z.string().optional().describe("regular expression every broken run's output must match, so the check fails for the reason it claims; defaults to the check's expect"),
         times: z.number().int().min(1).max(50).optional().describe("run each side this many times (default 1); use 3 or more for e2e checks"),
       },
-      annotations: { destructiveHint: false },
     },
     async (args, extra) => {
       try {
-        const { repo, ...input } = args;
+        const { repo, checkId, command, name, description, patch, againstRef, expect, ...rest } = args;
+        // An empty expect here means left out, so the check's own expect still applies.
+        const input = { ...rest, checkId: given(checkId), command: given(command), name: given(name), description: given(description), patch: given(patch), againstRef: given(againstRef), expect: given(expect) };
         const res = await cancellable(extra, () => checkCanFail(repoOf(repo), input));
         const e = res.entry;
         // A file that was not put back may still hold the break, so the call failed whatever the verdict.
@@ -415,7 +424,7 @@ export function createServer(): McpServer {
     },
     async ({ repo, resolve, forceStale }) => {
       try {
-        const r = recoverInterruptedBreak(repoOf(repo), { resolve, forceStale });
+        const r = recoverInterruptedBreak(repoOf(repo), { resolve, forceStale: given(forceStale) });
         return r.retry || r.unresolved.length ? { ...json(r), isError: true } : json(r);
       } catch (e) {
         return fail(e);
@@ -444,8 +453,8 @@ export function createServer(): McpServer {
     },
     async (args, extra) => {
       try {
-        const { repo, ...input } = args;
-        const e = await cancellable(extra, () => checkDeterminism(repoOf(repo), input));
+        const { repo, match, name, ...rest } = args;
+        const e = await cancellable(extra, () => checkDeterminism(repoOf(repo), { ...rest, match: given(match), name: given(name) }));
         return json({
           verdict: e.verdict,
           reason: e.reason,
@@ -481,9 +490,9 @@ export function createServer(): McpServer {
         proves: z.string().optional().describe("what this artifact shows, in one sentence"),
       },
     },
-    async ({ repo, ...rest }) => {
+    async ({ repo, feature, proves, ...rest }) => {
       try {
-        return json(recordArtifact(repoOf(repo), rest));
+        return json(recordArtifact(repoOf(repo), { ...rest, feature: given(feature), proves: given(proves) }));
       } catch (e) {
         return fail(e);
       }
@@ -519,8 +528,9 @@ export function createServer(): McpServer {
         close: z.boolean().optional(),
       },
     },
-    async ({ repo, ...opts }) => {
+    async ({ repo, runId, ...rest }) => {
       try {
+        const opts = { ...rest, runId: given(runId) };
         const r = buildReport(repoOf(repo), opts);
         const closed = closeLine(r, opts.close);
         return text(`Report written to ${r.path} (${r.entries} entries).${closed ? ` ${closed}` : ""}\n\n${r.markdown}`, r.path);
@@ -561,9 +571,11 @@ export function createServer(): McpServer {
       },
       annotations: { openWorldHint: true },
     },
-    async ({ repo, runId, remote, confirm, fingerprint }, extra) => {
+    async ({ repo, runId: runArg, remote: remoteArg, confirm, fingerprint }, extra) => {
       try {
         const root = repoOf(repo);
+        const runId = given(runArg);
+        const remote = given(remoteArg);
         if (!confirm) {
           const plan = planPublish(root, { runId, remote });
           const result = {
@@ -645,7 +657,7 @@ export function createServer(): McpServer {
             type: "text",
             text: [
               "Set up verification for this repository with Verify Anything, following the verify-anything skill.",
-              focus ? `Start with: ${focus}.` : "",
+              given(focus) ? `Start with: ${focus}.` : "",
               "1. Run date and note the time. Unless I gave a budget, hand off a first pass within 30 minutes; stop adding checks once two thirds of it is gone.",
               "2. Fast path, in the first 10 minutes: read the README, scripts, and tests, and call survey_repo. Install and run the existing tests. Write ./verify.sh (or use the repo's own verify command) that runs every check in order and fails when any fails. Script one real drive of the app's entry point, started the way the README says with default settings, and add it to verify.sh. register_check each command with its lane, covers, and proves, then run ./verify.sh and see it pass.",
               "3. Prove each check once with check_can_fail: one realistic break, expect set to the failure it exists to report, and times: 3 for e2e checks. Never plant a break by hand. If a run is cut off, call restore_interrupted_break first.",
@@ -673,7 +685,7 @@ export function createServer(): McpServer {
       description: "Start a fresh evidence run, run the affected checks, drive the changed feature, prove new tests fail first, write the PR evidence, and publish it only after I approve the plan.",
       argsSchema: { base: z.string().optional().describe("base branch, e.g. main") },
     },
-    ({ base }) => ({
+    ({ base: baseArg }) => ({
       messages: [
         {
           role: "user",
@@ -682,9 +694,9 @@ export function createServer(): McpServer {
             text: [
               "Verify the current change with Verify Anything and bring back proof, following the verify-anything skill.",
               "1. Call new_evidence_run before you run anything, so the report holds only this change's results.",
-              `2. Call run_affected_checks${base ? ` with base ${base}` : ""}. Fix or report every failure; never weaken a check to pass.`,
+              `2. Call run_affected_checks${given(baseArg) ? ` with base ${baseArg}` : ""}. Fix or report every failure; never weaken a check to pass.`,
               "3. Drive the changed feature through the repo's verify-<app> skill. Keep screenshots, video, or transcripts with record_artifact, naming the feature and what each shows. If the change alters what a user is told, update its row in .verify/PROMISES.md and the assertion with it.",
-              `4. For every new or changed test, call check_can_fail. For a bug fix, use againstRef${base ? ` ${base}` : " with the base branch"} so the test is shown failing without the fix.`,
+              `4. For every new or changed test, call check_can_fail. For a bug fix, use againstRef${given(baseArg) ? ` ${baseArg}` : " with the base branch"} so the test is shown failing without the fix.`,
               "5. If the change touched code a formal or determinism check covers, rerun that check.",
               "6. Call evidence_report with notVerified listing what you did not cover and close: true. Put the Markdown in the PR body.",
               "7. To make images render, call publish_evidence without confirm and show me the plan: the run, the remote, the branch, and every artifact with its source. Only after I agree, call it again with confirm: true and that plan's fingerprint.",
