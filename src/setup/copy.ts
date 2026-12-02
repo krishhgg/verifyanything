@@ -1,5 +1,6 @@
 import { copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createHash, randomBytes } from "node:crypto";
+import { userInfo } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, sep, win32 } from "node:path";
 
 // Setup registers a copy of this package that it keeps in a per-user folder, and starts it with Node by
@@ -225,13 +226,14 @@ function stateOf(dir: string, hash?: string): "none" | "current" | "stale" | "fo
 /**
  * The first folder on the way to `dir` that another user can change: one that someone other than this
  * user or root owns, or that others may write to without the sticky bit /tmp has. Another user could
- * then swap the script the agents start. Folders that do not exist yet do not count: setup makes them
+ * then swap the script the agents start. A group-writable folder counts unless its group is this user's
+ * alone, as with the private group Ubuntu gives each user (with umask 002, its folders are
+ * group-writable). Folders that do not exist yet do not count: setup makes them
  * for this user alone. Windows uses ACLs instead, which this does not read.
  */
 export function othersCanChange(dir: string): string | undefined {
-  if (process.platform === "win32" || typeof process.getuid !== "function" || typeof process.getgid !== "function") return undefined;
+  if (process.platform === "win32" || typeof process.getuid !== "function") return undefined;
   const uid = process.getuid();
-  const gid = process.getgid();
   let existing = dir;
   while (!existsSync(existing) && dirname(existing) !== existing) existing = dirname(existing);
   const folders = new Set<string>();
@@ -257,9 +259,25 @@ export function othersCanChange(dir: string): string | undefined {
     }
     const sticky = (st.mode & 0o1000) !== 0;
     if (st.uid !== uid && st.uid !== 0) return p;
-    if (!sticky && ((st.mode & 0o002) !== 0 || ((st.mode & 0o020) !== 0 && st.gid !== gid))) return p;
+    if (!sticky && ((st.mode & 0o002) !== 0 || ((st.mode & 0o020) !== 0 && groupHasOthers(st.gid)))) return p;
   }
   return undefined;
+}
+
+/**
+ * Whether anyone but this user may belong to group `gid`: a member listed in the group file, or another
+ * account whose primary group it is. A group these files do not list, as from LDAP, may have anyone in it.
+ */
+export function groupHasOthers(gid: number, who: { uid: number; user: string } = { uid: process.getuid?.() ?? -1, user: userInfo().username }, files: { group?: string; passwd?: string } = {}): boolean {
+  try {
+    const group = (files.group ?? readFileSync("/etc/group", "utf8")).split("\n").map((l) => l.split(":")).find((f) => f.length >= 3 && Number(f[2]) === gid);
+    if (!group) return true;
+    if ((group[3] ?? "").split(",").some((m) => m.trim() && m.trim() !== who.user)) return true;
+    const passwd = (files.passwd ?? readFileSync("/etc/passwd", "utf8")).split("\n").map((l) => l.split(":"));
+    return passwd.some((f) => f.length >= 4 && Number(f[3]) === gid && Number(f[2]) !== who.uid);
+  } catch {
+    return true;
+  }
 }
 
 /** Whether `dir` is a copy setup made: a real folder, not a link, with setup's marker in it. */
@@ -428,6 +446,11 @@ export function removeCopy(dir: string): void {
  * and TOML basic strings hold a Windows path.
  */
 export function namedIn(dir: string, text: string): boolean {
+  // A Windows path may be written with / for \\, and in any letter case.
+  const windows = /^[A-Za-z]:[\\/]|^[\\/]{2}[^\\/]/.test(dir);
+  const fold = (t: string): string => (windows ? t.replace(/\\\\/g, "\\").replace(/\\/g, "/").toLowerCase() : t);
   const escaped = dir.replace(/\\/g, "\\\\");
-  return [`${dir}/`, `${dir}\\`, `${escaped}\\\\`, `${dir}"`, `${dir}'`, `${escaped}"`].some((d) => text.includes(d));
+  const forms = windows ? [`${fold(dir)}/`, `${fold(dir)}"`, `${fold(dir)}'`] : [`${dir}/`, `${dir}\\`, `${escaped}\\\\`, `${dir}"`, `${dir}'`, `${escaped}"`];
+  const body = fold(text);
+  return forms.some((d) => body.includes(d));
 }

@@ -6,7 +6,7 @@ import { join, relative } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { applyActions, clientStatus, makeContext, packageVersion, planSetup, planUninstall, SERVER_NAME, type ClientId, type SetupContext } from "../src/setup/clients.js";
-import { copyBase } from "../src/setup/copy.js";
+import { copyBase, groupHasOthers, namedIn } from "../src/setup/copy.js";
 import { formatDoctor } from "../src/format.js";
 import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
 
@@ -303,9 +303,46 @@ describe.skipIf(process.platform === "win32")("the folders on the way to the cop
     const plan = planSetup(copyCtx(h), { clients: ["cursor"], skill: false });
     expect(plan[0]!.blocked).toBe(`${shared} can be changed by other users, so one of them could replace the server the agents start. Make it yours and writable only by you (chown, then chmod go-w ${shared}), then rerun setup.`);
     expect(plan[1]!.blocked).toMatch(/cannot be installed/);
+    // A group-writable folder too, unless only this user is in its group, as with Ubuntu's private groups.
+    chmodSync(shared, 0o770);
+    const blocked = planSetup(copyCtx(h), { clients: ["cursor"], skill: false })[0]!.blocked;
+    if (groupHasOthers(statSync(shared).gid)) expect(blocked).toMatch(/can be changed by other users/);
+    else expect(blocked).toBeUndefined();
     // The sticky bit, as on /tmp, stops others from replacing what this user owns.
     chmodSync(shared, 0o1777);
     expect(planSetup(copyCtx(h), { clients: ["cursor"], skill: false })[0]!.blocked).toBeUndefined();
+  });
+});
+
+describe("a group that may hold other users", () => {
+  const ada = { uid: 1000, user: "ada" };
+  const passwd = "root:x:0:0::/root:/bin/sh\nada:x:1000:1000::/home/ada:/bin/sh\nbob:x:1001:100::/home/bob:/bin/sh\n";
+  it.each([
+    ["ada's private group", 1000, "ada:x:1000:\nusers:x:100:\n", false],
+    ["a private group that lists ada", 1000, "ada:x:1000:ada\n", false],
+    ["a group another account has as its primary group", 100, "users:x:100:\n", true],
+    ["a group with another member", 1000, "ada:x:1000:ada,carol\n", true],
+    ["a group the group file does not list", 4242, "ada:x:1000:\n", true],
+  ])("%s", (_, gid, group, others) => {
+    expect(groupHasOthers(gid, ada, { group, passwd })).toBe(others);
+  });
+});
+
+describe("which configs start a copy", () => {
+  const win = "C:\\Users\\Ada\\AppData\\Local\\verifyanything\\0.1.0";
+  it.each([
+    ["as JSON writes it", JSON.stringify({ args: [`${win}\\dist\\cli.js`, "mcp"] })],
+    ["with forward slashes", JSON.stringify({ args: ["C:/Users/Ada/AppData/Local/verifyanything/0.1.0/dist/cli.js", "mcp"] })],
+    ["in another letter case", JSON.stringify({ args: ["c:/users/ada/appdata/local/VerifyAnything/0.1.0/dist/cli.js", "mcp"] })],
+    ["in a TOML literal string", `args = ['${win}\\dist\\cli.js', 'mcp']`],
+  ])("knows a Windows path to the copy %s", (_, text) => {
+    expect(namedIn(win, text)).toBe(true);
+  });
+
+  it("does not take another version's copy, or a folder whose name starts the same, for it", () => {
+    expect(namedIn(win, JSON.stringify({ args: [`${win}1\\dist\\cli.js`] }))).toBe(false);
+    expect(namedIn("/home/ada/.local/share/verifyanything/0.1.0", '"/home/ada/.local/share/verifyanything/0.1.0-beta/dist/cli.js"')).toBe(false);
+    expect(namedIn("/home/ada/.local/share/verifyanything/0.1.0", '"/home/ada/.local/share/verifyanything/0.1.0/dist/cli.js"')).toBe(true);
   });
 });
 
