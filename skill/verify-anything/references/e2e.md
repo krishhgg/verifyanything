@@ -19,7 +19,7 @@ Starting points by surface:
 | Web app | Start the server, then Playwright (the repo's own copy if it has one, otherwise `@playwright/test` as a dev dependency) loads the page, does the action, and asserts the result. Check the key control with the bundled on-screen helper ([below](#key-controls-on-screen)). |
 | HTTP API | Start the server, then `fetch` or `curl` the main endpoints, including one bad request, and read the side effect back with a second call. |
 | CLI | Run the built binary on a real input file, check stdout, the exit code, and the file written. Then one bad input and its exit code. |
-| Library | A scratch consumer that imports the built package and calls the public API the way the README shows. |
+| CLI or library users install | The installed copy: pack it, install it into a fresh prefix or venv, and run the installed command, or import it from a scratch project, the way the README shows ([recipes](#installed-the-way-users-get-it)). |
 | Game or simulation | Run the documented replay or scenario command and compare its output against a recorded baseline. |
 
 Register it with `register_check --lane e2e`, add it to the gate, and prove it with `check_can_fail`, `times: 3`, and `expect` set to the assertion a user would see fail, using a break a user would notice: a handler that no longer saves, a renamed button.
@@ -32,9 +32,86 @@ After the first drive, these find the regressions unit tests miss most often. Ad
 
 - **Defaults.** At least one check starts the app with no overrides at all, as above.
 - **Restart.** Every kind of write a user makes survives a restart, and items made after it stay distinct from the ones before. Follow [Restart and persistence](#restart-and-persistence).
-- **Fresh install.** From a copy with only the tracked files (`git worktree add --detach <tmp>` or `git clone . <tmp>`), run the documented install and start commands, and do the first action. This catches a missing dependency, a file that exists only on your machine, and a data directory that is never created.
+- **Installed the way users get it.** A package users install gets a check that packs it, installs it into a fresh prefix or venv, and runs the installed command. Follow [Installed the way users get it](#installed-the-way-users-get-it).
+- **Fresh clone.** For an app users run from a checkout: from a copy with only the tracked files (`git worktree add --detach <tmp>` or `git clone . <tmp>`), run the documented install and start commands, and do the first action. This catches a missing dependency, a file that exists only on your machine, and a data directory that is never created.
 - **Empty state.** Start with no data directory, no config file, and an empty database, the way a new user starts.
 - **Exit codes and files.** For a CLI, check the exit code of a success, a user error, and a missing file, and that an interrupted write leaves no half-written file.
+
+### Installed the way users get it
+
+Tests that run code from the checkout still pass when the package leaves out a file, names the wrong entry point, or needs a dependency it does not declare. Users then see a crash on the first run. One check catches all three. Use it for anything with a `bin` or a published entry point in `package.json`, a `[project.scripts]` entry or an install step in the README, or a Go `main` package the README tells users to `go install`.
+
+1. **Build it the way it is published.** For npm, `npm pack`. For Python and Go, copy the files git would commit to a temp folder and build from the copy. `pip install .` writes `build/` and `*.egg-info` into the folder it builds, and a file git ignores never reaches users.
+2. **Install it into a fresh prefix or venv** in a temp folder, with the install command the README gives, pointed at the local build instead of the registry.
+3. **Run the installed command from the temp folder,** never from the repo, where `python -m` and Node's module lookup can load the checkout instead. Run the README's first real example, and check the output, the exit code, and the files written.
+4. **Keep your check files out of the package.** In a Python flat layout (the package folder at the repo root), a new top-level folder such as `e2e/` or `checks/` makes setuptools refuse to build. Put the script in `tests/` or `scripts/`, which setuptools skips. Then run the check once and read the build's output.
+
+Save the script as `tests/installed.sh`, add it to `verify.sh`, and register it with `--lane e2e`. Keep it to the install and the README's first example. It packs and installs on every run, so each proof against it pays that cost three times; test the other promises from the checkout, where a run takes a second. To prove it, break what users get: a `files` list or package list that leaves out a folder the command imports, or a renamed entry point.
+
+**npm.** A package with dependencies needs the registry or an npm cache that holds them. For a library without a `bin`, install the tarball into a scratch project (`npm init -y`, then `npm install "$tmp/$tarball"`) and import it the way the README does.
+
+```bash
+#!/usr/bin/env bash
+# mytool as npm users get it: packed, installed into a fresh prefix, and run outside the checkout.
+set -euo pipefail
+repo=$(cd "$(dirname "$0")/.." && pwd)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+tarball=$(cd "$repo" && npm pack --silent --pack-destination "$tmp" | tail -n 1)
+npm install --global --prefix "$tmp/prefix" "$tmp/$tarball" --no-audit --no-fund >/dev/null
+cd "$tmp"
+# The README's first example, run with the installed command:
+"$tmp/prefix/bin/mytool" --version
+```
+
+**pip.** The script builds from the files git would commit, tracked and new, without ignored or deleted files, laid over a clone of the repo's history, so a version taken from git tags (setuptools-scm, hatch-vcs) comes out as it does in the checkout. Debian and Ubuntu ship Python without `ensurepip` unless `python3-venv` is installed, so it falls back to `uv`. pip fetches the build backend (setuptools) unless it is cached. If the README says `pipx install`, install with `PIPX_HOME="$tmp/pipx" PIPX_BIN_DIR="$tmp/bin" pipx install "$tmp/src"` and run `"$tmp/bin/mytool"`.
+
+```bash
+#!/usr/bin/env bash
+# mytool as pip users get it: built from the files git would commit, installed into a fresh venv, and run outside the checkout.
+set -euo pipefail
+repo=$(cd "$(dirname "$0")/.." && pwd)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+git clone -q --no-checkout "$repo" "$tmp/src"
+(cd "$repo" && git ls-files -z --cached --others --exclude-standard |
+  while IFS= read -r -d '' f; do if [ -f "$f" ]; then printf '%s\0' "$f"; fi; done |
+  tar -cf - --null -T -) | tar -xf - -C "$tmp/src"
+git -C "$tmp/src" add -A
+if python3 -m venv "$tmp/venv" >/dev/null 2>&1; then
+  "$tmp/venv/bin/python" -m pip install --quiet "$tmp/src"
+else
+  rm -rf "$tmp/venv"
+  uv venv --quiet "$tmp/venv"
+  uv pip install --quiet --python "$tmp/venv/bin/python" "$tmp/src"
+fi
+cd "$tmp"
+# The README's first example, run with the installed command, or with "$tmp/venv/bin/python" -m mytool:
+"$tmp/venv/bin/mytool" --help
+```
+
+**go install.** A copy of the files git would commit, tracked and new, without ignored or deleted files. `go install <module>@<version>` refuses a module whose `go.mod` has `replace` or `exclude` directives, and never uses a `vendor/` folder, while `go install ./cmd/mytool` in the checkout accepts both. So the script checks for the directives and builds with `-mod=mod`.
+
+```bash
+#!/usr/bin/env bash
+# mytool as go install users get it: built from the files git would commit, and run outside the checkout.
+set -euo pipefail
+repo=$(cd "$(dirname "$0")/.." && pwd)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir "$tmp/src"
+(cd "$repo" && git ls-files -z --cached --others --exclude-standard |
+  while IFS= read -r -d '' f; do if [ -f "$f" ]; then printf '%s\0' "$f"; fi; done |
+  tar -cf - --null -T -) | tar -xf - -C "$tmp/src"
+if grep -Eq '^[[:space:]]*(replace|exclude)([[:space:]]|\()' "$tmp/src/go.mod"; then
+  echo "go.mod has replace or exclude directives, so go install <module>@<version> fails for users" >&2
+  exit 1
+fi
+(cd "$tmp/src" && GOBIN="$tmp/bin" go install -mod=mod ./cmd/mytool)
+cd "$tmp"
+# The README's first example, run with the installed command:
+"$tmp/bin/mytool" --version
+```
 
 ### Restart and persistence
 
