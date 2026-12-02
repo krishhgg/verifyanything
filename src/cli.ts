@@ -44,8 +44,8 @@ import {
   formatSetupPlan,
   formatSetupResults,
   formatSurvey,
+  errorLabel,
   green,
-  red,
   yellow,
 } from "./format.js";
 
@@ -125,13 +125,30 @@ Lanes: ${LANES.join(", ")}.
 let jsonErrors = false;
 
 function die(msg: string, code = 2): never {
-  if (jsonErrors) process.stdout.write(JSON.stringify({ error: msg }, null, 2) + "\n");
-  process.stderr.write(`${red("error")} ${msg}\n`);
+  if (jsonErrors) write(JSON.stringify({ error: msg }, null, 2) + "\n");
+  if (!process.stderr.destroyed) process.stderr.write(`${errorLabel()} ${msg}\n`);
   process.exit(code);
 }
 
+/**
+ * A reader that stops early, as `va report | head -1` does, closes the pipe, and the next write fails with
+ * EPIPE. The rest of the output is dropped and the command still finishes, so a can-fail run puts its
+ * files back and a run keeps its evidence, with the exit code it would have had.
+ */
+function quietOnClosedPipe(stream: NodeJS.WriteStream): void {
+  stream.on("error", (e: NodeJS.ErrnoException) => {
+    if (e.code !== "EPIPE" && e.code !== "ERR_STREAM_DESTROYED") throw e;
+    stream.destroy();
+  });
+}
+
+/** Writes to stdout, unless the reader has closed it. */
+function write(text: string): void {
+  if (!process.stdout.destroyed) process.stdout.write(text);
+}
+
 function out(value: unknown, asJson: boolean, human: () => string): void {
-  process.stdout.write((asJson ? JSON.stringify(value, null, 2) : human()) + "\n");
+  write((asJson ? JSON.stringify(value, null, 2) : human()) + "\n");
 }
 
 function shellJoin(args: string[]): string {
@@ -437,7 +454,8 @@ async function main(argv: string[]): Promise<void> {
       out({ version: packageVersion() }, jsonErrors, () => packageVersion());
       return;
     case "mcp": {
-      // Each tool call names its repo, or the server uses the folder the agent started it in.
+      // Each tool call names its repo, or the server uses the folder the agent started it in. The server
+      // handles its own closed pipe.
       if (rest.length) die("va mcp takes no flags. Each tool call names the repo it acts on; without one, the server uses the folder the agent started it in.");
       const { runMcpServer } = await import("./mcp/server.js");
       await runMcpServer();
@@ -556,7 +574,7 @@ async function main(argv: string[]): Promise<void> {
         const removed = removeCheck(repoFrom(values), positionals[0]);
         if (removed || values.json) out({ removed }, Boolean(values.json), () => `Removed ${positionals[0]}.`);
         // Exits 1 like `va checks sync` does for a missing check, so a script sees nothing was removed.
-        else process.stderr.write(`${red("error")} No check "${positionals[0]}". List checks with va checks.\n`);
+        else if (!process.stderr.destroyed) process.stderr.write(`${errorLabel()} No check "${positionals[0]}". List checks with va checks.\n`);
         if (!removed) process.exitCode = 1;
         return;
       }
@@ -595,12 +613,12 @@ async function main(argv: string[]): Promise<void> {
         return;
       }
       const entries: CheckEntry[] = [];
-      if (!values.json) process.stdout.write(formatAffected(res) + "\n\n");
+      if (!values.json) write(formatAffected(res) + "\n\n");
       await runChecksTogether(repo, res.affected.map((a) => a.check), async () => {
         for (const a of res.affected) {
           const e = await runAndRecord(repo, { checkId: a.check.id });
           entries.push(e);
-          if (!values.json) process.stdout.write(formatCheckEntry(e, currentRunId(repo)) + "\n");
+          if (!values.json) write(formatCheckEntry(e, currentRunId(repo)) + "\n");
         }
       });
       if (values.json) out({ ...res, results: entries }, true, () => "");
@@ -788,6 +806,9 @@ async function main(argv: string[]): Promise<void> {
       die(`Unknown command "${cmd}". Run va --help.`);
   }
 }
+
+// The MCP server speaks on stdout and handles a closed pipe itself.
+if (process.argv[2] !== "mcp") for (const stream of [process.stdout, process.stderr]) quietOnClosedPipe(stream);
 
 main(process.argv.slice(2)).catch((e: unknown) => {
   die((e as Error).message ?? String(e), 1);
