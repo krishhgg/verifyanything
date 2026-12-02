@@ -1872,7 +1872,11 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
   const results: ActionResult[] = [];
   // Folders setup created, to remove at the end if nothing else is left in them.
   const sweep: string[] = [];
+  // Whether this run's copy is ready: installed by this run, or found current. A failed install leaves a
+  // copy that may be damaged, even with its marker.
+  let copyReady: boolean | undefined;
   for (const action of actions) {
+    if (action.kind === "install-copy" && (action.blocked || action.upToDate)) copyReady = !action.blocked;
     if (action.blocked) {
       results.push({ action, ok: false, message: action.blocked });
       continue;
@@ -1882,7 +1886,7 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
       continue;
     }
     // An entry never names a copy that is not there: the install above failed, or a run deleted it since.
-    if (action.kind === "register-mcp" && ctx.launcher.kind === "copy" && ctx.launcher.copy && !isCopy(ctx.launcher.copy.dir)) {
+    if (action.kind === "register-mcp" && ctx.launcher.kind === "copy" && ctx.launcher.copy && (copyReady === false || !isCopy(ctx.launcher.copy.dir))) {
       results.push({ action, ok: false, message: `not registered: the copy it would start is not installed at ${ctx.launcher.copy.dir}. Fix what the Verify Anything line says, then rerun setup.` });
       continue;
     }
@@ -2025,6 +2029,7 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
           break;
         }
         case "install-copy": {
+          copyReady = false;
           const c = ctx.launcher.copy!;
           const plan: CopyPlan = planCopy(c.root, c.base);
           const state = copyState(plan);
@@ -2032,11 +2037,13 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
           const open = othersCanChange(c.dir);
           if (open) throw new Error(othersMessage(open));
           if (state === "current") {
+            copyReady = true;
             results.push({ action, ok: true, message: "already up to date" });
             break;
           }
           // The folders setup makes for its copies, kept from earlier copies, so uninstall can remove them.
           installCopy(plan, [...new Set([...copyFolders(c.base, ctx.home), ...missingDirs(c.base, ctx.home)])]);
+          copyReady = true;
           results.push({ action, ok: true, message: state === "stale" ? "replaced" : "installed" });
           break;
         }

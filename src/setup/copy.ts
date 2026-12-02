@@ -226,16 +226,20 @@ function stateOf(dir: string, hash?: string): "none" | "current" | "stale" | "fo
 /**
  * The first folder on the way to `dir` that another user can change: one that someone other than this
  * user or root owns, or that others may write to without the sticky bit /tmp has. Another user could
- * then swap the script the agents start. A group-writable folder counts unless its group is this user's
+ * then swap the script the agents start. So does a link on the way that another user owns: its owner
+ * can point it elsewhere later. A group-writable folder counts unless its group is this user's
  * alone, as with the private group Ubuntu gives each user (with umask 002, its folders are
  * group-writable). Folders that do not exist yet do not count: setup makes them
  * for this user alone. Windows uses ACLs instead, which this does not read.
  */
-export function othersCanChange(dir: string): string | undefined {
-  if (process.platform === "win32" || typeof process.getuid !== "function") return undefined;
-  const uid = process.getuid();
+export function othersCanChange(
+  dir: string,
+  io: { lstat: typeof lstatSync; stat: typeof statSync; exists: (p: string) => boolean; realpath: (p: string) => string; uid?: number } = { lstat: lstatSync, stat: statSync, exists: existsSync, realpath: realpathSync },
+): string | undefined {
+  if (process.platform === "win32" || (io.uid === undefined && typeof process.getuid !== "function")) return undefined;
+  const uid = io.uid ?? process.getuid!();
   let existing = dir;
-  while (!existsSync(existing) && dirname(existing) !== existing) existing = dirname(existing);
+  while (!io.exists(existing) && dirname(existing) !== existing) existing = dirname(existing);
   const folders = new Set<string>();
   // Both the path as written and the folders its links lead to.
   for (let p = existing; ; p = dirname(p)) {
@@ -243,7 +247,7 @@ export function othersCanChange(dir: string): string | undefined {
     if (dirname(p) === p) break;
   }
   try {
-    for (let p = realpathSync(existing); ; p = dirname(p)) {
+    for (let p = io.realpath(existing); ; p = dirname(p)) {
       folders.add(p);
       if (dirname(p) === p) break;
     }
@@ -251,9 +255,16 @@ export function othersCanChange(dir: string): string | undefined {
     // A link that leads nowhere: the folders as written are all there is to check.
   }
   for (const p of [...folders].sort((a, b) => b.length - a.length)) {
+    // A link on the way is its owner's to point anywhere, whatever it points at now.
+    try {
+      const link = io.lstat(p);
+      if (link.isSymbolicLink() && link.uid !== uid && link.uid !== 0) return p;
+    } catch {
+      continue;
+    }
     let st;
     try {
-      st = statSync(p);
+      st = io.stat(p);
     } catch {
       continue;
     }

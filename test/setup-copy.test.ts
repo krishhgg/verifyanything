@@ -1,12 +1,12 @@
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { applyActions, clientStatus, makeContext, packageVersion, planSetup, planUninstall, SERVER_NAME, type ClientId, type SetupContext } from "../src/setup/clients.js";
-import { copyBase, groupHasOthers, namedIn } from "../src/setup/copy.js";
+import { copyBase, groupHasOthers, namedIn, othersCanChange } from "../src/setup/copy.js";
 import { formatDoctor } from "../src/format.js";
 import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
 
@@ -210,6 +210,26 @@ describe("a copy setup replaces or deletes", () => {
     expect(readdirSync(base(h))).toEqual([packageVersion()]);
   });
 
+  it("registers nothing when replacing a damaged copy fails, though the copy still has its marker", () => {
+    const h = home();
+    expect(setup(copyCtx(h), ["cursor"]).every((r) => r.ok)).toBe(true);
+    const local = makeContext({ home: h, launcher: "local" });
+    expect(setup(local, ["codex"]).every((r) => r.ok)).toBe(true);
+    const before = readFileSync(join(h, ".codex", "config.toml"), "utf8");
+    rmSync(join(copyDir(h), "dist", "cli.js"));
+    failRenameInto = copyDir(h);
+    try {
+      const results = setup(copyCtx(h), ["codex"]);
+      expect(results.map((r) => [r.action.kind, r.ok])).toEqual([
+        ["install-copy", false],
+        ["register-mcp", false],
+      ]);
+    } finally {
+      failRenameInto = undefined;
+    }
+    expect(readFileSync(join(h, ".codex", "config.toml"), "utf8")).toBe(before);
+  });
+
   it("puts back a copy a run killed mid-replace moved aside, while a config still starts it", () => {
     const h = home();
     const ctx = copyCtx(h);
@@ -311,6 +331,29 @@ describe.skipIf(process.platform === "win32")("the folders on the way to the cop
     // The sticky bit, as on /tmp, stops others from replacing what this user owns.
     chmodSync(shared, 0o1777);
     expect(planSetup(copyCtx(h), { clients: ["cursor"], skill: false })[0]!.blocked).toBeUndefined();
+  });
+});
+
+describe("a link on the way to the copy", () => {
+  it("blocks the copy when another user owns it, since they can point it anywhere later", () => {
+    const dir = "/home/ada/.local/share/verifyanything/0.1.0";
+    const shared = "/home/ada/.local/share";
+    const dirStat = { isSymbolicLink: () => false, uid: 1000, gid: 1000, mode: 0o40700 };
+    const io = {
+      uid: 1000,
+      lstat: ((p: string) => {
+        if (p === dir || p === "/home/ada/.local/share/verifyanything") throw Object.assign(new Error("ENOENT"), { code: "ENOENT" });
+        return p === shared ? { ...dirStat, isSymbolicLink: () => true, uid: 1001 } : { ...dirStat, uid: p.startsWith("/home/ada") ? 1000 : 0 };
+      }) as unknown as typeof lstatSync,
+      stat: ((p: string) => ({ ...dirStat, uid: p.startsWith("/home/ada") ? 1000 : 0 })) as unknown as typeof statSync,
+      exists: (p: string) => !p.startsWith("/home/ada/.local/share/verifyanything"),
+      // The link leads to a folder of ada's in a shared place today.
+      realpath: (p: string) => (p === shared ? "/home/ada/elsewhere" : p),
+    };
+    expect(othersCanChange(dir, io)).toBe(shared);
+    // The same link owned by this user is fine.
+    const own = { ...io, lstat: ((p: string) => (p === shared ? { ...dirStat, isSymbolicLink: () => true } : io.lstat(p))) as unknown as typeof lstatSync };
+    expect(othersCanChange(dir, own)).toBeUndefined();
   });
 });
 

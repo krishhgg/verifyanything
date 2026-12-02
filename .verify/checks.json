@@ -2462,11 +2462,11 @@
       "proves": "setup registers a copy of itself it keeps in the user data folder, started with Node by full path, never npx: the copy serves every tool from a repo whose .npmrc names a dead registry and loads the repo's code, stays while any config starts it, goes with the last one, never replaces a folder setup did not make, and --launcher npx is refused",
       "expect": "install-copy|--launcher npx is gone",
       "failFirst": {
-        "commit": "a76e7635321fccdc90f27ff808cefad53c202721",
-        "at": "2026-12-02T12:25:12.706Z",
-        "break": "a Windows path to the copy written with / or another case counts as another path",
-        "expect": "forward slashes|letter case",
-        "content": "sha256:db6f3145c3ba8657c4fd393686d2b73491cd12a030843608a413034b7fa6fd5a"
+        "commit": "bb9db9e430cfdbcf5599bf8a9c47b0988635117e",
+        "at": "2026-12-02T12:58:07.647Z",
+        "break": "entries register when replacing a damaged copy failed",
+        "expect": "damaged copy fails",
+        "content": "sha256:c972d7b10ba1ad81594d7a78fb0855d2a849b2fb7768fe6d36b8eb791ddd7424"
       }
     },
     {
