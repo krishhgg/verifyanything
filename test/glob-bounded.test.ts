@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 import { checkCovers, loadRegistry } from "../src/core/checks.js";
-import { matchesGlob } from "../src/core/glob.js";
+import { globProblem, matchesGlob } from "../src/core/glob.js";
 import { cleanupTemp, git, makeRepo, writeFiles } from "./helpers.js";
 
 afterAll(cleanupTemp);
@@ -58,6 +58,11 @@ describe("a crafted cover glob", () => {
     expect(r.signal).toBeNull();
     expect(r.code).toBe(1);
     expect(r.err).toContain("which expands to more than 256 patterns");
+  });
+
+  it("is refused when its patterns are too long in all, and says which limit it passed", () => {
+    expect(globProblem("a".repeat(300) + "{x,y}".repeat(8))).toBe("expands to more than 65536 characters. Split it into smaller covers, or list fewer alternatives in its braces.");
+    expect(globProblem("src/**/*.{ts,tsx,js,jsx}")).toBeUndefined();
   });
 
   it("is refused by checks add when it is too long", () => {
