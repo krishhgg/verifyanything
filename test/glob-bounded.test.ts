@@ -1,0 +1,99 @@
+// A cover glob can come from a committed checks.json, so it is input from whoever wrote the commit. The
+// matcher used to turn each `*` into `[^/]*` and each `**/` into `(?:.*/)?` in one backtracking regex, so
+// `*a*a*a...*b` against a long name of a's, or `**/a/**/a/**/b` against a deep path, tried every way to
+// split the name and ran for minutes at full CPU. Braces like `{a,b}{a,b}...` expanded to millions of
+// patterns. In the MCP server that blocked every other tool call. Every glob must now match in time that
+// grows with the path and the pattern, not with their power, and a glob too big to match quickly is refused
+// with a message that names the check.
+import { spawnSync } from "node:child_process";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { afterAll, describe, expect, it } from "vitest";
+import { checkCovers, loadRegistry } from "../src/core/checks.js";
+import { matchesGlob } from "../src/core/glob.js";
+import { cleanupTemp, git, makeRepo, writeFiles } from "./helpers.js";
+
+afterAll(cleanupTemp);
+
+const CLI = join(import.meta.dirname, "..", "dist", "cli.js");
+
+/** Runs va with a time limit, so a matcher that backtracks for minutes fails the test instead of hanging it. */
+function va(cwd: string, ...args: string[]): { code: number | null; signal: NodeJS.Signals | null; out: string; err: string; ms: number } {
+  const t0 = Date.now();
+  const r = spawnSync(process.execPath, [CLI, ...args], { cwd, encoding: "utf8", timeout: 15_000, env: { ...process.env, NO_COLOR: "1" } });
+  return { code: r.status, signal: r.signal, out: r.stdout, err: r.stderr, ms: Date.now() - t0 };
+}
+
+const stars = "*a".repeat(14) + "*b";
+const deep = "**/a/".repeat(8) + "**/b";
+
+/** A repo whose committed checks.json has these covers on one check, with files that make them slow. */
+function crafted(covers: string[]): string {
+  const repo = makeRepo({ [`${"a".repeat(65)}`]: "x\n", [`${"a/".repeat(100)}a.txt`]: "x\n" });
+  writeFiles(repo, { ".verify/checks.json": JSON.stringify({ version: 1, checks: [{ id: "unit", lane: "unit", command: "true", covers, syncCommit: git(repo, "rev-parse", "HEAD") }] }) });
+  git(repo, "add", "-A");
+  git(repo, "commit", "-q", "-m", "checks");
+  return repo;
+}
+
+describe("a crafted cover glob", () => {
+  it.each([
+    ["many stars in one name", stars],
+    ["many ** between folders", deep],
+  ])("with %s finishes va checks and va drift quickly", (_, cover) => {
+    const repo = crafted([cover]);
+    for (const cmd of ["checks", "drift"]) {
+      const r = va(repo, cmd);
+      expect(r.signal, `va ${cmd} was killed after ${r.ms} ms`).toBeNull();
+      expect(r.code, r.err).toBe(0);
+    }
+  });
+
+  it("is refused when its braces expand to too many patterns, naming the check", () => {
+    const cover = "{a,b}".repeat(30);
+    const repo = crafted([cover]);
+    const file = join(repo, ".verify", "checks.json");
+    expect(() => loadRegistry(repo)).toThrow(`${file}: check "unit" has the cover "${cover.slice(0, 60)}...", which expands to more than 256 patterns.`);
+    const r = va(repo, "drift");
+    expect(r.signal).toBeNull();
+    expect(r.code).toBe(1);
+    expect(r.err).toContain("which expands to more than 256 patterns");
+  });
+
+  it("is refused by checks add when it is too long", () => {
+    const repo = makeRepo({ "a.txt": "a\n" });
+    expect(() => checkCovers(repo, ["a".repeat(5000)])).toThrow(/^Cover "a{60}\.\.\." is 5000 characters long\. A glob can be at most 4096\./);
+  });
+});
+
+describe("the matcher on patterns that used to backtrack", () => {
+  /** matchesGlob from the build, in a child process with a time limit, so a slow match fails instead of hanging. */
+  function timedMatch(path: string, pattern: string): string {
+    const glob = pathToFileURL(join(import.meta.dirname, "..", "dist", "core", "glob.js")).href;
+    const script = `import(${JSON.stringify(glob)}).then((m) => process.stdout.write(String(m.matchesGlob(${JSON.stringify(path)}, ${JSON.stringify(pattern)}))))`;
+    const r = spawnSync(process.execPath, ["-e", script], { encoding: "utf8", timeout: 10_000 });
+    return r.signal ? `killed by ${r.signal}` : r.stdout;
+  }
+
+  it.each([
+    ["a".repeat(65), stars, "false"],
+    ["a".repeat(64) + "b", stars, "true"],
+    [`${"a/".repeat(100)}a.txt`, deep, "false"],
+    [`${"a/".repeat(100)}b`, deep, "true"],
+    ["x/a/y/a/b", "**/a/**/a/**/b", "true"],
+    ["a/b", "**/a/**/a/**/b", "false"],
+  ])("%s vs %s is %s", (path, pattern, want) => {
+    expect(timedMatch(path, pattern)).toBe(want);
+  });
+});
+
+describe("a name with a line break in it", () => {
+  // `.` in a regex stops at a line break, so `**` used to stop there too and leave such a file uncovered.
+  it.each([
+    ["src/a\nb.ts", "src/**", true],
+    ["src/a\nb/c.ts", "src/**/*.ts", true],
+    ["a/b\n/c", "**/c", true],
+  ])("%j vs %s is %s", (path, pattern, want) => {
+    expect(matchesGlob(path, pattern)).toBe(want);
+  });
+});

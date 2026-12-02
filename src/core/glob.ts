@@ -7,6 +7,18 @@
 // These are minimatch's rules with `dot: true`; test/properties/glob.test.ts checks that the two agree.
 // One difference: `\` is a path separator, as in Windows paths, never an escape. A pattern typed on
 // Windows, such as `src\**`, means `src/**`.
+//
+// A glob may come from a committed checks.json, so matching must stay fast whatever it holds. The regex
+// never backtracks into a `*` or a `**/` it has placed (see patternSource), so the time grows with the
+// path times the pattern. A glob longer than MAX_GLOB_LENGTH, or whose braces expand past
+// MAX_BRACE_PATTERNS, is refused, since its size alone would make matching slow.
+
+/** The longest glob va matches. */
+export const MAX_GLOB_LENGTH = 4096;
+/** The most patterns a glob's braces may expand to. */
+export const MAX_BRACE_PATTERNS = 256;
+/** The most characters, over all the patterns, a glob's braces may expand to. */
+const MAX_EXPANDED_LENGTH = 65_536;
 
 /** Index of the `}` that closes the `{` at `open`, or -1. */
 function closingBrace(glob: string, open: number): number {
@@ -67,16 +79,52 @@ export function bracesClosed(glob: string): boolean {
   return true;
 }
 
-/** Expands `{a,b}` alternatives. Braces with no top-level comma, or with no closing brace, stay literal. */
+/** Why a glob is too big to match, as the end of a sentence about it, or undefined when it is fine. */
+export function globProblem(glob: string): string | undefined {
+  if (glob.length > MAX_GLOB_LENGTH) return `is ${glob.length} characters long. A glob can be at most ${MAX_GLOB_LENGTH}.`;
+  try {
+    expandBraces(glob);
+  } catch (e) {
+    if (e instanceof TooManyPatterns) return `expands to more than ${MAX_BRACE_PATTERNS} patterns. Split it into smaller covers, or list fewer alternatives in its braces.`;
+    throw e;
+  }
+  return undefined;
+}
+
+/** A glob, cut short for a message. */
+export function shortGlob(glob: string): string {
+  return glob.length > 60 ? `${glob.slice(0, 60)}...` : glob;
+}
+
+class TooManyPatterns extends Error {}
+
+/**
+ * Expands `{a,b}` alternatives. Braces with no top-level comma, or with no closing brace, stay literal.
+ * Throws when the glob is longer than MAX_GLOB_LENGTH or expands past MAX_BRACE_PATTERNS, checked before
+ * each step builds its patterns, so `{a,b}{a,b}...` stops early instead of building millions.
+ */
 export function expandBraces(glob: string): string[] {
+  if (glob.length > MAX_GLOB_LENGTH) throw new Error(`The glob "${shortGlob(glob)}" ${globProblem(glob)}`);
+  try {
+    return expand(glob);
+  } catch (e) {
+    if (e instanceof TooManyPatterns) throw new TooManyPatterns(`The glob "${shortGlob(glob)}" expands to more than ${MAX_BRACE_PATTERNS} patterns.`);
+    throw e;
+  }
+}
+
+function expand(glob: string): string[] {
   for (let open = glob.indexOf("{"); open !== -1; open = glob.indexOf("{", open + 1)) {
     const close = closingBrace(glob, open);
     if (close === -1) continue;
     const pre = glob.slice(0, open);
     const body = glob.slice(open + 1, close);
-    const post = expandBraces(glob.slice(close + 1));
+    const post = expand(glob.slice(close + 1));
     const parts = braceParts(body);
-    const middles = parts.length > 1 ? parts.flatMap(expandBraces) : expandBraces(body).map((b) => `{${b}}`);
+    const middles = parts.length > 1 ? parts.flatMap(expand) : expand(body).map((b) => `{${b}}`);
+    if (middles.length * post.length > MAX_BRACE_PATTERNS) throw new TooManyPatterns();
+    const length = (list: string[]): number => list.reduce((n, x) => n + x.length, 0);
+    if (middles.length * post.length * pre.length + length(middles) * post.length + length(post) * middles.length > MAX_EXPANDED_LENGTH) throw new TooManyPatterns();
     return [...new Set(middles.flatMap((m) => post.map((p) => pre + m + p)))];
   }
   return [glob];
@@ -110,13 +158,34 @@ function charClass(seg: string, open: number): { source: string; end: number } |
   return { source, end: i + 1 };
 }
 
-function segmentSource(seg: string): string {
-  if (/^\*+$/.test(seg)) return "[^/]+";
+/**
+ * Regex source that matches `source` once, at the first place it can, and never backtracks into it: a
+ * lookahead captures the match, and a backreference consumes it. Each call gets a new group name.
+ */
+type Atomic = (source: string) => string;
+
+function atomics(): Atomic {
+  let n = 0;
+  return (source) => {
+    n += 1;
+    return `(?=(?<a${n}>${source}))\\k<a${n}>`;
+  };
+}
+
+/**
+ * Regex source for one path segment. Between its stars are fixed-length pieces, and each piece is placed
+ * at its first match after the one before. That leaves the most room for the rest, so no star needs to
+ * try another length, and a pattern like `*a*a*a*b` takes time in proportion to the name, not a power of it.
+ */
+function segmentSource(seg: string, atomic: Atomic): string {
+  if (/^\*+$/.test(seg)) return atomic("[^/]+");
+  const pieces: string[] = [];
   let re = "";
   for (let i = 0; i < seg.length; ) {
     const c = seg[i]!;
     if (c === "*") {
-      re += "[^/]*";
+      pieces.push(re);
+      re = "";
       while (seg[i] === "*") i += 1;
     } else if (c === "?") {
       re += "[^/]";
@@ -132,27 +201,48 @@ function segmentSource(seg: string): string {
       }
     }
   }
-  return re;
+  pieces.push(re);
+  if (pieces.length === 1) return re;
+  const first = pieces.shift()!;
+  const last = pieces.pop()!;
+  // The last piece ends where the segment ends: at the next `/`, or at the end of the path.
+  return first + pieces.map((p) => atomic(`[^/]*?${p}`)).join("") + atomic(`[^/]*${last}(?![^/])`);
 }
 
-/** Regex source for one brace-free pattern. A run of slashes after the start counts as one. */
-function patternSource(glob: string): string {
+/**
+ * Regex source for one brace-free pattern. A run of slashes after the start counts as one. `**` matches
+ * any characters, line breaks too. The segments between two `**` are placed at the first folder where
+ * they match, which leaves the most room for the rest, as segmentSource does for the pieces between stars.
+ */
+function patternSource(glob: string, atomic: Atomic): string {
   const segs = glob.replace(/(?<=[^/])\/{2,}/g, "/").split("/");
   let re = "";
   for (let k = 0; k < segs.length; k++) {
     const last = k === segs.length - 1;
     if (segs[k] === "**") {
       if (!last && segs[k + 1] === "**") continue;
-      re += last ? ".*" : "(?:.*/)?";
+      if (last) {
+        re += "[^]*";
+        continue;
+      }
+      const next = segs.indexOf("**", k + 1);
+      if (next === -1) {
+        // After the last `**`, the rest must end the path; only this one `**` is left to try lengths.
+        re += "(?:[^]*/)?";
+        continue;
+      }
+      re += atomic(`(?:[^]*?/)??${segs.slice(k + 1, next).map((s) => `${segmentSource(s, atomic)}/`).join("")}`);
+      k = next - 1;
     } else {
-      re += segmentSource(segs[k]!) + (last ? "" : "/");
+      re += segmentSource(segs[k]!, atomic) + (last ? "" : "/");
     }
   }
   return re;
 }
 
 export function globToRegExp(glob: string): RegExp {
-  return new RegExp(`^(?:${expandBraces(glob).map(patternSource).join("|")})$`);
+  const atomic = atomics();
+  return new RegExp(`^(?:${expandBraces(glob).map((g) => patternSource(g, atomic)).join("|")})$`);
 }
 
 interface Matcher {
