@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { execFileSync, spawnSync } from "node:child_process";
-import { chmodSync, existsSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, readFileSync, readlinkSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { checkCanFail } from "../src/core/canFail.js";
 import { cleanupTemp, git, LEAP_REPO, makeRepo, tempDir, writeFiles } from "./helpers.js";
@@ -192,5 +192,81 @@ describe("can-fail --patch applies what git apply accepts", () => {
     const res = await checkCanFail(repo, { command: BYTES_CHECK, edits: [{ file: "src/add.js", find: "a + b", replace: "a - b" }], expect: "broken add" });
     expect(res.entry.verdict).toBe("can-fail");
     expect(readFileSync(join(repo, "src/add.js"))).toEqual(LATIN1);
+  });
+});
+
+// A patch break must change exactly what the patch says: the bytes, a mode only where the patch sets one,
+// and a symlink as a symlink. Anything more can "prove" a check by a change no one asked for.
+describe("can-fail --patch changes only what the patch says", () => {
+  const modeOf = (repo: string, file: string): number => statSync(join(repo, file)).mode & 0o777;
+
+  it.skipIf(process.platform === "win32")("keeps a private file's mode for a patch that changes only its text", async () => {
+    const repo = makeRepo({ "conf/app.conf": "# comment\nmode=strict\n" });
+    chmodSync(join(repo, "conf", "app.conf"), 0o600);
+    const patch = ["diff --git a/conf/app.conf b/conf/app.conf", "--- a/conf/app.conf", "+++ b/conf/app.conf", "@@ -1,2 +1,2 @@", "-# comment", "+# a different comment", " mode=strict", ""].join("\n");
+    // Fails only if the mode is not 600 or the setting is gone; the patch changes neither.
+    const check = `node -e "const fs = require('fs'); const m = fs.statSync('conf/app.conf').mode & 0o777; console.log('mode ' + m.toString(8)); process.exit(m === 0o600 && fs.readFileSync('conf/app.conf', 'utf8').includes('mode=strict') ? 0 : 1)"`;
+    const res = await checkCanFail(repo, { command: check, patch });
+    expect(res.entry.broken?.tail).toMatch(/mode 600/);
+    expect(res.entry.verdict).toBe("never-fails");
+    expect(modeOf(repo, "conf/app.conf")).toBe(0o600);
+  });
+
+  it.skipIf(process.platform === "win32")("retargets a tracked symlink, as git apply does, and puts the link back", async () => {
+    const repo = makeRepo({ "src/add.js": "module.exports = (a, b) => a + b;\n", "src/mul.js": "module.exports = (a, b) => a * b;\n" });
+    symlinkSync("add.js", join(repo, "src", "impl.js"));
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", "link");
+    rmSync(join(repo, "src", "impl.js"));
+    symlinkSync("mul.js", join(repo, "src", "impl.js"));
+    const patch = git(repo, "diff") + "\n";
+    git(repo, "checkout", "-q", "--", "src/impl.js");
+    const res = await checkCanFail(repo, { command: `node -e "process.exit(require('./src/impl.js')(2, 3) === 5 ? 0 : 1)"`, patch });
+    expect(res.entry.verdict).toBe("can-fail");
+    expect(res.entry.brokenFiles).toEqual(["src/impl.js"]);
+    expect(readlinkSync(join(repo, "src", "impl.js"))).toBe("add.js");
+    expect(git(repo, "status", "--porcelain", "--", "src")).toBe("");
+  });
+
+  it.skipIf(process.platform === "win32")("creates a symlink the patch adds, as a symlink, and removes it after", async () => {
+    const repo = makeRepo({ "src/mul.js": "module.exports = (a, b) => a * b;\n" });
+    symlinkSync("mul.js", join(repo, "src", "extra.js"));
+    git(repo, "add", "-N", "src/extra.js");
+    const patch = git(repo, "diff") + "\n";
+    git(repo, "rm", "-q", "--cached", "src/extra.js");
+    rmSync(join(repo, "src", "extra.js"));
+    const check = `node -e "const fs = require('fs'); const p = 'src/extra.js'; if (fs.existsSync(p)) { console.log(fs.lstatSync(p).isSymbolicLink() ? 'a symlink' : 'a file'); process.exit(1); }"`;
+    const res = await checkCanFail(repo, { command: check, patch });
+    expect(res.entry.verdict).toBe("can-fail");
+    expect(res.entry.broken?.tail).toMatch(/a symlink/);
+    expect(existsSync(join(repo, "src", "extra.js"))).toBe(false);
+  });
+
+  it("still applies a git rename with mnemonic prefixes, whose two names differ past the prefix", async () => {
+    const body = (n: number): string => ["const a = 1;", "const b = 2;", "const c = 3;", "const d = 4;", `module.exports = ${n};`, ""].join("\n");
+    const repo = makeRepo({ "src/old.js": body(1) });
+    git(repo, "mv", "src/old.js", "src/longer.js");
+    writeFileSync(join(repo, "src", "longer.js"), body(2));
+    git(repo, "add", "-A");
+    const patch = git(repo, "-c", "diff.mnemonicPrefix=true", "diff", "--cached", "-M") + "\n";
+    // A rename: the two names in each header differ past their prefixes.
+    expect(patch).toMatch(/^rename from src\/old\.js$/m);
+    expect(patch).toMatch(/^--- c\/src\/old\.js$/m);
+    git(repo, "reset", "-q", "--hard");
+    const res = await checkCanFail(repo, { command: "test ! -e src/longer.js", patch });
+    expect(res.entry.verdict).toBe("can-fail");
+    expect([...res.entry.brokenFiles].sort()).toEqual(["src/longer.js", "src/old.js"]);
+    expect(git(repo, "status", "--porcelain", "--", "src")).toBe("");
+  });
+
+  it("applies a plain diff -u of a copy and the file, which git apply -p0 accepts", async () => {
+    const repo = makeRepo(LEAP_REPO);
+    for (const [from, to] of [["src/leap.js.orig", "src/leap.js"], ["src/leap.js", "src/leap.js.new"]]) {
+      const patch = [`--- ${from}\t2026-12-02 10:00:00.000000000 +0000`, `+++ ${to}\t2026-12-02 10:00:01.000000000 +0000`, ...HUNK].join("\n");
+      const res = await checkCanFail(repo, { command: "npm test", patch });
+      expect(res.entry.verdict, `${from} ${to}`).toBe("can-fail");
+      expect(res.entry.brokenFiles).toEqual(["src/leap.js"]);
+    }
+    expect(git(repo, "status", "--porcelain", "--", "src", "test")).toBe("");
   });
 });
