@@ -1321,11 +1321,11 @@
       ],
       "proves": "with Claude Code on a real home, setup runs the person's claude, never one in a repo's node_modules/.bin that npx puts first on PATH, backs up ~/.claude.json, or $CLAUDE_CONFIG_DIR/.claude.json when set, before claude mcp add, reads back the file the CLI wrote, and uninstall deletes the backup only when the file matches it",
       "failFirst": {
-        "commit": "e49d12bd22105456b465c9683de546bf8d67dcf0",
-        "at": "2026-12-02T01:45:32.115Z",
+        "commit": "8a85828f4d0c4da6a472e70b884c973b435e94f6",
+        "at": "2026-12-02T02:19:04.856Z",
         "break": "exec is main's, which finds claude with which and starts it by name",
         "expect": "expected true to be false|does not show the server",
-        "content": "sha256:9042d4e33a4e44ac9a7e1c756827e9c66d737487623085ca3ffb5b8906a94ba6"
+        "content": "sha256:93f4751ccff5900dd93b3184722b39731e687255fd01786cd8caca446e9a9adc"
       }
     },
     {
@@ -1846,11 +1846,11 @@
       ],
       "proves": "Programs such as claude and npm are found only in absolute PATH folders that are not the current folder or a node_modules folder, and start by full path. On Linux and macOS a file without the execute bit is skipped. On Windows the lookup never runs where, and npm-installed .cmd CLIs start through cmd.exe by its full path, with the program path and every argument quoted, so cmd.exe acts on no special character and each argument arrives unchanged. A line break and a name not on PATH are refused, an .exe starts directly, and setup registers and removes the server through claude.cmd.",
       "failFirst": {
-        "commit": "e49d12bd22105456b465c9683de546bf8d67dcf0",
-        "at": "2026-12-02T01:45:46.384Z",
+        "commit": "8a85828f4d0c4da6a472e70b884c973b435e94f6",
+        "at": "2026-12-02T02:19:21.143Z",
         "break": "exec is main's, which starts a program by name on Linux and macOS",
         "expect": "launch on Linux and macOS",
-        "content": "sha256:38fd2ed8e36cce5bce96f60f03f3c58d502781aba87d089df988030163cddf95"
+        "content": "sha256:1868700f282e4d965661b36fb58f83371d1e9e654dc1fc7c757ffc7c0ad5cdb4"
       }
     },
     {
