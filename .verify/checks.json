@@ -1297,11 +1297,11 @@
       ],
       "proves": "TLC finds no way for concurrent processes to lose a check, a fail-first record, an evidence entry, or an artifact under the locked write path, or to write a check result into a run after va report --close wrote its report, and each seeded bug config still fails",
       "failFirst": {
-        "commit": "1c2f6df6becaf9acbf8896a414f580d349025718",
-        "at": "2026-12-02T13:46:34.441Z",
-        "break": "a close right after a close reports the new, empty run again",
-        "expect": "FollowUpReportsEvidence",
-        "content": "sha256:1138b2c2c5bbf7178f4fbb126f87acb372e04a590d4698c3e33f555746551321"
+        "commit": "7e467d538c78686cd1a8ea9008403f7baea21cb6",
+        "at": "2026-12-02T15:45:30.907Z",
+        "break": "a waiter gives up on its clock without checking who holds the lock now",
+        "expect": "StuckAdviceAccurate",
+        "content": "sha256:4063e80788ab2abb843c3694e531ba1dbe0d50c5dbcc75f7b8d497545fbcd1f9"
       }
     },
     {
@@ -3052,6 +3052,24 @@
         "break": "a lock left by a dead process is never broken"
       },
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
+    },
+    {
+      "id": "state-lock-wait",
+      "lane": "unit",
+      "command": "npx vitest run test/state-lock-wait.test.ts",
+      "covers": [
+        "src/core/evidence.ts",
+        "test/state-lock-wait.test.ts"
+      ],
+      "proves": "a va call waiting for the state lock keeps going behind live calls that take turns holding it, gives up with the stuck-holder message (naming the pid) only when one holder keeps it past the timeout, and after the overall bound says the repo is busy without advising to delete the lock",
+      "expect": "keeps waiting behind live calls",
+      "failFirst": {
+        "commit": "6df43a4bc5ab5403bac8d64298aec6d59a16764d",
+        "at": "2026-12-02T15:34:09.365Z",
+        "break": "the waiter's clock starts once, when its wait begins, as before",
+        "expect": "keeps waiting behind live calls",
+        "content": "sha256:e870ffd4ee1ef751d9dd9186ba73555f9b1b38c852d719f30c5cc44187625d32"
+      }
     },
     {
       "id": "survey-check-registry",
