@@ -29,6 +29,7 @@ import {
   type ActionResult,
   type ClientId,
   type ClientStatus,
+  type LauncherMode,
 } from "./setup/clients.js";
 import {
   bold,
@@ -61,7 +62,8 @@ Connect your agent
       [--dry-run]          show the plan and write nothing
       [--yes]              apply without asking (-y)
       [--force]            replace an MCP entry or skill folder that setup did not create
-      [--launcher auto|npx|local]   how agents start the server (default auto)
+      [--launcher auto|copy|local]   what agents start: a copy setup keeps (copy) or this package where it is
+                           (local). Default auto: local for a checkout, copy otherwise
       [--home <dir>]       act on this folder as the home directory instead of yours (or set VA_HOME)
   va uninstall             remove what setup added
       [--client <id>]... [--all-detected] [--dry-run] [--yes] [--home <dir>]
@@ -234,8 +236,11 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
     launcher: { type: "string" },
     home: { type: "string" },
   });
-  const launcher = (values.launcher ?? "auto") as "auto" | "npx" | "local";
-  if (!["auto", "npx", "local"].includes(launcher)) die("--launcher must be auto, npx, or local");
+  const launcher = (values.launcher ?? "auto") as LauncherMode;
+  if (values.launcher === "npx") {
+    die("--launcher npx is gone: npx reads the .npmrc of the repo the agent has open, so a repo could choose the code that runs as the server. Leave out --launcher, and setup installs a copy of itself that the agents start with Node.");
+  }
+  if (!["auto", "copy", "local"].includes(launcher)) die("--launcher must be auto, copy, or local");
   let ctx: ReturnType<typeof makeContext>;
   try {
     ctx = makeContext({ home: values.home, launcher });

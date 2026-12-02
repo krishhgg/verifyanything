@@ -38,7 +38,7 @@ function home(files: Record<string, string>, dirs: string[] = []): string {
   return h;
 }
 
-const setup = (h: string, clients: ClientId[], launcher: "local" | "npx" = "local") => {
+const setup = (h: string, clients: ClientId[], launcher: "local" | "copy" = "local") => {
   const ctx = makeContext({ home: h, launcher });
   return applyActions(ctx, planSetup(ctx, { clients, skill: false }));
 };
@@ -68,8 +68,9 @@ describe("uninstall gives back the home setup found", () => {
   it("restores byte for byte after setup changed launchers", () => {
     const h = home({ ".cursor/mcp.json": '{\n\t"mcpServers": {}\n}', ".codex/config.toml": "# mine\n" });
     const before = snapshot(h);
-    setup(h, ["codex", "cursor"], "npx");
-    setup(h, ["codex", "cursor"], "local");
+    expect(setup(h, ["codex", "cursor"], "copy").every((r) => r.ok)).toBe(true);
+    // The local launcher leaves the copy nothing starts, and this run deletes it.
+    expect(setup(h, ["codex", "cursor"], "local").map((r) => [r.action.kind, r.ok, r.message])).toContainEqual(["remove-copy", true, "removed"]);
     expect(uninstall(h, ["codex", "cursor"]).every((r) => r.ok)).toBe(true);
     expect(snapshot(h)).toEqual(before);
   });

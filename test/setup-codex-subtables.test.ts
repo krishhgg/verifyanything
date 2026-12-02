@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse as parseToml } from "smol-toml";
 import { applyActions, makeContext, planSetup, planUninstall, SERVER_NAME } from "../src/setup/clients.js";
-import { cleanupTemp, tempDir } from "./helpers.js";
+import { cleanupTemp, OTHER_LAUNCHER, otherContext, tempDir } from "./helpers.js";
 
 // TOML lets a sub-table such as [mcp_servers.verifyanything.env] sit anywhere in the file, after other
 // tables or before its parent. Codex reads a sub-table with no [mcp_servers.verifyanything] table as a
@@ -66,11 +66,11 @@ describe("Codex sub-tables of setup's entry", () => {
     expect(setup(ctx).every((r) => r.ok)).toBe(true);
     writeFileSync(path, readFileSync(path, "utf8") + `\n[profiles.fast]\nmodel = "m"\n\n[mcp_servers.${SERVER_NAME}.env]\nVA_TOKEN = "abc"\n`);
 
-    const npx = makeContext({ home: ctx.home, launcher: "npx" });
-    const plan = planSetup(npx, { clients: ["codex"], skill: false });
+    const other = otherContext(ctx.home);
+    const plan = planSetup(other, { clients: ["codex"], skill: false });
     expect(plan[0]!.keeps).toEqual(["env"]);
-    expect(applyActions(npx, plan).map((r) => r.ok)).toEqual([true]);
-    expect(servers(readFileSync(path, "utf8"))[SERVER_NAME]).toMatchObject({ command: "npx", env: { VA_TOKEN: "abc" } });
+    expect(applyActions(other, plan).map((r) => r.ok)).toEqual([true]);
+    expect(servers(readFileSync(path, "utf8"))[SERVER_NAME]).toMatchObject({ command: OTHER_LAUNCHER.command, env: { VA_TOKEN: "abc" } });
   });
 
   it("setup --force replaces the person's whole entry, a sub-table that sits apart from it included", () => {

@@ -88,7 +88,8 @@ describe("setup", () => {
 
   it("installs the skill alone to ~/.agents/skills when no agent is chosen", () => {
     const home = fakeHome();
-    const ctx = makeContext({ home, launcher: "npx" });
+    // The copy launcher copies nothing when no agent gets the server.
+    const ctx = makeContext({ home, launcher: "copy" });
     const actions = planSetup(ctx, { clients: [], skill: true });
     expect(actions).toHaveLength(1);
     expect(actions[0]!.path).toBe(join(home, ".agents", "skills", "verify-anything"));

@@ -8,9 +8,11 @@
 (*                                                                         *)
 (* A config is a map from server names to entries. VA is our server name,  *)
 (* "verifyanything". An entry is one of:                                  *)
-(*   - a launcher name ("npx" or "local"): setup wrote this entry;        *)
-(*   - a tuned launcher ("npx+s", "local+s"): setup's entry with a setting *)
-(*     the person added to it, such as env vars or a longer timeout;      *)
+(*   - a launcher name ("copy" or "local"): setup wrote this entry. An    *)
+(*     npx entry an older version of setup wrote counts the same way;    *)
+(*   - a tuned launcher ("copy+s", "local+s"): setup's entry with a       *)
+(*     setting the person added to it, such as env vars or a longer       *)
+(*     timeout;                                                            *)
 (*   - a person value ("p1", "p2"): the person or another tool wrote it;  *)
 (*   - Hidden: the person wrote VA in a form a line scanner can miss, such *)
 (*     as an inline table or a header with a trailing comment (Codex);    *)
@@ -55,7 +57,7 @@ CONSTANTS
     BugCliNoBackup,      \* `claude mcp add` runs without a backup of ~/.claude.json first
     BugReplaceEntry,     \* an update writes setup's whole entry, dropping the person's settings
     BugCliReadd,         \* an update through the claude CLI runs `claude mcp remove`, then `add`
-    BugOwnershipByLauncher \* a local entry read by a run with the npx launcher counts as the person's
+    BugOwnershipByLauncher \* a local entry read by a run with the copy launcher counts as the person's
 
 ASSUME Method \in {"edit", "cli"}
 ASSUME MaxRuns \in Nat /\ MaxEdits \in Nat
@@ -66,13 +68,13 @@ Names == {VA} \cup Others
 Absent == "absent"
 Hidden == "hidden"
 PersonValues == {"p1", "p2"}
-Launchers == {"npx", "local"}
+Launchers == {"copy", "local"}
 \* Setup's entry with a setting the person added to it.
-Tune(l) == IF l = "npx" THEN "npx+s" ELSE "local+s"
+Tune(l) == IF l = "copy" THEN "copy+s" ELSE "local+s"
 Tuned == {Tune(l) : l \in Launchers}
 \* Every entry that started as setup's.
 SetupValues == Launchers \cup Tuned
-LauncherOf(v) == IF v \in {"npx", "npx+s"} THEN "npx" ELSE "local"
+LauncherOf(v) == IF v \in {"copy", "copy+s"} THEN "copy" ELSE "local"
 \* Setup's entry pointed at launcher l, with the person's setting if it had one.
 Relaunch(v, l) == IF v \in Tuned THEN Tune(l) ELSE l
 Values == {Absent, Hidden} \cup PersonValues \cup SetupValues
@@ -84,7 +86,7 @@ Kinds == {"missing", "ok", "malformed", "partial", "duplicate"}
 EmptyCfg == [n \in Names |-> Absent]
 Missing == [kind |-> "missing", cfg |-> EmptyCfg]
 NoBackup == [state |-> "none", file |-> Missing]
-NoSnap == [has |-> FALSE, file |-> Missing, backup |-> NoBackup, launcher |-> "npx", force |-> FALSE]
+NoSnap == [has |-> FALSE, file |-> Missing, backup |-> NoBackup, launcher |-> "copy", force |-> FALSE]
 
 VARIABLES
     file,       \* the config file
@@ -113,13 +115,13 @@ TypeOK ==
 \* What the code concludes about the entry under VA (readRegistration), in a
 \* run whose launcher is l. With BugOwnershipByLauncher, a local entry from a
 \* checkout whose path does not name the package reads as the person's to a
-\* run with the npx launcher, as isOurs did before runsACheckout.
+\* run with the copy launcher, as isOurs did before runsACheckout.
 Classify(f, l) ==
     IF f.kind = "missing" THEN "none"
     ELSE IF f.kind # "ok" THEN "unreadable"
     ELSE LET v == f.cfg[VA] IN
         IF v = Absent THEN "none"
-        ELSE IF v \in SetupValues /\ BugOwnershipByLauncher /\ LauncherOf(v) = "local" /\ l = "npx" THEN "foreign"
+        ELSE IF v \in SetupValues /\ BugOwnershipByLauncher /\ LauncherOf(v) = "local" /\ l = "copy" THEN "foreign"
         ELSE IF v \in SetupValues THEN (IF BugMissOwnBlock THEN "none" ELSE "ours")
         ELSE IF v = Hidden THEN (IF BugMissHidden THEN "none" ELSE "hidden")
         ELSE IF BugHeaderOwnership THEN "ours" ELSE "foreign"
@@ -128,7 +130,7 @@ Init ==
     /\ file \in {Missing} \cup {[kind |-> "ok", cfg |-> c] : c \in [Names -> {Absent} \cup PersonValues]}
     /\ backup = NoBackup
     /\ pc = "idle"
-    /\ run = [kind |-> "setup", force |-> FALSE, launcher |-> "npx"]
+    /\ run = [kind |-> "setup", force |-> FALSE, launcher |-> "copy"]
     /\ planFile = Missing
     /\ seen = Missing
     /\ seenClass = "none"
@@ -375,7 +377,7 @@ ToolStep == ApplyRead \/ BackupStart \/ BackupFinish \/ WriteStart \/ WriteFinis
 
 Next ==
     \/ \E k \in {"setup", "uninstall"}, f \in BOOLEAN, l \in Launchers :
-           (k = "setup" \/ (~f /\ l = "npx")) /\ Plan(k, f, l)
+           (k = "setup" \/ (~f /\ l = "copy")) /\ Plan(k, f, l)
     \/ ToolStep
     \/ \E n \in Names, v \in PersonValues \cup {Hidden} : PersonSet(n, v)
     \/ \E n \in Names : PersonDelete(n)
