@@ -550,6 +550,24 @@
       "syncContent": "sha256:68cef41b25aa4646ac2e82333462bece8c84bce43dadce38b83e80898c83c400"
     },
     {
+      "id": "doctor-no-repo-code",
+      "lane": "unit",
+      "command": "npx vitest run test/doctor-no-repo-code.test.ts",
+      "covers": [
+        "src/core/doctor.ts",
+        "src/core/exec.ts",
+        "test/doctor-no-repo-code.test.ts"
+      ],
+      "proves": "va doctor and the MCP doctor tool run nothing from the repo: probes run from an empty folder with repo folders, relative entries, and node_modules taken off PATH and code-loading variables dropped, Hypothesis is read from installed metadata without importing it, and Kani is found without running cargo.",
+      "failFirst": {
+        "commit": "68d3cdb1abf493faa6e9e99516378cd0aae484fe",
+        "at": "2026-12-02T02:42:50.312Z",
+        "break": "probes keep repo folders, node_modules, and relative entries on PATH",
+        "expect": "starts no program from the repo",
+        "content": "sha256:fe48d0014597915527b5afa6eabcebcb848089eaa86884460379925d3658d03b"
+      }
+    },
+    {
       "id": "drift-covers",
       "lane": "unit",
       "command": "npx vitest run test/drift-covers.test.ts",

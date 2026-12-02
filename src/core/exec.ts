@@ -1,7 +1,8 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { spawn, execFileSync, type ExecFileSyncOptions } from "node:child_process";
-import { accessSync, constants, statSync } from "node:fs";
-import { posix, win32 } from "node:path";
+import { accessSync, constants, mkdtempSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { delimiter, isAbsolute, join, posix, relative, resolve as resolvePath, sep, win32 } from "node:path";
 
 export interface CommandResult {
   command: string;
@@ -413,12 +414,75 @@ export function execProgram(name: string, args: string[], opts: ExecFileSyncOpti
   return execFileSync(l.file, l.args, options);
 }
 
-export function probe(file: string, args: string[], timeoutMs = 8000): { ok: boolean; output: string } {
+// Probes ask whether a tool is installed. They must run nothing from the repo a person is looking at:
+// Python puts its working folder first on sys.path, cargo reads aliases from .cargo/config.toml in its
+// working folder and the ones above it, and a repo can hold programs in node_modules/.bin that npx puts
+// on PATH. So a probe runs in an empty folder of its own, finds the program on PATH by full path while
+// skipping relative entries, node_modules, and the folders to avoid, and drops variables that make a
+// program load code, such as PYTHONPATH or JAVA_TOOL_OPTIONS.
+
+let probeFolder: string | undefined;
+
+/** An empty folder this process made and no one else writes to. It is removed when the process exits. */
+export function probeCwd(): string {
+  if (!probeFolder) {
+    const made = mkdtempSync(join(tmpdir(), "va-probe-"));
+    probeFolder = made;
+    process.once("exit", () => rmSync(made, { recursive: true, force: true }));
+  }
+  return probeFolder;
+}
+
+const CODE_LOADING_VARS = /^(?:PYTHON\w*|JAVA_TOOL_OPTIONS|_JAVA_OPTIONS|JDK_JAVA_OPTIONS|CLASSPATH|LD_PRELOAD|LD_LIBRARY_PATH|LD_AUDIT|DYLD_\w+|GIT_\w+|BASH_ENV|ENV|NODE_OPTIONS|RUBYOPT|RUBYLIB|PERL5OPT|PERL5LIB|CARGO_\w+|RUSTC_WRAPPER|RUSTC_WORKSPACE_WRAPPER|RUSTFLAGS)$/i;
+
+/** Whether `path` is `folder` or inside it. */
+function inside(path: string, folder: string): boolean {
+  const rel = relative(resolvePath(folder), resolvePath(path));
+  // Only a whole ".." segment leaves the folder; a folder named "..tools" is inside it.
+  return rel === "" || (rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));
+}
+
+/** The PATH entries a probe may use: full paths, outside node_modules and the folders to avoid. */
+function probePath(env: NodeJS.ProcessEnv, avoid: string[]): string[] {
+  const windows = process.platform === "win32";
+  const full = (dir: string): boolean => (windows ? fullWindowsPath(dir) : isAbsolute(dir));
+  return (envValue(env, "PATH") ?? "")
+    .split(windows ? ";" : delimiter)
+    .map((d) => d.trim().replace(/^"(.*)"$/, "$1"))
+    .filter((d) => d && full(d) && !/(^|[\\/])node_modules([\\/]|$)/i.test(d) && !avoid.some((a) => inside(d, a)));
+}
+
+/** The environment a probe runs with: no variables that load code, and only the PATH entries a probe may use. */
+export function probeEnv(avoid: string[] = []): NodeJS.ProcessEnv {
+  const all = [process.cwd(), ...avoid];
+  const env: NodeJS.ProcessEnv = {};
+  for (const [k, v] of Object.entries(process.env)) if (!CODE_LOADING_VARS.test(k) && k.toUpperCase() !== "PATH") env[k] = v;
+  env.PATH = probePath(process.env, all).join(process.platform === "win32" ? ";" : delimiter);
+  return env;
+}
+
+/** The full path of a program a probe may run, found on the probe's PATH, or undefined. */
+export function probeProgram(name: string, avoid: string[] = []): string | undefined {
+  // A full path is the caller's own choice, not a lookup.
+  if (isAbsolute(name) || (process.platform === "win32" && fullWindowsPath(name))) return name;
+  const env = probeEnv(avoid);
+  return process.platform === "win32" ? findWindowsProgram(name, env, probeCwd()) : findPosixProgram(name, env, probeCwd());
+}
+
+/**
+ * Runs a program to see whether it is installed, from the probe folder with the probe environment, so
+ * nothing in the current folder or in `avoid` (the repo) runs. Output is stdout, or stderr if stdout is empty.
+ */
+export function probe(name: string, args: string[], opts: { timeoutMs?: number; avoid?: string[] } = {}): { ok: boolean; output: string } {
+  const file = probeProgram(name, opts.avoid);
+  if (!file) return { ok: false, output: `${name} not found` };
   try {
     const out = execFileSync(file, args, {
+      cwd: probeCwd(),
+      env: probeEnv(opts.avoid),
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
-      timeout: timeoutMs,
+      timeout: opts.timeoutMs ?? 8000,
     });
     return { ok: true, output: out.trim() };
   } catch (e) {

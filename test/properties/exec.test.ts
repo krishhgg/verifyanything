@@ -392,6 +392,6 @@ describe("tail, which, and probe", () => {
     const missing = probe(join(tempDir(), "no-such-program"), []);
     expect(missing.ok).toBe(false);
     expect(missing.output).toMatch(/ENOENT/);
-    expect(probe(process.execPath, ["-e", "setTimeout(() => {}, 5000)"], 300).ok).toBe(false);
+    expect(probe(process.execPath, ["-e", "setTimeout(() => {}, 5000)"], { timeoutMs: 300 }).ok).toBe(false);
   });
 });

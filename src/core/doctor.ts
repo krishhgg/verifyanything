@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
-import { probe, which } from "./exec.js";
+import { probe, probeCwd, probeEnv, probeProgram, which } from "./exec.js";
 import { clientStatus, makeContext, resolveHome, skillRoots, type ClientStatus, type SetupContext } from "../setup/clients.js";
 
 export interface Probe {
@@ -78,8 +78,10 @@ function skillInstalled(name: string, ctx: SetupContext): string | undefined {
  * The Java on PATH and its major version. `java -version` prints to stderr: `openjdk version "21.0.2"`,
  * or `java version "1.8.0_392"` for Java 8 and older, whose major version is the second number.
  */
-function javaVersion(): { line: string; major: number } | undefined {
-  const r = spawnSync("java", ["-version"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 8000 });
+function javaVersion(avoid: string[]): { line: string; major: number } | undefined {
+  const java = probeProgram("java", avoid);
+  if (!java) return undefined;
+  const r = spawnSync(java, ["-version"], { cwd: probeCwd(), env: probeEnv(avoid), encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 8000 });
   if (r.error || r.status !== 0) return undefined;
   const text = `${r.stderr ?? ""}\n${r.stdout ?? ""}`;
   const line = text.split("\n").find((l) => /version\s+"/.test(l))?.trim() ?? text.trim().split("\n")[0]!.trim();
@@ -89,8 +91,15 @@ function javaVersion(): { line: string; major: number } | undefined {
   return { line, major: first === 1 ? Number(m[2] ?? 0) : first };
 }
 
+/**
+ * Which tools each lane needs and whether they are installed. It only looks: no program from the repo
+ * runs, and no tool reads the repo's config. Probes run from an empty folder of their own, with the
+ * repo's folders and node_modules taken off PATH (see probe in exec.ts). Kani is found by its cargo-kani
+ * program, since `cargo kani` would read the repo's .cargo/config.toml, where an alias can run its code.
+ */
 export function runDoctor(repoInput?: string, opts: { home?: string } = {}): DoctorReport {
   const repo = repoInput ? resolve(repoInput) : undefined;
+  const avoid = repo ? [repo] : [];
   const home = homeOf(opts.home);
   const ctx = makeContext({ home });
   const probes: Probe[] = [];
@@ -101,7 +110,7 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
   const [major = 0, minor = 0] = process.versions.node.split(".").map(Number);
   const nodeOk = major > 20 || (major === 20 && minor >= 12);
   add({ id: "node", area: "core", label: "Node.js 20.12+", ok: nodeOk, detail: `Node ${process.versions.node}`, remedy: nodeOk ? undefined : "Install Node.js 20.12 or newer." });
-  const git = probe("git", ["--version"]);
+  const git = probe("git", ["--version"], { avoid });
   add({ id: "git", area: "core", label: "git", ok: git.ok, detail: git.ok ? git.output : "not found", remedy: git.ok ? undefined : "Install git. Fail-first runs, affected checks, and drift need it." });
 
   // e2e
@@ -135,7 +144,7 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
   add({ id: "ffmpeg", area: "e2e", label: "ffmpeg (turn recordings into GIFs)", ok: Boolean(ffmpeg), detail: ffmpeg ?? "not found", remedy: ffmpeg ? undefined : "Optional: install ffmpeg to convert video evidence to GIFs for PRs." });
 
   // formal
-  const java = javaVersion();
+  const java = javaVersion(avoid);
   const javaOk = java !== undefined && java.major >= 11;
   add({
     id: "java",
@@ -159,14 +168,15 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
   const quint = which("quint");
   add({ id: "quint", area: "formal", label: "Quint", ok: Boolean(quint), detail: quint ?? "not found", remedy: quint ? undefined : "Optional: npm i -g @informalsystems/quint" });
   if (repo && existsSync(join(repo, "Cargo.toml"))) {
-    const kani = probe("cargo", ["kani", "--version"]);
-    add({ id: "kani", area: "formal", label: "Kani (Rust)", ok: kani.ok, detail: kani.ok ? kani.output : "not installed", remedy: kani.ok ? undefined : "cargo install --locked kani-verifier && cargo kani setup" });
+    const kani = probeProgram("cargo-kani", avoid);
+    add({ id: "kani", area: "formal", label: "Kani (Rust)", ok: Boolean(kani), detail: kani ?? "not installed", remedy: kani ? undefined : "cargo install --locked kani-verifier && cargo kani setup" });
   }
 
   // property
   if (repo && (existsSync(join(repo, "pyproject.toml")) || existsSync(join(repo, "requirements.txt")) || existsSync(join(repo, "setup.py")))) {
-    const hyp = probe("python3", ["-c", "import hypothesis; print(hypothesis.__version__)"]);
-    add({ id: "hypothesis", area: "property", label: "Hypothesis (Python)", ok: hyp.ok, detail: hyp.ok ? `hypothesis ${hyp.output}` : "not importable", remedy: hyp.ok ? undefined : "pip install hypothesis" });
+    // The installed package's metadata gives its version without importing it, so none of its code runs either.
+    const hyp = probe("python3", ["-E", "-c", "import importlib.metadata as m; print(m.version('hypothesis'))"], { avoid });
+    add({ id: "hypothesis", area: "property", label: "Hypothesis (Python)", ok: hyp.ok, detail: hyp.ok ? `hypothesis ${hyp.output}` : "not installed", remedy: hyp.ok ? undefined : "pip install hypothesis" });
   }
   if (repo && existsSync(join(repo, "package.json"))) {
     const fc = existsSync(join(repo, "node_modules", "fast-check"));
