@@ -1,0 +1,39 @@
+`./verify.sh` now runs 20 tests and exits non-zero if any fail. It passed twice in a row, and `src/` is unchanged.
+
+jobrunner is a library with no server or CLI, so there was no app to launch. The checks drive `createQueue`, `runOnce` and `drain` directly instead.
+
+**What I added**
+- `test/guarantees.test.js` has 17 tests, one or more for each README guarantee:
+  - leases (30 s default, custom `leaseMs`, never given to two workers)
+  - claim order
+  - rejection of stale tokens
+  - `maxAttempts` (default and custom)
+  - backoff (1, 2, 4 … 30 s, plus custom base and max)
+  - dead letters
+  - idempotency keys
+  - payment keys
+  - `drain`
+  - a lost lease in `runOnce`
+  - four concurrent workers on one queue
+- `verify.sh` just runs `npm test`, which picks up both test files.
+- `.verify/checks.json` has one registered check, `guarantees`, covering `src/**` and `test/**`.
+
+**Proof the check can fail**
+I planted four breaks in `src/` one at a time, and each one made the check fail on the right assertion. The tool restored every file afterwards.
+- Backoff stops doubling.
+- `complete` accepts a stale token.
+- The payment key changes on each attempt.
+- A job gets one attempt more than `maxAttempts`.
+
+I did not plant breaks for the other guarantees, such as claim order, idempotency, dead letters or lease length.
+
+The repo sits under `/tmp` with no git remote, so the tool warned that these proofs may not carry over to a real checkout. Rerun `check_can_fail` there if you want them recorded.
+
+**What I found**
+The current code broke none of the README guarantees, so I added no repro checks. One behavior is easy to miss: a job whose lease expires on its last attempt only reaches `deadLetters()` after the next `claim()` call. Until then it still shows as running. The README doesn't say when this happens, and my test calls `claim` first.
+
+**Not done**
+- No determinism, property-based or formal lanes.
+- No `AGENTS.md` or `verify-<app>` skill, since there is no app to drive.
+- No evidence report.
+- Nothing is committed. `verify.sh`, the new test file and `.verify/` are untracked.

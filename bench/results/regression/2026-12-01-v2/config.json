@@ -1,0 +1,46 @@
+{
+  "prompt": "Set up verification for this repo so that a future change that breaks what users rely on fails loudly. When you finish, `./verify.sh` at the repo root must run all of it and exit non-zero on any failure.",
+  "va": "~/.cache/verifyanything-bench/va-build-f0c36a9/dist/cli.js",
+  "vaHead": null,
+  "versions": {
+    "claude": "2.1.332 (Claude Code)",
+    "codex": "codex-cli 0.172.0",
+    "node": "v24.19.0"
+  },
+  "skill": "~/.cache/verifyanything-bench/va-build-f0c36a9/skill/verify-anything",
+  "timeoutMin": 30,
+  "maxBudgetUsd": 6,
+  "claudeModel": "sonnet",
+  "codexModel": "default",
+  "runs": 3,
+  "fixtures": [
+    "tasks-web",
+    "shop-web",
+    "inventory-api",
+    "csvtool",
+    "arena-sim",
+    "tinyledger",
+    "jobrunner"
+  ],
+  "agents": "claude,codex",
+  "arms": "with",
+  "parallel": 2,
+  "logs": "~/.cache/verifyanything-bench/regression-logs/2026-12-01-v2",
+  "startedAt": "2026-12-01T23:40:01.101Z",
+  "vaCommit": "f0c36a9",
+  "vaNote": "Built from main at f0c36a9 (#131, the reworked skill), from a clean archive without bench/, so nothing on the MCP server path leads to hidden/. vaHead is null because the archive is not a git checkout.",
+  "armsNote": "Only the with arm was run. The without arm is the 2026-12-01 batch: the fixtures, hidden regressions, prompt, CLI versions (Claude Code 2.1.332 running claude-sonnet-5-5, Codex 0.172.0 with its default model), budget, and 30 minute limit are unchanged, so nothing an agent in that arm sees changed.",
+  "parallelNote": "All 42 runs ran at most 2 at once. One full local test gate (for PR 133) and other work on this shared machine ran during part of the batch; each run's result.json records the load and free memory.",
+  "scoringLanes": [
+    {
+      "from": "2026-12-01T23:40Z",
+      "lanes": 1,
+      "note": "scored while the batch ran, never beside a live run of the same app"
+    },
+    {
+      "from": "2026-12-02T00:59Z",
+      "lanes": 3,
+      "note": "after every run had finished"
+    }
+  ]
+}

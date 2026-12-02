@@ -1,0 +1,9 @@
+.verify/.gitignore
+.verify/can-fail.lock/2.json
+.verify/checks.json
+AGENTS.md
+scripts/make-golden.js
+test/golden.json
+test/replay.test.js
+test/rules.test.js
+verify.sh

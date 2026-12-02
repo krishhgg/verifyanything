@@ -1,0 +1,7 @@
+Added executable [./verify.sh](/tmp/w-JiauLe/inventory-api/verify.sh). It runs both suites even if one fails and exits non-zero if either fails. Leave local port 4000 free for the default-port check.
+
+The new HTTP suite starts the API with `npm start` and checks pagination, JSON errors, stock reservation and cancellation, concurrent orders, idempotent retries, and restart behavior.
+
+The full gate passed twice. Removing the stock refund made it exit 1, and delaying the retry cache made the HTTP suite catch duplicate orders in all three runs. Both temporary changes were restored. [Verification report](/tmp/w-JiauLe/inventory-api/.verify/runs/20261202-000743-c352/REPORT.md)
+
+Concurrency checks use batches of up to 24 requests. Load limits and exhaustive request interleavings remain unverified.

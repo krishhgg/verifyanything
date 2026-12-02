@@ -1,0 +1,39 @@
+`./verify.sh` now runs the whole gate and exits non-zero if anything fails. It passed twice in a row on the current code, and I didn't commit anything.
+
+**What the gate runs**
+1. `npm ci`, then `npm test`. I added `test/contract.test.js`, which brings the unit suite to 10 tests. They cover:
+   - tax rounding (half up, once, on the whole subtotal);
+   - the decline over $1,000.00 and nothing being charged on a decline;
+   - the same key charging once, including concurrent calls;
+   - the 504 timeout followed by a retry that charges once;
+   - rejection of bad carts, and ignoring a client-sent price;
+   - the HTTP endpoints, the missing `Idempotency-Key` header and bad JSON.
+2. `node e2e/shop.mjs` drives a real headless Chromium against `npm start` on the default port. It checks:
+   - adding to the cart, the quantity buttons, and removal at quantity 1;
+   - the totals shown on the page, and the cart surviving a reload;
+   - checkout with the "Thank you! Order #N is paid: $X.YY." message, including a double-click that charges once;
+   - a decline that keeps the cart and charges nothing;
+   - checkout working on a 360 px phone with 20 items;
+   - a gateway timeout followed by a retry that charges once, on a second server with `GATEWAY_TIMEOUT_FIRST=1`.
+
+**Both checks were seen failing**
+- Unit: making tax round down instead of half up failed it on the tax and total assertions.
+- E2E: making the page send a new idempotency key on each attempt failed the e2e on all 3 runs. The double-click then created Order #2 where #1 was expected. The clean runs passed all 3 times.
+
+The break edits were restored byte for byte, and the checks are registered in `.verify/checks.json`.
+
+**New files**
+- `playwright-core` added as a devDependency, plus `package-lock.json`.
+- `AGENTS.md`, with the verification notes for the next agent.
+- `.verify/runs/` added to `.gitignore`.
+
+**Not verified**
+- **Exact $1,000.00 limit:** the catalog can't reach exactly $1,000.00, so the "decline only when over" boundary isn't tested. The unit test only asserts the limit constant is 100000.
+- **Browsers and layout:** only Chromium was driven, and the phone check covers 360 px width only. Desktop layout isn't visually checked.
+- **Persistence and rendering:** server restart behaviour isn't tested, and neither is page rendering with the API down.
+- **Not done:** I didn't write a `verify-<app>` skill, evidence report, determinism, property or formal checks.
+- **Environment:** the e2e needs ports 5050 and 5051 free, and a Chromium cached by Playwright.
+
+The e2e's launch error doesn't mention the Chromium install. The `AGENTS.md` note is the only place that says to run `npx playwright-core install chromium`.
+
+After you commit, run `va checks sync unit` and `va checks sync e2e-shop`. Syncing before the files are committed makes `va drift` report them as needing review.

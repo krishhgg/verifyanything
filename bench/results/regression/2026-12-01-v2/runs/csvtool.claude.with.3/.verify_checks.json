@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "node --test test/*.test.js",
+      "covers": [
+        "src/**",
+        "test/**"
+      ],
+      "proves": "The in-process run() API handles stats, filter = and bad commands.",
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "2ded4622d91fa90af1cc967136459f51cef83cce",
+        "at": "2026-12-02T00:34:20.394Z",
+        "break": "stats sum drops the last value",
+        "expect": "AssertionError"
+      }
+    },
+    {
+      "id": "cli-e2e",
+      "lane": "e2e",
+      "command": "node --test e2e/*.test.js",
+      "covers": [
+        "src/**",
+        "bin/**",
+        "e2e/**"
+      ],
+      "proves": "The real bin/csvtool.js process keeps every README promise: commands, operators, RFC 4180, CRLF/BOM, exit codes, atomic --out.",
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "2ded4622d91fa90af1cc967136459f51cef83cce",
+        "at": "2026-12-02T00:34:19.818Z",
+        "break": "numeric comparison disabled, so 9 < 10 compares as text",
+        "expect": "AssertionError",
+        "times": 3
+      }
+    }
+  ]
+}

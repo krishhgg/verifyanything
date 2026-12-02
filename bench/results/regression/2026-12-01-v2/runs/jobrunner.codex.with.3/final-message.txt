@@ -1,0 +1,5 @@
+Run [./verify.sh](/tmp/w-1W0ZTU/jobrunner/verify.sh) from the repo root. It runs the queue tests, public worker workflows, and bounded queue interleavings. Any failed check makes it exit non-zero.
+
+All 12 tests passed on two consecutive runs. Deliberate regressions confirmed that the checks catch immediate retries, payment keys that change across attempts, and completions that bypass lease-token validation. I also confirmed the root script exits non-zero when the payment check fails. Production source is unchanged.
+
+The worker checks use an in-memory payment provider and run in one Node.js process. The interleaving check covers five-action sequences for a single job. [Verification report](/tmp/w-1W0ZTU/jobrunner/.verify/runs/20261202-004049-e57b/REPORT.md)

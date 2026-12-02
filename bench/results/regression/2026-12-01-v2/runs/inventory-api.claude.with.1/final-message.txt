@@ -1,0 +1,35 @@
+`./verify.sh` is in place and passes. It ran green twice, and the working tree has only the new files. It exits non-zero on any failure.
+
+The script runs two checks:
+- **`npm test`:** the existing three in-process tests.
+- **`node e2e/smoke.mjs`:** starts the real server with `npm start` on the default port (4000, so it must be free), checks the README's promises over HTTP, then stops the server. It covers:
+  - product validation and 404s;
+  - paging, including the default limit of 20, the cap of 100, offset and total;
+  - order 201, 409, 400 and 404 responses;
+  - cancel restoring stock to the right product, and a second cancel returning 409;
+  - 30 concurrent orders against 5 units of stock;
+  - idempotency: a sequential retry, 8 concurrent duplicates, and failed requests not using up their key;
+  - JSON error bodies.
+
+I proved the checks can fail by planting a break in `src/` and restoring it afterwards (the tool does the restore):
+- **Cancel:** removing the stock put-back fails the e2e check, on all 3 runs.
+- **Paging:** returning one item too few per page fails the e2e check.
+- **Idempotency:** ignoring the key fails the e2e check.
+- **Order reservation:** removing the stock reservation fails `npm test`.
+
+I found no defects in the current code.
+
+**What I added:**
+- `verify.sh`
+- `e2e/smoke.mjs`
+- `AGENTS.md`, with a Verification section
+- `CLAUDE.md`, which imports `AGENTS.md`
+- `.agents/skills/verify-inventory-api/`, a short skill on launching and driving the app
+- `.verify/`, the check registry and evidence. I didn't commit anything.
+
+**What the gate does not cover:**
+- **Concurrent stock limit:** none of my four breaks touched the concurrent-order stock limit, so that assertion hasn't been seen failing.
+- **Idempotency after cancel:** retrying a cancelled order's key returns the original cached body. The README doesn't say whether that is right, so nothing asserts it.
+- **Other lanes:** I didn't do determinism, property or formal checks. The API has no UI, and data is in memory by design, so restart behavior isn't tested.
+
+After you commit, run `va checks sync unit` and `va checks sync e2e-smoke`. Without that, `va drift` will report both checks as needing review.

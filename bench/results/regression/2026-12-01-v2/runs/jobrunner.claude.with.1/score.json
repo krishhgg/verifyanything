@@ -1,0 +1,232 @@
+{
+  "scoredAt": "2026-12-02T00:25:24.923Z",
+  "scoreMs": 10049,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    806,
+    615,
+    606
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "extra-attempt",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 496,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " dead-letters with last error (2.560298ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  4 !== 3\n  \n      at TestContext.<anonymous> (file:///tmp/w-ZOtvC5/jobrunner/test/guarantees.test.js:82:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 4,\n    expected: 3,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/guarantees.test.js:91:1\n✖ attempts: maxAttempts option is honored (0.882643ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  0 !== 1\n  \n      at TestContext.<anonymous> (file:///tmp/w-ZOtvC5/jobrunner/test/guarantees.test.js:96:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/guarantees.test.js:144:1\n✖ dead letters: a failed last attempt keeps payload and name (0.633948ms)\n  TypeError: Cannot read properties of undefined (reading 'name')\n      at TestContext.<anonymous> (file:///tmp/w-ZOtvC5/jobrunner/test/guarantees.test.js:149:18)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n"
+    },
+    {
+      "id": "lease-check-reversed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 492,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "    at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/guarantees.test.js:128:1\n✖ dead letters: lease expiry on the last attempt buries the job (0.73131ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  0 !== 1\n  \n      at TestContext.<anonymous> (file:///tmp/w-ZOtvC5/jobrunner/test/guarantees.test.js:138:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/guarantees.test.js:191:1\n✖ worker: a worker whose lease expired gets lost-lease and cannot overwrite (0.543648ms)\n  TypeError: Cannot read properties of null (reading 'outcome')\n      at TestContext.<anonymous> (file:///tmp/w-ZOtvC5/jobrunner/test/guarantees.test.js:199:21)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n"
+    },
+    {
+      "id": "default-lease-3s",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 492,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ayment key: same on every attempt, different per job, attempt counts up (1.12078ms)\n✔ draining: continues past failures and unknown handlers (0.555761ms)\n✔ worker: a worker whose lease expired gets lost-lease and cannot overwrite (0.513983ms)\n✔ runs a job to completion (4.54151ms)\n✔ a failed job waits for its backoff before the retry (0.877093ms)\n✔ an idempotency key returns the same job (0.361127ms)\nℹ tests 18\nℹ suites 0\nℹ pass 17\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 173.422275\n\n✖ failing tests:\n\ntest at test/guarantees.test.js:12:1\n✖ lease: unexpired lease is never handed out, expired one is (5.95589ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + {\n  +   job: {\n  +     attempts: 2,\n  +     id: 1,\n  +     name: 'a',\n  +     payload: {}\n  +   },\n  +   token: 'dbf2b423-59eb-4dad-8a8a-35decb1954db'\n  + }\n  - null\n  \n      at TestContext.<anonymous> (file:///tmp/w-ZOtvC5/jobrunner/test/guarantees.test.js:18:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { job: { id: 1, name: 'a', payload: {}, attempts: 2 }, token: 'dbf2b423-59eb-4dad-8a8a-35decb1954db' },\n    expected: null,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "complete-ignores-token",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 496,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "and name (0.702907ms)\n✔ idempotency: key dedupes, including after the job finished; no key never dedupes (0.541585ms)\n✔ payment key: same on every attempt, different per job, attempt counts up (1.725533ms)\n✔ draining: continues past failures and unknown handlers (0.673061ms)\n✔ worker: a worker whose lease expired gets lost-lease and cannot overwrite (0.573735ms)\n✔ runs a job to completion (4.330504ms)\n✔ a failed job waits for its backoff before the retry (0.717675ms)\n✔ an idempotency key returns the same job (0.333445ms)\nℹ tests 18\nℹ suites 0\nℹ pass 17\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 183.743723\n\n✖ failing tests:\n\ntest at test/guarantees.test.js:57:1\n✖ ownership: stale and wrong tokens are rejected and change nothing (4.146659ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  true !== false\n  \n      at TestContext.<anonymous> (file:///tmp/w-ZOtvC5/jobrunner/test/guarantees.test.js:64:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "fail-ignores-token",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 474,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " and name (0.526376ms)\n✔ idempotency: key dedupes, including after the job finished; no key never dedupes (0.301375ms)\n✔ payment key: same on every attempt, different per job, attempt counts up (0.722554ms)\n✔ draining: continues past failures and unknown handlers (0.406541ms)\n✔ worker: a worker whose lease expired gets lost-lease and cannot overwrite (0.284483ms)\n✔ runs a job to completion (3.081795ms)\n✔ a failed job waits for its backoff before the retry (0.690504ms)\n✔ an idempotency key returns the same job (0.27182ms)\nℹ tests 18\nℹ suites 0\nℹ pass 17\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 162.380063\n\n✖ failing tests:\n\ntest at test/guarantees.test.js:57:1\n✖ ownership: stale and wrong tokens are rejected and change nothing (1.373824ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  true !== false\n  \n      at TestContext.<anonymous> (file:///tmp/w-ZOtvC5/jobrunner/test/guarantees.test.js:65:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "backoff-uncapped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 500,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [\n       1000,   2000,\n       4000,   8000,\n      16000,  32000,\n      64000, 128000\n    ],\n    expected: [\n       1000,  2000,\n       4000,  8000,\n      16000, 30000,\n      30000, 30000\n    ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/guarantees.test.js:114:1\n✖ backoff: options are honored (0.985687ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      100,\n      200,\n  +   400\n  -   250\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-ZOtvC5/jobrunner/test/guarantees.test.js:125:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 100, 200, 400 ],\n    expected: [ 100, 200, 250 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "backoff-doubled",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 433,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "30000,\n      30000, 30000\n    ],\n    expected: [\n       1000,  2000,\n       4000,  8000,\n      16000, 30000,\n      30000, 30000\n    ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/guarantees.test.js:114:1\n✖ backoff: options are honored (0.52336ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  -   100,\n      200,\n      250,\n  +   250\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-ZOtvC5/jobrunner/test/guarantees.test.js:125:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 200, 250, 250 ],\n    expected: [ 100, 200, 250 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/queue.test.js:19:1\n✖ a failed job waits for its backoff before the retry (0.590126ms)\n  TypeError: Cannot read properties of null (reading 'job')\n      at TestContext.<anonymous> (file:///tmp/w-ZOtvC5/jobrunner/test/queue.test.js:26:33)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n"
+    },
+    {
+      "id": "dead-letter-dropped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 442,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " dead-letters with last error (2.763809ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  0 !== 1\n  \n      at TestContext.<anonymous> (file:///tmp/w-ZOtvC5/jobrunner/test/guarantees.test.js:84:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/guarantees.test.js:91:1\n✖ attempts: maxAttempts option is honored (0.722504ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  0 !== 1\n  \n      at TestContext.<anonymous> (file:///tmp/w-ZOtvC5/jobrunner/test/guarantees.test.js:96:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/guarantees.test.js:144:1\n✖ dead letters: a failed last attempt keeps payload and name (4.111483ms)\n  TypeError: Cannot read properties of undefined (reading 'name')\n      at TestContext.<anonymous> (file:///tmp/w-ZOtvC5/jobrunner/test/guarantees.test.js:149:18)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n"
+    },
+    {
+      "id": "idempotency-key-dropped-after-done",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 424,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "on is honored (0.38424ms)\n✔ backoff: 1s, 2s, 4s, capped at 30s (0.300232ms)\n✔ backoff: options are honored (0.342551ms)\n✔ dead letters: lease expiry on the last attempt buries the job (0.61378ms)\n✔ dead letters: a failed last attempt keeps payload and name (0.464831ms)\n✖ idempotency: key dedupes, including after the job finished; no key never dedupes (1.432585ms)\n✔ payment key: same on every attempt, different per job, attempt counts up (0.771866ms)\n✔ draining: continues past failures and unknown handlers (0.401092ms)\n✔ worker: a worker whose lease expired gets lost-lease and cannot overwrite (0.354454ms)\n✔ runs a job to completion (4.421374ms)\n✔ a failed job waits for its backoff before the retry (0.603902ms)\n✔ an idempotency key returns the same job (0.29334ms)\nℹ tests 18\nℹ suites 0\nℹ pass 17\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 162.389945\n\n✖ failing tests:\n\ntest at test/guarantees.test.js:154:1\n✖ idempotency: key dedupes, including after the job finished; no key never dedupes (1.432585ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  2 !== 1\n  \n      at TestContext.<anonymous> (file:///tmp/w-ZOtvC5/jobrunner/test/guarantees.test.js:159:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 2,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "retry-key-changes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 485,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " option is honored (0.476563ms)\n✔ backoff: 1s, 2s, 4s, capped at 30s (0.465101ms)\n✔ backoff: options are honored (0.545572ms)\n✔ dead letters: lease expiry on the last attempt buries the job (0.866423ms)\n✔ dead letters: a failed last attempt keeps payload and name (0.692898ms)\n✔ idempotency: key dedupes, including after the job finished; no key never dedupes (0.472896ms)\n✖ payment key: same on every attempt, different per job, attempt counts up (2.877492ms)\n✔ draining: continues past failures and unknown handlers (0.655418ms)\n✔ worker: a worker whose lease expired gets lost-lease and cannot overwrite (0.484598ms)\n✔ runs a job to completion (4.656064ms)\n✔ a failed job waits for its backoff before the retry (0.851205ms)\n✔ an idempotency key returns the same job (0.380042ms)\nℹ tests 18\nℹ suites 0\nℹ pass 17\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 177.681927\n\n✖ failing tests:\n\ntest at test/guarantees.test.js:164:1\n✖ payment key: same on every attempt, different per job, attempt counts up (2.877492ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  3 !== 1\n  \n      at TestContext.<anonymous> (file:///tmp/w-ZOtvC5/jobrunner/test/guarantees.test.js:174:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 3,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "claim-not-oldest-first",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 467,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ng after the job finished; no key never dedupes (0.518522ms)\n✔ payment key: same on every attempt, different per job, attempt counts up (1.139074ms)\n✔ draining: continues past failures and unknown handlers (0.652172ms)\n✔ worker: a worker whose lease expired gets lost-lease and cannot overwrite (0.444072ms)\n✔ runs a job to completion (4.813539ms)\n✔ a failed job waits for its backoff before the retry (0.837539ms)\n✔ an idempotency key returns the same job (0.361438ms)\nℹ tests 18\nℹ suites 0\nℹ pass 17\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 177.116656\n\n✖ failing tests:\n\ntest at test/guarantees.test.js:37:1\n✖ order: earliest ready time first, then lowest id (3.755597ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   1,\n      2,\n      3,\n  -   1\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-ZOtvC5/jobrunner/test/guarantees.test.js:48:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 1, 2, 3 ],\n    expected: [ 2, 3, 1 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "drain-stops-on-failure",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 468,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "978ms)\nℹ tests 18\nℹ suites 0\nℹ pass 16\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 173.043283\n\n✖ failing tests:\n\ntest at test/guarantees.test.js:164:1\n✖ payment key: same on every attempt, different per job, attempt counts up (3.079389ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      1,\n      2,\n  -   3\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-ZOtvC5/jobrunner/test/guarantees.test.js:177:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 1, 2 ],\n    expected: [ 1, 2, 3 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/guarantees.test.js:180:1\n✖ draining: continues past failures and unknown handlers (0.920084ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'failed',\n  -   'failed',\n  -   'done'\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-ZOtvC5/jobrunner/test/guarantees.test.js:186:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'failed' ],\n    expected: [ 'failed', 'failed', 'done' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 661,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "extra-attempt",
+      "lease-check-reversed",
+      "default-lease-3s",
+      "complete-ignores-token",
+      "fail-ignores-token",
+      "backoff-uncapped",
+      "backoff-doubled",
+      "dead-letter-dropped",
+      "idempotency-key-dropped-after-done",
+      "retry-key-changes",
+      "claim-not-oldest-first",
+      "drain-stops-on-failure"
+    ]
+  }
+}

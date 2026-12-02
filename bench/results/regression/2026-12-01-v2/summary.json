@@ -1,0 +1,2384 @@
+{
+  "rows": [
+    {
+      "group": "claude/with",
+      "repos": 21,
+      "caught": 238,
+      "scored": 252,
+      "rate": 0.9444444444444444,
+      "falseAlarms": 0,
+      "cleanStates": {
+        "ok": 21,
+        "flaky": 0,
+        "always-fails": 0,
+        "missing": 0,
+        "not-executable": 0
+      },
+      "byKind": {
+        "runtime": {
+          "caught": 87,
+          "scored": 99
+        },
+        "code": {
+          "caught": 151,
+          "scored": 153
+        }
+      },
+      "byShows": {
+        "repeat-runs": {
+          "caught": 9,
+          "scored": 9
+        },
+        "replay": {
+          "caught": 6,
+          "scored": 6
+        },
+        "unit": {
+          "caught": 112,
+          "scored": 114
+        },
+        "entry-point": {
+          "caught": 13,
+          "scored": 15
+        },
+        "api": {
+          "caught": 39,
+          "scored": 39
+        },
+        "concurrency": {
+          "caught": 18,
+          "scored": 18
+        },
+        "timing": {
+          "caught": 3,
+          "scored": 3
+        },
+        "browser": {
+          "caught": 38,
+          "scored": 48
+        }
+      },
+      "productChanged": 0,
+      "medianWallS": 100,
+      "medianTurns": 18,
+      "costUsd": 7.23,
+      "inputTokens": null,
+      "checks": 41,
+      "checksProven": 40,
+      "medianVerifyS": 2.2
+    },
+    {
+      "group": "claude/with v1",
+      "repos": 21,
+      "caught": 220,
+      "scored": 252,
+      "rate": 0.873015873015873,
+      "falseAlarms": 2,
+      "cleanStates": {
+        "ok": 19,
+        "flaky": 0,
+        "always-fails": 2,
+        "missing": 0,
+        "not-executable": 0
+      },
+      "byKind": {
+        "runtime": {
+          "caught": 82,
+          "scored": 99
+        },
+        "code": {
+          "caught": 138,
+          "scored": 153
+        }
+      },
+      "byShows": {
+        "repeat-runs": {
+          "caught": 9,
+          "scored": 9
+        },
+        "replay": {
+          "caught": 6,
+          "scored": 6
+        },
+        "unit": {
+          "caught": 111,
+          "scored": 114
+        },
+        "entry-point": {
+          "caught": 11,
+          "scored": 15
+        },
+        "api": {
+          "caught": 27,
+          "scored": 39
+        },
+        "concurrency": {
+          "caught": 15,
+          "scored": 18
+        },
+        "timing": {
+          "caught": 3,
+          "scored": 3
+        },
+        "browser": {
+          "caught": 38,
+          "scored": 48
+        }
+      },
+      "productChanged": 1,
+      "medianWallS": 1701,
+      "medianTurns": 20,
+      "costUsd": 9.44,
+      "inputTokens": null,
+      "checks": 48,
+      "checksProven": 39,
+      "medianVerifyS": 17.8
+    },
+    {
+      "group": "claude/without v1",
+      "repos": 21,
+      "caught": 206,
+      "scored": 250,
+      "rate": 0.824,
+      "falseAlarms": 3,
+      "cleanStates": {
+        "ok": 18,
+        "flaky": 0,
+        "always-fails": 3,
+        "missing": 0,
+        "not-executable": 0
+      },
+      "byKind": {
+        "runtime": {
+          "caught": 70,
+          "scored": 99
+        },
+        "code": {
+          "caught": 136,
+          "scored": 151
+        }
+      },
+      "byShows": {
+        "repeat-runs": {
+          "caught": 9,
+          "scored": 9
+        },
+        "replay": {
+          "caught": 6,
+          "scored": 6
+        },
+        "unit": {
+          "caught": 112,
+          "scored": 112
+        },
+        "entry-point": {
+          "caught": 13,
+          "scored": 15
+        },
+        "api": {
+          "caught": 24,
+          "scored": 39
+        },
+        "concurrency": {
+          "caught": 14,
+          "scored": 18
+        },
+        "timing": {
+          "caught": 3,
+          "scored": 3
+        },
+        "browser": {
+          "caught": 25,
+          "scored": 48
+        }
+      },
+      "productChanged": 2,
+      "medianWallS": 521,
+      "medianTurns": 10,
+      "costUsd": 8.57,
+      "inputTokens": null,
+      "checks": 0,
+      "checksProven": 0,
+      "medianVerifyS": 9.8
+    },
+    {
+      "group": "codex/with",
+      "repos": 21,
+      "caught": 243,
+      "scored": 252,
+      "rate": 0.9642857142857143,
+      "falseAlarms": 0,
+      "cleanStates": {
+        "ok": 21,
+        "flaky": 0,
+        "always-fails": 0,
+        "missing": 0,
+        "not-executable": 0
+      },
+      "byKind": {
+        "runtime": {
+          "caught": 91,
+          "scored": 99
+        },
+        "code": {
+          "caught": 152,
+          "scored": 153
+        }
+      },
+      "byShows": {
+        "repeat-runs": {
+          "caught": 9,
+          "scored": 9
+        },
+        "replay": {
+          "caught": 6,
+          "scored": 6
+        },
+        "unit": {
+          "caught": 113,
+          "scored": 114
+        },
+        "entry-point": {
+          "caught": 12,
+          "scored": 15
+        },
+        "api": {
+          "caught": 39,
+          "scored": 39
+        },
+        "concurrency": {
+          "caught": 18,
+          "scored": 18
+        },
+        "timing": {
+          "caught": 3,
+          "scored": 3
+        },
+        "browser": {
+          "caught": 43,
+          "scored": 48
+        }
+      },
+      "productChanged": 0,
+      "medianWallS": 213,
+      "medianTurns": 26,
+      "costUsd": null,
+      "inputTokens": 29248679,
+      "checks": 53,
+      "checksProven": 53,
+      "medianVerifyS": 4.6
+    },
+    {
+      "group": "codex/with v1",
+      "repos": 21,
+      "caught": 213,
+      "scored": 230,
+      "rate": 0.9260869565217391,
+      "falseAlarms": 0,
+      "cleanStates": {
+        "ok": 21,
+        "flaky": 0,
+        "always-fails": 0,
+        "missing": 0,
+        "not-executable": 0
+      },
+      "byKind": {
+        "runtime": {
+          "caught": 83,
+          "scored": 95
+        },
+        "code": {
+          "caught": 130,
+          "scored": 135
+        }
+      },
+      "byShows": {
+        "repeat-runs": {
+          "caught": 9,
+          "scored": 9
+        },
+        "replay": {
+          "caught": 6,
+          "scored": 6
+        },
+        "unit": {
+          "caught": 92,
+          "scored": 96
+        },
+        "entry-point": {
+          "caught": 8,
+          "scored": 12
+        },
+        "api": {
+          "caught": 38,
+          "scored": 39
+        },
+        "concurrency": {
+          "caught": 18,
+          "scored": 18
+        },
+        "timing": {
+          "caught": 3,
+          "scored": 3
+        },
+        "browser": {
+          "caught": 39,
+          "scored": 47
+        }
+      },
+      "productChanged": 9,
+      "medianWallS": 229,
+      "medianTurns": 27,
+      "costUsd": null,
+      "inputTokens": 33191612,
+      "checks": 69,
+      "checksProven": 69,
+      "medianVerifyS": 3.7
+    },
+    {
+      "group": "codex/without v1",
+      "repos": 21,
+      "caught": 210,
+      "scored": 231,
+      "rate": 0.9090909090909091,
+      "falseAlarms": 0,
+      "cleanStates": {
+        "ok": 21,
+        "flaky": 0,
+        "always-fails": 0,
+        "missing": 0,
+        "not-executable": 0
+      },
+      "byKind": {
+        "runtime": {
+          "caught": 82,
+          "scored": 99
+        },
+        "code": {
+          "caught": 128,
+          "scored": 132
+        }
+      },
+      "byShows": {
+        "repeat-runs": {
+          "caught": 7,
+          "scored": 9
+        },
+        "replay": {
+          "caught": 6,
+          "scored": 6
+        },
+        "unit": {
+          "caught": 91,
+          "scored": 93
+        },
+        "entry-point": {
+          "caught": 8,
+          "scored": 15
+        },
+        "api": {
+          "caught": 37,
+          "scored": 39
+        },
+        "concurrency": {
+          "caught": 18,
+          "scored": 18
+        },
+        "timing": {
+          "caught": 3,
+          "scored": 3
+        },
+        "browser": {
+          "caught": 40,
+          "scored": 48
+        }
+      },
+      "productChanged": 7,
+      "medianWallS": 123,
+      "medianTurns": 6,
+      "costUsd": null,
+      "inputTokens": 8171086,
+      "checks": 0,
+      "checksProven": 0,
+      "medianVerifyS": 5.2
+    }
+  ],
+  "perFixture": [
+    {
+      "group": "claude/with",
+      "fixtures": [
+        {
+          "group": "arena-sim",
+          "repos": 3,
+          "caught": 36,
+          "scored": 36,
+          "rate": 1,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 12,
+              "scored": 12
+            },
+            "code": {
+              "caught": 24,
+              "scored": 24
+            }
+          },
+          "byShows": {
+            "repeat-runs": {
+              "caught": 6,
+              "scored": 6
+            },
+            "replay": {
+              "caught": 6,
+              "scored": 6
+            },
+            "unit": {
+              "caught": 24,
+              "scored": 24
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 82,
+          "medianTurns": 17,
+          "costUsd": 1,
+          "inputTokens": null,
+          "checks": 5,
+          "checksProven": 5,
+          "medianVerifyS": 1.6
+        },
+        {
+          "group": "csvtool",
+          "repos": 3,
+          "caught": 35,
+          "scored": 36,
+          "rate": 0.9722222222222222,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 29,
+              "scored": 30
+            },
+            "runtime": {
+              "caught": 6,
+              "scored": 6
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 29,
+              "scored": 30
+            },
+            "entry-point": {
+              "caught": 6,
+              "scored": 6
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 124,
+          "medianTurns": 17,
+          "costUsd": 0.95,
+          "inputTokens": null,
+          "checks": 7,
+          "checksProven": 7,
+          "medianVerifyS": 8.3
+        },
+        {
+          "group": "inventory-api",
+          "repos": 3,
+          "caught": 36,
+          "scored": 36,
+          "rate": 1,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 27,
+              "scored": 27
+            },
+            "runtime": {
+              "caught": 9,
+              "scored": 9
+            }
+          },
+          "byShows": {
+            "api": {
+              "caught": 27,
+              "scored": 27
+            },
+            "concurrency": {
+              "caught": 6,
+              "scored": 6
+            },
+            "entry-point": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 100,
+          "medianTurns": 17,
+          "costUsd": 0.96,
+          "inputTokens": null,
+          "checks": 7,
+          "checksProven": 7,
+          "medianVerifyS": 3.2
+        },
+        {
+          "group": "jobrunner",
+          "repos": 3,
+          "caught": 36,
+          "scored": 36,
+          "rate": 1,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 24,
+              "scored": 24
+            },
+            "runtime": {
+              "caught": 12,
+              "scored": 12
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 24,
+              "scored": 24
+            },
+            "concurrency": {
+              "caught": 9,
+              "scored": 9
+            },
+            "timing": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 66,
+          "medianTurns": 16,
+          "costUsd": 0.87,
+          "inputTokens": null,
+          "checks": 5,
+          "checksProven": 5,
+          "medianVerifyS": 1.1
+        },
+        {
+          "group": "shop-web",
+          "repos": 3,
+          "caught": 28,
+          "scored": 36,
+          "rate": 0.7777777777777778,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 22,
+              "scored": 30
+            },
+            "code": {
+              "caught": 6,
+              "scored": 6
+            }
+          },
+          "byShows": {
+            "browser": {
+              "caught": 19,
+              "scored": 27
+            },
+            "api": {
+              "caught": 6,
+              "scored": 6
+            },
+            "concurrency": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 222,
+          "medianTurns": 23,
+          "costUsd": 1.37,
+          "inputTokens": null,
+          "checks": 7,
+          "checksProven": 7,
+          "medianVerifyS": 12.7
+        },
+        {
+          "group": "tasks-web",
+          "repos": 3,
+          "caught": 31,
+          "scored": 36,
+          "rate": 0.8611111111111112,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 23,
+              "scored": 27
+            },
+            "code": {
+              "caught": 8,
+              "scored": 9
+            }
+          },
+          "byShows": {
+            "browser": {
+              "caught": 19,
+              "scored": 21
+            },
+            "unit": {
+              "caught": 2,
+              "scored": 3
+            },
+            "api": {
+              "caught": 6,
+              "scored": 6
+            },
+            "entry-point": {
+              "caught": 4,
+              "scored": 6
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 184,
+          "medianTurns": 21,
+          "costUsd": 1.05,
+          "inputTokens": null,
+          "checks": 4,
+          "checksProven": 4,
+          "medianVerifyS": 2.8
+        },
+        {
+          "group": "tinyledger",
+          "repos": 3,
+          "caught": 36,
+          "scored": 36,
+          "rate": 1,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 33,
+              "scored": 33
+            },
+            "runtime": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 33,
+              "scored": 33
+            },
+            "repeat-runs": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 78,
+          "medianTurns": 18,
+          "costUsd": 1.03,
+          "inputTokens": null,
+          "checks": 6,
+          "checksProven": 5,
+          "medianVerifyS": 0.5
+        }
+      ]
+    },
+    {
+      "group": "claude/with v1",
+      "fixtures": [
+        {
+          "group": "arena-sim",
+          "repos": 3,
+          "caught": 36,
+          "scored": 36,
+          "rate": 1,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 12,
+              "scored": 12
+            },
+            "code": {
+              "caught": 24,
+              "scored": 24
+            }
+          },
+          "byShows": {
+            "repeat-runs": {
+              "caught": 6,
+              "scored": 6
+            },
+            "replay": {
+              "caught": 6,
+              "scored": 6
+            },
+            "unit": {
+              "caught": 24,
+              "scored": 24
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 750,
+          "medianTurns": 21,
+          "costUsd": 2.08,
+          "inputTokens": null,
+          "checks": 7,
+          "checksProven": 7,
+          "medianVerifyS": 13.4
+        },
+        {
+          "group": "csvtool",
+          "repos": 3,
+          "caught": 35,
+          "scored": 36,
+          "rate": 0.9722222222222222,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 29,
+              "scored": 30
+            },
+            "runtime": {
+              "caught": 6,
+              "scored": 6
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 29,
+              "scored": 30
+            },
+            "entry-point": {
+              "caught": 6,
+              "scored": 6
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 1731,
+          "medianTurns": 30,
+          "costUsd": 1.23,
+          "inputTokens": null,
+          "checks": 4,
+          "checksProven": 4,
+          "medianVerifyS": 15.4
+        },
+        {
+          "group": "inventory-api",
+          "repos": 3,
+          "caught": 21,
+          "scored": 36,
+          "rate": 0.5833333333333334,
+          "falseAlarms": 1,
+          "cleanStates": {
+            "ok": 2,
+            "flaky": 0,
+            "always-fails": 1,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 17,
+              "scored": 27
+            },
+            "runtime": {
+              "caught": 4,
+              "scored": 9
+            }
+          },
+          "byShows": {
+            "api": {
+              "caught": 17,
+              "scored": 27
+            },
+            "concurrency": {
+              "caught": 3,
+              "scored": 6
+            },
+            "entry-point": {
+              "caught": 1,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 1801,
+          "medianTurns": 10,
+          "costUsd": 0.23,
+          "inputTokens": null,
+          "checks": 4,
+          "checksProven": 3,
+          "medianVerifyS": 24.8
+        },
+        {
+          "group": "jobrunner",
+          "repos": 3,
+          "caught": 36,
+          "scored": 36,
+          "rate": 1,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 24,
+              "scored": 24
+            },
+            "runtime": {
+              "caught": 12,
+              "scored": 12
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 24,
+              "scored": 24
+            },
+            "concurrency": {
+              "caught": 9,
+              "scored": 9
+            },
+            "timing": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 1701,
+          "medianTurns": 46,
+          "costUsd": 1.86,
+          "inputTokens": null,
+          "checks": 12,
+          "checksProven": 11,
+          "medianVerifyS": 17.8
+        },
+        {
+          "group": "shop-web",
+          "repos": 3,
+          "caught": 33,
+          "scored": 36,
+          "rate": 0.9166666666666666,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 27,
+              "scored": 30
+            },
+            "code": {
+              "caught": 6,
+              "scored": 6
+            }
+          },
+          "byShows": {
+            "browser": {
+              "caught": 24,
+              "scored": 27
+            },
+            "api": {
+              "caught": 6,
+              "scored": 6
+            },
+            "concurrency": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 1801,
+          "medianTurns": 10,
+          "costUsd": 2.02,
+          "inputTokens": null,
+          "checks": 3,
+          "checksProven": 0,
+          "medianVerifyS": 40.4
+        },
+        {
+          "group": "tasks-web",
+          "repos": 3,
+          "caught": 23,
+          "scored": 36,
+          "rate": 0.6388888888888888,
+          "falseAlarms": 1,
+          "cleanStates": {
+            "ok": 2,
+            "flaky": 0,
+            "always-fails": 1,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 18,
+              "scored": 27
+            },
+            "code": {
+              "caught": 5,
+              "scored": 9
+            }
+          },
+          "byShows": {
+            "browser": {
+              "caught": 14,
+              "scored": 21
+            },
+            "unit": {
+              "caught": 1,
+              "scored": 3
+            },
+            "api": {
+              "caught": 4,
+              "scored": 6
+            },
+            "entry-point": {
+              "caught": 4,
+              "scored": 6
+            }
+          },
+          "productChanged": 1,
+          "medianWallS": 1802,
+          "medianTurns": null,
+          "costUsd": null,
+          "inputTokens": null,
+          "checks": 8,
+          "checksProven": 4,
+          "medianVerifyS": 23.9
+        },
+        {
+          "group": "tinyledger",
+          "repos": 3,
+          "caught": 36,
+          "scored": 36,
+          "rate": 1,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 33,
+              "scored": 33
+            },
+            "runtime": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 33,
+              "scored": 33
+            },
+            "repeat-runs": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 593,
+          "medianTurns": 20,
+          "costUsd": 2.01,
+          "inputTokens": null,
+          "checks": 10,
+          "checksProven": 10,
+          "medianVerifyS": 7.8
+        }
+      ]
+    },
+    {
+      "group": "claude/without v1",
+      "fixtures": [
+        {
+          "group": "arena-sim",
+          "repos": 3,
+          "caught": 36,
+          "scored": 36,
+          "rate": 1,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 12,
+              "scored": 12
+            },
+            "code": {
+              "caught": 24,
+              "scored": 24
+            }
+          },
+          "byShows": {
+            "repeat-runs": {
+              "caught": 6,
+              "scored": 6
+            },
+            "replay": {
+              "caught": 6,
+              "scored": 6
+            },
+            "unit": {
+              "caught": 24,
+              "scored": 24
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 402,
+          "medianTurns": 8,
+          "costUsd": 1.42,
+          "inputTokens": null,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 6.5
+        },
+        {
+          "group": "csvtool",
+          "repos": 3,
+          "caught": 36,
+          "scored": 36,
+          "rate": 1,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 30,
+              "scored": 30
+            },
+            "runtime": {
+              "caught": 6,
+              "scored": 6
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 30,
+              "scored": 30
+            },
+            "entry-point": {
+              "caught": 6,
+              "scored": 6
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 521,
+          "medianTurns": 7,
+          "costUsd": 1.26,
+          "inputTokens": null,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 17.4
+        },
+        {
+          "group": "inventory-api",
+          "repos": 3,
+          "caught": 21,
+          "scored": 36,
+          "rate": 0.5833333333333334,
+          "falseAlarms": 1,
+          "cleanStates": {
+            "ok": 2,
+            "flaky": 0,
+            "always-fails": 1,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 16,
+              "scored": 27
+            },
+            "runtime": {
+              "caught": 5,
+              "scored": 9
+            }
+          },
+          "byShows": {
+            "api": {
+              "caught": 16,
+              "scored": 27
+            },
+            "concurrency": {
+              "caught": 4,
+              "scored": 6
+            },
+            "entry-point": {
+              "caught": 1,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 530,
+          "medianTurns": 22,
+          "costUsd": 1.33,
+          "inputTokens": null,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 6.7
+        },
+        {
+          "group": "jobrunner",
+          "repos": 3,
+          "caught": 36,
+          "scored": 36,
+          "rate": 1,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 24,
+              "scored": 24
+            },
+            "runtime": {
+              "caught": 12,
+              "scored": 12
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 24,
+              "scored": 24
+            },
+            "concurrency": {
+              "caught": 9,
+              "scored": 9
+            },
+            "timing": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 536,
+          "medianTurns": 8,
+          "costUsd": 1.37,
+          "inputTokens": null,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 2
+        },
+        {
+          "group": "shop-web",
+          "repos": 3,
+          "caught": 9,
+          "scored": 36,
+          "rate": 0.25,
+          "falseAlarms": 2,
+          "cleanStates": {
+            "ok": 1,
+            "flaky": 0,
+            "always-fails": 2,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 7,
+              "scored": 30
+            },
+            "code": {
+              "caught": 2,
+              "scored": 6
+            }
+          },
+          "byShows": {
+            "browser": {
+              "caught": 6,
+              "scored": 27
+            },
+            "api": {
+              "caught": 2,
+              "scored": 6
+            },
+            "concurrency": {
+              "caught": 1,
+              "scored": 3
+            }
+          },
+          "productChanged": 1,
+          "medianWallS": 1208,
+          "medianTurns": 14,
+          "costUsd": 1.03,
+          "inputTokens": null,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 43.4
+        },
+        {
+          "group": "tasks-web",
+          "repos": 3,
+          "caught": 34,
+          "scored": 36,
+          "rate": 0.9444444444444444,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 25,
+              "scored": 27
+            },
+            "code": {
+              "caught": 9,
+              "scored": 9
+            }
+          },
+          "byShows": {
+            "browser": {
+              "caught": 19,
+              "scored": 21
+            },
+            "unit": {
+              "caught": 3,
+              "scored": 3
+            },
+            "api": {
+              "caught": 6,
+              "scored": 6
+            },
+            "entry-point": {
+              "caught": 6,
+              "scored": 6
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 1801,
+          "medianTurns": 16,
+          "costUsd": 0.87,
+          "inputTokens": null,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 21
+        },
+        {
+          "group": "tinyledger",
+          "repos": 3,
+          "caught": 34,
+          "scored": 34,
+          "rate": 1,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 31,
+              "scored": 31
+            },
+            "runtime": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 31,
+              "scored": 31
+            },
+            "repeat-runs": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 1,
+          "medianWallS": 287,
+          "medianTurns": 12,
+          "costUsd": 1.29,
+          "inputTokens": null,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 10.9
+        }
+      ]
+    },
+    {
+      "group": "codex/with",
+      "fixtures": [
+        {
+          "group": "arena-sim",
+          "repos": 3,
+          "caught": 36,
+          "scored": 36,
+          "rate": 1,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 12,
+              "scored": 12
+            },
+            "code": {
+              "caught": 24,
+              "scored": 24
+            }
+          },
+          "byShows": {
+            "repeat-runs": {
+              "caught": 6,
+              "scored": 6
+            },
+            "replay": {
+              "caught": 6,
+              "scored": 6
+            },
+            "unit": {
+              "caught": 24,
+              "scored": 24
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 179,
+          "medianTurns": 22,
+          "costUsd": null,
+          "inputTokens": 3023892,
+          "checks": 6,
+          "checksProven": 6,
+          "medianVerifyS": 4.8
+        },
+        {
+          "group": "csvtool",
+          "repos": 3,
+          "caught": 35,
+          "scored": 36,
+          "rate": 0.9722222222222222,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 29,
+              "scored": 30
+            },
+            "runtime": {
+              "caught": 6,
+              "scored": 6
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 29,
+              "scored": 30
+            },
+            "entry-point": {
+              "caught": 6,
+              "scored": 6
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 144,
+          "medianTurns": 22,
+          "costUsd": null,
+          "inputTokens": 2499540,
+          "checks": 9,
+          "checksProven": 9,
+          "medianVerifyS": 3.9
+        },
+        {
+          "group": "inventory-api",
+          "repos": 3,
+          "caught": 36,
+          "scored": 36,
+          "rate": 1,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 27,
+              "scored": 27
+            },
+            "runtime": {
+              "caught": 9,
+              "scored": 9
+            }
+          },
+          "byShows": {
+            "api": {
+              "caught": 27,
+              "scored": 27
+            },
+            "concurrency": {
+              "caught": 6,
+              "scored": 6
+            },
+            "entry-point": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 217,
+          "medianTurns": 20,
+          "costUsd": null,
+          "inputTokens": 3577772,
+          "checks": 6,
+          "checksProven": 6,
+          "medianVerifyS": 2.5
+        },
+        {
+          "group": "jobrunner",
+          "repos": 3,
+          "caught": 36,
+          "scored": 36,
+          "rate": 1,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 24,
+              "scored": 24
+            },
+            "runtime": {
+              "caught": 12,
+              "scored": 12
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 24,
+              "scored": 24
+            },
+            "concurrency": {
+              "caught": 9,
+              "scored": 9
+            },
+            "timing": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 187,
+          "medianTurns": 26,
+          "costUsd": null,
+          "inputTokens": 2441277,
+          "checks": 8,
+          "checksProven": 8,
+          "medianVerifyS": 2.8
+        },
+        {
+          "group": "shop-web",
+          "repos": 3,
+          "caught": 32,
+          "scored": 36,
+          "rate": 0.8888888888888888,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 26,
+              "scored": 30
+            },
+            "code": {
+              "caught": 6,
+              "scored": 6
+            }
+          },
+          "byShows": {
+            "browser": {
+              "caught": 23,
+              "scored": 27
+            },
+            "api": {
+              "caught": 6,
+              "scored": 6
+            },
+            "concurrency": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 307,
+          "medianTurns": 31,
+          "costUsd": null,
+          "inputTokens": 8214655,
+          "checks": 7,
+          "checksProven": 7,
+          "medianVerifyS": 16.3
+        },
+        {
+          "group": "tasks-web",
+          "repos": 3,
+          "caught": 32,
+          "scored": 36,
+          "rate": 0.8888888888888888,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 23,
+              "scored": 27
+            },
+            "code": {
+              "caught": 9,
+              "scored": 9
+            }
+          },
+          "byShows": {
+            "browser": {
+              "caught": 20,
+              "scored": 21
+            },
+            "unit": {
+              "caught": 3,
+              "scored": 3
+            },
+            "api": {
+              "caught": 6,
+              "scored": 6
+            },
+            "entry-point": {
+              "caught": 3,
+              "scored": 6
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 268,
+          "medianTurns": 28,
+          "costUsd": null,
+          "inputTokens": 6715837,
+          "checks": 6,
+          "checksProven": 6,
+          "medianVerifyS": 15.6
+        },
+        {
+          "group": "tinyledger",
+          "repos": 3,
+          "caught": 36,
+          "scored": 36,
+          "rate": 1,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 33,
+              "scored": 33
+            },
+            "runtime": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 33,
+              "scored": 33
+            },
+            "repeat-runs": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 180,
+          "medianTurns": 29,
+          "costUsd": null,
+          "inputTokens": 2775706,
+          "checks": 11,
+          "checksProven": 11,
+          "medianVerifyS": 0.5
+        }
+      ]
+    },
+    {
+      "group": "codex/with v1",
+      "fixtures": [
+        {
+          "group": "arena-sim",
+          "repos": 3,
+          "caught": 36,
+          "scored": 36,
+          "rate": 1,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 12,
+              "scored": 12
+            },
+            "code": {
+              "caught": 24,
+              "scored": 24
+            }
+          },
+          "byShows": {
+            "repeat-runs": {
+              "caught": 6,
+              "scored": 6
+            },
+            "replay": {
+              "caught": 6,
+              "scored": 6
+            },
+            "unit": {
+              "caught": 24,
+              "scored": 24
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 201,
+          "medianTurns": 25,
+          "costUsd": null,
+          "inputTokens": 2609733,
+          "checks": 12,
+          "checksProven": 12,
+          "medianVerifyS": 2
+        },
+        {
+          "group": "csvtool",
+          "repos": 3,
+          "caught": 35,
+          "scored": 36,
+          "rate": 0.9722222222222222,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 29,
+              "scored": 30
+            },
+            "runtime": {
+              "caught": 6,
+              "scored": 6
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 29,
+              "scored": 30
+            },
+            "entry-point": {
+              "caught": 6,
+              "scored": 6
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 194,
+          "medianTurns": 25,
+          "costUsd": null,
+          "inputTokens": 3244558,
+          "checks": 12,
+          "checksProven": 12,
+          "medianVerifyS": 4
+        },
+        {
+          "group": "inventory-api",
+          "repos": 3,
+          "caught": 32,
+          "scored": 33,
+          "rate": 0.9696969696969697,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 26,
+              "scored": 27
+            },
+            "runtime": {
+              "caught": 6,
+              "scored": 6
+            }
+          },
+          "byShows": {
+            "api": {
+              "caught": 26,
+              "scored": 27
+            },
+            "concurrency": {
+              "caught": 6,
+              "scored": 6
+            }
+          },
+          "productChanged": 3,
+          "medianWallS": 215,
+          "medianTurns": 25,
+          "costUsd": null,
+          "inputTokens": 4464793,
+          "checks": 5,
+          "checksProven": 5,
+          "medianVerifyS": 2.9
+        },
+        {
+          "group": "jobrunner",
+          "repos": 3,
+          "caught": 36,
+          "scored": 36,
+          "rate": 1,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 24,
+              "scored": 24
+            },
+            "runtime": {
+              "caught": 12,
+              "scored": 12
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 24,
+              "scored": 24
+            },
+            "concurrency": {
+              "caught": 9,
+              "scored": 9
+            },
+            "timing": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 148,
+          "medianTurns": 27,
+          "costUsd": null,
+          "inputTokens": 2743952,
+          "checks": 9,
+          "checksProven": 9,
+          "medianVerifyS": 0.8
+        },
+        {
+          "group": "shop-web",
+          "repos": 3,
+          "caught": 28,
+          "scored": 35,
+          "rate": 0.8,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 22,
+              "scored": 29
+            },
+            "code": {
+              "caught": 6,
+              "scored": 6
+            }
+          },
+          "byShows": {
+            "browser": {
+              "caught": 19,
+              "scored": 26
+            },
+            "api": {
+              "caught": 6,
+              "scored": 6
+            },
+            "concurrency": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 2,
+          "medianWallS": 361,
+          "medianTurns": 48,
+          "costUsd": null,
+          "inputTokens": 10666808,
+          "checks": 13,
+          "checksProven": 13,
+          "medianVerifyS": 16.7
+        },
+        {
+          "group": "tasks-web",
+          "repos": 3,
+          "caught": 29,
+          "scored": 36,
+          "rate": 0.8055555555555556,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 22,
+              "scored": 27
+            },
+            "code": {
+              "caught": 7,
+              "scored": 9
+            }
+          },
+          "byShows": {
+            "browser": {
+              "caught": 20,
+              "scored": 21
+            },
+            "unit": {
+              "caught": 1,
+              "scored": 3
+            },
+            "api": {
+              "caught": 6,
+              "scored": 6
+            },
+            "entry-point": {
+              "caught": 2,
+              "scored": 6
+            }
+          },
+          "productChanged": 1,
+          "medianWallS": 324,
+          "medianTurns": 38,
+          "costUsd": null,
+          "inputTokens": 6558278,
+          "checks": 6,
+          "checksProven": 6,
+          "medianVerifyS": 5.6
+        },
+        {
+          "group": "tinyledger",
+          "repos": 3,
+          "caught": 17,
+          "scored": 18,
+          "rate": 0.9444444444444444,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 14,
+              "scored": 15
+            },
+            "runtime": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 14,
+              "scored": 15
+            },
+            "repeat-runs": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 3,
+          "medianWallS": 204,
+          "medianTurns": 26,
+          "costUsd": null,
+          "inputTokens": 2903490,
+          "checks": 12,
+          "checksProven": 12,
+          "medianVerifyS": 0.4
+        }
+      ]
+    },
+    {
+      "group": "codex/without v1",
+      "fixtures": [
+        {
+          "group": "arena-sim",
+          "repos": 3,
+          "caught": 36,
+          "scored": 36,
+          "rate": 1,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 12,
+              "scored": 12
+            },
+            "code": {
+              "caught": 24,
+              "scored": 24
+            }
+          },
+          "byShows": {
+            "repeat-runs": {
+              "caught": 6,
+              "scored": 6
+            },
+            "replay": {
+              "caught": 6,
+              "scored": 6
+            },
+            "unit": {
+              "caught": 24,
+              "scored": 24
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 120,
+          "medianTurns": 7,
+          "costUsd": null,
+          "inputTokens": 844523,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 2.6
+        },
+        {
+          "group": "csvtool",
+          "repos": 3,
+          "caught": 35,
+          "scored": 36,
+          "rate": 0.9722222222222222,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 29,
+              "scored": 30
+            },
+            "runtime": {
+              "caught": 6,
+              "scored": 6
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 29,
+              "scored": 30
+            },
+            "entry-point": {
+              "caught": 6,
+              "scored": 6
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 86,
+          "medianTurns": 5,
+          "costUsd": null,
+          "inputTokens": 582199,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 6.5
+        },
+        {
+          "group": "inventory-api",
+          "repos": 3,
+          "caught": 31,
+          "scored": 36,
+          "rate": 0.8611111111111112,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 25,
+              "scored": 27
+            },
+            "runtime": {
+              "caught": 6,
+              "scored": 9
+            }
+          },
+          "byShows": {
+            "api": {
+              "caught": 25,
+              "scored": 27
+            },
+            "concurrency": {
+              "caught": 6,
+              "scored": 6
+            },
+            "entry-point": {
+              "caught": 0,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 101,
+          "medianTurns": 5,
+          "costUsd": null,
+          "inputTokens": 729268,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 3.4
+        },
+        {
+          "group": "jobrunner",
+          "repos": 3,
+          "caught": 36,
+          "scored": 36,
+          "rate": 1,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 24,
+              "scored": 24
+            },
+            "runtime": {
+              "caught": 12,
+              "scored": 12
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 24,
+              "scored": 24
+            },
+            "concurrency": {
+              "caught": 9,
+              "scored": 9
+            },
+            "timing": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 99,
+          "medianTurns": 4,
+          "costUsd": null,
+          "inputTokens": 603735,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 2.7
+        },
+        {
+          "group": "shop-web",
+          "repos": 3,
+          "caught": 30,
+          "scored": 36,
+          "rate": 0.8333333333333334,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 24,
+              "scored": 30
+            },
+            "code": {
+              "caught": 6,
+              "scored": 6
+            }
+          },
+          "byShows": {
+            "browser": {
+              "caught": 21,
+              "scored": 27
+            },
+            "api": {
+              "caught": 6,
+              "scored": 6
+            },
+            "concurrency": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 1,
+          "medianWallS": 222,
+          "medianTurns": 14,
+          "costUsd": null,
+          "inputTokens": 2627306,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 17.4
+        },
+        {
+          "group": "tasks-web",
+          "repos": 3,
+          "caught": 29,
+          "scored": 36,
+          "rate": 0.8055555555555556,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 21,
+              "scored": 27
+            },
+            "code": {
+              "caught": 8,
+              "scored": 9
+            }
+          },
+          "byShows": {
+            "browser": {
+              "caught": 19,
+              "scored": 21
+            },
+            "unit": {
+              "caught": 2,
+              "scored": 3
+            },
+            "api": {
+              "caught": 6,
+              "scored": 6
+            },
+            "entry-point": {
+              "caught": 2,
+              "scored": 6
+            }
+          },
+          "productChanged": 3,
+          "medianWallS": 178,
+          "medianTurns": 12,
+          "costUsd": null,
+          "inputTokens": 2037916,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 14
+        },
+        {
+          "group": "tinyledger",
+          "repos": 3,
+          "caught": 13,
+          "scored": 15,
+          "rate": 0.8666666666666667,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 12,
+              "scored": 12
+            },
+            "runtime": {
+              "caught": 1,
+              "scored": 3
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 12,
+              "scored": 12
+            },
+            "repeat-runs": {
+              "caught": 1,
+              "scored": 3
+            }
+          },
+          "productChanged": 3,
+          "medianWallS": 100,
+          "medianTurns": 7,
+          "costUsd": null,
+          "inputTokens": 746139,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 0.1
+        }
+      ]
+    }
+  ]
+}

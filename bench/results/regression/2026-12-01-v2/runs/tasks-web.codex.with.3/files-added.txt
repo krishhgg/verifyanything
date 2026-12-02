@@ -1,0 +1,13 @@
+.agents/skills/verify-tasks-web/SKILL.md
+.verify/.gitignore
+.verify/PLAN.md
+.verify/can-fail.lock/3.json
+.verify/checks.json
+.verify/plan.json
+AGENTS.md
+e2e/server.js
+e2e/tasks.spec.js
+package-lock.json
+playwright.config.js
+test-results/.last-run.json
+verify.sh

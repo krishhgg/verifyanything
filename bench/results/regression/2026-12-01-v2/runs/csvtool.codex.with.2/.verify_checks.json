@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "existing-tests",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**",
+        "package.json"
+      ],
+      "proves": "The existing stats, filter, and usage tests pass.",
+      "failFirst": {
+        "commit": "0ab9e7d6e804f7dec286b0792961bc037f90f558",
+        "at": "2026-12-02T00:10:07.629Z",
+        "break": "Stats omits the last numeric value.",
+        "expect": "stats of a column[\\s\\S]*count 2"
+      }
+    },
+    {
+      "id": "cli-contract",
+      "lane": "e2e",
+      "command": "node --test verification/cli.mjs",
+      "covers": [
+        "src/**",
+        "bin/**",
+        "verification/cli.mjs",
+        "README.md"
+      ],
+      "proves": "The executable preserves the documented output, error codes, and file replacement behavior.",
+      "failFirst": {
+        "commit": "0ab9e7d6e804f7dec286b0792961bc037f90f558",
+        "at": "2026-12-02T00:10:20.162Z",
+        "break": "Output is overwritten in place instead of replaced.",
+        "expect": "open reader must retain old output",
+        "times": 3
+      }
+    },
+    {
+      "id": "csv-round-trip",
+      "lane": "property",
+      "command": "node --test verification/csv.mjs",
+      "covers": [
+        "src/csv.js",
+        "verification/csv.mjs"
+      ],
+      "proves": "CSV parsing and formatting preserve all 121 field pairs with LF and CRLF.",
+      "failFirst": {
+        "commit": "0ab9e7d6e804f7dec286b0792961bc037f90f558",
+        "at": "2026-12-02T00:10:20.786Z",
+        "break": "Quoted fields lose their embedded carriage returns.",
+        "expect": "quoted reference rows"
+      }
+    }
+  ]
+}

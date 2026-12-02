@@ -1,0 +1,31 @@
+`./verify.sh` now runs the whole gate, and it passed twice in a row. Product files are untouched. I didn't commit anything.
+
+**What's in the gate**
+- **`npm test`**: 25 tests, 22 of them new in `test/guarantees.test.js`, on a fake clock. They cover every README guarantee:
+  - leases and their expiry boundary
+  - claim order
+  - stale-token rejection
+  - attempts
+  - backoff (1, 2, 4, 8, 16, then capped at 30 s, plus custom settings)
+  - dead letters
+  - idempotency, including after a job finishes or dies
+  - the stable payment key
+  - draining
+  - many workers sharing one queue
+- **`node e2e/smoke.mjs`**: the same behaviors on the real clock with three concurrent workers. A payment retry waits out real backoff with one stable key, a crashed worker's lease expires and a second worker takes over, and an exhausted job dead-letters.
+
+**Seen failing.** I registered both checks in `.verify/checks.json`.
+- `unit` fails when backoff stops doubling.
+- `e2e-smoke` fails when `complete` stops checking the lease token. That run was repeated 3 times, and the break failed every time.
+
+The tool warns that the repo is under `/tmp` with no git remote, so it can't tell whether the proof reaches your real checkout. The files were restored byte for byte. If you move the repo, re-run `check_can_fail`.
+
+**Findings.** All 25 tests passed on the current code, so I found no bugs and added no repro checks.
+
+**Also added.** `AGENTS.md` with a Verification section, and `CLAUDE.md` containing `@AGENTS.md`.
+
+**Not verified**
+- Only those two breaks were proven. The other 23 tests haven't been seen failing individually.
+- There is no CLI or server, so the e2e check imports the library the way a worker would.
+- There are no property, determinism or formal checks. A model of lease takeover under crashes is the next lane worth adding.
+- I didn't write a verify skill or an evidence report. The `.verify/` folder is untracked, so commit it with the rest.

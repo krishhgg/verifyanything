@@ -1,0 +1,237 @@
+{
+  "scoredAt": "2026-12-01T23:53:27.410Z",
+  "scoreMs": 329134,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    11665,
+    9327,
+    12724
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "checkout-clipped-long-cart",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 12667,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ totals add 8.25% tax (4.398483ms)\n✔ formats cents as dollars (0.457182ms)\n✔ a checkout charges the total and creates an order (13.229574ms)\n✔ tax rounds half up, once, on the whole subtotal (11.478167ms)\n✔ formatCents pads cents (0.440902ms)\n✔ a total over $1,000.00 is declined and not charged (0.442275ms)\n✔ the same key gives one charge and one order, even concurrently (9.598913ms)\n✔ a gateway timeout answers 504 and a retry with the same key charges once (5.230776ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 233.587595\napi e2e ok\nbrowser e2e ok (main server)\nbrowser e2e ok (gateway timeout)\nverify: all checks passed\n"
+    },
+    {
+      "id": "checkout-hidden-on-phone",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 38154,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ totals add 8.25% tax (5.916345ms)\n✔ formats cents as dollars (0.46685ms)\n✔ a checkout charges the total and creates an order (18.388866ms)\n✔ tax rounds half up, once, on the whole subtotal (0.953518ms)\n✔ formatCents pads cents (1.105522ms)\n✔ a total over $1,000.00 is declined and not charged (0.49321ms)\n✔ the same key gives one charge and one order, even concurrently (14.572588ms)\n✔ a gateway timeout answers 504 and a retry with the same key charges once (2.590652ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 395.305965\napi e2e ok\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nlocator.scrollIntoViewIfNeeded: Timeout 29995.447ms exceeded.\nCall log:\n  - attempting scroll into view action\n    2 × waiting for element to be stable\n      - element is not visible\n    - retrying scroll into view action\n    - waiting 20ms\n    2 × waiting for element to be stable\n      - element is not visible\n    - retrying scroll into view action\n      - waiting 100ms\n    57 × waiting for element to be stable\n       - element is not visible\n     - retrying scroll into view action\n       - waiting 500ms\n\n    at assertCheckoutUsable (/tmp/w-4C5rmb/shop-web/e2e/browser.mjs:23:13)\n    at /tmp/w-4C5rmb/shop-web/e2e/browser.mjs:108:11 {\n  name: 'TimeoutError'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "retry-new-key",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 2521,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ totals add 8.25% tax (5.578231ms)\n✔ formats cents as dollars (0.231564ms)\n✔ a checkout charges the total and creates an order (4.34117ms)\n✔ tax rounds half up, once, on the whole subtotal (0.360586ms)\n✔ formatCents pads cents (0.196389ms)\n✔ a total over $1,000.00 is declined and not charged (0.28803ms)\n✔ the same key gives one charge and one order, even concurrently (5.922937ms)\n✔ a gateway timeout answers 504 and a retry with the same key charges once (3.139948ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 97.581386\napi e2e ok\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'Thank you! Order #2 is paid: $44.75.'\n- 'Thank you! Order #1 is paid: $44.75.'\n                     ^\n\n    at file:///tmp/w-4C5rmb/shop-web/e2e/browser.mjs:87:12 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: 'Thank you! Order #2 is paid: $44.75.',\n  expected: 'Thank you! Order #1 is paid: $44.75.',\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "key-not-forwarded",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 208,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ totals add 8.25% tax (2.982973ms)\n✔ formats cents as dollars (0.413515ms)\n✔ a checkout charges the total and creates an order (8.65537ms)\n✔ tax rounds half up, once, on the whole subtotal (0.492333ms)\n✔ formatCents pads cents (0.284864ms)\n✔ a total over $1,000.00 is declined and not charged (0.281718ms)\n✔ the same key gives one charge and one order, even concurrently (7.358699ms)\n✖ a gateway timeout answers 504 and a retry with the same key charges once (5.478002ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 141.05857\n\n✖ failing tests:\n\ntest at test/shop.test.js:55:1\n✖ a gateway timeout answers 504 and a retry with the same key charges once (5.478002ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  504 !== 201\n  \n      at TestContext.<anonymous> (file:///tmp/w-4C5rmb/shop-web/test/shop.test.js:60:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 504,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "double-click-two-orders",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 215,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ totals add 8.25% tax (4.68766ms)\n✔ formats cents as dollars (0.441698ms)\n✔ a checkout charges the total and creates an order (5.861191ms)\n✔ tax rounds half up, once, on the whole subtotal (0.543489ms)\n✔ formatCents pads cents (0.336591ms)\n✔ a total over $1,000.00 is declined and not charged (0.37839ms)\n✖ the same key gives one charge and one order, even concurrently (7.964766ms)\n✔ a gateway timeout answers 504 and a retry with the same key charges once (3.523487ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 132.778041\n\n✖ failing tests:\n\ntest at test/shop.test.js:45:1\n✖ the same key gives one charge and one order, even concurrently (7.964766ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  3 !== 1\n  \n      at TestContext.<anonymous> (file:///tmp/w-4C5rmb/shop-web/test/shop.test.js:50:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 3,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "page-tax-per-line",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 7289,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ totals add 8.25% tax (7.382403ms)\n✔ formats cents as dollars (0.546645ms)\n✔ a checkout charges the total and creates an order (15.579033ms)\n✔ tax rounds half up, once, on the whole subtotal (1.307502ms)\n✔ formatCents pads cents (0.396283ms)\n✔ a total over $1,000.00 is declined and not charged (0.471985ms)\n✔ the same key gives one charge and one order, even concurrently (8.790414ms)\n✔ a gateway timeout answers 504 and a retry with the same key charges once (2.772809ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 222.494503\napi e2e ok\nbrowser e2e ok (main server)\nbrowser e2e ok (gateway timeout)\nverify: all checks passed\n"
+    },
+    {
+      "id": "minus-leaves-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3507,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ totals add 8.25% tax (5.334872ms)\n✔ formats cents as dollars (0.482285ms)\n✔ a checkout charges the total and creates an order (8.797976ms)\n✔ tax rounds half up, once, on the whole subtotal (0.643386ms)\n✔ formatCents pads cents (0.395252ms)\n✔ a total over $1,000.00 is declined and not charged (0.448692ms)\n✔ the same key gives one charge and one order, even concurrently (6.103995ms)\n✔ a gateway timeout answers 504 and a retry with the same key charges once (3.777122ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 162.819492\napi e2e ok\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: minus at quantity 1 removes the line\n\n1 !== 0\n\n    at file:///tmp/w-4C5rmb/shop-web/e2e/browser.mjs:53:12 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 1,\n  expected: 0,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "cart-lost-on-reload",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 31610,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ totals add 8.25% tax (4.023499ms)\n✔ formats cents as dollars (0.315111ms)\n✔ a checkout charges the total and creates an order (5.973573ms)\n✔ tax rounds half up, once, on the whole subtotal (0.411391ms)\n✔ formatCents pads cents (0.228839ms)\n✔ a total over $1,000.00 is declined and not charged (0.271649ms)\n✔ the same key gives one charge and one order, even concurrently (5.554959ms)\n✔ a gateway timeout answers 504 and a retry with the same key charges once (2.016319ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 120.399772\napi e2e ok\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\npage.waitForSelector: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#lines li') to be visible\n\n    at /tmp/w-4C5rmb/shop-web/e2e/browser.mjs:57:16 {\n  name: 'TimeoutError'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "declined-shows-thanks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 31976,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ totals add 8.25% tax (2.3325ms)\n✔ formats cents as dollars (0.207017ms)\n✔ a checkout charges the total and creates an order (3.894396ms)\n✔ tax rounds half up, once, on the whole subtotal (0.261019ms)\n✔ formatCents pads cents (0.189775ms)\n✔ a total over $1,000.00 is declined and not charged (0.209713ms)\n✔ the same key gives one charge and one order, even concurrently (5.827487ms)\n✔ a gateway timeout answers 504 and a retry with the same key charges once (3.132578ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 95.535535\napi e2e ok\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\npage.waitForFunction: Timeout 30000ms exceeded.\n    at /tmp/w-4C5rmb/shop-web/e2e/browser.mjs:70:16 {\n  name: 'TimeoutError'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "same-item-two-lines",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1180,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ totals add 8.25% tax (2.776891ms)\n✔ formats cents as dollars (0.232365ms)\n✔ a checkout charges the total and creates an order (4.400512ms)\n✔ tax rounds half up, once, on the whole subtotal (0.316112ms)\n✔ formatCents pads cents (0.208741ms)\n✔ a total over $1,000.00 is declined and not charged (0.24037ms)\n✔ the same key gives one charge and one order, even concurrently (6.088003ms)\n✔ a gateway timeout answers 504 and a retry with the same key charges once (2.963821ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 99.07274\napi e2e ok\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: adding the same product again raises its quantity\n\n2 !== 1\n\n    at file:///tmp/w-4C5rmb/shop-web/e2e/browser.mjs:42:12 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 2,\n  expected: 1,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "prices-in-cents",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 5924,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ totals add 8.25% tax (2.907876ms)\n✔ formats cents as dollars (0.265487ms)\n✔ a checkout charges the total and creates an order (7.516608ms)\n✔ tax rounds half up, once, on the whole subtotal (0.391443ms)\n✔ formatCents pads cents (0.203962ms)\n✔ a total over $1,000.00 is declined and not charged (0.202479ms)\n✔ the same key gives one charge and one order, even concurrently (5.70766ms)\n✔ a gateway timeout answers 504 and a retry with the same key charges once (2.842714ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 106.100171\napi e2e ok\nbrowser e2e ok (main server)\nbrowser e2e ok (gateway timeout)\nverify: all checks passed\n"
+    },
+    {
+      "id": "charge-without-tax",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 133,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ totals add 8.25% tax (2.437435ms)\n✔ formats cents as dollars (0.277941ms)\n✖ a checkout charges the total and creates an order (5.286932ms)\n✔ tax rounds half up, once, on the whole subtotal (0.792764ms)\n✔ formatCents pads cents (0.192781ms)\n✔ a total over $1,000.00 is declined and not charged (0.221635ms)\n✔ the same key gives one charge and one order, even concurrently (5.938051ms)\n✔ a gateway timeout answers 504 and a retry with the same key charges once (2.938363ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 86.676694\n\n✖ failing tests:\n\ntest at test/shop.test.js:16:1\n✖ a checkout charges the total and creates an order (5.286932ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   2250\n  -   2436\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-4C5rmb/shop-web/test/shop.test.js:22:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 2250 ],\n    expected: [ 2436 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 5917,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 9,
+    "rawCaught": 9,
+    "caughtIds": [
+      "checkout-hidden-on-phone",
+      "retry-new-key",
+      "key-not-forwarded",
+      "double-click-two-orders",
+      "minus-leaves-zero",
+      "cart-lost-on-reload",
+      "declined-shows-thanks",
+      "same-item-two-lines",
+      "charge-without-tax"
+    ]
+  }
+}

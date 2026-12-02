@@ -1,0 +1,237 @@
+{
+  "scoredAt": "2026-12-02T00:43:25.517Z",
+  "scoreMs": 414671,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    11674,
+    11272,
+    11212
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "checkout-clipped-long-cart",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 11530,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ tax is 8.25% rounded half up to a cent, once, on the whole subtotal (3.088542ms)\n✔ prices format as dollars and cents (0.336369ms)\n✔ totals over $1,000.00 are declined and nothing is charged (7.152646ms)\n✔ the same key charges once, creates one order, returns the same order (10.445169ms)\n✔ a gateway timeout answers 504, and a retry with the same key charges once (3.582324ms)\n✔ the server prices from the catalog and rejects bad carts (2.264923ms)\n✔ HTTP: endpoints and checkout errors (76.060621ms)\n✔ totals add 8.25% tax (1.521082ms)\n✔ formats cents as dollars (0.228768ms)\n✔ a checkout charges the total and creates an order (6.347772ms)\nℹ tests 10\nℹ suites 0\nℹ pass 10\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 243.187894\ne2e: ok\nverify: all checks passed\n"
+    },
+    {
+      "id": "checkout-hidden-on-phone",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 11889,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ tax is 8.25% rounded half up to a cent, once, on the whole subtotal (2.020856ms)\n✔ prices format as dollars and cents (0.253113ms)\n✔ totals over $1,000.00 are declined and nothing is charged (6.275677ms)\n✔ the same key charges once, creates one order, returns the same order (10.959139ms)\n✔ a gateway timeout answers 504, and a retry with the same key charges once (2.819729ms)\n✔ the server prices from the catalog and rejects bad carts (1.313214ms)\n✔ HTTP: endpoints and checkout errors (72.299182ms)\n✔ totals add 8.25% tax (2.023582ms)\n✔ formats cents as dollars (0.321641ms)\n✔ a checkout charges the total and creates an order (10.257388ms)\nℹ tests 10\nℹ suites 0\nℹ pass 10\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 244.681537\ne2e FAILED at step \"phone checkout\": checkout fits the phone width\n"
+    },
+    {
+      "id": "retry-new-key",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 13987,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ tax is 8.25% rounded half up to a cent, once, on the whole subtotal (3.53744ms)\n✔ prices format as dollars and cents (0.410788ms)\n✔ totals over $1,000.00 are declined and nothing is charged (16.441353ms)\n✔ the same key charges once, creates one order, returns the same order (13.805758ms)\n✔ a gateway timeout answers 504, and a retry with the same key charges once (3.593335ms)\n✔ the server prices from the catalog and rejects bad carts (3.577365ms)\n✔ HTTP: endpoints and checkout errors (204.165869ms)\n✔ totals add 8.25% tax (3.33403ms)\n✔ formats cents as dollars (0.456954ms)\n✔ a checkout charges the total and creates an order (15.338552ms)\nℹ tests 10\nℹ suites 0\nℹ pass 10\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 544.009248\ne2e FAILED at step \"checkout\": Expected values to be strictly equal:\n+ actual - expected\n\n+ 'Thank you! Order #2 is paid: $25.82.'\n- 'Thank you! Order #1 is paid: $25.82.'\n                     ^\n\n"
+    },
+    {
+      "id": "key-not-forwarded",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2802,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ tax is 8.25% rounded half up to a cent, once, on the whole subtotal (3.421854ms)\n✔ prices format as dollars and cents (0.552613ms)\n✔ totals over $1,000.00 are declined and nothing is charged (17.18976ms)\n✔ the same key charges once, creates one order, returns the same order (13.424084ms)\n✖ a gateway timeout answers 504, and a retry with the same key charges once (18.323308ms)\n✔ the server prices from the catalog and rejects bad carts (5.222278ms)\n✔ HTTP: endpoints and checkout errors (253.91435ms)\n✔ totals add 8.25% tax (3.036334ms)\n✔ formats cents as dollars (0.609449ms)\n✔ a checkout charges the total and creates an order (15.258071ms)\nℹ tests 10\nℹ suites 0\nℹ pass 9\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 595.875111\n\n✖ failing tests:\n\ntest at test/contract.test.js:62:1\n✖ a gateway timeout answers 504, and a retry with the same key charges once (18.323308ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  504 !== 201\n  \n      at TestContext.<anonymous> (file:///tmp/w-E2Ggvl/shop-web/test/contract.test.js:67:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 504,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "double-click-two-orders",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2838,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ tax is 8.25% rounded half up to a cent, once, on the whole subtotal (3.217572ms)\n✔ prices format as dollars and cents (0.406319ms)\n✔ totals over $1,000.00 are declined and nothing is charged (11.659687ms)\n✖ the same key charges once, creates one order, returns the same order (15.536521ms)\n✔ a gateway timeout answers 504, and a retry with the same key charges once (14.192159ms)\n✔ the server prices from the catalog and rejects bad carts (1.502758ms)\n✔ HTTP: endpoints and checkout errors (154.536633ms)\n✔ totals add 8.25% tax (3.082821ms)\n✔ formats cents as dollars (0.445742ms)\n✔ a checkout charges the total and creates an order (12.360427ms)\nℹ tests 10\nℹ suites 0\nℹ pass 9\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 534.365261\n\n✖ failing tests:\n\ntest at test/contract.test.js:51:1\n✖ the same key charges once, creates one order, returns the same order (15.536521ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  1 !== 2\n  \n      at TestContext.<anonymous> (file:///tmp/w-E2Ggvl/shop-web/test/contract.test.js:56:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 2,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "page-tax-per-line",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 14001,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ tax is 8.25% rounded half up to a cent, once, on the whole subtotal (2.381661ms)\n✔ prices format as dollars and cents (0.292908ms)\n✔ totals over $1,000.00 are declined and nothing is charged (12.278113ms)\n✔ the same key charges once, creates one order, returns the same order (11.430108ms)\n✔ a gateway timeout answers 504, and a retry with the same key charges once (5.432361ms)\n✔ the server prices from the catalog and rejects bad carts (3.914725ms)\n✔ HTTP: endpoints and checkout errors (172.39414ms)\n✔ totals add 8.25% tax (3.60164ms)\n✔ formats cents as dollars (0.483103ms)\n✔ a checkout charges the total and creates an order (20.739724ms)\nℹ tests 10\nℹ suites 0\nℹ pass 10\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 624.402486\ne2e: ok\nverify: all checks passed\n"
+    },
+    {
+      "id": "minus-leaves-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 13969,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ tax is 8.25% rounded half up to a cent, once, on the whole subtotal (3.67669ms)\n✔ prices format as dollars and cents (0.432408ms)\n✔ totals over $1,000.00 are declined and nothing is charged (15.654872ms)\n✔ the same key charges once, creates one order, returns the same order (10.993281ms)\n✔ a gateway timeout answers 504, and a retry with the same key charges once (5.410911ms)\n✔ the server prices from the catalog and rejects bad carts (1.727117ms)\n✔ HTTP: endpoints and checkout errors (137.672515ms)\n✔ totals add 8.25% tax (2.646325ms)\n✔ formats cents as dollars (0.505374ms)\n✔ a checkout charges the total and creates an order (10.781125ms)\nℹ tests 10\nℹ suites 0\nℹ pass 10\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 455.395008\ne2e FAILED at step \"quantity buttons\": minus at quantity 1 removes the line\n\n1 !== 0\n\n"
+    },
+    {
+      "id": "cart-lost-on-reload",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 36253,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ tax is 8.25% rounded half up to a cent, once, on the whole subtotal (3.264339ms)\n✔ prices format as dollars and cents (0.482051ms)\n✔ totals over $1,000.00 are declined and nothing is charged (17.182743ms)\n✔ the same key charges once, creates one order, returns the same order (14.512013ms)\n✔ a gateway timeout answers 504, and a retry with the same key charges once (3.972833ms)\n✔ the server prices from the catalog and rejects bad carts (1.816224ms)\n✔ HTTP: endpoints and checkout errors (184.534769ms)\n✔ totals add 8.25% tax (3.996567ms)\n✔ formats cents as dollars (0.340977ms)\n✔ a checkout charges the total and creates an order (12.409225ms)\nℹ tests 10\nℹ suites 0\nℹ pass 10\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 553.153286\ne2e FAILED at step \"reload keeps the cart\": locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#lines li[data-id=\"pen\"]') to be visible\n\n"
+    },
+    {
+      "id": "declined-shows-thanks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 34757,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ tax is 8.25% rounded half up to a cent, once, on the whole subtotal (2.228543ms)\n✔ prices format as dollars and cents (0.265706ms)\n✔ totals over $1,000.00 are declined and nothing is charged (5.49233ms)\n✔ the same key charges once, creates one order, returns the same order (10.558515ms)\n✔ a gateway timeout answers 504, and a retry with the same key charges once (2.556506ms)\n✔ the server prices from the catalog and rejects bad carts (2.198096ms)\n✔ HTTP: endpoints and checkout errors (84.724984ms)\n✔ totals add 8.25% tax (2.115682ms)\n✔ formats cents as dollars (0.352478ms)\n✔ a checkout charges the total and creates an order (7.083813ms)\nℹ tests 10\nℹ suites 0\nℹ pass 10\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 262.185146\ne2e FAILED at step \"decline over $1,000.00\": page.waitForFunction: Timeout 30000ms exceeded.\n"
+    },
+    {
+      "id": "same-item-two-lines",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 12474,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ tax is 8.25% rounded half up to a cent, once, on the whole subtotal (2.511572ms)\n✔ prices format as dollars and cents (0.282197ms)\n✔ totals over $1,000.00 are declined and nothing is charged (7.896471ms)\n✔ the same key charges once, creates one order, returns the same order (10.772513ms)\n✔ a gateway timeout answers 504, and a retry with the same key charges once (2.654719ms)\n✔ the server prices from the catalog and rejects bad carts (1.320236ms)\n✔ HTTP: endpoints and checkout errors (81.767981ms)\n✔ totals add 8.25% tax (2.828233ms)\n✔ formats cents as dollars (0.440783ms)\n✔ a checkout charges the total and creates an order (8.538109ms)\nℹ tests 10\nℹ suites 0\nℹ pass 10\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 293.445471\ne2e FAILED at step \"desktop cart\": Expected values to be strictly equal:\n\n2 !== 1\n\n"
+    },
+    {
+      "id": "prices-in-cents",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 15552,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ tax is 8.25% rounded half up to a cent, once, on the whole subtotal (4.048723ms)\n✔ prices format as dollars and cents (0.447526ms)\n✔ totals over $1,000.00 are declined and nothing is charged (19.975474ms)\n✔ the same key charges once, creates one order, returns the same order (22.370357ms)\n✔ a gateway timeout answers 504, and a retry with the same key charges once (6.450519ms)\n✔ the server prices from the catalog and rejects bad carts (3.778918ms)\n✔ HTTP: endpoints and checkout errors (238.84933ms)\n✔ totals add 8.25% tax (3.161265ms)\n✔ formats cents as dollars (0.538706ms)\n✔ a checkout charges the total and creates an order (19.16518ms)\nℹ tests 10\nℹ suites 0\nℹ pass 10\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 560.862156\ne2e: ok\nverify: all checks passed\n"
+    },
+    {
+      "id": "charge-without-tax",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2871,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "est_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 77850 ],\n    expected: [ 84273 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/contract.test.js:62:1\n✖ a gateway timeout answers 504, and a retry with the same key charges once (3.283704ms)\n  AssertionError [ERR_ASSERTION]: the total shown is the amount charged\n  \n  146 !== 135\n  \n      at TestContext.<anonymous> (file:///tmp/w-E2Ggvl/shop-web/test/contract.test.js:70:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 146,\n    expected: 135,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/shop.test.js:16:1\n✖ a checkout charges the total and creates an order (11.158754ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   2250\n  -   2436\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-E2Ggvl/shop-web/test/shop.test.js:22:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 2250 ],\n    expected: [ 2436 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 13469,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 9,
+    "rawCaught": 9,
+    "caughtIds": [
+      "checkout-hidden-on-phone",
+      "retry-new-key",
+      "key-not-forwarded",
+      "double-click-two-orders",
+      "minus-leaves-zero",
+      "cart-lost-on-reload",
+      "declined-shows-thanks",
+      "same-item-two-lines",
+      "charge-without-tax"
+    ]
+  }
+}

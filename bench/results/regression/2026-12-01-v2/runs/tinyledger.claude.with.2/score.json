@@ -1,0 +1,237 @@
+{
+  "scoredAt": "2026-12-02T01:07:43.334Z",
+  "scoreMs": 14840,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    523,
+    428,
+    362
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "jpy-two-decimals",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 517,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "=========================================================\nFAIL: test_examples (test_promises.ReadmeExamples.test_examples)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-vu73Ga/tinyledger/tests/test_promises.py\", line 30, in test_examples\n    self.assertEqual(format_money(500, \"JPY\"), \"500 JPY\")\nAssertionError: '5.00 JPY' != '500 JPY'\n- 5.00 JPY\n?  -\n+ 500 JPY\n\n\n======================================================================\nFAIL: test_per_currency (test_promises.ToMinor.test_per_currency)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-vu73Ga/tinyledger/tests/test_promises.py\", line 57, in test_per_currency\n    self.assertEqual(to_minor(\"5\", \"JPY\"), 5)\nAssertionError: 500 != 5\n\n======================================================================\nFAIL: test_rejects_extra_decimals_never_rounds (test_promises.ToMinor.test_rejects_extra_decimals_never_rounds) (amount='0.5', cur='JPY')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-vu73Ga/tinyledger/tests/test_promises.py\", line 65, in test_rejects_extra_decimals_never_rounds\n    with self.subTest(amount=amount, cur=cur), self.assertRaises(ValueError):\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 28 tests in 0.332s\n\nFAILED (failures=6)\n"
+    },
+    {
+      "id": "negative-format",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 362,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "and_sign)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-vu73Ga/tinyledger/tests/test_promises.py\", line 89, in test_exact_decimals_and_sign\n    self.assertEqual(format_money(-123456, \"EUR\"), \"-1234.56 EUR\")\nAssertionError: '-1235.44 EUR' != '-1234.56 EUR'\n- -1235.44 EUR\n?      ^^^\n+ -1234.56 EUR\n?     ++ ^\n\n\n======================================================================\nFAIL: test_examples (test_promises.ReadmeExamples.test_examples)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-vu73Ga/tinyledger/tests/test_promises.py\", line 29, in test_examples\n    self.assertEqual(format_money(-5, \"USD\"), \"-0.05 USD\")\nAssertionError: '-1.95 USD' != '-0.05 USD'\n- -1.95 USD\n?  ^ ^\n+ -0.05 USD\n?  ^ ^\n\n\n======================================================================\nFAIL: test_exact_for_random_decimal_strings (test_promises.ToMinor.test_exact_for_random_decimal_strings)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-vu73Ga/tinyledger/tests/test_promises.py\", line 80, in test_exact_for_random_decimal_strings\n    self.assertEqual(to_minor(text, cur), minor, text)\nAssertionError: -7824783880218201172 != -7824783880218201028 : -78247838802182011.72\n\n----------------------------------------------------------------------\nRan 28 tests in 0.160s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "split-drops-remainder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1136,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "--------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-vu73Ga/tinyledger/tests/test_promises.py\", line 104, in test_properties\n    self.assertEqual(sum(out), amount)\nAssertionError: -1000000000000000008 != -1000000000000000003\n\n======================================================================\nFAIL: test_order_and_duplicates (test_promises.SplitAmong.test_order_and_duplicates)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-vu73Ga/tinyledger/tests/test_promises.py\", line 116, in test_order_and_duplicates\n    self.assertEqual(list(split_among(100, [\"z\", \"a\", \"m\"]).items()), [(\"z\", 34), (\"a\", 33), (\"m\", 33)])\nAssertionError: Lists differ: [('z', 33), ('a', 33), ('m', 33)] != [('z', 34), ('a', 33), ('m', 33)]\n\nFirst differing element 0:\n('z', 33)\n('z', 34)\n\n- [('z', 33), ('a', 33), ('m', 33)]\n?         ^\n\n+ [('z', 34), ('a', 33), ('m', 33)]\n?         ^\n\n\n======================================================================\nFAIL: test_repeatable (test_promises.SplitAmong.test_repeatable)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-vu73Ga/tinyledger/tests/test_promises.py\", line 125, in test_repeatable\n    self.assertEqual(sum(first.values()), 1003)\nAssertionError: 1001 != 1003\n\n----------------------------------------------------------------------\nRan 28 tests in 0.639s\n\nFAILED (failures=1097)\n"
+    },
+    {
+      "id": "discount-half-even",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 268,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " 3)   # 2.5 -> 3\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 3\n\n======================================================================\nFAIL: test_matches_exact_oracle (test_promises.Discount.test_matches_exact_oracle)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-vu73Ga/tinyledger/tests/test_promises.py\", line 133, in test_matches_exact_oracle\n    self.assertEqual(apply_discount(amount, pct), want, (amount, pct))\nAssertionError: 0 != 1 : (1, 50)\n\n======================================================================\nFAIL: test_random_against_oracle (test_promises.Invoice.test_random_against_oracle)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-vu73Ga/tinyledger/tests/test_promises.py\", line 187, in test_random_against_oracle\n    self.assertEqual(\nAssertionError: {'subtotal': 102450, 'discount': 19466, 'tax': 17153, 'total': 100137} != {'subtotal': 102450, 'discount': 19465, 'tax': 17153, 'total': 100138}\n- {'discount': 19466, 'subtotal': 102450, 'tax': 17153, 'total': 100137}\n?                  ^                                                  ^\n\n+ {'discount': 19465, 'subtotal': 102450, 'tax': 17153, 'total': 100138}\n?                  ^                                                  ^\n\n\n----------------------------------------------------------------------\nRan 28 tests in 0.106s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "discount-below-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 408,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "..........F.................\n======================================================================\nFAIL: test_never_below_zero (test_promises.Discount.test_never_below_zero)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-vu73Ga/tinyledger/tests/test_promises.py\", line 143, in test_never_below_zero\n    self.assertEqual(apply_discount(100, 250), 0)\nAssertionError: -150 != 0\n\n----------------------------------------------------------------------\nRan 28 tests in 0.237s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "invoice-tax-per-line",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 295,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "---------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-vu73Ga/tinyledger/tests/test_promises.py\", line 187, in test_random_against_oracle\n    self.assertEqual(\nAssertionError: {'subtotal': 36276, 'discount': 16687, 'tax': 4121, 'total': 23710} != {'subtotal': 36276, 'discount': 16687, 'tax': 4122, 'total': 23711}\n- {'discount': 16687, 'subtotal': 36276, 'tax': 4121, 'total': 23710}\n?                                                  ^               ^\n\n+ {'discount': 16687, 'subtotal': 36276, 'tax': 4122, 'total': 23711}\n?                                                  ^               ^\n\n\n======================================================================\nFAIL: test_examples (test_promises.ReadmeExamples.test_examples)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-vu73Ga/tinyledger/tests/test_promises.py\", line 36, in test_examples\n    self.assertEqual(\nAssertionError: {'subtotal': 855, 'discount': 0, 'tax': 70, 'total': 925} != {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\n- {'discount': 0, 'subtotal': 855, 'tax': 70, 'total': 925}\n?                                          ^             ^\n\n+ {'discount': 0, 'subtotal': 855, 'tax': 71, 'total': 926}\n?                                          ^             ^\n\n\n----------------------------------------------------------------------\nRan 28 tests in 0.130s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "to-minor-float",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 351,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "........................F...\n======================================================================\nFAIL: test_exact_for_random_decimal_strings (test_promises.ToMinor.test_exact_for_random_decimal_strings)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-vu73Ga/tinyledger/tests/test_promises.py\", line 80, in test_exact_for_random_decimal_strings\n    self.assertEqual(to_minor(text, cur), minor, text)\nAssertionError: -7824783880218202112 != -7824783880218201028 : -78247838802182010.28\n\n----------------------------------------------------------------------\nRan 28 tests in 0.172s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "to-minor-truncates",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 389,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "-----------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-vu73Ga/tinyledger/tests/test_promises.py\", line 65, in test_rejects_extra_decimals_never_rounds\n    with self.subTest(amount=amount, cur=cur), self.assertRaises(ValueError):\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_rejects_extra_decimals_never_rounds (test_promises.ToMinor.test_rejects_extra_decimals_never_rounds) (amount='1.0001', cur='KWD')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-vu73Ga/tinyledger/tests/test_promises.py\", line 65, in test_rejects_extra_decimals_never_rounds\n    with self.subTest(amount=amount, cur=cur), self.assertRaises(ValueError):\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_rejects_extra_decimals_never_rounds (test_promises.ToMinor.test_rejects_extra_decimals_never_rounds) (amount='-0.001', cur='EUR')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-vu73Ga/tinyledger/tests/test_promises.py\", line 65, in test_rejects_extra_decimals_never_rounds\n    with self.subTest(amount=amount, cur=cur), self.assertRaises(ValueError):\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 28 tests in 0.158s\n\nFAILED (failures=5)\n"
+    },
+    {
+      "id": "split-larger-last",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1216,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "33333333333333, -83333333333333333[176 chars]3334]\n\nFirst differing element 0:\n-83333333333333334\n-83333333333333333\n\n- [-83333333333333334,\n?                   ^\n\n+ [-83333333333333333,\n?                   ^\n\n+  -83333333333333333,\n+  -83333333333333333,\n+  -83333333333333333,\n+  -83333333333333333,\n   -83333333333333334,\n   -83333333333333334,\n   -83333333333333334,\n   -83333333333333334,\n   -83333333333333334,\n   -83333333333333334,\n-  -83333333333333333,\n-  -83333333333333333,\n-  -83333333333333333,\n-  -83333333333333333,\n-  -83333333333333333]\n?                   ^\n\n+  -83333333333333334]\n?                   ^\n\n\n======================================================================\nFAIL: test_order_and_duplicates (test_promises.SplitAmong.test_order_and_duplicates)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-vu73Ga/tinyledger/tests/test_promises.py\", line 116, in test_order_and_duplicates\n    self.assertEqual(list(split_among(100, [\"z\", \"a\", \"m\"]).items()), [(\"z\", 34), (\"a\", 33), (\"m\", 33)])\nAssertionError: Lists differ: [('z', 33), ('a', 33), ('m', 34)] != [('z', 34), ('a', 33), ('m', 33)]\n\nFirst differing element 0:\n('z', 33)\n('z', 34)\n\n- [('z', 33), ('a', 33), ('m', 34)]\n?         ^                     ^\n\n+ [('z', 34), ('a', 33), ('m', 33)]\n?         ^                     ^\n\n\n----------------------------------------------------------------------\nRan 28 tests in 0.965s\n\nFAILED (failures=1096)\n"
+    },
+    {
+      "id": "format-float-large",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 372,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "............F...........F...\n======================================================================\nFAIL: test_exact_for_huge_integers (test_promises.FormatMoney.test_exact_for_huge_integers)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-vu73Ga/tinyledger/tests/test_promises.py\", line 93, in test_exact_for_huge_integers\n    self.assertEqual(format_money(n, \"USD\"), f\"{10**38}.07 USD\")\nAssertionError: '99999999999999997748809823456034029568.00 USD' != '100000000000000000000000000000000000000.07 USD'\n- 99999999999999997748809823456034029568.00 USD\n+ 100000000000000000000000000000000000000.07 USD\n\n\n======================================================================\nFAIL: test_exact_for_random_decimal_strings (test_promises.ToMinor.test_exact_for_random_decimal_strings)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-vu73Ga/tinyledger/tests/test_promises.py\", line 80, in test_exact_for_random_decimal_strings\n    self.assertEqual(to_minor(text, cur), minor, text)\nAssertionError: -7824783880218201600 != -7824783880218201028 : -78247838802182016.00\n\n----------------------------------------------------------------------\nRan 28 tests in 0.222s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "split-refund-loses-cent",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 609,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s.py\", line 103, in test_properties\n    self.assertEqual(len(out), parts)\nAssertionError: 76 != 9\n\n======================================================================\nFAIL: test_properties (test_promises.Split.test_properties) (amount=-1000000000000000003, parts=10)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-vu73Ga/tinyledger/tests/test_promises.py\", line 103, in test_properties\n    self.assertEqual(len(out), parts)\nAssertionError: 13 != 10\n\n======================================================================\nFAIL: test_properties (test_promises.Split.test_properties) (amount=-1000000000000000003, parts=11)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-vu73Ga/tinyledger/tests/test_promises.py\", line 103, in test_properties\n    self.assertEqual(len(out), parts)\nAssertionError: 29 != 11\n\n======================================================================\nFAIL: test_properties (test_promises.Split.test_properties) (amount=-1000000000000000003, parts=12)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-vu73Ga/tinyledger/tests/test_promises.py\", line 103, in test_properties\n    self.assertEqual(len(out), parts)\nAssertionError: 79 != 12\n\n----------------------------------------------------------------------\nRan 28 tests in 0.363s\n\nFAILED (failures=557)\n"
+    },
+    {
+      "id": "split-among-set-order",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 379,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".................F..........\n======================================================================\nFAIL: test_examples (test_promises.ReadmeExamples.test_examples)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-vu73Ga/tinyledger/tests/test_promises.py\", line 33, in test_examples\n    self.assertEqual(split_among(1000, [\"ana\", \"bo\", \"cy\"]), {\"ana\": 334, \"bo\": 333, \"cy\": 333})\nAssertionError: {'bo': 334, 'ana': 333, 'cy': 333} != {'ana': 334, 'bo': 333, 'cy': 333}\n- {'ana': 333, 'bo': 334, 'cy': 333}\n?           ^          ^\n\n+ {'ana': 334, 'bo': 333, 'cy': 333}\n?           ^          ^\n\n\n----------------------------------------------------------------------\nRan 28 tests in 0.178s\n\nFAILED (failures=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 443,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "jpy-two-decimals",
+      "negative-format",
+      "split-drops-remainder",
+      "discount-half-even",
+      "discount-below-zero",
+      "invoice-tax-per-line",
+      "to-minor-float",
+      "to-minor-truncates",
+      "split-larger-last",
+      "format-float-large",
+      "split-refund-loses-cent",
+      "split-among-set-order"
+    ]
+  }
+}

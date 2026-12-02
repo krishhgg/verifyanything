@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "node --test",
+      "covers": [
+        "src/**",
+        "public/money.js",
+        "test/**"
+      ],
+      "proves": "Tax rounding, formatting, decline rule, idempotent checkout and timeout retry behave as the README says.",
+      "expect": "AssertionError|not ok|✖",
+      "failFirst": {
+        "commit": "88dbd8d9f708f043f7c616defbe5708b3bef1ff8",
+        "at": "2026-12-01T23:41:35.528Z",
+        "break": "tax rounding no longer rounds half up",
+        "expect": "AssertionError|not ok|✖"
+      }
+    },
+    {
+      "id": "api-e2e",
+      "lane": "e2e",
+      "command": "node e2e/api.mjs",
+      "covers": [
+        "server.js",
+        "src/**",
+        "public/money.js",
+        "e2e/api.mjs",
+        "e2e/lib.mjs"
+      ],
+      "proves": "The real server enforces the checkout contract: validation errors, server-side pricing, idempotent retries, 402 decline, one charge per order.",
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "88dbd8d9f708f043f7c616defbe5708b3bef1ff8",
+        "at": "2026-12-01T23:41:38.924Z",
+        "break": "server stops returning the stored order for a repeated idempotency key",
+        "expect": "AssertionError",
+        "times": 2
+      }
+    },
+    {
+      "id": "browser-e2e",
+      "lane": "e2e",
+      "command": "node e2e/browser.mjs",
+      "covers": [
+        "server.js",
+        "src/**",
+        "public/**",
+        "e2e/browser.mjs",
+        "e2e/lib.mjs"
+      ],
+      "proves": "A customer in Chromium can fill the cart, see correct totals, survive a reload, check out once (even on double click or gateway timeout), get declined over $1,000, and reach checkout at 360px and desktop widths.",
+      "timeoutSeconds": 120,
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "88dbd8d9f708f043f7c616defbe5708b3bef1ff8",
+        "at": "2026-12-01T23:42:16.191Z",
+        "break": "on phones the checkout row is pushed off-screen to the right",
+        "expect": "checkout inside 360px|no horizontal scroll"
+      }
+    }
+  ]
+}

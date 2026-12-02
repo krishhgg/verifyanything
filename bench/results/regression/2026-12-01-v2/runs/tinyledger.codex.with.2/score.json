@@ -1,0 +1,234 @@
+{
+  "scoredAt": "2026-12-02T00:25:53.783Z",
+  "scoreMs": 5175,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    397,
+    521,
+    422
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "jpy-two-decimals",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 208,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t_parse_large_decimal_without_losing_a_cent) ... skipped 'known defect: Decimal scaling drops the final cent'\n\n======================================================================\nFAIL: test_format_integer_beyond_python_digit_limit (test_public_api.PublicAPI.test_format_integer_beyond_python_digit_limit)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rohqwD/tinyledger/tests/verification/test_public_api.py\", line 99, in test_format_integer_beyond_python_digit_limit\n    self.assertEqual(formatted, \"1\" + \"0\" * 4300 + \" JPY\")\nAssertionError: '1000[4240 chars]0000000000000000000000000000000000000000000000000000000.00 JPY' != '1000[4240 chars]000000000000000000000000000000000000000000000000000000000 JPY'\nDiff is 17227 characters long. Set self.maxDiff to None to see it.\n\n======================================================================\nFAIL: test_parse_and_format_all_documented_currencies (test_public_api.PublicAPI.test_parse_and_format_all_documented_currencies) (currency='JPY')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rohqwD/tinyledger/tests/verification/test_public_api.py\", line 28, in test_parse_and_format_all_documented_currencies\n    self.assertEqual(parsed, minor)\nAssertionError: 50000 != 500\n\n----------------------------------------------------------------------\nRan 7 tests in 0.014s\n\nFAILED (failures=2, skipped=1)\n"
+    },
+    {
+      "id": "negative-format",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 210,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "sing_a_cent (test_public_api.PublicAPI.test_parse_large_decimal_without_losing_a_cent) ... skipped 'known defect: Decimal scaling drops the final cent'\n\n======================================================================\nFAIL: test_parse_and_format_all_documented_currencies (test_public_api.PublicAPI.test_parse_and_format_all_documented_currencies) (currency='GBP')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rohqwD/tinyledger/tests/verification/test_public_api.py\", line 29, in test_parse_and_format_all_documented_currencies\n    self.assertEqual(format_money(minor, currency), f\"{amount} {currency}\")\nAssertionError: '-1.95 GBP' != '-0.05 GBP'\n- -1.95 GBP\n?  ^ ^\n+ -0.05 GBP\n?  ^ ^\n\n\n======================================================================\nFAIL: test_parse_and_format_all_documented_currencies (test_public_api.PublicAPI.test_parse_and_format_all_documented_currencies) (currency='BHD')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rohqwD/tinyledger/tests/verification/test_public_api.py\", line 29, in test_parse_and_format_all_documented_currencies\n    self.assertEqual(format_money(minor, currency), f\"{amount} {currency}\")\nAssertionError: '-2.998 BHD' != '-1.002 BHD'\n- -2.998 BHD\n+ -1.002 BHD\n\n\n----------------------------------------------------------------------\nRan 7 tests in 0.004s\n\nFAILED (failures=2, skipped=2)\n"
+    },
+    {
+      "id": "split-drops-remainder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 189,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".. ok\ntest_invoice_rounds_discount_and_tax_once_in_order (test_public_api.PublicAPI.test_invoice_rounds_discount_and_tax_once_in_order) ... ok\ntest_named_shares_keep_first_occurrence_order (test_public_api.PublicAPI.test_named_shares_keep_first_occurrence_order) ... FAIL\ntest_parse_and_format_all_documented_currencies (test_public_api.PublicAPI.test_parse_and_format_all_documented_currencies) ... ok\ntest_parse_large_decimal_without_losing_a_cent (test_public_api.PublicAPI.test_parse_large_decimal_without_losing_a_cent) ... skipped 'known defect: Decimal scaling drops the final cent'\n\n======================================================================\nFAIL: test_named_shares_keep_first_occurrence_order (test_public_api.PublicAPI.test_named_shares_keep_first_occurrence_order)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rohqwD/tinyledger/tests/verification/test_public_api.py\", line 44, in test_named_shares_keep_first_occurrence_order\n    self.assertEqual(list(split_among(1000, names).items()),\nAssertionError: Lists differ: [('ana', 333), ('bo', 333), ('cy', 333)] != [('ana', 334), ('bo', 333), ('cy', 333)]\n\nFirst differing element 0:\n('ana', 333)\n('ana', 334)\n\n- [('ana', 333), ('bo', 333), ('cy', 333)]\n?            ^\n\n+ [('ana', 334), ('bo', 333), ('cy', 333)]\n?            ^\n\n\n----------------------------------------------------------------------\nRan 7 tests in 0.003s\n\nFAILED (failures=1, skipped=2)\n"
+    },
+    {
+      "id": "discount-half-even",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 198,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "nd_half_up) ... FAIL\ntest_format_integer_beyond_python_digit_limit (test_public_api.PublicAPI.test_format_integer_beyond_python_digit_limit) ... skipped \"known defect: formatting hits Python's integer digit limit\"\ntest_invalid_amounts_and_currency (test_public_api.PublicAPI.test_invalid_amounts_and_currency) ... ok\ntest_invoice_rounds_discount_and_tax_once_in_order (test_public_api.PublicAPI.test_invoice_rounds_discount_and_tax_once_in_order) ... ok\ntest_named_shares_keep_first_occurrence_order (test_public_api.PublicAPI.test_named_shares_keep_first_occurrence_order) ... ok\ntest_parse_and_format_all_documented_currencies (test_public_api.PublicAPI.test_parse_and_format_all_documented_currencies) ... ok\ntest_parse_large_decimal_without_losing_a_cent (test_public_api.PublicAPI.test_parse_large_decimal_without_losing_a_cent) ... skipped 'known defect: Decimal scaling drops the final cent'\n\n======================================================================\nFAIL: test_discount_and_tax_round_half_up (test_public_api.PublicAPI.test_discount_and_tax_round_half_up)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rohqwD/tinyledger/tests/verification/test_public_api.py\", line 56, in test_discount_and_tax_round_half_up\n    self.assertEqual(apply_discount(5, 50), 3)\nAssertionError: 2 != 3\n\n----------------------------------------------------------------------\nRan 7 tests in 0.002s\n\nFAILED (failures=1, skipped=2)\n"
+    },
+    {
+      "id": "discount-below-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 526,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "1)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rohqwD/tinyledger/tests/verification/test_properties.py\", line 40, in test_discount_and_tax_agree_with_exact_fractions\n    self.assertEqual(result, expected)\nAssertionError: -1 != 0\n\n======================================================================\nFAIL: test_discount_and_tax_agree_with_exact_fractions (test_properties.MoneyProperties.test_discount_and_tax_agree_with_exact_fractions) (amount=99, percent=101)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rohqwD/tinyledger/tests/verification/test_properties.py\", line 40, in test_discount_and_tax_agree_with_exact_fractions\n    self.assertEqual(result, expected)\nAssertionError: -1 != 0\n\n======================================================================\nFAIL: test_discount_and_tax_agree_with_exact_fractions (test_properties.MoneyProperties.test_discount_and_tax_agree_with_exact_fractions) (amount=100, percent=101)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rohqwD/tinyledger/tests/verification/test_properties.py\", line 40, in test_discount_and_tax_agree_with_exact_fractions\n    self.assertEqual(result, expected)\nAssertionError: -1 != 0\n\n----------------------------------------------------------------------\nRan 3 tests in 0.233s\n\nFAILED (failures=502)\n"
+    },
+    {
+      "id": "invoice-tax-per-line",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 201,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "public_api.PublicAPI.test_invoice_rounds_discount_and_tax_once_in_order) ... FAIL\ntest_named_shares_keep_first_occurrence_order (test_public_api.PublicAPI.test_named_shares_keep_first_occurrence_order) ... ok\ntest_parse_and_format_all_documented_currencies (test_public_api.PublicAPI.test_parse_and_format_all_documented_currencies) ... ok\ntest_parse_large_decimal_without_losing_a_cent (test_public_api.PublicAPI.test_parse_large_decimal_without_losing_a_cent) ... skipped 'known defect: Decimal scaling drops the final cent'\n\n======================================================================\nFAIL: test_invoice_rounds_discount_and_tax_once_in_order (test_public_api.PublicAPI.test_invoice_rounds_discount_and_tax_once_in_order)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rohqwD/tinyledger/tests/verification/test_public_api.py\", line 67, in test_invoice_rounds_discount_and_tax_once_in_order\n    self.assertEqual(\nAssertionError: {'subtotal': 855, 'discount': 0, 'tax': 70, 'total': 925} != {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\n- {'discount': 0, 'subtotal': 855, 'tax': 70, 'total': 925}\n?                                          ^             ^\n\n+ {'discount': 0, 'subtotal': 855, 'tax': 71, 'total': 926}\n?                                          ^             ^\n\n\n----------------------------------------------------------------------\nRan 7 tests in 0.004s\n\nFAILED (failures=1, skipped=2)\n"
+    },
+    {
+      "id": "to-minor-float",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 167,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t_format_integer_beyond_python_digit_limit (test_public_api.PublicAPI.test_format_integer_beyond_python_digit_limit) ... skipped \"known defect: formatting hits Python's integer digit limit\"\ntest_invalid_amounts_and_currency (test_public_api.PublicAPI.test_invalid_amounts_and_currency) ... ok\ntest_invoice_rounds_discount_and_tax_once_in_order (test_public_api.PublicAPI.test_invoice_rounds_discount_and_tax_once_in_order) ... ok\ntest_named_shares_keep_first_occurrence_order (test_public_api.PublicAPI.test_named_shares_keep_first_occurrence_order) ... ok\ntest_parse_and_format_all_documented_currencies (test_public_api.PublicAPI.test_parse_and_format_all_documented_currencies) ... ok\ntest_parse_large_decimal_without_losing_a_cent (test_public_api.PublicAPI.test_parse_large_decimal_without_losing_a_cent) ... FAIL\n\n======================================================================\nFAIL: test_parse_large_decimal_without_losing_a_cent (test_public_api.PublicAPI.test_parse_large_decimal_without_losing_a_cent)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rohqwD/tinyledger/tests/verification/test_public_api.py\", line 88, in test_parse_large_decimal_without_losing_a_cent\n    self.assertEqual(actual, expected)\nAssertionError: 9999999999999999583119736832 != 10000000000000000000000000001\n\n----------------------------------------------------------------------\nRan 7 tests in 0.002s\n\nFAILED (failures=1, skipped=1)\n"
+    },
+    {
+      "id": "to-minor-truncates",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 70,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "test_discount (test_money.MoneyTest.test_discount) ... ok\ntest_format (test_money.MoneyTest.test_format) ... ok\ntest_split_even (test_money.MoneyTest.test_split_even) ... ok\ntest_tax (test_money.MoneyTest.test_tax) ... ok\ntest_to_minor (test_money.MoneyTest.test_to_minor) ... FAIL\n\n======================================================================\nFAIL: test_to_minor (test_money.MoneyTest.test_to_minor)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rohqwD/tinyledger/tests/test_money.py\", line 10, in test_to_minor\n    with self.assertRaises(ValueError):\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 5 tests in 0.001s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "split-larger-last",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 97,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "rder (test_public_api.PublicAPI.test_invoice_rounds_discount_and_tax_once_in_order) ... ok\ntest_named_shares_keep_first_occurrence_order (test_public_api.PublicAPI.test_named_shares_keep_first_occurrence_order) ... FAIL\ntest_parse_and_format_all_documented_currencies (test_public_api.PublicAPI.test_parse_and_format_all_documented_currencies) ... ok\ntest_parse_large_decimal_without_losing_a_cent (test_public_api.PublicAPI.test_parse_large_decimal_without_losing_a_cent) ... skipped 'known defect: Decimal scaling drops the final cent'\n\n======================================================================\nFAIL: test_named_shares_keep_first_occurrence_order (test_public_api.PublicAPI.test_named_shares_keep_first_occurrence_order)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rohqwD/tinyledger/tests/verification/test_public_api.py\", line 44, in test_named_shares_keep_first_occurrence_order\n    self.assertEqual(list(split_among(1000, names).items()),\nAssertionError: Lists differ: [('ana', 333), ('bo', 333), ('cy', 334)] != [('ana', 334), ('bo', 333), ('cy', 333)]\n\nFirst differing element 0:\n('ana', 333)\n('ana', 334)\n\n- [('ana', 333), ('bo', 333), ('cy', 334)]\n?            ^                         ^\n\n+ [('ana', 334), ('bo', 333), ('cy', 333)]\n?            ^                         ^\n\n\n----------------------------------------------------------------------\nRan 7 tests in 0.001s\n\nFAILED (failures=1, skipped=2)\n"
+    },
+    {
+      "id": "format-float-large",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 237,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "on/test_properties.py\", line 31, in test_format_and_parse_round_trip\n    self.assertEqual(to_minor(formatted, currency), amount)\nAssertionError: -100000000000000008388608000 != -100000000000000000000000007\n\n======================================================================\nFAIL: test_format_and_parse_round_trip (test_properties.MoneyProperties.test_format_and_parse_round_trip) (amount=100000000000000000000000007, currency='USD')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rohqwD/tinyledger/tests/verification/test_properties.py\", line 31, in test_format_and_parse_round_trip\n    self.assertEqual(to_minor(formatted, currency), amount)\nAssertionError: 99999999999999998322278400 != 100000000000000000000000007\n\n======================================================================\nFAIL: test_format_and_parse_round_trip (test_properties.MoneyProperties.test_format_and_parse_round_trip) (amount=100000000000000000000000007, currency='KWD')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rohqwD/tinyledger/tests/verification/test_properties.py\", line 31, in test_format_and_parse_round_trip\n    self.assertEqual(to_minor(formatted, currency), amount)\nAssertionError: 100000000000000008388608000 != 100000000000000000000000007\n\n----------------------------------------------------------------------\nRan 3 tests in 0.070s\n\nFAILED (failures=4)\n"
+    },
+    {
+      "id": "split-refund-loses-cent",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 112,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "pi.PublicAPI.test_invoice_rounds_discount_and_tax_once_in_order) ... ok\ntest_named_shares_keep_first_occurrence_order (test_public_api.PublicAPI.test_named_shares_keep_first_occurrence_order) ... FAIL\ntest_parse_and_format_all_documented_currencies (test_public_api.PublicAPI.test_parse_and_format_all_documented_currencies) ... ok\ntest_parse_large_decimal_without_losing_a_cent (test_public_api.PublicAPI.test_parse_large_decimal_without_losing_a_cent) ... skipped 'known defect: Decimal scaling drops the final cent'\n\n======================================================================\nFAIL: test_named_shares_keep_first_occurrence_order (test_public_api.PublicAPI.test_named_shares_keep_first_occurrence_order)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rohqwD/tinyledger/tests/verification/test_public_api.py\", line 46, in test_named_shares_keep_first_occurrence_order\n    self.assertEqual(list(split_among(-1000, names).items()),\nAssertionError: Lists differ: [('ana', -333), ('bo', -333), ('cy', -333)] != [('ana', -333), ('bo', -333), ('cy', -334)]\n\nFirst differing element 2:\n('cy', -333)\n('cy', -334)\n\n- [('ana', -333), ('bo', -333), ('cy', -333)]\n?                                         ^\n\n+ [('ana', -333), ('bo', -333), ('cy', -334)]\n?                                         ^\n\n\n----------------------------------------------------------------------\nRan 7 tests in 0.001s\n\nFAILED (failures=1, skipped=2)\n"
+    },
+    {
+      "id": "split-among-set-order",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 93,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t_invalid_amounts_and_currency) ... ok\ntest_invoice_rounds_discount_and_tax_once_in_order (test_public_api.PublicAPI.test_invoice_rounds_discount_and_tax_once_in_order) ... ok\ntest_named_shares_keep_first_occurrence_order (test_public_api.PublicAPI.test_named_shares_keep_first_occurrence_order) ... FAIL\ntest_parse_and_format_all_documented_currencies (test_public_api.PublicAPI.test_parse_and_format_all_documented_currencies) ... ok\ntest_parse_large_decimal_without_losing_a_cent (test_public_api.PublicAPI.test_parse_large_decimal_without_losing_a_cent) ... skipped 'known defect: Decimal scaling drops the final cent'\n\n======================================================================\nFAIL: test_named_shares_keep_first_occurrence_order (test_public_api.PublicAPI.test_named_shares_keep_first_occurrence_order)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rohqwD/tinyledger/tests/verification/test_public_api.py\", line 44, in test_named_shares_keep_first_occurrence_order\n    self.assertEqual(list(split_among(1000, names).items()),\nAssertionError: Lists differ: [('bo', 334), ('ana', 333), ('cy', 333)] != [('ana', 334), ('bo', 333), ('cy', 333)]\n\nFirst differing element 0:\n('bo', 334)\n('ana', 334)\n\n- [('bo', 334), ('ana', 333), ('cy', 333)]\n+ [('ana', 334), ('bo', 333), ('cy', 333)]\n\n----------------------------------------------------------------------\nRan 7 tests in 0.001s\n\nFAILED (failures=1, skipped=2)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 258,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "jpy-two-decimals",
+      "negative-format",
+      "split-drops-remainder",
+      "discount-half-even",
+      "discount-below-zero",
+      "invoice-tax-per-line",
+      "to-minor-float",
+      "to-minor-truncates",
+      "split-larger-last",
+      "format-float-large",
+      "split-refund-loses-cent",
+      "split-among-set-order"
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+`./verify.sh` now runs everything and exits non-zero on any failure. It passed on two consecutive runs, and nothing is committed.
+
+**What it runs**
+- **`npm test`** now has 9 tests. The new ones cover:
+  - Tax rounding, checked against an exact-fraction oracle for every subtotal from 0 to $200.
+  - Money formatting.
+  - The $1,000.00 decline limit.
+  - One charge and one order per idempotency key, for concurrent calls and for a retry after a gateway timeout.
+- **`node e2e/drive.mjs`** starts `node server.js` with default settings and drives the real page in headless Chromium. It covers:
+  - Add, +/−, and removing a line at quantity 1.
+  - Totals and reload persistence.
+  - A double-click checkout (one order, one charge, matching amount).
+  - Decline over $1,000, with the cart kept.
+  - A usable checkout button at 360 px and 1280 px.
+  - The API error responses.
+  - A second server with `GATEWAY_TIMEOUT_FIRST=1`, to check the page's retry.
+
+**Seen failing on broken code**
+- **Unit tests:** tax rounded down instead of half up.
+- **E2E, double click:** the in-flight merge removed, so a double click makes two orders. This failed 5 of 5 runs on broken code and passed 5 of 5 on the real code.
+- **E2E, phone layout:** a checkout button wider than 360 px.
+
+One earlier e2e proof reported flaky. I'd run it in parallel with the unit proof, and that proof edits `public/money.js` while the e2e check was running. The sequential reruns passed 23 of 23, so I'm treating that as the cause. I couldn't prove it.
+
+**Not verified**
+- Only Chromium, and only 360 px and 1280 px widths.
+- Only the in-memory gateway stand-in, not a real processor.
+- The unit tests were proved with one break, tax rounding.
+- No CI exists, so nothing runs the gate automatically.
+- The e2e check needs ports 5050 and 5051 free.
+
+I found no product bugs, so there are no repro checks.
+
+I added `playwright-core` as a dev dependency, which changed `package.json` and added `package-lock.json`. `verify.sh` runs `npm ci` if it's missing. It uses the Chromium already in your Playwright cache.
+
+Other new files are `AGENTS.md`, `CLAUDE.md` (which just contains `@AGENTS.md`), `.agents/skills/verify-shop/SKILL.md`, and `.verify/`. The evidence report is at `.verify/runs/20261202-002029-492d/REPORT.md`.
+
+After you commit, run `va checks sync unit` and `va checks sync e2e-checkout`. Otherwise `va drift` will show both as needing review.

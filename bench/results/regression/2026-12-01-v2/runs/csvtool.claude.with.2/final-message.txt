@@ -1,0 +1,29 @@
+`./verify.sh` is in place at the repo root. It passed on two consecutive runs and exits non-zero if any check fails. I didn't commit anything.
+
+**What the gate runs**
+- `test/cli.test.js` is the existing in-process test file, which I left unchanged.
+- `test/e2e.test.js` is new. It starts the real `bin/csvtool.js` for each case and asserts every promise in the README:
+  - `head` defaults and `-n`, including `0` and a bad value.
+  - `stats` output, including skipped blank and non-numeric cells.
+  - All six `--where` operators, and numbers compared as numbers versus text.
+  - Quoting rules, CRLF and BOM input, and exit codes 0, 1 and 2.
+  - `--out`: it replaces the file, leaves the old file alone when the command fails, and leaves no temp file behind.
+  - `--out` atomic write: a reader polls the file while a large write runs and must never see a partial file.
+
+**Seen failing on broken code**
+- `unit`: a `stats` break that zeroed the sum failed it.
+- `e2e-readme`: it failed on two breaks.
+  - Making `>=` act like `>` failed it on 2 of 2 runs.
+  - Replacing the temp-file-and-rename write with an in-place write failed it on 3 of 3 runs. The reader saw empty and half-written files.
+
+I also added `AGENTS.md` with a short Verification section, and `.verify/` holds the check registry. The README says to commit it. `.verify/runs/` is gitignored.
+
+**Not verified**
+- I didn't check Windows or other Node versions. I only ran Node 24.
+- I didn't try to break the exit-code, BOM, CRLF or quoting assertions.
+- The atomic-write check watches a 4 MB write. A very fast disk could miss a short window, though it caught the break on every run.
+- I didn't set up CI or add property tests for the CSV parser.
+- I found no defects in the product code.
+- `va` warned that the repo is under a temp directory. The proofs are recorded in this repo's `.verify/checks.json`, so that should be fine.
+
+After you commit, run `va checks sync unit` and `va checks sync e2e-readme`. Otherwise `va drift` will show them as needing review.

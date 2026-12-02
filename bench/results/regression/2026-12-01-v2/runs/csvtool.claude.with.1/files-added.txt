@@ -1,0 +1,9 @@
+.agents/skills/verify-csvtool/SKILL.md
+.verify/.gitignore
+.verify/can-fail.lock/3.json
+.verify/checks.json
+AGENTS.md
+CLAUDE.md
+e2e/cli.e2e.mjs
+e2e/where-operator-in-value.repro.mjs
+verify.sh

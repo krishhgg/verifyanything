@@ -1,0 +1,27 @@
+`./verify.sh` now runs everything and exits non-zero on any failure. It passes now and passed on a second run. Nothing is committed, and no product code changed.
+
+**What it runs**
+- **`tests/test_contract.py`:** 21 new tests cover each README promise. They use fixed vectors and seeded random inputs, checked against plain integer arithmetic.
+  - **Covered:** currency decimals, `to_minor` rejecting extra decimals, `format_money`, `split`, `split_among`, discount and tax rounding, and `invoice_total` rounding once.
+  - **Oracle:** the expected values come from integer arithmetic rather than the `Decimal` code under test.
+- **`tests/test_money.py`:** the existing 5 tests.
+- **`tests/repro/test_large_amounts.py`:** a known bug (below). The script expects it to keep failing and prints a note once it starts passing.
+
+**Proof the checks can fail**
+- **`contract`:** switching rounding to half-even made 7 tests fail with assertion errors. The script restored `money.py` afterwards.
+- **`large-amounts-repro`:** raising the `Decimal` precision to 400 made it pass, so the check is tied to that bug.
+
+Both checks are registered in `.verify/checks.json`. I also added `AGENTS.md` with the verification rules.
+
+**Bug found: amounts above about 28 digits**
+- `to_minor("1" + "0"*39 + ".12", "USD")` returns `10**41`, not `10**41 + 12`. It rounds silently, although the README says it is exact for any decimal string.
+- `add_tax`, `apply_discount` and `invoice_total` raise `decimal.InvalidOperation` on amounts of 10**30.
+- The cause is the default 28-digit `Decimal` precision. I did not fix it, since you didn't ask. When you do, move the repro tests into `tests/` and delete the repro block in `verify.sh`.
+
+**Not verified**
+- **Negative tax rounding:** `add_tax(-5, 5000)` returns -8, rounding away from zero. The README only says "half up", so no test pins this.
+- **Trailing zeros:** `to_minor("12.340", "USD")` is rejected. The README doesn't say whether trailing zeros count, so no test pins this.
+- **Not run:** a mutation tool and a formal model.
+- **Not applicable:** there is no app or CLI to run end to end, so I wrote no verify skill.
+
+The evidence report is at `/tmp/w-aH7ZhL/tinyledger/.verify/runs/20261202-003807-714c/REPORT.md`. After you commit, run `va checks sync contract` and `va checks sync large-amounts-repro`. If you don't, `va drift` will flag both checks as needing review.

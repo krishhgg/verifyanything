@@ -1,0 +1,53 @@
+{
+  "id": "inventory-api.codex.with.2",
+  "fixture": "inventory-api",
+  "agent": "codex",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-JiauLe/inventory-api",
+  "base": "/tmp/w-JiauLe",
+  "pathPrefix": "/tmp/w-JiauLe/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 173640,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 18.3,
+    "freeMemMb": 9561,
+    "availableMemMb": 9561
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 9.7,
+    "freeMemMb": 10437,
+    "availableMemMb": 10437
+  },
+  "leftoverProcesses": 0,
+  "turns": 20,
+  "mcpCalls": 11,
+  "costUsd": null,
+  "inputTokens": 665486,
+  "outputTokens": 6217,
+  "productChanged": [],
+  "filesAdded": 8,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "api-tests",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    },
+    {
+      "id": "http-contract",
+      "lane": "e2e",
+      "command": "node --test e2e/http.mjs",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

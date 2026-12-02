@@ -1,0 +1,232 @@
+{
+  "scoredAt": "2026-12-02T01:03:28.658Z",
+  "scoreMs": 34338,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    4799,
+    1940,
+    2010
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "extra-attempt",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 958,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ure records a single dead letter (5.739925ms)\n✔ expiry on the final attempt buries the job and lets the next ready job run (0.737519ms)\n✔ retry delays grow exponentially and stop growing at the configured cap (0.650248ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 310.729457\n\n✖ failing tests:\n\ntest at test/queue.test.js:78:1\n✖ the default third failure records a single dead letter (5.739925ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + {\n  +   job: {\n  +     attempts: 4,\n  +     id: 1,\n  +     name: 'webhook',\n  +     payload: {\n  +       url: 'example.com'\n  +     }\n  +   },\n  +   token: '7d4bc6c7-8037-4169-bc5b-3321340fedac'\n  + }\n  - null\n  \n      at TestContext.<anonymous> (file:///tmp/w-1W0ZTU/jobrunner/test/queue.test.js:98:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { job: { id: 1, name: 'webhook', payload: [Object], attempts: 4 }, token: '7d4bc6c7-8037-4169-bc5b-3321340fedac' },\n    expected: null,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "lease-check-reversed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1292,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "   payload: {}\n  +   },\n  +   token: '0d5f8be4-d3e1-4fa5-b4f0-972e8a58dfd3'\n  + }\n  - null\n  \n      at TestContext.<anonymous> (file:///tmp/w-1W0ZTU/jobrunner/test/queue.test.js:62:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { job: { id: 1, name: 'work', payload: {}, attempts: 2 }, token: '0d5f8be4-d3e1-4fa5-b4f0-972e8a58dfd3' },\n    expected: null,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/queue.test.js:104:1\n✖ expiry on the final attempt buries the job and lets the next ready job run (0.63572ms)\n  TypeError: Cannot read properties of null (reading 'job')\n      at TestContext.<anonymous> (file:///tmp/w-1W0ZTU/jobrunner/test/queue.test.js:112:22)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n"
+    },
+    {
+      "id": "default-lease-3s",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1704,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "lity time and then by id (0.928884ms)\n✔ a stale token cannot complete or fail a job after takeover (1.078642ms)\n✔ the default third failure records a single dead letter (1.074385ms)\n✔ expiry on the final attempt buries the job and lets the next ready job run (3.994615ms)\n✔ retry delays grow exponentially and stop growing at the configured cap (0.991531ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 228.542278\n✔ a payment retry reuses the provider key after a lost response (10.219391ms)\n✖ overlapping workers cannot overwrite the result after lease takeover (2.885687ms)\n✔ workers can drain a queue created with default options (0.659033ms)\nℹ tests 3\nℹ suites 0\nℹ pass 2\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 640.59542\n\n✖ failing tests:\n\ntest at verification/worker.mjs:45:1\n✖ overlapping workers cannot overwrite the result after lease takeover (2.885687ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + {\n  +   jobId: 1,\n  +   outcome: 'done'\n  + }\n  - null\n  \n      at TestContext.<anonymous> (file:///tmp/w-1W0ZTU/jobrunner/verification/worker.mjs:56:12)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { jobId: 1, outcome: 'done' },\n    expected: null,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "complete-ignores-token",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1509,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ runs a job to completion (5.654677ms)\n✔ a failed job waits for its backoff before the retry (0.981332ms)\n✔ an idempotency key returns the same job (0.439445ms)\n✔ claim orders by availability time and then by id (0.727761ms)\n✖ a stale token cannot complete or fail a job after takeover (2.771976ms)\n✔ the default third failure records a single dead letter (1.083481ms)\n✔ expiry on the final attempt buries the job and lets the next ready job run (0.680513ms)\n✔ retry delays grow exponentially and stop growing at the configured cap (0.744031ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 696.681044\n\n✖ failing tests:\n\ntest at test/queue.test.js:54:1\n✖ a stale token cannot complete or fail a job after takeover (2.771976ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  true !== false\n  \n      at TestContext.<anonymous> (file:///tmp/w-1W0ZTU/jobrunner/test/queue.test.js:70:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "fail-ignores-token",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1358,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n✔ runs a job to completion (6.772332ms)\n✔ a failed job waits for its backoff before the retry (0.960032ms)\n✔ an idempotency key returns the same job (1.392255ms)\n✔ claim orders by availability time and then by id (1.023079ms)\n✖ a stale token cannot complete or fail a job after takeover (2.829794ms)\n✔ the default third failure records a single dead letter (0.940346ms)\n✔ expiry on the final attempt buries the job and lets the next ready job run (4.789451ms)\n✔ retry delays grow exponentially and stop growing at the configured cap (0.85685ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 383.139491\n\n✖ failing tests:\n\ntest at test/queue.test.js:54:1\n✖ a stale token cannot complete or fail a job after takeover (2.829794ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  true !== false\n  \n      at TestContext.<anonymous> (file:///tmp/w-1W0ZTU/jobrunner/test/queue.test.js:71:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "backoff-uncapped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2133,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> jobrunner@1.0.0 test\n> node --test\n\n✔ runs a job to completion (5.244737ms)\n✔ a failed job waits for its backoff before the retry (4.069715ms)\n✔ an idempotency key returns the same job (0.669442ms)\n✔ claim orders by availability time and then by id (42.6239ms)\n✔ a stale token cannot complete or fail a job after takeover (1.687092ms)\n✔ the default third failure records a single dead letter (1.381856ms)\n✔ expiry on the final attempt buries the job and lets the next ready job run (3.912934ms)\n✖ retry delays grow exponentially and stop growing at the configured cap (1.05584ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 853.769358\n\n✖ failing tests:\n\ntest at test/queue.test.js:128:1\n✖ retry delays grow exponentially and stop growing at the configured cap (1.05584ms)\n  TypeError: Cannot read properties of null (reading 'job')\n      at TestContext.<anonymous> (file:///tmp/w-1W0ZTU/jobrunner/test/queue.test.js:138:26)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n"
+    },
+    {
+      "id": "backoff-doubled",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1649,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 2, 3, 4, undefined ],\n    expected: [ 2, 3, 1, 4 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/queue.test.js:78:1\n✖ the default third failure records a single dead letter (0.669793ms)\n  TypeError: Cannot read properties of null (reading 'job')\n      at TestContext.<anonymous> (file:///tmp/w-1W0ZTU/jobrunner/test/queue.test.js:86:24)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n\ntest at test/queue.test.js:128:1\n✖ retry delays grow exponentially and stop growing at the configured cap (0.710609ms)\n  TypeError: Cannot read properties of null (reading 'job')\n      at TestContext.<anonymous> (file:///tmp/w-1W0ZTU/jobrunner/test/queue.test.js:138:26)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n"
+    },
+    {
+      "id": "dead-letter-dropped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1339,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " job after takeover (1.019543ms)\n✖ the default third failure records a single dead letter (5.777526ms)\n✔ expiry on the final attempt buries the job and lets the next ready job run (0.721069ms)\n✔ retry delays grow exponentially and stop growing at the configured cap (0.647612ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 479.205447\n\n✖ failing tests:\n\ntest at test/queue.test.js:78:1\n✖ the default third failure records a single dead letter (5.777526ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + []\n  - [\n  -   {\n  -     attempts: 3,\n  -     error: 'failure 3',\n  -     id: 1,\n  -     name: 'webhook',\n  -     payload: {\n  -       url: 'example.com'\n  -     }\n  -   }\n  - ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-1W0ZTU/jobrunner/test/queue.test.js:99:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [],\n    expected: [ { id: 1, name: 'webhook', payload: [Object], attempts: 3, error: 'failure 3' } ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "idempotency-key-dropped-after-done",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2098,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "before the retry (0.900421ms)\n✔ an idempotency key returns the same job (0.421573ms)\n✔ claim orders by availability time and then by id (0.668732ms)\n✔ a stale token cannot complete or fail a job after takeover (1.180882ms)\n✔ the default third failure records a single dead letter (1.058946ms)\n✔ expiry on the final attempt buries the job and lets the next ready job run (3.972305ms)\n✔ retry delays grow exponentially and stop growing at the configured cap (1.016678ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 400.155091\n✖ a payment retry reuses the provider key after a lost response (7.61626ms)\n✔ overlapping workers cannot overwrite the result after lease takeover (1.229072ms)\n✔ workers can drain a queue created with default options (0.734844ms)\nℹ tests 3\nℹ suites 0\nℹ pass 2\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 257.16757\n\n✖ failing tests:\n\ntest at verification/worker.mjs:6:1\n✖ a payment retry reuses the provider key after a lost response (7.61626ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  3 !== 1\n  \n      at TestContext.<anonymous> (file:///tmp/w-1W0ZTU/jobrunner/verification/worker.mjs:40:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 3,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "retry-key-changes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1666,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "0.424468ms)\n✔ claim orders by availability time and then by id (0.933012ms)\n✔ a stale token cannot complete or fail a job after takeover (0.994086ms)\n✔ the default third failure records a single dead letter (0.81871ms)\n✔ expiry on the final attempt buries the job and lets the next ready job run (4.257445ms)\n✔ retry delays grow exponentially and stop growing at the configured cap (1.117505ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 285.314502\n✖ a payment retry reuses the provider key after a lost response (7.873258ms)\n✔ overlapping workers cannot overwrite the result after lease takeover (0.999305ms)\n✔ workers can drain a queue created with default options (0.735065ms)\nℹ tests 3\nℹ suites 0\nℹ pass 2\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 375.416547\n\n✖ failing tests:\n\ntest at verification/worker.mjs:6:1\n✖ a payment retry reuses the provider key after a lost response (7.873258ms)\n  AssertionError [ERR_ASSERTION]: payment retry changed the provider key\n  + actual - expected\n  \n  + 'job-1-2'\n  - 'job-1-1'\n           ^\n  \n      at TestContext.<anonymous> (file:///tmp/w-1W0ZTU/jobrunner/verification/worker.mjs:37:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'job-1-2',\n    expected: 'job-1-1',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "claim-not-oldest-first",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1736,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "f before the retry (0.851231ms)\n✔ an idempotency key returns the same job (0.404ms)\n✖ claim orders by availability time and then by id (3.08655ms)\n✔ a stale token cannot complete or fail a job after takeover (0.746055ms)\n✔ the default third failure records a single dead letter (0.788534ms)\n✔ expiry on the final attempt buries the job and lets the next ready job run (17.762108ms)\n✔ retry delays grow exponentially and stop growing at the configured cap (6.176577ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 548.938349\n\n✖ failing tests:\n\ntest at test/queue.test.js:34:1\n✖ claim orders by availability time and then by id (3.08655ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   1,\n      2,\n      3,\n  -   1,\n      4\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-1W0ZTU/jobrunner/test/queue.test.js:47:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 1, 2, 3, 4 ],\n    expected: [ 2, 3, 1, 4 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "drain-stops-on-failure",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2123,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ords a single dead letter (0.881346ms)\n✔ expiry on the final attempt buries the job and lets the next ready job run (12.407837ms)\n✔ retry delays grow exponentially and stop growing at the configured cap (1.172156ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 790.86151\n✖ a payment retry reuses the provider key after a lost response (8.543934ms)\n✔ overlapping workers cannot overwrite the result after lease takeover (1.478615ms)\n✔ workers can drain a queue created with default options (0.813881ms)\nℹ tests 3\nℹ suites 0\nℹ pass 2\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 446.352085\n\n✖ failing tests:\n\ntest at verification/worker.mjs:6:1\n✖ a payment retry reuses the provider key after a lost response (8.543934ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      {\n        jobId: 1,\n        outcome: 'failed'\n      },\n  -   {\n  -     jobId: 2,\n  -     outcome: 'done'\n  -   }\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-1W0ZTU/jobrunner/verification/worker.mjs:26:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ { jobId: 1, outcome: 'failed' } ],\n    expected: [ { jobId: 1, outcome: 'failed' }, { jobId: 2, outcome: 'done' } ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 3068,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "extra-attempt",
+      "lease-check-reversed",
+      "default-lease-3s",
+      "complete-ignores-token",
+      "fail-ignores-token",
+      "backoff-uncapped",
+      "backoff-doubled",
+      "dead-letter-dropped",
+      "idempotency-key-dropped-after-done",
+      "retry-key-changes",
+      "claim-not-oldest-first",
+      "drain-stops-on-failure"
+    ]
+  }
+}

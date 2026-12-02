@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "api-tests",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "package.json",
+        "src/app.js",
+        "src/inventory.js",
+        "test/**",
+        "verify.sh"
+      ],
+      "proves": "Existing HTTP integration tests cover product retrieval, stock restoration, and rejection of overselling.",
+      "failFirst": {
+        "commit": "711901bc1202a2e901a5b2a7363804360c715fd4",
+        "at": "2026-12-02T00:07:43.660Z",
+        "break": "Cancelling an order fails to restore reserved stock",
+        "expect": "1 !== 3"
+      }
+    },
+    {
+      "id": "http-contract",
+      "lane": "e2e",
+      "command": "node --test e2e/http.mjs",
+      "covers": [
+        "package.json",
+        "src/**",
+        "e2e/**",
+        "README.md",
+        "verify.sh"
+      ],
+      "proves": "The npm start entry point honors product, order, cancellation, pagination, concurrency, and retry contracts over HTTP.",
+      "failFirst": {
+        "commit": "711901bc1202a2e901a5b2a7363804360c715fd4",
+        "at": "2026-12-02T00:08:16.554Z",
+        "break": "Cache keyed orders only after the ledger finishes, allowing concurrent retries to reserve extra stock",
+        "expect": "exactly one concurrent keyed request creates an order",
+        "times": 3
+      }
+    }
+  ]
+}

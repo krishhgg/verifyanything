@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-tSg3km/shop-web/verify.sh). It runs eight checks and exits non-zero if any fails. The checks cover tax rounding, cart edits and reloads, desktop and 360 px checkout, payment declines, timeout retries, and duplicate-order prevention.
+
+The full gate passed on the restored code. It exited with code 1 in all three runs after I deliberately broke cart quantity updates. Separate regression checks caught incorrect half-cent rounding and duplicate orders from concurrent requests.
+
+Fresh-checkout setup is in the [README](/tmp/w-tSg3km/shop-web/README.md). The [evidence report](/tmp/w-tSg3km/shop-web/.verify/runs/20261201-234448-d997/REPORT.md) includes screenshots and recordings. Browser coverage uses Chromium, and payment coverage uses the in-memory gateway with a timeout followed by recovery.

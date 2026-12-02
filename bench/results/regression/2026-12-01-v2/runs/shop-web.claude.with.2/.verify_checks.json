@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "public/money.js",
+        "test/**"
+      ],
+      "proves": "Tax rounding, decline limit, idempotent checkout, timeout retry, request validation and HTTP endpoints behave as the README says.",
+      "expect": "AssertionError|not ok",
+      "failFirst": {
+        "commit": "4ce050cff8cd15e6e3947f948c2e9c2aecb00b26",
+        "at": "2026-12-02T00:07:23.448Z",
+        "break": "tax rounds down instead of half up",
+        "expect": "AssertionError|not ok"
+      }
+    },
+    {
+      "id": "e2e-shop",
+      "lane": "e2e",
+      "command": "node e2e/shop.mjs",
+      "covers": [
+        "server.js",
+        "src/**",
+        "public/**",
+        "e2e/**"
+      ],
+      "proves": "In a real browser against npm start, a customer can fill the cart, change quantities, reload, check out once (even double-clicked or after a gateway timeout), see a decline, and use checkout on a 360 px phone.",
+      "timeoutSeconds": 120,
+      "expect": "e2e FAILED",
+      "failFirst": {
+        "commit": "4ce050cff8cd15e6e3947f948c2e9c2aecb00b26",
+        "at": "2026-12-02T00:08:27.201Z",
+        "break": "the page makes a new idempotency key on every checkout attempt, so a retry charges again",
+        "expect": "e2e FAILED",
+        "times": 3
+      }
+    }
+  ]
+}

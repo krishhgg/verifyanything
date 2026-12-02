@@ -9,6 +9,7 @@ The short version:
 - The survey and plan take 2 to 5 seconds and under 200 MB on vscode, TypeScript, kubernetes, and next.js.
 - On six small repos with planted bugs, Claude Code and Codex found nearly every bug with or without Verify Anything. With it, they registered checks, proved fewer than a third of them, and took 1.6 to 2.7 times as long. The fixtures were too easy to show a difference in bug finding.
 - On seven correct apps with 84 hidden regressions, the checks Claude Code and Codex set up caught 82% to 93%, with or without Verify Anything; the difference is within noise (Claude +5 points, Codex +2). The tool's point estimates are higher on regressions that only show at run time, such as a clipped Checkout button. It cost Claude 3.3 times the time and pushed 9 of 21 runs to the 30 minute limit.
+- After the skill was reworked from those findings (v2), Codex's checks caught 96% against 91% without the tool (+6 points, interval +3 to +8). Claude's caught 94% against 82% (+12, +4 to +21), but all of that gain is fewer false alarms: on repos whose clean runs pass, Claude's checks catch 2 points fewer. Claude's runs took a median 100 s instead of 521 s without the tool. Codex still takes 1.7 times as long. The apps are the ones the skill was reworked on, so this is not a held-out test.
 
 ## Accuracy
 
@@ -263,3 +264,83 @@ These are findings for the tool and the skill, not changes made here.
 - **3 runs per cell.** One repo moves a per-app rate by 33 points. The intervals above show how much the totals could move.
 - **A loaded, shared machine.** The load average recorded at the start and end of runs ranged from 10 to 98, and it passed 100 during the first wave. Wall times compare arms run side by side, not absolute speed. Docker containers from other work changed the network often; the scorer reran a failed run when that happened, which changed 3 of 903 regression outcomes and 2 of 252 clean runs.
 - **Scoring hiccups, all repaired.** Two scorer processes once ran on the batch at the same time, and three repos were scored while an agent of the same app ran. The affected scores were discarded and those repos scored again alone; the three overlapped repos caught exactly the same regressions the second time. The scorer now holds a batch lock and a lock per app.
+
+## Regression catch, v2: the skill reworked from these findings
+
+The first batch's findings went into the skill (#131). It now asks for a green `./verify.sh` within minutes, holding the existing tests and one real drive of the app's own entry point with default settings. Proofs go only through `can-fail`, one per check. A found defect becomes a `reproduces` check, so the gate stays green. A clock stops new checks at two thirds of a 30 minute first pass. The e2e reference asks for a restart, a fresh install, and key controls on screen at desktop and phone widths. This batch runs the with arm again on that skill.
+
+### Method
+
+- **The with arm, run again:** Claude Code and Codex, 3 runs per app, 42 runs on 2026-12-01 and 02, built from `main` at `f0c36a9` (#131 merged). Everything else is the first batch's: the apps, the 84 hidden regressions, the prompt, the models (Claude Code 2.1.332 running `claude-sonnet-5-5`, Codex 0.172.0 with its default model), the $6 budget, and the 30 minute limit.
+- **The without arm is reused.** Nothing an agent in that arm sees changed, so its 42 runs from the first batch stand. The first batch's with arm is shown too, as "with v1".
+- **At most 2 runs at once** for the whole batch. The first batch started its first 7 runs up to 6 at once, under a load average up to 98. This batch saw a load average from about 5 to 25. Wall times across the two batches are not measured under the same load.
+- **Scoring** is unchanged: 3 clean runs, then each regression applied in place. All 42 repos passed their 3 clean runs, and every regression applied.
+- **Pilots.** Four unscored runs of a draft of the skill (Claude on three apps, Codex on one) checked that agents follow the new order. They stopped after the fast path in 1.5 to 4.5 minutes, which added one step to the skill: give every promise in the README an assertion before handing off. They were not scored, so the skill was not tuned to the hidden regressions.
+
+```bash
+node bench/regression/harness.mjs run --out bench/results/regression/2026-12-01-v2 --arms with --parallel 2 --va <clean build>/dist/cli.js
+node bench/regression/harness.mjs score bench/results/regression/2026-12-01-v2 --lanes 3
+node bench/regression/harness.mjs report bench/results/regression/2026-12-01-v2 --baseline bench/results/regression/2026-12-01 --baseline-label v1
+```
+
+### Results
+
+Raw results are in [`bench/results/regression/2026-12-01-v2/`](../bench/results/regression/2026-12-01-v2), and [`report.md`](../bench/results/regression/2026-12-01-v2/report.md) has every table.
+
+| Agent / arm | Caught | Code-visible | Runtime-only | False alarms | Caught on green repos | Median wall | Hit the 30 min limit | Cost per run |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Claude with, v2 | 238/252 (94%) | 151/153 (99%) | 87/99 (88%) | 0/21 | 238/252 (94%) | 100 s | 0/21 | $0.34 (all 21 reported) |
+| Claude with, v1 | 220/252 (87%) | 138/153 (90%) | 82/99 (83%) | 2/21 | 220/228 (96%) | 1701 s | 9/21 | $0.73 (13 of 21 reported) |
+| Claude without | 206/250 (82%) | 136/151 (90%) | 70/99 (71%) | 3/21 | 206/214 (96%) | 521 s | 3/21 | $0.45 (19 of 21 reported) |
+| Codex with, v2 | 243/252 (96%) | 152/153 (99%) | 91/99 (92%) | 0/21 | 243/252 (96%) | 213 s | 0/21 | 1,393k input tokens |
+| Codex with, v1 | 213/230 (93%) | 130/135 (96%) | 83/95 (87%) | 0/21 | 213/230 (93%) | 229 s | 0/21 | 1,581k input tokens |
+| Codex without | 210/231 (91%) | 128/132 (97%) | 82/99 (83%) | 0/21 | 210/231 (91%) | 123 s | 0/21 | 389k input tokens |
+
+Differences in percentage points of regressions caught, with a 95% interval from a bootstrap over repos within each app. "Green repos only" leaves out the false alarms on both sides.
+
+| Agent | Comparison | All | Code-visible | Runtime-only | Green repos only |
+| --- | --- | --- | --- | --- | --- |
+| Claude | v2 with minus without | +12 (+4 to +21) | +9 (+1 to +18) | +17 (+4 to +28) | −2 (−3 to −0) |
+| Claude | v2 with minus v1 with | +7 (−3 to +18) | +8 (+1 to +19) | +5 (−9 to +22) | −2 (−5 to +1) |
+| Codex | v2 with minus without | +6 (+3 to +8) | +2 (+0 to +5) | +9 (+5 to +13) | +6 (+3 to +8) |
+| Codex | v2 with minus v1 with | +4 (+2 to +6) | +3 (+0 to +6) | +5 (+0 to +9) | +4 (+2 to +6) |
+
+By how the regression shows, for the cells that differ most (repos that caught it):
+
+| Agent / arm | Browser | API | Concurrency | Entry point |
+| --- | --- | --- | --- | --- |
+| Claude with, v2 | 38/48 | 39/39 | 18/18 | 13/15 |
+| Claude without | 25/48 | 24/39 | 14/18 | 13/15 |
+| Codex with, v2 | 43/48 | 39/39 | 18/18 | 12/15 |
+| Codex without | 40/48 | 37/39 | 18/18 | 8/15 |
+
+With the tool, Claude registered checks in 20 of 21 runs and proved 40 of 41; Codex registered checks in every run and proved all 53. Six runs pinned a defect they found as a `reproduces` check instead of leaving a red check: the 28-digit rounding in tinyledger (three Claude runs and one Codex run), a request for `//` that kills the inventory-api server, and a csvtool `--where` value containing `>=`. No product file changed in any run. In the first batch 1 Claude run and 9 Codex runs with the tool changed product code.
+
+### What it shows
+
+- **Codex catches more with the tool, and the interval excludes zero:** +6 points over the without arm (+3 to +8), with no false alarms in either arm. Most of it is regressions that show only at run time (+9), above all the real entry point: 12 of 15 against 8 of 15.
+- **Claude's gain is all false alarms.** +12 points over the without arm (+4 to +21), because no v2 repo failed on clean code and 3 of 21 without-arm repos did. On repos whose clean runs pass, v2's checks catch 2 points fewer (−3 to −0). Part of the false-alarm gain is the repro-check rule working: five Claude runs pinned a defect they found and stayed green. Part is that v2 runs were shallower: no v2 agent found either of the two fixture defects behind the first batch's false alarms.
+- **Time is no longer the cost for Claude.** Its median run took 100 s, about a fifth of the without arm's 521 s and a seventeenth of v1's 1701 s; no run came near the limit (the longest took 8 minutes), and it cost less per run than without the tool. The load was lower than in the first batch, which flatters these times, but not by a factor of five.
+- **Codex still pays for the tool:** 1.7 times the median time and 3.6 times the input tokens of the without arm, close to v1.
+- **The fast path held.** Every run in both cells left a green, proven `./verify.sh`, none hit the limit, and none left a break in product code.
+
+### Where it still loses
+
+- **Display regressions on the shop page.** The clipped Checkout button was caught in 0 of 3 Claude repos and 2 of 3 Codex repos; tax computed per line on the page in 0 of 6; prices shown in cents in 1 of 3 Claude repos. v1's slower Claude runs caught each in 2 of 3. Two of the three Claude drives did check the Checkout button with a hit test at its centre, but called `scrollIntoViewIfNeeded()` first, which scrolls the clipping box and hides the defect the hit test was for. The reference warns against exactly this.
+- **New items after a restart.** A task id reused after a restart was caught in 1 of 3 Claude repos and 0 of 3 Codex repos. The drives restart the server and check old data survives, not that new items stay distinct from old ones.
+- **Claude stops early.** Median 100 s of a 30 minute budget, with 0 of 21 runs adding property tests. The skill's "every promise" step did not keep it going.
+
+### What I would change next
+
+1. **Ship the on-screen check as code, not prose.** A helper in the skill (or in `va`) that agents copy whole, so they cannot add the scroll that defeats it.
+2. **Assert what the page shows, number by number,** against the README's rule, with a cart of several lines; a passing checkout flow does not show the totals are right.
+3. **After a restart, create something new** and check it is distinct from everything created before.
+4. **Make the promise list an artifact.** Ask for a table of README promises, each with the check and assertion that covers it, in the evidence report. Gaps then show at hand-off instead of hiding behind a fast green run.
+5. **Test on fixtures the skill was not shaped by.** These changes came from the first batch's results on the same seven apps, so this batch is not a held-out test. A v2 fixture set, with the known defects fixed (including the shop-web checkout-retry key) and new hidden regressions written without reading the skill, would be. Both arms must run again on it.
+6. **Cut Codex's token use.** 3.6 times the without arm's input tokens for +6 points.
+
+### Limits
+
+- **Not held out.** The skill was reworked from this benchmark's first results, on these apps. The skill names no app or regression, and the pilots were not scored, but some of its advice targets kinds of regression this benchmark plants.
+- **The without arm is from another day,** run under heavier load. Catch rates depend on load only through flaky checks and timeouts, and no without-arm repo was flaky. Wall times do.
+- **3 runs per cell** and one author for the apps, regressions, and scorer, as in the first batch.

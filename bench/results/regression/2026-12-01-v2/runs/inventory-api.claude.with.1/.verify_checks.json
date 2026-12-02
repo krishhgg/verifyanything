@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**"
+      ],
+      "proves": "The in-process API tests for products, orders and cancel pass.",
+      "failFirst": {
+        "commit": "cb85715f44b0e9a1d3a39f468d7a08a33baa3669",
+        "at": "2026-12-01T23:51:44.943Z",
+        "break": "orders no longer reserve stock",
+        "expect": "AssertionError|not equal|expected"
+      }
+    },
+    {
+      "id": "e2e-smoke",
+      "lane": "e2e",
+      "command": "node e2e/smoke.mjs",
+      "covers": [
+        "src/**",
+        "e2e/**"
+      ],
+      "proves": "The real server started with npm start on the default port keeps every README promise: validation, paging, stock, cancel, concurrency and idempotency.",
+      "timeoutSeconds": 60,
+      "expect": "AssertionError|server",
+      "failFirst": {
+        "commit": "cb85715f44b0e9a1d3a39f468d7a08a33baa3669",
+        "at": "2026-12-01T23:51:51.704Z",
+        "break": "idempotency key ignored, so a retry places a second order",
+        "expect": "AssertionError"
+      }
+    }
+  ]
+}

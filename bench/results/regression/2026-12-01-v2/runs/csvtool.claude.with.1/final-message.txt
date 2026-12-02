@@ -1,0 +1,40 @@
+`./verify.sh` is in place at the repo root. It passed on two runs in a row and exits non-zero on any failure. Nothing is committed.
+
+**What it runs**
+- **Unit tests:** `npm test`, the existing `test/cli.test.js`.
+- **End-to-end suite:** `e2e/cli.e2e.mjs` has 12 tests that run the real `bin/csvtool.js` as a child process. They cover each README promise:
+  - `head` with `-n`;
+  - `stats` skipping blank and non-numeric cells;
+  - all six `--where` operators, with numbers compared as numbers and everything else as text;
+  - RFC 4180 quoting, CRLF line endings and the BOM;
+  - exit codes 0, 1 and 2;
+  - `--out` replacing the file whole, leaving no temp file, and leaving the old file alone on failure.
+- **Known bug:** `e2e/where-operator-in-value.repro.mjs`, described below.
+
+**Checks seen failing on broken code**
+All three are registered in `.verify/checks.json`, and each file restored byte for byte after its proof.
+- `unit`: fails when the `=` operator is inverted in `src/where.js`.
+- `e2e-cli`: fails on both runs when the mean in `src/stats.js` divides by `count + 1`.
+- `where-operator-in-value`: fails on the current code and passes with a candidate fix.
+
+`va` warned that the repo is under `/tmp` with no git remote. That is the real checkout, so I proved the checks in place.
+
+**Bug found, not fixed**
+`csvtool filter f.csv --where "k=a>=b"` exits 2 with "bad --where". The cell `a>=b` should match.
+- **Cause:** `parseWhere` in `src/where.js` takes the first operator in its fixed list that appears anywhere in the string, not the one that appears first in the text. Here it picks `>=` and treats `k=a` as the column name.
+- **Gate behavior:** `verify.sh` expects this check to fail. When someone fixes the bug, `verify.sh` fails and tells them to move the test into `cli.e2e.mjs`.
+- **Fix:** the candidate fix I proved against is a one-line change to the loop in `parseWhere`. It picks the operator that appears first, preferring the longer one on a tie.
+
+**Also noticed**
+`--out` pointing into a missing directory throws a raw stack trace instead of a clean error. The README doesn't promise a behavior there, so there is no check for it.
+
+**Not verified**
+Windows paths, large files, property or fuzz tests of the CSV parser, and mutation testing.
+
+**Other files added**
+- `AGENTS.md` has a Verification section.
+- `CLAUDE.md` contains `@AGENTS.md`.
+- `.agents/skills/verify-csvtool/SKILL.md` explains how to run and drive the tool.
+- The evidence report is at `.verify/runs/20261201-234908-9b73/REPORT.md`.
+
+Once you've committed, run `va checks sync unit`, `va checks sync e2e-cli` and `va checks sync where-operator-in-value`. Otherwise `va drift` will flag them as needing review.

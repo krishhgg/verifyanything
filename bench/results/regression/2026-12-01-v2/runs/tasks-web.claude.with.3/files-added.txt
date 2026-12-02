@@ -1,0 +1,10 @@
+.verify/.gitignore
+.verify/can-fail.lock/2.json
+.verify/checks.json
+AGENTS.md
+CLAUDE.md
+e2e/browser.mjs
+e2e/helpers.mjs
+package-lock.json
+test/api.test.js
+verify.sh

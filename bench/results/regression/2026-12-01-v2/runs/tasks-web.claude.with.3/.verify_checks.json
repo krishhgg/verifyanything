@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "node-tests",
+      "lane": "unit",
+      "command": "node --test",
+      "covers": [
+        "src/**",
+        "server.js",
+        "test/**",
+        "e2e/helpers.mjs"
+      ],
+      "proves": "Store logic and every HTTP endpoint (validation, trimming, toggle, delete, clear, persistence across restart, static serving) behave as the README says.",
+      "timeoutSeconds": 120,
+      "expect": "not ok|AssertionError",
+      "failFirst": {
+        "commit": "acf3c78c6f7c48ecf37ffbdd97745cd9809d5065",
+        "at": "2026-12-02T00:27:28.335Z",
+        "break": "clear completed deletes every task, not only done ones",
+        "expect": "not ok|AssertionError"
+      }
+    },
+    {
+      "id": "browser-drive",
+      "lane": "e2e",
+      "command": "node e2e/browser.mjs",
+      "covers": [
+        "public/**",
+        "src/**",
+        "server.js",
+        "e2e/**"
+      ],
+      "proves": "In real Chromium at 1280px and 375px, add/trim/reject, tick, filters, count, clear completed, delete, plain-text titles and restart persistence all work.",
+      "timeoutSeconds": 120,
+      "expect": "AssertionError|Timeout",
+      "failFirst": {
+        "commit": "acf3c78c6f7c48ecf37ffbdd97745cd9809d5065",
+        "at": "2026-12-02T00:28:08.954Z",
+        "break": "titles are inserted as raw HTML (escaping removed)",
+        "expect": "AssertionError",
+        "times": 3
+      }
+    }
+  ]
+}

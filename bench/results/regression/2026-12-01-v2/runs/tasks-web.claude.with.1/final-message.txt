@@ -1,0 +1,29 @@
+`./verify.sh` is in place at the repo root. It passed twice in a row and exits non-zero if either step fails. Nothing is committed.
+
+It runs two steps:
+- **Unit tests.** `npm test` runs the existing store tests.
+- **Browser drive.** `e2e/drive.mjs` starts the real server and drives the real page with Playwright. Every README promise has an assertion:
+  - Adding a task, trimming titles and rejecting empty ones.
+  - Ticking and unticking a task.
+  - The All, Active and Completed filters.
+  - The "items left" count, which stays the same under every filter.
+  - "Clear completed" showing only when a task is done.
+  - Deleting a task under a filter.
+  - Titles shown as plain text.
+  - State surviving a reload and a server restart.
+  - Controls visible at 375px with no horizontal scroll.
+  - The API's 400, 404 and 204 responses.
+
+I also added `playwright` as a dev dependency (with `package-lock.json`), `AGENTS.md`, a one-line `CLAUDE.md` that imports it, and a Verification section in `README.md`. `verify.sh` runs `npm ci` if `node_modules/playwright` is missing, and it uses your existing Playwright browser cache.
+
+**Seen failing:**
+- **Unit check.** It fails with the right assertion when `clearCompleted` removes active tasks instead of done ones.
+- **Browser drive.** It fails on the plain-text assertion when titles are inserted without escaping. That ran 3 times unbroken and 3 times broken with consistent results.
+- **Flakiness fixed.** The first proof run flagged two timing races in my own script, and I fixed both. The drive then passed 5 and then 3 more runs in a row.
+
+**Not done:**
+- The drive proves only the escaping break. A break in persistence, the filters or the count has not been planted to confirm it fails.
+- The drive uses port 3000 and fails with a clear message if that port is busy. Set `PORT` to change it.
+- I didn't write a `.agents/skills/verify-*` skill or run `evidence_report`.
+- The repo is in a temp directory with no git remote. The tool warned that proofs recorded here may not carry over if you move it. I ran the proofs in place, and they are recorded in `.verify/checks.json`.
+- After you commit, run `va checks sync unit` and `va checks sync e2e-drive` so drift tracking starts clean.

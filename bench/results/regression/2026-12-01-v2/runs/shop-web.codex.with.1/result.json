@@ -1,0 +1,53 @@
+{
+  "id": "shop-web.codex.with.1",
+  "fixture": "shop-web",
+  "agent": "codex",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-tSg3km/shop-web",
+  "base": "/tmp/w-tSg3km",
+  "pathPrefix": "/tmp/w-tSg3km/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 307206,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 6.6,
+    "freeMemMb": 7014,
+    "availableMemMb": 7014
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 21.7,
+    "freeMemMb": 9762,
+    "availableMemMb": 9762
+  },
+  "leftoverProcesses": 0,
+  "turns": 30,
+  "mcpCalls": 15,
+  "costUsd": null,
+  "inputTokens": 2084160,
+  "outputTokens": 9611,
+  "productChanged": [],
+  "filesAdded": 9,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    },
+    {
+      "id": "storefront",
+      "lane": "e2e",
+      "command": "node --test verification/storefront.mjs",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": true,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

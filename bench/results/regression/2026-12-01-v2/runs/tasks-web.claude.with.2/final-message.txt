@@ -1,0 +1,39 @@
+`./verify.sh` at the repo root now runs all the checks and exits non-zero on any failure. It passed five runs in a row, and I haven't committed anything.
+
+It runs three layers:
+1. **Syntax check:** `node --check` on every source file.
+2. **Unit tests:** the existing store tests.
+3. **End-to-end tests:** these start the real `server.js` on a free port with a throwaway data file.
+   - **API tests** (`test/e2e/api.test.js`) cover each behavior in your README:
+     - adding with trimming
+     - rejecting blank titles
+     - toggling both ways
+     - deleting
+     - clearing completed tasks
+     - persistence across a server restart
+     - ids that aren't reused after a restart
+     - static files and path traversal
+   - **Browser test** (`test/e2e/ui.test.js`) drives the page in Chromium through the whole workflow:
+     - adding, ticking and unticking
+     - all three filters
+     - the "items left" counter under each filter
+     - the visibility of "Clear completed"
+     - deleting under a filter
+     - surviving a reload
+     - HTML in titles showing as plain text
+     - no unexpected console errors
+
+I added `playwright` as a dev dependency, plus a `package-lock.json`. `verify.sh` runs `npm ci` if `node_modules` is missing. The browser test needs Chromium installed (`npx playwright install chromium` if it isn't). `npm test` now runs the unit and e2e test files, without the syntax check. I also added a Verification section to the README.
+
+To confirm the checks can fail, I broke the app in nine ways, and `verify.sh` failed every time. I restored the code after each one:
+- skipping the title trim
+- clear-completed returning everything
+- not saving after a delete
+- not escaping HTML
+- counting all tasks instead of active ones
+- a broken Active filter
+- removing the CSS that shows "Clear completed"
+- reusing ids after a restart
+- not updating the UI after a delete
+
+Two things aren't covered. There's no visual or CSS check beyond the "Clear completed" visibility, and only Chromium is tested. The first browser-test failures were races in my own test, not app bugs. The UI updates before the server call finishes, so the test now waits for the expected state before asserting.

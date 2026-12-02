@@ -1,0 +1,59 @@
+{
+  "id": "csvtool.codex.with.3",
+  "fixture": "csvtool",
+  "agent": "codex",
+  "arm": "with",
+  "n": 3,
+  "repo": "/tmp/w-UcJaVz/csvtool",
+  "base": "/tmp/w-UcJaVz",
+  "pathPrefix": "/tmp/w-UcJaVz/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 144256,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 16.5,
+    "freeMemMb": 10668,
+    "availableMemMb": 10668
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 11.9,
+    "freeMemMb": 9777,
+    "availableMemMb": 9777
+  },
+  "leftoverProcesses": 0,
+  "turns": 22,
+  "mcpCalls": 13,
+  "costUsd": null,
+  "inputTokens": 887871,
+  "outputTokens": 5298,
+  "productChanged": [],
+  "filesAdded": 9,
+  "checks": 3,
+  "checksProven": 3,
+  "checkList": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    },
+    {
+      "id": "cli",
+      "lane": "e2e",
+      "command": "node --test verification/cli.mjs",
+      "proven": true
+    },
+    {
+      "id": "csv",
+      "lane": "property",
+      "command": "node --test verification/csv.mjs",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

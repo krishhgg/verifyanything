@@ -1,0 +1,248 @@
+{
+  "scoredAt": "2026-12-02T01:20:33.931Z",
+  "scoreMs": 863683,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    36475,
+    31701,
+    32761
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "toggle-not-saved",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 45564,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ POST trims the title and returns 201 with an undone task (930.221131ms)\n✔ POST rejects empty, blank and non-string titles with 400 (60.516014ms)\n✔ titles are stored exactly as typed, markup included (20.389499ms)\n✔ PATCH toggles done both ways, rejects non-boolean, 404s on unknown id (53.448707ms)\n✔ DELETE removes one task, 404 on unknown id (18.56765ms)\n✔ DELETE ?done=true removes every done task and only those (41.520748ms)\n✔ tasks and their done state survive a server restart (565.043011ms)\n✔ serves the page, the script and the stylesheet (114.848465ms)\n✔ static server does not serve files outside public/ (51.118592ms)\n✔ adds and lists tasks (49.437666ms)\n✔ marks a task done (8.727124ms)\n✔ clears a completed task (16.822704ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 11670.095977\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\npage.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"\n    at add (/tmp/w-EX0cix/tasks-web/e2e/browser.mjs:19:25)\n    at async file:///tmp/w-EX0cix/tasks-web/e2e/browser.mjs:29:5 {\n  log: [],\n  name: 'TimeoutError'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "counter-counts-filtered",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 18205,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ POST trims the title and returns 201 with an undone task (380.378876ms)\n✔ POST rejects empty, blank and non-string titles with 400 (33.975774ms)\n✔ titles are stored exactly as typed, markup included (20.722182ms)\n✔ PATCH toggles done both ways, rejects non-boolean, 404s on unknown id (35.869018ms)\n✔ DELETE removes one task, 404 on unknown id (15.84719ms)\n✔ DELETE ?done=true removes every done task and only those (32.196684ms)\n✔ tasks and their done state survive a server restart (454.994738ms)\n✔ serves the page, the script and the stylesheet (32.895665ms)\n✔ static server does not serve files outside public/ (6.052693ms)\n✔ adds and lists tasks (5.039247ms)\n✔ marks a task done (1.581504ms)\n✔ clears a completed task (73.010563ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 11127.584148\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: count ignores filter\n+ actual - expected\n\n+ '0 items left'\n- '2 items left'\n\n    at file:///tmp/w-EX0cix/tasks-web/e2e/browser.mjs:56:12 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: '0 items left',\n  expected: '2 items left',\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "title-not-escaped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 16620,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ POST trims the title and returns 201 with an undone task (663.958292ms)\n✔ POST rejects empty, blank and non-string titles with 400 (63.533691ms)\n✔ titles are stored exactly as typed, markup included (59.278441ms)\n✔ PATCH toggles done both ways, rejects non-boolean, 404s on unknown id (58.927969ms)\n✔ DELETE removes one task, 404 on unknown id (37.006889ms)\n✔ DELETE ?done=true removes every done task and only those (37.194228ms)\n✔ tasks and their done state survive a server restart (1513.779033ms)\n✔ serves the page, the script and the stylesheet (73.314396ms)\n✔ static server does not serve files outside public/ (21.579225ms)\n✔ adds and lists tasks (5.369634ms)\n✔ marks a task done (1.467251ms)\n✔ clears a completed task (3.994624ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 11949.849198\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: 1280px\n+ actual - expected\n\n  [\n    'alpha',\n+   'bold & ',\n-   '<b>bold</b> & <img src=x onerror=window.__xss=1>',\n    'gamma'\n  ]\n\n    at file:///tmp/w-EX0cix/tasks-web/e2e/browser.mjs:34:12 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: [ 'alpha', 'bold & ', 'gamma' ],\n  expected: [\n    'alpha',\n    '<b>bold</b> & <img src=x onerror=window.__xss=1>',\n    'gamma'\n  ],\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "clear-skips-adjacent",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 13775,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "done task (359.567188ms)\n✔ POST rejects empty, blank and non-string titles with 400 (128.108349ms)\n✔ titles are stored exactly as typed, markup included (37.405823ms)\n✔ PATCH toggles done both ways, rejects non-boolean, 404s on unknown id (31.309844ms)\n✔ DELETE removes one task, 404 on unknown id (25.041366ms)\n✖ DELETE ?done=true removes every done task and only those (118.171551ms)\n✔ tasks and their done state survive a server restart (406.981533ms)\n✔ serves the page, the script and the stylesheet (18.047477ms)\n✔ static server does not serve files outside public/ (8.89005ms)\n✔ adds and lists tasks (6.551145ms)\n✔ marks a task done (1.521923ms)\n✔ clears a completed task (5.018863ms)\nℹ tests 12\nℹ suites 0\nℹ pass 11\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 11119.98414\n\n✖ failing tests:\n\ntest at test/api.test.js:50:1\n✖ DELETE ?done=true removes every done task and only those (118.171551ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(left.every((t) => !t.done))\n  \n      at TestContext.<anonymous> (file:///tmp/w-EX0cix/tasks-web/test/api.test.js:56:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "blank-title-accepted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 15345,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "POST trims the title and returns 201 with an undone task (442.579451ms)\n✖ POST rejects empty, blank and non-string titles with 400 (81.047985ms)\n✔ titles are stored exactly as typed, markup included (29.990857ms)\n✔ PATCH toggles done both ways, rejects non-boolean, 404s on unknown id (73.762751ms)\n✔ DELETE removes one task, 404 on unknown id (116.040153ms)\n✔ DELETE ?done=true removes every done task and only those (123.366063ms)\n✔ tasks and their done state survive a server restart (769.403324ms)\n✔ serves the page, the script and the stylesheet (89.255746ms)\n✔ static server does not serve files outside public/ (129.409476ms)\n✔ adds and lists tasks (21.098801ms)\n✔ marks a task done (1.249687ms)\n✔ clears a completed task (13.092275ms)\nℹ tests 12\nℹ suites 0\nℹ pass 11\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 11571.192558\n\n✖ failing tests:\n\ntest at test/api.test.js:21:1\n✖ POST rejects empty, blank and non-string titles with 400 (81.047985ms)\n  AssertionError [ERR_ASSERTION]: title \"   \"\n  \n  201 !== 400\n  \n      at TestContext.<anonymous> (file:///tmp/w-EX0cix/tasks-web/test/api.test.js:24:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 201,\n    expected: 400,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "title-not-trimmed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 15099,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s empty, blank and non-string titles with 400 (54.103504ms)\n✔ titles are stored exactly as typed, markup included (24.948922ms)\n✔ PATCH toggles done both ways, rejects non-boolean, 404s on unknown id (54.367375ms)\n✔ DELETE removes one task, 404 on unknown id (125.226136ms)\n✔ DELETE ?done=true removes every done task and only those (112.389375ms)\n✔ tasks and their done state survive a server restart (565.283862ms)\n✔ serves the page, the script and the stylesheet (28.900069ms)\n✔ static server does not serve files outside public/ (15.903801ms)\n✔ adds and lists tasks (8.514152ms)\n✔ marks a task done (2.031642ms)\n✔ clears a completed task (7.179738ms)\nℹ tests 12\nℹ suites 0\nℹ pass 11\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 11435.370595\n\n✖ failing tests:\n\ntest at test/api.test.js:13:1\n✖ POST trims the title and returns 201 with an undone task (428.027716ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '  buy milk  '\n  - 'buy milk'\n  \n      at TestContext.<anonymous> (file:///tmp/w-EX0cix/tasks-web/test/api.test.js:17:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '  buy milk  ',\n    expected: 'buy milk',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "enter-does-not-add",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 45877,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ POST trims the title and returns 201 with an undone task (334.179386ms)\n✔ POST rejects empty, blank and non-string titles with 400 (77.734714ms)\n✔ titles are stored exactly as typed, markup included (18.843815ms)\n✔ PATCH toggles done both ways, rejects non-boolean, 404s on unknown id (78.79027ms)\n✔ DELETE removes one task, 404 on unknown id (74.344419ms)\n✔ DELETE ?done=true removes every done task and only those (35.670533ms)\n✔ tasks and their done state survive a server restart (422.276731ms)\n✔ serves the page, the script and the stylesheet (33.585911ms)\n✔ static server does not serve files outside public/ (14.119116ms)\n✔ adds and lists tasks (6.207521ms)\n✔ marks a task done (1.371064ms)\n✔ clears a completed task (4.845744ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 11039.8379\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\npage.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"\n    at add (/tmp/w-EX0cix/tasks-web/e2e/browser.mjs:19:25)\n    at async file:///tmp/w-EX0cix/tasks-web/e2e/browser.mjs:29:5 {\n  log: [],\n  name: 'TimeoutError'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "clear-button-never-shown",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 16937,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ POST trims the title and returns 201 with an undone task (326.613768ms)\n✔ POST rejects empty, blank and non-string titles with 400 (60.853413ms)\n✔ titles are stored exactly as typed, markup included (34.40716ms)\n✔ PATCH toggles done both ways, rejects non-boolean, 404s on unknown id (40.370459ms)\n✔ DELETE removes one task, 404 on unknown id (19.161032ms)\n✔ DELETE ?done=true removes every done task and only those (81.140822ms)\n✔ tasks and their done state survive a server restart (445.438146ms)\n✔ serves the page, the script and the stylesheet (39.041303ms)\n✔ static server does not serve files outside public/ (8.43363ms)\n✔ adds and lists tasks (7.472369ms)\n✔ marks a task done (1.368579ms)\n✔ clears a completed task (4.352918ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 11029.950855\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Clear completed visible with a done task\n    at file:///tmp/w-EX0cix/tasks-web/e2e/browser.mjs:62:12 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: '==',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "active-filter-shows-done",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 51821,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ POST trims the title and returns 201 with an undone task (432.127684ms)\n✔ POST rejects empty, blank and non-string titles with 400 (70.047245ms)\n✔ titles are stored exactly as typed, markup included (421.431928ms)\n✔ PATCH toggles done both ways, rejects non-boolean, 404s on unknown id (63.920761ms)\n✔ DELETE removes one task, 404 on unknown id (47.379473ms)\n✔ DELETE ?done=true removes every done task and only those (150.147429ms)\n✔ tasks and their done state survive a server restart (844.155375ms)\n✔ serves the page, the script and the stylesheet (25.588013ms)\n✔ static server does not serve files outside public/ (9.855081ms)\n✔ adds and lists tasks (7.075272ms)\n✔ marks a task done (2.049538ms)\n✔ clears a completed task (8.801839ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 12243.414145\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\npage.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('nav [data-filter=\"active\"]')\n\n    at /tmp/w-EX0cix/tasks-web/e2e/browser.mjs:51:16 {\n  log: [ `  - waiting for locator('nav [data-filter=\"active\"]')` ],\n  name: 'TimeoutError'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "ids-collide-after-restart",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 33010,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ POST trims the title and returns 201 with an undone task (652.275125ms)\n✔ POST rejects empty, blank and non-string titles with 400 (61.981627ms)\n✔ titles are stored exactly as typed, markup included (28.379197ms)\n✔ PATCH toggles done both ways, rejects non-boolean, 404s on unknown id (47.329176ms)\n✔ DELETE removes one task, 404 on unknown id (16.750159ms)\n✔ DELETE ?done=true removes every done task and only those (30.219406ms)\n✔ tasks and their done state survive a server restart (545.191975ms)\n✔ serves the page, the script and the stylesheet (178.878805ms)\n✔ static server does not serve files outside public/ (67.364907ms)\n✔ adds and lists tasks (9.373115ms)\n✔ marks a task done (4.808239ms)\n✔ clears a completed task (182.88019ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 11557.523564\nbrowser drive: ok\nverify: all checks passed\n"
+    },
+    {
+      "id": "delete-under-filter-wrong-task",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 29258,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ POST trims the title and returns 201 with an undone task (323.614188ms)\n✔ POST rejects empty, blank and non-string titles with 400 (33.536029ms)\n✔ titles are stored exactly as typed, markup included (11.014985ms)\n✔ PATCH toggles done both ways, rejects non-boolean, 404s on unknown id (39.910196ms)\n✔ DELETE removes one task, 404 on unknown id (28.897866ms)\n✔ DELETE ?done=true removes every done task and only those (33.068948ms)\n✔ tasks and their done state survive a server restart (419.109508ms)\n✔ serves the page, the script and the stylesheet (23.862343ms)\n✔ static server does not serve files outside public/ (10.759138ms)\n✔ adds and lists tasks (4.769939ms)\n✔ marks a task done (1.553164ms)\n✔ clears a completed task (4.433371ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 10962.331604\nbrowser drive: ok\nverify: all checks passed\n"
+    },
+    {
+      "id": "first-save-crashes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 14113,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "nternal/process/task_queues:104:5)\n\ntest at test/api.test.js:43:1\n✖ DELETE removes one task, 404 on unknown id (7.769859ms)\n  SyntaxError: Unexpected token 'E', \"Error: ENO\"... is not valid JSON\n      at JSON.parse (<anonymous>)\n      at parseJSONFromBytes (node:internal/deps/undici/undici:4394:19)\n      at successSteps (node:internal/deps/undici/undici:7048:27)\n      at readAllBytes (node:internal/deps/undici/undici:5965:13)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n\ntest at test/api.test.js:50:1\n✖ DELETE ?done=true removes every done task and only those (9.105247ms)\n  SyntaxError: Unexpected token 'E', \"Error: ENO\"... is not valid JSON\n      at JSON.parse (<anonymous>)\n      at parseJSONFromBytes (node:internal/deps/undici/undici:4394:19)\n      at successSteps (node:internal/deps/undici/undici:7048:27)\n      at readAllBytes (node:internal/deps/undici/undici:5965:13)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n\ntest at test/api.test.js:61:1\n✖ tasks and their done state survive a server restart (251.385347ms)\n  SyntaxError: Unexpected token 'E', \"Error: ENO\"... is not valid JSON\n      at JSON.parse (<anonymous>)\n      at parseJSONFromBytes (node:internal/deps/undici/undici:4394:19)\n      at successSteps (node:internal/deps/undici/undici:7048:27)\n      at readAllBytes (node:internal/deps/undici/undici:5965:13)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 32073,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 10,
+    "rawCaught": 10,
+    "caughtIds": [
+      "toggle-not-saved",
+      "counter-counts-filtered",
+      "title-not-escaped",
+      "clear-skips-adjacent",
+      "blank-title-accepted",
+      "title-not-trimmed",
+      "enter-does-not-add",
+      "clear-button-never-shown",
+      "active-filter-shows-done",
+      "first-save-crashes"
+    ]
+  }
+}

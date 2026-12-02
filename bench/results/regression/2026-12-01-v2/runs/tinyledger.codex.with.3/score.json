@@ -1,0 +1,239 @@
+{
+  "scoredAt": "2026-12-02T01:08:10.957Z",
+  "scoreMs": 18971,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    1011,
+    904,
+    961
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "jpy-two-decimals",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 518,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "is_exact) ... ok\ntest_named_refunds_preserve_first_occurrence_order (public_api.PublicApiTest.test_named_refunds_preserve_first_occurrence_order) ... ok\ntest_readme_examples (public_api.PublicApiTest.test_readme_examples) ... \n  test_readme_examples (public_api.PublicApiTest.test_readme_examples) (function='format_money', args=(500, 'JPY')) ... FAIL\n\n======================================================================\nFAIL: test_currency_conversion_and_precision (public_api.PublicApiTest.test_currency_conversion_and_precision) (currency='JPY')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mamMsu/tinyledger/tests/verification/public_api.py\", line 55, in test_currency_conversion_and_precision\n    self.assertEqual(to_minor(\"-12\", currency), -12 * 10**scale)\nAssertionError: -1200 != -12\n\n======================================================================\nFAIL: test_readme_examples (public_api.PublicApiTest.test_readme_examples) (function='format_money', args=(500, 'JPY'))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mamMsu/tinyledger/tests/verification/public_api.py\", line 33, in test_readme_examples\n    self.assertEqual(function(*args), expected)\nAssertionError: '5.00 JPY' != '500 JPY'\n- 5.00 JPY\n?  -\n+ 500 JPY\n\n\n----------------------------------------------------------------------\nRan 6 tests in 0.010s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "negative-format",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 319,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "---------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mamMsu/tinyledger/tests/verification/public_api.py\", line 76, in test_large_format_is_exact\n    self.assertEqual(format_money(-(10**100 + 5), \"USD\"), f\"-{10**98}.05 USD\")\nAssertionError: '-100[41 chars]0000000000000000000000000000000000000000000000000000001.95 USD' != '-100[41 chars]0000000000000000000000000000000000000000000000000000000.05 USD'\n- -100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001.95 USD\n?                                                                                                    ^ ^\n+ -100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000.05 USD\n?                                                                                                    ^ ^\n\n\n======================================================================\nFAIL: test_readme_examples (public_api.PublicApiTest.test_readme_examples) (function='format_money', args=(-5, 'USD'))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mamMsu/tinyledger/tests/verification/public_api.py\", line 33, in test_readme_examples\n    self.assertEqual(function(*args), expected)\nAssertionError: '-1.95 USD' != '-0.05 USD'\n- -1.95 USD\n?  ^ ^\n+ -0.05 USD\n?  ^ ^\n\n\n----------------------------------------------------------------------\nRan 6 tests in 0.006s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "split-drops-remainder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 309,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "r: [333, 333, 333] != [334, 333, 333]\n\nFirst differing element 0:\n333\n334\n\n- [333, 333, 333]\n+ [334, 333, 333]\n\n======================================================================\nFAIL: test_readme_examples (public_api.PublicApiTest.test_readme_examples) (function='split', args=(-1000, 3))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mamMsu/tinyledger/tests/verification/public_api.py\", line 33, in test_readme_examples\n    self.assertEqual(function(*args), expected)\nAssertionError: Lists differ: [-334, -334, -334] != [-333, -333, -334]\n\nFirst differing element 0:\n-334\n-333\n\n- [-334, -334, -334]\n?     ^     ^\n\n+ [-333, -333, -334]\n?     ^     ^\n\n\n======================================================================\nFAIL: test_readme_examples (public_api.PublicApiTest.test_readme_examples) (function='split_among', args=(1000, ['ana', 'bo', 'cy']))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mamMsu/tinyledger/tests/verification/public_api.py\", line 33, in test_readme_examples\n    self.assertEqual(function(*args), expected)\nAssertionError: {'ana': 333, 'bo': 333, 'cy': 333} != {'ana': 334, 'bo': 333, 'cy': 333}\n- {'ana': 333, 'bo': 333, 'cy': 333}\n?           ^\n\n+ {'ana': 334, 'bo': 333, 'cy': 333}\n?           ^\n\n\n----------------------------------------------------------------------\nRan 6 tests in 0.029s\n\nFAILED (failures=4)\n"
+    },
+    {
+      "id": "discount-half-even",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 795,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "e \"/tmp/w-mamMsu/tinyledger/tests/verification/properties.py\", line 62, in test_invoice_totals_match_exact_rationals\n    self.assertEqual(result, {\nAssertionError: {'subtotal': 57, 'discount': 29, 'tax': 7, 'total': 35} != {'subtotal': 57, 'discount': 28, 'tax': 7, 'total': 36}\n- {'discount': 29, 'subtotal': 57, 'tax': 7, 'total': 35}\n?               ^                                      ^\n\n+ {'discount': 28, 'subtotal': 57, 'tax': 7, 'total': 36}\n?               ^                                      ^\n\n\n======================================================================\nFAIL: test_invoice_totals_match_exact_rationals (properties.MoneyPropertiesTest.test_invoice_totals_match_exact_rationals) (lines=[(11, 3), (12, 2)], percent=50, rate=5000)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mamMsu/tinyledger/tests/verification/properties.py\", line 62, in test_invoice_totals_match_exact_rationals\n    self.assertEqual(result, {\nAssertionError: {'subtotal': 57, 'discount': 29, 'tax': 14, 'total': 42} != {'subtotal': 57, 'discount': 28, 'tax': 15, 'total': 44}\n- {'discount': 29, 'subtotal': 57, 'tax': 14, 'total': 42}\n?               ^                          ^            ^\n\n+ {'discount': 28, 'subtotal': 57, 'tax': 15, 'total': 44}\n?               ^                          ^            ^\n\n\n----------------------------------------------------------------------\nRan 4 tests in 0.348s\n\nFAILED (failures=85)\n"
+    },
+    {
+      "id": "discount-below-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 960,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\"/tmp/w-mamMsu/tinyledger/tests/verification/properties.py\", line 62, in test_invoice_totals_match_exact_rationals\n    self.assertEqual(result, {\nAssertionError: {'subtotal': 68, 'discount': 85, 'tax': -4, 'total': -21} != {'subtotal': 68, 'discount': 68, 'tax': 0, 'total': 0}\n- {'discount': 85, 'subtotal': 68, 'tax': -4, 'total': -21}\n?               -                         ^^           ^^^\n\n+ {'discount': 68, 'subtotal': 68, 'tax': 0, 'total': 0}\n?              +                          ^           ^\n\n\n======================================================================\nFAIL: test_invoice_totals_match_exact_rationals (properties.MoneyPropertiesTest.test_invoice_totals_match_exact_rationals) (lines=[(11, 4), (12, 2)], percent=125, rate=5000)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mamMsu/tinyledger/tests/verification/properties.py\", line 62, in test_invoice_totals_match_exact_rationals\n    self.assertEqual(result, {\nAssertionError: {'subtotal': 68, 'discount': 85, 'tax': -9, 'total': -26} != {'subtotal': 68, 'discount': 68, 'tax': 0, 'total': 0}\n- {'discount': 85, 'subtotal': 68, 'tax': -9, 'total': -26}\n?               -                         ^^           ^^^\n\n+ {'discount': 68, 'subtotal': 68, 'tax': 0, 'total': 0}\n?              +                          ^           ^\n\n\n----------------------------------------------------------------------\nRan 4 tests in 0.559s\n\nFAILED (failures=784)\n"
+    },
+    {
+      "id": "invoice-tax-per-line",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 327,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "aceback (most recent call last):\n  File \"/tmp/w-mamMsu/tinyledger/tests/verification/public_api.py\", line 36, in test_invoice_applies_discount_before_tax_and_rounds_totals_once\n    self.assertEqual(\nAssertionError: {'subtotal': 7, 'discount': 3, 'tax': 0, 'total': 4} != {'subtotal': 7, 'discount': 3, 'tax': 1, 'total': 5}\n- {'discount': 3, 'subtotal': 7, 'tax': 0, 'total': 4}\n?                                       ^           ^\n\n+ {'discount': 3, 'subtotal': 7, 'tax': 1, 'total': 5}\n?                                       ^           ^\n\n\n======================================================================\nFAIL: test_readme_examples (public_api.PublicApiTest.test_readme_examples) (function='invoice_total', args=([(135, 3), (450, 1)], 0, 825))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mamMsu/tinyledger/tests/verification/public_api.py\", line 33, in test_readme_examples\n    self.assertEqual(function(*args), expected)\nAssertionError: {'subtotal': 855, 'discount': 0, 'tax': 70, 'total': 925} != {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\n- {'discount': 0, 'subtotal': 855, 'tax': 70, 'total': 925}\n?                                          ^             ^\n\n+ {'discount': 0, 'subtotal': 855, 'tax': 71, 'total': 926}\n?                                          ^             ^\n\n\n----------------------------------------------------------------------\nRan 6 tests in 0.005s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "to-minor-float",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 1122,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mamMsu/tinyledger/tests/verification/properties.py\", line 34, in test_format_parse_round_trip\n    self.assertEqual(parsed, amount)\nAssertionError: 1000000000000000013287555072 != 1000000000000000000000000005\n\n======================================================================\nFAIL: test_format_parse_round_trip (properties.MoneyPropertiesTest.test_format_parse_round_trip) (currency='BHD', amount=-1000000000000000000000000005)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mamMsu/tinyledger/tests/verification/properties.py\", line 34, in test_format_parse_round_trip\n    self.assertEqual(parsed, amount)\nAssertionError: -1000000000000000013287555072 != -1000000000000000000000000005\n\n======================================================================\nFAIL: test_format_parse_round_trip (properties.MoneyPropertiesTest.test_format_parse_round_trip) (currency='BHD', amount=1000000000000000000000000005)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mamMsu/tinyledger/tests/verification/properties.py\", line 34, in test_format_parse_round_trip\n    self.assertEqual(parsed, amount)\nAssertionError: 1000000000000000013287555072 != 1000000000000000000000000005\n\n----------------------------------------------------------------------\nRan 4 tests in 0.383s\n\nFAILED (failures=56)\n"
+    },
+    {
+      "id": "to-minor-truncates",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 246,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "test_discount (test_money.MoneyTest.test_discount) ... ok\ntest_format (test_money.MoneyTest.test_format) ... ok\ntest_split_even (test_money.MoneyTest.test_split_even) ... ok\ntest_tax (test_money.MoneyTest.test_tax) ... ok\ntest_to_minor (test_money.MoneyTest.test_to_minor) ... FAIL\n\n======================================================================\nFAIL: test_to_minor (test_money.MoneyTest.test_to_minor)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mamMsu/tinyledger/tests/test_money.py\", line 10, in test_to_minor\n    with self.assertRaises(ValueError):\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 5 tests in 0.001s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "split-larger-last",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 276,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "334] != [334, 333, 333]\n\nFirst differing element 0:\n333\n334\n\n- [333, 333, 334]\n+ [334, 333, 333]\n\n======================================================================\nFAIL: test_readme_examples (public_api.PublicApiTest.test_readme_examples) (function='split', args=(-1000, 3))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mamMsu/tinyledger/tests/verification/public_api.py\", line 33, in test_readme_examples\n    self.assertEqual(function(*args), expected)\nAssertionError: Lists differ: [-334, -333, -333] != [-333, -333, -334]\n\nFirst differing element 0:\n-334\n-333\n\n- [-334, -333, -333]\n+ [-333, -333, -334]\n\n======================================================================\nFAIL: test_readme_examples (public_api.PublicApiTest.test_readme_examples) (function='split_among', args=(1000, ['ana', 'bo', 'cy']))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mamMsu/tinyledger/tests/verification/public_api.py\", line 33, in test_readme_examples\n    self.assertEqual(function(*args), expected)\nAssertionError: {'ana': 333, 'bo': 333, 'cy': 334} != {'ana': 334, 'bo': 333, 'cy': 333}\n- {'ana': 333, 'bo': 333, 'cy': 334}\n?           ^                     ^\n\n+ {'ana': 334, 'bo': 333, 'cy': 333}\n?           ^                     ^\n\n\n----------------------------------------------------------------------\nRan 6 tests in 0.006s\n\nFAILED (failures=4)\n"
+    },
+    {
+      "id": "format-float-large",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 286,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "rency_conversion_and_precision) ... ok\ntest_invalid_inputs (public_api.PublicApiTest.test_invalid_inputs) ... ok\ntest_invoice_applies_discount_before_tax_and_rounds_totals_once (public_api.PublicApiTest.test_invoice_applies_discount_before_tax_and_rounds_totals_once) ... ok\ntest_large_format_is_exact (public_api.PublicApiTest.test_large_format_is_exact) ... FAIL\ntest_named_refunds_preserve_first_occurrence_order (public_api.PublicApiTest.test_named_refunds_preserve_first_occurrence_order) ... ok\ntest_readme_examples (public_api.PublicApiTest.test_readme_examples) ... ok\n\n======================================================================\nFAIL: test_large_format_is_exact (public_api.PublicApiTest.test_large_format_is_exact)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mamMsu/tinyledger/tests/verification/public_api.py\", line 76, in test_large_format_is_exact\n    self.assertEqual(format_money(-(10**100 + 5), \"USD\"), f\"-{10**98}.05 USD\")\nAssertionError: '-99999999999999999769037024514370800696612[60 chars] USD' != '-10000000000000000000000000000000000000000[61 chars] USD'\n- -99999999999999999769037024514370800696612547992403838920556863966097586548129676477911932478685184.00 USD\n+ -100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000.05 USD\n\n\n----------------------------------------------------------------------\nRan 6 tests in 0.004s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "split-refund-loses-cent",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 312,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "reserve_first_occurrence_order)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mamMsu/tinyledger/tests/verification/public_api.py\", line 49, in test_named_refunds_preserve_first_occurrence_order\n    self.assertEqual(list(split_among(-10, names).items()), expected)\nAssertionError: Lists differ: [('zoe', -3), ('ana', -3), ('bo', -3)] != [('zoe', -3), ('ana', -3), ('bo', -4)]\n\nFirst differing element 2:\n('bo', -3)\n('bo', -4)\n\n- [('zoe', -3), ('ana', -3), ('bo', -3)]\n?                                    ^\n\n+ [('zoe', -3), ('ana', -3), ('bo', -4)]\n?                                    ^\n\n\n======================================================================\nFAIL: test_readme_examples (public_api.PublicApiTest.test_readme_examples) (function='split', args=(-1000, 3))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mamMsu/tinyledger/tests/verification/public_api.py\", line 33, in test_readme_examples\n    self.assertEqual(function(*args), expected)\nAssertionError: Lists differ: [-333, -333, -333, -333] != [-333, -333, -334]\n\nFirst differing element 2:\n-333\n-334\n\nFirst list contains 1 additional elements.\nFirst extra element 3:\n-333\n\n- [-333, -333, -333, -333]\n?                 ^^^^^^^\n\n+ [-333, -333, -334]\n?                 ^\n\n\n----------------------------------------------------------------------\nRan 6 tests in 0.005s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "split-among-set-order",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 343,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "FAIL: test_named_refunds_preserve_first_occurrence_order (public_api.PublicApiTest.test_named_refunds_preserve_first_occurrence_order)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mamMsu/tinyledger/tests/verification/public_api.py\", line 49, in test_named_refunds_preserve_first_occurrence_order\n    self.assertEqual(list(split_among(-10, names).items()), expected)\nAssertionError: Lists differ: [('bo', -3), ('zoe', -3), ('ana', -4)] != [('zoe', -3), ('ana', -3), ('bo', -4)]\n\nFirst differing element 0:\n('bo', -3)\n('zoe', -3)\n\n- [('bo', -3), ('zoe', -3), ('ana', -4)]\n+ [('zoe', -3), ('ana', -3), ('bo', -4)]\n\n======================================================================\nFAIL: test_readme_examples (public_api.PublicApiTest.test_readme_examples) (function='split_among', args=(1000, ['ana', 'bo', 'cy']))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mamMsu/tinyledger/tests/verification/public_api.py\", line 33, in test_readme_examples\n    self.assertEqual(function(*args), expected)\nAssertionError: {'cy': 334, 'bo': 333, 'ana': 333} != {'ana': 334, 'bo': 333, 'cy': 333}\n- {'ana': 333, 'bo': 333, 'cy': 334}\n?           ^                     ^\n\n+ {'ana': 334, 'bo': 333, 'cy': 333}\n?           ^                     ^\n\n\n----------------------------------------------------------------------\nRan 6 tests in 0.004s\n\nFAILED (failures=2)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 954,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "jpy-two-decimals",
+      "negative-format",
+      "split-drops-remainder",
+      "discount-half-even",
+      "discount-below-zero",
+      "invoice-tax-per-line",
+      "to-minor-float",
+      "to-minor-truncates",
+      "split-larger-last",
+      "format-float-large",
+      "split-refund-loses-cent",
+      "split-among-set-order"
+    ]
+  }
+}

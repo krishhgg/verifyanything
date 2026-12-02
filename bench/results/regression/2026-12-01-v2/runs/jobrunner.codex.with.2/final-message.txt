@@ -1,0 +1,7 @@
+[./verify.sh](/tmp/w-aYIPox/jobrunner/verify.sh) runs all 13 checks with Bash, Node.js, and npm. It needs no package installation or external services.
+
+The checks cover claim order, lease expiry and takeover, stale worker rejection, retry timing and limits, dead letters, idempotency, stable payment keys, and draining past failures.
+
+The full gate passed twice. It exited `1` when exponential backoff was replaced with a constant delay and again when payment keys changed between attempts. Both changes were reverted. [Verification report](/tmp/w-aYIPox/jobrunner/.verify/runs/20261202-001640-2231/REPORT.md)
+
+Worker concurrency is tested through specific interleavings in one Node.js process. Live providers and exhaustive interleavings remain unverified.

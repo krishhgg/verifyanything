@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "public/money.js",
+        "test/**"
+      ],
+      "proves": "Tax rounding, formatting, decline limit, and once-per-key charging hold in the shop logic.",
+      "expect": "AssertionError|not ok|✖",
+      "failFirst": {
+        "commit": "4c2a0e7cee077dd8b080c12f62430c919719c6df",
+        "at": "2026-12-02T00:20:31.106Z",
+        "break": "tax rounds down instead of half up",
+        "expect": "AssertionError|not ok|✖"
+      }
+    },
+    {
+      "id": "e2e-checkout",
+      "lane": "e2e",
+      "command": "node e2e/drive.mjs",
+      "covers": [
+        "server.js",
+        "src/**",
+        "public/**",
+        "e2e/**"
+      ],
+      "proves": "The real server and page support the README's customer flow, decline, reload, double click, phone layout, and gateway retry.",
+      "timeoutSeconds": 120,
+      "expect": "e2e FAILED",
+      "failFirst": {
+        "commit": "4c2a0e7cee077dd8b080c12f62430c919719c6df",
+        "at": "2026-12-02T00:25:11.235Z",
+        "break": "checkout button is wider than a 360px phone screen",
+        "expect": "AssertionError",
+        "times": 2
+      }
+    }
+  ]
+}

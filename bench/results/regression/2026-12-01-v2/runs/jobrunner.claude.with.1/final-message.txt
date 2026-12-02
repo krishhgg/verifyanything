@@ -1,0 +1,32 @@
+`./verify.sh` is in place at the repo root and passes. It ran green twice in a row. It runs two checks and exits non-zero if either fails. I haven't committed anything.
+
+**What it runs**
+- **`npm test`:** 18 tests, 15 of them new in `test/guarantees.test.js`. Together they cover every guarantee in the README:
+  - leases, including the `leaseMs` option
+  - claim order
+  - stale and wrong tokens being rejected without changing the job
+  - the `maxAttempts` limit
+  - backoff of 1, 2 and 4 seconds, the 30-second cap, and the base and max options
+  - dead letters from both a failed and an expired last attempt
+  - idempotency keys, including after the job finished
+  - the same payment `key` on every attempt
+  - `drain` continuing past failures
+  - a worker that lost its lease being unable to overwrite the new owner's result
+- **`node e2e/concurrent.mjs`:** five workers with async handlers drain 200 jobs from one queue. Every job must run exactly once and none may be dead-lettered.
+
+**Seen failing**
+- **`unit`:** I removed the `maxDelayMs` cap from the backoff. The suite failed on the backoff assertions, as expected.
+- **`concurrent`:** I made running jobs always count as lease-expired. All three runs failed with 599 runs for 200 jobs.
+- **Restore:** `check_can_fail` restored `src/queue.js` byte for byte after both proofs.
+- **Registry:** both checks are registered in `.verify/checks.json`. The tool warned that the repo sits under a temp directory with no git remote, so it may look like a scratch copy.
+
+**Not verified**
+- **Individual tests:** each of the 15 new tests wasn't proved separately. One break covers the whole `unit` check, so a given test could still be unable to fail.
+- **Findings:** I found no bugs in the current code.
+- **Entry point:** there is no app or binary to launch, since this is a library. The concurrency script is the closest thing to a real drive.
+- **Wall-clock time:** the concurrency script uses the real clock but never lets a lease expire. Expiry is only tested with the fake clock.
+- **Order edge case:** a job reclaimed after its lease expired keeps its original ready time in the ordering. The README doesn't say which is right, so I didn't pin it.
+
+I also added `AGENTS.md`, which points to `./verify.sh`, and a one-line `CLAUDE.md` containing `@AGENTS.md`. I didn't write a verify skill, because there is no app to launch.
+
+After you commit, run `va checks sync unit` and `va checks sync concurrent`. Otherwise `va drift` will report both as `needs-review`.

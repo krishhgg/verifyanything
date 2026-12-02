@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "public/money.js",
+        "test/**",
+        "package.json"
+      ],
+      "proves": "Money formatting and a successful checkout agree with known totals.",
+      "failFirst": {
+        "commit": "5c74594aadf85b2140a7a67c1c2b9078d48d3e64",
+        "at": "2026-12-02T00:27:46.224Z",
+        "break": "Dollar amounts lose the leading zero for single-digit cents",
+        "expect": "formats cents as dollars"
+      }
+    },
+    {
+      "id": "money-rounding",
+      "lane": "property",
+      "command": "node --test verification/money.check.mjs",
+      "covers": [
+        "public/money.js",
+        "verification/money.check.mjs"
+      ],
+      "proves": "The tax calculation rounds half up once across every possible fractional cent.",
+      "failFirst": {
+        "commit": "5c74594aadf85b2140a7a67c1c2b9078d48d3e64",
+        "at": "2026-12-02T00:27:46.486Z",
+        "break": "Half-cent tax ties round down",
+        "expect": "Tax must round half up on the subtotal of 200 cents"
+      }
+    },
+    {
+      "id": "shop-e2e",
+      "lane": "e2e",
+      "command": "./node_modules/.bin/playwright test",
+      "covers": [
+        "server.js",
+        "src/**",
+        "public/**",
+        "verification/**",
+        "playwright.config.js",
+        "package*.json"
+      ],
+      "proves": "Customers can use the cart and checkout on desktop and phone, and checkout retries preserve one charge and order.",
+      "skill": ".agents/skills/verify-shop-web/SKILL.md",
+      "failFirst": {
+        "commit": "5c74594aadf85b2140a7a67c1c2b9078d48d3e64",
+        "at": "2026-12-02T00:28:40.105Z",
+        "break": "Cart changes are no longer saved before reload",
+        "expect": "Cart quantity must survive reload",
+        "times": 3
+      }
+    }
+  ]
+}

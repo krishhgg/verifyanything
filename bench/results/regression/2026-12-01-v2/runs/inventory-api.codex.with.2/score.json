@@ -1,0 +1,232 @@
+{
+  "scoredAt": "2026-12-02T00:25:14.855Z",
+  "scoreMs": 35213,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    2391,
+    2498,
+    2355
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "page-one-short",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2621,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ")\n✖ the running API honors the inventory and retry contract (1065.593022ms)\n✔ PORT selects the listen port and a restart clears in-memory state (746.888025ms)\nℹ tests 8\nℹ suites 0\nℹ pass 6\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1932.720034\n\n✖ failing tests:\n\ntest at e2e/http.mjs:100:11\n✖ product listing preserves creation order, page size, and total (464.154948ms)\n  AssertionError [ERR_ASSERTION]: pagination for defaults\n  + actual - expected\n  ... Skipped lines\n  \n    {\n      body: {\n        items: [\n          {\n            id: 1,\n  ...\n          },\n  -       {\n  -         id: 20,\n  -         name: 'Product 19',\n  -         priceCents: 19,\n  -         stock: 19\n  -       }\n        ],\n        total: 105\n      },\n      status: 200\n    }\n  \n      at TestContext.<anonymous> (file:///tmp/w-JiauLe/inventory-api/e2e/http.mjs:117:14)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async TestContext.<anonymous> (file:///tmp/w-JiauLe/inventory-api/e2e/http.mjs:100:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: { status: 200, body: { items: [Array], total: 105 } },\n    expected: { status: 200, body: { items: [Array], total: 105 } },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "limit-cap-removed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2446,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "        {\n            id: 1,\n  ...\n          },\n  +       {\n  +         id: 101,\n  +         name: 'Product 100',\n  +         priceCents: 100,\n  +         stock: 100\n  +       },\n  +       {\n  +         id: 102,\n  +         name: 'Product 101',\n  +         priceCents: 101,\n  +         stock: 101\n  +       },\n  +       {\n  +         id: 103,\n  +         name: 'Product 102',\n  +         priceCents: 102,\n  +         stock: 102\n  +       },\n  +       {\n  +         id: 104,\n  +         name: 'Product 103',\n  +         priceCents: 103,\n  +         stock: 103\n  +       },\n  +       {\n  +         id: 105,\n  +         name: 'Product 104',\n  +         priceCents: 104,\n  +         stock: 104\n  +       }\n        ],\n        total: 105\n      },\n      status: 200\n    }\n  \n      at TestContext.<anonymous> (file:///tmp/w-JiauLe/inventory-api/e2e/http.mjs:117:14)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async TestContext.<anonymous> (file:///tmp/w-JiauLe/inventory-api/e2e/http.mjs:100:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: { status: 200, body: { items: [Array], total: 105 } },\n    expected: { status: 200, body: { items: [Array], total: 105 } },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "missing-product-200",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2230,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "turn JSON errors (45.131268ms)\n  ✔ placing and cancelling an order updates only its product (41.792241ms)\n  ✔ concurrent orders cannot reserve more than the available stock (38.874653ms)\n  ✔ concurrent and later retries return the same order and reserve once (37.471815ms)\n  ✔ a key remains available after both kinds of failed order (39.284221ms)\n✖ the running API honors the inventory and retry contract (993.164975ms)\n✔ PORT selects the listen port and a restart clears in-memory state (547.128422ms)\nℹ tests 8\nℹ suites 0\nℹ pass 6\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1668.526293\n\n✖ failing tests:\n\ntest at e2e/http.mjs:124:11\n✖ bad inputs and missing resources return JSON errors (45.131268ms)\n  AssertionError [ERR_ASSERTION]: missing product\n  \n  200 !== 404\n  \n      at expectStatus (file:///tmp/w-JiauLe/inventory-api/e2e/http.mjs:87:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (file:///tmp/w-JiauLe/inventory-api/e2e/http.mjs:141:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async TestContext.<anonymous> (file:///tmp/w-JiauLe/inventory-api/e2e/http.mjs:124:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 404,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "qty-zero-accepted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2366,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "JSON errors (38.155815ms)\n  ✔ placing and cancelling an order updates only its product (39.494623ms)\n  ✔ concurrent orders cannot reserve more than the available stock (46.871999ms)\n  ✔ concurrent and later retries return the same order and reserve once (34.513619ms)\n  ✔ a key remains available after both kinds of failed order (37.592829ms)\n✖ the running API honors the inventory and retry contract (951.512586ms)\n✔ PORT selects the listen port and a restart clears in-memory state (656.959821ms)\nℹ tests 8\nℹ suites 0\nℹ pass 6\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1726.061774\n\n✖ failing tests:\n\ntest at e2e/http.mjs:124:11\n✖ bad inputs and missing resources return JSON errors (38.155815ms)\n  AssertionError [ERR_ASSERTION]: reject invalid order\n  \n  201 !== 400\n  \n      at expectStatus (file:///tmp/w-JiauLe/inventory-api/e2e/http.mjs:87:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (file:///tmp/w-JiauLe/inventory-api/e2e/http.mjs:138:7)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async TestContext.<anonymous> (file:///tmp/w-JiauLe/inventory-api/e2e/http.mjs:124:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 201,\n    expected: 400,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "oversell-race",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2516,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "62527ms)\n  ✔ bad inputs and missing resources return JSON errors (53.340239ms)\n  ✔ placing and cancelling an order updates only its product (37.836425ms)\n  ✖ concurrent orders cannot reserve more than the available stock (45.311673ms)\n  ✔ concurrent and later retries return the same order and reserve once (47.511626ms)\n  ✔ a key remains available after both kinds of failed order (43.792957ms)\n✖ the running API honors the inventory and retry contract (1115.193522ms)\n✔ PORT selects the listen port and a restart clears in-memory state (668.073985ms)\nℹ tests 8\nℹ suites 0\nℹ pass 6\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1896.057995\n\n✖ failing tests:\n\ntest at e2e/http.mjs:166:11\n✖ concurrent orders cannot reserve more than the available stock (45.311673ms)\n  AssertionError [ERR_ASSERTION]: exactly five concurrent orders reserve stock\n  \n  13 !== 5\n  \n      at TestContext.<anonymous> (file:///tmp/w-JiauLe/inventory-api/e2e/http.mjs:170:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async TestContext.<anonymous> (file:///tmp/w-JiauLe/inventory-api/e2e/http.mjs:166:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 13,\n    expected: 5,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "double-cancel",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2452,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".860937ms)\n  ✖ placing and cancelling an order updates only its product (38.973615ms)\n  ✔ concurrent orders cannot reserve more than the available stock (46.052931ms)\n  ✔ concurrent and later retries return the same order and reserve once (38.093215ms)\n  ✔ a key remains available after both kinds of failed order (34.855217ms)\n✖ the running API honors the inventory and retry contract (1036.138777ms)\n✔ PORT selects the listen port and a restart clears in-memory state (600.956289ms)\nℹ tests 8\nℹ suites 0\nℹ pass 6\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1769.750347\n\n✖ failing tests:\n\ntest at e2e/http.mjs:147:11\n✖ placing and cancelling an order updates only its product (38.973615ms)\n  AssertionError [ERR_ASSERTION]: reject duplicate cancellation\n  \n  200 !== 409\n  \n      at expectStatus (file:///tmp/w-JiauLe/inventory-api/e2e/http.mjs:87:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (file:///tmp/w-JiauLe/inventory-api/e2e/http.mjs:161:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async TestContext.<anonymous> (file:///tmp/w-JiauLe/inventory-api/e2e/http.mjs:147:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 409,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "idempotency-header-case",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1959,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ bad inputs and missing resources return JSON errors (36.79968ms)\n  ✔ placing and cancelling an order updates only its product (27.770881ms)\n  ✔ concurrent orders cannot reserve more than the available stock (23.773189ms)\n  ✖ concurrent and later retries return the same order and reserve once (19.823227ms)\n  ✔ a key remains available after both kinds of failed order (35.78624ms)\n✖ the running API honors the inventory and retry contract (697.134335ms)\n✔ PORT selects the listen port and a restart clears in-memory state (431.394438ms)\nℹ tests 8\nℹ suites 0\nℹ pass 6\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1222.282972\n\n✖ failing tests:\n\ntest at e2e/http.mjs:176:11\n✖ concurrent and later retries return the same order and reserve once (19.823227ms)\n  AssertionError [ERR_ASSERTION]: exactly one concurrent keyed request creates an order\n  \n  16 !== 1\n  \n      at TestContext.<anonymous> (file:///tmp/w-JiauLe/inventory-api/e2e/http.mjs:180:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async TestContext.<anonymous> (file:///tmp/w-JiauLe/inventory-api/e2e/http.mjs:176:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 16,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "idempotency-concurrent-retry",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1767,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "  ✔ bad inputs and missing resources return JSON errors (33.186949ms)\n  ✔ placing and cancelling an order updates only its product (29.45741ms)\n  ✔ concurrent orders cannot reserve more than the available stock (27.079003ms)\n  ✖ concurrent and later retries return the same order and reserve once (19.10985ms)\n  ✔ a key remains available after both kinds of failed order (34.898867ms)\n✖ the running API honors the inventory and retry contract (712.028209ms)\n✔ PORT selects the listen port and a restart clears in-memory state (456.05582ms)\nℹ tests 8\nℹ suites 0\nℹ pass 6\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1267.510674\n\n✖ failing tests:\n\ntest at e2e/http.mjs:176:11\n✖ concurrent and later retries return the same order and reserve once (19.10985ms)\n  AssertionError [ERR_ASSERTION]: exactly one concurrent keyed request creates an order\n  \n  16 !== 1\n  \n      at TestContext.<anonymous> (file:///tmp/w-JiauLe/inventory-api/e2e/http.mjs:180:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async TestContext.<anonymous> (file:///tmp/w-JiauLe/inventory-api/e2e/http.mjs:176:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 16,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "bad-json-crashes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1525,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "roduct (2.905715ms)\n  [TypeError: fetch failed] {\n    [cause]: Error: connect ECONNREFUSED 127.0.0.1:4000\n        at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16) {\n      errno: -111,\n      code: 'ECONNREFUSED',\n      syscall: 'connect',\n      address: '127.0.0.1',\n      port: 4000\n    }\n  }\n\ntest at e2e/http.mjs:166:11\n✖ concurrent orders cannot reserve more than the available stock (1.622109ms)\n  [TypeError: fetch failed] {\n    [cause]: Error: connect ECONNREFUSED 127.0.0.1:4000\n        at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16) {\n      errno: -111,\n      code: 'ECONNREFUSED',\n      syscall: 'connect',\n      address: '127.0.0.1',\n      port: 4000\n    }\n  }\n\ntest at e2e/http.mjs:176:11\n✖ concurrent and later retries return the same order and reserve once (2.218507ms)\n  [TypeError: fetch failed] {\n    [cause]: Error: connect ECONNREFUSED 127.0.0.1:4000\n        at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16) {\n      errno: -111,\n      code: 'ECONNREFUSED',\n      syscall: 'connect',\n      address: '127.0.0.1',\n      port: 4000\n    }\n  }\n\ntest at e2e/http.mjs:190:11\n✖ a key remains available after both kinds of failed order (1.298734ms)\n  [TypeError: fetch failed] {\n    [cause]: Error: connect ECONNREFUSED 127.0.0.1:4000\n        at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16) {\n      errno: -111,\n      code: 'ECONNREFUSED',\n      syscall: 'connect',\n      address: '127.0.0.1',\n      port: 4000\n    }\n  }\n"
+    },
+    {
+      "id": "port-default-nan",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1428,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ry-api@1.0.0 test\n> node --test\n\n✔ creates and fetches a product (49.649867ms)\n✔ an order takes stock and a cancel gives it back (32.548622ms)\n✔ rejects an order larger than the stock (12.257509ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 237.61003\n✖ the running API honors the inventory and retry contract (217.839439ms)\n✔ PORT selects the listen port and a restart clears in-memory state (665.312278ms)\nℹ tests 2\nℹ suites 0\nℹ pass 1\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 944.073445\n\n✖ failing tests:\n\ntest at e2e/http.mjs:91:1\n✖ the running API honors the inventory and retry contract (217.839439ms)\n  Error: Server exited before listening at http://localhost:4000\n  \n  > inventory-api@1.0.0 start\n  > node src/server.js\n  \n  node:net:2333\n      validatePort(options.port, 'options.port');\n      ^\n  \n  RangeError [ERR_SOCKET_BAD_PORT]: options.port should be >= 0 and < 65536. Received type number (NaN).\n      at Server.listen (node:net:2333:5)\n      at file:///tmp/w-JiauLe/inventory-api/src/server.js:5:27\n      at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n      at async node:internal/modules/esm/loader:643:26\n      at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n    code: 'ERR_SOCKET_BAD_PORT'\n  }\n  \n  Node.js v24.19.0\n  \n      at file:///tmp/w-JiauLe/inventory-api/e2e/http.mjs:53:14\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n"
+    },
+    {
+      "id": "cancel-restores-wrong-product",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1870,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "stContext.<anonymous> (file:///tmp/w-JiauLe/inventory-api/e2e/http.mjs:160:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async TestContext.<anonymous> (file:///tmp/w-JiauLe/inventory-api/e2e/http.mjs:147:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 3,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at e2e/http.mjs:190:11\n✖ a key remains available after both kinds of failed order (17.987425ms)\n  AssertionError [ERR_ASSERTION]: reuse key after 409\n  \n  409 !== 201\n  \n      at expectStatus (file:///tmp/w-JiauLe/inventory-api/e2e/http.mjs:87:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (file:///tmp/w-JiauLe/inventory-api/e2e/http.mjs:196:21)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async TestContext.<anonymous> (file:///tmp/w-JiauLe/inventory-api/e2e/http.mjs:190:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 409,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "total-is-page-size",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1777,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "urn the same order and reserve once (30.084132ms)\n  ✔ a key remains available after both kinds of failed order (35.103617ms)\n✖ the running API honors the inventory and retry contract (680.598821ms)\n✔ PORT selects the listen port and a restart clears in-memory state (485.446881ms)\nℹ tests 8\nℹ suites 0\nℹ pass 6\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1222.308618\n\n✖ failing tests:\n\ntest at e2e/http.mjs:100:11\n✖ product listing preserves creation order, page size, and total (286.440794ms)\n  AssertionError [ERR_ASSERTION]: pagination for defaults\n  + actual - expected\n  ... Skipped lines\n  \n    {\n      body: {\n        items: [\n          {\n            id: 1,\n  ...\n        ],\n  +     total: 20\n  -     total: 105\n      },\n      status: 200\n    }\n  \n      at TestContext.<anonymous> (file:///tmp/w-JiauLe/inventory-api/e2e/http.mjs:117:14)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async TestContext.<anonymous> (file:///tmp/w-JiauLe/inventory-api/e2e/http.mjs:100:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: { status: 200, body: { items: [Array], total: 20 } },\n    expected: { status: 200, body: { items: [Array], total: 105 } },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 1856,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "page-one-short",
+      "limit-cap-removed",
+      "missing-product-200",
+      "qty-zero-accepted",
+      "oversell-race",
+      "double-cancel",
+      "idempotency-header-case",
+      "idempotency-concurrent-retry",
+      "bad-json-crashes",
+      "port-default-nan",
+      "cancel-restores-wrong-product",
+      "total-is-page-size"
+    ]
+  }
+}

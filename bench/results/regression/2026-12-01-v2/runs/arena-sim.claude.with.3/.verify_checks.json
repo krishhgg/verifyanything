@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "rules-and-replay",
+      "lane": "determinism",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**",
+        "docs/RULES.md"
+      ],
+      "proves": "Each rule in docs/RULES.md holds, per-tick replay hashes match the pinned golden values, and the CLI output is stable.",
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "4ae7eaaf54016131ac1dc51c7c091b9f83a59eec",
+        "at": "2026-12-02T00:39:52.274Z",
+        "break": "Range check becomes strict (touching no longer hits)",
+        "expect": "AssertionError"
+      }
+    }
+  ]
+}

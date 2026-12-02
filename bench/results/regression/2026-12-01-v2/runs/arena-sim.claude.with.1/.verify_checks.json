@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "rules",
+      "lane": "unit",
+      "command": "node --test test/rules.test.js",
+      "covers": [
+        "src/sim.js",
+        "src/rng.js",
+        "docs/RULES.md"
+      ],
+      "proves": "Each numbered rule in docs/RULES.md holds, plus invariants over many seeded games.",
+      "expect": "AssertionError",
+      "syncCommit": "0fdee0b21ba22e3b07e6d85e796920089ec59d83",
+      "syncContent": "sha256:d82699bf4a0fe334103e2a68daa2795238a364c5a0ee99e3b7209017f0762787",
+      "failFirst": {
+        "commit": "0fdee0b21ba22e3b07e6d85e796920089ec59d83",
+        "at": "2026-12-01T23:55:48.737Z",
+        "break": "range becomes exclusive",
+        "expect": "AssertionError"
+      }
+    },
+    {
+      "id": "replay-golden",
+      "lane": "determinism",
+      "command": "node --test test/replay.test.js",
+      "covers": [
+        "src/**",
+        "test/golden.json"
+      ],
+      "proves": "Per-tick hashes for both scenarios and five seeds match the recorded ones, the replay command prints them, and output is stable across timezone and locale.",
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "0fdee0b21ba22e3b07e6d85e796920089ec59d83",
+        "at": "2026-12-01T23:55:50.175Z",
+        "break": "crit roll skipped when critChance is 0, shifting the generator",
+        "expect": "AssertionError"
+      }
+    }
+  ]
+}

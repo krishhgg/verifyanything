@@ -1,0 +1,5 @@
+[./verify.sh](/tmp/w-2eK1mI/inventory-api/verify.sh) is executable. It runs the existing tests and a new HTTP suite against the server launched by `npm start`. It runs both suites even if the first fails and exits non-zero if either fails.
+
+The HTTP suite checks pagination, JSON validation and errors, stock reservation and cancellation, concurrent orders and retries, retry-key reuse after failed orders, and data loss on restart.
+
+The gate passed repeatedly on Linux with Node.js 24. Deliberate regressions in pagination, stock restoration, concurrent reservation, and retry handling failed on all three runs per case. The full gate exited `1` with broken pagination. The concurrency tests exercise real requests under bounded load. [Verification evidence](/tmp/w-2eK1mI/inventory-api/.verify/runs/20261202-003026-69bb/REPORT.md)

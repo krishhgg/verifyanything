@@ -1,0 +1,53 @@
+{
+  "id": "tasks-web.codex.with.2",
+  "fixture": "tasks-web",
+  "agent": "codex",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-gvDAzo/tasks-web",
+  "base": "/tmp/w-gvDAzo",
+  "pathPrefix": "/tmp/w-gvDAzo/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 267659,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 12.7,
+    "freeMemMb": 10507,
+    "availableMemMb": 10507
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 15.8,
+    "freeMemMb": 8542,
+    "availableMemMb": 8542
+  },
+  "leftoverProcesses": 0,
+  "turns": 30,
+  "mcpCalls": 12,
+  "costUsd": null,
+  "inputTokens": 2305669,
+  "outputTokens": 9073,
+  "productChanged": [],
+  "filesAdded": 21,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    },
+    {
+      "id": "browser",
+      "lane": "e2e",
+      "command": "bash e2e/run.sh",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": true,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

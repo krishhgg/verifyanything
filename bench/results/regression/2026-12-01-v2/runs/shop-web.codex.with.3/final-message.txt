@@ -1,0 +1,7 @@
+[./verify.sh](/tmp/w-6ns2yf/shop-web/verify.sh) now runs the unit, money, browser, and API checks and exits non-zero on any failure. One-time setup is in the [README](/tmp/w-6ns2yf/shop-web/README.md#tests).
+
+The gate covers cart edits and reloads, checkout at desktop and phone widths, tax rounding, declines, concurrent requests, retries after a gateway timeout, and order and charge state after a restart.
+
+Two final runs passed. Temporary regressions proved the checks catch broken price formatting, tax rounding, and cart persistence. The full gate exited `1` on all three runs with a duplicate-charge regression. An earlier restart-test failure came from reusing an HTTP connection across server processes. Each process now gets a fresh client.
+
+The [evidence report](/tmp/w-6ns2yf/shop-web/.verify/runs/20261202-002745-304a/REPORT.md) includes screenshots, videos, and failure logs. Browser coverage uses Chromium, and payments use the in-memory gateway. After committing, sync the registry with `va checks sync` for `unit`, `money-rounding`, and `shop-e2e`.

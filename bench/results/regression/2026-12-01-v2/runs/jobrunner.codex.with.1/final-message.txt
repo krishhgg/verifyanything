@@ -1,0 +1,7 @@
+Added executable [verify.sh](/tmp/w-ixiuab/jobrunner/verify.sh). Run `./verify.sh` from the repo root. It runs every check even if one fails, then exits non-zero if any failed.
+
+- **13 tests** cover queue ordering, lease takeover, stale writes, retry timing, dead letters, and duplicate enqueue.
+- **A worker flow** verifies that draining continues after a handler fails and that a payment retry on a second worker reuses the original key.
+- **16,807 schedules** check lease ownership and attempt limits for one job and two workers.
+
+The gate passed twice. Each check caught an intentional regression, and the root script returned exit code 1 while still running the remaining checks. The payment flow uses an in-memory recorder, and the schedule check is bounded to five actions. [Verification evidence](/tmp/w-ixiuab/jobrunner/.verify/runs/20261201-235641-c8a3/REPORT.md)

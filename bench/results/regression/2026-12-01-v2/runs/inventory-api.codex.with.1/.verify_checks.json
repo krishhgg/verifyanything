@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "api-tests",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**",
+        "package.json"
+      ],
+      "proves": "The in-process HTTP tests cover product lookup, order reservations, insufficient stock and cancellation.",
+      "failFirst": {
+        "commit": "29e930b5b093e3cbcf1c1f6978ff98a27f7a001b",
+        "at": "2026-12-01T23:49:37.699Z",
+        "break": "Retry results are cached only after reservation finishes",
+        "expect": "A retry arriving during a pending reservation must return 200 with the original order",
+        "times": 3
+      }
+    },
+    {
+      "id": "http-contract",
+      "lane": "e2e",
+      "command": "node e2e/api.mjs",
+      "covers": [
+        "src/**",
+        "e2e/**",
+        "package.json",
+        "README.md"
+      ],
+      "proves": "The default server honors the HTTP contract across pagination, validation, concurrent orders, retries, cancellations and restarts.",
+      "failFirst": {
+        "commit": "29e930b5b093e3cbcf1c1f6978ff98a27f7a001b",
+        "at": "2026-12-01T23:50:27.258Z",
+        "break": "Stock reservation waits until after the ledger delay",
+        "expect": "Concurrent orders must not oversell stock",
+        "times": 3
+      }
+    }
+  ]
+}

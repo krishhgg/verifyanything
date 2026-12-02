@@ -1,0 +1,53 @@
+{
+  "id": "tasks-web.codex.with.1",
+  "fixture": "tasks-web",
+  "agent": "codex",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-DC8Dsr/tasks-web",
+  "base": "/tmp/w-DC8Dsr",
+  "pathPrefix": "/tmp/w-DC8Dsr/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 228739,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 9.2,
+    "freeMemMb": 10536,
+    "availableMemMb": 10536
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 7.3,
+    "freeMemMb": 10268,
+    "availableMemMb": 10268
+  },
+  "leftoverProcesses": 0,
+  "turns": 28,
+  "mcpCalls": 13,
+  "costUsd": null,
+  "inputTokens": 2110948,
+  "outputTokens": 7626,
+  "productChanged": [],
+  "filesAdded": 13,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "store",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    },
+    {
+      "id": "browser",
+      "lane": "e2e",
+      "command": "npm run test:e2e",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": true,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

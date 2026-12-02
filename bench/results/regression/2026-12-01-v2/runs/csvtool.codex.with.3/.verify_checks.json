@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**",
+        "package.json"
+      ],
+      "proves": "The existing tests assert stats, equality filtering, and usage errors.",
+      "failFirst": {
+        "commit": "1e9afc29a2413b9b3ccf7943263470fc80e24cbc",
+        "at": "2026-12-02T00:35:43.659Z",
+        "break": "Stats skips summing negative values.",
+        "expect": "/sum 155/"
+      }
+    },
+    {
+      "id": "cli",
+      "lane": "e2e",
+      "command": "node --test verification/cli.mjs",
+      "covers": [
+        "src/**",
+        "bin/**",
+        "verification/cli.mjs",
+        "README.md"
+      ],
+      "proves": "The documented CLI commands produce the expected bytes and exit codes and replace output files atomically.",
+      "failFirst": {
+        "commit": "1e9afc29a2413b9b3ccf7943263470fc80e24cbc",
+        "at": "2026-12-02T00:35:52.787Z",
+        "break": "Writing directly to the target changes the bytes seen by readers that already opened the file.",
+        "expect": "open reader must keep the old bytes",
+        "times": 3
+      }
+    },
+    {
+      "id": "csv",
+      "lane": "property",
+      "command": "node --test verification/csv.mjs",
+      "covers": [
+        "src/csv.js",
+        "verification/csv.mjs"
+      ],
+      "proves": "The parser decodes quoted fields and the formatter round-trips 81 two-column cell combinations.",
+      "failFirst": {
+        "commit": "1e9afc29a2413b9b3ccf7943263470fc80e24cbc",
+        "at": "2026-12-02T00:36:36.090Z",
+        "break": "The parser keeps both characters of an escaped double quote.",
+        "expect": "quoted input decodes to original cells"
+      }
+    }
+  ]
+}

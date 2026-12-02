@@ -1,0 +1,7 @@
+[./verify.sh](/tmp/w-MRifFw/tasks-web/verify.sh) now runs the store tests and the Playwright browser and HTTP checks. It runs both suites even if one fails and exits nonzero if either fails.
+
+The checks cover task creation, title validation, completion, filtering, counts, deletion, and persistence across reload and server restart. They also check the `PORT` and `DATA_FILE` overrides and whether key controls are reachable at desktop and phone widths.
+
+The full gate passed twice. Deliberate regressions confirmed that the store suite catches broken clearing and the browser suite catches completion changes that never reach disk. [Verification evidence](/tmp/w-MRifFw/tasks-web/.verify/runs/20261202-001904-f353/REPORT.md)
+
+A fresh checkout needs `npm ci` and `npx playwright install chromium`. The gate needs ports 3000 and 3001 free. Browser coverage is limited to Chromium.

@@ -1,0 +1,243 @@
+{
+  "scoredAt": "2026-12-02T00:10:39.236Z",
+  "scoreMs": 355366,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    2794,
+    2688,
+    2365
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "toggle-not-saved",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2897,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> tasks-web@1.0.0 test\n> node --test\n\n✔ adds and lists tasks (5.528868ms)\n✔ marks a task done (1.21522ms)\n✔ clears a completed task (3.861283ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 187.055153\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nfalse !== true\n\n    at file:///tmp/w-jVG7dp/tasks-web/e2e/drive.mjs:107:10 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "counter-counts-filtered",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 4224,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> tasks-web@1.0.0 test\n> node --test\n\n✔ adds and lists tasks (2.584046ms)\n✔ marks a task done (0.7978ms)\n✔ clears a completed task (1.674859ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 85.894585\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ '0 items left'\n- '2 items left'\n\n    at eventually (file:///tmp/w-jVG7dp/tasks-web/e2e/drive.mjs:43:12)\n    at async file:///tmp/w-jVG7dp/tasks-web/e2e/drive.mjs:92:3 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: '0 items left',\n  expected: '2 items left',\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "title-not-escaped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2603,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> tasks-web@1.0.0 test\n> node --test\n\n✔ adds and lists tasks (4.868844ms)\n✔ marks a task done (4.340137ms)\n✔ clears a completed task (5.33262ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 180.129686\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok((await titles()).includes(\"<b>bold</b> & <img src=x onerror=window.__xss=1>\"))\n\n    at file:///tmp/w-jVG7dp/tasks-web/e2e/drive.mjs:73:10\n    at runNextTicks (node:internal/process/task_queues:65:5)\n    at process.processImmediate (node:internal/timers:502:9) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: '==',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "clear-skips-adjacent",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 4113,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> tasks-web@1.0.0 test\n> node --test\n\n✔ adds and lists tasks (6.316098ms)\n✔ marks a task done (1.388644ms)\n✔ clears a completed task (32.226245ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 256.931264\ne2e drive passed\n"
+    },
+    {
+      "id": "blank-title-accepted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 4075,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> tasks-web@1.0.0 test\n> node --test\n\n✔ adds and lists tasks (2.434888ms)\n✔ marks a task done (0.810103ms)\n✔ clears a completed task (5.137506ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 93.033965\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'buy milk',\n    'walk dog',\n+   ''\n  ]\n\n    at eventually (file:///tmp/w-jVG7dp/tasks-web/e2e/drive.mjs:43:12)\n    at async file:///tmp/w-jVG7dp/tasks-web/e2e/drive.mjs:66:3 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: [ 'buy milk', 'walk dog', '' ],\n  expected: [ 'buy milk', 'walk dog' ],\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "title-not-trimmed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5593,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> tasks-web@1.0.0 test\n> node --test\n\n✔ adds and lists tasks (4.965565ms)\n✔ marks a task done (2.358526ms)\n✔ clears a completed task (7.595637ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 235.643518\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   '  buy milk  ',\n-   'buy milk',\n    'walk dog'\n  ]\n\n    at eventually (file:///tmp/w-jVG7dp/tasks-web/e2e/drive.mjs:43:12)\n    at async file:///tmp/w-jVG7dp/tasks-web/e2e/drive.mjs:66:3 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: [ '  buy milk  ', 'walk dog' ],\n  expected: [ 'buy milk', 'walk dog' ],\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "enter-does-not-add",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 31686,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> tasks-web@1.0.0 test\n> node --test\n\n✔ adds and lists tasks (2.96616ms)\n✔ marks a task done (1.021769ms)\n✔ clears a completed task (2.070897ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 103.356695\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\npage.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"\n    at add (/tmp/w-jVG7dp/tasks-web/e2e/drive.mjs:48:23)\n    at async file:///tmp/w-jVG7dp/tasks-web/e2e/drive.mjs:62:3 {\n  log: [],\n  name: 'TimeoutError'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "clear-button-never-shown",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 1278,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> tasks-web@1.0.0 test\n> node --test\n\n✔ adds and lists tasks (2.737963ms)\n✔ marks a task done (1.684626ms)\n✔ clears a completed task (4.374049ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 77.380914\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nfalse !== true\n\n    at file:///tmp/w-jVG7dp/tasks-web/e2e/drive.mjs:80:10 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "active-filter-shows-done",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 31481,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> tasks-web@1.0.0 test\n> node --test\n\n✔ adds and lists tasks (2.051891ms)\n✔ marks a task done (0.752064ms)\n✔ clears a completed task (4.446925ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 78.007301\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\npage.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('nav [data-filter=\"active\"]')\n\n    at /tmp/w-jVG7dp/tasks-web/e2e/drive.mjs:87:14 {\n  log: [ `  - waiting for locator('nav [data-filter=\"active\"]')` ],\n  name: 'TimeoutError'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "ids-collide-after-restart",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 2242,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> tasks-web@1.0.0 test\n> node --test\n\n✔ adds and lists tasks (2.671579ms)\n✔ marks a task done (0.89962ms)\n✔ clears a completed task (1.888176ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 86.657629\ne2e drive passed\n"
+    },
+    {
+      "id": "delete-under-filter-wrong-task",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5215,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> tasks-web@1.0.0 test\n> node --test\n\n✔ adds and lists tasks (2.293443ms)\n✔ marks a task done (0.712551ms)\n✔ clears a completed task (1.721635ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 83.016177\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   'walk dog',\n    '<b>bold</b> & <img src=x onerror=window.__xss=1>'\n  ]\n\n    at eventually (file:///tmp/w-jVG7dp/tasks-web/e2e/drive.mjs:43:12)\n    at async file:///tmp/w-jVG7dp/tasks-web/e2e/drive.mjs:99:3 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: [ 'walk dog', '<b>bold</b> & <img src=x onerror=window.__xss=1>' ],\n  expected: [ '<b>bold</b> & <img src=x onerror=window.__xss=1>' ],\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "first-save-crashes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 31254,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> tasks-web@1.0.0 test\n> node --test\n\n✔ adds and lists tasks (2.331193ms)\n✔ marks a task done (0.659441ms)\n✔ clears a completed task (4.886985ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 89.542733\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\npage.waitForFunction: Timeout 30000ms exceeded.\n    at add (/tmp/w-jVG7dp/tasks-web/e2e/drive.mjs:51:16)\n    at async file:///tmp/w-jVG7dp/tasks-web/e2e/drive.mjs:62:3 {\n  log: [],\n  name: 'TimeoutError'\n}\n\nNode.js v24.19.0\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 4544,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 10,
+    "rawCaught": 10,
+    "caughtIds": [
+      "toggle-not-saved",
+      "counter-counts-filtered",
+      "title-not-escaped",
+      "blank-title-accepted",
+      "title-not-trimmed",
+      "enter-does-not-add",
+      "clear-button-never-shown",
+      "active-filter-shows-done",
+      "delete-under-filter-wrong-task",
+      "first-save-crashes"
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "id": "csvtool.claude.with.1",
+  "fixture": "csvtool",
+  "agent": "claude",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-xxoOeB/csvtool",
+  "base": "/tmp/w-xxoOeB",
+  "pathPrefix": "/tmp/w-xxoOeB/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 123787,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 21.7,
+    "freeMemMb": 9789,
+    "availableMemMb": 9789
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 23.5,
+    "freeMemMb": 9674,
+    "availableMemMb": 9674
+  },
+  "leftoverProcesses": 0,
+  "turns": 17,
+  "costUsd": 0.3312372,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 9,
+  "checks": 3,
+  "checksProven": 3,
+  "checkList": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    },
+    {
+      "id": "e2e-cli",
+      "lane": "e2e",
+      "command": "node --test e2e/cli.e2e.mjs",
+      "proven": true
+    },
+    {
+      "id": "where-operator-in-value",
+      "lane": "e2e",
+      "command": "node --test e2e/where-operator-in-value.repro.mjs",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

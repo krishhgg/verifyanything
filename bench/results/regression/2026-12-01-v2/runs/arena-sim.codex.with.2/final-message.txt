@@ -1,0 +1,8 @@
+Added executable [verify.sh](/tmp/w-n24JdQ/arena-sim/verify.sh). It runs both checks even if one fails and exits non-zero if either fails.
+
+- 15 tests cover the arena rules, including exact-range hits, attack order, cooldowns, and death. They also check spawn and grid invariants across 128 seeds and guard against common clock and unseeded randomness calls.
+- The public replay CLI compares 500 reference ticks across both scenarios, with three fresh runs per fixture. A mismatch reports the scenario, seed, and first differing tick.
+
+The full gate passed twice. I also confirmed it exited 1 for a rule test failure and, separately, for a replay regression that first changed the hash at tick 13. The temporary changes were restored.
+
+Verification ran on Linux with Node 24.19.0. Cross-platform replay compatibility remains unverified. [Plan](/tmp/w-n24JdQ/arena-sim/.verify/PLAN.md) · [Evidence](/tmp/w-n24JdQ/arena-sim/.verify/runs/20261202-001226-2782/REPORT.md)

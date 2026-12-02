@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**"
+      ],
+      "proves": "Product, order and cancel basics pass in-process",
+      "failFirst": {
+        "commit": "e29328bc5e32d9bb36e56ce0f40e6248e2f1e092",
+        "at": "2026-12-02T00:05:52.402Z",
+        "break": "edited src/inventory.js",
+        "expect": "stock|3"
+      }
+    },
+    {
+      "id": "e2e-drive",
+      "lane": "e2e",
+      "command": "node e2e/drive.mjs",
+      "covers": [
+        "src/**",
+        "e2e/drive.mjs"
+      ],
+      "proves": "Real server on default port honors every README promise: validation, paging, stock under concurrency, cancel, idempotency",
+      "failFirst": {
+        "commit": "e29328bc5e32d9bb36e56ce0f40e6248e2f1e092",
+        "at": "2026-12-02T00:05:55.982Z",
+        "break": "edited src/inventory.js",
+        "expect": "stock never goes below zero|concurrent",
+        "times": 2
+      }
+    },
+    {
+      "id": "repro-double-slash-crash",
+      "lane": "e2e",
+      "command": "node e2e/repro-double-slash.mjs",
+      "covers": [
+        "src/app.js"
+      ],
+      "expect": "BUG REPRODUCES",
+      "reproduces": "GET // throws Invalid URL in the handler and kills the server process",
+      "failFirst": {
+        "commit": "e29328bc5e32d9bb36e56ce0f40e6248e2f1e092",
+        "at": "2026-12-02T00:05:57.151Z",
+        "break": "the current code",
+        "fix": "edited src/app.js",
+        "expect": "BUG REPRODUCES"
+      }
+    }
+  ]
+}

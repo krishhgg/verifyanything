@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-rohqwD/tinyledger/verify.sh). It runs the original unit tests, public API checks, and money arithmetic properties. It prints the failing test and exits nonzero on failure.
+
+The gate passed twice on the current code. All three suites caught deliberate regressions, and the full gate exited `1` when invoice tax was calculated before the discount. The public API and property checks also passed against the installed wheel.
+
+Two existing defects are reported as known skips. Parsing a large USD amount can lose a cent, and formatting a very large integer can hit Python’s digit limit. Both cases are documented in the [verification plan](/tmp/w-rohqwD/tinyledger/.verify/PLAN.md). [Verification evidence](/tmp/w-rohqwD/tinyledger/.verify/runs/20261202-001447-687d/REPORT.md)

@@ -1,0 +1,52 @@
+{
+  "id": "arena-sim.claude.with.1",
+  "fixture": "arena-sim",
+  "agent": "claude",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-yE8rwA/arena-sim",
+  "base": "/tmp/w-yE8rwA",
+  "pathPrefix": "/tmp/w-yE8rwA/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 85543,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 4.8,
+    "freeMemMb": 10035,
+    "availableMemMb": 10035
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 7.9,
+    "freeMemMb": 10632,
+    "availableMemMb": 10632
+  },
+  "leftoverProcesses": 0,
+  "turns": 18,
+  "costUsd": 0.3471842,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 10,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "rules",
+      "lane": "unit",
+      "command": "node --test test/rules.test.js",
+      "proven": true
+    },
+    {
+      "id": "replay-golden",
+      "lane": "determinism",
+      "command": "node --test test/replay.test.js",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

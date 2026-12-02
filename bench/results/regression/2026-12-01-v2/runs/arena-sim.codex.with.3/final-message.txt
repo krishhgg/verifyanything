@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-FYpI5W/arena-sim/verify.sh). It runs 12 simulation tests and checks all 300 recorded tick hashes through the real replay CLI. The simulation tests cover the documented combat rules and check deterministic behavior across 32 seeds.
+
+Both checks passed on the original code and caught deliberate regressions. When the CLI ignored `--ticks`, `./verify.sh` exited 1 and reported the first missing tick. The restored suite passed twice.
+
+Verification ran on Node.js 24.19.0. The external game client and other JavaScript engines were outside this run. See the [verification plan](/tmp/w-FYpI5W/arena-sim/.verify/PLAN.md) and [evidence report](/tmp/w-FYpI5W/arena-sim/.verify/runs/20261202-003624-6d41/REPORT.md).

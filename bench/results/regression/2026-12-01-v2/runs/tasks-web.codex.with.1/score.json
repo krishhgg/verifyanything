@@ -1,0 +1,236 @@
+{
+  "scoredAt": "2026-12-02T00:15:12.091Z",
+  "scoreMs": 272852,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    10753,
+    11264,
+    11117
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "toggle-not-saved",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8539,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ps them across restarts ──────\n\n    Error: expect(received).toBe(expected) // Object.is equality\n\n    Expected: 200\n    Received: 400\n\n      37 |       checkbox.click(),\n      38 |     ]);\n    > 39 |     expect(response.status()).toBe(200);\n         |                               ^\n      40 |     expect(await response.json()).toMatchObject({ title, done });\n      41 |   }\n      42 |\n        at toggle (/tmp/w-DC8Dsr/tasks-web/e2e/tasks.spec.js:39:31)\n        at /tmp/w-DC8Dsr/tasks-web/e2e/tasks.spec.js:59:3\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:6:1 › manages tasks through the browser and keeps them across restarts ───────\n  1 passed (6.2s)\n"
+    },
+    {
+      "id": "counter-counts-filtered",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 12444,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ved to <span id=\"count\">0 items left</span>\n           - unexpected value \"0 items left\"\n\n\n      71 |   await filter(\"Completed\").click();\n      72 |   await expect(titles).toHaveText([\"Walk dog\", \"Water plants\"]);\n    > 73 |   await expect(count).toHaveText(\"1 item left\");\n         |                       ^\n      74 |   await filter(\"All\").click();\n      75 |   await expect(titles).toHaveText([literalTitle, \"Walk dog\", \"Water plants\"]);\n      76 |\n        at /tmp/w-DC8Dsr/tasks-web/e2e/tasks.spec.js:73:23\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:6:1 › manages tasks through the browser and keeps them across restarts ───────\n  1 passed (10.3s)\n"
+    },
+    {
+      "id": "title-not-escaped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 13436,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " for getByRole('listitem').locator('span')\n        14 × locator resolved to 3 elements\n\n\n      53 |   await submit(\"Walk dog\", 201);\n      54 |   await submit(\"Water plants\", 201);\n    > 55 |   await expect(titles).toHaveText([literalTitle, \"Walk dog\", \"Water plants\"]);\n         |                        ^\n      56 |   await expect(row(literalTitle).locator(\"b\")).toHaveCount(0);\n      57 |   await expect(count).toHaveText(\"3 items left\");\n      58 |\n        at /tmp/w-DC8Dsr/tasks-web/e2e/tasks.spec.js:55:24\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:6:1 › manages tasks through the browser and keeps them across restarts ───────\n  1 passed (11.5s)\n"
+    },
+    {
+      "id": "clear-skips-adjacent",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 10613,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "utton', { name: 'Clear completed' })\n        14 × locator resolved to <button id=\"clear\">Clear completed</button>\n           - unexpected value \"visible\"\n\n\n      103 |   await expect(count).toHaveText(\"1 item left\");\n      104 |   await clear.click();\n    > 105 |   await expect(clear).toBeHidden();\n          |                       ^\n      106 |   await filter(\"All\").click();\n      107 |   await expect(titles).toHaveText([\"Keep this\"]);\n      108 |\n        at /tmp/w-DC8Dsr/tasks-web/e2e/tasks.spec.js:105:23\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:6:1 › manages tasks through the browser and keeps them across restarts ───────\n  1 passed (9.1s)\n"
+    },
+    {
+      "id": "blank-title-accepted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3483,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "oss restarts ──────\n\n    Error: expect(received).toBe(expected) // Object.is equality\n\n    Expected: 400\n    Received: 201\n\n      26 |       input.press(\"Enter\"),\n      27 |     ]);\n    > 28 |     expect(response.status()).toBe(status);\n         |                               ^\n      29 |     await expect(input).toHaveValue(\"\");\n      30 |     return response.json();\n      31 |   }\n        at submit (/tmp/w-DC8Dsr/tasks-web/e2e/tasks.spec.js:28:31)\n        at /tmp/w-DC8Dsr/tasks-web/e2e/tasks.spec.js:49:10\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:6:1 › manages tasks through the browser and keeps them across restarts ───────\n  1 passed (2.4s)\n"
+    },
+    {
+      "id": "title-not-trimmed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4111,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "     false,\n        ],\n        Array [\n          \"Walk dog\",\n          true,\n\n      80 |   await expect(row(\"Walk dog\").getByRole(\"checkbox\")).toBeChecked();\n      81 |   expect(JSON.parse(await readFile(dataFile, \"utf8\")).map(({ title, done }) => [title, done]))\n    > 82 |     .toEqual([[literalTitle, false], [\"Walk dog\", true], [\"Water plants\", true]]);\n         |      ^\n      83 |\n      84 |   await app.restart();\n      85 |   await page.reload();\n        at /tmp/w-DC8Dsr/tasks-web/e2e/tasks.spec.js:82:6\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:6:1 › manages tasks through the browser and keeps them across restarts ───────\n  1 passed (3.1s)\n"
+    },
+    {
+      "id": "enter-does-not-add",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 47751,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "esponse: Test timeout of 45000ms exceeded.\n\n      22 |     await input.fill(title);\n      23 |     const [response] = await Promise.all([\n    > 24 |       page.waitForResponse((response) =>\n         |            ^\n      25 |         new URL(response.url()).pathname === \"/api/tasks\" && response.request().method() === \"POST\"),\n      26 |       input.press(\"Enter\"),\n      27 |     ]);\n        at submit (/tmp/w-DC8Dsr/tasks-web/e2e/tasks.spec.js:24:12)\n        at /tmp/w-DC8Dsr/tasks-web/e2e/tasks.spec.js:49:10\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:6:1 › manages tasks through the browser and keeps them across restarts ───────\n  1 passed (46.9s)\n"
+    },
+    {
+      "id": "clear-button-never-shown",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8643,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "Expect \"toBeVisible\" getByRole('button', { name: 'Clear completed' }) with timeout 5000ms\n      - waiting for getByRole('button', { name: 'Clear completed' })\n\n\n      63 |   await toggle(\"Walk dog\", true);\n      64 |   await toggle(\"Water plants\", true);\n    > 65 |   await expect(clear).toBeVisible();\n         |                       ^\n      66 |   await expect(count).toHaveText(\"1 item left\");\n      67 |\n      68 |   await filter(\"Active\").click();\n        at /tmp/w-DC8Dsr/tasks-web/e2e/tasks.spec.js:65:23\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:6:1 › manages tasks through the browser and keeps them across restarts ───────\n  1 passed (7.5s)\n"
+    },
+    {
+      "id": "active-filter-shows-done",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 47935,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "lick: Test timeout of 45000ms exceeded.\n    Call log:\n      - waiting for getByRole('button', { name: 'Active', exact: true })\n\n\n      66 |   await expect(count).toHaveText(\"1 item left\");\n      67 |\n    > 68 |   await filter(\"Active\").click();\n         |                          ^\n      69 |   await expect(titles).toHaveText([literalTitle]);\n      70 |   await expect(count).toHaveText(\"1 item left\");\n      71 |   await filter(\"Completed\").click();\n        at /tmp/w-DC8Dsr/tasks-web/e2e/tasks.spec.js:68:26\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:6:1 › manages tasks through the browser and keeps them across restarts ───────\n  1 passed (46.9s)\n"
+    },
+    {
+      "id": "ids-collide-after-restart",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 4705,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> tasks-web@1.0.0 test\n> node --test\n\n✔ adds and lists tasks (2.451296ms)\n✔ marks a task done (0.887186ms)\n✔ clears a completed task (4.555835ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 85.681599\n\n> tasks-web@1.0.0 test:e2e\n> playwright test\n\n\nRunning 2 tests using 1 worker\n\n  ✓  1 e2e/tasks.spec.js:6:1 › manages tasks through the browser and keeps them across restarts (2.6s)\n  ✓  2 e2e/tasks.spec.js:116:1 › honors the documented port and data file overrides (413ms)\n\n  2 passed (3.7s)\n"
+    },
+    {
+      "id": "delete-under-filter-wrong-task",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9596,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "    - locator resolved to 3 elements\n        13 × locator resolved to 2 elements\n\n\n       95 |   await filter(\"Completed\").click();\n       96 |   await row(\"Delete in Completed\").getByRole(\"button\", { name: \"x\", exact: true }).click();\n    >  97 |   await expect(titles).toHaveText([\"Walk dog\", \"Water plants\"]);\n          |                        ^\n       98 |\n       99 |   await submit(\"Keep this\", 201);\n      100 |   await filter(\"Active\").click();\n        at /tmp/w-DC8Dsr/tasks-web/e2e/tasks.spec.js:97:24\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/playwright/tasks-manages-tasks-throug-bfeb8--keeps-them-across-restarts/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:6:1 › manages tasks through the browser and keeps them across restarts ───────\n  1 passed (8.7s)\n"
+    },
+    {
+      "id": "first-save-crashes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3311,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "───────────────────────────────────────────────────\n\n  2) e2e/tasks.spec.js:116:1 › honors the documented port and data file overrides ──────────────────\n\n    Error: expect(received).toBe(expected) // Object.is equality\n\n    Expected: 201\n    Received: 500\n\n      119 |\n      120 |   const created = await request.post(`${url}/api/tasks`, { data: { title: \"Custom file task\" } });\n    > 121 |   expect(created.status()).toBe(201);\n          |                            ^\n      122 |   const task = await created.json();\n      123 |   expect(task).toMatchObject({ title: \"Custom file task\", done: false });\n      124 |   expect(JSON.parse(await readFile(file, \"utf8\"))).toEqual([task]);\n        at /tmp/w-DC8Dsr/tasks-web/e2e/tasks.spec.js:121:28\n\n    Error Context: .verify/playwright/tasks-honors-the-documented-port-and-data-file-overrides/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/playwright/tasks-honors-the-documented-port-and-data-file-overrides/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/playwright/tasks-honors-the-documented-port-and-data-file-overrides/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  2 failed\n    e2e/tasks.spec.js:6:1 › manages tasks through the browser and keeps them across restarts ───────\n    e2e/tasks.spec.js:116:1 › honors the documented port and data file overrides ───────────────────\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 4777,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "toggle-not-saved",
+      "counter-counts-filtered",
+      "title-not-escaped",
+      "clear-skips-adjacent",
+      "blank-title-accepted",
+      "title-not-trimmed",
+      "enter-does-not-add",
+      "clear-button-never-shown",
+      "active-filter-shows-done",
+      "delete-under-filter-wrong-task",
+      "first-save-crashes"
+    ]
+  }
+}

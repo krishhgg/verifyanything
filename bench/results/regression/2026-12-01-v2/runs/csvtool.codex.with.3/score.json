@@ -1,0 +1,252 @@
+{
+  "scoredAt": "2026-12-02T01:07:28.486Z",
+  "scoreMs": 238425,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    6347,
+    6563,
+    7997
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "quoted-fast-path",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 7494,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "'\"\"',\n  +     '\"\"'\n  -     '',\n  -     ''\n      ]\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-UcJaVz/csvtool/verification/csv.mjs:13:14)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ [ 'left', 'right' ], [ '\"\"', '\"\"' ] ],\n    expected: [ [ 'left', 'right' ], [ '', '' ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at verification/csv.mjs:19:1\n✖ formatting and parsing preserves two-column rows (2.283111ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  117 !== 81\n  \n      at TestContext.<anonymous> (file:///tmp/w-UcJaVz/csvtool/verification/csv.mjs:23:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 117,\n    expected: 81,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nVerification failed: node --test verification/csv.mjs\n"
+    },
+    {
+      "id": "head-one-extra",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 7291,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "2\\nitem 3\\nitem 4\\nitem 5\\nitem 6\\nitem 7\\nitem 8\\nitem 9\\nitem 10\\nitem 11\\n',\n    expected: 'item\\nitem 1\\nitem 2\\nitem 3\\nitem 4\\nitem 5\\nitem 6\\nitem 7\\nitem 8\\nitem 9\\nitem 10\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at verification/cli.mjs:97:3\n✖ head --out replaces the file while an open reader keeps the old bytes (170.023436ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'item,qty\\nlamp,9\\nchair,10\\n'\n  - 'item,qty\\nlamp,9\\n'\n                       ^\n  \n      at TestContext.<anonymous> (file:///tmp/w-UcJaVz/csvtool/verification/cli.mjs:103:14)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'item,qty\\nlamp,9\\nchair,10\\n',\n    expected: 'item,qty\\nlamp,9\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nVerification failed: node --test verification/cli.mjs\n✔ quoted CSV fields decode to the original cells (9.639547ms)\n✔ formatting and parsing preserves two-column rows (4.864777ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 179.166405\n"
+    },
+    {
+      "id": "min-starts-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 7117,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ument and input errors preserve existing --out bytes (209.444834ms)\nℹ tests 23\nℹ suites 0\nℹ pass 22\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4665.818415\n\n✖ failing tests:\n\ntest at verification/cli.mjs:97:3\n✖ stats --out replaces the file while an open reader keeps the old bytes (128.449695ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'count 3\\nsum 30\\nmean 10\\nmin 0\\nmax 11\\n'\n  - 'count 3\\nsum 30\\nmean 10\\nmin 9\\nmax 11\\n'\n  \n      at TestContext.<anonymous> (file:///tmp/w-UcJaVz/csvtool/verification/cli.mjs:103:14)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'count 3\\nsum 30\\nmean 10\\nmin 0\\nmax 11\\n',\n    expected: 'count 3\\nsum 30\\nmean 10\\nmin 9\\nmax 11\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nVerification failed: node --test verification/cli.mjs\n✔ quoted CSV fields decode to the original cells (10.620253ms)\n✔ formatting and parsing preserves two-column rows (5.375417ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 287.899199\n"
+    },
+    {
+      "id": "missing-file-exit-0",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 7712,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at verification/cli.mjs:111:1\n✖ argument and input errors preserve existing --out bytes (353.865902ms)\n  AssertionError [ERR_ASSERTION]: csvtool head /tmp/csvtool-verify-k6nwl2/missing.csv --out /tmp/csvtool-verify-k6nwl2/preserved.csv exited unexpectedly: csvtool: cannot read /tmp/csvtool-verify-k6nwl2/missing.csv: ENOENT\n  \n  \n  0 !== 1\n  \n      at invoke (file:///tmp/w-UcJaVz/csvtool/verification/cli.mjs:26:10)\n      at TestContext.<anonymous> (file:///tmp/w-UcJaVz/csvtool/verification/cli.mjs:116:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nVerification failed: node --test verification/cli.mjs\n✔ quoted CSV fields decode to the original cells (66.310123ms)\n✔ formatting and parsing preserves two-column rows (3.229552ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 315.407867\n"
+    },
+    {
+      "id": "exit-code-collapsed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 6143,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "tests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 2,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at verification/cli.mjs:111:1\n✖ argument and input errors preserve existing --out bytes (213.876813ms)\n  AssertionError [ERR_ASSERTION]: csvtool stats /tmp/csvtool-verify-3KfkEI/sales.csv --column missing --out /tmp/csvtool-verify-3KfkEI/preserved.csv exited unexpectedly: csvtool: unknown column missing\n  \n  \n  1 !== 2\n  \n      at invoke (file:///tmp/w-UcJaVz/csvtool/verification/cli.mjs:26:10)\n      at TestContext.<anonymous> (file:///tmp/w-UcJaVz/csvtool/verification/cli.mjs:114:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 2,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nVerification failed: node --test verification/cli.mjs\n✔ quoted CSV fields decode to the original cells (10.068682ms)\n✔ formatting and parsing preserves two-column rows (3.287661ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 252.777481\n"
+    },
+    {
+      "id": "operator-order",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 6342,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 2,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at verification/cli.mjs:97:3\n✖ filter --out replaces the file while an open reader keeps the old bytes (78.514116ms)\n  AssertionError [ERR_ASSERTION]: csvtool filter /tmp/csvtool-verify-BgH8pV/sales.csv --where qty>=10 --out /tmp/csvtool-verify-BgH8pV/filter-result.csv exited unexpectedly: csvtool: bad --where\n  \n  \n  2 !== 0\n  \n      at invoke (file:///tmp/w-UcJaVz/csvtool/verification/cli.mjs:26:10)\n      at TestContext.<anonymous> (file:///tmp/w-UcJaVz/csvtool/verification/cli.mjs:102:20)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 2,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nVerification failed: node --test verification/cli.mjs\n✔ quoted CSV fields decode to the original cells (8.720228ms)\n✔ formatting and parsing preserves two-column rows (2.002843ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 254.108019\n"
+    },
+    {
+      "id": "crlf-unknown-column",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6110,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ERR_ASSERTION',\n    actual: 'id,\"note\\r\"\\n1,\"a,b\\r\"\\n2,\"first\\r\\nsecond\\r\"\\n3,\"say \"\"hello\"\"\\r\"\\n4,plain\\n',\n    expected: 'id,note\\n1,\"a,b\"\\n2,\"first\\r\\nsecond\"\\n3,\"say \"\"hello\"\"\"\\n4,plain\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nVerification failed: node --test verification/cli.mjs\n✖ quoted CSV fields decode to the original cells (6.453487ms)\n✔ formatting and parsing preserves two-column rows (7.577967ms)\nℹ tests 2\nℹ suites 0\nℹ pass 1\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 181.20988\n\n✖ failing tests:\n\ntest at verification/csv.mjs:7:1\n✖ quoted CSV fields decode to the original cells (6.453487ms)\n  AssertionError [ERR_ASSERTION]: quoted input decodes to original cells for [\"\",\"\"]\n  + actual - expected\n  \n    [\n      [\n        'left',\n  +     'right\\r'\n  -     'right'\n      ],\n      [\n        '',\n  +     '\\r'\n  -     ''\n      ]\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-UcJaVz/csvtool/verification/csv.mjs:13:14)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ [ 'left', 'right\\r' ], [ '', '\\r' ] ],\n    expected: [ [ 'left', 'right' ], [ '', '' ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nVerification failed: node --test verification/csv.mjs\n"
+    },
+    {
+      "id": "numbers-compared-as-text",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6049,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'item,qty\\nchair,10\\n',\n    expected: 'item,qty\\nlamp,9\\nchair,10\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at verification/cli.mjs:97:3\n✖ filter --out replaces the file while an open reader keeps the old bytes (369.448837ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'item,qty\\nlamp,9\\nchair,10\\ndesk,11\\n'\n  - 'item,qty\\nchair,10\\ndesk,11\\n'\n               ^\n  \n      at TestContext.<anonymous> (file:///tmp/w-UcJaVz/csvtool/verification/cli.mjs:103:14)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'item,qty\\nlamp,9\\nchair,10\\ndesk,11\\n',\n    expected: 'item,qty\\nchair,10\\ndesk,11\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nVerification failed: node --test verification/cli.mjs\n✔ quoted CSV fields decode to the original cells (7.856997ms)\n✔ formatting and parsing preserves two-column rows (3.328217ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 475.325547\n"
+    },
+    {
+      "id": "out-emptied-on-bad-where",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6735,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "nal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: '',\n    expected: 'previous result\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at verification/cli.mjs:111:1\n✖ argument and input errors preserve existing --out bytes (163.917688ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + ''\n  - 'previous result\\n'\n  \n      at TestContext.<anonymous> (file:///tmp/w-UcJaVz/csvtool/verification/cli.mjs:115:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '',\n    expected: 'previous result\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nVerification failed: node --test verification/cli.mjs\n✔ quoted CSV fields decode to the original cells (11.415593ms)\n✔ formatting and parsing preserves two-column rows (4.181243ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 324.828546\n"
+    },
+    {
+      "id": "bom-unknown-column",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 4322,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2712.361644\n\n✖ failing tests:\n\ntest at verification/cli.mjs:44:1\n✖ head preserves quoted commas, multiline cells and escaped quotes with a BOM and CRLF (96.438934ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '﻿id,note\\n1,\"a,b\"\\n2,\"first\\r\\nsecond\"\\n3,\"say \"\"hello\"\"\"\\n4,plain\\n'\n  - 'id,note\\n1,\"a,b\"\\n2,\"first\\r\\nsecond\"\\n3,\"say \"\"hello\"\"\"\\n4,plain\\n'\n  \n      at TestContext.<anonymous> (file:///tmp/w-UcJaVz/csvtool/verification/cli.mjs:47:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '﻿id,note\\n1,\"a,b\"\\n2,\"first\\r\\nsecond\"\\n3,\"say \"\"hello\"\"\"\\n4,plain\\n',\n    expected: 'id,note\\n1,\"a,b\"\\n2,\"first\\r\\nsecond\"\\n3,\"say \"\"hello\"\"\"\\n4,plain\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nVerification failed: node --test verification/cli.mjs\n✔ quoted CSV fields decode to the original cells (10.822212ms)\n✔ formatting and parsing preserves two-column rows (2.396796ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 149.364148\n"
+    },
+    {
+      "id": "output-not-quoted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 6724,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "'ERR_ASSERTION',\n    actual: 'id,note\\n1,a,b\\n2,\"first\\r\\nsecond\"\\n3,\"say \"\"hello\"\"\"\\n4,plain\\n',\n    expected: 'id,note\\n1,\"a,b\"\\n2,\"first\\r\\nsecond\"\\n3,\"say \"\"hello\"\"\"\\n4,plain\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nVerification failed: node --test verification/cli.mjs\n✔ quoted CSV fields decode to the original cells (7.952998ms)\n✖ formatting and parsing preserves two-column rows (3.76452ms)\nℹ tests 2\nℹ suites 0\nℹ pass 1\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 305.778098\n\n✖ failing tests:\n\ntest at verification/csv.mjs:19:1\n✖ formatting and parsing preserves two-column rows (3.76452ms)\n  AssertionError [ERR_ASSERTION]: formatted row 4 preserves cell values\n  + actual - expected\n  \n    [\n      '',\n  +   'a',\n  +   'b'\n  -   'a,b'\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-UcJaVz/csvtool/verification/csv.mjs:25:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ '', 'a', 'b' ],\n    expected: [ '', 'a,b' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nVerification failed: node --test verification/csv.mjs\n"
+    },
+    {
+      "id": "blank-cells-count-as-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 5696,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "d input errors preserve existing --out bytes (232.94287ms)\nℹ tests 23\nℹ suites 0\nℹ pass 22\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4436.524545\n\n✖ failing tests:\n\ntest at verification/cli.mjs:50:1\n✖ stats reports all five values and skips blank or nonnumeric cells (138.300819ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'count 5\\nsum 4.5\\nmean 0.9\\nmin -3\\nmax 7.5\\n'\n  - 'count 3\\nsum 4.5\\nmean 1.5\\nmin -3\\nmax 7.5\\n'\n  \n      at TestContext.<anonymous> (file:///tmp/w-UcJaVz/csvtool/verification/cli.mjs:52:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'count 5\\nsum 4.5\\nmean 0.9\\nmin -3\\nmax 7.5\\n',\n    expected: 'count 3\\nsum 4.5\\nmean 1.5\\nmin -3\\nmax 7.5\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nVerification failed: node --test verification/cli.mjs\n✔ quoted CSV fields decode to the original cells (16.660883ms)\n✔ formatting and parsing preserves two-column rows (5.267786ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 208.29689\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 6645,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "quoted-fast-path",
+      "head-one-extra",
+      "min-starts-zero",
+      "missing-file-exit-0",
+      "exit-code-collapsed",
+      "operator-order",
+      "crlf-unknown-column",
+      "numbers-compared-as-text",
+      "out-emptied-on-bad-where",
+      "bom-unknown-column",
+      "output-not-quoted",
+      "blank-cells-count-as-zero"
+    ]
+  }
+}

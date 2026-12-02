@@ -1,0 +1,9 @@
+.agents/skills/verify-jobrunner/SKILL.md
+.verify/.gitignore
+.verify/PLAN.md
+.verify/can-fail.lock/5.json
+.verify/checks.json
+AGENTS.md
+verification/interleavings.mjs
+verification/worker.mjs
+verify.sh

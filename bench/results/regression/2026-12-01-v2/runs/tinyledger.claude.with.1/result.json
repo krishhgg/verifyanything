@@ -1,0 +1,52 @@
+{
+  "id": "tinyledger.claude.with.1",
+  "fixture": "tinyledger",
+  "agent": "claude",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-YWLAXo/tinyledger",
+  "base": "/tmp/w-YWLAXo",
+  "pathPrefix": "/tmp/w-YWLAXo/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 78203,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 12,
+    "freeMemMb": 7865,
+    "availableMemMb": 7865
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 5.5,
+    "freeMemMb": 10625,
+    "availableMemMb": 10625
+  },
+  "leftoverProcesses": 0,
+  "turns": 21,
+  "costUsd": 0.36078609999999994,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 8,
+  "checks": 2,
+  "checksProven": 1,
+  "checkList": [
+    {
+      "id": "spec",
+      "lane": "reference",
+      "command": "python3 -m unittest discover -s tests",
+      "proven": true
+    },
+    {
+      "id": "to-minor-large-amounts",
+      "lane": "reference",
+      "command": "python3 repro/to_minor_large_amounts.py",
+      "proven": false
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

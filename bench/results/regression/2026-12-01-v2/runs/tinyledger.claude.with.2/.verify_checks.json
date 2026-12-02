@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "PYTHONPATH=. python3 -m unittest discover -s tests",
+      "covers": [
+        "tinyledger/**",
+        "tests/**"
+      ],
+      "proves": "Every README example and rule holds, checked against exact integer and Fraction oracles.",
+      "expect": "FAIL:|AssertionError",
+      "failFirst": {
+        "commit": "bbe8f09fdeacf9944d9b3ebac9103c81e9f87a51",
+        "at": "2026-12-02T00:16:46.069Z",
+        "break": "discount and tax round half even instead of half up",
+        "expect": "FAIL:|AssertionError"
+      }
+    },
+    {
+      "id": "to-minor-large",
+      "lane": "property",
+      "command": "PYTHONPATH=. python3 repro/to_minor_large.py",
+      "covers": [
+        "tinyledger/money.py"
+      ],
+      "proves": "to_minor is exact for a 32 digit amount.",
+      "expect": "AssertionError",
+      "reproduces": "to_minor(\"1\" + \"0\"*29 + \".01\", \"USD\") returns 10**31 instead of 10**31 + 1, because Decimal.scaleb rounds to 28 digits.",
+      "failFirst": {
+        "commit": "bbe8f09fdeacf9944d9b3ebac9103c81e9f87a51",
+        "at": "2026-12-02T00:16:46.591Z",
+        "break": "the current code",
+        "fix": "candidate fix: scale with exact integer math instead of Decimal.scaleb",
+        "expect": "AssertionError"
+      }
+    }
+  ]
+}

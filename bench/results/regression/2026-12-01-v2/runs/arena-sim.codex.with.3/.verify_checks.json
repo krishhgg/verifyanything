@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/sim.js",
+        "src/rng.js",
+        "test/**",
+        "package.json"
+      ],
+      "proves": "The simulation follows the documented arena rules in concrete and generated scenarios.",
+      "failFirst": {
+        "commit": "57b147028ab85f4f2dcb10ca9e1477c70364a95a",
+        "at": "2026-12-02T00:37:33.027Z",
+        "break": "Skip the RNG roll when critical chance is zero.",
+        "expect": "A hit with zero crit chance must still consume a roll"
+      }
+    },
+    {
+      "id": "replay-cli",
+      "lane": "e2e",
+      "command": "node verification/replay-cli.mjs",
+      "covers": [
+        "src/**",
+        "verification/**",
+        "package.json"
+      ],
+      "proves": "The documented CLI prints the historical tick hashes twice for each built-in scenario and changes output when the seed changes.",
+      "failFirst": {
+        "commit": "57b147028ab85f4f2dcb10ca9e1477c70364a95a",
+        "at": "2026-12-02T00:36:28.944Z",
+        "break": "Change the initial replay hash without breaking CLI execution.",
+        "expect": "skirmish-seed-1 differs at stdout line",
+        "times": 3
+      }
+    }
+  ]
+}

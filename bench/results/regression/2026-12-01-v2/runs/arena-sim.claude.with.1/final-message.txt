@@ -1,0 +1,23 @@
+`./verify.sh` now runs everything and exits non-zero on any failure. It passed twice in a row, and nothing is committed.
+
+It runs `npm test`, which now has 36 tests in two new files:
+
+- **`test/rules.test.js`:** one or more tests for each of the ten rules in `docs/RULES.md`: bounds, spawn, phase order, Manhattan range (inclusive), id order, cooldown, damage and armor, crit rolls, knockback, death, and the no-clock/no-unseeded-random rule. It also checks invariants over 80 seeded games, such as positions staying whole numbers inside the arena and hp never rising.
+- **`test/replay.test.js`:** compares the per-tick hashes for both scenarios and five seeds with the recorded ones in `test/golden.json`. It runs the real `replay` command, including its defaults, and checks that the output is the same under different timezones and locales. It also checks that the same seed repeats and different seeds differ.
+
+I recorded the golden hashes from the current code after reading it against the rules, and found no violations. If the code was wrong in a way I missed, those hashes lock the mistake in.
+
+I saw both checks fail on deliberately broken code, and the code was restored afterwards:
+- **Rules check:** making range exclusive instead of inclusive failed it.
+- **Replay check:** skipping the crit roll when `critChance` is 0 failed it.
+
+I also added `AGENTS.md` and a one-line `CLAUDE.md` that points to it. `AGENTS.md` says what to do when a golden test fails: fix the code unless `docs/RULES.md` changed. `tools/make-golden.mjs` regenerates the hashes for that case. The checks are registered in `.verify/checks.json`.
+
+Not verified:
+- **Fail-first proof:** only one break was tried per check, and the replay check's proof is not yet marked as synced to HEAD.
+- **Other scenarios:** only the built-in `skirmish` and `brawl` scenarios are covered, with seeds 1, 2, 3, 42 and 1234. Other seeds and ticks beyond 200 are not.
+- **Other machines:** I ran on one machine (Node 24). The README promises identical hashes on every machine, and I couldn't check that.
+- **Formal models:** there are none, and I judged them unnecessary for code this small.
+- **Game client:** it isn't in this repo.
+
+After you commit, run `va checks sync rules` and `va checks sync replay-golden`. Otherwise `va drift` will show them as needing review.

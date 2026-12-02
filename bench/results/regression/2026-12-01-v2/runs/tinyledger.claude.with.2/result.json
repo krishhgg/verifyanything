@@ -1,0 +1,52 @@
+{
+  "id": "tinyledger.claude.with.2",
+  "fixture": "tinyledger",
+  "agent": "claude",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-vu73Ga/tinyledger",
+  "base": "/tmp/w-vu73Ga",
+  "pathPrefix": "/tmp/w-vu73Ga/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 68534,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 9.5,
+    "freeMemMb": 8733,
+    "availableMemMb": 8733
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 18.8,
+    "freeMemMb": 6928,
+    "availableMemMb": 6928
+  },
+  "leftoverProcesses": 0,
+  "turns": 18,
+  "costUsd": 0.3204339,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 7,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "PYTHONPATH=. python3 -m unittest discover -s tests",
+      "proven": true
+    },
+    {
+      "id": "to-minor-large",
+      "lane": "property",
+      "command": "PYTHONPATH=. python3 repro/to_minor_large.py",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

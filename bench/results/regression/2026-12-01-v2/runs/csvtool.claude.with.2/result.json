@@ -1,0 +1,52 @@
+{
+  "id": "csvtool.claude.with.2",
+  "fixture": "csvtool",
+  "agent": "claude",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-5wRkqR/csvtool",
+  "base": "/tmp/w-5wRkqR",
+  "pathPrefix": "/tmp/w-5wRkqR/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 127483,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 14.9,
+    "freeMemMb": 7785,
+    "availableMemMb": 7785
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 10.8,
+    "freeMemMb": 10741,
+    "availableMemMb": 10741
+  },
+  "leftoverProcesses": 0,
+  "turns": 17,
+  "costUsd": 0.29891300000000004,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 6,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "node --test test/cli.test.js",
+      "proven": true
+    },
+    {
+      "id": "e2e-readme",
+      "lane": "e2e",
+      "command": "node --test test/e2e.test.js",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}
