@@ -654,11 +654,11 @@
       "proves": "the skill and the MCP server tell agents to run the va CLI from code no repo can choose: an installed va, setup's copy by full path, or npx from the home folder, never npx inside a repo",
       "expect": "FAIL +test/cli-instructions\\.test\\.ts > running the va CLI",
       "failFirst": {
-        "commit": "b9c9a2485cd2ba4a5b784d433440d0330e06d76d",
-        "at": "2026-12-02T15:01:31.011Z",
-        "break": "the skill tells agents to run npx from the repo root again",
-        "expect": "FAIL +test/cli-instructions\\.test\\.ts > running the va CLI",
-        "content": "sha256:a06fee0a1e4afb7aa8d63f15b1abd5c1966a08858b98c793a274b5ad63fb85d4"
+        "commit": "9552e04c68bc6394fbb0e605b228bbd6ed21bdf4",
+        "at": "2026-12-02T17:23:54.702Z",
+        "break": "the CLI line stops warning against npx inside a repo",
+        "expect": "never through npx inside a repo",
+        "content": "sha256:faa46c96420131687510e2be7192137a9d6500d95b7fbd9a1a2fe4eddbd79c75"
       }
     },
     {
@@ -1576,11 +1576,11 @@
       ],
       "proves": "The MCP prompts and instructions follow the skill's order (a green gate and proofs before the plan; a fresh run, a close, and an approved plan's fingerprint when verifying a change) and name only tools the server registers.",
       "failFirst": {
-        "commit": "62258125db6dd89bab73227267a4efcea36678d1",
-        "at": "2026-12-02T05:05:02.757Z",
-        "break": "a prompt names a tool the server does not have",
-        "expect": "name only tools the server registers",
-        "content": "sha256:de9c6bd18fd6ee02c24b54a3c274b5e58f391ad80e476bd278eb6091d990cd70"
+        "commit": "9552e04c68bc6394fbb0e605b228bbd6ed21bdf4",
+        "at": "2026-12-02T17:24:15.122Z",
+        "break": "the setup prompt names a tool the server does not register",
+        "expect": "restore_break",
+        "content": "sha256:b0660f4ad3b0d40427d730d7585a56e3030026645fc722d0e5cc2ebd75537481"
       }
     },
     {
@@ -1613,11 +1613,11 @@
       "proves": "the set_up_verification prompt asks for the promise table, numbers the test computes, and a restart that makes a new item, and names the bundled on-screen helper by an absolute path that exists; verify_change keeps the table current",
       "expect": "does not exist|names no onscreen",
       "failFirst": {
-        "commit": "d2d843243af9305dedf75c17dfed5da2c4958260",
-        "at": "2026-12-02T03:47:19.847Z",
-        "break": "the prompt names the helper at a path that does not exist, as it would after a rename",
-        "expect": "does not exist|names no onscreen",
-        "content": "sha256:b14406d2541c8d90955f846c899a4f61d90c264d6fcf4e1fdde7314ef6cc137a"
+        "commit": "9552e04c68bc6394fbb0e605b228bbd6ed21bdf4",
+        "at": "2026-12-02T17:23:01.280Z",
+        "break": "the prompt no longer says verify.sh must not call va",
+        "expect": "own command, never va",
+        "content": "sha256:bac18766859276bcff0ee16adafd4bd70eab0df46e2b1127e30104133f3cc9a4"
       }
     },
     {
@@ -3035,6 +3035,26 @@
       }
     },
     {
+      "id": "skill-gate-no-va",
+      "lane": "unit",
+      "command": "npx vitest run test/skill-recipes.test.ts -t 'gate needs no va'",
+      "covers": [
+        "skill/verify-anything/SKILL.md",
+        "skill/verify-anything/references/repo-rules.md",
+        "skill/verify-anything/references/e2e.md",
+        "test/skill-recipes.test.ts"
+      ],
+      "proves": "the skill never tells an agent to put a va command in verify.sh, and its gate examples call commands directly, so the gate runs where va is not installed",
+      "expect": "put a va command in verify.sh|call commands directly",
+      "failFirst": {
+        "commit": "9552e04c68bc6394fbb0e605b228bbd6ed21bdf4",
+        "at": "2026-12-02T17:22:39.850Z",
+        "break": "the skill tells agents to add va run to verify.sh again",
+        "expect": "put a va command in verify.sh",
+        "content": "sha256:24a91b85019923f01ee9a0b05af9f1a63a419c8416ff29407171fda77a81654c"
+      }
+    },
+    {
       "id": "skill-links",
       "lane": "unit",
       "command": "node .agents/skills/verify-verifyanything/scripts/skill-links.mjs",
@@ -3046,13 +3066,32 @@
       "proves": "every relative link and #anchor in the bundled skill and this repo's verify skill opens a file and heading that exist, and the skill's Tools table names only MCP tools the server registers",
       "expect": "has no heading with the anchor|does not exist|does not register",
       "failFirst": {
-        "commit": "db7f0bff4433da4cacaf80b664349da7405de67f",
-        "at": "2026-12-01T23:13:42.875Z",
-        "break": "the Tools table names an MCP tool the server does not have",
-        "expect": "has no heading with the anchor|does not exist|does not register"
+        "commit": "9552e04c68bc6394fbb0e605b228bbd6ed21bdf4",
+        "at": "2026-12-02T17:23:31.965Z",
+        "break": "a link in SKILL.md points at a file that does not exist",
+        "expect": "has no heading with the anchor|does not exist|does not register",
+        "content": "sha256:2e14d1f80b57e540aab7281dde2b14fea0683d4b2e43e30de51aa931bbbf9853"
       },
       "syncCommit": "346a2c180bebd9f668aaa288ddf6741d02c43c3c",
       "syncContent": "sha256:86fa6bfce1c7c6f67d3ac167fa77be00b713d13ef8eb8331da7add8ec4b2929a"
+    },
+    {
+      "id": "skill-repro-wrapper",
+      "lane": "unit",
+      "command": "npx vitest run test/skill-recipes.test.ts -t 'repro wrapper'",
+      "covers": [
+        "skill/verify-anything/SKILL.md",
+        "test/skill-recipes.test.ts"
+      ],
+      "proves": "the repro wrapper SKILL.md tells agents to paste into verify.sh passes while the bug's message shows, and fails when the command passes or fails another way",
+      "expect": "not the bug|looks fixed|still reproduces",
+      "failFirst": {
+        "commit": "9552e04c68bc6394fbb0e605b228bbd6ed21bdf4",
+        "at": "2026-12-02T17:22:21.768Z",
+        "break": "the wrapper passes any failure, not only the bug's",
+        "expect": "this is not the bug",
+        "content": "sha256:83dd51a560f81475a10c54b2892f2ebc966ba9b9043b28f894da802d4efc73b6"
+      }
     },
     {
       "id": "state-concurrency",
