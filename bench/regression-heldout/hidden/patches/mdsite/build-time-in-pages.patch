@@ -1,8 +1,8 @@
 diff --git a/src/site.js b/src/site.js
-index ad992da..17ee456 100644
+index 691de27..9fcabb7 100644
 --- a/src/site.js
 +++ b/src/site.js
-@@ -61,7 +61,7 @@ export function build(src, out, { drafts = false, baseUrl = "", siteTitle = "Not
+@@ -64,7 +64,7 @@ export function build(src, out, { drafts = false, baseUrl = "", siteTitle = "Not
    if (!existsSync(src)) throw new BuildError(`source folder ${src} not found`);
    if (out === src || out.startsWith(src + sep)) throw new BuildError("the output folder cannot be inside the source folder");
    if (src.startsWith(out + sep)) throw new BuildError("the source folder cannot be inside the output folder, which each build empties");

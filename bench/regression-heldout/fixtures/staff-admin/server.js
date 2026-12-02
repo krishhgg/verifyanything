@@ -19,7 +19,12 @@ function send(res, status, body, type = "application/json; charset=utf-8") {
 
 async function readJson(req) {
   const chunks = [];
-  for await (const c of req) chunks.push(c);
+  let size = 0;
+  for await (const c of req) {
+    size += c.length;
+    if (size > 64 * 1024) throw new HttpError(413, "The body is too large.");
+    chunks.push(c);
+  }
   try {
     const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
     if (body && typeof body === "object" && !Array.isArray(body)) return body;

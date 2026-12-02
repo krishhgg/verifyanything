@@ -1,5 +1,5 @@
 diff --git a/src/site.js b/src/site.js
-index ad992da..708dd1f 100644
+index 691de27..d74f62a 100644
 --- a/src/site.js
 +++ b/src/site.js
 @@ -40,12 +40,7 @@ const fill = (template, vars) => template.replace(/\{\{(\w+)\}\}/g, (_, k) => va
@@ -15,4 +15,4 @@ index ad992da..708dd1f 100644
 +  return b.date - a.date || a.title.localeCompare(b.title, "en");
  }
  
- const rfc822 = (date) => new Date(`${date}T00:00:00Z`).toUTCString();
+ /** A page path as a URL path: each segment percent-encoded, so "my post.html" becomes "my%20post.html". */

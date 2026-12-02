@@ -1,6 +1,10 @@
-/** One CSV cell: quoted when it holds a comma, a quote, or a line break, with quotes doubled (RFC 4180). */
+/**
+ * One CSV cell: quoted when it holds a comma, a quote, or a line break, with quotes doubled (RFC 4180). Text that a
+ * spreadsheet would run as a formula (it starts with =, +, -, or @) gets a leading ' so it shows as text.
+ */
 export function cell(value) {
-  const s = value === null || value === undefined ? "" : String(value);
+  let s = value === null || value === undefined ? "" : String(value);
+  if (typeof value === "string" && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 

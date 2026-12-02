@@ -164,6 +164,13 @@ test("a waiting client hears about a move right away", async () => {
   assert.ok(ms < 2000, `the wait answered after ${ms} ms`);
 });
 
+test("a body over 64 KB is refused and the server keeps going", async () => {
+  const g = await newGame();
+  const r = await api("POST", `/games/${g.id}/moves`, { token: g.X, row: 1, col: 1, pad: "x".repeat(70_000) });
+  assert.equal(r.status, 413, r.text);
+  assert.equal((await move(g, "X", 1, 1)).status, 200);
+});
+
 test("a broken request body gets 400 and the server keeps going", async () => {
   const g = await newGame();
   const bad = await request(server.port, "POST", `/games/${g.id}/moves`, "{oops", { raw: true, headers: { "content-type": "application/json" } });

@@ -14,7 +14,7 @@ No dependencies. Node 20 or later. A new install starts with 23 example people.
 - **Search** by name or email, ignoring case and accents: `zoe` finds Zoë Adeyemi, `nunez` finds José Núñez.
 - **Sort** by clicking a column heading; click again to reverse. Hours sort as numbers (8 before 40). People with the same value are in name order.
 - **Pages** of 10. Previous and Next move a page and are off at the ends; the page line says "Page 2 of 3 (23 people)".
-- **Export CSV** downloads everyone, sorted by name. Names and notes with commas, quotes, or line breaks stay in their own cells when opened in a spreadsheet.
+- **Export CSV** downloads everyone, sorted by name. Names and notes with commas, quotes, or line breaks stay in their own cells when opened in a spreadsheet. Text that starts with `=`, `+`, `-`, or `@` gets a leading `'`, so a spreadsheet shows it instead of running it as a formula.
 
 ## The form
 

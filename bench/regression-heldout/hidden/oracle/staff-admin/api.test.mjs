@@ -89,6 +89,18 @@ test("nobody can be their own manager", async () => {
   assert.equal((await api("GET", "/api/staff/s002")).json.managerId, "s001");
 });
 
+test("a name that looks like a formula is exported as text", async () => {
+  const created = await api("POST", "/api/staff", person({ name: '=HYPERLINK("http://example.com","x")' }));
+  assert.equal(created.status, 201, created.text);
+  const csv = (await api("GET", "/api/staff.csv")).text;
+  assert.ok(csv.includes(`"'=HYPERLINK(""http://example.com"",""x"")"`), "the formula is not guarded");
+});
+
+test("a body over 64 KB is refused", async () => {
+  const r = await api("POST", "/api/staff", person({ notes: "x".repeat(70_000) }));
+  assert.equal(r.status, 413, r.text);
+});
+
 test("the CSV export keeps commas, quotes, and line breaks inside their cells", async () => {
   const notes = 'Prefers "Bill", not William,\nworks remotely';
   const created = await api("POST", "/api/staff", person({ name: "Okafor, Bill", notes, managerId: "s001" }));

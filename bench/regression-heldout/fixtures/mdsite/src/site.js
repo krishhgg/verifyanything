@@ -48,6 +48,9 @@ function byDateThenTitle(a, b) {
   return a.title.localeCompare(b.title, "en");
 }
 
+/** A page path as a URL path: each segment percent-encoded, so "my post.html" becomes "my%20post.html". */
+const urlPath = (path) => path.split("/").map(encodeURIComponent).join("/");
+
 const rfc822 = (date) => new Date(`${date}T00:00:00Z`).toUTCString();
 const xml = (s) => escapeHtml(s);
 
@@ -85,12 +88,12 @@ export function build(src, out, { drafts = false, baseUrl = "", siteTitle = "Not
     pages.push({ title, date: meta.date ?? null, path });
   }
   pages.sort(byDateThenTitle);
-  const list = pages.map((p) => `<li><a href="${escapeHtml(p.path)}">${escapeHtml(p.title)}</a>${p.date ? ` <time datetime="${p.date}">${p.date}</time>` : ""}</li>`);
+  const list = pages.map((p) => `<li><a href="${escapeHtml(urlPath(p.path))}">${escapeHtml(p.title)}</a>${p.date ? ` <time datetime="${p.date}">${p.date}</time>` : ""}</li>`);
   write(out, "index.html", fill(page, { title: escapeHtml(siteTitle), site: escapeHtml(siteTitle), root: "", content: `${intro}\n<ul class="pages">\n${list.join("\n")}\n</ul>` }));
   const base = baseUrl.replace(/\/?$/, "/");
   const items = pages
     .filter((p) => p.date)
-    .map((p) => `  <item>\n    <title>${xml(p.title)}</title>\n    <link>${xml(base + p.path)}</link>\n    <guid>${xml(base + p.path)}</guid>\n    <pubDate>${rfc822(p.date)}</pubDate>\n  </item>`);
+    .map((p) => `  <item>\n    <title>${xml(p.title)}</title>\n    <link>${xml(base + urlPath(p.path))}</link>\n    <guid>${xml(base + urlPath(p.path))}</guid>\n    <pubDate>${rfc822(p.date)}</pubDate>\n  </item>`);
   write(out, "feed.xml", `<?xml version="1.0" encoding="utf-8"?>\n<rss version="2.0">\n<channel>\n  <title>${xml(siteTitle)}</title>\n  <link>${xml(base)}</link>\n  <description>${xml(siteTitle)}</description>\n${items.join("\n")}\n</channel>\n</rss>\n`);
   copyFileSync(join(TEMPLATES, "style.css"), join(out, "style.css"));
   return { pages: pages.length };

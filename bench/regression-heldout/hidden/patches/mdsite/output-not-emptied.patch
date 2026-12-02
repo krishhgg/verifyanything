@@ -1,5 +1,5 @@
 diff --git a/src/site.js b/src/site.js
-index ad992da..03f5c90 100644
+index 691de27..0ddc59a 100644
 --- a/src/site.js
 +++ b/src/site.js
 @@ -25,7 +25,6 @@ function prepareOutput(out) {

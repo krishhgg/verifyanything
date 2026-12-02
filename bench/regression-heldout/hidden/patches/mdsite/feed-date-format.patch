@@ -1,10 +1,10 @@
 diff --git a/src/site.js b/src/site.js
-index ad992da..7e1c318 100644
+index 691de27..8a3fbd4 100644
 --- a/src/site.js
 +++ b/src/site.js
-@@ -48,7 +48,7 @@ function byDateThenTitle(a, b) {
-   return a.title.localeCompare(b.title, "en");
- }
+@@ -51,7 +51,7 @@ function byDateThenTitle(a, b) {
+ /** A page path as a URL path: each segment percent-encoded, so "my post.html" becomes "my%20post.html". */
+ const urlPath = (path) => path.split("/").map(encodeURIComponent).join("/");
  
 -const rfc822 = (date) => new Date(`${date}T00:00:00Z`).toUTCString();
 +const rfc822 = (date) => new Date(`${date}T00:00:00Z`).toString();

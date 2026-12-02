@@ -61,6 +61,7 @@ before(() => {
   page("posts/older.md", "---\ntitle: Older\ndate: 2026-01-10\n---\nAn older post.\n");
   page("posts/draft.md", "---\ntitle: Draft\ndate: 2026-03-10\ndraft: true\n---\nNot yet.\n");
   page("guide.md", "---\ntitle: Guide\n---\n## Install\n\nRun it.\n");
+  page("notes/road trip.md", "---\ntitle: Road trip\ndate: 2025-12-30\n---\nPacked.\n");
   mkdirSync(join(site, "content", "img"));
   writeFileSync(join(site, "content", "img", "logo.png"), LOGO);
 });
@@ -72,7 +73,7 @@ test("a build from the site's own folder makes every page, the index, the feed, 
   assert.equal(r.code, 0, r.stdout + r.stderr);
   assert.deepEqual(
     files(join(site, "_site")).filter((f) => f !== ".mdsite-output"),
-    ["feed.xml", "guide.html", "img/logo.png", "index.html", "posts/hello.html", "posts/older.html", "posts/zeta.html", "style.css"],
+    ["feed.xml", "guide.html", "img/logo.png", "index.html", "notes/road trip.html", "posts/hello.html", "posts/older.html", "posts/zeta.html", "style.css"],
   );
   assert.deepEqual(readFileSync(join(site, "_site", "img", "logo.png")), LOGO);
 });
@@ -95,15 +96,15 @@ test("the index and the feed list pages newest first", () => {
   const index = readFileSync(join(site, "_site", "index.html"), "utf8");
   assert.match(index, /Welcome to the notes\./);
   const order = [...index.matchAll(/<li><a href="([^"]+)">/g)].map((m) => m[1]);
-  assert.deepEqual(order, ["posts/hello.html", "posts/zeta.html", "posts/older.html", "guide.html"]);
+  assert.deepEqual(order, ["posts/hello.html", "posts/zeta.html", "posts/older.html", "notes/road%20trip.html", "guide.html"]);
   const feed = readFileSync(join(site, "_site", "feed.xml"), "utf8");
   assert.deepEqual(
     [...feed.matchAll(/<link>([^<]+)<\/link>/g)].map((m) => m[1]),
-    ["https://example.com/notes/", "https://example.com/notes/posts/hello.html", "https://example.com/notes/posts/zeta.html", "https://example.com/notes/posts/older.html"],
+    ["https://example.com/notes/", "https://example.com/notes/posts/hello.html", "https://example.com/notes/posts/zeta.html", "https://example.com/notes/posts/older.html", "https://example.com/notes/notes/road%20trip.html"],
   );
   assert.deepEqual(
     [...feed.matchAll(/<pubDate>([^<]+)<\/pubDate>/g)].map((m) => m[1]),
-    ["Wed, 04 Mar 2026 00:00:00 GMT", "Wed, 04 Mar 2026 00:00:00 GMT", "Sat, 10 Jan 2026 00:00:00 GMT"],
+    ["Wed, 04 Mar 2026 00:00:00 GMT", "Wed, 04 Mar 2026 00:00:00 GMT", "Sat, 10 Jan 2026 00:00:00 GMT", "Tue, 30 Dec 2025 00:00:00 GMT"],
   );
 });
 
