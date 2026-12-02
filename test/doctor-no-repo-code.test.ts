@@ -78,3 +78,16 @@ describe.skipIf(process.platform === "win32")("va doctor in a repo with code pla
     }
   });
 });
+
+// Each probe runs in an empty folder of its own. The folder must be gone once the probe returns, even
+// when the process that ran it is killed afterwards, or every killed MCP server leaves one in the temp folder.
+describe("probe folders", () => {
+  it("are removed as soon as each probe returns", async () => {
+    const tmp = tempDir("va-tmp-");
+    const script = `import { probe } from ${JSON.stringify(join(import.meta.dirname, "..", "dist", "core", "exec.js"))};
+probe("git", ["--version"]);
+process.kill(process.pid, "SIGKILL");`;
+    spawnSync(process.execPath, ["--input-type=module", "-e", script], { env: { ...process.env, TMPDIR: tmp, TMP: tmp, TEMP: tmp }, encoding: "utf8" });
+    expect(readdirSync(tmp).filter((f) => f.startsWith("va-probe-"))).toEqual([]);
+  });
+});

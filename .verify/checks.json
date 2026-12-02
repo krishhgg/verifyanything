@@ -599,11 +599,11 @@
       ],
       "proves": "va doctor and the MCP doctor tool run nothing from the repo: probes run from an empty folder with repo folders, relative entries, and node_modules taken off PATH and code-loading variables dropped, Hypothesis is read from installed metadata without importing it, and Kani is found without running cargo.",
       "failFirst": {
-        "commit": "68d3cdb1abf493faa6e9e99516378cd0aae484fe",
-        "at": "2026-12-02T02:42:50.312Z",
-        "break": "probes keep repo folders, node_modules, and relative entries on PATH",
-        "expect": "starts no program from the repo",
-        "content": "sha256:fe48d0014597915527b5afa6eabcebcb848089eaa86884460379925d3658d03b"
+        "commit": "f992b684a9a1d955056524b126af39b6d71ab780",
+        "at": "2026-12-02T05:28:29.219Z",
+        "break": "probe folders are left behind",
+        "expect": "probe folders",
+        "content": "sha256:cb2ae9200141d5917927653f3d1bc54412884ec98b9e77896f32ad4e50c14758"
       }
     },
     {
