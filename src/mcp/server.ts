@@ -452,7 +452,7 @@ export function createServer(): McpServer {
     "record_artifact",
     {
       title: "Keep a screenshot, video, or transcript as evidence",
-      description: "Copy a file (screenshot, video, GIF, terminal transcript, trace) into the current evidence run with a label, the feature it covers, and what it proves. It appears in evidence_report, and publish_evidence can push it to GitHub. Refuses files that look like secrets (.env and .envrc files, keys, credential files such as credentials.json, auth.json, and agents' sign-in files, anything in folders such as .ssh, .aws, .codex, or .config/gh) and va's own command logs. In a text file, credentials are replaced with *** in the copy kept, as the report shows them; masked: true and maskedValues say how many.",
+      description: "Copy a file (screenshot, video, GIF, terminal transcript, log) into the current evidence run with a label, the feature it covers, and what it proves. It appears in evidence_report, and publish_evidence can push it to GitHub. Images and video are kept as they are. In a text file, credentials are replaced with *** in the copy kept, as the report shows them; masked: true and maskedValues say how many. Refuses files that look like secrets (.env files and their backups, keys, kubeconfig, credential files such as credentials.json, auth.json, and agents' sign-in files, HAR files, a browser's saved session, anything in folders such as .ssh, .aws, .codex, .auth, or .config/gh), va's own command logs, and data it cannot mask: archives (a Playwright trace is a zip), databases, packet captures, PDFs, and other binary files. The error says what to attach instead.",
       inputSchema: {
         repo: repoArg,
         path: z.string().describe("absolute or repo-relative path"),
@@ -531,7 +531,7 @@ export function createServer(): McpServer {
     {
       title: "Push evidence so it renders in a PR",
       description:
-        "Push REPORT.md and the recorded artifacts to the branch verify-evidence/<run> on the GitHub remote (without touching the working tree), and return the report with image links that render in a PR body. Without runId it publishes the current run, or, while that is still empty, the run evidence_report with close: true just closed. Publishing the same run again adds a commit on top, so earlier links keep working. This pushes to a remote. Without confirm it returns the plan: the remote, the branch, every artifact with the file it came from, and a fingerprint. Show the person that plan, and only after they agree call again with confirm: true and the plan's fingerprint. If the evidence changed since, nothing is pushed.",
+        "Push REPORT.md and the recorded artifacts to the branch verify-evidence/<run> on the GitHub remote (without touching the working tree), and return the report with image links that render in a PR body. Without runId it publishes the current run, or, while that is still empty, the run evidence_report with close: true just closed. Publishing the same run again adds a commit on top, so earlier links keep working. This pushes to a remote. Without confirm it returns the plan: the remote, the branch, every artifact with the file it came from and what va masked in it, the artifacts it pushes with nothing masked (unmasked), and a fingerprint. Show the person that plan, and only after they agree call again with confirm: true and the plan's fingerprint. If the evidence changed since, nothing is pushed.",
       inputSchema: {
         repo: repoArg,
         runId: z.string().optional(),
@@ -548,7 +548,7 @@ export function createServer(): McpServer {
           const plan = planPublish(root, { runId, remote });
           const result = {
             plan,
-            next: `Show the person the remote, the branch, and every artifact with its source. If they agree, call again with confirm: true and fingerprint: "${plan.fingerprint}".`,
+            next: `Show the person the remote, the branch, and every artifact with its source. Name each artifact in unmasked: va pushes it with nothing masked (an image or video it cannot read, or text in which it found no credential), so the person decides whether it can be shared. If they agree, call again with confirm: true and fingerprint: "${plan.fingerprint}".`,
           };
           // The person approves what they see. A plan cut to fit would hide artifacts its fingerprint
           // still covers, so a plan too long to show whole comes with no fingerprint.

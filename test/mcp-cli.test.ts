@@ -207,7 +207,8 @@ describe("publish approval", () => {
     expect(va(repo, "attach", "shot.png", "--label", "Cart").out).toBe("Kept Cart from shot.png as artifacts/01-cart.png.\n");
 
     const preview = va(repo, "publish");
-    expect(preview.out).toContain("  artifacts/01-cart.png  from shot.png, 3 B\n");
+    expect(preview.out).toContain("  artifacts/01-cart.png  from shot.png, 3 B, nothing masked\n");
+    expect(preview.out).toContain("Pushed with nothing masked: artifacts/01-cart.png. va cannot read text in images or video, and its masking covers common credential formats, not every one. Look at each before you agree.\n");
     const fingerprint = /--yes --plan ([0-9a-f]{12})/.exec(preview.out)?.[1];
     expect(fingerprint).toBeDefined();
     va(repo, "attach", "after.png", "--label", "Added after the preview");
@@ -237,7 +238,9 @@ describe("publish approval", () => {
     try {
       await call("record_artifact", { path: "shot.png", label: "Cart" });
       const planned = JSON.parse((await call("publish_evidence", {})).text);
-      expect(planned.plan.artifacts).toEqual([{ file: "artifacts/01-cart.png", label: "Cart", source: "shot.png", bytes: 3 }]);
+      expect(planned.plan.artifacts).toEqual([{ file: "artifacts/01-cart.png", label: "Cart", source: "shot.png", bytes: 3, masking: "read" }]);
+      expect(planned.plan.unmasked).toEqual([{ file: "artifacts/01-cart.png", label: "Cart", why: "text in which va found no credential to mask" }]);
+      expect(planned.next).toContain("Name each artifact in unmasked");
       expect(planned.next).toContain(`fingerprint: "${planned.plan.fingerprint}"`);
 
       const unsigned = await call("publish_evidence", { confirm: true });

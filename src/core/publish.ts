@@ -4,6 +4,7 @@ import { isAbsolute, join, resolve } from "node:path";
 import { currentRunId, entryCount, loadRun, readEntries, withFileLockAsync, withStateLock, type ArtifactEntry, type Entry, type RunInfo } from "./evidence.js";
 import { execGit, GIT_NO_HOOKS, runProgram } from "./exec.js";
 import { isGitRepo, redactUrl } from "./git.js";
+import { HEAD_BYTES, keepingOf, maskedText, nameRefusal, type Refusal } from "./keep.js";
 import { presentEntries, renderReport, reportSubject, type ReportSubject } from "./report.js";
 
 // Hosts that serve github.com repositories. ssh.github.com is GitHub's SSH over port 443.
@@ -42,6 +43,14 @@ export interface PlannedArtifact {
   bytes: number;
   /** Set when the source is outside the repo, so the person can check it is meant to be shared. */
   outsideRepo?: true;
+  /**
+   * What va did to the bytes it pushes. masked: it replaced credentials with ***. read: it read the text and
+   * found nothing to mask, and its rules cover common formats, not every one. not-read: an image or a
+   * video, whose text va cannot read.
+   */
+  masking: "masked" | "read" | "not-read";
+  /** How many values were replaced with ***, when va knows. */
+  maskedValues?: number;
 }
 
 export interface PublishPlan {
@@ -61,6 +70,13 @@ export interface PublishPlan {
   previous?: string;
   /** Labels of artifacts recorded in the run whose file is gone. They are left out of the push and the report. */
   missing?: string[];
+  /**
+   * The artifacts this push sends as they were recorded, with nothing masked: images and video, which va
+   * cannot read, and text in which it found no credential. The person decides whether each can be shared.
+   */
+  unmasked: { file: string; label: string; why: string }[];
+  /** Artifacts attach would refuse today, such as an archive an older va kept. They are left out of the push and the report. */
+  refused?: { file: string; label: string; why: string }[];
 }
 
 export interface PublishResult extends PublishPlan {
@@ -208,6 +224,22 @@ interface Snapshot {
   subject: ReportSubject;
 }
 
+/**
+ * The bytes a publish pushes for an artifact, judged again by attach's policy (src/core/keep.ts): an older
+ * va may have kept a file attach refuses now, and text is masked with the rules as they are now.
+ */
+function vet(a: ArtifactEntry, raw: Buffer): ({ data: Buffer } & Pick<PlannedArtifact, "masking" | "maskedValues">) | { refuse: Refusal } {
+  const byName = nameRefusal(a.source);
+  if (byName) return { refuse: byName };
+  const keeping = keepingOf(raw.subarray(0, HEAD_BYTES), a.path);
+  if ("refuse" in keeping) return keeping;
+  if ("media" in keeping) return { data: raw, masking: "not-read" };
+  const out = maskedText(raw, a.path);
+  if ("refuse" in out) return out;
+  const values = (a.maskedValues ?? 0) + out.masked;
+  return { data: out.data, masking: a.masked || out.masked ? "masked" : "read", ...(values ? { maskedValues: values } : {}) };
+}
+
 function sha256(data: string | Buffer): string {
   return createHash("sha256").update(data).digest("hex");
 }
@@ -253,16 +285,26 @@ function snapshot(repo: string, runId: string | undefined, remote: string): Snap
     throw new Error(`Run ${run.runId} has no evidence to publish. Record some first with va run, va attach, or va note, or pass the id of a run that has some.`);
   }
   // An artifact whose file was deleted is left out of the push and of the report, so no link points at nothing.
-  const entries = presentEntries(run, recorded);
-  const missing = recorded.filter((e): e is ArtifactEntry => e.type === "artifact" && !entries.includes(e)).map((a) => a.label);
+  const present = presentEntries(run, recorded);
+  const missing = recorded.filter((e): e is ArtifactEntry => e.type === "artifact" && !present.includes(e)).map((a) => a.label);
   const bytes = new Map<string, Buffer>();
-  const artifacts: PlannedArtifact[] = entries
-    .filter((e): e is ArtifactEntry => e.type === "artifact")
-    .map((a) => {
-      const data = readFileSync(join(run.dir, a.path));
-      bytes.set(a.path, data);
-      return { file: a.path, label: a.label, source: a.source, bytes: data.length, ...(isAbsolute(a.source) ? { outsideRepo: true as const } : {}) };
-    });
+  const artifacts: PlannedArtifact[] = [];
+  const refused: { file: string; label: string; why: string }[] = [];
+  for (const a of present.filter((e): e is ArtifactEntry => e.type === "artifact")) {
+    const vetted = vet(a, readFileSync(join(run.dir, a.path)));
+    if ("refuse" in vetted) {
+      refused.push({ file: a.path, label: a.label, why: vetted.refuse.why });
+      continue;
+    }
+    bytes.set(a.path, vetted.data);
+    const { data, ...masking } = vetted;
+    artifacts.push({ file: a.path, label: a.label, source: a.source, bytes: data.length, ...(isAbsolute(a.source) ? { outsideRepo: true as const } : {}), ...masking });
+  }
+  // The report leaves out what the push leaves out, so no link points at nothing.
+  const entries = present.filter((e) => e.type !== "artifact" || bytes.has(e.path));
+  const unmasked = artifacts
+    .filter((a) => a.masking !== "masked")
+    .map((a) => ({ file: a.file, label: a.label, why: a.masking === "not-read" ? "an image or a video, whose text va cannot read" : "text in which va found no credential to mask" }));
   const subject = reportSubject(repo, run);
   const report = renderReport(run, entries, undefined, subject);
   const branch = `verify-evidence/${run.runId}`;
@@ -279,7 +321,9 @@ function snapshot(repo: string, runId: string | undefined, remote: string): Snap
     files: ["REPORT.md", ...artifacts.map((a) => a.file)],
     artifacts,
     fingerprint,
-    note: "Only REPORT.md and the artifacts listed are pushed. Command logs stay local because they can contain secrets.",
+    note: "Only REPORT.md and the artifacts listed are pushed. Command logs stay local because they can contain secrets. va masks credentials in REPORT.md and in text artifacts, in common formats, not every one; unmasked lists what it pushes with nothing masked.",
+    unmasked,
+    ...(refused.length ? { refused } : {}),
     ...(previous ? { previous } : {}),
     ...(missing.length ? { missing } : {}),
     ...(warning ? { warning } : {}),

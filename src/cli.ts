@@ -777,7 +777,14 @@ async function main(argv: string[]): Promise<void> {
           [
             `Would push ${plan.files.length} files to ${plan.remote} (${plan.remoteUrl}) as branch ${bold(plan.branch)}${plan.previous ? `, on top of the earlier push (${plan.previous.slice(0, 10)})` : ""}:`,
             "  REPORT.md",
-            ...plan.artifacts.map((a) => `  ${a.file}  from ${a.source}, ${size(a.bytes)}${a.outsideRepo ? yellow(", outside the repo") : ""}`),
+            ...plan.artifacts.map((a) => {
+              const masking = a.masking === "masked" ? `${a.maskedValues ?? "some"} credential${a.maskedValues === 1 ? "" : "s"} masked` : a.masking === "read" ? yellow("nothing masked") : yellow("not read, an image or video");
+              return `  ${a.file}  from ${a.source}, ${size(a.bytes)}, ${masking}${a.outsideRepo ? yellow(", outside the repo") : ""}`;
+            }),
+            ...(plan.unmasked.length
+              ? [yellow(`Pushed with nothing masked: ${plan.unmasked.map((u) => u.file).join(", ")}. va cannot read text in images or video, and its masking covers common credential formats, not every one. Look at each before you agree.`)]
+              : []),
+            ...(plan.refused ?? []).map((r) => yellow(`Left out: ${r.label} (${r.file}). ${r.why}`)),
             ...(plan.missing ? [yellow(`Left out because the file is gone: ${plan.missing.join(", ")}.`)] : []),
             ...(plan.warning ? [yellow(plan.warning)] : []),
             dim(plan.note),

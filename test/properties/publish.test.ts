@@ -229,7 +229,8 @@ describe("planPublish errors and plan", () => {
       files: ["REPORT.md"],
       artifacts: [],
       fingerprint: expect.stringMatching(/^[0-9a-f]{12}$/),
-      note: "Only REPORT.md and the artifacts listed are pushed. Command logs stay local because they can contain secrets.",
+      note: "Only REPORT.md and the artifacts listed are pushed. Command logs stay local because they can contain secrets. va masks credentials in REPORT.md and in text artifacts, in common formats, not every one; unmasked lists what it pushes with nothing masked.",
+      unmasked: [],
     });
   });
 
@@ -352,9 +353,9 @@ describe("what the person approves before a push", () => {
 
     const plan = planPublish(repo);
     expect(plan.artifacts).toEqual([
-      { file: "artifacts/01-cart.png", label: "Cart", source: "shot.png", bytes: 3 },
-      { file: "artifacts/02-home.png", label: "Home", source: join(outside, "home.png"), bytes: 11, outsideRepo: true },
-      { file: "artifacts/03-home-again.png", label: "Home again", source: join(outside, "home.png"), bytes: 11, outsideRepo: true },
+      { file: "artifacts/01-cart.png", label: "Cart", source: "shot.png", bytes: 3, masking: "read" },
+      { file: "artifacts/02-home.png", label: "Home", source: join(outside, "home.png"), bytes: 11, outsideRepo: true, masking: "read" },
+      { file: "artifacts/03-home-again.png", label: "Home again", source: join(outside, "home.png"), bytes: 11, outsideRepo: true, masking: "read" },
     ]);
     expect(plan.files).toEqual(["REPORT.md", "artifacts/01-cart.png", "artifacts/02-home.png", "artifacts/03-home-again.png"]);
     expect(plan.fingerprint).toMatch(/^[0-9a-f]{12}$/);
