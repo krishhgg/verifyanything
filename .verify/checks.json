@@ -333,7 +333,14 @@
         "src/mcp/server.ts",
         "test/canfail-restore-failure.test.ts"
       ],
-      "expect": "AssertionError|expected"
+      "expect": "AssertionError|expected",
+      "failFirst": {
+        "commit": "96865f659c787c08d646c84b64cf364d6c48ebf3",
+        "at": "2026-12-02T03:00:05.479Z",
+        "break": "va restore exits 0 when it could not put a file back",
+        "expect": "AssertionError|expected",
+        "content": "sha256:36170d9d680c03c99183a4eda175f3673c667dd60c774361c70c91dff7a00678"
+      }
     },
     {
       "id": "can-fail-run-lock",
