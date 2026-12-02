@@ -1,8 +1,8 @@
 diff --git a/src/site.js b/src/site.js
-index 691de27..d74f62a 100644
+index 1e966b8..1c74ee2 100644
 --- a/src/site.js
 +++ b/src/site.js
-@@ -40,12 +40,7 @@ const fill = (template, vars) => template.replace(/\{\{(\w+)\}\}/g, (_, k) => va
+@@ -53,12 +53,7 @@ const fill = (template, vars) => template.replace(/\{\{(\w+)\}\}/g, (_, k) => va
  
  /** Newest first; pages without a date after the dated ones; ties by title. */
  function byDateThenTitle(a, b) {

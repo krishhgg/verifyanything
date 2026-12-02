@@ -1,8 +1,8 @@
 diff --git a/src/staff.js b/src/staff.js
-index 442b162..e6b7cf5 100644
+index 4fba611..0847f1d 100644
 --- a/src/staff.js
 +++ b/src/staff.js
-@@ -77,8 +77,7 @@ export class Staff {
+@@ -81,8 +81,7 @@ export class Staff {
      if (!Number.isInteger(input.hours) || input.hours < 1 || input.hours > 60) errors.hours = "Hours per week must be a whole number from 1 to 60.";
      const managerId = input.managerId || null;
      if (managerId !== null) {

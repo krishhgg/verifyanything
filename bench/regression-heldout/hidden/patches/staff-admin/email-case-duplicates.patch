@@ -1,8 +1,8 @@
 diff --git a/src/staff.js b/src/staff.js
-index 442b162..2e4c293 100644
+index 4fba611..c9ef4b4 100644
 --- a/src/staff.js
 +++ b/src/staff.js
-@@ -68,7 +68,7 @@ export class Staff {
+@@ -72,7 +72,7 @@ export class Staff {
      if (!email) errors.email = "Enter an email address.";
      else if (!EMAIL.test(email)) errors.email = "Enter an email address like name@example.com.";
      else {

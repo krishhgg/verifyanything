@@ -18,7 +18,8 @@ export function splitFrontMatter(text, file) {
   }
   if (meta.date !== undefined) {
     const d = meta.date;
-    const ok = /^\d{4}-\d{2}-\d{2}$/.test(d) && new Date(`${d}T00:00:00Z`).toISOString().slice(0, 10) === d;
+    const t = /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(`${d}T00:00:00Z`) : null;
+    const ok = t !== null && !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === d;
     if (!ok) throw new BuildError(`${file}: date must be a real date written YYYY-MM-DD, got "${d}"`);
   }
   if (meta.draft !== undefined && meta.draft !== "true" && meta.draft !== "false") throw new BuildError(`${file}: draft must be true or false, got "${meta.draft}"`);

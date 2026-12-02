@@ -1,5 +1,5 @@
 diff --git a/src/site.js b/src/site.js
-index 691de27..0cc95fe 100644
+index 1e966b8..6d6d800 100644
 --- a/src/site.js
 +++ b/src/site.js
 @@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";

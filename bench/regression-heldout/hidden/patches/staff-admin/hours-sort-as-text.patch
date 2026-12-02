@@ -1,8 +1,8 @@
 diff --git a/src/staff.js b/src/staff.js
-index 442b162..25eb528 100644
+index 4fba611..b42e860 100644
 --- a/src/staff.js
 +++ b/src/staff.js
-@@ -111,7 +111,7 @@ export class Staff {
+@@ -115,7 +115,7 @@ export class Staff {
      matches.sort((a, b) => {
        const x = a[sort];
        const y = b[sort];

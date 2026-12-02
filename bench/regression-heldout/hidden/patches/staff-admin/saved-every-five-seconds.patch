@@ -1,8 +1,8 @@
 diff --git a/src/staff.js b/src/staff.js
-index 442b162..bf2f780 100644
+index 4fba611..72e1265 100644
 --- a/src/staff.js
 +++ b/src/staff.js
-@@ -36,6 +36,7 @@ export class Staff {
+@@ -40,6 +40,7 @@ export class Staff {
        this.people = seed();
        await this.save();
      }
@@ -10,7 +10,7 @@ index 442b162..bf2f780 100644
      return this;
    }
  
-@@ -90,14 +91,12 @@ export class Staff {
+@@ -94,14 +95,12 @@ export class Staff {
    async create(input) {
      const person = { id: randomUUID(), ...this.validate(input) };
      this.people.push(person);

@@ -1,5 +1,5 @@
 diff --git a/src/markdown.js b/src/markdown.js
-index 9b63d1e..ca1457d 100644
+index 0fe8368..60e1c4f 100644
 --- a/src/markdown.js
 +++ b/src/markdown.js
 @@ -7,7 +7,7 @@ export const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ESC[c]);

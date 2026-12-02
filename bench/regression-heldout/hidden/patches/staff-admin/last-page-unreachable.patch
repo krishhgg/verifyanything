@@ -1,5 +1,5 @@
 diff --git a/public/app.js b/public/app.js
-index f69c813..054a1bc 100644
+index 1cfe0f3..0238cb0 100644
 --- a/public/app.js
 +++ b/public/app.js
 @@ -43,7 +43,7 @@ async function loadTable() {

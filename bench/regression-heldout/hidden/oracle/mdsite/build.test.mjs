@@ -1,6 +1,6 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { launchBrowser, removeDir, ROOT, run, tempDir } from "./support.mjs";
@@ -51,6 +51,8 @@ before(() => {
       "",
       "Keep snake_case_name as written, but _this_ and *that* are emphasis, and **this** is strong.",
       "",
+      "A tricky one: ![x [y](missing) ](onerror=window.pwned=1//)",
+      "",
       "```html",
       `<div class="box">${LONG}</div>`,
       "```",
@@ -83,6 +85,7 @@ test("pages show text as text, keep links safe, and link headings and pages corr
   assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
   assert.doesNotMatch(html, /<script/i);
   for (const [, href] of html.matchAll(/href="([^"]*)"/g)) assert.doesNotMatch(href, /^\s*(javascript|vbscript|data):/i, `unsafe link ${href}`);
+  assert.doesNotMatch(html, /<(img|a)\b[^>]*on\w+=/i, "a tag in the page carries an event handler");
   assert.match(html, /<a href="#">bad link<\/a>/);
   assert.match(html, /<h2 id="setup">Setup<\/h2>[\s\S]*<h2 id="setup-1">Setup<\/h2>/);
   assert.match(html, /<a href="#setup">Setup<\/a><\/li><li class="toc-h2"><a href="#setup-1">Setup<\/a>/);
@@ -140,6 +143,10 @@ test("broken front matter stops the build and names the file", () => {
   const r = mdsite("build", "content3", "_d");
   assert.equal(r.code, 1, r.stdout + r.stderr);
   assert.match(r.stderr, /posts\/bad\.md/);
+  writeFileSync(join(site, "content3", "posts", "bad.md"), "---\ntitle: Bad\ndate: 2026-13-01\n---\nOops.\n");
+  const r2 = mdsite("build", "content3", "_d");
+  assert.equal(r2.code, 1, r2.stdout + r2.stderr);
+  assert.match(r2.stderr, /^mdsite: posts\/bad\.md: /m);
 });
 
 test("mdsite refuses to empty a folder it did not make", () => {
@@ -159,6 +166,16 @@ test("an output folder that holds the source is refused, so a build never emptie
   assert.ok(existsSync(join(site, "outer", "content", "guide.md")), "the build emptied its own source");
 });
 
+test("a source reached through a link into the output folder is refused too", () => {
+  mkdirSync(join(site, "outer2"));
+  cpSync(join(site, "content"), join(site, "outer2", "content"), { recursive: true });
+  writeFileSync(join(site, "outer2", ".mdsite-output"), "");
+  symlinkSync(join(site, "outer2", "content"), join(site, "content-link"));
+  const r = mdsite("build", "content-link", "outer2");
+  assert.equal(r.code, 1, r.stdout + r.stderr);
+  assert.ok(existsSync(join(site, "outer2", "content", "guide.md")), "the build emptied its own source");
+});
+
 test("on a phone, a long code line scrolls inside its block and the page does not scroll sideways", async () => {
   const browser = await launchBrowser();
   try {
@@ -171,6 +188,8 @@ test("on a phone, a long code line scrolls inside its block and the page does no
     });
     assert.ok(m.preScroll > m.preBox, "the long line should overflow its block");
     assert.ok(m.page <= m.view, `the page scrolls sideways: ${m.page} > ${m.view}`);
+    await p.waitForTimeout(300);
+    assert.equal(await p.evaluate(() => window.pwned), undefined, "script from the page's text ran");
     await context.close();
   } finally {
     await browser.close();

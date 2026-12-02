@@ -91,6 +91,23 @@ test("editing keeps every field, and unticking Active saves it", async () => {
   }
 });
 
+test("a slow answer for the person you clicked first never fills the form for the second", async () => {
+  const { page, close } = await open();
+  try {
+    await page.route("**/api/staff/s007", async (route) => {
+      await new Promise((r) => setTimeout(r, 800));
+      await route.continue();
+    });
+    await page.getByRole("button", { name: "Edit Gustav Berg" }).click();
+    await page.getByRole("button", { name: "Edit Hana Sato" }).click();
+    await page.waitForTimeout(1500);
+    assert.equal(await page.inputValue("#name"), "Hana Sato");
+    assert.equal(await page.textContent("#form-title"), "Edit Hana Sato");
+  } finally {
+    await close();
+  }
+});
+
 test("Next walks to the last page and stops there", async () => {
   const { page, close } = await open();
   try {

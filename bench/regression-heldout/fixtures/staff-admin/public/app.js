@@ -82,13 +82,18 @@ function updateCount() {
   $("notes-count").textContent = `${$("notes").value.length} / 500`;
 }
 
+let opens = 0;
+
 async function openForm(id) {
+  const n = ++opens;
   clearErrors();
   state.editing = id;
   fillManagers(id);
   const p = id
     ? (await api("GET", `/api/staff/${id}`)).data
     : { name: "", email: "", role: "viewer", startDate: new Date().toISOString().slice(0, 10), hours: 40, managerId: null, active: true, notes: "" };
+  // The person asked for later wins: an older answer never fills the form.
+  if (n !== opens) return;
   $("form-title").textContent = id ? `Edit ${p.name}` : "Add person";
   $("name").value = p.name;
   $("email").value = p.email;

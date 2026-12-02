@@ -1,8 +1,8 @@
 diff --git a/src/staff.js b/src/staff.js
-index 442b162..d12bb2a 100644
+index 4fba611..8f8a1bc 100644
 --- a/src/staff.js
 +++ b/src/staff.js
-@@ -74,7 +74,7 @@ export class Staff {
+@@ -78,7 +78,7 @@ export class Staff {
      if (!ROLES.includes(input.role)) errors.role = "Choose a role.";
      if (!realDate(input.startDate ?? "")) errors.startDate = "Enter a real date.";
      else if (input.startDate < "2000-01-01") errors.startDate = "The start date can't be before 2000.";

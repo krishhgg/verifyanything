@@ -73,6 +73,14 @@ test("an email already in use is refused whatever its case", async () => {
   assert.match(r.json.errors.email, /Ann Lee/);
 });
 
+test("a start date that doesn't exist gets a field error, not a crash", async () => {
+  for (const startDate of ["2026-13-01", "2026-00-10", "2026-02-30"]) {
+    const r = await api("POST", "/api/staff", person({ startDate }));
+    assert.equal(r.status, 422, `${startDate}: ${r.text}`);
+    assert.ok(r.json.errors.startDate, startDate);
+  }
+});
+
 test("60 hours a week is allowed, 61 is not", async () => {
   const ok = await api("POST", "/api/staff", person({ hours: 60 }));
   assert.equal(ok.status, 201, ok.text);

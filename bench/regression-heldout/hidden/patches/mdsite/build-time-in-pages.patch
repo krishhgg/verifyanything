@@ -1,11 +1,11 @@
 diff --git a/src/site.js b/src/site.js
-index 691de27..9fcabb7 100644
+index 1e966b8..a2f4afe 100644
 --- a/src/site.js
 +++ b/src/site.js
-@@ -64,7 +64,7 @@ export function build(src, out, { drafts = false, baseUrl = "", siteTitle = "Not
-   if (!existsSync(src)) throw new BuildError(`source folder ${src} not found`);
-   if (out === src || out.startsWith(src + sep)) throw new BuildError("the output folder cannot be inside the source folder");
-   if (src.startsWith(out + sep)) throw new BuildError("the source folder cannot be inside the output folder, which each build empties");
+@@ -79,7 +79,7 @@ export function build(src, out, { drafts = false, baseUrl = "", siteTitle = "Not
+   const [realSrc, realOut] = [physical(src), physical(out)];
+   if (realOut === realSrc || realOut.startsWith(realSrc + sep)) throw new BuildError("the output folder cannot be inside the source folder");
+   if (realSrc.startsWith(realOut + sep)) throw new BuildError("the source folder cannot be inside the output folder, which each build empties");
 -  const page = readFileSync(join(TEMPLATES, "page.html"), "utf8");
 +  const page = readFileSync(join(TEMPLATES, "page.html"), "utf8").replace("{{built}}", new Date().toISOString());
    prepareOutput(out);

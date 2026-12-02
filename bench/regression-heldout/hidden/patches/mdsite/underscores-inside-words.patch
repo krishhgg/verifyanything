@@ -1,8 +1,8 @@
 diff --git a/src/markdown.js b/src/markdown.js
-index 9b63d1e..51df0e9 100644
+index 0fe8368..778acb3 100644
 --- a/src/markdown.js
 +++ b/src/markdown.js
-@@ -18,7 +18,7 @@ function spans(text) {
+@@ -15,7 +15,7 @@ function emphasis(s) {
    s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
    s = s.replace(/\*([^*\s][^*]*)\*/g, "<em>$1</em>");
    // Underscores only make emphasis at word edges, so snake_case_names stay as written.

@@ -1,13 +1,13 @@
 diff --git a/src/markdown.js b/src/markdown.js
-index 9b63d1e..8d3927b 100644
+index 0fe8368..783d093 100644
 --- a/src/markdown.js
 +++ b/src/markdown.js
-@@ -12,7 +12,7 @@ export function safeUrl(url) {
+@@ -20,7 +20,7 @@ function emphasis(s) {
  }
  
  function spans(text) {
 -  let s = escapeHtml(text);
 +  let s = text;
-   s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, src) => `<img src="${safeUrl(src)}" alt="${alt}">`);
-   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, href) => `<a href="${safeUrl(href)}">${label}</a>`);
-   s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+   // Images and links in one pass, set aside, so no later rule ever runs over the HTML they produce.
+   const made = [];
+   s = s.replace(/(!?)\[([^[\]]*)\]\(([^)\s]+)\)/g, (_, bang, label, url) => {

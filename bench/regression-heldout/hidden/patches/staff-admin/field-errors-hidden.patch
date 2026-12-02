@@ -1,8 +1,8 @@
 diff --git a/public/app.js b/public/app.js
-index f69c813..caee28d 100644
+index 1cfe0f3..7601860 100644
 --- a/public/app.js
 +++ b/public/app.js
-@@ -130,7 +130,7 @@ async function submit(e) {
+@@ -135,7 +135,7 @@ async function submit(e) {
    try {
      const body = readForm();
      const res = state.editing ? await api("PUT", `/api/staff/${state.editing}`, body) : await api("POST", "/api/staff", body);

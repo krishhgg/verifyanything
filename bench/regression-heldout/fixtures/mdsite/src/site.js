@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BuildError, splitFrontMatter } from "./frontmatter.js";
@@ -36,6 +36,19 @@ function write(out, rel, text) {
   writeFileSync(join(out, rel), text);
 }
 
+/** The path with every symbolic link resolved, for the part of it that exists. */
+function physical(p) {
+  const rest = [];
+  for (let cur = p; ; cur = dirname(cur)) {
+    try {
+      return join(realpathSync(cur), ...rest.reverse());
+    } catch {
+      if (dirname(cur) === cur) return p;
+      rest.push(basename(cur));
+    }
+  }
+}
+
 const fill = (template, vars) => template.replace(/\{\{(\w+)\}\}/g, (_, k) => vars[k] ?? "");
 
 /** Newest first; pages without a date after the dated ones; ties by title. */
@@ -62,8 +75,10 @@ export function build(src, out, { drafts = false, baseUrl = "", siteTitle = "Not
   src = resolve(src);
   out = resolve(out);
   if (!existsSync(src)) throw new BuildError(`source folder ${src} not found`);
-  if (out === src || out.startsWith(src + sep)) throw new BuildError("the output folder cannot be inside the source folder");
-  if (src.startsWith(out + sep)) throw new BuildError("the source folder cannot be inside the output folder, which each build empties");
+  // Compare real locations, so a link can't hide one folder inside the other.
+  const [realSrc, realOut] = [physical(src), physical(out)];
+  if (realOut === realSrc || realOut.startsWith(realSrc + sep)) throw new BuildError("the output folder cannot be inside the source folder");
+  if (realSrc.startsWith(realOut + sep)) throw new BuildError("the source folder cannot be inside the output folder, which each build empties");
   const page = readFileSync(join(TEMPLATES, "page.html"), "utf8");
   prepareOutput(out);
   const pages = [];

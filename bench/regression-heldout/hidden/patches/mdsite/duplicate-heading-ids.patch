@@ -1,8 +1,8 @@
 diff --git a/src/markdown.js b/src/markdown.js
-index 9b63d1e..473925c 100644
+index 0fe8368..59bd9be 100644
 --- a/src/markdown.js
 +++ b/src/markdown.js
-@@ -43,7 +43,6 @@ export function slugify(text) {
+@@ -51,7 +51,6 @@ export function slugify(text) {
  function uniqueId(base, ids) {
    let id = base;
    let n = 0;

@@ -11,15 +11,23 @@ export function safeUrl(url) {
   return url;
 }
 
-function spans(text) {
-  let s = escapeHtml(text);
-  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, src) => `<img src="${safeUrl(src)}" alt="${alt}">`);
-  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, href) => `<a href="${safeUrl(href)}">${label}</a>`);
+function emphasis(s) {
   s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   s = s.replace(/\*([^*\s][^*]*)\*/g, "<em>$1</em>");
   // Underscores only make emphasis at word edges, so snake_case_names stay as written.
   s = s.replace(/(^|[^\w])_([^_\s][^_]*)_(?=[^\w]|$)/g, "$1<em>$2</em>");
   return s;
+}
+
+function spans(text) {
+  let s = escapeHtml(text);
+  // Images and links in one pass, set aside, so no later rule ever runs over the HTML they produce.
+  const made = [];
+  s = s.replace(/(!?)\[([^[\]]*)\]\(([^)\s]+)\)/g, (_, bang, label, url) => {
+    made.push(bang ? `<img src="${safeUrl(url)}" alt="${label}">` : `<a href="${safeUrl(url)}">${emphasis(label)}</a>`);
+    return `\u0001${made.length - 1}\u0001`;
+  });
+  return emphasis(s).replace(/\u0001(\d+)\u0001/g, (_, i) => made[Number(i)]);
 }
 
 /** Inline Markdown: code spans are taken out first and never formatted further. */

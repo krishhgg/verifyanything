@@ -1,8 +1,8 @@
 diff --git a/public/app.js b/public/app.js
-index f69c813..21e454e 100644
+index 1cfe0f3..cc7e4cc 100644
 --- a/public/app.js
 +++ b/public/app.js
-@@ -98,6 +98,7 @@ async function openForm(id) {
+@@ -103,6 +103,7 @@ async function openForm(id) {
    $("managerId").value = p.managerId ?? "";
    $("active").checked = p.active;
    $("notes").value = p.notes;
@@ -10,7 +10,7 @@ index f69c813..21e454e 100644
    updateCount();
    $("panel").hidden = false;
    $("name").focus();
-@@ -145,7 +146,6 @@ async function submit(e) {
+@@ -150,7 +151,6 @@ async function submit(e) {
  }
  
  async function init() {

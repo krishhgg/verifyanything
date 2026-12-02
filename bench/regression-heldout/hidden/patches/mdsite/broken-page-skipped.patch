@@ -1,8 +1,8 @@
 diff --git a/src/site.js b/src/site.js
-index 691de27..c5c7d04 100644
+index 1e966b8..98f5506 100644
 --- a/src/site.js
 +++ b/src/site.js
-@@ -74,7 +74,14 @@ export function build(src, out, { drafts = false, baseUrl = "", siteTitle = "Not
+@@ -89,7 +89,14 @@ export function build(src, out, { drafts = false, baseUrl = "", siteTitle = "Not
        copyFileSync(join(src, rel), join(out, rel));
        continue;
      }

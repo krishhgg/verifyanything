@@ -1,8 +1,8 @@
 diff --git a/src/site.js b/src/site.js
-index 691de27..8a3fbd4 100644
+index 1e966b8..92a174c 100644
 --- a/src/site.js
 +++ b/src/site.js
-@@ -51,7 +51,7 @@ function byDateThenTitle(a, b) {
+@@ -64,7 +64,7 @@ function byDateThenTitle(a, b) {
  /** A page path as a URL path: each segment percent-encoded, so "my post.html" becomes "my%20post.html". */
  const urlPath = (path) => path.split("/").map(encodeURIComponent).join("/");
  
