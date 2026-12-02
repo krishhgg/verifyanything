@@ -1449,7 +1449,7 @@ async function breakAndRun(
     // A descendant that left the process group can hold the pipes open; do not wait on it forever.
     void Promise.race([stopped, new Promise((r) => setTimeout(r, 10_000))]).then(() => {
       const res = restoreSnapshots(repo, id, snapshots, "signal", trace);
-      const unsettled = new Set([...res.conflictPaths, ...res.errorPaths]);
+      const unsettled = new Set([...res.conflictPaths.filter((p) => applied.has(p)), ...res.errorPaths]);
       try {
         releaseLock(lock, unsettled.size ? "failed" : "done", unsettled.size ? snapshots.filter((s) => unsettled.has(s.path)) : undefined);
       } catch {
@@ -1464,6 +1464,8 @@ async function breakAndRun(
   process.on("SIGTERM", onSignal);
   const brokenRuns: Pass[] = [];
   let changedFirst: string | undefined;
+  // The files the break was written to. A file it never reached holds the original or someone's edit.
+  const applied = new Set<string>();
   try {
     // Write the break only over the exact bytes the snapshot holds. A file that changed during the clean
     // pass was edited by someone else; stop, and let the restore below undo what was already written.
@@ -1475,6 +1477,7 @@ async function breakAndRun(
         break;
       }
       writeWhole(abs, w.content, id, w.mode ?? snapshots[i]!.mode);
+      applied.add(w.path);
       step("break-file", trace, { file: w.path });
     }
     if (!changedFirst) {
@@ -1489,9 +1492,9 @@ async function breakAndRun(
   } finally {
     const res = restoreSnapshots(repo, id, snapshots, "restore", trace);
     restored = res.ok;
-    restoreProblems = [...res.conflicts, ...res.errors];
-    // The file that stopped the break before it was written holds someone's edit, never the break.
-    const unsettled = new Set([...res.conflictPaths.filter((p) => p !== changedFirst), ...res.errorPaths]);
+    // A file the break never reached, such as the one that stopped it, holds someone's edit, never the break.
+    restoreProblems = [...res.conflicts.filter((_, i) => applied.has(res.conflictPaths[i]!)), ...res.errors];
+    const unsettled = new Set([...res.conflictPaths.filter((p) => applied.has(p)), ...res.errorPaths]);
     if (unsettled.size) {
       held.state = "failed";
       held.snapshots = snapshots.filter((s) => unsettled.has(s.path));
@@ -1500,9 +1503,8 @@ async function breakAndRun(
     process.removeListener("SIGTERM", onSignal);
   }
   if (changedFirst || !brokenRuns.length) {
-    // The file that stopped the break was never broken; only problems with other files are worth reporting.
-    const others = restoreProblems.filter((p) => !p.startsWith(`${changedFirst} `));
-    throw new Error(`${changedFirst} changed while the clean pass ran, so no break was left in place. Rerun can-fail once nothing else is editing it.${others.length ? ` ${others.join(" ")}` : ""}`);
+    // restoreProblems leaves out the files the break never reached, so only real restore problems are named.
+    throw new Error(`${changedFirst} changed while the clean pass ran, so no break was left in place. Rerun can-fail once nothing else is editing it.${restoreProblems.length ? ` ${restoreProblems.join(" ")}` : ""}`);
   }
 
   // A repro check must fail on the current code and pass with the candidate fix: judge with the sides swapped.

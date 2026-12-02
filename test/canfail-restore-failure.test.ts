@@ -132,4 +132,20 @@ describe.skipIf(process.platform === "win32")("a can-fail run that cannot put a 
     expect(again.out).toMatch(/^Restored tool\.sh\./);
     expect(statSync(join(repo, "tool.sh")).mode & 0o111).not.toBe(0);
   });
+
+  it("holds nothing for files the break never reached when the clean pass changed several of them", async () => {
+    const repo = makeRepo({ "a.txt": "a original\n", "b.txt": "b original\n" });
+    // The clean pass rewrites both files, so the break stops at the first and touches neither.
+    const command = "if grep -q original a.txt; then echo a2 > a.txt; echo b2 > b.txt; fi";
+    const edits = [
+      { file: "a.txt", find: "original", replace: "BROKEN" },
+      { file: "b.txt", find: "original", replace: "BROKEN" },
+    ];
+    await expect(checkCanFail(repo, { command, edits })).rejects.toThrow(/changed while the clean pass ran, so no break was left in place/);
+    expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("a2\n");
+    expect(readFileSync(join(repo, "b.txt"), "utf8")).toBe("b2\n");
+    const run = va(repo, "run", "--", "true");
+    expect(run.code, run.err).toBe(0);
+    expect(va(repo, "restore").out).toMatch(/Nothing to restore/);
+  });
 });
