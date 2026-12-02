@@ -947,12 +947,12 @@
       "proves": "the bundled on-screen helper fails a control a person cannot see or press (clipped, covered, off the window, hidden at one size) in real Chromium, even after scrollIntoViewIfNeeded or a click scrolled the clipping box, and passes a visible one",
       "expect": "fails a Checkout button the cart box clips",
       "failFirst": {
-        "commit": "c50c735dac7828b1644fe7e172e0166b50cdbe18",
-        "at": "2026-12-02T02:25:06.474Z",
+        "commit": "76b46e3ba686c2f59a9a247f6423c5ef9214c54d",
+        "at": "2026-12-02T02:40:20.215Z",
         "break": "the helper leaves boxes a person cannot scroll where an earlier scrollIntoViewIfNeeded put them, as a hand-written hit test does",
         "expect": "fails a Checkout button the cart box clips",
         "times": 3,
-        "content": "sha256:7c29fc5401524d8d2aad2cd52d73c00d44dc8fcc44669d2b41bb11c74ae67691"
+        "content": "sha256:d68d3c53bb6acfd4506c5ef674425d2260d0fc2666559e9d96d2ca1eb420f859"
       }
     },
     {
