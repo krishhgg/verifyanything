@@ -734,7 +734,7 @@ async function main(argv: string[]): Promise<void> {
       const { values, positionals } = parse(rest, { label: { type: "string" }, feature: { type: "string" }, proves: { type: "string" } }, { positionals: 1 });
       if (!positionals[0] || !values.label) die("Usage: va attach <file> --label <text> [--feature id] [--proves text]");
       const e = recordArtifact(repoFrom(values), { path: resolve(positionals[0]), label: values.label, feature: values.feature, proves: values.proves });
-      out(e, Boolean(values.json), () => `Kept ${bold(e.label)} from ${e.source} as ${e.path}.${e.masked ? " Credentials in it were replaced with *** in the copy." : ""}`);
+      out(e, Boolean(values.json), () => `Kept ${bold(e.label)} from ${e.source} as ${e.path}.${e.masked ? ` Replaced ${e.maskedValues ?? "its"} credential${e.maskedValues === 1 ? "" : "s"} with *** in the copy.` : ""}`);
       return;
     }
     case "note": {

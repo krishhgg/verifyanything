@@ -1228,6 +1228,26 @@
       }
     },
     {
+      "id": "masking-corpus",
+      "lane": "unit",
+      "command": "npx vitest run test/masking-corpus.test.ts",
+      "covers": [
+        "src/core/secrets.ts",
+        "src/core/evidence.ts",
+        "src/core/report.ts",
+        "test/masking-corpus.test.ts"
+      ],
+      "proves": "credentials written the way real tools print them (headers, lists, objects, => pairs, YAML pairs, connection strings, password flags, known token prefixes, keys, recordings split across events) are masked to *** with the line around them kept, and ordinary text (test output, npm scripts, dev-server URLs, uid:gid, token counts, prose, references) comes through unchanged",
+      "expect": "the masking corpus > (masks|keeps)",
+      "failFirst": {
+        "commit": "c5c114e65142cf7b90ffc414654bc5a8fe3d320f",
+        "at": "2026-12-02T12:21:27.433Z",
+        "break": "a list or object after a secret name is read as a one-character value, as before",
+        "expect": "the masking corpus > (masks|keeps)",
+        "content": "sha256:e2d8e93ad60212e5b396296f8fc316c12d357c5b772f476ea70969b8dc2871aa"
+      }
+    },
+    {
       "id": "mcp-cancel",
       "lane": "unit",
       "command": "npx vitest run test/mcp-cancel.test.ts",
@@ -2213,11 +2233,11 @@
       ],
       "proves": "The report and every text artifact mask common credential formats (Authorization with any scheme, curl -u, mysql -p, PEM private keys, URL passwords holding @ or /, password and auth keys, and token prefixes such as glpat-, npm_, hf_, SG.), and attach refuses credential files, agents' sign-in files, gh's hosts.yml, and va's own command logs.",
       "failFirst": {
-        "commit": "3968a4fe2735eadac555e41d433df57833ffa614",
-        "at": "2026-12-02T02:13:17.184Z",
-        "break": "va's own command logs can be attached",
-        "expect": "refuses va's own command logs",
-        "content": "sha256:1811fafc54c210a9726b63c6b565e1d8ed169b5b62f3401e55b893f92770a61f"
+        "commit": "c5c114e65142cf7b90ffc414654bc5a8fe3d320f",
+        "at": "2026-12-02T12:21:47.229Z",
+        "break": "a masked private key takes the line breaks around it",
+        "expect": "masks a whole PEM private key",
+        "content": "sha256:b440a7ca8160d4ecee73e33cf07cdf6345794ec6aede2a5347e886ff6ecebbd7"
       }
     },
     {

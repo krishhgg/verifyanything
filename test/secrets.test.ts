@@ -69,12 +69,12 @@ describe("maskSecrets", () => {
 
   it("masks a whole PEM private key, across lines or cut off", () => {
     const pem = "/debug returns -----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA0Z3VS5JJcds3xfn/ygWyF8PbnGy0AHB7MaKdW2yvjwqVxGkVk\n-----END RSA PRIVATE KEY----- and more";
-    expect(maskSecrets(pem)).toBe("/debug returns -----BEGIN RSA PRIVATE KEY----- *** -----END RSA PRIVATE KEY----- and more");
+    expect(maskSecrets(pem)).toBe("/debug returns -----BEGIN RSA PRIVATE KEY-----\n***\n-----END RSA PRIVATE KEY----- and more");
     expect(maskSecrets("-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXktdjEAAAAA\nb3BlbnNz")).not.toContain("b3BlbnNz");
   });
 
   it("takes linear time on inputs built to make a rule rescan", () => {
-    const texts = [`${"x://a:".repeat(20000)}@h`, `${"x://a/".repeat(20000)}@h`, 'token=\\"'.repeat(20000), "Authorization: ".repeat(20000), "-p".repeat(40000), `mysql ${" -p".repeat(30000)}`];
+    const texts = [`${"x://a:".repeat(20000)}@h`, `${"x://a/".repeat(20000)}@h`, 'token=\\"'.repeat(20000), "Authorization: ".repeat(20000), "-p".repeat(40000), `mysql ${" -p".repeat(30000)}`, "password: [a] ".repeat(30000), "password: [\n".repeat(30000), "password='\n".repeat(30000), "--token '\n".repeat(30000)];
     for (const text of texts) {
       const started = performance.now();
       maskSecrets(text);

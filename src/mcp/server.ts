@@ -448,7 +448,7 @@ export function createServer(): McpServer {
     "record_artifact",
     {
       title: "Keep a screenshot, video, or transcript as evidence",
-      description: "Copy a file (screenshot, video, GIF, terminal transcript, trace) into the current evidence run with a label, the feature it covers, and what it proves. It appears in evidence_report, and publish_evidence can push it to GitHub. Refuses files that look like secrets (.env and .envrc files, keys, credential files such as credentials.json, auth.json, and agents' sign-in files, anything in folders such as .ssh, .aws, .codex, or .config/gh) and va's own command logs. In a text file, credentials are replaced with *** in the copy kept, as the report shows them; masked: true says so.",
+      description: "Copy a file (screenshot, video, GIF, terminal transcript, trace) into the current evidence run with a label, the feature it covers, and what it proves. It appears in evidence_report, and publish_evidence can push it to GitHub. Refuses files that look like secrets (.env and .envrc files, keys, credential files such as credentials.json, auth.json, and agents' sign-in files, anything in folders such as .ssh, .aws, .codex, or .config/gh) and va's own command logs. In a text file, credentials are replaced with *** in the copy kept, as the report shows them; masked: true and maskedValues say how many.",
       inputSchema: {
         repo: repoArg,
         path: z.string().describe("absolute or repo-relative path"),
