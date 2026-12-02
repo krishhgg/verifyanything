@@ -1463,11 +1463,11 @@
       "proves": "the held-out expense-clean app passes its hidden oracle 3 times on clean code, and every one of its hidden regressions fails it: each regression is real and visible to a user",
       "timeoutSeconds": 1800,
       "failFirst": {
-        "commit": "10aa19a44de24f133cb5b5269c408648d267a154",
-        "at": "2026-12-02T04:58:53.946Z",
+        "commit": "b4b161ba7b2dc1a9a5576fc0ace1734685a75598",
+        "at": "2026-12-02T05:26:48.564Z",
         "break": "the expense-clean oracle stops checking that --strict exits 1 on rejects, so the strict-exits-zero regression goes uncaught",
         "expect": "missed strict-exits-zero",
-        "content": "sha256:b674aee25a576e65bb45706742e3cac577541396fab1741bb78dde9f41ba6983"
+        "content": "sha256:3337fb6d8d607c650505b9e993e3160b1c8029e7907d5817358ee1be8b015354"
       }
     },
     {
