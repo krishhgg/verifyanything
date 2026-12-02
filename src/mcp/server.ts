@@ -1,5 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { join } from "node:path";
 import { z } from "zod";
 import { surveyRepo } from "../core/survey.js";
 import { planVerification, writePlan } from "../core/plan.js";
@@ -12,7 +13,7 @@ import { planPublish, publishEvidence } from "../core/publish.js";
 import { runDoctor } from "../core/doctor.js";
 import { gitTopLevel, repoRoot } from "../core/git.js";
 import { withCancel } from "../core/exec.js";
-import { packageVersion } from "../setup/clients.js";
+import { packageRoot, packageVersion } from "../setup/clients.js";
 import { LANES, type Lane, type Survey } from "../core/types.js";
 
 const INSTRUCTIONS = `Verify Anything sets up and runs the checks that prove a change works in any repository, and collects the proof for the PR.
@@ -106,6 +107,9 @@ export function compactSurvey(s: Survey): unknown {
 }
 
 const repoArg = z.string().optional().describe("Absolute path to the repository. Defaults to the server's working directory.");
+
+/** The bundled on-screen check, for a prompt to name to an agent that may not have the skill installed. */
+const ONSCREEN_HELPER = join(packageRoot(), "skill", "verify-anything", "scripts", "onscreen.mjs");
 
 export function createServer(): McpServer {
   const server = new McpServer({ name: "verifyanything", version: packageVersion() }, { instructions: INSTRUCTIONS });
@@ -570,8 +574,12 @@ export function createServer(): McpServer {
               "1. Call survey_repo, then plan_verification with write: true. Read the files the plan cites before trusting a lane.",
               "2. Add the Verification section to AGENTS.md from the plan's rulesSection, keeping only commands that exist.",
               "3. Build the e2e verify skill for the primary surface (Launch, Doctor, Drive, Evidence, Cleanup, Helpers, plus a feature map), then prove it once end to end and record screenshots or transcripts with record_artifact.",
-              "4. Work through the other recommended lanes in the plan's order. Register each scripted check with register_check (with covers and syncCommit HEAD) and prove it with check_can_fail.",
-              "5. Finish with evidence_report, listing what was not verified. Do not commit or push unless I ask.",
+              "4. Write .verify/PROMISES.md: one row for each thing the README, the docs, or the UI tells a user, naming the check and the assertion that would fail if it broke, or `not covered`. Fill the gaps, and update each row as its assertion lands:",
+              "- Every price, total, count, and date on screen: assert the exact text against a value the test computes from the README's rule, with inputs where a wrong rule gives a different answer.",
+              "- A restart: make every kind of write (create, edit, delete one from the middle), restart, check that the state is unchanged, then create an item and check that its id is new.",
+              `- In a web app, the key controls on screen at desktop and phone sizes: copy ${ONSCREEN_HELPER} into the repo unchanged and use expectOnScreen and pressOnScreen, never toBeVisible().`,
+              "5. Work through the other recommended lanes in the plan's order. Register each scripted check with register_check (with covers and syncCommit HEAD) and prove it with check_can_fail.",
+              "6. Finish with evidence_report, listing what was not verified, including each promise marked not covered, and record_artifact .verify/PROMISES.md. Do not commit or push unless I ask.",
             ]
               .filter(Boolean)
               .join("\n"),
@@ -597,7 +605,7 @@ export function createServer(): McpServer {
             text: [
               "Verify the current change with Verify Anything and bring back proof.",
               `1. Call run_affected_checks${base ? ` with base ${base}` : ""}. Fix or report every failure.`,
-              "2. Drive the changed feature through the repo's verify-<app> skill. Keep screenshots, video, or transcripts with record_artifact, naming the feature and what each shows.",
+              "2. Drive the changed feature through the repo's verify-<app> skill. Keep screenshots, video, or transcripts with record_artifact, naming the feature and what each shows. If the change alters what a user is told, update its row in .verify/PROMISES.md and the assertion with it.",
               `3. For every new or changed test, call check_can_fail. For a bug fix, use againstRef${base ? ` ${base}` : " with the base branch"} so the test is shown failing without the fix.`,
               "4. Call evidence_report with notVerified listing what you did not cover. Put the Markdown in the PR body. Ask before publish_evidence pushes anything.",
             ].join("\n"),
