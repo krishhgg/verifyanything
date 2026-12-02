@@ -1,5 +1,5 @@
 import { basename as pathBasename, resolve } from "node:path";
-import { MAX_WALK_FILES, listRepoFiles, readJson, readText, basename, dirname, extname } from "./files.js";
+import { MAX_WALK_FILES, exists, listRepoFiles, readJson, readText, basename, dirname, extname } from "./files.js";
 import { currentBranch, dirtyFiles, headCommit, isGitRepo, remoteUrl } from "./git.js";
 import {
   CODE_EXTS,
@@ -1057,7 +1057,23 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
   const verification: Fact[] = [];
   // verify-anything is this tool's own skill, not a verify skill for the app.
   const verifySkills = files.filter((f) => /^\.(agents|cursor|claude|codex)\/skills\/verify-[^/]+\/SKILL\.md$/.test(f) && !/\/verify-anything\//.test(f));
+  // .verify is left out of the file list, so the registry is looked for by name.
+  const registry = exists(root, ".verify/checks.json") ? ".verify/checks.json" : undefined;
+  // As drift reads them: a verify-<area>-formal skill, or one a registered check outside the e2e lane names,
+  // is that lane's skill, not the e2e verify skill that launches and drives the app.
+  const laneSkills = new Map<string, string>();
+  for (const c of (registry ? readJson<{ checks?: { lane?: unknown; skill?: unknown }[] }>(root, registry)?.checks : undefined) ?? []) {
+    if (typeof c?.skill !== "string" || typeof c.lane !== "string" || c.lane === "e2e") continue;
+    const dir = c.skill.replace(/\\/g, "/").replace(/^\.\//, "").replace(/\/SKILL\.md$/, "").replace(/\/+$/, "");
+    laneSkills.set(dir, c.lane);
+  }
   for (const s of verifySkills) {
+    const byCheck = laneSkills.get(dirname(s));
+    const lane = basename(dirname(s)).endsWith("-formal") ? "formal" : byCheck;
+    if (lane) {
+      verification.push({ kind: "observed", claim: `${lane} verification skill ${dirname(s)}`, evidence: [{ path: s }, ...(byCheck && registry ? [{ path: registry }] : [])] });
+      continue;
+    }
     const featureMap = files.filter((f) => f.startsWith(`${dirname(s)}/features/`) && f.endsWith(".md"));
     verification.push({
       kind: "observed",
@@ -1083,7 +1099,7 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
     const hit = files.find((f) => re.test(f));
     if (hit) verification.push({ kind: "observed", claim: label, evidence: [{ path: hit }] });
   }
-  if (fileSet.has(".verify/checks.json")) verification.push({ kind: "observed", claim: "Verify Anything check registry", evidence: [{ path: ".verify/checks.json" }] });
+  if (registry) verification.push({ kind: "observed", claim: "Verify Anything check registry", evidence: [{ path: registry }] });
   const formalFiles: [RegExp, string][] = [
     [/\.tla$/, "TLA+ specs"],
     [/\.qnt$/, "Quint specs"],

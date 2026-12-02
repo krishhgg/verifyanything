@@ -1501,3 +1501,55 @@ describe("large repos", () => {
     expect(surveyRepo(dir).files).toEqual({ total: 4, truncated: false });
   });
 });
+
+// The survey reads the repo's own verification. Three things it missed: a package.json that a Windows
+// editor saved with a byte order mark, the check registry under .verify (left out of the file list), and
+// a formal skill named verify-<area>-formal, which it took for the e2e verify skill that drift tells apart.
+describe("existing verification the survey reads", () => {
+  const PKG = { name: "bom", private: true, scripts: { test: "node --test" }, devDependencies: { vitest: "^3" } };
+
+  it("reads a package.json that starts with a byte order mark", () => {
+    const repo = makeRepo({ "package.json": `﻿${JSON.stringify(PKG)}`, "test/a.test.js": "require('node:test')('a', () => {});\n" });
+    const s = surveyRepo(repo);
+    expect(s.commands.map((c) => c.command)).toContain("npm test");
+    expect(s.testing.frameworks.map((f) => f.claim)).toContain("Vitest");
+  });
+
+  it("reports the Verify Anything check registry", () => {
+    const repo = makeRepo({ "package.json": JSON.stringify(PKG), ".verify/checks.json": JSON.stringify({ version: 1, checks: [] }) });
+    expect(surveyRepo(repo).verification).toContainEqual({ kind: "observed", claim: "Verify Anything check registry", evidence: [{ path: ".verify/checks.json" }] });
+  });
+
+  it("reads a verify-<area>-formal skill as a formal skill, not the e2e verify skill", () => {
+    const repo = makeRepo({
+      "package.json": JSON.stringify({ ...PKG, dependencies: { react: "^19" } }),
+      ".agents/skills/verify-locks-formal/SKILL.md": "---\nname: verify-locks-formal\n---\n# Model\n",
+    });
+    const s = surveyRepo(repo);
+    const claims = s.verification.map((v) => v.claim);
+    expect(claims).toContain("formal verification skill .agents/skills/verify-locks-formal");
+    expect(claims.filter((c) => c.startsWith("verification skill "))).toEqual([]);
+    const plan = planVerification(s);
+    const e2e = plan.lanes.find((l) => l.lane === "e2e")!;
+    expect(e2e.verdict).not.toBe("present");
+    expect(e2e.targets).not.toContain(".agents/skills/verify-locks-formal");
+    expect(plan.lanes.find((l) => l.lane === "formal")!.evidence.map((e) => e.path)).toContain(".agents/skills/verify-locks-formal/SKILL.md");
+  });
+
+  it("reads a verify-* skill a registered check outside the e2e lane names as that lane's skill", () => {
+    const repo = makeRepo({
+      "package.json": JSON.stringify({ ...PKG, dependencies: { react: "^19" } }),
+      ".agents/skills/verify-replay/SKILL.md": "---\nname: verify-replay\n---\n# Replay\n",
+      ".agents/skills/verify-web/SKILL.md": "---\nname: verify-web\n---\n# Launch\n",
+      ".verify/checks.json": JSON.stringify({ version: 1, checks: [{ id: "replay", lane: "determinism", command: "node replay.js", covers: [], skill: ".agents/skills/verify-replay" }] }),
+    });
+    const s = surveyRepo(repo);
+    expect(s.verification).toContainEqual({
+      kind: "observed",
+      claim: "determinism verification skill .agents/skills/verify-replay",
+      evidence: [{ path: ".agents/skills/verify-replay/SKILL.md" }, { path: ".verify/checks.json" }],
+    });
+    const plan = planVerification(s);
+    expect(plan.lanes.find((l) => l.lane === "e2e")!.targets).toEqual([".agents/skills/verify-web"]);
+  });
+});
