@@ -101,10 +101,11 @@ function haveCommit(repo: string, commit: string): boolean {
 }
 
 /**
- * The commit an earlier publish of this run pushed to this remote and these URLs, if this repo still has
- * it. A push to another remote never counts: building on it would send that remote's history here.
+ * The commit an earlier publish of this run pushed to this remote and these URLs. A push to another
+ * remote never counts: building on it would send that remote's history here. The commit may be gone from
+ * this repo, since nothing here names it and git gc prunes it; publish fetches it back.
  */
-function previousPush(repo: string, runDir: string, remote: string, urls: string[]): string | undefined {
+function previousPush(runDir: string, remote: string, urls: string[]): string | undefined {
   let record: { remote?: unknown; urls?: unknown; commit?: unknown };
   try {
     record = JSON.parse(readFileSync(join(runDir, PUBLISHED), "utf8")) as typeof record;
@@ -114,7 +115,7 @@ function previousPush(repo: string, runDir: string, remote: string, urls: string
   const { commit } = record;
   if (typeof commit !== "string" || !/^[0-9a-f]{40,64}$/.test(commit)) return undefined;
   if (record.remote !== remote || JSON.stringify(record.urls) !== JSON.stringify(urls)) return undefined;
-  return haveCommit(repo, commit) ? commit : undefined;
+  return commit;
 }
 
 /**
@@ -306,7 +307,7 @@ function snapshot(repo: string, runId: string | undefined, remote: string): Snap
   const subject = reportSubject(repo, run);
   const report = renderReport(run, entries, undefined, subject);
   const branch = `verify-evidence/${run.runId}`;
-  const previous = previousPush(repo, run.dir, remote, shown);
+  const previous = previousPush(run.dir, remote, shown);
   // The commit the push builds on is part of what the person approves.
   const fingerprint = sha256(
     JSON.stringify([remote, shown, branch, previous ?? null, sha256(report), ...artifacts.map((a) => [a.file, a.source, sha256(bytes.get(a.file)!)])]),
@@ -384,6 +385,10 @@ async function publishLocked(repo: string, opts: { runId?: string; remote?: stri
     // commit's whole history, files the plan does not list. A branch that is gone starts a fresh history.
     const listed = await gitRemote(repo, ["ls-remote", "--heads", pushUrl, `refs/heads/${plan.branch}`], plan.remote, plan.branch);
     const tip = /^([0-9a-f]{40,64})\s/m.exec(listed)?.[1];
+    if (tip && tip === plan.previous && !haveCommit(repo, tip)) {
+      // This repo pushed that commit, and git gc removed it here, since no local ref names it. Fetch it back.
+      await gitRemote(repo, ["fetch", "--no-tags", "--no-write-fetch-head", pushUrl, `refs/heads/${plan.branch}`], plan.remote, plan.branch);
+    }
     if (tip && !haveCommit(repo, tip)) throw pushFailure("[rejected]", plan.remote, plan.branch);
     const unchanged = tip !== undefined && execGit(["rev-parse", `${tip}^{tree}`], { cwd: repo, encoding: "utf8" }).trim() === tree;
     const commit = unchanged
