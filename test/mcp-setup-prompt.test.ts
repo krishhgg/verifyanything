@@ -64,6 +64,13 @@ describe("set_up_verification prompt, the gate without va", () => {
 });
 
 describe("set_up_verification prompt, the fast path's drives", () => {
+  it("drives a web UI in a real browser with the on-screen helper before the plan and the deeper lanes", async () => {
+    const text = await prompt("set_up_verification");
+    const fast = text.slice(text.indexOf("2. Fast path"), text.indexOf("3. "));
+    expect(fast).toMatch(/web UI, the drive is a real browser drive[^\n]*expectOnScreen and pressOnScreen from \S+onscreen\.mjs/);
+    expect(fast).toMatch(/an HTTP drive alone does not finish the fast path/);
+  });
+
   it("drives a package users install through the installed copy, and points at the recipes by a path that exists", async () => {
     const text = await prompt("set_up_verification");
     expect(text).toMatch(/If users install it[^\n]*packs it, installs it into a fresh prefix or venv, and runs the installed command/);

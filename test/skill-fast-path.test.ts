@@ -13,4 +13,11 @@ describe("the skill's fast path", () => {
     expect(fastPath).toContain("references/e2e.md#installed-the-way-users-get-it");
     expect(fastPath).toMatch(/`not covered` does not finish this step/);
   });
+
+  it("drives a web UI in a real browser with the on-screen helper, and does not accept an API drive or a no-dependencies README instead", () => {
+    expect(fastPath).toMatch(/A web UI\?[^\n]*real browser drive, even when an HTTP API sits behind the page/);
+    expect(fastPath).toMatch(/expectOnScreen[^\n]*pressOnScreen/);
+    expect(fastPath).toMatch(/An API drive alone does not finish this step/);
+    expect(fastPath).toMatch(/"no dependencies" is no reason to skip the browser/);
+  });
 });
