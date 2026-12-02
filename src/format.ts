@@ -208,11 +208,13 @@ export function formatDoctor(r: DoctorReport): string {
   for (const c of r.clients) {
     const reg = c.commandMissing
       ? yellow(`registered, but ${c.commandMissing} no longer exists`)
-      : c.registration === "ours"
-        ? green("registered")
-        : c.registration === "none"
-          ? dim("not registered")
-          : yellow(c.registration);
+      : c.disabled
+        ? yellow("registered, but turned off (enabled = false)")
+        : c.registration === "ours"
+          ? green("registered")
+          : c.registration === "none"
+            ? dim("not registered")
+            : yellow(c.registration);
     const skill =
       c.skill === "ours"
         ? c.skillCurrent
@@ -225,6 +227,7 @@ export function formatDoctor(r: DoctorReport): string {
           : yellow("skill dir not ours");
     out.push(`  ${c.label.padEnd(12)} ${c.detected ? "detected" : dim("not detected")}, ${reg}, ${skill}`);
     if (c.commandMissing) out.push(dim(`        Rerun ${"npx verifyanything setup"} to register a command that works.`));
+    else if (c.disabled) out.push(dim(`        ${c.label} will not start it. Delete enabled = false from [mcp_servers.verifyanything] in ${c.configPath}, then restart ${c.label}.`));
     else if (c.commandOffSystemPath && c.registration === "ours")
       out.push(
         dim(`        ${c.commandOffSystemPath} is not in /usr/bin or /bin, so an agent opened from the Dock or a desktop menu may not find it.`),

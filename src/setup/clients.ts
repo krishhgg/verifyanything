@@ -506,6 +506,22 @@ function readRegistration(def: ClientDef, ctx: SetupContext): Registration {
   return isOurs(parseTomlEntry(body), ctx.launcher) ? { state: "ours", entry: body } : { state: "foreign", entry: body };
 }
 
+/** Whether setup's entry tells the agent not to start it: `enabled = false` in the Codex table. */
+function turnedOff(def: ClientDef, entry: unknown): boolean {
+  if (def.format !== "toml") return false;
+  const scan = scanToml(String(entry));
+  for (const [i, key] of scan.keys) {
+    if (key.length !== 1 || key[0] !== "enabled") continue;
+    const value = TOML_KEY_LINE.exec(scan.lines[i]!.replace(/\r$/, ""))![2]!;
+    return /^\s*false\s*(?:#.*)?$/.test(value);
+  }
+  return false;
+}
+
+function offMessage(def: ClientDef, path: string): string {
+  return `${path} has enabled = false in [mcp_servers.${SERVER_NAME}], so ${def.label} will not start the server. Setup keeps the settings you added, so it leaves that line alone. Delete it, or set it to true, then rerun setup.`;
+}
+
 function hashDir(dir: string): string {
   const h = createHash("sha256");
   const walk = (d: string, prefix: string): void => {
@@ -752,6 +768,8 @@ export interface ClientStatus {
   skillEdited?: boolean;
   /** The registered command or script, when setup's entry names one that no longer exists. */
   commandMissing?: string;
+  /** Setup's entry is there, but turned off, so the agent will not start the server. */
+  disabled?: boolean;
   /**
    * A bare command, such as npx, that is not in the system folders an app opened from the Dock or a
    * desktop menu searches. A terminal finds it; such an app may not.
@@ -802,6 +820,7 @@ export function clientStatus(ctx: SetupContext): ClientStatus[] {
       skillCurrent: skill.state === "ours" ? skill.current : undefined,
       skillEdited: skill.state === "ours" ? skill.edited : undefined,
       commandMissing: reg.state === "ours" ? missingCommand(def, reg.entry, ctx) : undefined,
+      disabled: reg.state === "ours" && turnedOff(def, reg.entry) ? true : undefined,
       commandOffSystemPath: reg.state === "ours" ? offSystemPath(def, reg.entry) : undefined,
     };
   });
@@ -931,6 +950,8 @@ export function planSetup(ctx: SetupContext, opts: { clients: ClientId[]; skill:
       action.blocked = `${path} already has an MCP server named "${SERVER_NAME}" that setup did not create. Rename or remove it, or rerun with --force to replace it.`;
     } else if (ctx.launcher.problem) {
       action.blocked = ctx.launcher.problem;
+    } else if (reg.state === "ours" && turnedOff(def, reg.entry)) {
+      action.blocked = offMessage(def, path);
     }
     const verb = reg.state === "none" ? "Add" : "Update";
     if (reg.state === "ours" && sameEntry(def.format === "json" ? reg.entry : parseTomlEntry(String(reg.entry)), desired)) {
@@ -1319,7 +1340,7 @@ function tomlRelaunched(text: string, launcher: Launcher): string {
   const present = new Set<string>();
   for (let i = start + 1; i < main; i++) {
     const key = scan.keys.get(i);
-    if (key?.length === 1) present.add(key[0]!);
+    if (key?.length === 1) present.add(TOML_ALIASES[key[0]!] ?? key[0]!);
     if (key?.length !== 1 || !(key[0]! in wanted)) continue;
     // A value that spans lines, such as an args array the person wrapped, goes with its key.
     let to = i + 1;
@@ -1366,6 +1387,12 @@ function trailingComment(value: string): string {
   }
   return "";
 }
+
+/**
+ * Older spellings Codex still reads for one of setup's settings. Codex takes startup_timeout_sec over
+ * startup_timeout_ms, so a table that sets the second must not get the first added.
+ */
+const TOML_ALIASES: Record<string, string> = { startup_timeout_ms: "startup_timeout_sec" };
 
 /** The settings setup writes into its Codex table after command and args, by key, with a comment that goes with one. */
 const TOML_SETTINGS: [string, string[]][] = [
@@ -1557,6 +1584,7 @@ function recheck(ctx: SetupContext, action: SetupAction): Recheck {
     if (reg.state === "foreign" && !action.force) {
       return { stop: { ok: false, message: `After the plan was shown, ${action.path} gained a "${SERVER_NAME}" server that setup did not create. Nothing was changed. Rerun setup to see it.` } };
     }
+    if (reg.state === "ours" && turnedOff(def, reg.entry)) return { stop: { ok: false, message: `After the plan was shown, ${offMessage(def, action.path)} Nothing was changed.` } };
     if (reg.state === "ours" && sameEntry(def.format === "json" ? reg.entry : parseTomlEntry(String(reg.entry)), def.entry(ctx.launcher))) {
       return { stop: { ok: true, message: "already up to date" } };
     }
