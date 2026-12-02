@@ -1617,11 +1617,11 @@
       "proves": "the set_up_verification prompt asks for the promise table, numbers the test computes, and a restart that makes a new item, and names the bundled on-screen helper by an absolute path that exists; verify_change keeps the table current",
       "expect": "does not exist|names no onscreen",
       "failFirst": {
-        "commit": "9552e04c68bc6394fbb0e605b228bbd6ed21bdf4",
-        "at": "2026-12-02T17:23:01.280Z",
-        "break": "the prompt no longer says verify.sh must not call va",
-        "expect": "own command, never va",
-        "content": "sha256:bac18766859276bcff0ee16adafd4bd70eab0df46e2b1127e30104133f3cc9a4"
+        "commit": "8effd6f37f19993163c2152b5c9c3c95d0cc77ba",
+        "at": "2026-12-02T17:33:08.473Z",
+        "break": "the setup prompt no longer asks to drive the installed copy",
+        "expect": "If users install it",
+        "content": "sha256:ae6c6e24f91d65701c4b88d3b07a01d36c0b4ed9ad366ece1b68db0e6ae10a7d"
       },
       "syncCommit": "1d72d00f82f25b2857cc996ec5e948c583b62364",
       "syncContent": "sha256:bac18766859276bcff0ee16adafd4bd70eab0df46e2b1127e30104133f3cc9a4"
@@ -3079,6 +3079,24 @@
       }
     },
     {
+      "id": "skill-fast-path",
+      "lane": "unit",
+      "command": "npx vitest run test/skill-fast-path.test.ts",
+      "covers": [
+        "skill/verify-anything/SKILL.md",
+        "test/skill-fast-path.test.ts"
+      ],
+      "proves": "the skill's fast path makes the first drive of a package users install run the installed copy, and of a web UI a real browser drive with the on-screen helper, and does not accept either as not covered",
+      "expect": "skill's fast path",
+      "failFirst": {
+        "commit": "8effd6f37f19993163c2152b5c9c3c95d0cc77ba",
+        "at": "2026-12-02T17:32:43.005Z",
+        "break": "the fast path lets an agent list the install as not covered",
+        "expect": "does not finish this step",
+        "content": "sha256:8e7d94c11a6a5ad44db9859429a4f3946120b848e4c94551826b85fb2e4ba06c"
+      }
+    },
+    {
       "id": "skill-gate-no-va",
       "lane": "unit",
       "command": "npx vitest run test/skill-recipes.test.ts -t 'gate needs no va'",
@@ -3099,6 +3117,17 @@
       },
       "syncCommit": "1d72d00f82f25b2857cc996ec5e948c583b62364",
       "syncContent": "sha256:16c0cd59c13d0a33a2771dd6b7a4dbc832228dae0666e0dd154478477ec20e2c"
+    },
+    {
+      "id": "skill-install-recipes",
+      "lane": "e2e",
+      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/install-recipes.e2e.ts",
+      "covers": [
+        "skill/verify-anything/references/e2e.md",
+        "test/e2e/install-recipes.e2e.ts"
+      ],
+      "proves": "the npm, pip, and go install recipes in the e2e reference pass on a package users can install and run, fail on one that leaves out what its command needs or breaks the build, and leave the checkout as it was; the copy step keeps tracked and new files and drops ignored and deleted ones",
+      "expect": "the npm recipe|the pip recipe|the go install recipe|files git would commit"
     },
     {
       "id": "skill-links",

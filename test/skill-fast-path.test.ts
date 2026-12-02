@@ -1,0 +1,16 @@
+// The fast path in the bundled skill is the part every agent runs, so what it requires decides what every
+// first pass covers. These pin the drives the held-out benchmark showed agents skip when the skill lets them.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const SKILL = readFileSync(join(import.meta.dirname, "..", "skill", "verify-anything", "SKILL.md"), "utf8");
+const fastPath = SKILL.slice(SKILL.indexOf("### 2. Fast path"), SKILL.indexOf("### 3. "));
+
+describe("the skill's fast path", () => {
+  it("drives a package users install through the installed copy, and does not accept the install as not covered", () => {
+    expect(fastPath).toMatch(/runs the installed copy: pack it, install it into a fresh prefix or venv/);
+    expect(fastPath).toContain("references/e2e.md#installed-the-way-users-get-it");
+    expect(fastPath).toMatch(/`not covered` does not finish this step/);
+  });
+});

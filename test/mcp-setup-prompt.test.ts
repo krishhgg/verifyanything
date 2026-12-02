@@ -63,6 +63,17 @@ describe("set_up_verification prompt, the gate without va", () => {
   });
 });
 
+describe("set_up_verification prompt, the fast path's drives", () => {
+  it("drives a package users install through the installed copy, and points at the recipes by a path that exists", async () => {
+    const text = await prompt("set_up_verification");
+    expect(text).toMatch(/If users install it[^\n]*packs it, installs it into a fresh prefix or venv, and runs the installed command/);
+    const path = /"Installed the way users get it" in (\S+e2e\.md)/.exec(text)?.[1];
+    expect(path, "the prompt names no e2e.md for the install recipes").toBeDefined();
+    expect(isAbsolute(path!), path).toBe(true);
+    expect(readFileSync(path!, "utf8")).toContain("### Installed the way users get it");
+  });
+});
+
 describe("verify_change prompt", () => {
   it("keeps the promise table in step with the change", async () => {
     expect(await prompt("verify_change")).toContain(".verify/PROMISES.md");
