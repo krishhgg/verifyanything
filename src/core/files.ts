@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execGit } from "./exec.js";
 import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { isGitRepo } from "./git.js";
@@ -78,7 +78,7 @@ function inOutputDir(rel: string, manifestDirs: Set<string>, venvDirs: Set<strin
 function gitListing(root: string): { files: string[] } | { error: string } | undefined {
   let out: string;
   try {
-    out = execFileSync("git", ["ls-files", "-z", "-t", "--cached", "--deleted", "--others", "--exclude-standard"], {
+    out = execGit(["ls-files", "-z", "-t", "--cached", "--deleted", "--others", "--exclude-standard"], {
       cwd: root,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],

@@ -1,10 +1,10 @@
-import { execFileSync } from "node:child_process";
+import { execGit } from "./exec.js";
 import { lstatSync, readlinkSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 function git(cwd: string, args: string[], opts: { maxBuffer?: number } = {}): string | undefined {
   try {
-    return execFileSync("git", args, {
+    return execGit(args, {
       cwd,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
@@ -16,7 +16,7 @@ function git(cwd: string, args: string[], opts: { maxBuffer?: number } = {}): st
 }
 
 export function gitOrThrow(cwd: string, args: string[], input?: string | Buffer): string {
-  return execFileSync("git", args, {
+  return execGit(args, {
     cwd,
     encoding: "utf8",
     input,
@@ -151,7 +151,7 @@ export function untrackedFiles(cwd: string): string[] {
 /** Content of a file at a ref, or undefined if it did not exist there. */
 export function fileAtRef(cwd: string, ref: string, path: string): Buffer | undefined {
   try {
-    return execFileSync("git", ["show", `${ref}:${path}`], {
+    return execGit(["show", `${ref}:${path}`], {
       cwd,
       stdio: ["ignore", "pipe", "ignore"],
       maxBuffer: 256 * 1024 * 1024,
@@ -266,7 +266,7 @@ export function worktreeBlobs(cwd: string, wanted: (path: string) => boolean = (
 
 export function isAncestor(cwd: string, ancestor: string, descendant: string): boolean {
   try {
-    execFileSync("git", ["merge-base", "--is-ancestor", ancestor, descendant], { cwd, stdio: "ignore" });
+    execGit(["merge-base", "--is-ancestor", ancestor, descendant], { cwd, stdio: "ignore" });
     return true;
   } catch {
     return false;

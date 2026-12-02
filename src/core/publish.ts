@@ -1,9 +1,8 @@
-import { execFileSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
 import { currentRunId, entryCount, loadRun, readEntries, withFileLockAsync, withStateLock, type ArtifactEntry, type Entry, type RunInfo } from "./evidence.js";
-import { runProgram } from "./exec.js";
+import { execGit, runProgram } from "./exec.js";
 import { isGitRepo, redactUrl } from "./git.js";
 import { presentEntries, renderReport, reportSubject, type ReportSubject } from "./report.js";
 
@@ -78,7 +77,7 @@ const PUBLISHED = "published.json";
 /** Whether this repo has the commit. */
 function haveCommit(repo: string, commit: string): boolean {
   try {
-    execFileSync("git", ["cat-file", "-e", `${commit}^{commit}`], { cwd: repo, stdio: "ignore" });
+    execGit(["cat-file", "-e", `${commit}^{commit}`], { cwd: repo, stdio: "ignore" });
     return true;
   } catch {
     return false;
@@ -118,7 +117,7 @@ function defaultRun(repo: string): string | undefined {
 function remoteUrls(repo: string, remote: string): { fetch?: string; push: string[] } {
   const get = (args: string[]): string[] => {
     try {
-      return execFileSync("git", ["remote", "get-url", ...args, remote], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })
+      return execGit(["remote", "get-url", ...args, remote], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })
         .split("\n")
         .map((u) => u.trim())
         .filter(Boolean);
@@ -132,7 +131,7 @@ function remoteUrls(repo: string, remote: string): { fetch?: string; push: strin
 /** git's own setting, or undefined. */
 function gitConfig(repo: string, key: string): string | undefined {
   try {
-    return execFileSync("git", ["config", "--get", key], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() || undefined;
+    return execGit(["config", "--get", key], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() || undefined;
   } catch {
     return undefined;
   }
@@ -331,23 +330,23 @@ async function publishLocked(repo: string, opts: { runId?: string; remote?: stri
   const env = { ...process.env, GIT_INDEX_FILE: indexFile };
   try {
     const add = (rel: string, blob: string): void => {
-      execFileSync("git", ["update-index", "--add", "--cacheinfo", `100644,${blob},${rel}`], { cwd: repo, env });
+      execGit(["update-index", "--add", "--cacheinfo", `100644,${blob},${rel}`], { cwd: repo, env });
     };
     // Bytes go in on stdin, which git hashes as they are: no .gitattributes filter, line ending change, or LFS.
-    const store = (data: string | Buffer): string => execFileSync("git", ["hash-object", "-w", "--stdin"], { cwd: repo, input: data, encoding: "utf8", maxBuffer: 1024 * 1024 }).trim();
+    const store = (data: string | Buffer): string => execGit(["hash-object", "-w", "--stdin"], { cwd: repo, input: data, encoding: "utf8", maxBuffer: 1024 * 1024 }).trim();
     add("REPORT.md", store(report));
     for (const a of plan.artifacts) add(a.file, store(bytes.get(a.file)!));
-    const tree = execFileSync("git", ["write-tree"], { cwd: repo, env, encoding: "utf8" }).trim();
+    const tree = execGit(["write-tree"], { cwd: repo, env, encoding: "utf8" }).trim();
 
     // Build on what the remote branch holds now, never on a commit the remote lacks: git would send that
     // commit's whole history, files the plan does not list. A branch that is gone starts a fresh history.
     const listed = await gitRemote(repo, ["ls-remote", "--heads", pushUrl, `refs/heads/${plan.branch}`], plan.remote, plan.branch);
     const tip = /^([0-9a-f]{40,64})\s/m.exec(listed)?.[1];
     if (tip && !haveCommit(repo, tip)) throw pushFailure("[rejected]", plan.remote, plan.branch);
-    const unchanged = tip !== undefined && execFileSync("git", ["rev-parse", `${tip}^{tree}`], { cwd: repo, encoding: "utf8" }).trim() === tree;
+    const unchanged = tip !== undefined && execGit(["rev-parse", `${tip}^{tree}`], { cwd: repo, encoding: "utf8" }).trim() === tree;
     const commit = unchanged
       ? tip
-      : execFileSync("git", ["commit-tree", tree, ...(tip ? ["-p", tip] : []), "-m", `Verification evidence for run ${plan.runId}`], { cwd: repo, encoding: "utf8" }).trim();
+      : execGit(["commit-tree", tree, ...(tip ? ["-p", tip] : []), "-m", `Verification evidence for run ${plan.runId}`], { cwd: repo, encoding: "utf8" }).trim();
     if (!unchanged) {
       // The lease makes the push fail if the branch moved since ls-remote, instead of replacing it.
       await gitRemote(repo, ["push", `--force-with-lease=refs/heads/${plan.branch}:${tip ?? ""}`, plan.remote, `${commit}:refs/heads/${plan.branch}`], plan.remote, plan.branch);
