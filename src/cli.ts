@@ -24,6 +24,7 @@ import {
   packageVersion,
   planSetup,
   planUninstall,
+  resolveHome,
   sharedSkillInstalled,
   type ActionResult,
   type ClientId,
@@ -201,7 +202,12 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
   });
   const launcher = (values.launcher ?? "auto") as "auto" | "npx" | "local";
   if (!["auto", "npx", "local"].includes(launcher)) die("--launcher must be auto, npx, or local");
-  const ctx = makeContext({ home: values.home, launcher });
+  let ctx: ReturnType<typeof makeContext>;
+  try {
+    ctx = makeContext({ home: values.home, launcher });
+  } catch (e) {
+    die((e as Error).message);
+  }
   const statuses = clientStatus(ctx);
   const ignored = ignoredAgentVariables(ctx);
   // Said first, so a person who set CODEX_HOME knows why setup writes into the stand-in home instead.
@@ -380,7 +386,14 @@ async function main(argv: string[]): Promise<void> {
       return cmdSetup(rest, true);
     case "doctor": {
       const { values, positionals } = parse(rest, { home: { type: "string" } }, { positionals: 1 });
-      const report = runDoctor(repoFrom(values, positionals[0]), { home: values.home });
+      const repo = repoFrom(values, positionals[0]);
+      let home: string;
+      try {
+        home = resolveHome(values.home).home;
+      } catch (e) {
+        die((e as Error).message);
+      }
+      const report = runDoctor(repo, { home });
       out(report, Boolean(values.json), () => formatDoctor(report));
       return;
     }

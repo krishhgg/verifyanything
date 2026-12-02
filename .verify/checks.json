@@ -1466,6 +1466,26 @@
       }
     },
     {
+      "id": "setup-config-paths",
+      "lane": "unit",
+      "command": "npx vitest run test/setup-config-paths.test.ts",
+      "covers": [
+        "src/setup/clients.ts",
+        "src/core/doctor.ts",
+        "src/cli.ts",
+        "test/setup-config-paths.test.ts"
+      ],
+      "proves": "setup, doctor, and uninstall edit Claude Code's legacy .config.json when it exists, as Claude Code does, and an empty, missing, or differently spelled --home or VA_HOME never makes the current folder or a new folder the home",
+      "expect": "FAIL .*setup, doctor, and uninstall use .config.json when it exists",
+      "failFirst": {
+        "commit": "74687ed16a1060b6c44b93c87f8f590a077941c1",
+        "at": "2026-12-02T01:14:10.834Z",
+        "break": "configPath and makeContext as on main: only .claude.json, and the home taken exactly as typed",
+        "expect": "FAIL .*setup, doctor, and uninstall use .config.json when it exists",
+        "content": "sha256:35fad08acb5001d9d054d84eba58d6d7c2bfba894bb2327d386828c42fac5dfc"
+      }
+    },
+    {
       "id": "setup-doctor",
       "lane": "unit",
       "command": "npx vitest run test/setup-doctor.test.ts",

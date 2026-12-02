@@ -126,7 +126,7 @@ In your agent's config, after you approve: one MCP server entry named `verifyany
 
 You can add your own settings to that entry, such as env vars or a longer timeout. When you run setup again, it changes only the command that starts the server and keeps your settings. The plan lists the ones it keeps.
 
-If you set `CODEX_HOME` or `CLAUDE_CONFIG_DIR`, setup uses those folders, as Codex and Claude Code do. With `--home`, setup ignores both and changes nothing outside that folder.
+If you set `CODEX_HOME` or `CLAUDE_CONFIG_DIR`, setup uses those folders, as Codex and Claude Code do. If Claude Code keeps its settings in the older `~/.claude/.config.json`, setup edits that file, as Claude Code does. With `--home`, setup ignores both variables and changes nothing outside that folder. The folder must already exist.
 
 If the skill folder holds changes you made, or is a folder of your own, setup leaves it alone unless you pass `--force`. With `--force`, it moves your folder next to the skills folder, named like `skills.verify-anything.va.backup`, where agents do not load it. `va uninstall` puts a folder of your own back.
 
