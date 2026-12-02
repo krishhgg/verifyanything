@@ -235,7 +235,7 @@ const activeRuns = new Set<string>();
  * restore and release its lock, and only then exits. SIGHUP comes with a closed terminal or a dropped ssh
  * session.
  */
-const breaking = new Map<string, () => Promise<void>>();
+const breaking = new Map<string, (signal: NodeJS.Signals) => Promise<void>>();
 const STOP_SIGNALS: NodeJS.Signals[] = process.platform === "win32" ? ["SIGINT", "SIGTERM"] : ["SIGINT", "SIGTERM", "SIGHUP"];
 const SIGNAL_EXIT: Record<string, number> = { SIGINT: 130, SIGTERM: 143, SIGHUP: 129 };
 let stopping = false;
@@ -244,10 +244,10 @@ function onStopSignal(signal: NodeJS.Signals): void {
   if (stopping) return; // a second signal while stopping changes nothing
   stopping = true;
   killRunningCommands();
-  void Promise.allSettled([...breaking.values()].map((stop) => stop())).then(() => process.exit(SIGNAL_EXIT[signal] ?? 1));
+  void Promise.allSettled([...breaking.values()].map((stop) => stop(signal))).then(() => process.exit(SIGNAL_EXIT[signal] ?? 1));
 }
 
-function addBreaking(id: string, stop: () => Promise<void>): void {
+function addBreaking(id: string, stop: (signal: NodeJS.Signals) => Promise<void>): void {
   // process.on, and kept while stopping: exec.ts re-raises a signal nobody else listens for, which would
   // kill this process before the restore.
   if (!breaking.size && !stopping) for (const s of STOP_SIGNALS) process.on(s, onStopSignal);
@@ -847,7 +847,12 @@ export interface RecoveryResult {
   unresolved: string[];
   /** What --force-stale cleared, when it was passed. */
   cleared?: string;
+  /** Set when files were put back: the check did not run again on them, so its build output may be stale. */
+  note?: string;
 }
+
+/** A run stopped during its broken pass never runs the check on the restored files, which rewrites its build output. */
+const STALE_BUILD = "The check did not run again on the restored files, so build output it wrote during the broken run may be out of date. Run the check once before you trust that output.";
 
 interface HeldLock {
   trace: Trace;
@@ -1444,7 +1449,7 @@ export function recoverInterruptedBreak(repoInput: string, opts: { resolve?: Res
   const trace = new Trace(tracePath);
   const lock = acquireLock(repo, id, trace, opts.resolve);
   releaseLock(lock, "done");
-  return cleared ? { ...lock.recovery, cleared } : lock.recovery;
+  return { ...lock.recovery, ...(cleared ? { cleared } : {}), ...(lock.recovery.files.length ? { note: STALE_BUILD } : {}) };
 }
 
 /**
@@ -1631,7 +1636,11 @@ export interface CanFailResult {
   explanation: string;
 }
 
-export async function checkCanFail(repoInput: string, input: CanFailInput, opts: { onWait?: (message: string) => void } = {}): Promise<CanFailResult> {
+/**
+ * `onWait` gets a line while the run waits for check runs to finish. `onStop` gets what a signal during the
+ * broken pass did, once the files are put back and before the process exits: the run never returns then.
+ */
+export async function checkCanFail(repoInput: string, input: CanFailInput, opts: { onWait?: (message: string) => void; onStop?: (message: string) => void } = {}): Promise<CanFailResult> {
   const repo = resolve(repoInput);
   const modes = [input.edits?.length ? "edits" : undefined, input.patch !== undefined ? "patch" : undefined, input.againstRef ? "againstRef" : undefined].filter(Boolean);
   if (modes.length !== 1) throw new Error("Describe exactly one break: edits, a patch, or againstRef.");
@@ -1678,7 +1687,7 @@ export async function checkCanFail(repoInput: string, input: CanFailInput, opts:
     }
     // A check that started before the lock was taken would see the break. New ones refuse while the lock is held.
     await waitForCheckRuns(repo, lock.trace, opts.onWait);
-    return await breakAndRun(repo, input, command, timeoutSeconds, lock, held, run, backupDir, { covers, expect: registeredExpect });
+    return await breakAndRun(repo, input, command, timeoutSeconds, lock, held, run, backupDir, { covers, expect: registeredExpect }, opts.onStop);
   } finally {
     releaseLock(lock, held.state, held.snapshots);
   }
@@ -1695,6 +1704,7 @@ async function breakAndRun(
   backupDir: string,
   /** The registered check as checkCanFail read it, for the proof. */
   check: { covers?: string[]; expect?: string },
+  onStop?: (message: string) => void,
 ): Promise<CanFailResult> {
   const id = lock.record.id;
   const trace = lock.trace;
@@ -1862,7 +1872,7 @@ async function breakAndRun(
   let running: Promise<Pass> | undefined;
   // The files the break was written to. A file it never reached holds the original or someone's edit.
   const applied = new Set<string>();
-  const stop = async (): Promise<void> => {
+  const stop = async (signal: NodeJS.Signals): Promise<void> => {
     interrupted = true;
     step("interrupted", trace);
     const stopped = running ? running.then(() => undefined, () => undefined) : Promise.resolve();
@@ -1875,6 +1885,15 @@ async function breakAndRun(
     } catch {
       // The next run recovers from the lock as it is.
     }
+    // The process exits next, without the run of the check on the restored files that rewrites its build output.
+    const problems = [...res.conflicts.filter((_, i) => applied.has(res.conflictPaths[i]!)), ...res.errors];
+    onStop?.(
+      [
+        `va can-fail stopped on ${signal} during the broken run${res.restored.length ? ` and put back ${res.restored.join(", ")}` : ""}.`,
+        ...(problems.length ? [...problems, "Checks refuse to run until you settle it: run va restore (restore_interrupted_break) to see the backup and choose what to keep."] : []),
+        STALE_BUILD,
+      ].join(" "),
+    );
   };
   addBreaking(id, stop);
   const brokenRuns: Pass[] = [];

@@ -354,6 +354,7 @@ export function formatRecovery(recovery: RecoveryResult): string {
     const one = r.unresolved.length === 1;
     out.push(`To put the original back from the backup: va restore --original. To keep ${one ? "it" : "them"} as ${one ? "it is" : "they are"} now: va restore --keep. Checks refuse to run until you choose.`);
   }
+  if (r.note) out.push(r.note);
   if (!out.length) out.push("Done. Nothing was left to put back.");
   return out.join("\n");
 }

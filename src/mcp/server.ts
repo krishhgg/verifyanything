@@ -409,7 +409,8 @@ export function createServer(): McpServer {
         const { repo, checkId, command, name, description, patch, againstRef, expect, ...rest } = args;
         // An empty expect here means left out, so the check's own expect still applies.
         const input = { ...rest, checkId: given(checkId), command: given(command), name: given(name), description: given(description), patch: given(patch), againstRef: given(againstRef), expect: given(expect) };
-        const res = await cancellable(extra, () => checkCanFail(repoOf(repo), input));
+        // A signal during the broken pass ends the server before the call returns: its log gets what happened.
+        const res = await cancellable(extra, () => checkCanFail(repoOf(repo), input, { onStop: (message) => void (!process.stderr.destroyed && process.stderr.write(`${message}\n`)) }));
         const e = res.entry;
         // A file that was not put back may still hold the break, so the call failed whatever the verdict.
         const result = json({ verdict: e.verdict, explanation: res.explanation, brokenFiles: e.brokenFiles, restored: e.restored, crash: e.crash, times: e.times, cleanPasses: e.cleanPasses, brokenPasses: e.brokenPasses, clean: { passed: e.clean.passed, exitCode: e.clean.exitCode, ...ending(e.clean), tail: e.clean.passed ? undefined : e.clean.tail }, broken: e.broken && { passed: e.broken.passed, exitCode: e.broken.exitCode, ...ending(e.broken), tail: e.broken.tail }, ...(e.rerun ? { unbrokenAgain: { passed: e.rerun.passed, exitCode: e.rerun.exitCode, ...ending(e.rerun), tail: e.rerun.tail } } : {}) });
