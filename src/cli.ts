@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { surveyRepo } from "./core/survey.js";
 import { planVerification, writePlan } from "./core/plan.js";
-import { affectedChecks, loadRegistry, MAX_TIMEOUT_SECONDS, removeCheck, runAndRecord, runChecksTogether, syncCheck, upsertCheck, verificationDrift } from "./core/checks.js";
+import { affectedChecks, allCurrent, loadRegistry, MAX_TIMEOUT_SECONDS, removeCheck, runAndRecord, runChecksTogether, syncCheck, upsertCheck, verificationDrift } from "./core/checks.js";
 import { checkCanFail, recoverInterruptedBreak, type Edit } from "./core/canFail.js";
 import { checkDeterminism } from "./core/determinism.js";
 import { currentRunId, recordArtifact, recordNote, showsBug, startRun, type CheckEntry } from "./core/evidence.js";
@@ -89,7 +89,8 @@ Checks (.verify/checks.json)
       [--name text]        the label the report shows (default: the check id or the command)
       [--timeout seconds]  default 600
   va affected [--base main] [--run]          checks whose covered files changed
-  va drift [--strict]                        checks whose code changed since they were confirmed; --strict exits 1
+  va drift [--strict]                        checks whose code changed since they were confirmed
+      --strict exits 1 unless every check is in sync and was seen failing on the code it covers now.
 
 Proof
   va can-fail --check id --edit file --find text --replace text [--all]
@@ -794,7 +795,7 @@ async function main(argv: string[]): Promise<void> {
       const { values } = parse(rest, { strict: { type: "boolean" } });
       const d = verificationDrift(repoFrom(values));
       out(d, Boolean(values.json), () => formatDrift(d));
-      if (values.strict && (d.checks.some((c) => c.status !== "in-sync" || c.failFirst === "never") || d.featureMaps.length)) process.exitCode = 1;
+      if (values.strict && !allCurrent(d)) process.exitCode = 1;
       return;
     }
     case "new-run": {

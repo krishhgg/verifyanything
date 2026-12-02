@@ -723,6 +723,25 @@
       }
     },
     {
+      "id": "drift-strict",
+      "lane": "unit",
+      "command": "npx vitest run test/registry-order.test.ts -t 'va drift --strict'",
+      "covers": [
+        "src/core/checks.ts",
+        "src/cli.ts",
+        "test/registry-order.test.ts"
+      ],
+      "proves": "va drift --strict exits 1 for a check that is in sync but whose only proof ran on older code, and 0 when the proof ran on the code it covers now.",
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "d369727e84aa9690c87e0c8c2cb84ee13ef6fdbd",
+        "at": "2026-12-02T06:03:00.083Z",
+        "break": "strict ignores a proof that ran on older code",
+        "expect": "AssertionError",
+        "content": "sha256:ef043a2a68d52370918c76e6d17841ae243c47cfa223b99160aa1149390e0aaa"
+      }
+    },
+    {
       "id": "drift-submodule",
       "lane": "unit",
       "command": "npx vitest run test/drift-submodule.test.ts",

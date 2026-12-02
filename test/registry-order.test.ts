@@ -8,7 +8,7 @@ import { spawnSync } from "node:child_process";
 import { chmodSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { loadRegistry, recordFailFirst, saveRegistry, upsertCheck, verificationDrift } from "../src/core/checks.js";
+import { loadRegistry, recordFailFirst, saveRegistry, syncCheck, upsertCheck, verificationDrift } from "../src/core/checks.js";
 import { cleanupTemp, git, LEAP_REPO, makeRepo, writeFiles } from "./helpers.js";
 
 afterAll(cleanupTemp);
@@ -158,5 +158,38 @@ describe("fail-first content, review findings", () => {
     expect(prove(repo)).toBe(true);
     git(repo, "add", "src/a.ts");
     expect(verificationDrift(repo).checks[0]).toMatchObject({ failFirstOn: "current-code" });
+  });
+});
+
+// --strict is a gate: it exits 1 unless every check is current. A check synced after its covered code
+// changed, but never proven again, is in sync yet its only proof ran on older code, so it is not current.
+describe("va drift --strict", () => {
+  function provenAndSynced(): string {
+    const repo = makeRepo({ "src/a.ts": "a\n", ".gitignore": ".verify/runs/\n" });
+    upsertCheck(repo, { id: "a", lane: "unit", command: "true", covers: ["src/**"] });
+    expect(recordFailFirst(repo, "a", { commit: git(repo, "rev-parse", "HEAD"), at: new Date().toISOString(), break: "a is wrong" })).toBe(true);
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", "register and prove a");
+    syncCheck(repo, "a");
+    git(repo, "commit", "-qam", "sync a");
+    return repo;
+  }
+
+  it("exits 0 when the check is in sync and its proof ran on the code it covers now", () => {
+    const repo = provenAndSynced();
+    expect(verificationDrift(repo).checks[0]).toMatchObject({ status: "in-sync", failFirstOn: "current-code" });
+    expect(va(repo, "drift", "--strict").code).toBe(0);
+  });
+
+  it("exits 1 when the check is in sync but its only proof ran on older code", () => {
+    const repo = provenAndSynced();
+    writeFiles(repo, { "src/a.ts": "b\n" });
+    git(repo, "commit", "-qam", "change a");
+    syncCheck(repo, "a");
+    git(repo, "commit", "-qam", "sync a without proving it again");
+    expect(verificationDrift(repo).checks[0]).toMatchObject({ status: "in-sync", failFirst: "seen", failFirstOn: "older-code" });
+    const r = va(repo, "drift", "--strict");
+    expect(r.code).toBe(1);
+    expect(r.out).toContain("seen failing on older code");
   });
 });

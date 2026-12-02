@@ -514,6 +514,15 @@ export interface DriftReport {
   featureMaps: FeatureMapIssue[];
 }
 
+/**
+ * What `va drift --strict` holds a repo to: every check in sync and seen failing on the code it covers now,
+ * and no verify skill problems. A check synced after its code changed but never proven again is in sync,
+ * yet its only proof ran on older code.
+ */
+export function allCurrent(d: DriftReport): boolean {
+  return d.featureMaps.length === 0 && d.checks.every((c) => c.status === "in-sync" && c.failFirst === "seen" && c.failFirstOn !== "older-code");
+}
+
 export function verificationDrift(repoInput: string): DriftReport {
   const repo = resolve(repoInput);
   const reg = loadRegistry(repo);
