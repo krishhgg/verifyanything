@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { checkCanFail } from "../src/core/canFail.js";
 import { loadRegistry, upsertCheck, verificationDrift } from "../src/core/checks.js";
 import { buildReport } from "../src/core/report.js";
-import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
+import { cleanupTemp, git, makeRepo, tempDir } from "./helpers.js";
 
 afterAll(cleanupTemp);
 
@@ -129,5 +129,62 @@ users.push("ann"); fs.writeFileSync(${JSON.stringify(db)}, JSON.stringify(users)
     expect(loadRegistry(repo).checks[0]!.failFirst).toBeUndefined();
     const md = buildReport(repo).markdown;
     expect(md).toMatch(/`repro` depends on state an earlier run left behind\.\*\* It passed when f\.txt is fixed, and again on the restored code\./);
+  });
+});
+
+// A can-fail run lasts as long as its passes, and another agent can commit or change files meanwhile. The
+// entry is evidence for the code the unbroken runs ran on, as a va run entry is, not the code when it is written.
+describe("the code a can-fail entry is filed under", () => {
+  it("is the commit the unbroken run started on, when HEAD moves while the run goes on", async () => {
+    const repo = makeRepo({ "a.txt": "a ok\n", ".gitignore": ".verify/\n" });
+    const start = git(repo, "rev-parse", "HEAD");
+    // Passes and commits on the unbroken code; fails before committing on the break.
+    const command = "grep -q ok a.txt && git -c user.name=t -c user.email=t@t commit -q --allow-empty -m moved";
+    upsertCheck(repo, { id: "a", lane: "unit", command, covers: ["a.txt"] });
+    const res = await checkCanFail(repo, { checkId: "a", edits: [{ file: "a.txt", find: "ok", replace: "no" }] });
+    expect(res.entry.verdict).toBe("can-fail");
+    expect(git(repo, "rev-parse", "HEAD")).not.toBe(start);
+    expect(res.entry.head).toBe(start);
+    expect(loadRegistry(repo).checks[0]!.failFirst?.commit).toBe(start);
+  });
+
+  it("keeps the uncommitted changes the unbroken run started on, when they are committed while the run goes on", async () => {
+    const repo = makeRepo({ "a.txt": "a ok\n", "b.txt": "b\n", ".gitignore": ".verify/\n" });
+    writeFileSync(join(repo, "b.txt"), "b edited\n");
+    const command = "grep -q ok a.txt && { git -c user.name=t -c user.email=t@t commit -qam moved || true; }";
+    const res = await checkCanFail(repo, { command, edits: [{ file: "a.txt", find: "ok", replace: "no" }] });
+    expect(res.entry.verdict).toBe("can-fail");
+    expect(git(repo, "status", "--porcelain")).toBe("");
+    expect(res.entry).toMatchObject({ dirty: 1 });
+    expect(res.entry.changes).toMatch(/^sha256:/);
+  });
+});
+
+// The explanation puts the break and the bug in its own sentences. Text an agent passes with a capital
+// letter and a closing period must not leave "when Replaced ok.." mid-sentence. The report already does this.
+describe("the can-fail explanation", () => {
+  it("lowers the break's first letter and drops its period mid-sentence", async () => {
+    const repo = makeRepo({ "a.txt": "a ok\n" });
+    upsertCheck(repo, { id: "a", lane: "unit", command: "grep -q ok a.txt" });
+    const res = await checkCanFail(repo, { checkId: "a", edits: [{ file: "a.txt", find: "ok", replace: "no" }], description: "Replaced ok with no." });
+    expect(res.explanation).toMatch(/^The check passes on the current code and fails when replaced ok with no\. It can catch this break\./);
+    expect(res.explanation).not.toMatch(/\.\./);
+  });
+
+  it("keeps one period after the fix and the bug in a repro check's sentences", async () => {
+    const repo = makeRepo({ "a.txt": "a ok\n" });
+    upsertCheck(repo, { id: "r", lane: "unit", command: "grep -q no a.txt", reproduces: "The file says ok." });
+    const fixed = await checkCanFail(repo, { checkId: "r", edits: [{ file: "a.txt", find: "ok", replace: "no" }], description: "Wrote no." });
+    expect(fixed.explanation).toMatch(/^The check fails on the current code and passes when wrote no\. It reproduces the bug: The file says ok\. /);
+    const notFixed = await checkCanFail(repo, { checkId: "r", edits: [{ file: "a.txt", find: "ok", replace: "yes" }], description: "Wrote yes." });
+    expect(notFixed.explanation).toMatch(/^The check fails on the current code and still fails when wrote yes\. The fix is incomplete/);
+    for (const res of [fixed, notFixed]) expect(res.explanation).not.toMatch(/\.\./);
+  });
+
+  it("keeps a break that starts with an acronym as written", async () => {
+    const repo = makeRepo({ "a.txt": "a ok\n" });
+    upsertCheck(repo, { id: "a", lane: "unit", command: "grep -q ok a.txt" });
+    const res = await checkCanFail(repo, { checkId: "a", edits: [{ file: "a.txt", find: "ok", replace: "no" }], description: "URL parser drops the port." });
+    expect(res.explanation).toMatch(/fails when URL parser drops the port\. It can catch this break\./);
   });
 });

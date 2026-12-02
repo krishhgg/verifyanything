@@ -4,12 +4,13 @@ import { appendFileSync, chmodSync, copyFileSync, existsSync, linkSync, lstatSyn
 import { hostname, tmpdir } from "node:os";
 import { basename, dirname, join, resolve, relative, isAbsolute } from "node:path";
 import { execFileSync } from "node:child_process";
-import { addEntryToCurrentRun, currentRun, currentRunId, ensureVerifyDir, movedNote, newEntryId, saveOutputs, VERIFY_DIR, type CanFailEntry, type CanFailVerdict } from "./evidence.js";
+import { addEntryToCurrentRun, checkedOut, currentRun, currentRunId, ensureVerifyDir, entryCode, movedNote, newEntryId, saveOutputs, VERIFY_DIR, type CanFailEntry, type CanFailVerdict } from "./evidence.js";
 import { CommandCancelled, currentCancelSignal, killRunningCommands, passed, runCommand, type CommandResult } from "./exec.js";
 import { headCommit, isGitRepo, resolveRef, trackedFilesDifferentFromRef, untrackedFiles } from "./git.js";
 import { matchesAny } from "./glob.js";
 import { changedBetween, checkRegExp, coveredFilesNow, getCheck, recordFailFirst, scratchCopyWarning, workingContent } from "./checks.js";
 import { loadCrash } from "./crash.js";
+import { bare, clause } from "./text.js";
 
 export { loadCrash };
 
@@ -1465,6 +1466,8 @@ async function breakAndRun(
   const git = isGitRepo(repo);
   const coveredAtStart = git && input.checkId && check.covers ? coveredFilesNow(repo, check.covers) : undefined;
   const commit = git ? headCommit(repo) : undefined;
+  // The entry is filed under the same code, even if HEAD or the files change before it is written.
+  const code = entryCode(checkedOut(repo));
   const cleanRuns: Pass[] = [];
   for (let i = 0; i < times; i++) cleanRuns.push(await pass("unbroken", i));
   step("clean-pass", trace);
@@ -1564,6 +1567,7 @@ async function breakAndRun(
       name,
       checkId: input.checkId,
       command,
+      ...code,
       verdict,
       breakDescription: description ?? "unspecified break",
       brokenFiles: writes.map((w) => w.path),
@@ -1605,19 +1609,21 @@ async function breakAndRun(
   const changedLater = recorded && coveredAtStart ? changedBetween(coveredAtStart, coveredFilesNow(repo, check.covers!) ?? []) : [];
 
   const all = times > 1 ? ` It did so on all ${times} runs of each.` : "";
+  // The break goes mid-sentence, as the report puts it: an agent's "Replaced x." must not read "when Replaced x..".
+  const what = clause(entry.breakDescription);
   // Why the run that had to fail did not count: a timeout, or a crash quoted from its output.
   const stopped = crash?.startsWith("timed out") ? crash : crash ? `crashed before the check could run: "${crash}"` : undefined;
   const explanations: Record<CanFailVerdict, string> = {
-    "can-fail": `The check passes on the current code and fails when ${entry.breakDescription}. It can catch this break.${all}`,
-    "never-fails": `The check passed even when ${entry.breakDescription}. It does not detect this break, so a pass proves nothing about it. Strengthen the check or pick a break it is meant to catch.`,
+    "can-fail": `The check passes on the current code and fails when ${what}. It can catch this break.${all}`,
+    "never-fails": `The check passed even when ${what}. It does not detect this break, so a pass proves nothing about it. Strengthen the check or pick a break it is meant to catch.`,
     "baseline-fails": "The check already fails on the current code, so the break proves nothing. Either the code has a bug (a finding) or the check is broken. Read the unbroken output first.",
     inverted: "The check fails on the current code and passes on the broken code. The check or the break is backwards.",
     "wrong-reason":
       input.expect && !crash?.startsWith("timed out")
-        ? `The check failed when ${entry.breakDescription}, but its output does not match /${input.expect}/, so it did not fail for the reason expected.${crash ? ` The broken run crashed instead: "${crash}".` : ""} Read broken.tail. Pick a break that keeps the code loading and changes its behavior, or correct expect.`
-        : `The check failed when ${entry.breakDescription}, but the broken run ${stopped}. That shows only that the code stopped loading or finishing, not that the check catches the break, so no proof is recorded. Read broken.tail. Pick a break that keeps the code loading and changes its behavior, or pass expect with the failure the check should report.`,
+        ? `The check failed when ${what}, but its output does not match /${input.expect}/, so it did not fail for the reason expected.${crash ? ` The broken run crashed instead: "${crash}".` : ""} Read broken.tail. Pick a break that keeps the code loading and changes its behavior, or correct expect.`
+        : `The check failed when ${what}, but the broken run ${stopped}. That shows only that the code stopped loading or finishing, not that the check catches the break, so no proof is recorded. Read broken.tail. Pick a break that keeps the code loading and changes its behavior, or pass expect with the failure the check should report.`,
     flaky: rerun
-      ? `The check passed on the current code and failed when ${entry.breakDescription}, then failed again on the restored code. It fails because of something an earlier run left behind, such as a database, a file outside the repo, or a port in use, not because of the break, so no proof is recorded. Make each run start from a clean state, then rerun can-fail.`
+      ? `The check passed on the current code and failed when ${what}, then failed again on the restored code. It fails because of something an earlier run left behind, such as a database, a file outside the repo, or a port in use, not because of the break, so no proof is recorded. Make each run start from a clean state, then rerun can-fail.`
       : `The check gave different results on the same code. Unbroken, it passed ${cleanPasses} of ${times} runs; broken, it passed ${brokenPasses} of ${times}. A flaky check proves nothing about a break. Make it deterministic first (va same can show where runs differ), then rerun can-fail.`,
     reproduces: "",
     "does-not-reproduce": "",
@@ -1625,9 +1631,10 @@ async function breakAndRun(
     error: `The command could not start: ${clean.spawnError ?? broken?.spawnError}.`,
   };
   if (repro) {
-    const fix = entry.breakDescription;
-    explanations.reproduces = `The check fails on the current code and passes when ${fix}. It reproduces the bug: ${repro}.${all}`;
-    explanations["does-not-reproduce"] = `The check passes on the current code, so it does not reproduce the bug (${repro}). Make it fail the way the bug does, or confirm the bug is still there.`;
+    const fix = what;
+    const bug = bare(repro);
+    explanations.reproduces = `The check fails on the current code and passes when ${fix}. It reproduces the bug: ${bug}.${all}`;
+    explanations["does-not-reproduce"] = `The check passes on the current code, so it does not reproduce the bug (${bug}). Make it fail the way the bug does, or confirm the bug is still there.`;
     explanations["fix-fails"] = `The check fails on the current code and still fails when ${fix}. The fix is incomplete, or the check fails for another reason. Read broken.tail, the run with the fix.`;
     explanations.inverted = "The check passes on the current code and fails with the fix. The check or the fix is backwards.";
     explanations["wrong-reason"] =

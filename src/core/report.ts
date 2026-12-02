@@ -2,6 +2,7 @@ import { existsSync, writeFileSync } from "node:fs";
 import { loadRegistry } from "./checks.js";
 import { join, resolve } from "node:path";
 import { maskSecrets } from "./secrets.js";
+import { bare, clause } from "./text.js";
 import { addEntry, checkedOut, currentRun, currentRunId, loadRun, newEntryId, readEntries, showsBug, startRun, withStateLock, type Checkout, type Entry, type RunInfo } from "./evidence.js";
 
 export { checkedOut };
@@ -182,15 +183,6 @@ function elsewhere(subject: ReportSubject, marks: (Code & { name: string })[]): 
   if (dirtyHere.length) lines.push(`Recorded with uncommitted changes on top of this commit: ${listOf(dirtyHere)}.`);
   if (changed.length) lines.push(`Uncommitted files changed after these ran: ${listOf(changed)}. Rerun them on this code.`);
   return lines;
-}
-
-/** Text the report ends with its own period: a trailing period is dropped, so the line has one. */
-const bare = (s: string): string => s.trim().replace(/[\s.]+$/, "");
-
-/** Text placed mid-sentence: no trailing period, and a capital first letter lowered unless it starts an acronym or is "I". */
-function clause(s: string): string {
-  const t = bare(s);
-  return /^[A-Z](?![A-Z0-9])/.test(t) && !/^I\b/.test(t) ? t[0]!.toLowerCase() + t.slice(1) : t;
 }
 
 /**
