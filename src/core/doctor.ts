@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
-import { probe, probeCwd, probeEnv, probeProgram, which } from "./exec.js";
+import { inProbeFolder, probe, probeEnv, probeProgram, which } from "./exec.js";
 import { clientStatus, makeContext, resolveHome, skillRoots, type ClientStatus, type SetupContext } from "../setup/clients.js";
 
 export interface Probe {
@@ -81,7 +81,7 @@ function skillInstalled(name: string, ctx: SetupContext): string | undefined {
 function javaVersion(avoid: string[]): { line: string; major: number } | undefined {
   const java = probeProgram("java", avoid);
   if (!java) return undefined;
-  const r = spawnSync(java, ["-version"], { cwd: probeCwd(), env: probeEnv(avoid), encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 8000 });
+  const r = inProbeFolder((cwd) => spawnSync(java, ["-version"], { cwd, env: probeEnv(avoid), encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 8000 }));
   if (r.error || r.status !== 0) return undefined;
   const text = `${r.stderr ?? ""}\n${r.stdout ?? ""}`;
   const line = text.split("\n").find((l) => /version\s+"/.test(l))?.trim() ?? text.trim().split("\n")[0]!.trim();

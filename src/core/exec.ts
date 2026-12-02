@@ -446,16 +446,17 @@ export function execProgram(name: string, args: string[], opts: ExecFileSyncOpti
 // skipping relative entries, node_modules, and the folders to avoid, and drops variables that make a
 // program load code, such as PYTHONPATH or JAVA_TOOL_OPTIONS.
 
-let probeFolder: string | undefined;
-
-/** An empty folder this process made and no one else writes to. It is removed when the process exits. */
-export function probeCwd(): string {
-  if (!probeFolder) {
-    const made = mkdtempSync(join(tmpdir(), "va-probe-"));
-    probeFolder = made;
-    process.once("exit", () => rmSync(made, { recursive: true, force: true }));
+/**
+ * Runs fn in an empty folder made for it and removed as soon as fn returns, so no folder is left behind
+ * even when this process is killed later.
+ */
+export function inProbeFolder<T>(fn: (dir: string) => T): T {
+  const dir = mkdtempSync(join(tmpdir(), "va-probe-"));
+  try {
+    return fn(dir);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
-  return probeFolder;
 }
 
 const CODE_LOADING_VARS = /^(?:PYTHON\w*|JAVA_TOOL_OPTIONS|_JAVA_OPTIONS|JDK_JAVA_OPTIONS|CLASSPATH|LD_PRELOAD|LD_LIBRARY_PATH|LD_AUDIT|DYLD_\w+|GIT_\w+|BASH_ENV|ENV|NODE_OPTIONS|RUBYOPT|RUBYLIB|PERL5OPT|PERL5LIB|CARGO_\w+|RUSTC_WRAPPER|RUSTC_WORKSPACE_WRAPPER|RUSTFLAGS)$/i;
@@ -491,7 +492,7 @@ export function probeProgram(name: string, avoid: string[] = []): string | undef
   // A full path is the caller's own choice, not a lookup.
   if (isAbsolute(name) || (process.platform === "win32" && fullWindowsPath(name))) return name;
   const env = probeEnv(avoid);
-  return process.platform === "win32" ? findWindowsProgram(name, env, probeCwd()) : findPosixProgram(name, env, probeCwd());
+  return process.platform === "win32" ? findWindowsProgram(name, env, process.cwd()) : findPosixProgram(name, env, process.cwd());
 }
 
 /**
@@ -502,13 +503,15 @@ export function probe(name: string, args: string[], opts: { timeoutMs?: number; 
   const file = probeProgram(name, opts.avoid);
   if (!file) return { ok: false, output: `${name} not found` };
   try {
-    const out = execFileSync(file, args, {
-      cwd: probeCwd(),
-      env: probeEnv(opts.avoid),
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-      timeout: opts.timeoutMs ?? 8000,
-    });
+    const out = inProbeFolder((cwd) =>
+      execFileSync(file, args, {
+        cwd,
+        env: probeEnv(opts.avoid),
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+        timeout: opts.timeoutMs ?? 8000,
+      }),
+    );
     return { ok: true, output: out.trim() };
   } catch (e) {
     const err = e as { stdout?: string; stderr?: string; message?: string };
