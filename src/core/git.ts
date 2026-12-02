@@ -1,11 +1,12 @@
 import { execGit } from "./exec.js";
-import { lstatSync, readlinkSync, statSync } from "node:fs";
+import { existsSync, lstatSync, readlinkSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-function git(cwd: string, args: string[], opts: { maxBuffer?: number } = {}): string | undefined {
+function git(cwd: string, args: string[], opts: { maxBuffer?: number; env?: NodeJS.ProcessEnv } = {}): string | undefined {
   try {
     return execGit(args, {
       cwd,
+      env: opts.env,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
       maxBuffer: opts.maxBuffer ?? 64 * 1024 * 1024,
@@ -20,10 +21,10 @@ function git(cwd: string, args: string[], opts: { maxBuffer?: number } = {}): st
  * decoding: git status in a repo with hundreds of thousands of files can print more than any fixed buffer,
  * and a list cut off there read as no files at all. Undefined when git fails.
  */
-function gitList(cwd: string, args: string[]): string[] | undefined {
+function gitList(cwd: string, args: string[], env?: NodeJS.ProcessEnv): string[] | undefined {
   let out: Buffer;
   try {
-    out = execGit(args, { cwd, stdio: ["ignore", "pipe", "ignore"], maxBuffer: Infinity });
+    out = execGit(args, { cwd, env, stdio: ["ignore", "pipe", "ignore"], maxBuffer: Infinity });
   } catch {
     return undefined;
   }
@@ -37,9 +38,10 @@ function gitList(cwd: string, args: string[]): string[] | undefined {
   return entries;
 }
 
-export function gitOrThrow(cwd: string, args: string[], input?: string | Buffer): string {
+export function gitOrThrow(cwd: string, args: string[], input?: string | Buffer, env?: NodeJS.ProcessEnv): string {
   return execGit(args, {
     cwd,
+    env,
     encoding: "utf8",
     input,
     stdio: [input === undefined ? "ignore" : "pipe", "pipe", "pipe"],
@@ -115,6 +117,82 @@ export function remoteUrl(cwd: string, remote = "origin"): string | undefined {
  */
 const SUBMODULES = "--ignore-submodules=untracked";
 
+// A git call that reads files in the working tree (status, a diff against it, hash-object) runs a filter's
+// clean program for each file the filter applies to and git cannot trust by its timestamp. The program is
+// named in git config. Config the repo itself holds (.git/config, a worktree's config, and files they
+// include, such as a .gitconfig the repo commits and asks contributors to include) can name a program in
+// the repo, and a read-only va command must not start it. So such a call turns off every filter driver
+// that config sets, in this repo and in each submodule checked out under it, since status reads those too.
+// A driver from the person's global or system config, such as git-lfs, is theirs and stays on.
+//
+// The cost: with its filter off, git reads a file's bytes as they are on disk. A file it trusts by its
+// timestamp, and the list of files, read the same. A filtered file git must read again, as after a touch
+// or right after a commit, reads as changed, and its hash for a proof is of the bytes on disk.
+
+/** Config scopes the person controls. Any other scope is the repo's own. */
+const PERSON_SCOPES = new Set(["system", "global", "command"]);
+
+/** The names of filter drivers that the config of the repo at `dir` sets in a scope of its own. */
+function repoFilterDrivers(dir: string): string[] {
+  const names = new Set<string>();
+  const driver = (key: string): string | undefined => /^filter\.([\s\S]*)\.[^.]+$/.exec(key)?.[1];
+  let out: Buffer;
+  try {
+    out = execGit(["config", "--null", "--show-scope", "--name-only", "--get-regexp", "^filter\\."], { cwd: dir, stdio: ["ignore", "pipe", "ignore"] });
+  } catch (e) {
+    // Exit 1: no filter is set. A git too old for --show-scope fails otherwise; then every driver counts.
+    if ((e as { status?: number }).status === 1) return [];
+    for (const key of gitList(dir, ["config", "--null", "--name-only", "--get-regexp", "^filter\\."]) ?? []) {
+      const name = driver(key);
+      if (name !== undefined) names.add(name);
+    }
+    return [...names];
+  }
+  const entries = out.toString("utf8").split("\0");
+  // Each entry is a scope, then a key.
+  for (let i = 0; i + 1 < entries.length; i += 2) {
+    const name = driver(entries[i + 1]!);
+    if (name !== undefined && !PERSON_SCOPES.has(entries[i]!)) names.add(name);
+  }
+  return [...names];
+}
+
+/**
+ * The environment for a git call in `cwd` that reads files in the working tree: the filter drivers the
+ * repo's own config sets, here and in the submodules checked out under it, turned off. Undefined when
+ * there are none. `staged` is `git ls-files -s -z` output the caller already has.
+ */
+function workingTreeEnv(cwd: string, staged?: string[]): NodeJS.ProcessEnv | undefined {
+  const names = new Set<string>();
+  const visit = (dir: string, depth: number, entries?: string[]): void => {
+    for (const name of repoFilterDrivers(dir)) names.add(name);
+    if (depth >= 8) return;
+    // A gitlink's entry is "160000 <id> <stage>\t<path>". git status looks inside every one checked out.
+    for (const entry of entries ?? gitList(dir, ["ls-files", "-s", "-z"]) ?? []) {
+      const tab = entry.indexOf("\t");
+      if (!entry.startsWith("160000 ") || tab === -1) continue;
+      const sub = join(dir, entry.slice(tab + 1));
+      if (existsSync(join(sub, ".git"))) visit(sub, depth + 1);
+    }
+  };
+  visit(cwd, 0, staged);
+  if (!names.size) return undefined;
+  // Passed as GIT_CONFIG_COUNT pairs, which take any driver name (-c cannot take one with "="), and which
+  // git hands on to the git it starts inside a submodule. A clean program left empty with required set
+  // would make git fail, so required is turned off too.
+  const env: NodeJS.ProcessEnv = { ...process.env };
+  let n = Number(env.GIT_CONFIG_COUNT) || 0;
+  for (const name of names) {
+    for (const [key, value] of [["clean", ""], ["smudge", ""], ["process", ""], ["required", "false"]] as const) {
+      env[`GIT_CONFIG_KEY_${n}`] = `filter.${name}.${key}`;
+      env[`GIT_CONFIG_VALUE_${n}`] = value;
+      n += 1;
+    }
+  }
+  env.GIT_CONFIG_COUNT = String(n);
+  return env;
+}
+
 /** Tracked and untracked (not ignored) files, repo-relative. */
 export function listGitFiles(cwd: string): string[] | undefined {
   const out = gitList(cwd, ["ls-files", "-z", "--cached", "--others", "--exclude-standard"]);
@@ -123,7 +201,7 @@ export function listGitFiles(cwd: string): string[] | undefined {
 
 /** Paths with uncommitted changes (staged, unstaged, or untracked). A rename lists both the old and the new path. */
 export function dirtyFiles(cwd: string): string[] {
-  const out = gitList(cwd, ["status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames", SUBMODULES]);
+  const out = gitList(cwd, ["status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames", SUBMODULES], workingTreeEnv(cwd));
   // With --no-renames there are no rename or copy entries, so each entry is "XY path".
   return (out ?? []).map((entry) => entry.slice(3));
 }
@@ -154,7 +232,7 @@ export function filesDifferentFromRef(cwd: string, ref: string): string[] | unde
 
 /** Tracked files (committed or staged) that differ between a ref and the working tree. A rename counts as both paths. */
 export function trackedFilesDifferentFromRef(cwd: string, ref: string): string[] | undefined {
-  const out = gitList(cwd, ["diff", "--name-only", "--no-renames", "-z", ref]);
+  const out = gitList(cwd, ["diff", "--name-only", "--no-renames", "-z", ref], workingTreeEnv(cwd));
   return out && [...new Set(out)].sort();
 }
 
@@ -177,7 +255,8 @@ export function fileAtRef(cwd: string, ref: string, path: string): Buffer | unde
 }
 
 export function commitSubjects(cwd: string, from: string, to: string, paths: string[]): { sha: string; subject: string }[] {
-  const out = git(cwd, ["log", "--format=%H%x09%s", SUBMODULES, `${from}..${to}`, "--", ...paths]);
+  // With log.showSignature set, log starts gpg.program for each signed commit, and the repo's config can name it.
+  const out = git(cwd, ["log", "--no-show-signature", "--format=%H%x09%s", SUBMODULES, `${from}..${to}`, "--", ...paths]);
   if (!out) return [];
   return out
     .trim()
@@ -211,14 +290,14 @@ export function treeBlobs(cwd: string, ref: string): { path: string; mode: strin
 export const UNREADABLE = "unreadable";
 
 /** Blob ids for files on disk, in order. A file git cannot open gets UNREADABLE instead of failing the rest. */
-function hashObjects(cwd: string, paths: string[]): string[] {
+function hashObjects(cwd: string, paths: string[], env?: NodeJS.ProcessEnv): string[] {
   // Paths go as arguments, not one per line on stdin, so a name with a newline in it stays one path.
   try {
-    return gitOrThrow(cwd, ["hash-object", "--", ...paths]).trim().split("\n");
+    return gitOrThrow(cwd, ["hash-object", "--", ...paths], undefined, env).trim().split("\n");
   } catch {
     return paths.map((path) => {
       try {
-        return gitOrThrow(cwd, ["hash-object", "--", path]).trim();
+        return gitOrThrow(cwd, ["hash-object", "--", path], undefined, env).trim();
       } catch {
         return UNREADABLE;
       }
@@ -235,6 +314,7 @@ function hashObjects(cwd: string, paths: string[]): string[] {
 export function worktreeBlobs(cwd: string, wanted: (path: string) => boolean = () => true): { path: string; mode: string; id: string }[] | undefined {
   const staged = gitList(cwd, ["ls-files", "-s", "-z"]);
   if (staged === undefined) return undefined;
+  const env = workingTreeEnv(cwd, staged);
   const byPath = new Map<string, { path: string; mode: string; id: string }>();
   // Each entry is "<mode> <id> <stage>\t<path>". A conflicted file has several stages; the first is kept.
   for (const entry of staged) {
@@ -246,7 +326,7 @@ export function worktreeBlobs(cwd: string, wanted: (path: string) => boolean = (
   }
   // Without core.filemode, git ignores the executable bit on disk and keeps the mode in the index.
   const diskModes = process.platform !== "win32" && git(cwd, ["config", "--bool", "core.filemode"])?.trim() !== "false";
-  const changed = new Set([...(gitList(cwd, ["diff", "--name-only", "--no-renames", "-z", SUBMODULES]) ?? []), ...untrackedFiles(cwd)].filter(wanted));
+  const changed = new Set([...(gitList(cwd, ["diff", "--name-only", "--no-renames", "-z", SUBMODULES], env) ?? []), ...untrackedFiles(cwd)].filter(wanted));
   const files: { path: string; mode: string }[] = [];
   for (const path of changed) {
     let stat;
@@ -274,7 +354,7 @@ export function worktreeBlobs(cwd: string, wanted: (path: string) => boolean = (
   }
   for (let i = 0; i < files.length; i += 200) {
     const batch = files.slice(i, i + 200);
-    const ids = hashObjects(cwd, batch.map((f) => f.path));
+    const ids = hashObjects(cwd, batch.map((f) => f.path), env);
     batch.forEach((f, j) => byPath.set(f.path, { ...f, id: ids[j]! }));
   }
   return [...byPath.values()];
