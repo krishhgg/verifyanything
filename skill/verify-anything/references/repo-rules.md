@@ -13,8 +13,8 @@ Codex, Cursor, and most agents read `AGENTS.md`. Claude Code reads `CLAUDE.md`; 
 
 Every PR carries proof that the change works. A PR without evidence is not ready to merge.
 
-- Run everything: `./verify.sh`. It runs every check in `.verify/checks.json` and exits non-zero when any fails. Keep it green: a check that finds a real bug becomes a repro check (`va checks add <id> --reproduces "<bug>"`), not a red line.
-- Run only what a change touches: `va affected --run`.
+- Run everything: `./verify.sh`. It runs every check in `.verify/checks.json`, exits non-zero when any fails, and needs only the project's own tools. Keep it green: a check that finds a real bug becomes a repro check (`va checks add <id> --reproduces "<bug>"`) that `verify.sh` runs through its `repro` wrapper, not a red line.
+- Run only what a change touches: `va affected --run`. It needs `va` (`npm install --global verifyanything`). Without it, run `./verify.sh`.
 - Tests: `npm test`
 - Drive the app: follow `.agents/skills/verify-smash/SKILL.md` and attach screenshots or GIFs to the PR.
 - The simulation stays deterministic: no `Math.random`, no wall clock, no browser `Math.sin` in `src/sim/`. Randomness comes from the seeded RNG and time from the tick counter.
@@ -28,7 +28,7 @@ If evidence is not required, you will not get it. Name what the PR must carry (s
 
 ## What else belongs in the repo
 
-- `verify.sh` (or the repo's `verify` script): one command that runs every check.
+- `verify.sh` (or the repo's `verify` script): one command that runs every check, calling each check's own command, so it runs in CI and on a fresh clone without `va`.
 - `.agents/skills/verify-<app>/`: how to launch, check, drive, and prove the app.
 - `.verify/checks.json`: every scripted check, its lane, the code it covers, what it proves, and when it was last confirmed.
 - `.verify/PLAN.md`: the current verification plan, so the next agent knows which lanes are done and which remain.

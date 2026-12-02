@@ -1,7 +1,7 @@
 // The set_up_verification and verify_change prompts are what an agent follows when the person starts from
 // the MCP client instead of the skill. They must ask for the promise table, and point at the on-screen
 // helper by a path the agent can copy from, since an agent without the skill has no other way to find it.
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { isAbsolute } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
@@ -45,6 +45,21 @@ describe("set_up_verification prompt", () => {
     expect(text).toMatch(/value the test computes/);
     expect(text).toMatch(/restart/i);
     expect(text).toMatch(/id is new/);
+  });
+});
+
+describe("set_up_verification prompt, the gate without va", () => {
+  it("asks for a verify.sh that calls each check's own command, never va", async () => {
+    const text = await prompt("set_up_verification");
+    expect(text).toMatch(/verify\.sh[^\n]*own command, never va/);
+  });
+
+  it("points at the repro wrapper by an absolute path to a skill that holds it", async () => {
+    const text = await prompt("set_up_verification");
+    const path = /repro wrapper in (\S+SKILL\.md)/.exec(text)?.[1];
+    expect(path, "the prompt names no SKILL.md for the repro wrapper").toBeDefined();
+    expect(isAbsolute(path!), path).toBe(true);
+    expect(readFileSync(path!, "utf8")).toContain("repro() {");
   });
 });
 

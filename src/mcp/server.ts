@@ -185,6 +185,9 @@ const repoArg = z.string().optional().describe("Absolute path to the repository.
 /** The bundled on-screen check, for a prompt to name to an agent that may not have the skill installed. */
 const ONSCREEN_HELPER = join(packageRoot(), "skill", "verify-anything", "scripts", "onscreen.mjs");
 
+/** The bundled skill, for a prompt to point at a recipe an agent without the skill installed can still read. */
+const SKILL_FILE = join(packageRoot(), "skill", "verify-anything", "SKILL.md");
+
 export function createServer(): McpServer {
   const server = new McpServer({ name: "verifyanything", version: packageVersion() }, { instructions: INSTRUCTIONS });
 
@@ -663,14 +666,14 @@ export function createServer(): McpServer {
               "Set up verification for this repository with Verify Anything, following the verify-anything skill.",
               given(focus) ? `Start with: ${focus}.` : "",
               "1. Run date and note the time. Unless I gave a budget, hand off a first pass within 30 minutes; stop adding checks once two thirds of it is gone.",
-              "2. Fast path, in the first 10 minutes: read the README, scripts, and tests, and call survey_repo. Install and run the existing tests. Write ./verify.sh (or use the repo's own verify command) that runs every check in order and fails when any fails. Script one real drive of the app's entry point, started the way the README says with default settings, and add it to verify.sh. register_check each command with its lane, covers, and proves, then run ./verify.sh and see it pass.",
+              "2. Fast path, in the first 10 minutes: read the README, scripts, and tests, and call survey_repo. Install and run the existing tests. Write ./verify.sh (or use the repo's own verify command) that runs every check in order and fails when any fails. It calls each check's own command, never va, so it runs in CI and on a fresh clone without va. Script one real drive of the app's entry point, started the way the README says with default settings, and add it to verify.sh. register_check each command with its lane, covers, and proves, then run ./verify.sh and see it pass.",
               "3. Prove each check once with check_can_fail: one realistic break, expect set to the failure it exists to report, and times: 3 for e2e checks. Never plant a break by hand. If a run is cut off, call restore_interrupted_break first.",
               "4. Call plan_verification with write: true and doctor. Write .verify/PROMISES.md: one row for each thing the README, the docs, or the UI tells a user, naming the check and the assertion that would fail if it broke, or `not covered`. Fill the gaps, and update each row as its assertion lands:",
               "- Every price, total, count, and date on screen: assert the exact text against a value the test computes from the README's rule, with inputs where a wrong rule gives a different answer.",
               "- A restart: make every kind of write (create, edit, delete one from the middle), restart, check that the state is unchanged, then create an item and check that its id is new.",
               `- In a web app, the key controls on screen at desktop and phone sizes: copy ${ONSCREEN_HELPER} into the repo unchanged and use expectOnScreen and pressOnScreen, never toBeVisible().`,
               "5. Deepen, most valuable first: run-time behavior, determinism, property tests, then formal models. Add each check to verify.sh, register_check it, and prove it with check_can_fail.",
-              "6. A check that fails because the product is wrong becomes a repro check: register_check it with reproduces, prove it with check_can_fail using a candidate fix, and keep the gate green.",
+              `6. A check that fails because the product is wrong becomes a repro check: register_check it with reproduces, prove it with check_can_fail using a candidate fix, and keep the gate green. In verify.sh, run its command through the repro wrapper in ${SKILL_FILE} (step 5), which passes while the bug reproduces and fails once it looks fixed, not through va run.`,
               "7. Hand off: run ./verify.sh twice, add the Verification section to AGENTS.md from the plan's rulesSection, and write the verify skill under .agents/skills/verify-<app>/. record_artifact .verify/PROMISES.md with the label Promise table, then evidence_report with notVerified listing what you did not verify, including each promise marked not covered, and close: true. Do not commit or push unless I ask. After I commit, sync each check with sync_check.",
               CLI_LINE,
             ]

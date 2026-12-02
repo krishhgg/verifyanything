@@ -84,7 +84,7 @@ Run `date` and write down the time. If the person gave a time budget, use it. If
    node e2e/smoke.mjs
    ```
 
-   Make it executable (`chmod +x verify.sh`). Each line is a registered check's command, and each registered check has a line. Call the commands directly, so the gate runs in CI and on a fresh clone without `va`. The one exception is a repro check (step 5).
+   Make it executable (`chmod +x verify.sh`). Each line is a registered check's command, and each registered check has a line. Call the commands directly, never through `va`: the gate runs in CI and on fresh clones, where `va` is often not installed. A repro check runs through a small wrapper (step 5).
 3. **One real drive of the app's entry point.** Script the main thing a user does, started the way the README says, with default settings: no `PORT`, no test flags, no seeded shortcuts. Drive the real page, the real binary, or the real server. Wait until it is ready, do the action, check what the user sees and the side effect, and stop what you started. Add it to `verify.sh`. See [The first drive](references/e2e.md#the-first-drive).
 4. **Register both and run the gate.** `register_check` each command with its lane, the `covers` globs for the code it is about, and one sentence of `proves`. Run `./verify.sh` and see it pass.
 
@@ -128,7 +128,28 @@ When a check you wrote fails on the current code because the product is wrong, k
 1. Move the failing test into its own file or command, outside the main test command, so the main suite stays green. Keep it to the one assertion that shows the bug.
 2. `register_check` it with `reproduces` set to the finding in one sentence, and `expect` set to the failure that shows the bug.
 3. `check_can_fail` with a candidate fix as the break: an edit that fixes the bug, restored afterwards. The verdict must be `reproduces`.
-4. Add `va run --check <id>` to `verify.sh`. It exits 0 while the bug reproduces, and prints that the bug looks fixed once the check passes. A failure that is not the bug exits 1 and says why: a timeout, a command that cannot start, output that misses `expect`, or a load crash when the check has no `expect`.
+4. Add it to `verify.sh` through this wrapper, with the check's own command and its `expect`. The gate passes while the bug reproduces, and fails when the command passes (the bug looks fixed) or fails without the bug's message. Write `expect` as a plain phrase, since `grep -E` and JavaScript must read it the same way.
+
+   ```bash
+   # repro <id> <expect> <command...>: passes while the bug reproduces.
+   repro() {
+     local id=$1 expect=$2 out
+     shift 2
+     if out=$("$@" 2>&1); then
+       echo "$id passes now, so the bug looks fixed. Clear reproduces, prove it again, and call its command directly." >&2
+       return 1
+     fi
+     if ! grep -Eq -- "$expect" <<<"$out"; then
+       printf '%s\n' "$out" >&2
+       echo "$id failed, but its output does not match /$expect/, so this is not the bug." >&2
+       return 1
+     fi
+     echo "$id: the bug still reproduces"
+   }
+   repro leap-1900 '1900 is not a leap year' node --test test/repro/leap-1900.test.js
+   ```
+
+   `va run --check <id>` also runs a repro check and keeps its output as evidence, but it needs `va`, and it only warns when the bug looks fixed. Use it yourself in this session, through `run_check` or the CLI as **Tools** says, including the installed copy's full path. Never write that path into `verify.sh`: it exists only on this machine.
 5. Report the finding in the hand-off, with the input and the output in the code's own words. Do not fix product code during setup unless the person asks.
 
 Never leave a failing check in the gate, and never weaken one until it passes.
@@ -138,7 +159,7 @@ Never leave a failing check in the gate, and never weaken one until it passes.
 Start by 25 minutes of 30, or the same share of another budget.
 
 1. **The gate is green.** Run `./verify.sh` twice. Both must pass. A check that passes once and fails once is flaky: fix the cause or take it out of the gate and report it. Then `git status`: product files show only changes you meant.
-2. **Repo rules.** Add a Verification section to `AGENTS.md` from the plan's `rulesSection`, keeping only commands that exist, with `./verify.sh` first. If the team uses Claude Code and there is no `CLAUDE.md`, add one containing `@AGENTS.md`. See [references/repo-rules.md](references/repo-rules.md).
+2. **Repo rules.** Add a Verification section to `AGENTS.md` from the plan's `rulesSection`, keeping only commands that exist, with `./verify.sh` first. A line that runs `va` says how to install it and that `./verify.sh` needs no `va`. If the team uses Claude Code and there is no `CLAUDE.md`, add one containing `@AGENTS.md`. See [references/repo-rules.md](references/repo-rules.md).
 3. **The verify skill.** Write down how to launch, drive, and observe the app as `.agents/skills/verify-<app>/`, from what the first drive taught you. With little time left, write Launch, Drive, and Cleanup and say the rest is missing. See [Write the verify skill](references/e2e.md#write-the-verify-skill).
 4. **The promise table.** `.verify/PROMISES.md` exists and is current: every check it names is registered and runs in `verify.sh`, and every assertion it cites is in the file it names. `record_artifact` it with the label "Promise table", so the evidence report carries it.
 5. **Evidence.** `evidence_report` with `notVerified` filled in (every lane you skipped, every check not seen failing, every entry point you did not drive, and each `not covered` promise as `Promise not covered: <promise>`) and `close: true`, so the next task starts a fresh run.
