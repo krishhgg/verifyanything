@@ -834,7 +834,17 @@ function acquireLock(repo: string, id: string, trace: Trace, resolve?: Resolve):
           if (res.errors.length) recovery.retry = true;
           recovery.unresolved.push(...res.conflictPaths);
           // Keep it while a file still needs a restore or a choice, so checks refuse and its backups stay.
-          if (res.errors.length || res.conflictPaths.length) continue;
+          // Only those files: a choice made for them must never reach a file this recovery already put back.
+          const unsettled = new Set([...res.conflictPaths, ...res.errorPaths]);
+          if (unsettled.size) {
+            if (unsettled.size < old.snapshots.length) {
+              const path = join(dir, `${g}.json`);
+              const tmp = `${path}.${id}.tmp`;
+              writeFileSync(tmp, JSON.stringify({ ...old, snapshots: old.snapshots.filter((s) => unsettled.has(s.path)) }, null, 2));
+              renameSync(tmp, path);
+            }
+            continue;
+          }
         }
         rmSync(join(dir, `${g}.json`), { force: true });
         step("deleted-generation", trace, { n: g });

@@ -2,7 +2,7 @@
 // failed. It must say so with a non-zero exit, record no proof, keep the lock so checks refuse and
 // `va restore` still has the backup, and `va restore` must say what it could not do.
 import { afterAll, describe, expect, it } from "vitest";
-import { chmodSync, readFileSync, readdirSync } from "node:fs";
+import { chmodSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { checkCanFail } from "../src/core/canFail.js";
@@ -94,5 +94,23 @@ describe.skipIf(process.platform === "win32")("a can-fail run that cannot put a 
     expect(r.out).toMatch(/^Restored src\/a\.js\./);
     expect(readFileSync(join(repo, "src/a.js"), "utf8")).toBe("export const v = 1;\n");
     expect(readdirSync(join(repo, "src"))).toEqual(["a.js"]);
+  });
+
+  it("keeps only the unsettled files in the lock, so va restore --original never touches a file already put back", () => {
+    const repo = makeRepo({ "a.txt": "a original\n", "b.txt": "b original\n" });
+    const patch = join(repo, "..", `break-${Date.now()}.diff`);
+    writeFileSync(patch, ["--- a/a.txt", "+++ b/a.txt", "@@ -1 +1 @@", "-a original", "+a BROKEN", "--- a/b.txt", "+++ b/b.txt", "@@ -1 +1 @@", "-b original", "+b BROKEN", ""].join("\n"));
+    const killed = spawnSync(process.execPath, [CLI, "can-fail", "--patch", patch, "--", "true"], { cwd: repo, env: { ...process.env, VA_FAULT: "broken-pass" } });
+    expect(killed.signal).toBe("SIGKILL");
+    writeFileSync(join(repo, "b.txt"), "b edited while broken\n");
+    const first = va(repo, "restore");
+    expect(first.code).toBe(1);
+    expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("a original\n");
+    // New work in a.txt after the restore put it back.
+    writeFileSync(join(repo, "a.txt"), "a new work\n");
+    const orig = va(repo, "restore", "--original");
+    expect(orig.code, orig.out + orig.err).toBe(0);
+    expect(readFileSync(join(repo, "b.txt"), "utf8")).toBe("b original\n");
+    expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("a new work\n");
   });
 });
