@@ -11,7 +11,7 @@ const read = (file: string): string => readFileSync(join(SKILL, file), "utf8");
 
 /** Every fenced bash block in a Markdown file, without its fence and with list indentation removed. */
 function bashBlocks(markdown: string): string[] {
-  return [...markdown.matchAll(/^( *)```bash\n([\s\S]*?)^\1```/gm)].map(([, indent, body]) =>
+  return [...markdown.matchAll(/^( *)```bash\n([\s\S]*?)^\1```/gm)].map(([, indent = "", body = ""]) =>
     body
       .split("\n")
       .map((line) => (line.startsWith(indent) ? line.slice(indent.length) : line))
@@ -23,7 +23,7 @@ function bashBlocks(markdown: string): string[] {
 function blockWith(file: string, needle: string): string {
   const found = bashBlocks(read(file)).filter((b) => b.includes(needle));
   expect(found, `bash blocks in ${file} holding ${needle}`).toHaveLength(1);
-  return found[0];
+  return found[0] ?? "";
 }
 
 const dirs: string[] = [];
