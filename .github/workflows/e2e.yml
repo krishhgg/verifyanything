@@ -36,6 +36,8 @@ jobs:
           curl -fsSL https://cursor.com/install | bash
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - run: npm ci
+      # Chromium for test/e2e/onscreen.e2e.ts, which skips without it.
+      - run: npx playwright-core install --with-deps --only-shell chromium
       - run: npx vitest run --config test/e2e/vitest.config.ts
       - uses: actions/upload-artifact@v4
         if: always()
