@@ -271,6 +271,8 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
       return;
     }
     p.note(formatSetupPlan(actions), "Planned changes");
+    // A blocked change cannot be made, so the run fails, as it does with --yes.
+    if (actions.some((a) => a.blocked)) process.exitCode = 1;
     if (values["dry-run"]) {
       p.outro("Dry run: nothing was written.");
       return;
@@ -331,7 +333,8 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
     out({ status, actions, clients: statuses, ignoredVariables: ignored }, Boolean(values.json), () =>
       [...(homeNote ? [homeNote, ""] : []), actions.length ? formatSetupPlan(actions) : nothing, ...(noAgent ? ["", noAgent] : []), ...(next ? ["", next] : [])].join("\n"),
     );
-    if (!values["dry-run"] && pending) process.exitCode = 1;
+    // Exits 1 when changes wait for --yes, or when a blocked change could not be made even with it.
+    if ((!values["dry-run"] && pending) || actions.some((a) => a.blocked)) process.exitCode = 1;
     return;
   }
   const results = applyActions(ctx, actions);

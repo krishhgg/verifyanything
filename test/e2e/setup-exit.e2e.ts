@@ -3,7 +3,7 @@
 // an agent they had already selected, or said "Done". A cancel or a "No" left exit 0 too, while the same
 // run from a script exits 1 with needs_confirmation.
 import { afterAll, describe, expect, it } from "vitest";
-import { chmodSync, mkdirSync } from "node:fs";
+import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { cleanupTemp, tempDir } from "../helpers.js";
 import { CLI, hashTree, standInHome, va } from "./support.js";
@@ -27,6 +27,24 @@ describe("an interactive run that applies nothing", () => {
     expect(r.error, r.screen).toBeNull();
     expect(r.exitCode).toBe(1);
     expect(hashTree(home)).toEqual(before);
+  });
+});
+
+describe("an interactive plan whose only changes are blocked", () => {
+  it("exits 1, as the same plan does from a script", () => {
+    // Only Cursor is detected, so it starts selected, and its mcp.json does not parse.
+    const home = tempDir("va-e2e-blocked-home-");
+    mkdirSync(join(home, ".cursor"));
+    writeFileSync(join(home, ".cursor", "mcp.json"), '{"mcpServers": {');
+    const r = runInPty({
+      argv: [process.execPath, CLI, "setup", "--no-skill"],
+      env: terminalEnv(home),
+      cols: 300,
+      steps: [{ expect: "◼ Cursor" }, { send: KEY.enter }, { expect: "Some changes are blocked; see above." }],
+    });
+    expect(r.error, r.screen).toBeNull();
+    expect(r.screen).toContain("blocked Cursor");
+    expect(r.exitCode).toBe(1);
   });
 });
 
