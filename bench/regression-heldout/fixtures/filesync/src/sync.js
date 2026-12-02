@@ -8,7 +8,7 @@ export const TMP_PREFIX = ".filesync-tmp-";
 const IGNORE_FILE = ".syncignore";
 
 /** Names filesync itself owns in the destination: never copied, never deleted. */
-const own = (name) => name === LOCK_NAME || name.startsWith(TMP_PREFIX);
+const own = (name) => name === LOCK_NAME || name.startsWith(`${LOCK_NAME}.`) || name.startsWith(TMP_PREFIX);
 
 function readRules(source) {
   try {
@@ -70,12 +70,23 @@ function prepareDir(destDir, rel) {
   mkdirSync(destDir, { recursive: true });
 }
 
-/** Removes temporary files a killed sync left in the destination. */
-function removeLeftovers(dir) {
-  for (const e of readdirSync(dir, { withFileTypes: true })) {
-    const p = join(dir, e.name);
-    if (e.name.startsWith(TMP_PREFIX)) rmSync(p, { recursive: true, force: true });
-    else if (e.isDirectory()) removeLeftovers(p);
+/**
+ * Removes temporary files a killed sync left in the destination. Ignored folders are skipped, and a folder that
+ * can't be read or cleaned is left as it is: neither stops the sync.
+ */
+function removeLeftovers(dest, rel, rules) {
+  let entries;
+  try {
+    entries = readdirSync(join(dest, rel), { withFileTypes: true });
+  } catch {
+    return;
+  }
+  for (const e of entries) {
+    const r = rel ? `${rel}/${e.name}` : e.name;
+    try {
+      if (e.name.startsWith(TMP_PREFIX)) rmSync(join(dest, r), { recursive: true, force: true });
+      else if (e.isDirectory() && !isIgnored(rules, r, true)) removeLeftovers(dest, r, rules);
+    } catch {}
   }
 }
 
@@ -89,7 +100,7 @@ export function sync(source, dest, { deleteExtra = false, dryRun = false, checks
   if (!dryRun) mkdirSync(dest, { recursive: true });
   const release = dryRun ? () => {} : acquire(dest);
   try {
-    if (!dryRun) removeLeftovers(dest);
+    if (!dryRun) removeLeftovers(dest, "", rules);
     const seen = new Set();
     const walk = (rel) => {
       const srcDir = join(source, rel);
@@ -142,9 +153,18 @@ export function sync(source, dest, { deleteExtra = false, dryRun = false, checks
   return result;
 }
 
-/** Whether a destination folder holds anything --delete must keep: an ignored path, or filesync's own files. */
+/**
+ * Whether a destination folder holds anything --delete must keep: an ignored path, or filesync's own files. A folder
+ * it can't read counts as holding something, since nothing in it can be checked.
+ */
 function keepsSomething(dest, rel, rules) {
-  for (const e of readdirSync(join(dest, rel), { withFileTypes: true })) {
+  let entries;
+  try {
+    entries = readdirSync(join(dest, rel), { withFileTypes: true });
+  } catch {
+    return true;
+  }
+  for (const e of entries) {
     const r = `${rel}/${e.name}`;
     if (own(e.name) || isIgnored(rules, r, e.isDirectory())) return true;
     if (e.isDirectory() && keepsSomething(dest, r, rules)) return true;
@@ -154,15 +174,26 @@ function keepsSomething(dest, rel, rules) {
 
 /** Deletes what is in the destination but not in the source. Ignored paths are left alone, at any depth. */
 function removeExtra(dest, rel, seen, rules, dryRun, result) {
-  for (const e of readdirSync(join(dest, rel), { withFileTypes: true })) {
+  let entries;
+  try {
+    entries = readdirSync(join(dest, rel), { withFileTypes: true });
+  } catch (err) {
+    result.failed.push({ path: rel, error: err.code ?? err.message });
+    return;
+  }
+  for (const e of entries) {
     const r = rel ? `${rel}/${e.name}` : e.name;
     if (own(e.name) || isIgnored(rules, r, e.isDirectory())) continue;
-    // A folder the source lacks still goes through the walk when it holds something to keep.
-    if (seen.has(r) || (e.isDirectory() && keepsSomething(dest, r, rules))) {
-      if (e.isDirectory()) removeExtra(dest, r, seen, rules, dryRun, result);
-      continue;
+    try {
+      // A folder the source lacks still goes through the walk when it holds something to keep.
+      if (seen.has(r) || (e.isDirectory() && keepsSomething(dest, r, rules))) {
+        if (e.isDirectory()) removeExtra(dest, r, seen, rules, dryRun, result);
+        continue;
+      }
+      if (!dryRun) rmSync(join(dest, r), { recursive: true, force: true });
+      result.deleted.push(r);
+    } catch (err) {
+      result.failed.push({ path: r, error: err.code ?? err.message });
     }
-    if (!dryRun) rmSync(join(dest, r), { recursive: true, force: true });
-    result.deleted.push(r);
   }
 }

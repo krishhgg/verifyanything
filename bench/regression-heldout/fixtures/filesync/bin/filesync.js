@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { resolve } from "node:path";
+import { resolve, sep } from "node:path";
 import { LockedError } from "../src/lock.js";
 import { sync } from "../src/sync.js";
 
@@ -56,8 +56,12 @@ function main(argv) {
     console.error(`filesync: source folder ${paths[0]} not found`);
     return 2;
   }
-  if (dest === source || dest.startsWith(source + "/")) {
+  if (dest === source || dest.startsWith(source + sep)) {
     console.error("filesync: the destination cannot be the source or inside it");
+    return 2;
+  }
+  if (source.startsWith(dest + sep)) {
+    console.error("filesync: the source cannot be inside the destination");
     return 2;
   }
   let result;

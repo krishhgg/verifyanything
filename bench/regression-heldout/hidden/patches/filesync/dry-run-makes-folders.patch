@@ -1,8 +1,8 @@
 diff --git a/src/sync.js b/src/sync.js
-index 781f15d..2c881c2 100644
+index 00821ab..ef273ca 100644
 --- a/src/sync.js
 +++ b/src/sync.js
-@@ -94,7 +94,7 @@ export function sync(source, dest, { deleteExtra = false, dryRun = false, checks
+@@ -105,7 +105,7 @@ export function sync(source, dest, { deleteExtra = false, dryRun = false, checks
      const walk = (rel) => {
        const srcDir = join(source, rel);
        const destDir = join(dest, rel);

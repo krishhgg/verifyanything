@@ -50,6 +50,26 @@ test("times show in the zone you pick, remembered across a reload, on a computer
   }
 });
 
+test("a slow answer for a day you already left never replaces the day you are on", async () => {
+  const context = await browser.newContext({ timezoneId: "Asia/Tokyo", viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  try {
+    await page.goto(url());
+    await page.waitForSelector("body[data-ready]");
+    await page.route("**/api/bookings?date=2026-09-10*", async (route) => {
+      await new Promise((r) => setTimeout(r, 800));
+      await route.continue();
+    });
+    await page.fill("#day", "2026-09-10");
+    await page.click("#next");
+    await page.waitForTimeout(1500);
+    assert.equal(await page.inputValue("#day"), "2026-09-11");
+    assert.equal(await page.locator(`.booking[data-id="${seeded.id}"]`).count(), 0, "the grid shows 10 September's booking under 11 September");
+  } finally {
+    await context.close();
+  }
+});
+
 test("book and cancel from the page", async () => {
   const context = await browser.newContext({ timezoneId: "Asia/Tokyo", viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();

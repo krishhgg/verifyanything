@@ -1,12 +1,12 @@
 diff --git a/src/sync.js b/src/sync.js
-index 781f15d..4b5d829 100644
+index 00821ab..a305ead 100644
 --- a/src/sync.js
 +++ b/src/sync.js
-@@ -89,7 +89,6 @@ export function sync(source, dest, { deleteExtra = false, dryRun = false, checks
+@@ -100,7 +100,6 @@ export function sync(source, dest, { deleteExtra = false, dryRun = false, checks
    if (!dryRun) mkdirSync(dest, { recursive: true });
    const release = dryRun ? () => {} : acquire(dest);
    try {
--    if (!dryRun) removeLeftovers(dest);
+-    if (!dryRun) removeLeftovers(dest, "", rules);
      const seen = new Set();
      const walk = (rel) => {
        const srcDir = join(source, rel);

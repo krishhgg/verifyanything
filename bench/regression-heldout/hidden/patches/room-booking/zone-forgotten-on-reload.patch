@@ -1,5 +1,5 @@
 diff --git a/public/app.js b/public/app.js
-index 7ca7946..f882ec1 100644
+index c5bc4fa..a7aa5c5 100644
 --- a/public/app.js
 +++ b/public/app.js
 @@ -15,7 +15,7 @@ function readZone() {

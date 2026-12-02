@@ -53,9 +53,14 @@ async function api(method, path, body) {
   return data;
 }
 
+let renders = 0;
+
 async function render() {
+  const n = ++renders;
   $("day").value = state.day;
   const list = await api("GET", `/api/bookings?date=${state.day}&zone=${encodeURIComponent(state.zone)}`);
+  // A newer render started while this one waited: its answer is the one to show.
+  if (n !== renders) return;
   const grid = $("grid");
   grid.replaceChildren();
   const hours = document.createElement("div");

@@ -1,5 +1,5 @@
 diff --git a/bin/filesync.js b/bin/filesync.js
-index b584986..18bb5a5 100755
+index 739f891..6c7b045 100755
 --- a/bin/filesync.js
 +++ b/bin/filesync.js
 @@ -20,7 +20,7 @@ function parseArgs(argv) {

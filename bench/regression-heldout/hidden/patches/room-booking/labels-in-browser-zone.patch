@@ -1,5 +1,5 @@
 diff --git a/public/app.js b/public/app.js
-index 7ca7946..588d6ed 100644
+index c5bc4fa..7b9851c 100644
 --- a/public/app.js
 +++ b/public/app.js
 @@ -29,7 +29,7 @@ function partsIn(value) {

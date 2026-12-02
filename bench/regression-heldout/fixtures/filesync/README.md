@@ -22,7 +22,8 @@ No dependencies. Node 20 or later.
 - **`--json`** prints `{ "copied": [...], "deleted": [...], "unchanged": n, "failed": [{ "path", "error" }], "dryRun": bool }`.
 - **Symbolic links** are copied as links to the same target. They are never followed, in the source or in the destination: where the source has a folder and the destination has a link, the link is replaced by a real folder.
 - **Safe writes.** Each file is written under a temporary name and renamed into place. A reader never sees half a file, and other hard links to the old file keep the old content, so hard-linked snapshots of the destination stay intact. A sync that is killed partway can leave a temporary file (`.filesync-tmp-...`); the next sync removes it.
-- **One sync at a time.** A sync holds a lock file, `.filesync.lock`, in the destination. A second sync into the same destination stops with exit code 3. If a sync was killed and its process is gone, the next sync takes over the lock.
+- **One sync at a time.** A sync holds a lock file, `.filesync.lock`, in the destination. A second sync into the same destination stops with exit code 3, even when both start at the same moment. If a sync was killed and its process is gone, the next sync takes over the lock. A lock file that can't be read counts as held; delete it by hand if no sync is running.
+- **Folders inside each other are refused.** The destination can't be the source or inside it, and the source can't be inside the destination, so `--delete` can never remove the source.
 - **Errors don't stop the run.** A path that can't be synced is reported and skipped, the rest is synced, and the exit code is 1. Examples: a source file you can't read, or a file in the destination where the source has a folder (filesync won't delete it for you).
 
 ## .syncignore
@@ -45,5 +46,5 @@ docs/drafts    a path with a slash in the middle also starts at the top
 | --- | --- |
 | 0 | Done |
 | 1 | Done, but some files failed (listed on stderr) |
-| 2 | Bad arguments, or the source folder does not exist |
+| 2 | Bad arguments, the source folder does not exist, or one folder is inside the other |
 | 3 | Another sync into the same destination is running |

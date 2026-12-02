@@ -177,6 +177,35 @@ test("a lock from a killed sync is taken over; a live one stops the second sync"
   const blocked = fsync(src, dest);
   assert.equal(blocked.code, 3, blocked.stdout + blocked.stderr);
   assert.equal(existsSync(join(dest, "new.txt")), false);
+
+  // A lock caught half written, as when two syncs start together, belongs to a live sync.
+  writeFileSync(join(dest, ".filesync.lock"), "");
+  const half = fsync(src, dest);
+  assert.equal(half.code, 3, half.stdout + half.stderr);
+  assert.equal(existsSync(join(dest, "new.txt")), false);
+});
+
+test("a source inside the destination is refused, so --delete cannot remove it", () => {
+  const top = join(root, "nest");
+  const src = join(top, "src");
+  tree(src, { "keep.txt": "precious" });
+  const r = fsync(src, top, "--delete");
+  assert.equal(r.code, 2, r.stdout + r.stderr);
+  assert.equal(readFileSync(join(src, "keep.txt"), "utf8"), "precious");
+});
+
+test("an ignored folder in the destination that can't be read does not stop the sync", { skip: process.getuid?.() === 0 && "root can read any folder" }, () => {
+  const src = freshSource("closed");
+  const dest = join(root, "closed", "dest");
+  tree(dest, { "node_modules/private/x.js": "local" });
+  chmodSync(join(dest, "node_modules/private"), 0o000);
+  try {
+    const r = fsync(src, dest);
+    assert.equal(r.code, 0, r.stdout + r.stderr);
+    assert.equal(readFileSync(join(dest, "a.txt"), "utf8"), "alpha\n");
+  } finally {
+    chmodSync(join(dest, "node_modules/private"), 0o755);
+  }
 });
 
 test("temporary files from a killed sync are cleaned up by the next one", () => {

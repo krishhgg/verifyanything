@@ -1,14 +1,13 @@
 diff --git a/src/lock.js b/src/lock.js
-index ec4c587..9315d2a 100644
+index 8a79457..8fcdd1b 100644
 --- a/src/lock.js
 +++ b/src/lock.js
-@@ -38,8 +38,7 @@ export function acquire(dest) {
-     try {
-       holder = JSON.parse(readFileSync(file, "utf8")).pid;
-     } catch {}
--    if (alive(holder)) throw new LockedError(dest, holder);
--    rmSync(file, { force: true });
-+    throw new LockedError(dest, holder);
-   }
-   throw new LockedError(dest, "unknown");
- }
+@@ -51,7 +51,7 @@ export function acquire(dest) {
+         if (err.code !== "EEXIST") throw err;
+       }
+       const held = read(file);
+-      if (!held || alive(held.pid)) throw new LockedError(dest, held?.pid ?? "unknown");
++      throw new LockedError(dest, held?.pid ?? "unknown");
+       // The holder is gone. Move its lock aside under a name only this sync uses, and delete it only if it is
+       // still the lock just read: another sync may have taken over in between.
+       const aside = `${file}.${token}.stale`;
