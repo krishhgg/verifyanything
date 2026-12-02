@@ -146,7 +146,7 @@ When a check you wrote fails on the current code because the product is wrong, k
      fi
      echo "$id: the bug still reproduces"
    }
-   repro ics-escape 'escapes semicolons' node --test test/repro/ics-escape.test.js
+   repro leap-1900 '1900 is not a leap year' node --test test/repro/leap-1900.test.js
    ```
 
    `va run --check <id>` also runs a repro check and keeps its output as evidence, but it needs `va`, and it only warns when the bug looks fixed. Use it yourself in this session, through `run_check` or the CLI as **Tools** says, including the installed copy's full path. Never write that path into `verify.sh`: it exists only on this machine.
