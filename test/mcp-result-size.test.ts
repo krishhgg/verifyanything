@@ -1,0 +1,81 @@
+// Agents read tool results, and clients cut or drop a result past their output limit, so the agent may
+// never see the answer. Every tool result stays short: long lists keep their first items and say how
+// many more there are, and long text is cut with a note.
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { afterAll, describe, expect, it } from "vitest";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { upsertCheck } from "../src/core/checks.js";
+import { recordArtifact } from "../src/core/evidence.js";
+import { capResult, capText, createServer, RESULT_LIMIT } from "../src/mcp/server.js";
+import { cleanupTemp, fakeGitHub, makeRepo, tempDir } from "./helpers.js";
+
+afterAll(cleanupTemp);
+
+async function call(name: string, args: Record<string, unknown>): Promise<string> {
+  return (await callTool(name, args)).text;
+}
+
+async function callTool(name: string, args: Record<string, unknown>): Promise<{ isError: boolean; text: string }> {
+  const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+  const server = createServer();
+  await server.connect(serverSide);
+  const client = new Client({ name: "test", version: "0" });
+  await client.connect(clientSide);
+  try {
+    const r = await client.callTool({ name, arguments: args });
+    return { isError: Boolean(r.isError), text: (r.content as { text: string }[]).map((c) => c.text).join("\n") };
+  } finally {
+    await client.close();
+    await server.close();
+  }
+}
+
+describe("tool results", () => {
+  it("stay under the limit and still parse when a list is long", async () => {
+    const repo = makeRepo({ "a.txt": "a\n" });
+    for (let i = 0; i < 400; i++) upsertCheck(repo, { id: `check-${i}`, lane: "unit", command: `npm test -- --grep "case number ${i} of a long suite"`, covers: [`src/feature-${i}/**`], proves: `case ${i} keeps working` });
+    const text = await call("list_checks", { repo });
+    expect(text.length).toBeLessThanOrEqual(RESULT_LIMIT);
+    const r = JSON.parse(text) as { checks: unknown[]; cut?: string };
+    expect(r.cut).toMatch(/cut to fit/);
+    expect(r.checks.at(-1)).toMatch(/^\.\.\. and \d+ more$/);
+  });
+
+  // The person approves the plan they see. A plan cut to fit would hide artifacts that the fingerprint
+  // still covers, so a plan too long to show carries no fingerprint at all.
+  it("never cut a publish plan: one too long to show comes without a fingerprint and says how to see it all", async () => {
+    const repo = makeRepo({ "a.txt": "a\n", ".gitignore": ".verify/\n" });
+    fakeGitHub(repo);
+    const dir = tempDir("va-shots-");
+    for (let i = 0; i < 200; i++) {
+      const file = join(dir, `screenshot-of-a-long-feature-name-number-${i}.png`);
+      writeFileSync(file, `png ${i}`);
+      recordArtifact(repo, { path: file, label: `the checkout page after step ${i} of a long scripted walk through` });
+    }
+    const r = await callTool("publish_evidence", { repo });
+    expect(r.isError).toBe(true);
+    expect(r.text).toContain("200 artifacts");
+    expect(r.text).toContain("va publish");
+    expect(r.text).not.toMatch(/fingerprint: "[0-9a-f]{12}"/);
+    expect(r.text.length).toBeLessThanOrEqual(RESULT_LIMIT);
+  }, 120_000);
+
+  it("are left alone when they fit", () => {
+    const value = { a: [1, 2, 3], b: "short" };
+    expect(capResult(value)).toEqual(value);
+  });
+
+  it("cut long text and name the file that holds all of it", () => {
+    const text = capText("x".repeat(RESULT_LIMIT * 2), "/repo/.verify/runs/r/REPORT.published.md");
+    expect(text.length).toBeLessThanOrEqual(RESULT_LIMIT);
+    expect(text).toMatch(/The full text is in \/repo\/\.verify\/runs\/r\/REPORT\.published\.md\.\]$/);
+  });
+
+  it("cut long JSON text and say so", () => {
+    const r = capResult({ tail: "x".repeat(RESULT_LIMIT * 2) }) as { tail: string; cut: string };
+    expect(JSON.stringify(r, null, 1).length).toBeLessThanOrEqual(RESULT_LIMIT);
+    expect(r.tail).toMatch(/\.\.\. \(\d+ more characters\)$/);
+  });
+});

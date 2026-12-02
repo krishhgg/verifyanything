@@ -18,7 +18,7 @@ Edit only verification: the gate script (`verify.sh`), verify skills and their f
 
    A check registered with a sync commit before its own files were committed reads `needs-review` once they are, and lists its own files. Confirm the commit only adds the check, rerun it, and sync it.
 
-   Drift also names covers that match no file, checks never seen failing, and structural problems in verify skills (missing sections, feature files not in the index, links to missing files).
+   Drift also names covers that match no file, checks never seen failing, checks whose only fail-first proof ran on older code (`failFirstOn: "older-code"`, shown as "seen failing on older code"; prove them again with `check_can_fail`), and structural problems in verify skills (missing sections, feature files not in the index, links to missing files).
 2. **Run each check as it is,** before changing anything, and record the result. A pass here does not mean the code is correct; it means the old description still holds. A failure can be drift or a bug. Do not decide which yet.
 3. **Read every change to covered code** since the sync commit, including commit messages. Look for moved code too: a covered function renamed, split, or moved is still covered. Look for new code that touches the guarded state. Classify each change:
    - **No effect** on what the verification describes. Check this against the model or harness, not the commit message.

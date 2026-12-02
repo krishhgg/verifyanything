@@ -52,6 +52,9 @@ export function currentCancelSignal(): AbortSignal | undefined {
   return cancelSignal.getStore();
 }
 
+/** How long a command's output is read after its shell exits, when something else still holds it open. */
+const DRAIN_MS = 1000;
+
 /** Bytes runCommand keeps per stream unless told otherwise. */
 export const OUTPUT_LIMIT = 16 * 1024 * 1024;
 
@@ -165,6 +168,7 @@ function start(what: { file: string; args: string[]; shell: boolean; shown: stri
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      clearTimeout(drain);
       signal?.removeEventListener("abort", onAbort);
       // Rejected only once the process group is gone, so a caller that restores files does so after it.
       if (cancelled) {
@@ -188,7 +192,11 @@ function start(what: { file: string; args: string[]; shell: boolean; shown: stri
     };
 
     if (child.pid) running.add(child.pid);
+    let exited = false;
+    let drain: NodeJS.Timeout | undefined;
     const timer = setTimeout(() => {
+      // The shell has exited, so the command did not time out: only a helper it started still holds the output.
+      if (exited) return;
       timedOut = true;
       if (child.pid) killTree(child.pid);
     }, opts.timeoutMs ?? 10 * 60 * 1000);
@@ -198,6 +206,10 @@ function start(what: { file: string; args: string[]; shell: boolean; shown: stri
     };
     signal?.addEventListener("abort", onAbort, { once: true });
 
+    let outEnded = false;
+    let errEnded = false;
+    child.stdout.on("end", () => (outEnded = true));
+    child.stderr.on("end", () => (errEnded = true));
     child.stdout.on("data", (chunk: Buffer) => {
       if (outBytes + chunk.length > maxBuffer) {
         outTruncated = true;
@@ -226,8 +238,21 @@ function start(what: { file: string; args: string[]; shell: boolean; shown: stri
     });
     // Background children that outlive the shell keep its pipes open, so "close" would wait for them.
     // Kill the group as soon as the shell exits; their output so far stays readable.
-    child.on("exit", () => {
+    child.on("exit", (code, exitSignal) => {
+      exited = true;
       if (child.pid && process.platform !== "win32") killTree(child.pid);
+      // A helper started in its own session (detached: true, as test harnesses start servers) is out of
+      // reach of that kill and holds the output open for as long as it runs. Read what arrives for a
+      // moment, then stop waiting for it.
+      drain = setTimeout(() => {
+        // Output still open now is cut off: say so, as when it passes maxBuffer.
+        if (!outEnded) outTruncated = true;
+        if (!errEnded) errTruncated = true;
+        child.stdout.destroy();
+        child.stderr.destroy();
+        release(child.pid);
+        finish(code, exitSignal);
+      }, DRAIN_MS);
     });
     child.on("close", (code, signal) => {
       release(child.pid);

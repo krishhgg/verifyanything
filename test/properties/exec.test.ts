@@ -161,6 +161,44 @@ describe.skipIf(!posix)("runCommand leaves no process behind", () => {
     );
   }, 120_000);
 
+  // A test harness can start a server with detached: true, which puts it in its own session, out of reach
+  // of the group kill, while it still holds the shell's output. The run must not wait for it to exit.
+  it("returns soon after the shell exits when a helper in its own session holds its output, and calls a pass a pass", async () => {
+    const { dir } = workspace();
+    const pidFile = join(dir, "helper.pid");
+    const start = `node -e "const c = require('child_process').spawn('sleep', ['20'], { detached: true, stdio: 'inherit' }); require('fs').writeFileSync('${pidFile}', String(c.pid)); c.unref(); console.log('server started')"`;
+    const began = Date.now();
+    try {
+      const r = await runCommand(start, { cwd: dir, timeoutMs: 3000 });
+      expect(Date.now() - began).toBeLessThan(2500);
+      expect(r).toMatchObject({ exitCode: 0, timedOut: false });
+      expect(r.stdout).toContain("server started");
+    } finally {
+      if (existsSync(pidFile)) process.kill(Number(readFileSync(pidFile, "utf8")), "SIGKILL");
+    }
+  }, 30_000);
+
+  it("flags output a helper still held open when the run stopped reading it", async () => {
+    const { dir } = workspace();
+    const pidFile = join(dir, "helper.pid");
+    // The helper prints part of its output now and the rest later, after the shell is gone.
+    const start = `node -e "const c = require('child_process').spawn('sh', ['-c', 'sleep 2.5; echo suffix'], { detached: true, stdio: 'inherit' }); require('fs').writeFileSync('${pidFile}', String(c.pid)); c.unref(); console.log('prefix')"`;
+    try {
+      const r = await runCommand(start, { cwd: dir, timeoutMs: 10_000 });
+      expect(r.stdout).toContain("prefix");
+      expect(r.stdout).not.toContain("suffix");
+      expect(r.stdoutTruncated).toBe(true);
+    } finally {
+      if (existsSync(pidFile)) {
+        try {
+          process.kill(Number(readFileSync(pidFile, "utf8")), "SIGKILL");
+        } catch {
+          // Gone already.
+        }
+      }
+    }
+  }, 30_000);
+
   it("kills the tree when the parent process is killed by a signal", async () => {
     const stripTypes = (nodeModule as { stripTypeScriptTypes?: (code: string) => string }).stripTypeScriptTypes;
     if (!stripTypes) return; // Node without module.stripTypeScriptTypes (added in 22.13).
