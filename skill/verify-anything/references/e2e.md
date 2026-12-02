@@ -31,10 +31,53 @@ After the first drive, these find the regressions unit tests miss most often. Ad
 ### The real entry point
 
 - **Defaults.** At least one check starts the app with no overrides at all, as above.
-- **Restart.** Start the app, create data, stop it, and start it again on the same data. Check that everything is still there, then change an old item and add a new one, and check both.
+- **Restart.** Every kind of write a user makes survives a restart, and items made after it stay distinct from the ones before. Follow [Restart and persistence](#restart-and-persistence).
 - **Fresh install.** From a copy with only the tracked files (`git worktree add --detach <tmp>` or `git clone . <tmp>`), run the documented install and start commands, and do the first action. This catches a missing dependency, a file that exists only on your machine, and a data directory that is never created.
 - **Empty state.** Start with no data directory, no config file, and an empty database, the way a new user starts.
 - **Exit codes and files.** For a CLI, check the exit code of a success, a user error, and a missing file, and that an interrupted write leaves no half-written file.
+
+### Restart and persistence
+
+A restart check that creates data, restarts, and finds the data again misses the usual bugs: an edit or a delete that was never saved, and a new item that gets an id an old item already has, such as a counter that starts again from the number of items. Make every kind of write before the restart, and write again after it.
+
+1. **Start clean, the README's way.** Use the documented start command, with no data yet. If the default data location is in the repo or the home folder, use the setting the README documents, such as `DATA_FILE` or `--data-dir`, to point it inside a temp folder that does not exist yet. A new user has no data folder, and the check never touches real data.
+2. **Before the restart, make every kind of write a user can,** through the interface the user has: the page for a web app, since a page can send the wrong request, and the API for an API. Create four items, edit one, toggle or complete one, and delete one from the middle, not the newest. Read the whole state back the way a user sees it, with ids, names, states, and order. Keep it as `before`.
+3. **Stop it the way a user does.** Send SIGTERM, as Ctrl-C does, and wait for the process to exit. If the README promises that a saved change survives a crash, also run it once with SIGKILL right after a write returns.
+4. **Start it again** with the same command and the same data, and wait until it is usable.
+5. **Everything is still there, exactly.** The state equals `before`: the edit and the toggle kept, the deleted item still gone, nothing duplicated.
+6. **New items stay new.** Create one more. Its id differs from every id issued before the restart, the deleted item's included. Then change only the new item, and check that no old item changed with it.
+7. **Restart once more,** and check that the writes made after the first restart are there too.
+
+If the README says data does not survive a restart, check that instead: after a restart the app starts empty and works.
+
+```js
+const api = async (path, init = {}) => {
+  const r = await fetch(base + path, { ...init, headers: { "content-type": "application/json" } });
+  assert.ok(r.ok, `${init.method ?? "GET"} ${path} answered ${r.status}`);
+  const text = await r.text();
+  return text ? JSON.parse(text) : null;
+};
+const add = (title) => api("/api/tasks", { method: "POST", body: JSON.stringify({ title }) });
+const change = (id, fields) => api(`/api/tasks/${id}`, { method: "PATCH", body: JSON.stringify(fields) });
+
+let app = await start(); // the README's command, data in a temp folder that does not exist yet
+const made = [await add("one"), await add("two"), await add("three"), await add("four")];
+await change(made[0].id, { title: "one, edited" });
+await change(made[1].id, { done: true });
+await api(`/api/tasks/${made[2].id}`, { method: "DELETE" }); // from the middle, not the newest
+const before = await api("/api/tasks");
+await stop(app); // SIGTERM, then wait for exit
+
+app = await start();
+assert.deepEqual(await api("/api/tasks"), before);
+const fresh = await add("five");
+assert.ok(!made.some((t) => t.id === fresh.id), `id ${fresh.id} was already used before the restart`);
+await change(fresh.id, { done: true });
+assert.deepEqual((await api("/api/tasks")).filter((t) => t.id !== fresh.id), before); // no old item changed
+await stop(app);
+```
+
+In a browser app, do the same steps through the page, and read `before` from what it shows: the text, the checked state, and the id the page puts on each item if it has one. For state the page keeps in the browser, such as `localStorage`, reload the page and also open a second page in the same browser context; a new context is a new user and starts empty.
 
 ### Key controls on screen
 
