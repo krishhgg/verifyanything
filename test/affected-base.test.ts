@@ -5,7 +5,7 @@
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { affectedChecks, upsertCheck } from "../src/core/checks.js";
+import { affectedChecks, syncCheck, upsertCheck } from "../src/core/checks.js";
 import { cleanupTemp, git, makeRepo, tempDir, writeFiles } from "./helpers.js";
 
 afterAll(cleanupTemp);
@@ -139,5 +139,37 @@ describe("va affected when HEAD is the base's commit under another name", () => 
     const res = affectedChecks(repo);
     expect(res.base).toBe("origin/main");
     expect(res.affected.map((a) => a.check.id)).toEqual(["docs"]);
+  });
+});
+
+// Some MCP clients send "" for an argument the model left out, as the server's repoOf notes, and a script
+// can pass --base "$BASE" with BASE unset. An empty base or ref means the same as leaving it out.
+describe("an empty base or ref", () => {
+  function onBranch(): string {
+    const repo = withChecks();
+    git(repo, "checkout", "-q", "-b", "feat");
+    writeFiles(repo, { "src/a.ts": "changed\n" });
+    git(repo, "commit", "-qam", "change a.ts");
+    return repo;
+  }
+
+  it.each([[""], ["  "]])("picks the default base for affected when the base is %j", (base) => {
+    const repo = onBranch();
+    const res = affectedChecks(repo, base);
+    expect(res.base).toBe("main");
+    expect(res.affected.map((a) => a.check.id)).toEqual(["unit"]);
+    const r = va(repo, "affected", "--base", base);
+    expect(r.code, r.err).toBe(0);
+    expect(r.out).toContain("Base: main.");
+    expect(r.out).not.toContain("no base branch");
+  });
+
+  it("syncs at HEAD when the ref is empty", () => {
+    const repo = onBranch();
+    const head = git(repo, "rev-parse", "HEAD");
+    expect(syncCheck(repo, "unit", "").syncCommit).toBe(head);
+    const r = va(repo, "checks", "sync", "docs", "--ref", "");
+    expect(r.code, r.err).toBe(0);
+    expect(r.out).toContain(`docs now syncs at ${head.slice(0, 10)}.`);
   });
 });

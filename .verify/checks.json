@@ -31,11 +31,30 @@
       "syncCommit": "f09ba71eff33d2b4b5ec31c78b24aa0ba33204cd",
       "syncContent": "sha256:c3e4626b2bbb446c045b2780ff2f2e11cd3efaba2803dd110d663873c1cb15f8",
       "failFirst": {
-        "commit": "27af5698efa3254f7872c9c1fc031352064d1a15",
-        "at": "2026-12-02T01:06:10.482Z",
-        "break": "affected compares the base with HEAD by branch name only, as on main",
+        "commit": "3291ff1204656283b9733f29678778249007e3bf",
+        "at": "2026-12-02T12:27:29.109Z",
+        "break": "affected compares HEAD's commit with the base's name, so it never sees HEAD at the base",
         "expect": "expected \\[\\] to deeply equal \\[ 'docs', 'unit' \\]",
-        "content": "sha256:4a3ee7ae3ce6ad2c2de760af31617ef14c8dcf3a4a410619d2f87bc1fde39efb"
+        "content": "sha256:2fbebc6c31431813b1b4b63ac79854c084c9b72955c56871e1af8053db29fc04"
+      }
+    },
+    {
+      "id": "affected-empty-base",
+      "lane": "unit",
+      "command": "npx vitest run test/affected-base.test.ts -t 'an empty base or ref'",
+      "covers": [
+        "src/core/checks.ts",
+        "src/cli.ts",
+        "test/affected-base.test.ts"
+      ],
+      "proves": "an empty or blank base or ref, as some MCP clients send for a left-out argument, means the same as leaving it out: affected picks the default base and sync uses HEAD",
+      "expect": "to be 'main'|Could not resolve",
+      "failFirst": {
+        "commit": "a3c22b6d74b842fbc20d8cc391462340728ea2d8",
+        "at": "2026-12-02T12:45:05.152Z",
+        "break": "affected and sync use an empty base or ref as given, as main did",
+        "expect": "to be 'main'|Could not resolve",
+        "content": "sha256:46196edcb5bfa88f1f91f12ffaebc7f06138554e0e4872bfe2b7e7115f6fd1e6"
       }
     },
     {
