@@ -117,7 +117,7 @@ export function formatChecks(reg: Registry, drift?: DriftReport): string {
 export function formatCheckEntry(e: CheckEntry, runId?: string): string {
   if (showsBug(e)) {
     // A repro check fails on purpose until the bug is fixed.
-    return [`${yellow("reproduces")} ${bold(show(e.name))}: ${show(e.reproduces)} ${dim(ms(e.result.durationMs))}`, dim(`  output: .verify/runs/${runId ?? "..."}/${e.result.stdout}`)].join("\n");
+    return [`${yellow("reproduces")} ${bold(show(e.name))}: ${show(e.reproduces ?? "")} ${dim(ms(e.result.durationMs))}`, dim(`  output: .verify/runs/${runId ?? "..."}/${e.result.stdout}`)].join("\n");
   }
   const status = e.result.passed ? green("pass") : red(e.result.timedOut ? "timed out" : `FAIL (exit ${e.result.exitCode ?? e.result.signal})`);
   const out = [`${status} ${bold(show(e.name))} ${dim(ms(e.result.durationMs))}`];
