@@ -1553,6 +1553,26 @@
       }
     },
     {
+      "id": "onscreen-size-and-cover",
+      "lane": "e2e",
+      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/onscreen.e2e.ts -t \"too small|opaque layer|filter: opacity|light tint|one group\"",
+      "covers": [
+        "skill/verify-anything/scripts/onscreen.mjs",
+        "skill/verify-anything/scripts/onscreen.d.mts",
+        "test/e2e/onscreen.e2e.ts"
+      ],
+      "proves": "the on-screen helper fails a control under 24x24 CSS px, one under an opaque layer with pointer-events: none (a div or a ::after), and one hidden by filter: opacity(), and still passes one under a see-through layer, a light tint, a corner badge, or an image, with an opacity group faded once",
+      "expect": "FAIL .*(too small|opaque layer|filter: opacity|light tint|one group)",
+      "failFirst": {
+        "commit": "d6d38d2c04dc986ea241c4190c21b0460313d342",
+        "at": "2026-12-02T15:19:30.233Z",
+        "break": "the helper as main has it: no minimum size, a hit test that skips layers with pointer-events: none, and no filter opacity",
+        "expect": "FAIL .*(too small|opaque layer|filter: opacity)",
+        "times": 3,
+        "content": "sha256:1d60ad720d6e7b5369f835819be51e2477fa9b30c1995cc97aa28df8bd793fd5"
+      }
+    },
+    {
       "id": "output-bounds",
       "lane": "unit",
       "command": "npx vitest run test/properties/exec.test.ts test/properties/determinism.test.ts test/mcp-cli.test.ts -t 'stays short|stay short|cuts the differing'",
