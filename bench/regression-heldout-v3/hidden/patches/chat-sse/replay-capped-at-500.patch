@@ -1,0 +1,13 @@
+diff --git a/src/app.js b/src/app.js
+index 6b05b9f..6f7bddd 100644
+--- a/src/app.js
++++ b/src/app.js
+@@ -42,7 +42,7 @@ function createApp({ file }) {
+     res.write("retry: 1000\n\n");
+     // A reconnecting browser sends the last id it saw; send what it missed.
+     const last = Number(req.headers["last-event-id"] ?? url.searchParams.get("lastEventId") ?? NaN);
+-    if (Number.isInteger(last)) for (const msg of store.after(last)) sendEvent(res, msg);
++    if (Number.isInteger(last)) for (const msg of store.after(last).slice(0, 500)) sendEvent(res, msg);
+     clients.add(res);
+     const ping = setInterval(() => res.write(": ping\n\n"), 15_000);
+     req.on("close", () => {

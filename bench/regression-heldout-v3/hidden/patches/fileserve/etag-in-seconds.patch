@@ -1,0 +1,13 @@
+diff --git a/src/server.js b/src/server.js
+index f56787b..021d28d 100644
+--- a/src/server.js
++++ b/src/server.js
+@@ -58,7 +58,7 @@ function createServer(dir, { log = (line) => process.stdout.write(line + "\n") }
+     // size and puts the old modification time back (cp -p, rsync -t).
+     const big = await fsp.stat(file, { bigint: true });
+     const version = `${stat.size.toString(16)}-${big.mtimeNs.toString(16)}-${big.ctimeNs.toString(16)}`;
+-    const etag = `W/"${version}"`;
++    const etag = `W/"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs / 1000).toString(16)}"`;
+     const headers = { "Content-Type": type, ETag: etag, "Last-Modified": stat.mtime.toUTCString(), "Accept-Ranges": "bytes", "Cache-Control": "no-cache" };
+     if (compressible(type)) headers.Vary = "Accept-Encoding";
+ 

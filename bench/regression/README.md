@@ -132,6 +132,8 @@ A fixture change (such as the checkout-retry fix above) starts a new set of fixt
 
 The skill was reworked using this set's results, so these seven apps no longer test it fairly. [`bench/regression-heldout`](../regression-heldout/README.md) holds other apps and regressions that nobody tuned against. Pass `--set heldout` to `check` and `run`; `score` and `report` read the set from the batch. Every command defaults to `--set v1`, the seven apps above.
 
+The first held-out set proved too easy to tell the arms apart, and its results are published, so it is spent too. [`bench/regression-heldout-v3`](../regression-heldout-v3/README.md) is a harder set: seven more apps whose regressions mostly show only after a restart, under two clients at once, in another time zone or language, with an unusual input, through the installed package, in the page, or in output another tool reads. Pass `--set heldout-v3`. Its report adds a column for each of those ways a regression shows.
+
 ## Commands
 
 ```bash

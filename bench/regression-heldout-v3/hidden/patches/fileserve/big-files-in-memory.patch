@@ -1,0 +1,13 @@
+diff --git a/src/server.js b/src/server.js
+index f56787b..305c3b9 100644
+--- a/src/server.js
++++ b/src/server.js
+@@ -11,7 +11,7 @@ const { renderListing } = require("./listing");
+ const { logLine } = require("./log");
+ 
+ /** Files up to this size are kept in memory after the first read. */
+-const CACHE_LIMIT = 64 * 1024;
++const CACHE_LIMIT = 4 * 1024 * 1024 * 1024;
+ 
+ /** Whether an Accept-Encoding header allows gzip. A q of 0 refuses it. */
+ function acceptsGzip(header = "") {

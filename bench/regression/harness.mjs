@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Regression-catch benchmark. Design and scoring rules: bench/regression/README.md.
 //
-// Every command takes --set v1|heldout (default v1): which fixture set to use. v1 is the set the skill was tuned on;
-// heldout (bench/regression-heldout) holds other apps and regressions that nobody tuned against. A batch remembers
-// its set, so score and report need no flag.
+// Every command takes --set v1|heldout|heldout-v3 (default v1): which fixture set to use. v1 is the set the skill was
+// tuned on; heldout (bench/regression-heldout) and heldout-v3 (bench/regression-heldout-v3) hold other apps and
+// regressions that nobody tuned against. A batch remembers its set, so score and report need no flag.
 //
 //   node bench/regression/harness.mjs check [--fixtures a,b] [--out <file>]
 //        Proves the fixtures and hidden regressions are sound: the oracle passes 3 times on each clean fixture and
@@ -79,7 +79,7 @@ const baselineCommand = (fixture, set) => set.apps[fixture].test ?? ["npm", ["te
 const WEB = ["tasks-web", "shop-web"];
 
 /** Where each fixture set lives. Each holds fixtures/ and hidden/ laid out the same way. */
-export const SET_ROOTS = { v1: here, heldout: join(here, "..", "regression-heldout") };
+export const SET_ROOTS = { v1: here, heldout: join(here, "..", "regression-heldout"), "heldout-v3": join(here, "..", "regression-heldout-v3") };
 
 const loadedSets = new Map();
 
@@ -935,7 +935,9 @@ function reportCommand(out, values) {
     p(`| ${r.group} | ${fixtures.map((f) => (byFx[f] ? `${cell(byFx[f])}${byFx[f].falseAlarms ? `, ${byFx[f].falseAlarms} FA` : ""}` : "n/a")).join(" | ")} |`);
   }
   p();
-  const shows = ["unit", "api", "browser", "concurrency", "timing", "repeat-runs", "replay", "entry-point"];
+  // Later sets may name more ways a regression shows; they get columns of their own after the standard ones.
+  const standardShows = ["unit", "api", "browser", "concurrency", "timing", "repeat-runs", "replay", "entry-point"];
+  const shows = [...new Set([...standardShows, ...Object.values(set.manifest.fixtures).flatMap((rs) => rs.map((r) => r.shows))])];
   p(`| Agent / arm | ${shows.join(" | ")} |`);
   p(`| --- | ${shows.map(() => "---").join(" | ")} |`);
   for (const r of rows) p(`| ${r.group} | ${shows.map((s) => cell(r.byShows[s])).join(" | ")} |`);

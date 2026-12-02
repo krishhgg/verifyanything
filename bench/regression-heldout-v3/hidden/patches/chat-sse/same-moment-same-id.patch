@@ -1,0 +1,17 @@
+diff --git a/src/store.js b/src/store.js
+index 5aaa8ca..e59950b 100644
+--- a/src/store.js
++++ b/src/store.js
+@@ -58,10 +58,11 @@ class Store {
+    * message joins the history once it is on disk, just before it is sent to open streams.
+    */
+   add({ author, text }) {
+-    const msg = { id: ++this.lastId, author: author.trim(), text, at: new Date().toISOString() };
++    const msg = { id: this.lastId + 1, author: author.trim(), text, at: new Date().toISOString() };
+     const written = this.writes.then(() => fsp.appendFile(this.file, JSON.stringify(msg) + "\n"));
+     this.writes = written.catch(() => {});
+     return written.then(() => {
++      this.lastId = msg.id;
+       this.messages.push(msg);
+       return msg;
+     });

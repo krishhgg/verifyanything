@@ -1,0 +1,16 @@
+{
+  "name": "fileserve",
+  "version": "1.4.0",
+  "description": "Serve a folder over HTTP: ranges, caching, gzip, folder listings, and an access log.",
+  "license": "MIT",
+  "bin": {
+    "fileserve": "bin/fileserve.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node bin/fileserve.js",
+    "test": "node --test"
+  }
+}

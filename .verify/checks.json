@@ -2658,6 +2658,103 @@
       }
     },
     {
+      "id": "regression-heldout-v3-oracle-chat-sse",
+      "lane": "e2e",
+      "command": "sh -c 'npm ci --prefix bench/regression --silent && node bench/regression/harness.mjs check --set heldout-v3 --fixtures chat-sse'",
+      "covers": [
+        "bench/regression-heldout-v3/fixtures/chat-sse/**",
+        "bench/regression-heldout-v3/hidden/oracle/chat-sse/**",
+        "bench/regression-heldout-v3/hidden/oracle/support.mjs",
+        "bench/regression-heldout-v3/hidden/patches/chat-sse/**",
+        "bench/regression-heldout-v3/hidden/regressions.json",
+        "bench/regression-heldout-v3/apps.json",
+        "bench/regression/harness.mjs",
+        "bench/regression/lib.mjs",
+        "bench/regression/package.json"
+      ],
+      "proves": "the heldout-v3 chat-sse app passes its hidden oracle 3 times on clean code, and every one of its hidden regressions fails it: each regression is real and visible to a user",
+      "timeoutSeconds": 3600,
+      "failFirst": {
+        "commit": "655003db07e40b75b2cb77146042d31826095465",
+        "at": "2026-12-02T23:38:41.102Z",
+        "break": "the chat-sse oracle stops reading times in US English, so the clock-forced-24h regression goes uncaught",
+        "expect": "missed clock-forced-24h",
+        "content": "sha256:7fbe8ce7bf9a5d383d33c01e2b596c8583912921c8ed83cb03188e0ede03619b"
+      }
+    },
+    {
+      "id": "regression-heldout-v3-oracle-fileserve",
+      "lane": "e2e",
+      "command": "sh -c 'npm ci --prefix bench/regression --silent && node bench/regression/harness.mjs check --set heldout-v3 --fixtures fileserve'",
+      "covers": [
+        "bench/regression-heldout-v3/fixtures/fileserve/**",
+        "bench/regression-heldout-v3/hidden/oracle/fileserve/**",
+        "bench/regression-heldout-v3/hidden/oracle/support.mjs",
+        "bench/regression-heldout-v3/hidden/patches/fileserve/**",
+        "bench/regression-heldout-v3/hidden/regressions.json",
+        "bench/regression-heldout-v3/apps.json",
+        "bench/regression/harness.mjs",
+        "bench/regression/lib.mjs",
+        "bench/regression/package.json"
+      ],
+      "proves": "the heldout-v3 fileserve app passes its hidden oracle 3 times on clean code, and every one of its hidden regressions fails it: each regression is real and visible to a user",
+      "timeoutSeconds": 3600,
+      "failFirst": {
+        "commit": "655003db07e40b75b2cb77146042d31826095465",
+        "at": "2026-12-02T23:07:58.771Z",
+        "break": "the fileserve oracle stops sending refusals of gzip, so the gzip-refusal-ignored regression goes uncaught",
+        "expect": "missed gzip-refusal-ignored",
+        "content": "sha256:5b8d4b6e2ed263031d6b32839540715f4de5b01c986d5e7d4b7e62e656fa8fcf"
+      }
+    },
+    {
+      "id": "regression-heldout-v3-oracle-when-words",
+      "lane": "e2e",
+      "command": "sh -c 'npm ci --prefix bench/regression --silent && node bench/regression/harness.mjs check --set heldout-v3 --fixtures when-words'",
+      "covers": [
+        "bench/regression-heldout-v3/fixtures/when-words/**",
+        "bench/regression-heldout-v3/hidden/oracle/when-words/**",
+        "bench/regression-heldout-v3/hidden/oracle/support.mjs",
+        "bench/regression-heldout-v3/hidden/patches/when-words/**",
+        "bench/regression-heldout-v3/hidden/regressions.json",
+        "bench/regression-heldout-v3/apps.json",
+        "bench/regression/harness.mjs",
+        "bench/regression/lib.mjs",
+        "bench/regression/package.json"
+      ],
+      "proves": "the heldout-v3 when-words app passes its hidden oracle 3 times on clean code, and every one of its hidden regressions fails it: each regression is real and visible to a user",
+      "timeoutSeconds": 3600,
+      "failFirst": {
+        "commit": "ee0c520f8264e9d7035e160b30345bf4aeb859b1",
+        "at": "2026-12-02T22:08:58.974Z",
+        "break": "the when-words oracle stops checking German day durations, so the german-duration-days regression goes uncaught",
+        "expect": "missed german-duration-days",
+        "content": "sha256:83e457000b7928659a373e7a3093e13e542d5807813b0206796d5e02591e8626"
+      }
+    },
+    {
+      "id": "regression-heldout-v3-scoring",
+      "lane": "unit",
+      "command": "node --test bench/regression/heldout-v3.test.mjs",
+      "covers": [
+        "bench/regression/harness.mjs",
+        "bench/regression/lib.mjs",
+        "bench/regression/heldout-v3.test.mjs",
+        "bench/regression-heldout-v3/apps.json",
+        "bench/regression-heldout-v3/fixtures/**",
+        "bench/regression-heldout-v3/hidden/regressions.json",
+        "bench/regression-heldout-v3/hidden/patches/**"
+      ],
+      "proves": "the heldout-v3 set is well formed (its own apps, 10 to 15 regressions each, at least half runtime-only, patches that apply cleanly and touch only product files, nothing hidden in a run folder), and the harness's --set heldout-v3 reaches check, score, and report, with a report column for each new way a regression shows",
+      "failFirst": {
+        "commit": "ee0c520f8264e9d7035e160b30345bf4aeb859b1",
+        "at": "2026-12-02T22:07:49.160Z",
+        "break": "the report keeps only the standard columns, so the new ways a v3 regression shows get none",
+        "expect": "no [a-z-]+ column in",
+        "content": "sha256:09ba50013a490d1ee3f9a8716fd3b7d6b76900515023b3a1ae1f577ad5f3acd3"
+      }
+    },
+    {
       "id": "regression-oracle",
       "lane": "e2e",
       "command": "sh -c 'npm ci --prefix bench/regression --silent && node bench/regression/harness.mjs check'",

@@ -1,0 +1,13 @@
+diff --git a/public/app.js b/public/app.js
+index 455d503..9ba18f9 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -116,7 +116,7 @@ async function loadLatest() {
+ 
+ async function loadEarlier() {
+   if (!state.messages.length) return;
+-  const res = await fetch(`/api/messages?before=${state.messages[0].id}&limit=50`);
++  const res = await fetch(`/api/messages?before=${state.messages[state.messages.length - 1].id}&limit=50`);
+   const page = await res.json();
+   state.hasMore = page.hasMore;
+   add(page.messages);

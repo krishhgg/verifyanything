@@ -1,0 +1,12 @@
+diff --git a/public/app.js b/public/app.js
+index 455d503..c1a1006 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -165,6 +165,7 @@ async function send(e) {
+   $("text").value = "";
+   updateCount();
+   add([body]);
++  state.streamAt = Math.max(state.streamAt, body.id);
+   scrollToEnd();
+ }
+ 

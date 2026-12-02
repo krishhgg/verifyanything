@@ -1,0 +1,92 @@
+{
+  "now": "à l’instant",
+  "yesterday": "hier",
+  "tomorrow": "demain",
+  "past": {
+    "minute": {
+      "one": "il y a {n} minute",
+      "other": "il y a {n} minutes"
+    },
+    "hour": {
+      "one": "il y a {n} heure",
+      "other": "il y a {n} heures"
+    },
+    "day": {
+      "one": "il y a {n} jour",
+      "other": "il y a {n} jours"
+    },
+    "week": {
+      "one": "il y a {n} semaine",
+      "other": "il y a {n} semaines"
+    },
+    "month": {
+      "one": "il y a {n} mois",
+      "other": "il y a {n} mois"
+    },
+    "year": {
+      "one": "il y a {n} an",
+      "other": "il y a {n} ans"
+    }
+  },
+  "future": {
+    "minute": {
+      "one": "dans {n} minute",
+      "other": "dans {n} minutes"
+    },
+    "hour": {
+      "one": "dans {n} heure",
+      "other": "dans {n} heures"
+    },
+    "day": {
+      "one": "dans {n} jour",
+      "other": "dans {n} jours"
+    },
+    "week": {
+      "one": "dans {n} semaine",
+      "other": "dans {n} semaines"
+    },
+    "month": {
+      "one": "dans {n} mois",
+      "other": "dans {n} mois"
+    },
+    "year": {
+      "one": "dans {n} an",
+      "other": "dans {n} ans"
+    }
+  },
+  "duration": {
+    "longSeparator": ", ",
+    "short": {
+      "day": {
+        "other": "{n} j"
+      },
+      "hour": {
+        "other": "{n} h"
+      },
+      "minute": {
+        "other": "{n} min"
+      },
+      "second": {
+        "other": "{n} s"
+      }
+    },
+    "long": {
+      "day": {
+        "one": "{n} jour",
+        "other": "{n} jours"
+      },
+      "hour": {
+        "one": "{n} heure",
+        "other": "{n} heures"
+      },
+      "minute": {
+        "one": "{n} minute",
+        "other": "{n} minutes"
+      },
+      "second": {
+        "one": "{n} seconde",
+        "other": "{n} secondes"
+      }
+    }
+  }
+}

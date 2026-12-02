@@ -1,0 +1,13 @@
+diff --git a/src/server.js b/src/server.js
+index f56787b..dabc7f2 100644
+--- a/src/server.js
++++ b/src/server.js
+@@ -76,7 +76,7 @@ function createServer(dir, { log = (line) => process.stdout.write(line + "\n") }
+       return pipeline(fs.createReadStream(file, range), res, () => {});
+     }
+ 
+-    const gzip = compressible(type) && stat.size >= 1024 && acceptsGzip(req.headers["accept-encoding"]);
++    const gzip = compressible(type) && stat.size >= 1024 && /\bgzip\b/.test(req.headers["accept-encoding"] ?? "");
+     if (gzip) {
+       res.writeHead(200, { ...headers, "Content-Encoding": "gzip" });
+       if (req.method === "HEAD") return res.end();

@@ -1,0 +1,13 @@
+diff --git a/lib/index.js b/lib/index.js
+index 1bef0ca..8cffc56 100644
+--- a/lib/index.js
++++ b/lib/index.js
+@@ -75,7 +75,7 @@ function relative(date, options = {}) {
+   const diff = d.getTime() - n.getTime();
+   const dir = diff < 0 ? "past" : "future";
+   const seconds = Math.abs(diff) / 1000;
+-  if (seconds < 45) return s.now;
++  if (seconds <= 45) return s.now;
+   const minutes = seconds / 60;
+   if (minutes < 45) return fill(s[dir].minute, loc, Math.max(1, Math.round(minutes)));
+   const hours = minutes / 60;

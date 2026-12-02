@@ -1,0 +1,26 @@
+{
+  "when-words": {
+    "product": [
+      "lib/",
+      "locales/",
+      "bin/",
+      "package.json",
+      "index.d.ts"
+    ]
+  },
+  "fileserve": {
+    "product": [
+      "bin/",
+      "src/",
+      "package.json"
+    ]
+  },
+  "chat-sse": {
+    "product": [
+      "server.js",
+      "src/",
+      "public/"
+    ],
+    "web": true
+  }
+}

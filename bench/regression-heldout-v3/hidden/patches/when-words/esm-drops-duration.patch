@@ -1,0 +1,10 @@
+diff --git a/lib/index.mjs b/lib/index.mjs
+index f43631f..456f502 100644
+--- a/lib/index.mjs
++++ b/lib/index.mjs
+@@ -1,5 +1,4 @@
+ import whenWords from "./index.js";
+ 
+ export const relative = whenWords.relative;
+-export const duration = whenWords.duration;
+ export default whenWords;

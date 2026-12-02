@@ -1,0 +1,16 @@
+diff --git a/src/store.js b/src/store.js
+index 5aaa8ca..08ef0e6 100644
+--- a/src/store.js
++++ b/src/store.js
+@@ -35,11 +35,6 @@ class Store {
+   load() {
+     if (!fs.existsSync(this.file)) return;
+     let text = fs.readFileSync(this.file, "utf8");
+-    if (text && !text.endsWith("\n")) {
+-      // A crash cut the last line short. Drop it, so the next message starts on a line of its own.
+-      text = text.slice(0, text.lastIndexOf("\n") + 1);
+-      fs.truncateSync(this.file, Buffer.byteLength(text));
+-    }
+     for (const line of text.split("\n")) {
+       if (!line.trim()) continue;
+       let msg;

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chat</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>Chat</h1>
+    <span id="status" role="status"></span>
+  </header>
+  <main id="log">
+    <button id="earlier" type="button" hidden>Load earlier messages</button>
+    <ol id="messages" aria-live="polite"></ol>
+  </main>
+  <form id="compose">
+    <label>Name <input id="name" autocomplete="nickname"></label>
+    <label>Message <textarea id="text" rows="2" placeholder="Write a message. Enter sends, Shift+Enter adds a line."></textarea></label>
+    <div class="row">
+      <span id="count" aria-live="polite"></span>
+      <button id="send" type="submit">Send</button>
+    </div>
+    <p id="error" role="alert"></p>
+  </form>
+  <script src="/app.js"></script>
+</body>
+</html>

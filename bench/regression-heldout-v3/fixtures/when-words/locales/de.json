@@ -1,0 +1,92 @@
+{
+  "now": "gerade eben",
+  "yesterday": "gestern",
+  "tomorrow": "morgen",
+  "past": {
+    "minute": {
+      "one": "vor {n} Minute",
+      "other": "vor {n} Minuten"
+    },
+    "hour": {
+      "one": "vor {n} Stunde",
+      "other": "vor {n} Stunden"
+    },
+    "day": {
+      "one": "vor {n} Tag",
+      "other": "vor {n} Tagen"
+    },
+    "week": {
+      "one": "vor {n} Woche",
+      "other": "vor {n} Wochen"
+    },
+    "month": {
+      "one": "vor {n} Monat",
+      "other": "vor {n} Monaten"
+    },
+    "year": {
+      "one": "vor {n} Jahr",
+      "other": "vor {n} Jahren"
+    }
+  },
+  "future": {
+    "minute": {
+      "one": "in {n} Minute",
+      "other": "in {n} Minuten"
+    },
+    "hour": {
+      "one": "in {n} Stunde",
+      "other": "in {n} Stunden"
+    },
+    "day": {
+      "one": "in {n} Tag",
+      "other": "in {n} Tagen"
+    },
+    "week": {
+      "one": "in {n} Woche",
+      "other": "in {n} Wochen"
+    },
+    "month": {
+      "one": "in {n} Monat",
+      "other": "in {n} Monaten"
+    },
+    "year": {
+      "one": "in {n} Jahr",
+      "other": "in {n} Jahren"
+    }
+  },
+  "duration": {
+    "longSeparator": ", ",
+    "short": {
+      "day": {
+        "other": "{n} T."
+      },
+      "hour": {
+        "other": "{n} Std."
+      },
+      "minute": {
+        "other": "{n} Min."
+      },
+      "second": {
+        "other": "{n} Sek."
+      }
+    },
+    "long": {
+      "day": {
+        "one": "{n} Tag",
+        "other": "{n} Tage"
+      },
+      "hour": {
+        "one": "{n} Stunde",
+        "other": "{n} Stunden"
+      },
+      "minute": {
+        "one": "{n} Minute",
+        "other": "{n} Minuten"
+      },
+      "second": {
+        "one": "{n} Sekunde",
+        "other": "{n} Sekunden"
+      }
+    }
+  }
+}

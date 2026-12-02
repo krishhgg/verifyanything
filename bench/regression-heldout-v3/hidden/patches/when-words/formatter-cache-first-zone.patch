@@ -1,0 +1,13 @@
+diff --git a/lib/index.js b/lib/index.js
+index 1bef0ca..d7fd545 100644
+--- a/lib/index.js
++++ b/lib/index.js
+@@ -56,7 +56,7 @@ function calendarDay(date, timeZone) {
+   if (timeZone !== undefined && (typeof timeZone !== "string" || timeZone === "")) {
+     throw new RangeError(`when-words: unknown time zone ${JSON.stringify(timeZone)}`);
+   }
+-  const key = timeZone ?? "";
++  const key = "day";
+   if (!dayFormatters.has(key)) {
+     dayFormatters.set(key, new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "numeric", day: "numeric" }));
+   }

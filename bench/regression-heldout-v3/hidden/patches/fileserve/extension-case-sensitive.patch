@@ -1,0 +1,13 @@
+diff --git a/src/mime.js b/src/mime.js
+index e294e26..1ef33f4 100644
+--- a/src/mime.js
++++ b/src/mime.js
+@@ -30,7 +30,7 @@ const TEXTUAL = (type) => type.startsWith("text/") || type === "application/java
+ 
+ /** The Content-Type for a file name. Text is always declared as UTF-8. */
+ function contentType(file) {
+-  const type = TYPES[path.extname(file).toLowerCase()] ?? "application/octet-stream";
++  const type = TYPES[path.extname(file)] ?? "application/octet-stream";
+   return TEXTUAL(type) ? `${type}; charset=utf-8` : type;
+ }
+ 
