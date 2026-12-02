@@ -3,9 +3,10 @@
 // check always runs, as CheckDef documents. Anything else must name the file, the check, and the fix,
 // never crash with a TypeError from deep inside affected or drift.
 import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { affectedChecks, loadRegistry, verificationDrift } from "../src/core/checks.js";
+import { affectedChecks, loadRegistry, recordFailFirst, upsertCheck, verificationDrift } from "../src/core/checks.js";
 import { cleanupTemp, git, makeRepo, writeFiles } from "./helpers.js";
 
 afterAll(cleanupTemp);
@@ -72,5 +73,123 @@ describe("loading .verify/checks.json", () => {
     expect(r.code).toBe(1);
     expect(r.err).toContain(`${file} is not valid JSON`);
     expect(r.err).toContain("Fix it, or put back the committed copy with: git checkout -- .verify/checks.json");
+  });
+});
+
+// Every field is checked when the file is read, so a hand edit or a merge that kept both sides of a
+// conflict gets an error that names the check, the field, and the fix, never a TypeError later or a
+// verdict about the wrong check.
+describe("each field of a check in .verify/checks.json", () => {
+  const file = (repo: string): string => join(repo, ".verify", "checks.json");
+  const bare = (r: { err: string }): void => expect(r.err).not.toMatch(/is not a function|Cannot read|is not iterable/);
+
+  it("refuses two checks with one id, and runs neither", () => {
+    const repo = makeRepo(
+      registry([
+        { id: "unit", lane: "unit", command: "echo first-passes", covers: ["src/**"] },
+        { id: "unit", lane: "unit", command: "echo second-fails; exit 1", covers: ["src/**"] },
+      ]),
+    );
+    expect(() => loadRegistry(repo)).toThrow(`${file(repo)}: checks 1 and 2 both have the id "unit"`);
+    writeFiles(repo, { "src/a.ts": "changed\n" });
+    const r = va(repo, "affected", "--base", "HEAD", "--run");
+    expect(r.code).toBe(1);
+    expect(r.err).toContain(`checks 1 and 2 both have the id "unit"`);
+    expect(r.out).not.toContain("pass");
+  });
+
+  it.each([["HEAD"], ["main"], ["origin/main"], ["403766a"], [1234567]])("refuses a syncCommit that is not a full commit id: %j", (value) => {
+    const repo = makeRepo(registry([{ id: "t", lane: "unit", command: "true", covers: ["src/**"], syncCommit: value }]));
+    const message = `${file(repo)}: check "t" has "syncCommit": ${JSON.stringify(value)}, which is not a commit id.`;
+    expect(() => loadRegistry(repo)).toThrow(message);
+    const r = va(repo, "drift");
+    expect(r.code).toBe(1);
+    expect(r.err).toContain(message);
+    bare(r);
+  });
+
+  it("reads a full commit id as the sync commit", () => {
+    const repo = makeRepo(registry([{ id: "t", lane: "unit", command: "true", covers: ["src/**"] }]));
+    const head = git(repo, "rev-parse", "HEAD");
+    writeFiles(repo, registry([{ id: "t", lane: "unit", command: "true", covers: ["src/**"], syncCommit: head }]));
+    expect(loadRegistry(repo).checks[0]!.syncCommit).toBe(head);
+  });
+
+  it.each([
+    ["lane", 3, `has "lane": 3. Use one of: rules, e2e, unit,`],
+    ["lane", "unti", `has "lane": "unti". Use one of: rules, e2e, unit,`],
+    ["lane", undefined, `has no "lane". Use one of: rules, e2e, unit,`],
+    ["skill", ["docs"], `has "skill": ["docs"], which is not text.`],
+    ["skill", 1, `has "skill": 1, which is not text.`],
+    ["proves", { en: "x" }, `has "proves": {"en":"x"}, which is not text.`],
+    ["reproduces", 1, `has "reproduces": 1, which is not text.`],
+    ["description", false, `has "description": false, which is not text.`],
+    ["syncContent", 5, `has "syncContent": 5, which is not text.`],
+    ["command", "  ", `has an empty "command".`],
+  ])("names %s when it holds %j", (field, value, message) => {
+    const check: Record<string, unknown> = { id: "t", lane: "unit", command: "exit 1", covers: ["src/**"], [field]: value };
+    if (value === undefined) delete check[field];
+    const repo = makeRepo(registry([check]));
+    expect(() => loadRegistry(repo)).toThrow(`${file(repo)}: check "t" ${message}`);
+    for (const args of [["checks"], ["drift"], ["run", "--check", "t"]]) {
+      const r = va(repo, ...args);
+      expect(r.code, args.join(" ")).toBe(1);
+      expect(r.err, args.join(" ")).toContain(`check "t" ${message}`);
+      bare(r);
+    }
+    // va run refused before it ran the command, so no run holds the bad value for the report to trip on.
+    bare(va(repo, "report"));
+  });
+
+  it("refuses an expect that is not a regular expression before any check runs", () => {
+    const repo = makeRepo(
+      registry([
+        { id: "bug", lane: "unit", command: "echo ran > bug-ran.txt; exit 1", covers: ["src/**"], reproduces: "a is wrong", expect: "(" },
+        { id: "unit", lane: "unit", command: "true", covers: ["src/**"] },
+      ]),
+    );
+    expect(() => loadRegistry(repo)).toThrow(`${file(repo)}: check "bug" has "expect": "(", which is not a valid regular expression`);
+    writeFiles(repo, { "src/a.ts": "changed\n" });
+    const r = va(repo, "affected", "--base", "HEAD", "--run");
+    expect(r.code).toBe(1);
+    expect(r.err).toContain(`check "bug" has "expect": "(", which is not a valid regular expression`);
+    expect(existsSync(join(repo, "bug-ran.txt"))).toBe(false);
+  });
+
+  it.each([
+    ["yes", `has "failFirst": "yes", which is not a proof record.`],
+    [{ at: "2026-12-01T00:00:00.000Z", break: "b", commit: "HEAD" }, `has "failFirst" with "commit": "HEAD", which is not a commit id.`],
+    [{ at: "2026-12-01T00:00:00.000Z", break: "b", times: "3" }, `has "failFirst" with "times": "3", which is not a whole number of runs.`],
+    [{ at: "2026-12-01T00:00:00.000Z", break: 7 }, `has "failFirst" with "break": 7, which is not text.`],
+    [{ at: "2026-12-01T00:00:00.000Z", break: "b", content: 5 }, `has "failFirst" with "content": 5, which is not text.`],
+  ])("names a proof record va did not write: %j", (failFirst, message) => {
+    const repo = makeRepo(registry([{ id: "t", lane: "unit", command: "true", covers: ["src/**"], failFirst }]));
+    expect(() => loadRegistry(repo)).toThrow(`${file(repo)}: check "t" ${message}`);
+    expect(() => loadRegistry(repo)).toThrow("va can-fail --check t");
+  });
+
+  it("refuses a registry in a version this va does not read", () => {
+    const repo = makeRepo({ ".verify/checks.json": JSON.stringify({ version: 2, checks: [] }), "src/a.ts": "a\n" });
+    expect(() => loadRegistry(repo)).toThrow(`${file(repo)} has "version": 2, and this va reads version 1.`);
+  });
+
+  it("reads back every field va writes", () => {
+    const repo = makeRepo(registry([]));
+    upsertCheck(repo, {
+      id: "t",
+      lane: "unit",
+      command: "grep -q a src/a.ts",
+      description: "d",
+      covers: ["src/**"],
+      proves: "p",
+      skill: ".agents/skills/verify-x/SKILL.md",
+      timeoutSeconds: 30,
+      expect: "^fail",
+      reproduces: "a is wrong",
+      syncCommit: "HEAD",
+    });
+    expect(recordFailFirst(repo, "t", { commit: git(repo, "rev-parse", "HEAD"), at: new Date().toISOString(), break: "the current code", fix: "f", expect: "^fail", crash: "c", times: 3 })).toBe(true);
+    const saved = JSON.parse(readFileSync(file(repo), "utf8")) as { checks: unknown[] };
+    expect(loadRegistry(repo).checks).toEqual(saved.checks);
   });
 });
