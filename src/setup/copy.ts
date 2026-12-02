@@ -222,6 +222,46 @@ function stateOf(dir: string, hash?: string): "none" | "current" | "stale" | "fo
   return hash !== undefined && hashCopy(dir) === hash ? "current" : "stale";
 }
 
+/**
+ * The first folder on the way to `dir` that another user can change: one that someone other than this
+ * user or root owns, or that others may write to without the sticky bit /tmp has. Another user could
+ * then swap the script the agents start. Folders that do not exist yet do not count: setup makes them
+ * for this user alone. Windows uses ACLs instead, which this does not read.
+ */
+export function othersCanChange(dir: string): string | undefined {
+  if (process.platform === "win32" || typeof process.getuid !== "function" || typeof process.getgid !== "function") return undefined;
+  const uid = process.getuid();
+  const gid = process.getgid();
+  let existing = dir;
+  while (!existsSync(existing) && dirname(existing) !== existing) existing = dirname(existing);
+  const folders = new Set<string>();
+  // Both the path as written and the folders its links lead to.
+  for (let p = existing; ; p = dirname(p)) {
+    folders.add(p);
+    if (dirname(p) === p) break;
+  }
+  try {
+    for (let p = realpathSync(existing); ; p = dirname(p)) {
+      folders.add(p);
+      if (dirname(p) === p) break;
+    }
+  } catch {
+    // A link that leads nowhere: the folders as written are all there is to check.
+  }
+  for (const p of [...folders].sort((a, b) => b.length - a.length)) {
+    let st;
+    try {
+      st = statSync(p);
+    } catch {
+      continue;
+    }
+    const sticky = (st.mode & 0o1000) !== 0;
+    if (st.uid !== uid && st.uid !== 0) return p;
+    if (!sticky && ((st.mode & 0o002) !== 0 || ((st.mode & 0o020) !== 0 && st.gid !== gid))) return p;
+  }
+  return undefined;
+}
+
 /** Whether `dir` is a copy setup made: a real folder, not a link, with setup's marker in it. */
 export function isCopy(dir: string): boolean {
   try {
@@ -329,7 +369,10 @@ export function restoreMovedAside(from: string, to: string): boolean {
  */
 export function installCopy(plan: CopyPlan, folders: string[]): void {
   if (plan.problem) throw new Error(plan.problem);
-  mkdirSync(plan.base, { recursive: true });
+  const open = othersCanChange(plan.dir);
+  if (open) throw new Error(othersMessage(open));
+  // Folders setup makes here only this user can change.
+  mkdirSync(plan.base, { recursive: true, mode: 0o700 });
   // A copy of this version a killed run moved aside goes back first, so configs that name it work again.
   for (const m of movedAside(plan.base)) if (m.to === plan.dir) restoreMovedAside(m.from, m.to);
   for (const d of staleCopyWork(plan.base)) rmSync(d, { recursive: true, force: true });
@@ -365,6 +408,11 @@ export function installCopy(plan: CopyPlan, folders: string[]): void {
     rmSync(tmp, { recursive: true, force: true });
     throw e;
   }
+}
+
+/** What to tell the person when another user can change `folder`, on the way to the copy. */
+export function othersMessage(folder: string): string {
+  return `${folder} can be changed by other users, so one of them could replace the server the agents start. Make it yours and writable only by you (chown, then chmod go-w ${folder}), then rerun setup.`;
 }
 
 /** Deletes a copy setup made, moving it aside first so a kill partway never leaves part of it at `dir`. */

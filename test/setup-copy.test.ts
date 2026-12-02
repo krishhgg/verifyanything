@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
@@ -245,6 +245,67 @@ describe("a copy setup replaces or deletes", () => {
     const results = applyActions(ctx, plan);
     expect(results[1]).toMatchObject({ ok: false, message: expect.stringMatching(/changed after the plan and is not a copy setup made/) });
     expect(readFileSync(join(copyDir(h), "notes.txt"), "utf8")).toBe("mine");
+  });
+});
+
+const root = process.platform !== "win32" && process.getuid?.() === 0;
+
+describe.skipIf(process.platform === "win32" || root)("a config setup cannot read", () => {
+  it("keeps every copy, since it may start one", () => {
+    const h = home();
+    const ctx = copyCtx(h);
+    expect(setup(ctx, ["cursor", "codex"]).every((r) => r.ok)).toBe(true);
+    const codex = join(h, ".codex", "config.toml");
+    chmodSync(codex, 0o000);
+    try {
+      const plan = planUninstall(ctx, ["cursor", "codex"]);
+      // Cursor's entry goes; Codex's is blocked, and no copy is planned for removal.
+      expect(plan.map((a) => [a.client, a.kind, Boolean(a.blocked)])).toEqual([
+        ["cursor", "remove-mcp", false],
+        ["codex", "remove-mcp", true],
+      ]);
+      applyActions(ctx, plan);
+      expect(existsSync(join(copyDir(h), "dist", "cli.js"))).toBe(true);
+    } finally {
+      chmodSync(codex, 0o600);
+    }
+  });
+
+  it("keeps a planned copy when a config turns unreadable after the plan", () => {
+    const h = home();
+    const ctx = copyCtx(h);
+    expect(setup(ctx, ["cursor"]).every((r) => r.ok)).toBe(true);
+    const plan = planUninstall(ctx, ["cursor"]);
+    expect(plan.map((a) => a.kind)).toEqual(["remove-mcp", "remove-copy"]);
+    const claude = join(h, ".claude.json");
+    writeFileSync(claude, "{}\n", { mode: 0o000 });
+    try {
+      expect(applyActions(ctx, plan)[1]!.message).toMatch(/^kept: setup cannot read .*\.claude\.json \(EACCES\)/);
+      expect(existsSync(copyDir(h))).toBe(true);
+    } finally {
+      chmodSync(claude, 0o600);
+    }
+  });
+});
+
+describe.skipIf(process.platform === "win32")("the folders on the way to the copy", () => {
+  it("are made for this user alone", () => {
+    const h = home();
+    expect(setup(copyCtx(h), ["cursor"]).every((r) => r.ok)).toBe(true);
+    for (let d = copyDir(h); d !== h; d = join(d, "..")) expect([d, statSync(d).mode & 0o077]).toEqual([d, 0]);
+  });
+
+  it("block the copy when another user can change one, and so swap the script the agents start", () => {
+    const h = home();
+    const shared = join(base(h), "..");
+    mkdirSync(shared, { recursive: true });
+    chmodSync(shared, 0o777);
+    const plan = planSetup(copyCtx(h), { clients: ["cursor"], skill: false });
+    expect(plan[0]!.blocked).toBe(`${shared} can be changed by other users, so one of them could replace the server the agents start. Make it yours and writable only by you (chown, then chmod go-w ${shared}), then rerun setup.`);
+    expect(plan[1]!.blocked).toMatch(/cannot be installed/);
+    // The sticky bit, as on /tmp, stops others from replacing what this user owns.
+    chmodSync(shared, 0o1777);
+    expect(planSetup(copyCtx(h), { clients: ["cursor"], skill: false })[0]!.blocked).toBeUndefined();
   });
 });
 

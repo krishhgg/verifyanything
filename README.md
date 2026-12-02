@@ -124,7 +124,7 @@ The repo, not the agent thread, carries what the next agent needs: `AGENTS.md`, 
 
 In your agent's config, after you approve: one MCP server entry named `verifyanything`, and one skill folder named `verify-anything`. Setup edits the config as text, so your comments, order, and spacing stay as they were.
 
-The entry starts a copy of Verify Anything that setup keeps in your user data folder: `~/.local/share/verifyanything/<version>` on Linux, `~/Library/Application Support/verifyanything/<version>` on macOS, and `%LOCALAPPDATA%\verifyanything\<version>` on Windows. The agent starts it with Node, by full path. Nothing is downloaded when the agent starts, and nothing in the repo the agent has open can change which code runs. When you run setup from a clone of this repo, the entry starts that clone instead.
+The entry starts a copy of Verify Anything that setup keeps in your user data folder: `~/.local/share/verifyanything/<version>` on Linux, `~/Library/Application Support/verifyanything/<version>` on macOS, and `%LOCALAPPDATA%\verifyanything\<version>` on Windows. The agent starts it with Node, by full path. Nothing is downloaded when the agent starts, and nothing in the repo the agent has open can change which code runs. Setup makes those folders for you alone, and refuses a place another user could change. When you run setup from a clone of this repo, the entry starts that clone instead.
 
 You can add your own settings to that entry, such as env vars or a longer timeout. When you run setup again, it changes only the command that starts the server and keeps your settings. The plan lists the ones it keeps.
 

@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process";
 import { isDeepStrictEqual } from "node:util";
 import { execProgram, findWindowsProgram, fullWindowsPath, repoFolder, which, windowsShell } from "../core/exec.js";
 import { findServer, hasServers, nodeValue, readJsonConfig, removeServer, setServer, updateServer } from "./jsonEdit.js";
-import { copiesIn, copyBase, copyFolders, copyState, installCopy, isCopy, isStaleWork, movedAside, namedIn, planCopy, removeCopy, restoreMovedAside, staleCopyWork, type CopyPlan } from "./copy.js";
+import { copiesIn, copyBase, copyFolders, copyState, installCopy, isCopy, isStaleWork, movedAside, namedIn, othersCanChange, othersMessage, planCopy, removeCopy, restoreMovedAside, staleCopyWork, type CopyPlan } from "./copy.js";
 
 export type ClientId = "claude-code" | "codex" | "cursor";
 export const CLIENT_IDS: ClientId[] = ["claude-code", "codex", "cursor"];
@@ -1191,6 +1191,12 @@ function copyAction(ctx: SetupContext): SetupAction | undefined {
     action.blocked = `Setup cannot copy itself to ${c.dir}: ${plan.problem} Run npx verifyanything@latest setup from your home folder.`;
     return action;
   }
+  const open = othersCanChange(c.dir);
+  if (open) {
+    action.summary = `Install Verify Anything ${plan.version} at ${c.dir}`;
+    action.blocked = othersMessage(open);
+    return action;
+  }
   const state = copyState(plan);
   if (state === "current") {
     action.upToDate = true;
@@ -1226,11 +1232,14 @@ function copyRemovals(ctx: SetupContext, changing: ClientId[], launcher?: Launch
   const actions: SetupAction[] = staleCopyWork(base).map((path) => ({ client: "server", kind: "remove-copy", method: "remove-dir", path, summary: `Remove the unfinished copy a killed run left at ${path}` }));
   const aside = movedAside(base);
   if (!copies.length && !aside.length) return actions;
+  // A config setup cannot read may start any copy, so then no copy goes.
+  let unknown = false;
   const texts = configFiles(ctx).flatMap((file) => {
     let text: string;
     try {
       text = readFileSync(file, "utf8");
-    } catch {
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "ENOENT") unknown = true;
       return [];
     }
     const def = CLIENT_IDS.map((id) => CLIENTS[id]).find((d) => changing.includes(d.id) && d.configPath(ctx) === file);
@@ -1245,11 +1254,11 @@ function copyRemovals(ctx: SetupContext, changing: ClientId[], launcher?: Launch
   });
   // A copy a killed run moved aside goes back while a config names its place, and goes otherwise.
   for (const { from, to } of aside) {
-    if (runs(to) || texts.some((t) => namedIn(to, t))) actions.unshift({ client: "server", kind: "restore-copy", method: "move-dir", path: to, summary: `Put back the copy at ${to}, which a killed run moved to ${from}` });
+    if (unknown || runs(to) || texts.some((t) => namedIn(to, t))) actions.unshift({ client: "server", kind: "restore-copy", method: "move-dir", path: to, summary: `Put back the copy at ${to}, which a killed run moved to ${from}` });
     else actions.push({ client: "server", kind: "remove-copy", method: "remove-dir", path: from, summary: `Remove the copy a killed run moved to ${from}: no agent's config starts it once this run is done` });
   }
   for (const dir of copies) {
-    if (texts.some((t) => namedIn(dir, t))) continue;
+    if (unknown || texts.some((t) => namedIn(dir, t))) continue;
     actions.push({ client: "server", kind: "remove-copy", method: "remove-dir", path: dir, summary: `Remove the copy at ${dir}: no agent's config starts it once this run is done` });
   }
   return actions;
@@ -1258,15 +1267,16 @@ function copyRemovals(ctx: SetupContext, changing: ClientId[], launcher?: Launch
 /** The folder name a work folder stands in for: .0.1.0.va.old-<pid>-<hex> is for 0.1.0. */
 const WORK_TARGET = (path: string): string => /^\.(.+)\.va\.(?:tmp|old)-\d+-[0-9a-f]{8}$/.exec(basename(path))?.[1] ?? "";
 
-/** The config file that names a path inside `dir` now, if any. */
+/** Why setup may not delete the copy at `dir` now: a config names a path inside it, or setup cannot read one. */
 function copyUser(ctx: SetupContext, dir: string): string | undefined {
-  return configFiles(ctx).find((file) => {
+  for (const file of configFiles(ctx)) {
     try {
-      return namedIn(dir, readFileSync(file, "utf8"));
-    } catch {
-      return false;
+      if (namedIn(dir, readFileSync(file, "utf8"))) return `${file} still starts it`;
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "ENOENT") return `setup cannot read ${file} (${(e as NodeJS.ErrnoException).code}), so it may start it`;
     }
-  });
+  }
+  return undefined;
 }
 
 /** The skill setup installs for agents it does not configure, when no agent is named. */
@@ -2019,6 +2029,8 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
           const plan: CopyPlan = planCopy(c.root, c.base);
           const state = copyState(plan);
           if (state === "foreign") throw new Error(`After the plan was shown, ${c.dir} appeared and setup did not make it. Nothing was changed. Move it, then rerun setup.`);
+          const open = othersCanChange(c.dir);
+          if (open) throw new Error(othersMessage(open));
           if (state === "current") {
             results.push({ action, ok: true, message: "already up to date" });
             break;
@@ -2055,7 +2067,7 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
           // Decided again now: an entry this run could not change may still start it.
           const user = copyUser(ctx, action.path);
           if (user) {
-            results.push({ action, ok: true, message: `kept: ${user} still starts it` });
+            results.push({ action, ok: true, message: `kept: ${user}` });
             break;
           }
           sweep.push(...copyFolders(dirname(action.path), ctx.home));
