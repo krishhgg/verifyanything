@@ -1361,6 +1361,25 @@
       }
     },
     {
+      "id": "setup-uninstall-blocked",
+      "lane": "unit",
+      "command": "npx vitest run test/setup-uninstall-blocked.test.ts",
+      "covers": [
+        "src/setup/clients.ts",
+        "src/cli.ts",
+        "test/setup-uninstall-blocked.test.ts"
+      ],
+      "proves": "uninstall plans a blocked removal for a config it cannot read or edit, such as a JSON typo or a Codex file with orphan verifyanything sub-tables, still removes the skill, and va uninstall --yes exits 1 naming the file",
+      "expect": "FAIL .*plans a blocked removal for a config it cannot read",
+      "failFirst": {
+        "commit": "0a0166a30ec8e417b5a53a2fa87bfebdc3fcdd5d",
+        "at": "2026-12-02T00:53:09.505Z",
+        "break": "planUninstall as on main: unreadable and uneditable configs get no action at all",
+        "expect": "FAIL .*plans a blocked removal for a config it cannot read",
+        "content": "sha256:6e30edc36b52d34766a74409f9421e7ee9aff38f937e11f9ddf9ecda4450f768"
+      }
+    },
+    {
       "id": "setup-update",
       "lane": "unit",
       "command": "npx vitest run test/setup-update.test.ts",
