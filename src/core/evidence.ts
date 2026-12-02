@@ -586,15 +586,6 @@ export function checkIds(entries: Entry[]): string[] {
   return entries.flatMap((e) => ((e.type === "check" || e.type === "can-fail") && e.checkId !== undefined ? [e.checkId] : []));
 }
 
-/** The branch HEAD names in a repository with no commits yet, which rev-parse cannot give. */
-function unbornBranch(repo: string): string | undefined {
-  try {
-    return execGit(["symbolic-ref", "--quiet", "--short", "HEAD"], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() || undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 /**
  * The commit, branch, and uncommitted changes checked out now. In a repository with no commits yet there
  * is a branch but no commit; outside git there is neither.
@@ -614,7 +605,7 @@ export function checkedOut(repo: string): Checkout {
       if (listings.size > 8) listings.delete(listings.keys().next().value!);
     }
   }
-  return { head, branch: head ? currentBranch(repo) : unbornBranch(repo), dirtyFiles: paths.length, ...(changes ? { changes } : {}) };
+  return { head, branch: currentBranch(repo), dirtyFiles: paths.length, ...(changes ? { changes } : {}) };
 }
 
 /** The files on disk at the latest checkedOut calls, by repo and the code they were read at. */

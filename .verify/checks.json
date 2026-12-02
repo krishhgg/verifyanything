@@ -1469,6 +1469,25 @@
       }
     },
     {
+      "id": "git-unborn-branch",
+      "lane": "unit",
+      "command": "npx vitest run test/properties/git.test.ts -t 'no commits yet'",
+      "covers": [
+        "src/core/git.ts",
+        "test/properties/git.test.ts"
+      ],
+      "proves": "currentBranch names the branch of a repo with no commits yet, and none for a detached HEAD",
+      "syncCommit": "020b185871abcfa790b9b86f4ac3a1c5e16e7bfe",
+      "syncContent": "sha256:4073b1c2dee628fd02bd4e51bff3597f7df842a69c7a27c2fe1120248dd2b6be",
+      "failFirst": {
+        "commit": "020b185871abcfa790b9b86f4ac3a1c5e16e7bfe",
+        "at": "2026-12-02T17:43:30.565Z",
+        "break": "currentBranch as main has it, which runs rev-parse --abbrev-ref HEAD",
+        "expect": "expected undefined to be 'trunk'",
+        "content": "sha256:4073b1c2dee628fd02bd4e51bff3597f7df842a69c7a27c2fe1120248dd2b6be"
+      }
+    },
+    {
       "id": "glob-bounded",
       "lane": "unit",
       "command": "npx vitest run test/glob-bounded.test.ts",

@@ -82,9 +82,12 @@ export function resolveRef(cwd: string, ref: string): string | undefined {
   return git(cwd, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`])?.trim() || undefined;
 }
 
+/**
+ * The branch HEAD names, also in a repository with no commits yet, where rev-parse cannot resolve HEAD.
+ * Undefined for a detached HEAD or outside git.
+ */
 export function currentBranch(cwd: string): string | undefined {
-  const name = git(cwd, ["rev-parse", "--abbrev-ref", "HEAD"])?.trim();
-  return name && name !== "HEAD" ? name : undefined;
+  return git(cwd, ["symbolic-ref", "--quiet", "--short", "HEAD"])?.trim() || undefined;
 }
 
 /** Whether the repository has any remote at all. */
