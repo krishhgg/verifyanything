@@ -1464,6 +1464,7 @@ function stripLevel(repo: string, patchFile: string, patch: string): number {
   const levels = new Set<number>();
   const guesses = new Set<number>();
   const lines = patch.split(/\r?\n/);
+  const gitPatch = lines.some((l) => l.startsWith("diff --git "));
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]!;
     const hunk = /^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@/.exec(line);
@@ -1490,8 +1491,9 @@ function stripLevel(repo: string, patchFile: string, patch: string): number {
       if (from && to) {
         level = prefixParts(from, to);
         // Two names that differ past their first part, as `diff -u f.orig f` or `diff -u f f.new` writes them:
-        // prefixed only when both carry a/ and b/.
-        if (level === undefined) guesses.add(/^[ab]\//.test(from) && /^[ab]\//.test(to) ? 1 : 0);
+        // prefixed only when both carry a/ and b/. A git patch always carries its prefixes, whatever letters
+        // they are (c/ and i/ with diff.mnemonicPrefix), so there such names are a rename and say nothing.
+        if (level === undefined && !gitPatch) guesses.add(/^[ab]\//.test(from) && /^[ab]\//.test(to) ? 1 : 0);
       } else if (from ?? to) guesses.add(/^[ab]\//.test((from ?? to)!) ? 1 : 0);
     }
     if (level !== undefined) levels.add(level);

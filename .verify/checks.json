@@ -281,11 +281,11 @@
       "expect": "AssertionError|expected|does not apply",
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1",
       "failFirst": {
-        "commit": "403766aa233d80d20ce215d169441794b16a62a9",
-        "at": "2026-12-02T11:19:12.277Z",
+        "commit": "c031f303af7e38011671f5bd527cfa206bc54968",
+        "at": "2026-12-02T13:15:12.591Z",
         "break": "a patch break takes the mode git apply gave the scratch copy",
         "expect": "mode 6",
-        "content": "sha256:e0466b7307bae0db5c226506315dcd1c67129f44a928d875ca25be7541652f8c"
+        "content": "sha256:d273896419c6d93f803d9419c414d492911a6afaf29d1b8ce27d2802a65b320e"
       }
     },
     {

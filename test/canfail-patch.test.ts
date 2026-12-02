@@ -242,6 +242,23 @@ describe("can-fail --patch changes only what the patch says", () => {
     expect(existsSync(join(repo, "src", "extra.js"))).toBe(false);
   });
 
+  it("still applies a git rename with mnemonic prefixes, whose two names differ past the prefix", async () => {
+    const body = (n: number): string => ["const a = 1;", "const b = 2;", "const c = 3;", "const d = 4;", `module.exports = ${n};`, ""].join("\n");
+    const repo = makeRepo({ "src/old.js": body(1) });
+    git(repo, "mv", "src/old.js", "src/longer.js");
+    writeFileSync(join(repo, "src", "longer.js"), body(2));
+    git(repo, "add", "-A");
+    const patch = git(repo, "-c", "diff.mnemonicPrefix=true", "diff", "--cached", "-M") + "\n";
+    // A rename: the two names in each header differ past their prefixes.
+    expect(patch).toMatch(/^rename from src\/old\.js$/m);
+    expect(patch).toMatch(/^--- c\/src\/old\.js$/m);
+    git(repo, "reset", "-q", "--hard");
+    const res = await checkCanFail(repo, { command: "test ! -e src/longer.js", patch });
+    expect(res.entry.verdict).toBe("can-fail");
+    expect([...res.entry.brokenFiles].sort()).toEqual(["src/longer.js", "src/old.js"]);
+    expect(git(repo, "status", "--porcelain", "--", "src")).toBe("");
+  });
+
   it("applies a plain diff -u of a copy and the file, which git apply -p0 accepts", async () => {
     const repo = makeRepo(LEAP_REPO);
     for (const [from, to] of [["src/leap.js.orig", "src/leap.js"], ["src/leap.js", "src/leap.js.new"]]) {
