@@ -8,7 +8,7 @@ import { addEntryToCurrentRun, currentRun, currentRunId, ensureVerifyDir, movedN
 import { CommandCancelled, currentCancelSignal, killRunningCommands, passed, runCommand, type CommandResult } from "./exec.js";
 import { fileAtRef, headCommit, isGitRepo, resolveRef, trackedFilesDifferentFromRef, untrackedFiles } from "./git.js";
 import { matchesAny } from "./glob.js";
-import { checkRegExp, getCheck, recordFailFirst, scratchCopyWarning } from "./checks.js";
+import { changedBetween, checkRegExp, coveredFilesNow, getCheck, recordFailFirst, scratchCopyWarning, workingContent } from "./checks.js";
 import { loadCrash } from "./crash.js";
 
 export { loadCrash };
@@ -443,7 +443,9 @@ interface Judgement {
 
 /**
  * Every unbroken run must pass and every broken run must fail, for the reason `expect` names when given.
- * Runs that disagree make the check flaky. Without `expect`, a load or compile crash is named, not hidden.
+ * Runs that disagree make the check flaky. A broken run that timed out, or without `expect` one that
+ * crashed while loading or compiling, did not fail for the check's reason: that is wrong-reason, with the
+ * timeout or the crash line in `crash`.
  */
 function judge(cleanRuns: Pass[], brokenRuns: Pass[], expect: string | undefined): Judgement {
   const n = cleanRuns.length;
@@ -457,6 +459,12 @@ function judge(cleanRuns: Pass[], brokenRuns: Pass[], expect: string | undefined
   if ((cleanPasses !== 0 && cleanPasses !== n) || (brokenPasses !== 0 && brokenPasses !== n)) return result("flaky");
   if (cleanPasses === 0) return result(brokenPasses === 0 ? "baseline-fails" : "inverted");
   if (brokenPasses === n) return result("never-fails");
+  // Output cut short by the timeout shows only that the run did not finish.
+  const hung = brokenRuns.find((r) => r.result.timedOut);
+  if (hung) {
+    broken = hung;
+    return result("wrong-reason", `timed out after ${Math.round(hung.result.durationMs / 1000)}s`);
+  }
   if (expect) {
     const re = checkRegExp(expect);
     const missed = brokenRuns.find((r) => !re.test(r.output));
@@ -468,7 +476,7 @@ function judge(cleanRuns: Pass[], brokenRuns: Pass[], expect: string | undefined
     const crash = loadCrash(clean.output, r.output);
     if (crash) {
       broken = r;
-      return result("can-fail", crash);
+      return result("wrong-reason", crash);
     }
   }
   return result("can-fail");
@@ -1085,8 +1093,10 @@ export async function checkCanFail(repoInput: string, input: CanFailInput, opts:
   let timeoutSeconds = input.timeoutSeconds;
   let expect = input.expect || undefined;
   let reproduces = input.reproduces || undefined;
+  let covers: string[] | undefined;
   if (input.checkId) {
     const check = getCheck(repo, input.checkId);
+    covers = check.covers;
     command = check.command;
     timeoutSeconds ??= check.timeoutSeconds;
     expect ??= check.expect;
@@ -1110,7 +1120,7 @@ export async function checkCanFail(repoInput: string, input: CanFailInput, opts:
     if (lock.recovery.retry) throw new Error(`Files from an interrupted run could not be restored: ${lock.recovery.problems.join("; ")}`);
     // A check that started before the lock was taken would see the break. New ones refuse while the lock is held.
     await waitForCheckRuns(repo, lock.trace, opts.onWait);
-    return await breakAndRun(repo, input, command, timeoutSeconds, lock, held, run, backupDir);
+    return await breakAndRun(repo, input, command, timeoutSeconds, lock, held, run, backupDir, { covers });
   } finally {
     releaseLock(lock, held.state);
   }
@@ -1125,6 +1135,8 @@ async function breakAndRun(
   held: { state: "done" | "failed" },
   run: ReturnType<typeof currentRun>,
   backupDir: string,
+  /** The registered check as checkCanFail read it, for the proof. */
+  check: { covers?: string[] },
 ): Promise<CanFailResult> {
   const id = lock.record.id;
   const trace = lock.trace;
@@ -1212,9 +1224,14 @@ async function breakAndRun(
     const result = await runCommand(command, { cwd: repo, timeoutMs });
     return { label: times > 1 ? `${name} (${side} ${i + 1} of ${times})` : `${name} (${side})`, result, passed: passed(result), output: `${result.stdout}\n${result.stderr}` };
   };
+  // The covered files and commit the proof is about: what the unbroken runs ran on.
+  const git = isGitRepo(repo);
+  const coveredAtStart = git && input.checkId && check.covers ? coveredFilesNow(repo, check.covers) : undefined;
+  const commit = git ? headCommit(repo) : undefined;
   const cleanRuns: Pass[] = [];
   for (let i = 0; i < times; i++) cleanRuns.push(await pass("unbroken", i));
   step("clean-pass", trace);
+  const changedInClean = coveredAtStart ? changedBetween(coveredAtStart, coveredFilesNow(repo, check.covers!) ?? []) : [];
 
   // 2. Break, run, restore. The lock records the snapshots before any file changes.
   writeGeneration(lock, { state: "breaking", backupDir, snapshots });
@@ -1287,13 +1304,21 @@ async function breakAndRun(
   // A repro check must fail on the current code and pass with the candidate fix: judge with the sides swapped.
   const repro = input.reproduces;
   const judged = repro ? judge(brokenRuns, cleanRuns, input.expect) : judge(cleanRuns, brokenRuns, input.expect);
-  const verdict = (repro && REPRO_VERDICT[judged.verdict]) || judged.verdict;
+  let verdict = (repro && REPRO_VERDICT[judged.verdict]) || judged.verdict;
+  // The unbroken side once more, on the restored files. A check that fails only because an earlier run left
+  // state behind (a database, a file outside the repo) fails here too, so the failure is not the break's.
+  let rerun: Pass | undefined;
+  if (restored && (verdict === "can-fail" || verdict === "reproduces")) {
+    const result = await runCommand(command, { cwd: repo, timeoutMs });
+    rerun = { label: `${name} (unbroken, after the restore)`, result, passed: passed(result), output: `${result.stdout}\n${result.stderr}` };
+    if (rerun.passed !== !repro) verdict = "flaky";
+  }
   const crash = judged.crash;
   const [cleanRun, brokenRun] = repro ? [judged.broken, judged.clean] : [judged.clean, judged.broken];
   const [cleanPasses, brokenPasses] = repro ? [judged.brokenPasses, judged.cleanPasses] : [judged.cleanPasses, judged.brokenPasses];
   // The run it started in may have been closed meanwhile; outputs and the entry go to the run current now.
   const { run: wrote, entry } = addEntryToCurrentRun(repo, (target): CanFailEntry => {
-    const saved = new Map([...cleanRuns, ...brokenRuns].map((p) => [p, saveOutputs(target, p.label, p.result)]));
+    const saved = new Map([...cleanRuns, ...brokenRuns, ...(rerun ? [rerun] : [])].map((p) => [p, saveOutputs(target, p.label, p.result)]));
     return {
       type: "can-fail",
       id,
@@ -1307,6 +1332,7 @@ async function breakAndRun(
       ...(untracked.length ? { untracked: untracked.slice(0, 50) } : {}),
       clean: saved.get(cleanRun)!,
       broken: saved.get(brokenRun)!,
+      ...(rerun ? { rerun: saved.get(rerun)! } : {}),
       restored,
       ...(repro ? { reproduces: repro } : {}),
       expect: input.expect,
@@ -1318,34 +1344,42 @@ async function breakAndRun(
   const clean = entry.clean;
   const broken = entry.broken;
 
-  // Pass the command that ran: if someone changed the check's command meanwhile, the proof is not its.
+  // A covered file that changed during the unbroken runs leaves no single version of the code they passed on.
+  const proven = (verdict === "can-fail" || verdict === "reproduces") && input.checkId !== undefined;
+  // Pass what the run used: if someone changed the check's command, or switched it between a repro check
+  // and a regular one, meanwhile, the proof is not its.
   const recorded =
-    (verdict === "can-fail" || verdict === "reproduces") && input.checkId
+    proven && !changedInClean.length
       ? recordFailFirst(
           repo,
-          input.checkId,
+          input.checkId!,
           {
-            commit: isGitRepo(repo) ? headCommit(repo) : undefined,
+            commit,
             at: entry.at,
             ...(repro ? { break: "the current code", fix: entry.breakDescription } : { break: entry.breakDescription }),
             ...(input.expect ? { expect: input.expect } : {}),
-            ...(crash ? { crash } : {}),
             ...(times > 1 ? { times } : {}),
           },
-          { command },
+          { command, reproduces: repro ?? "", content: coveredAtStart && workingContent(repo, check.covers!, coveredAtStart) },
         )
       : undefined;
+  const changedLater = recorded && coveredAtStart ? changedBetween(coveredAtStart, coveredFilesNow(repo, check.covers!) ?? []) : [];
 
   const all = times > 1 ? ` It did so on all ${times} runs of each.` : "";
+  // Why the run that had to fail did not count: a timeout, or a crash quoted from its output.
+  const stopped = crash?.startsWith("timed out") ? crash : crash ? `crashed before the check could run: "${crash}"` : undefined;
   const explanations: Record<CanFailVerdict, string> = {
-    "can-fail": crash
-      ? `The check passes on the current code and fails when ${entry.breakDescription}, but the broken run crashed before the check could run: "${crash}". That shows only that the code stopped loading. Pick a break that keeps the code loading and changes its behavior, or pass expect with the failure the check should report.`
-      : `The check passes on the current code and fails when ${entry.breakDescription}. It can catch this break.${all}`,
+    "can-fail": `The check passes on the current code and fails when ${entry.breakDescription}. It can catch this break.${all}`,
     "never-fails": `The check passed even when ${entry.breakDescription}. It does not detect this break, so a pass proves nothing about it. Strengthen the check or pick a break it is meant to catch.`,
     "baseline-fails": "The check already fails on the current code, so the break proves nothing. Either the code has a bug (a finding) or the check is broken. Read the unbroken output first.",
     inverted: "The check fails on the current code and passes on the broken code. The check or the break is backwards.",
-    "wrong-reason": `The check failed when ${entry.breakDescription}, but its output does not match /${input.expect}/, so it did not fail for the reason expected.${crash ? ` The broken run crashed instead: "${crash}".` : ""} Read broken.tail. Pick a break that keeps the code loading and changes its behavior, or correct expect.`,
-    flaky: `The check gave different results on the same code. Unbroken, it passed ${cleanPasses} of ${times} runs; broken, it passed ${brokenPasses} of ${times}. A flaky check proves nothing about a break. Make it deterministic first (va same can show where runs differ), then rerun can-fail.`,
+    "wrong-reason":
+      input.expect && !crash?.startsWith("timed out")
+        ? `The check failed when ${entry.breakDescription}, but its output does not match /${input.expect}/, so it did not fail for the reason expected.${crash ? ` The broken run crashed instead: "${crash}".` : ""} Read broken.tail. Pick a break that keeps the code loading and changes its behavior, or correct expect.`
+        : `The check failed when ${entry.breakDescription}, but the broken run ${stopped}. That shows only that the code stopped loading or finishing, not that the check catches the break, so no proof is recorded. Read broken.tail. Pick a break that keeps the code loading and changes its behavior, or pass expect with the failure the check should report.`,
+    flaky: rerun
+      ? `The check passed on the current code and failed when ${entry.breakDescription}, then failed again on the restored code. It fails because of something an earlier run left behind, such as a database, a file outside the repo, or a port in use, not because of the break, so no proof is recorded. Make each run start from a clean state, then rerun can-fail.`
+      : `The check gave different results on the same code. Unbroken, it passed ${cleanPasses} of ${times} runs; broken, it passed ${brokenPasses} of ${times}. A flaky check proves nothing about a break. Make it deterministic first (va same can show where runs differ), then rerun can-fail.`,
     reproduces: "",
     "does-not-reproduce": "",
     "fix-fails": "",
@@ -1353,19 +1387,24 @@ async function breakAndRun(
   };
   if (repro) {
     const fix = entry.breakDescription;
-    explanations.reproduces = crash
-      ? `The check fails on the current code and passes when ${fix}, but the current code crashed before the check could run: "${crash}". Make sure the failure is the bug, or pass expect with it.`
-      : `The check fails on the current code and passes when ${fix}. It reproduces the bug: ${repro}.${all}`;
+    explanations.reproduces = `The check fails on the current code and passes when ${fix}. It reproduces the bug: ${repro}.${all}`;
     explanations["does-not-reproduce"] = `The check passes on the current code, so it does not reproduce the bug (${repro}). Make it fail the way the bug does, or confirm the bug is still there.`;
     explanations["fix-fails"] = `The check fails on the current code and still fails when ${fix}. The fix is incomplete, or the check fails for another reason. Read broken.tail, the run with the fix.`;
     explanations.inverted = "The check passes on the current code and fails with the fix. The check or the fix is backwards.";
-    explanations["wrong-reason"] = `The check fails on the current code, but its output does not match /${input.expect}/, so it may not fail because of the bug.${crash ? ` It crashed instead: "${crash}".` : ""} Read clean.tail, the run on the current code.`;
-    explanations.flaky = `The check gave different results on the same code. On the current code it passed ${cleanPasses} of ${times} runs; with the fix, ${brokenPasses} of ${times}. A flaky repro proves nothing. Make it deterministic first, then rerun can-fail.`;
+    explanations["wrong-reason"] =
+      input.expect && !crash?.startsWith("timed out")
+        ? `The check fails on the current code, but its output does not match /${input.expect}/, so it may not fail because of the bug.${crash ? ` It crashed instead: "${crash}".` : ""} Read clean.tail, the run on the current code.`
+        : `The check fails on the current code, but the run ${stopped}, so it may not fail because of the bug, and no proof is recorded. Read clean.tail, the run on the current code. Make it fail the way the bug does, or pass expect with that failure.`;
+    explanations.flaky = rerun
+      ? `The check failed on the current code and passed when ${fix}, then passed on the restored code too. It depends on something an earlier run left behind, so it proves nothing about the bug, and no proof is recorded. Make each run start from a clean state, then rerun can-fail.`
+      : `The check gave different results on the same code. On the current code it passed ${cleanPasses} of ${times} runs; with the fix, ${brokenPasses} of ${times}. A flaky repro proves nothing. Make it deterministic first, then rerun can-fail.`;
   }
   let explanation = explanations[verdict];
   const moved = movedNote(entry.startedIn, wrote.runId);
   if (moved) explanation += ` ${moved}`;
-  if (recorded === false) explanation += " The check's command changed, or the check was removed, while this ran, so the proof was not recorded. Rerun can-fail on the check as it is now.";
+  if (recorded === false) explanation += " The check's command changed, it was switched between a repro check and a regular one, or it was removed, while this ran, so the proof was not recorded. Rerun can-fail on the check as it is now.";
+  if (proven && changedInClean.length) explanation += ` ${changedInClean.slice(0, 10).join(", ")} changed while the unbroken run ran, so no proof is recorded. Rerun can-fail once nothing else is editing the covered files.`;
+  if (changedLater.length) explanation += ` Covered files changed while this ran (${changedLater.slice(0, 10).join(", ")}). The proof is recorded for the code as it was when the run started, so drift shows it as older code.`;
   if (untracked.length) explanation += ` ${untouched(untracked)}`;
   if (keptSettings.length) {
     const shown = keptSettings.slice(0, 10).join(", ") + (keptSettings.length > 10 ? `, and ${keptSettings.length - 10} more` : "");

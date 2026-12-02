@@ -311,7 +311,7 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
           else out.push(`- ${who} fails when ${what}${files}, but that proof ran on other code. Prove it again on this code.`);
           break;
         case "wrong-reason":
-          out.push(`- **${who} failed for another reason** when ${what}${files}: the output does not match ${mdCode(c.expect ?? "")}.`);
+          out.push(`- **${who} failed for another reason** when ${what}${files}: ${c.expect && !c.crash?.startsWith("timed out") ? `the output does not match ${mdCode(c.expect)}` : `the broken run stopped early: ${mdCode(c.crash ?? "")}`}.`);
           break;
         case "does-not-reproduce":
           out.push(`- **${who} passes on this code**, so it does not reproduce: ${mdText(bare(c.reproduces ?? ""))}.`);
@@ -320,7 +320,8 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
           out.push(`- **${who} still fails with the fix** (${what}).`);
           break;
         case "flaky":
-          out.push(`- **${who} is flaky.** Unbroken it passed ${c.cleanPasses} of ${c.times} runs, broken ${c.brokenPasses} of ${c.times}.`);
+          if (c.rerun) out.push(`- **${who} depends on state an earlier run left behind.** It failed when ${what}, and again on the restored code.`);
+          else out.push(`- **${who} is flaky.** Unbroken it passed ${c.cleanPasses} of ${c.times} runs, broken ${c.brokenPasses} of ${c.times}.`);
           break;
         case "never-fails":
           out.push(`- **${who} did not fail** when ${what}${files}. It does not detect that break.`);

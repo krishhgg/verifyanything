@@ -334,16 +334,19 @@ export function getCheck(repoInput: string, id: string): CheckDef {
 }
 
 /**
- * Records that a check was seen failing. A can-fail run reads the command, runs it for a while, then
- * records the result; pass the command it ran, so a proof is never stored on a command changed in the
- * meantime. Returns whether the record was stored.
+ * Records that a check was seen failing. A can-fail run reads the check, runs it for a while, then records
+ * the result. Pass the command it ran and the `reproduces` it judged by (empty for a regular check), so a
+ * proof is never stored on a check that changed in the meantime: a new command, or a switch between a
+ * repro check and a regular one. Pass `content`, the covered files' hash when the run started, so the proof
+ * names the code it ran on. Returns whether the record was stored.
  */
-export function recordFailFirst(repoInput: string, id: string, record: FailFirstRecord, opts: { command?: string } = {}): boolean {
+export function recordFailFirst(repoInput: string, id: string, record: FailFirstRecord, opts: { command?: string; reproduces?: string; content?: string } = {}): boolean {
   return withStateLock(repoInput, () => {
     const reg = loadRegistry(repoInput);
     const check = reg.checks.find((c) => c.id === id);
     if (!check || (opts.command !== undefined && check.command !== opts.command)) return false;
-    const content = isGitRepo(repoInput) ? workingContent(repoInput, check.covers) : undefined;
+    if (opts.reproduces !== undefined && (check.reproduces ?? "") !== opts.reproduces) return false;
+    const content = opts.content ?? (isGitRepo(repoInput) ? workingContent(repoInput, check.covers) : undefined);
     check.failFirst = content ? { ...record, content } : record;
     saveRegistry(repoInput, reg);
     return true;
@@ -780,6 +783,20 @@ export function coveredContent(repo: string, ref: string, covers: string[], tree
   if (!covers.length) return undefined;
   const blobs = tree ?? treeBlobs(repo, ref);
   return blobs && hashCovered(blobs, covers);
+}
+
+/** The covered files on disk now, as workingContent hashes them. Undefined for no covers or outside git. */
+export function coveredFilesNow(repo: string, covers: string[]): { path: string; mode: string; id: string }[] | undefined {
+  if (!covers.length) return undefined;
+  return worktreeBlobs(resolve(repo), (p) => !isVerifyState(p) && matchesAny(p, covers));
+}
+
+/** The paths whose content or mode differs between two listings from coveredFilesNow. */
+export function changedBetween(a: { path: string; mode: string; id: string }[], b: { path: string; mode: string; id: string }[]): string[] {
+  const key = (f: { path: string; mode: string; id: string }): string => `${f.mode} ${f.id}`;
+  const before = new Map(a.map((f) => [f.path, key(f)]));
+  const after = new Map(b.map((f) => [f.path, key(f)]));
+  return [...new Set([...before.keys(), ...after.keys()])].filter((p) => before.get(p) !== after.get(p)).sort();
 }
 
 /** The covered files on disk now, hashed as coveredContent hashes a commit. Undefined for no covers or outside git. */

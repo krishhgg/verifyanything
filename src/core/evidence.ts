@@ -107,8 +107,13 @@ export interface CanFailEntry extends EntryBase {
   restored: boolean;
   /** The regular expression every broken run's output had to match. */
   expect?: string;
-  /** A load or compile crash in the broken output, quoted. Set only when no `expect` was given. */
+  /**
+   * Why the run that had to fail does not count, for wrong-reason: a load or compile crash quoted from its
+   * output, or "timed out after Ns".
+   */
   crash?: string;
+  /** The unbroken side run once more after the restore. If it fails, an earlier run left state behind. */
+  rerun?: OutputSummary;
   /** The finding a repro check reproduces. The break was a candidate fix. */
   reproduces?: string;
   /** The run that was current when can-fail started, when someone closed it before the result was written. */

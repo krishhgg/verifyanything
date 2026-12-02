@@ -45,15 +45,34 @@ describe("can-fail checks the reason for the failure", () => {
     expect(res.entry.verdict).toBe("wrong-reason");
   });
 
-  it("without expect, names a load crash, quotes the line, and records it on the proof", async () => {
+  it("without expect, names a load crash, quotes the line, and records no proof", async () => {
     const repo = makeRepo(DOUBLE);
     upsertCheck(repo, { id: "double", lane: "unit", command: "node t.js" });
     const res = await checkCanFail(repo, { checkId: "double", edits: SYNTAX_BREAK });
-    expect(res.entry.verdict).toBe("can-fail");
+    expect(res.entry.verdict).toBe("wrong-reason");
     expect(res.entry.crash).toMatch(/^SyntaxError: /);
     expect(res.explanation).not.toMatch(/It can catch this break/);
     expect(res.explanation).toContain(res.entry.crash!);
-    expect(loadRegistry(repo).checks[0]!.failFirst?.crash).toBe(res.entry.crash);
+    expect(res.explanation).toMatch(/no proof is recorded/);
+    expect(loadRegistry(repo).checks[0]!.failFirst).toBeUndefined();
+  });
+
+  it("without expect, records no proof when the broken run times out", async () => {
+    const repo = makeRepo({ ...DOUBLE, "t.js": "const { double } = require('./f.js');\nif (double(2) !== 4) for (;;) {}\n" });
+    upsertCheck(repo, { id: "double", lane: "unit", command: "node t.js", timeoutSeconds: 2 });
+    const res = await checkCanFail(repo, { checkId: "double", edits: LOGIC_BREAK });
+    expect(res.entry.verdict).toBe("wrong-reason");
+    expect(res.explanation).toMatch(/timed out after 2s/);
+    expect(loadRegistry(repo).checks[0]!.failFirst).toBeUndefined();
+  });
+
+  it("a repro check that crashes on the current code does not reproduce its bug", async () => {
+    const repo = makeRepo({ ...DOUBLE, "f.js": "exports.double = (x) => x * 2 +;\n" });
+    upsertCheck(repo, { id: "double", lane: "unit", command: "node t.js", reproduces: "double is broken" });
+    const res = await checkCanFail(repo, { checkId: "double", edits: [{ file: "f.js", find: "x * 2 +", replace: "x * 2" }] });
+    expect(res.entry.verdict).toBe("wrong-reason");
+    expect(res.explanation).toMatch(/crashed/);
+    expect(loadRegistry(repo).checks[0]!.failFirst).toBeUndefined();
   });
 
   it("does not call an assertion failure a crash", async () => {
@@ -128,7 +147,7 @@ describe("the report and the CLI", () => {
     const { repo: flaky, command } = flakyRepo([2]);
     await checkCanFail(flaky, { command, name: "flips", edits: LOGIC_BREAK, times: 3 });
     const md = buildReport(repo).markdown;
-    expect(md).toMatch(/`crashes` fails when .*\*\*but only because the code stopped loading\*\*: `SyntaxError: /);
+    expect(md).toMatch(/\*\*`crashes` failed for another reason\*\* when .*: the broken run stopped early: `SyntaxError: /);
     expect(md).toMatch(/\*\*`wrong` failed for another reason\*\*.*does not match `AssertionError`/);
     expect(buildReport(flaky).markdown).toMatch(/\*\*`flips` is flaky\.\*\* Unbroken it passed 2 of 3 runs, broken 0 of 3\./);
   });
