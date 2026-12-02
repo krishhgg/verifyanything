@@ -23,7 +23,7 @@ Edit only verification: the gate script (`verify.sh`), verify skills and their f
 3. **Read every change to covered code** since the sync commit, including commit messages. Look for moved code too: a covered function renamed, split, or moved is still covered. Look for new code that touches the guarded state. Classify each change:
    - **No effect** on what the verification describes. Check this against the model or harness, not the commit message.
    - **The verification no longer describes the code.** An atomic step became two, a branch was added, a check moved, a new path reaches the guarded state, a value's range changed. The model or harness must change.
-   - **The promise changed on purpose,** and the change says so (doc comment, tests, changelog, commit message). The property must change. Write down the old wording, the new wording, and the evidence.
+   - **The promise changed on purpose,** and the change says so (doc comment, tests, changelog, commit message). The property must change. Write down the old wording, the new wording, and the evidence, and update the promise's row in `.verify/PROMISES.md`.
    - **The promise may be broken.** The code changed and nothing says the promise did. Treat a failure that follows as a bug candidate.
 4. **Update from the code, not from the result.** Write the update before you rerun, and do not shape it by what makes the check pass. Keep bounds unless the change makes them wrong; if you must reduce one, say so.
 5. **Rerun and judge.**
