@@ -30,7 +30,8 @@ function homeOf(home?: string): string {
  * playwright finds from the folder it really sits in, as Node finds it, so pnpm's layout works too.
  */
 function repoPlaywrightCore(repo: string): string | undefined {
-  for (const name of ["playwright-core", "@playwright/test", "playwright"]) {
+  // The runner's own first: a repo may also install another playwright-core beside it.
+  for (const name of ["@playwright/test", "playwright", "playwright-core"]) {
     let real: string;
     try {
       real = realpathSync(join(repo, "node_modules", name));
@@ -48,8 +49,8 @@ function repoPlaywrightCore(repo: string): string | undefined {
 
 /**
  * Where Playwright keeps its browsers, as playwright-core works it out: PLAYWRIGHT_BROWSERS_PATH, where
- * 0 means a folder inside playwright-core and a relative path counts from where the tests run (the
- * repo); otherwise the cache folder, which on Linux follows XDG_CACHE_HOME. A stand-in home ignores
+ * 0 means a folder inside playwright-core and a relative path counts from INIT_CWD, which npm sets,
+ * or else from where the tests run (the repo); otherwise the cache folder, which on Linux follows XDG_CACHE_HOME. A stand-in home ignores
  * XDG_CACHE_HOME and LOCALAPPDATA.
  */
 function playwrightBrowsersDir(home: string, realHome: boolean, core: string | undefined, base: string): string {
@@ -60,7 +61,8 @@ function playwrightBrowsersDir(home: string, realHome: boolean, core: string | u
   else if (process.platform === "darwin") dir = join(home, "Library", "Caches", "ms-playwright");
   else if (process.platform === "win32") dir = join(realHome && process.env.LOCALAPPDATA ? process.env.LOCALAPPDATA : join(home, "AppData", "Local"), "ms-playwright");
   else dir = join(realHome && process.env.XDG_CACHE_HOME ? process.env.XDG_CACHE_HOME : join(home, ".cache"), "ms-playwright");
-  return isAbsolute(dir) ? dir : resolve(base, dir);
+  // npm sets INIT_CWD to the folder it ran in, and Playwright reads a relative path from there first.
+  return isAbsolute(dir) ? dir : resolve(process.env.INIT_CWD || base, dir);
 }
 
 /** The browser folders Playwright installs, by name, or why doctor cannot list them. */

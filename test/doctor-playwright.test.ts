@@ -96,6 +96,15 @@ describe.skipIf(process.platform === "win32")("doctor's Playwright browsers chec
     expect(probes(repo, home)["playwright-browsers"]).toMatchObject({ ok: true, detail: expect.stringContaining(join(repo, "browsers")) });
   });
 
+  it("resolves a relative PLAYWRIGHT_BROWSERS_PATH from INIT_CWD when npm set it, as Playwright does", () => {
+    const repo = repoWithPlaywright();
+    const root = tempDir("va-pw-workspace-");
+    process.env.PLAYWRIGHT_BROWSERS_PATH = "browsers";
+    process.env.INIT_CWD = root;
+    browser(join(root, "browsers"), `chromium-${REVISION}`);
+    expect(probes(repo, tempDir("va-pw-home-"))["playwright-browsers"]).toMatchObject({ ok: true, detail: expect.stringContaining(join(root, "browsers")) });
+  });
+
   it("reports a browsers path that is a file, and still prints the rest of the report", () => {
     const repo = repoWithPlaywright();
     const file = join(tempDir("va-pw-file-"), "f");
@@ -113,6 +122,24 @@ describe.skipIf(process.platform === "win32")("doctor's Playwright check in a re
     const p = probes(repo, tempDir("va-pw-home-"));
     expect(p.playwright).toMatchObject({ ok: true, detail: expect.stringContaining("playwright-core") });
     expect(p["playwright-browsers"]!.remedy).toBe("npx playwright-core install chromium");
+  });
+
+  it("uses the playwright-core the test runner loads, over another one installed beside it", () => {
+    const repo = makeRepo({ "package.json": '{"name":"app","version":"1.0.0"}\n' });
+    const browsers = (revision: string) => JSON.stringify({ browsers: [{ name: "chromium", revision, installByDefault: true }] });
+    const root = join(repo, "node_modules", "playwright-core");
+    mkdirSync(root, { recursive: true });
+    writeFileSync(join(root, "package.json"), '{"name":"playwright-core","version":"1.40.0"}\n');
+    writeFileSync(join(root, "browsers.json"), browsers("1111"));
+    const runner = join(repo, "node_modules", "@playwright", "test");
+    const nested = join(runner, "node_modules", "playwright-core");
+    mkdirSync(nested, { recursive: true });
+    writeFileSync(join(runner, "package.json"), '{"name":"@playwright/test","version":"1.65.1"}\n');
+    writeFileSync(join(nested, "package.json"), '{"name":"playwright-core","version":"1.65.1"}\n');
+    writeFileSync(join(nested, "browsers.json"), browsers("2222"));
+    const home = tempDir("va-pw-home-");
+    browser(registryIn(home), "chromium-2222");
+    expect(probes(repo, home)["playwright-browsers"]).toMatchObject({ ok: true, detail: expect.stringContaining("chromium-2222") });
   });
 
   it("finds playwright-core where pnpm keeps it, through the link in node_modules", () => {
