@@ -48,6 +48,17 @@ describe("global flags", () => {
     }
   });
 
+  it("skips a global flag's value when it looks for the help topic", () => {
+    const repo = makeRepo({ "a.js": "x\n" });
+    const all = va(tempDir(), ["help", "--repo", repo]);
+    expect(all.code, all.err).toBe(0);
+    expect(all.out).toContain("va checks add <id>");
+    const checks = va(tempDir(), ["--repo", repo, "help", "checks"]);
+    expect(checks.code, checks.err).toBe(0);
+    expect(checks.out).toContain("va checks add <id>");
+    expect(checks.out).not.toContain("va setup");
+  });
+
   it("prints a command's help for --help or -h after it, and runs nothing", () => {
     const env = home();
     const survey = va(tempDir(), ["survey", "--help"]);

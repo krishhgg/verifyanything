@@ -419,7 +419,7 @@ async function main(argv: string[]): Promise<void> {
     case "--help":
     case "-h": {
       // `va help checks` prints the help for checks.
-      const topic = cmd === "help" ? flags.find((a) => !a.startsWith("-")) : undefined;
+      const topic = cmd === "help" ? flags.find((a, i) => !a.startsWith("-") && !VALUE_FLAGS.has(flags[i - 1]!)) : undefined;
       return printHelp(topic);
     }
     case "--version":
