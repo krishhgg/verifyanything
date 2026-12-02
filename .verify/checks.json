@@ -659,7 +659,9 @@
         "break": "the CLI line stops warning against npx inside a repo",
         "expect": "never through npx inside a repo",
         "content": "sha256:faa46c96420131687510e2be7192137a9d6500d95b7fbd9a1a2fe4eddbd79c75"
-      }
+      },
+      "syncCommit": "32ee786723199f14c32bce910e0d88657f1b40f4",
+      "syncContent": "sha256:faa46c96420131687510e2be7192137a9d6500d95b7fbd9a1a2fe4eddbd79c75"
     },
     {
       "id": "cli-output",
@@ -1581,7 +1583,9 @@
         "break": "the setup prompt names a tool the server does not register",
         "expect": "restore_break",
         "content": "sha256:b0660f4ad3b0d40427d730d7585a56e3030026645fc722d0e5cc2ebd75537481"
-      }
+      },
+      "syncCommit": "32ee786723199f14c32bce910e0d88657f1b40f4",
+      "syncContent": "sha256:b0660f4ad3b0d40427d730d7585a56e3030026645fc722d0e5cc2ebd75537481"
     },
     {
       "id": "mcp-result-size",
@@ -1618,7 +1622,9 @@
         "break": "the prompt no longer says verify.sh must not call va",
         "expect": "own command, never va",
         "content": "sha256:bac18766859276bcff0ee16adafd4bd70eab0df46e2b1127e30104133f3cc9a4"
-      }
+      },
+      "syncCommit": "32ee786723199f14c32bce910e0d88657f1b40f4",
+      "syncContent": "sha256:bac18766859276bcff0ee16adafd4bd70eab0df46e2b1127e30104133f3cc9a4"
     },
     {
       "id": "mutation-glob",
@@ -3052,7 +3058,9 @@
         "break": "the skill tells agents to add va run to verify.sh again",
         "expect": "put a va command in verify.sh",
         "content": "sha256:24a91b85019923f01ee9a0b05af9f1a63a419c8416ff29407171fda77a81654c"
-      }
+      },
+      "syncCommit": "32ee786723199f14c32bce910e0d88657f1b40f4",
+      "syncContent": "sha256:24a91b85019923f01ee9a0b05af9f1a63a419c8416ff29407171fda77a81654c"
     },
     {
       "id": "skill-links",
@@ -3072,8 +3080,8 @@
         "expect": "has no heading with the anchor|does not exist|does not register",
         "content": "sha256:2e14d1f80b57e540aab7281dde2b14fea0683d4b2e43e30de51aa931bbbf9853"
       },
-      "syncCommit": "346a2c180bebd9f668aaa288ddf6741d02c43c3c",
-      "syncContent": "sha256:86fa6bfce1c7c6f67d3ac167fa77be00b713d13ef8eb8331da7add8ec4b2929a"
+      "syncCommit": "32ee786723199f14c32bce910e0d88657f1b40f4",
+      "syncContent": "sha256:2e14d1f80b57e540aab7281dde2b14fea0683d4b2e43e30de51aa931bbbf9853"
     },
     {
       "id": "skill-repro-wrapper",
@@ -3091,7 +3099,9 @@
         "break": "the wrapper passes any failure, not only the bug's",
         "expect": "this is not the bug",
         "content": "sha256:83dd51a560f81475a10c54b2892f2ebc966ba9b9043b28f894da802d4efc73b6"
-      }
+      },
+      "syncCommit": "32ee786723199f14c32bce910e0d88657f1b40f4",
+      "syncContent": "sha256:83dd51a560f81475a10c54b2892f2ebc966ba9b9043b28f894da802d4efc73b6"
     },
     {
       "id": "state-concurrency",
