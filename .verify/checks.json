@@ -478,6 +478,27 @@
       }
     },
     {
+      "id": "drift-submodule",
+      "lane": "unit",
+      "command": "npx vitest run test/drift-submodule.test.ts",
+      "covers": [
+        "src/core/git.ts",
+        "src/core/checks.ts",
+        "test/drift-submodule.test.ts"
+      ],
+      "proves": "drift and affected see a submodule bump, committed or not, when .gitmodules or the git config hides submodule changes",
+      "expect": "expected \\[\\] to deeply equal \\[ 'vendor/lib' \\]",
+      "syncCommit": "1aaf0de73654310a713b2af4c7100a6273c93222",
+      "syncContent": "sha256:234dab34292431e993bf5d632aeb91ab5f811bc58d06022de9b069622d768307",
+      "failFirst": {
+        "commit": "1aaf0de73654310a713b2af4c7100a6273c93222",
+        "at": "2026-12-02T00:41:22.600Z",
+        "break": "git.ts runs diff, status, and log without --ignore-submodules=none, as on main",
+        "expect": "expected \\[\\] to deeply equal \\[ 'vendor/lib' \\]",
+        "content": "sha256:234dab34292431e993bf5d632aeb91ab5f811bc58d06022de9b069622d768307"
+      }
+    },
+    {
       "id": "e2e-checks-update",
       "lane": "e2e",
       "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/cli-checks-update.e2e.ts",
