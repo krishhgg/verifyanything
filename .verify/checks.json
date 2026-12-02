@@ -105,6 +105,24 @@
       }
     },
     {
+      "id": "can-fail-args",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-args.test.ts",
+      "covers": [
+        "src/core/canFail.ts",
+        "src/cli.ts",
+        "test/canfail-args.test.ts"
+      ],
+      "expect": "AssertionError|expected|instead of rejecting",
+      "failFirst": {
+        "commit": "66fe52f57d3da086f831bb41559d269a514d6107",
+        "at": "2026-12-02T02:28:07.767Z",
+        "break": "check_can_fail runs the registered command when it also gets one",
+        "expect": "AssertionError|expected|instead of rejecting",
+        "content": "sha256:8e5d9a3b3d73ba21e07364d417673bb9e2d733a4b38fe3b2d4f13144329f2bc0"
+      }
+    },
+    {
       "id": "can-fail-check-overlap",
       "lane": "unit",
       "command": "npx vitest run test/canfail-check-overlap.test.ts",
@@ -123,24 +141,6 @@
         "break": "can-fail no longer waits for check runs that started before it",
         "expect": "planted its break|AssertionError|expected|instead of rejecting",
         "content": "sha256:0d9384cf8f0752247b635897b283dd476e6db0afb6f59e7bab3f81228d4b2f04"
-      }
-    },
-    {
-      "id": "can-fail-args",
-      "lane": "unit",
-      "command": "npx vitest run test/canfail-args.test.ts",
-      "covers": [
-        "src/core/canFail.ts",
-        "src/cli.ts",
-        "test/canfail-args.test.ts"
-      ],
-      "expect": "AssertionError|expected|instead of rejecting",
-      "failFirst": {
-        "commit": "66fe52f57d3da086f831bb41559d269a514d6107",
-        "at": "2026-12-02T02:28:07.767Z",
-        "break": "check_can_fail runs the registered command when it also gets one",
-        "expect": "AssertionError|expected|instead of rejecting",
-        "content": "sha256:8e5d9a3b3d73ba21e07364d417673bb9e2d733a4b38fe3b2d4f13144329f2bc0"
       }
     },
     {
@@ -748,11 +748,11 @@
       "syncCommit": "613271c547d0ddf4dddff1db68016b39b688f3d9",
       "syncContent": "sha256:9a6e6abce3df2f6f7d0bff899140c0c8ff0e4924462fee086324c47f01fa8685",
       "failFirst": {
-        "commit": "613271c547d0ddf4dddff1db68016b39b688f3d9",
-        "at": "2026-12-02T01:07:06.493Z",
-        "break": "the interactive branch of cmdSetup as on main: exit 0 after a failure, a cancel, or a no, with main's closing lines",
+        "commit": "42bc62a8233dc90e325ac2c6036ff4cfdc460498",
+        "at": "2026-12-02T03:26:55.972Z",
+        "break": "the interactive branch of cmdSetup as on main: exit 0 after a failure, a cancel, a no, or a blocked plan, with main's closing lines",
         "expect": "expected 0 to be 1|press Space|Done\\.",
-        "content": "sha256:9a6e6abce3df2f6f7d0bff899140c0c8ff0e4924462fee086324c47f01fa8685"
+        "content": "sha256:b3e2b9f005d0fad55c651fcc62f9fc4876e8c9d210a9aaaf12c71ff8c0fe73a3"
       }
     },
     {
@@ -1469,6 +1469,26 @@
         "at": "2026-12-01T19:25:56.284Z",
         "break": "setup and doctor are main's, which use ~/.codex and ~/.claude/skills whatever the variables say",
         "expect": "ENOENT.*codex-home/config\\.toml"
+      }
+    },
+    {
+      "id": "setup-blocked-exit",
+      "lane": "unit",
+      "command": "npx vitest run test/setup-blocked-exit.test.ts",
+      "covers": [
+        "src/cli.ts",
+        "test/setup-blocked-exit.test.ts"
+      ],
+      "proves": "a setup or uninstall plan with a blocked change exits 1 without --yes and with --dry-run, as it does with --yes, and a plan with nothing to do still exits 0",
+      "expect": "expected \\+0 to be 1",
+      "syncCommit": "42bc62a8233dc90e325ac2c6036ff4cfdc460498",
+      "syncContent": "sha256:ba119300cf43e25c54f387ff60250c87d65eeb354ee140c7450507bbd9b15e9e",
+      "failFirst": {
+        "commit": "42bc62a8233dc90e325ac2c6036ff4cfdc460498",
+        "at": "2026-12-02T03:26:43.128Z",
+        "break": "cmdSetup as on main: a plan with only blocked changes exits 0 without --yes",
+        "expect": "expected \\+0 to be 1",
+        "content": "sha256:ba119300cf43e25c54f387ff60250c87d65eeb354ee140c7450507bbd9b15e9e"
       }
     },
     {
