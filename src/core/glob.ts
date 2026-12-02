@@ -247,13 +247,17 @@ function patternSource(glob: string, atomic: Atomic): string {
   return re;
 }
 
-export function globToRegExp(glob: string): RegExp {
-  const atomic = atomics();
-  return new RegExp(`^(?:${expandBraces(glob).map((g) => patternSource(g, atomic)).join("|")})$`);
+/**
+ * One regex for each pattern the glob's braces expand to; a path matches the glob when it matches one.
+ * They stay apart because the lookaheads add up: one regex for 256 patterns of 90 stars each is more than
+ * V8 compiles, while each of the 256 is small.
+ */
+export function globToRegExps(glob: string): RegExp[] {
+  return expandBraces(glob).map((g) => new RegExp(`^(?:${patternSource(g, atomics())})$`));
 }
 
 interface Matcher {
-  re: RegExp;
+  res: RegExp[];
   /** The pattern has no slash, so it is tested against the file name. */
   baseName: boolean;
 }
@@ -266,7 +270,7 @@ interface Matcher {
 function compile(pattern: string): Matcher {
   let p = forwardSlashes(pattern).replace(/^(?:\.\/)+/, "");
   if (p.endsWith("/")) p += "**";
-  return { re: globToRegExp(p), baseName: !p.includes("/") };
+  return { res: globToRegExps(p), baseName: !p.includes("/") };
 }
 
 /** A path or pattern with every `\` turned into `/`. Covers are stored this way. */
@@ -276,7 +280,8 @@ export function forwardSlashes(pathOrPattern: string): string {
 
 function test(m: Matcher, path: string): boolean {
   const normalized = forwardSlashes(path).replace(/^(?:\.\/)+/, "");
-  return m.re.test(m.baseName ? normalized.slice(normalized.lastIndexOf("/") + 1) : normalized);
+  const subject = m.baseName ? normalized.slice(normalized.lastIndexOf("/") + 1) : normalized;
+  return m.res.some((re) => re.test(subject));
 }
 
 export function matchesGlob(path: string, pattern: string): boolean {

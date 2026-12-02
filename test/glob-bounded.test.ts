@@ -92,6 +92,16 @@ describe("the matcher on patterns that used to backtrack", () => {
   });
 });
 
+describe("a glob whose braces and stars together make a large regex", () => {
+  // One regex for all 256 patterns held 23,040 lookahead groups, past what V8 compiles.
+  it("still matches, one pattern at a time", () => {
+    const cover = "{a,b}".repeat(8) + "*a".repeat(90);
+    expect(globProblem(cover)).toBeUndefined();
+    expect(matchesGlob("a".repeat(98), cover)).toBe(true);
+    expect(matchesGlob("a".repeat(97), cover)).toBe(false);
+  });
+});
+
 describe("a name with a line break in it", () => {
   // `.` in a regex stops at a line break, so `**` used to stop there too and leave such a file uncovered.
   it.each([

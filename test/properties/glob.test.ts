@@ -5,7 +5,7 @@
 import fc from "fast-check";
 import { braceExpand, minimatch } from "minimatch";
 import { describe, expect, it } from "vitest";
-import { globToRegExp, matchesAny, matchesGlob } from "../../src/core/glob.js";
+import { globToRegExps, matchesAny, matchesGlob } from "../../src/core/glob.js";
 
 const RUNS = Number(process.env.FC_RUNS ?? 2000);
 
@@ -124,7 +124,7 @@ describe("matchesGlob promises", () => {
     fc.assert(
       fc.property(fc.string({ maxLength: 12 }), fc.string({ maxLength: 12 }), (p, g) => {
         expect(typeof matchesGlob(p, g)).toBe("boolean");
-        expect(globToRegExp(g)).toBeInstanceOf(RegExp);
+        for (const re of globToRegExps(g)) expect(re).toBeInstanceOf(RegExp);
       }),
       { numRuns: RUNS },
     );
