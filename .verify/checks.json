@@ -527,6 +527,27 @@
       }
     },
     {
+      "id": "drift-unreadable",
+      "lane": "unit",
+      "command": "npx vitest run test/drift-unreadable.test.ts",
+      "covers": [
+        "src/core/git.ts",
+        "src/core/checks.ts",
+        "test/drift-unreadable.test.ts"
+      ],
+      "proves": "an untracked file git cannot read under a proven check's covers leaves va drift, va checks, and can-fail's record step working, and drift names the file",
+      "expect": "Permission denied|could not open",
+      "syncCommit": "3cfe0610e9480e6e2ccc51abefed31aadcd551d5",
+      "syncContent": "sha256:7325f83745d42d4577f4b890b51c1239058ecd865aa321f72d45eefa4f2e77de",
+      "failFirst": {
+        "commit": "4a10827a2562796edd825aeebe423f1536915cf8",
+        "at": "2026-12-02T01:04:19.797Z",
+        "break": "worktreeBlobs hashes a batch through gitOrThrow, so one unreadable file throws, as on main",
+        "expect": "Permission denied|could not open",
+        "content": "sha256:7325f83745d42d4577f4b890b51c1239058ecd865aa321f72d45eefa4f2e77de"
+      }
+    },
+    {
       "id": "e2e-checks-update",
       "lane": "e2e",
       "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/cli-checks-update.e2e.ts",
