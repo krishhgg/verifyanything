@@ -88,18 +88,21 @@
       "command": "npx vitest run test/canfail-against.test.ts",
       "covers": [
         "src/core/canFail.ts",
+        "src/core/crash.ts",
         "src/core/git.ts",
         "test/canfail-against.test.ts"
       ],
       "proves": "can-fail --against puts back only tracked files that differ from the ref, leaves untracked files and outside symlinks alone, and lists untracked product files",
       "expect": "AssertionError|expected|outside the repository",
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1",
+      "syncContent": "sha256:88871f9314ea081fbbb76c92968c6e93776a3190e142c7c4ae9d3c63a8b4ebfc",
       "failFirst": {
-        "commit": "b81a4bee75726dcafa3df87cd39b08d41e4d2a1b",
-        "at": "2026-12-01T13:06:58.564Z",
-        "break": "against puts back untracked files too, as before",
-        "expect": "AssertionError|expected|outside the repository"
-      },
-      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
+        "commit": "77046601f0204dce5a44015cd485b2d65d8865de",
+        "at": "2026-12-02T01:14:40.780Z",
+        "break": "against puts package.json and other dependency files back to the base again",
+        "expect": "AssertionError|expected|outside the repository",
+        "content": "sha256:f457338c3d745317091b6a39b636cc7358fa1a14c2e81d91f9e461b5a656d858"
+      }
     },
     {
       "id": "can-fail-check-overlap",

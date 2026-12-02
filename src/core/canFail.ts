@@ -53,6 +53,79 @@ const REPRO_VERDICT: Partial<Record<CanFailVerdict, CanFailVerdict>> = {
   "baseline-fails": "fix-fails",
 };
 
+/**
+ * Files that hold dependencies, build settings, or test-runner settings. againstRef keeps them as they are
+ * now: put back to the base, the check's own command or imports may not exist there, and the broken run
+ * fails for that reason instead of the code under test.
+ */
+export const SETTINGS_KEEP = [
+  "**/package.json",
+  "**/package-lock.json",
+  "**/npm-shrinkwrap.json",
+  "**/yarn.lock",
+  "**/.yarnrc*",
+  "**/pnpm-lock.yaml",
+  "**/pnpm-workspace.yaml",
+  "**/bun.lock",
+  "**/bun.lockb",
+  "**/deno.json",
+  "**/deno.jsonc",
+  "**/deno.lock",
+  "**/.npmrc",
+  "**/tsconfig*.json",
+  "**/jsconfig*.json",
+  "**/babel.config.*",
+  "**/.babelrc*",
+  "**/vitest.config.*",
+  "**/vitest.workspace.*",
+  "**/vite.config.*",
+  "**/jest.config.*",
+  "**/playwright.config.*",
+  "**/cypress.config.*",
+  "**/karma.conf.*",
+  "**/.mocharc*",
+  "**/pyproject.toml",
+  "**/setup.cfg",
+  "**/setup.py",
+  "**/tox.ini",
+  "**/pytest.ini",
+  "**/conftest.py",
+  "**/requirements*.txt",
+  "**/Pipfile",
+  "**/Pipfile.lock",
+  "**/poetry.lock",
+  "**/uv.lock",
+  "**/Cargo.toml",
+  "**/Cargo.lock",
+  "**/go.mod",
+  "**/go.sum",
+  "**/go.work",
+  "**/go.work.sum",
+  "**/Gemfile",
+  "**/Gemfile.lock",
+  "**/*.gemspec",
+  "**/.rspec",
+  "**/pom.xml",
+  "**/build.gradle",
+  "**/build.gradle.kts",
+  "**/settings.gradle",
+  "**/settings.gradle.kts",
+  "**/gradle.properties",
+  "**/gradle/libs.versions.toml",
+  "**/composer.json",
+  "**/composer.lock",
+  "**/phpunit.xml*",
+  "**/*.csproj",
+  "**/*.sln",
+  "**/Directory.Packages.props",
+  "**/Package.swift",
+  "**/Package.resolved",
+  "**/mix.exs",
+  "**/mix.lock",
+  "**/Makefile",
+  "**/justfile",
+];
+
 export const DEFAULT_KEEP = [
   "**/*.test.*",
   "**/*.spec.*",
@@ -78,6 +151,7 @@ export const DEFAULT_KEEP = [
   ".codex/**",
   "AGENTS.md",
   "CLAUDE.md",
+  ...SETTINGS_KEEP,
 ];
 
 interface Snapshot {
@@ -962,6 +1036,7 @@ async function breakAndRun(
   let writes: { path: string; content?: Buffer; mode?: number }[] = [];
   let description = input.description;
   let untracked: string[] = [];
+  let keptSettings: string[] = [];
   if (input.edits?.length) {
     const byFile = new Map<string, string>();
     for (const edit of input.edits) {
@@ -992,7 +1067,9 @@ async function breakAndRun(
     const keep = input.keep ?? DEFAULT_KEEP;
     // Only tracked files. An untracked file may be scratch work, build output, or a symlink to outside the
     // repo, and hiding it for the broken run changes more than the code under test.
-    const changed = (trackedFilesDifferentFromRef(repo, ref) ?? []).filter((f) => !matchesAny(f, keep));
+    const differing = trackedFilesDifferentFromRef(repo, ref) ?? [];
+    const changed = differing.filter((f) => !matchesAny(f, keep));
+    if (!input.keep) keptSettings = differing.filter((f) => !f.startsWith(`${VERIFY_DIR}/`) && matchesAny(f, SETTINGS_KEEP));
     untracked = untrackedFiles(repo).filter((f) => !f.startsWith(`${VERIFY_DIR}/`) && !matchesAny(f, keep));
     if (changed.length === 0) {
       throw new Error(`Nothing to put back: every tracked file that differs from ${ref} matches the keep globs, so the check would run against the same code.${untracked.length ? ` ${untouched(untracked)}` : ""}`);
@@ -1175,6 +1252,10 @@ async function breakAndRun(
   if (moved) explanation += ` ${moved}`;
   if (recorded === false) explanation += " The check's command changed, or the check was removed, while this ran, so the proof was not recorded. Rerun can-fail on the check as it is now.";
   if (untracked.length) explanation += ` ${untouched(untracked)}`;
+  if (keptSettings.length) {
+    const shown = keptSettings.slice(0, 10).join(", ") + (keptSettings.length > 10 ? `, and ${keptSettings.length - 10} more` : "");
+    explanation += ` Kept as they are now, since they hold dependencies or test settings: ${shown}. If the fix is in one of them, pass keep with your own globs.`;
+  }
   if (prior.problems.length) explanation += ` Before this run: ${prior.problems.join(" ")}`;
   const scratch = scratchCopyWarning(repo);
   if (scratch) explanation += ` ${scratch}`;
