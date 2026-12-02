@@ -94,7 +94,7 @@ va report --not-verified "Safari was not tested" --close
 
 A run keeps results until it is closed, so starting each change with `va new-run` keeps another commit's results out of its report. To make the images render in the PR, `va publish` shows what it would push to a `verify-evidence/<run>` branch on your github.com repository, and `va publish --yes --plan <fingerprint>` pushes exactly that. Right after `va report --close`, it publishes the run you just closed.
 
-`va --help` lists everything. Every command takes `--json`.
+`va --help` lists everything. Every command except `va mcp` takes `--json`.
 
 ## How it works
 

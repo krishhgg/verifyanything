@@ -471,9 +471,10 @@ describe("where publish pushes, and asking for nothing", () => {
     // A slow push, as over a real network.
     const bare = fakeGitHub(repo, { ssh: 'for a; do last="$a"; done\nsleep 2\ncd "$(dirname "$0")" && exec sh -c "$(printf %s "$last" | sed \'s/^git-/git /\')"\n' });
     for (let i = 0; i < 20; i++) recordArtifact(repo, { path: `s${i}.txt`, label: `shot ${i}` });
+    const plan = planPublish(repo);
     const publish = (): Promise<{ code: number | null; err: string }> =>
       new Promise((done) => {
-        const p = spawn(process.execPath, [CLI, "publish", "--yes"], { cwd: repo, env: { ...process.env, NO_COLOR: "1" } });
+        const p = spawn(process.execPath, [CLI, "publish", "--yes", "--plan", plan.fingerprint], { cwd: repo, env: { ...process.env, NO_COLOR: "1" } });
         let err = "";
         p.stderr.on("data", (d: Buffer) => (err += d.toString()));
         p.on("close", (code) => done({ code, err }));

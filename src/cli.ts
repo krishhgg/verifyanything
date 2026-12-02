@@ -112,8 +112,8 @@ Proof
   va note <text> [--kind not-verified|finding|note]   default not-verified, which the report lists as a gap
   va report [--not-verified text]... [--finding text]... [--run id] [--close]   PR-ready Markdown
       --close starts a fresh evidence run after writing the report, if the run reported is the current one.
-  va publish [--remote origin] [--run id] [--yes]   push evidence to a GitHub branch so images render in the PR
-      [--plan fingerprint]  push only if the evidence still matches the plan va publish showed
+  va publish [--remote origin] [--run id]   show what would be pushed to a GitHub branch so images render in the PR
+      --yes --plan fingerprint   push it, only if the evidence still matches the plan va publish showed
       Publishing a run again adds a commit on top of the earlier push.
   va new-run                                 start a fresh evidence run
   va restore [--original | --keep]           put files back after an interrupted can-fail
@@ -780,6 +780,8 @@ async function main(argv: string[]): Promise<void> {
         process.exitCode = 1;
         return;
       }
+      // The person approves a plan, and the push is bound to it, as publish_evidence requires.
+      if (!values.plan) die("Pushing needs the plan's fingerprint. Run va publish, show the person the plan, then run va publish --yes --plan <fingerprint>.");
       const r = await publishEvidence(repo, { runId: values.run, remote: values.remote, fingerprint: values.plan });
       const pushed =
         r.status === "unchanged"

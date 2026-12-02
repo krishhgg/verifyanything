@@ -163,13 +163,14 @@ describe("CLI", () => {
     va(repo, "run", "--", "npm", "test");
     const preview = va(repo, "publish");
     expect(preview.out).toContain("verify-evidence/");
-    const pushed = va(repo, "publish", "--yes", "--json");
+    const fingerprint = (): string => /--yes --plan ([0-9a-f]{12})/.exec(va(repo, "publish").out)![1]!;
+    const pushed = va(repo, "publish", "--yes", "--plan", fingerprint(), "--json");
     expect(pushed.code).toBe(0);
     const r = JSON.parse(pushed.out);
     expect(git(bare, "branch", "--list", "verify-evidence/*")).toContain(r.runId);
     expect(git(bare, "show", `${r.commit}:REPORT.md`)).toContain("## Verification");
     va(repo, "note", "Checked again after the first push");
-    const again = va(repo, "publish", "--yes");
+    const again = va(repo, "publish", "--yes", "--plan", fingerprint());
     expect(again.err).toBe("");
     expect(again.code).toBe(0);
     expect(again.out).toContain(`on top of the earlier push (${r.commit.slice(0, 10)})`);
@@ -202,6 +203,15 @@ describe("publish approval", () => {
     const stale = va(repo, "publish", "--yes", "--plan", fingerprint!);
     expect(stale.code).toBe(1);
     expect(stale.err).toContain("changed since the plan");
+    expect(git(bare, "for-each-ref")).toBe("");
+  });
+
+  it("va publish --yes pushes nothing without the fingerprint of the plan the person approved", () => {
+    const { repo, bare } = setup();
+    va(repo, "attach", "shot.png", "--label", "Cart");
+    const unsigned = va(repo, "publish", "--yes");
+    expect(unsigned.code).toBe(2);
+    expect(unsigned.err).toContain("Pushing needs the plan's fingerprint. Run va publish, show the person the plan, then run va publish --yes --plan <fingerprint>.");
     expect(git(bare, "for-each-ref")).toBe("");
   });
 
