@@ -1,0 +1,142 @@
+// What the MCP tools make of their arguments. Some clients send "" for an argument the model left out, so
+// an empty optional string must mean the same as leaving it out. A repo path must be absolute on the
+// platform the server runs on. And the tool annotations must not tell a client that a tool which runs
+// any shell command is harmless.
+import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { afterAll, describe, expect, it } from "vitest";
+import { cleanupTemp, git, makeRepo, tempDir, writeFiles } from "./helpers.js";
+
+afterAll(cleanupTemp);
+
+const CLI = join(import.meta.dirname, "..", "dist", "cli.js");
+
+function va(cwd: string, ...args: string[]): { code: number | null; out: string; err: string } {
+  const r = spawnSync(process.execPath, [CLI, ...args], { cwd, encoding: "utf8", env: { ...process.env, NO_COLOR: "1" } });
+  return { code: r.status, out: r.stdout, err: r.stderr };
+}
+
+type Call = (tool: string, args: Record<string, unknown>) => Promise<{ isError: boolean; text: string }>;
+
+async function withServer<T>(cwd: string, fn: (call: Call, client: Client) => Promise<T>): Promise<T> {
+  const client = new Client({ name: "test", version: "0" });
+  await client.connect(new StdioClientTransport({ command: process.execPath, args: [CLI, "mcp"], cwd, stderr: "ignore" }));
+  try {
+    return await fn(async (tool, args) => {
+      const r = await client.callTool({ name: tool, arguments: args });
+      return { isError: Boolean(r.isError), text: (r.content as { text: string }[]).map((c) => c.text).join("\n") };
+    }, client);
+  } finally {
+    await client.close();
+  }
+}
+
+/** A repo on branch feat, one commit past main, with a github.com remote, one check per folder, and a note in the current run. */
+function featRepo(): string {
+  const repo = makeRepo({ "src/a.js": "export const f = () => 1;\n" });
+  git(repo, "remote", "add", "origin", "git@github.com:acme/leap.git");
+  git(repo, "config", "core.sshCommand", "false");
+  git(repo, "checkout", "-q", "-b", "feat");
+  writeFiles(repo, { "src/b.js": "export const g = 2;\n" });
+  git(repo, "add", "-A");
+  git(repo, "commit", "-q", "-m", "feat");
+  for (const args of [["src", "src/**"], ["docs", "docs/**"]]) {
+    const r = va(repo, "checks", "add", args[0]!, "--lane", "unit", "--covers", args[1]!, "--", "node -e 0");
+    expect(r.code, r.err).toBe(0);
+  }
+  const note = va(repo, "note", "--kind", "note", "some evidence");
+  expect(note.code, note.err).toBe(0);
+  return repo;
+}
+
+describe("an empty optional string means the argument was left out", () => {
+  it("publish_evidence plans the current run for runId and remote given as empty", async () => {
+    const repo = featRepo();
+    await withServer(repo, async (call) => {
+      const plain = await call("publish_evidence", { repo });
+      expect(plain.isError, plain.text).toBe(false);
+      const fingerprint = (JSON.parse(plain.text) as { plan: { fingerprint: string } }).plan.fingerprint;
+      for (const args of [{ runId: "" }, { remote: "" }, { runId: " ", remote: "" }]) {
+        const r = await call("publish_evidence", { repo, ...args });
+        expect(r.isError, `${JSON.stringify(args)}: ${r.text}`).toBe(false);
+        expect((JSON.parse(r.text) as { plan: { fingerprint: string } }).plan.fingerprint).toBe(fingerprint);
+      }
+    });
+  });
+
+  it("check_can_fail runs the edits break when patch, againstRef, checkId, and name are empty", async () => {
+    const repo = featRepo();
+    await withServer(repo, async (call) => {
+      const r = await call("check_can_fail", {
+        repo,
+        command: "grep -q 1 src/a.js",
+        edits: [{ file: "src/a.js", find: "1", replace: "2" }],
+        patch: "",
+        againstRef: "",
+        checkId: "",
+        name: "",
+        expect: "",
+      });
+      expect(r.isError, r.text).toBe(false);
+      expect((JSON.parse(r.text) as { verdict: string; explanation: string }).verdict).toBe("can-fail");
+      expect(r.text).not.toMatch(/changed or was removed/);
+    });
+    const report = va(repo, "report");
+    expect(report.out).toContain("grep -q 1 src/a.js");
+    expect(report.out).not.toContain("(empty)");
+  });
+
+  it("run_check runs the command when checkId and name are empty, and run_affected_checks picks the default base", async () => {
+    const repo = featRepo();
+    await withServer(repo, async (call) => {
+      const run = await call("run_check", { repo, checkId: "", command: "node -e 0", name: "" });
+      expect(run.isError, run.text).toBe(false);
+      expect(JSON.parse(run.text)).toMatchObject({ name: "node -e 0" });
+      const affected = await call("run_affected_checks", { repo, base: "", run: false });
+      expect(JSON.parse(affected.text)).toMatchObject({ base: "main", skipped: ["docs"] });
+    });
+  });
+
+  it("va publish --run '' and --remote '' plan the current run, as va report --run '' reports it", () => {
+    const repo = featRepo();
+    const plain = va(repo, "publish", "--json");
+    expect(plain.code, plain.err).toBe(1);
+    const fingerprint = (JSON.parse(plain.out) as { plan: { fingerprint: string } }).plan.fingerprint;
+    expect(fingerprint).toMatch(/\w/);
+    for (const args of [["--run", ""], ["--remote", ""]]) {
+      const r = va(repo, "publish", "--json", ...args);
+      expect(r.err).not.toMatch(/No evidence to publish yet|No git remote/);
+      expect((JSON.parse(r.out) as { plan: { fingerprint: string } }).plan.fingerprint).toBe(fingerprint);
+    }
+  });
+});
+
+describe.skipIf(process.platform === "win32")("a repo path in Windows form on Linux and macOS", () => {
+  it("is refused as relative, and nothing lands in the server's folder", async () => {
+    const outside = tempDir();
+    await withServer(outside, async (call) => {
+      for (const repo of ["C:/work/repo", "C:\\work\\repo", "\\work\\repo", "\\\\server\\share", "C:/.."]) {
+        const r = await call("new_evidence_run", { repo });
+        expect(r.isError, repo).toBe(true);
+        expect(r.text).toContain(`repo must be an absolute path, not "${repo}"`);
+      }
+    });
+    expect(existsSync(join(outside, ".verify"))).toBe(false);
+    expect(existsSync(join(outside, "C:"))).toBe(false);
+  });
+});
+
+describe("tool annotations", () => {
+  it("never mark a tool that runs shell commands or rewrites files as non-destructive", async () => {
+    await withServer(tempDir(), async (_call, client) => {
+      const tools = new Map((await client.listTools()).tools.map((t) => [t.name, t.annotations ?? {}]));
+      for (const name of ["check_can_fail", "run_check", "run_affected_checks", "check_determinism", "restore_interrupted_break", "register_check"]) {
+        expect(tools.get(name)?.destructiveHint, name).not.toBe(false);
+        expect(tools.get(name)?.readOnlyHint, name).not.toBe(true);
+      }
+    });
+  });
+});

@@ -770,8 +770,11 @@ async function main(argv: string[]): Promise<void> {
     case "publish": {
       const { values } = parse(rest, { remote: { type: "string" }, run: { type: "string" }, yes: { type: "boolean", short: "y" }, plan: { type: "string" } });
       const repo = repoFrom(values);
+      // An empty --run or --remote means the default, as va report reads --run "".
+      const runId = values.run?.trim() ? values.run : undefined;
+      const remote = values.remote?.trim() ? values.remote : undefined;
       if (!values.yes) {
-        const plan = planPublish(repo, { runId: values.run, remote: values.remote });
+        const plan = planPublish(repo, { runId, remote });
         const size = (n: number): string => (n < 1024 ? `${n} B` : n < 1024 * 1024 ? `${(n / 1024).toFixed(1)} KB` : `${(n / (1024 * 1024)).toFixed(1)} MB`);
         out({ status: "needs_confirmation", plan }, Boolean(values.json), () =>
           [
@@ -798,7 +801,7 @@ async function main(argv: string[]): Promise<void> {
       }
       // The person approves a plan, and the push is bound to it, as publish_evidence requires.
       if (!values.plan) die("Pushing needs the plan's fingerprint. Run va publish, show the person the plan, then run va publish --yes --plan <fingerprint>.");
-      const r = await publishEvidence(repo, { runId: values.run, remote: values.remote, fingerprint: values.plan });
+      const r = await publishEvidence(repo, { runId, remote, fingerprint: values.plan });
       const pushed =
         r.status === "unchanged"
           ? `Nothing new since the earlier push. ${r.branch} is still at ${r.commit.slice(0, 10)}.`

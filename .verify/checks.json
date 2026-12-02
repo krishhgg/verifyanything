@@ -1492,6 +1492,25 @@
       }
     },
     {
+      "id": "mcp-args",
+      "lane": "unit",
+      "command": "npx vitest run test/mcp-args.test.ts",
+      "covers": [
+        "src/mcp/server.ts",
+        "src/cli.ts",
+        "test/mcp-args.test.ts"
+      ],
+      "proves": "an empty optional MCP argument means it was left out (publish runId and remote, can-fail patch, checkId, name, expect, run_check checkId and name, affected base), va publish reads --run '' the same way, a Windows-form repo path is refused on Linux and macOS, and no tool that runs shell commands is marked non-destructive",
+      "expect": "FAIL +test/mcp-args\\.test\\.ts",
+      "failFirst": {
+        "commit": "3f3b13fe2fbc62cc0ec5c720051bfbdd19975700",
+        "at": "2026-12-02T15:04:38.609Z",
+        "break": "product code put back to origin/main (2 files), tests kept as they are now",
+        "expect": "FAIL +test/mcp-args\\.test\\.ts",
+        "content": "sha256:9637dd6ee8f9e0c69892d65c661a416b224b2c32e20b470349ad7b449c59c77c"
+      }
+    },
+    {
       "id": "mcp-cancel",
       "lane": "unit",
       "command": "npx vitest run test/mcp-cancel.test.ts",
