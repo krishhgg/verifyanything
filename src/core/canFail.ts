@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, chmodSync, copyFileSync, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { appendFileSync, chmodSync, copyFileSync, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { hostname, tmpdir } from "node:os";
 import { basename, dirname, join, resolve, relative, isAbsolute } from "node:path";
 import { addEntryToCurrentRun, checkedOut, currentRun, currentRunId, ensureVerifyDir, entryCode, movedNote, newEntryId, saveOutputs, VERIFY_DIR, type CanFailEntry, type CanFailVerdict } from "./evidence.js";
@@ -172,6 +172,11 @@ interface Snapshot {
   brokenSha256?: string;
   /** The mode a patch gave the file, when it sets one. */
   brokenMode?: number;
+  /**
+   * For a file the break creates: how many of the folders above it did not exist, nearest first. The
+   * restore removes them again once they are empty.
+   */
+  newDirs?: number;
 }
 
 /** The file holds its original bytes and the mode the break gave it: a break that changed only the mode. */
@@ -605,6 +610,30 @@ function repoRelative(repo: string, abs: string): string {
   return relative(repo, abs).split("\\").join("/");
 }
 
+/**
+ * The folders above the snapshot's path that did not exist before the run, nearest first, as it counted
+ * them. Only folders above a path trustedSnapshots checked, so a count from any lock stays in the repo.
+ */
+function newFolders(s: Snapshot): string[] {
+  const out: string[] = [];
+  for (let d = dirname(s.path), i = 0; i < (s.newDirs ?? 0) && d !== "." && d !== "/" && d !== ""; d = dirname(d), i++) out.push(d);
+  return out;
+}
+
+/**
+ * Removes the folders a break made for a file that did not exist, nearest first, while they are empty.
+ * A folder that holds anything, someone's file or another file of the break not restored yet, stays.
+ */
+function removeNewFolders(repo: string, s: Snapshot): void {
+  for (const d of newFolders(s)) {
+    try {
+      rmdirSync(join(repo, d));
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "ENOENT") return;
+    }
+  }
+}
+
 /** What to do about a file a 0.1.0 lock lists that no longer holds its original bytes. */
 function unverifiable(repo: string, s: Snapshot): string {
   const putBack = s.existed && s.backup ? `put the original back from the repo root with: cp -- ${shellWord(repoRelative(repo, backupPath(repo, s.backup)))} ${shellWord(s.path)}` : "delete it";
@@ -636,6 +665,8 @@ function restoreSnapshots(repo: string, id: string, snapshots: Snapshot[], phase
       const now = hashOf(abs);
       if (now === s.sha256) {
         outcome = "original";
+        // A run killed after it made a file's folders, and before or after it wrote the file, leaves them.
+        if (!s.existed) removeNewFolders(repo, s);
         // A patch can change only the mode. Put it back only while the file has the mode the break gave it.
         if (s.mode !== undefined && s.brokenMode !== undefined && s.brokenMode !== s.mode) {
           const mode = statSync(abs).mode & 0o7777;
@@ -672,6 +703,7 @@ function restoreSnapshots(repo: string, id: string, snapshots: Snapshot[], phase
       }
       if (!s.existed) {
         rmSync(abs, { force: true });
+        removeNewFolders(repo, s);
         outcome = "restored";
         continue;
       }
@@ -1697,7 +1729,9 @@ async function breakAndRun(
     // Only tracked files. An untracked file may be scratch work, build output, or a symlink to outside the
     // repo, and hiding it for the broken run changes more than the code under test.
     const differing = trackedFilesDifferentFromRef(repo, ref) ?? [];
-    const changed = differing.filter((f) => !matchesAny(f, keep));
+    // .verify/ is va's own state, kept whatever the globs say: put back to the ref, the registry and proofs vanish
+    // for the broken run, and a check registered meanwhile would be all the registry holds afterwards.
+    const changed = differing.filter((f) => !f.startsWith(`${VERIFY_DIR}/`) && !matchesAny(f, keep));
     if (!input.keep) keptSettings = differing.filter((f) => !f.startsWith(`${VERIFY_DIR}/`) && matchesAny(f, SETTINGS_KEEP));
     untracked = untrackedFiles(repo).filter((f) => !f.startsWith(`${VERIFY_DIR}/`) && !matchesAny(f, keep));
     const base = treeEntries(repo, ref, changed);
@@ -1743,7 +1777,12 @@ async function breakAndRun(
     const body = current(w.path);
     const brokenExists = w.content !== undefined;
     const brokenSha256 = w.content === undefined ? undefined : bodyHash(w.content);
-    if (body === undefined) return { path: w.path, existed: false, brokenExists, brokenSha256 };
+    if (body === undefined) {
+      // The folders above it that do not exist yet: writing the break makes them, and the restore removes them.
+      let newDirs = 0;
+      for (let d = dirname(w.path); d !== "." && d !== "/" && d !== "" && !lstatSync(join(repo, d), { throwIfNoEntry: false }); d = dirname(d)) newDirs++;
+      return { path: w.path, existed: false, brokenExists, brokenSha256, ...(brokenExists && newDirs ? { newDirs } : {}) };
+    }
     if (isLink(body)) return { path: w.path, existed: true, sha256: bodyHash(body), link: body.link.toString("base64"), brokenExists, brokenSha256 };
     const backup = join(backupDir, `${i}.bak`);
     writeFileSync(backup, body);

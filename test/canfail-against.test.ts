@@ -104,6 +104,62 @@ describe("can-fail --against", () => {
   });
 });
 
+// .verify/ is va's own state: the check registry, its proofs, and the evidence. A break must never put it
+// back to the base, whatever keep globs the person passes, or the broken run sees no checks.json and a
+// check registered meanwhile is all checks.json holds afterwards.
+describe("can-fail --against with keep globs of your own", () => {
+  it("leaves .verify as it is during the broken run", async () => {
+    const repo = fixBranch();
+    upsertCheck(repo, { id: "leap", lane: "unit", command: "npm test", covers: ["src/**"] });
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", "register");
+    const seen = join(tempDir("va-seen-"), "seen");
+    const command = `node -e "require('fs').appendFileSync(process.argv[1], require('fs').existsSync('.verify/checks.json') ? 'present\\n' : 'MISSING\\n')" ${seen} && npm test`;
+    const res = await checkCanFail(repo, { command, againstRef: "main", keep: ["test/**"] });
+    expect(res.entry.verdict).toBe("can-fail");
+    expect(res.entry.brokenFiles).toEqual(["src/leap.js"]);
+    expect(readFileSync(seen, "utf8")).toBe("present\npresent\npresent\n");
+    expect(getCheck(repo, "leap").command).toBe("npm test");
+  });
+});
+
+// A break that creates a file in a folder that does not exist makes the folder. git status shows nothing
+// for an empty folder, but Python imports it as a namespace package and plugin loaders list it.
+describe("folders a break creates", () => {
+  it("are removed with the file after the restore", async () => {
+    const repo = fixBranch();
+    const patch = ["--- /dev/null", "+++ b/src/plugins/extra/x.js", "@@ -0,0 +1 @@", "+module.exports = 1;", ""].join("\n");
+    const res = await checkCanFail(repo, { command: "test ! -e src/plugins/extra/x.js", patch });
+    expect(res.entry.verdict).toBe("can-fail");
+    expect(existsSync(join(repo, "src", "plugins"))).toBe(false);
+  });
+
+  it("are removed after --against brings back a folder the branch deleted", async () => {
+    const repo = fixBranch();
+    git(repo, "checkout", "-q", "main");
+    writeFiles(repo, { "src/old/legacy.js": "module.exports = 'old';\n" });
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", "legacy");
+    git(repo, "checkout", "-q", "fix");
+    git(repo, "merge", "-q", "--no-edit", "main");
+    git(repo, "rm", "-q", "-r", "src/old");
+    git(repo, "commit", "-q", "-m", "drop legacy");
+    const res = await checkCanFail(repo, { command: "test ! -e src/old && npm test", againstRef: "main" });
+    expect(res.entry.verdict).toBe("can-fail");
+    expect(existsSync(join(repo, "src", "old"))).toBe(false);
+  });
+
+  it("are kept when something else was put in them meanwhile", async () => {
+    const repo = fixBranch();
+    const patch = ["--- /dev/null", "+++ b/src/plugins/x.js", "@@ -0,0 +1 @@", "+module.exports = 1;", ""].join("\n");
+    const command = "if [ -e src/plugins/x.js ]; then echo mine > src/plugins/notes.txt; exit 1; fi";
+    const res = await checkCanFail(repo, { command, patch });
+    expect(res.entry.verdict).toBe("can-fail");
+    expect(existsSync(join(repo, "src", "plugins", "x.js"))).toBe(false);
+    expect(readFileSync(join(repo, "src", "plugins", "notes.txt"), "utf8")).toBe("mine\n");
+  });
+});
+
 describe("loadCrash names a check that could not run on the broken code", () => {
   it.each([
     ["npm", 'npm error Missing script: "test:mul"\nnpm error\n', 'npm error Missing script: "test:mul"'],
