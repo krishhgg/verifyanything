@@ -147,6 +147,22 @@ test("a path that can't be synced is reported, the rest is synced, and the exit 
   }
 });
 
+test("--delete leaves alone the copy of a source folder it could not read", { skip: process.getuid?.() === 0 && "root can read any folder" }, () => {
+  const src = freshSource("unread");
+  const dest = join(root, "unread", "dest");
+  tree(src, { "private/keep.txt": "backup me" });
+  assert.equal(fsync(src, dest).code, 0);
+  chmodSync(join(src, "private"), 0o000);
+  try {
+    const r = fsync(src, dest, "--delete");
+    assert.equal(r.code, 1, r.stdout + r.stderr);
+    assert.match(r.stderr, /private/);
+    assert.equal(readFileSync(join(dest, "private/keep.txt"), "utf8"), "backup me", "--delete removed the backup of a folder it could not read");
+  } finally {
+    chmodSync(join(src, "private"), 0o755);
+  }
+});
+
 test("a link in the destination where the source has a folder is replaced, never written through", () => {
   const src = freshSource("dlink");
   const dest = join(root, "dlink", "dest");

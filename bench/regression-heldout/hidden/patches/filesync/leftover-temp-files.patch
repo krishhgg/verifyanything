@@ -1,5 +1,5 @@
 diff --git a/src/sync.js b/src/sync.js
-index 00821ab..a305ead 100644
+index f1ddf6c..f94c13d 100644
 --- a/src/sync.js
 +++ b/src/sync.js
 @@ -100,7 +100,6 @@ export function sync(source, dest, { deleteExtra = false, dryRun = false, checks
@@ -8,5 +8,5 @@ index 00821ab..a305ead 100644
    try {
 -    if (!dryRun) removeLeftovers(dest, "", rules);
      const seen = new Set();
-     const walk = (rel) => {
-       const srcDir = join(source, rel);
+     // Source folders that could not be read: --delete must not treat their copies as extra.
+     const unread = new Set();

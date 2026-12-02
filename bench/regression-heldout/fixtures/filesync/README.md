@@ -17,7 +17,7 @@ No dependencies. Node 20 or later.
 - **Copies keep their details.** Each copy gets the source file's modification time and permission bits, so a script that runs in the source still runs in the copy, and the next sync knows the file is up to date.
 - **A second run does nothing.** Run it twice in a row and the second run copies nothing: `0 copied`.
 - **`--checksum`** compares contents instead of size and time. Use it when timestamps are not trustworthy, for example after a restore that reset them.
-- **`--delete`** also removes files and folders in the destination that the source no longer has. Ignored paths are kept, even inside a folder the source no longer has.
+- **`--delete`** also removes files and folders in the destination that the source no longer has. Ignored paths are kept, even inside a folder the source no longer has. A source folder that can't be read is reported, and its copy in the destination is left alone.
 - **`--dry-run`** prints what would happen and changes nothing on disk: no files, no folders, no lock.
 - **`--json`** prints `{ "copied": [...], "deleted": [...], "unchanged": n, "failed": [{ "path", "error" }], "dryRun": bool }`.
 - **Symbolic links** are copied as links to the same target. They are never followed, in the source or in the destination: where the source has a folder and the destination has a link, the link is replaced by a real folder.

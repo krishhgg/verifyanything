@@ -91,6 +91,21 @@ test("cancel removes that booking and nothing else", async () => {
   assert.deepEqual((await day("2026-06-01", "Europe/Berlin")).json.map((x) => x.title), ["Second"]);
 });
 
+test("a booking that could not be saved is not kept", { skip: process.getuid?.() === 0 && "root can write anywhere" }, async () => {
+  const { chmodSync } = await import("node:fs");
+  chmodSync(data, 0o555);
+  let failed;
+  try {
+    failed = await book({ room: "atlas", date: "2026-11-11", start: "10:00", end: "11:00", title: "Unsaved" });
+  } finally {
+    chmodSync(data, 0o755);
+  }
+  assert.equal(failed.status, 500, failed.text);
+  assert.deepEqual((await day("2026-11-11", "Europe/Berlin")).json, []);
+  const retry = await book({ room: "atlas", date: "2026-11-11", start: "10:00", end: "11:00", title: "Saved" });
+  assert.equal(retry.status, 201, retry.text);
+});
+
 test("six people booking one slot at the same moment: exactly one gets it", async () => {
   for (let round = 0; round < 3; round++) {
     const date = `2026-08-2${round}`;

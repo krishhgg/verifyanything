@@ -19,7 +19,7 @@ No dependencies. Node 20 or later.
 - **The day view.** It shows every booking that touches the chosen day in your zone, including one that starts the evening before or runs past midnight.
 - **Cancel.** The Cancel button on a booking removes that booking and nothing else.
 - **Calendar export.** `/api/bookings/<id>.ics` downloads the booking for Google Calendar, Outlook, or Apple Calendar, with times in UTC.
-- **Restarts.** Bookings are saved to `data/bookings.json` and are all there after the server restarts. Saves are atomic: a crash mid-save never leaves a broken file.
+- **Restarts.** Bookings are saved to `data/bookings.json` and are all there after the server restarts. Saves are atomic: a crash mid-save never leaves a broken file. A booking or a cancel that can't be saved fails with an error and changes nothing.
 - **Phones.** On a narrow screen the form sits above the day view, and the day view scrolls sideways inside its own box. The page itself never scrolls sideways.
 
 ## Settings

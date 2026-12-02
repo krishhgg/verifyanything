@@ -71,14 +71,25 @@ export class Bookings {
     if (clash) throw new BookingError(409, `${b.room} is already booked then ("${clash.title}").`);
     const booking = { id: randomUUID(), ...b };
     this.items.push(booking);
-    await this.store.save(this.items);
+    try {
+      await this.store.save(this.items);
+    } catch (err) {
+      // Not saved: take it back out, so the server shows only what is on disk.
+      this.items = this.items.filter((x) => x !== booking);
+      throw err;
+    }
     return booking;
   }
 
   async cancel(id) {
     const i = this.items.findIndex((x) => x.id === id);
     if (i === -1) throw new BookingError(404, "No such booking.");
-    this.items.splice(i, 1);
-    await this.store.save(this.items);
+    const [removed] = this.items.splice(i, 1);
+    try {
+      await this.store.save(this.items);
+    } catch (err) {
+      this.items.push(removed);
+      throw err;
+    }
   }
 }

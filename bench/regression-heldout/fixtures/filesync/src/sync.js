@@ -102,6 +102,8 @@ export function sync(source, dest, { deleteExtra = false, dryRun = false, checks
   try {
     if (!dryRun) removeLeftovers(dest, "", rules);
     const seen = new Set();
+    // Source folders that could not be read: --delete must not treat their copies as extra.
+    const unread = new Set();
     const walk = (rel) => {
       const srcDir = join(source, rel);
       const destDir = join(dest, rel);
@@ -141,12 +143,13 @@ export function sync(source, dest, { deleteExtra = false, dryRun = false, checks
           }
           result.copied.push(r);
         } catch (err) {
+          if (e.isDirectory()) unread.add(r);
           result.failed.push({ path: r, error: err.code ?? err.message });
         }
       }
     };
     walk("");
-    if (deleteExtra && existsSync(dest)) removeExtra(dest, "", seen, rules, dryRun, result);
+    if (deleteExtra && existsSync(dest)) removeExtra(dest, "", seen, unread, rules, dryRun, result);
   } finally {
     release();
   }
@@ -173,7 +176,7 @@ function keepsSomething(dest, rel, rules) {
 }
 
 /** Deletes what is in the destination but not in the source. Ignored paths are left alone, at any depth. */
-function removeExtra(dest, rel, seen, rules, dryRun, result) {
+function removeExtra(dest, rel, seen, unread, rules, dryRun, result) {
   let entries;
   try {
     entries = readdirSync(join(dest, rel), { withFileTypes: true });
@@ -183,11 +186,12 @@ function removeExtra(dest, rel, seen, rules, dryRun, result) {
   }
   for (const e of entries) {
     const r = rel ? `${rel}/${e.name}` : e.name;
+    if (unread.has(r)) continue;
     if (own(e.name) || isIgnored(rules, r, e.isDirectory())) continue;
     try {
       // A folder the source lacks still goes through the walk when it holds something to keep.
       if (seen.has(r) || (e.isDirectory() && keepsSomething(dest, r, rules))) {
-        if (e.isDirectory()) removeExtra(dest, r, seen, rules, dryRun, result);
+        if (e.isDirectory()) removeExtra(dest, r, seen, unread, rules, dryRun, result);
         continue;
       }
       if (!dryRun) rmSync(join(dest, r), { recursive: true, force: true });

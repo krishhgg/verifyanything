@@ -1,11 +1,11 @@
 diff --git a/src/sync.js b/src/sync.js
-index 00821ab..fedde00 100644
+index f1ddf6c..aa05b32 100644
 --- a/src/sync.js
 +++ b/src/sync.js
-@@ -183,7 +183,7 @@ function removeExtra(dest, rel, seen, rules, dryRun, result) {
-   }
+@@ -187,7 +187,7 @@ function removeExtra(dest, rel, seen, unread, rules, dryRun, result) {
    for (const e of entries) {
      const r = rel ? `${rel}/${e.name}` : e.name;
+     if (unread.has(r)) continue;
 -    if (own(e.name) || isIgnored(rules, r, e.isDirectory())) continue;
 +    if (own(e.name)) continue;
      try {
