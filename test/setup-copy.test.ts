@@ -1,11 +1,12 @@
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { applyActions, clientStatus, makeContext, packageVersion, planSetup, planUninstall, SERVER_NAME, type ClientId, type SetupContext } from "../src/setup/clients.js";
+import { copyBase } from "../src/setup/copy.js";
 import { formatDoctor } from "../src/format.js";
 import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
 
@@ -16,6 +17,19 @@ import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
 // project config at server start. The copy stays until no agent's config starts it.
 
 afterAll(cleanupTemp);
+
+// The rename that puts a new copy in place fails while this names its target, as on a busy Windows folder.
+let failRenameInto: string | undefined;
+vi.mock("node:fs", async (importOriginal) => {
+  const real = await importOriginal<typeof import("node:fs")>();
+  return {
+    ...real,
+    renameSync: vi.fn((from: string, to: string) => {
+      if (failRenameInto !== undefined && to === failRenameInto && String(from).includes(".va.tmp-")) throw Object.assign(new Error(`EBUSY: resource busy, rename '${from}' -> '${to}'`), { code: "EBUSY" });
+      return real.renameSync(from, to);
+    }),
+  };
+});
 
 const CLI = join(import.meta.dirname, "..", "dist", "cli.js");
 
@@ -43,7 +57,7 @@ function home(): string {
 }
 
 const copyCtx = (h: string): SetupContext => makeContext({ home: h, launcher: "copy" });
-const base = (h: string): string => join(h, ".local", "share", "verifyanything");
+const base = (h: string): string => copyBase(h, false);
 const copyDir = (h: string): string => join(base(h), packageVersion());
 const setup = (ctx: SetupContext, clients: ClientId[]) => applyActions(ctx, planSetup(ctx, { clients, skill: false }));
 const uninstall = (ctx: SetupContext, clients: ClientId[]) => applyActions(ctx, planUninstall(ctx, clients));
@@ -175,6 +189,62 @@ describe("the copy setup keeps and registers", () => {
     expect(applyActions(ctx, plan).map((r) => [r.action.kind, r.ok, r.message])).toContainEqual(["install-copy", true, "replaced"]);
     expect(readFileSync(join(copyDir(h), "dist", "cli.js"), "utf8")).toBe(readFileSync(CLI, "utf8"));
     expect(readdirSync(base(h))).toEqual([packageVersion()]);
+  });
+});
+
+describe("a copy setup replaces or deletes", () => {
+  it("puts the old copy back when the new one cannot be renamed into place", () => {
+    const h = home();
+    const ctx = copyCtx(h);
+    expect(setup(ctx, ["cursor"]).every((r) => r.ok)).toBe(true);
+    writeFileSync(join(copyDir(h), "dist", "cli.js"), "// changed\n");
+    failRenameInto = copyDir(h);
+    try {
+      const results = applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: false }));
+      expect(results[0]).toMatchObject({ ok: false, message: expect.stringContaining("EBUSY") });
+    } finally {
+      failRenameInto = undefined;
+    }
+    // The config still names a copy that is there.
+    expect(readFileSync(join(copyDir(h), "dist", "cli.js"), "utf8")).toBe("// changed\n");
+    expect(readdirSync(base(h))).toEqual([packageVersion()]);
+  });
+
+  it("puts back a copy a run killed mid-replace moved aside, while a config still starts it", () => {
+    const h = home();
+    const ctx = copyCtx(h);
+    expect(setup(ctx, ["cursor", "codex"]).every((r) => r.ok)).toBe(true);
+    // Killed between moving the old copy out and renaming the new one in.
+    const aside = join(base(h), `.${packageVersion()}.va.old-999999999-0123abcd`);
+    renameSync(copyDir(h), aside);
+    expect(clientStatus(ctx).find((c) => c.id === "codex")!.commandMissing).toBe(join(copyDir(h), "dist", "cli.js"));
+    // An uninstall of Cursor alone leaves Codex starting it, so it goes back.
+    const plan = planUninstall(ctx, ["cursor"]);
+    expect(plan.map((a) => a.kind)).toEqual(["remove-mcp", "restore-copy"]);
+    expect(applyActions(ctx, plan).every((r) => r.ok)).toBe(true);
+    expect(readdirSync(base(h))).toEqual([packageVersion()]);
+    expect(clientStatus(ctx).find((c) => c.id === "codex")!.commandMissing).toBeUndefined();
+    // Once nothing starts it, it goes.
+    renameSync(copyDir(h), aside);
+    expect(applyActions(ctx, planUninstall(ctx, ["codex"])).map((r) => [r.action.kind, r.ok])).toEqual([
+      ["remove-mcp", true],
+      ["remove-copy", true],
+    ]);
+    expect(existsSync(base(h))).toBe(false);
+  });
+
+  it("leaves a folder that took a planned copy's place after the plan", () => {
+    const h = home();
+    const ctx = copyCtx(h);
+    expect(setup(ctx, ["cursor"]).every((r) => r.ok)).toBe(true);
+    const plan = planUninstall(ctx, ["cursor"]);
+    expect(plan.map((a) => a.kind)).toEqual(["remove-mcp", "remove-copy"]);
+    rmSync(copyDir(h), { recursive: true });
+    mkdirSync(copyDir(h));
+    writeFileSync(join(copyDir(h), "notes.txt"), "mine");
+    const results = applyActions(ctx, plan);
+    expect(results[1]).toMatchObject({ ok: false, message: expect.stringMatching(/changed after the plan and is not a copy setup made/) });
+    expect(readFileSync(join(copyDir(h), "notes.txt"), "utf8")).toBe("mine");
   });
 });
 

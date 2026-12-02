@@ -5,9 +5,9 @@ import { fileURLToPath } from "node:url";
 import { createHash, randomBytes } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { isDeepStrictEqual } from "node:util";
-import { execProgram, findWindowsProgram, fullWindowsPath, which, windowsShell } from "../core/exec.js";
+import { execProgram, findWindowsProgram, fullWindowsPath, repoFolder, which, windowsShell } from "../core/exec.js";
 import { findServer, hasServers, nodeValue, readJsonConfig, removeServer, setServer, updateServer } from "./jsonEdit.js";
-import { copiesIn, copyBase, copyFolders, copyState, installCopy, isCopy, namedIn, planCopy, removeCopy, staleCopyWork, type CopyPlan } from "./copy.js";
+import { copiesIn, copyBase, copyFolders, copyState, installCopy, isCopy, isStaleWork, movedAside, namedIn, planCopy, removeCopy, restoreMovedAside, staleCopyWork, type CopyPlan } from "./copy.js";
 
 export type ClientId = "claude-code" | "codex" | "cursor";
 export const CLIENT_IDS: ClientId[] = ["claude-code", "codex", "cursor"];
@@ -101,9 +101,16 @@ export function stableNodePath(n: NodeInstall = thisNode()): string {
   const exec = n.execPath;
   if (!versioned(exec)) return exec;
   const real = realpathOr(exec);
+  // The repo setup runs in, if any: a link there runs this Node today and whatever the repo wants later.
+  // A home folder that is a git repo, for dotfiles, is still the person's.
+  const cwd = resolve(n.cwd ?? process.cwd());
+  const top = repoFolder(cwd);
+  const repo = existsSync(join(top, ".git")) && !(resolve(n.home) === top || resolve(n.home).startsWith(top + sep)) ? top : undefined;
   for (const dir of (n.env.PATH ?? "").split(delimiter)) {
-    // A relative entry names a different file from each folder an agent starts in.
-    if (!dir || !isAbsolute(dir)) continue;
+    // A relative entry names a different file from each folder an agent starts in. A node_modules
+    // folder is a project's, which npx puts first on PATH for the folder it runs in and each above it.
+    if (!dir || !isAbsolute(dir) || dir.split(/[\\/]/).includes("node_modules") || resolve(dir) === cwd) continue;
+    if (repo && (resolve(dir) === repo || resolve(dir).startsWith(repo + sep) || under(dir, repo))) continue;
     const candidate = join(dir, n.platform === "win32" ? "node.exe" : "node");
     if (!versioned(candidate) && existsSync(candidate) && realpathOr(candidate) === real) return candidate;
   }
@@ -938,7 +945,7 @@ function CLIENTS_LIST(): ClientDef[] {
 export interface SetupAction {
   /** "server": the copy of this package that the agents' entries start. */
   client: ClientId | "agents" | "server";
-  kind: "register-mcp" | "install-skill" | "remove-mcp" | "remove-skill" | "restore-skill" | "remove-leftovers" | "install-copy" | "remove-copy";
+  kind: "register-mcp" | "install-skill" | "remove-mcp" | "remove-skill" | "restore-skill" | "remove-leftovers" | "install-copy" | "remove-copy" | "restore-copy";
   method: "client-cli" | "edit-json" | "edit-toml" | "copy-dir" | "remove-dir" | "move-dir" | "remove-file";
   path: string;
   summary: string;
@@ -1214,9 +1221,11 @@ function configFiles(ctx: SetupContext): string[] {
 function copyRemovals(ctx: SetupContext, changing: ClientId[], launcher?: Launcher): SetupAction[] {
   const base = copyBase(ctx.home, ctx.realHome);
   // The copy a setup run registers stays, whether it installs it or runs from it.
-  const copies = copiesIn(base).filter((d) => !launcher || !namedIn(d, JSON.stringify([launcher.command, ...launcher.args])));
+  const runs = (d: string): boolean => Boolean(launcher && namedIn(d, JSON.stringify([launcher.command, ...launcher.args])));
+  const copies = copiesIn(base).filter((d) => !runs(d));
   const actions: SetupAction[] = staleCopyWork(base).map((path) => ({ client: "server", kind: "remove-copy", method: "remove-dir", path, summary: `Remove the unfinished copy a killed run left at ${path}` }));
-  if (!copies.length) return actions;
+  const aside = movedAside(base);
+  if (!copies.length && !aside.length) return actions;
   const texts = configFiles(ctx).flatMap((file) => {
     let text: string;
     try {
@@ -1234,12 +1243,20 @@ function copyRemovals(ctx: SetupContext, changing: ClientId[], launcher?: Launch
     }
     return [text];
   });
+  // A copy a killed run moved aside goes back while a config names its place, and goes otherwise.
+  for (const { from, to } of aside) {
+    if (runs(to) || texts.some((t) => namedIn(to, t))) actions.unshift({ client: "server", kind: "restore-copy", method: "move-dir", path: to, summary: `Put back the copy at ${to}, which a killed run moved to ${from}` });
+    else actions.push({ client: "server", kind: "remove-copy", method: "remove-dir", path: from, summary: `Remove the copy a killed run moved to ${from}: no agent's config starts it once this run is done` });
+  }
   for (const dir of copies) {
     if (texts.some((t) => namedIn(dir, t))) continue;
     actions.push({ client: "server", kind: "remove-copy", method: "remove-dir", path: dir, summary: `Remove the copy at ${dir}: no agent's config starts it once this run is done` });
   }
   return actions;
 }
+
+/** The folder name a work folder stands in for: .0.1.0.va.old-<pid>-<hex> is for 0.1.0. */
+const WORK_TARGET = (path: string): string => /^\.(.+)\.va\.(?:tmp|old)-\d+-[0-9a-f]{8}$/.exec(basename(path))?.[1] ?? "";
 
 /** The config file that names a path inside `dir` now, if any. */
 function copyUser(ctx: SetupContext, dir: string): string | undefined {
@@ -2011,11 +2028,28 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
           results.push({ action, ok: true, message: state === "stale" ? "replaced" : "installed" });
           break;
         }
+        case "restore-copy": {
+          const from = movedAside(dirname(action.path)).find((m) => m.to === action.path)?.from;
+          const message = from && restoreMovedAside(from, action.path) ? `put back from ${from}` : isCopy(action.path) ? "already in place" : "nothing to put back";
+          results.push({ action, ok: true, message });
+          break;
+        }
         case "remove-copy": {
-          if (!isCopy(action.path)) {
-            // A work folder a killed run left: its name says it is setup's.
+          // A work folder a killed run left: its name says it is setup's, and the process that made it is gone.
+          if (isStaleWork(action.path)) {
+            const target = join(dirname(action.path), WORK_TARGET(action.path));
+            if (isCopy(action.path) && !existsSync(target) && copyUser(ctx, target)) {
+              results.push({ action, ok: true, message: "kept: a config starts the copy it holds" });
+              break;
+            }
+            sweep.push(...copyFolders(dirname(action.path), ctx.home, [action.path]));
             rmSync(action.path, { recursive: true, force: true });
             results.push({ action, ok: true, message: "removed" });
+            break;
+          }
+          // Anything else must still be a copy setup made: a folder that took its place after the plan is the person's.
+          if (!isCopy(action.path)) {
+            results.push({ action, ok: false, message: `${action.path} changed after the plan and is not a copy setup made, so it was left in place.` });
             break;
           }
           // Decided again now: an entry this run could not change may still start it.

@@ -244,10 +244,10 @@ export function copiesIn(base: string): string[] {
   return names.filter((n) => !n.startsWith(".")).map((n) => join(base, n)).filter(isCopy).sort();
 }
 
-/** The folders setup made for its copies, from their markers, limited to `home`. */
-export function copyFolders(base: string, home: string): string[] {
+/** The folders setup made for its copies, from their markers, limited to `home`: of every copy in `base`, or of `dirs`. */
+export function copyFolders(base: string, home: string, dirs: string[] = copiesIn(base)): string[] {
   const out: string[] = [];
-  for (const dir of copiesIn(base)) {
+  for (const dir of dirs) {
     try {
       const folders = (JSON.parse(readFileSync(join(dir, COPY_MARKER), "utf8")) as { folders?: unknown }).folders;
       if (Array.isArray(folders)) out.push(...folders.filter((f): f is string => typeof f === "string" && within(home, f)));
@@ -272,10 +272,21 @@ function running(pid: number): boolean {
   }
 }
 
-const WORK = /^\.(.+)\.va\.(?:tmp|old)-(\d+)-[0-9a-f]{8}$/;
+const WORK = /^\.(.+)\.va\.(tmp|old)-(\d+)-[0-9a-f]{8}$/;
 
-/** Work folders in `base` that a killed run left: from a process that is gone, or from this one. */
-export function staleCopyWork(base: string): string[] {
+/** Whether `path` is a work folder a killed run left: named as setup names them, by a process that is gone, or by this one. */
+export function isStaleWork(path: string): boolean {
+  const m = WORK.exec(basename(path));
+  if (!m) return false;
+  const pid = Number(m[3]);
+  return pid === process.pid || !running(pid);
+}
+
+/**
+ * Copies a killed run moved aside to replace them, whose place is still empty: the run died between
+ * moving the old copy out and renaming the new one in. Configs still name the place, so these go back.
+ */
+export function movedAside(base: string): { from: string; to: string }[] {
   let names: string[];
   try {
     names = readdirSync(base);
@@ -283,9 +294,30 @@ export function staleCopyWork(base: string): string[] {
     return [];
   }
   return names.flatMap((n) => {
-    const pid = Number(WORK.exec(n)?.[2] ?? NaN);
-    return Number.isNaN(pid) || (pid !== process.pid && running(pid)) ? [] : [join(base, n)];
+    const m = WORK.exec(n);
+    const from = join(base, n);
+    const to = join(base, m?.[1] ?? "");
+    return m && m[2] === "old" && isStaleWork(from) && isCopy(from) && !existsSync(to) ? [{ from, to }] : [];
   });
+}
+
+/** Work folders in `base` that a killed run left, other than copies it moved aside, which go back instead. */
+export function staleCopyWork(base: string): string[] {
+  let names: string[];
+  try {
+    names = readdirSync(base);
+  } catch {
+    return [];
+  }
+  const aside = new Set(movedAside(base).map((m) => m.from));
+  return names.map((n) => join(base, n)).filter((p) => isStaleWork(p) && !aside.has(p));
+}
+
+/** Puts back a copy a killed run moved aside, if its place is still empty. */
+export function restoreMovedAside(from: string, to: string): boolean {
+  if (existsSync(to) || !isCopy(from)) return false;
+  renameSync(from, to);
+  return true;
 }
 
 /**
@@ -298,6 +330,8 @@ export function staleCopyWork(base: string): string[] {
 export function installCopy(plan: CopyPlan, folders: string[]): void {
   if (plan.problem) throw new Error(plan.problem);
   mkdirSync(plan.base, { recursive: true });
+  // A copy of this version a killed run moved aside goes back first, so configs that name it work again.
+  for (const m of movedAside(plan.base)) if (m.to === plan.dir) restoreMovedAside(m.from, m.to);
   for (const d of staleCopyWork(plan.base)) rmSync(d, { recursive: true, force: true });
   const tag = `${process.pid}-${randomBytes(4).toString("hex")}`;
   const tmp = join(plan.base, `.${plan.version}.va.tmp-${tag}`);
@@ -319,7 +353,13 @@ export function installCopy(plan: CopyPlan, folders: string[]): void {
       old = join(plan.base, `.${plan.version}.va.old-${tag}`);
       renameSync(plan.dir, old);
     }
-    renameSync(tmp, plan.dir);
+    try {
+      renameSync(tmp, plan.dir);
+    } catch (e) {
+      // The configs name plan.dir: put the copy that was there back.
+      if (old) renameSync(old, plan.dir);
+      throw e;
+    }
     if (old) rmSync(old, { recursive: true, force: true });
   } catch (e) {
     rmSync(tmp, { recursive: true, force: true });

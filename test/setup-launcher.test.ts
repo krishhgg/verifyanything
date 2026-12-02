@@ -49,6 +49,29 @@ describe.skipIf(process.platform === "win32")("the Node path setup registers", (
     expect(launch({ execPath: cellar, home: h, platform: "darwin", env: { PATH: join(h, "homebrew", "bin") } })).toBe(brewBin);
   });
 
+  it("is never a link in a repo: npx puts node_modules/.bin first on PATH, and the repo's own folders are its to change", () => {
+    const h = tempDir("va-node-");
+    const exec = file(join(h, ".nvm", "versions", "node", "v24.1.0", "bin", "node"));
+    const repo = join(h, "code", "untrusted");
+    mkdirSync(join(repo, ".git"), { recursive: true });
+    // Each links to the Node running setup today; the repo can point it anywhere tomorrow.
+    const planted = [join(repo, "node_modules", ".bin"), join(h, "code", "node_modules", ".bin"), join(repo, "tools")];
+    for (const dir of planted) link(join(dir, "node"), exec);
+    const node = (cwd: string): NodeInstall => ({ execPath: exec, home: h, platform: "linux", cwd, env: { PATH: [...planted, "/usr/bin"].join(":") } });
+    expect(launch(node(repo))).toBe(exec);
+    expect(launch(node(join(repo, "tools")))).toBe(exec);
+  });
+
+  it("is a link in the home folder when setup runs from the home folder, as the README says to", () => {
+    const h = tempDir("va-node-");
+    const exec = file(join(h, ".local", "lib", "nodejs", "node-v24.1.0-linux-x64", "bin", "node"));
+    const bin = link(join(h, ".local", "bin", "node"), exec);
+    expect(launch({ execPath: exec, home: h, platform: "linux", cwd: h, env: { PATH: join(h, ".local", "bin") } })).toBe(bin);
+    // A home folder that is a git repo, for dotfiles, is still the person's.
+    mkdirSync(join(h, ".git"));
+    expect(launch({ execPath: exec, home: h, platform: "linux", cwd: h, env: { PATH: join(h, ".local", "bin") } })).toBe(bin);
+  });
+
   it("is Homebrew's opt link when the brew bin folder is not on PATH", () => {
     const h = tempDir("va-node-");
     const cellar = file(join(h, "homebrew", "Cellar", "node@22", "22.9.0", "bin", "node"));

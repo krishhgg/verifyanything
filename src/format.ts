@@ -306,6 +306,7 @@ const KIND_TEXT: Record<SetupAction["kind"], string> = {
   "remove-leftovers": "leftover files",
   "install-copy": "copy",
   "remove-copy": "copy",
+  "restore-copy": "copy",
 };
 
 export function formatSetupResults(results: ActionResult[]): string {
