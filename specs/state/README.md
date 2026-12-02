@@ -14,6 +14,8 @@ Three calls are exceptions. Each awaits a command between file calls, so any cal
 
 Code: `loadRegistry`, `saveRegistry`, `upsertCheck`, `removeCheck`, `syncCheck`, and `recordFailFirst` in `src/core/checks.ts`. Also `getCheck` and the `recordFailFirst` call in `src/core/canFail.ts`.
 
+A check is either a regular check or a repro check, one registered with `reproduces`. A regular check's proof passes on the current code and fails with a break. A repro check's proof is the other way round: it fails on the current code and passes with a fix. So a proof judged as one kind is no proof of the other. `upsertCheck` clears the proof when the command or the kind changes, and `recordFailFirst` records nothing if either changed while can-fail ran.
+
 Each call takes the state lock, reads `checks.json`, writes a temp file, renames it into place, and releases the lock. The state lock is `.verify/runs/state.lock`, created exclusively. Any client may die at any step. If the lock's owner has died, a waiter takes a second lock, the breaker, checks again that the owner is dead, and only then deletes the lock. A waiter that cannot get in gives up with an error after a timeout.
 
 | Property | Meaning |
@@ -21,6 +23,7 @@ Each call takes the state lock, reads `checks.json`, writes a temp file, renames
 | `NoLostUpdate` | Whenever `checks.json` is readable, it equals every finished write applied in the order the writes finished. No check or fail-first record is lost. |
 | `RegistryReadable` | A killed process never leaves `checks.json` unreadable. |
 | `FailFirstMatchesCommand` | A fail-first record belongs to the command the check has now. Since #75 `canFail.ts` passes the command that ran, and `recordFailFirst` records nothing if the check's command has changed. |
+| `FailFirstMatchesKind` | A fail-first record belongs to the kind of check it is now. Since #167 `canFail.ts` passes the `reproduces` it judged the run by, and `recordFailFirst` records nothing if the check was switched between a repro check and a regular one. |
 
 ## RunEvidence
 
@@ -53,12 +56,13 @@ Notes and artifacts take the same lock. Before that, they read `CURRENT` and wro
 
 | Config | Expect | What it shows | Status |
 | --- | --- | --- | --- |
-| `RegistryWrites.cfg` | pass | The write path today: three processes, one call each, crashes anywhere. can-fail records a proof only if the check still has the command that ran. | Fixed in #44 and #75 |
-| `RegistryWrites.two-calls.cfg` | pass | The same, two processes with two calls each. | Fixed in #44 and #75 |
+| `RegistryWrites.cfg` | pass | The write path today: three processes, one call each, crashes anywhere. can-fail records a proof only if the check still has the command that ran and is still the same kind. | Fixed in #44, #75, and #167 |
+| `RegistryWrites.two-calls.cfg` | pass | The same, two processes with two calls each. | Fixed in #44, #75, and #167 |
 | `RegistryWrites.no-lock.cfg` | `NoLostUpdate` | Two processes read the same `checks.json`, and the second save drops the first one's change. | Main before #44, confirmed there |
 | `RegistryWrites.direct-write.cfg` | `RegistryReadable` | A process killed while `writeFileSync` writes `checks.json` in place leaves it truncated. | Main before #44 |
 | `RegistryWrites.no-breaker.cfg` | `NoLostUpdate` | Breaking a stale lock by reading its dead owner and then deleting the file lets two waiters both get in. | Seeded, to show why the breaker exists |
 | `RegistryWrites.stale-fail-first.cfg` | `FailFirstMatchesCommand` | `register_check` changes a command while `check_can_fail` runs the old one. The old run's proof is then recorded on the new command, which was never seen failing. | Main before #75 |
+| `RegistryWrites.repro-switch.cfg` | `FailFirstMatchesKind` | `register_check` switches a check to a repro check, or back, while `check_can_fail` runs it. `recordFailFirst` checks only the command, so the run's proof is recorded on a check that was never proven as its new kind. | Main before #167 |
 | `RunEvidence.cfg` | pass | Run and artifact handling: notes, artifacts, and new runs, two processes with three calls each. | Fixed in #44 |
 | `RunEvidence.results.cfg` | pass | Every kind of call, check results and closes included, two processes with two calls each. No entry of any kind lands in a run after its report. | Fixed in #76 and the note lock |
 | `RunEvidence.racy-current.cfg` | `NoLostEntry` | Two processes find no run and both make one. `CURRENT` names one, and the other's first entry reaches no report. The same happens when a reader catches `CURRENT` half written. | Main before #44 |
@@ -72,7 +76,7 @@ Notes and artifacts take the same lock. Before that, they read `CURRENT` and wro
 
 ## Bounds
 
-- RegistryWrites: two check ids, two commands, and three processes with one call each, or two with two calls each. Any process may die at any step.
+- RegistryWrites: two check ids, two commands, two kinds (regular and repro), and three processes with one call each, or two with two calls each. Any process may die at any step. The check's `expect` and the covered content the proof records are not modeled.
 - RunEvidence: one artifact label. Two processes with three calls each for notes, artifacts, and new runs, and with two calls each once check results and closes are in. No crashes.
 
 Symmetry over processes keeps each config under ten seconds.

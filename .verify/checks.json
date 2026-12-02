@@ -1071,11 +1071,11 @@
       ],
       "proves": "TLC finds no way for concurrent processes to lose a check, a fail-first record, an evidence entry, or an artifact under the locked write path, or to write a check result into a run after va report --close wrote its report, and each seeded bug config still fails",
       "failFirst": {
-        "commit": "381d6fba715badf8b3826cfa6e3233ec66b36084",
-        "at": "2026-12-02T05:16:47.848Z",
-        "break": "entry files lose their sequence number",
-        "expect": "EntryOrder",
-        "content": "sha256:b3d0c73ba163781e947b794891b01fb3cfc0f71f918da8d4750a82e1b9692f15"
+        "commit": "1c664611b42b3ea3a5cb66d4ef66b966031dc968",
+        "at": "2026-12-02T06:59:46.470Z",
+        "break": "recordFailFirst in the model no longer checks that the check is still the same kind",
+        "expect": "FailFirstMatchesKind",
+        "content": "sha256:35a56e64172503b0d1f18147b98ba71aa76f8fef7cab0c5b471e01afe4fe90b2"
       }
     },
     {
