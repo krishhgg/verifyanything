@@ -31,7 +31,8 @@ CONSTANTS
     BugArtifactOverwrite,  \* copy an artifact over a file of the same name (main before #44)
     BugResultToStartRun,   \* a check result goes to the run read when the check started, without the lock (main before #76)
     BugCloseUnlocked,      \* report --close reads the entries, then starts the next run under a separate lock (main before #76)
-    BugNoteUnlocked        \* notes and artifacts read CURRENT and write without the lock (main before the note lock)
+    BugNoteUnlocked,       \* notes and artifacts read CURRENT and write without the lock (main before the note lock)
+    BugTimeOnlyNames       \* entry files are named by time and a random id, with no sequence number (seeded)
 
 None == "none"
 NoRun == 0   \* runs are numbered from 1
@@ -221,19 +222,20 @@ WriteReport(c) ==
     /\ UNCHANGED <<current, runs, nextRun, entries, files, artEntries, closed, lock, kind, label, run, cnt, num, at, ops, clock>>
 
 \* addEntry: count the entry files, then write <count + 1>-<time>-<id>.json
-\* with the wx flag. The time is when the entry was made.
+\* with the wx flag. The time is when the entry was made, in milliseconds, so
+\* two entries can share it: the clock may or may not move on.
 CountEntries(c) ==
     /\ pc[c] = "count"
     /\ cnt' = [cnt EXCEPT ![c] = Cardinality({e \in entries : e.run = run[c]})]
     /\ at' = [at EXCEPT ![c] = clock]
-    /\ clock' = clock + 1
+    /\ clock' \in {clock, clock + 1}
     /\ Go(c, "add")
     /\ UNCHANGED <<shared, lock, kind, label, run, num, ops>>
 
 \* The write ends addEntryToCurrentRun, which releases the lock.
 AddEntry(c) ==
     /\ pc[c] = "add"
-    /\ entries' = entries \cup {[run |-> run[c], client |-> c, k |-> ops[c], seq |-> cnt[c] + 1, at |-> at[c], kind |-> kind[c]]}
+    /\ entries' = entries \cup {[run |-> run[c], client |-> c, k |-> ops[c], seq |-> IF BugTimeOnlyNames THEN 0 ELSE cnt[c] + 1, at |-> at[c], kind |-> kind[c]]}
     /\ artEntries' = IF kind[c] = "artifact"
                      THEN artEntries \cup {[run |-> run[c], num |-> num[c], label |-> label[c], client |-> c, k |-> ops[c]]}
                      ELSE artEntries
@@ -285,8 +287,10 @@ Spec == Init /\ [][Next]_vars
 \* reaches a report.
 NoLostEntry == \A e \in entries : e.run = current \/ e.run \in closed
 
-\* readEntries sorts by file name: sequence number, then time. One client's
-\* entries in a run come back in the order the client recorded them.
+\* readEntries sorts by file name: sequence number, then time, then a random
+\* id. One client's entries in a run come back in the order the client
+\* recorded them. Two entries with the same sequence number and time could
+\* come back either way, so they break it.
 EntryOrder ==
     \A e1, e2 \in entries :
         (e1.client = e2.client /\ e1.run = e2.run /\ e1.k < e2.k)
