@@ -322,14 +322,7 @@ export function upsertCheck(repoInput: string, input: CheckInput): { check: Chec
     // match has not been proven yet.
     const unproven = prev && (prev.command !== input.command || prev.reproduces !== reproduces || (expect !== undefined && expect !== prev.expect && expect !== prev.failFirst?.expect));
     let failFirst = unproven ? undefined : prev?.failFirst;
-    // The proof's content hash names the files its covers matched. When those files are still as the proof
-    // left them, the proof is about the current code, so hash what the new covers match now. When they
-    // changed, the proof stays on older code until can-fail runs again.
-    if (failFirst?.content && !sameCovers && isGitRepo(repo) && workingContent(repo, prev!.covers) === failFirst.content) {
-      const { content: _, ...rest } = failFirst;
-      const content = workingContent(repo, covers);
-      failFirst = content ? { ...rest, content } : rest;
-    }
+    if (failFirst && !sameCovers && isGitRepo(repo)) failFirst = proofOnCovers(repo, failFirst, prev!.covers, covers);
     const check: CheckDef = {
       id: input.id,
       lane: input.lane,
@@ -353,6 +346,34 @@ export function upsertCheck(repoInput: string, input: CheckInput): { check: Chec
     const warning = [...coverWarnings, scratchCopyWarning(repo)].filter(Boolean).join("\n");
     return { check, created: idx < 0, ...(warning ? { warning } : {}) };
   });
+}
+
+/**
+ * A proof moved onto a check's new covers. Its content hash names the files the old covers matched when it
+ * ran. It moves onto the files the new covers match only when they are the code it ran on: the old covers'
+ * files still hash to it, and each file only the new covers match is as the proof's commit has it. Any
+ * other proof stays on older code until can-fail runs again. A proof recorded with no covers, or with
+ * covers that matched nothing, hashed no files, so every file its new covers match must be as its commit
+ * has it. The commit cannot show a newly covered file that was uncommitted while the proof ran and has
+ * been put back since; that file reads as unchanged.
+ */
+function proofOnCovers(repo: string, proof: FailFirstRecord, before: string[], after: string[]): FailFirstRecord {
+  const { content, ...rest } = proof;
+  // A check with no covers has no proof hash; drift gives no verdict for it.
+  if (!after.length) return rest;
+  const older: FailFirstRecord = { ...rest, content: content ?? NO_FILES };
+  // A proof with covers but no hash was recorded before the hash existed. Nothing says which code it ran on.
+  if (content === undefined && before.length) return older;
+  const now = worktreeBlobs(repo, (p) => !isVerifyState(p) && (matchesAny(p, before) || matchesAny(p, after)));
+  const atProof = proof.commit ? treeBlobs(repo, proof.commit) : undefined;
+  if (!now || !atProof || hashCovered(now, before) !== (content ?? NO_FILES)) return older;
+  const added = (path: string): boolean => !isVerifyState(path) && matchesAny(path, after) && !matchesAny(path, before);
+  const key = (b: { mode: string; id: string }): string => `${b.mode} ${b.id}`;
+  const then = new Map(atProof.filter((b) => added(b.path)).map((b) => [b.path, key(b)]));
+  const fresh = now.filter((b) => added(b.path));
+  // A file deleted since the proof is in `then` only, and a file created since is in `fresh` only.
+  if (fresh.length !== then.size || fresh.some((b) => then.get(b.path) !== key(b))) return older;
+  return { ...rest, content: hashCovered(now, after) };
 }
 
 function tempRoots(): string[] {
@@ -887,6 +908,9 @@ export function workingContent(repo: string, covers: string[], files?: { path: s
   const blobs = files ?? worktreeBlobs(resolve(repo), (p) => !isVerifyState(p) && matchesAny(p, covers));
   return blobs && hashCovered(blobs, covers);
 }
+
+/** The hash of no files: what a proof names when its covers matched nothing, or it had none. */
+const NO_FILES = `sha256:${createHash("sha256").digest("hex")}`;
 
 function hashCovered(blobs: { path: string; mode: string; id: string }[], covers: string[]): string {
   const hash = createHash("sha256");
