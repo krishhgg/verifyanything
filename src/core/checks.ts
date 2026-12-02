@@ -548,8 +548,14 @@ export interface AffectedResult {
   unaffected: CheckDef[];
 }
 
-export function affectedChecks(repoInput: string, base?: string): AffectedResult {
+/** An empty or blank ref means it was left out: some MCP clients send "" for an argument the model omitted. */
+function given(ref: string | undefined): string | undefined {
+  return ref?.trim() ? ref : undefined;
+}
+
+export function affectedChecks(repoInput: string, baseInput?: string): AffectedResult {
   const repo = resolve(repoInput);
+  const base = given(baseInput);
   const reg = loadRegistry(repo);
   if (!isGitRepo(repo)) {
     return { changed: [], affected: reg.checks.map((check) => ({ check, because: ["not a git repo, so every check runs"] })), unaffected: [] };
@@ -961,8 +967,9 @@ function hashCovered(blobs: { path: string; mode: string; id: string }[], covers
   return `sha256:${hash.digest("hex")}`;
 }
 
-export function syncCheck(repoInput: string, id: string, ref = "HEAD"): CheckDef {
+export function syncCheck(repoInput: string, id: string, refInput?: string): CheckDef {
   const repo = resolve(repoInput);
+  const ref = given(refInput) ?? "HEAD";
   const sha = resolveRef(repo, ref);
   return withStateLock(repo, () => {
     const reg = loadRegistry(repo);
