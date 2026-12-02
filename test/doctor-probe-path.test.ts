@@ -89,6 +89,7 @@ describe.skipIf(process.platform === "win32")("Hypothesis in the repo's virtuale
     for (const name of ["python3", "python"]) program(join(venv, "bin", name), "", marks);
     const site = join(venv, "lib", "python3.12", "site-packages");
     mkdirSync(site, { recursive: true });
+    writeFileSync(join(venv, "pyvenv.cfg"), "home = /usr/bin\ninclude-system-site-packages = false\nversion = 3.12.0\n");
     if (hypothesis) {
       mkdirSync(join(site, `hypothesis-${hypothesis}.dist-info`));
       writeFileSync(join(site, `hypothesis-${hypothesis}.dist-info`, "METADATA"), `Metadata-Version: 2.1\nName: hypothesis\nVersion: ${hypothesis}\n`);
@@ -121,14 +122,53 @@ describe.skipIf(process.platform === "win32")("Hypothesis in the repo's virtuale
     const hyp = doctor(repo, tempDir("va-doctor-home-"), [], activated(venv)).hypothesis!;
     expect(hyp.ok).toBe(false);
     expect(hyp.detail).toContain(`not installed in ${venv}`);
-    expect(hyp.remedy).toBe(`${join(venv, "bin", "python")} -m pip install hypothesis`);
+    expect(hyp.remedy).toBe(`If you or your tools made ${venv}: ${join(venv, "bin", "python")} -m pip install hypothesis`);
     expect(readdirSync(marks)).toEqual([]);
   });
 
   it("quotes the virtualenv's Python in the remedy when its path has a space", () => {
     const marks = tempDir("va-marks-");
     const { repo, venv } = pythonRepo(marks, undefined, join(tempDir("va-doctor-spaced-"), "my repo"));
-    expect(doctor(repo, tempDir("va-doctor-home-"), []).hypothesis!.remedy).toBe(`'${join(venv, "bin", "python")}' -m pip install hypothesis`);
+    expect(doctor(repo, tempDir("va-doctor-home-"), []).hypothesis!.remedy).toBe(`If you or your tools made ${venv}: '${join(venv, "bin", "python")}' -m pip install hypothesis`);
+  });
+
+  it("never runs a base Python that pyvenv.cfg names inside the repo, such as <repo>/..tools", () => {
+    const marks = tempDir("va-marks-");
+    const { repo, venv } = pythonRepo(marks);
+    for (const dir of [join(repo, "..tools"), join(repo, "tools")]) {
+      program(join(dir, "python3"), "", marks);
+      writeFileSync(join(venv, "pyvenv.cfg"), `home = ${dir}\ninclude-system-site-packages = true\nversion = 3.12.0\n`);
+      expect(doctor(repo, tempDir("va-doctor-home-"), []).hypothesis!.ok).toBe(false);
+    }
+    // Nor one that only a link leads into the repo by.
+    const link = join(tempDir("va-doctor-link-"), "bin");
+    symlinkSync(join(repo, "tools"), link);
+    writeFileSync(join(venv, "pyvenv.cfg"), `home = ${link}\ninclude-system-site-packages = true\nversion = 3.12.0\n`);
+    expect(doctor(repo, tempDir("va-doctor-home-"), []).hypothesis!.ok).toBe(false);
+    expect(readdirSync(marks)).toEqual([]);
+  });
+
+  it("asks the Python of the virtualenv's own version, or the one pyvenv.cfg names, not another in the same folder", () => {
+    const marks = tempDir("va-marks-");
+    const { repo, venv } = pythonRepo(marks);
+    const base = tempDir("va-doctor-base-python-");
+    for (const [name, version] of [["python3", "9.9.9"], ["python3.11", "6.2.0"], ["python3.11-custom", "6.3.0"]] as const) {
+      writeFileSync(join(base, name), `#!/bin/sh\necho ${version}\n`);
+      chmodSync(join(base, name), 0o755);
+    }
+    writeFileSync(join(venv, "pyvenv.cfg"), `home = ${base}\ninclude-system-site-packages = true\nversion = 3.11.4\n`);
+    expect(doctor(repo, tempDir("va-doctor-home-"), []).hypothesis!.detail).toContain("hypothesis 6.2.0");
+    writeFileSync(join(venv, "pyvenv.cfg"), `home = ${base}\ninclude-system-site-packages = true\nversion = 3.11.4\nexecutable = ${join(base, "python3.11-custom")}\n`);
+    expect(doctor(repo, tempDir("va-doctor-home-"), []).hypothesis!.detail).toContain("hypothesis 6.3.0");
+  });
+
+  it("takes a folder with no pyvenv.cfg for no virtualenv, and names no repo file in the remedy", () => {
+    const marks = tempDir("va-marks-");
+    const repo = makeRepo({ "pyproject.toml": '[project]\nname = "x"\nversion = "0"\n' });
+    program(join(repo, ".venv", "bin", "python"), "", marks);
+    const hyp = doctor(repo, tempDir("va-doctor-home-"), [], { PATH: "/usr/bin:/bin" }).hypothesis!;
+    if (!hyp.ok) expect(hyp.remedy).toBe("pip install hypothesis");
+    expect(readdirSync(marks)).toEqual([]);
   });
 
   it("asks the Python a virtualenv is based on when the virtualenv includes its packages", () => {

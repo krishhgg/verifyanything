@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
-import { isAbsolute, join, relative, resolve } from "node:path";
+import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { inProbeFolder, probe, probeEnv, probeProgram, programFile } from "./exec.js";
 import { clientStatus, makeContext, resolveHome, skillRoots, type ClientStatus, type SetupContext } from "../setup/clients.js";
 
@@ -98,20 +98,35 @@ function javaVersion(avoid: string[]): { line: string; major: number } | undefin
  */
 function avoidFor(repo: string | undefined): string[] {
   if (!repo) return [];
-  const rel = relative(repo, homedir());
-  const holdsHome = rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
-  return holdsHome ? [] : [repo];
+  return within(homedir(), repo) ? [] : [repo];
 }
 
-/** The virtualenvs in the repo: the active one, if it is in the repo, then .venv and venv. */
-function repoVenvs(repo: string): string[] {
-  const inRepo = (p: string): boolean => {
-    const rel = relative(repo, p);
-    return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
+/** A path with links resolved, or the path itself when it cannot be resolved. */
+function realOr(path: string): string {
+  try {
+    return realpathSync(path);
+  } catch {
+    return path;
+  }
+}
+
+/**
+ * Whether `path` is `folder` or inside it, by whole folder names (`<repo>/..tools` is inside the repo),
+ * as written or with links resolved.
+ */
+function within(path: string, folder: string): boolean {
+  const test = (p: string, f: string): boolean => {
+    const rel = relative(f, p);
+    return rel === "" || (rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));
   };
+  return test(resolve(path), resolve(folder)) || test(realOr(path), realOr(folder));
+}
+
+/** The virtualenvs in the repo, each with the pyvenv.cfg every virtualenv has: the active one, if it is in the repo, then .venv and venv. */
+function repoVenvs(repo: string): string[] {
   const active = process.env.VIRTUAL_ENV ? resolve(process.env.VIRTUAL_ENV) : undefined;
-  const all = [...(active && inRepo(active) ? [active] : []), join(repo, ".venv"), join(repo, "venv")];
-  return [...new Set(all)].filter((v) => existsSync(join(v, "pyvenv.cfg")) || existsSync(join(v, "bin")) || existsSync(join(v, "Scripts")));
+  const all = [...(active && active !== resolve(repo) && within(active, repo) ? [active] : []), join(repo, ".venv"), join(repo, "venv")];
+  return [...new Set(all)].filter((v) => existsSync(join(v, "pyvenv.cfg")));
 }
 
 /**
@@ -167,11 +182,13 @@ function basePython(venv: string, repo: string): string | undefined {
     return undefined;
   }
   if (!/^\s*include-system-site-packages\s*=\s*true\s*$/im.test(cfg)) return undefined;
-  const home = /^\s*home\s*=\s*(.+?)\s*$/m.exec(cfg)?.[1];
-  if (!home || !isAbsolute(home)) return undefined;
-  const rel = relative(repo, home);
-  if (rel === "" || (!rel.startsWith("..") && !isAbsolute(rel))) return undefined;
-  return ["python3", "python", "python.exe"].map((n) => join(home, n)).find((p) => existsSync(p));
+  const key = (name: string): string | undefined => new RegExp(`^\\s*${name}\\s*=\\s*(.+?)\\s*$`, "m").exec(cfg)?.[1];
+  // The Python that made the virtualenv: the one it names, then the one of its version in its home folder.
+  const home = key("home");
+  const version = /^(\d+)\.(\d+)/.exec(key("version_info") ?? key("version") ?? "");
+  const candidates = [key("executable"), ...(home ? [version ? join(home, `python${version[1]}.${version[2]}`) : undefined, join(home, "python3"), join(home, "python"), join(home, "python.exe")] : [])];
+  // The file pyvenv.cfg names is the repo's to write: never one in the repo, by any path.
+  return candidates.find((p): p is string => p !== undefined && isAbsolute(p) && existsSync(p) && !within(p, repo));
 }
 
 /**
@@ -278,7 +295,8 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
           : inherited?.ok
             ? `hypothesis ${inherited.output} from ${base}, whose packages ${venv} includes`
             : `not installed in ${venv}`,
-        remedy: ok ? undefined : `${venvPython(venv)} -m pip install hypothesis`,
+        // That command runs the virtualenv's Python, a repo file: say so, since an agent may follow it as written.
+        remedy: ok ? undefined : `If you or your tools made ${venv}: ${venvPython(venv)} -m pip install hypothesis`,
       });
     } else {
       const hyp = probe("python3", ["-E", "-c", "import importlib.metadata as m; print(m.version('hypothesis'))"], { avoid });
