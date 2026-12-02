@@ -704,6 +704,7 @@ function readGeneration(dir: string, gen: number): LockRecord | undefined {
   const path = join(dir, `${gen}.json`);
   let text: string;
   try {
+    refuseNonFile(dirname(dirname(dir)), path, lstatSync(path));
     text = readFileSync(path, "utf8");
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code === "ENOENT") return undefined;
@@ -752,22 +753,66 @@ function writeGeneration(lock: HeldLock, patch: Partial<LockRecord>): void {
   renameSync(tmp, path);
 }
 
+const SUBMODULE = `${VERIFY_DIR} is a git submodule (it has its own .git), so what is in it came with the repo instead of from va runs here. va keeps its lock and evidence in ${VERIFY_DIR} and acts only on a plain folder of this repo. Copy out the files you want to keep, such as checks.json, remove the submodule with git rm ${VERIFY_DIR}, put the files back in a new ${VERIFY_DIR} folder, and rerun.`;
+
 /**
- * Throws when git tracks anything under the lock. The lock is local state that va writes; a repo can carry
- * one in (git add -f gets past .verify/.gitignore), and one that came with a clone could name any file.
+ * Throws when .verify, the lock folder, or its checks folder is a symbolic link, or .verify has its own .git.
+ * A clone can bring .verify as a submodule, and a folder from an archive can bring the lock folder as a link.
+ * Every read, write, and delete under a link would reach files outside the repo. Only lstat, so a check
+ * run's wait loop can call it each time it looks.
  */
-function assertLockUntracked(repo: string): void {
-  if (!existsSync(lockDir(repo))) return;
-  let tracked = "";
-  try {
-    tracked = execGit(["ls-files", "-z", "--", `${VERIFY_DIR}/${LOCK}`], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
-  } catch {
-    return; // not a git repository
+function refuseLockLinks(repo: string): void {
+  // .verify first: the lstat of anything under a linked .verify would follow the link.
+  for (const rel of [VERIFY_DIR, `${VERIFY_DIR}/.git`, `${VERIFY_DIR}/${LOCK}`, `${VERIFY_DIR}/${LOCK}/checks`]) {
+    let st;
+    try {
+      st = lstatSync(join(repo, rel));
+    } catch {
+      continue; // missing, or under a file: nothing to follow
+    }
+    if (rel.endsWith(".git")) throw new Error(SUBMODULE);
+    if (st.isSymbolicLink()) throw new Error(`${rel} is a symbolic link, so va would read, write, and delete files outside the repo through it. va makes this folder itself and never as a link. Delete the link with rm ${rel}, then rerun.`);
   }
-  if (tracked) {
+}
+
+/**
+ * The repo's own lock folder. Throws when the way to it leaves the repo (refuseLockLinks), when .verify is a
+ * submodule, or when git tracks anything under the lock. The lock is local state that va writes; a repo can
+ * carry one in (git add -f gets past .verify/.gitignore), and one that came with a clone could name any file.
+ * Call it before anything is read or written under .verify.
+ */
+function ownLockDir(repo: string): string {
+  refuseLockLinks(repo);
+  if (!existsSync(join(repo, VERIFY_DIR))) return lockDir(repo);
+  let tracked: string[];
+  try {
+    tracked = execGit(["ls-files", "-s", "-z", "--", VERIFY_DIR], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 64 * 1024 * 1024 }).split("\0").filter(Boolean);
+  } catch {
+    return lockDir(repo); // not a git repository
+  }
+  // A submodule that is not checked out has no .git yet, but the index holds it as a gitlink, mode 160000.
+  if (tracked.some((rec) => rec.startsWith("160000 ") && rec.endsWith(`\t${VERIFY_DIR}`))) throw new Error(SUBMODULE);
+  if (tracked.some((rec) => rec.slice(rec.indexOf("\t") + 1).startsWith(`${VERIFY_DIR}/${LOCK}`))) {
     throw new Error(
       `git tracks ${VERIFY_DIR}/${LOCK}, so it came with the repo instead of from a can-fail run here, and va does not act on it. Remove it: git rm -r --cached ${VERIFY_DIR}/${LOCK} && rm -r ${VERIFY_DIR}/${LOCK}`,
     );
+  }
+  return lockDir(repo);
+}
+
+/** Throws unless the path is a regular file: va writes every file under the lock itself, never as a link. */
+function refuseNonFile(repo: string, path: string, st: { isFile(): boolean; isSymbolicLink(): boolean }): void {
+  if (st.isFile()) return;
+  const rel = relative(repo, path).split("\\").join("/");
+  throw new Error(`${rel} is ${st.isSymbolicLink() ? "a symbolic link" : "not a file"}, so va did not write it and does not read it. If no va command is running in this repo, delete it with rm ${shellWord(rel)}, then rerun.`);
+}
+
+/** Throws unless the path is inside the repo's own .verify/runs, with no link on the way: where backups and traces go. */
+function assertInRuns(repo: string, path: string): void {
+  const runs = join(canonical(repo), VERIFY_DIR, "runs");
+  const rel = relative(runs, canonical(path));
+  if (!rel || rel.startsWith("..") || isAbsolute(rel) || relative(join(repo, VERIFY_DIR, "runs"), path) !== rel) {
+    throw new Error(`${relative(repo, path)} leads outside ${VERIFY_DIR}/runs through a symbolic link, so va does not write there. Delete the link, then rerun.`);
   }
 }
 
@@ -829,7 +874,7 @@ function recoverLegacy(repo: string, out: RecoveryResult): void {
  * left broken, oldest lock generations last, and deletes their generations.
  */
 function acquireLock(repo: string, id: string, trace: Trace, resolve?: Resolve): HeldLock {
-  assertLockUntracked(repo);
+  ownLockDir(repo);
   const recovery: RecoveryResult = { recovered: false, files: [], problems: [], retry: false, unresolved: [] };
   recoverLegacy(repo, recovery);
   if (recovery.retry) throw new Error(`Files from an interrupted run could not be restored: ${recovery.problems.join("; ")}`);
@@ -915,13 +960,13 @@ function releaseLock(lock: HeldLock, state: "done" | "failed", snapshots?: Snaps
 export function assertNoBreakOnDisk(repoInput: string): void {
   const repo = resolve(repoInput);
   const dir = lockDir(repo);
+  ownLockDir(repo);
   let isFile: boolean;
   try {
     isFile = lstatSync(dir).isFile();
   } catch {
     return; // no lock: no can-fail run has touched this repo
   }
-  assertLockUntracked(repo);
   const describe = (r: { pid: number; host?: string; startedAt?: string }): string =>
     `pid ${r.pid}${r.host && r.host !== hostname() ? ` on ${r.host}` : ""}${r.startedAt ? `, started ${r.startedAt}` : ""}`;
   if (isFile) {
@@ -999,6 +1044,8 @@ export async function guardCheckRun<T>(repoInput: string, opts: { what: string; 
   const repo = resolve(repoInput);
   const outer = guardedRepos.getStore();
   if (outer?.has(repo)) return fn();
+  // Before anything is written under .verify: a link or a submodule there would take the writes outside the repo.
+  ownLockDir(repo);
   ensureVerifyDir(repo);
   // A 0.1.0 lock is a file where the folder would go. assertNoBreakOnDisk refuses on it.
   if (existsSync(lockDir(repo)) && !lstatSync(lockDir(repo)).isDirectory()) assertNoBreakOnDisk(repo);
@@ -1039,6 +1086,7 @@ function checkRunActive(r: CheckRunRecord): boolean {
 
 /** The check runs registered in the repo whose process is still running. Deletes the files of the rest. */
 function liveCheckRuns(repo: string): { record: CheckRunRecord; file: string }[] {
+  refuseLockLinks(repo);
   const dir = checkRunsDir(repo);
   let names: string[];
   try {
@@ -1050,15 +1098,23 @@ function liveCheckRuns(repo: string): { record: CheckRunRecord; file: string }[]
   const live: { record: CheckRunRecord; file: string }[] = [];
   for (const name of names.filter((n) => /^[A-Za-z0-9-]+\.json$/.test(n))) {
     const file = join(dir, name);
+    // Written whole by a rename, so a link, or a file that does not parse as a record, is not one va wrote.
+    // It is left as it is: va deletes only the records of check runs whose process is gone.
+    const rel = relative(repo, file).split("\\").join("/");
+    const notOurs = new Error(`${rel} is not a check-run record va wrote, so can-fail cannot tell whether a check is running. If no va command is running in this repo, delete it with rm ${shellWord(rel)}, then rerun.`);
     let record: CheckRunRecord;
     try {
+      const st = lstatSync(file, { throwIfNoEntry: false });
+      if (!st) continue; // the run ended meanwhile
+      refuseNonFile(repo, file, st);
       record = JSON.parse(readFileSync(file, "utf8")) as CheckRunRecord;
     } catch (e) {
       if ((e as NodeJS.ErrnoException).code === "ENOENT") continue; // the run ended meanwhile
-      rmSync(file, { force: true }); // written whole by a rename, so unreadable means it is not ours
-      continue;
+      if (e instanceof SyntaxError) throw notOurs;
+      throw e;
     }
-    if (typeof record.pid === "number" && checkRunActive(record)) live.push({ record, file });
+    if (typeof record?.pid !== "number") throw notOurs;
+    if (checkRunActive(record)) live.push({ record, file });
     else rmSync(file, { force: true }); // its process is gone
   }
   return live;
@@ -1106,11 +1162,18 @@ async function waitForCheckRuns(repo: string, trace: Trace, onWait?: (message: s
 /** Restores files left broken by a can-fail run that was killed before it could clean up. */
 export function recoverInterruptedBreak(repoInput: string, opts: { resolve?: Resolve } = {}): RecoveryResult {
   const repo = resolve(repoInput);
+  ownLockDir(repo);
   ensureVerifyDir(repo);
   const id = `restore-${newEntryId()}`;
   // Trace into the current evidence run if there is one; `va restore` does not start a run of its own.
   const runId = currentRunId(repo);
-  const trace = new Trace(runId && existsSync(join(repo, VERIFY_DIR, "runs", runId)) ? join(repo, VERIFY_DIR, "runs", runId, `${id}.trace.ndjson`) : undefined);
+  let tracePath = runId && existsSync(join(repo, VERIFY_DIR, "runs", runId)) ? join(repo, VERIFY_DIR, "runs", runId, `${id}.trace.ndjson`) : undefined;
+  try {
+    if (tracePath) assertInRuns(repo, tracePath);
+  } catch {
+    tracePath = undefined; // the trace is evidence about the restore, not part of it
+  }
+  const trace = new Trace(tracePath);
   const lock = acquireLock(repo, id, trace, opts.resolve);
   releaseLock(lock, "done");
   return lock.recovery;
@@ -1294,6 +1357,8 @@ export async function checkCanFail(repoInput: string, input: CanFailInput, opts:
   let expect = input.expect || undefined;
   let reproduces = input.reproduces || undefined;
   let covers: string[] | undefined;
+  // Before anything is read or written under .verify: a link or a submodule there leads outside the repo.
+  ownLockDir(repo);
   if (input.checkId) {
     const check = getCheck(repo, input.checkId);
     covers = check.covers;
@@ -1312,6 +1377,7 @@ export async function checkCanFail(repoInput: string, input: CanFailInput, opts:
   const run = currentRun(repo);
   const id = newEntryId();
   const backupDir = join(run.dir, `can-fail-${id}`);
+  assertInRuns(repo, backupDir);
   mkdirSync(backupDir, { recursive: true });
   // Hold the lock for the whole run, so no other run's break is on disk during either pass.
   const lock = acquireLock(repo, id, new Trace(join(backupDir, "trace.ndjson")));
