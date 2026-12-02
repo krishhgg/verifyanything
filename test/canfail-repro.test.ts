@@ -93,6 +93,56 @@ describe("repro checks", () => {
   });
 });
 
+describe("a repro check that fails for another reason", () => {
+  // The bug is half(5) returning 2. A missing test file, a hang, or a load crash says nothing about it.
+  function registered(...flags: string[]): string {
+    const repo = makeRepo(BUGGY);
+    expect(va(repo, "checks", "add", "half-rounding", "--lane", "unit", "--covers", "f.js", "--reproduces", FINDING, ...flags).code).toBe(0);
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", "register");
+    git(repo, "checkout", "-q", "-b", "work");
+    spawnSync("sh", ["-c", "echo '// note' >> f.js"], { cwd: repo });
+    return repo;
+  }
+
+  it("fails va run, va affected --run, and the report when its output misses expect, as a missing test file's does", async () => {
+    const repo = registered("--expect", "AssertionError", "--", "node", "missing-test.cjs");
+    const run = va(repo, "run", "--check", "half-rounding");
+    expect(run.code).toBe(1);
+    expect(run.out).toMatch(/^FAIL \(exit 1\) half-rounding/);
+    expect(run.out).toMatch(/not the bug: its output does not match expect \/AssertionError\//);
+    expect(run.out).toMatch(/Cannot find module/);
+    expect(va(repo, "affected", "--base", "main", "--run").code).toBe(1);
+    const entry = await runAndRecord(repo, { checkId: "half-rounding" });
+    expect(entry.notReproduced).toMatch(/does not match expect/);
+    const md = buildReport(repo).markdown;
+    expect(md).toMatch(/\| half-rounding: `node missing-test\.cjs` \| \*\*FAIL\*\* \(exit 1\), not the bug: its output does not match expect/);
+    expect(md).not.toMatch(/### Reproduced bugs/);
+  });
+
+  it("fails va run when it times out", () => {
+    const repo = registered("--timeout", "1", "--", "node", "-e", "setTimeout(() => {}, 30000)");
+    const run = va(repo, "run", "--check", "half-rounding");
+    expect(run.code).toBe(1);
+    expect(run.out).toMatch(/not the bug: it timed out/);
+  });
+
+  it("fails va run on a load crash when it has no expect, and says to add expect if the crash is the bug", () => {
+    const repo = registered("--", "node", "missing-test.cjs");
+    const run = va(repo, "run", "--check", "half-rounding");
+    expect(run.code).toBe(1);
+    expect(run.out).toMatch(/not the bug: it crashed before the check could run: "Error: Cannot find module.*If that crash is the bug, add expect matching it/);
+  });
+
+  it("still counts a failure that matches expect as the bug", () => {
+    const repo = registered("--expect", "AssertionError", "--", "node", "t.js");
+    const run = va(repo, "run", "--check", "half-rounding");
+    expect(run.code).toBe(0);
+    expect(run.out).toMatch(/^reproduces half-rounding/);
+    expect(va(repo, "affected", "--base", "main", "--run").code).toBe(0);
+  });
+});
+
 describe("repro checks in the report", () => {
   it("lists reproduced bugs in their own section and not as failures", async () => {
     const repo = makeRepo(BUGGY);

@@ -196,20 +196,23 @@
       "covers": [
         "src/core/canFail.ts",
         "src/core/checks.ts",
+        "src/core/crash.ts",
         "src/core/report.ts",
         "src/format.ts",
         "src/cli.ts",
         "test/canfail-reason.test.ts"
       ],
-      "proves": "can-fail returns wrong-reason when the broken output misses expect, quotes a load or compile crash, and returns flaky when repeated runs disagree",
+      "proves": "can-fail returns wrong-reason when the broken output misses expect, quotes a load or compile crash, returns flaky when repeated runs disagree, and a check's proof is dropped when its expect changes to a failure the proof did not show",
       "expect": "AssertionError|expected",
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1",
+      "syncContent": "sha256:6ec24769a47218cccccf2333871f27bdfcb45373df3ee3f794ff41c26b9a02d2",
       "failFirst": {
-        "commit": "4f5884d891b45dd0fa575e9d8a339671ddb41b94",
-        "at": "2026-12-01T13:01:59.109Z",
-        "break": "can-fail ignores runs that disagree and judges by the first run of each side",
-        "expect": "AssertionError|expected"
-      },
-      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
+        "commit": "56614e0a37a2208e82b15b341d57a046596c8fcf",
+        "at": "2026-12-02T01:55:46.037Z",
+        "break": "the registry is main's, which keeps a proof when expect changes",
+        "expect": "AssertionError|expected",
+        "content": "sha256:54257e5a8b8c083152f3dbcdeff2eb6573c4dfc2116d68e3976ddc6cf8325366"
+      }
     },
     {
       "id": "can-fail-record",
@@ -237,20 +240,25 @@
       "covers": [
         "src/core/canFail.ts",
         "src/core/checks.ts",
+        "src/core/crash.ts",
+        "src/core/evidence.ts",
         "src/core/report.ts",
         "src/cli.ts",
         "src/format.ts",
+        "src/mcp/server.ts",
         "test/canfail-repro.test.ts"
       ],
-      "proves": "a repro check is proven by failing on the current code and passing with a candidate fix, and va run and va affected --run show its failure as the bug reproducing",
+      "proves": "a repro check is proven by failing on the current code and passing with a candidate fix. va run, va affected --run, and the report show its failure as the bug reproducing only when it is one: a timeout, a command that cannot start, output that misses expect, or a load crash with no expect counts as a failure and says why",
       "expect": "AssertionError|expected",
+      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1",
+      "syncContent": "sha256:3fb38a034cdce01224882bf59bd90a0d92dfb005cba37b8c79c090cb96cd5043",
       "failFirst": {
-        "commit": "3f7730572d4aaf710d0a49cb56e0edd0f339681a",
-        "at": "2026-12-01T13:20:38.296Z",
-        "break": "the report shows a failing repro check as FAIL",
-        "expect": "AssertionError|expected"
-      },
-      "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
+        "commit": "56614e0a37a2208e82b15b341d57a046596c8fcf",
+        "at": "2026-12-02T01:55:08.012Z",
+        "break": "va run is main's, which counts any failure of a repro check as the bug",
+        "expect": "AssertionError|expected",
+        "content": "sha256:a9e8f79b5977c59cfd0f5c544bc82b7140708e1d79e2ad322ebcfaf6eddb1a00"
+      }
     },
     {
       "id": "can-fail-run-lock",

@@ -73,8 +73,18 @@ export interface CheckEntry extends EntryBase {
   result: OutputSummary;
   /** The finding a repro check reproduces. A failure is then the bug showing, not a regression. */
   reproduces?: string;
+  /**
+   * For a repro check that failed: why the failure is not the bug showing, such as a timeout, or output
+   * that misses the check's expect. A failure without it is the bug.
+   */
+  notReproduced?: string;
   /** The run that was current when the command started, when someone closed it before the result was written. */
   startedIn?: string;
+}
+
+/** Whether a check's run shows the bug it reproduces: it failed, and not for a reason that says nothing about the bug. */
+export function showsBug(e: CheckEntry): boolean {
+  return Boolean(e.reproduces) && !e.result.passed && !e.notReproduced;
 }
 
 /** For a repro check, the break is a candidate fix: reproduces, does-not-reproduce, and fix-fails replace can-fail, never-fails, and baseline-fails. */

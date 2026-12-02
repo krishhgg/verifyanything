@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { addEntry, checkedOut, currentRun, currentRunId, loadRun, newEntryId, readEntries, startRun, withStateLock, type Checkout, type Entry, type RunInfo } from "./evidence.js";
+import { addEntry, checkedOut, currentRun, currentRunId, loadRun, newEntryId, readEntries, showsBug, startRun, withStateLock, type Checkout, type Entry, type RunInfo } from "./evidence.js";
 
 export { checkedOut };
 
@@ -261,17 +261,17 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
     for (const { shown: c, all } of rows) {
       const command = mdCode(c.command, { table: true });
       const label = c.checkId ? `${mdText(c.checkId)}: ${command}` : c.name !== c.command ? `${mdText(c.name)}: ${command}` : command;
-      const status = c.reproduces
-        ? c.result.passed
+      const failed = c.result.timedOut ? "**timed out**" : c.result.spawnError ? "**could not start**" : `**FAIL** (exit ${c.result.exitCode ?? c.result.signal})`;
+      const status =
+        c.reproduces && c.result.passed
           ? "pass, **the bug looks fixed**: clear `reproduces` and re-prove it"
-          : "reproduces the bug"
-        : c.result.passed
-          ? "pass"
-          : c.result.timedOut
-            ? "**timed out**"
-            : c.result.spawnError
-              ? "**could not start**"
-            : `**FAIL** (exit ${c.result.exitCode ?? c.result.signal})`;
+          : showsBug(c)
+            ? "reproduces the bug"
+            : c.result.passed
+              ? "pass"
+              : c.notReproduced
+                ? `${failed}, not the bug: ${mdText(c.notReproduced)}`
+                : failed;
       // Runs on the same code as the one shown; runs on other code are not attempts at this result.
       const runs = all.filter((a) => codeKey(a) === codeKey(c)).length;
       const tries = runs > 1 ? ` (${runs} runs, latest shown)` : "";
@@ -289,7 +289,7 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
   }
   for (const { shown: c } of rows) {
     const who = c.checkId ?? c.name;
-    if (c.reproduces && !c.result.passed && !reproduced.has(who)) reproduced.set(who, `${mdText(bare(c.reproduces))}. ${onThisCode(c, subject) ? "Fails on this code" : "Failed on other code"}.`);
+    if (showsBug(c) && !reproduced.has(who)) reproduced.set(who, `${mdText(bare(c.reproduces ?? ""))}. ${onThisCode(c, subject) ? "Fails on this code" : "Failed on other code"}.`);
   }
   if (reproduced.size) {
     out.push("### Reproduced bugs", "");

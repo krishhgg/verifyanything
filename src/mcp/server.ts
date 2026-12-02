@@ -6,7 +6,7 @@ import { planVerification, writePlan } from "../core/plan.js";
 import { affectedChecks, loadRegistry, MAX_TIMEOUT_SECONDS, runAndRecord, syncCheck, upsertCheck, verificationDrift, removeCheck } from "../core/checks.js";
 import { checkCanFail, recoverInterruptedBreak } from "../core/canFail.js";
 import { checkDeterminism } from "../core/determinism.js";
-import { recordArtifact, recordNote, startRun } from "../core/evidence.js";
+import { recordArtifact, recordNote, showsBug, startRun } from "../core/evidence.js";
 import { buildReport, closeLine } from "../core/report.js";
 import { planPublish, publishEvidence } from "../core/publish.js";
 import { runDoctor } from "../core/doctor.js";
@@ -183,7 +183,7 @@ export function createServer(): McpServer {
         skill: z.string().optional().describe("path to a project-local skill that explains the check"),
         timeoutSeconds: z.number().int().positive().max(MAX_TIMEOUT_SECONDS).optional(),
         expect: z.string().optional().describe("regular expression for the failure this check exists to report, e.g. 'AssertionError|expected .* to'; check_can_fail then requires it in the broken output. Empty string clears it."),
-        reproduces: z.string().optional().describe("for a check that fails until a bug is fixed: the finding, in one sentence. run_check reports its failure as the bug reproducing, and check_can_fail takes a candidate fix as the break. Empty string clears it once the bug is fixed."),
+        reproduces: z.string().optional().describe("for a check that fails until a bug is fixed: the finding, in one sentence. run_check reports its failure as the bug reproducing, unless it timed out, could not start, missed expect, or crashed while loading with no expect: then notReproduced says why, and it counts as a failure. check_can_fail takes a candidate fix as the break. Empty string clears it once the bug is fixed."),
         syncCommit: z.string().optional().describe("HEAD or a commit where the check was confirmed to describe the covered code"),
       },
     },
@@ -279,10 +279,15 @@ export function createServer(): McpServer {
           results.push({
             id: a.check.id,
             passed: entry.result.passed,
-            ...(entry.reproduces ? { reproduces: entry.reproduces, note: entry.result.passed ? "now passes; the bug looks fixed. Clear reproduces and re-prove it." : "fails as expected: the bug still reproduces" } : {}),
+            ...(entry.reproduces
+              ? {
+                  reproduces: entry.reproduces,
+                  note: entry.result.passed ? "now passes; the bug looks fixed. Clear reproduces and re-prove it." : showsBug(entry) ? "fails as expected: the bug still reproduces" : `fails, but not the bug: ${entry.notReproduced}`,
+                }
+              : {}),
             exitCode: entry.result.exitCode,
             durationMs: entry.result.durationMs,
-            tail: entry.result.passed || entry.reproduces ? undefined : entry.result.tail,
+            tail: entry.result.passed || showsBug(entry) ? undefined : entry.result.tail,
           });
         }
         return json({ ...summary, results });

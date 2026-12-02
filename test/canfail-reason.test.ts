@@ -151,6 +151,32 @@ function va(cwd: string, ...args: string[]): { code: number; out: string; err: s
   return { code: r.status ?? -1, out: r.stdout, err: r.stderr };
 }
 
+describe("a check's expect and its proof", () => {
+  it("drops the proof when expect changes to a failure the proof did not show, and keeps it otherwise", async () => {
+    const repo = makeRepo(DOUBLE);
+    upsertCheck(repo, { id: "double", lane: "unit", command: "node t.js" });
+    expect((await checkCanFail(repo, { checkId: "double", edits: LOGIC_BREAK, expect: "AssertionError" })).entry.verdict).toBe("can-fail");
+    const proof = () => loadRegistry(repo).checks[0]!.failFirst;
+    // The expect the proof matched, and clearing expect, ask nothing the proof did not show.
+    upsertCheck(repo, { id: "double", lane: "unit", command: "node t.js", expect: "AssertionError" });
+    expect(proof()?.expect).toBe("AssertionError");
+    upsertCheck(repo, { id: "double", lane: "unit", command: "node t.js", expect: "" });
+    expect(proof()).toBeDefined();
+    // The same proof run with this expect now returns wrong-reason, so the old one no longer counts.
+    upsertCheck(repo, { id: "double", lane: "unit", command: "node t.js", expect: "UNRELATED_FAILURE" });
+    expect(proof()).toBeUndefined();
+  });
+
+  it("drops a proof run without expect once the check gains one", async () => {
+    const repo = makeRepo(DOUBLE);
+    upsertCheck(repo, { id: "double", lane: "unit", command: "node t.js" });
+    await checkCanFail(repo, { checkId: "double", edits: LOGIC_BREAK });
+    expect(loadRegistry(repo).checks[0]!.failFirst).toBeDefined();
+    upsertCheck(repo, { id: "double", lane: "unit", command: "node t.js", expect: "AssertionError" });
+    expect(loadRegistry(repo).checks[0]!.failFirst).toBeUndefined();
+  });
+});
+
 describe("loadCrash", () => {
   it.each([
     ["node", "    at x\nSyntaxError: Unexpected token ';'\n", "SyntaxError: Unexpected token ';'"],
