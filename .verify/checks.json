@@ -418,6 +418,26 @@
       "syncContent": "sha256:8a74b8f530a72a6304e32181e78144bac4da9448c33e2b6221d2f85f5840ce8e"
     },
     {
+      "id": "cli-flags",
+      "lane": "unit",
+      "command": "npx vitest run test/cli-flags.test.ts",
+      "covers": [
+        "src/cli.ts",
+        "test/cli-flags.test.ts"
+      ],
+      "proves": "the global flags work before the command, help prints as JSON and per command, flag values are never read as the checks subcommand, setup refuses skill values it cannot read, checks add hints fit the stray word, and can-fail reads an edit path from the current folder",
+      "expect": "Unknown command|Unknown option|Unexpected argument|is not valid JSON|does not exist|Expected|expected",
+      "syncCommit": "2a8b0ca1c13ac4d69ff43033663a0442f399b7b2",
+      "syncContent": "sha256:9ee701eeded08a1f7d1d9cf5b3a97255b9204ef5324da4228c997d824f8b6fba",
+      "failFirst": {
+        "commit": "2a8b0ca1c13ac4d69ff43033663a0442f399b7b2",
+        "at": "2026-12-02T00:57:56.050Z",
+        "break": "cli.ts as on main: global flags only after the command, no per-command help, any skill value, and edit paths read from the repo root",
+        "expect": "Unknown command|Unknown option|Unexpected argument|is not valid JSON|does not exist|Expected|expected",
+        "content": "sha256:9ee701eeded08a1f7d1d9cf5b3a97255b9204ef5324da4228c997d824f8b6fba"
+      }
+    },
+    {
       "id": "cli-help",
       "lane": "unit",
       "command": "npx vitest run test/cli-help.test.ts",
