@@ -380,6 +380,16 @@
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
+      "id": "can-fail-untrusted-lock",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-untrusted-lock.test.ts",
+      "covers": [
+        "src/core/canFail.ts",
+        "test/canfail-untrusted-lock.test.ts"
+      ],
+      "expect": "AssertionError|expected|instead of rejecting"
+    },
+    {
       "id": "cli-args",
       "lane": "unit",
       "command": "npx vitest run test/cli-args.test.ts",

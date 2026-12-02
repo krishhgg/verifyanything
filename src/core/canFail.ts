@@ -557,6 +557,61 @@ function writeGeneration(lock: HeldLock, patch: Partial<LockRecord>): void {
 }
 
 /**
+ * Throws when git tracks anything under the lock. The lock is local state that va writes; a repo can carry
+ * one in (git add -f gets past .verify/.gitignore), and one that came with a clone could name any file.
+ */
+function assertLockUntracked(repo: string): void {
+  if (!existsSync(lockDir(repo))) return;
+  let tracked = "";
+  try {
+    tracked = execFileSync("git", ["ls-files", "-z", "--", `${VERIFY_DIR}/${LOCK}`], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  } catch {
+    return; // not a git repository
+  }
+  if (tracked) {
+    throw new Error(
+      `git tracks ${VERIFY_DIR}/${LOCK}, so it came with the repo instead of from a can-fail run here, and va does not act on it. Remove it: git rm -r --cached ${VERIFY_DIR}/${LOCK} && rm -r ${VERIFY_DIR}/${LOCK}`,
+    );
+  }
+}
+
+/**
+ * The lock's snapshots, once each path is inside the repo and each backup inside .verify/runs, where only
+ * va writes. A lock that names anything else was not written by va, and nothing it names is touched.
+ */
+function trustedSnapshots(repo: string, snapshots: unknown): Snapshot[] {
+  const fix = `va did not write it; delete ${VERIFY_DIR}/${LOCK} and rerun.`;
+  if (!Array.isArray(snapshots)) throw new Error(`The can-fail lock in ${VERIFY_DIR}/${LOCK} has no list of files. ${fix}`);
+  const runs = canonical(join(repo, VERIFY_DIR, "runs"));
+  for (const s of snapshots as Partial<Snapshot>[]) {
+    if (typeof s?.path !== "string" || !s.path) throw new Error(`The can-fail lock in ${VERIFY_DIR}/${LOCK} names a file without a path. ${fix}`);
+    try {
+      if (safeRepoPathNoFollow(repo, s.path) !== s.path.split("\\").join("/").replace(/^\.\//, "")) throw new Error();
+    } catch {
+      throw new Error(`The can-fail lock in ${VERIFY_DIR}/${LOCK} names ${s.path}, which is outside the repository. ${fix}`);
+    }
+    if (s.backup !== undefined) {
+      const rel = relative(runs, canonical(resolve(repo, String(s.backup))));
+      if (!rel || rel.startsWith("..") || isAbsolute(rel)) throw new Error(`The can-fail lock in ${VERIFY_DIR}/${LOCK} keeps the backup of ${s.path} at ${s.backup}, outside ${VERIFY_DIR}/runs. ${fix}`);
+    }
+  }
+  return snapshots as Snapshot[];
+}
+
+/**
+ * Like safeRepoPath, but resolves only the folders above the file, so a path that names a symlink stays
+ * that path.
+ */
+function safeRepoPathNoFollow(repo: string, file: string): string {
+  const root = canonical(repo);
+  const abs = resolve(repo, file);
+  const rel = relative(root, join(canonical(dirname(abs)), basename(abs)));
+  if (!rel || rel.startsWith("..") || isAbsolute(rel)) throw new Error(`${file} is outside the repository.`);
+  if (rel.split(/[\\/]/)[0] === ".git") throw new Error(`Refusing to touch ${file}.`);
+  return rel.split("\\").join("/");
+}
+
+/**
  * Recovers a 0.1.0 lock file. It does not record what the break wrote, so a file that changed is left as
  * it is, and the lock stays, so checks keep refusing to run, until the file is back or the lock is deleted.
  */
@@ -570,6 +625,7 @@ function recoverLegacy(repo: string, out: RecoveryResult): void {
   }
   if (!isFile) return;
   const legacy = JSON.parse(readFileSync(path, "utf8")) as LegacyLock;
+  legacy.snapshots = trustedSnapshots(repo, legacy.snapshots);
   if (legacy.pid !== process.pid && pidAlive(legacy.pid)) {
     throw new Error(`Another can-fail run (pid ${legacy.pid}) is changing files in this repo. Wait for it to finish.`);
   }
@@ -589,6 +645,7 @@ function recoverLegacy(repo: string, out: RecoveryResult): void {
  * left broken, oldest lock generations last, and deletes their generations.
  */
 function acquireLock(repo: string, id: string, trace: Trace): HeldLock {
+  assertLockUntracked(repo);
   const recovery: RecoveryResult = { recovered: false, files: [], problems: [], retry: false };
   recoverLegacy(repo, recovery);
   if (recovery.retry) throw new Error(`Files from an interrupted run could not be restored: ${recovery.problems.join("; ")}`);
@@ -625,6 +682,7 @@ function acquireLock(repo: string, id: string, trace: Trace): HeldLock {
       for (const g of after.filter((g) => g < lock.gen).reverse()) {
         const old = readGeneration(dir, g);
         if (old && (old.state === "breaking" || old.state === "failed") && old.snapshots) {
+          old.snapshots = trustedSnapshots(repo, old.snapshots);
           const res = restoreSnapshots(repo, old.id, old.snapshots, "recover", trace);
           recovery.files.push(...res.restored);
           recovery.problems.push(...res.conflicts, ...res.errors);
@@ -668,10 +726,12 @@ export function assertNoBreakOnDisk(repoInput: string): void {
   } catch {
     return; // no lock: no can-fail run has touched this repo
   }
+  assertLockUntracked(repo);
   const describe = (r: { pid: number; host?: string; startedAt?: string }): string =>
     `pid ${r.pid}${r.host && r.host !== hostname() ? ` on ${r.host}` : ""}${r.startedAt ? `, started ${r.startedAt}` : ""}`;
   if (isFile) {
     const legacy = JSON.parse(readFileSync(dir, "utf8")) as LegacyLock;
+    trustedSnapshots(repo, legacy.snapshots);
     if (legacy.pid !== process.pid && pidAlive(legacy.pid)) throw new Error(`A can-fail run (${describe(legacy)}) has a break on disk in this repo, so this check would run against it. Wait for it to finish, then rerun.`);
     throw new Error(`A can-fail run (${describe(legacy)}) was interrupted and may have left its break in ${legacy.snapshots.map((s) => s.path).join(", ")}. Run va restore, then rerun.`);
   }
@@ -690,7 +750,7 @@ export function assertNoBreakOnDisk(repoInput: string): void {
       if (r.id.startsWith("restore-")) throw new Error(`va restore (${describe(r)}) is putting files back in this repo. Wait for it to finish, then rerun.`);
       throw new Error(`A can-fail run (${describe(r)}) is about to plant a break in this repo, so this check could run against it. Wait for it to finish, then rerun.`);
     }
-    const left = (r.state === "breaking" || r.state === "failed") && r.snapshots ? holdingBreak(r.snapshots) : [];
+    const left = (r.state === "breaking" || r.state === "failed") && r.snapshots ? holdingBreak(trustedSnapshots(repo, r.snapshots)) : [];
     if (left.length) throw new Error(`A can-fail run (${describe(r)}) was interrupted and left its break in ${left.join(", ")}. Run va restore, then rerun.`);
   }
 }
