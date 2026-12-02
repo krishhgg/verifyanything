@@ -774,11 +774,11 @@
       "proves": "va drift --strict exits 1 for a check that is in sync but whose only proof ran on older code, and 0 when the proof ran on the code it covers now.",
       "expect": "AssertionError",
       "failFirst": {
-        "commit": "403766aa233d80d20ce215d169441794b16a62a9",
-        "at": "2026-12-02T10:19:48.583Z",
+        "commit": "0807696fe74ab7bd2d8cbba03f06c211bf4b2ec1",
+        "at": "2026-12-02T11:56:25.315Z",
         "break": "strict ignores a proof that ran on older code",
         "expect": "AssertionError",
-        "content": "sha256:98680ac4e47ca402b5c70dfeff78af0c745592a93fa740c99f12f038a1db5736"
+        "content": "sha256:e30dbd13bbbb0c7c6d166dbfb736246710b73ecd7a038153235459932f184329"
       }
     },
     {
@@ -795,11 +795,11 @@
       "syncCommit": "1aaf0de73654310a713b2af4c7100a6273c93222",
       "syncContent": "sha256:234dab34292431e993bf5d632aeb91ab5f811bc58d06022de9b069622d768307",
       "failFirst": {
-        "commit": "403766aa233d80d20ce215d169441794b16a62a9",
-        "at": "2026-12-02T10:18:37.101Z",
+        "commit": "0807696fe74ab7bd2d8cbba03f06c211bf4b2ec1",
+        "at": "2026-12-02T11:55:29.805Z",
         "break": "git.ts lets .gitmodules or the config hide submodule changes",
         "expect": "expected \\[\\] to deeply equal \\[ 'vendor/lib' \\]",
-        "content": "sha256:546e6286e6ec4875df85ec6eebc73e27e95347441c5ae334aadc6983de210fe2"
+        "content": "sha256:cb2f5c2a6cd55be0be5f2736d9dbeb1918ea685a8e38ad2fb9ee684846e909c3"
       }
     },
     {
@@ -813,8 +813,8 @@
       "proves": "an untracked build file inside a covered submodule is not an uncommitted change in drift or a change in affected, while a bump or an edit to a file the submodule tracks still is",
       "expect": "in-sync",
       "failFirst": {
-        "commit": "403766aa233d80d20ce215d169441794b16a62a9",
-        "at": "2026-12-02T10:17:39.668Z",
+        "commit": "0807696fe74ab7bd2d8cbba03f06c211bf4b2ec1",
+        "at": "2026-12-02T11:54:27.752Z",
         "break": "git.ts counts untracked files inside a submodule, as main did",
         "expect": "in-sync",
         "content": "sha256:e4e569eb3b1a796bdbbe1f14b00f59c66e126495c37c9d9e77072c979649ba22"
@@ -1526,8 +1526,8 @@
       "proves": "a proof hashes a changed file's mode from the owner's execute bit, as git add records it, so committing the proven code unchanged keeps the proof on the current code",
       "expect": "current-code",
       "failFirst": {
-        "commit": "403766aa233d80d20ce215d169441794b16a62a9",
-        "at": "2026-12-02T10:18:01.852Z",
+        "commit": "0807696fe74ab7bd2d8cbba03f06c211bf4b2ec1",
+        "at": "2026-12-02T11:54:48.760Z",
         "break": "worktreeBlobs counts any execute bit as 100755, as main did",
         "expect": "current-code",
         "content": "sha256:345904d0c865303b9d293de44060224ae6c5c6c4e016f7f6be3a4ad1ada3dab5"
@@ -1795,11 +1795,11 @@
       "syncCommit": "e19728ad532d4be5f4d5c7b0edb9187c401c41bc",
       "syncContent": "sha256:0e494cc7ef7a12e07c3c7d9f1928c0806c847f6a1986110a6e7659dc44fe9c97",
       "failFirst": {
-        "commit": "403766aa233d80d20ce215d169441794b16a62a9",
-        "at": "2026-12-02T10:19:28.445Z",
+        "commit": "0807696fe74ab7bd2d8cbba03f06c211bf4b2ec1",
+        "at": "2026-12-02T11:56:06.272Z",
         "break": "checks.json keeps insertion order, as main did",
         "expect": "to deeply equal \\[ 'alpha', 'beta', 'mid', 'zeta' \\]|Auto-merging|CONFLICT|to match object \\{ failFirst: 'seen'|failFirstOn|to match /\\^sha256",
-        "content": "sha256:26c29b6feb053f3288de2919cb5ee225a9d0fe92a41e66d827bc9eb167a25c60"
+        "content": "sha256:6ffca824c0286f0104ab19289cc69747b5120ac13191dbefb09089e5e240cd1f"
       }
     },
     {
