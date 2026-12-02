@@ -1,0 +1,22 @@
+diff --git a/expenseclean/cli.py b/expenseclean/cli.py
+index ad5e47c..2c77e06 100644
+--- a/expenseclean/cli.py
++++ b/expenseclean/cli.py
+@@ -45,6 +45,7 @@ def main(argv=None):
+     p.add_argument("--decimal-comma", action="store_true", help="read 1.234,50 as one thousand two hundred thirty-four and a half")
+     p.add_argument("--strict", action="store_true", help="exit 1 if any row was rejected")
+     args = p.parse_args(argv)
++    out = sys.stdout if args.out == "-" else open(args.out, "w", encoding="utf-8", newline="")
+ 
+     try:
+         text = read_input(args.input)
+@@ -63,7 +64,8 @@ def main(argv=None):
+         say(f"expense-clean: {err}")
+         return 2
+     try:
+-        write_output(args.out, result.csv())
++        out.write(result.csv())
++        out.flush()
+         if args.rejects:
+             write_output(args.rejects, result.rejects_csv())
+     except OSError as err:

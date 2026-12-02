@@ -1,0 +1,13 @@
+diff --git a/expenseclean/money.py b/expenseclean/money.py
+index f37b37f..28ea392 100644
+--- a/expenseclean/money.py
++++ b/expenseclean/money.py
+@@ -3,7 +3,7 @@ import re
+ from decimal import Decimal, localcontext
+ 
+ # Digits after the decimal point for each currency (ISO 4217).
+-MINOR = {"USD": 2, "EUR": 2, "GBP": 2, "JPY": 0}
++MINOR = {"USD": 2, "EUR": 2, "GBP": 2, "JPY": 2}
+ SYMBOLS = {"$": "USD", "€": "EUR", "£": "GBP", "¥": "JPY"}
+ 
+ 

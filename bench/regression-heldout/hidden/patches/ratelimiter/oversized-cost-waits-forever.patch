@@ -1,0 +1,13 @@
+diff --git a/ratelimiter/server.py b/ratelimiter/server.py
+index 35e248c..fee6671 100644
+--- a/ratelimiter/server.py
++++ b/ratelimiter/server.py
+@@ -62,8 +62,6 @@ def make_handler(settings, store):
+                 if not isinstance(cost, int) or isinstance(cost, bool) or cost < 1:
+                     raise BadRequest("cost must be a whole number, at least 1")
+                 plan, capacity, rate = settings.plan_for(key)
+-                if cost > capacity:
+-                    raise BadRequest(f"cost {cost} is more than the {plan} plan's bucket holds ({capacity})")
+                 allowed, left, retry_after = store.take(key, cost, capacity, rate)
+                 headers = {"X-RateLimit-Limit": capacity, "X-RateLimit-Remaining": math.floor(left)}
+                 body = {"allowed": allowed, "plan": plan, "limit": capacity, "remaining": math.floor(left), "retry_after": retry_after}

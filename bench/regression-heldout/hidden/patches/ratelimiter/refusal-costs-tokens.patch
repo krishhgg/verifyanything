@@ -1,0 +1,10 @@
+diff --git a/ratelimiter/bucket.py b/ratelimiter/bucket.py
+index 4154d8e..2dfc781 100644
+--- a/ratelimiter/bucket.py
++++ b/ratelimiter/bucket.py
+@@ -16,4 +16,4 @@ def decide(tokens, cost, refill_per_sec):
+     if tokens >= cost:
+         return True, tokens - cost, 0
+     wait = (cost - tokens) / refill_per_sec
+-    return False, tokens, max(1, math.ceil(wait))
++    return False, tokens - cost, max(1, math.ceil(wait))

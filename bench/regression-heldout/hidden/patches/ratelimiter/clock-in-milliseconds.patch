@@ -1,0 +1,13 @@
+diff --git a/ratelimiter/server.py b/ratelimiter/server.py
+index 35e248c..af6395d 100644
+--- a/ratelimiter/server.py
++++ b/ratelimiter/server.py
+@@ -98,7 +98,7 @@ def make_handler(settings, store):
+ 
+ def main():
+     settings = Settings()
+-    store = Store(settings.db, clock=time.time)
++    store = Store(settings.db, clock=lambda: time.time() * 1000)
+     server = ThreadingHTTPServer(("127.0.0.1", settings.port), make_handler(settings, store))
+     server.daemon_threads = True
+ 

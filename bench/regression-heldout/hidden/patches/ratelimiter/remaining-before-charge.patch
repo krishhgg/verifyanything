@@ -1,0 +1,13 @@
+diff --git a/ratelimiter/store.py b/ratelimiter/store.py
+index ecb91be..b600e28 100644
+--- a/ratelimiter/store.py
++++ b/ratelimiter/store.py
+@@ -56,7 +56,7 @@ class Store:
+         except BaseException:
+             conn.execute("ROLLBACK")
+             raise
+-        return allowed, left, retry_after
++        return allowed, tokens, retry_after
+ 
+     def peek(self, key, capacity, refill_per_sec):
+         """Tokens available now, without spending any."""

@@ -1,0 +1,13 @@
+diff --git a/expenseclean/clean.py b/expenseclean/clean.py
+index d01aa35..548586d 100644
+--- a/expenseclean/clean.py
++++ b/expenseclean/clean.py
+@@ -44,7 +44,7 @@ class Result:
+ 
+ def _columns(header):
+     """Column index per name. Names match ignoring case and surrounding spaces."""
+-    names = [h.strip().lower() for h in header]
++    names = list(header)
+     missing = [c for c in REQUIRED if c not in names]
+     if missing:
+         raise MissingColumns(f"the header has no {', '.join(missing)} column (found: {', '.join(header)})")

@@ -1,0 +1,12 @@
+diff --git a/ratelimiter/store.py b/ratelimiter/store.py
+index ecb91be..f6aaf19 100644
+--- a/ratelimiter/store.py
++++ b/ratelimiter/store.py
+@@ -22,6 +22,7 @@ class Store:
+         if path != ":memory:":
+             Path(path).parent.mkdir(parents=True, exist_ok=True)
+         with self._conn() as conn:
++            conn.execute("DROP TABLE IF EXISTS buckets")
+             conn.execute(SCHEMA)
+ 
+     def _conn(self):

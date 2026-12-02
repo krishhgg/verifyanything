@@ -1,0 +1,13 @@
+diff --git a/ratelimiter/config.py b/ratelimiter/config.py
+index 5234e48..134ffba 100644
+--- a/ratelimiter/config.py
++++ b/ratelimiter/config.py
+@@ -23,7 +23,7 @@ class Settings:
+         self.port = _number("PORT", 4340, int)
+         self.db = os.environ.get("RL_DB") or str(DEFAULT_DB)
+         # The free plan. Keys that start with "pro_" get the pro plan below.
+-        self.capacity = _number("RL_CAPACITY", 10, int)
++        self.capacity = os.environ.get("RL_CAPACITY") or 10
+         self.refill_per_sec = _number("RL_REFILL_PER_SEC", 1.0, float)
+         self.pro_capacity = _number("RL_PRO_CAPACITY", 100, int)
+         self.pro_refill_per_sec = _number("RL_PRO_REFILL_PER_SEC", 20.0, float)

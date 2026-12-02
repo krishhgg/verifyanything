@@ -1,0 +1,12 @@
+diff --git a/ratelimiter/config.py b/ratelimiter/config.py
+index 5234e48..fb6ed6b 100644
+--- a/ratelimiter/config.py
++++ b/ratelimiter/config.py
+@@ -30,6 +30,6 @@ class Settings:
+ 
+     def plan_for(self, key):
+         """(name, capacity, refill per second) for an API key."""
+-        if key.startswith("pro_"):
++        if key.startswith("pro-"):
+             return ("pro", self.pro_capacity, self.pro_refill_per_sec)
+         return ("free", self.capacity, self.refill_per_sec)

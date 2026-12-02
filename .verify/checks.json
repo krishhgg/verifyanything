@@ -1447,6 +1447,31 @@
       }
     },
     {
+      "id": "regression-heldout-oracle-expense-clean",
+      "lane": "e2e",
+      "command": "sh -c 'npm ci --prefix bench/regression --silent && node bench/regression/harness.mjs check --set heldout --fixtures expense-clean'",
+      "covers": [
+        "bench/regression-heldout/fixtures/expense-clean/**",
+        "bench/regression-heldout/hidden/oracle/expense-clean/**",
+        "bench/regression-heldout/hidden/oracle/support.mjs",
+        "bench/regression-heldout/hidden/patches/expense-clean/**",
+        "bench/regression-heldout/hidden/regressions.json",
+        "bench/regression-heldout/apps.json",
+        "bench/regression/harness.mjs",
+        "bench/regression/lib.mjs",
+        "bench/regression/package.json"
+      ],
+      "proves": "the held-out expense-clean app passes its hidden oracle 3 times on clean code, and every one of its hidden regressions fails it: each regression is real and visible to a user",
+      "timeoutSeconds": 1800,
+      "failFirst": {
+        "commit": "b4b161ba7b2dc1a9a5576fc0ace1734685a75598",
+        "at": "2026-12-02T05:26:48.564Z",
+        "break": "the expense-clean oracle stops checking that --strict exits 1 on rejects, so the strict-exits-zero regression goes uncaught",
+        "expect": "missed strict-exits-zero",
+        "content": "sha256:3337fb6d8d607c650505b9e993e3160b1c8029e7907d5817358ee1be8b015354"
+      }
+    },
+    {
       "id": "regression-heldout-oracle-filesync",
       "lane": "e2e",
       "command": "sh -c 'npm ci --prefix bench/regression --silent && node bench/regression/harness.mjs check --set heldout --fixtures filesync'",
@@ -1469,6 +1494,31 @@
         "break": "the filesync oracle stops checking the exit code after a path fails to sync, so the failure-exits-zero regression goes uncaught",
         "expect": "missed failure-exits-zero",
         "content": "sha256:cea20a52151e20552b0cc68c575049cc9a90fcb3c3382b133a65248441b012c3"
+      }
+    },
+    {
+      "id": "regression-heldout-oracle-ratelimiter",
+      "lane": "e2e",
+      "command": "sh -c 'npm ci --prefix bench/regression --silent && node bench/regression/harness.mjs check --set heldout --fixtures ratelimiter'",
+      "covers": [
+        "bench/regression-heldout/fixtures/ratelimiter/**",
+        "bench/regression-heldout/hidden/oracle/ratelimiter/**",
+        "bench/regression-heldout/hidden/oracle/support.mjs",
+        "bench/regression-heldout/hidden/patches/ratelimiter/**",
+        "bench/regression-heldout/hidden/regressions.json",
+        "bench/regression-heldout/apps.json",
+        "bench/regression/harness.mjs",
+        "bench/regression/lib.mjs",
+        "bench/regression/package.json"
+      ],
+      "proves": "the held-out ratelimiter app passes its hidden oracle 3 times on clean code, and every one of its hidden regressions fails it: each regression is real and visible to a user",
+      "timeoutSeconds": 1800,
+      "failFirst": {
+        "commit": "5016cddc5f2e4bb3b1fc2d30f9d721ecab9d6dc7",
+        "at": "2026-12-02T03:52:00.674Z",
+        "break": "the ratelimiter oracle stops checking the Retry-After value, so the retry-after-rounds-down regression goes uncaught",
+        "expect": "missed retry-after-rounds-down",
+        "content": "sha256:e55dfc1054d6249eaa06856849322c5f4afc48f3598d2ade6ce1cf0991556a39"
       }
     },
     {

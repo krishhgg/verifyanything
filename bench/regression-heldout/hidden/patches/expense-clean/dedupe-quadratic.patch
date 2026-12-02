@@ -1,0 +1,16 @@
+diff --git a/expenseclean/clean.py b/expenseclean/clean.py
+index d01aa35..cd9fadb 100644
+--- a/expenseclean/clean.py
++++ b/expenseclean/clean.py
+@@ -78,7 +78,10 @@ def clean(text, currency="USD", day_first=False, decimal_comma=False):
+         except Reject as err:
+             result.rejects.append([line, str(err), ",".join(record)])
+     # Exact duplicates go; the first one stays. Then oldest first, with rows of one date in the order they came.
+-    unique = list(dict.fromkeys(rows))
++    unique = []
++    for row in rows:
++        if row not in unique:
++            unique.append(row)
+     result.duplicates = len(rows) - len(unique)
+     unique.sort(key=lambda r: r[0])
+     result.rows = unique

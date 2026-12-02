@@ -1,0 +1,15 @@
+diff --git a/expenseclean/money.py b/expenseclean/money.py
+index f37b37f..aecc5ca 100644
+--- a/expenseclean/money.py
++++ b/expenseclean/money.py
+@@ -21,9 +21,7 @@ def parse_amount(text, currency=None, decimal_comma=False, default=None):
+     if not s:
+         raise Reject("empty amount")
+     negative = False
+-    if s.startswith("(") and s.endswith(")"):
+-        negative = True
+-        s = s[1:-1].strip()
++    s = s.strip("()").strip()
+     if s.startswith("-"):
+         negative = True
+         s = s[1:].strip()

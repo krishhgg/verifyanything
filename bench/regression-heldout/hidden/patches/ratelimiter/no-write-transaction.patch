@@ -1,0 +1,34 @@
+diff --git a/ratelimiter/store.py b/ratelimiter/store.py
+index ecb91be..d61dcc3 100644
+--- a/ratelimiter/store.py
++++ b/ratelimiter/store.py
+@@ -41,21 +41,14 @@ class Store:
+     def take(self, key, cost, capacity, refill_per_sec):
+         """Charges `cost` tokens if they are there. Returns (allowed, tokens left, retry after seconds)."""
+         conn = self._conn()
+-        # IMMEDIATE takes the write lock before reading, so two requests for one key never both spend the same tokens.
+-        conn.execute("BEGIN IMMEDIATE")
+-        try:
+-            now = self.clock()
+-            tokens = self._read(conn, key, capacity, refill_per_sec, now)
+-            allowed, left, retry_after = decide(tokens, cost, refill_per_sec)
+-            conn.execute(
+-                "INSERT INTO buckets (key, tokens, updated) VALUES (?, ?, ?) "
+-                "ON CONFLICT(key) DO UPDATE SET tokens = excluded.tokens, updated = excluded.updated",
+-                (key, left, now),
+-            )
+-            conn.execute("COMMIT")
+-        except BaseException:
+-            conn.execute("ROLLBACK")
+-            raise
++        now = self.clock()
++        tokens = self._read(conn, key, capacity, refill_per_sec, now)
++        allowed, left, retry_after = decide(tokens, cost, refill_per_sec)
++        conn.execute(
++            "INSERT INTO buckets (key, tokens, updated) VALUES (?, ?, ?) "
++            "ON CONFLICT(key) DO UPDATE SET tokens = excluded.tokens, updated = excluded.updated",
++            (key, left, now),
++        )
+         return allowed, left, retry_after
+ 
+     def peek(self, key, capacity, refill_per_sec):

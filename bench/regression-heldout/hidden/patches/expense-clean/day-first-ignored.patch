@@ -1,0 +1,13 @@
+diff --git a/expenseclean/cli.py b/expenseclean/cli.py
+index ad5e47c..c95e609 100644
+--- a/expenseclean/cli.py
++++ b/expenseclean/cli.py
+@@ -58,7 +58,7 @@ def main(argv=None):
+         say(f"expense-clean: cannot read {args.input}: {err.strerror}")
+         return 2
+     try:
+-        result = clean(text, currency=args.currency.upper(), day_first=args.day_first, decimal_comma=args.decimal_comma)
++        result = clean(text, currency=args.currency.upper(), decimal_comma=args.decimal_comma)
+     except MissingColumns as err:
+         say(f"expense-clean: {err}")
+         return 2

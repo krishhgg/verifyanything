@@ -1,0 +1,8 @@
+[project]
+name = "ratelimiter"
+version = "0.4.0"
+description = "A small rate limit service: token buckets per API key over HTTP."
+requires-python = ">=3.10"
+
+[project.scripts]
+ratelimiter = "ratelimiter.server:main"
