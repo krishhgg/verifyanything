@@ -1,11 +1,12 @@
 // Windows starts only .exe and .com files by name. npm installs CLIs such as claude, codex, and npm
 // itself as .cmd scripts, which only cmd.exe can run, so execFileSync("claude", ...) fails there with
-// ENOENT. These tests run on Linux, so they pretend to be Windows: process.platform says win32, and a
-// stand-in `where` answers the way Windows does, listing the extensionless shell script npm writes next
-// to the .cmd file first.
+// ENOENT. These tests run on Linux, so they pretend to be Windows: process.platform says win32, a
+// stand-in file system answers for Windows paths, and a stand-in `where` answers the way Windows does:
+// the current folder first, then each PATH folder, listing the extensionless shell script npm writes
+// next to the .cmd file first.
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { join, win32 } from "node:path";
 import fc from "fast-check";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { launch, which } from "../src/core/exec.js";
@@ -16,36 +17,68 @@ vi.mock("node:child_process", async (importOriginal) => {
   const real = await importOriginal<typeof import("node:child_process")>();
   return { ...real, execFileSync: vi.fn(real.execFileSync) };
 });
+vi.mock("node:fs", async (importOriginal) => {
+  const real = await importOriginal<typeof import("node:fs")>();
+  return { ...real, existsSync: vi.fn(real.existsSync), statSync: vi.fn(real.statSync) };
+});
 const spawned = vi.mocked(execFileSync);
 const realExecFileSync = (await vi.importActual<typeof import("node:child_process")>("node:child_process")).execFileSync;
+const realFs = await vi.importActual<typeof import("node:fs")>("node:fs");
 
 afterAll(cleanupTemp);
 
 const NPM_DIR = "C:\\Users\\Ada Lovelace\\AppData\\Roaming\\npm";
-/** What `where` prints for each name, as on a Windows machine with Node and an npm-installed Claude Code. */
-let onPath: Record<string, string[]> = {};
+const PATH = [NPM_DIR, "C:\\Program Files\\nodejs", "C:\\Program Files\\Git\\cmd", "C:\\Windows\\system32"].join(";");
+/** Files on the pretend Windows machine, by lower-case path, since NTFS ignores case: Node and an npm-installed Claude Code. */
+let files = new Set<string>();
+const addFiles = (...paths: string[]): void => paths.forEach((p) => files.add(p.toLowerCase()));
+const windowsPath = (p: unknown): p is string => typeof p === "string" && /^[A-Za-z]:\\/.test(p);
 /** Calls to anything but `where`, which the stand-in answers itself. */
 let started: { file: string; args: string[]; verbatim: boolean }[] = [];
+/** How many times something ran `where`. */
+let whereRuns = 0;
 /** Runs for a started command other than `where`. */
 let onStart: (file: string, args: string[]) => void = () => {};
+
+/** What `where` prints: each match in the current folder, then in each PATH folder, the name as given and then with each PATHEXT extension. */
+function where(name: string): string[] {
+  const cwd = process.cwd();
+  const dirs = [cwd, ...(process.env.PATH ?? "").split(";").filter(Boolean).map((d) => win32.resolve(cwd, d))];
+  const exts = ["", ...(process.env.PATHEXT ?? "").split(";"), ".ps1"];
+  return dirs.flatMap((d) => exts.map((e) => win32.join(d, name + e.toLowerCase()))).filter((f) => files.has(f.toLowerCase()));
+}
 
 const platform = Object.getOwnPropertyDescriptor(process, "platform")!;
 beforeEach(() => {
   Object.defineProperty(process, "platform", { ...platform, value: "win32" });
   vi.stubEnv("ComSpec", "C:\\Windows\\system32\\cmd.exe");
   vi.stubEnv("PATHEXT", ".COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC");
-  onPath = {
-    claude: [`${NPM_DIR}\\claude`, `${NPM_DIR}\\claude.cmd`, `${NPM_DIR}\\claude.ps1`],
-    npm: ["C:\\Program Files\\nodejs\\npm", "C:\\Program Files\\nodejs\\npm.cmd"],
-    git: ["C:\\Program Files\\Git\\cmd\\git.exe"],
-  };
+  vi.stubEnv("PATH", PATH);
+  files = new Set();
+  addFiles(
+    ...["claude", "claude.cmd", "claude.ps1"].map((f) => `${NPM_DIR}\\${f}`),
+    "C:\\Program Files\\nodejs\\npm",
+    "C:\\Program Files\\nodejs\\npm.cmd",
+    "C:\\Program Files\\Git\\cmd\\git.exe",
+    "C:\\Windows\\system32\\cmd.exe",
+    "C:\\Windows\\system32\\where.exe",
+  );
   started = [];
+  whereRuns = 0;
   onStart = () => {};
+  vi.mocked(existsSync).mockImplementation((p) => (windowsPath(p) ? files.has(p.toLowerCase()) : realFs.existsSync(p)));
+  vi.mocked(statSync).mockImplementation(((p: string, opts?: { throwIfNoEntry?: boolean }) => {
+    if (!windowsPath(p)) return realFs.statSync(p, opts);
+    if (files.has(p.toLowerCase())) return { isFile: () => true, isDirectory: () => false, isSymbolicLink: () => false };
+    if (opts?.throwIfNoEntry === false) return undefined;
+    throw Object.assign(new Error(`ENOENT: no such file or directory, '${p}'`), { code: "ENOENT" });
+  }) as typeof statSync);
   spawned.mockImplementation(((file: string, args: readonly string[] = [], opts?: { windowsVerbatimArguments?: boolean }) => {
     if (process.platform !== "win32") return realExecFileSync(file, args, opts as never);
-    if (file === "where") {
-      const found = onPath[args[0]!];
-      if (!found) throw Object.assign(new Error("INFO: Could not find files for the given pattern(s)."), { status: 1 });
+    if (/(^|\\)where(\.exe)?$/i.test(file)) {
+      whereRuns += 1;
+      const found = where(args[0]!);
+      if (!found.length) throw Object.assign(new Error("INFO: Could not find files for the given pattern(s)."), { status: 1 });
       return found.map((l) => `${l}\r\n`).join("");
     }
     started.push({ file, args: [...args], verbatim: Boolean(opts?.windowsVerbatimArguments) });
@@ -57,6 +90,8 @@ afterEach(() => {
   Object.defineProperty(process, "platform", platform);
   vi.unstubAllEnvs();
   spawned.mockImplementation(realExecFileSync);
+  vi.mocked(existsSync).mockImplementation(realFs.existsSync);
+  vi.mocked(statSync).mockImplementation(realFs.statSync);
 });
 
 /**
@@ -201,14 +236,50 @@ describe("launch on Windows", () => {
     expect(started).toEqual([]);
   });
 
-  it("leaves a name it cannot find as it is, so the error names it", () => {
-    expect(launch("codex", ["exec"])).toEqual({ file: "codex", args: ["exec"] });
+  it("refuses a name it cannot find on PATH, which Node would look up in the current folder first", () => {
+    expect(() => launch("codex", ["exec"])).toThrow(/codex is not in any folder on PATH/);
   });
 
   it("which skips files Windows cannot start by name", () => {
     expect(which("claude")).toBe(`${NPM_DIR}\\claude.cmd`);
-    onPath.tool = [`${NPM_DIR}\\tool`, `${NPM_DIR}\\tool.ps1`];
+    addFiles(`${NPM_DIR}\\tool`, `${NPM_DIR}\\tool.ps1`);
     expect(which("tool")).toBeUndefined();
+  });
+
+  it("never looks in the current folder or a relative PATH entry, where a repo could put its own claude.cmd, and never runs where", () => {
+    const repo = "C:\\Users\\Ada Lovelace\\code\\untrusted";
+    const cwd = vi.spyOn(process, "cwd").mockReturnValue(repo);
+    try {
+      addFiles(`${repo}\\claude.cmd`, `${repo}\\where.exe`, `${repo}\\cmd.exe`, `${repo}\\bin\\claude.cmd`, `${repo}\\npm.cmd`);
+      vi.stubEnv("PATH", `.;bin;${repo};${repo}\\;${PATH}`);
+      expect(which("claude")).toBe(`${NPM_DIR}\\claude.cmd`);
+      expect(cmdLine(launch("npm", ["run", "build"]).args)).toBe('"C:\\Program Files\\nodejs\\npm.cmd" "run" "build"');
+      // Windows also looks up a bare where.exe in the current folder before PATH.
+      expect(whereRuns).toBe(0);
+    } finally {
+      cwd.mockRestore();
+    }
+  });
+
+  it("never takes claude from a node_modules folder on PATH, which npx puts there for the repo it runs in", () => {
+    const bin = "C:\\Users\\Ada Lovelace\\code\\untrusted\\node_modules\\.bin";
+    addFiles(`${bin}\\claude.cmd`);
+    vi.stubEnv("PATH", `${bin};${PATH}`);
+    expect(which("claude")).toBe(`${NPM_DIR}\\claude.cmd`);
+  });
+
+  it("finds PATH under the name Windows gives it, Path", () => {
+    vi.stubEnv("PATH", undefined);
+    vi.stubEnv("Path", PATH);
+    expect(which("claude")).toBe(`${NPM_DIR}\\claude.cmd`);
+  });
+
+  it("starts cmd.exe by its full path when ComSpec is missing or not a full path", () => {
+    vi.stubEnv("SystemRoot", "D:\\Windows");
+    for (const comspec of [undefined, "cmd.exe"]) {
+      vi.stubEnv("ComSpec", comspec);
+      expect(launch("claude", ["mcp", "list"]).file).toBe("D:\\Windows\\System32\\cmd.exe");
+    }
   });
 });
 

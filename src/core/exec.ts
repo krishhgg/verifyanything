@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { spawn, execFileSync, type ExecFileSyncOptions } from "node:child_process";
+import { statSync } from "node:fs";
 import { win32 } from "node:path";
 
 export interface CommandResult {
@@ -239,23 +240,71 @@ export function tail(text: string, lines = 40, maxChars = TAIL_CHARS): string {
   return dropped ? [`... (${dropped} earlier lines)`, ...kept].join("\n") : kept.join("\n");
 }
 
-/** Whether Windows starts this file by name: its extension is in PATHEXT. */
-function startsOnWindows(file: string): boolean {
-  const ext = win32.extname(file).toUpperCase();
-  const exts = (process.env.PATHEXT || ".COM;.EXE;.BAT;.CMD").toUpperCase().split(";");
-  return ext !== "" && exts.includes(ext);
+/** An environment variable by any case. Windows names PATH "Path", and a copy of process.env keeps that name. */
+function envValue(env: NodeJS.ProcessEnv, name: string): string | undefined {
+  if (env[name] !== undefined) return env[name];
+  const key = Object.keys(env).find((k) => k.toUpperCase() === name.toUpperCase() && env[k] !== undefined);
+  return key === undefined ? undefined : env[key];
+}
+
+/** A Windows path that names its drive or server, so it means the same file from any folder. */
+export function fullWindowsPath(path: string): boolean {
+  return /^(?:[A-Za-z]:[\\/]|[\\/]{2}[^\\/])/.test(path);
+}
+
+function isFile(path: string): boolean {
+  try {
+    return statSync(path).isFile();
+  } catch {
+    return false;
+  }
 }
 
 /**
- * The file a shell would start for `bin`. On Windows `where` also lists files that only look like a
- * match, such as the shell script npm puts next to claude.cmd, so those are skipped.
+ * cmd.exe by its full path: %ComSpec%, or System32 in %SystemRoot%. Windows looks a bare `cmd` up in
+ * the current folder first, so a repo could put its own cmd.exe there.
+ */
+export function windowsShell(env: NodeJS.ProcessEnv = process.env): string {
+  const comspec = envValue(env, "ComSpec");
+  if (comspec && fullWindowsPath(comspec)) return comspec;
+  const root = envValue(env, "SystemRoot");
+  return win32.join(root && fullWindowsPath(root) ? root : "C:\\Windows", "System32", "cmd.exe");
+}
+
+/**
+ * The file Windows starts for `name` from a folder on PATH: the first folder that has the name with a
+ * PATHEXT extension, such as claude.cmd. cmd.exe and `where` look in the current folder first, so a
+ * repo could put its own claude.cmd or npx.cmd in front. This never does: it skips the current folder,
+ * PATH entries that are relative or name the current folder, and files Windows cannot start by name,
+ * such as the shell script npm puts next to claude.cmd. It also skips node_modules folders: npx puts the
+ * node_modules\.bin of the repo it runs in, and of each folder above it, on PATH by full path.
+ */
+export function findWindowsProgram(name: string, env: NodeJS.ProcessEnv = process.env, cwd = process.cwd()): string | undefined {
+  const exts = (envValue(env, "PATHEXT") || ".COM;.EXE;.BAT;.CMD").split(";").map((e) => e.trim()).filter(Boolean);
+  const ext = win32.extname(name).toUpperCase();
+  const names = exts.some((e) => e.toUpperCase() === ext) ? [name] : exts.map((e) => `${name}${e.toLowerCase()}`);
+  const folder = (dir: string): string => win32.normalize(dir).replace(/[\\/]+$/, "").toLowerCase();
+  const here = folder(cwd);
+  for (const entry of (envValue(env, "PATH") ?? "").split(";")) {
+    const dir = entry.trim().replace(/^"(.*)"$/, "$1");
+    if (!fullWindowsPath(dir) || folder(dir) === here || /(^|[\\/])node_modules([\\/]|$)/i.test(dir)) continue;
+    for (const n of names) {
+      const file = win32.join(dir, n);
+      if (isFile(file)) return file;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * The file a shell would start for `bin`, from a folder on PATH. On Windows that never includes the
+ * current folder; see {@link findWindowsProgram}.
  */
 export function which(bin: string): string | undefined {
+  if (process.platform === "win32") return findWindowsProgram(bin);
   try {
-    const windows = process.platform === "win32";
-    const out = execFileSync(windows ? "where" : "which", [bin], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
-    const found = out.split("\n").map((l) => l.trim()).filter(Boolean);
-    return windows ? found.find(startsOnWindows) : found[0];
+    const out = execFileSync("which", [bin], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+    return out.split("\n").map((l) => l.trim()).find(Boolean);
   } catch {
     return undefined;
   }
@@ -299,22 +348,24 @@ function cmdArgument(arg: string): string {
 /**
  * How to start a program found on PATH, such as claude, codex, or npm. On Linux and macOS that is the
  * name itself. Windows starts only .exe and .com files by name, and npm installs CLIs as .cmd scripts, so
- * there `launch` finds the file with `where`, starts an .exe or .com by its full path, and runs anything
- * else through cmd.exe with the path and every argument quoted to arrive unchanged. A name it cannot find
- * is left as it is, so the error names it. It looks the name up on this process's PATH, not on a PATH
- * passed to spawn. A line break in an argument throws: cmd.exe ends the command there, and nothing escapes it.
+ * there `launch` finds the file on PATH, starts an .exe or .com by its full path, and runs anything
+ * else through cmd.exe with the path and every argument quoted to arrive unchanged. It throws for a name
+ * it cannot find, since Node too would look in the current folder first. It looks the name up on this
+ * process's PATH, not on a PATH passed to spawn. A line break in an argument throws: cmd.exe ends the
+ * command there, and nothing escapes it.
  */
 export function launch(name: string, args: string[]): Launch {
   if (process.platform !== "win32") return { file: name, args };
   const file = /[\\/]/.test(name) ? name : which(name);
-  if (!file) return { file: name, args };
+  // Node would look a bare name up in the current folder first, as cmd.exe does.
+  if (!file) throw Object.assign(new Error(`${name} is not in any folder on PATH, so it cannot start.`), { code: "ENOENT" });
   if (/\.(exe|com)$/i.test(file)) return { file, args };
   const broken = [file, ...args].find((a) => /[\r\n]/.test(a));
   if (broken !== undefined) throw new Error(`cmd.exe cannot pass on a line break, so ${name} cannot get this argument on Windows: ${JSON.stringify(broken)}`);
   // cmd.exe ends an unquoted command name at a space even after ^, so the path is quoted too. A path cannot contain ".
   const line = [`"${keepPercent(file)}"`, ...args.map(cmdArgument)].join(" ");
   // /d skips AutoRun commands, and /v:off keeps !NAME! literal where the registry turns delayed expansion on.
-  return { file: process.env.ComSpec || "cmd.exe", args: ["/d", "/v:off", "/s", "/c", `"${line}"`], windowsVerbatimArguments: true };
+  return { file: windowsShell(), args: ["/d", "/v:off", "/s", "/c", `"${line}"`], windowsVerbatimArguments: true };
 }
 
 /** Runs a program found on PATH, the way {@link launch} starts it, and returns what execFileSync returns. */

@@ -1423,14 +1423,16 @@
       "command": "npx vitest run test/setup-windows-launcher.test.ts",
       "covers": [
         "src/setup/clients.ts",
+        "src/core/exec.ts",
         "test/setup-windows-launcher.test.ts"
       ],
-      "proves": "on Windows, setup registers npx and other .cmd or .bat launchers as cmd /c, and the ownership check, update, uninstall, and doctor read the command inside cmd /c",
+      "proves": "on Windows, setup registers npx as node.exe and npm's npx-cli.js by full paths, found only in absolute PATH folders that are not the current folder or a node_modules folder, so no cmd.exe reads the Node folder and no repo supplies npx. Another .cmd or .bat launcher goes through cmd.exe /c by full path only when cmd.exe reads it back unchanged. Setup blocks with a clear message otherwise, or when npx is not on PATH, updates bare entries from older setups, and the ownership check, uninstall, and doctor read the new forms.",
       "failFirst": {
-        "commit": "946b4f075ba131fc5ac09a60038847f2bb6869ae",
-        "at": "2026-12-01T23:28:58.890Z",
-        "break": "setup is main's, which writes bare npx on Windows",
-        "expect": "command: 'cmd'|to be 'cmd'|cmd /c npx"
+        "commit": "6afaeb2d65e8d058dec58727586a42e6a27a82fe",
+        "at": "2026-12-02T00:30:19.980Z",
+        "break": "setup is main's, which writes bare cmd and npx on Windows",
+        "expect": "command: 'cmd'|Received: \"npx\"",
+        "content": "sha256:13a42aaf3db716f21ff82c9c8cd62624af80196069353e794fb94a8920ede286"
       }
     },
     {
@@ -1707,11 +1709,13 @@
         "src/setup/clients.ts",
         "test/launch-windows.test.ts"
       ],
-      "proves": "On Windows, npm-installed CLIs such as claude.cmd start through cmd.exe with the path and every argument quoted, so cmd.exe acts on no special character and each argument arrives unchanged. A line break is refused, an .exe starts directly, and setup registers and removes the server through claude.cmd.",
+      "proves": "On Windows, npm-installed CLIs such as claude.cmd are found only in absolute PATH folders that are not the current folder or a node_modules folder, never through where, and start through cmd.exe by its full path, with the program path and every argument quoted, so cmd.exe acts on no special character and each argument arrives unchanged. A line break and a name not on PATH are refused, an .exe starts directly, and setup registers and removes the server through claude.cmd.",
       "failFirst": {
-        "commit": "ee8538771afb758b919cbc909f49935011cf210d",
-        "at": "2026-12-01T18:06:51.736Z",
-        "break": "the .cmd path is not quoted, so cmd.exe ends it at the space in C:\\Program Files"
+        "commit": "6afaeb2d65e8d058dec58727586a42e6a27a82fe",
+        "at": "2026-12-02T00:30:27.589Z",
+        "break": "exec is main's, which takes where's first match, the repo's own claude.cmd",
+        "expect": "untrusted\\\\claude\\.cmd",
+        "content": "sha256:38acebc5eeabeeb349a15f833ad5874a8ed581d1ca022cdd520a9d329b0aa520"
       }
     },
     {
