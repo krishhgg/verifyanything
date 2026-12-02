@@ -325,11 +325,11 @@
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1",
       "syncContent": "sha256:6ec24769a47218cccccf2333871f27bdfcb45373df3ee3f794ff41c26b9a02d2",
       "failFirst": {
-        "commit": "65f092060c8607d898e5765a82e0bf120ba58454",
-        "at": "2026-12-02T02:45:11.783Z",
-        "break": "a break that only crashes the code counts as can-fail again",
-        "expect": "AssertionError|expected",
-        "content": "sha256:3e0353d08748d5e891532ab27f7b56a45422f157c96061312b9167a43229d12b"
+        "commit": "857fc07c86ac308a24633b3f38a4510ea078cd51",
+        "at": "2026-12-02T14:44:17.880Z",
+        "break": "the check runs again after the restore only when the verdict is a proof",
+        "expect": "expected 'bad",
+        "content": "sha256:4e6fb20dd4fc70c2520109e9edcbd63377a352d5df07bf399a0265c0584a085a"
       }
     },
     {

@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { spawnSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { checkCanFail, loadCrash } from "../src/core/canFail.js";
 import { loadRegistry, upsertCheck } from "../src/core/checks.js";
@@ -193,6 +193,42 @@ describe("a check's expect and its proof", () => {
     expect(loadRegistry(repo).checks[0]!.failFirst).toBeDefined();
     upsertCheck(repo, { id: "double", lane: "unit", command: "node t.js", expect: "AssertionError" });
     expect(loadRegistry(repo).checks[0]!.failFirst).toBeUndefined();
+  });
+});
+
+// A check that builds before it tests writes its build output from whatever source is on disk. After the
+// restore, the unbroken side runs once more on every verdict, so that output comes from the restored source,
+// not from the break, whatever the verdict says.
+describe("build output a check writes during the broken run", () => {
+  // "Builds" src/a.txt into out.txt, then fails unless out.txt says good.
+  const BUILD = { "src/a.txt": "good\n", ".gitignore": "out.txt\n" };
+  const build = `node -e "const fs = require('fs'); fs.writeFileSync('out.txt', fs.readFileSync('src/a.txt')); process.exit(fs.readFileSync('out.txt', 'utf8').includes('good') ? 0 : 1)"`;
+  const bad = [{ file: "src/a.txt", find: "good", replace: "bad" }];
+
+  it("is rebuilt from the restored source after a wrong-reason verdict", async () => {
+    const repo = makeRepo(BUILD);
+    const res = await checkCanFail(repo, { command: build, edits: bad, expect: "never printed" });
+    expect(res.entry.verdict).toBe("wrong-reason");
+    expect(readFileSync(join(repo, "out.txt"), "utf8")).toBe("good\n");
+    expect(res.explanation).not.toMatch(/build output/);
+  });
+
+  it("is rebuilt from the restored source after a never-fails verdict", async () => {
+    const repo = makeRepo(BUILD);
+    const always = build.replace("process.exit(fs.readFileSync('out.txt', 'utf8').includes('good') ? 0 : 1)", "process.exit(0)");
+    const res = await checkCanFail(repo, { command: always, edits: bad });
+    expect(res.entry.verdict).toBe("never-fails");
+    expect(readFileSync(join(repo, "out.txt"), "utf8")).toBe("good\n");
+  });
+
+  it("is named as possibly stale when a file was not put back, so the check could not run again", async () => {
+    const repo = makeRepo(BUILD);
+    // The broken run also edits the source, so the restore leaves it for the person to choose.
+    const edits = `${build.replace("process.exit(", "if (fs.readFileSync('src/a.txt', 'utf8').includes('bad')) fs.writeFileSync('src/a.txt', 'mine\\n'); process.exit(")}`;
+    const res = await checkCanFail(repo, { command: edits, edits: bad });
+    expect(res.entry.restored).toBe(false);
+    expect(res.explanation).toMatch(/out of date|stale/);
+    expect(res.explanation).toMatch(/build output/);
   });
 });
 
