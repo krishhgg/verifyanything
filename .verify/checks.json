@@ -1134,6 +1134,24 @@
       }
     },
     {
+      "id": "git-path-lists",
+      "lane": "unit",
+      "command": "npx vitest run test/git-lists.test.ts",
+      "covers": [
+        "src/core/git.ts",
+        "test/git-lists.test.ts"
+      ],
+      "proves": "dirtyFiles, untrackedFiles, listGitFiles, changedFilesSince, and checkedOut list every path when git's output passes 64 MB (Linux only: the test needs 4,000-byte paths).",
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "62dc7f86adab7200efb9b1acf489aef2fbcb61db",
+        "at": "2026-12-02T07:59:50.280Z",
+        "break": "path lists go through a 64 MB buffer again",
+        "expect": "AssertionError",
+        "content": "sha256:991f19367e0bc18bae783aef53ea1ba83479e046dcc1f29851d2fcffd077a0bb"
+      }
+    },
+    {
       "id": "glob-bounded",
       "lane": "unit",
       "command": "npx vitest run test/glob-bounded.test.ts",

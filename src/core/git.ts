@@ -15,6 +15,28 @@ function git(cwd: string, args: string[], opts: { maxBuffer?: number } = {}): st
   }
 }
 
+/**
+ * git's NUL-separated output, one string per entry. Read as bytes with no size cap and split before
+ * decoding: git status in a repo with hundreds of thousands of files can print more than any fixed buffer,
+ * and a list cut off there read as no files at all. Undefined when git fails.
+ */
+function gitList(cwd: string, args: string[]): string[] | undefined {
+  let out: Buffer;
+  try {
+    out = execGit(args, { cwd, stdio: ["ignore", "pipe", "ignore"], maxBuffer: Infinity });
+  } catch {
+    return undefined;
+  }
+  const entries: string[] = [];
+  for (let start = 0; start < out.length; ) {
+    const nul = out.indexOf(0, start);
+    const end = nul === -1 ? out.length : nul;
+    if (end > start) entries.push(out.toString("utf8", start, end));
+    start = end + 1;
+  }
+  return entries;
+}
+
 export function gitOrThrow(cwd: string, args: string[], input?: string | Buffer): string {
   return execGit(args, {
     cwd,
@@ -93,20 +115,15 @@ const SUBMODULES = "--ignore-submodules=none";
 
 /** Tracked and untracked (not ignored) files, repo-relative. */
 export function listGitFiles(cwd: string): string[] | undefined {
-  const out = git(cwd, ["ls-files", "-z", "--cached", "--others", "--exclude-standard"]);
-  if (out === undefined) return undefined;
-  return [...new Set(out.split("\0").filter(Boolean))];
+  const out = gitList(cwd, ["ls-files", "-z", "--cached", "--others", "--exclude-standard"]);
+  return out && [...new Set(out)];
 }
 
 /** Paths with uncommitted changes (staged, unstaged, or untracked). A rename lists both the old and the new path. */
 export function dirtyFiles(cwd: string): string[] {
-  const out = git(cwd, ["status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames", SUBMODULES]);
-  if (!out) return [];
+  const out = gitList(cwd, ["status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames", SUBMODULES]);
   // With --no-renames there are no rename or copy entries, so each entry is "XY path".
-  return out
-    .split("\0")
-    .filter(Boolean)
-    .map((entry) => entry.slice(3));
+  return (out ?? []).map((entry) => entry.slice(3));
 }
 
 /**
@@ -114,18 +131,16 @@ export function dirtyFiles(cwd: string): string[] {
  * Undefined when git cannot diff, for example when `from` and HEAD share no history.
  */
 export function changedFilesSince(cwd: string, from: string): string[] | undefined {
-  const committed = git(cwd, ["diff", "--name-only", "--no-renames", "-z", SUBMODULES, `${from}...HEAD`]);
+  const committed = gitList(cwd, ["diff", "--name-only", "--no-renames", "-z", SUBMODULES, `${from}...HEAD`]);
   if (committed === undefined) return undefined;
-  const files = new Set(committed.split("\0").filter(Boolean));
+  const files = new Set(committed);
   for (const f of dirtyFiles(cwd)) files.add(f);
   return [...files].sort();
 }
 
 /** Files that differ between two commits. A rename counts as both paths. */
 export function changedFilesBetween(cwd: string, from: string, to: string): string[] | undefined {
-  const out = git(cwd, ["diff", "--name-only", "--no-renames", "-z", SUBMODULES, from, to]);
-  if (out === undefined) return undefined;
-  return out.split("\0").filter(Boolean).sort();
+  return gitList(cwd, ["diff", "--name-only", "--no-renames", "-z", SUBMODULES, from, to])?.sort();
 }
 
 /** Files that differ between a ref and the working tree, including untracked ones. A rename counts as both paths. */
@@ -137,15 +152,13 @@ export function filesDifferentFromRef(cwd: string, ref: string): string[] | unde
 
 /** Tracked files (committed or staged) that differ between a ref and the working tree. A rename counts as both paths. */
 export function trackedFilesDifferentFromRef(cwd: string, ref: string): string[] | undefined {
-  const out = git(cwd, ["diff", "--name-only", "--no-renames", "-z", ref]);
-  if (out === undefined) return undefined;
-  return [...new Set(out.split("\0").filter(Boolean))].sort();
+  const out = gitList(cwd, ["diff", "--name-only", "--no-renames", "-z", ref]);
+  return out && [...new Set(out)].sort();
 }
 
 /** Untracked files that .gitignore does not exclude. */
 export function untrackedFiles(cwd: string): string[] {
-  const out = git(cwd, ["ls-files", "-z", "--others", "--exclude-standard"]);
-  return (out?.split("\0").filter(Boolean) ?? []).sort();
+  return (gitList(cwd, ["ls-files", "-z", "--others", "--exclude-standard"]) ?? []).sort();
 }
 
 /** Content of a file at a ref, or undefined if it did not exist there. */
@@ -176,11 +189,11 @@ export function commitSubjects(cwd: string, from: string, to: string, paths: str
 
 /** Every file in a commit's tree with its mode and blob id, from `git ls-tree`. Undefined when git cannot read the tree. */
 export function treeBlobs(cwd: string, ref: string): { path: string; mode: string; id: string }[] | undefined {
-  const out = git(cwd, ["ls-tree", "-r", "-z", "--full-tree", ref]);
+  const out = gitList(cwd, ["ls-tree", "-r", "-z", "--full-tree", ref]);
   if (out === undefined) return undefined;
   const blobs: { path: string; mode: string; id: string }[] = [];
   // Each entry is "<mode> <type> <id>\t<path>".
-  for (const entry of out.split("\0")) {
+  for (const entry of out) {
     const tab = entry.indexOf("\t");
     if (tab === -1) continue;
     const [mode, type, id] = entry.slice(0, tab).split(" ");
@@ -218,11 +231,11 @@ function hashObjects(cwd: string, paths: string[]): string[] {
  * gets the id UNREADABLE. Undefined when git cannot list the files.
  */
 export function worktreeBlobs(cwd: string, wanted: (path: string) => boolean = () => true): { path: string; mode: string; id: string }[] | undefined {
-  const staged = git(cwd, ["ls-files", "-s", "-z"]);
+  const staged = gitList(cwd, ["ls-files", "-s", "-z"]);
   if (staged === undefined) return undefined;
   const byPath = new Map<string, { path: string; mode: string; id: string }>();
   // Each entry is "<mode> <id> <stage>\t<path>". A conflicted file has several stages; the first is kept.
-  for (const entry of staged.split("\0")) {
+  for (const entry of staged) {
     const tab = entry.indexOf("\t");
     if (tab === -1) continue;
     const path = entry.slice(tab + 1);
@@ -231,7 +244,7 @@ export function worktreeBlobs(cwd: string, wanted: (path: string) => boolean = (
   }
   // Without core.filemode, git ignores the executable bit on disk and keeps the mode in the index.
   const diskModes = process.platform !== "win32" && git(cwd, ["config", "--bool", "core.filemode"])?.trim() !== "false";
-  const changed = new Set([...(git(cwd, ["diff", "--name-only", "--no-renames", "-z", SUBMODULES]) ?? "").split("\0").filter(Boolean), ...untrackedFiles(cwd)].filter(wanted));
+  const changed = new Set([...(gitList(cwd, ["diff", "--name-only", "--no-renames", "-z", SUBMODULES]) ?? []), ...untrackedFiles(cwd)].filter(wanted));
   const files: { path: string; mode: string }[] = [];
   for (const path of changed) {
     let stat;
