@@ -5,7 +5,7 @@ import { join, posix, resolve, sep } from "node:path";
 import { addEntryToCurrentRun, checkedOut, ensureVerifyDir, entryCode, VERIFY_DIR, currentRun, newEntryId, saveOutputs, withStateLock, writeFileAtomic, type CheckEntry } from "./evidence.js";
 import { passed, runCommand, type CommandResult } from "./exec.js";
 import { loadCrash } from "./crash.js";
-import { changedFilesBetween, changedFilesSince, commitSubjects, dirtyFiles, hasRemote, headCommit, isAncestor, isGitRepo, listGitFiles, resolveRef, treeBlobs, worktreeBlobs } from "./git.js";
+import { changedFilesBetween, changedFilesSince, commitSubjects, dirtyFiles, hasRemote, headCommit, isAncestor, isGitRepo, listGitFiles, resolveRef, treeBlobs, UNREADABLE, worktreeBlobs } from "./git.js";
 import { bracesClosed, expandBraces, forwardSlashes, globProblem, matchesAny, shortGlob } from "./glob.js";
 import { assertNoBreakOnDisk } from "./canFail.js";
 import { LANES, type Lane } from "./types.js";
@@ -499,13 +499,16 @@ export function verificationDrift(repoInput: string): DriftReport {
   let headTree: { path: string; mode: string; id: string }[] | undefined;
   let worktree: { path: string; mode: string; id: string }[] | undefined;
   const proved = reg.checks.filter((c) => c.failFirst?.content && c.covers.length);
-  const checks: DriftItem[] = reg.checks.map((check) => {
+  // Per check, the covered files git could not read while hashing them for the proof.
+  const unreadable: string[][] = [];
+  const checks: DriftItem[] = reg.checks.map((check, index) => {
     const failFirst = check.failFirst ? "seen" : "never";
     let failFirstOn: DriftItem["failFirstOn"];
     if (git && check.failFirst?.content && check.covers.length) {
       // Only the files some proof covers are hashed.
       worktree ??= worktreeBlobs(repo, (p) => !isVerifyState(p) && proved.some((c) => matchesAny(p, c.covers))) ?? [];
       failFirstOn = workingContent(repo, check.covers, worktree) === check.failFirst.content ? "current-code" : "older-code";
+      unreadable[index] = worktree.filter((b) => b.id === UNREADABLE && matchesAny(b.path, check.covers)).map((b) => b.path);
     }
     const base = { id: check.id, lane: check.lane, syncCommit: check.syncCommit, failFirst, ...(failFirstOn ? { failFirstOn } : {}) } as const;
     // Nothing covered changed. That only means in sync when the covers name files that could change.
@@ -592,6 +595,13 @@ export function verificationDrift(repoInput: string): DriftReport {
     };
   });
 
+  checks.forEach((item, index) => {
+    const files = unreadable[index]?.sort();
+    if (files?.length) {
+      const named = files.length > 5 ? `${files.slice(0, 5).join(", ")} and ${files.length - 5} more` : files.join(", ");
+      item.reason += `${/[.!?]$/.test(item.reason) ? "" : "."} Git could not read ${named}, so drift cannot tell whether ${files.length === 1 ? "its" : "their"} content changed since the proof.`;
+    }
+  });
   const featureMaps = verifySkillIssues(repo, reg.checks);
   return { head, checks, featureMaps };
 }

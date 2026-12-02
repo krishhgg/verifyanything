@@ -190,10 +190,32 @@ export function treeBlobs(cwd: string, ref: string): { path: string; mode: strin
 }
 
 /**
+ * The id worktreeBlobs gives a file git cannot read, such as a root-owned file a container wrote. It is
+ * never a real blob id, so a hash that includes it never equals one taken while the file was readable.
+ */
+export const UNREADABLE = "unreadable";
+
+/** Blob ids for files on disk, in order. A file git cannot open gets UNREADABLE instead of failing the rest. */
+function hashObjects(cwd: string, paths: string[]): string[] {
+  // Paths go as arguments, not one per line on stdin, so a name with a newline in it stays one path.
+  try {
+    return gitOrThrow(cwd, ["hash-object", "--", ...paths]).trim().split("\n");
+  } catch {
+    return paths.map((path) => {
+      try {
+        return gitOrThrow(cwd, ["hash-object", "--", path]).trim();
+      } catch {
+        return UNREADABLE;
+      }
+    });
+  }
+}
+
+/**
  * Every file git would track in the working tree that `wanted` keeps, with the mode and blob id `git add`
  * would record: the index entry for a file that matches it, `git hash-object` for a changed or untracked
- * one, and the checked-out commit for a submodule. A deleted file is left out. Undefined when git cannot
- * list the files.
+ * one, and the checked-out commit for a submodule. A deleted file is left out, and one git cannot read
+ * gets the id UNREADABLE. Undefined when git cannot list the files.
  */
 export function worktreeBlobs(cwd: string, wanted: (path: string) => boolean = () => true): { path: string; mode: string; id: string }[] | undefined {
   const staged = git(cwd, ["ls-files", "-s", "-z"]);
@@ -234,10 +256,9 @@ export function worktreeBlobs(cwd: string, wanted: (path: string) => boolean = (
     const mode = diskModes ? (stat.mode & 0o111 ? "100755" : "100644") : (byPath.get(path)?.mode ?? "100644");
     files.push({ path, mode });
   }
-  // Paths go as arguments, not one per line on stdin, so a name with a newline in it stays one path.
   for (let i = 0; i < files.length; i += 200) {
     const batch = files.slice(i, i + 200);
-    const ids = gitOrThrow(cwd, ["hash-object", "--", ...batch.map((f) => f.path)]).trim().split("\n");
+    const ids = hashObjects(cwd, batch.map((f) => f.path));
     batch.forEach((f, j) => byPath.set(f.path, { ...f, id: ids[j]! }));
   }
   return [...byPath.values()];
