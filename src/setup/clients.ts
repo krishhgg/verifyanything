@@ -320,9 +320,9 @@ function isOurs(entry: { command?: unknown; args?: unknown }, launcher: Launcher
 
 /**
  * Whether the entry has the local launcher's shape, Node with [<checkout>/dist/cli.js, "mcp"], and the
- * checkout is this package. A checkout that is gone counts too: setup wrote that entry from a folder
- * that was since moved or deleted, and a rerun points it at a working one. A checkout that is still
- * there and holds another package is the person's.
+ * checkout's package.json names this package. A checkout that is gone, or holds another package, shows
+ * nothing about who wrote the entry, so the entry stays the person's: setup asks for --force, and
+ * uninstall leaves it.
  */
 function runsACheckout({ command, args }: { command?: unknown; args?: unknown }): boolean {
   if (typeof command !== "string" || !/^node(\.exe)?$/i.test(command.split(/[\\/]/).pop()!)) return false;
@@ -330,7 +330,6 @@ function runsACheckout({ command, args }: { command?: unknown; args?: unknown })
   const script = args[0];
   if (!(isAbsolute(script) || win32.isAbsolute(script)) || !/[\\/]dist[\\/]cli\.js$/.test(script)) return false;
   const manifest = join(script.replace(/[\\/]dist[\\/]cli\.js$/, ""), "package.json");
-  if (!existsSync(manifest)) return !existsSync(script);
   try {
     return (JSON.parse(readFileSync(manifest, "utf8")) as { name?: unknown }).name === SERVER_NAME;
   } catch {

@@ -77,7 +77,7 @@ describe("ownership after a launcher switch", () => {
     expect(existsSync(`${path}.va.created`)).toBe(false);
   });
 
-  it("an entry from a checkout that is gone is still setup's, so a rerun repairs it in place", () => {
+  it("an entry whose checkout is gone stays the person's: nothing on disk shows it ran this package", () => {
     const h = home();
     const path = join(h, ".cursor", "mcp.json");
     const old = checkout();
@@ -85,9 +85,10 @@ describe("ownership after a launcher switch", () => {
     addEnv(h, "cursor", path);
     rmSync(old, { recursive: true, force: true });
 
-    expect(state(npx(h), "cursor")).toBe("ours");
-    expect(setup(npx(h), "cursor").map((r) => r.ok)).toEqual([true]);
-    expect(entry("cursor", path)).toMatchObject({ command: "npx", env: { VA_LOCK_TIMEOUT_MS: "60000" } });
+    expect(state(npx(h), "cursor")).toBe("foreign");
+    expect(planSetup(npx(h), { clients: ["cursor"], skill: false })[0]!.blocked).toMatch(/did not create/);
+    expect(planUninstall(npx(h), ["cursor"]).filter((a) => a.kind === "remove-mcp")).toEqual([]);
+    expect(entry("cursor", path)).toMatchObject({ env: { VA_LOCK_TIMEOUT_MS: "60000" } });
   });
 
   it("the first backup never holds setup's own entry, even after the person deleted it", () => {
