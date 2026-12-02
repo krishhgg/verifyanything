@@ -2,16 +2,16 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { removeDir, ROOT, run, tempDir } from "./support.mjs";
+import { npm, removeDir, ROOT, run, tempDir } from "./support.mjs";
 
 test("the package installs from its tarball and the installed command works", () => {
   const dir = tempDir("fsync-install-");
   try {
-    const pack = run("npm", ["pack", "--silent", "--pack-destination", dir], { timeoutMs: 120_000 });
+    const pack = npm(["pack", "--silent", "--pack-destination", dir], { timeoutMs: 120_000 });
     assert.equal(pack.code, 0, pack.stderr);
     const tarball = join(dir, pack.stdout.trim().split("\n").at(-1));
     const prefix = join(dir, "prefix");
-    const inst = run("npm", ["install", "--prefix", prefix, "--no-audit", "--no-fund", "--offline", tarball], { timeoutMs: 120_000 });
+    const inst = npm(["install", "--prefix", prefix, "--no-audit", "--no-fund", "--offline", tarball], { timeoutMs: 120_000 });
     assert.equal(inst.code, 0, inst.stderr);
     const bin = join(prefix, "node_modules", ".bin", "filesync");
     const version = run(bin, ["--version"], { cwd: dir });

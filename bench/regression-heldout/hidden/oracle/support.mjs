@@ -99,9 +99,15 @@ export async function request(port, method, path, body, { headers = {}, timeoutM
 }
 
 /** Runs a command to completion. */
-export function run(cmd, args, { cwd = ROOT, env = {}, input, timeoutMs = 60_000 } = {}) {
-  const r = spawnSync(cmd, args, { cwd, env: { ...process.env, ...env }, input, encoding: "utf8", timeout: timeoutMs, maxBuffer: 64 * 1024 * 1024 });
+export function run(cmd, args, { cwd = ROOT, env = {}, input, timeoutMs = 60_000, shell = false } = {}) {
+  const r = spawnSync(cmd, args, { cwd, env: { ...process.env, ...env }, input, shell, encoding: "utf8", timeout: timeoutMs, maxBuffer: 64 * 1024 * 1024 });
   return { code: r.status, signal: r.signal, stdout: r.stdout ?? "", stderr: r.stderr ?? "", error: r.error };
+}
+
+/** Runs npm. On Windows npm is a .cmd script, which Node starts only through a shell. */
+export function npm(args, opts = {}) {
+  const windows = process.platform === "win32";
+  return run(windows ? "npm.cmd" : "npm", args, { ...opts, shell: windows });
 }
 
 /** Starts Chromium through the playwright-core install the harness points at. */
