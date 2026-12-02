@@ -1423,9 +1423,10 @@
       "command": "npx vitest run test/setup-windows-launcher.test.ts",
       "covers": [
         "src/setup/clients.ts",
+        "src/core/exec.ts",
         "test/setup-windows-launcher.test.ts"
       ],
-      "proves": "on Windows, setup registers npx and other .cmd or .bat launchers as cmd /c, and the ownership check, update, uninstall, and doctor read the command inside cmd /c",
+      "proves": "on Windows, setup registers npx and other .cmd or .bat launchers as cmd.exe /c with full paths to both, found only in absolute PATH folders other than the current one, blocks with a clear message when npx is not on PATH, updates bare entries from older setups, and the ownership check, uninstall, and doctor read the command inside cmd.exe /c",
       "failFirst": {
         "commit": "946b4f075ba131fc5ac09a60038847f2bb6869ae",
         "at": "2026-12-01T23:28:58.890Z",
@@ -1707,7 +1708,7 @@
         "src/setup/clients.ts",
         "test/launch-windows.test.ts"
       ],
-      "proves": "On Windows, npm-installed CLIs such as claude.cmd start through cmd.exe with the path and every argument quoted, so cmd.exe acts on no special character and each argument arrives unchanged. A line break is refused, an .exe starts directly, and setup registers and removes the server through claude.cmd.",
+      "proves": "On Windows, npm-installed CLIs such as claude.cmd are found only in absolute PATH folders other than the current one, never through where, and start through cmd.exe by its full path, with the program path and every argument quoted, so cmd.exe acts on no special character and each argument arrives unchanged. A line break and a name not on PATH are refused, an .exe starts directly, and setup registers and removes the server through claude.cmd.",
       "failFirst": {
         "commit": "ee8538771afb758b919cbc909f49935011cf210d",
         "at": "2026-12-01T18:06:51.736Z",
