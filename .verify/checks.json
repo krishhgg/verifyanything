@@ -171,6 +171,17 @@
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
+      "id": "can-fail-legacy-lock",
+      "lane": "unit",
+      "command": "npx vitest run test/proof.test.ts -t '0.1.0 lock'",
+      "covers": [
+        "src/core/canFail.ts",
+        "test/proof.test.ts"
+      ],
+      "proves": "recovery from a can-fail lock left by va 0.1.0, which does not record what its break wrote, never overwrites a file it cannot check. It keeps the file and the lock, so va run and va restore keep refusing, and says how to put the original back or keep the file, until one is done",
+      "expect": "AssertionError|expected"
+    },
+    {
       "id": "can-fail-patch",
       "lane": "unit",
       "command": "npx vitest run test/canfail-patch.test.ts",
