@@ -1122,9 +1122,11 @@ export function sharedSkillInstalled(ctx: SetupContext): boolean {
 
 /**
  * The plan to take out what setup added for `clients`. The skill in ~/.agents/skills serves every agent
- * that reads that folder, so it goes only with `agents`: an uninstall that names no agent.
+ * that reads that folder, so it goes only with `agents`: an uninstall that names no agent. With `skill`
+ * false, only the MCP entries go and every copy of the skill stays.
  */
-export function planUninstall(ctx: SetupContext, clients: ClientId[], opts: { agents?: boolean } = {}): SetupAction[] {
+export function planUninstall(ctx: SetupContext, clients: ClientId[], opts: { agents?: boolean; skill?: boolean } = {}): SetupAction[] {
+  const skill = opts.skill ?? true;
   const actions: SetupAction[] = [];
   for (const id of clients) {
     const def = CLIENTS[id];
@@ -1171,9 +1173,9 @@ export function planUninstall(ctx: SetupContext, clients: ClientId[], opts: { ag
         });
       }
     }
-    actions.push(...skillRemoval(id, join(def.skillRoot(ctx), SKILL_NAME)));
+    if (skill) actions.push(...skillRemoval(id, join(def.skillRoot(ctx), SKILL_NAME)));
   }
-  if (opts.agents) actions.push(...skillRemoval("agents", sharedSkillPath(ctx)));
+  if (opts.agents && skill) actions.push(...skillRemoval("agents", sharedSkillPath(ctx)));
   return actions;
 }
 

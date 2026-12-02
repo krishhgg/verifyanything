@@ -8,6 +8,7 @@
 - `uninstall-flags` removes without prompts with `--yes`, from every agent or from `--client <id>` only.
 - `uninstall-keeps-others` leaves other servers, other settings, and skill folders it did not install.
 - `uninstall-bytes` puts back each config file byte for byte as it was before setup, then deletes the `.va.backup` copy and the empty folders setup created.
+- `uninstall-no-skill` removes only the MCP entries with `--no-skill` (or `--skill false`) and leaves every skill folder.
 
 ## How to get to it (user POV)
 
@@ -25,6 +26,7 @@ Preconditions:
 - **Others stay.** `.claude.json` and `.cursor/mcp.json` still have `mcpServers.other`; `config.toml` still has `model = "gpt-5"` and `[mcp_servers.other]`. No `verifyanything` string is left in any of them.
 - **Bytes.** `(cd <root>/home && find . -type f | sort | xargs sha256sum) > <root>/home-after.txt`, then `diff <root>/home-before.txt <root>/home-after.txt` prints nothing: every config is back byte for byte and no `.va.backup` is left. `find <root>/home -type d` lists only `.claude`, `.codex`, and `.cursor`, because uninstall deletes the empty `skills/` folders setup created. Any difference is a regression.
 - **Another shape.** `printf '{"theme":"dark"}' > <root>/home/.cursor/mcp.json`, then `va setup --home <root>/home --client cursor --no-skill --yes` and `va uninstall --home <root>/home --client cursor --yes`. `cat <root>/home/.cursor/mcp.json` prints `{"theme":"dark"}` with no newline, as written, and `ls -A <root>/home/.cursor` shows only `mcp.json`.
+- **Skill kept.** `va setup --home <root>/home --client cursor --yes`, then `va uninstall --home <root>/home --no-skill --dry-run` lists only `Remove the "verifyanything" MCP server from Cursor`. With `--yes` instead of `--dry-run`, `<root>/home/.cursor/skills/verify-anything/SKILL.md` is still there.
 - **Foreign skill stays.** `mkdir -p <root>/home/.agents/skills/verify-anything`, then `va uninstall --home <root>/home --yes`. That folder has no `.verifyanything.json` marker, so it stays, and with nothing else to remove uninstall prints `Nothing to remove.`
 - **Proof.** Attach the pane text and the `diff` output with `--feature uninstall`.
 

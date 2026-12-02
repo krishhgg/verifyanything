@@ -65,6 +65,7 @@ Connect your agent
       [--home <dir>]       act on this folder as the home directory instead of yours (or set VA_HOME)
   va uninstall             remove what setup added
       [--client <id>]... [--all-detected] [--dry-run] [--yes] [--home <dir>]
+      [--no-skill]         remove the MCP server only and keep the skill (same as --skill false)
   va doctor [repo] [--home <dir>]   which verification tools are ready, and how to install the rest
   va mcp                   run the MCP server on stdio (agents start this for you)
   va --version             print the version
@@ -258,7 +259,7 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
     p.intro(uninstall ? "Verify Anything: remove" : "Verify Anything setup");
     if (homeNote) p.log.info(homeNote);
     // Uninstall also offers the skill setup put in ~/.agents/skills for other agents, when it is there.
-    const shared = uninstall && sharedSkillInstalled(ctx);
+    const shared = uninstall && withSkill && sharedSkillInstalled(ctx);
     const selected = await p.multiselect<ClientId | "agents">({
       message: uninstall ? "Remove Verify Anything from which agents?" : "Which agents should get Verify Anything?",
       options: [
@@ -287,7 +288,7 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
       }
       withSkill = skillAnswer;
     }
-    const actions = uninstall ? planUninstall(ctx, [...clients], { agents: removeShared }) : planSetup(ctx, { clients: [...clients], skill: withSkill, force: values.force });
+    const actions = uninstall ? planUninstall(ctx, [...clients], { agents: removeShared, skill: withSkill }) : planSetup(ctx, { clients: [...clients], skill: withSkill, force: values.force });
     if (!actions.length) {
       p.outro("Nothing to change.");
       return;
@@ -334,8 +335,8 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
   const actions = uninstall
     ? // Naming no agent removes everything setup added, the skill in ~/.agents/skills too.
       values.client || values["all-detected"]
-      ? planUninstall(ctx, [...clients])
-      : planUninstall(ctx, CLIENT_IDS, { agents: true })
+      ? planUninstall(ctx, [...clients], { skill: withSkill })
+      : planUninstall(ctx, CLIENT_IDS, { agents: true, skill: withSkill })
     : planSetup(ctx, { clients: [...clients], skill: withSkill, force: values.force });
   const nothing = uninstall ? "Nothing to remove." : "Nothing to change.";
   if (values["dry-run"] || !values.yes) {
