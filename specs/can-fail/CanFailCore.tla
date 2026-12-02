@@ -27,7 +27,7 @@ Brk(r) == [k |-> "break", v |-> r]
 PersonContent == {Person(v) : v \in Values}
 Content == PersonContent \cup {Brk(r) : r \in Runs}
 
-Phases == {"idle", "recover", "snapshot", "clean", "journal", "break", "broken", "restore", "done", "dead"}
+Phases == {"idle", "recover", "snapshot", "clean", "journal", "break", "broken", "restore", "settled", "done", "dead"}
 
 VARIABLES
     disk,     \* what each file holds
@@ -147,12 +147,18 @@ Restore(r, f) ==
     /\ todo' = [todo EXCEPT ![r] = @ \ {f}]
     /\ UNCHANGED <<truth, holder, live, pc, tgt, snap, jrnl, jtodo>>
 
-Release(r) ==
+\* Once every file is restored, the lock stops recording the break (step "settled"), though the run holds
+\* the lock while it runs the unbroken side once more and writes its evidence.
+Settle(r) ==
     /\ pc[r] = "restore" /\ todo[r] = {}
     /\ jrnl' = [jrnl EXCEPT ![r] = "done"]
+    /\ pc' = [pc EXCEPT ![r] = "settled"]
+    /\ UNCHANGED <<disk, truth, holder, live, tgt, snap, todo, jtodo>>
+Release(r) ==
+    /\ pc[r] = "settled"
     /\ holder' = NoRun
     /\ pc' = [pc EXCEPT ![r] = "done"]
-    /\ UNCHANGED <<disk, truth, live, tgt, snap, todo, jtodo>>
+    /\ UNCHANGED <<disk, truth, live, tgt, snap, todo, jrnl, jtodo>>
 
 \* SIGKILL at any step.
 Kill(r) ==
@@ -170,7 +176,7 @@ Edit(f, v) ==
 Next ==
     \/ \E r \in Runs :
          \/ Acquire(r) \/ Start(r) \/ Snapshot(r) \/ CleanPass(r) \/ Journal(r)
-         \/ BreakDone(r) \/ BrokenPass(r) \/ Release(r) \/ Kill(r)
+         \/ BreakDone(r) \/ BrokenPass(r) \/ Settle(r) \/ Release(r) \/ Kill(r)
          \/ \E f \in Files : Break(r, f) \/ Restore(r, f)
          \/ \E x \in Runs : RecoverDone(r, x) \/ \E f \in Files : RecoverFile(r, x, f)
     \/ \E f \in Files, v \in Values : Edit(f, v)
@@ -198,7 +204,7 @@ SafeRestore ==
 (* The inductive invariant.                                                *)
 (***************************************************************************)
 
-Busy == {"recover", "snapshot", "clean", "journal", "break", "broken", "restore"}
+Busy == {"recover", "snapshot", "clean", "journal", "break", "broken", "restore", "settled"}
 
 \* A live run that is busy holds the lock.
 IHolder == \A r \in live : pc[r] \in Busy => r = holder

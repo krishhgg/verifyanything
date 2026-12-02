@@ -144,6 +144,7 @@ const RUN_STEPS = [
   "restore-file#2",
   "temp-written#4",
   "restore-file#3",
+  "settled",
   "released",
 ];
 

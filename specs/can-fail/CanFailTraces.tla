@@ -27,6 +27,7 @@ runTrace == <<
     E("restore-file", "a.txt", "restored", 0, {}),
     E("restore-file", "old.txt", "restored", 0, {}),
     E("restore-file", "new.txt", "restored", 0, {}),
+    E("settled", "", "", 0, {}),
     E("released", "", "", 0, {})
 >>
 
@@ -109,6 +110,7 @@ editDuringBreakTrace == <<
     E("edit", "a.txt", "", 0, {}),
     E("broken-pass", "", "", 0, {}),
     E("restore-file", "a.txt", "kept", 0, {}),
+    E("settled", "", "", 0, {}),
     E("released", "", "", 0, {})
 >>
 
@@ -129,6 +131,7 @@ editDuringCleanPassTrace == <<
     E("journal", "", "", 0, {}),
     E("break-stopped", "a.txt", "", 0, {}),
     E("restore-file", "a.txt", "kept", 0, {}),
+    E("settled", "", "", 0, {}),
     E("released", "", "", 0, {})
 >>
 

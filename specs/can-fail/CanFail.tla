@@ -421,11 +421,21 @@ Restore(r) ==
     /\ RestoreStep(r, r, snap[r])
     /\ UNCHANGED <<chk, truth, locks, pc, tgt, snap, top, held, recq, cur, seen, deadAtList, covered, down, edits, kills, interrupts, restoredLive>>
 
+\* Step "settled": once restoreSnapshots returns, the finally block rewrites the generation (writeGeneration).  It
+\* keeps only the files the restore could not settle, and with none left it says "running" with no snapshots.  The
+\* run still holds the lock while it runs the unbroken side once more and writes its evidence, and a kill there
+\* leaves no break in the lock.  The model keeps each file that no longer holds its snapshot; the code keeps
+\* those of them the break was written to.
 RestoreDone(r) ==
     /\ pc[r] = "restore"
     /\ LoopDone(r)
+    /\ LET left == {f \in DOMAIN snap[r] : disk[f] # snap[r][f]} IN
+         locks' = IF ReleaseBeforeRestore THEN locks
+                  ELSE [locks EXCEPT ![held[r]] =
+                          IF left = {} THEN [@ EXCEPT !.state = "running", !.snaps = NoSnap]
+                          ELSE [@ EXCEPT !.snaps = [f \in left |-> snap[r][f]]]]
     /\ pc' = [pc EXCEPT ![r] = IF ReleaseBeforeRestore THEN "done" ELSE "release"]
-    /\ UNCHANGED <<chk, disk, truth, locks, tgt, snap, todo, armed, top, held, recq, cur, seen, deadAtList, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
+    /\ UNCHANGED <<chk, disk, truth, tgt, snap, todo, armed, top, held, recq, cur, seen, deadAtList, covered, down, edits, kills, interrupts, clobbered, restoredLive>>
 
 \* releaseLock (step "released"), from checkCanFail's finally block or from recoverInterruptedBreak for
 \* `va restore`: mark the generation done.

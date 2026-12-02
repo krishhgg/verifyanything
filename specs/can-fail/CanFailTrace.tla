@@ -67,17 +67,17 @@ Match(e) ==
       [] e.step = "break-stopped"      -> ApplyBreak(a) /\ e.file \in todo[a] /\ disk[e.file] # snap[a][e.file]
       [] e.step = "broken-pass"        -> BrokenPass(a)
       [] e.step = "restore-file"       -> Restore(a) /\ FileStep(a, e, snap[a], a)
+      [] e.step = "settled"            -> RestoreDone(a)
       [] e.step = "interrupted"        -> Interrupt(a)
       [] e.step = "signal-file"        -> SigRestore(a) /\ FileStep(a, e, snap[a], a)
       [] e.step = "released"           -> Release(a) \/ SigExit(a)
       [] e.step = "edit"               -> Edit(e.file) /\ disk'[e.file] = EditC(edits + 1)
       [] OTHER                         -> FALSE
 
-\* Steps of the traced agent that the code takes without writing a trace line: ending the restore loop,
-\* finding no more generations to recover, starting to restore one, looking again after a generation
-\* vanished or another run took the next one first, and listing and reading the check runs' files.
+\* Steps of the traced agent that the code takes without writing a trace line: finding no more generations
+\* to recover, starting to restore one, looking again after a generation vanished or another run took the
+\* next one first, and listing and reading the check runs' files.
 Silent(a) ==
-    \/ RestoreDone(a)
     \/ DrainList(a)
     \/ DrainRead(a) /\ pc'[a] \in {"dread", "drain"}
     \/ Recover(a) /\ (recq[a] = {} \/ pc'[a] = "recfile")

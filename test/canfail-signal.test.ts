@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from "vitest";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
@@ -105,6 +105,50 @@ setTimeout(() => process.exit(1), 30000);
       server.kill(signal);
       await exited;
       for (const repo of repos) expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("a original\n");
+    });
+  }
+});
+
+// The run restores the break before it runs the unbroken side once more. A signal or a kill during that
+// rerun must leave a lock that says no break is on disk, so a later edit is the person's own work: checks
+// run, va restore has nothing to settle, and va restore --original never writes the old bytes over it.
+describe("a can-fail run stopped during its 'unbroken again' run", () => {
+  // Counts its runs in <dir>/count. On the third, the rerun after the restore, it writes <dir>/rerun and waits.
+  const RERUN = `
+const fs = require("node:fs"), path = require("node:path");
+const dir = process.argv[2];
+const count = path.join(dir, "count");
+const n = Number(fs.existsSync(count) ? fs.readFileSync(count, "utf8") : 0) + 1;
+fs.writeFileSync(count, String(n));
+if (n === 3) {
+  fs.writeFileSync(path.join(dir, "rerun"), "");
+  const until = Date.now() + 30000;
+  while (Date.now() < until) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
+}
+process.exit(fs.readFileSync("a.txt", "utf8").includes("BROKEN") ? 1 : 0);
+`;
+
+  for (const signal of ["SIGINT", "SIGKILL"] as const) {
+    it(`${signal} leaves no break in the lock, so an edit made afterwards is kept and checks run`, async () => {
+      const repo = makeRepo({ "a.txt": "a original\n" });
+      const dir = tempDir("va-rerun-");
+      writeFileSync(join(dir, "check.cjs"), RERUN);
+      const check = `node "${join(dir, "check.cjs")}" "${dir}"`;
+      const va = spawn(process.execPath, [CLI, "can-fail", "--edit", "a.txt", "--find", "original", "--replace", "BROKEN", "--", check], { cwd: repo, env: { ...process.env, NO_COLOR: "1" }, stdio: "ignore" });
+      const exited = new Promise<void>((r) => va.on("close", () => r()));
+      await until(() => existsSync(join(dir, "rerun")), "the rerun");
+      va.kill(signal);
+      await exited;
+      expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("a original\n");
+      const lock = join(repo, ".verify", "can-fail.lock");
+      for (const g of readdirSync(lock).filter((f) => f.endsWith(".json"))) expect(JSON.parse(readFileSync(join(lock, g), "utf8")).state).not.toBe("breaking");
+      writeFileSync(join(repo, "a.txt"), "a my new edit\n");
+      const run = spawnSync(process.execPath, [CLI, "run", "--", "true"], { cwd: repo, encoding: "utf8" });
+      expect(run.status, run.stderr).toBe(0);
+      const restore = spawnSync(process.execPath, [CLI, "restore", "--original"], { cwd: repo, encoding: "utf8" });
+      expect(restore.status, restore.stderr).toBe(0);
+      expect(restore.stdout).toMatch(/Nothing to restore/);
+      expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("a my new edit\n");
     });
   }
 });

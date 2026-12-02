@@ -4,7 +4,7 @@
 
 ## What the model covers
 
-A run takes the lock and restores what killed runs left broken. It reads each file its break touches once, works out the break from those bytes, and backs them up. Then it runs the check, records the snapshots in the lock, applies the break, runs the check again, restores the files, and releases the lock. `va restore` takes the lock, restores, and releases it.
+A run takes the lock and restores what killed runs left broken. It reads each file its break touches once, works out the break from those bytes, and backs them up. Then it runs the check, records the snapshots in the lock, applies the break, runs the check again, and restores the files. Once the restore settles every file, it rewrites its generation so the lock no longer records a break: a kill while it runs the check once more on the restored files and writes its evidence leaves nothing to restore. Then it releases the lock. `va restore` takes the lock, restores, and releases it.
 
 The lock is a series of generation files, `.verify/can-fail.lock/<n>.json`. The highest one is the lock. To take it, a run:
 
@@ -87,7 +87,8 @@ Every config has 2 files (one absent at the start) and at most 1 interrupt. Chec
 - `test/canfail-concurrency.test.ts` (check `can-fail-concurrency`) starts two real CLI runs in one repo and kills one. It also runs two runs in one process, as two MCP tool calls would. A killed run's break is restored before the next run starts, and `va restore` refuses while a run is live. On main, the first test ends with `b.txt` holding the break after `va restore` says "Nothing to restore", and the second ends with `ENOENT` on the lock.
 - `test/canfail-trace.test.ts` (check `can-fail-trace`) records the steps real processes take and keeps them in `CanFailTraces.tla`, which `npm run formal` checks against the model. See "Trace validation" below.
 - `test/canfail-check-overlap.test.ts` (check `can-fail-check-overlap`) starts `va run`, `va affected --run`, and `va same` before a can-fail run, in the same process and in separate ones. can-fail waits for each, so the check records a result on the real code. It also shows `va same` refusing during a live break and after a killed run left one, and a killed `va run` not holding can-fail up. On main every one of these fails.
-- `test/canfail-crash.test.ts` (check `can-fail-crash`) kills the real CLI with SIGKILL at each of the 20 steps of a run and the 11 steps of a recovery; see the table below. The break edits one file, deletes one, and creates one. After each kill, every file holds its original bytes or the break's. After the next `va restore` or can-fail run, every file has its original sha256, no temporary file is left, and every lock generation is released. It also interrupts a run with SIGTERM, kills the handler halfway, and replays the race behind `CanFail.create-skips-recheck.cfg` with real processes.
+- `test/canfail-crash.test.ts` (check `can-fail-crash`) kills the real CLI with SIGKILL at each of the 21 steps of a run and the 11 steps of a recovery; see the table below. The break edits one file, deletes one, and creates one. After each kill, every file holds its original bytes or the break's. After the next `va restore` or can-fail run, every file has its original sha256, no temporary file is left, and every lock generation is released. It also interrupts a run with SIGTERM, kills the handler halfway, and replays the race behind `CanFail.create-skips-recheck.cfg` with real processes.
+- `test/canfail-signal.test.ts` (check `can-fail-signal`) also stops a run with SIGINT and with SIGKILL while it runs the check once more on the restored files. The lock records no break, so an edit made afterwards is kept, `va run` runs, and `va restore --original` finds nothing to restore. Before the `settled` step, the generation still said "breaking", `va run` refused, and `va restore --original` wrote the old bytes over the edit.
 - `test/proof.test.ts` covers recovery from a lock generation left by a killed run and from a lock file left by version 0.1.0. Recovery restores a file that holds the break and leaves a file someone changed since. It also covers a patch that creates and deletes files, and a file's mode surviving the break and the restore.
 
 ## Crash injection
@@ -109,6 +110,7 @@ Every config has 2 files (one absent at the start) and at most 1 interrupt. Chec
 | `break-file`, `break-stopped` | `ApplyBreak` |
 | `broken-pass` | `BrokenPass` |
 | `restore-file` | `Restore` |
+| `settled` | `RestoreDone`; in `CanFailCore.tla`, `Settle` |
 | `signal-file` | `SigRestore` |
 | `released` | `Release` or `SigExit` |
 | `temp-written` | inside one file write. The model writes a file in one step; the code writes a temporary file and renames it, and this step falls between the two. |
@@ -142,7 +144,7 @@ Trace validation shows that these eight runs are behaviors of the model. It does
 
 TLC checks `CanFail.tla` only within the bounds in each config. `CanFailCoreProof.tla` proves the core of the no-lost-content argument with TLAPS for any number of files, runs, and file versions. `node specs/can-fail/prove.mjs` checks the proof (check `formal-can-fail-proof`, lane formal).
 
-The proof is about `CanFailCore.tla`. It keeps these parts of `CanFail.tla`: the journal written before the break, the hash-checked break and restore, recovery of a dead run's journal file by file, kills at any step, and edits at any step. It replaces the generation lock with one atomic step: a run takes the lock only when no live run holds it, and it restores every dead run's journal before it reads a file. `CanFail.tla` checks, within its bounds, that the generation lock in `canFail.ts` behaves that way (`OneHolder`, `RecoverOnlyDead`).
+The proof is about `CanFailCore.tla`. It keeps these parts of `CanFail.tla`: the journal written before the break, the hash-checked break and restore, the journal cleared once the restore has put every file back while the run still holds the lock, recovery of a dead run's journal file by file, kills at any step, and edits at any step. It replaces the generation lock with one atomic step: a run takes the lock only when no live run holds it, and it restores every dead run's journal before it reads a file. `CanFail.tla` checks, within its bounds, that the generation lock in `canFail.ts` behaves that way (`OneHolder`, `RecoverOnlyDead`).
 
 TLAPS proves that `Inv` holds in the initial state and is kept by every step, so it holds in every reachable state. Three properties follow from it:
 

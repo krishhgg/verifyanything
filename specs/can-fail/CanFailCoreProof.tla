@@ -205,156 +205,190 @@ THEOREM NextInv == Inv /\ [Next]_vars => Inv'
   <2>9. ITodo'
     BY <1>8 DEF Release
   <2> QED BY <2>1, <2>2, <2>3, <2>4, <2>5, <2>6, <2>7, <2>8, <2>9 DEF Inv
-<1>9. ASSUME NEW r \in Runs, Kill(r) PROVE Inv'
+<1>9. ASSUME NEW r \in Runs, Settle(r) PROVE Inv'
   <2>1. TypeOK'
-    BY <1>9 DEF Kill, PersonContent, Content, Phases
+    BY <1>9 DEF Settle, PersonContent, Content, Phases
   <2>2. IHolder'
-    BY <1>9 DEF Kill
+    BY <1>9 DEF Settle
   <2>3. IJournal'
-    BY <1>9 DEF Kill
+    BY <1>9 DEF Settle
   <2>4. IDead'
-    BY <1>9 DEF Kill
+    BY <1>9 DEF Settle
   <2>5. IPast'
-    BY <1>9 DEF Kill
+    BY <1>9 DEF Settle
   <2>6. IBreak'
-    BY <1>9 DEF Kill
+    \* Every file is restored: a break of r's still on disk would be in todo[r], which is empty.
+    <3>1. r \in live
+      BY <1>9 DEF Settle
+    <3>2. \A f \in Files : disk[f] # Brk(r)
+      BY <1>9, <3>1 DEF Settle
+    <3> QED
+      BY <1>9, <3>2 DEF Settle
   <2>7. IPerson'
-    BY <1>9 DEF Kill
+    BY <1>9 DEF Settle
   <2>8. IPhase'
-    BY <1>9 DEF Kill
+    BY <1>9 DEF Settle
   <2>9. ITodo'
-    BY <1>9 DEF Kill
+    BY <1>9 DEF Settle
   <2> QED BY <2>1, <2>2, <2>3, <2>4, <2>5, <2>6, <2>7, <2>8, <2>9 DEF Inv
-<1>10. ASSUME NEW r \in Runs, NEW f \in Files, Break(r, f) PROVE Inv'
+<1>10. ASSUME NEW r \in Runs, Kill(r) PROVE Inv'
+  <2>1. TypeOK'
+    BY <1>10 DEF Kill, PersonContent, Content, Phases
+  <2>2. IHolder'
+    BY <1>10 DEF Kill
+  <2>3. IJournal'
+    BY <1>10 DEF Kill
+  <2>4. IDead'
+    BY <1>10 DEF Kill
+  <2>5. IPast'
+    BY <1>10 DEF Kill
+  <2>6. IBreak'
+    BY <1>10 DEF Kill
+  <2>7. IPerson'
+    BY <1>10 DEF Kill
+  <2>8. IPhase'
+    BY <1>10 DEF Kill
+  <2>9. ITodo'
+    BY <1>10 DEF Kill
+  <2> QED BY <2>1, <2>2, <2>3, <2>4, <2>5, <2>6, <2>7, <2>8, <2>9 DEF Inv
+<1>11. ASSUME NEW r \in Runs, NEW f \in Files, Break(r, f) PROVE Inv'
   <2>1. TypeOK'
     <3>1. disk' \in [Files -> Content]
       <4>1. CASE disk[f] = snap[r][f]
-        BY <1>10, <4>1, BrkInContent DEF Break
+        BY <1>11, <4>1, BrkInContent DEF Break
       <4>2. CASE disk[f] # snap[r][f]
-        BY <1>10, <4>2 DEF Break
+        BY <1>11, <4>2 DEF Break
       <4> QED BY <4>1, <4>2
     <3>2. todo' \in [Runs -> SUBSET Files] /\ pc' \in [Runs -> Phases]
-      BY <1>10 DEF Break, Phases
+      <4>1. CASE disk[f] = snap[r][f]
+        BY <1>11, <4>1 DEF Break
+      <4>2. CASE disk[f] # snap[r][f]
+        <5>1. pc' = [pc EXCEPT ![r] = "restore"] /\ todo' = [todo EXCEPT ![r] = tgt[r]]
+          BY <1>11, <4>2 DEF Break
+        <5>2. "restore" \in Phases /\ tgt[r] \in SUBSET Files /\ pc \in [Runs -> Phases] /\ todo \in [Runs -> SUBSET Files]
+          BY DEF Phases
+        <5> QED BY <5>1, <5>2
+      <4> QED BY <4>1, <4>2
     <3> QED
-      BY <1>10, <3>1, <3>2 DEF Break
+      BY <1>11, <3>1, <3>2 DEF Break
   <2>2. IHolder'
-    BY <1>10 DEF Break
+    BY <1>11 DEF Break
   <2>3. IJournal'
-    BY <1>10 DEF Break
+    BY <1>11 DEF Break
   <2>4. IDead'
-    BY <1>10 DEF Break
+    BY <1>11 DEF Break
   <2>5. IPast'
-    BY <1>10 DEF Break
+    BY <1>11 DEF Break
   <2>6. IBreak'
-    BY <1>10 DEF Break
+    BY <1>11 DEF Break
   <2>7. IPerson'
-    BY <1>10 DEF Break
+    BY <1>11 DEF Break
   <2>8. IPhase'
-    BY <1>10 DEF Break
+    BY <1>11 DEF Break
   <2>9. ITodo'
-    BY <1>10 DEF Break
+    BY <1>11 DEF Break
   <2> QED BY <2>1, <2>2, <2>3, <2>4, <2>5, <2>6, <2>7, <2>8, <2>9 DEF Inv
-<1>11. ASSUME NEW r \in Runs, NEW f \in Files, Restore(r, f) PROVE Inv'
+<1>12. ASSUME NEW r \in Runs, NEW f \in Files, Restore(r, f) PROVE Inv'
   <2>1. TypeOK'
     <3>1. disk' \in [Files -> Content]
       <4>1. CASE disk[f] = Brk(r)
         <5>1. snap[r][f] \in Content
           OBVIOUS
-        <5> QED BY <1>11, <4>1, <5>1 DEF Restore
+        <5> QED BY <1>12, <4>1, <5>1 DEF Restore
       <4>2. CASE disk[f] # Brk(r)
-        BY <1>11, <4>2 DEF Restore
+        BY <1>12, <4>2 DEF Restore
       <4> QED BY <4>1, <4>2
     <3>2. todo' \in [Runs -> SUBSET Files]
-      BY <1>11 DEF Restore
+      BY <1>12 DEF Restore
     <3> QED
-      BY <1>11, <3>1, <3>2 DEF Restore
+      BY <1>12, <3>1, <3>2 DEF Restore
   <2>2. IHolder'
-    BY <1>11 DEF Restore
+    BY <1>12 DEF Restore
   <2>3. IJournal'
-    BY <1>11 DEF Restore
+    BY <1>12 DEF Restore
   <2>4. IDead'
-    BY <1>11 DEF Restore
+    BY <1>12 DEF Restore
   <2>5. IPast'
-    BY <1>11 DEF Restore
+    BY <1>12 DEF Restore
   <2>6. IBreak'
-    BY <1>11 DEF Restore
+    BY <1>12 DEF Restore
   <2>7. IPerson'
-    BY <1>11 DEF Restore
+    BY <1>12 DEF Restore
   <2>8. IPhase'
-    BY <1>11 DEF Restore
+    BY <1>12 DEF Restore
   <2>9. ITodo'
-    BY <1>11 DEF Restore
+    BY <1>12 DEF Restore
   <2> QED BY <2>1, <2>2, <2>3, <2>4, <2>5, <2>6, <2>7, <2>8, <2>9 DEF Inv
-<1>12. ASSUME NEW r \in Runs, NEW x \in Runs, RecoverDone(r, x) PROVE Inv'
+<1>13. ASSUME NEW r \in Runs, NEW x \in Runs, RecoverDone(r, x) PROVE Inv'
   <2>1. TypeOK'
-    BY <1>12 DEF RecoverDone, PersonContent, Content, Phases
+    BY <1>13 DEF RecoverDone, PersonContent, Content, Phases
   <2>2. IHolder'
-    BY <1>12 DEF RecoverDone
+    BY <1>13 DEF RecoverDone
   <2>3. IJournal'
-    BY <1>12 DEF RecoverDone
+    BY <1>13 DEF RecoverDone
   <2>4. IDead'
-    BY <1>12 DEF RecoverDone
+    BY <1>13 DEF RecoverDone
   <2>5. IPast'
-    BY <1>12 DEF RecoverDone
+    BY <1>13 DEF RecoverDone
   <2>6. IBreak'
-    BY <1>12 DEF RecoverDone
+    BY <1>13 DEF RecoverDone
   <2>7. IPerson'
-    BY <1>12 DEF RecoverDone
+    BY <1>13 DEF RecoverDone
   <2>8. IPhase'
-    BY <1>12 DEF RecoverDone
+    BY <1>13 DEF RecoverDone
   <2>9. ITodo'
-    BY <1>12 DEF RecoverDone
+    BY <1>13 DEF RecoverDone
   <2> QED BY <2>1, <2>2, <2>3, <2>4, <2>5, <2>6, <2>7, <2>8, <2>9 DEF Inv
-<1>13. ASSUME NEW r \in Runs, NEW x \in Runs, NEW f \in Files, RecoverFile(r, x, f) PROVE Inv'
+<1>14. ASSUME NEW r \in Runs, NEW x \in Runs, NEW f \in Files, RecoverFile(r, x, f) PROVE Inv'
   <2>1. TypeOK'
-    BY <1>13 DEF RecoverFile, PersonContent, Content, Phases
+    BY <1>14 DEF RecoverFile, PersonContent, Content, Phases
   <2>2. IHolder'
-    BY <1>13 DEF RecoverFile
+    BY <1>14 DEF RecoverFile
   <2>3. IJournal'
-    BY <1>13 DEF RecoverFile
+    BY <1>14 DEF RecoverFile
   <2>4. IDead'
-    BY <1>13 DEF RecoverFile
+    BY <1>14 DEF RecoverFile
   <2>5. IPast'
-    BY <1>13 DEF RecoverFile
+    BY <1>14 DEF RecoverFile
   <2>6. IBreak'
-    BY <1>13 DEF RecoverFile
+    BY <1>14 DEF RecoverFile
   <2>7. IPerson'
-    BY <1>13 DEF RecoverFile
+    BY <1>14 DEF RecoverFile
   <2>8. IPhase'
-    BY <1>13 DEF RecoverFile
+    BY <1>14 DEF RecoverFile
   <2>9. ITodo'
-    BY <1>13 DEF RecoverFile
+    BY <1>14 DEF RecoverFile
   <2> QED BY <2>1, <2>2, <2>3, <2>4, <2>5, <2>6, <2>7, <2>8, <2>9 DEF Inv
-<1>14. ASSUME NEW f \in Files, NEW v \in Values, Edit(f, v) PROVE Inv'
+<1>15. ASSUME NEW f \in Files, NEW v \in Values, Edit(f, v) PROVE Inv'
   <2>1. TypeOK'
     <3>1. Person(v) \in PersonContent /\ Person(v) \in Content
       BY PersonInContent
     <3>2. disk' \in [Files -> Content] /\ truth' \in [Files -> PersonContent]
-      BY <1>14, <3>1 DEF Edit
+      BY <1>15, <3>1 DEF Edit
     <3> QED
-      BY <1>14, <3>2 DEF Edit
+      BY <1>15, <3>2 DEF Edit
   <2>2. IHolder'
-    BY <1>14 DEF Edit, PersonContent, Content
+    BY <1>15 DEF Edit, PersonContent, Content
   <2>3. IJournal'
-    BY <1>14 DEF Edit, PersonContent, Content
+    BY <1>15 DEF Edit, PersonContent, Content
   <2>4. IDead'
-    BY <1>14 DEF Edit, PersonContent, Content
+    BY <1>15 DEF Edit, PersonContent, Content
   <2>5. IPast'
-    BY <1>14 DEF Edit, PersonContent, Content
+    BY <1>15 DEF Edit, PersonContent, Content
   <2>6. IBreak'
-    BY <1>14 DEF Edit, PersonContent, Content
+    BY <1>15 DEF Edit, PersonContent, Content
   <2>7. IPerson'
-    BY <1>14 DEF Edit, PersonContent, Content
+    BY <1>15 DEF Edit, PersonContent, Content
   <2>8. IPhase'
-    BY <1>14 DEF Edit, PersonContent, Content
+    BY <1>15 DEF Edit, PersonContent, Content
   <2>9. ITodo'
-    BY <1>14 DEF Edit, PersonContent, Content
+    BY <1>15 DEF Edit, PersonContent, Content
   <2> QED BY <2>1, <2>2, <2>3, <2>4, <2>5, <2>6, <2>7, <2>8, <2>9 DEF Inv
 
-<1>15. CASE UNCHANGED vars
-    BY <1>15 DEF vars
+<1>16. CASE UNCHANGED vars
+    BY <1>16 DEF vars
 <1> QED
-    BY <1>1, <1>2, <1>3, <1>4, <1>5, <1>6, <1>7, <1>8, <1>9, <1>10, <1>11, <1>12, <1>13, <1>14, <1>15 DEF Next
+    BY <1>1, <1>2, <1>3, <1>4, <1>5, <1>6, <1>7, <1>8, <1>9, <1>10, <1>11, <1>12, <1>13, <1>14, <1>15, <1>16 DEF Next
 
 THEOREM InvAlways == Spec => []Inv
 <1>1. Init => Inv
