@@ -209,6 +209,36 @@ const LOCK = "can-fail.lock";
 /** Runs in this process that hold or are taking the lock. Two MCP tool calls share a pid; this tells them apart. */
 const activeRuns = new Set<string>();
 
+/**
+ * Runs in this process whose break may be on disk, each with what puts its files back. An MCP server can
+ * run check_can_fail in several repos at once, so one handler stops every check, waits for every run to
+ * restore and release its lock, and only then exits. SIGHUP comes with a closed terminal or a dropped ssh
+ * session.
+ */
+const breaking = new Map<string, () => Promise<void>>();
+const STOP_SIGNALS: NodeJS.Signals[] = process.platform === "win32" ? ["SIGINT", "SIGTERM"] : ["SIGINT", "SIGTERM", "SIGHUP"];
+const SIGNAL_EXIT: Record<string, number> = { SIGINT: 130, SIGTERM: 143, SIGHUP: 129 };
+let stopping = false;
+
+function onStopSignal(signal: NodeJS.Signals): void {
+  if (stopping) return; // a second signal while stopping changes nothing
+  stopping = true;
+  killRunningCommands();
+  void Promise.allSettled([...breaking.values()].map((stop) => stop())).then(() => process.exit(SIGNAL_EXIT[signal] ?? 1));
+}
+
+function addBreaking(id: string, stop: () => Promise<void>): void {
+  // process.on, and kept while stopping: exec.ts re-raises a signal nobody else listens for, which would
+  // kill this process before the restore.
+  if (!breaking.size && !stopping) for (const s of STOP_SIGNALS) process.on(s, onStopSignal);
+  breaking.set(id, stop);
+}
+
+function removeBreaking(id: string): void {
+  breaking.delete(id);
+  if (!breaking.size && !stopping) for (const s of STOP_SIGNALS) process.removeListener(s, onStopSignal);
+}
+
 function sha(buf: Buffer): string {
   return createHash("sha256").update(buf).digest("hex");
 }
@@ -1441,40 +1471,34 @@ async function breakAndRun(
   const changedInClean = coveredAtStart ? changedBetween(coveredAtStart, coveredFilesNow(repo, check.covers!) ?? []) : [];
 
   // 2. Break, run, restore. The lock records the snapshots before any file changes.
+  if (stopping) throw new Error("A signal is stopping this process, so no break was planted.");
   writeGeneration(lock, { state: "breaking", backupDir, snapshots });
   step("journal", trace);
   let restored = false;
   let restoreProblems: string[] = [];
-  // On SIGINT or SIGTERM during the broken pass, stop the check and wait for it to exit before restoring.
-  // A check still running could write over the bytes the restore puts back.
+  // On a signal during the broken pass, stop the check and wait for it to exit before restoring: a check
+  // still running could write over the bytes the restore puts back.
   let interrupted = false;
   let running: Promise<Pass> | undefined;
-  const onSignal = (signal: NodeJS.Signals): void => {
-    if (interrupted) return; // a second signal while stopping changes nothing
-    interrupted = true;
-    step("interrupted", trace);
-    killRunningCommands();
-    const stopped = running ? running.then(() => undefined, () => undefined) : Promise.resolve();
-    // A descendant that left the process group can hold the pipes open; do not wait on it forever.
-    void Promise.race([stopped, new Promise((r) => setTimeout(r, 10_000))]).then(() => {
-      const res = restoreSnapshots(repo, id, snapshots, "signal", trace);
-      const unsettled = new Set([...res.conflictPaths.filter((p) => applied.has(p)), ...res.errorPaths]);
-      try {
-        releaseLock(lock, unsettled.size ? "failed" : "done", unsettled.size ? snapshots.filter((s) => unsettled.has(s.path)) : undefined);
-      } catch {
-        // The next run recovers from the lock as it is.
-      }
-      process.exit(signal === "SIGINT" ? 130 : 143);
-    });
-  };
-  // process.on, not once: while the handler waits, it must stay registered, so exec.ts sees another
-  // listener and does not re-raise the signal and kill this process before the restore.
-  process.on("SIGINT", onSignal);
-  process.on("SIGTERM", onSignal);
-  const brokenRuns: Pass[] = [];
-  let changedFirst: string | undefined;
   // The files the break was written to. A file it never reached holds the original or someone's edit.
   const applied = new Set<string>();
+  const stop = async (): Promise<void> => {
+    interrupted = true;
+    step("interrupted", trace);
+    const stopped = running ? running.then(() => undefined, () => undefined) : Promise.resolve();
+    // A descendant that left the process group can hold the pipes open; do not wait on it forever.
+    await Promise.race([stopped, new Promise((r) => setTimeout(r, 10_000))]);
+    const res = restoreSnapshots(repo, id, snapshots, "signal", trace);
+    const unsettled = new Set([...res.conflictPaths.filter((p) => applied.has(p)), ...res.errorPaths]);
+    try {
+      releaseLock(lock, unsettled.size ? "failed" : "done", unsettled.size ? snapshots.filter((s) => unsettled.has(s.path)) : undefined);
+    } catch {
+      // The next run recovers from the lock as it is.
+    }
+  };
+  addBreaking(id, stop);
+  const brokenRuns: Pass[] = [];
+  let changedFirst: string | undefined;
   try {
     // Write the break only over the exact bytes the snapshot holds. A file that changed during the clean
     // pass was edited by someone else; stop, and let the restore below undo what was already written.
@@ -1493,7 +1517,7 @@ async function breakAndRun(
       for (let i = 0; i < times; i++) {
         running = pass("broken", i);
         brokenRuns.push(await running);
-        // The signal handler restores and exits. Stop here, so nothing else runs or restores twice.
+        // The signal handler restores, then the process exits. Stop here, so nothing else runs or restores twice.
         if (interrupted) await new Promise(() => {});
       }
       step("broken-pass", trace);
@@ -1508,8 +1532,7 @@ async function breakAndRun(
       held.state = "failed";
       held.snapshots = snapshots.filter((s) => unsettled.has(s.path));
     }
-    process.removeListener("SIGINT", onSignal);
-    process.removeListener("SIGTERM", onSignal);
+    removeBreaking(id);
   }
   if (changedFirst || !brokenRuns.length) {
     // restoreProblems leaves out the files the break never reached, so only real restore problems are named.
