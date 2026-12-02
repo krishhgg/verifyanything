@@ -4,7 +4,7 @@
 // owner, and give a command that clears it once the person knows that process is gone.
 import { afterAll, describe, expect, it } from "vitest";
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
 
@@ -128,5 +128,54 @@ describe("a check-run record from a process va cannot see", () => {
     const proof = va(repo, BREAK);
     expect(proof.code, proof.err).toBe(0);
     expect(proof.out).toMatch(/can fail/);
+  });
+});
+
+// A repo folder that moves, or a dev container that mounts it at another path, after a run was killed with
+// its break on disk. The backups are still inside the repo's .verify/runs, so va restore must use them and
+// never tell the person to delete the lock while the break is on disk.
+describe("a repo moved after a can-fail run was killed", () => {
+  function killedAndMoved(): { repo: string; gen: string } {
+    const { repo, gen } = killedRun();
+    const moved = `${repo}-moved`;
+    renameSync(repo, moved);
+    return { repo: moved, gen: join(moved, gen.slice(repo.length + 1)) };
+  }
+
+  it("va restore puts the file back from the backup inside the moved repo", () => {
+    const { repo } = killedAndMoved();
+    const r = va(repo, ["restore"]);
+    expect(r.code, r.err).toBe(0);
+    expect(r.out).toMatch(/Restored a\.txt/);
+    expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("a original\n");
+    rmSync(repo, { recursive: true, force: true });
+  });
+
+  it("a lock that recorded backups by absolute path, as va did before, is read against the repo's new place", () => {
+    const { repo, gen } = killedAndMoved();
+    const record = JSON.parse(readFileSync(gen, "utf8")) as { backupDir: string; snapshots: { backup?: string }[] };
+    const old = "/somewhere/else/proj";
+    const abs = (p: string): string => (p.startsWith("/") ? p.replace(/^.*?(\/\.verify\/runs\/)/, `${old}$1`) : `${old}/${p}`);
+    writeFileSync(gen, JSON.stringify({ ...record, backupDir: abs(record.backupDir), snapshots: record.snapshots.map((s) => ({ ...s, ...(s.backup ? { backup: abs(s.backup) } : {}) })) }));
+    const r = va(repo, ["restore"]);
+    expect(r.code, r.err).toBe(0);
+    expect(r.out).toMatch(/Restored a\.txt/);
+    expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("a original\n");
+    rmSync(repo, { recursive: true, force: true });
+  });
+
+  it("a backup outside .verify/runs is refused without the advice to delete the lock while the break is on disk", () => {
+    const { repo, gen } = killedRun();
+    const record = JSON.parse(readFileSync(gen, "utf8")) as { snapshots: { backup?: string }[] };
+    const elsewhere = join(tempDir("va-elsewhere-"), "0.bak");
+    writeFileSync(elsewhere, "a original\n");
+    writeFileSync(gen, JSON.stringify({ ...record, snapshots: record.snapshots.map((s) => ({ ...s, backup: elsewhere })) }));
+    const r = va(repo, ["restore"]);
+    expect(r.code).toBe(1);
+    expect(r.err).toMatch(/outside \.verify\/runs/);
+    expect(r.err).toMatch(/a\.txt still holds what that lock records as its break/);
+    expect(r.err).toMatch(/Put it back yourself, for example with git checkout -- a\.txt, then delete \.verify\/can-fail\.lock/);
+    expect(r.err).not.toMatch(/va did not write it; delete/);
+    expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("a BROKEN\n");
   });
 });

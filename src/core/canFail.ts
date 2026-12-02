@@ -5,7 +5,7 @@ import { appendFileSync, chmodSync, copyFileSync, existsSync, linkSync, lstatSyn
 import { hostname, tmpdir } from "node:os";
 import { basename, dirname, join, resolve, relative, isAbsolute } from "node:path";
 import { addEntryToCurrentRun, checkedOut, currentRun, currentRunId, ensureVerifyDir, entryCode, movedNote, newEntryId, saveOutputs, VERIFY_DIR, type CanFailEntry, type CanFailVerdict } from "./evidence.js";
-import { CommandCancelled, currentCancelSignal, execGit, killRunningCommands, passed, runCommand, type CommandResult } from "./exec.js";
+import { CommandCancelled, currentCancelSignal, execGit, killRunningCommands, passed, programFile, runCommand, type CommandResult } from "./exec.js";
 import { headCommit, isGitRepo, resolveRef, trackedFilesDifferentFromRef, untrackedFiles } from "./git.js";
 import { matchesAny } from "./glob.js";
 import { changedBetween, checkRegExp, coveredFilesNow, getCheck, recordFailFirst, scratchCopyWarning, workingContent } from "./checks.js";
@@ -287,8 +287,11 @@ function processStart(pid: number): string | undefined {
     }
   }
   if (process.platform === "win32") return undefined;
+  // By full path from PATH, as va starts every program, never from the repo or the current folder.
+  const ps = programFile("ps");
+  if (!ps) return undefined;
   try {
-    const out = execFileSync("ps", ["-o", "lstart=", "-p", String(pid)], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], env: { ...process.env, LC_ALL: "C" } }).trim();
+    const out = execFileSync(ps, ["-o", "lstart=", "-p", String(pid)], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], env: { ...process.env, LC_ALL: "C" } }).trim();
     return out ? `ps:${out}` : undefined;
   } catch {
     return undefined;
@@ -584,14 +587,26 @@ interface RestoreResult {
 /** A path as one shell word, so a space, a glob, or a quote in it stays part of the name. */
 const shellWord = (path: string): string => (/^[A-Za-z0-9_./:=@%+,-]+$/.test(path) ? path : `'${path.replace(/'/g, `'\\''`)}'`);
 
-/** Where a snapshot's backup is on disk. */
+/**
+ * Where a snapshot's backup is on disk. va records it relative to the repo, so a repo that moves, or a
+ * container that mounts it at another path, keeps finding it. An older va recorded the absolute path: the
+ * part from .verify/runs/ on is read against the repo's place now. trustedSnapshots checks the result.
+ */
 function backupPath(repo: string, backup: string): string {
-  return resolve(repo, backup);
+  if (!isAbsolute(backup)) return resolve(repo, backup);
+  const posix = backup.split("\\").join("/");
+  const at = posix.lastIndexOf(`/${VERIFY_DIR}/runs/`);
+  return at < 0 ? backup : join(repo, posix.slice(at + 1));
+}
+
+/** A path inside the repo as the lock records it: relative to the repo, separated by "/". */
+function repoRelative(repo: string, abs: string): string {
+  return relative(repo, abs).split("\\").join("/");
 }
 
 /** What to do about a file a 0.1.0 lock lists that no longer holds its original bytes. */
 function unverifiable(repo: string, s: Snapshot): string {
-  const putBack = s.existed && s.backup ? `put the original back from the repo root with: cp -- ${shellWord(relative(repo, s.backup))} ${shellWord(s.path)}` : "delete it";
+  const putBack = s.existed && s.backup ? `put the original back from the repo root with: cp -- ${shellWord(repoRelative(repo, backupPath(repo, s.backup)))} ${shellWord(s.path)}` : "delete it";
   return `${s.path} differs from before an interrupted can-fail run. That run was from an older va, which did not record what its break wrote, so va cannot tell the break from later edits and left the file as it is. If ${s.path} holds only the break, ${putBack}. To keep it as it is, delete ${relative(repo, lockDir(repo))}. Then rerun.`;
 }
 
@@ -649,7 +664,7 @@ function restoreSnapshots(repo: string, id: string, snapshots: Snapshot[], phase
         outcome = "kept";
         if (resolve === "keep") continue;
         conflicts.push(
-          `${s.path} changed while the break was applied, so it was left as it is, and may still hold the break. ${s.existed && s.backup ? `The original is in ${relative(repo, s.backup)}.` : "It did not exist before the run."}`,
+          `${s.path} changed while the break was applied, so it was left as it is, and may still hold the break. ${s.existed && s.backup ? `The original is in ${repoRelative(repo, backupPath(repo, s.backup))}.` : "It did not exist before the run."}`,
         );
         conflictPaths.push(s.path);
         continue;
@@ -665,9 +680,10 @@ function restoreSnapshots(repo: string, id: string, snapshots: Snapshot[], phase
         else outcome = "restored";
         continue;
       }
-      const bytes = readFileSync(s.backup!);
+      const backup = backupPath(repo, s.backup!);
+      const bytes = readFileSync(backup);
       if (sha(bytes) !== s.sha256) {
-        errors.push(`the backup of ${s.path} at ${relative(repo, s.backup!)} does not match its recorded sha256`);
+        errors.push(`the backup of ${s.path} at ${repoRelative(repo, backup)} does not match its recorded sha256`);
         continue;
       }
       writeWhole(abs, bytes, id, s.mode);
@@ -925,10 +941,23 @@ function trustedSnapshots(repo: string, snapshots: unknown): Snapshot[] {
     } catch {
       throw new Error(`The can-fail lock in ${VERIFY_DIR}/${LOCK} names ${s.path}, which is outside the repository. ${fix}`);
     }
-    if (s.backup !== undefined) {
-      const rel = relative(runs, canonical(resolve(repo, String(s.backup))));
-      if (!rel || rel.startsWith("..") || isAbsolute(rel)) throw new Error(`The can-fail lock in ${VERIFY_DIR}/${LOCK} keeps the backup of ${s.path} at ${s.backup}, outside ${VERIFY_DIR}/runs. ${fix}`);
-    }
+  }
+  for (const s of snapshots as Snapshot[]) {
+    if (s.backup === undefined) continue;
+    const rel = relative(runs, canonical(backupPath(repo, String(s.backup))));
+    if (rel && !rel.startsWith("..") && !isAbsolute(rel)) continue;
+    // Every path is inside the repo now. The lock is the only record of a break still on disk, so va never
+    // advises deleting it while one of its files holds that break.
+    const broken = (snapshots as Snapshot[])
+      .filter((x) => {
+        const now = hashOf(join(repo, x.path));
+        return x.brokenExists === undefined ? false : x.brokenExists ? now === x.brokenSha256 : now === undefined && x.existed;
+      })
+      .map((x) => x.path);
+    const next = broken.length
+      ? `${broken.join(", ")} still ${broken.length === 1 ? "holds" : "hold"} what that lock records as its break. Put ${broken.length === 1 ? "it" : "them"} back yourself, for example with git checkout -- ${broken.map(shellWord).join(" ")}, then delete ${VERIFY_DIR}/${LOCK} and rerun.`
+      : `Delete ${VERIFY_DIR}/${LOCK} and rerun.`;
+    throw new Error(`The can-fail lock in ${VERIFY_DIR}/${LOCK} keeps the backup of ${s.path} at ${s.backup}, outside ${VERIFY_DIR}/runs, so va did not write it and does not read it. ${next}`);
   }
   return snapshots as Snapshot[];
 }
@@ -1685,7 +1714,8 @@ async function breakAndRun(
     if (isLink(body)) return { path: w.path, existed: true, sha256: bodyHash(body), link: body.link.toString("base64"), brokenExists, brokenSha256 };
     const backup = join(backupDir, `${i}.bak`);
     writeFileSync(backup, body);
-    return { path: w.path, existed: true, sha256: sha(body), backup, mode: statSync(abs).mode & 0o7777, brokenExists, brokenSha256, ...(w.mode !== undefined ? { brokenMode: w.mode } : {}) };
+    // Relative to the repo, so the lock still finds it after the repo moves (backupPath).
+    return { path: w.path, existed: true, sha256: sha(body), backup: repoRelative(repo, backup), mode: statSync(abs).mode & 0o7777, brokenExists, brokenSha256, ...(w.mode !== undefined ? { brokenMode: w.mode } : {}) };
   });
   step("snapshot", trace, { files: writes.map((w) => w.path) });
 
@@ -1708,7 +1738,7 @@ async function breakAndRun(
 
   // 2. Break, run, restore. The lock records the snapshots before any file changes.
   if (stopping) throw new Error("A signal is stopping this process, so no break was planted.");
-  writeGeneration(lock, { state: "breaking", backupDir, snapshots });
+  writeGeneration(lock, { state: "breaking", backupDir: repoRelative(repo, backupDir), snapshots });
   step("journal", trace);
   let restored = false;
   let restoreProblems: string[] = [];
