@@ -35,6 +35,7 @@ Each gap test was then proved with its mutant as the break, through `va can-fail
 | File | Mutants | Baseline score | Survivors sorted | Gaps closed | Final score | Tests |
 | --- | --- | --- | --- | --- | --- | --- |
 | src/core/glob.ts | 425 | 88.00% | 52 | 35 | 96.00% | [test/mutation/glob.test.ts](../test/mutation/glob.test.ts) |
+| src/core/checks.ts | 1218, then 1479 | 76.85% | 285 | 167 | 88.39% of 1395 run (see below) | [test/mutation/checks.test.ts](../test/mutation/checks.test.ts), [test/mutation/drift.test.ts](../test/mutation/drift.test.ts) |
 
 Survivors include the mutants no test reached ("no coverage"). The score counts a timed-out mutant as killed: most are a loop that no longer ends. The property tests draw new inputs on every run, so a mutant only they catch can be killed in one run and survive the next. The final run is the one after the gap tests landed.
 
@@ -82,3 +83,196 @@ Each has a test in [test/mutation/glob.test.ts](../test/mutation/glob.test.ts), 
 | Mutants | Test |
 | --- | --- |
 | 373, 375 | The segments between two `**` are no longer placed atomically, so the regex backtracks. Matching gives the same answer but takes minutes on a crafted glob. `test/glob-bounded.test.ts` runs the build in a child process with a time limit, and `va can-fail --edit src/core/glob.ts ... -- npx vitest run test/glob-bounded.test.ts` returns `can-fail` for both. |
+
+## src/core/checks.ts
+
+One run of the whole file was on course to take about 93 minutes, past the 90-minute limit, so the file ran in three line ranges, each its own run:
+
+- Lines 1 to 370: the registry, covers, `upsertCheck`, and proofs. 478 mutants.
+- Lines 371 to 433: `runAndRecord` and `runChecksTogether`. 49 mutants.
+- Lines 434 to 840: affected checks, drift, verify skills and feature maps, and the covered-content hashes. 691 mutants, 82 minutes.
+
+Mutant numbers without a letter come from the runs over lines 1 to 433 and 1 to 370, which number mutants the same way. Numbers with B or C come from the runs over lines 371 to 433 and 434 to 840.
+
+The mutants in lines 285 to 433 are slow: `recordFailFirst`, `scratchCopyWarning`, and `runAndRecord` sit under every can-fail and run test, so a surviving mutant there runs about 160 tests, most of which start git and child processes. The first run over lines 1 to 433 was stopped after 66 minutes with 117 mutants left. Stryker saves a partial incremental report when it is stopped, so the next runs reused the 410 results it had. The run over lines 371 to 433 ran after the first tests in `test/mutation/checks.test.ts` were written. 14 of its mutants, 517 and 540 to 552, were not covered in the first run and were killed by those tests.
+
+Baseline over the whole file: 1218 mutants, 936 killed or timed out, 76.85%. 282 survived or were not covered.
+
+Final: while the tests were written, main changed `checks.ts` by 240 lines, so the rebased file has 1479 mutants. Two incremental runs over the whole file each hit the 90-minute cap. Together they give a result for 1395 mutants: 1233 killed or timed out, 88 survived, 74 not covered, 88.39% of those run. 84 mutants have no result. The 162 survivors:
+
+- 79 are in code main added after the baseline: `proofOnCovers` from #204 (55 of them, not covered in-process, since only CLI tests change covers after a proof), new field checks in `checkedEntry`, and a few lines in drift. They are not sorted here.
+- 77 are the equivalent, not-worth-a-test, and caught-elsewhere mutants below.
+- 4 are gaps whose tests changed after the last run: C159 and C174 (see the 434 to 840 section), and 539 and 541, where an update with no description or `proves` drops the old one. can-fail shows each new test failing on its mutant; Stryker has not rerun them.
+- 1 (548) is equivalent: `upsertCheck` keeps a field set to `undefined`, and saving drops it.
+- 1 (626) is the temp-roots `try` block, mutant 411 above.
+
+The full-suite checks for these gaps failed twice on two timing tests, `takes linear time` in `test/secrets.test.ts` and `test/properties/report.test.ts`. They failed on the restored code too, while the machine's load average was over 25, and no test that reaches `checks.ts` failed. The gaps are counted as gaps on that reading.
+
+### Lines 1 to 370
+
+Baseline: 478 mutants, 351 killed, 16 timed out, 78 survived, 33 not covered (76.78%).
+
+#### Gaps
+
+Each has a test in [test/mutation/checks.test.ts](../test/mutation/checks.test.ts), check `mutation-checks`.
+
+| Mutants | What the mutant does | The rule the test holds |
+| --- | --- | --- |
+| 12, 13, 16 | A timeout of 0 seconds is accepted, or one of 1 second or of the longest allowed is refused | A timeout is a whole number of seconds from 1 to 2,147,483. The CLI checks its own `--timeout` flag, so only the core held this rule, and only one value above the limit was tested. |
+| 40, 41, 45 | A checks.json with no `checks` list crashes with a TypeError or an empty message | It names the file and says how to put back the committed copy. |
+| 63 | A check id that is a number passes as an id | A check with no string id is named as having no id. |
+| 96, 101 | Covers that are an object get the fix for a string | Covers that are neither a list nor a string get "Write it as a list of globs". |
+| 135 | checks.json is saved without a final line break | The file ends with a line break, as any editor leaves it, so a hand edit does not show a change on its last line. |
+| 151 | A cover of only spaces is not refused as empty | A blank cover is refused. The CLI trims its globs, but the MCP server passes the list as it comes. |
+| 164, 187, 188, 190, 191, 195, 196, 197, 199 | A Windows drive path, or an absolute path outside the repo, is not refused as outside, or the message is lost | `C:/work/other/**`, and `/<top folder>/elsewhere/**` when the repo has no such folder, are paths outside the repo. |
+| 169 | `/tmp/repo-x/src/**` counts as inside the repo at `/tmp/repo` | A folder beside the repo whose name starts the same is outside it. |
+| 174, 175, 181 | The repo's own absolute path gets the wrong relative glob | `<repo>///src/**` is `src/**`, and `<repo>/` is `**`. |
+| 183, 193, 194, 205 | A leading `/` is read as outside the repo when the repo has that folder, or the glob to use keeps a slash or is empty | `/src/**` in a repo with `src/` means `src/**`, and `/` means `**`, as the comment in `checkCovers` says. |
+| 185 | The first folder of a cover is read as its first letter | Same test as the line above. |
+| 208 | `./././` is not refused as the repo folder | A leading `./` is ignored however often it repeats. |
+| 212, 221 | A brace cover is refused when one alternative goes outside the repo or names the repo folder | A cover is refused only when it can never match, so `{src,../other}/**` is accepted. |
+| 232 | A warning appears outside git | Outside git, `checkCovers` cannot list the files, so it warns about nothing. |
+| 243, 244 | The `[ ]` hint breaks for a cover with a leading `./` | `././pages/[id].vue` gets the same hint as `pages/[id].vue`. |
+| 251 | The `[ ]` hint shows for a cover whose text names no file | The hint shows only when the escaped glob matches a file. |
+| 263 | The closing explanation shows when no cover is unmatched | No warning at all when every cover matches. |
+| 276, 278, 279 | An unknown lane is accepted, or the message is lost | `upsertCheck` refuses a lane va does not know and lists the lanes. The CLI and MCP check lanes too, but the core is where the rule lives. |
+| 282, 283, 285 | A command of only spaces is accepted | A check needs a command. |
+| 287, 288 | An expect that is not a regular expression is stored | It is refused when the check is registered, not when can-fail first reads it. |
+| 290, 396, 398 | An update with no covers gets a warning, or the warning lines run together | The warning is one line per cover and a closing explanation, and an update that passes no covers gets none. |
+| 296, 298 | A sync commit git cannot resolve is dropped without a word | It is refused by name. |
+| 359 | Passing the same expect again drops a proof that ran with its own `--expect` | A proof is dropped only when the command, the repro flag, or the expect changes. |
+| 363 | Setting a new expect on a check with no proof crashes | It sets the expect. |
+| 400, 401 | `created` is wrong | It is true for a new check and false for an update. The CLI prints "Added" or "Updated" from it. |
+| 539, 541 (on the rebased code) | An update with no description or `proves` drops the old one | An update keeps what it does not pass, and replaces what it does. These were killed in the baseline and survived on the rebased code. |
+| 421 | `/tmpx/repo` counts as under `/tmp` | The scratch-copy warning goes by whole folders. |
+| 429 | `^` and `$` in an expect match only at the ends of the whole output | They match at each line, as grep reads them. can-fail and `va run` both judge output with it. |
+| 436, 438 | Removing a check removes every check | `removeCheck` keeps the other checks. The CLI test removes the only check, so it cannot tell. |
+| 453, 455 | An unknown check id gives `undefined` or an empty message | `getCheck` names the registry and says to list the checks. |
+| 459 | A proof is recorded on the first check, whatever its id | It is recorded on the check named. |
+
+#### Equivalent
+
+| Mutants | Why no caller can see it |
+| --- | --- |
+| 84 | `checkTimeoutSeconds(undefined)` returns at once, so calling it always changes nothing. |
+| 120 | `saveRegistry` calls `ensureVerifyDir`, and `writeFileAtomic` calls it again. |
+| 126, 129, 130, 131, 132 | The sort comparator returns 0 or 1 where it returned 1 or 0. Check ids are unique, and V8's sort only asks whether the result is below 0, so the order is the same. Two checks with one id, which only a hand edit makes, could swap places. |
+| 138 | `resolve()` never leaves more than one slash at the end of a path. |
+| 182 | The leading slashes are the first run of slashes, so dropping the anchor changes nothing. |
+| 286 | `checkRegExp(undefined)` is a valid regular expression. |
+| 304 | `reg.checks[-1]` is `undefined`, as the original gives. |
+| 318, 324 | For an update with no covers, or a new check, both sides of the comparison agree. |
+| 500 | The clean output passed to `loadCrash` is only used to skip lines it already holds; a line of "Stryker was here!" never appears. |
+
+#### Not worth a test
+
+| Mutants | Why |
+| --- | --- |
+| 139 | Only a repo at the filesystem root has a path ending in `/`. |
+| 141, 142, 143, 144, 145 | The case-insensitive path compare runs only on Windows. Neither this machine nor CI runs Windows. On Linux, folding case only changes which of two refusals a cover gets. |
+| 163, 189 | The drive-letter pattern loses its `^`. That changes only a cover with a letter, a colon, and a slash in the middle, as in `src/a:/b`. |
+| 242 | Same for a `./` in the middle of a cover with a `[ ]` class. |
+| 410, 411, 412 | The temp roots lose their own path or their real path. On Linux they are the same; on macOS `/var` is a link, and this run cannot check that. |
+| 492, 493 | A repro check whose command could not start. That needs the shell itself to fail to start. |
+
+#### Caught by a test Stryker cannot see
+
+Mutants 34, 373 to 377, 435, 437, and 439 to 445 were each checked with `va can-fail --edit src/core/checks.ts --find <original> --replace <mutant> -- npx vitest run <test>`, and each came back `can-fail`. 433 and 434 empty the whole function, which no longer type-checks, so they were not run separately; the same test fails on every line they remove.
+
+| Mutants | Test |
+| --- | --- |
+| 34 | `test/registry-load.test.ts` runs `va checks` on invalid JSON and reads "Fix it, or put back the committed copy". |
+| 373, 374, 375, 376, 377 | `test/covers-change.test.ts` changes covers after a proof through the CLI. |
+| 433, 434, 435, 437, 439 to 445 | `test/cli-args.test.ts` runs `va checks rm` and `va checks rm nope`. |
+| 489, 490, 494, 495, 501 | `test/canfail-repro.test.ts` runs a repro check through `va run` that times out, crashes while loading, or fails with output that matches expect. 489, 494, and 495 were found in a full-suite run, 490 and 501 with can-fail on that file. |
+
+### Lines 371 to 433
+
+As run: 49 mutants, 43 killed, 6 survived. Counting the 14 that only the first new tests killed as not covered, the baseline is 29 killed of 49 (59.18%).
+
+#### Gaps
+
+| Mutants | What the mutant does | The rule the test holds |
+| --- | --- | --- |
+| B24, B26 | Every run, or every failed run, is judged as a repro run | A regular check that fails, and a repro check that passes, get no "not the bug" note. |
+| B28 | A repro run that timed out is said to have run for 600 seconds | The note names the timeout the run had. The CLI test for a repro timeout does not read the number. |
+| B34 | Every run records the run it started in | `startedIn` is set only when the run was closed while the check ran. `va run` prints "Run X was closed while this ran" from it. |
+| 517 | A run with neither a command nor a check gets an empty error | "Pass a command or a registered check id." |
+| 540 to 552 | `runChecksTogether` names the run wrong or gives it the wrong time | The record a waiting can-fail run reads names "2 affected checks" or "1 affected check", and its deadline covers every check's timeout plus 10 seconds each. Past that deadline can-fail calls the run stuck. |
+
+#### Caught by a test Stryker cannot see
+
+| Mutants | Test |
+| --- | --- |
+| B9 | A check's own timeout is ignored when the run passes none. `test/canfail-repro.test.ts`, "fails va run when it times out". |
+| B21 | The running check is registered with no name. `test/canfail-check-overlap.test.ts`, which reads can-fail's waiting message. |
+
+Both were found in a full-suite run with B34, and B34 alone made no test fail.
+
+### Lines 434 to 840
+
+Baseline: 691 mutants, 540 killed, 110 survived, 41 not covered (78.15%). The run took 82 minutes.
+
+Each gap has a test in [test/mutation/drift.test.ts](../test/mutation/drift.test.ts), check `mutation-drift`.
+
+#### Gaps
+
+| Mutants | What the mutant does | The rule the test holds |
+| --- | --- | --- |
+| C29 | When nothing can be ruled out, every check is also listed as unaffected | With HEAD at the base, every check runs and none is unaffected. |
+| C83 to C103, but not C84 and C101 | `allCurrent` passes a check out of sync, one never proven, or a repo with skill problems | `va drift --strict` passes only when every check is in sync and was seen failing on the current code, and no verify skill has a problem. C88 and C98 were checked against every `--strict` CLI test and got past them; the others were not checked one by one. |
+| C133 | Only files that every proven check covers are hashed | Two proven checks on different files are both on the current code. |
+| C157, C159, C169, C174 | The dead covers run together, or a check with dead covers lists a commit | Each dead cover is named, and no changed file or commit is listed. |
+| C208, C210 | After a squash merge, a change to any file counts as a covered change | A change to a file the check does not cover leaves it in sync. |
+| C226, C229 | After a squash merge, the uncommitted reason is empty or lists a commit | The reason says to commit, rerun, and sync, and there are no commits. |
+| C227, C239, C240, C243, C293 | Changed files are not capped at 30, not sorted together, or a commit appears | At most 30 changed files, committed and uncommitted in one sorted list. |
+| C310, C311, C313 to C317, C320 to C323, C327 | The unreadable-file note names the wrong files, runs them together, misplaces the period, or says "its" for several | Up to five files are named, then "and N more"; a period goes before the note only when the reason has none; several files are "their". |
+| C331, C333, C341, C342, C347, C348, C356, C363 | Frontmatter is found anywhere, missed after trailing spaces or at the end of the file, crashes without a name line, takes `nickname:` for `name:`, or misreads a quoted name | The name comes from frontmatter at the top. A quoted name counts, and a quoted blank does not. |
+| C367, C376, C378, C379, C385, C392, C393, C398, C402 to C405, C407 | A feature-map link in a form Markdown reads is missed | Labels match with spaces inside the brackets, a definition needs no space after the colon, paths in angle brackets can hold spaces, the first definition of a label wins, and titles can follow two spaces, use single quotes or parentheses, and have a space before the `)`. |
+| C419 | Text in brackets that is not a link crashes drift | `- [ ] check the [TODO] list` is left alone. |
+| C431, C432, C435 | Links to pictures and web pages count as feature files | Only `.md` links that are not web addresses count. |
+| C453, C455, C458 | A skill an e2e check names is skipped, or a skill named by its folder is read as its parent | A skill a check in another lane names, by folder or by SKILL.md, is not held to the e2e sections. One an e2e check names is. |
+| C623, C631, C633, C635, C655 | A check with no covers gets a content hash, or every file counts as covered | No covers means no hash and no file list, and only covered files outside `.verify/` are listed. |
+| C644 | Changed paths are not sorted | They are sorted. |
+| C702, C704 | `va checks sync --ref` with a ref git cannot resolve gives an empty error, or none | It names the ref. No CLI test passes a bad ref. |
+| C667, C674, C676, C679 | The content hash takes files in the order git lists them | `worktreeBlobs` lists untracked files after tracked ones. A proof recorded while a covered file was untracked stays on the current code after that file is committed. |
+
+#### Equivalent
+
+| Mutants | Why no caller can see it |
+| --- | --- |
+| C108 | Outside git, drift returns before it uses the dirty files. |
+| C109, C111, C113, C129, C131, C658, C660 | They change which files get hashed. Each check's hash filters by its own covers again. |
+| C212, C219 | The tree at HEAD is read again for each check, or the ref is ignored because the tree is passed in. |
+| C228 | `git status` already lists files in sorted order. |
+| C296 | `git log <sync>..` ends at HEAD whether or not HEAD is named. |
+| C319 | No drift reason without a final period has a period inside it. |
+| C345, C349, C359, C360 | The only caller asks whether there is a name at all, and these change only a name's text. |
+| C366, C370 | Both sides of the label lookup change the same way. |
+| C372, C427 | `.*` already runs to the end of the line. |
+| C388 | The text that replaces a definition line has no brackets, so it adds no link. |
+| C412 | A full reference `[text][name]` still matches through its second bracket as a shortcut. |
+| C446 | Emptying the `catch` block still returns `undefined`. |
+| C447 | No real path is `undefined`. |
+| C482 | Treating every folder as a symlink resolves it to itself. |
+| C507, C579 | `readFileSync` with an empty encoding returns a Buffer, and the regular expressions read it as text. |
+| C601, C604, C611, C618 | A cache is skipped or refilled; the answers are the same. |
+| C677, C680 to C683 | The comparator changes only for two equal paths, and paths are unique. |
+| C705 | An undefined `syncContent` is dropped when the registry is saved. |
+
+#### Not worth a test
+
+| Mutants | Why |
+| --- | --- |
+| C135, C215, C234, C264 to C270, C607, C608 | They change what happens when git itself fails to list files, read a tree, or diff two commits that both exist. |
+| C303 | Unreadable files are listed in order unless a tracked file and an untracked one are both unreadable. |
+| C350 | `name:x` with no space. YAML does not read that as a key either. |
+| C371, C423, C424, C436 to C439 | Anchors in the link patterns. They change only text with a definition in the middle of a line, angle brackets at one end of a path, or a colon in a path with no scheme. |
+| C494 | A file, not a folder, named `verify-*` behind a symlink. |
+
+#### Caught by a test Stryker cannot see
+
+| Mutants | Test |
+| --- | --- |
+| C82, C84, C101 | `va drift --strict` in `test/drift-squash.test.ts`, `test/registry-order.test.ts`, and the other CLI tests that run it. C84 and C101 were checked with can-fail; C82 empties the whole function, which no longer type-checks. |
+| C697, C699 | `test/cli-args.test.ts` runs `va checks sync` for a check that does not exist. C699 was checked with can-fail. C697 drops the check, so it fails there with a TypeError. |
