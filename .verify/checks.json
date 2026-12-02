@@ -372,6 +372,26 @@
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
+      "id": "can-fail-record-expect",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-record.test.ts -t 'expect'",
+      "covers": [
+        "src/core/canFail.ts",
+        "src/core/checks.ts",
+        "test/canfail-record.test.ts"
+      ],
+      "proves": "can-fail stores no proof on a check whose expect changed while it ran, and stores one when the new expect is the one it judged by",
+      "syncCommit": "d0ab8b4122e6d0677ba5077c053befd55e094d27",
+      "syncContent": "sha256:fef25c5de73cc9ce2bc7d72cefb69b5df057e81ec7c3487c4b5a903da6e0163b",
+      "failFirst": {
+        "commit": "d0ab8b4122e6d0677ba5077c053befd55e094d27",
+        "at": "2026-12-02T17:49:46.950Z",
+        "break": "recordFailFirst as main has it, which does not compare expect",
+        "expect": "to be undefined",
+        "content": "sha256:fef25c5de73cc9ce2bc7d72cefb69b5df057e81ec7c3487c4b5a903da6e0163b"
+      }
+    },
+    {
       "id": "can-fail-repro",
       "lane": "unit",
       "command": "npx vitest run test/canfail-repro.test.ts",

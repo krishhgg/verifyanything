@@ -45,7 +45,7 @@ describe("the fail-first record", () => {
     const check = loadRegistry(repo).checks[0]!;
     expect(check.command).toBe("true");
     expect(check.failFirst).toBeUndefined();
-    expect(res.explanation).toMatch(/The check's command changed, it was switched between a repro check and a regular one, or it was removed, while this ran, so the proof was not recorded\. Rerun can-fail on the check as it is now\./);
+    expect(res.explanation).toMatch(/The check's command or expect changed, it was switched between a repro check and a regular one, or it was removed, while this ran, so the proof was not recorded\. Rerun can-fail on the check as it is now\./);
   });
 
   function gated(files: Record<string, string> = {}): { repo: string; dir: string; command: string } {
@@ -68,6 +68,39 @@ describe("the fail-first record", () => {
     expect(res.entry.verdict).toBe("can-fail");
     expect(loadRegistry(repo).checks[0]!.failFirst).toBeUndefined();
     expect(res.explanation).toMatch(/proof was not recorded/);
+  });
+
+  // The gate, with a failure message for expect to match on the break.
+  const failing = (command: string): string => `${command} || { echo "AssertionError: a.txt holds the break" >&2; exit 1; }`;
+
+  it("is not stored on a check whose expect changed while can-fail ran", async () => {
+    const { repo, dir, command } = gated();
+    upsertCheck(repo, { id: "a", lane: "unit", command: failing(command), expect: "AssertionError" });
+    writeFileSync(join(dir, "clean-hold"), "");
+    const proof = checkCanFail(repo, { checkId: "a", edits: BREAK });
+    await reached(join(dir, "clean"));
+    // Another agent registers the check again, now looking for another failure.
+    upsertCheck(repo, { id: "a", lane: "unit", command: failing(command), expect: "TypeError" });
+    rmSync(join(dir, "clean-hold"));
+    const res = await proof;
+    expect(res.entry.verdict).toBe("can-fail");
+    const check = loadRegistry(repo).checks[0]!;
+    expect(check.expect).toBe("TypeError");
+    expect(check.failFirst).toBeUndefined();
+    expect(res.explanation).toMatch(/The check's command or expect changed, it was switched between a repro check and a regular one, or it was removed, while this ran, so the proof was not recorded\./);
+  });
+
+  it("is stored when the check is registered again with the expect the run judged by", async () => {
+    const { repo, dir, command } = gated();
+    upsertCheck(repo, { id: "a", lane: "unit", command: failing(command) });
+    writeFileSync(join(dir, "clean-hold"), "");
+    const proof = checkCanFail(repo, { checkId: "a", edits: BREAK, expect: "AssertionError" });
+    await reached(join(dir, "clean"));
+    upsertCheck(repo, { id: "a", lane: "unit", command: failing(command), expect: "AssertionError" });
+    rmSync(join(dir, "clean-hold"));
+    const res = await proof;
+    expect(res.entry.verdict).toBe("can-fail");
+    expect(loadRegistry(repo).checks[0]!.failFirst?.expect).toBe("AssertionError");
   });
 
   it("pins the content the unbroken run saw, so drift calls it older code after a covered file changes mid-run", async () => {
