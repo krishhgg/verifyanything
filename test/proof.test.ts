@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { hostname } from "node:os";
-import { checkCanFail, recoverInterruptedBreak } from "../src/core/canFail.js";
+import { assertNoBreakOnDisk, checkCanFail, recoverInterruptedBreak } from "../src/core/canFail.js";
 import { checkDeterminism } from "../src/core/determinism.js";
 import { affectedChecks, loadRegistry, runAndRecord, syncCheck, upsertCheck, verificationDrift } from "../src/core/checks.js";
 import { buildReport } from "../src/core/report.js";
@@ -177,22 +177,50 @@ describe("check_can_fail", () => {
     expect(recoverInterruptedBreak(repo).recovered).toBe(false);
   });
 
-  it("recovers a lock file left by version 0.1.0 without overwriting files it cannot check", () => {
+  it("keeps a 0.1.0 lock and a file it cannot check as they are, and says how to put the original back", () => {
     const repo = makeRepo(LEAP_REPO);
     const original = readFileSync(join(repo, "src/leap.js"));
     const backupDir = join(repo, ".verify", "runs", "x", "can-fail-old");
     mkdirSync(backupDir, { recursive: true });
     copyFileSync(join(repo, "src/leap.js"), join(backupDir, "0.bak"));
     writeFileSync(join(repo, "src/leap.js"), "broken\n");
-    writeFileSync(
-      join(repo, ".verify", "can-fail.lock"),
-      JSON.stringify({ pid: deadPid(), startedAt: "", backupDir, snapshots: [{ path: "src/leap.js", existed: true, sha256: createHash("sha256").update(original).digest("hex"), backup: join(backupDir, "0.bak") }] }),
-    );
-    const r = recoverInterruptedBreak(repo);
-    expect(r.recovered).toBe(true);
-    expect(r.problems[0]).toMatch(/src\/leap\.js changed while the break was applied, so it was left as it is\. The original is in \.verify\/runs\/x\/can-fail-old\/0\.bak\./);
+    const lock = join(repo, ".verify", "can-fail.lock");
+    writeFileSync(lock, JSON.stringify({ pid: deadPid(), startedAt: "", backupDir, snapshots: [{ path: "src/leap.js", existed: true, sha256: createHash("sha256").update(original).digest("hex"), backup: join(backupDir, "0.bak") }] }));
+    // The lock does not say what the break wrote, so "broken" may be the break or someone's edit.
+    const says = /src\/leap\.js differs from before an interrupted can-fail run\..*cannot tell the break from later edits.*cp -- \.verify\/runs\/x\/can-fail-old\/0\.bak src\/leap\.js.*delete \.verify\/can-fail\.lock/s;
+    expect(() => recoverInterruptedBreak(repo)).toThrow(says);
     expect(readFileSync(join(repo, "src/leap.js"), "utf8")).toBe("broken\n");
-    expect(statSync(join(repo, ".verify", "can-fail.lock")).isDirectory()).toBe(true);
+    expect(statSync(lock).isFile()).toBe(true);
+    // Until the person picks, a check would run against what may be the break, so it refuses, and so does restore.
+    expect(() => assertNoBreakOnDisk(repo)).toThrow(/may have left its break in src\/leap\.js\. Run va restore/);
+    expect(() => recoverInterruptedBreak(repo)).toThrow(says);
+    copyFileSync(join(backupDir, "0.bak"), join(repo, "src/leap.js"));
+    expect(recoverInterruptedBreak(repo).recovered).toBe(false);
+    expect(statSync(lock).isDirectory()).toBe(true);
+    expect(() => assertNoBreakOnDisk(repo)).not.toThrow();
+  });
+
+  it("gives a command that restores only the named file, whatever its name holds", () => {
+    // Unquoted, sh would read src/[ab] it's.js as a glob, two words, and an open quote.
+    const name = "src/[ab] it's.js";
+    const repo = makeRepo({ ...LEAP_REPO, [name]: "original\n", "src/a.js": "other\n" });
+    const backupDir = join(repo, ".verify", "runs", "x", "can-fail-old");
+    mkdirSync(backupDir, { recursive: true });
+    copyFileSync(join(repo, name), join(backupDir, "0.bak"));
+    writeFileSync(join(repo, name), "broken\n");
+    writeFileSync(join(repo, ".verify", "can-fail.lock"), JSON.stringify({ pid: deadPid(), startedAt: "", backupDir, snapshots: [{ path: name, existed: true, sha256: createHash("sha256").update("original\n").digest("hex"), backup: join(backupDir, "0.bak") }] }));
+    let message = "";
+    try {
+      recoverInterruptedBreak(repo);
+    } catch (e) {
+      message = (e as Error).message;
+    }
+    const command = /with: (cp .*)\. To keep it as it is/s.exec(message)?.[1];
+    expect(command).toBeDefined();
+    spawnSync("sh", ["-c", command!], { cwd: repo });
+    expect(readFileSync(join(repo, name), "utf8")).toBe("original\n");
+    expect(readFileSync(join(repo, "src/a.js"), "utf8")).toBe("other\n");
+    expect(recoverInterruptedBreak(repo).recovered).toBe(false);
   });
 });
 

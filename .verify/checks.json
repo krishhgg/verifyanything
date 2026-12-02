@@ -171,6 +171,24 @@
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
+      "id": "can-fail-legacy-lock",
+      "lane": "unit",
+      "command": "npx vitest run test/proof.test.ts -t '0.1.0 lock|whatever its name'",
+      "covers": [
+        "src/core/canFail.ts",
+        "test/proof.test.ts"
+      ],
+      "proves": "recovery from a can-fail lock left by va 0.1.0, which does not record what its break wrote, never overwrites a file it cannot check. It keeps the file and the lock, so va run and va restore keep refusing, and prints a cp command, with each path quoted as one shell word, that restores only that file, or says to delete the lock to keep it",
+      "expect": "AssertionError|expected",
+      "failFirst": {
+        "commit": "f46b8777d9e5c3cb5f3e341d4f6f045e494e6dda",
+        "at": "2026-12-02T02:07:52.120Z",
+        "break": "recovery is main's, which drops a 0.1.0 lock after one report and prints no command",
+        "expect": "AssertionError|expected",
+        "content": "sha256:fdd70180afe277d86d01afb590741d2fb9739030dcdcee0618679219367b72d0"
+      }
+    },
+    {
       "id": "can-fail-patch",
       "lane": "unit",
       "command": "npx vitest run test/canfail-patch.test.ts",
