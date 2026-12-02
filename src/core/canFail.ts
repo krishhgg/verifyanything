@@ -191,7 +191,10 @@ interface LockRecord {
   pid: number;
   host: string;
   startedAt: string;
-  /** running: no break yet. breaking: the break may be on disk. done: released. failed: released, but a restore failed. */
+  /**
+   * running: no break on disk, before the break or once its restore put every file back. breaking: the
+   * break may be on disk. done: released. failed: released, but a restore failed.
+   */
   state: "running" | "breaking" | "done" | "failed";
   backupDir?: string;
   snapshots?: Snapshot[];
@@ -1601,6 +1604,16 @@ async function breakAndRun(
     if (unsettled.size) {
       held.state = "failed";
       held.snapshots = snapshots.filter((s) => unsettled.has(s.path));
+    }
+    // The lock still says "breaking" with every snapshot. The unbroken rerun and the evidence write come
+    // before the release, and a kill or a signal there would leave a break in the lock that is no longer on
+    // disk; an edit made afterwards would then read as one the break may hold. Keep only the files left to
+    // settle, or none. A failed write leaves the generation as it was, which is safe: recovery checks hashes.
+    try {
+      writeGeneration(lock, unsettled.size ? { snapshots: held.snapshots } : { state: "running", backupDir: undefined, snapshots: undefined });
+      step("settled", trace);
+    } catch {
+      // releaseLock writes the final state.
     }
     removeBreaking(id);
   }
