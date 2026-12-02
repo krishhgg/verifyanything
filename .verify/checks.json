@@ -1325,6 +1325,25 @@
       }
     },
     {
+      "id": "setup-codex-settings",
+      "lane": "unit",
+      "command": "npx vitest run test/setup-codex-settings.test.ts",
+      "covers": [
+        "src/setup/clients.ts",
+        "src/format.ts",
+        "test/setup-codex-settings.test.ts"
+      ],
+      "proves": "an update keeps a Codex startup_timeout_ms in force instead of adding a startup_timeout_sec that overrides it, and setup and doctor say when setup's Codex entry has enabled = false instead of calling it set up",
+      "expect": "FAIL .*keeps the startup timeout the person set with startup_timeout_ms",
+      "failFirst": {
+        "commit": "3fe0ec5b55c2cf69d3b001fdf556de12ce95331f",
+        "at": "2026-12-02T01:13:13.705Z",
+        "break": "tomlRelaunched and planSetup as on main: startup_timeout_sec added beside startup_timeout_ms, enabled = false ignored",
+        "expect": "FAIL .*keeps the startup timeout the person set with startup_timeout_ms",
+        "content": "sha256:1fa8a3bc5435aaa1e945619c09d792d9930f4b918fe7b5478610b44b90e81d23"
+      }
+    },
+    {
       "id": "setup-codex-subtables",
       "lane": "unit",
       "command": "npx vitest run test/setup-codex-subtables.test.ts",
@@ -1340,6 +1359,24 @@
         "break": "scanToml and tomlEdited as on main: setup's block ends at the first unrelated table, so a sub-table placed elsewhere survives uninstall",
         "expect": "FAIL .*uninstall takes out a sub-table the person added after another table",
         "content": "sha256:b5a1c695600081c0ca4ea259cb8c3dfa56ae4aa6a70f14a79e517f8afeecc79a"
+      }
+    },
+    {
+      "id": "setup-codex-values",
+      "lane": "property",
+      "command": "npx vitest run test/setup-codex-values.test.ts",
+      "covers": [
+        "src/setup/clients.ts",
+        "test/setup-codex-values.test.ts"
+      ],
+      "proves": "setup reads its Codex command and args as TOML does: an args array a formatter wrapped, a trailing comma, literal strings, and comments inside the array keep setup's entry its own, for doctor, setup, and uninstall; a property test compares parseTomlEntry with smol-toml on generated strings and layouts",
+      "expect": "FAIL .*knows its own local entry after a formatter wraps the args array",
+      "failFirst": {
+        "commit": "3fe0ec5b55c2cf69d3b001fdf556de12ce95331f",
+        "at": "2026-12-02T01:13:02.962Z",
+        "break": "parseTomlEntry as on main: JSON.parse of the first line of each value",
+        "expect": "FAIL .*knows its own local entry after a formatter wraps the args array",
+        "content": "sha256:dda058fc77073de7710152c2e710dd28c551a8a2303869e79e0b71721f348ff6"
       }
     },
     {

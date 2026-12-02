@@ -506,6 +506,22 @@ function readRegistration(def: ClientDef, ctx: SetupContext): Registration {
   return isOurs(parseTomlEntry(body), ctx.launcher) ? { state: "ours", entry: body } : { state: "foreign", entry: body };
 }
 
+/** Whether setup's entry tells the agent not to start it: `enabled = false` in the Codex table. */
+function turnedOff(def: ClientDef, entry: unknown): boolean {
+  if (def.format !== "toml") return false;
+  const scan = scanToml(String(entry));
+  for (const [i, key] of scan.keys) {
+    if (key.length !== 1 || key[0] !== "enabled") continue;
+    const value = TOML_KEY_LINE.exec(scan.lines[i]!.replace(/\r$/, ""))![2]!;
+    return /^\s*false\s*(?:#.*)?$/.test(value);
+  }
+  return false;
+}
+
+function offMessage(def: ClientDef, path: string): string {
+  return `${path} has enabled = false in [mcp_servers.${SERVER_NAME}], so ${def.label} will not start the server. Setup keeps the settings you added, so it leaves that line alone. Delete it, or set it to true, then rerun setup.`;
+}
+
 function hashDir(dir: string): string {
   const h = createHash("sha256");
   const walk = (d: string, prefix: string): void => {
@@ -752,6 +768,8 @@ export interface ClientStatus {
   skillEdited?: boolean;
   /** The registered command or script, when setup's entry names one that no longer exists. */
   commandMissing?: string;
+  /** Setup's entry is there, but turned off, so the agent will not start the server. */
+  disabled?: boolean;
   /**
    * A bare command, such as npx, that is not in the system folders an app opened from the Dock or a
    * desktop menu searches. A terminal finds it; such an app may not.
@@ -802,6 +820,7 @@ export function clientStatus(ctx: SetupContext): ClientStatus[] {
       skillCurrent: skill.state === "ours" ? skill.current : undefined,
       skillEdited: skill.state === "ours" ? skill.edited : undefined,
       commandMissing: reg.state === "ours" ? missingCommand(def, reg.entry, ctx) : undefined,
+      disabled: reg.state === "ours" && turnedOff(def, reg.entry) ? true : undefined,
       commandOffSystemPath: reg.state === "ours" ? offSystemPath(def, reg.entry) : undefined,
     };
   });
@@ -931,6 +950,8 @@ export function planSetup(ctx: SetupContext, opts: { clients: ClientId[]; skill:
       action.blocked = `${path} already has an MCP server named "${SERVER_NAME}" that setup did not create. Rename or remove it, or rerun with --force to replace it.`;
     } else if (ctx.launcher.problem) {
       action.blocked = ctx.launcher.problem;
+    } else if (reg.state === "ours" && turnedOff(def, reg.entry)) {
+      action.blocked = offMessage(def, path);
     }
     const verb = reg.state === "none" ? "Add" : "Update";
     if (reg.state === "ours" && sameEntry(def.format === "json" ? reg.entry : parseTomlEntry(String(reg.entry)), desired)) {
@@ -1126,22 +1147,89 @@ function cliCommands(def: ClientDef, state: Registration["state"], launcher: Lau
   return commands;
 }
 
+const TOML_ESCAPES: Record<string, string> = { b: "\b", t: "\t", n: "\n", f: "\f", r: "\r", e: "\x1b", '"': '"', "\\": "\\" };
+
 /**
- * Reads command and args from a table setup wrote, with any comment after them, since an update keeps
- * the person's comments. Other quoting leaves the field undefined, so the entry counts as not ours.
+ * Reads a TOML string or an array of strings, the forms command and args take: basic "..." and literal
+ * '...' strings, and arrays that span lines, with comments and a trailing comma. Anything else, a
+ * multi-line string included, gives undefined.
  */
-function parseTomlEntry(block: string): { command?: string; args?: string[] } {
-  const field = <T>(key: string): T | undefined => {
-    const m = new RegExp(String.raw`^\s*${key}\s*=(.*)$`, "m").exec(block);
-    if (!m) return undefined;
-    const value = m[1]!.replace(/\r$/, "");
-    try {
-      return JSON.parse(value.slice(0, value.length - trailingComment(value).length)) as T;
-    } catch {
-      return undefined;
+function tomlStrings(src: string): string | string[] | undefined {
+  let i = 0;
+  const skip = (newlines: boolean): void => {
+    while (i < src.length) {
+      if (src[i] === " " || src[i] === "\t" || (newlines && (src[i] === "\n" || src[i] === "\r"))) i++;
+      else if (src[i] === "#") while (i < src.length && src[i] !== "\n") i++;
+      else return;
     }
   };
-  return { command: field<string>("command"), args: field<string[]>("args") };
+  const string = (): string | undefined => {
+    const quote = src[i];
+    if ((quote !== '"' && quote !== "'") || src.startsWith(quote.repeat(3), i)) return undefined;
+    let out = "";
+    for (i++; i < src.length && src[i] !== "\n"; i++) {
+      const c = src[i]!;
+      if (c === quote) {
+        i++;
+        return out;
+      }
+      if (c !== "\\" || quote === "'") {
+        out += c;
+        continue;
+      }
+      const e = src[++i] ?? "";
+      if (e in TOML_ESCAPES) out += TOML_ESCAPES[e];
+      else if (e === "u" || e === "U") {
+        const hex = src.slice(i + 1, i + 1 + (e === "u" ? 4 : 8));
+        const code = /^[0-9a-fA-F]+$/.test(hex) && hex.length === (e === "u" ? 4 : 8) ? parseInt(hex, 16) : NaN;
+        if (!(code <= 0x10ffff) || (code >= 0xd800 && code <= 0xdfff)) return undefined;
+        out += String.fromCodePoint(code);
+        i += hex.length;
+      } else return undefined;
+    }
+    return undefined;
+  };
+  skip(false);
+  let value: string | string[] | undefined;
+  if (src[i] !== "[") value = string();
+  else {
+    const items: string[] = [];
+    for (i++; ; ) {
+      skip(true);
+      if (src[i] === "]") break;
+      const item = string();
+      if (item === undefined) return undefined;
+      items.push(item);
+      skip(true);
+      if (src[i] === ",") i++;
+      else if (src[i] !== "]") return undefined;
+    }
+    i++;
+    value = items;
+  }
+  skip(false);
+  return i >= src.length || src[i] === "\r" || src[i] === "\n" ? value : undefined;
+}
+
+/**
+ * Reads command and args from setup's table, `block`, as Codex does: a value may span lines, as an
+ * args array a formatter wrapped does, and may use either kind of TOML string. A field in any other
+ * form is undefined, so the entry counts as not ours.
+ */
+export function parseTomlEntry(block: string): { command?: string; args?: string[] } {
+  const scan = scanToml(block);
+  const out: { command?: string; args?: string[] } = {};
+  for (const [i, key] of scan.keys) {
+    const name = key.length === 1 ? key[0] : undefined;
+    if ((name !== "command" && name !== "args") || name in out) continue;
+    let to = i + 1;
+    while (to < scan.lines.length && scan.kinds[to] === "value") to++;
+    const first = TOML_KEY_LINE.exec(scan.lines[i]!.replace(/\r$/, ""))![2]!;
+    const value = tomlStrings([first, ...scan.lines.slice(i + 1, to)].join("\n"));
+    if (name === "command") out.command = typeof value === "string" ? value : undefined;
+    else out.args = Array.isArray(value) ? value : undefined;
+  }
+  return out;
 }
 
 /**
@@ -1252,7 +1340,7 @@ function tomlRelaunched(text: string, launcher: Launcher): string {
   const present = new Set<string>();
   for (let i = start + 1; i < main; i++) {
     const key = scan.keys.get(i);
-    if (key?.length === 1) present.add(key[0]!);
+    if (key?.length === 1) present.add(TOML_ALIASES[key[0]!] ?? key[0]!);
     if (key?.length !== 1 || !(key[0]! in wanted)) continue;
     // A value that spans lines, such as an args array the person wrapped, goes with its key.
     let to = i + 1;
@@ -1299,6 +1387,12 @@ function trailingComment(value: string): string {
   }
   return "";
 }
+
+/**
+ * Older spellings Codex still reads for one of setup's settings. Codex takes startup_timeout_sec over
+ * startup_timeout_ms, so a table that sets the second must not get the first added.
+ */
+const TOML_ALIASES: Record<string, string> = { startup_timeout_ms: "startup_timeout_sec" };
 
 /** The settings setup writes into its Codex table after command and args, by key, with a comment that goes with one. */
 const TOML_SETTINGS: [string, string[]][] = [
@@ -1490,6 +1584,7 @@ function recheck(ctx: SetupContext, action: SetupAction): Recheck {
     if (reg.state === "foreign" && !action.force) {
       return { stop: { ok: false, message: `After the plan was shown, ${action.path} gained a "${SERVER_NAME}" server that setup did not create. Nothing was changed. Rerun setup to see it.` } };
     }
+    if (reg.state === "ours" && turnedOff(def, reg.entry)) return { stop: { ok: false, message: `After the plan was shown, ${offMessage(def, action.path)} Nothing was changed.` } };
     if (reg.state === "ours" && sameEntry(def.format === "json" ? reg.entry : parseTomlEntry(String(reg.entry)), def.entry(ctx.launcher))) {
       return { stop: { ok: true, message: "already up to date" } };
     }
