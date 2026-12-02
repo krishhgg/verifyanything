@@ -1227,6 +1227,24 @@
       }
     },
     {
+      "id": "setup-codex-subtables",
+      "lane": "unit",
+      "command": "npx vitest run test/setup-codex-subtables.test.ts",
+      "covers": [
+        "src/setup/clients.ts",
+        "test/setup-codex-subtables.test.ts"
+      ],
+      "proves": "uninstall takes out every [mcp_servers.verifyanything.*] sub-table, wherever it sits in config.toml, and only those, so Codex can still load the file; an update lists a detached sub-table among the settings it keeps",
+      "expect": "FAIL .*uninstall takes out a sub-table the person added after another table",
+      "failFirst": {
+        "commit": "f0280ffc94e22e74f9b5fdab9af9941d24ddbfb5",
+        "at": "2026-12-02T00:40:20.260Z",
+        "break": "scanToml and tomlEdited as on main: setup's block ends at the first unrelated table, so a sub-table placed elsewhere survives uninstall",
+        "expect": "FAIL .*uninstall takes out a sub-table the person added after another table",
+        "content": "sha256:b5a1c695600081c0ca4ea259cb8c3dfa56ae4aa6a70f14a79e517f8afeecc79a"
+      }
+    },
+    {
       "id": "setup-doctor",
       "lane": "unit",
       "command": "npx vitest run test/setup-doctor.test.ts",
