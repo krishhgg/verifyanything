@@ -187,6 +187,7 @@ const ONSCREEN_HELPER = join(packageRoot(), "skill", "verify-anything", "scripts
 
 /** The bundled skill, for a prompt to point at a recipe an agent without the skill installed can still read. */
 const SKILL_FILE = join(packageRoot(), "skill", "verify-anything", "SKILL.md");
+const E2E_FILE = join(packageRoot(), "skill", "verify-anything", "references", "e2e.md");
 
 export function createServer(): McpServer {
   const server = new McpServer({ name: "verifyanything", version: packageVersion() }, { instructions: INSTRUCTIONS });
@@ -666,7 +667,7 @@ export function createServer(): McpServer {
               "Set up verification for this repository with Verify Anything, following the verify-anything skill.",
               given(focus) ? `Start with: ${focus}.` : "",
               "1. Run date and note the time. Unless I gave a budget, hand off a first pass within 30 minutes; stop adding checks once two thirds of it is gone.",
-              "2. Fast path, in the first 10 minutes: read the README, scripts, and tests, and call survey_repo. Install and run the existing tests. Write ./verify.sh (or use the repo's own verify command) that runs every check in order and fails when any fails. It calls each check's own command, never va, so it runs in CI and on a fresh clone without va. Script one real drive of the app's entry point, started the way the README says with default settings, and add it to verify.sh. register_check each command with its lane, covers, and proves, then run ./verify.sh and see it pass.",
+              `2. Fast path, in the first 10 minutes: read the README, scripts, and tests, and call survey_repo. Install and run the existing tests. Write ./verify.sh (or use the repo's own verify command) that runs every check in order and fails when any fails. It calls each check's own command, never va, so it runs in CI and on a fresh clone without va. Script one real drive of the app's entry point, started the way the README says with default settings, and add it to verify.sh. If users install it (a bin, a published entry point, an install step), the drive packs it, installs it into a fresh prefix or venv, and runs the installed command from outside the checkout, as the recipes under "Installed the way users get it" in ${E2E_FILE} show. register_check each command with its lane, covers, and proves, then run ./verify.sh and see it pass.`,
               "3. Prove each check once with check_can_fail: one realistic break, expect set to the failure it exists to report, and times: 3 for e2e checks. Never plant a break by hand. If a run is cut off, call restore_interrupted_break first.",
               "4. Call plan_verification with write: true and doctor. Write .verify/PROMISES.md: one row for each thing the README, the docs, or the UI tells a user, naming the check and the assertion that would fail if it broke, or `not covered`. Fill the gaps, and update each row as its assertion lands:",
               "- Every price, total, count, and date on screen: assert the exact text against a value the test computes from the README's rule, with inputs where a wrong rule gives a different answer.",
