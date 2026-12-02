@@ -36,6 +36,16 @@ Evidence lands in `.verify/runs/<run>/`, which is gitignored. Save screenshots a
 
 If the tools are missing entirely, tell the person to run `npx verifyanything setup` and restart the agent, and carry on with the CLI through `npx`.
 
+## Evidence and secrets
+
+Evidence can be pushed to GitHub, so `record_artifact` keeps only what it can mask or what a person can check by eye:
+
+- **Images and video** are kept as they are. va cannot read text in them, so never capture a screen that shows a token, a password, or a session cookie.
+- **Text** is kept with credentials replaced by `***`: the value after a secret name (in `NAME=value`, JSON, YAML, `=>` pairs, and the lists and objects under such a name), Authorization and Cookie headers, password flags such as `-p` and `--password`, URL passwords, private keys, and tokens with a known prefix. The name, the quotes, and the rest of the line stay. Masking covers common formats, not every one.
+- **Refused:** credential files (`.env` files and their backups, keys, kubeconfig, sign-in files, HAR files, a browser's saved session) and data va cannot mask: archives (a Playwright trace is a zip), databases, packet captures, PDFs, and other binary files. Keep a trace on this machine for debugging, and attach screenshots, video, or a text file with the lines that show the result.
+
+The `publish_evidence` plan says what va masked in each artifact and lists in `unmasked` every one it would push with nothing masked. Look at each of those yourself before you show the plan, and tell the person what it shows.
+
 ## Choose the workflow
 
 - "Set up verification", "make this repo verifiable", "add e2e / formal / property tests": follow **Set up**.
@@ -136,7 +146,7 @@ Start by 25 minutes of 30, or the same share of another budget.
 4. For each new or changed test, `check_can_fail`. For a bug fix, use `againstRef` with the base branch: the new test must fail on the old code and pass on the new. `againstRef` puts back only tracked files, so commit or stage the fix first; the result lists untracked files it left alone. It keeps tests, and dependency and test-runner files such as package.json and lockfiles, as they are now, and names those it kept. If the fix itself is in one of them, pass `keep` with your own globs. That one line ("the new tests fail on main") is the strongest proof a PR can carry. If the repo has a mutation tool and the change adds unit or property tests, also run it on the changed files and sort every survivor ([references/mutation.md](references/mutation.md)).
 5. If the change touched code that a formal or determinism check covers, rerun that check, and if the change altered what the model describes, update the model from the code (see [references/formal.md](references/formal.md)) before you trust a pass.
 6. `evidence_report` with `notVerified` listing every path you did not drive and every platform you did not run on, and `close: true` (`va report --close`), so the next change starts a fresh run. Put its Markdown in the PR body.
-7. Images in a PR need a URL. Offer `publish_evidence`, which pushes a separate `verify-evidence/<run>` branch. Call it without `confirm` first: it returns the plan, with the remote, the branch, every artifact and the file it came from, and a `fingerprint`. Right after step 6's close, it publishes the run you just closed, until the new run has evidence; check the plan's `runId`, and pass `runId` (`va publish --run <id>`) for any other run. Show the person that plan. Only after they agree, call it again with `confirm: true` and that `fingerprint`; if the evidence changed since, nothing is pushed. From the CLI, `va publish` prints the plan and `va publish --yes --plan <fingerprint>` pushes it. Publishing works only with a github.com remote. For any other host, attach the files in `.verify/runs/<run>/` to the PR by hand.
+7. Images in a PR need a URL. Offer `publish_evidence`, which pushes a separate `verify-evidence/<run>` branch. Call it without `confirm` first: it returns the plan, with the remote, the branch, every artifact and the file it came from, the artifacts it would push with nothing masked (`unmasked`), and a `fingerprint`. Right after step 6's close, it publishes the run you just closed, until the new run has evidence; check the plan's `runId`, and pass `runId` (`va publish --run <id>`) for any other run. Show the person that plan, and name each artifact in `unmasked` with what it shows. Only after they agree, call it again with `confirm: true` and that `fingerprint`; if the evidence changed since, nothing is pushed. From the CLI, `va publish` prints the plan and `va publish --yes --plan <fingerprint>` pushes it. Publishing works only with a github.com remote. For any other host, attach the files in `.verify/runs/<run>/` to the PR by hand.
 
 ## Maintain
 

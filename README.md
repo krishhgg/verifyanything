@@ -185,7 +185,7 @@ Only for the lanes you use. `va doctor` shows what each lane needs and the comma
 <details>
 <summary><strong>Does anything leave my machine?</strong></summary>
 
-No. Everything runs locally. `publish` pushes evidence to your repository on github.com (the only host it supports), only when you confirm, and only the report and the artifacts you recorded. Command logs stay local because they can contain secrets, and `attach` refuses them. The report and every text artifact show common credential formats as `***`, and `attach` refuses files that hold credentials, such as `.env` files, keys, and `credentials.json`. Your agent's model provider sees the tool results, under its own data policy.
+No. Everything runs locally. `publish` pushes evidence to your repository on github.com (the only host it supports), only when you confirm, and only the report and the artifacts you recorded. Command logs stay local because they can contain secrets, and `attach` refuses them. The report and every text artifact show credentials as `***` in common formats, not every one. Images and video are kept as they are, since va cannot read text in them. `attach` refuses files that hold credentials, such as `.env` files, keys, and `credentials.json`, and files it cannot mask, such as archives (a Playwright trace is one), databases, and PDFs. Before anything is pushed, the plan lists every file it would push with nothing masked, so you decide. Your agent's model provider sees the tool results, under its own data policy.
 
 </details>
 

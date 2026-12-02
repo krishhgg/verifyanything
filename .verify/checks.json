@@ -58,6 +58,25 @@
       }
     },
     {
+      "id": "attach-policy",
+      "lane": "unit",
+      "command": "npx vitest run test/attach-policy.test.ts",
+      "covers": [
+        "src/core/keep.ts",
+        "src/core/evidence.ts",
+        "test/attach-policy.test.ts"
+      ],
+      "proves": "attach refuses archives (a Playwright trace.zip), databases, packet captures, PDFs, unknown binaries, HAR and trace network content under any name, text embedding a base64 archive, editor backups of credential files, kubeconfig, storage state, and heap snapshots; and keeps images and video byte for byte",
+      "expect": "refuses a Playwright trace\\.zip",
+      "failFirst": {
+        "commit": "24954129bb1e8e584c706bc806af8209cf4f7e66",
+        "at": "2026-12-02T11:03:03.533Z",
+        "break": "attach no longer recognizes a zip archive",
+        "expect": "refuses a Playwright trace\\.zip",
+        "content": "sha256:15b0928822d140fa245c664ab07fbe70cc61859789607aac38b6c153f4ebe4fc"
+      }
+    },
+    {
       "id": "bench-cache",
       "lane": "unit",
       "command": "node --test bench/checkout.test.mjs",
@@ -1785,6 +1804,25 @@
         "break": "artifacts are hashed through the repo's .gitattributes filters",
         "expect": "byte for byte",
         "content": "sha256:7b4c27f4c616d1619e8e1e0f86dddca92e90325b553ba42e40dae7af1e0bd3f9"
+      }
+    },
+    {
+      "id": "publish-masking",
+      "lane": "unit",
+      "command": "npx vitest run test/publish-masking.test.ts",
+      "covers": [
+        "src/core/publish.ts",
+        "src/core/keep.ts",
+        "test/publish-masking.test.ts"
+      ],
+      "proves": "the publish plan says what va masked in each artifact and lists every one it pushes with nothing masked; it leaves out a file attach refuses now and masks text kept with older rules before pushing it",
+      "expect": "says what va masked in each artifact|leaves out an archive",
+      "failFirst": {
+        "commit": "fffea50ce263bd2b163fc2970e71255ba15960b4",
+        "at": "2026-12-02T11:19:00.761Z",
+        "break": "publish pushes text as it was kept and calls it read",
+        "expect": "says what va masked in each artifact|leaves out an archive",
+        "content": "sha256:1360c8356b31652cf8ba102497e63ebb9a4705a7c283639ff69274f75b3c48aa"
       }
     },
     {
