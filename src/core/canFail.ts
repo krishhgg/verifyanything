@@ -792,7 +792,8 @@ function ownLockDir(repo: string): string {
   }
   // A submodule that is not checked out has no .git yet, but the index holds it as a gitlink, mode 160000.
   if (tracked.some((rec) => rec.startsWith("160000 ") && rec.endsWith(`\t${VERIFY_DIR}`))) throw new Error(SUBMODULE);
-  if (tracked.some((rec) => rec.slice(rec.indexOf("\t") + 1).startsWith(`${VERIFY_DIR}/${LOCK}`))) {
+  const inLock = (path: string): boolean => path === `${VERIFY_DIR}/${LOCK}` || path.startsWith(`${VERIFY_DIR}/${LOCK}/`);
+  if (tracked.some((rec) => inLock(rec.slice(rec.indexOf("\t") + 1)))) {
     throw new Error(
       `git tracks ${VERIFY_DIR}/${LOCK}, so it came with the repo instead of from a can-fail run here, and va does not act on it. Remove it: git rm -r --cached ${VERIFY_DIR}/${LOCK} && rm -r ${VERIFY_DIR}/${LOCK}`,
     );

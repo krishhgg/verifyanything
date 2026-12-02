@@ -485,11 +485,11 @@
       ],
       "expect": "AssertionError|expected|instead of rejecting",
       "failFirst": {
-        "commit": "403766aa233d80d20ce215d169441794b16a62a9",
-        "at": "2026-12-02T09:50:11.022Z",
+        "commit": "1b52e894007e3e90235d24d2580ef56881cf130c",
+        "at": "2026-12-02T10:08:28.857Z",
         "break": "va follows a link at .verify/can-fail.lock or its checks folder",
         "expect": "is a symbolic link|is a git submodule",
-        "content": "sha256:00cec8dc0c5604a231e276e8245c17619379a413ed63c10078bb5f6ef240ab03"
+        "content": "sha256:7e805131d35c56c73467c01b0dca4170f2f560d2059a272522f96c72ec967468"
       }
     },
     {

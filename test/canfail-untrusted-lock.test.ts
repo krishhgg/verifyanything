@@ -72,6 +72,12 @@ describe("a can-fail lock that va did not write", () => {
     });
   }
 
+  it("does not mistake a tracked file whose name starts with can-fail.lock for the lock", async () => {
+    const repo = makeRepo({ "a.txt": "a\n", ".verify/can-fail.lock-notes.md": "notes\n" });
+    expect((await runAndRecord(repo, { command: "true" })).result.passed).toBe(true);
+    expect(va(repo, "restore").code).toBe(0);
+  });
+
   it("refuses a backup outside .verify/runs", () => {
     const repo = makeRepo({ "a.txt": "a\n" });
     const elsewhere = join(tempDir("va-elsewhere-"), "x.bak");
