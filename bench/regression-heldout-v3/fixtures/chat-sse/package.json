@@ -1,0 +1,14 @@
+{
+  "name": "chat-sse",
+  "version": "0.9.0",
+  "private": true,
+  "description": "A small live chat room: one page, one Node server, history kept in a file.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  }
+}

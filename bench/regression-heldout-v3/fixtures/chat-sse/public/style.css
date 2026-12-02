@@ -1,0 +1,20 @@
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 48rem; padding: 0 1rem; font: 16px/1.4 system-ui, sans-serif; color: #1b1b1b; background: #fafafa; }
+header { display: flex; align-items: baseline; gap: 1rem; }
+h1 { font-size: 1.4rem; margin: 1rem 0; }
+#status { color: #a15c00; font-size: .9rem; }
+#messages { list-style: none; padding: 0; margin: 0 0 1rem; }
+.day { text-align: center; color: #666; font-size: .85rem; margin: 1rem 0 .5rem; }
+.msg { background: #fff; border: 1px solid #e3e3e3; border-radius: 8px; padding: .5rem .75rem; margin: .4rem 0; }
+.msg .author { font-weight: 600; }
+.msg time { color: #777; font-size: .8rem; margin-left: .5rem; }
+.msg .text { white-space: pre-wrap; overflow-wrap: anywhere; }
+#earlier { display: block; margin: .5rem auto; }
+#earlier[hidden] { display: none; }
+form { position: sticky; bottom: 0; background: #fafafa; padding: .5rem 0 1rem; border-top: 1px solid #e3e3e3; }
+label { display: block; font-size: .85rem; color: #555; margin-bottom: .4rem; }
+input, textarea { display: block; width: 100%; font: inherit; padding: .4rem; }
+.row { display: flex; justify-content: space-between; align-items: center; }
+#count { color: #666; font-size: .85rem; }
+#count.over { color: #b00020; font-weight: 600; }
+#error { color: #b00020; min-height: 1.2em; margin: .3rem 0 0; }

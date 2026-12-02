@@ -1,0 +1,13 @@
+diff --git a/src/range.js b/src/range.js
+index 8be3b38..92bd9e6 100644
+--- a/src/range.js
++++ b/src/range.js
+@@ -22,7 +22,7 @@ function parseRange(header, size) {
+     if (m[2] !== "" && Number(m[2]) < start) return null;
+     end = m[2] === "" ? size - 1 : Math.min(Number(m[2]), size - 1);
+   }
+-  if (start >= size) return "unsatisfiable";
++  if (start >= size) return null;
+   return { start, end };
+ }
+ 

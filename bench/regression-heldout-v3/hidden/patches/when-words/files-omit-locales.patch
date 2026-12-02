@@ -1,0 +1,12 @@
+diff --git a/package.json b/package.json
+index 4df9f7d..74ba588 100644
+--- a/package.json
++++ b/package.json
+@@ -18,7 +18,6 @@
+   },
+   "files": [
+     "lib",
+-    "locales",
+     "bin",
+     "index.d.ts"
+   ],

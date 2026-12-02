@@ -1,0 +1,13 @@
+diff --git a/lib/index.js b/lib/index.js
+index 6316a55..a9f3bed 100644
+--- a/lib/index.js
++++ b/lib/index.js
+@@ -62,7 +62,7 @@ function relative(date, options = {}) {
+   const seconds = Math.abs(diff) / 1000;
+   if (seconds < 45) return s.now;
+   const minutes = seconds / 60;
+-  if (minutes < 45) return fill(s[dir].minute, loc, Math.max(1, Math.round(minutes)));
++  if (minutes < 45) return fill(s[dir].minute, loc, Math.max(1, Math.floor(minutes)));
+   const hours = minutes / 60;
+   const a = calendarDay(d, timeZone);
+   const b = calendarDay(n, timeZone);

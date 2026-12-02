@@ -1,0 +1,439 @@
+{
+  "fixtures": {
+    "when-words": [
+      {
+        "id": "files-omit-locales",
+        "kind": "runtime",
+        "shows": "installed",
+        "userSees": "After npm install, every call throws ENOENT for its language file, while the repo's own tests pass.",
+        "story": "Trim the published files list to what the code imports",
+        "patch": "patches/when-words/files-omit-locales.patch",
+        "files": [
+          "package.json"
+        ]
+      },
+      {
+        "id": "require-entry-missing",
+        "kind": "runtime",
+        "shows": "installed",
+        "userSees": "require(\"when-words\") in a CommonJS project fails with Cannot find module.",
+        "story": "Point the require condition at a .cjs entry like other dual packages",
+        "patch": "patches/when-words/require-entry-missing.patch",
+        "files": [
+          "package.json"
+        ]
+      },
+      {
+        "id": "bin-no-shebang",
+        "kind": "runtime",
+        "shows": "installed",
+        "userSees": "The installed when-words command fails with a shell syntax error; node bin/when-words.js still works.",
+        "story": "Drop the shebang line; npm runs bin scripts with node anyway",
+        "patch": "patches/when-words/bin-no-shebang.patch",
+        "files": [
+          "bin/when-words.js"
+        ]
+      },
+      {
+        "id": "esm-drops-duration",
+        "kind": "runtime",
+        "shows": "installed",
+        "userSees": "import { duration } from \"when-words\" fails with SyntaxError: does not provide an export named duration.",
+        "story": "Tidy the ESM entry to re-export only what the docs lead with",
+        "patch": "patches/when-words/esm-drops-duration.patch",
+        "files": [
+          "lib/index.mjs"
+        ]
+      },
+      {
+        "id": "plural-one-other",
+        "kind": "runtime",
+        "shows": "locale",
+        "userSees": "Polish users read \"5 minuty temu\" instead of \"5 minut temu\": every number from 5 to 21 has the wrong form.",
+        "story": "Replace Intl.PluralRules with a plain one/other check; it is faster",
+        "patch": "patches/when-words/plural-one-other.patch",
+        "files": [
+          "lib/index.js"
+        ]
+      },
+      {
+        "id": "days-in-utc",
+        "kind": "runtime",
+        "shows": "locale",
+        "userSees": "In Berlin at 00:30, something from 23:30 two evenings before shows as \"yesterday\" instead of \"2 days ago\": calendar days follow UTC, not the chosen zone.",
+        "story": "Count calendar days from the ISO date, which is simpler than Intl parts",
+        "patch": "patches/when-words/days-in-utc.patch",
+        "files": [
+          "lib/index.js"
+        ]
+      },
+      {
+        "id": "region-tag-english",
+        "kind": "runtime",
+        "shows": "locale",
+        "userSees": "A browser that sends de-AT or fr-CA gets English phrases instead of German or French.",
+        "story": "Match locales exactly so unsupported regions are not guessed",
+        "patch": "patches/when-words/region-tag-english.patch",
+        "files": [
+          "lib/index.js"
+        ]
+      },
+      {
+        "id": "formatter-cache-first-zone",
+        "kind": "runtime",
+        "shows": "long-run",
+        "userSees": "In a long-running server, every request after the first counts days in the first request's time zone.",
+        "story": "Share one day formatter across calls to avoid creating Intl objects",
+        "patch": "patches/when-words/formatter-cache-first-zone.patch",
+        "files": [
+          "lib/index.js"
+        ]
+      },
+      {
+        "id": "large-duration-wraps",
+        "kind": "runtime",
+        "shows": "edge-input",
+        "userSees": "duration() of 30 days prints a negative or nonsense value instead of \"30 d\"; anything over 24.8 days is wrong.",
+        "story": "Truncate fractional milliseconds with | 0",
+        "patch": "patches/when-words/large-duration-wraps.patch",
+        "files": [
+          "lib/index.js"
+        ]
+      },
+      {
+        "id": "minutes-round-down",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "90 seconds ago reads \"1 minute ago\" instead of \"2 minutes ago\".",
+        "story": "Floor minutes so a minute is never shown before it has passed",
+        "patch": "patches/when-words/minutes-round-down.patch",
+        "files": [
+          "lib/index.js"
+        ]
+      },
+      {
+        "id": "duration-no-carry",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "1 h 59 min 40 s shows as \"1 h 60 min\" instead of \"2 h\".",
+        "story": "Round only the last unit shown instead of the whole value",
+        "patch": "patches/when-words/duration-no-carry.patch",
+        "files": [
+          "lib/index.js"
+        ]
+      },
+      {
+        "id": "week-starts-at-eight",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "Exactly 7 days ago reads \"7 days ago\" instead of \"1 week ago\".",
+        "story": "Show days up to a full week",
+        "patch": "patches/when-words/week-starts-at-eight.patch",
+        "files": [
+          "lib/index.js"
+        ]
+      }
+    ],
+    "fileserve": [
+      {
+        "id": "range-end-exclusive",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "A request for bytes=0-99 gets 99 bytes, so resumed downloads come out one byte short per chunk.",
+        "story": "Treat the range end as exclusive, like Buffer.slice",
+        "patch": "patches/fileserve/range-end-exclusive.patch",
+        "files": [
+          "src/range.js"
+        ]
+      },
+      {
+        "id": "range-past-end-200",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "A range that starts past the end of the file gets the whole file with 200 instead of 416.",
+        "story": "Serve the whole file when a range is out of bounds",
+        "patch": "patches/fileserve/range-past-end-200.patch",
+        "files": [
+          "src/range.js"
+        ]
+      },
+      {
+        "id": "unknown-type-html",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "Files with an unknown extension open as web pages in the browser instead of downloading.",
+        "story": "Default to text/html so extensionless pages render",
+        "patch": "patches/fileserve/unknown-type-html.patch",
+        "files": [
+          "src/mime.js"
+        ]
+      },
+      {
+        "id": "listing-sort-case",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "Folder listings put every capitalized name before every lowercase one.",
+        "story": "Sort listing names by code point for a stable order",
+        "patch": "patches/fileserve/listing-sort-case.patch",
+        "files": [
+          "src/listing.js"
+        ]
+      },
+      {
+        "id": "suffix-range-ignored",
+        "kind": "runtime",
+        "shows": "interop",
+        "userSees": "A player asking for the last 500 bytes (bytes=-500) gets the whole file with 200, so seeking to the end of a video stalls.",
+        "story": "Tighten the Range pattern to require a start byte",
+        "patch": "patches/fileserve/suffix-range-ignored.patch",
+        "files": [
+          "src/range.js"
+        ]
+      },
+      {
+        "id": "vary-only-when-gzipped",
+        "kind": "runtime",
+        "shows": "interop",
+        "userSees": "A cache in front of the server stores the plain response without Vary: Accept-Encoding and serves it in place of the gzipped one, or the other way round.",
+        "story": "Send Vary only on gzipped responses",
+        "patch": "patches/fileserve/vary-only-when-gzipped.patch",
+        "files": [
+          "src/server.js"
+        ]
+      },
+      {
+        "id": "text-without-charset",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "Text files and pages without a meta charset show accented letters and emoji as garbage like cafÃ© in the browser.",
+        "story": "Let browsers detect the text encoding instead of declaring it",
+        "patch": "patches/fileserve/text-without-charset.patch",
+        "files": [
+          "src/mime.js"
+        ]
+      },
+      {
+        "id": "cache-never-refreshed",
+        "kind": "runtime",
+        "shows": "long-run",
+        "userSees": "After a file is edited while the server runs, it keeps serving the old content until restarted.",
+        "story": "Skip the size and time comparison for cached files",
+        "patch": "patches/fileserve/cache-never-refreshed.patch",
+        "files": [
+          "src/server.js"
+        ]
+      },
+      {
+        "id": "sibling-folder-escape",
+        "kind": "runtime",
+        "shows": "edge-input",
+        "userSees": "A URL like /..%2fsite-private/secret.txt reads files from a sibling folder whose name starts with the served folder's name.",
+        "story": "Simplify the containment check",
+        "patch": "patches/fileserve/sibling-folder-escape.patch",
+        "files": [
+          "src/server.js"
+        ]
+      },
+      {
+        "id": "symlinks-followed-outside",
+        "kind": "runtime",
+        "shows": "edge-input",
+        "userSees": "A symbolic link inside the folder that points outside serves the outside file.",
+        "story": "Skip realpath; path.join already resolves ..",
+        "patch": "patches/fileserve/symlinks-followed-outside.patch",
+        "files": [
+          "src/server.js"
+        ]
+      },
+      {
+        "id": "big-files-in-memory",
+        "kind": "runtime",
+        "shows": "edge-input",
+        "userSees": "Serving a large video makes the server's memory grow by the size of the file, and files over 2 GiB fail.",
+        "story": "Raise the in-memory cache limit so videos load faster",
+        "patch": "patches/fileserve/big-files-in-memory.patch",
+        "files": [
+          "src/server.js"
+        ]
+      },
+      {
+        "id": "log-month-localized",
+        "kind": "runtime",
+        "shows": "locale",
+        "userSees": "On a machine set to German, the access log says 02/Dez./2026, and GoAccess or AWStats cannot read it.",
+        "story": "Use Intl for month names instead of a hand-written table",
+        "patch": "patches/fileserve/log-month-localized.patch",
+        "files": [
+          "src/log.js"
+        ]
+      },
+      {
+        "id": "listing-links-unencoded",
+        "kind": "runtime",
+        "shows": "edge-input",
+        "userSees": "In a folder listing, files named with #, ?, or % cannot be opened: the link goes to the wrong URL.",
+        "story": "Escape link targets as HTML, like the labels",
+        "patch": "patches/fileserve/listing-links-unencoded.patch",
+        "files": [
+          "src/listing.js"
+        ]
+      }
+    ],
+    "chat-sse": [
+      {
+        "id": "stream-event-renamed",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "Messages from other people no longer appear until the page is reloaded.",
+        "story": "Name stream events so typing notices can share the stream later",
+        "patch": "patches/chat-sse/stream-event-renamed.patch",
+        "files": [
+          "src/app.js"
+        ]
+      },
+      {
+        "id": "own-message-twice",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "Every message you send shows twice on your own page.",
+        "story": "Drop the seen set; the server never sends a message twice",
+        "patch": "patches/chat-sse/own-message-twice.patch",
+        "files": [
+          "public/app.js"
+        ]
+      },
+      {
+        "id": "stream-starts-at-connect",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "After a page loses its connection in a quiet room, messages sent while it was away never show until a reload.",
+        "story": "Let EventSource track the last event id on its own",
+        "patch": "patches/chat-sse/stream-starts-at-connect.patch",
+        "files": [
+          "public/app.js"
+        ]
+      },
+      {
+        "id": "history-loader-crash",
+        "kind": "runtime",
+        "shows": "restart",
+        "userSees": "Once there is any history, the server crashes on start with a JSON SyntaxError, so a restart takes the chat down.",
+        "story": "Simplify the history loader; lines are always whole",
+        "patch": "patches/chat-sse/history-loader-crash.patch",
+        "files": [
+          "src/store.js"
+        ]
+      },
+      {
+        "id": "day-headings-utc",
+        "kind": "runtime",
+        "shows": "locale",
+        "userSees": "In California, a message sent at 22:00 shows under Today instead of Yesterday: day headings follow UTC.",
+        "story": "Use the ISO date as the day key",
+        "patch": "patches/chat-sse/day-headings-utc.patch",
+        "files": [
+          "public/app.js"
+        ]
+      },
+      {
+        "id": "times-utc",
+        "kind": "runtime",
+        "shows": "locale",
+        "userSees": "Message times show in UTC, hours off for anyone outside UTC.",
+        "story": "Show the time straight from the ISO string",
+        "patch": "patches/chat-sse/times-utc.patch",
+        "files": [
+          "public/app.js"
+        ]
+      },
+      {
+        "id": "text-as-html",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "A message containing HTML is rendered as HTML: <b> shows bold and an <img onerror> runs script on everyone's page.",
+        "story": "Linkify with one replace instead of building DOM nodes",
+        "patch": "patches/chat-sse/text-as-html.patch",
+        "files": [
+          "public/app.js"
+        ]
+      },
+      {
+        "id": "long-words-overflow",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "A long link or word makes the whole page scroll sideways on a phone.",
+        "story": "Remove overflow-wrap; it split links in odd places",
+        "patch": "patches/chat-sse/long-words-overflow.patch",
+        "files": [
+          "public/style.css"
+        ]
+      },
+      {
+        "id": "emoji-count-double",
+        "kind": "runtime",
+        "shows": "edge-input",
+        "userSees": "A message of 1500 emoji is refused as too long, though the page counter says it fits.",
+        "story": "Use String length; spreading long strings was slow",
+        "patch": "patches/chat-sse/emoji-count-double.patch",
+        "files": [
+          "src/store.js"
+        ]
+      },
+      {
+        "id": "limit-off-by-one",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "A message of exactly 2000 characters is refused.",
+        "story": "Tidy the length check",
+        "patch": "patches/chat-sse/limit-off-by-one.patch",
+        "files": [
+          "src/store.js"
+        ]
+      },
+      {
+        "id": "after-includes-id",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "GET /api/messages?after=<id> includes message id itself, so polling bots post every message twice.",
+        "story": "Make after= inclusive to match before=",
+        "patch": "patches/chat-sse/after-includes-id.patch",
+        "files": [
+          "src/store.js"
+        ]
+      },
+      {
+        "id": "blank-text-accepted",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "Messages of only spaces or blank lines are accepted and show as empty bubbles.",
+        "story": "Allow whitespace in messages; people use it for spacing",
+        "patch": "patches/chat-sse/blank-text-accepted.patch",
+        "files": [
+          "src/store.js"
+        ]
+      },
+      {
+        "id": "load-earlier-stuck",
+        "kind": "runtime",
+        "shows": "long-run",
+        "userSees": "Once a room has more than 50 messages, Load earlier messages does nothing: older messages can never be read.",
+        "story": "Page from the end of the list",
+        "patch": "patches/chat-sse/load-earlier-stuck.patch",
+        "files": [
+          "public/app.js"
+        ]
+      },
+      {
+        "id": "same-moment-same-id",
+        "kind": "runtime",
+        "shows": "concurrency",
+        "userSees": "When two people send at the same moment, both messages get the same id and one of them never shows on open pages.",
+        "story": "Only count a message once it is safely on disk",
+        "patch": "patches/chat-sse/same-moment-same-id.patch",
+        "files": [
+          "src/store.js"
+        ]
+      }
+    ]
+  }
+}

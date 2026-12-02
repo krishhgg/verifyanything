@@ -1,0 +1,13 @@
+diff --git a/src/store.js b/src/store.js
+index 8bb74fd..315cc20 100644
+--- a/src/store.js
++++ b/src/store.js
+@@ -6,7 +6,7 @@ const MAX_TEXT = 2000;
+ const MAX_AUTHOR = 40;
+ 
+ /** Characters as people count them: an emoji or an accented letter is one. */
+-const length = (s) => [...s].length;
++const length = (s) => s.length;
+ 
+ /** Checks a new message. Returns an error message, or null when it is fine. */
+ function validate({ author, text }) {

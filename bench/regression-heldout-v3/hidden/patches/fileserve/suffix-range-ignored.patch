@@ -1,0 +1,13 @@
+diff --git a/src/range.js b/src/range.js
+index 8be3b38..b5aa81c 100644
+--- a/src/range.js
++++ b/src/range.js
+@@ -7,7 +7,7 @@
+  */
+ function parseRange(header, size) {
+   if (!header) return null;
+-  const m = /^bytes=(\d*)-(\d*)$/.exec(header.trim());
++  const m = /^bytes=(\d+)-(\d*)$/.exec(header.trim());
+   if (!m || (m[1] === "" && m[2] === "")) return null;
+   let start;
+   let end;

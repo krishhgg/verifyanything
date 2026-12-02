@@ -1,0 +1,17 @@
+diff --git a/src/store.js b/src/store.js
+index 8bb74fd..9165203 100644
+--- a/src/store.js
++++ b/src/store.js
+@@ -41,9 +41,10 @@ class Store {
+   }
+ 
+   async add({ author, text }) {
+-    const msg = { id: ++this.lastId, author: author.trim(), text, at: new Date().toISOString() };
+-    this.messages.push(msg);
++    const msg = { id: this.lastId + 1, author: author.trim(), text, at: new Date().toISOString() };
+     await fsp.appendFile(this.file, JSON.stringify(msg) + "\n");
++    this.lastId = msg.id;
++    this.messages.push(msg);
+     return msg;
+   }
+ 

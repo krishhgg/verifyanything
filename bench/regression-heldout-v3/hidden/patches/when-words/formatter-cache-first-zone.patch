@@ -1,0 +1,13 @@
+diff --git a/lib/index.js b/lib/index.js
+index 6316a55..4a0f747 100644
+--- a/lib/index.js
++++ b/lib/index.js
+@@ -42,7 +42,7 @@ function toDate(value, name) {
+ // One formatter per time zone: creating Intl formatters is slow.
+ const dayFormatters = new Map();
+ function calendarDay(date, timeZone) {
+-  const key = timeZone ?? "";
++  const key = "day";
+   if (!dayFormatters.has(key)) {
+     dayFormatters.set(key, new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "numeric", day: "numeric" }));
+   }

@@ -119,7 +119,7 @@ test("scoring in place uses the held-out regressions when asked", async () => {
 test("an unknown set or fixture stops the command with the names to use", async () => {
   const set = await harness(["check", "--set", "nope"]);
   assert.equal(set.code, 2, set.out);
-  assert.match(set.out, /Unknown fixture set "nope"\. Use --set v1 or --set heldout\./);
+  assert.match(set.out, /Unknown fixture set "nope"\. Use --set v1 or --set heldout or --set heldout-v3\./);
   const fx = await harness(["check", "--set", "heldout", "--fixtures", "tasks-web"]);
   assert.equal(fx.code, 2, fx.out);
   assert.match(fx.out, /Set heldout has no fixture tasks-web\. Its fixtures: /);

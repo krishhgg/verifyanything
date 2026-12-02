@@ -1,0 +1,140 @@
+"use strict";
+const fs = require("node:fs");
+const fsp = require("node:fs/promises");
+const http = require("node:http");
+const path = require("node:path");
+const { pipeline } = require("node:stream");
+const zlib = require("node:zlib");
+const { contentType, compressible } = require("./mime");
+const { parseRange } = require("./range");
+const { renderListing } = require("./listing");
+const { logLine } = require("./log");
+
+/** Files up to this size are kept in memory after the first read. */
+const CACHE_LIMIT = 64 * 1024;
+
+function createServer(dir, { log = (line) => process.stdout.write(line + "\n") } = {}) {
+  const root = fs.realpathSync(dir);
+  if (!fs.statSync(root).isDirectory()) throw new Error(`${dir} is not a folder`);
+  const cache = new Map();
+
+  /** A small file's bytes, from memory when the file has not changed since it was read. */
+  async function cachedBody(file, stat) {
+    const hit = cache.get(file);
+    if (hit && hit.size === stat.size && hit.mtimeMs === stat.mtimeMs) return hit.body;
+    const body = await fsp.readFile(file);
+    cache.set(file, { size: stat.size, mtimeMs: stat.mtimeMs, body });
+    return body;
+  }
+
+  function finish(req, res, status, headers, body) {
+    res.writeHead(status, headers);
+    res.end(req.method === "HEAD" ? undefined : body);
+  }
+
+  function notFound(req, res) {
+    finish(req, res, 404, { "Content-Type": "text/plain; charset=utf-8" }, "Not found\n");
+  }
+
+  async function serveFile(req, res, file, stat) {
+    const type = contentType(file);
+    const etag = `W/"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}"`;
+    const headers = { "Content-Type": type, ETag: etag, "Last-Modified": stat.mtime.toUTCString(), "Accept-Ranges": "bytes", "Cache-Control": "no-cache" };
+    if (compressible(type)) headers.Vary = "Accept-Encoding";
+
+    const inm = req.headers["if-none-match"];
+    const ims = Date.parse(req.headers["if-modified-since"] ?? "");
+    if ((inm && inm.split(/\s*,\s*/).includes(etag)) || (!inm && ims && Math.floor(stat.mtimeMs / 1000) <= Math.floor(ims / 1000))) {
+      return finish(req, res, 304, headers);
+    }
+
+    const range = parseRange(req.headers.range, stat.size);
+    if (range === "unsatisfiable") return finish(req, res, 416, { ...headers, "Content-Range": `bytes */${stat.size}` });
+    if (range) {
+      res.writeHead(206, { ...headers, "Content-Range": `bytes ${range.start}-${range.end}/${stat.size}`, "Content-Length": range.end - range.start + 1 });
+      if (req.method === "HEAD") return res.end();
+      return pipeline(fs.createReadStream(file, range), res, () => {});
+    }
+
+    const gzip = compressible(type) && stat.size >= 1024 && /\bgzip\b/.test(req.headers["accept-encoding"] ?? "");
+    if (gzip) {
+      res.writeHead(200, { ...headers, "Content-Encoding": "gzip" });
+      if (req.method === "HEAD") return res.end();
+      return pipeline(fs.createReadStream(file), zlib.createGzip(), res, () => {});
+    }
+
+    res.writeHead(200, { ...headers, "Content-Length": stat.size });
+    if (req.method === "HEAD") return res.end();
+    if (stat.size <= CACHE_LIMIT) return res.end(await cachedBody(file, stat));
+    pipeline(fs.createReadStream(file), res, () => {});
+  }
+
+  async function serveListing(req, res, folder, urlPath) {
+    const entries = [];
+    for (const e of await fsp.readdir(folder, { withFileTypes: true })) {
+      let st;
+      try {
+        st = await fsp.stat(path.join(folder, e.name));
+      } catch {
+        continue;
+      }
+      entries.push({ name: e.name, dir: st.isDirectory(), size: st.size });
+    }
+    finish(req, res, 200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" }, renderListing(urlPath, entries));
+  }
+
+  async function handle(req, res) {
+    if (req.method !== "GET" && req.method !== "HEAD") return finish(req, res, 405, { Allow: "GET, HEAD" });
+    const url = new URL(req.url, "http://localhost");
+    let decoded;
+    try {
+      decoded = decodeURIComponent(url.pathname);
+    } catch {
+      return finish(req, res, 400, { "Content-Type": "text/plain; charset=utf-8" }, "Bad request\n");
+    }
+    if (decoded.includes("\0")) return notFound(req, res);
+    let real;
+    try {
+      real = await fsp.realpath(path.join(root, decoded));
+    } catch {
+      return notFound(req, res);
+    }
+    // Only files inside the folder, after following every symlink.
+    if (real !== root && !real.startsWith(root + path.sep)) return notFound(req, res);
+    const stat = await fsp.stat(real);
+    if (stat.isDirectory()) {
+      if (!url.pathname.endsWith("/")) return finish(req, res, 301, { Location: url.pathname + "/" + url.search });
+      const index = path.join(real, "index.html");
+      const indexStat = await fsp.stat(index).catch(() => null);
+      if (indexStat?.isFile()) return serveFile(req, res, index, indexStat);
+      return serveListing(req, res, real, decoded);
+    }
+    if (!stat.isFile()) return notFound(req, res);
+    return serveFile(req, res, real, stat);
+  }
+
+  const server = http.createServer((req, res) => {
+    let bytes = 0;
+    const write = res.write;
+    const end = res.end;
+    res.write = function (chunk, ...rest) {
+      if (chunk && typeof chunk !== "function") bytes += Buffer.byteLength(chunk);
+      return write.call(this, chunk, ...rest);
+    };
+    res.end = function (chunk, ...rest) {
+      if (chunk && typeof chunk !== "function") bytes += Buffer.byteLength(chunk);
+      return end.call(this, chunk, ...rest);
+    };
+    res.on("finish", () => {
+      log(logLine({ ip: req.socket.remoteAddress ?? "-", method: req.method, url: req.url, httpVersion: req.httpVersion, status: res.statusCode, bytes }));
+    });
+    handle(req, res).catch((err) => {
+      if (!res.headersSent) finish(req, res, 500, { "Content-Type": "text/plain; charset=utf-8" }, "Internal error\n");
+      else res.destroy(err);
+    });
+  });
+  server.root = root;
+  return server;
+}
+
+module.exports = { createServer };

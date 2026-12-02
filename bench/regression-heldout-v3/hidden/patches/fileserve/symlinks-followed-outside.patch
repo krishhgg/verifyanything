@@ -1,0 +1,14 @@
+diff --git a/src/server.js b/src/server.js
+index 90a06f7..135cab8 100644
+--- a/src/server.js
++++ b/src/server.js
+@@ -95,7 +95,8 @@ function createServer(dir, { log = (line) => process.stdout.write(line + "\n") }
+     if (decoded.includes("\0")) return notFound(req, res);
+     let real;
+     try {
+-      real = await fsp.realpath(path.join(root, decoded));
++      real = path.join(root, decoded);
++      await fsp.access(real);
+     } catch {
+       return notFound(req, res);
+     }

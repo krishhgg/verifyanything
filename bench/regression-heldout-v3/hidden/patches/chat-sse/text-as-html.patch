@@ -1,0 +1,25 @@
+diff --git a/public/app.js b/public/app.js
+index 829aca5..ba2f474 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -29,19 +29,7 @@ function timeLabel(iso) {
+ 
+ /** Message text with web links made clickable. Everything else stays plain text. */
+ function renderText(el, text) {
+-  const re = /https?:\/\/[^\s<>"]+/g;
+-  let last = 0;
+-  for (const m of text.matchAll(re)) {
+-    el.append(text.slice(last, m.index));
+-    const a = document.createElement("a");
+-    a.href = m[0];
+-    a.textContent = m[0];
+-    a.target = "_blank";
+-    a.rel = "noopener";
+-    el.append(a);
+-    last = m.index + m[0].length;
+-  }
+-  el.append(text.slice(last));
++  el.innerHTML = text.replace(/https?:\/\/[^\s<>"]+/g, (url) => `<a href="${url}" target="_blank" rel="noopener">${url}</a>`);
+ }
+ 
+ function render() {

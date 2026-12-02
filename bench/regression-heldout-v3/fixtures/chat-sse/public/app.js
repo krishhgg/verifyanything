@@ -1,0 +1,161 @@
+"use strict";
+const MAX = 2000;
+const state = { messages: [], seen: new Set(), hasMore: false };
+const $ = (id) => document.getElementById(id);
+
+const length = (s) => [...s].length;
+const pad = (n) => String(n).padStart(2, "0");
+
+/** The calendar day of a time, in the viewer's own time zone. */
+function dayKey(iso) {
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+function dayLabel(iso) {
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  const key = dayKey(iso);
+  if (key === dayKey(today.toISOString())) return "Today";
+  if (key === dayKey(yesterday.toISOString())) return "Yesterday";
+  const d = new Date(iso);
+  return d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: d.getFullYear() === today.getFullYear() ? undefined : "numeric" });
+}
+
+function timeLabel(iso) {
+  return new Date(iso).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+}
+
+/** Message text with web links made clickable. Everything else stays plain text. */
+function renderText(el, text) {
+  const re = /https?:\/\/[^\s<>"]+/g;
+  let last = 0;
+  for (const m of text.matchAll(re)) {
+    el.append(text.slice(last, m.index));
+    const a = document.createElement("a");
+    a.href = m[0];
+    a.textContent = m[0];
+    a.target = "_blank";
+    a.rel = "noopener";
+    el.append(a);
+    last = m.index + m[0].length;
+  }
+  el.append(text.slice(last));
+}
+
+function render() {
+  const list = $("messages");
+  list.replaceChildren();
+  let day = null;
+  for (const m of state.messages) {
+    const key = dayKey(m.at);
+    if (key !== day) {
+      day = key;
+      const sep = document.createElement("li");
+      sep.className = "day";
+      sep.textContent = dayLabel(m.at);
+      list.append(sep);
+    }
+    const li = document.createElement("li");
+    li.className = "msg";
+    li.dataset.id = m.id;
+    const author = document.createElement("span");
+    author.className = "author";
+    author.textContent = m.author;
+    const time = document.createElement("time");
+    time.dateTime = m.at;
+    time.textContent = timeLabel(m.at);
+    const text = document.createElement("div");
+    text.className = "text";
+    renderText(text, m.text);
+    li.append(author, time, text);
+    list.append(li);
+  }
+  $("earlier").hidden = !state.hasMore;
+}
+
+/** Adds messages, once each, kept in id order. */
+function add(msgs) {
+  for (const m of msgs) {
+    if (state.seen.has(m.id)) continue;
+    state.seen.add(m.id);
+    state.messages.push(m);
+  }
+  state.messages.sort((a, b) => a.id - b.id);
+  render();
+}
+
+function scrollToEnd() {
+  window.scrollTo(0, document.body.scrollHeight);
+}
+
+async function loadLatest() {
+  const res = await fetch("/api/messages?limit=50");
+  const page = await res.json();
+  state.hasMore = page.hasMore;
+  add(page.messages);
+  scrollToEnd();
+}
+
+async function loadEarlier() {
+  if (!state.messages.length) return;
+  const res = await fetch(`/api/messages?before=${state.messages[0].id}&limit=50`);
+  const page = await res.json();
+  state.hasMore = page.hasMore;
+  add(page.messages);
+}
+
+function connect() {
+  // Start the stream after the newest message already shown, so nothing sent in between is lost.
+  const newest = state.messages.length ? state.messages[state.messages.length - 1].id : 0;
+  const es = new EventSource(`/api/stream?lastEventId=${newest}`);
+  es.onopen = () => ($("status").textContent = "");
+  es.onerror = () => ($("status").textContent = "Reconnecting…");
+  es.onmessage = (e) => {
+    const atEnd = window.innerHeight + window.scrollY >= document.body.scrollHeight - 40;
+    add([JSON.parse(e.data)]);
+    if (atEnd) scrollToEnd();
+  };
+}
+
+function updateCount() {
+  const left = MAX - length($("text").value);
+  $("count").textContent = left < 200 ? `${left} characters left` : "";
+  $("count").classList.toggle("over", left < 0);
+  $("send").disabled = left < 0;
+}
+
+async function send(e) {
+  e.preventDefault();
+  const author = $("name").value.trim();
+  const text = $("text").value;
+  $("error").textContent = "";
+  if (!author) return ($("error").textContent = "Enter your name.");
+  if (!text.trim()) return ($("error").textContent = "Write a message first.");
+  try {
+    localStorage.setItem("chat-name", author);
+  } catch {}
+  const res = await fetch("/api/messages", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ author, text }) });
+  const body = await res.json();
+  if (!res.ok) return ($("error").textContent = body.error);
+  $("text").value = "";
+  updateCount();
+  add([body]);
+  scrollToEnd();
+}
+
+$("compose").addEventListener("submit", send);
+$("text").addEventListener("input", updateCount);
+$("text").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    $("compose").requestSubmit();
+  }
+});
+$("earlier").addEventListener("click", loadEarlier);
+try {
+  $("name").value = localStorage.getItem("chat-name") ?? "";
+} catch {}
+updateCount();
+loadLatest().then(connect);

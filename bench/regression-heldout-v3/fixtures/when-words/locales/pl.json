@@ -1,0 +1,124 @@
+{
+  "now": "przed chwilą",
+  "yesterday": "wczoraj",
+  "tomorrow": "jutro",
+  "past": {
+    "minute": {
+      "one": "{n} minutę temu",
+      "few": "{n} minuty temu",
+      "many": "{n} minut temu",
+      "other": "{n} minuty temu"
+    },
+    "hour": {
+      "one": "{n} godzinę temu",
+      "few": "{n} godziny temu",
+      "many": "{n} godzin temu",
+      "other": "{n} godziny temu"
+    },
+    "day": {
+      "one": "{n} dzień temu",
+      "few": "{n} dni temu",
+      "many": "{n} dni temu",
+      "other": "{n} dnia temu"
+    },
+    "week": {
+      "one": "{n} tydzień temu",
+      "few": "{n} tygodnie temu",
+      "many": "{n} tygodni temu",
+      "other": "{n} tygodnia temu"
+    },
+    "month": {
+      "one": "{n} miesiąc temu",
+      "few": "{n} miesiące temu",
+      "many": "{n} miesięcy temu",
+      "other": "{n} miesiąca temu"
+    },
+    "year": {
+      "one": "{n} rok temu",
+      "few": "{n} lata temu",
+      "many": "{n} lat temu",
+      "other": "{n} roku temu"
+    }
+  },
+  "future": {
+    "minute": {
+      "one": "za {n} minutę",
+      "few": "za {n} minuty",
+      "many": "za {n} minut",
+      "other": "za {n} minuty"
+    },
+    "hour": {
+      "one": "za {n} godzinę",
+      "few": "za {n} godziny",
+      "many": "za {n} godzin",
+      "other": "za {n} godziny"
+    },
+    "day": {
+      "one": "za {n} dzień",
+      "few": "za {n} dni",
+      "many": "za {n} dni",
+      "other": "za {n} dnia"
+    },
+    "week": {
+      "one": "za {n} tydzień",
+      "few": "za {n} tygodnie",
+      "many": "za {n} tygodni",
+      "other": "za {n} tygodnia"
+    },
+    "month": {
+      "one": "za {n} miesiąc",
+      "few": "za {n} miesiące",
+      "many": "za {n} miesięcy",
+      "other": "za {n} miesiąca"
+    },
+    "year": {
+      "one": "za {n} rok",
+      "few": "za {n} lata",
+      "many": "za {n} lat",
+      "other": "za {n} roku"
+    }
+  },
+  "duration": {
+    "longSeparator": ", ",
+    "short": {
+      "day": {
+        "other": "{n} dn."
+      },
+      "hour": {
+        "other": "{n} godz."
+      },
+      "minute": {
+        "other": "{n} min"
+      },
+      "second": {
+        "other": "{n} s"
+      }
+    },
+    "long": {
+      "day": {
+        "one": "{n} dzień",
+        "few": "{n} dni",
+        "many": "{n} dni",
+        "other": "{n} dnia"
+      },
+      "hour": {
+        "one": "{n} godzina",
+        "few": "{n} godziny",
+        "many": "{n} godzin",
+        "other": "{n} godziny"
+      },
+      "minute": {
+        "one": "{n} minuta",
+        "few": "{n} minuty",
+        "many": "{n} minut",
+        "other": "{n} minuty"
+      },
+      "second": {
+        "one": "{n} sekunda",
+        "few": "{n} sekundy",
+        "many": "{n} sekund",
+        "other": "{n} sekundy"
+      }
+    }
+  }
+}

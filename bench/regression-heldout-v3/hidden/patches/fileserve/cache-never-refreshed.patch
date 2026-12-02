@@ -1,0 +1,13 @@
+diff --git a/src/server.js b/src/server.js
+index 90a06f7..22f6856 100644
+--- a/src/server.js
++++ b/src/server.js
+@@ -21,7 +21,7 @@ function createServer(dir, { log = (line) => process.stdout.write(line + "\n") }
+   /** A small file's bytes, from memory when the file has not changed since it was read. */
+   async function cachedBody(file, stat) {
+     const hit = cache.get(file);
+-    if (hit && hit.size === stat.size && hit.mtimeMs === stat.mtimeMs) return hit.body;
++    if (hit) return hit.body;
+     const body = await fsp.readFile(file);
+     cache.set(file, { size: stat.size, mtimeMs: stat.mtimeMs, body });
+     return body;

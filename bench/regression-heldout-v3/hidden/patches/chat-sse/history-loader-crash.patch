@@ -1,0 +1,19 @@
+diff --git a/src/store.js b/src/store.js
+index 8bb74fd..796c7f8 100644
+--- a/src/store.js
++++ b/src/store.js
+@@ -28,13 +28,7 @@ class Store {
+   load() {
+     if (!fs.existsSync(this.file)) return;
+     for (const line of fs.readFileSync(this.file, "utf8").split("\n")) {
+-      if (!line.trim()) continue;
+-      let msg;
+-      try {
+-        msg = JSON.parse(line);
+-      } catch {
+-        continue; // a line cut short by a crash
+-      }
++      const msg = JSON.parse(line);
+       this.messages.push(msg);
+       this.lastId = Math.max(this.lastId, msg.id);
+     }
