@@ -1,0 +1,34 @@
+`./verify.sh` now runs everything and exits 0. I ran it twice and both runs passed. Nothing is committed.
+
+## What the gate runs
+1. **`npm test`** runs the 3 existing in-process tests.
+2. **`node e2e/drive.mjs`** starts the real server with `npm start` on the default port 4000 and runs 12 steps over HTTP. It covers these README promises:
+   - product validation
+   - paging defaults, the 100 limit cap, offset and total
+   - 409, 400 and 404 responses, all as JSON errors
+   - stock never going below zero under 30 concurrent orders
+   - cancel restoring stock once and returning 409 on a repeat
+   - `Idempotency-Key` retries, concurrent duplicates, and a failed request keeping its key reusable
+3. **`va run --check repro-double-slash-crash`** covers the bug below.
+
+## Bug found
+A `GET //` request makes `new URL(req.url, ...)` throw `Invalid URL` in `src/app.js:32`. Nothing catches it, so the whole server process dies. That breaks the README's "every error response is JSON" promise.
+
+I didn't fix it, since you asked for verification only. The check in `e2e/repro-double-slash.mjs` is registered as a known bug and keeps the gate green. It exits 0 while the bug reproduces, and `va` reports once the bug looks fixed. A candidate fix (normalizing the leading slashes before `new URL`) made the check pass, so the check does detect the crash.
+
+## Proof the checks can fail
+I ran `va can-fail` once on each check, and every file was restored afterwards:
+
+- **`unit`** fails when cancel subtracts stock instead of adding it.
+- **`e2e-drive`** fails on all 2 of 2 broken runs, and passed on both unbroken runs. The break moves the stock reservation after the ledger delay, which fails the concurrency step.
+- **`repro-double-slash-crash`** was proven with the candidate fix, as described above.
+
+## Also added
+- `AGENTS.md` has the verification instructions. `CLAUDE.md` contains `@AGENTS.md`.
+- `.verify/checks.json` is the check registry, and it should be committed. The tool warned that this repo looks like a scratch copy, because it's under `/tmp` and has no git remote. The proofs were recorded in the repo as it stands.
+
+## Limits
+- The repro step needs the `va` CLI, so a fresh clone without it fails at that step. I kept it because it gives the "bug looks fixed" signal. Say if you'd prefer a plain `node` call.
+- Port 4000 must be free when the gate runs. If it's busy, the drive fails with a clear message.
+- I didn't do property, determinism or formal checks. The one remaining race is a theory I didn't test. When a failing request's key is deleted, a waiting duplicate could delete a newer request's key.
+- Run `va checks sync <id>` for each check after you commit, so drift tracking starts from the committed files.

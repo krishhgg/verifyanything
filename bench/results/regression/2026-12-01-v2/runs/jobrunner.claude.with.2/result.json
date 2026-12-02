@@ -1,0 +1,52 @@
+{
+  "id": "jobrunner.claude.with.2",
+  "fixture": "jobrunner",
+  "agent": "claude",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-FLIzCx/jobrunner",
+  "base": "/tmp/w-FLIzCx",
+  "pathPrefix": "/tmp/w-FLIzCx/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 68298,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 7.2,
+    "freeMemMb": 10357,
+    "availableMemMb": 10357
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 5.7,
+    "freeMemMb": 10569,
+    "availableMemMb": 10569
+  },
+  "leftoverProcesses": 0,
+  "turns": 15,
+  "costUsd": 0.3088722,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 8,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    },
+    {
+      "id": "e2e-smoke",
+      "lane": "e2e",
+      "command": "node e2e/smoke.mjs",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

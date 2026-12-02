@@ -1,0 +1,30 @@
+`./verify.sh` now runs `npm test` and a new end-to-end script, and exits non-zero if either fails. It passed twice in a row. Nothing is committed.
+
+**What was added**
+- **`verify.sh`**: the single entry point at the repo root.
+- **`e2e/smoke.mjs`**: starts the real server with `npm start` on the default port 4000, then checks the README's promises:
+  - Product validation.
+  - Pagination: the default of 20, the cap of 100, and `total`.
+  - Orders and cancel: 409 on a second cancel, and stock goes back to the right product.
+  - 20 concurrent orders against 5 units of stock, which must leave exactly 5 orders placed.
+  - `Idempotency-Key`: a retry returns 200, concurrent duplicates share one order, and a failed request doesn't use up its key.
+  - JSON error bodies, including for bad JSON.
+- **`AGENTS.md` and `CLAUDE.md`**: `AGENTS.md` tells agents to run `./verify.sh` and keep the smoke script in step with the README. `CLAUDE.md` just includes it.
+- **`.verify/checks.json`**: the two checks, `unit` and `e2e-smoke`, are registered there.
+
+**Checks seen failing on broken code**
+- **Concurrency:** I moved the stock reservation after the ledger wait, so concurrent orders oversell. `e2e-smoke` failed on all 3 runs, and passed on all 3 runs of the unbroken code.
+- **Idempotency:** I made the server ignore the key. `e2e-smoke` failed because a retry returned 201 instead of 200.
+- **Cancel:** I stopped cancel from returning stock. `unit` failed.
+
+The tool restored every file after each break. The tool warned that the repo sits under `/tmp` and has no git remote, so it looks like a scratch copy. I treated this checkout as the real one, so the proofs are recorded in its `.verify/checks.json`. If this checkout is a copy, rerun the proofs in the real repo.
+
+**Not verified**
+- No pagination, validation or cancel break was planted in `e2e-smoke`. Those assertions have not been seen failing.
+- `unit` was proved with one break only.
+- The smoke script needs port 4000 free. It uses the default port on purpose, so it fails if something else holds it.
+- The README says data is lost on restart. Nothing checks that.
+- I didn't write a `verify-<app>` skill, run determinism, property or formal checks, or produce an evidence report.
+- A rare race remains. If a failed request is retried with the same key while a concurrent duplicate is still finishing, the duplicate can delete the retry's key. No check covers it.
+
+During my first run, a stray `node server.js` from 00:34 was running on this machine. It isn't mine, and I left it alone.

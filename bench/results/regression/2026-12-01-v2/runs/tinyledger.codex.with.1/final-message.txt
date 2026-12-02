@@ -1,0 +1,5 @@
+Added [verify.sh](/tmp/w-AUERw4/tinyledger/verify.sh). It runs the original unit tests, the README examples through the public API, and arithmetic checks for currency conversion, split totals, payee order, and invoice rounding. It requires Bash and Python 3.10 or newer and exits non-zero on the first failing check.
+
+The full gate passed twice on Python 3.12. Each check caught a deliberate regression, and the root script returned exit code 1 when a split dropped remainder cents. A clean wheel install also passed the README invoice example.
+
+The [verification plan](/tmp/w-AUERw4/tinyledger/.verify/PLAN.md) records an existing bug: parsing a large USD amount can lose precision. Its reproduction runs separately while the bug remains open. [Run evidence](/tmp/w-AUERw4/tinyledger/.verify/runs/20261201-235517-0653/REPORT.md)

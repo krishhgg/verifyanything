@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "node --test test/cli.test.js",
+      "covers": [
+        "src/**",
+        "bin/**",
+        "test/cli.test.js"
+      ],
+      "proves": "The in-process run() handles stats, filter and usage errors.",
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "9d9c13624acaf040a23b288349fee647fc2eab7e",
+        "at": "2026-12-02T00:12:18.180Z",
+        "break": "stats sum skips the last value",
+        "expect": "AssertionError"
+      }
+    },
+    {
+      "id": "e2e-readme",
+      "lane": "e2e",
+      "command": "node --test test/e2e.test.js",
+      "covers": [
+        "src/**",
+        "bin/**",
+        "test/e2e.test.js"
+      ],
+      "proves": "The real binary keeps every README promise: commands, operators, quoting, exit codes and atomic --out.",
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "9d9c13624acaf040a23b288349fee647fc2eab7e",
+        "at": "2026-12-02T00:13:04.991Z",
+        "break": "--out writes in place instead of through a temp file and rename",
+        "expect": "partial",
+        "times": 3
+      }
+    }
+  ]
+}

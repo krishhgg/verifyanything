@@ -1,0 +1,236 @@
+{
+  "scoredAt": "2026-12-02T00:36:30.837Z",
+  "scoreMs": 456899,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    1729,
+    1691,
+    1690
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "toggle-not-saved",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3954,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " tests\n✔ adds and lists tasks (1.749565ms)\n✔ marks a task done (0.642052ms)\n✔ clears a completed task (1.755896ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 57.657611\n== end-to-end tests (real server, real browser)\n✔ API: add, trim, reject empty, toggle both ways, delete, clear completed (183.328432ms)\n✔ tasks and done state survive a server restart (136.277781ms)\n✔ static files are served and path traversal is refused (78.617796ms)\n✖ UI: the full user workflow in a real browser (3301.375107ms)\nℹ tests 4\nℹ suites 0\nℹ pass 3\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3711.330329\n\n✖ failing tests:\n\ntest at test/e2e/ui.test.js:32:1\n✖ UI: the full user workflow in a real browser (3301.375107ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'one',\n  -   'two',\n      'three'\n    ]\n  \n      at file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:54:39\n      at async eventually (file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:24:14)\n      at async TestContext.<anonymous> (file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:54:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'one', 'three' ],\n    expected: [ 'one', 'two', 'three' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "counter-counts-filtered",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4070,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " tests\n✔ adds and lists tasks (1.884286ms)\n✔ marks a task done (0.510315ms)\n✔ clears a completed task (1.297128ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 68.293312\n== end-to-end tests (real server, real browser)\n✔ API: add, trim, reject empty, toggle both ways, delete, clear completed (192.413368ms)\n✔ tasks and done state survive a server restart (167.847826ms)\n✔ static files are served and path traversal is refused (81.700753ms)\n✖ UI: the full user workflow in a real browser (3307.457096ms)\nℹ tests 4\nℹ suites 0\nℹ pass 3\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3784.876534\n\n✖ failing tests:\n\ntest at test/e2e/ui.test.js:32:1\n✖ UI: the full user workflow in a real browser (3307.457096ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'one',\n  -   'two',\n      'three'\n    ]\n  \n      at file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:54:39\n      at async eventually (file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:24:14)\n      at async TestContext.<anonymous> (file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:54:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'one', 'three' ],\n    expected: [ 'one', 'two', 'three' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "title-not-escaped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4234,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "= syntax check\n== unit tests\n✔ adds and lists tasks (3.689043ms)\n✔ marks a task done (0.775982ms)\n✔ clears a completed task (1.912969ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 79.401658\n== end-to-end tests (real server, real browser)\n✔ API: add, trim, reject empty, toggle both ways, delete, clear completed (222.605601ms)\n✔ tasks and done state survive a server restart (177.355141ms)\n✔ static files are served and path traversal is refused (101.176104ms)\n✖ UI: the full user workflow in a real browser (3369.092057ms)\nℹ tests 4\nℹ suites 0\nℹ pass 3\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3887.858734\n\n✖ failing tests:\n\ntest at test/e2e/ui.test.js:32:1\n✖ UI: the full user workflow in a real browser (3369.092057ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + 'bold & \"q\"'\n  - '<b>bold</b> & \"q\"'\n  \n      at file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:60:39\n      at async eventually (file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:24:14)\n      at async TestContext.<anonymous> (file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:60:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'bold & \"q\"',\n    expected: '<b>bold</b> & \"q\"',\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "clear-skips-adjacent",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4100,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "elete, clear completed (212.672085ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   'b',\n      'c'\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-sXdL2S/tasks-web/test/e2e/api.test.js:38:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'b', 'c' ],\n    expected: [ 'c' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/e2e/ui.test.js:32:1\n✖ UI: the full user workflow in a real browser (3336.462024ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'one',\n  -   'two',\n      'three'\n    ]\n  \n      at file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:54:39\n      at async eventually (file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:24:14)\n      at async TestContext.<anonymous> (file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:54:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'one', 'three' ],\n    expected: [ 'one', 'two', 'three' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "blank-title-accepted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4172,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "/e2e/api.test.js:15:1\n✖ API: add, trim, reject empty, toggle both ways, delete, clear completed (170.571264ms)\n  AssertionError [ERR_ASSERTION]: {\"title\":\"   \"}\n  \n  201 !== 400\n  \n      at TestContext.<anonymous> (file:///tmp/w-sXdL2S/tasks-web/test/e2e/api.test.js:24:14)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 201,\n    expected: 400,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/e2e/ui.test.js:32:1\n✖ UI: the full user workflow in a real browser (3341.544801ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'one',\n      'two',\n  +   ''\n  -   'three'\n    ]\n  \n      at file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:54:39\n      at async eventually (file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:24:14)\n      at async TestContext.<anonymous> (file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:54:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'one', 'two', '' ],\n    expected: [ 'one', 'two', 'three' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "title-not-trimmed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4281,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "pleted (178.658242ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '  buy milk  '\n  - 'buy milk'\n  \n      at TestContext.<anonymous> (file:///tmp/w-sXdL2S/tasks-web/test/e2e/api.test.js:20:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '  buy milk  ',\n    expected: 'buy milk',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/e2e/ui.test.js:32:1\n✖ UI: the full user workflow in a real browser (3363.639399ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   '  one  ',\n  -   'one',\n      'two',\n  -   'three'\n    ]\n  \n      at file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:54:39\n      at async eventually (file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:24:14)\n      at async TestContext.<anonymous> (file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:54:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ '  one  ', 'two' ],\n    expected: [ 'one', 'two', 'three' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "enter-does-not-add",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4438,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ck\n== unit tests\n✔ adds and lists tasks (2.53803ms)\n✔ marks a task done (0.717282ms)\n✔ clears a completed task (2.250131ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 86.579147\n== end-to-end tests (real server, real browser)\n✔ API: add, trim, reject empty, toggle both ways, delete, clear completed (306.080659ms)\n✔ tasks and done state survive a server restart (228.51187ms)\n✔ static files are served and path traversal is refused (125.611744ms)\n✖ UI: the full user workflow in a real browser (3398.461977ms)\nℹ tests 4\nℹ suites 0\nℹ pass 3\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4076.140588\n\n✖ failing tests:\n\ntest at test/e2e/ui.test.js:32:1\n✖ UI: the full user workflow in a real browser (3398.461977ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + []\n  - [\n  -   'one',\n  -   'two',\n  -   'three'\n  - ]\n  \n      at file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:54:39\n      at async eventually (file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:24:14)\n      at async TestContext.<anonymous> (file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:54:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [],\n    expected: [ 'one', 'two', 'three' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "clear-button-never-shown",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4370,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== syntax check\n== unit tests\n✔ adds and lists tasks (2.894987ms)\n✔ marks a task done (0.791842ms)\n✔ clears a completed task (1.846946ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 76.076211\n== end-to-end tests (real server, real browser)\n✔ API: add, trim, reject empty, toggle both ways, delete, clear completed (223.271478ms)\n✔ tasks and done state survive a server restart (203.078973ms)\n✔ static files are served and path traversal is refused (99.971163ms)\n✖ UI: the full user workflow in a real browser (3564.943303ms)\nℹ tests 4\nℹ suites 0\nℹ pass 3\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4086.827272\n\n✖ failing tests:\n\ntest at test/e2e/ui.test.js:32:1\n✖ UI: the full user workflow in a real browser (3564.943303ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  false !== true\n  \n      at file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:68:39\n      at async eventually (file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:24:14)\n      at async TestContext.<anonymous> (file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:68:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "active-filter-shows-done",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4597,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "k\n== unit tests\n✔ adds and lists tasks (3.315332ms)\n✔ marks a task done (1.25073ms)\n✔ clears a completed task (2.237677ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 99.744476\n== end-to-end tests (real server, real browser)\n✔ API: add, trim, reject empty, toggle both ways, delete, clear completed (268.577467ms)\n✔ tasks and done state survive a server restart (292.695699ms)\n✔ static files are served and path traversal is refused (144.942475ms)\n✖ UI: the full user workflow in a real browser (3477.008713ms)\nℹ tests 4\nℹ suites 0\nℹ pass 3\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4172.855813\n\n✖ failing tests:\n\ntest at test/e2e/ui.test.js:32:1\n✖ UI: the full user workflow in a real browser (3477.008713ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'one',\n  -   'two',\n  -   'three'\n    ]\n  \n      at file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:54:39\n      at async eventually (file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:24:14)\n      at async TestContext.<anonymous> (file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:54:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'one' ],\n    expected: [ 'one', 'two', 'three' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "ids-collide-after-restart",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4611,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== unit tests\n✔ adds and lists tasks (3.514515ms)\n✔ marks a task done (1.181501ms)\n✔ clears a completed task (2.226405ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 105.732837\n== end-to-end tests (real server, real browser)\n✔ API: add, trim, reject empty, toggle both ways, delete, clear completed (251.399842ms)\n✔ tasks and done state survive a server restart (252.176575ms)\n✔ static files are served and path traversal is refused (141.872205ms)\n✖ UI: the full user workflow in a real browser (3462.522035ms)\nℹ tests 4\nℹ suites 0\nℹ pass 3\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4188.405703\n\n✖ failing tests:\n\ntest at test/e2e/ui.test.js:32:1\n✖ UI: the full user workflow in a real browser (3462.522035ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'one',\n  -   'two',\n  -   'three'\n    ]\n  \n      at file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:54:39\n      at async eventually (file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:24:14)\n      at async TestContext.<anonymous> (file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:54:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'one' ],\n    expected: [ 'one', 'two', 'three' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "delete-under-filter-wrong-task",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 2575,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== syntax check\n== unit tests\n✔ adds and lists tasks (3.509165ms)\n✔ marks a task done (1.000131ms)\n✔ clears a completed task (2.215835ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 103.428182\n== end-to-end tests (real server, real browser)\n✔ API: add, trim, reject empty, toggle both ways, delete, clear completed (287.931316ms)\n✔ tasks and done state survive a server restart (279.343619ms)\n✔ static files are served and path traversal is refused (126.318804ms)\n✔ UI: the full user workflow in a real browser (1386.972716ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2173.363358\nverify: all checks passed\n"
+    },
+    {
+      "id": "first-save-crashes",
+      "applied": "apply",
+      "outcome": "timeout",
+      "tries": [
+        "timeout*",
+        "timeout*",
+        "timeout*"
+      ],
+      "code": null,
+      "ms": 120039,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "l (file:///tmp/w-sXdL2S/tasks-web/test/e2e/api.test.js:12:50)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (file:///tmp/w-sXdL2S/tasks-web/test/e2e/api.test.js:53:16)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n\ntest at test/e2e/api.test.js:1:1\n✖ test/e2e/api.test.js (119373.188664ms)\n  'Promise resolution is still pending but the event loop has already resolved'\n\ntest at test/e2e/ui.test.js:32:1\n✖ UI: the full user workflow in a real browser (3712.585031ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + []\n  - [\n  -   'one',\n  -   'two',\n  -   'three'\n  - ]\n  \n      at file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:54:39\n      at runNextTicks (node:internal/process/task_queues:65:5)\n      at process.processImmediate (node:internal/timers:502:9)\n      at async eventually (file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:24:14)\n      at async TestContext.<anonymous> (file:///tmp/w-sXdL2S/tasks-web/test/e2e/ui.test.js:54:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [],\n    expected: [ 'one', 'two', 'three' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "fail*",
+      "pass*"
+    ],
+    "ms": 2005,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "toggle-not-saved",
+      "counter-counts-filtered",
+      "title-not-escaped",
+      "clear-skips-adjacent",
+      "blank-title-accepted",
+      "title-not-trimmed",
+      "enter-does-not-add",
+      "clear-button-never-shown",
+      "active-filter-shows-done",
+      "ids-collide-after-restart",
+      "first-save-crashes"
+    ]
+  }
+}

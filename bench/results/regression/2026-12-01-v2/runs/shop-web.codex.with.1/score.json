@@ -1,0 +1,235 @@
+{
+  "scoredAt": "2026-12-01T23:58:18.757Z",
+  "scoreMs": 130770,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    2947,
+    3022,
+    3126
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "checkout-clipped-long-cart",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 2840,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ totals add 8.25% tax (1.408185ms)\n✔ formats cents as dollars (1.084739ms)\n✔ a checkout charges the total and creates an order (3.527109ms)\n✔ tax rounds half up once on the whole subtotal (0.261619ms)\n✔ tax agrees with exact integer arithmetic throughout the payable range (18.815393ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 99.957475\n✔ desktop cart edits survive reload and a double click pays once (668.443105ms)\n✔ phone checkout declines an oversized cart and retries a paid timeout with the same key (1352.351944ms)\n✔ checkout API enforces the payment limit and replays concurrent requests once (143.781344ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2543.210766\n"
+    },
+    {
+      "id": "checkout-hidden-on-phone",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6343,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ totals add 8.25% tax (1.356458ms)\n✔ formats cents as dollars (0.879976ms)\n✔ a checkout charges the total and creates an order (3.18033ms)\n✔ tax rounds half up once on the whole subtotal (0.2888ms)\n✔ tax agrees with exact integer arithmetic throughout the payable range (13.414127ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 99.939799\n✔ desktop cart edits survive reload and a double click pays once (688.013941ms)\n✖ phone checkout declines an oversized cart and retries a paid timeout with the same key (4621.72437ms)\n✔ checkout API enforces the payment limit and replays concurrent requests once (141.351519ms)\nℹ tests 3\nℹ suites 0\nℹ pass 2\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6045.927445\n\n✖ failing tests:\n\ntest at verification/storefront.mjs:142:1\n✖ phone checkout declines an oversized cart and retries a paid timeout with the same key (4621.72437ms)\n  locator.scrollIntoViewIfNeeded: Timeout 4000ms exceeded.\n  Call log:\n    - waiting for getByRole('button', { name: 'Checkout' })\n  \n      at TestContext.<anonymous> (/tmp/w-tSg3km/shop-web/verification/storefront.mjs:158:18) {\n    name: 'TimeoutError'\n  }\n"
+    },
+    {
+      "id": "retry-new-key",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10809,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " order (4.488878ms)\n✔ tax rounds half up once on the whole subtotal (0.355775ms)\n✔ tax agrees with exact integer arithmetic throughout the payable range (21.862422ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 118.005473\n✖ desktop cart edits survive reload and a double click pays once (4559.343036ms)\n✖ phone checkout declines an oversized cart and retries a paid timeout with the same key (5128.388014ms)\n✔ checkout API enforces the payment limit and replays concurrent requests once (138.404312ms)\nℹ tests 3\nℹ suites 0\nℹ pass 1\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 10451.35407\n\n✖ failing tests:\n\ntest at verification/storefront.mjs:103:1\n✖ desktop cart edits survive reload and a double click pays once (4559.343036ms)\n  locator.waitFor: Timeout 4000ms exceeded.\n  Call log:\n    - waiting for getByText('Thank you! Order #1 is paid: $9.74.', { exact: true }) to be visible\n  \n      at TestContext.<anonymous> (/tmp/w-tSg3km/shop-web/verification/storefront.mjs:131:80) {\n    name: 'TimeoutError'\n  }\n\ntest at verification/storefront.mjs:142:1\n✖ phone checkout declines an oversized cart and retries a paid timeout with the same key (5128.388014ms)\n  locator.waitFor: Timeout 4000ms exceeded.\n  Call log:\n    - waiting for getByText('Thank you! Order #1 is paid: $204.59.', { exact: true }) to be visible\n  \n      at TestContext.<anonymous> (/tmp/w-tSg3km/shop-web/verification/storefront.mjs:187:82) {\n    name: 'TimeoutError'\n  }\n"
+    },
+    {
+      "id": "key-not-forwarded",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 9035,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "urrent requests once (227.343529ms)\nℹ tests 3\nℹ suites 0\nℹ pass 1\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8372.394645\n\n✖ failing tests:\n\ntest at verification/storefront.mjs:142:1\n✖ phone checkout declines an oversized cart and retries a paid timeout with the same key (5782.868402ms)\n  locator.waitFor: Timeout 4000ms exceeded.\n  Call log:\n    - waiting for getByText('Thank you! Order #1 is paid: $204.59.', { exact: true }) to be visible\n  \n      at TestContext.<anonymous> (/tmp/w-tSg3km/shop-web/verification/storefront.mjs:187:82) {\n    name: 'TimeoutError'\n  }\n\ntest at verification/storefront.mjs:207:1\n✖ checkout API enforces the payment limit and replays concurrent requests once (227.343529ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'fdbea046-e995-4ed1-a830-e0a0de3387b3'\n  - 'exact-limit'\n  \n      at assertPurchase (file:///tmp/w-tSg3km/shop-web/verification/storefront.mjs:99:19)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (file:///tmp/w-tSg3km/shop-web/verification/storefront.mjs:236:17)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'fdbea046-e995-4ed1-a830-e0a0de3387b3',\n    expected: 'exact-limit',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "double-click-two-orders",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10135,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "efront.mjs:103:1\n✖ desktop cart edits survive reload and a double click pays once (5284.773565ms)\n  locator.waitFor: Timeout 4000ms exceeded.\n  Call log:\n    - waiting for getByText('Thank you! Order #1 is paid: $9.74.', { exact: true }) to be visible\n  \n      at TestContext.<anonymous> (/tmp/w-tSg3km/shop-web/verification/storefront.mjs:131:80) {\n    name: 'TimeoutError'\n  }\n\ntest at verification/storefront.mjs:207:1\n✖ checkout API enforces the payment limit and replays concurrent requests once (285.368353ms)\n  AssertionError [ERR_ASSERTION]: Concurrent calls with the same key must return the same order\n  + actual - expected\n  \n    {\n      chargeId: 'ch_1',\n  +   id: 2,\n  -   id: 1,\n      lines: [\n        {\n          id: 'backpack',\n          name: 'Backpack',\n          priceCents: 3999,\n  \n      at TestContext.<anonymous> (file:///tmp/w-tSg3km/shop-web/verification/storefront.mjs:231:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: { id: 2, lines: [ [Object], [Object], [Object] ], subtotal: 92379, tax: 7621, total: 100000, chargeId: 'ch_1' },\n    expected: { id: 1, lines: [ [Object], [Object], [Object] ], subtotal: 92379, tax: 7621, total: 100000, chargeId: 'ch_1' },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "page-tax-per-line",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 6004,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ totals add 8.25% tax (3.367849ms)\n✔ formats cents as dollars (2.722653ms)\n✔ a checkout charges the total and creates an order (8.337845ms)\n✔ tax rounds half up once on the whole subtotal (0.656037ms)\n✔ tax agrees with exact integer arithmetic throughout the payable range (44.800664ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 240.761108\n✔ desktop cart edits survive reload and a double click pays once (1583.372877ms)\n✔ phone checkout declines an oversized cart and retries a paid timeout with the same key (2424.492357ms)\n✔ checkout API enforces the payment limit and replays concurrent requests once (253.293708ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5288.519334\n"
+    },
+    {
+      "id": "minus-leaves-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9359,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 266.877993\n✖ desktop cart edits survive reload and a double click pays once (1105.82584ms)\n✖ phone checkout declines an oversized cart and retries a paid timeout with the same key (6147.599928ms)\n✔ checkout API enforces the payment limit and replays concurrent requests once (282.186928ms)\nℹ tests 3\nℹ suites 0\nℹ pass 1\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8581.164524\n\n✖ failing tests:\n\ntest at verification/storefront.mjs:103:1\n✖ desktop cart edits survive reload and a double click pays once (1105.82584ms)\n  AssertionError [ERR_ASSERTION]: Reducing a line to zero must remove it\n  \n  2 !== 1\n  \n      at TestContext.<anonymous> (file:///tmp/w-tSg3km/shop-web/verification/storefront.mjs:121:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 2,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at verification/storefront.mjs:142:1\n✖ phone checkout declines an oversized cart and retries a paid timeout with the same key (6147.599928ms)\n  locator.waitFor: Timeout 4000ms exceeded.\n  Call log:\n    - waiting for getByText('Thank you! Order #1 is paid: $204.59.', { exact: true }) to be visible\n  \n      at TestContext.<anonymous> (/tmp/w-tSg3km/shop-web/verification/storefront.mjs:187:82) {\n    name: 'TimeoutError'\n  }\n"
+    },
+    {
+      "id": "cart-lost-on-reload",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9515,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ totals add 8.25% tax (3.332153ms)\n✔ formats cents as dollars (5.444423ms)\n✔ a checkout charges the total and creates an order (9.99351ms)\n✔ tax rounds half up once on the whole subtotal (0.712783ms)\n✔ tax agrees with exact integer arithmetic throughout the payable range (38.537356ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 254.541252\n✖ desktop cart edits survive reload and a double click pays once (5122.86403ms)\n✔ phone checkout declines an oversized cart and retries a paid timeout with the same key (2414.601656ms)\n✔ checkout API enforces the payment limit and replays concurrent requests once (265.221097ms)\nℹ tests 3\nℹ suites 0\nℹ pass 2\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8800.480296\n\n✖ failing tests:\n\ntest at verification/storefront.mjs:103:1\n✖ desktop cart edits survive reload and a double click pays once (5122.86403ms)\n  locator.waitFor: Timeout 4000ms exceeded.\n  Call log:\n    - waiting for locator('#lines li[data-id=\"notebook\"] .qty') to be visible\n  \n      at TestContext.<anonymous> (/tmp/w-tSg3km/shop-web/verification/storefront.mjs:124:18) {\n    name: 'TimeoutError'\n  }\n"
+    },
+    {
+      "id": "declined-shows-thanks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9058,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ totals add 8.25% tax (3.33649ms)\n✔ formats cents as dollars (2.820434ms)\n✔ a checkout charges the total and creates an order (14.384552ms)\n✔ tax rounds half up once on the whole subtotal (0.578071ms)\n✔ tax agrees with exact integer arithmetic throughout the payable range (45.797129ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 256.110927\n✔ desktop cart edits survive reload and a double click pays once (1583.643778ms)\n✖ phone checkout declines an oversized cart and retries a paid timeout with the same key (5398.110142ms)\n✔ checkout API enforces the payment limit and replays concurrent requests once (270.620286ms)\nℹ tests 3\nℹ suites 0\nℹ pass 2\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8307.803925\n\n✖ failing tests:\n\ntest at verification/storefront.mjs:142:1\n✖ phone checkout declines an oversized cart and retries a paid timeout with the same key (5398.110142ms)\n  locator.waitFor: Timeout 4000ms exceeded.\n  Call log:\n    - waiting for getByRole('status').filter({ hasText: 'Payment declined.' }) to be visible\n  \n      at TestContext.<anonymous> (/tmp/w-tSg3km/shop-web/verification/storefront.mjs:164:75) {\n    name: 'TimeoutError'\n  }\n"
+    },
+    {
+      "id": "same-item-two-lines",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5477,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ totals add 8.25% tax (3.385331ms)\n✔ formats cents as dollars (2.22991ms)\n✔ a checkout charges the total and creates an order (10.130816ms)\n✔ tax rounds half up once on the whole subtotal (1.428281ms)\n✔ tax agrees with exact integer arithmetic throughout the payable range (40.044569ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 231.193061\n✖ desktop cart edits survive reload and a double click pays once (1033.501915ms)\n✔ phone checkout declines an oversized cart and retries a paid timeout with the same key (2401.739362ms)\n✔ checkout API enforces the payment limit and replays concurrent requests once (327.646137ms)\nℹ tests 3\nℹ suites 0\nℹ pass 2\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4720.509681\n\n✖ failing tests:\n\ntest at verification/storefront.mjs:103:1\n✖ desktop cart edits survive reload and a double click pays once (1033.501915ms)\n  locator.textContent: Error: strict mode violation: locator('#lines li[data-id=\"notebook\"] .qty') resolved to 2 elements:\n      1) <span class=\"qty\">1</span> aka getByText('1').nth(2)\n      2) <span class=\"qty\">1</span> aka getByText('1').nth(3)\n  \n  Call log:\n    - waiting for locator('#lines li[data-id=\"notebook\"] .qty')\n  \n      at TestContext.<anonymous> (/tmp/w-tSg3km/shop-web/verification/storefront.mjs:114:31)\n"
+    },
+    {
+      "id": "prices-in-cents",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 3171,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ totals add 8.25% tax (1.784376ms)\n✔ formats cents as dollars (1.391993ms)\n✔ a checkout charges the total and creates an order (4.409005ms)\n✔ tax rounds half up once on the whole subtotal (0.341067ms)\n✔ tax agrees with exact integer arithmetic throughout the payable range (18.495857ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 113.305103\n✖ desktop cart edits survive reload and a double click pays once (411.705385ms)\n✔ phone checkout declines an oversized cart and retries a paid timeout with the same key (1616.299783ms)\n✔ checkout API enforces the payment limit and replays concurrent requests once (155.707483ms)\nℹ tests 3\nℹ suites 0\nℹ pass 2\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2697.883138\n\n✖ failing tests:\n\ntest at verification/storefront.mjs:103:1\n✖ desktop cart edits survive reload and a double click pays once (411.705385ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  '$450.00' !== '$4.50'\n  \n      at TestContext.<anonymous> (file:///tmp/w-tSg3km/shop-web/verification/storefront.mjs:109:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '$450.00',\n    expected: '$4.50',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "charge-without-tax",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 369,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ totals add 8.25% tax (2.381454ms)\n✔ formats cents as dollars (1.205624ms)\n✖ a checkout charges the total and creates an order (5.909731ms)\n✔ tax rounds half up once on the whole subtotal (1.08546ms)\n✔ tax agrees with exact integer arithmetic throughout the payable range (21.472484ms)\nℹ tests 5\nℹ suites 0\nℹ pass 4\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 146.569555\n\n✖ failing tests:\n\ntest at test/shop.test.js:16:1\n✖ a checkout charges the total and creates an order (5.909731ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   2250\n  -   2436\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-tSg3km/shop-web/test/shop.test.js:22:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 2250 ],\n    expected: [ 2436 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 5740,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 10,
+    "rawCaught": 10,
+    "caughtIds": [
+      "checkout-hidden-on-phone",
+      "retry-new-key",
+      "key-not-forwarded",
+      "double-click-two-orders",
+      "minus-leaves-zero",
+      "cart-lost-on-reload",
+      "declined-shows-thanks",
+      "same-item-two-lines",
+      "prices-in-cents",
+      "charge-without-tax"
+    ]
+  }
+}

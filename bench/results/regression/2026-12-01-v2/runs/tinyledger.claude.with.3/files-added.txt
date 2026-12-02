@@ -1,0 +1,7 @@
+.verify/.gitignore
+.verify/can-fail.lock/2.json
+.verify/checks.json
+AGENTS.md
+tests/repro/test_large_amounts.py
+tests/test_contract.py
+verify.sh

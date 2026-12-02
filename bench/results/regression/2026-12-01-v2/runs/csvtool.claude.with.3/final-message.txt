@@ -1,0 +1,28 @@
+`./verify.sh` at the repo root now runs everything and exits non-zero on any failure. It passed twice in a row. Nothing is committed.
+
+**What it runs**
+- **`test/*.test.js`:** the 3 existing unit tests.
+- **`e2e/cli.e2e.test.js`:** 14 new tests that start the real `bin/csvtool.js` as a separate process. They cover these README promises:
+  - `head` returns 10 rows by default and honors `-n`, including `-n 0` and a bad `-n`.
+  - `stats` gives count, sum, mean, min and max, and skips blank and non-numeric cells.
+  - All six `--where` operators work, comparing as numbers when both sides are numbers (`9 < 10`) and as text otherwise.
+  - Quoted fields (commas, newlines, `""`), CRLF line endings and a UTF-8 BOM are handled.
+  - Exit codes are 0, 1 (unreadable file) and 2 (bad arguments).
+  - `--out` works on every command, replaces an existing file, leaves no temp files, and leaves the old file untouched when the command fails.
+
+I also added `AGENTS.md` with a Verification section, and registered both checks in `.verify/checks.json`.
+
+**Proof the checks can fail:**
+- **End-to-end check:** it failed on all 3 runs when I disabled numeric comparison in `src/where.js`. It passed on all 3 runs of the unbroken code. The failure was an assertion error, not a crash.
+- **Unit check:** it failed when I made `stats` drop large values from the sum, and the tool restored the file afterwards.
+
+**Not verified**
+- The atomic part of `--out`, meaning a reader never sees a half-written file, is not tested. The tests cover the observable results (file replaced, old file kept on failure, no temp files left), but a plain non-atomic write would also pass them.
+- The `npm link` path and Windows are untested.
+- The e2e check has only one proven break. I did not prove each README promise individually.
+- I ran `check_can_fail` in a repo under the temp directory with no git remote. The tool warns that proofs recorded there may not carry over to a real checkout.
+- I did not write a `verify-<app>` skill, and I skipped property, determinism and formal checks. A CSV parser would benefit from property tests next.
+
+I found no product bugs. Two of my first expectations were wrong, not the tool. Blank and `abc` cells compare as text, so `n<10` includes them and `n>9` matches `abc`, which follows the README. I corrected my tests, not the code.
+
+After you commit, run `va checks sync unit` and `va checks sync cli-e2e`. Otherwise `va drift` will show them as needing review.

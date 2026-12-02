@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**"
+      ],
+      "proves": "Every README guarantee (leases, order, ownership, attempts, backoff, dead letters, idempotency, payment keys, draining) holds.",
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "9ffb6607bf0dcef5039a0fa523039c835154c68a",
+        "at": "2026-12-01T23:59:56.347Z",
+        "break": "backoff no longer caps at maxDelayMs",
+        "expect": "AssertionError"
+      }
+    },
+    {
+      "id": "concurrent",
+      "lane": "e2e",
+      "command": "node e2e/concurrent.mjs",
+      "covers": [
+        "src/**",
+        "e2e/**"
+      ],
+      "proves": "Five workers with async handlers share one queue and each job runs exactly once.",
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "9ffb6607bf0dcef5039a0fa523039c835154c68a",
+        "at": "2026-12-01T23:59:57.792Z",
+        "break": "running jobs are treated as lease-expired, so a second worker takes a leased job",
+        "expect": "AssertionError",
+        "times": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "id": "inventory-api.claude.with.2",
+  "fixture": "inventory-api",
+  "agent": "claude",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-GbgHx7/inventory-api",
+  "base": "/tmp/w-GbgHx7",
+  "pathPrefix": "/tmp/w-GbgHx7/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 99597,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 15.8,
+    "freeMemMb": 8550,
+    "availableMemMb": 8550
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 18.3,
+    "freeMemMb": 9571,
+    "availableMemMb": 9571
+  },
+  "leftoverProcesses": 0,
+  "turns": 13,
+  "costUsd": 0.3315725,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 8,
+  "checks": 3,
+  "checksProven": 3,
+  "checkList": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    },
+    {
+      "id": "e2e-drive",
+      "lane": "e2e",
+      "command": "node e2e/drive.mjs",
+      "proven": true
+    },
+    {
+      "id": "repro-double-slash-crash",
+      "lane": "e2e",
+      "command": "node e2e/repro-double-slash.mjs",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": true
+}

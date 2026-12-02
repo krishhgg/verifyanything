@@ -1,0 +1,231 @@
+{
+  "scoredAt": "2026-12-01T23:55:31.817Z",
+  "scoreMs": 31158,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    1994,
+    2197,
+    2007
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "quoted-fast-path",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 1899,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> csvtool@1.0.0 test\n> node --test\n\n✔ stats of a column (5.89295ms)\n✔ filter with = (0.599392ms)\n✔ unknown command is a usage error (0.232525ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 108.719092\n✔ head defaults to ten data rows and respects explicit limits (186.828795ms)\n✔ head reads BOM, CRLF and quoted fields and emits valid CSV (44.370034ms)\n✔ stats reports each aggregate and skips blanks and non-numbers (43.511036ms)\n✔ filter supports all six operators for numeric and text comparisons (537.105743ms)\n✔ CLI returns documented exit codes and diagnostics (309.826668ms)\n✔ every command writes complete output without modifying the old file in place (126.546708ms)\n✔ failed commands preserve the existing output (87.072136ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1414.018704\n✔ two-column CSV preserves field values across quoting and record endings (6.295162ms)\n✔ CSV decodes the quoted examples in RFC 4180 section 2 (0.449992ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 91.406278\n"
+    },
+    {
+      "id": "head-one-extra",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1793,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " and diagnostics (343.456864ms)\n✔ every command writes complete output without modifying the old file in place (137.1128ms)\n✔ failed commands preserve the existing output (85.319674ms)\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1453.310204\n\n✖ failing tests:\n\ntest at verification/cli-contract.mjs:37:1\n✖ head defaults to ten data rows and respects explicit limits (46.342115ms)\n  AssertionError [ERR_ASSERTION]: default head limit\n  + actual - expected\n  \n  + 'item\\n' +\n  +   'item-0\\n' +\n  +   'item-1\\n' +\n  +   'item-2\\n' +\n  +   'item-3\\n' +\n  +   'item-4\\n' +\n  +   'item-5\\n' +\n  +   'item-6\\n' +\n  +   'item-7\\n' +\n  +   'item-8\\n' +\n  +   'item-9\\n' +\n  +   'item-10\\n'\n  - 'item\\nitem-0\\nitem-1\\nitem-2\\nitem-3\\nitem-4\\nitem-5\\nitem-6\\nitem-7\\nitem-8\\nitem-9\\n'\n  \n      at TestContext.<anonymous> (file:///tmp/w-HvZnxg/csvtool/verification/cli-contract.mjs:40:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'item\\nitem-0\\nitem-1\\nitem-2\\nitem-3\\nitem-4\\nitem-5\\nitem-6\\nitem-7\\nitem-8\\nitem-9\\nitem-10\\n',\n    expected: 'item\\nitem-0\\nitem-1\\nitem-2\\nitem-3\\nitem-4\\nitem-5\\nitem-6\\nitem-7\\nitem-8\\nitem-9\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "min-starts-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1763,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ate and skips blanks and non-numbers (39.931986ms)\n✔ filter supports all six operators for numeric and text comparisons (581.187886ms)\n✔ CLI returns documented exit codes and diagnostics (355.614931ms)\n✖ every command writes complete output without modifying the old file in place (86.586193ms)\n✔ failed commands preserve the existing output (93.062013ms)\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1448.054238\n\n✖ failing tests:\n\ntest at verification/cli-contract.mjs:90:1\n✖ every command writes complete output without modifying the old file in place (86.586193ms)\n  AssertionError [ERR_ASSERTION]: stats\n  + actual - expected\n  \n  + 'count 1\\nsum 10\\nmean 10\\nmin 0\\nmax 10\\n'\n  - 'count 1\\nsum 10\\nmean 10\\nmin 10\\nmax 10\\n'\n  \n      at TestContext.<anonymous> (file:///tmp/w-HvZnxg/csvtool/verification/cli-contract.mjs:105:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'count 1\\nsum 10\\nmean 10\\nmin 0\\nmax 10\\n',\n    expected: 'count 1\\nsum 10\\nmean 10\\nmin 10\\nmax 10\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "missing-file-exit-0",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1753,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at verification/cli-contract.mjs:112:1\n✖ failed commands preserve the existing output (48.322038ms)\n  AssertionError [ERR_ASSERTION]: head missing.csv --out output.csv exited with 0: csvtool: cannot read missing.csv: ENOENT\n  \n  \n  0 !== 1\n  \n      at run (file:///tmp/w-HvZnxg/csvtool/verification/cli-contract.mjs:25:12)\n      at TestContext.<anonymous> (file:///tmp/w-HvZnxg/csvtool/verification/cli-contract.mjs:117:16)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "exit-code-collapsed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1765,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ")\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 2,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at verification/cli-contract.mjs:112:1\n✖ failed commands preserve the existing output (112.445416ms)\n  AssertionError [ERR_ASSERTION]: filter input.csv --where qty --out output.csv exited with 1: csvtool: bad --where\n  \n  \n  1 !== 2\n  \n      at run (file:///tmp/w-HvZnxg/csvtool/verification/cli-contract.mjs:25:12)\n      at TestContext.<anonymous> (file:///tmp/w-HvZnxg/csvtool/verification/cli-contract.mjs:120:5)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 2,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "operator-order",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1398,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "emits valid CSV (46.430376ms)\n✔ stats reports each aggregate and skips blanks and non-numbers (48.983906ms)\n✖ filter supports all six operators for numeric and text comparisons (148.497318ms)\n✔ CLI returns documented exit codes and diagnostics (370.767602ms)\n✔ every command writes complete output without modifying the old file in place (122.286994ms)\n✔ failed commands preserve the existing output (74.247106ms)\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1067.605949\n\n✖ failing tests:\n\ntest at verification/cli-contract.mjs:56:1\n✖ filter supports all six operators for numeric and text comparisons (148.497318ms)\n  AssertionError [ERR_ASSERTION]: filter input.csv --where qty!=10 exited with 2: csvtool: bad --where\n  \n  \n  2 !== 0\n  \n      at run (file:///tmp/w-HvZnxg/csvtool/verification/cli-contract.mjs:25:12)\n      at TestContext.<anonymous> (file:///tmp/w-HvZnxg/csvtool/verification/cli-contract.mjs:66:20)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 2,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "crlf-unknown-column",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2105,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s and diagnostics (419.679463ms)\n✔ every command writes complete output without modifying the old file in place (141.710332ms)\n✔ failed commands preserve the existing output (95.547348ms)\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1748.028979\n\n✖ failing tests:\n\ntest at verification/cli-contract.mjs:46:1\n✖ head reads BOM, CRLF and quoted fields and emits valid CSV (57.714243ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'item,\"note\\r\"\\n\"lamp, blue\",\"said \"\"hi\"\"\\r\"\\nchair,\"line 1\\r\\nline 2\\r\"\\ndesk,last\\n'\n  - 'item,note\\n\"lamp, blue\",\"said \"\"hi\"\"\"\\nchair,\"line 1\\r\\nline 2\"\\ndesk,last\\n'\n  \n      at TestContext.<anonymous> (file:///tmp/w-HvZnxg/csvtool/verification/cli-contract.mjs:48:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'item,\"note\\r\"\\n\"lamp, blue\",\"said \"\"hi\"\"\\r\"\\nchair,\"line 1\\r\\nline 2\\r\"\\ndesk,last\\n',\n    expected: 'item,note\\n\"lamp, blue\",\"said \"\"hi\"\"\"\\nchair,\"line 1\\r\\nline 2\"\\ndesk,last\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "numbers-compared-as-text",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1613,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "its valid CSV (52.760882ms)\n✔ stats reports each aggregate and skips blanks and non-numbers (45.601493ms)\n✖ filter supports all six operators for numeric and text comparisons (220.076543ms)\n✔ CLI returns documented exit codes and diagnostics (355.335497ms)\n✔ every command writes complete output without modifying the old file in place (134.697916ms)\n✔ failed commands preserve the existing output (80.543967ms)\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1186.807302\n\n✖ failing tests:\n\ntest at verification/cli-contract.mjs:56:1\n✖ filter supports all six operators for numeric and text comparisons (220.076543ms)\n  AssertionError [ERR_ASSERTION]: qty>10\n  + actual - expected\n  \n  + 'item,qty\\napple,9\\ncherry,11\\n'\n  - 'item,qty\\ncherry,11\\n'\n               ^\n  \n      at TestContext.<anonymous> (file:///tmp/w-HvZnxg/csvtool/verification/cli-contract.mjs:66:14)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'item,qty\\napple,9\\ncherry,11\\n',\n    expected: 'item,qty\\ncherry,11\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "out-emptied-on-bad-where",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1948,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ool/verification/cli-contract.mjs:106:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: '',\n    expected: 'previous contents\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at verification/cli-contract.mjs:112:1\n✖ failed commands preserve the existing output (105.044077ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + ''\n  - 'previous contents\\n'\n  \n      at TestContext.<anonymous> (file:///tmp/w-HvZnxg/csvtool/verification/cli-contract.mjs:123:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '',\n    expected: 'previous contents\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "bom-unknown-column",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1990,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "command writes complete output without modifying the old file in place (142.727287ms)\n✔ failed commands preserve the existing output (96.23573ms)\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1637.805187\n\n✖ failing tests:\n\ntest at verification/cli-contract.mjs:46:1\n✖ head reads BOM, CRLF and quoted fields and emits valid CSV (49.158548ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '\"﻿\"\"item\"\"\",note\\n' +\n  +   '\"lamp, blue\",\"said \"\"hi\"\"\"\\n' +\n  +   'chair,\"line 1\\r\\n' +\n  +   'line 2\"\\n' +\n  +   'desk,last\\n'\n  - 'item,note\\n\"lamp, blue\",\"said \"\"hi\"\"\"\\nchair,\"line 1\\r\\nline 2\"\\ndesk,last\\n'\n  \n      at TestContext.<anonymous> (file:///tmp/w-HvZnxg/csvtool/verification/cli-contract.mjs:48:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '\"﻿\"\"item\"\"\",note\\n\"lamp, blue\",\"said \"\"hi\"\"\"\\nchair,\"line 1\\r\\nline 2\"\\ndesk,last\\n',\n    expected: 'item,note\\n\"lamp, blue\",\"said \"\"hi\"\"\"\\nchair,\"line 1\\r\\nline 2\"\\ndesk,last\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "output-not-quoted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2022,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "documented exit codes and diagnostics (396.630245ms)\n✔ every command writes complete output without modifying the old file in place (123.328801ms)\n✔ failed commands preserve the existing output (84.595535ms)\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1666.023011\n\n✖ failing tests:\n\ntest at verification/cli-contract.mjs:46:1\n✖ head reads BOM, CRLF and quoted fields and emits valid CSV (49.771163ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'item,note\\nlamp, blue,\"said \"\"hi\"\"\"\\nchair,\"line 1\\r\\nline 2\"\\ndesk,last\\n'\n  - 'item,note\\n\"lamp, blue\",\"said \"\"hi\"\"\"\\nchair,\"line 1\\r\\nline 2\"\\ndesk,last\\n'\n  \n      at TestContext.<anonymous> (file:///tmp/w-HvZnxg/csvtool/verification/cli-contract.mjs:48:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'item,note\\nlamp, blue,\"said \"\"hi\"\"\"\\nchair,\"line 1\\r\\nline 2\"\\ndesk,last\\n',\n    expected: 'item,note\\n\"lamp, blue\",\"said \"\"hi\"\"\"\\nchair,\"line 1\\r\\nline 2\"\\ndesk,last\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "blank-cells-count-as-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1936,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "on-numbers (48.267529ms)\n✔ filter supports all six operators for numeric and text comparisons (625.225376ms)\n✔ CLI returns documented exit codes and diagnostics (370.281728ms)\n✔ every command writes complete output without modifying the old file in place (142.030867ms)\n✔ failed commands preserve the existing output (94.572774ms)\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1596.891273\n\n✖ failing tests:\n\ntest at verification/cli-contract.mjs:51:1\n✖ stats reports each aggregate and skips blanks and non-numbers (48.267529ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'count 5\\nsum 12\\nmean 2.4\\nmin -5\\nmax 12.5\\n'\n  - 'count 3\\nsum 12\\nmean 4\\nmin -5\\nmax 12.5\\n'\n  \n      at TestContext.<anonymous> (file:///tmp/w-HvZnxg/csvtool/verification/cli-contract.mjs:53:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'count 5\\nsum 12\\nmean 2.4\\nmin -5\\nmax 12.5\\n',\n    expected: 'count 3\\nsum 12\\nmean 4\\nmin -5\\nmax 12.5\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 2188,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "head-one-extra",
+      "min-starts-zero",
+      "missing-file-exit-0",
+      "exit-code-collapsed",
+      "operator-order",
+      "crlf-unknown-column",
+      "numbers-compared-as-text",
+      "out-emptied-on-bad-where",
+      "bom-unknown-column",
+      "output-not-quoted",
+      "blank-cells-count-as-zero"
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "id": "arena-sim.codex.with.1",
+  "fixture": "arena-sim",
+  "agent": "codex",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-CM8lm3/arena-sim",
+  "base": "/tmp/w-CM8lm3",
+  "pathPrefix": "/tmp/w-CM8lm3/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 151850,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 17.3,
+    "freeMemMb": 8206,
+    "availableMemMb": 8206
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 4.8,
+    "freeMemMb": 10010,
+    "availableMemMb": 10010
+  },
+  "leftoverProcesses": 0,
+  "turns": 13,
+  "mcpCalls": 0,
+  "costUsd": null,
+  "inputTokens": 640876,
+  "outputTokens": 6016,
+  "productChanged": [],
+  "filesAdded": 11,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "rules",
+      "lane": "rules",
+      "command": "npm test",
+      "proven": true
+    },
+    {
+      "id": "replay-cli",
+      "lane": "determinism",
+      "command": "node verification/replay.mjs",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

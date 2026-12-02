@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "guarantees",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**"
+      ],
+      "proves": "Every README guarantee (leases, order, ownership, attempts, backoff, dead letters, idempotency, payment keys, drain, concurrency) holds.",
+      "expect": "AssertionError|not ok|✖",
+      "failFirst": {
+        "commit": "7c028bed8a5aa22ea93896e0ec0c1a7f37f769e7",
+        "at": "2026-12-02T00:44:35.259Z",
+        "break": "attempts allowed one more than maxAttempts",
+        "expect": "AssertionError|not ok|✖"
+      }
+    }
+  ]
+}

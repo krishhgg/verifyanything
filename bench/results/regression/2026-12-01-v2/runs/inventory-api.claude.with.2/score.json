@@ -1,0 +1,232 @@
+{
+  "scoredAt": "2026-12-02T00:24:39.640Z",
+  "scoreMs": 35263,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    2917,
+    2642,
+    3245
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "page-one-short",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1867,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> inventory-api@1.0.0 test\n> node --test\n\n✔ creates and fetches a product (70.692182ms)\n✔ an order takes stock and a cancel gives it back (44.030771ms)\n✔ rejects an order larger than the stock (11.533006ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 356.93804\nok   server answers on default port 4000\nok   create and fetch product\nok   product validation returns 400 JSON errors\nok   unknown product and unknown route are JSON 404s\nFAIL product listing: order, defaults, limit cap, offset, total\n     Expected values to be strictly equal:\n     \n     19 !== 20\n     \nok   orders: reserve stock, 409 when short, 400 for bad bodies, 404 unknown product\nok   stock never goes below zero under concurrent orders\nok   cancel restores stock to the right product, once\nok   idempotency: retry returns the same order with 200 and places nothing new\nok   idempotency: concurrent duplicates place exactly one order\nok   idempotency: failed requests do not use up their key\nok   server survives odd requests and keeps answering\n"
+    },
+    {
+      "id": "limit-cap-removed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1879,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> inventory-api@1.0.0 test\n> node --test\n\n✔ creates and fetches a product (74.870912ms)\n✔ an order takes stock and a cancel gives it back (43.35032ms)\n✔ rejects an order larger than the stock (16.942742ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 353.079307\nok   server answers on default port 4000\nok   create and fetch product\nok   product validation returns 400 JSON errors\nok   unknown product and unknown route are JSON 404s\nFAIL product listing: order, defaults, limit cap, offset, total\n     Expected values to be strictly equal:\n     \n     112 !== 100\n     \nok   orders: reserve stock, 409 when short, 400 for bad bodies, 404 unknown product\nok   stock never goes below zero under concurrent orders\nok   cancel restores stock to the right product, once\nok   idempotency: retry returns the same order with 200 and places nothing new\nok   idempotency: concurrent duplicates place exactly one order\nok   idempotency: failed requests do not use up their key\nok   server survives odd requests and keeps answering\n"
+    },
+    {
+      "id": "missing-product-200",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1958,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> inventory-api@1.0.0 test\n> node --test\n\n✔ creates and fetches a product (71.33914ms)\n✔ an order takes stock and a cancel gives it back (42.737606ms)\n✔ rejects an order larger than the stock (20.232783ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 354.108207\nok   server answers on default port 4000\nok   create and fetch product\nok   product validation returns 400 JSON errors\nFAIL unknown product and unknown route are JSON 404s\n     expected 404, got 200: null\n     \n     200 !== 404\n     \nok   product listing: order, defaults, limit cap, offset, total\nok   orders: reserve stock, 409 when short, 400 for bad bodies, 404 unknown product\nok   stock never goes below zero under concurrent orders\nok   cancel restores stock to the right product, once\nok   idempotency: retry returns the same order with 200 and places nothing new\nok   idempotency: concurrent duplicates place exactly one order\nok   idempotency: failed requests do not use up their key\nok   server survives odd requests and keeps answering\n"
+    },
+    {
+      "id": "qty-zero-accepted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1984,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> inventory-api@1.0.0 test\n> node --test\n\n✔ creates and fetches a product (83.623447ms)\n✔ an order takes stock and a cancel gives it back (50.082636ms)\n✔ rejects an order larger than the stock (23.044882ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 381.092171\nok   server answers on default port 4000\nok   create and fetch product\nok   product validation returns 400 JSON errors\nok   unknown product and unknown route are JSON 404s\nok   product listing: order, defaults, limit cap, offset, total\nFAIL orders: reserve stock, 409 when short, 400 for bad bodies, 404 unknown product\n     expected 400, got 201: {\"id\":3,\"productId\":113,\"qty\":0,\"status\":\"placed\"}\n     \n     201 !== 400\n     \nok   stock never goes below zero under concurrent orders\nok   cancel restores stock to the right product, once\nok   idempotency: retry returns the same order with 200 and places nothing new\nok   idempotency: concurrent duplicates place exactly one order\nok   idempotency: failed requests do not use up their key\nok   server survives odd requests and keeps answering\n"
+    },
+    {
+      "id": "oversell-race",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2040,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> inventory-api@1.0.0 test\n> node --test\n\n✔ creates and fetches a product (67.761903ms)\n✔ an order takes stock and a cancel gives it back (41.510326ms)\n✔ rejects an order larger than the stock (20.261597ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 337.965107\nok   server answers on default port 4000\nok   create and fetch product\nok   product validation returns 400 JSON errors\nok   unknown product and unknown route are JSON 404s\nok   product listing: order, defaults, limit cap, offset, total\nok   orders: reserve stock, 409 when short, 400 for bad bodies, 404 unknown product\nFAIL stock never goes below zero under concurrent orders\n     Expected values to be strictly equal:\n     \n     21 !== 5\n     \nok   cancel restores stock to the right product, once\nok   idempotency: retry returns the same order with 200 and places nothing new\nok   idempotency: concurrent duplicates place exactly one order\nok   idempotency: failed requests do not use up their key\nok   server survives odd requests and keeps answering\n"
+    },
+    {
+      "id": "double-cancel",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1871,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> inventory-api@1.0.0 test\n> node --test\n\n✔ creates and fetches a product (70.2626ms)\n✔ an order takes stock and a cancel gives it back (38.107304ms)\n✔ rejects an order larger than the stock (15.350641ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 338.757005\nok   server answers on default port 4000\nok   create and fetch product\nok   product validation returns 400 JSON errors\nok   unknown product and unknown route are JSON 404s\nok   product listing: order, defaults, limit cap, offset, total\nok   orders: reserve stock, 409 when short, 400 for bad bodies, 404 unknown product\nok   stock never goes below zero under concurrent orders\nFAIL cancel restores stock to the right product, once\n     expected 409, got 200: {\"id\":10,\"productId\":116,\"qty\":3,\"status\":\"cancelled\"}\n     \n     200 !== 409\n     \nok   idempotency: retry returns the same order with 200 and places nothing new\nok   idempotency: concurrent duplicates place exactly one order\nok   idempotency: failed requests do not use up their key\nok   server survives odd requests and keeps answering\n"
+    },
+    {
+      "id": "idempotency-header-case",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1856,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> inventory-api@1.0.0 test\n> node --test\n\n✔ creates and fetches a product (63.741399ms)\n✔ an order takes stock and a cancel gives it back (41.540812ms)\n✔ rejects an order larger than the stock (16.063321ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 332.042914\nok   server answers on default port 4000\nok   create and fetch product\nok   product validation returns 400 JSON errors\nok   unknown product and unknown route are JSON 404s\nok   product listing: order, defaults, limit cap, offset, total\nok   orders: reserve stock, 409 when short, 400 for bad bodies, 404 unknown product\nok   stock never goes below zero under concurrent orders\nok   cancel restores stock to the right product, once\nFAIL idempotency: retry returns the same order with 200 and places nothing new\n     Expected values to be strictly equal:\n     \n     201 !== 200\n     \nFAIL idempotency: concurrent duplicates place exactly one order\n     Expected values to be strictly equal:\n     \n     2 !== 1\n     \nFAIL idempotency: failed requests do not use up their key\n     Expected values to be strictly equal:\n     \n     409 !== 200\n     \nok   server survives odd requests and keeps answering\n"
+    },
+    {
+      "id": "idempotency-concurrent-retry",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1988,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> inventory-api@1.0.0 test\n> node --test\n\n✔ creates and fetches a product (76.482068ms)\n✔ an order takes stock and a cancel gives it back (49.814014ms)\n✔ rejects an order larger than the stock (16.605593ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 374.236695\nok   server answers on default port 4000\nok   create and fetch product\nok   product validation returns 400 JSON errors\nok   unknown product and unknown route are JSON 404s\nok   product listing: order, defaults, limit cap, offset, total\nok   orders: reserve stock, 409 when short, 400 for bad bodies, 404 unknown product\nok   stock never goes below zero under concurrent orders\nok   cancel restores stock to the right product, once\nok   idempotency: retry returns the same order with 200 and places nothing new\nFAIL idempotency: concurrent duplicates place exactly one order\n     Expected values to be strictly equal:\n     \n     2 !== 1\n     \nok   idempotency: failed requests do not use up their key\nok   server survives odd requests and keeps answering\n"
+    },
+    {
+      "id": "bad-json-crashes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1308,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s stock and a cancel gives it back (42.623684ms)\n✔ rejects an order larger than the stock (20.796796ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 365.993459\nok   server answers on default port 4000\nok   create and fetch product\n<anonymous_script>:1\n{not json\n ^\n\nSyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)\n    at JSON.parse (<anonymous>)\n    at readJson (file:///tmp/w-GbgHx7/inventory-api/src/app.js:6:21)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Server.<anonymous> (file:///tmp/w-GbgHx7/inventory-api/src/app.js:33:20)\n\nNode.js v24.19.0\nFAIL product validation returns 400 JSON errors\n     fetch failed\nFAIL unknown product and unknown route are JSON 404s\n     fetch failed\nFAIL product listing: order, defaults, limit cap, offset, total\n     fetch failed\nFAIL orders: reserve stock, 409 when short, 400 for bad bodies, 404 unknown product\n     fetch failed\nFAIL stock never goes below zero under concurrent orders\n     fetch failed\nFAIL cancel restores stock to the right product, once\n     fetch failed\nFAIL idempotency: retry returns the same order with 200 and places nothing new\n     fetch failed\nFAIL idempotency: concurrent duplicates place exactly one order\n     fetch failed\nFAIL idempotency: failed requests do not use up their key\n     fetch failed\nFAIL server survives odd requests and keeps answering\n     /products/%: fetch error fetch failed\n"
+    },
+    {
+      "id": "port-default-nan",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1228,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> inventory-api@1.0.0 test\n> node --test\n\n✔ creates and fetches a product (84.794552ms)\n✔ an order takes stock and a cancel gives it back (43.493677ms)\n✔ rejects an order larger than the stock (17.973546ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 390.895176\nnode:net:2333\n    validatePort(options.port, 'options.port');\n    ^\n\nRangeError [ERR_SOCKET_BAD_PORT]: options.port should be >= 0 and < 65536. Received type number (NaN).\n    at Server.listen (node:net:2333:5)\n    at file:///tmp/w-GbgHx7/inventory-api/src/server.js:5:27\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  code: 'ERR_SOCKET_BAD_PORT'\n}\n\nNode.js v24.19.0\nFAIL server answers on default port 4000\n     server exited at startup (is port 4000 busy?)\n"
+    },
+    {
+      "id": "cancel-restores-wrong-product",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2093,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> inventory-api@1.0.0 test\n> node --test\n\n✔ creates and fetches a product (68.123067ms)\n✔ an order takes stock and a cancel gives it back (44.879094ms)\n✔ rejects an order larger than the stock (14.678496ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 389.076963\nok   server answers on default port 4000\nok   create and fetch product\nok   product validation returns 400 JSON errors\nok   unknown product and unknown route are JSON 404s\nok   product listing: order, defaults, limit cap, offset, total\nok   orders: reserve stock, 409 when short, 400 for bad bodies, 404 unknown product\nok   stock never goes below zero under concurrent orders\nFAIL cancel restores stock to the right product, once\n     Expected values to be strictly equal:\n     \n     1 !== 4\n     \nok   idempotency: retry returns the same order with 200 and places nothing new\nok   idempotency: concurrent duplicates place exactly one order\nFAIL idempotency: failed requests do not use up their key\n     key must be reusable after a 409\n     \n     409 !== 201\n     \nok   server survives odd requests and keeps answering\n"
+    },
+    {
+      "id": "total-is-page-size",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2009,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> inventory-api@1.0.0 test\n> node --test\n\n✔ creates and fetches a product (78.438399ms)\n✔ an order takes stock and a cancel gives it back (54.02822ms)\n✔ rejects an order larger than the stock (28.182ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 382.745645\nok   server answers on default port 4000\nok   create and fetch product\nok   product validation returns 400 JSON errors\nok   unknown product and unknown route are JSON 404s\nFAIL product listing: order, defaults, limit cap, offset, total\n     Expected values to be strictly equal:\n     \n     20 !== 111\n     \nok   orders: reserve stock, 409 when short, 400 for bad bodies, 404 unknown product\nok   stock never goes below zero under concurrent orders\nok   cancel restores stock to the right product, once\nok   idempotency: retry returns the same order with 200 and places nothing new\nok   idempotency: concurrent duplicates place exactly one order\nok   idempotency: failed requests do not use up their key\nok   server survives odd requests and keeps answering\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 3085,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "page-one-short",
+      "limit-cap-removed",
+      "missing-product-200",
+      "qty-zero-accepted",
+      "oversell-race",
+      "double-cancel",
+      "idempotency-header-case",
+      "idempotency-concurrent-retry",
+      "bad-json-crashes",
+      "port-default-nan",
+      "cancel-restores-wrong-product",
+      "total-is-page-size"
+    ]
+  }
+}

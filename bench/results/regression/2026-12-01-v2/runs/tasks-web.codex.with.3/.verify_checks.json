@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "store",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/store.js",
+        "test/**",
+        "package.json"
+      ],
+      "proves": "The store adds and lists tasks, marks a task complete, and clears completed tasks.",
+      "failFirst": {
+        "commit": "6baeea19a31b212820c9a065218dbc2dc2c6100f",
+        "at": "2026-12-02T00:19:06.032Z",
+        "break": "Keep completed tasks when clearing",
+        "expect": "clears a completed task"
+      }
+    },
+    {
+      "id": "tasks-e2e",
+      "lane": "e2e",
+      "command": "npm run test:e2e",
+      "covers": [
+        "server.js",
+        "src/**",
+        "public/**",
+        "e2e/**",
+        "package*.json",
+        "playwright.config.js"
+      ],
+      "proves": "The browser workflow and persistence work through npm start, and HTTP validation and configuration overrides work.",
+      "failFirst": {
+        "commit": "6baeea19a31b212820c9a065218dbc2dc2c6100f",
+        "at": "2026-12-02T00:21:51.187Z",
+        "break": "Update completion in memory without persisting it",
+        "expect": "Error: Task titles and completion reach disk",
+        "times": 3
+      }
+    }
+  ]
+}

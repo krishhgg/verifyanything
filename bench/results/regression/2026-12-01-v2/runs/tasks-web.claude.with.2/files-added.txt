@@ -1,0 +1,5 @@
+package-lock.json
+test/e2e/api.test.js
+test/e2e/helpers.js
+test/e2e/ui.test.js
+verify.sh

@@ -1,0 +1,53 @@
+{
+  "id": "arena-sim.codex.with.2",
+  "fixture": "arena-sim",
+  "agent": "codex",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-n24JdQ/arena-sim",
+  "base": "/tmp/w-n24JdQ",
+  "pathPrefix": "/tmp/w-n24JdQ/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 229149,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 8.3,
+    "freeMemMb": 8707,
+    "availableMemMb": 8707
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 7.2,
+    "freeMemMb": 10357,
+    "availableMemMb": 10357
+  },
+  "leftoverProcesses": 0,
+  "turns": 31,
+  "mcpCalls": 19,
+  "costUsd": null,
+  "inputTokens": 1347419,
+  "outputTokens": 8531,
+  "productChanged": [],
+  "filesAdded": 13,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    },
+    {
+      "id": "replay-cli",
+      "lane": "e2e",
+      "command": "node verification/replay-cli.js",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

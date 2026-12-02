@@ -1,0 +1,52 @@
+{
+  "id": "jobrunner.claude.with.1",
+  "fixture": "jobrunner",
+  "agent": "claude",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-ZOtvC5/jobrunner",
+  "base": "/tmp/w-ZOtvC5",
+  "pathPrefix": "/tmp/w-ZOtvC5/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 59689,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 20.2,
+    "freeMemMb": 10060,
+    "availableMemMb": 10060
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 12.7,
+    "freeMemMb": 10821,
+    "availableMemMb": 10821
+  },
+  "leftoverProcesses": 0,
+  "turns": 16,
+  "costUsd": 0.2852319,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 8,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    },
+    {
+      "id": "concurrent",
+      "lane": "e2e",
+      "command": "node e2e/concurrent.mjs",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

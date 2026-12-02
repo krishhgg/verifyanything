@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/store.js",
+        "test/**",
+        "package*.json",
+        "verify.sh"
+      ],
+      "proves": "The store adds and lists tasks, changes completion, and clears completed tasks.",
+      "failFirst": {
+        "commit": "155bcf21b82ae31b871151e9cb79014cf9b20777",
+        "at": "2026-12-02T00:02:14.804Z",
+        "break": "Clearing completed tasks leaves completed tasks in the store",
+        "expect": "clears a completed task[\\s\\S]*AssertionError"
+      }
+    },
+    {
+      "id": "browser",
+      "lane": "e2e",
+      "command": "bash e2e/run.sh",
+      "covers": [
+        "public/**",
+        "src/**",
+        "server.js",
+        "package*.json",
+        "playwright.config.js",
+        "e2e/**",
+        "verify.sh"
+      ],
+      "proves": "Tasks can be managed through the browser and saved across reload and restart, with default and configured storage.",
+      "skill": ".agents/skills/verify-tasks-web/SKILL.md",
+      "failFirst": {
+        "commit": "155bcf21b82ae31b871151e9cb79014cf9b20777",
+        "at": "2026-12-02T00:03:44.267Z",
+        "break": "Toggling completion updates memory but stops saving to disk",
+        "expect": "^\\s+Error: Completion is saved to the default data file",
+        "times": 3
+      }
+    }
+  ]
+}

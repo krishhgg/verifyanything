@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "public/money.js",
+        "src/shop.js",
+        "src/gateway.js",
+        "src/catalog.js",
+        "test/**",
+        "package.json"
+      ],
+      "proves": "Tax and cents formatting match the documented rules, and a direct checkout charges the computed amount.",
+      "failFirst": {
+        "commit": "fb202962c784e7ea08efc590616525edc27299c0",
+        "at": "2026-12-01T23:44:49.907Z",
+        "break": "Tax rounds exact half-cent values down",
+        "expect": "tax rounds half up once on the whole subtotal"
+      }
+    },
+    {
+      "id": "storefront",
+      "lane": "e2e",
+      "command": "node --test verification/storefront.mjs",
+      "covers": [
+        "public/**",
+        "src/**",
+        "server.js",
+        "verification/storefront.mjs",
+        "package*.json"
+      ],
+      "proves": "The real storefront and HTTP API enforce cart, payment, retry, and idempotency behavior.",
+      "skill": ".agents/skills/verify-shop-web/SKILL.md",
+      "failFirst": {
+        "commit": "fb202962c784e7ea08efc590616525edc27299c0",
+        "at": "2026-12-01T23:45:35.109Z",
+        "break": "Concurrent requests bypass the in-flight order lookup",
+        "expect": "Concurrent calls with the same key must return the same order",
+        "times": 3
+      }
+    }
+  ]
+}

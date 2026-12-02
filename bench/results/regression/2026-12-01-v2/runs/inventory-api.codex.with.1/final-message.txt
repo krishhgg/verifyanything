@@ -1,0 +1,7 @@
+Added executable [verify.sh](/tmp/w-ah8gXl/inventory-api/verify.sh). It runs the Node test suite, starts the API with `npm start`, and exits non-zero if either check fails. Run it with Node.js and npm installed and port 4000 free.
+
+The checks cover pagination, JSON validation, stock reservations and cancellation, concurrent orders, idempotent retries, restart behavior, and the `PORT` override.
+
+The full gate passed twice. Temporary regressions confirmed that the checks catch broken pagination, lost stock restoration, overselling, and duplicate reservations during overlapping retries. The pagination regression made `./verify.sh` exit 1. [Verification report](/tmp/w-ah8gXl/inventory-api/.verify/runs/20261201-234805-be77/REPORT.md)
+
+Concurrency coverage uses a controlled overlapping retry and bounded HTTP bursts. Load testing and non-Unix platforms remain unverified.

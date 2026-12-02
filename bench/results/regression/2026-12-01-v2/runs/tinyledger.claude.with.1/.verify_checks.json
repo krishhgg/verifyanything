@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "spec",
+      "lane": "reference",
+      "command": "python3 -m unittest discover -s tests",
+      "covers": [
+        "tinyledger/**",
+        "tests/**"
+      ],
+      "proves": "Every README example and rule holds, checked against an exact Fraction oracle.",
+      "expect": "AssertionError|FAIL",
+      "failFirst": {
+        "commit": "b586df2d82b78c8227ae49428f9b692e794df50f",
+        "at": "2026-12-01T23:53:51.293Z",
+        "break": "rounding changed from half up to half even",
+        "expect": "AssertionError"
+      }
+    },
+    {
+      "id": "to-minor-large-amounts",
+      "lane": "reference",
+      "command": "python3 repro/to_minor_large_amounts.py",
+      "covers": [
+        "tinyledger/money.py",
+        "repro/**"
+      ],
+      "expect": "AssertionError",
+      "reproduces": "to_minor(\"123456789012345678901234567890.12\", \"USD\") returns 12345678901234567890123456790000 instead of 12345678901234567890123456789012, because Decimal.scaleb rounds to 28 digits."
+    }
+  ]
+}

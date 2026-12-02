@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -v",
+      "covers": [
+        "tinyledger/**",
+        "verify.sh",
+        "tests/test*.py"
+      ],
+      "proves": "The original money examples still pass.",
+      "failFirst": {
+        "commit": "a9b7cfba7df504230457e277f25a7aafc6bc5e06",
+        "at": "2026-12-02T00:40:37.328Z",
+        "break": "Reject amounts with exactly the currency precision",
+        "expect": "12\\.34 has more than 2 decimals"
+      }
+    },
+    {
+      "id": "public-api",
+      "lane": "e2e",
+      "command": "python3 -m unittest discover -s tests/verification -p public_api.py -v",
+      "covers": [
+        "tinyledger/**",
+        "verify.sh",
+        "tests/verification/public_api.py",
+        "README.md",
+        "pyproject.toml"
+      ],
+      "proves": "A consumer can use the documented imports and get the documented billing results.",
+      "failFirst": {
+        "commit": "a9b7cfba7df504230457e277f25a7aafc6bc5e06",
+        "at": "2026-12-02T00:41:26.078Z",
+        "break": "Invoice tax uses the subtotal before discount",
+        "expect": "FAIL: test_invoice_applies_discount_before_tax_and_rounds_totals_once",
+        "times": 3
+      }
+    },
+    {
+      "id": "money-properties",
+      "lane": "property",
+      "command": "python3 -m unittest discover -s tests/verification -p properties.py -v",
+      "covers": [
+        "tinyledger/**",
+        "verify.sh",
+        "tests/verification/properties.py"
+      ],
+      "proves": "Bounded money inputs agree with split invariants and exact rational arithmetic.",
+      "failFirst": {
+        "commit": "a9b7cfba7df504230457e277f25a7aafc6bc5e06",
+        "at": "2026-12-02T00:40:40.344Z",
+        "break": "Split drops its remainder",
+        "expect": "AssertionError: -66 != -64"
+      }
+    },
+    {
+      "id": "parse-precision",
+      "lane": "reference",
+      "command": "python3 -m unittest discover -s tests/verification -p parse_precision.py -v",
+      "covers": [
+        "tinyledger/**",
+        "verify.sh",
+        "tests/verification/parse_precision.py"
+      ],
+      "proves": "The large USD parse either returns the exact amount or reports the single known rounded result.",
+      "failFirst": {
+        "commit": "a9b7cfba7df504230457e277f25a7aafc6bc5e06",
+        "at": "2026-12-02T00:41:26.431Z",
+        "break": "Further round parsed amounts with more than 28 minor-unit digits",
+        "expect": "FAIL: test_large_usd_precision"
+      }
+    }
+  ]
+}

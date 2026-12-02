@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "public/money.js",
+        "src/**",
+        "test/**",
+        "package*.json",
+        "verify.sh"
+      ],
+      "proves": "Checks checkout basics, format, and half-up tax across every fractional-cent remainder.",
+      "failFirst": {
+        "commit": "e9321e941038e34a6a3c0eac999e5b966216c89b",
+        "at": "2026-12-02T00:02:06.925Z",
+        "break": "Tax rounds down at exact half cents",
+        "expect": "tax rounds half up once on the whole cart"
+      }
+    },
+    {
+      "id": "checkout-e2e",
+      "lane": "e2e",
+      "command": "npm run test:e2e",
+      "covers": [
+        "server.js",
+        "public/**",
+        "src/**",
+        "e2e/**",
+        "playwright.config.js",
+        "package*.json",
+        "verify.sh"
+      ],
+      "proves": "Drives desktop and phone checkout, real gateway retry, declined payment, and concurrent and replayed HTTP requests.",
+      "skill": ".agents/skills/verify-shop-web/SKILL.md",
+      "failFirst": {
+        "commit": "e9321e941038e34a6a3c0eac999e5b966216c89b",
+        "at": "2026-12-02T00:02:51.120Z",
+        "break": "Parallel checkout requests can create duplicate orders",
+        "expect": "one order per checkout",
+        "times": 3
+      }
+    }
+  ]
+}

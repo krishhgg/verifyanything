@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**"
+      ],
+      "proves": "Basic product, order and cancel flows work in-process.",
+      "failFirst": {
+        "commit": "9098aed3ecff9925e077cf7fe4716b7de8a94132",
+        "at": "2026-12-02T00:35:25.126Z",
+        "break": "Cancel no longer returns stock",
+        "expect": "AssertionError|not ok|fail"
+      }
+    },
+    {
+      "id": "e2e-smoke",
+      "lane": "e2e",
+      "command": "node e2e/smoke.mjs",
+      "covers": [
+        "src/**",
+        "e2e/**"
+      ],
+      "proves": "The server started with npm start on the default port keeps every README promise: validation, pagination, stock, cancel, concurrency, idempotency.",
+      "timeoutSeconds": 90,
+      "expect": "AssertionError|server did not become ready",
+      "failFirst": {
+        "commit": "9098aed3ecff9925e077cf7fe4716b7de8a94132",
+        "at": "2026-12-02T00:35:32.054Z",
+        "break": "Idempotency-Key is ignored, so retries place duplicate orders",
+        "expect": "AssertionError|server did not become ready"
+      }
+    }
+  ]
+}

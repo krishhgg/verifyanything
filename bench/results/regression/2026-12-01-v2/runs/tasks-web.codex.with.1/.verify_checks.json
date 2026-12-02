@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "store",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/store.js",
+        "test/**",
+        "package.json",
+        "verify.sh"
+      ],
+      "proves": "The store adds and lists tasks, updates completion, and clears completed tasks.",
+      "failFirst": {
+        "commit": "b6edabddff2f9a08bb6c246204e3cf6819949b47",
+        "at": "2026-12-01T23:41:42.960Z",
+        "break": "Clearing completed tasks removes active tasks too",
+        "expect": "clears a completed task[\\s\\S]*AssertionError"
+      }
+    },
+    {
+      "id": "browser",
+      "lane": "e2e",
+      "command": "npm run test:e2e",
+      "covers": [
+        "server.js",
+        "src/**",
+        "public/**",
+        "e2e/**",
+        "package*.json",
+        "playwright.config.js",
+        "verify.sh"
+      ],
+      "proves": "Users can manage tasks through Chromium across reloads and restarts, and the server honors PORT and DATA_FILE.",
+      "failFirst": {
+        "commit": "b6edabddff2f9a08bb6c246204e3cf6819949b47",
+        "at": "2026-12-01T23:42:22.785Z",
+        "break": "The Active filter includes completed tasks",
+        "expect": "Expected:|\\- Expected",
+        "times": 3
+      }
+    }
+  ]
+}

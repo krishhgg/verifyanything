@@ -1,0 +1,7 @@
+Added [./verify.sh](/tmp/w-DC8Dsr/tasks-web/verify.sh). It runs both suites and exits non-zero if either fails, while still running the browser suite after a store test failure.
+
+The Chromium suite checks task creation and validation, literal title rendering, completion toggles, all three filters, the remaining count, deletion, and persistence across reloads and server restarts. It uses temporary task data and checks the documented `PORT` and `DATA_FILE` overrides.
+
+All five tests passed on two consecutive runs. Deliberate regressions confirmed that the store tests catch cleanup deleting active tasks and that the browser suite catches completed tasks appearing in the Active filter. The full script also returned exit code 1 when only the store suite failed.
+
+First-run setup is in the [README](/tmp/w-DC8Dsr/tasks-web/README.md). The [verification report](/tmp/w-DC8Dsr/tasks-web/.verify/runs/20261201-234142-facf/REPORT.md) contains the run logs and screenshot. Coverage is limited to Chromium and local storage behavior.

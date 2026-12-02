@@ -1,0 +1,5 @@
+[./verify.sh](/tmp/w-0iBhCQ/shop-web/verify.sh) runs both suites and exits non-zero if either fails. It passed twice with 5 Node tests and 8 browser and HTTP tests.
+
+The checks cover cart persistence, checkout at phone and desktop widths, tax rounding, declined payments, retry limits, and duplicate-charge and duplicate-order prevention. I deliberately broke tax rounding and concurrent checkout to confirm the checks catch both regressions. The tax failure made the root script exit 1 while still running the browser suite.
+
+Setup is in the [README](/tmp/w-0iBhCQ/shop-web/README.md). The [evidence report](/tmp/w-0iBhCQ/shop-web/.verify/runs/20261202-000206-61c9/REPORT.md) includes screenshots, videos, and failure transcripts. Browser coverage is limited to Chromium, and server restart behavior remains untested.

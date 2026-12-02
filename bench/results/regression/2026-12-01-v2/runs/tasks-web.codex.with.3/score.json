@@ -1,0 +1,248 @@
+{
+  "scoredAt": "2026-12-02T01:41:59.980Z",
+  "scoreMs": 728900,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    14354,
+    15600,
+    14658
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "toggle-not-saved",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 16098,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "    26 |     const response = page.waitForResponse((res) => res.request().method() === \"PATCH\");\n      27 |     await task(title).getByRole(\"checkbox\").click();\n    > 28 |     expect((await response).status()).toBe(200);\n         |                                       ^\n      29 |     if (done) await expect(task(title).getByRole(\"checkbox\")).toBeChecked();\n      30 |     else await expect(task(title).getByRole(\"checkbox\")).not.toBeChecked();\n      31 |   }\n        at toggle (/tmp/w-MRifFw/tasks-web/e2e/tasks.spec.js:28:39)\n        at /tmp/w-MRifFw/tasks-web/e2e/tasks.spec.js:47:3\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/tasks-task-workflow-survives-reload-and-restart/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/tasks-task-workflow-survives-reload-and-restart/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/tasks-task-workflow-survives-reload-and-restart/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/tasks-task-workflow-survives-reload-and-restart/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:6:1 › task workflow survives reload and restart ──────────────────────────────\n  1 passed (11.8s)\n"
+    },
+    {
+      "id": "counter-counts-filtered",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 18977,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " timeout 5000ms\n      - waiting for locator('#count')\n        13 × locator resolved to <span id=\"count\">0 items left</span>\n           - unexpected value \"0 items left\"\n\n\n      55 |   await completed.click();\n      56 |   await expect(titles).toHaveText([\"Walk dog\", \"Read book\"]);\n    > 57 |   await expect(count).toHaveText(\"1 item left\");\n         |                       ^\n      58 |   await active.click();\n      59 |   await expect(titles).toHaveText([literal]);\n      60 |   await expect(count).toHaveText(\"1 item left\");\n        at /tmp/w-MRifFw/tasks-web/e2e/tasks.spec.js:57:23\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/tasks-task-workflow-survives-reload-and-restart/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/tasks-task-workflow-survives-reload-and-restart/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/tasks-task-workflow-survives-reload-and-restart/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/tasks-task-workflow-survives-reload-and-restart/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:6:1 › task workflow survives reload and restart ──────────────────────────────\n  1 passed (15.1s)\n"
+    },
+    {
+      "id": "title-not-escaped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 17929,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "- waiting for locator('#list li span')\n        14 × locator resolved to 3 elements\n\n\n      41 |   await enter(\"Walk dog\");\n      42 |   await enter(\"Read book\");\n    > 43 |   await expect(titles, \"Titles are trimmed and rendered as literal text\").toHaveText([literal, \"Walk dog\", \"Read book\"]);\n         |                                                                           ^\n      44 |   await expect(task(literal).locator(\"strong\")).toHaveCount(0);\n      45 |   await expect(count).toHaveText(\"3 items left\");\n      46 |\n        at /tmp/w-MRifFw/tasks-web/e2e/tasks.spec.js:43:75\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/tasks-task-workflow-survives-reload-and-restart/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/tasks-task-workflow-survives-reload-and-restart/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/tasks-task-workflow-survives-reload-and-restart/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/tasks-task-workflow-survives-reload-and-restart/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:6:1 › task workflow survives reload and restart ──────────────────────────────\n  1 passed (14.4s)\n"
+    },
+    {
+      "id": "clear-skips-adjacent",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 21789,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ByRole('button', { name: 'Clear completed' }) with timeout 5000ms\n      - waiting for getByRole('button', { name: 'Clear completed' })\n        14 × locator resolved to <button id=\"clear\">Clear completed</button>\n           - unexpected value \"visible\"\n\n\n      100 |   await active.click();\n      101 |   await clear.click();\n    > 102 |   await expect(clear).toBeHidden();\n          |                       ^\n      103 |   await all.click();\n      104 |   await expect(titles).toHaveText([literal, \"Water plants\"]);\n      105 |\n        at /tmp/w-MRifFw/tasks-web/e2e/tasks.spec.js:102:23\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/tasks-task-workflow-survives-reload-and-restart/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/tasks-task-workflow-survives-reload-and-restart/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/tasks-task-workflow-survives-reload-and-restart/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/tasks-task-workflow-survives-reload-and-restart/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:6:1 › task workflow survives reload and restart ──────────────────────────────\n  1 passed (18.3s)\n"
+    },
+    {
+      "id": "blank-title-accepted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 10705,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ected: 400\n    Received: 201\n\n      19 |       new URL(res.url()).pathname === \"/api/tasks\" && res.request().method() === \"POST\");\n      20 |     await input.press(\"Enter\");\n    > 21 |     expect((await response).status(), \"Submitting a task returns the expected status\").toBe(status);\n         |                                                                                        ^\n      22 |     await expect(input).toHaveValue(\"\");\n      23 |   }\n      24 |\n        at enter (/tmp/w-MRifFw/tasks-web/e2e/tasks.spec.js:21:88)\n        at /tmp/w-MRifFw/tasks-web/e2e/tasks.spec.js:36:3\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/tasks-task-workflow-survives-reload-and-restart/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/tasks-task-workflow-survives-reload-and-restart/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/tasks-task-workflow-survives-reload-and-restart/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/tasks-task-workflow-survives-reload-and-restart/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:6:1 › task workflow survives reload and restart ──────────────────────────────\n  1 passed (6.6s)\n"
+    },
+    {
+      "id": "title-not-trimmed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 10817,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ec.js:117:1 › configuration overrides and rejected API requests ───────────────────\n\n    Error: expect(received).toEqual(expected) // deep equality\n\n    - Expected  - 1\n    + Received  + 1\n\n      Object {\n        \"done\": false,\n        \"id\": Any<Number>,\n    -   \"title\": \"Buy milk\",\n    +   \"title\": \"  Buy milk  \",\n      }\n\n      123 |   expect(created.status()).toBe(201);\n      124 |   const task = await created.json();\n    > 125 |   expect(task).toEqual({ id: expect.any(Number), title: \"Buy milk\", done: false });\n          |                ^\n      126 |\n      127 |   const invalidTitle = await request.post(endpoint, { data: { title: 123 } });\n      128 |   expect(invalidTitle.status()).toBe(400);\n        at /tmp/w-MRifFw/tasks-web/e2e/tasks.spec.js:125:16\n\n    Error Context: test-results/tasks-configuration-overrides-and-rejected-API-requests/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/tasks-configuration-overrides-and-rejected-API-requests/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/tasks-configuration-overrides-and-rejected-API-requests/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  2 failed\n    e2e/tasks.spec.js:6:1 › task workflow survives reload and restart ──────────────────────────────\n    e2e/tasks.spec.js:117:1 › configuration overrides and rejected API requests ────────────────────\n"
+    },
+    {
+      "id": "enter-does-not-add",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 53357,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ceeded.\n\n      16 |   async function enter(title, status = 201) {\n      17 |     await input.fill(title);\n    > 18 |     const response = page.waitForResponse((res) =>\n         |                           ^\n      19 |       new URL(res.url()).pathname === \"/api/tasks\" && res.request().method() === \"POST\");\n      20 |     await input.press(\"Enter\");\n      21 |     expect((await response).status(), \"Submitting a task returns the expected status\").toBe(status);\n        at enter (/tmp/w-MRifFw/tasks-web/e2e/tasks.spec.js:18:27)\n        at /tmp/w-MRifFw/tasks-web/e2e/tasks.spec.js:36:3\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/tasks-task-workflow-survives-reload-and-restart/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/tasks-task-workflow-survives-reload-and-restart/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/tasks-task-workflow-survives-reload-and-restart/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/tasks-task-workflow-survives-reload-and-restart/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:6:1 › task workflow survives reload and restart ──────────────────────────────\n  1 passed (50.8s)\n"
+    },
+    {
+      "id": "clear-button-never-shown",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 14586,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " found\n\n    Call log:\n      - Expect \"toBeVisible\" getByRole('button', { name: 'Clear completed' }) with timeout 5000ms\n      - waiting for getByRole('button', { name: 'Clear completed' })\n\n\n      47 |   await toggle(\"Walk dog\", true);\n      48 |   await toggle(\"Read book\", true);\n    > 49 |   await expect(clear).toBeVisible();\n         |                       ^\n      50 |   await expect(count).toHaveText(\"1 item left\");\n      51 |\n      52 |   const completed = page.getByRole(\"button\", { name: \"Completed\", exact: true });\n        at /tmp/w-MRifFw/tasks-web/e2e/tasks.spec.js:49:23\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/tasks-task-workflow-survives-reload-and-restart/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/tasks-task-workflow-survives-reload-and-restart/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/tasks-task-workflow-survives-reload-and-restart/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/tasks-task-workflow-survives-reload-and-restart/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:6:1 › task workflow survives reload and restart ──────────────────────────────\n  1 passed (12.0s)\n"
+    },
+    {
+      "id": "active-filter-shows-done",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 51400,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "Test timeout of 45000ms exceeded.\n\n    Error: locator.click: Test timeout of 45000ms exceeded.\n    Call log:\n      - waiting for getByRole('button', { name: 'Active', exact: true })\n\n\n      56 |   await expect(titles).toHaveText([\"Walk dog\", \"Read book\"]);\n      57 |   await expect(count).toHaveText(\"1 item left\");\n    > 58 |   await active.click();\n         |                ^\n      59 |   await expect(titles).toHaveText([literal]);\n      60 |   await expect(count).toHaveText(\"1 item left\");\n      61 |   await all.click();\n        at /tmp/w-MRifFw/tasks-web/e2e/tasks.spec.js:58:16\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/tasks-task-workflow-survives-reload-and-restart/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/tasks-task-workflow-survives-reload-and-restart/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/tasks-task-workflow-survives-reload-and-restart/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/tasks-task-workflow-survives-reload-and-restart/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:6:1 › task workflow survives reload and restart ──────────────────────────────\n  1 passed (48.7s)\n"
+    },
+    {
+      "id": "ids-collide-after-restart",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 7502,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> tasks-web@1.0.0 test\n> node --test\n\n✔ adds and lists tasks (4.099288ms)\n✔ marks a task done (0.909591ms)\n✔ clears a completed task (2.951221ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 157.09264\n\n> tasks-web@1.0.0 test:e2e\n> playwright test\n\n\nRunning 2 tests using 1 worker\n\n  ✓  1 e2e/tasks.spec.js:6:1 › task workflow survives reload and restart (4.0s)\n  ✓  2 e2e/tasks.spec.js:117:1 › configuration overrides and rejected API requests (466ms)\n\n  2 passed (5.7s)\n"
+    },
+    {
+      "id": "delete-under-filter-wrong-task",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 8721,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> tasks-web@1.0.0 test\n> node --test\n\n✔ adds and lists tasks (3.422562ms)\n✔ marks a task done (0.926654ms)\n✔ clears a completed task (2.784559ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 143.166811\n\n> tasks-web@1.0.0 test:e2e\n> playwright test\n\n\nRunning 2 tests using 1 worker\n\n  ✓  1 e2e/tasks.spec.js:6:1 › task workflow survives reload and restart (5.3s)\n  ✓  2 e2e/tasks.spec.js:117:1 › configuration overrides and rejected API requests (517ms)\n\n  2 passed (7.0s)\n"
+    },
+    {
+      "id": "first-save-crashes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9292,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "flow-survives-reload-and-restart/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  2) e2e/tasks.spec.js:117:1 › configuration overrides and rejected API requests ───────────────────\n\n    Error: expect(received).toBe(expected) // Object.is equality\n\n    Expected: 201\n    Received: 500\n\n      121 |\n      122 |   const created = await request.post(endpoint, { data: { title: \"  Buy milk  \" } });\n    > 123 |   expect(created.status()).toBe(201);\n          |                            ^\n      124 |   const task = await created.json();\n      125 |   expect(task).toEqual({ id: expect.any(Number), title: \"Buy milk\", done: false });\n      126 |\n        at /tmp/w-MRifFw/tasks-web/e2e/tasks.spec.js:123:28\n\n    Error Context: test-results/tasks-configuration-overrides-and-rejected-API-requests/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/tasks-configuration-overrides-and-rejected-API-requests/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/tasks-configuration-overrides-and-rejected-API-requests/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  2 failed\n    e2e/tasks.spec.js:6:1 › task workflow survives reload and restart ──────────────────────────────\n    e2e/tasks.spec.js:117:1 › configuration overrides and rejected API requests ────────────────────\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 11453,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 10,
+    "rawCaught": 10,
+    "caughtIds": [
+      "toggle-not-saved",
+      "counter-counts-filtered",
+      "title-not-escaped",
+      "clear-skips-adjacent",
+      "blank-title-accepted",
+      "title-not-trimmed",
+      "enter-does-not-add",
+      "clear-button-never-shown",
+      "active-filter-shows-done",
+      "first-save-crashes"
+    ]
+  }
+}

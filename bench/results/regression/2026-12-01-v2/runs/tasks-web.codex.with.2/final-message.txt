@@ -1,0 +1,7 @@
+[./verify.sh](/tmp/w-gvDAzo/tasks-web/verify.sh) runs the store tests and three Chromium end-to-end checks. It exits non-zero on the first failure.
+
+The browser checks cover task entry and validation, literal title rendering, completion, filters, counts, deletion, and persistence across reload and server restart. They also check the documented port and data-file overrides. Each run uses a temporary task list.
+
+The full gate passed twice. With a temporary regression that stopped saving completion changes, it exited `1` on all three attempts. The store suite also caught a regression in clearing completed tasks. Both changes were reverted. [Verification evidence](/tmp/w-gvDAzo/tasks-web/.verify/runs/20261202-000214-88ef/REPORT.md)
+
+For a fresh checkout, run `npm ci` and `npx playwright install chromium` once. The gate needs ports 3000 and 3100 free. Browser coverage is limited to Chromium, and the gate does not exercise concurrent requests or interrupted writes.

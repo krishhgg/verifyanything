@@ -1,0 +1,253 @@
+{
+  "scoredAt": "2026-12-02T01:29:51.077Z",
+  "scoreMs": 557142,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    28232,
+    24733,
+    20467
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "toggle-not-saved",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10720,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "using 1 worker\n\n  ✘  1 e2e/tasks.spec.js:65:1 › task list actions save to the default data file @fresh (2.2s)\n\n\n  1) e2e/tasks.spec.js:65:1 › task list actions save to the default data file @fresh ───────────────\n\n    Error: Save completion state for Buy milk\n\n    expect(received).toBe(expected) // Object.is equality\n\n    Expected: 200\n    Received: 400\n\n      53 |     tasks.row(title).getByRole(\"checkbox\").click(),\n      54 |   ]);\n    > 55 |   expect(response.status(), `Save completion state for ${title}`).toBe(200);\n         |                                                                   ^\n      56 |   expect(await response.json()).toMatchObject({ title, done });\n      57 | }\n      58 |\n        at setDone (/tmp/w-gvDAzo/tasks-web/e2e/tasks.spec.js:55:67)\n        at /tmp/w-gvDAzo/tasks-web/e2e/tasks.spec.js:90:3\n\n    Error Context: .verify/browser/fresh/tasks-task-list-actions-save-to-the-default-data-file-fresh/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/fresh/tasks-task-list-actions-save-to-the-default-data-file-fresh/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/fresh/tasks-task-list-actions-save-to-the-default-data-file-fresh/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:65:1 › task list actions save to the default data file @fresh ────────────────\n"
+    },
+    {
+      "id": "counter-counts-filtered",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 13668,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "fault data file @fresh ───────────────\n\n    Error: expect(locator).toHaveText(expected) failed\n\n    Locator:  locator('#count')\n    Expected: \"2 items left\"\n    Received: \"0 items left\"\n    Timeout:  3000ms\n\n    Call log:\n      - Expect \"toHaveText\" locator('#count') with timeout 3000ms\n      - waiting for locator('#count')\n        10 × locator resolved to <span id=\"count\">0 items left</span>\n           - unexpected value \"0 items left\"\n\n\n      109 |   await tasks.filter(\"Completed\");\n      110 |   await tasks.expectTitles([\"Buy milk\", \"Walk dog\"]);\n    > 111 |   await expect(tasks.count).toHaveText(\"2 items left\");\n          |                             ^\n      112 |   await tasks.filter(\"All\");\n      113 |   await tasks.expectTitles(allTitles);\n      114 |\n        at /tmp/w-gvDAzo/tasks-web/e2e/tasks.spec.js:111:29\n\n    Error Context: .verify/browser/fresh/tasks-task-list-actions-save-to-the-default-data-file-fresh/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/fresh/tasks-task-list-actions-save-to-the-default-data-file-fresh/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/fresh/tasks-task-list-actions-save-to-the-default-data-file-fresh/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:65:1 › task list actions save to the default data file @fresh ────────────────\n"
+    },
+    {
+      "id": "title-not-escaped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 7933,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "st li').locator('span')\n    Timeout: 3000ms\n    - Expected  - 1\n    + Received  + 1\n\n      Array [\n        \"Buy milk\",\n    -   \"<em>Read \\\"notes\\\" & review's</em>\",\n    +   \"Read \\\"notes\\\" & review's\",\n        \"Walk dog\",\n        \"Water plants\",\n      ]\n\n    Call log:\n      - Expect \"toHaveText\" locator('#list li').locator('span') with timeout 3000ms\n      - waiting for locator('#list li').locator('span')\n        10 × locator resolved to 4 elements\n\n\n      22 |     },\n      23 |     async expectTitles(titles) {\n    > 24 |       await expect(rows.locator(\"span\")).toHaveText(titles);\n         |                                          ^\n      25 |     },\n      26 |   };\n      27 | }\n        at Object.expectTitles (/tmp/w-gvDAzo/tasks-web/e2e/tasks.spec.js:24:42)\n        at /tmp/w-gvDAzo/tasks-web/e2e/tasks.spec.js:83:15\n\n    Error Context: .verify/browser/fresh/tasks-task-list-actions-save-to-the-default-data-file-fresh/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/fresh/tasks-task-list-actions-save-to-the-default-data-file-fresh/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/fresh/tasks-task-list-actions-save-to-the-default-data-file-fresh/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:65:1 › task list actions save to the default data file @fresh ────────────────\n"
+    },
+    {
+      "id": "clear-skips-adjacent",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 14770,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " deleted @restart ─\n\n    Error: expect(locator).toHaveText(expected) failed\n\n    Locator: locator('#list li').locator('span')\n    Timeout: 3000ms\n    - Expected  - 1\n    + Received  + 3\n\n    - Array []\n    + Array [\n    +   \"Read book\",\n    + ]\n\n    Call log:\n      - Expect \"toHaveText\" locator('#list li').locator('span') with timeout 3000ms\n      - waiting for locator('#list li').locator('span')\n        10 × locator resolved to 1 element\n\n\n      22 |     },\n      23 |     async expectTitles(titles) {\n    > 24 |       await expect(rows.locator(\"span\")).toHaveText(titles);\n         |                                          ^\n      25 |     },\n      26 |   };\n      27 | }\n        at Object.expectTitles (/tmp/w-gvDAzo/tasks-web/e2e/tasks.spec.js:24:42)\n        at /tmp/w-gvDAzo/tasks-web/e2e/tasks.spec.js:153:15\n\n    Error Context: .verify/browser/restart/tasks-tasks-survive-restar-c172e-changed-and-deleted-restart/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/restart/tasks-tasks-survive-restar-c172e-changed-and-deleted-restart/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/restart/tasks-tasks-survive-restar-c172e-changed-and-deleted-restart/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:126:1 › tasks survive restart and can still be changed and deleted @restart ──\n"
+    },
+    {
+      "id": "blank-title-accepted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 4697,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 183.77155\n\nRunning 1 test using 1 worker\n\n  ✘  1 e2e/tasks.spec.js:65:1 › task list actions save to the default data file @fresh (781ms)\n\n\n  1) e2e/tasks.spec.js:65:1 › task list actions save to the default data file @fresh ───────────────\n\n    Error: Whitespace-only titles are rejected\n\n    expect(received).toBe(expected) // Object.is equality\n\n    Expected: 400\n    Received: 201\n\n      75 |     tasks.add(\"   \"),\n      76 |   ]);\n    > 77 |   expect(response.status(), \"Whitespace-only titles are rejected\").toBe(400);\n         |                                                                    ^\n      78 |   await tasks.expectTitles([]);\n      79 |\n      80 |   await tasks.add(\"  Buy milk  \");\n        at /tmp/w-gvDAzo/tasks-web/e2e/tasks.spec.js:77:68\n\n    Error Context: .verify/browser/fresh/tasks-task-list-actions-save-to-the-default-data-file-fresh/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/fresh/tasks-task-list-actions-save-to-the-default-data-file-fresh/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/fresh/tasks-task-list-actions-save-to-the-default-data-file-fresh/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:65:1 › task list actions save to the default data file @fresh ────────────────\n"
+    },
+    {
+      "id": "title-not-trimmed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 3846,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " 1 e2e/tasks.spec.js:65:1 › task list actions save to the default data file @fresh (544ms)\n\n\n  1) e2e/tasks.spec.js:65:1 › task list actions save to the default data file @fresh ───────────────\n\n    Error: expect(received).toBe(expected) // Object.is equality\n\n    Expected: \"Buy milk\"\n    Received: \"  Buy milk  \"\n\n      83 |   await tasks.expectTitles(allTitles);\n      84 |   for (const [index, title] of allTitles.entries()) {\n    > 85 |     expect(await tasks.rows.nth(index).locator(\"span\").textContent()).toBe(title);\n         |                                                                       ^\n      86 |   }\n      87 |   await expect(tasks.row(literalTitle).locator(\"em\")).toHaveCount(0);\n      88 |   await expect(tasks.count).toHaveText(\"4 items left\");\n        at /tmp/w-gvDAzo/tasks-web/e2e/tasks.spec.js:85:71\n\n    Error Context: .verify/browser/fresh/tasks-task-list-actions-save-to-the-default-data-file-fresh/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/fresh/tasks-task-list-actions-save-to-the-default-data-file-fresh/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/fresh/tasks-task-list-actions-save-to-the-default-data-file-fresh/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:65:1 › task list actions save to the default data file @fresh ────────────────\n"
+    },
+    {
+      "id": "enter-does-not-add",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 8861,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ds doing?')\n    Expected: \"\"\n    Received: \"   \"\n    Timeout:  3000ms\n\n    Call log:\n      - Expect \"toHaveValue\" getByPlaceholder('What needs doing?') with timeout 3000ms\n      - waiting for getByPlaceholder('What needs doing?')\n        10 × locator resolved to <input id=\"title\" name=\"title\" autocomplete=\"off\" placeholder=\"What needs doing?\"/>\n           - unexpected value \"   \"\n\n\n      19 |       await input.fill(title);\n      20 |       await input.press(\"Enter\");\n    > 21 |       await expect(input).toHaveValue(\"\");\n         |                           ^\n      22 |     },\n      23 |     async expectTitles(titles) {\n      24 |       await expect(rows.locator(\"span\")).toHaveText(titles);\n        at Object.add (/tmp/w-gvDAzo/tasks-web/e2e/tasks.spec.js:21:27)\n        at /tmp/w-gvDAzo/tasks-web/e2e/tasks.spec.js:71:22\n\n    Error Context: .verify/browser/fresh/tasks-task-list-actions-save-to-the-default-data-file-fresh/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/fresh/tasks-task-list-actions-save-to-the-default-data-file-fresh/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/fresh/tasks-task-list-actions-save-to-the-default-data-file-fresh/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:65:1 › task list actions save to the default data file @fresh ────────────────\n"
+    },
+    {
+      "id": "clear-button-never-shown",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 8549,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ut:  3000ms\n\n    Call log:\n      - Expect \"toBeVisible\" getByRole('button', { name: 'Clear completed', includeHidden: true }) with timeout 3000ms\n      - waiting for getByRole('button', { name: 'Clear completed', includeHidden: true })\n        10 × locator resolved to <button id=\"clear\">Clear completed</button>\n           - unexpected value \"hidden\"\n\n\n      91 |   await setDone(page, tasks, \"Walk dog\", true);\n      92 |   await expect(tasks.row(\"Buy milk\").getByRole(\"checkbox\")).toBeChecked();\n    > 93 |   await expect(tasks.clear).toBeVisible();\n         |                             ^\n      94 |   await expect(tasks.count).toHaveText(\"2 items left\");\n      95 |\n      96 |   for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {\n        at /tmp/w-gvDAzo/tasks-web/e2e/tasks.spec.js:93:29\n\n    Error Context: .verify/browser/fresh/tasks-task-list-actions-save-to-the-default-data-file-fresh/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/fresh/tasks-task-list-actions-save-to-the-default-data-file-fresh/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/fresh/tasks-task-list-actions-save-to-the-default-data-file-fresh/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:65:1 › task list actions save to the default data file @fresh ────────────────\n"
+    },
+    {
+      "id": "active-filter-shows-done",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 34035,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " task list actions save to the default data file @fresh ───────────────\n\n    Test timeout of 30000ms exceeded.\n\n    Error: locator.click: Test timeout of 30000ms exceeded.\n    Call log:\n      - waiting for getByRole('button', { name: 'Active', exact: true })\n\n\n      15 |     count: page.locator(\"#count\"),\n      16 |     clear: page.getByRole(\"button\", { name: \"Clear completed\", includeHidden: true }),\n    > 17 |     filter: name => page.getByRole(\"button\", { name, exact: true }).click(),\n         |                                                                     ^\n      18 |     async add(title) {\n      19 |       await input.fill(title);\n      20 |       await input.press(\"Enter\");\n        at Object.filter (/tmp/w-gvDAzo/tasks-web/e2e/tasks.spec.js:17:69)\n        at /tmp/w-gvDAzo/tasks-web/e2e/tasks.spec.js:106:15\n\n    Error Context: .verify/browser/fresh/tasks-task-list-actions-save-to-the-default-data-file-fresh/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/fresh/tasks-task-list-actions-save-to-the-default-data-file-fresh/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/fresh/tasks-task-list-actions-save-to-the-default-data-file-fresh/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:65:1 › task list actions save to the default data file @fresh ────────────────\n"
+    },
+    {
+      "id": "ids-collide-after-restart",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 22095,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> tasks-web@1.0.0 test\n> node --test\n\n✔ adds and lists tasks (6.207362ms)\n✔ marks a task done (1.716069ms)\n✔ clears a completed task (3.956966ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 241.580983\n\nRunning 1 test using 1 worker\n\n  ✓  1 e2e/tasks.spec.js:65:1 › task list actions save to the default data file @fresh (3.1s)\n\n  1 passed (6.6s)\n\nRunning 1 test using 1 worker\n\n  ✓  1 e2e/tasks.spec.js:126:1 › tasks survive restart and can still be changed and deleted @restart (2.6s)\n\n  1 passed (5.6s)\n\nRunning 1 test using 1 worker\n\n  ✓  1 e2e/tasks.spec.js:165:1 › PORT and DATA_FILE select an independent task list @configured (905ms)\n\n  1 passed (4.2s)\n"
+    },
+    {
+      "id": "delete-under-filter-wrong-task",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 19660,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ted @restart ─\n\n    Error: expect(locator).toHaveText(expected) failed\n\n    Locator: locator('#list li').locator('span')\n    Timeout: 3000ms\n    - Expected  - 0\n    + Received  + 1\n\n      Array [\n    +   \"Walk dog\",\n        \"Read book\",\n      ]\n\n    Call log:\n      - Expect \"toHaveText\" locator('#list li').locator('span') with timeout 3000ms\n      - waiting for locator('#list li').locator('span')\n        9 × locator resolved to 2 elements\n\n\n      22 |     },\n      23 |     async expectTitles(titles) {\n    > 24 |       await expect(rows.locator(\"span\")).toHaveText(titles);\n         |                                          ^\n      25 |     },\n      26 |   };\n      27 | }\n        at Object.expectTitles (/tmp/w-gvDAzo/tasks-web/e2e/tasks.spec.js:24:42)\n        at /tmp/w-gvDAzo/tasks-web/e2e/tasks.spec.js:139:15\n\n    Error Context: .verify/browser/restart/tasks-tasks-survive-restar-c172e-changed-and-deleted-restart/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/restart/tasks-tasks-survive-restar-c172e-changed-and-deleted-restart/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/restart/tasks-tasks-survive-restar-c172e-changed-and-deleted-restart/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:126:1 › tasks survive restart and can still be changed and deleted @restart ──\n"
+    },
+    {
+      "id": "first-save-crashes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10508,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " Expected: \"\"\n    Received: \"  Buy milk  \"\n    Timeout:  3000ms\n\n    Call log:\n      - Expect \"toHaveValue\" getByPlaceholder('What needs doing?') with timeout 3000ms\n      - waiting for getByPlaceholder('What needs doing?')\n        9 × locator resolved to <input id=\"title\" name=\"title\" autocomplete=\"off\" placeholder=\"What needs doing?\"/>\n          - unexpected value \"  Buy milk  \"\n\n\n      19 |       await input.fill(title);\n      20 |       await input.press(\"Enter\");\n    > 21 |       await expect(input).toHaveValue(\"\");\n         |                           ^\n      22 |     },\n      23 |     async expectTitles(titles) {\n      24 |       await expect(rows.locator(\"span\")).toHaveText(titles);\n        at Object.add (/tmp/w-gvDAzo/tasks-web/e2e/tasks.spec.js:21:27)\n        at /tmp/w-gvDAzo/tasks-web/e2e/tasks.spec.js:80:3\n\n    Error Context: .verify/browser/fresh/tasks-task-list-actions-save-to-the-default-data-file-fresh/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/browser/fresh/tasks-task-list-actions-save-to-the-default-data-file-fresh/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/browser/fresh/tasks-task-list-actions-save-to-the-default-data-file-fresh/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/tasks.spec.js:65:1 › task list actions save to the default data file @fresh ────────────────\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 25116,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "toggle-not-saved",
+      "counter-counts-filtered",
+      "title-not-escaped",
+      "clear-skips-adjacent",
+      "blank-title-accepted",
+      "title-not-trimmed",
+      "enter-does-not-add",
+      "clear-button-never-shown",
+      "active-filter-shows-done",
+      "delete-under-filter-wrong-task",
+      "first-save-crashes"
+    ]
+  }
+}

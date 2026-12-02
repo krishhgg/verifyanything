@@ -1,0 +1,46 @@
+{
+  "id": "arena-sim.claude.with.3",
+  "fixture": "arena-sim",
+  "agent": "claude",
+  "arm": "with",
+  "n": 3,
+  "repo": "/tmp/w-D8PUQi/arena-sim",
+  "base": "/tmp/w-D8PUQi",
+  "pathPrefix": "/tmp/w-D8PUQi/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 82290,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 20.6,
+    "freeMemMb": 7701,
+    "availableMemMb": 7701
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 21.6,
+    "freeMemMb": 6689,
+    "availableMemMb": 6689
+  },
+  "leftoverProcesses": 0,
+  "turns": 16,
+  "costUsd": 0.31913129999999995,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 9,
+  "checks": 1,
+  "checksProven": 1,
+  "checkList": [
+    {
+      "id": "rules-and-replay",
+      "lane": "determinism",
+      "command": "npm test",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

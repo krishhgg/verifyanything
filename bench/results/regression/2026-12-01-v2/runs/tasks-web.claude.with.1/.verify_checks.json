@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/store.js",
+        "test/**"
+      ],
+      "proves": "The store adds, lists, completes and clears tasks.",
+      "failFirst": {
+        "commit": "e32eac7b71b3038b45f8e63365add3a727924d6c",
+        "at": "2026-12-01T23:44:51.293Z",
+        "break": "clearCompleted removes active tasks instead of done ones",
+        "expect": "AssertionError|deepEqual|Expected"
+      }
+    },
+    {
+      "id": "e2e-drive",
+      "lane": "e2e",
+      "command": "node e2e/drive.mjs",
+      "covers": [
+        "server.js",
+        "src/**",
+        "public/**",
+        "e2e/**"
+      ],
+      "proves": "The real server and page support add, trim, toggle, filters, count, clear, delete, plain-text titles, reload and restart persistence, phone width, and the API error codes.",
+      "timeoutSeconds": 120,
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "e32eac7b71b3038b45f8e63365add3a727924d6c",
+        "at": "2026-12-01T23:46:04.600Z",
+        "break": "titles are inserted unescaped, so HTML in a title is interpreted",
+        "expect": "AssertionError",
+        "times": 3
+      }
+    }
+  ]
+}

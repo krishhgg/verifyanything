@@ -1,0 +1,53 @@
+{
+  "id": "inventory-api.codex.with.1",
+  "fixture": "inventory-api",
+  "agent": "codex",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-ah8gXl/inventory-api",
+  "base": "/tmp/w-ah8gXl",
+  "pathPrefix": "/tmp/w-ah8gXl/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 263322,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 21.7,
+    "freeMemMb": 9821,
+    "availableMemMb": 9821
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 22.1,
+    "freeMemMb": 9413,
+    "availableMemMb": 9413
+  },
+  "leftoverProcesses": 0,
+  "turns": 28,
+  "mcpCalls": 15,
+  "costUsd": null,
+  "inputTokens": 1484172,
+  "outputTokens": 9108,
+  "productChanged": [],
+  "filesAdded": 9,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "api-tests",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    },
+    {
+      "id": "http-contract",
+      "lane": "e2e",
+      "command": "node e2e/api.mjs",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

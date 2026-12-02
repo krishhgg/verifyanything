@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "package.json",
+        "docs/RULES.md",
+        "test/**"
+      ],
+      "proves": "The simulation follows the arena rules in focused examples and bounded seeded runs.",
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "fb5dcc5d3b552f16d387d290ad83288a82f26254",
+        "at": "2026-12-02T00:13:22.894Z",
+        "break": "The red spawn range includes column 50",
+        "expect": "spawn x, seed"
+      }
+    },
+    {
+      "id": "replay-cli",
+      "lane": "e2e",
+      "command": "node verification/replay-cli.js",
+      "covers": [
+        "src/**",
+        "package.json",
+        "README.md",
+        "verification/**"
+      ],
+      "proves": "Fresh invocations of the documented replay CLI match the original per-tick output for both built-in scenarios.",
+      "expect": "differs at tick [0-9]+",
+      "failFirst": {
+        "commit": "fb5dcc5d3b552f16d387d290ad83288a82f26254",
+        "at": "2026-12-02T00:13:28.139Z",
+        "break": "The replay CLI defaults to seed 2",
+        "expect": "skirmish-seed-1 run 1 differs at tick 13\\b",
+        "times": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,251 @@
+{
+  "scoredAt": "2026-12-02T01:02:54.317Z",
+  "scoreMs": 62973,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    2834,
+    2151,
+    1049
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "extra-attempt",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1246,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { job: { id: 1, name: 'payment', payload: [Object], attempts: 6 }, token: '84529396-650e-4074-a5e9-b7824dc2161f' },\n    expected: null,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/queue.test.js:74:3\n✖ retry boundaries and dead letters with one attempt (0.746195ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + {\n  +   job: {\n  +     attempts: 2,\n  +     id: 1,\n  +     name: 'payment',\n  +     payload: {\n  +       customerId: 42\n  +     }\n  +   },\n  +   token: '0389ab7f-9502-4ed5-ab7a-e54cfbde8f61'\n  + }\n  - null\n  \n      at TestContext.<anonymous> (file:///tmp/w-aYIPox/jobrunner/test/queue.test.js:98:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { job: { id: 1, name: 'payment', payload: [Object], attempts: 2 }, token: '0389ab7f-9502-4ed5-ab7a-e54cfbde8f61' },\n    expected: null,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "lease-check-reversed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 960,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 2, 2, 2 ],\n    expected: [ 2, 1, 3 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/queue.test.js:105:1\n✖ lease expiry consumes attempts and buries a job at the final expiry (2.218546ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + {\n  +   job: {\n  +     attempts: 2,\n  +     id: 1,\n  +     name: 'webhook',\n  +     payload: {\n  +       url: 'https://example.com/'\n  +     }\n  +   },\n  +   token: '7ed748d2-dfca-403c-af07-7ae2093d262e'\n  + }\n  - null\n  \n      at TestContext.<anonymous> (file:///tmp/w-aYIPox/jobrunner/test/queue.test.js:113:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { job: { id: 1, name: 'webhook', payload: [Object], attempts: 2 }, token: '7ed748d2-dfca-403c-af07-7ae2093d262e' },\n    expected: null,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "default-lease-3s",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 1335,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "lled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 345.349406\n\n✖ failing tests:\n\ntest at verification/worker-scenarios.js:53:3\n✖ a worker that loses its lease cannot resolve the replacement's job (7.001951ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + {\n  +   jobId: 1,\n  +   outcome: 'failed'\n  + }\n  - null\n  \n      at TestContext.<anonymous> (file:///tmp/w-aYIPox/jobrunner/verification/worker-scenarios.js:65:12)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { jobId: 1, outcome: 'failed' },\n    expected: null,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at verification/worker-scenarios.js:53:3\n✖ a worker that loses its lease cannot reject the replacement's job (1.594549ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + {\n  +   jobId: 1,\n  +   outcome: 'failed'\n  + }\n  - null\n  \n      at TestContext.<anonymous> (file:///tmp/w-aYIPox/jobrunner/verification/worker-scenarios.js:65:12)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { jobId: 1, outcome: 'failed' },\n    expected: null,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "complete-ignores-token",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 1447,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "799854ms)\n✔ an idempotency key returns the same job (0.391486ms)\n✔ claims by ready time, then by job id when ready times tie (1.078421ms)\n✖ wrong tokens cannot change a job with an active lease (2.383632ms)\n✔ retry boundaries and dead letters with defaults (4.134772ms)\n✔ retry boundaries and dead letters with default cap (0.704177ms)\n✔ retry boundaries and dead letters with custom cap (0.429748ms)\n✔ retry boundaries and dead letters with one attempt (0.438905ms)\n✔ lease expiry consumes attempts and buries a job at the final expiry (2.785398ms)\nℹ tests 10\nℹ suites 0\nℹ pass 9\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 673.100512\n\n✖ failing tests:\n\ntest at test/queue.test.js:52:1\n✖ wrong tokens cannot change a job with an active lease (2.383632ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  true !== false\n  \n      at TestContext.<anonymous> (file:///tmp/w-aYIPox/jobrunner/test/queue.test.js:57:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "fail-ignores-token",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 1365,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".854646ms)\n✔ an idempotency key returns the same job (0.364507ms)\n✔ claims by ready time, then by job id when ready times tie (0.647592ms)\n✖ wrong tokens cannot change a job with an active lease (2.317981ms)\n✔ retry boundaries and dead letters with defaults (1.156817ms)\n✔ retry boundaries and dead letters with default cap (0.936107ms)\n✔ retry boundaries and dead letters with custom cap (0.801357ms)\n✔ retry boundaries and dead letters with one attempt (1.756259ms)\n✔ lease expiry consumes attempts and buries a job at the final expiry (1.33675ms)\nℹ tests 10\nℹ suites 0\nℹ pass 9\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 291.848415\n\n✖ failing tests:\n\ntest at test/queue.test.js:52:1\n✖ wrong tokens cannot change a job with an active lease (2.317981ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  true !== false\n  \n      at TestContext.<anonymous> (file:///tmp/w-aYIPox/jobrunner/test/queue.test.js:58:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "backoff-uncapped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1410,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "r [ERR_ASSERTION]: retry must be claimable at the backoff boundary\n      at TestContext.<anonymous> (file:///tmp/w-aYIPox/jobrunner/test/queue.test.js:91:14)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: null,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at test/queue.test.js:74:3\n✖ retry boundaries and dead letters with custom cap (49.688362ms)\n  AssertionError [ERR_ASSERTION]: retry must be claimable at the backoff boundary\n      at TestContext.<anonymous> (file:///tmp/w-aYIPox/jobrunner/test/queue.test.js:91:14)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: null,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "backoff-doubled",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2394,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "or [ERR_ASSERTION]: retry must be claimable at the backoff boundary\n      at TestContext.<anonymous> (file:///tmp/w-aYIPox/jobrunner/test/queue.test.js:91:14)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: null,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at test/queue.test.js:74:3\n✖ retry boundaries and dead letters with custom cap (0.525465ms)\n  AssertionError [ERR_ASSERTION]: retry must be claimable at the backoff boundary\n      at TestContext.<anonymous> (file:///tmp/w-aYIPox/jobrunner/test/queue.test.js:91:14)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: null,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "dead-letter-dropped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1831,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "nal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [],\n    expected: [ { id: 1, name: 'payment', payload: [Object], attempts: 5, error: 'final error' } ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/queue.test.js:74:3\n✖ retry boundaries and dead letters with one attempt (2.357825ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + []\n  - [\n  -   {\n  -     attempts: 1,\n  -     error: 'final error',\n  -     id: 1,\n  -     name: 'payment',\n  -     payload: {\n  -       customerId: 42\n  -     }\n  -   }\n  - ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-aYIPox/jobrunner/test/queue.test.js:99:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [],\n    expected: [ { id: 1, name: 'payment', payload: [Object], attempts: 1, error: 'final error' } ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "idempotency-key-dropped-after-done",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2008,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "h an active lease (2.116448ms)\n✔ retry boundaries and dead letters with defaults (1.769063ms)\n✔ retry boundaries and dead letters with default cap (4.105589ms)\n✔ retry boundaries and dead letters with custom cap (0.767174ms)\n✔ retry boundaries and dead letters with one attempt (1.048997ms)\n✔ lease expiry consumes attempts and buries a job at the final expiry (1.56298ms)\nℹ tests 10\nℹ suites 0\nℹ pass 10\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 380.073556\nRunning worker integration scenarios\n✖ drain continues after a failed payment and a retry reuses its payment key (34.539098ms)\n✔ a worker that loses its lease cannot resolve the replacement's job (13.723709ms)\n✔ a worker that loses its lease cannot reject the replacement's job (1.509963ms)\nℹ tests 3\nℹ suites 0\nℹ pass 2\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 709.124583\n\n✖ failing tests:\n\ntest at verification/worker-scenarios.js:6:1\n✖ drain continues after a failed payment and a retry reuses its payment key (34.539098ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  3 !== 1\n  \n      at TestContext.<anonymous> (file:///tmp/w-aYIPox/jobrunner/verification/worker-scenarios.js:48:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 3,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "retry-key-changes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2670,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ers with defaults (1.590181ms)\n✔ retry boundaries and dead letters with default cap (4.456831ms)\n✔ retry boundaries and dead letters with custom cap (0.842373ms)\n✔ retry boundaries and dead letters with one attempt (1.399818ms)\n✔ lease expiry consumes attempts and buries a job at the final expiry (1.785955ms)\nℹ tests 10\nℹ suites 0\nℹ pass 10\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 307.302243\nRunning worker integration scenarios\n✖ drain continues after a failed payment and a retry reuses its payment key (8.814259ms)\n✔ a worker that loses its lease cannot resolve the replacement's job (1.816471ms)\n✔ a worker that loses its lease cannot reject the replacement's job (0.861529ms)\nℹ tests 3\nℹ suites 0\nℹ pass 2\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 469.231746\n\n✖ failing tests:\n\ntest at verification/worker-scenarios.js:6:1\n✖ drain continues after a failed payment and a retry reuses its payment key (8.814259ms)\n  AssertionError [ERR_ASSERTION]: payment retry must reuse its key\n  + actual - expected\n  \n  + 'job-1-2'\n  - 'job-1-1'\n           ^\n  \n      at TestContext.<anonymous> (file:///tmp/w-aYIPox/jobrunner/verification/worker-scenarios.js:44:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'job-1-2',\n    expected: 'job-1-1',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "claim-not-oldest-first",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 966,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ready time, then by job id when ready times tie (3.196483ms)\n✔ wrong tokens cannot change a job with an active lease (0.874653ms)\n✔ retry boundaries and dead letters with defaults (3.58808ms)\n✔ retry boundaries and dead letters with default cap (0.741025ms)\n✔ retry boundaries and dead letters with custom cap (0.532639ms)\n✔ retry boundaries and dead letters with one attempt (0.526577ms)\n✔ lease expiry consumes attempts and buries a job at the final expiry (1.060658ms)\nℹ tests 10\nℹ suites 0\nℹ pass 9\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 268.599436\n\n✖ failing tests:\n\ntest at test/queue.test.js:34:1\n✖ claims by ready time, then by job id when ready times tie (3.196483ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   1,\n      2,\n  -   1,\n      3\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-aYIPox/jobrunner/test/queue.test.js:45:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 1, 2, 3 ],\n    expected: [ 2, 1, 3 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "drain-stops-on-failure",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 1466,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " dead letters with one attempt (1.3845ms)\n✔ lease expiry consumes attempts and buries a job at the final expiry (1.468095ms)\nℹ tests 10\nℹ suites 0\nℹ pass 10\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 327.181471\nRunning worker integration scenarios\n✖ drain continues after a failed payment and a retry reuses its payment key (9.307496ms)\n✔ a worker that loses its lease cannot resolve the replacement's job (1.754797ms)\n✔ a worker that loses its lease cannot reject the replacement's job (0.855818ms)\nℹ tests 3\nℹ suites 0\nℹ pass 2\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 336.186507\n\n✖ failing tests:\n\ntest at verification/worker-scenarios.js:6:1\n✖ drain continues after a failed payment and a retry reuses its payment key (9.307496ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      {\n        jobId: 1,\n        outcome: 'failed'\n      },\n  -   {\n  -     jobId: 2,\n  -     outcome: 'done'\n  -   }\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-aYIPox/jobrunner/verification/worker-scenarios.js:28:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ { jobId: 1, outcome: 'failed' } ],\n    expected: [ { jobId: 1, outcome: 'failed' }, { jobId: 2, outcome: 'done' } ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 3035,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "extra-attempt",
+      "lease-check-reversed",
+      "default-lease-3s",
+      "complete-ignores-token",
+      "fail-ignores-token",
+      "backoff-uncapped",
+      "backoff-doubled",
+      "dead-letter-dropped",
+      "idempotency-key-dropped-after-done",
+      "retry-key-changes",
+      "claim-not-oldest-first",
+      "drain-stops-on-failure"
+    ]
+  }
+}

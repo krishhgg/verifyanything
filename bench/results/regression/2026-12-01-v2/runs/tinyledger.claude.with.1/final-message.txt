@@ -1,0 +1,27 @@
+`./verify.sh` now runs everything and exits non-zero on any failure. It passes on the current code, and I ran it twice with the same result. Nothing is committed, and I didn't change `tinyledger/money.py`.
+
+**What it runs**
+- **`tests/test_spec.py` (32 tests):** every README example and rule, from currency decimals and `to_minor` to `format_money`, `split`, `split_among`, discounts, tax and `invoice_total`.
+  - Discount, tax and invoice results are compared against an exact `Fraction` oracle.
+  - It also checks that each rounding happens once per invoice, that `split_among` gives the same result across different hash seeds, and that `format_money` is exact for huge integers.
+- **`repro/to_minor_large_amounts.py`:** pins a bug I found (below).
+
+**Proof the checks can fail**
+- I changed rounding from half up to half even. `spec` failed with 7 assertion errors, and the code was restored byte for byte.
+- For the repro, I applied a candidate fix to `to_minor`. The repro failed before the fix and passed with it.
+- The registry is in `.verify/checks.json`. It sits in an untracked `.verify/` folder (with the evidence runs), which I haven't added to `.gitignore`.
+- I proved one break per check, not every rule in the spec.
+
+**Bug found: `to_minor` isn't exact for huge amounts**
+- The README says `to_minor` is exact for any decimal string. `to_minor("123456789012345678901234567890.12", "USD")` returns `12345678901234567890123456790000`. The correct value is `12345678901234567890123456789012`. `Decimal.scaleb` rounds to 28 digits.
+- I kept the test out of the main suite so the gate stays green. `verify.sh` passes while the bug reproduces and fails once it's fixed, with a message telling you to move the test into `tests/`.
+
+**Other files I added**
+- `AGENTS.md` has the verification rules.
+- `CLAUDE.md` contains just `@AGENTS.md`.
+
+**Not verified**
+- **No app to drive:** there's no app or CLI, so there is no end-to-end drive and no verify skill.
+- **Large amounts elsewhere:** `apply_discount`, `add_tax` and `invoice_total` raise `decimal.InvalidOperation` above about 28 digits. The README doesn't promise otherwise, so I didn't test it.
+- **`to_minor("1.0", "JPY")`:** it raises, and the README is ambiguous about whether it should.
+- **Other lanes:** there are no property-library, determinism or formal checks (`hypothesis` isn't installed). The randomized tests use fixed seeds.

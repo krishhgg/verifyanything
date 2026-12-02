@@ -1,0 +1,10 @@
+.agents/skills/verify-tinyledger/SKILL.md
+.verify/.gitignore
+.verify/PLAN.md
+.verify/can-fail.lock/8.json
+.verify/checks.json
+AGENTS.md
+tests/verification/parse_precision.py
+tests/verification/properties.py
+tests/verification/public_api.py
+verify.sh

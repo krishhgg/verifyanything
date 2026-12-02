@@ -1,0 +1,13 @@
+.agents/skills/verify-tinyledger/SKILL.md
+.verify/.gitignore
+.verify/PLAN.md
+.verify/can-fail.lock/4.json
+.verify/checks.json
+AGENTS.md
+tests/verification/test_properties.py
+tests/verification/test_public_api.py
+tinyledger.egg-info/PKG-INFO
+tinyledger.egg-info/SOURCES.txt
+tinyledger.egg-info/dependency_links.txt
+tinyledger.egg-info/top_level.txt
+verify.sh

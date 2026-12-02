@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "rules",
+      "lane": "rules",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**",
+        "docs/RULES.md"
+      ],
+      "proves": "The simulation follows the documented arena rules for the cases in the test suite.",
+      "failFirst": {
+        "commit": "e400e60e1b6d37eff2c7b902e6d94392fd4f53f3",
+        "at": "2026-12-01T23:54:13.940Z",
+        "break": "Skip the random draw when critical chance is zero",
+        "expect": "every hit rolls once"
+      }
+    },
+    {
+      "id": "replay-cli",
+      "lane": "determinism",
+      "command": "node verification/replay.mjs",
+      "covers": [
+        "src/**",
+        "verification/**",
+        "package.json"
+      ],
+      "proves": "The public replay command matches the recorded hashes and repeats across fresh processes.",
+      "failFirst": {
+        "commit": "e400e60e1b6d37eff2c7b902e6d94392fd4f53f3",
+        "at": "2026-12-01T23:52:58.191Z",
+        "break": "Change the default seed for recorded skirmishes",
+        "expect": "compatibility baseline differs at tick",
+        "times": 3
+      }
+    }
+  ]
+}

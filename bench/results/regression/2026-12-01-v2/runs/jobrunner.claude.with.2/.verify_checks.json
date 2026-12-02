@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**"
+      ],
+      "proves": "Every README guarantee (leases, order, ownership, attempts, backoff, dead letters, idempotency, payment keys, draining) holds on a fake clock.",
+      "expect": "AssertionError|not ok|✖",
+      "failFirst": {
+        "commit": "0c0577fe86649216586c6c02808725973c4fa37f",
+        "at": "2026-12-02T00:15:11.335Z",
+        "break": "backoff stops doubling",
+        "expect": "AssertionError|not ok"
+      }
+    },
+    {
+      "id": "e2e-smoke",
+      "lane": "e2e",
+      "command": "node e2e/smoke.mjs",
+      "covers": [
+        "src/**",
+        "e2e/**"
+      ],
+      "proves": "With the real clock and default entry points, concurrent workers run each job once, retries wait out backoff with a stable key, a crashed worker's lease expires, and exhausted jobs dead-letter.",
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "0c0577fe86649216586c6c02808725973c4fa37f",
+        "at": "2026-12-02T00:15:14.305Z",
+        "break": "stale lease tokens are accepted",
+        "expect": "AssertionError",
+        "times": 3
+      }
+    }
+  ]
+}

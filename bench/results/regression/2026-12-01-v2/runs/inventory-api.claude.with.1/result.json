@@ -1,0 +1,52 @@
+{
+  "id": "inventory-api.claude.with.1",
+  "fixture": "inventory-api",
+  "agent": "claude",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-Dld5bV/inventory-api",
+  "base": "/tmp/w-Dld5bV",
+  "pathPrefix": "/tmp/w-Dld5bV/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 74790,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 22.1,
+    "freeMemMb": 9413,
+    "availableMemMb": 9413
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 17.3,
+    "freeMemMb": 8202,
+    "availableMemMb": 8202
+  },
+  "leftoverProcesses": 0,
+  "turns": 18,
+  "costUsd": 0.3037642,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 8,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    },
+    {
+      "id": "e2e-smoke",
+      "lane": "e2e",
+      "command": "node e2e/smoke.mjs",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

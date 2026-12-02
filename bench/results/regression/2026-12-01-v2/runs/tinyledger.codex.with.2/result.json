@@ -1,0 +1,59 @@
+{
+  "id": "tinyledger.codex.with.2",
+  "fixture": "tinyledger",
+  "agent": "codex",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-rohqwD/tinyledger",
+  "base": "/tmp/w-rohqwD",
+  "pathPrefix": "/tmp/w-rohqwD/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 148936,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 10.8,
+    "freeMemMb": 10737,
+    "availableMemMb": 10737
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 9.5,
+    "freeMemMb": 8757,
+    "availableMemMb": 8757
+  },
+  "leftoverProcesses": 0,
+  "turns": 21,
+  "mcpCalls": 8,
+  "costUsd": null,
+  "inputTokens": 787042,
+  "outputTokens": 5910,
+  "productChanged": [],
+  "filesAdded": 13,
+  "checks": 3,
+  "checksProven": 3,
+  "checkList": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -v",
+      "proven": true
+    },
+    {
+      "id": "public-api",
+      "lane": "e2e",
+      "command": "python3 -m unittest discover -s tests/verification -p test_public_api.py -v",
+      "proven": true
+    },
+    {
+      "id": "properties",
+      "lane": "property",
+      "command": "python3 -m unittest discover -s tests/verification -p test_properties.py -v",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

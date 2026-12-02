@@ -1,0 +1,6 @@
+.verify/.gitignore
+.verify/can-fail.lock/3.json
+.verify/checks.json
+AGENTS.md
+test/e2e.test.js
+verify.sh

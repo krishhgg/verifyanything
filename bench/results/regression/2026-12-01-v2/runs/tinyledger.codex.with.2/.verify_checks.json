@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -v",
+      "covers": [
+        "tinyledger/**",
+        "tests/test_money.py",
+        "verify.sh"
+      ],
+      "proves": "The original money examples pass.",
+      "failFirst": {
+        "commit": "d309fa99d12cc316236fa644c2ee11ff22658a57",
+        "at": "2026-12-02T00:14:47.724Z",
+        "break": "Tax and discount truncate fractional minor units.",
+        "expect": "FAIL: test_tax"
+      }
+    },
+    {
+      "id": "public-api",
+      "lane": "e2e",
+      "command": "python3 -m unittest discover -s tests/verification -p test_public_api.py -v",
+      "covers": [
+        "tinyledger/**",
+        "tests/verification/test_public_api.py",
+        "verify.sh",
+        "README.md",
+        "pyproject.toml"
+      ],
+      "proves": "The public imports satisfy the documented examples, invoice rounding order, and validation rules.",
+      "failFirst": {
+        "commit": "d309fa99d12cc316236fa644c2ee11ff22658a57",
+        "at": "2026-12-02T00:14:48.083Z",
+        "break": "Invoice applies tax before discount.",
+        "expect": "invoice must discount and tax the whole subtotal in order",
+        "times": 3
+      }
+    },
+    {
+      "id": "properties",
+      "lane": "property",
+      "command": "python3 -m unittest discover -s tests/verification -p test_properties.py -v",
+      "covers": [
+        "tinyledger/**",
+        "tests/verification/test_properties.py",
+        "verify.sh"
+      ],
+      "proves": "Bounded money inputs satisfy split and conversion invariants and match exact rational rounding.",
+      "failFirst": {
+        "commit": "d309fa99d12cc316236fa644c2ee11ff22658a57",
+        "at": "2026-12-02T00:14:48.801Z",
+        "break": "Split drops leftover minor units.",
+        "expect": "split must conserve the amount"
+      }
+    }
+  ]
+}

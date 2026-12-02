@@ -1,0 +1,251 @@
+{
+  "scoredAt": "2026-12-02T00:59:11.732Z",
+  "scoreMs": 946209,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    14280,
+    14998,
+    16277
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "checkout-clipped-long-cart",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 20108,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "expect(canReachCheckout, `Checkout is reachable by scrolling at ${width}px`).toBe(true);\n         |                                                                                  ^\n      82 |     await expect(checkout).toBeInViewport({ ratio: 1 });\n      83 |     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);\n      84 |     await checkout.click();\n        at /tmp/w-0iBhCQ/shop-web/e2e/checkout.spec.js:81:82\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/playwright/checkout-cart-controls-and-checkout-work-at-1280px/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/playwright/checkout-cart-controls-and-checkout-work-at-1280px/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/playwright/checkout-cart-controls-and-checkout-work-at-1280px/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/playwright/checkout-cart-controls-and-checkout-work-at-1280px/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  2 failed\n    e2e/checkout.spec.js:42:3 › cart controls and checkout work at 360px ───────────────────────────\n    e2e/checkout.spec.js:42:3 › cart controls and checkout work at 1280px ──────────────────────────\n  6 passed (17.1s)\n"
+    },
+    {
+      "id": "checkout-hidden-on-phone",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 21170,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "- Expect \"toBeDisabled\" getByRole('button', { name: 'Checkout' }) with timeout 5000ms\n      - waiting for getByRole('button', { name: 'Checkout' })\n\n\n      45 |     await page.goto(\"/\");\n      46 |     const checkout = page.getByRole(\"button\", { name: \"Checkout\" });\n    > 47 |     await expect(checkout).toBeDisabled();\n         |                            ^\n      48 |     await expect(product(page, \"Notebook\")).toContainText(\"$4.50\");\n      49 |\n      50 |     await add(page, \"Notebook\");\n        at /tmp/w-0iBhCQ/shop-web/e2e/checkout.spec.js:47:28\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/playwright/checkout-cart-controls-and-checkout-work-at-360px/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/playwright/checkout-cart-controls-and-checkout-work-at-360px/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/playwright/checkout-cart-controls-and-checkout-work-at-360px/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/playwright/checkout-cart-controls-and-checkout-work-at-360px/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/checkout.spec.js:42:3 › cart controls and checkout work at 360px ───────────────────────────\n  7 passed (18.6s)\n"
+    },
+    {
+      "id": "retry-new-key",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 51975,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "     expect(attempts.map((response) => response.status())).toEqual([504, 201]);\n      177 |     const keys = await Promise.all(attempts.map(\n      178 |       (response) => response.request().headerValue(\"idempotency-key\"),\n        at /tmp/w-0iBhCQ/shop-web/e2e/checkout.spec.js:175:44\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/playwright/checkout-gateway-timeout-a-5c47f--the-same-key-and-pays-once/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/playwright/checkout-gateway-timeout-a-5c47f--the-same-key-and-pays-once/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/playwright/checkout-gateway-timeout-a-5c47f--the-same-key-and-pays-once/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/playwright/checkout-gateway-timeout-a-5c47f--the-same-key-and-pays-once/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  3 failed\n    e2e/checkout.spec.js:116:1 › double-clicking Checkout pays once ────────────────────────────────\n    e2e/checkout.spec.js:136:1 › checkout stops after three network failures and can be retried ────\n    e2e/checkout.spec.js:166:3 › gateway timeout after charging › the browser retries a 504 with the same key and pays once \n  5 passed (49.6s)\n"
+    },
+    {
+      "id": "key-not-forwarded",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 28591,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "90a-b8113f53a737\"\n\n      34 |   const [charge] = newCharges;\n      35 |   expect(charge.amountCents).toBe(total);\n    > 36 |   if (key !== undefined) expect(charge.key).toBe(key);\n         |                                             ^\n      37 |   expect(order).toMatchObject({ total, chargeId: charge.id });\n      38 |   return order;\n      39 | }\n        at expectPurchase (/tmp/w-0iBhCQ/shop-web/e2e/checkout.spec.js:36:45)\n        at /tmp/w-0iBhCQ/shop-web/e2e/checkout.spec.js:220:3\n\n    Error Context: .verify/playwright/checkout-checkout-accepts--704d5-d-declines-a-total-above-it/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/playwright/checkout-checkout-accepts--704d5-d-declines-a-total-above-it/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/playwright/checkout-checkout-accepts--704d5-d-declines-a-total-above-it/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  4 failed\n    e2e/checkout.spec.js:136:1 › checkout stops after three network failures and can be retried ────\n    e2e/checkout.spec.js:166:3 › gateway timeout after charging › the browser retries a 504 with the same key and pays once \n    e2e/checkout.spec.js:187:1 › concurrent checkout requests and replay share one charge and order \n    e2e/checkout.spec.js:206:1 › checkout accepts $1,000.00 and declines a total above it ──────────\n  4 passed (26.4s)\n"
+    },
+    {
+      "id": "double-click-two-orders",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 22017,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ", \"id\": 7, \"lines\": [{\"id\": \"lamp\", \"name\": \"Desk lamp\", \"priceCents\": 2250, \"qty\": 1}], \"subtotal\": 2250, \"tax\": 186, \"total\": 2436}]\n\n      29 |   const newOrders = after.orders.slice(before.orders.length);\n      30 |   const newCharges = after.charges.slice(before.charges.length);\n    > 31 |   expect(newOrders, \"one order per checkout\").toHaveLength(1);\n         |                                               ^\n      32 |   expect(newCharges, \"one charge per checkout\").toHaveLength(1);\n      33 |   const [order] = newOrders;\n      34 |   const [charge] = newCharges;\n        at expectPurchase (/tmp/w-0iBhCQ/shop-web/e2e/checkout.spec.js:31:47)\n        at /tmp/w-0iBhCQ/shop-web/e2e/checkout.spec.js:201:17\n\n    Error Context: .verify/playwright/checkout-concurrent-checko-b9e0d--share-one-charge-and-order/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/playwright/checkout-concurrent-checko-b9e0d--share-one-charge-and-order/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/playwright/checkout-concurrent-checko-b9e0d--share-one-charge-and-order/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  2 failed\n    e2e/checkout.spec.js:116:1 › double-clicking Checkout pays once ────────────────────────────────\n    e2e/checkout.spec.js:187:1 › concurrent checkout requests and replay share one charge and order \n  6 passed (18.2s)\n"
+    },
+    {
+      "id": "page-tax-per-line",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 16015,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ tax rounds half up once on the whole cart (3.324288ms)\n✔ tax matches integer half-up rounding across all fractional-cent residues (24.767011ms)\n✔ totals add 8.25% tax (3.466213ms)\n✔ formats cents as dollars (0.499392ms)\n✔ a checkout charges the total and creates an order (17.008312ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 289.568381\n\n> shop-web@1.0.0 test:e2e\n> playwright test\n\n\nRunning 8 tests using 1 worker\n\n  ✓  1 e2e/checkout.spec.js:42:3 › cart controls and checkout work at 360px (2.2s)\n  ✓  2 e2e/checkout.spec.js:42:3 › cart controls and checkout work at 1280px (1.9s)\n  ✓  3 e2e/checkout.spec.js:102:1 › a declined payment keeps the cart and leaves the ledger unchanged (1.4s)\n  ✓  4 e2e/checkout.spec.js:116:1 › double-clicking Checkout pays once (704ms)\n  ✓  5 e2e/checkout.spec.js:136:1 › checkout stops after three network failures and can be retried (1.6s)\n  ✓  6 e2e/checkout.spec.js:166:3 › gateway timeout after charging › the browser retries a 504 with the same key and pays once (997ms)\n  ✓  7 e2e/checkout.spec.js:187:1 › concurrent checkout requests and replay share one charge and order (182ms)\n  ✓  8 e2e/checkout.spec.js:206:1 › checkout accepts $1,000.00 and declines a total above it (112ms)\n\n  8 passed (13.1s)\n"
+    },
+    {
+      "id": "minus-leaves-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 26759,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "       - unexpected value \"2\"\n\n\n      59 |     await add(page, \"Gel pen\");\n      60 |     await page.getByRole(\"button\", { name: \"One fewer Gel pen\" }).click();\n    > 61 |     await expect(lines).toHaveCount(1);\n         |                         ^\n      62 |\n      63 |     for (const name of [\"Gel pen\", \"Desk lamp\", \"Backpack\", \"Office chair\"]) {\n      64 |       await add(page, name);\n        at /tmp/w-0iBhCQ/shop-web/e2e/checkout.spec.js:61:25\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/playwright/checkout-cart-controls-and-checkout-work-at-1280px/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/playwright/checkout-cart-controls-and-checkout-work-at-1280px/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/playwright/checkout-cart-controls-and-checkout-work-at-1280px/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/playwright/checkout-cart-controls-and-checkout-work-at-1280px/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  2 failed\n    e2e/checkout.spec.js:42:3 › cart controls and checkout work at 360px ───────────────────────────\n    e2e/checkout.spec.js:42:3 › cart controls and checkout work at 1280px ──────────────────────────\n  6 passed (23.4s)\n"
+    },
+    {
+      "id": "cart-lost-on-reload",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 27045,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ");\n    > 113 |   await expect(page.locator(\"#lines .qty\")).toHaveText(\"5\");\n          |                                             ^\n      114 | });\n      115 |\n      116 | test(\"double-clicking Checkout pays once\", async ({ page, request }) => {\n        at /tmp/w-0iBhCQ/shop-web/e2e/checkout.spec.js:113:45\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/playwright/checkout-a-declined-paymen-f79d8-leaves-the-ledger-unchanged/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/playwright/checkout-a-declined-paymen-f79d8-leaves-the-ledger-unchanged/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/playwright/checkout-a-declined-paymen-f79d8-leaves-the-ledger-unchanged/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/playwright/checkout-a-declined-paymen-f79d8-leaves-the-ledger-unchanged/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  3 failed\n    e2e/checkout.spec.js:42:3 › cart controls and checkout work at 360px ───────────────────────────\n    e2e/checkout.spec.js:42:3 › cart controls and checkout work at 1280px ──────────────────────────\n    e2e/checkout.spec.js:102:1 › a declined payment keeps the cart and leaves the ledger unchanged ─\n  5 passed (25.4s)\n"
+    },
+    {
+      "id": "declined-shows-thanks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 16621,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ": $NaN.NaN.\"\n\n\n      106 |   await expect(page.locator(\"#total\")).toHaveText(\"$1022.96\");\n      107 |   await page.getByRole(\"button\", { name: \"Checkout\" }).click();\n    > 108 |   await expect(page.getByRole(\"status\")).toHaveText(\n          |                                          ^\n      109 |     \"Payment declined. Nothing was charged and your cart is still here.\",\n      110 |   );\n      111 |   expect(await ledger(request)).toEqual(before);\n        at /tmp/w-0iBhCQ/shop-web/e2e/checkout.spec.js:108:42\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/playwright/checkout-a-declined-paymen-f79d8-leaves-the-ledger-unchanged/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/playwright/checkout-a-declined-paymen-f79d8-leaves-the-ledger-unchanged/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/playwright/checkout-a-declined-paymen-f79d8-leaves-the-ledger-unchanged/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/playwright/checkout-a-declined-paymen-f79d8-leaves-the-ledger-unchanged/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    e2e/checkout.spec.js:102:1 › a declined payment keeps the cart and leaves the ledger unchanged ─\n  7 passed (15.0s)\n"
+    },
+    {
+      "id": "same-item-two-lines",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 30630,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ");\n    > 113 |   await expect(page.locator(\"#lines .qty\")).toHaveText(\"5\");\n          |                                             ^\n      114 | });\n      115 |\n      116 | test(\"double-clicking Checkout pays once\", async ({ page, request }) => {\n        at /tmp/w-0iBhCQ/shop-web/e2e/checkout.spec.js:113:45\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/playwright/checkout-a-declined-paymen-f79d8-leaves-the-ledger-unchanged/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/playwright/checkout-a-declined-paymen-f79d8-leaves-the-ledger-unchanged/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/playwright/checkout-a-declined-paymen-f79d8-leaves-the-ledger-unchanged/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/playwright/checkout-a-declined-paymen-f79d8-leaves-the-ledger-unchanged/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  3 failed\n    e2e/checkout.spec.js:42:3 › cart controls and checkout work at 360px ───────────────────────────\n    e2e/checkout.spec.js:42:3 › cart controls and checkout work at 1280px ──────────────────────────\n    e2e/checkout.spec.js:102:1 › a declined payment keeps the cart and leaves the ledger unchanged ─\n  5 passed (28.0s)\n"
+    },
+    {
+      "id": "prices-in-cents",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 30547,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "450.00Add to cart\"\n\n\n      46 |     const checkout = page.getByRole(\"button\", { name: \"Checkout\" });\n      47 |     await expect(checkout).toBeDisabled();\n    > 48 |     await expect(product(page, \"Notebook\")).toContainText(\"$4.50\");\n         |                                             ^\n      49 |\n      50 |     await add(page, \"Notebook\");\n      51 |     await add(page, \"Notebook\");\n        at /tmp/w-0iBhCQ/shop-web/e2e/checkout.spec.js:48:45\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    .verify/playwright/checkout-cart-controls-and-checkout-work-at-1280px/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: .verify/playwright/checkout-cart-controls-and-checkout-work-at-1280px/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/playwright/checkout-cart-controls-and-checkout-work-at-1280px/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/playwright/checkout-cart-controls-and-checkout-work-at-1280px/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  2 failed\n    e2e/checkout.spec.js:42:3 › cart controls and checkout work at 360px ───────────────────────────\n    e2e/checkout.spec.js:42:3 › cart controls and checkout work at 1280px ──────────────────────────\n  6 passed (26.6s)\n"
+    },
+    {
+      "id": "charge-without-tax",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 28575,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "rgeId: charge.id });\n      38 |   return order;\n        at expectPurchase (/tmp/w-0iBhCQ/shop-web/e2e/checkout.spec.js:35:30)\n        at /tmp/w-0iBhCQ/shop-web/e2e/checkout.spec.js:220:3\n\n    Error Context: .verify/playwright/checkout-checkout-accepts--704d5-d-declines-a-total-above-it/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    .verify/playwright/checkout-checkout-accepts--704d5-d-declines-a-total-above-it/trace.zip\n    Usage:\n\n        npx playwright show-trace .verify/playwright/checkout-checkout-accepts--704d5-d-declines-a-total-above-it/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  7 failed\n    e2e/checkout.spec.js:42:3 › cart controls and checkout work at 360px ───────────────────────────\n    e2e/checkout.spec.js:42:3 › cart controls and checkout work at 1280px ──────────────────────────\n    e2e/checkout.spec.js:116:1 › double-clicking Checkout pays once ────────────────────────────────\n    e2e/checkout.spec.js:136:1 › checkout stops after three network failures and can be retried ────\n    e2e/checkout.spec.js:166:3 › gateway timeout after charging › the browser retries a 504 with the same key and pays once \n    e2e/checkout.spec.js:187:1 › concurrent checkout requests and replay share one charge and order \n    e2e/checkout.spec.js:206:1 › checkout accepts $1,000.00 and declines a total above it ──────────\n  1 passed (26.0s)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 9899,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "checkout-clipped-long-cart",
+      "checkout-hidden-on-phone",
+      "retry-new-key",
+      "key-not-forwarded",
+      "double-click-two-orders",
+      "minus-leaves-zero",
+      "cart-lost-on-reload",
+      "declined-shows-thanks",
+      "same-item-two-lines",
+      "prices-in-cents",
+      "charge-without-tax"
+    ]
+  }
+}

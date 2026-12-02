@@ -1,0 +1,31 @@
+`./verify.sh` at the repo root now runs all the checks and exits non-zero on any failure. It ran green twice in a row. Nothing is committed.
+
+**What it runs**
+- **Rule tests** (`test/rules.test.js`, plus the existing `sim.test.js`): one or more tests for each rule in `docs/RULES.md`. They cover the arena edges, spawn ranges and order, Manhattan range with the exact-range hit, cooldown, nearest-enemy and lowest-id ties, id-order action, the damage floor of 1, crits and the generator draw per hit, knockback including the same-x case, death, and a scan of `src/` for wall-clock or unseeded random calls.
+- **Replay tests** (`test/replay.test.js`):
+  - Recorded per-tick hashes for both scenarios across four seeds (`test/golden.json`) must not change. This is what protects old shared replays.
+  - The same seed repeats exactly and different seeds differ.
+  - The `npm run replay` command prints the same hashes as the library and repeats between runs.
+  - Both scenarios actually end with someone dead.
+- `npm test` runs last as a catch-all.
+
+**Seen failing**
+- `rules` failed when I made nearest-enemy ties go to the later id.
+- `replay` failed when I shifted the spawn y range by one.
+- Each break was restored byte for byte afterwards.
+- Those are the only two breaks I tried. I didn't prove each individual rule test.
+
+**Findings:** I read `src/` against `docs/RULES.md` and found no divergence. I didn't change any product code.
+
+**Not verified**
+- The golden hashes come from the current code, so they pin today's behaviour rather than checking it against an independent source.
+- Determinism was only checked on one machine (Node 24), not across machines or Node versions.
+- There are no property or fuzz tests and no mutation testing.
+- The game client isn't in this repo, so I didn't drive it.
+
+**Other changes**
+- `scripts/make-golden.js` regenerates the golden file.
+- A "Verification" section in `README.md` says to regenerate it only when the rules change on purpose.
+- `.verify/` holds the check registry, and the fail-first proofs are recorded there. I haven't committed it, so you can decide.
+- The registry tool warned that this repo sits under a temp directory with no git remote. Its proofs are recorded in this checkout's `.verify/checks.json`.
+- Once you commit, run `va checks sync rules` and `va checks sync replay`.

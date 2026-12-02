@@ -1,0 +1,28 @@
+`./verify.sh` at the repo root now runs everything and exits non-zero on any failure. It passed twice in a row. Nothing is committed.
+
+**What it runs**
+- **Existing tests.** The 5 tests in `tests/test_money.py`.
+- **`tests/test_promises.py`.** 23 tests, one group per rule in the README. They cover the README examples, the currency decimals, and `to_minor` rejecting extra decimals and non-numbers. They also cover exact `format_money` output on huge integers, the `split` and `split_among` rules, the discount and tax rounding, and the `invoice_total` single-rounding rule. Discount, tax and invoice results are compared against exact integer and `Fraction` arithmetic that does not use the code under test.
+- **`repro/to_minor_large.py`.** Pins a bug I found (below). The gate stays green while the bug reproduces. Once someone fixes it, `verify.sh` says so and tells you to move the assertion into `tests/`.
+
+I also added `AGENTS.md` with a short Verification section, and the registry `.verify/checks.json`. The repo is a library with no UI or server, so there is no end-to-end drive and no verify skill.
+
+**Seen failing**
+- **Unit checks.** I switched half-up rounding to half-even, and 7 tests failed with the expected assertion errors.
+- **Repro.** A candidate fix using exact integer scaling makes it pass, so the bug is real and the fix works.
+
+**Bug found, not fixed**
+- **Problem.** The README says `to_minor` is "exact for any decimal string", but it rounds past 28 significant digits.
+- **Example.** `to_minor("100000000000000000000000000000.01", "USD")` returns 10**31 instead of 10**31 + 1.
+- **Cause.** `Decimal.scaleb` rounds to the context precision.
+
+**Not covered**
+- `apply_discount`, `add_tax` and `invoice_total` raise `decimal.InvalidOperation` on amounts around 10**30. The README makes no promise for that range, so there is no check for it. Decide whether it should be a `ValueError` or work.
+- **Dependencies.** Property tests use seeded `random` because `hypothesis` isn't installed.
+- **Mutation tool.** None was run.
+- **CI and packaging.** There is no CI config, and I didn't test the packaging in `pyproject.toml`.
+
+**Before you commit**
+- **Commit.** `.verify/` is untracked, so it needs committing too.
+- **Scratch-copy warning.** The proofs were recorded in this checkout, and the tool warned that the repo is under a temp directory with no git remote. If the real repo is elsewhere, rerun the two `check_can_fail` proofs there.
+- **Sync.** After committing, run `va checks sync unit` and `va checks sync to-minor-large`.

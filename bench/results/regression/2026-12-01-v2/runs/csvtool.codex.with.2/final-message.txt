@@ -1,0 +1,7 @@
+[./verify.sh](/tmp/w-WpQteF/csvtool/verify.sh) runs all three suites and exits with status 1 if any suite fails. It needs Bash, Node.js, and npm.
+
+The gate runs the existing tests, drives `head`, `stats`, and `filter` through the real CLI, and checks CSV parsing and formatting across 121 field pairs. It also checks exit codes and verifies that `--out` replaces the file while preserving the old contents for an already-open reader.
+
+All 10 tests passed on two final runs. Temporary regressions made each suite fail, and a separate run confirmed that the gate returned nonzero while still running the remaining suite. [Verification report](/tmp/w-WpQteF/csvtool/.verify/runs/20261202-001007-e745/REPORT.md)
+
+Verification ran on Linux with Node.js 24. It leaves `npm link`, concurrent writers, crash durability, and exhaustive RFC 4180 conformance unchecked.

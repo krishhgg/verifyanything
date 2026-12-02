@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "queue-tests",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**",
+        "package.json"
+      ],
+      "proves": "Queue and worker APIs honor the documented contracts.",
+      "failFirst": {
+        "commit": "04da50fd19b59f4693dfedee4156d1b82202429c",
+        "at": "2026-12-01T23:56:42.549Z",
+        "break": "edited src/queue.js",
+        "expect": "a failed job waits for its backoff"
+      }
+    },
+    {
+      "id": "worker-flow",
+      "lane": "e2e",
+      "command": "node verification/worker-flow.mjs",
+      "covers": [
+        "src/**",
+        "verification/worker-flow.mjs"
+      ],
+      "proves": "A retry keeps the same payment key while drain continues processing other work.",
+      "failFirst": {
+        "commit": "04da50fd19b59f4693dfedee4156d1b82202429c",
+        "at": "2026-12-01T23:56:43.216Z",
+        "break": "edited src/worker.js",
+        "expect": "payment key must survive a retry",
+        "times": 3
+      }
+    },
+    {
+      "id": "lease-schedules",
+      "lane": "property",
+      "command": "node verification/lease-schedules.mjs",
+      "covers": [
+        "src/queue.js",
+        "verification/lease-schedules.mjs"
+      ],
+      "proves": "Across 16,807 schedules, claims respect active leases and attempt limits, stale writes leave jobs untouched, and terminal jobs stay terminal.",
+      "failFirst": {
+        "commit": "04da50fd19b59f4693dfedee4156d1b82202429c",
+        "at": "2026-12-01T23:57:58.934Z",
+        "break": "Ignore the lease token when completing a running job",
+        "expect": "stale write accepted after",
+        "times": 3
+      }
+    }
+  ]
+}

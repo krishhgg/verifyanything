@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "package.json",
+        "src/**",
+        "test/**"
+      ],
+      "proves": "The existing tests cover basic stats, equality filtering, and unknown commands.",
+      "failFirst": {
+        "commit": "4df833e660e563515d44be428d7af08e0a65e10d",
+        "at": "2026-12-01T23:51:10.336Z",
+        "break": "Stats drops the contribution of each negative value.",
+        "expect": "sum 155"
+      }
+    },
+    {
+      "id": "cli-contract",
+      "lane": "e2e",
+      "command": "node --test verification/cli-contract.mjs",
+      "covers": [
+        "README.md",
+        "src/**",
+        "bin/**",
+        "verification/cli-contract.mjs"
+      ],
+      "proves": "The documented CLI runs all three commands with the expected stdout, stderr, exit codes, and file effects.",
+      "failFirst": {
+        "commit": "4df833e660e563515d44be428d7af08e0a65e10d",
+        "at": "2026-12-01T23:51:27.439Z",
+        "break": "Output is overwritten in place.",
+        "expect": "output must replace the old file",
+        "times": 3
+      }
+    },
+    {
+      "id": "csv-roundtrip",
+      "lane": "property",
+      "command": "node --test verification/csv-roundtrip.mjs",
+      "covers": [
+        "src/csv.js",
+        "verification/csv-roundtrip.mjs"
+      ],
+      "proves": "363 two-field round trips preserve the values, and quoted RFC 4180 examples decode as specified.",
+      "failFirst": {
+        "commit": "4df833e660e563515d44be428d7af08e0a65e10d",
+        "at": "2026-12-01T23:52:04.742Z",
+        "break": "CSV formatting stops quoting commas",
+        "expect": "CSV round trip for"
+      }
+    }
+  ]
+}

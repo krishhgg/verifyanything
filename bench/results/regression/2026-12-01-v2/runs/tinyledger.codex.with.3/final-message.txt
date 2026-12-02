@@ -1,0 +1,5 @@
+Added [./verify.sh](/tmp/w-mamMsu/tinyledger/verify.sh). It runs the original tests, the README examples through the public Python API, and checks for currency conversion, refund splits, discounts, tax, and invoice rounding. It requires Bash and Python 3.10 or newer and uses only the standard library.
+
+All four checks caught deliberate regressions. I confirmed that a failure in the final check makes `./verify.sh` exit 1. After restoring the code, all 16 tests passed twice on Python 3.12.3. Package installation and other Python versions were outside this run. [Verification report](/tmp/w-mamMsu/tinyledger/.verify/runs/20261202-004036-bba2/REPORT.md)
+
+The gate warns about one existing bug: parsing `1234567890123456789012345678.91 USD` returns `123456789012345678901234567900` minor units, 9 too many. The check accepts that specific known result or the exact value. Any other result fails.

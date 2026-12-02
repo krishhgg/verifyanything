@@ -1,0 +1,23 @@
+`./verify.sh` is in place at the repo root and passes. It runs `npm test`, which now has 33 tests, and exits non-zero if any fail. I ran it twice and it passed both times. I committed nothing.
+
+**What it checks**
+- **Rules:** `test/rules.test.js` has a test for each rule in `docs/RULES.md`, plus a check that list order doesn't change the outcome. The tests cover edge clamping, spawn order and ranges, range at exactly the limit, Manhattan distance, id-order ties, cooldown, damage and armor, crit rolls, knockback, death and removal.
+- **Replay stability:** `test/replay.test.js` compares per-tick hashes to `test/golden.json`, which pins 150 ticks for skirmish and brawl at seeds 1, 2 and 42. That covers the README promise that old replays keep their hashes.
+- **Repeatability:** it also checks that the same seed repeats exactly and that different seeds differ.
+- **CLI:** `npm run replay` is run as a subprocess, and its output is checked against the golden hashes and for repeatability, including its defaults.
+- **No clock or random:** a scan of `src/` fails if it finds `Date`, `Math.random` or similar.
+
+I also added `AGENTS.md` with a Verification section, and `scripts/make-golden.js` to regenerate the golden hashes. Regenerate them only when `docs/RULES.md` changes on purpose.
+
+**Checks seen failing:** I registered the check as `rules-and-replay` and proved it can fail with two deliberate breaks, which were restored afterwards. Skipping the crit roll when `critChance` is 0 failed it, and so did making the range check strict.
+
+**Not verified**
+- The golden hashes come from the current code. I read that code against the rules and found it compliant, but the hashes are not an independent oracle.
+- I only ran this on Node 24 on this machine, so cross-machine and cross-version replay is untested.
+- Only those two breaks were proven, so the other rule tests were not each seen failing.
+- There is no GitHub Actions workflow, so nothing runs this gate on pull requests yet.
+- I didn't write the optional verify skill that describes how to launch and drive the app.
+
+The repo has no bugs that I found. The code matches `docs/RULES.md` on every rule I tested.
+
+`va checks sync rules-and-replay` is the command to run once you've committed. The repo sits under `/tmp` with no git remote, so the tool warned that it looks like a scratch copy.

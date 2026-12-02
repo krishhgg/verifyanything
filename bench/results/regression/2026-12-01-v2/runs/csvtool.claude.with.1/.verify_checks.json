@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**"
+      ],
+      "proves": "unit tests pass",
+      "failFirst": {
+        "commit": "ef3c6d62fd13048cada38867c21b0c064ca42e36",
+        "at": "2026-12-01T23:49:27.235Z",
+        "break": "= operator inverted",
+        "expect": "filter with =|not ok|failed"
+      }
+    },
+    {
+      "id": "e2e-cli",
+      "lane": "e2e",
+      "command": "node --test e2e/cli.e2e.mjs",
+      "covers": [
+        "src/**",
+        "bin/**"
+      ],
+      "proves": "real binary honors every README promise",
+      "failFirst": {
+        "commit": "ef3c6d62fd13048cada38867c21b0c064ca42e36",
+        "at": "2026-12-01T23:49:25.038Z",
+        "break": "mean divides by count+1",
+        "expect": "mean|strictly equal",
+        "times": 2
+      }
+    },
+    {
+      "id": "where-operator-in-value",
+      "lane": "e2e",
+      "command": "node --test e2e/where-operator-in-value.repro.mjs",
+      "covers": [
+        "src/where.js"
+      ],
+      "expect": "k=a>=b|bad|expected",
+      "reproduces": "filter --where 'k=a>=b' is rejected as bad --where",
+      "failFirst": {
+        "commit": "ef3c6d62fd13048cada38867c21b0c064ca42e36",
+        "at": "2026-12-01T23:49:28.430Z",
+        "break": "the current code",
+        "fix": "pick the operator that appears first",
+        "expect": "strictly equal|AssertionError"
+      }
+    }
+  ]
+}

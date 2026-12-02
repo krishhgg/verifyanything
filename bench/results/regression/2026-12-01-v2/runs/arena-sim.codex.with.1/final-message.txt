@@ -1,0 +1,7 @@
+[./verify.sh](/tmp/w-CM8lm3/arena-sim/verify.sh) runs all 15 simulation tests and the public replay CLI checks. It exits non-zero on the first failure and requires no package installation.
+
+The tests cover the documented arena rules, including spawn bounds across 256 seeds. The CLI check compares all 300 recorded hashes for the default skirmish and documented brawl, reports the first changed tick, and checks that each scenario repeats across fresh processes and produces different output when the seed changes.
+
+The full gate passed twice. Temporary changes to movement, critical-hit draws, and the default replay seed triggered the expected failures. The seed change also made `./verify.sh` exit 1. All temporary changes were restored.
+
+Verification ran locally on Node.js 24. Cross-platform compatibility and the external game client remain unverified. See the [verification plan](/tmp/w-CM8lm3/arena-sim/.verify/PLAN.md) and [run evidence](/tmp/w-CM8lm3/arena-sim/.verify/runs/20261201-235252-7811/REPORT.md). After committing, run `va checks sync rules` and `va checks sync replay-cli` to record the commit in the check registry.

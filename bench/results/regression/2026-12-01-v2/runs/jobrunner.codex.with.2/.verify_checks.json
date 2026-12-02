@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "queue-contract",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**",
+        "package.json"
+      ],
+      "proves": "Queue ordering, lease ownership, retry timing, attempt limits, and dead letters match the documented behavior.",
+      "failFirst": {
+        "commit": "5cde2c53f2e54c3322c8917cb1e0e02e0c1645e4",
+        "at": "2026-12-02T00:16:41.839Z",
+        "break": "Use a constant delay for every retry",
+        "expect": "retry must wait out its full backoff"
+      }
+    },
+    {
+      "id": "worker-scenarios",
+      "lane": "e2e",
+      "command": "node --test verification/worker-scenarios.js",
+      "covers": [
+        "src/**",
+        "verification/**",
+        "package.json"
+      ],
+      "proves": "Public worker calls preserve payment keys on retry and protect replacement workers from stale completions and failures.",
+      "failFirst": {
+        "commit": "5cde2c53f2e54c3322c8917cb1e0e02e0c1645e4",
+        "at": "2026-12-02T00:16:43.775Z",
+        "break": "Generate a different payment key on each attempt",
+        "expect": "payment retry must reuse its key",
+        "times": 3
+      }
+    }
+  ]
+}

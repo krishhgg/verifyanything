@@ -1,0 +1,9 @@
+.agents/skills/verify-csvtool/SKILL.md
+.verify/.gitignore
+.verify/PLAN.md
+.verify/can-fail.lock/4.json
+.verify/checks.json
+AGENTS.md
+verification/cli.mjs
+verification/csv.mjs
+verify.sh

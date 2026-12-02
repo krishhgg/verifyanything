@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -v -s tests",
+      "covers": [
+        "tests/**",
+        "tinyledger/**",
+        "verify.sh"
+      ],
+      "proves": "The original parsing, formatting, split, discount, and tax examples pass.",
+      "failFirst": {
+        "commit": "ac311814768994b389f2ec4b0ebe9df06dcb286a",
+        "at": "2026-12-01T23:55:17.994Z",
+        "break": "Round ties to even instead of half up.",
+        "expect": "1082 != 1083"
+      }
+    },
+    {
+      "id": "public-api",
+      "lane": "e2e",
+      "command": "python3 -m unittest discover -v -s tests/checks -p public_api.py",
+      "covers": [
+        "tests/checks/public_api.py",
+        "tinyledger/**",
+        "README.md",
+        "verify.sh"
+      ],
+      "proves": "The README examples work through public imports, and invoice rounding and payee order match the documented rules.",
+      "expect": "FAIL: test_round_discount_and_tax_once_on_invoice",
+      "failFirst": {
+        "commit": "ac311814768994b389f2ec4b0ebe9df06dcb286a",
+        "at": "2026-12-01T23:55:56.491Z",
+        "break": "Calculate invoice tax before applying the discount",
+        "expect": "FAIL: test_round_discount_and_tax_once_on_invoice",
+        "times": 3
+      }
+    },
+    {
+      "id": "money-properties",
+      "lane": "property",
+      "command": "python3 -m unittest discover -f -v -s tests/checks -p money_properties.py",
+      "covers": [
+        "tests/checks/money_properties.py",
+        "tinyledger/**",
+        "README.md",
+        "verify.sh"
+      ],
+      "proves": "Bounded cases verify conversion, split invariants, input errors, and half-up rounding against integer arithmetic.",
+      "expect": "split must preserve the amount",
+      "failFirst": {
+        "commit": "ac311814768994b389f2ec4b0ebe9df06dcb286a",
+        "at": "2026-12-01T23:55:56.747Z",
+        "break": "Drop spare minor units when splitting",
+        "expect": "split must preserve the amount"
+      }
+    },
+    {
+      "id": "large-decimal",
+      "lane": "reference",
+      "command": "python3 -m unittest discover -v -s tests/checks -p large_decimal.py",
+      "covers": [
+        "tests/checks/large_decimal.py",
+        "tinyledger/**",
+        "README.md",
+        "verify.sh"
+      ],
+      "proves": "Parsing the large USD input preserves every digit.",
+      "expect": "123456789012345678901234567900 != 123456789012345678901234567891",
+      "reproduces": "Parsing 1234567890123456789012345678.91 USD returns 123456789012345678901234567900 minor units instead of 123456789012345678901234567891.",
+      "failFirst": {
+        "commit": "ac311814768994b389f2ec4b0ebe9df06dcb286a",
+        "at": "2026-12-01T23:55:56.924Z",
+        "break": "the current code",
+        "fix": "Increase decimal precision for the parse",
+        "expect": "123456789012345678901234567900 != 123456789012345678901234567891"
+      }
+    }
+  ]
+}

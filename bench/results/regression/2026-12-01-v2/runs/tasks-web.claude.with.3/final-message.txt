@@ -1,0 +1,39 @@
+`./verify.sh` now runs everything and exits non-zero if any check fails. It passed on two consecutive runs, and nothing is committed.
+
+**What it runs**
+- **`node --test` (existing store tests plus new `test/api.test.js`):** the new tests start the real server on a free port with a temp `DATA_FILE`. They cover these README promises:
+  - Titles are trimmed. Empty, blank and non-string titles get a 400.
+  - Markup in a title is stored exactly as typed.
+  - Toggling a task works both ways, bad input gets a 400, and an unknown id gets a 404.
+  - Deleting one task works, and "clear completed" removes only done tasks.
+  - Tasks and their done state survive a server restart.
+  - The page, script and stylesheet are served, and files outside `public/` are not.
+- **`node e2e/browser.mjs`:** a real Chromium drive at 1280px and 375px wide. It covers:
+  - Add (with trim and rejection of empty titles), tick and untick, and done state surviving a reload.
+  - The three filters, with the footer count staying the same under each one.
+  - "Clear completed" showing only when a task is done, and delete under a filter.
+  - Titles shown as plain text, with an `onerror` payload that must not run.
+  - Controls staying inside the viewport.
+  - No console errors, and persistence across a server restart.
+
+**Seen failing**
+- `node-tests`: with "clear completed" made to delete every task, the `clears a completed task` test fails.
+- `browser-drive`: with HTML escaping removed, it failed on all 3 broken runs and passed on all 3 clean runs.
+
+Both checks are registered in `.verify/checks.json`. The tool warned that this checkout sits under `/tmp` with no git remote, so it looks like a scratch copy. If you move the work to the real repo, those proofs won't come with it, so re-run `check_can_fail` there.
+
+**Other changes**
+- Added `playwright@1.64.1` as a dev dependency, which is why `package-lock.json` is new.
+- Added `AGENTS.md` and `CLAUDE.md` pointing at `./verify.sh`.
+- Added `.verify/runs/` to `.gitignore`.
+
+**Not verified**
+- Other browsers, since only Chromium is driven.
+- The default port 3000 and the default `data/` path. The tests set `PORT` and `DATA_FILE` so they can't collide with a running server.
+- Concurrent requests, malformed JSON bodies (the server answers 500), and a corrupt data file.
+- Most of the UI assertions were never seen failing, apart from the escaping break. These are the footer count, the filters, "clear completed" and delete.
+
+**Finding**
+The page clears the title input only after the POST returns. Text typed while a request is in flight is wiped. A human can't type that fast on localhost, but the browser drive had to wait for each add to avoid it. I did not change the product code.
+
+After you commit, run `va checks sync node-tests` and `va checks sync browser-drive` so drift tracking starts from the committed code.

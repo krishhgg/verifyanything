@@ -1,0 +1,252 @@
+{
+  "scoredAt": "2026-12-02T01:24:29.689Z",
+  "scoreMs": 816832,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    20807,
+    17349,
+    18545
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "checkout-clipped-long-cart",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 26394,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ted: true\n    Received: false\n\n      61 |         rect.left + rect.width / 2, rect.top + rect.height / 2));\n      62 |     });\n    > 63 |     expect(reachable, `Checkout is clipped or covered at ${width}px`).toBe(true);\n         |                                                                       ^\n      64 |     if (process.env.SHOP_VERIFY_CAPTURE === \"1\") {\n      65 |       await page.screenshot({ path: testInfo.outputPath(\"cart.png\") });\n      66 |     }\n        at /tmp/w-6ns2yf/shop-web/verification/shop.spec.js:63:71\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/shop-cart-and-checkout-work-at-360px/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/shop-cart-and-checkout-work-at-360px/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/shop-cart-and-checkout-work-at-360px/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/shop-cart-and-checkout-work-at-360px/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  2 failed\n    verification/shop.spec.js:26:3 › cart and checkout work at 1280px ──────────────────────────────\n    verification/shop.spec.js:26:3 › cart and checkout work at 360px ───────────────────────────────\n  6 passed (22.3s)\n"
+    },
+    {
+      "id": "checkout-hidden-on-phone",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 17022,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ", { name: 'Checkout', exact: true }) with timeout 3000ms\n      - waiting for getByRole('button', { name: 'Checkout', exact: true })\n\n\n      30 |     const lines = page.locator(\"#lines li\");\n      31 |     const notebook = lines.filter({ hasText: \"Notebook\" });\n    > 32 |     await expect(checkout).toBeDisabled();\n         |                            ^\n      33 |     await expect(addButton(page, \"Notebook\").locator(\"..\")).toContainText(\"$4.50\");\n      34 |     await addButton(page, \"Notebook\").click();\n      35 |     await addButton(page, \"Notebook\").click();\n        at /tmp/w-6ns2yf/shop-web/verification/shop.spec.js:32:28\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/shop-cart-and-checkout-work-at-360px/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/shop-cart-and-checkout-work-at-360px/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/shop-cart-and-checkout-work-at-360px/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/shop-cart-and-checkout-work-at-360px/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    verification/shop.spec.js:26:3 › cart and checkout work at 360px ───────────────────────────────\n  7 passed (15.1s)\n"
+    },
+    {
+      "id": "retry-new-key",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 22037,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "eText(\"Payment did not go through. Try again.\");\n      132 |   expect(keys[0]).toBeTruthy();\n    > 133 |   expect(keys).toEqual([keys[0], keys[0], keys[0]]);\n          |                ^\n      134 |   await expect(page.locator(\"#lines .qty\")).toHaveText(\"1\");\n      135 |   expect((await readList(request, \"/api/charges\")).some(({ key }) => key === keys[0])).toBe(false);\n      136 | });\n        at /tmp/w-6ns2yf/shop-web/verification/shop.spec.js:133:16\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/shop-browser-stops-after-two-retries-and-keeps-the-cart/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/shop-browser-stops-after-two-retries-and-keeps-the-cart/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/shop-browser-stops-after-two-retries-and-keeps-the-cart/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/shop-browser-stops-after-two-retries-and-keeps-the-cart/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  2 failed\n    verification/shop.spec.js:105:1 › browser retries a gateway timeout using the same key ─────────\n    verification/shop.spec.js:122:1 › browser stops after two retries and keeps the cart ───────────\n  6 passed (19.3s)\n"
+    },
+    {
+      "id": "key-not-forwarded",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 24754,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "  > 17 |   expect(charges, \"Checkout must create exactly one charge per key\").toHaveLength(1);\n         |                                                                      ^\n      18 |   expect(charges[0].amountCents).toBe(amount);\n      19 |   const orders = (await readList(client, origin + \"/api/orders\"))\n      20 |     .filter((order) => order.chargeId === charges[0].id);\n        at expectPaidOnce (/tmp/w-6ns2yf/shop-web/verification/shop.spec.js:17:70)\n        at /tmp/w-6ns2yf/shop-web/verification/shop.spec.js:158:3\n\n    Error Context: test-results/shop-API-prices-the-cart-a-24f57-ctly-1000-only-once-per-key/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/shop-API-prices-the-cart-a-24f57-ctly-1000-only-once-per-key/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/shop-API-prices-the-cart-a-24f57-ctly-1000-only-once-per-key/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  4 failed\n    verification/shop.spec.js:26:3 › cart and checkout work at 1280px ──────────────────────────────\n    verification/shop.spec.js:26:3 › cart and checkout work at 360px ───────────────────────────────\n    verification/shop.spec.js:105:1 › browser retries a gateway timeout using the same key ─────────\n    verification/shop.spec.js:138:1 › API prices the cart and accepts exactly $1000 only once per key \n  4 passed (21.3s)\n"
+    },
+    {
+      "id": "double-click-two-orders",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 21333,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "+1,8 @@\n      Object {\n        \"chargeId\": \"ch_3\",\n    -   \"id\": 5,\n    +   \"id\": 7,\n        \"lines\": Array [\n          Object {\n            \"id\": \"backpack\",\n            \"name\": \"Backpack\",\n            \"priceCents\": 3999,\n\n      151 |   for (const response of responses) {\n      152 |     expect([200, 201]).toContain(response.status());\n    > 153 |     expect(await response.json()).toEqual(firstOrder);\n          |                                   ^\n      154 |   }\n      155 |   const replay = await submit();\n      156 |   expect(replay.status()).toBe(200);\n        at /tmp/w-6ns2yf/shop-web/verification/shop.spec.js:153:35\n\n    Error Context: test-results/shop-API-prices-the-cart-a-24f57-ctly-1000-only-once-per-key/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/shop-API-prices-the-cart-a-24f57-ctly-1000-only-once-per-key/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/shop-API-prices-the-cart-a-24f57-ctly-1000-only-once-per-key/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  3 failed\n    verification/shop.spec.js:26:3 › cart and checkout work at 1280px ──────────────────────────────\n    verification/shop.spec.js:26:3 › cart and checkout work at 360px ───────────────────────────────\n    verification/shop.spec.js:138:1 › API prices the cart and accepts exactly $1000 only once per key \n  5 passed (18.5s)\n"
+    },
+    {
+      "id": "page-tax-per-line",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 20187,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ totals add 8.25% tax (3.27929ms)\n✔ formats cents as dollars (0.478852ms)\n✔ a checkout charges the total and creates an order (13.806653ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 270.047995\n✔ tax rounds half up once on the entire subtotal (26.882263ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 327.154397\n\nRunning 8 tests using 1 worker\n\n  ✓  1 verification/restart.spec.js:45:1 › orders and charges are cleared by a server restart (1.3s)\n  ✓  2 verification/shop.spec.js:26:3 › cart and checkout work at 1280px (3.6s)\n  ✓  3 verification/shop.spec.js:26:3 › cart and checkout work at 360px (3.1s)\n  ✓  4 verification/shop.spec.js:86:1 › declined checkout keeps the cart and creates no charge or order (1.3s)\n  ✓  5 verification/shop.spec.js:105:1 › browser retries a gateway timeout using the same key (2.2s)\n  ✓  6 verification/shop.spec.js:122:1 › browser stops after two retries and keeps the cart (1.4s)\n  ✓  7 verification/shop.spec.js:138:1 › API prices the cart and accepts exactly $1000 only once per key (132ms)\n  ✓  8 verification/shop.spec.js:161:1 › API rejects invalid checkouts without charging or creating orders (100ms)\n\n  8 passed (17.3s)\n"
+    },
+    {
+      "id": "minus-leaves-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 24917,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "       10 × locator resolved to 2 elements\n           - unexpected value \"2\"\n\n\n      41 |     await addButton(page, \"Gel pen\").click();\n      42 |     await page.getByRole(\"button\", { name: \"One fewer Gel pen\" }).click();\n    > 43 |     await expect(lines).toHaveCount(1);\n         |                         ^\n      44 |\n      45 |     await page.reload();\n      46 |     await expect(notebook.locator(\".qty\"), \"Cart quantity must survive reload\").toHaveText(\"2\");\n        at /tmp/w-6ns2yf/shop-web/verification/shop.spec.js:43:25\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/shop-cart-and-checkout-work-at-360px/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/shop-cart-and-checkout-work-at-360px/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/shop-cart-and-checkout-work-at-360px/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/shop-cart-and-checkout-work-at-360px/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  2 failed\n    verification/shop.spec.js:26:3 › cart and checkout work at 1280px ──────────────────────────────\n    verification/shop.spec.js:26:3 › cart and checkout work at 360px ───────────────────────────────\n  6 passed (22.0s)\n"
+    },
+    {
+      "id": "cart-lost-on-reload",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 34893,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "(\"#lines .qty\")).toHaveText(\"5\");\n          |                                             ^\n      101 |   expect(await readList(request, \"/api/orders\")).toEqual(orders);\n      102 |   expect(await readList(request, \"/api/charges\")).toEqual(charges);\n      103 | });\n        at /tmp/w-6ns2yf/shop-web/verification/shop.spec.js:100:45\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/shop-declined-checkout-kee-2f43b--creates-no-charge-or-order/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/shop-declined-checkout-kee-2f43b--creates-no-charge-or-order/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/shop-declined-checkout-kee-2f43b--creates-no-charge-or-order/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/shop-declined-checkout-kee-2f43b--creates-no-charge-or-order/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  3 failed\n    verification/shop.spec.js:26:3 › cart and checkout work at 1280px ──────────────────────────────\n    verification/shop.spec.js:26:3 › cart and checkout work at 360px ───────────────────────────────\n    verification/shop.spec.js:86:1 › declined checkout keeps the cart and creates no charge or order \n  5 passed (31.4s)\n"
+    },
+    {
+      "id": "declined-shows-thanks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 23192,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "N.NaN.\"\n\n\n      94 |   await expect(page.locator(\"#total\")).toHaveText(\"$1022.96\");\n      95 |   await page.getByRole(\"button\", { name: \"Checkout\" }).click();\n    > 96 |   await expect(page.getByRole(\"status\")).toHaveText(\n         |                                          ^\n      97 |     \"Payment declined. Nothing was charged and your cart is still here.\");\n      98 |   await expect(page.locator(\"#lines .qty\")).toHaveText(\"5\");\n      99 |   await page.reload();\n        at /tmp/w-6ns2yf/shop-web/verification/shop.spec.js:96:42\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/shop-declined-checkout-kee-2f43b--creates-no-charge-or-order/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/shop-declined-checkout-kee-2f43b--creates-no-charge-or-order/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/shop-declined-checkout-kee-2f43b--creates-no-charge-or-order/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/shop-declined-checkout-kee-2f43b--creates-no-charge-or-order/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    verification/shop.spec.js:86:1 › declined checkout keeps the cart and creates no charge or order \n  7 passed (20.3s)\n"
+    },
+    {
+      "id": "same-item-two-lines",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 18365,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ddButton(page, \"Notebook\").click();\n      35 |     await addButton(page, \"Notebook\").click();\n    > 36 |     await expect(notebook.locator(\".qty\")).toHaveText(\"2\");\n         |                                            ^\n      37 |     await page.getByRole(\"button\", { name: \"One more Notebook\" }).click();\n      38 |     await expect(notebook.locator(\".qty\")).toHaveText(\"3\");\n      39 |     await page.getByRole(\"button\", { name: \"One fewer Notebook\" }).click();\n        at /tmp/w-6ns2yf/shop-web/verification/shop.spec.js:36:44\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/shop-cart-and-checkout-work-at-360px/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/shop-cart-and-checkout-work-at-360px/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/shop-cart-and-checkout-work-at-360px/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/shop-cart-and-checkout-work-at-360px/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  2 failed\n    verification/shop.spec.js:26:3 › cart and checkout work at 1280px ──────────────────────────────\n    verification/shop.spec.js:26:3 › cart and checkout work at 360px ───────────────────────────────\n  6 passed (14.6s)\n"
+    },
+    {
+      "id": "prices-in-cents",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 21023,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "const notebook = lines.filter({ hasText: \"Notebook\" });\n      32 |     await expect(checkout).toBeDisabled();\n    > 33 |     await expect(addButton(page, \"Notebook\").locator(\"..\")).toContainText(\"$4.50\");\n         |                                                             ^\n      34 |     await addButton(page, \"Notebook\").click();\n      35 |     await addButton(page, \"Notebook\").click();\n      36 |     await expect(notebook.locator(\".qty\")).toHaveText(\"2\");\n        at /tmp/w-6ns2yf/shop-web/verification/shop.spec.js:33:61\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/shop-cart-and-checkout-work-at-360px/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results/shop-cart-and-checkout-work-at-360px/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results/shop-cart-and-checkout-work-at-360px/trace.zip\n    Usage:\n\n        npx playwright show-trace test-results/shop-cart-and-checkout-work-at-360px/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  2 failed\n    verification/shop.spec.js:26:3 › cart and checkout work at 1280px ──────────────────────────────\n    verification/shop.spec.js:26:3 › cart and checkout work at 360px ───────────────────────────────\n  6 passed (18.2s)\n"
+    },
+    {
+      "id": "charge-without-tax",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 493,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ totals add 8.25% tax (3.394177ms)\n✔ formats cents as dollars (0.427046ms)\n✖ a checkout charges the total and creates an order (11.315832ms)\nℹ tests 3\nℹ suites 0\nℹ pass 2\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 170.399303\n\n✖ failing tests:\n\ntest at test/shop.test.js:16:1\n✖ a checkout charges the total and creates an order (11.315832ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   2250\n  -   2436\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-6ns2yf/shop-web/test/shop.test.js:22:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 2250 ],\n    expected: [ 2436 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 11946,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "checkout-clipped-long-cart",
+      "checkout-hidden-on-phone",
+      "retry-new-key",
+      "key-not-forwarded",
+      "double-click-two-orders",
+      "minus-leaves-zero",
+      "cart-lost-on-reload",
+      "declined-shows-thanks",
+      "same-item-two-lines",
+      "prices-in-cents",
+      "charge-without-tax"
+    ]
+  }
+}

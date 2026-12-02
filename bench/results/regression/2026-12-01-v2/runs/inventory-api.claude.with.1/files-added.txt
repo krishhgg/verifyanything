@@ -1,0 +1,8 @@
+.agents/skills/verify-inventory-api/SKILL.md
+.verify/.gitignore
+.verify/can-fail.lock/4.json
+.verify/checks.json
+AGENTS.md
+CLAUDE.md
+e2e/smoke.mjs
+verify.sh

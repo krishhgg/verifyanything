@@ -1,0 +1,237 @@
+{
+  "scoredAt": "2026-12-01T23:58:28.550Z",
+  "scoreMs": 9790,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    495,
+    348,
+    380
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "jpy-two-decimals",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 312,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "====================================================================\nFAIL: test_examples (test_spec.ReadmeExamples.test_examples)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-YWLAXo/tinyledger/tests/test_spec.py\", line 28, in test_examples\n    self.assertEqual(format_money(500, \"JPY\"), \"500 JPY\")\nAssertionError: '5.00 JPY' != '500 JPY'\n- 5.00 JPY\n?  -\n+ 500 JPY\n\n\n======================================================================\nFAIL: test_accepts_up_to_allowed_decimals (test_spec.ToMinor.test_accepts_up_to_allowed_decimals)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-YWLAXo/tinyledger/tests/test_spec.py\", line 73, in test_accepts_up_to_allowed_decimals\n    self.assertEqual(to_minor(\"500\", \"JPY\"), 500)\nAssertionError: 50000 != 500\n\n======================================================================\nFAIL: test_rejects_extra_decimals_never_rounds (test_spec.ToMinor.test_rejects_extra_decimals_never_rounds)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-YWLAXo/tinyledger/tests/test_spec.py\", line 66, in test_rejects_extra_decimals_never_rounds\n    with self.assertRaises(ValueError, msg=amt):\nAssertionError: ValueError not raised : 1.5\n\n----------------------------------------------------------------------\nRan 32 tests in 0.223s\n\nFAILED (failures=6)\n"
+    },
+    {
+      "id": "negative-format",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 312,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "............F...F..............F\n======================================================================\nFAIL: test_shape (test_spec.Format.test_shape)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-YWLAXo/tinyledger/tests/test_spec.py\", line 97, in test_shape\n    self.assertEqual(format_money(-1234, \"KWD\"), \"-1.234 KWD\")\nAssertionError: '-2.766 KWD' != '-1.234 KWD'\n- -2.766 KWD\n+ -1.234 KWD\n\n\n======================================================================\nFAIL: test_examples (test_spec.ReadmeExamples.test_examples)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-YWLAXo/tinyledger/tests/test_spec.py\", line 27, in test_examples\n    self.assertEqual(format_money(-5, \"USD\"), \"-0.05 USD\")\nAssertionError: '-1.95 USD' != '-0.05 USD'\n- -1.95 USD\n?  ^ ^\n+ -0.05 USD\n?  ^ ^\n\n\n======================================================================\nFAIL: test_round_trip (test_spec.ToMinor.test_round_trip)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-YWLAXo/tinyledger/tests/test_spec.py\", line 87, in test_round_trip\n    self.assertEqual(to_minor(s, cur), n, (s, cur))\nAssertionError: -859280659684 != -859280659516 : ('-8592806596.84', 'USD')\n\n----------------------------------------------------------------------\nRan 32 tests in 0.206s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "split-drops-remainder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 567,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nAssertionError: -63 != -60\n\n======================================================================\nFAIL: test_order_and_distinct (test_spec.SplitAmong.test_order_and_distinct)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-YWLAXo/tinyledger/tests/test_spec.py\", line 128, in test_order_and_distinct\n    self.assertEqual(list(split_among(100, [\"z\", \"a\", \"m\"]).items()), [(\"z\", 34), (\"a\", 33), (\"m\", 33)])\nAssertionError: Lists differ: [('z', 33), ('a', 33), ('m', 33)] != [('z', 34), ('a', 33), ('m', 33)]\n\nFirst differing element 0:\n('z', 33)\n('z', 34)\n\n- [('z', 33), ('a', 33), ('m', 33)]\n?         ^\n\n+ [('z', 34), ('a', 33), ('m', 33)]\n?         ^\n\n\n======================================================================\nFAIL: test_refund_and_repeatable (test_spec.SplitAmong.test_refund_and_repeatable)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-YWLAXo/tinyledger/tests/test_spec.py\", line 134, in test_refund_and_repeatable\n    self.assertEqual(split_among(-1000, [\"a\", \"b\", \"c\"]), {\"a\": -333, \"b\": -333, \"c\": -334})\nAssertionError: {'a': -334, 'b': -334, 'c': -334} != {'a': -333, 'b': -333, 'c': -334}\n- {'a': -334, 'b': -334, 'c': -334}\n?          ^          ^\n\n+ {'a': -333, 'b': -333, 'c': -334}\n?          ^          ^\n\n\n----------------------------------------------------------------------\nRan 32 tests in 0.438s\n\nFAILED (failures=5)\n"
+    },
+    {
+      "id": "discount-half-even",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 738,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "=============================================================\nFAIL: test_matches_exact_oracle (test_spec.Discount.test_matches_exact_oracle)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-YWLAXo/tinyledger/tests/test_spec.py\", line 149, in test_matches_exact_oracle\n    self.assertEqual(apply_discount(amount, pct), want, (amount, pct))\nAssertionError: 0 != 1 : (1, 50)\n\n======================================================================\nFAIL: test_matches_exact_oracle (test_spec.Invoice.test_matches_exact_oracle)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-YWLAXo/tinyledger/tests/test_spec.py\", line 188, in test_matches_exact_oracle\n    self.assertEqual(got, {\"subtotal\": sub, \"discount\": sub - disc, \"tax\": tax, \"total\": disc + tax},\nAssertionError: {'subtotal': 103977, 'discount': 51989, 'tax': 1300, 'total': 53288} != {'subtotal': 103977, 'discount': 51988, 'tax': 1300, 'total': 53289}\n- {'discount': 51989, 'subtotal': 103977, 'tax': 1300, 'total': 53288}\n?                  ^                                                ^\n\n+ {'discount': 51988, 'subtotal': 103977, 'tax': 1300, 'total': 53289}\n?                  ^                                                ^\n : ([(4796, 14), (2962, 9), (2035, 5)], 50, 250)\n\n----------------------------------------------------------------------\nRan 32 tests in 0.564s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "discount-below-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 382,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".........F......................\n======================================================================\nFAIL: test_never_below_zero (test_spec.Discount.test_never_below_zero)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-YWLAXo/tinyledger/tests/test_spec.py\", line 158, in test_never_below_zero\n    self.assertEqual(apply_discount(1999, pct), 0)\nAssertionError: -20 != 0\n\n----------------------------------------------------------------------\nRan 32 tests in 0.228s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "invoice-tax-per-line",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 274,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "     ^               ^\n\n+ {'discount': 2869, 'subtotal': 19129, 'tax': 407, 'total': 16667}\n?                                                ^               ^\n : ([(406, 7), (381, 17), (1090, 9)], 15, 250)\n\n======================================================================\nFAIL: test_rounds_once_not_per_line (test_spec.Invoice.test_rounds_once_not_per_line)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-YWLAXo/tinyledger/tests/test_spec.py\", line 199, in test_rounds_once_not_per_line\n    self.assertEqual(r[\"tax\"], 2)\nAssertionError: 3 != 2\n\n======================================================================\nFAIL: test_examples (test_spec.ReadmeExamples.test_examples)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-YWLAXo/tinyledger/tests/test_spec.py\", line 34, in test_examples\n    self.assertEqual(invoice_total([(135, 3), (450, 1)], 0, 825),\nAssertionError: {'subtotal': 855, 'discount': 0, 'tax': 70, 'total': 925} != {'subtotal': 855, 'discount': 0, 'tax': 71, 'total': 926}\n- {'discount': 0, 'subtotal': 855, 'tax': 70, 'total': 925}\n?                                          ^             ^\n\n+ {'discount': 0, 'subtotal': 855, 'tax': 71, 'total': 926}\n?                                          ^             ^\n\n\n----------------------------------------------------------------------\nRan 32 tests in 0.186s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "to-minor-float",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 325,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "............................F..F\n======================================================================\nFAIL: test_exact_for_large_amounts_up_to_15_digits (test_spec.ToMinor.test_exact_for_large_amounts_up_to_15_digits)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-YWLAXo/tinyledger/tests/test_spec.py\", line 90, in test_exact_for_large_amounts_up_to_15_digits\n    self.assertEqual(to_minor(\"9007199254740993.01\", \"USD\"), 900719925474099301)\nAssertionError: 900719925474099456 != 900719925474099301\n\n======================================================================\nFAIL: test_round_trip (test_spec.ToMinor.test_round_trip)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-YWLAXo/tinyledger/tests/test_spec.py\", line 87, in test_round_trip\n    self.assertEqual(to_minor(s, cur), n, (s, cur))\nAssertionError: 529017402789 != 529017402790 : ('5290174027.90', 'USD')\n\n----------------------------------------------------------------------\nRan 32 tests in 0.238s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "to-minor-truncates",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 480,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....F........................F..\n======================================================================\nFAIL: test_to_minor (test_money.MoneyTest.test_to_minor)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-YWLAXo/tinyledger/tests/test_money.py\", line 10, in test_to_minor\n    with self.assertRaises(ValueError):\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_rejects_extra_decimals_never_rounds (test_spec.ToMinor.test_rejects_extra_decimals_never_rounds)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-YWLAXo/tinyledger/tests/test_spec.py\", line 66, in test_rejects_extra_decimals_never_rounds\n    with self.assertRaises(ValueError, msg=amt):\nAssertionError: ValueError not raised : 1.234\n\n----------------------------------------------------------------------\nRan 32 tests in 0.370s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "split-larger-last",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 441,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " -9, -9, -9] : larger parts first\n\n======================================================================\nFAIL: test_order_and_distinct (test_spec.SplitAmong.test_order_and_distinct)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-YWLAXo/tinyledger/tests/test_spec.py\", line 128, in test_order_and_distinct\n    self.assertEqual(list(split_among(100, [\"z\", \"a\", \"m\"]).items()), [(\"z\", 34), (\"a\", 33), (\"m\", 33)])\nAssertionError: Lists differ: [('z', 33), ('a', 33), ('m', 34)] != [('z', 34), ('a', 33), ('m', 33)]\n\nFirst differing element 0:\n('z', 33)\n('z', 34)\n\n- [('z', 33), ('a', 33), ('m', 34)]\n?         ^                     ^\n\n+ [('z', 34), ('a', 33), ('m', 33)]\n?         ^                     ^\n\n\n======================================================================\nFAIL: test_refund_and_repeatable (test_spec.SplitAmong.test_refund_and_repeatable)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-YWLAXo/tinyledger/tests/test_spec.py\", line 134, in test_refund_and_repeatable\n    self.assertEqual(split_among(-1000, [\"a\", \"b\", \"c\"]), {\"a\": -333, \"b\": -333, \"c\": -334})\nAssertionError: {'a': -334, 'b': -333, 'c': -333} != {'a': -333, 'b': -333, 'c': -334}\n- {'a': -334, 'b': -333, 'c': -333}\n+ {'a': -333, 'b': -333, 'c': -334}\n\n----------------------------------------------------------------------\nRan 32 tests in 0.322s\n\nFAILED (failures=4)\n"
+    },
+    {
+      "id": "format-float-large",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 490,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "...........F....................\n======================================================================\nFAIL: test_exact_for_huge_ints (test_spec.Format.test_exact_for_huge_ints)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-YWLAXo/tinyledger/tests/test_spec.py\", line 103, in test_exact_for_huge_ints\n    self.assertEqual(format_money(n, \"USD\"), \"1\" + \"0\" * 38 + \".07 USD\")\nAssertionError: '99999999999999997748809823456034029568.00 USD' != '100000000000000000000000000000000000000.07 USD'\n- 99999999999999997748809823456034029568.00 USD\n+ 100000000000000000000000000000000000000.07 USD\n\n\n----------------------------------------------------------------------\nRan 32 tests in 0.378s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "split-refund-loses-cent",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 370,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "it(-1000, 3), [-333, -333, -334])\nAssertionError: Lists differ: [-333, -333, -333, -333] != [-333, -333, -334]\n\nFirst differing element 2:\n-333\n-334\n\nFirst list contains 1 additional elements.\nFirst extra element 3:\n-333\n\n- [-333, -333, -333, -333]\n?                 ^^^^^^^\n\n+ [-333, -333, -334]\n?                 ^\n\n\n======================================================================\nFAIL: test_properties (test_spec.Split.test_properties)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-YWLAXo/tinyledger/tests/test_spec.py\", line 111, in test_properties\n    self.assertEqual(len(parts), n)\nAssertionError: 11 != 7\n\n======================================================================\nFAIL: test_refund_and_repeatable (test_spec.SplitAmong.test_refund_and_repeatable)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-YWLAXo/tinyledger/tests/test_spec.py\", line 134, in test_refund_and_repeatable\n    self.assertEqual(split_among(-1000, [\"a\", \"b\", \"c\"]), {\"a\": -333, \"b\": -333, \"c\": -334})\nAssertionError: {'a': -333, 'b': -333, 'c': -333} != {'a': -333, 'b': -333, 'c': -334}\n- {'a': -333, 'b': -333, 'c': -333}\n?                                ^\n\n+ {'a': -333, 'b': -333, 'c': -334}\n?                                ^\n\n\n----------------------------------------------------------------------\nRan 32 tests in 0.270s\n\nFAILED (failures=3, errors=1)\n"
+    },
+    {
+      "id": "split-among-set-order",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 351,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "28, in test_order_and_distinct\n    self.assertEqual(list(split_among(100, [\"z\", \"a\", \"m\"]).items()), [(\"z\", 34), (\"a\", 33), (\"m\", 33)])\nAssertionError: Lists differ: [('m', 34), ('a', 33), ('z', 33)] != [('z', 34), ('a', 33), ('m', 33)]\n\nFirst differing element 0:\n('m', 34)\n('z', 34)\n\n- [('m', 34), ('a', 33), ('z', 33)]\n+ [('z', 34), ('a', 33), ('m', 33)]\n\n======================================================================\nFAIL: test_refund_and_repeatable (test_spec.SplitAmong.test_refund_and_repeatable)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-YWLAXo/tinyledger/tests/test_spec.py\", line 134, in test_refund_and_repeatable\n    self.assertEqual(split_among(-1000, [\"a\", \"b\", \"c\"]), {\"a\": -333, \"b\": -333, \"c\": -334})\nAssertionError: {'a': -333, 'c': -333, 'b': -334} != {'a': -333, 'b': -333, 'c': -334}\n- {'a': -333, 'b': -334, 'c': -333}\n+ {'a': -333, 'b': -333, 'c': -334}\n\n======================================================================\nFAIL: test_stable_across_processes (test_spec.SplitAmong.test_stable_across_processes)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-YWLAXo/tinyledger/tests/test_spec.py\", line 141, in test_stable_across_processes\n    self.assertEqual(len(outs), 1)\nAssertionError: 3 != 1\n\n----------------------------------------------------------------------\nRan 32 tests in 0.238s\n\nFAILED (failures=4)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 669,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "jpy-two-decimals",
+      "negative-format",
+      "split-drops-remainder",
+      "discount-half-even",
+      "discount-below-zero",
+      "invoice-tax-per-line",
+      "to-minor-float",
+      "to-minor-truncates",
+      "split-larger-last",
+      "format-float-large",
+      "split-refund-loses-cent",
+      "split-among-set-order"
+    ]
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "scoredAt": "2026-12-02T00:18:05.237Z",
+  "scoreMs": 55346,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    3611,
+    3649,
+    4562
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "crit-math-random",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2418,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "JdQ/arena-sim/test/rules.test.js:128:14)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: { tick: 14, fighters: [ [Object], [Object], [Object], [Object] ] },\n    expected: { tick: 14, fighters: [ [Object], [Object], [Object], [Object] ] },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: skirmish-seed-1 run 1 differs at tick 13\n+ actual - expected\n\n+ 'tick 13 hash 59883bdd'\n- 'tick 13 hash b017d561'\n                ^\n\n    at checkReplay (file:///tmp/w-n24JdQ/arena-sim/verification/replay-cli.js:25:14)\n    at file:///tmp/w-n24JdQ/arena-sim/verification/replay-cli.js:34:18\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 'tick 13 hash 59883bdd',\n  expected: 'tick 13 hash b017d561',\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "knockback-tie-random",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 975,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "24JdQ/arena-sim/test/rules.test.js:128:14)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: { tick: 8, fighters: [ [Object], [Object], [Object], [Object] ] },\n    expected: { tick: 8, fighters: [ [Object], [Object], [Object], [Object] ] },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: skirmish-seed-1 run 1 differs at tick 12\n+ actual - expected\n\n+ 'tick 12 hash b7240af9'\n- 'tick 12 hash 14eacd33'\n                ^\n\n    at checkReplay (file:///tmp/w-n24JdQ/arena-sim/verification/replay-cli.js:25:14)\n    at file:///tmp/w-n24JdQ/arena-sim/verification/replay-cli.js:34:18\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 'tick 12 hash b7240af9',\n  expected: 'tick 12 hash 14eacd33',\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "spawn-ignores-seed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3709,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "    at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ [ 1, 64, 45 ], [ 2, 23, 47 ], [ 3, 7, 50 ], [ 4, 70, 50 ] ],\n    expected: [ [ 1, 82, 45 ], [ 2, 23, 50 ], [ 3, 49, 55 ], [ 4, 70, 50 ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nskirmish-seed-1: matched all 100 ticks in three separate runs\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: brawl-seed-2 run 1 differs at tick 1\n+ actual - expected\n\n+ 'tick 1 hash 3ed86cf9'\n- 'tick 1 hash 11c556c4'\n               ^\n\n    at checkReplay (file:///tmp/w-n24JdQ/arena-sim/verification/replay-cli.js:25:14)\n    at file:///tmp/w-n24JdQ/arena-sim/verification/replay-cli.js:39:20\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 'tick 1 hash 3ed86cf9',\n  expected: 'tick 1 hash 11c556c4',\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "rng-stream-changed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3050,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " equal:\n  \n  12 !== 7\n  \n      at TestContext.<anonymous> (file:///tmp/w-n24JdQ/arena-sim/test/rules.test.js:68:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 12,\n    expected: 7,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nskirmish-seed-1: matched all 100 ticks in three separate runs\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: brawl-seed-2 run 1 differs at tick 41\n+ actual - expected\n\n+ 'tick 41 hash eb1c1e40'\n- 'tick 41 hash 6bb585c7'\n                ^\n\n    at checkReplay (file:///tmp/w-n24JdQ/arena-sim/verification/replay-cli.js:25:14)\n    at file:///tmp/w-n24JdQ/arena-sim/verification/replay-cli.js:39:20\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 'tick 41 hash eb1c1e40',\n  expected: 'tick 41 hash 6bb585c7',\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "unsorted-act-order",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3392,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "est.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: { tick: 0, fighters: [ [Object], [Object], [Object], [Object] ] },\n    expected: { tick: 0, fighters: [ [Object], [Object], [Object], [Object] ] },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nskirmish-seed-1: matched all 100 ticks in three separate runs\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: brawl-seed-2 run 1 differs at tick 1\n+ actual - expected\n\n+ 'tick 1 hash 90bc9632'\n- 'tick 1 hash 11c556c4'\n               ^\n\n    at checkReplay (file:///tmp/w-n24JdQ/arena-sim/verification/replay-cli.js:25:14)\n    at file:///tmp/w-n24JdQ/arena-sim/verification/replay-cli.js:39:20\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 'tick 1 hash 90bc9632',\n  expected: 'tick 1 hash 11c556c4',\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "range-exclusive",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1384,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "  ]\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-n24JdQ/arena-sim/test/rules.test.js:94:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ [ 1, 20 ], [ 3, 20 ], [ 4, 20 ] ],\n    expected: [ [ 1, 20 ], [ 3, 20 ], [ 4, 16 ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: skirmish-seed-1 run 1 differs at tick 12\n+ actual - expected\n\n+ 'tick 12 hash 2e378b07'\n- 'tick 12 hash 14eacd33'\n                ^\n\n    at checkReplay (file:///tmp/w-n24JdQ/arena-sim/verification/replay-cli.js:25:14)\n    at file:///tmp/w-n24JdQ/arena-sim/verification/replay-cli.js:34:18\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 'tick 12 hash 2e378b07',\n  expected: 'tick 12 hash 14eacd33',\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "zero-damage",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3542,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "=100\n  \n  20 !== 19\n  \n      at TestContext.<anonymous> (file:///tmp/w-n24JdQ/arena-sim/test/rules.test.js:55:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 20,\n    expected: 19,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nskirmish-seed-1: matched all 100 ticks in three separate runs\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: brawl-seed-2 run 1 differs at tick 37\n+ actual - expected\n\n+ 'tick 37 hash 52d80613'\n- 'tick 37 hash dd8f7819'\n                ^\n\n    at checkReplay (file:///tmp/w-n24JdQ/arena-sim/verification/replay-cli.js:25:14)\n    at file:///tmp/w-n24JdQ/arena-sim/verification/replay-cli.js:39:20\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 'tick 37 hash 52d80613',\n  expected: 'tick 37 hash dd8f7819',\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "knockback-toward",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1575,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "2,\n        17\n      ]\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-n24JdQ/arena-sim/test/rules.test.js:83:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ [ 11, 17 ], [ 10, 17 ] ],\n    expected: [ [ 10, 20 ], [ 12, 17 ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: skirmish-seed-1 run 1 differs at tick 15\n+ actual - expected\n\n+ 'tick 15 hash 36bce184'\n- 'tick 15 hash e81c4d3a'\n                ^\n\n    at checkReplay (file:///tmp/w-n24JdQ/arena-sim/verification/replay-cli.js:25:14)\n    at file:///tmp/w-n24JdQ/arena-sim/verification/replay-cli.js:34:18\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 'tick 15 hash 36bce184',\n  expected: 'tick 15 hash e81c4d3a',\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "dead-still-acts",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5125,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " generator repeats for a seed (2.270718ms)\n✔ fighters move by their velocity and stop at the edge (1.968815ms)\n✔ a fighter in range hits the nearest enemy (0.51971ms)\nℹ tests 15\nℹ suites 0\nℹ pass 14\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 319.289115\n\n✖ failing tests:\n\ntest at test/rules.test.js:86:1\n✖ ascending attack order kills at zero, skips the dead, and retargets within the same tick (3.334023ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      [\n  -     1,\n  -     20\n  -   ],\n  -   [\n        3,\n        20\n      ],\n      [\n        4,\n  \n      at TestContext.<anonymous> (file:///tmp/w-n24JdQ/arena-sim/test/rules.test.js:94:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ [ 3, 20 ], [ 4, 16 ] ],\n    expected: [ [ 1, 20 ], [ 3, 20 ], [ 4, 16 ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nskirmish-seed-1: matched all 100 ticks in three separate runs\nbrawl-seed-2: matched all 200 ticks in three separate runs\nbrawl-seed-3: matched all 200 ticks in three separate runs\n"
+    },
+    {
+      "id": "tie-highest-id",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5171,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "7ms)\nℹ tests 15\nℹ suites 0\nℹ pass 14\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 374.142965\n\n✖ failing tests:\n\ntest at test/rules.test.js:26:1\n✖ targets the nearest enemy, breaking ties by lowest id (2.779498ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      [\n        2,\n        20\n      ],\n      [\n        3,\n  +     20\n  -     10\n      ],\n      [\n        4,\n        20\n      ],\n      [\n        5,\n  +     10\n  -     20\n      ],\n      [\n        6,\n        20\n      ],\n  \n      at TestContext.<anonymous> (file:///tmp/w-n24JdQ/arena-sim/test/rules.test.js:36:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ [ 2, 20 ], [ 3, 20 ], [ 4, 20 ], [ 5, 10 ], [ 6, 20 ], [ 8, 20 ] ],\n    expected: [ [ 2, 20 ], [ 3, 10 ], [ 4, 20 ], [ 5, 20 ], [ 6, 20 ], [ 8, 20 ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nskirmish-seed-1: matched all 100 ticks in three separate runs\nbrawl-seed-2: matched all 200 ticks in three separate runs\nbrawl-seed-3: matched all 200 ticks in three separate runs\n"
+    },
+    {
+      "id": "edge-at-99",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1523,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ctual - expected\n  \n    [\n  +   99,\n  -   100,\n      4\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-n24JdQ/arena-sim/test/sim.test.js:15:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 99, 4 ],\n    expected: [ 100, 4 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: skirmish-seed-1 run 1 differs at tick 14\n+ actual - expected\n\n+ 'tick 14 hash 24e77710'\n- 'tick 14 hash 5607a0bd'\n                ^\n\n    at checkReplay (file:///tmp/w-n24JdQ/arena-sim/verification/replay-cli.js:25:14)\n    at file:///tmp/w-n24JdQ/arena-sim/verification/replay-cli.js:34:18\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 'tick 14 hash 24e77710',\n  expected: 'tick 14 hash 5607a0bd',\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "cooldown-one-short",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1546,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "> (file:///tmp/w-n24JdQ/arena-sim/test/rules.test.js:47:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ [ 1, 17 ], [ 0, 17 ], [ 1, 14 ], [ 0, 14 ], [ 1, 11 ] ],\n    expected: [ [ 2, 17 ], [ 1, 17 ], [ 0, 17 ], [ 2, 14 ], [ 1, 14 ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: skirmish-seed-1 run 1 differs at tick 12\n+ actual - expected\n\n+ 'tick 12 hash f3ca2442'\n- 'tick 12 hash 14eacd33'\n                ^\n\n    at checkReplay (file:///tmp/w-n24JdQ/arena-sim/verification/replay-cli.js:25:14)\n    at file:///tmp/w-n24JdQ/arena-sim/verification/replay-cli.js:34:18\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 'tick 12 hash f3ca2442',\n  expected: 'tick 12 hash 14eacd33',\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 5213,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "crit-math-random",
+      "knockback-tie-random",
+      "spawn-ignores-seed",
+      "rng-stream-changed",
+      "unsorted-act-order",
+      "range-exclusive",
+      "zero-damage",
+      "knockback-toward",
+      "dead-still-acts",
+      "tie-highest-id",
+      "edge-at-99",
+      "cooldown-one-short"
+    ]
+  }
+}

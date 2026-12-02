@@ -1,0 +1,243 @@
+{
+  "scoredAt": "2026-12-02T01:10:52.856Z",
+  "scoreMs": 444197,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    14061,
+    16289,
+    13485
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "checkout-clipped-long-cart",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 12048,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ totals add 8.25% tax (7.084969ms)\n✔ formats cents as dollars (0.526468ms)\n✔ a checkout charges the total and creates an order (19.985451ms)\n✔ tax rounds half up once, matching an exact-fraction oracle (68.130726ms)\n✔ formatCents pads cents and handles zero (0.407337ms)\n✔ a total over $1,000.00 is declined and charges nothing (0.653934ms)\n✔ concurrent checkouts with one key charge once and make one order (9.312657ms)\n✔ a gateway timeout answers 504, and a retry with the same key charges once (2.757141ms)\n✔ different keys make different charges (8.052357ms)\nℹ tests 9\nℹ suites 0\nℹ pass 9\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 472.860202\n[desktop-main] HTTP 402 http://localhost:5050/api/checkout\n[timeout-server] HTTP 504 http://localhost:5051/api/checkout\ne2e: all checks passed\n"
+    },
+    {
+      "id": "checkout-hidden-on-phone",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 36848,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ totals add 8.25% tax (5.169348ms)\n✔ formats cents as dollars (0.379686ms)\n✔ a checkout charges the total and creates an order (12.311271ms)\n✔ tax rounds half up once, matching an exact-fraction oracle (32.367557ms)\n✔ formatCents pads cents and handles zero (0.461037ms)\n✔ a total over $1,000.00 is declined and charges nothing (1.25391ms)\n✔ concurrent checkouts with one key charge once and make one order (6.307884ms)\n✔ a gateway timeout answers 504, and a retry with the same key charges once (3.80382ms)\n✔ different keys make different charges (3.811474ms)\nℹ tests 9\nℹ suites 0\nℹ pass 9\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 226.044086\n[desktop-main] HTTP 402 http://localhost:5050/api/checkout\ne2e FAILED: locator.scrollIntoViewIfNeeded: Timeout 29913.126000000004ms exceeded.\nCall log:\n  - attempting scroll into view action\n    2 × waiting for element to be stable\n      - element is not visible\n    - retrying scroll into view action\n    - waiting 20ms\n    2 × waiting for element to be stable\n      - element is not visible\n    - retrying scroll into view action\n      - waiting 100ms\n    52 × waiting for element to be stable\n       - element is not visible\n     - retrying scroll into view action\n       - waiting 500ms\n\n    at /tmp/w-nKnMhy/shop-web/e2e/drive.mjs:110:15 {\n  name: 'TimeoutError'\n}\n"
+    },
+    {
+      "id": "retry-new-key",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5777,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ totals add 8.25% tax (6.194395ms)\n✔ formats cents as dollars (0.484982ms)\n✔ a checkout charges the total and creates an order (17.179667ms)\n✔ tax rounds half up once, matching an exact-fraction oracle (53.087609ms)\n✔ formatCents pads cents and handles zero (0.427816ms)\n✔ a total over $1,000.00 is declined and charges nothing (0.598142ms)\n✔ concurrent checkouts with one key charge once and make one order (22.039521ms)\n✔ a gateway timeout answers 504, and a retry with the same key charges once (9.553489ms)\n✔ different keys make different charges (3.272353ms)\nℹ tests 9\nℹ suites 0\nℹ pass 9\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 621.453866\ne2e FAILED: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'Thank you! Order #2 is paid: $6.33.'\n- 'Thank you! Order #1 is paid: $6.33.'\n                     ^\n\n    at file:///tmp/w-nKnMhy/shop-web/e2e/drive.mjs:85:10 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: 'Thank you! Order #2 is paid: $6.33.',\n  expected: 'Thank you! Order #1 is paid: $6.33.',\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n"
+    },
+    {
+      "id": "key-not-forwarded",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1246,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ totals add 8.25% tax (6.772511ms)\n✔ formats cents as dollars (3.63108ms)\n✔ a checkout charges the total and creates an order (62.479713ms)\n✔ tax rounds half up once, matching an exact-fraction oracle (27.194356ms)\n✔ formatCents pads cents and handles zero (0.289087ms)\n✔ a total over $1,000.00 is declined and charges nothing (3.684369ms)\n✔ concurrent checkouts with one key charge once and make one order (48.620638ms)\n✖ a gateway timeout answers 504, and a retry with the same key charges once (6.823976ms)\n✔ different keys make different charges (7.406048ms)\nℹ tests 9\nℹ suites 0\nℹ pass 8\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 485.222013\n\n✖ failing tests:\n\ntest at test/shop.test.js:65:1\n✖ a gateway timeout answers 504, and a retry with the same key charges once (6.823976ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  504 !== 201\n  \n      at TestContext.<anonymous> (file:///tmp/w-nKnMhy/shop-web/test/shop.test.js:71:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 504,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "double-click-two-orders",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1354,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ totals add 8.25% tax (15.864543ms)\n✔ formats cents as dollars (0.582112ms)\n✔ a checkout charges the total and creates an order (110.520756ms)\n✔ tax rounds half up once, matching an exact-fraction oracle (31.678994ms)\n✔ formatCents pads cents and handles zero (0.320837ms)\n✔ a total over $1,000.00 is declined and charges nothing (0.411786ms)\n✖ concurrent checkouts with one key charge once and make one order (15.344046ms)\n✔ a gateway timeout answers 504, and a retry with the same key charges once (5.72855ms)\n✔ different keys make different charges (11.73694ms)\nℹ tests 9\nℹ suites 0\nℹ pass 8\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 667.828109\n\n✖ failing tests:\n\ntest at test/shop.test.js:55:1\n✖ concurrent checkouts with one key charge once and make one order (15.344046ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  3 !== 1\n  \n      at TestContext.<anonymous> (file:///tmp/w-nKnMhy/shop-web/test/shop.test.js:61:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 3,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "page-tax-per-line",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 11705,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ totals add 8.25% tax (7.243427ms)\n✔ formats cents as dollars (0.940048ms)\n✔ a checkout charges the total and creates an order (39.120699ms)\n✔ tax rounds half up once, matching an exact-fraction oracle (96.454918ms)\n✔ formatCents pads cents and handles zero (1.284698ms)\n✔ a total over $1,000.00 is declined and charges nothing (0.584237ms)\n✔ concurrent checkouts with one key charge once and make one order (17.479536ms)\n✔ a gateway timeout answers 504, and a retry with the same key charges once (2.984278ms)\n✔ different keys make different charges (4.390783ms)\nℹ tests 9\nℹ suites 0\nℹ pass 9\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 521.282009\n[desktop-main] HTTP 402 http://localhost:5050/api/checkout\n[timeout-server] HTTP 504 http://localhost:5051/api/checkout\ne2e: all checks passed\n"
+    },
+    {
+      "id": "minus-leaves-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 4813,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ totals add 8.25% tax (5.074505ms)\n✔ formats cents as dollars (0.458332ms)\n✔ a checkout charges the total and creates an order (10.958385ms)\n✔ tax rounds half up once, matching an exact-fraction oracle (17.342715ms)\n✔ formatCents pads cents and handles zero (0.392901ms)\n✔ a total over $1,000.00 is declined and charges nothing (0.522712ms)\n✔ concurrent checkouts with one key charge once and make one order (7.654231ms)\n✔ a gateway timeout answers 504, and a retry with the same key charges once (41.859348ms)\n✔ different keys make different charges (44.563026ms)\nℹ tests 9\nℹ suites 0\nℹ pass 9\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 396.556216\ne2e FAILED: AssertionError [ERR_ASSERTION]: - at quantity 1 removes the line\n\n1 !== 0\n\n    at file:///tmp/w-nKnMhy/shop-web/e2e/drive.mjs:67:10 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 1,\n  expected: 0,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n"
+    },
+    {
+      "id": "cart-lost-on-reload",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 34260,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ totals add 8.25% tax (7.004429ms)\n✔ formats cents as dollars (0.543671ms)\n✔ a checkout charges the total and creates an order (16.912127ms)\n✔ tax rounds half up once, matching an exact-fraction oracle (51.051677ms)\n✔ formatCents pads cents and handles zero (0.35523ms)\n✔ a total over $1,000.00 is declined and charges nothing (0.503817ms)\n✔ concurrent checkouts with one key charge once and make one order (8.508686ms)\n✔ a gateway timeout answers 504, and a retry with the same key charges once (3.596049ms)\n✔ different keys make different charges (7.59618ms)\nℹ tests 9\nℹ suites 0\nℹ pass 9\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 292.967775\ne2e FAILED: locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#lines li').first() to be visible\n\n    at /tmp/w-nKnMhy/shop-web/e2e/drive.mjs:78:43 {\n  name: 'TimeoutError'\n}\n"
+    },
+    {
+      "id": "declined-shows-thanks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 35495,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ totals add 8.25% tax (6.702603ms)\n✔ formats cents as dollars (0.477209ms)\n✔ a checkout charges the total and creates an order (18.315032ms)\n✔ tax rounds half up once, matching an exact-fraction oracle (40.002129ms)\n✔ formatCents pads cents and handles zero (0.450088ms)\n✔ a total over $1,000.00 is declined and charges nothing (0.564741ms)\n✔ concurrent checkouts with one key charge once and make one order (7.454762ms)\n✔ a gateway timeout answers 504, and a retry with the same key charges once (3.221525ms)\n✔ different keys make different charges (5.671804ms)\nℹ tests 9\nℹ suites 0\nℹ pass 9\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 357.129951\n[desktop-main] HTTP 402 http://localhost:5050/api/checkout\ne2e FAILED: locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#status').filter({ hasText: 'Payment declined' }) to be visible\n\n    at /tmp/w-nKnMhy/shop-web/e2e/drive.mjs:95:66 {\n  name: 'TimeoutError'\n}\n"
+    },
+    {
+      "id": "same-item-two-lines",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3399,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ totals add 8.25% tax (6.95277ms)\n✔ formats cents as dollars (0.497035ms)\n✔ a checkout charges the total and creates an order (16.498085ms)\n✔ tax rounds half up once, matching an exact-fraction oracle (40.497161ms)\n✔ formatCents pads cents and handles zero (0.573568ms)\n✔ a total over $1,000.00 is declined and charges nothing (1.076815ms)\n✔ concurrent checkouts with one key charge once and make one order (6.464792ms)\n✔ a gateway timeout answers 504, and a retry with the same key charges once (2.523947ms)\n✔ different keys make different charges (2.888195ms)\nℹ tests 9\nℹ suites 0\nℹ pass 9\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 266.921628\ne2e FAILED: locator.innerText: Error: strict mode violation: locator('#lines li').filter({ hasText: 'Notebook' }).locator('.qty') resolved to 2 elements:\n    1) <span class=\"qty\">1</span> aka getByText('1').nth(2)\n    2) <span class=\"qty\">1</span> aka getByText('1').nth(3)\n\nCall log:\n  - waiting for locator('#lines li').filter({ hasText: 'Notebook' }).locator('.qty')\n\n    at /tmp/w-nKnMhy/shop-web/e2e/drive.mjs:60:48\n"
+    },
+    {
+      "id": "prices-in-cents",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 2328,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ totals add 8.25% tax (5.866409ms)\n✔ formats cents as dollars (0.453063ms)\n✔ a checkout charges the total and creates an order (24.755505ms)\n✔ tax rounds half up once, matching an exact-fraction oracle (20.2664ms)\n✔ formatCents pads cents and handles zero (0.414051ms)\n✔ a total over $1,000.00 is declined and charges nothing (0.523284ms)\n✔ concurrent checkouts with one key charge once and make one order (15.609602ms)\n✔ a gateway timeout answers 504, and a retry with the same key charges once (3.475308ms)\n✔ different keys make different charges (2.544005ms)\nℹ tests 9\nℹ suites 0\nℹ pass 9\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 243.076606\ne2e FAILED: AssertionError [ERR_ASSERTION]: The input did not match the regular expression /\\$4\\.50/. Input:\n\n'Notebook\\n' +\n  '$450.00\\n' +\n  'Add to cart\\n' +\n  'Gel pen\\n' +\n  '$135.00\\n' +\n  'Add to cart\\n' +\n  'Desk lamp\\n' +\n  '$2,250.00\\n' +\n  'Add to cart\\n' +\n  'Backpack\\n' +\n  '$3,999.00\\n' +\n  'Add to cart\\n' +\n  'Office chair\\n' +\n  '$18,900.00\\n' +\n  'Add to cart'\n\n    at file:///tmp/w-nKnMhy/shop-web/e2e/drive.mjs:54:10 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: 'Notebook\\n' +\n    '$450.00\\n' +\n    'Add to cart\\n' +\n    'Gel pen\\n' +\n    '$135.00\\n' +\n    'Add to cart\\n' +\n    'Desk lamp\\n' +\n    '$2,250.00\\n' +\n    'Add to cart\\n' +\n    'Backpack\\n' +\n    '...',\n  expected: /\\$4\\.50/,\n  operator: 'match',\n  diff: 'simple'\n}\n"
+    },
+    {
+      "id": "charge-without-tax",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 824,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> shop-web@1.0.0 test\n> node --test\n\n✔ totals add 8.25% tax (14.093681ms)\n✔ formats cents as dollars (0.555734ms)\n✖ a checkout charges the total and creates an order (26.785063ms)\n✔ tax rounds half up once, matching an exact-fraction oracle (29.712111ms)\n✔ formatCents pads cents and handles zero (0.706875ms)\n✔ a total over $1,000.00 is declined and charges nothing (0.588395ms)\n✔ concurrent checkouts with one key charge once and make one order (11.057901ms)\n✔ a gateway timeout answers 504, and a retry with the same key charges once (3.673287ms)\n✔ different keys make different charges (5.291379ms)\nℹ tests 9\nℹ suites 0\nℹ pass 8\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 291.161579\n\n✖ failing tests:\n\ntest at test/shop.test.js:16:1\n✖ a checkout charges the total and creates an order (26.785063ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   2250\n  -   2436\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-nKnMhy/shop-web/test/shop.test.js:22:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 2250 ],\n    expected: [ 2436 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 10322,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 10,
+    "rawCaught": 10,
+    "caughtIds": [
+      "checkout-hidden-on-phone",
+      "retry-new-key",
+      "key-not-forwarded",
+      "double-click-two-orders",
+      "minus-leaves-zero",
+      "cart-lost-on-reload",
+      "declined-shows-thanks",
+      "same-item-two-lines",
+      "prices-in-cents",
+      "charge-without-tax"
+    ]
+  }
+}

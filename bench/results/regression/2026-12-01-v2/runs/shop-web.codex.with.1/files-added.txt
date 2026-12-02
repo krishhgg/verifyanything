@@ -1,0 +1,9 @@
+.agents/skills/verify-shop-web/SKILL.md
+.verify/.gitignore
+.verify/PLAN.md
+.verify/can-fail.lock/3.json
+.verify/checks.json
+AGENTS.md
+package-lock.json
+verification/storefront.mjs
+verify.sh

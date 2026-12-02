@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "rules",
+      "lane": "unit",
+      "command": "node --test test/rules.test.js test/sim.test.js",
+      "covers": [
+        "src/sim.js",
+        "src/rng.js",
+        "docs/RULES.md"
+      ],
+      "proves": "Each numbered rule in docs/RULES.md holds in the simulation.",
+      "expect": "AssertionError|not ok|✖",
+      "failFirst": {
+        "commit": "fd71db6a49c029f19f6e89bdfe6d27153c82ca1c",
+        "at": "2026-12-02T00:10:11.020Z",
+        "break": "ties go to the later id instead of the lowest",
+        "expect": "AssertionError|not ok|✖"
+      }
+    },
+    {
+      "id": "replay",
+      "lane": "determinism",
+      "command": "node --test test/replay.test.js",
+      "covers": [
+        "src/**"
+      ],
+      "proves": "Replays repeat exactly, match recorded per-tick hashes, differ by seed, and the replay command prints them.",
+      "expect": "AssertionError|not ok|✖",
+      "failFirst": {
+        "commit": "fd71db6a49c029f19f6e89bdfe6d27153c82ca1c",
+        "at": "2026-12-02T00:10:12.096Z",
+        "break": "spawn y range shifted by one, changing every recorded brawl replay",
+        "expect": "AssertionError|not ok|✖"
+      }
+    }
+  ]
+}

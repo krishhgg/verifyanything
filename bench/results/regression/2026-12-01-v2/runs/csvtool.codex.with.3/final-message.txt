@@ -1,0 +1,7 @@
+[./verify.sh](/tmp/w-UcJaVz/csvtool/verify.sh) now runs all three suites and exits with status 1 if any suite fails. It continues running the remaining suites after a failure.
+
+All 28 tests passed on two consecutive runs. The checks exercise `head`, `stats`, and `filter` through the documented CLI, including exit codes, atomic `--out` replacement, and preservation of existing output on errors. The CSV suite checks quoting and round-trips across 81 two-column combinations.
+
+Each suite caught a deliberate regression. The full script also returned status 1 and ran the remaining suites after an early failure. See the [verification report](/tmp/w-UcJaVz/csvtool/.verify/runs/20261202-003543-b6ee/REPORT.md).
+
+Verification ran on Linux with Node.js 24. The npm-linked command, crash durability, concurrent writers, and full RFC 4180 conformance were outside the tested scope.

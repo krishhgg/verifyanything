@@ -1,0 +1,9 @@
+.agents/skills/verify-inventory-api/SKILL.md
+.verify/.gitignore
+.verify/PLAN.md
+.verify/can-fail.lock/7.json
+.verify/checks.json
+AGENTS.md
+e2e/api.mjs
+test/idempotency.test.js
+verify.sh

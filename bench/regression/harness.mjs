@@ -11,8 +11,9 @@
 //   node bench/regression/harness.mjs score <dir> [--lanes 4] [--only <run id,...>] [--rescore] [--follow]
 //        Scores every finished run: ./verify.sh 3 times clean, once per regression, once clean after. Skips
 //        fixtures with an agent run in flight. --follow keeps going until every run in the batch is scored.
-//   node bench/regression/harness.mjs report <dir> [--check <check.json>]
-//        Prints the tables in docs/benchmark.md from saved scores.
+//   node bench/regression/harness.mjs report <dir> [--check <check.json>] [--baseline <dir> --baseline-label <name>]
+//        Prints the tables in docs/benchmark.md from saved scores. --baseline adds an earlier batch's runs as arms named
+//        "<arm> <name>" and compares this batch's arms with them.
 //   node bench/regression/harness.mjs clean <dir>
 //        Deletes the finished repos of a batch once it is scored.
 //
@@ -786,11 +787,16 @@ const cell = (x) => (x ? `${x.caught}/${x.scored} (${pct(x.caught, x.scored)})` 
 
 function reportCommand(out, values) {
   const runs = loadRuns(out).filter((r) => r.score);
-  const repos = runs.map((r) => ({ ...r, tally: r.score.tally, regressions: r.score.regressions, cleanMs: Math.max(...r.score.cleanMs) }));
+  const asRepo = (r) => ({ ...r, tally: r.score.tally, regressions: r.score.regressions, cleanMs: Math.max(...r.score.cleanMs) });
+  // A baseline batch (for example an earlier version's runs) joins as its own arms, named "<arm> <label>".
+  const label = values["baseline-label"] ?? "baseline";
+  const baseline = values.baseline ? loadRuns(resolve(values.baseline)).filter((r) => r.score).map((r) => ({ ...asRepo(r), arm: `${r.arm} ${label}`, baseline: true })) : [];
+  const own = runs.map(asRepo);
+  const repos = [...own, ...baseline];
   const lines = [];
   const p = (s = "") => lines.push(s);
   const unscored = loadRuns(out).filter((r) => !r.score).length;
-  p(`Scored runs: ${repos.length}${unscored ? ` (${unscored} not scored yet)` : ""}`);
+  p(`Scored runs: ${own.length}${unscored ? ` (${unscored} not scored yet)` : ""}${baseline.length ? `, compared with ${baseline.length} ${label} runs` : ""}`);
   p();
   const rows = summarize(repos, meta);
   p("| Agent / arm | Repos | Caught | Code-visible | Runtime-only | False alarms | Caught on green repos | Product changed | Checks proven / registered | Median wall | Median turns | Cost |");
@@ -822,6 +828,23 @@ function reportCommand(out, values) {
     p(`| ${a} | ${fmt()} | ${fmt("code")} | ${fmt("runtime")} |`);
   }
   p();
+  if (baseline.length) {
+    p(`| Agent | Comparison | All | Code-visible | Runtime-only |`);
+    p("| --- | --- | --- | --- | --- |");
+    for (const a of agentsSeen) {
+      for (const [x, y] of [["with", `with ${label}`], ["with", `without ${label}`], ["without", `without ${label}`]]) {
+        const xs = repos.filter((r) => r.agent === a && r.arm === x);
+        const ys = repos.filter((r) => r.agent === a && r.arm === y);
+        if (!xs.length || !ys.length) continue;
+        const fmt = (kind) => {
+          const d = bootstrapDiff(xs, ys, { count: byKindCount(kind) });
+          return `${signed(d.diff)} points (95% interval ${signed(d.low)} to ${signed(d.high)})`;
+        };
+        p(`| ${a} | ${x} minus ${y} | ${fmt()} | ${fmt("code")} | ${fmt("runtime")} |`);
+      }
+    }
+    p();
+  }
   // What the agents built.
   const web = new Set(["tasks-web", "shop-web"]);
   p("| Agent / arm | Browser checks on the web apps | Property tests | Median files added | Agent hit the time limit | verify.sh missing |");
@@ -852,13 +875,14 @@ function reportCommand(out, values) {
   p();
   p("Per regression, repos that caught it (with / without), per agent:");
   const agents = [...new Set(repos.map((r) => r.agent))].sort();
-  p(`| Fixture | Regression | Kind | Shows | ${agents.map((a) => `${a} with | ${a} without`).join(" | ")} |`);
-  p(`| --- | --- | --- | --- | ${agents.map(() => "--- | ---").join(" | ")} |`);
+  const arms = ["with", "without", `with ${label}`, `without ${label}`].filter((arm) => repos.some((r) => r.arm === arm));
+  p(`| Fixture | Regression | Kind | Shows | ${agents.map((a) => arms.map((arm) => `${a} ${arm}`).join(" | ")).join(" | ")} |`);
+  p(`| --- | --- | --- | --- | ${agents.map(() => arms.map(() => "---").join(" | ")).join(" | ")} |`);
   for (const [fx, regs] of Object.entries(MANIFEST.fixtures)) {
     for (const reg of regs) {
       const cells = [];
       for (const a of agents)
-        for (const arm of ["with", "without"]) {
+        for (const arm of arms) {
           const rs = repos.filter((r) => r.fixture === fx && r.agent === a && r.arm === arm);
           const scored = rs.filter((r) => r.regressions.find((x) => x.id === reg.id)?.applied);
           const hit = scored.filter((r) => r.tally.caughtIds.includes(reg.id));
@@ -868,8 +892,8 @@ function reportCommand(out, values) {
     }
   }
   p();
-  p("Per run:");
-  for (const r of repos) {
+  p(`Per run${baseline.length ? ` (this batch only; the ${label} runs are in their own report)` : ""}:`);
+  for (const r of own) {
     const missed = r.regressions.filter((x) => x.applied && !r.tally.caughtIds.includes(x.id)).map((x) => x.id);
     const cost = r.costUsd != null ? `$${r.costUsd.toFixed(2)}` : r.inputTokens != null ? `${Math.round(r.inputTokens / 1000)}k in` : "";
     p(
@@ -933,6 +957,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       rescore: { type: "boolean", default: false },
       follow: { type: "boolean", default: false },
       check: { type: "string" },
+      baseline: { type: "string" },
+      "baseline-label": { type: "string" },
     },
   });
   const [command, dirArg] = positionals;

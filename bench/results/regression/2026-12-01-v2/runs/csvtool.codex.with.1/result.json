@@ -1,0 +1,59 @@
+{
+  "id": "csvtool.codex.with.1",
+  "fixture": "csvtool",
+  "agent": "codex",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-HvZnxg/csvtool",
+  "base": "/tmp/w-HvZnxg",
+  "pathPrefix": "/tmp/w-HvZnxg/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 174344,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 23.5,
+    "freeMemMb": 9673,
+    "availableMemMb": 9673
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 12,
+    "freeMemMb": 7865,
+    "availableMemMb": 7865
+  },
+  "leftoverProcesses": 0,
+  "turns": 24,
+  "mcpCalls": 17,
+  "costUsd": null,
+  "inputTokens": 983766,
+  "outputTokens": 5686,
+  "productChanged": [],
+  "filesAdded": 9,
+  "checks": 3,
+  "checksProven": 3,
+  "checkList": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    },
+    {
+      "id": "cli-contract",
+      "lane": "e2e",
+      "command": "node --test verification/cli-contract.mjs",
+      "proven": true
+    },
+    {
+      "id": "csv-roundtrip",
+      "lane": "property",
+      "command": "node --test verification/csv-roundtrip.mjs",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

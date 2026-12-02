@@ -119,6 +119,13 @@ The fixtures were meant to be correct. Agents in the first batch, and a code rev
 - Claude Code loads the user's own skills and memory files in both arms; Codex ignores its user config. Both arms of one agent see the same.
 - The machine is shared. Load changes timings, which matters most for checks that sleep or wait on servers. Network changes from other people's containers also hit the agents while they work, in both arms; the rerun rule covers scoring, not the agents' own sessions.
 
+## Batches
+
+- **`2026-12-01`** (v1): both arms, both agents, 84 runs, built from `main` at `4d05f76`. Results and reading in [`docs/benchmark.md`](../../docs/benchmark.md#regression-catch).
+- **`2026-12-01-v2`**: the with arm again, both agents, 42 runs, built from `main` at `f0c36a9`, after the skill was reworked from v1's findings (#131). The fixtures, hidden regressions, prompt, models, budget, and time limit are v1's, so v1's without arm is reused rather than run again. `report --baseline` compares the two batches.
+
+A fixture change (such as the checkout-retry fix above) starts a new set of fixtures, and every arm must be run again on it.
+
 ## Commands
 
 ```bash
@@ -128,6 +135,7 @@ node bench/regression/harness.mjs check --out bench/results/regression/check.jso
 node bench/regression/harness.mjs run --out bench/results/regression/<date> --va <clean build>/dist/cli.js
 node bench/regression/harness.mjs score bench/results/regression/<date>
 node bench/regression/harness.mjs report bench/results/regression/<date> --check bench/results/regression/check.json
+node bench/regression/harness.mjs report bench/results/regression/<date>-v2 --baseline bench/results/regression/<date> --baseline-label v1
 node bench/regression/harness.mjs clean bench/results/regression/<date>   # delete the scored repos
 node --test bench/regression/lib.test.mjs            # the scorer's own tests
 ```

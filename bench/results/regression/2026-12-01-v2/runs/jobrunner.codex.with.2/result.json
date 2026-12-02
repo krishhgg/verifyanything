@@ -1,0 +1,53 @@
+{
+  "id": "jobrunner.codex.with.2",
+  "fixture": "jobrunner",
+  "agent": "codex",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-aYIPox/jobrunner",
+  "base": "/tmp/w-aYIPox",
+  "pathPrefix": "/tmp/w-aYIPox/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 131508,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 5.7,
+    "freeMemMb": 10568,
+    "availableMemMb": 10568
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 19.5,
+    "freeMemMb": 7111,
+    "availableMemMb": 7111
+  },
+  "leftoverProcesses": 0,
+  "turns": 20,
+  "mcpCalls": 12,
+  "costUsd": null,
+  "inputTokens": 621790,
+  "outputTokens": 4744,
+  "productChanged": [],
+  "filesAdded": 8,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "queue-contract",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    },
+    {
+      "id": "worker-scenarios",
+      "lane": "e2e",
+      "command": "node --test verification/worker-scenarios.js",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

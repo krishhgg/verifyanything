@@ -1,0 +1,59 @@
+{
+  "id": "jobrunner.codex.with.1",
+  "fixture": "jobrunner",
+  "agent": "codex",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-ixiuab/jobrunner",
+  "base": "/tmp/w-ixiuab",
+  "pathPrefix": "/tmp/w-ixiuab/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 186799,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 7.9,
+    "freeMemMb": 10624,
+    "availableMemMb": 10624
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 20.2,
+    "freeMemMb": 10060,
+    "availableMemMb": 10060
+  },
+  "leftoverProcesses": 0,
+  "turns": 26,
+  "mcpCalls": 13,
+  "costUsd": null,
+  "inputTokens": 1032610,
+  "outputTokens": 7129,
+  "productChanged": [],
+  "filesAdded": 9,
+  "checks": 3,
+  "checksProven": 3,
+  "checkList": [
+    {
+      "id": "queue-tests",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    },
+    {
+      "id": "worker-flow",
+      "lane": "e2e",
+      "command": "node verification/worker-flow.mjs",
+      "proven": true
+    },
+    {
+      "id": "lease-schedules",
+      "lane": "property",
+      "command": "node verification/lease-schedules.mjs",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

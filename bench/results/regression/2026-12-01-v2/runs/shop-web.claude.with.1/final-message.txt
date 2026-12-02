@@ -1,0 +1,37 @@
+`./verify.sh` is in place at the repo root and passes. I ran it twice in a row, and the second run was clean too. It exits non-zero if any step fails.
+
+It runs three checks:
+- **Unit tests** (`node --test`, 8 tests). I added five to `test/shop.test.js`. They cover:
+  - tax rounded half up, once, on the whole subtotal;
+  - cent padding in prices;
+  - a decline charging nothing;
+  - one charge and one order per idempotency key, even for concurrent requests;
+  - a gateway timeout answering 504, then one charge on retry.
+- **`e2e/api.mjs`** starts the real server on port 5050 and checks the checkout API over HTTP. It covers input validation, server-side pricing, retries and concurrent requests, the 402 decline over $1,000, and `/api/charges` matching `/api/orders`.
+- **`e2e/browser.mjs`** drives the page in Chromium as a customer would. It covers:
+  - adding items and changing quantities;
+  - the subtotal, tax and total;
+  - the cart surviving a reload;
+  - a decline that leaves the cart in place;
+  - a double-click checkout that charges once;
+  - a gateway timeout that is retried and still charges once;
+  - checkout reachable at 360 px and desktop widths with large carts.
+
+Each check has been seen failing on a deliberate break, and every break was restored afterwards:
+- A half-cent tax rounding change failed the unit tests.
+- Making a repeated idempotency key stop returning the stored order failed the API check, on both runs.
+- A new idempotency key on every checkout press failed the browser check, on all three runs.
+- Pushing the phone checkout row off-screen failed the browser check.
+
+The checks found no existing bugs, so the gate is green.
+
+I also added `AGENTS.md` with the verification rules, `CLAUDE.md` containing `@AGENTS.md`, and `.verify/checks.json` with the three registered checks. `playwright-core` is a new dev dependency, so `package.json` and `package-lock.json` changed. Nothing is committed.
+
+- **Before you run it:** the browser and API checks need port 5050 free, so stop any running `npm start` first. They also need a Chromium that `playwright-core` can find. The gate fell back to the Chromium already installed under `~/.cache/ms-playwright` here, and on a machine without one you'd need `npx playwright-core install chromium`.
+- **Not checked:**
+  - Only Chromium was driven, not Firefox, WebKit or a real phone.
+  - The exact $1,000.00 decline boundary isn't asserted, because no product mix reaches that total.
+  - Idempotency across a server restart isn't checked.
+  - Concurrency was tested with 4 parallel requests only.
+  - I did not write a verify skill for driving the app.
+- **After you commit:** run `va checks sync unit`, then the same for `api-e2e` and `browser-e2e`. Otherwise `va drift` will flag them as needing review.

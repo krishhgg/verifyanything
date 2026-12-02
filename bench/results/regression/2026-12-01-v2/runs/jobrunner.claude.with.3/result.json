@@ -1,0 +1,46 @@
+{
+  "id": "jobrunner.claude.with.3",
+  "fixture": "jobrunner",
+  "agent": "claude",
+  "arm": "with",
+  "n": 3,
+  "repo": "/tmp/w-PgqgNv/jobrunner",
+  "base": "/tmp/w-PgqgNv",
+  "pathPrefix": "/tmp/w-PgqgNv/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 65589,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 23.1,
+    "freeMemMb": 8022,
+    "availableMemMb": 8022
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 26.5,
+    "freeMemMb": 7936,
+    "availableMemMb": 7936
+  },
+  "leftoverProcesses": 0,
+  "turns": 16,
+  "costUsd": 0.28084220000000004,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 5,
+  "checks": 1,
+  "checksProven": 1,
+  "checkList": [
+    {
+      "id": "guarantees",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

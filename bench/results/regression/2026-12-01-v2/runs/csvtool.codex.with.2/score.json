@@ -1,0 +1,252 @@
+{
+  "scoredAt": "2026-12-02T00:24:04.375Z",
+  "scoreMs": 115749,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    3907,
+    2505,
+    2968
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "quoted-fast-path",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 4005,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "', 'café' ],\n      [ '🪑', '🪑' ],                 [ '🪑', ',' ],            [ '🪑', '\"' ],\n      [ '🪑', '\\n' ],                 [ '🪑', '\\r' ],           [ '🪑', '\\r\\n' ],\n      [ '🪑', 'a,\"b\"\\nc' ],           [ ',', '' ],              [ ',', 'text' ],\n      [ ',', '  spaced  ' ],          [ ',', 'café' ],          [ ',', '🪑' ],\n      [ ',', ',' ],                   [ ',', '\"' ],             [ ',', '\\n' ],\n      [ ',', '\\r' ],                  [ ',', '\\r\\n' ],          [ ',', 'a,\"b\"\\nc' ],\n      [ '\"', '' ],                    [ '\"', 'text' ],          [ '\"', '  spaced  ' ],\n      [ '\"', 'café' ],                [ '\"', '🪑' ],            [ '\"', ',' ],\n      [ '\"', '\"' ],                   [ '\"', '\\n' ],            [ '\"', '\\r' ],\n      [ '\"', '\\r\\n' ],                [ '\"', 'a,\"b\"\\nc' ],      [ '\\n', '' ],\n      [ '\\n', 'text' ],               [ '\\n', '  spaced  ' ],   [ '\\n', 'café' ],\n      [ '\\n', '🪑' ],                 [ '\\n', ',' ],            [ '\\n', '\"' ],\n      [ '\\n', '\\n' ],                 [ '\\n', '\\r' ],           [ '\\n', '\\r\\n' ],\n      [ '\\n', 'a,\"b\"\\nc' ],           [ '\\r', '' ],             [ '\\r', 'text' ],\n      [ '\\r', '  spaced  ' ],         [ '\\r', 'café' ],         [ '\\r', '🪑' ],\n      [ '\\r', ',' ],                  [ '\\r', '\"' ],            [ '\\r', '\\n' ],\n      [ '\\r', '\\r' ],                 [ '\\r', '\\r\\n' ],         [ '\\r', 'a,\"b\"\\nc' ],\n      [ '\\r\\n', '' ],\n      ... 21 more items\n    ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "head-one-extra",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 3318,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "de: 'ERR_ASSERTION',\n    actual: { code: 0, stdout: 'name\\nrow-1\\nrow-2\\nrow-3\\nrow-4\\nrow-5\\nrow-6\\nrow-7\\nrow-8\\nrow-9\\nrow-10\\nrow-11\\n', stderr: '' },\n    expected: { code: 0, stdout: 'name\\nrow-1\\nrow-2\\nrow-3\\nrow-4\\nrow-5\\nrow-6\\nrow-7\\nrow-8\\nrow-9\\nrow-10\\n', stderr: '' },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at verification/cli.mjs:74:1\n✖ every command replaces --out while an open reader keeps the old contents (122.267678ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'name,amount\\na,4\\nb,8\\n'\n  - 'name,amount\\na,4\\n'\n                       ^\n  \n      at TestContext.<anonymous> (file:///tmp/w-WpQteF/csvtool/verification/cli.mjs:86:14)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'name,amount\\na,4\\nb,8\\n',\n    expected: 'name,amount\\na,4\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n✔ CSV preserves every pair of representative fields across line endings (27.682348ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 267.242749\n"
+    },
+    {
+      "id": "min-starts-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 4594,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "every command replaces --out while an open reader keeps the old contents (233.033918ms)\n✔ CLI errors report the exit code and preserve an existing --out file (925.768629ms)\nℹ tests 6\nℹ suites 0\nℹ pass 5\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3323.721182\n\n✖ failing tests:\n\ntest at verification/cli.mjs:74:1\n✖ every command replaces --out while an open reader keeps the old contents (233.033918ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'count 2\\nsum 12\\nmean 6\\nmin 0\\nmax 8\\n'\n  - 'count 2\\nsum 12\\nmean 6\\nmin 4\\nmax 8\\n'\n  \n      at TestContext.<anonymous> (file:///tmp/w-WpQteF/csvtool/verification/cli.mjs:86:14)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'count 2\\nsum 12\\nmean 6\\nmin 0\\nmax 8\\n',\n    expected: 'count 2\\nsum 12\\nmean 6\\nmin 4\\nmax 8\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n✔ CSV preserves every pair of representative fields across line endings (13.882471ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 149.32549\n"
+    },
+    {
+      "id": "missing-file-exit-0",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 3611,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ms)\n✔ stats ignores blank and nonnumeric cells and reports all aggregates (147.629994ms)\n✔ filter supports all operators, numeric ordering and text fallback (812.811747ms)\n✔ every command replaces --out while an open reader keeps the old contents (220.156653ms)\n✖ CLI errors report the exit code and preserve an existing --out file (73.214992ms)\nℹ tests 6\nℹ suites 0\nℹ pass 5\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2343.247347\n\n✖ failing tests:\n\ntest at verification/cli.mjs:94:1\n✖ CLI errors report the exit code and preserve an existing --out file (73.214992ms)\n  AssertionError [ERR_ASSERTION]: head /tmp/csvtool-cli-MNy3qF/input data.csv.missing\n  \n  0 !== 1\n  \n      at TestContext.<anonymous> (file:///tmp/w-WpQteF/csvtool/verification/cli.mjs:109:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n✔ CSV preserves every pair of representative fields across line endings (14.857611ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 155.409234\n"
+    },
+    {
+      "id": "exit-code-collapsed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 2483,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "73571ms)\n✔ stats ignores blank and nonnumeric cells and reports all aggregates (80.31813ms)\n✔ filter supports all operators, numeric ordering and text fallback (700.754374ms)\n✔ every command replaces --out while an open reader keeps the old contents (239.820833ms)\n✖ CLI errors report the exit code and preserve an existing --out file (141.109234ms)\nℹ tests 6\nℹ suites 0\nℹ pass 5\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1668.405598\n\n✖ failing tests:\n\ntest at verification/cli.mjs:94:1\n✖ CLI errors report the exit code and preserve an existing --out file (141.109234ms)\n  AssertionError [ERR_ASSERTION]: unknown /tmp/csvtool-cli-VeCC0u/input data.csv\n  \n  1 !== 2\n  \n      at TestContext.<anonymous> (file:///tmp/w-WpQteF/csvtool/verification/cli.mjs:109:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 2,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n✔ CSV preserves every pair of representative fields across line endings (16.878202ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 135.158837\n"
+    },
+    {
+      "id": "operator-order",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 2347,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "846ms)\nℹ tests 6\nℹ suites 0\nℹ pass 5\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1584.676116\n\n✖ failing tests:\n\ntest at verification/cli.mjs:52:1\n✖ filter supports all operators, numeric ordering and text fallback (159.8493ms)\n  AssertionError [ERR_ASSERTION]: amount!=9\n  + actual - expected\n  \n    {\n  +   code: 2,\n  +   stderr: 'csvtool: bad --where\\n',\n  +   stdout: ''\n  -   code: 0,\n  -   stderr: '',\n  -   stdout: 'name,amount\\napple,2\\ncherry,10\\n'\n    }\n  \n      at expectOutput (file:///tmp/w-WpQteF/csvtool/verification/cli.mjs:30:10)\n      at TestContext.<anonymous> (file:///tmp/w-WpQteF/csvtool/verification/cli.mjs:70:5)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: { code: 2, stdout: '', stderr: 'csvtool: bad --where\\n' },\n    expected: { code: 0, stdout: 'name,amount\\napple,2\\ncherry,10\\n', stderr: '' },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n✔ CSV preserves every pair of representative fields across line endings (10.556603ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 123.018928\n"
+    },
+    {
+      "id": "crlf-unknown-column",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2459,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "', 'café' ],\n      [ '🪑', '🪑' ],                 [ '🪑', ',' ],            [ '🪑', '\"' ],\n      [ '🪑', '\\n' ],                 [ '🪑', '\\r' ],           [ '🪑', '\\r\\n' ],\n      [ '🪑', 'a,\"b\"\\nc' ],           [ ',', '' ],              [ ',', 'text' ],\n      [ ',', '  spaced  ' ],          [ ',', 'café' ],          [ ',', '🪑' ],\n      [ ',', ',' ],                   [ ',', '\"' ],             [ ',', '\\n' ],\n      [ ',', '\\r' ],                  [ ',', '\\r\\n' ],          [ ',', 'a,\"b\"\\nc' ],\n      [ '\"', '' ],                    [ '\"', 'text' ],          [ '\"', '  spaced  ' ],\n      [ '\"', 'café' ],                [ '\"', '🪑' ],            [ '\"', ',' ],\n      [ '\"', '\"' ],                   [ '\"', '\\n' ],            [ '\"', '\\r' ],\n      [ '\"', '\\r\\n' ],                [ '\"', 'a,\"b\"\\nc' ],      [ '\\n', '' ],\n      [ '\\n', 'text' ],               [ '\\n', '  spaced  ' ],   [ '\\n', 'café' ],\n      [ '\\n', '🪑' ],                 [ '\\n', ',' ],            [ '\\n', '\"' ],\n      [ '\\n', '\\n' ],                 [ '\\n', '\\r' ],           [ '\\n', '\\r\\n' ],\n      [ '\\n', 'a,\"b\"\\nc' ],           [ '\\r', '' ],             [ '\\r', 'text' ],\n      [ '\\r', '  spaced  ' ],         [ '\\r', 'café' ],         [ '\\r', '🪑' ],\n      [ '\\r', ',' ],                  [ '\\r', '\"' ],            [ '\\r', '\\n' ],\n      [ '\\r', '\\r' ],                 [ '\\r', '\\r\\n' ],         [ '\\r', 'a,\"b\"\\nc' ],\n      [ '\\r\\n', '' ],\n      ... 21 more items\n    ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "numbers-compared-as-text",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1813,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "errors report the exit code and preserve an existing --out file (568.147135ms)\nℹ tests 6\nℹ suites 0\nℹ pass 5\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1304.784629\n\n✖ failing tests:\n\ntest at verification/cli.mjs:52:1\n✖ filter supports all operators, numeric ordering and text fallback (66.668553ms)\n  AssertionError [ERR_ASSERTION]: amount=09\n  + actual - expected\n  \n    {\n      code: 0,\n      stderr: '',\n  +   stdout: 'name,amount\\n'\n  -   stdout: 'name,amount\\nbanana,9\\n'\n    }\n  \n      at expectOutput (file:///tmp/w-WpQteF/csvtool/verification/cli.mjs:30:10)\n      at TestContext.<anonymous> (file:///tmp/w-WpQteF/csvtool/verification/cli.mjs:70:5)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: { code: 0, stdout: 'name,amount\\n', stderr: '' },\n    expected: { code: 0, stdout: 'name,amount\\nbanana,9\\n', stderr: '' },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n✔ CSV preserves every pair of representative fields across line endings (6.856898ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 79.526212\n"
+    },
+    {
+      "id": "out-emptied-on-bad-where",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 2658,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: '',\n    expected: 'old output\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at verification/cli.mjs:94:1\n✖ CLI errors report the exit code and preserve an existing --out file (256.47186ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  '' !== 'keep this\\n'\n  \n      at TestContext.<anonymous> (file:///tmp/w-WpQteF/csvtool/verification/cli.mjs:112:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '',\n    expected: 'keep this\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n✔ CSV preserves every pair of representative fields across line endings (8.773726ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 76.958779\n"
+    },
+    {
+      "id": "bom-unknown-column",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2069,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ion/cli.mjs:42:1\n✖ head handles BOM, CRLF, commas, escaped quotes and multiline fields (35.258097ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    {\n      code: 0,\n      stderr: '',\n  +   stdout: '\"﻿\"\"first\",\"name\"\"\",note\\n\"Ada, Jr.\",\"said \"\"hi\"\"\"\\nLin,\"a\\r\\nb\"\\n'\n  -   stdout: '\"first,name\",note\\n\"Ada, Jr.\",\"said \"\"hi\"\"\"\\nLin,\"a\\r\\nb\"\\n'\n    }\n  \n      at expectOutput (file:///tmp/w-WpQteF/csvtool/verification/cli.mjs:30:10)\n      at TestContext.<anonymous> (file:///tmp/w-WpQteF/csvtool/verification/cli.mjs:44:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { code: 0, stdout: '\"﻿\"\"first\",\"name\"\"\",note\\n\"Ada, Jr.\",\"said \"\"hi\"\"\"\\nLin,\"a\\r\\nb\"\\n', stderr: '' },\n    expected: { code: 0, stdout: '\"first,name\",note\\n\"Ada, Jr.\",\"said \"\"hi\"\"\"\\nLin,\"a\\r\\nb\"\\n', stderr: '' },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n✔ CSV preserves every pair of representative fields across line endings (13.07806ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 104.505163\n"
+    },
+    {
+      "id": "output-not-quoted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 3291,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "', 'café' ],\n      [ '🪑', '🪑' ],                 [ '🪑', ',' ],            [ '🪑', '\"' ],\n      [ '🪑', '\\n' ],                 [ '🪑', '\\r' ],           [ '🪑', '\\r\\n' ],\n      [ '🪑', 'a,\"b\"\\nc' ],           [ ',', '' ],              [ ',', 'text' ],\n      [ ',', '  spaced  ' ],          [ ',', 'café' ],          [ ',', '🪑' ],\n      [ ',', ',' ],                   [ ',', '\"' ],             [ ',', '\\n' ],\n      [ ',', '\\r' ],                  [ ',', '\\r\\n' ],          [ ',', 'a,\"b\"\\nc' ],\n      [ '\"', '' ],                    [ '\"', 'text' ],          [ '\"', '  spaced  ' ],\n      [ '\"', 'café' ],                [ '\"', '🪑' ],            [ '\"', ',' ],\n      [ '\"', '\"' ],                   [ '\"', '\\n' ],            [ '\"', '\\r' ],\n      [ '\"', '\\r\\n' ],                [ '\"', 'a,\"b\"\\nc' ],      [ '\\n', '' ],\n      [ '\\n', 'text' ],               [ '\\n', '  spaced  ' ],   [ '\\n', 'café' ],\n      [ '\\n', '🪑' ],                 [ '\\n', ',' ],            [ '\\n', '\"' ],\n      [ '\\n', '\\n' ],                 [ '\\n', '\\r' ],           [ '\\n', '\\r\\n' ],\n      [ '\\n', 'a,\"b\"\\nc' ],           [ '\\r', '' ],             [ '\\r', 'text' ],\n      [ '\\r', '  spaced  ' ],         [ '\\r', 'café' ],         [ '\\r', '🪑' ],\n      [ '\\r', ',' ],                  [ '\\r', '\"' ],            [ '\\r', '\\n' ],\n      [ '\\r', '\\r' ],                 [ '\\r', '\\r\\n' ],         [ '\\r', 'a,\"b\"\\nc' ],\n      [ '\\r\\n', '' ],\n      ... 21 more items\n    ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "blank-cells-count-as-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 3169,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ℹ todo 0\nℹ duration_ms 2237.355238\n\n✖ failing tests:\n\ntest at verification/cli.mjs:47:1\n✖ stats ignores blank and nonnumeric cells and reports all aggregates (80.031924ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    {\n      code: 0,\n      stderr: '',\n  +   stdout: 'count 5\\nsum 7.5\\nmean 1.5\\nmin -2.5\\nmax 6\\n'\n  -   stdout: 'count 3\\nsum 7.5\\nmean 2.5\\nmin -2.5\\nmax 6\\n'\n    }\n  \n      at expectOutput (file:///tmp/w-WpQteF/csvtool/verification/cli.mjs:30:10)\n      at TestContext.<anonymous> (file:///tmp/w-WpQteF/csvtool/verification/cli.mjs:49:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { code: 0, stdout: 'count 5\\nsum 7.5\\nmean 1.5\\nmin -2.5\\nmax 6\\n', stderr: '' },\n    expected: { code: 0, stdout: 'count 3\\nsum 7.5\\nmean 2.5\\nmin -2.5\\nmax 6\\n', stderr: '' },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n✔ CSV preserves every pair of representative fields across line endings (32.912729ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 280.841291\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 2769,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "quoted-fast-path",
+      "head-one-extra",
+      "min-starts-zero",
+      "missing-file-exit-0",
+      "exit-code-collapsed",
+      "operator-order",
+      "crlf-unknown-column",
+      "numbers-compared-as-text",
+      "out-emptied-on-bad-where",
+      "bom-unknown-column",
+      "output-not-quoted",
+      "blank-cells-count-as-zero"
+    ]
+  }
+}

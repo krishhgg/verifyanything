@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**",
+        "package.json"
+      ],
+      "proves": "Queue contracts hold at the documented timing and attempt boundaries.",
+      "failFirst": {
+        "commit": "971a11bd51a437a9c2f845e860244c1e347fa850",
+        "at": "2026-12-02T00:40:50.827Z",
+        "break": "Make failed jobs ready immediately",
+        "expect": "Expected values to be strictly equal"
+      }
+    },
+    {
+      "id": "worker",
+      "lane": "e2e",
+      "command": "node --test verification/worker.mjs",
+      "covers": [
+        "src/**",
+        "verification/worker.mjs"
+      ],
+      "proves": "Public worker workflows preserve payment identity, drain ready work, and reject stale results.",
+      "failFirst": {
+        "commit": "971a11bd51a437a9c2f845e860244c1e347fa850",
+        "at": "2026-12-02T00:40:52.683Z",
+        "break": "Use a different payment key for each attempt",
+        "expect": "payment retry changed the provider key",
+        "times": 3
+      }
+    },
+    {
+      "id": "interleavings",
+      "lane": "property",
+      "command": "node --test verification/interleavings.mjs",
+      "covers": [
+        "src/queue.js",
+        "verification/interleavings.mjs"
+      ],
+      "proves": "Single-job traces up to five actions preserve ownership, attempt limits, and dead-letter state.",
+      "failFirst": {
+        "commit": "971a11bd51a437a9c2f845e860244c1e347fa850",
+        "at": "2026-12-02T00:43:07.487Z",
+        "break": "Accept a completion without checking its lease token",
+        "expect": "wrong ownership decision in"
+      }
+    }
+  ]
+}

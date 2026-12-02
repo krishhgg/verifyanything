@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "contract",
+      "lane": "property",
+      "command": "python3 -m unittest discover -s tests",
+      "covers": [
+        "tinyledger/**",
+        "tests/*.py"
+      ],
+      "proves": "Every README promise holds on fixed vectors and on seeded random inputs checked against integer arithmetic.",
+      "expect": "AssertionError|FAIL",
+      "failFirst": {
+        "commit": "21013e56b72dec443d269725ff03a22368cd28ca",
+        "at": "2026-12-02T00:38:07.961Z",
+        "break": "rounding becomes half-even instead of half up",
+        "expect": "AssertionError"
+      }
+    },
+    {
+      "id": "large-amounts-repro",
+      "lane": "property",
+      "command": "python3 -m unittest discover -s tests/repro",
+      "covers": [
+        "tinyledger/**",
+        "tests/repro/**"
+      ],
+      "proves": "Amounts above 28 digits are handled exactly.",
+      "reproduces": "to_minor silently rounds strings over 28 digits, and add_tax, apply_discount and invoice_total raise InvalidOperation on amounts over about 28 digits.",
+      "failFirst": {
+        "commit": "21013e56b72dec443d269725ff03a22368cd28ca",
+        "at": "2026-12-02T00:38:08.712Z",
+        "break": "the current code",
+        "fix": "candidate fix: raise the decimal context precision"
+      }
+    }
+  ]
+}

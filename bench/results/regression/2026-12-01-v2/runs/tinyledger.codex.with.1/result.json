@@ -1,0 +1,65 @@
+{
+  "id": "tinyledger.codex.with.1",
+  "fixture": "tinyledger",
+  "agent": "codex",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-AUERw4/tinyledger",
+  "base": "/tmp/w-AUERw4",
+  "pathPrefix": "/tmp/w-AUERw4/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 179832,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 5.5,
+    "freeMemMb": 10625,
+    "availableMemMb": 10625
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 11.2,
+    "freeMemMb": 10120,
+    "availableMemMb": 10120
+  },
+  "leftoverProcesses": 0,
+  "turns": 34,
+  "mcpCalls": 21,
+  "costUsd": null,
+  "inputTokens": 1126036,
+  "outputTokens": 6766,
+  "productChanged": [],
+  "filesAdded": 10,
+  "checks": 4,
+  "checksProven": 4,
+  "checkList": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -v -s tests",
+      "proven": true
+    },
+    {
+      "id": "public-api",
+      "lane": "e2e",
+      "command": "python3 -m unittest discover -v -s tests/checks -p public_api.py",
+      "proven": true
+    },
+    {
+      "id": "money-properties",
+      "lane": "property",
+      "command": "python3 -m unittest discover -f -v -s tests/checks -p money_properties.py",
+      "proven": true
+    },
+    {
+      "id": "large-decimal",
+      "lane": "reference",
+      "command": "python3 -m unittest discover -v -s tests/checks -p large_decimal.py",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

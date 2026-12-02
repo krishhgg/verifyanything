@@ -1,0 +1,234 @@
+{
+  "scoredAt": "2026-12-02T00:25:45.670Z",
+  "scoreMs": 9129,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    934,
+    532,
+    517
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "extra-attempt",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 437,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ngSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { job: { id: 1, name: 'webhook', payload: [Object], attempts: 2 }, token: 'c74a853e-12c9-41ef-80d3-484593846339' },\n    expected: null,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nWorker flow passed: drain, retry, payment key, and completed-job deduplication\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: claim A → claim A → tick → claim A → fail A\n\n0 !== 1\n\n    at checkSchedule (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:69:12)\n    at explore (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:76:5)\n    at explore (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:80:33)\n    at explore (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:80:33)\n    at explore (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:80:33)\n    at explore (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:80:33)\n    at explore (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:80:33)\n    at file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:83:1\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 0,\n  expected: 1,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "lease-check-reversed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 481,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { jobId: 1, outcome: 'done' },\n    expected: null,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nWorker flow passed: drain, retry, payment key, and completed-job deduplication\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: claim eligibility after claim A → claim A\n\ntrue !== false\n\n    at checkSchedule (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:37:14)\n    at explore (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:76:5)\n    at explore (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:80:33)\n    at explore (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:80:33)\n    at explore (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:80:33)\n    at explore (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:80:33)\n    at explore (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:80:33)\n    at file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:83:1\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: true,\n  expected: false,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "default-lease-3s",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 423,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s after takeover loses its lease (0.172704ms)\n✔ a missing handler reports a failed attempt and drain continues (0.201177ms)\nℹ tests 13\nℹ suites 0\nℹ pass 12\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 78.494695\n\n✖ failing tests:\n\ntest at test/queue.test.js:51:1\n✖ lease takeover rejects stale writes and preserves the current lease (2.109061ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + {\n  +   job: {\n  +     attempts: 2,\n  +     id: 1,\n  +     name: 'email',\n  +     payload: {}\n  +   },\n  +   token: '362feeee-924f-4cbd-ae85-6c8a204463e9'\n  + }\n  - null\n  \n      at TestContext.<anonymous> (file:///tmp/w-ixiuab/jobrunner/test/queue.test.js:57:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { job: { id: 1, name: 'email', payload: {}, attempts: 2 }, token: '362feeee-924f-4cbd-ae85-6c8a204463e9' },\n    expected: null,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nWorker flow passed: drain, retry, payment key, and completed-job deduplication\nLease schedules passed: 16807 sequences of 5 actions\n"
+    },
+    {
+      "id": "complete-ignores-token",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 374,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "al/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nWorker flow passed: drain, retry, payment key, and completed-job deduplication\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: stale write accepted after claim A → claim A → claim A → claim A → complete B\n\ntrue !== false\n\n    at checkSchedule (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:53:16)\n    at explore (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:76:5)\n    at explore (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:80:33)\n    at explore (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:80:33)\n    at explore (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:80:33)\n    at explore (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:80:33)\n    at explore (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:80:33)\n    at file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:83:1\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: true,\n  expected: false,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "fail-ignores-token",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 348,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ternal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nWorker flow passed: drain, retry, payment key, and completed-job deduplication\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: stale write accepted after claim A → claim A → claim A → claim A → fail B\n\ntrue !== false\n\n    at checkSchedule (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:53:16)\n    at explore (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:76:5)\n    at explore (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:80:33)\n    at explore (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:80:33)\n    at explore (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:80:33)\n    at explore (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:80:33)\n    at explore (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:80:33)\n    at file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:83:1\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: true,\n  expected: false,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "backoff-uncapped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 449,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: 7,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/queue.test.js:101:3\n✖ failure respects retry delays and attempt cap for {\"maxAttempts\":5,\"baseDelayMs\":10,\"maxDelayMs\":25} (0.264315ms)\n  AssertionError [ERR_ASSERTION]: retry must be ready at the expected time\n  \n  undefined !== 4\n  \n      at TestContext.<anonymous> (file:///tmp/w-ixiuab/jobrunner/test/queue.test.js:109:14)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: 4,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nWorker flow passed: drain, retry, payment key, and completed-job deduplication\nLease schedules passed: 16807 sequences of 5 actions\n"
+    },
+    {
+      "id": "backoff-doubled",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 513,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "  actual: undefined,\n    expected: 2,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/queue.test.js:101:3\n✖ failure respects retry delays and attempt cap for {\"maxAttempts\":5,\"baseDelayMs\":10,\"maxDelayMs\":25} (0.277791ms)\n  AssertionError [ERR_ASSERTION]: retry must be ready at the expected time\n  \n  undefined !== 2\n  \n      at TestContext.<anonymous> (file:///tmp/w-ixiuab/jobrunner/test/queue.test.js:109:14)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: 2,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ null\n- {\n-   jobId: 1,\n-   outcome: 'done'\n- }\n\n    at file:///tmp/w-ixiuab/jobrunner/verification/worker-flow.mjs:44:8 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: null,\n  expected: { jobId: 1, outcome: 'done' },\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\nLease schedules passed: 16807 sequences of 5 actions\n"
+    },
+    {
+      "id": "dead-letter-dropped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 382,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [],\n    expected: [ { id: 1, name: 'webhook', payload: [Object], attempts: 1, error: 'last error' } ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nWorker flow passed: drain, retry, payment key, and completed-job deduplication\nfile:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:68\n    assert.equal(queue.get(id).attempts, attempts, context);\n                              ^\n\nTypeError: Cannot read properties of undefined (reading 'attempts')\n    at checkSchedule (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:68:31)\n    at explore (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:76:5)\n    at explore (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:80:33)\n    at explore (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:80:33)\n    at explore (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:80:33)\n    at explore (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:80:33)\n    at explore (file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:80:33)\n    at file:///tmp/w-ixiuab/jobrunner/verification/lease-schedules.mjs:83:1\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "idempotency-key-dropped-after-done",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 409,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "brunner@1.0.0 test\n> node --test\n\n✔ runs a job to completion (2.529309ms)\n✔ a failed job waits for its backoff before the retry (0.394449ms)\n✔ an idempotency key returns the same job (0.194093ms)\n✔ claims by ready time, then by id (0.295234ms)\n✔ lease takeover rejects stale writes and preserves the current lease (1.596481ms)\n✔ a lease that expires on the default third attempt is dead-lettered once (0.369993ms)\n✔ failure respects retry delays and attempt cap for {} (0.295985ms)\n✔ failure respects retry delays and attempt cap for {\"maxAttempts\":8} (0.232976ms)\n✔ failure respects retry delays and attempt cap for {\"maxAttempts\":5,\"baseDelayMs\":10,\"maxDelayMs\":25} (0.205264ms)\n✔ failure respects retry delays and attempt cap for {\"maxAttempts\":1} (0.264075ms)\n✔ a worker that completes after takeover loses its lease (0.343934ms)\n✔ a worker that fails after takeover loses its lease (0.220634ms)\n✔ a missing handler reports a failed attempt and drain continues (0.236653ms)\nℹ tests 13\nℹ suites 0\nℹ pass 13\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 99.825794\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n3 !== 1\n\n    at file:///tmp/w-ixiuab/jobrunner/verification/worker-flow.mjs:51:8 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: 3,\n  expected: 1,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\nLease schedules passed: 16807 sequences of 5 actions\n"
+    },
+    {
+      "id": "retry-key-changes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 414,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "potency key returns the same job (0.163396ms)\n✔ claims by ready time, then by id (0.280806ms)\n✔ lease takeover rejects stale writes and preserves the current lease (1.268316ms)\n✔ a lease that expires on the default third attempt is dead-lettered once (0.331291ms)\n✔ failure respects retry delays and attempt cap for {} (0.298098ms)\n✔ failure respects retry delays and attempt cap for {\"maxAttempts\":8} (0.217227ms)\n✔ failure respects retry delays and attempt cap for {\"maxAttempts\":5,\"baseDelayMs\":10,\"maxDelayMs\":25} (0.185728ms)\n✔ failure respects retry delays and attempt cap for {\"maxAttempts\":1} (0.233808ms)\n✔ a worker that completes after takeover loses its lease (0.334627ms)\n✔ a worker that fails after takeover loses its lease (0.182391ms)\n✔ a missing handler reports a failed attempt and drain continues (0.228178ms)\nℹ tests 13\nℹ suites 0\nℹ pass 13\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 78.717389\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: payment key must survive a retry on another worker\n+ actual - expected\n\n  {\n    attempt: 2,\n+   key: 'job-1-2'\n-   key: 'job-1-1'\n  }\n\n    at file:///tmp/w-ixiuab/jobrunner/verification/worker-flow.mjs:48:8 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: { attempt: 2, key: 'job-1-2' },\n  expected: { attempt: 2, key: 'job-1-1' },\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\nLease schedules passed: 16807 sequences of 5 actions\n"
+    },
+    {
+      "id": "claim-not-oldest-first",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 450,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " for {\"maxAttempts\":5,\"baseDelayMs\":10,\"maxDelayMs\":25} (0.19224ms)\n✔ failure respects retry delays and attempt cap for {\"maxAttempts\":1} (0.237795ms)\n✔ a worker that completes after takeover loses its lease (0.325069ms)\n✔ a worker that fails after takeover loses its lease (0.172904ms)\n✔ a missing handler reports a failed attempt and drain continues (3.596898ms)\nℹ tests 13\nℹ suites 0\nℹ pass 12\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 95.051409\n\n✖ failing tests:\n\ntest at test/queue.test.js:34:1\n✖ claims by ready time, then by id (1.263508ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   1,\n      2,\n  -   1,\n      3\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-ixiuab/jobrunner/test/queue.test.js:44:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 1, 2, 3 ],\n    expected: [ 2, 1, 3 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nWorker flow passed: drain, retry, payment key, and completed-job deduplication\nLease schedules passed: 16807 sequences of 5 actions\n"
+    },
+    {
+      "id": "drain-stops-on-failure",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 398,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✖ failing tests:\n\ntest at test/queue.test.js:156:1\n✖ a missing handler reports a failed attempt and drain continues (1.278806ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      {\n        jobId: 1,\n        outcome: 'failed'\n      },\n  -   {\n  -     jobId: 2,\n  -     outcome: 'done'\n  -   }\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-ixiuab/jobrunner/test/queue.test.js:160:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ { jobId: 1, outcome: 'failed' } ],\n    expected: [ { jobId: 1, outcome: 'failed' }, { jobId: 2, outcome: 'done' } ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: drain must continue after a handler fails\n+ actual - expected\n\n  [\n    {\n      jobId: 1,\n      outcome: 'failed'\n    },\n-   {\n-     jobId: 2,\n-     outcome: 'done'\n-   }\n  ]\n\n    at file:///tmp/w-ixiuab/jobrunner/verification/worker-flow.mjs:33:8 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: [ { jobId: 1, outcome: 'failed' } ],\n  expected: [ { jobId: 1, outcome: 'failed' }, { jobId: 2, outcome: 'done' } ],\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\nLease schedules passed: 16807 sequences of 5 actions\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 395,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "extra-attempt",
+      "lease-check-reversed",
+      "default-lease-3s",
+      "complete-ignores-token",
+      "fail-ignores-token",
+      "backoff-uncapped",
+      "backoff-doubled",
+      "dead-letter-dropped",
+      "idempotency-key-dropped-after-done",
+      "retry-key-changes",
+      "claim-not-oldest-first",
+      "drain-stops-on-failure"
+    ]
+  }
+}

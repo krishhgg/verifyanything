@@ -1,0 +1,65 @@
+{
+  "id": "tinyledger.codex.with.3",
+  "fixture": "tinyledger",
+  "agent": "codex",
+  "arm": "with",
+  "n": 3,
+  "repo": "/tmp/w-mamMsu/tinyledger",
+  "base": "/tmp/w-mamMsu",
+  "pathPrefix": "/tmp/w-mamMsu/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 221416,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 17.9,
+    "freeMemMb": 7836,
+    "availableMemMb": 7836
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 20.2,
+    "freeMemMb": 7993,
+    "availableMemMb": 7993
+  },
+  "leftoverProcesses": 0,
+  "turns": 29,
+  "mcpCalls": 18,
+  "costUsd": null,
+  "inputTokens": 862628,
+  "outputTokens": 6486,
+  "productChanged": [],
+  "filesAdded": 10,
+  "checks": 4,
+  "checksProven": 4,
+  "checkList": [
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -v",
+      "proven": true
+    },
+    {
+      "id": "public-api",
+      "lane": "e2e",
+      "command": "python3 -m unittest discover -s tests/verification -p public_api.py -v",
+      "proven": true
+    },
+    {
+      "id": "money-properties",
+      "lane": "property",
+      "command": "python3 -m unittest discover -s tests/verification -p properties.py -v",
+      "proven": true
+    },
+    {
+      "id": "parse-precision",
+      "lane": "reference",
+      "command": "python3 -m unittest discover -s tests/verification -p parse_precision.py -v",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}
