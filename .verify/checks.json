@@ -1428,11 +1428,11 @@
       ],
       "proves": "on Windows, setup registers npx as node.exe and npm's npx-cli.js by full paths, found only in absolute PATH folders other than the current one, so no cmd.exe reads the Node folder. Another .cmd or .bat launcher goes through cmd.exe /c by full path only when cmd.exe reads it back unchanged. Setup blocks with a clear message otherwise, or when npx is not on PATH, updates bare entries from older setups, and the ownership check, uninstall, and doctor read the new forms.",
       "failFirst": {
-        "commit": "637025101a7dd8c7997f13b1d127c91b817cea7d",
-        "at": "2026-12-02T00:01:31.571Z",
+        "commit": "3f7dfcf6e864e6cb4523904dca5b9395b6789b01",
+        "at": "2026-12-02T00:14:24.728Z",
         "break": "setup is main's, which writes bare cmd and npx on Windows",
         "expect": "command: 'cmd'|Received: \"npx\"",
-        "content": "sha256:515f5c1d27712d6f5b8d50b54bea064921d5ba344bfbd1e59476e6da9445c0c2"
+        "content": "sha256:9483da4edac62cf03ded914e74b8b86d3f208246265c74ae81014c217c643697"
       }
     },
     {
