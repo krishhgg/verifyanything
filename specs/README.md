@@ -6,7 +6,7 @@ Run them all with `npm run formal`, or one with `node scripts/tlc.mjs specs/<nam
 
 ## Layout
 
-- `specs/<name>/<Module>.tla`: the model. Each action names the function and lines in `src/` it stands for.
+- `specs/<name>/<Module>.tla`: the model. Each action names the function in `src/` it stands for. Name functions, not line numbers, which drift.
 - `specs/<name>/<Module>.cfg`: the main config. TLC must find no error.
 - `specs/<name>/<Module>.<bug>.cfg`: a seeded-bug config. It switches a bug on, usually through a constant, and its first line says which property TLC must report as broken:
 

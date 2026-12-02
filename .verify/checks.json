@@ -403,6 +403,24 @@
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
+      "id": "can-fail-spec-refs",
+      "lane": "unit",
+      "command": "npx vitest run test/spec-refs.test.ts",
+      "covers": [
+        "specs/can-fail/*.tla",
+        "src/core/canFail.ts",
+        "test/spec-refs.test.ts"
+      ],
+      "expect": "AssertionError|expected",
+      "failFirst": {
+        "commit": "933badb499236a853497ab07f2e19022ca73bd91",
+        "at": "2026-12-02T02:47:49.599Z",
+        "break": "the model cites a canFail.ts line number again",
+        "expect": "AssertionError|expected",
+        "content": "sha256:a9365488c829cd8f5699a5c8f70b41f270a13b28adeb976a25cc606cfd4d4d66"
+      }
+    },
+    {
       "id": "can-fail-trace",
       "lane": "unit",
       "command": "npx vitest run test/canfail-trace.test.ts",
