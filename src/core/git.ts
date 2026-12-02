@@ -84,6 +84,13 @@ export function remoteUrl(cwd: string, remote = "origin"): string | undefined {
   return url ? redactUrl(url) : undefined;
 }
 
+/**
+ * Passed to every diff, status, and log that decides what changed. A repo can hide submodule changes with
+ * submodule.<name>.ignore in .gitmodules or diff.ignoreSubmodules in its config, which would hide a
+ * submodule bump from drift and affected. This flag overrides both.
+ */
+const SUBMODULES = "--ignore-submodules=none";
+
 /** Tracked and untracked (not ignored) files, repo-relative. */
 export function listGitFiles(cwd: string): string[] | undefined {
   const out = git(cwd, ["ls-files", "-z", "--cached", "--others", "--exclude-standard"]);
@@ -93,7 +100,7 @@ export function listGitFiles(cwd: string): string[] | undefined {
 
 /** Paths with uncommitted changes (staged, unstaged, or untracked). A rename lists both the old and the new path. */
 export function dirtyFiles(cwd: string): string[] {
-  const out = git(cwd, ["status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames"]);
+  const out = git(cwd, ["status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames", SUBMODULES]);
   if (!out) return [];
   // With --no-renames there are no rename or copy entries, so each entry is "XY path".
   return out
@@ -107,7 +114,7 @@ export function dirtyFiles(cwd: string): string[] {
  * Undefined when git cannot diff, for example when `from` and HEAD share no history.
  */
 export function changedFilesSince(cwd: string, from: string): string[] | undefined {
-  const committed = git(cwd, ["diff", "--name-only", "--no-renames", "-z", `${from}...HEAD`]);
+  const committed = git(cwd, ["diff", "--name-only", "--no-renames", "-z", SUBMODULES, `${from}...HEAD`]);
   if (committed === undefined) return undefined;
   const files = new Set(committed.split("\0").filter(Boolean));
   for (const f of dirtyFiles(cwd)) files.add(f);
@@ -116,7 +123,7 @@ export function changedFilesSince(cwd: string, from: string): string[] | undefin
 
 /** Files that differ between two commits. A rename counts as both paths. */
 export function changedFilesBetween(cwd: string, from: string, to: string): string[] | undefined {
-  const out = git(cwd, ["diff", "--name-only", "--no-renames", "-z", from, to]);
+  const out = git(cwd, ["diff", "--name-only", "--no-renames", "-z", SUBMODULES, from, to]);
   if (out === undefined) return undefined;
   return out.split("\0").filter(Boolean).sort();
 }
@@ -155,7 +162,7 @@ export function fileAtRef(cwd: string, ref: string, path: string): Buffer | unde
 }
 
 export function commitSubjects(cwd: string, from: string, to: string, paths: string[]): { sha: string; subject: string }[] {
-  const out = git(cwd, ["log", "--format=%H%x09%s", `${from}..${to}`, "--", ...paths]);
+  const out = git(cwd, ["log", "--format=%H%x09%s", SUBMODULES, `${from}..${to}`, "--", ...paths]);
   if (!out) return [];
   return out
     .trim()
@@ -202,7 +209,7 @@ export function worktreeBlobs(cwd: string, wanted: (path: string) => boolean = (
   }
   // Without core.filemode, git ignores the executable bit on disk and keeps the mode in the index.
   const diskModes = process.platform !== "win32" && git(cwd, ["config", "--bool", "core.filemode"])?.trim() !== "false";
-  const changed = new Set([...(git(cwd, ["diff", "--name-only", "--no-renames", "-z"]) ?? "").split("\0").filter(Boolean), ...untrackedFiles(cwd)].filter(wanted));
+  const changed = new Set([...(git(cwd, ["diff", "--name-only", "--no-renames", "-z", SUBMODULES]) ?? "").split("\0").filter(Boolean), ...untrackedFiles(cwd)].filter(wanted));
   const files: { path: string; mode: string }[] = [];
   for (const path of changed) {
     let stat;
