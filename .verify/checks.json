@@ -1644,6 +1644,25 @@
       }
     },
     {
+      "id": "secrets",
+      "lane": "unit",
+      "command": "npx vitest run test/secrets.test.ts",
+      "covers": [
+        "src/core/secrets.ts",
+        "src/core/evidence.ts",
+        "src/core/report.ts",
+        "test/secrets.test.ts"
+      ],
+      "proves": "The report and every text artifact mask common credential formats (Authorization with any scheme, curl -u, mysql -p, PEM private keys, URL passwords holding @ or /, password and auth keys, and token prefixes such as glpat-, npm_, hf_, SG.), and attach refuses credential files, agents' sign-in files, gh's hosts.yml, and va's own command logs.",
+      "failFirst": {
+        "commit": "3968a4fe2735eadac555e41d433df57833ffa614",
+        "at": "2026-12-02T02:13:17.184Z",
+        "break": "va's own command logs can be attached",
+        "expect": "refuses va's own command logs",
+        "content": "sha256:1811fafc54c210a9726b63c6b565e1d8ed169b5b62f3401e55b893f92770a61f"
+      }
+    },
+    {
       "id": "setup-agent-dirs",
       "lane": "unit",
       "command": "npx vitest run test/setup-agent-dirs.test.ts",
