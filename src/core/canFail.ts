@@ -1382,9 +1382,10 @@ export function recoverInterruptedBreak(repoInput: string, opts: { resolve?: Res
 
 /**
  * What `git apply` makes of each touched file, worked out in a scratch copy so the repo is not touched:
- * its bytes, or undefined once deleted, and its mode, which a patch can set.
+ * its bytes, or a symlink's target, or undefined once deleted. For a file, also its mode and whether it is
+ * executable, which is the one part of the mode a patch sets.
  */
-function patchedContents(repo: string, patchFile: string, paths: string[], sources: string[], strip: number): Map<string, { content?: Buffer; mode?: number }> {
+function patchedContents(repo: string, patchFile: string, paths: string[], sources: string[], strip: number): Map<string, { content?: Body; mode?: number; exec?: boolean }> {
   const scratch = realpathSync(mkdtempSync(join(tmpdir(), "va-patch-")));
   const scratchEnv = { ...process.env, GIT_CEILING_DIRECTORIES: dirname(scratch) };
   try {
@@ -1397,10 +1398,14 @@ function patchedContents(repo: string, patchFile: string, paths: string[], sourc
     }
     const attributes = new Set([".gitattributes"]);
     for (const p of [...paths, ...sources]) for (let d = dirname(p); d !== "." && d !== "/" && d !== ""; d = dirname(d)) attributes.add(`${d}/.gitattributes`);
+    // A symlink is copied as a symlink, even one whose target is missing, so git apply can retarget it.
     for (const p of [...paths, ...sources, ...attributes]) {
-      if (!existsSync(join(repo, p)) || existsSync(join(scratch, p))) continue;
+      const st = lstatSync(join(repo, p), { throwIfNoEntry: false });
+      if (!st || lstatSync(join(scratch, p), { throwIfNoEntry: false })) continue;
+      if (!st.isFile() && !st.isSymbolicLink()) continue;
       mkdirSync(dirname(join(scratch, p)), { recursive: true });
-      copyFileSync(join(repo, p), join(scratch, p));
+      if (st.isSymbolicLink()) symlinkSync(readlinkSync(join(repo, p), { encoding: "buffer" }), join(scratch, p));
+      else copyFileSync(join(repo, p), join(scratch, p));
     }
     const info = gitPath(repo, "info/attributes");
     if (info && existsSync(info)) copyFileSync(info, join(scratch, ".git", "info", "attributes"));
@@ -1416,7 +1421,15 @@ function patchedContents(repo: string, patchFile: string, paths: string[], sourc
       const err = e as { stderr?: Buffer };
       throw new Error(`The patch does not apply: ${err.stderr?.toString().trim() ?? "unknown error"}`);
     }
-    return new Map(paths.map((p) => [p, existsSync(join(scratch, p)) ? { content: readFileSync(join(scratch, p)), mode: statSync(join(scratch, p)).mode & 0o7777 } : {}]));
+    return new Map(
+      paths.map((p) => {
+        const abs = join(scratch, p);
+        const st = lstatSync(abs, { throwIfNoEntry: false });
+        if (!st) return [p, {}];
+        if (st.isSymbolicLink()) return [p, { content: { link: readlinkSync(abs, { encoding: "buffer" }) } }];
+        return [p, { content: readFileSync(abs), mode: st.mode & 0o7777, exec: (st.mode & 0o100) !== 0 }];
+      }),
+    );
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }
@@ -1474,8 +1487,12 @@ function stripLevel(repo: string, patchFile: string, patch: string): number {
       if (git[half] === " ") level = prefixParts(git.slice(0, half), git.slice(half + 1));
     } else if (line.startsWith("--- ") && lines[i + 1]?.startsWith("+++ ")) {
       const [from, to] = [headerPath(line.slice(4)), headerPath(lines[++i]!.slice(4))];
-      if (from && to) level = prefixParts(from, to);
-      else if (from ?? to) guesses.add(/^[ab]\//.test((from ?? to)!) ? 1 : 0);
+      if (from && to) {
+        level = prefixParts(from, to);
+        // Two names that differ past their first part, as `diff -u f.orig f` or `diff -u f f.new` writes them:
+        // prefixed only when both carry a/ and b/.
+        if (level === undefined) guesses.add(/^[ab]\//.test(from) && /^[ab]\//.test(to) ? 1 : 0);
+      } else if (from ?? to) guesses.add(/^[ab]\//.test((from ?? to)!) ? 1 : 0);
     }
     if (level !== undefined) levels.add(level);
   }
@@ -1656,10 +1673,19 @@ async function breakAndRun(
     writeFileSync(patchFile, Buffer.from(text, "latin1"));
     const strip = stripLevel(repo, patchFile, text);
     const { paths: touched, sources } = touchedByPatch(repo, patchFile, strip, text);
-    const paths = touched.map((path) => safeRepoPath(repo, path));
+    // A symlink the patch touches is the path itself, as git apply treats it, never its target.
+    const paths = touched.map((path) => safeRepoPathNoFollow(repo, path));
     for (const p of paths) current(p);
-    const after = patchedContents(repo, patchFile, paths, sources.map((path) => safeRepoPath(repo, path)), strip);
-    writes = paths.map((path) => ({ path, ...after.get(path) }));
+    const after = patchedContents(repo, patchFile, paths, sources.map((path) => safeRepoPathNoFollow(repo, path)), strip);
+    writes = paths.map((path) => {
+      const { content, mode, exec } = after.get(path) ?? {};
+      if (content === undefined || isLink(content)) return { path, content };
+      // git apply rewrites a file with the umask's mode and keeps only its executable bit, which a patch can
+      // set or clear. Take that bit alone, so a private file stays private and a text-only patch changes no mode.
+      const before = lstatSync(join(repo, path), { throwIfNoEntry: false });
+      if (!before?.isFile()) return { path, content, mode };
+      return { path, content, ...((before.mode & 0o100) !== 0 !== exec ? { mode: withExec(join(repo, path), exec!) } : {}) };
+    });
     description ??= `applied a patch to ${writes.map((w) => w.path).join(", ")}`;
   } else if (input.againstRef) {
     if (!isGitRepo(repo)) throw new Error("againstRef needs a git repository.");
