@@ -1,5 +1,5 @@
 diff --git a/expenseclean/money.py b/expenseclean/money.py
-index c87fcaf..edaae88 100644
+index 54d8eda..ab34e0d 100644
 --- a/expenseclean/money.py
 +++ b/expenseclean/money.py
 @@ -21,9 +21,7 @@ def parse_amount(text, currency=None, decimal_comma=False):

@@ -101,6 +101,20 @@ test("--out may be the input file", () => {
   assert.equal(readFileSync(f, "utf8"), EXPECTED);
 });
 
+test("separators that don't group in threes are rejected, and short rows are read as empty cells", () => {
+  writeFileSync(join(dir, "edge.csv"), "date,description,amount,currency\n2026-02-01,Euro style,\"1,23\",\n2026-02-02,Short row,4.50\n2026-02-03,Grouped,\"12,345,678.90\",\n");
+  const r = clean([join(dir, "edge.csv")]);
+  assert.equal(r.code, 0, r.stderr);
+  assert.equal(r.stdout, "date,description,amount,currency\n2026-02-02,Short row,4.50,USD\n2026-02-03,Grouped,12345678.90,USD\n");
+  assert.match(r.stderr, /^read 3 rows: 2 written, 0 duplicates dropped, 1 rejected$/m);
+});
+
+test("an input that can't be read stops with exit code 2 and a message", () => {
+  const r = clean([dir]);
+  assert.equal(r.code, 2, r.stdout + r.stderr);
+  assert.doesNotMatch(r.stderr, /Traceback/);
+});
+
 test("a file without an amount column stops with exit code 2", () => {
   writeFileSync(join(dir, "noamount.csv"), "date,description,total\n2026-01-02,Rent,1500\n");
   const r = clean([join(dir, "noamount.csv")]);

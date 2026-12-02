@@ -65,8 +65,8 @@ def clean(text, currency="USD", day_first=False, decimal_comma=False):
         result.read += 1
         line = reader.line_num
         try:
-            if len(record) < len(header):
-                raise Reject(f"expected {len(header)} fields, found {len(record)}")
+            # Exports often drop trailing empty cells: missing cells count as empty.
+            record = record + [""] * (len(header) - len(record))
             code = record[cols["currency"]].strip().upper() if "currency" in cols else ""
             amount, code = parse_amount(record[cols["amount"]], code or None, decimal_comma)
             code = code or currency

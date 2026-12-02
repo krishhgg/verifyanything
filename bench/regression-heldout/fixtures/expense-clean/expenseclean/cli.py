@@ -54,6 +54,9 @@ def main(argv=None):
     except UnicodeDecodeError:
         say(f"expense-clean: {args.input} is not UTF-8 text")
         return 2
+    except OSError as err:
+        say(f"expense-clean: cannot read {args.input}: {err.strerror}")
+        return 2
     try:
         result = clean(text, currency=args.currency.upper(), day_first=args.day_first, decimal_comma=args.decimal_comma)
     except MissingColumns as err:

@@ -12,14 +12,14 @@ Python 3.10 or later, standard library only.
 
 ## Input
 
-A CSV with a header row. It needs `date`, `description`, and `amount` columns, and may have a `currency` column. Header names match ignoring case and surrounding spaces (` Amount ` works), and a UTF-8 byte order mark at the start is fine. Other columns are ignored. A file without the needed columns stops with exit code 2.
+A CSV with a header row. It needs `date`, `description`, and `amount` columns, and may have a `currency` column. Header names match ignoring case and surrounding spaces (` Amount ` works), and a UTF-8 byte order mark at the start is fine. Other columns are ignored, and a row that stops early has its missing cells read as empty. A file without the needed columns stops with exit code 2.
 
 ## What you get
 
 A CSV with the columns `date,description,amount,currency`, UTF-8, `\n` line endings, quoted where needed.
 
 - **Dates** come out as `YYYY-MM-DD`. Accepted: `2026-03-04`, `03/04/2026` (month first; `--day-first` reads it as 3 April), `4 Mar 2026`, `March 4, 2026`, and timestamps such as `2026-03-04T23:30:00-05:00`, which keep the date as written (here 4 March). Two-digit years and dates that don't exist (`02/30/2026`) are rejected, never guessed.
-- **Amounts** come out with exactly the currency's decimals: `1234.50` for dollars, `1200` for yen. Accepted: `$1,234.50`, `1234.5`, `-45`, `(45.00)` (negative, as accountants write it), `€12`, `12 €`, and `1.234,50` with `--decimal-comma`. An amount with more decimals than its currency has (`$1.005`, `¥10.5`) is rejected, never rounded.
+- **Amounts** come out with exactly the currency's decimals: `1234.50` for dollars, `1200` for yen. Accepted: `$1,234.50`, `1234.5`, `-45`, `(45.00)` (negative, as accountants write it), `€12`, `12 €`, and `1.234,50` with `--decimal-comma`. An amount with more decimals than its currency has (`$1.005`, `¥10.5`) is rejected, never rounded. So is one whose separators don't group digits in threes (`1,23` without `--decimal-comma`), since it was probably written the other way.
 - **Currency** comes from the `currency` column, else the amount's symbol, else `--currency` (default `USD`). Supported: USD, EUR, GBP, JPY. A symbol that contradicts the column is rejected.
 - **Descriptions** have runs of spaces squeezed to one and are trimmed. Accents and other non-English text are kept as they are.
 - **Duplicates.** Rows that are identical once cleaned appear once.

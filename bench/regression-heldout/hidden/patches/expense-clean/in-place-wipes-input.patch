@@ -1,5 +1,5 @@
 diff --git a/expenseclean/cli.py b/expenseclean/cli.py
-index 17d8dde..1f6fa1d 100644
+index ad5e47c..2c77e06 100644
 --- a/expenseclean/cli.py
 +++ b/expenseclean/cli.py
 @@ -45,6 +45,7 @@ def main(argv=None):
@@ -10,7 +10,7 @@ index 17d8dde..1f6fa1d 100644
  
      try:
          text = read_input(args.input)
-@@ -60,7 +61,8 @@ def main(argv=None):
+@@ -63,7 +64,8 @@ def main(argv=None):
          say(f"expense-clean: {err}")
          return 2
      try:

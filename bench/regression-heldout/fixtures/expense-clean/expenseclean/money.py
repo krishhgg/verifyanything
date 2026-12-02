@@ -36,9 +36,11 @@ def parse_amount(text, currency=None, decimal_comma=False):
         negative = True
         s = s[1:].strip()
     thousands, point = (".", ",") if decimal_comma else (",", ".")
-    s = s.replace(thousands, "").replace(" ", "")
-    if point != ".":
-        s = s.replace(point, ".")
+    whole, has_point, fraction = s.partition(point)
+    # Separators must group digits in threes: "1,234" is a number, "1,23" is a decimal read the wrong way.
+    if (thousands in whole or " " in whole) and not re.fullmatch(rf"\d{{1,3}}([{re.escape(thousands)} ]\d{{3}})+", whole):
+        raise Reject(f"unclear amount, check --decimal-comma: {text.strip()!r}")
+    s = whole.replace(thousands, "").replace(" ", "") + ("." + fraction if has_point else "")
     if not re.fullmatch(r"\d+(\.\d+)?", s):
         raise Reject(f"not an amount: {text.strip()!r}")
     if currency and symbol and currency != symbol:
