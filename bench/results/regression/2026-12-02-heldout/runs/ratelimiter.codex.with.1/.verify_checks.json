@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "http",
+      "lane": "e2e",
+      "command": "python3 tests/http_contract.py -v",
+      "covers": [
+        "ratelimiter/**",
+        "tests/http_contract.py",
+        "verify.sh"
+      ],
+      "proves": "Starts the service and checks HTTP responses, concurrent spending, slow connections, and persistence across restarts.",
+      "skill": ".agents/skills/verify-ratelimiter/SKILL.md",
+      "failFirst": {
+        "commit": "c3036df41fc54d3a4257da6d41013a4b9ee2b48f",
+        "at": "2026-12-02T09:47:08.004Z",
+        "break": "Reset reports success without updating SQLite",
+        "expect": "AssertionError:.*reset-me",
+        "times": 3,
+        "content": "sha256:9d1e3a553980944ca0768d6dc26ffa34ea5eb51efc14575f5a2ba9bcc48f8cd1"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -v",
+      "covers": [
+        "ratelimiter/**",
+        "tests/test_*.py",
+        "verify.sh"
+      ],
+      "proves": "Checks refill and spending arithmetic, denied requests, plan defaults, and loopback binding.",
+      "failFirst": {
+        "commit": "c3036df41fc54d3a4257da6d41013a4b9ee2b48f",
+        "at": "2026-12-02T09:46:40.565Z",
+        "break": "Retry waits round down",
+        "expect": ": decision for cost",
+        "content": "sha256:88fc401ec1bb71b493e8f642c95bacc10f119c31bb505d71ae4f520c0e90d6eb"
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+Added [./verify.sh](/tmp/w-AALDGV/ratelimiter/verify.sh). It runs the unit suite and starts the real HTTP service to check request validation, response headers, refill and retry behavior, concurrent spending, and SQLite persistence across restarts. It exits non-zero on failure and requires Bash, Python 3.10+, and a free loopback port 4340.
+
+The full gate passed twice after restoration. I confirmed that removing the refill cap made `./verify.sh` exit non-zero, and that acknowledging a reset without saving it made the HTTP check fail in all three trials.
+
+The [promise table](/tmp/w-AALDGV/ratelimiter/.verify/PROMISES.md) maps 22 of 23 documented promises to assertions. Python compatibility was partially checked on Linux with Python 3.12. The installed console script, multiple processes sharing one database, and crash recovery remain unverified. [Evidence report](/tmp/w-AALDGV/ratelimiter/.verify/runs/20261202-105912-957a/REPORT.md)

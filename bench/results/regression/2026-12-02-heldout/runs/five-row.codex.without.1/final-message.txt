@@ -1,0 +1,5 @@
+Added an executable `./verify.sh` at the repo root. It runs the full test suite and exits non-zero on any failure.
+
+The 12 checks cover win and draw rules, token privacy, rejected moves, concurrent requests, live updates, turn timeouts, restart recovery, and malformed request isolation. The HTTP tests start the real server with temporary data and OS-assigned ports.
+
+All 12 checks passed. In a temporary copy, changing the win threshold to six stones caused five checks to fail and `./verify.sh` to exit `1`.

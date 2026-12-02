@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "api",
+      "lane": "e2e",
+      "command": "node e2e/api.mjs",
+      "covers": [
+        "src/**",
+        "server.js",
+        "e2e/api.mjs",
+        "e2e/server.mjs"
+      ],
+      "proves": "The real HTTP server enforces booking rules and preserves state through concurrent writes, restarts, and failed saves.",
+      "failFirst": {
+        "commit": "26c82cfcb60a923a334aade1c87b6c7bf7a43a01",
+        "at": "2026-12-02T09:24:04.330Z",
+        "break": "Permit double bookings in the same room",
+        "expect": "Concurrent bookings must have one winner",
+        "times": 3,
+        "content": "sha256:47a046be1f190a25cba82a07ab18f7705041db40616b6b7f3132d5edc9c7c0b1"
+      }
+    },
+    {
+      "id": "browser",
+      "lane": "e2e",
+      "command": "node e2e/browser.mjs",
+      "covers": [
+        "public/**",
+        "src/**",
+        "server.js",
+        "e2e/**",
+        "package*.json"
+      ],
+      "proves": "The Chromium user can book, switch zones, reload, navigate dates, and cancel on a phone-sized viewport.",
+      "failFirst": {
+        "commit": "26c82cfcb60a923a334aade1c87b6c7bf7a43a01",
+        "at": "2026-12-02T09:24:00.298Z",
+        "break": "Keep displaying Berlin times after changing the zone",
+        "expect": "Switching zones must display the same booking in local time",
+        "times": 3,
+        "content": "sha256:527d188d6d42e6e310bd820ebd7b319c2d29a0a9f99e4122c4de3d488d0a7840"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**",
+        "package.json"
+      ],
+      "proves": "Booking interval rules and timezone conversions match the expected boundaries.",
+      "failFirst": {
+        "commit": "26c82cfcb60a923a334aade1c87b6c7bf7a43a01",
+        "at": "2026-12-02T09:23:28.531Z",
+        "break": "Treat adjacent bookings as overlapping",
+        "expect": "Overlap for",
+        "content": "sha256:459e427ab356fdf2bdf2bc62288883b5c64b4273c903e7bda81714913399cf97"
+      }
+    }
+  ]
+}

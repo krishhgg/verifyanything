@@ -1,0 +1,5 @@
+Added executable `./verify.sh` at the repo root. It runs all 11 tests and exits non-zero if any fail.
+
+The tests cover Markdown rendering, generated pages and assets, index and RSS ordering, draft handling, byte-for-byte rebuilds, stale file removal, and protection against clearing unrelated folders.
+
+All 11 tests passed. I also introduced an RSS regression in a temporary copy and confirmed `./verify.sh` exited with code 1. The stylesheet check verifies the code-block overflow rule in the generated CSS. Browser layout remains untested.

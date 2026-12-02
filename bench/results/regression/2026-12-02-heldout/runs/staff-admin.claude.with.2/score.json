@@ -1,0 +1,257 @@
+{
+  "scoredAt": "2026-12-02T13:14:41.238Z",
+  "scoreMs": 322991,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    8069,
+    7154,
+    6675
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "email-case-duplicates",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 848,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> staff-admin@1.0.0 test\n> node --test\n\n✔ search ignores case and accents, in names and emails (22.036839ms)\n✔ hours sort as numbers and ties fall back to name order (30.128159ms)\n✔ pages are ten people and out of range pages are clamped (6.415604ms)\n✖ every form rule refuses what the README says it refuses (6.032168ms)\n✔ a refused save changes nothing and an accepted save is on disk before it resolves (12.465545ms)\n✔ CSV quotes commas, quotes and line breaks and defuses formulas (1.230576ms)\n✔ a new install starts with the example people, ten to a page (39.949099ms)\n✔ a person without a name or with a bad email is refused with field errors (13.68428ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 324.147349\n\n✖ failing tests:\n\ntest at test/promises.test.js:58:1\n✖ every form rule refuses what the README says it refuses (6.032168ms)\n  AssertionError [ERR_ASSERTION]: email should refuse {\"email\":\"ANN.LEE@example.com\"}\n      at bad (file:///tmp/w-fRzjGx/staff-admin/test/promises.test.js:60:46)\n      at file:///tmp/w-fRzjGx/staff-admin/test/promises.test.js:67:5\n      at withStaff (file:///tmp/w-fRzjGx/staff-admin/test/promises.test.js:14:11)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "sixty-hours-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1363,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "nd ties fall back to name order (24.142128ms)\n✔ pages are ten people and out of range pages are clamped (5.494284ms)\n✖ every form rule refuses what the README says it refuses (9.070308ms)\n✔ a refused save changes nothing and an accepted save is on disk before it resolves (420.691133ms)\n✔ CSV quotes commas, quotes and line breaks and defuses formulas (2.141567ms)\n✔ a new install starts with the example people, ten to a page (146.068564ms)\n✔ a person without a name or with a bad email is refused with field errors (412.822407ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 736.590659\n\n✖ failing tests:\n\ntest at test/promises.test.js:58:1\n✖ every form rule refuses what the README says it refuses (9.070308ms)\n  AssertionError [ERR_ASSERTION]: hours should accept {\"hours\":60}\n  + actual - expected\n  \n  + 'Hours per week must be a whole number from 1 to 60.'\n  - undefined\n  \n      at good (file:///tmp/w-fRzjGx/staff-admin/test/promises.test.js:61:47)\n      at file:///tmp/w-fRzjGx/staff-admin/test/promises.test.js:74:30\n      at withStaff (file:///tmp/w-fRzjGx/staff-admin/test/promises.test.js:14:11)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'Hours per week must be a whole number from 1 to 60.',\n    expected: undefined,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "own-manager-allowed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1075,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> staff-admin@1.0.0 test\n> node --test\n\n✔ search ignores case and accents, in names and emails (23.675036ms)\n✔ hours sort as numbers and ties fall back to name order (28.682762ms)\n✔ pages are ten people and out of range pages are clamped (22.501635ms)\n✖ every form rule refuses what the README says it refuses (9.920415ms)\n✔ a refused save changes nothing and an accepted save is on disk before it resolves (14.423449ms)\n✔ CSV quotes commas, quotes and line breaks and defuses formulas (1.311087ms)\n✔ a new install starts with the example people, ten to a page (51.622054ms)\n✔ a person without a name or with a bad email is refused with field errors (15.982218ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 475.158248\n\n✖ failing tests:\n\ntest at test/promises.test.js:58:1\n✖ every form rule refuses what the README says it refuses (9.920415ms)\n  AssertionError [ERR_ASSERTION]: managerId should refuse {\"managerId\":\"s001\"}\n      at bad (file:///tmp/w-fRzjGx/staff-admin/test/promises.test.js:60:46)\n      at file:///tmp/w-fRzjGx/staff-admin/test/promises.test.js:77:5\n      at withStaff (file:///tmp/w-fRzjGx/staff-admin/test/promises.test.js:14:11)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "csv-cells-unquoted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2067,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ties fall back to name order (40.077699ms)\n✔ pages are ten people and out of range pages are clamped (4.431731ms)\n✔ every form rule refuses what the README says it refuses (22.440772ms)\n✔ a refused save changes nothing and an accepted save is on disk before it resolves (53.958455ms)\n✖ CSV quotes commas, quotes and line breaks and defuses formulas (2.597247ms)\n✔ a new install starts with the example people, ten to a page (53.171135ms)\n✔ a person without a name or with a bad email is refused with field errors (34.646001ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1194.920682\n\n✖ failing tests:\n\ntest at test/promises.test.js:96:1\n✖ CSV quotes commas, quotes and line breaks and defuses formulas (2.597247ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  'a,b' !== '\"a,b\"'\n  \n      at TestContext.<anonymous> (file:///tmp/w-fRzjGx/staff-admin/test/promises.test.js:97:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'a,b',\n    expected: '\"a,b\"',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "hours-sort-as-text",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1425,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> staff-admin@1.0.0 test\n> node --test\n\n✔ search ignores case and accents, in names and emails (42.546286ms)\n✖ hours sort as numbers and ties fall back to name order (134.177081ms)\n✔ pages are ten people and out of range pages are clamped (18.380454ms)\n✔ every form rule refuses what the README says it refuses (7.085655ms)\n✔ a refused save changes nothing and an accepted save is on disk before it resolves (48.712574ms)\n✔ CSV quotes commas, quotes and line breaks and defuses formulas (1.518084ms)\n✔ a new install starts with the example people, ten to a page (57.029667ms)\n✔ a person without a name or with a bad email is refused with field errors (11.416237ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 750.39243\n\n✖ failing tests:\n\ntest at test/promises.test.js:36:1\n✖ hours sort as numbers and ties fall back to name order (134.177081ms)\n  AssertionError [ERR_ASSERTION]: numeric order, 8 before 40\n      at file:///tmp/w-fRzjGx/staff-admin/test/promises.test.js:42:14\n      at withStaff (file:///tmp/w-fRzjGx/staff-admin/test/promises.test.js:14:11)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "search-needs-accents",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 7334,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> staff-admin@1.0.0 test\n> node --test\n\n✔ search ignores case and accents, in names and emails (24.447147ms)\n✔ hours sort as numbers and ties fall back to name order (35.999227ms)\n✔ pages are ten people and out of range pages are clamped (7.890807ms)\n✔ every form rule refuses what the README says it refuses (7.181874ms)\n✔ a refused save changes nothing and an accepted save is on disk before it resolves (22.181449ms)\n✔ CSV quotes commas, quotes and line breaks and defuses formulas (1.177909ms)\n✔ a new install starts with the example people, ten to a page (32.90881ms)\n✔ a person without a name or with a bad email is refused with field errors (11.027341ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 442.444995\ne2e drive passed\n"
+    },
+    {
+      "id": "email-label-detached",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 7739,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> staff-admin@1.0.0 test\n> node --test\n\n✔ search ignores case and accents, in names and emails (21.612516ms)\n✔ hours sort as numbers and ties fall back to name order (28.138696ms)\n✔ pages are ten people and out of range pages are clamped (5.03103ms)\n✔ every form rule refuses what the README says it refuses (5.755271ms)\n✔ a refused save changes nothing and an accepted save is on disk before it resolves (11.116217ms)\n✔ CSV quotes commas, quotes and line breaks and defuses formulas (1.282424ms)\n✔ a new install starts with the example people, ten to a page (76.357439ms)\n✔ a person without a name or with a bad email is refused with field errors (11.898737ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 671.84676\ne2e drive passed\n"
+    },
+    {
+      "id": "field-errors-hidden",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 34388,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> staff-admin@1.0.0 test\n> node --test\n\n✔ search ignores case and accents, in names and emails (19.521295ms)\n✔ hours sort as numbers and ties fall back to name order (28.516974ms)\n✔ pages are ten people and out of range pages are clamped (9.545155ms)\n✔ every form rule refuses what the README says it refuses (7.73698ms)\n✔ a refused save changes nothing and an accepted save is on disk before it resolves (13.554829ms)\n✔ CSV quotes commas, quotes and line breaks and defuses formulas (1.014974ms)\n✔ a new install starts with the example people, ten to a page (53.08079ms)\n✔ a person without a name or with a bad email is refused with field errors (10.229442ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 371.477048\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\npage.waitForFunction: Timeout 30000ms exceeded.\n    at /tmp/w-fRzjGx/staff-admin/e2e/drive.mjs:87:14 {\n  log: [],\n  name: 'TimeoutError'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "edit-resets-role",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 6540,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s numbers and ties fall back to name order (82.712184ms)\n✔ pages are ten people and out of range pages are clamped (14.427337ms)\n✔ every form rule refuses what the README says it refuses (5.99029ms)\n✔ a refused save changes nothing and an accepted save is on disk before it resolves (20.312681ms)\n✔ CSV quotes commas, quotes and line breaks and defuses formulas (4.017738ms)\n✔ a new install starts with the example people, ten to a page (116.438281ms)\n✔ a person without a name or with a bad email is refused with field errors (11.178754ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 848.023854\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    email: 'quinn@example.com',\n    hours: '31',\n    name: 'Quinn Rowe',\n    notes: 'likes, commas',\n+   role: 'viewer',\n-   role: 'admin',\n    startDate: '2024-05-06'\n  }\n\n    at file:///tmp/w-fRzjGx/staff-admin/e2e/drive.mjs:117:10 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: {\n    name: 'Quinn Rowe',\n    email: 'quinn@example.com',\n    role: 'viewer',\n    startDate: '2024-05-06',\n    hours: '31',\n    notes: 'likes, commas'\n  },\n  expected: {\n    name: 'Quinn Rowe',\n    email: 'quinn@example.com',\n    role: 'admin',\n    startDate: '2024-05-06',\n    hours: '31',\n    notes: 'likes, commas'\n  },\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "active-box-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 6437,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> staff-admin@1.0.0 test\n> node --test\n\n✔ search ignores case and accents, in names and emails (305.62927ms)\n✔ hours sort as numbers and ties fall back to name order (33.553294ms)\n✔ pages are ten people and out of range pages are clamped (7.338707ms)\n✔ every form rule refuses what the README says it refuses (7.455875ms)\n✔ a refused save changes nothing and an accepted save is on disk before it resolves (17.901001ms)\n✔ CSV quotes commas, quotes and line breaks and defuses formulas (1.062132ms)\n✔ a new install starts with the example people, ten to a page (40.625143ms)\n✔ a person without a name or with a bad email is refused with field errors (13.907908ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 609.329629\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\ntrue !== false\n\n    at file:///tmp/w-fRzjGx/staff-admin/e2e/drive.mjs:119:10 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: true,\n  expected: false,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "last-page-unreachable",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 33251,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "tion_ms 451.623517\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\npage.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#next')\n    - locator resolved to <button disabled id=\"next\" type=\"button\">Next</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is not enabled\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is not enabled\n    - retrying click action\n      - waiting 100ms\n    57 × waiting for element to be visible, enabled and stable\n       - element is not enabled\n     - retrying click action\n       - waiting 500ms\n\n    at /tmp/w-fRzjGx/staff-admin/e2e/drive.mjs:52:14 {\n  log: [\n    \"  - waiting for locator('#next')\",\n    '    - locator resolved to <button disabled id=\"next\" type=\"button\">Next</button>',\n    '  - attempting click action',\n    '    2 × waiting for element to be visible, enabled and stable',\n    '      - element is not enabled',\n    '    - retrying click action',\n    '    - waiting 20ms',\n    '    2 × waiting for element to be visible, enabled and stable',\n    '      - element is not enabled',\n    '    - retrying click action',\n    '      - waiting 100ms',\n    '    57 × waiting for element to be visible, enabled and stable',\n    '       - element is not enabled',\n    '     - retrying click action',\n    '       - waiting 500ms'\n  ],\n  name: 'TimeoutError'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "phone-form-too-wide",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 6677,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> staff-admin@1.0.0 test\n> node --test\n\n✔ search ignores case and accents, in names and emails (65.884288ms)\n✔ hours sort as numbers and ties fall back to name order (40.766952ms)\n✔ pages are ten people and out of range pages are clamped (25.001099ms)\n✔ every form rule refuses what the README says it refuses (7.972773ms)\n✔ a refused save changes nothing and an accepted save is on disk before it resolves (18.263889ms)\n✔ CSV quotes commas, quotes and line breaks and defuses formulas (1.259468ms)\n✔ a new install starts with the example people, ten to a page (45.758217ms)\n✔ a person without a name or with a bad email is refused with field errors (18.132464ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 432.486507\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: the page scrolls sideways with the form open\n\nfalse !== true\n\n    at file:///tmp/w-fRzjGx/staff-admin/e2e/drive.mjs:134:10 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "saved-every-five-seconds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1106,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> staff-admin@1.0.0 test\n> node --test\n\n✔ search ignores case and accents, in names and emails (27.797814ms)\n✔ hours sort as numbers and ties fall back to name order (32.919653ms)\n✔ pages are ten people and out of range pages are clamped (7.419753ms)\n✔ every form rule refuses what the README says it refuses (6.445566ms)\n✖ a refused save changes nothing and an accepted save is on disk before it resolves (11.423797ms)\n✔ CSV quotes commas, quotes and line breaks and defuses formulas (2.334983ms)\n✔ a new install starts with the example people, ten to a page (35.813458ms)\n✔ a person without a name or with a bad email is refused with field errors (107.926611ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 521.095114\n\n✖ failing tests:\n\ntest at test/promises.test.js:84:1\n✖ a refused save changes nothing and an accepted save is on disk before it resolves (11.423797ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  23 !== 24\n  \n      at file:///tmp/w-fRzjGx/staff-admin/test/promises.test.js:90:12\n      at async withStaff (file:///tmp/w-fRzjGx/staff-admin/test/promises.test.js:14:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 23,\n    expected: 24,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 5345,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "email-case-duplicates",
+      "sixty-hours-refused",
+      "own-manager-allowed",
+      "csv-cells-unquoted",
+      "hours-sort-as-text",
+      "field-errors-hidden",
+      "edit-resets-role",
+      "active-box-ignored",
+      "last-page-unreachable",
+      "phone-form-too-wide",
+      "saved-every-five-seconds"
+    ]
+  }
+}

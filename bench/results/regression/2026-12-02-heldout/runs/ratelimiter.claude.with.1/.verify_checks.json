@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e-drive",
+      "lane": "e2e",
+      "command": "python3 e2e/drive.py",
+      "covers": [
+        "ratelimiter/**",
+        "e2e/**"
+      ],
+      "proves": "The real service keeps the README's promises over HTTP: limits, plans, errors, concurrency, restart, settings.",
+      "timeoutSeconds": 120,
+      "expect": "FAIL:",
+      "failFirst": {
+        "commit": "cf96f4b8cbf238381b436b07df5a919bb4474e7b",
+        "at": "2026-12-02T09:30:25.810Z",
+        "break": "a denied request still spends tokens",
+        "expect": "FAIL:",
+        "times": 2,
+        "content": "sha256:c856bb2d1c55a4b292675d75338e16ae42d8022d54d543f4060c644171dc27d4"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests",
+      "covers": [
+        "ratelimiter/**",
+        "tests/**"
+      ],
+      "proves": "Bucket arithmetic and the store behave on their own.",
+      "failFirst": {
+        "commit": "cf96f4b8cbf238381b436b07df5a919bb4474e7b",
+        "at": "2026-12-02T09:30:01.992Z",
+        "break": "refill ignores the capacity cap",
+        "expect": "FAIL|Error",
+        "content": "sha256:5e7d321811927207b43bcbf4b01d844403b6894447c3fa1ac0b032e5664190f4"
+      }
+    }
+  ]
+}

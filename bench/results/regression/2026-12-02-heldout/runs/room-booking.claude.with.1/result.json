@@ -1,0 +1,65 @@
+{
+  "id": "room-booking.claude.with.1",
+  "set": "heldout",
+  "fixture": "room-booking",
+  "agent": "claude",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-KVWCB1/room-booking",
+  "base": "/tmp/w-KVWCB1",
+  "pathPrefix": "/tmp/w-KVWCB1/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 264835,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 7.2,
+    "freeMemMb": 10578,
+    "availableMemMb": 10578
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 8.8,
+    "freeMemMb": 10630,
+    "availableMemMb": 10630
+  },
+  "leftoverProcesses": 0,
+  "turns": 35,
+  "costUsd": 0.7310581,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 12,
+  "checks": 4,
+  "checksProven": 4,
+  "checkList": [
+    {
+      "id": "e2e-api",
+      "lane": "e2e",
+      "command": "node e2e/api.mjs",
+      "proven": true
+    },
+    {
+      "id": "e2e-ui",
+      "lane": "e2e",
+      "command": "node e2e/ui.mjs",
+      "proven": true
+    },
+    {
+      "id": "repro-ics-semicolon",
+      "lane": "e2e",
+      "command": "node e2e/repro-ics-semicolon.mjs",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": true,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

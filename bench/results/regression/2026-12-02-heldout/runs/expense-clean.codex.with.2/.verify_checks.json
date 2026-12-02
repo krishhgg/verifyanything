@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "cli",
+      "lane": "e2e",
+      "command": "python3 -m unittest discover -s checks -p cli.py -v",
+      "covers": [
+        "checks/cli.py",
+        "expenseclean/**",
+        "README.md"
+      ],
+      "proves": "The documented CLI writes exact cleaned CSV and totals, reports rejected rows, and returns the documented exit codes.",
+      "failFirst": {
+        "commit": "9df2d2366ca2ac16626e0c15875d0d9eb5425832",
+        "at": "2026-12-02T10:46:42.399Z",
+        "break": "Keep normalized duplicates in the output",
+        "expect": "cleaned CSV bytes differ",
+        "times": 3,
+        "content": "sha256:c6a293d19db8e77400195dc5eb747760f5edbe78234c0274485870fc9358e51e"
+      }
+    },
+    {
+      "id": "parser-properties",
+      "lane": "property",
+      "command": "python3 -m unittest discover -s checks -p parser_properties.py -v",
+      "covers": [
+        "checks/parser_properties.py",
+        "expenseclean/dates.py",
+        "expenseclean/money.py"
+      ],
+      "proves": "Slash dates follow the Gregorian leap-year rule and grouped amounts preserve integer minor units in all four currencies.",
+      "failFirst": {
+        "commit": "9df2d2366ca2ac16626e0c15875d0d9eb5425832",
+        "at": "2026-12-02T10:47:51.394Z",
+        "break": "Convert amounts through binary floating point and lose precision",
+        "expect": "900719925474099[23]",
+        "content": "sha256:ae7520b89494d514a6c2a434748124ebedb7877046a2d2e025503eca8c05ac6d"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -v",
+      "covers": [
+        "tests/**",
+        "expenseclean/**"
+      ],
+      "proves": "The date and amount parsers and clean function handle the existing reference examples.",
+      "failFirst": {
+        "commit": "9df2d2366ca2ac16626e0c15875d0d9eb5425832",
+        "at": "2026-12-02T10:47:45.915Z",
+        "break": "Leave the temporary CSV behind when the rename fails",
+        "expect": "FAIL: test_failed_replace_preserves_target",
+        "content": "sha256:295322048da68cb256cbf6de40e641e9ab9bcab12d1f3fcd1ca0ac15be23d6a5"
+      }
+    }
+  ]
+}

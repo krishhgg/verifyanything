@@ -1,0 +1,9 @@
+.agents/skills/verify-filesync/SKILL.md
+.verify/.gitignore
+.verify/PLAN.md
+.verify/PROMISES.md
+.verify/can-fail.lock/5.json
+.verify/checks.json
+AGENTS.md
+verification/cli.mjs
+verify.sh

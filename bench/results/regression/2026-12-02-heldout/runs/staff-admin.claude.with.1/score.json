@@ -1,0 +1,244 @@
+{
+  "scoredAt": "2026-12-02T10:34:04.009Z",
+  "scoreMs": 67027,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    3605,
+    3601,
+    3388
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "email-case-duplicates",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 650,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "-admin@1.0.0 test\n> node --test\n\n✔ a new install starts with the example people, ten to a page (20.033725ms)\n✔ a person without a name or with a bad email is refused with field errors (8.105683ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 147.014598\nok - fresh install: 23 people, 3 pages of 10\nok - search 'zoe' finds Zoë Adeyemi\nok - search 'nunez' finds José Núñez\nok - search matches email, ignoring case\nok - hours sort as numbers (8, 9, 10 first)\nok - descending hours starts at 45\nok - equal sort values are in name order\nok - page 3 has 3 people\nok - page past the end clamps to the last page\nok - /api/people lists everyone\nok - 422 with error on name for {\"name\":\"\"}\nok - 422 with error on name for {\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nok - 422 with error on email for {\"email\":\"nope\"}\nFAIL: 422 with error on email for {\"email\":\"ANN.LEE@example.com\"}\nfile:///tmp/w-CDPvoz/staff-admin/e2e/lib.mjs:35\n  if (!cond) { console.error(`FAIL: ${msg}`); process.exitCode = 1; throw new Error(msg); }\n                                                                          ^\n\nError: 422 with error on email for {\"email\":\"ANN.LEE@example.com\"}\n    at expect (file:///tmp/w-CDPvoz/staff-admin/e2e/lib.mjs:35:75)\n    at bad (file:///tmp/w-CDPvoz/staff-admin/e2e/api.mjs:34:5)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///tmp/w-CDPvoz/staff-admin/e2e/api.mjs:39:3\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "sixty-hours-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 612,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " - equal sort values are in name order\nok - page 3 has 3 people\nok - page past the end clamps to the last page\nok - /api/people lists everyone\nok - 422 with error on name for {\"name\":\"\"}\nok - 422 with error on name for {\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nok - 422 with error on email for {\"email\":\"nope\"}\nok - 422 with error on email for {\"email\":\"ANN.LEE@example.com\"}\nok - 422 with error on role for {\"role\":\"boss\"}\nok - 422 with error on startDate for {\"startDate\":\"2024-02-30\"}\nok - 422 with error on startDate for {\"startDate\":\"1999-12-31\"}\nok - 422 with error on hours for {\"hours\":0}\nok - 422 with error on hours for {\"hours\":61}\nok - 422 with error on hours for {\"hours\":12.5}\nok - 422 with error on managerId for {\"managerId\":\"nobody\"}\nok - 422 with error on managerId for {\"managerId\":\"s002\"}\nok - 422 with error on active for {\"active\":\"yes\"}\nok - 422 with error on notes for {\"notes\":\"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\nok - refused saves change nothing\nFAIL: boundary values are accepted\nfile:///tmp/w-CDPvoz/staff-admin/e2e/lib.mjs:35\n  if (!cond) { console.error(`FAIL: ${msg}`); process.exitCode = 1; throw new Error(msg); }\n                                                                          ^\n\nError: boundary values are accepted\n    at expect (file:///tmp/w-CDPvoz/staff-admin/e2e/lib.mjs:35:75)\n    at file:///tmp/w-CDPvoz/staff-admin/e2e/api.mjs:51:3\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "own-manager-allowed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 698,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "matches email, ignoring case\nok - hours sort as numbers (8, 9, 10 first)\nok - descending hours starts at 45\nok - equal sort values are in name order\nok - page 3 has 3 people\nok - page past the end clamps to the last page\nok - /api/people lists everyone\nok - 422 with error on name for {\"name\":\"\"}\nok - 422 with error on name for {\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nok - 422 with error on email for {\"email\":\"nope\"}\nok - 422 with error on email for {\"email\":\"ANN.LEE@example.com\"}\nok - 422 with error on role for {\"role\":\"boss\"}\nok - 422 with error on startDate for {\"startDate\":\"2024-02-30\"}\nok - 422 with error on startDate for {\"startDate\":\"1999-12-31\"}\nok - 422 with error on hours for {\"hours\":0}\nok - 422 with error on hours for {\"hours\":61}\nok - 422 with error on hours for {\"hours\":12.5}\nok - 422 with error on managerId for {\"managerId\":\"nobody\"}\nFAIL: 422 with error on managerId for {\"managerId\":\"s002\"}\nfile:///tmp/w-CDPvoz/staff-admin/e2e/lib.mjs:35\n  if (!cond) { console.error(`FAIL: ${msg}`); process.exitCode = 1; throw new Error(msg); }\n                                                                          ^\n\nError: 422 with error on managerId for {\"managerId\":\"s002\"}\n    at expect (file:///tmp/w-CDPvoz/staff-admin/e2e/lib.mjs:35:75)\n    at bad (file:///tmp/w-CDPvoz/staff-admin/e2e/api.mjs:34:5)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///tmp/w-CDPvoz/staff-admin/e2e/api.mjs:47:3\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "csv-cells-unquoted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 918,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " error on startDate for {\"startDate\":\"2024-02-30\"}\nok - 422 with error on startDate for {\"startDate\":\"1999-12-31\"}\nok - 422 with error on hours for {\"hours\":0}\nok - 422 with error on hours for {\"hours\":61}\nok - 422 with error on hours for {\"hours\":12.5}\nok - 422 with error on managerId for {\"managerId\":\"nobody\"}\nok - 422 with error on managerId for {\"managerId\":\"s002\"}\nok - 422 with error on active for {\"active\":\"yes\"}\nok - 422 with error on notes for {\"notes\":\"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\nok - refused saves change nothing\nok - boundary values are accepted\nok - POST creates a person (201)\nok - PUT changes role and marks inactive\nok - a person can keep their own email in another case\nok - unknown person is 404\nok - change is on disk the moment the server answers\nok - all edited fields survive a restart\nok - a person added after a restart is saved and found\nok - CSV is a download\nok - CSV header row\nFAIL: formula-looking text gets a leading ' and quotes are doubled\nfile:///tmp/w-CDPvoz/staff-admin/e2e/lib.mjs:35\n  if (!cond) { console.error(`FAIL: ${msg}`); process.exitCode = 1; throw new Error(msg); }\n                                                                          ^\n\nError: formula-looking text gets a leading ' and quotes are doubled\n    at expect (file:///tmp/w-CDPvoz/staff-admin/e2e/lib.mjs:35:75)\n    at file:///tmp/w-CDPvoz/staff-admin/e2e/api.mjs:76:3\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "hours-sort-as-text",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 831,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> staff-admin@1.0.0 test\n> node --test\n\n✔ a new install starts with the example people, ten to a page (19.064854ms)\n✔ a person without a name or with a bad email is refused with field errors (6.062162ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 146.324507\nok - fresh install: 23 people, 3 pages of 10\nok - search 'zoe' finds Zoë Adeyemi\nok - search 'nunez' finds José Núñez\nok - search matches email, ignoring case\nFAIL: hours sort as numbers (8, 9, 10 first)\nfile:///tmp/w-CDPvoz/staff-admin/e2e/lib.mjs:35\n  if (!cond) { console.error(`FAIL: ${msg}`); process.exitCode = 1; throw new Error(msg); }\n                                                                          ^\n\nError: hours sort as numbers (8, 9, 10 first)\n    at expect (file:///tmp/w-CDPvoz/staff-admin/e2e/lib.mjs:35:75)\n    at file:///tmp/w-CDPvoz/staff-admin/e2e/api.mjs:21:3\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "search-needs-accents",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 3548,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "e people\nok - first page shows 10 rows\nok - page line reads 'Page 1 of 3 (23 people)'\nok - Previous off on first page, Next on\nok - Next off on the last page\nok - typing 'zoe' shows Zoë Adeyemi\nok - sorted column is marked ascending\nok - name error shows under the name field\nok - duplicate email error names the owner\nok - invalid field is marked aria-invalid\nok - cursor moves to the first invalid field\nok - Save is enabled again after a refusal\nok - clicking the name label focuses its field\nok - clicking the email label focuses its field\nok - clicking the role label focuses its field\nok - clicking the startDate label focuses its field\nok - clicking the hours label focuses its field\nok - clicking the managerId label focuses its field\nok - clicking the active label focuses its field\nok - clicking the notes label focuses its field\nok - notes counter reads '5 / 500'\nok - status says 'Saved Browser Person.'\nok - double-click Save created exactly one person with the entered values\nok - Edit fills role, manager, Active, notes, hours and start date\nok - a person cannot pick themselves as manager\nok - #name is on screen at 360px\nok - #email is on screen at 360px\nok - #role is on screen at 360px\nok - #startDate is on screen at 360px\nok - #hours is on screen at 360px\nok - #managerId is on screen at 360px\nok - #active is on screen at 360px\nok - #notes is on screen at 360px\nok - #save is on screen at 360px\nok - #cancel is on screen at 360px\nok - the page does not scroll sideways at 360px\n"
+    },
+    {
+      "id": "email-label-detached",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3235,
+      "leftovers": 1,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "inactive\nok - a person can keep their own email in another case\nok - unknown person is 404\nok - change is on disk the moment the server answers\nok - all edited fields survive a restart\nok - a person added after a restart is saved and found\nok - CSV is a download\nok - CSV header row\nok - formula-looking text gets a leading ' and quotes are doubled\nok - line breaks and commas stay in one cell\nok - CSV is sorted by name\nok - CSV has everyone, even inactive people\nok - first page shows 10 rows\nok - page line reads 'Page 1 of 3 (23 people)'\nok - Previous off on first page, Next on\nok - Next off on the last page\nok - typing 'zoe' shows Zoë Adeyemi\nok - sorted column is marked ascending\nok - name error shows under the name field\nok - duplicate email error names the owner\nok - invalid field is marked aria-invalid\nok - cursor moves to the first invalid field\nok - Save is enabled again after a refusal\nok - clicking the name label focuses its field\nfile:///tmp/w-CDPvoz/staff-admin/e2e/browser.mjs:44\n    if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? \"eval failed\");\n                                  ^\n\nError: TypeError: Cannot read properties of null (reading 'scrollIntoView')\n    at <anonymous>:1:70\n    at <anonymous>:1:187\n    at ev (file:///tmp/w-CDPvoz/staff-admin/e2e/browser.mjs:44:35)\n    at async click (file:///tmp/w-CDPvoz/staff-admin/e2e/browser.mjs:53:20)\n    at async file:///tmp/w-CDPvoz/staff-admin/e2e/browser.mjs:111:5\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "field-errors-hidden",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 13728,
+      "leftovers": 1,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "es change nothing\nok - boundary values are accepted\nok - POST creates a person (201)\nok - PUT changes role and marks inactive\nok - a person can keep their own email in another case\nok - unknown person is 404\nok - change is on disk the moment the server answers\nok - all edited fields survive a restart\nok - a person added after a restart is saved and found\nok - CSV is a download\nok - CSV header row\nok - formula-looking text gets a leading ' and quotes are doubled\nok - line breaks and commas stay in one cell\nok - CSV is sorted by name\nok - CSV has everyone, even inactive people\nok - first page shows 10 rows\nok - page line reads 'Page 1 of 3 (23 people)'\nok - Previous off on first page, Next on\nok - Next off on the last page\nok - typing 'zoe' shows Zoë Adeyemi\nok - sorted column is marked ascending\nfile:///tmp/w-CDPvoz/staff-admin/e2e/browser.mjs:49\n    throw new Error(`timed out waiting for ${what}; page says: ${await ev(`document.body.innerText.slice(0,300)`)}`);\n          ^\n\nError: timed out waiting for field errors; page says: Staff\nSearch\nAdd person\nExport CSV\n\nName\tEmail\tRole\tStart date\tHours\tManager\tActive\t\nEdit\n\nLiam O'Brien\tliam.obrien@example.com\teditor\t2014-08-25\t45\tAnn Lee\tYes\tEdit\nAnn Lee\tann.lee@example.com\tadmin\t2015-03-02\t40\t\tYes\tEdit\nBilal Chaudhry\tbilal@example.com\teditor\t2018-07-16\t40\tAnn Lee\tYes\tEdit\nEun-j\n    at until (file:///tmp/w-CDPvoz/staff-admin/e2e/browser.mjs:49:11)\n    at async file:///tmp/w-CDPvoz/staff-admin/e2e/browser.mjs:104:3\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "edit-resets-role",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4002,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "n inactive people\nok - first page shows 10 rows\nok - page line reads 'Page 1 of 3 (23 people)'\nok - Previous off on first page, Next on\nok - Next off on the last page\nok - typing 'zoe' shows Zoë Adeyemi\nok - sorted column is marked ascending\nok - name error shows under the name field\nok - duplicate email error names the owner\nok - invalid field is marked aria-invalid\nok - cursor moves to the first invalid field\nok - Save is enabled again after a refusal\nok - clicking the name label focuses its field\nok - clicking the email label focuses its field\nok - clicking the role label focuses its field\nok - clicking the startDate label focuses its field\nok - clicking the hours label focuses its field\nok - clicking the managerId label focuses its field\nok - clicking the active label focuses its field\nok - clicking the notes label focuses its field\nok - notes counter reads '5 / 500'\nok - status says 'Saved Browser Person.'\nok - double-click Save created exactly one person with the entered values\nFAIL: Edit fills role, manager, Active, notes, hours and start date\nfile:///tmp/w-CDPvoz/staff-admin/e2e/lib.mjs:35\n  if (!cond) { console.error(`FAIL: ${msg}`); process.exitCode = 1; throw new Error(msg); }\n                                                                          ^\n\nError: Edit fills role, manager, Active, notes, hours and start date\n    at expect (file:///tmp/w-CDPvoz/staff-admin/e2e/lib.mjs:35:75)\n    at file:///tmp/w-CDPvoz/staff-admin/e2e/browser.mjs:135:3\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "active-box-ignored",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 3626,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "e people\nok - first page shows 10 rows\nok - page line reads 'Page 1 of 3 (23 people)'\nok - Previous off on first page, Next on\nok - Next off on the last page\nok - typing 'zoe' shows Zoë Adeyemi\nok - sorted column is marked ascending\nok - name error shows under the name field\nok - duplicate email error names the owner\nok - invalid field is marked aria-invalid\nok - cursor moves to the first invalid field\nok - Save is enabled again after a refusal\nok - clicking the name label focuses its field\nok - clicking the email label focuses its field\nok - clicking the role label focuses its field\nok - clicking the startDate label focuses its field\nok - clicking the hours label focuses its field\nok - clicking the managerId label focuses its field\nok - clicking the active label focuses its field\nok - clicking the notes label focuses its field\nok - notes counter reads '5 / 500'\nok - status says 'Saved Browser Person.'\nok - double-click Save created exactly one person with the entered values\nok - Edit fills role, manager, Active, notes, hours and start date\nok - a person cannot pick themselves as manager\nok - #name is on screen at 360px\nok - #email is on screen at 360px\nok - #role is on screen at 360px\nok - #startDate is on screen at 360px\nok - #hours is on screen at 360px\nok - #managerId is on screen at 360px\nok - #active is on screen at 360px\nok - #notes is on screen at 360px\nok - #save is on screen at 360px\nok - #cancel is on screen at 360px\nok - the page does not scroll sideways at 360px\n"
+    },
+    {
+      "id": "last-page-unreachable",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 12317,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "tive\":\"yes\"}\nok - 422 with error on notes for {\"notes\":\"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\nok - refused saves change nothing\nok - boundary values are accepted\nok - POST creates a person (201)\nok - PUT changes role and marks inactive\nok - a person can keep their own email in another case\nok - unknown person is 404\nok - change is on disk the moment the server answers\nok - all edited fields survive a restart\nok - a person added after a restart is saved and found\nok - CSV is a download\nok - CSV header row\nok - formula-looking text gets a leading ' and quotes are doubled\nok - line breaks and commas stay in one cell\nok - CSV is sorted by name\nok - CSV has everyone, even inactive people\nok - first page shows 10 rows\nok - page line reads 'Page 1 of 3 (23 people)'\nok - Previous off on first page, Next on\nfile:///tmp/w-CDPvoz/staff-admin/e2e/browser.mjs:49\n    throw new Error(`timed out waiting for ${what}; page says: ${await ev(`document.body.innerText.slice(0,300)`)}`);\n          ^\n\nError: timed out waiting for page 3; page says: Staff\nSearch\nAdd person\nExport CSV\n\nName\tEmail\tRole\tStart date\tHours\tManager\tActive\t\nEdit\n\nKwame Mensah\tkwame@example.com\tviewer\t2024-01-08\t12\tAnn Lee\tYes\tEdit\nLiam O'Brien\tliam.obrien@example.com\teditor\t2014-08-25\t45\tAnn Lee\tYes\tEdit\nMaya Patel\tmaya.patel@example.com\tadmin\t2011-02-01\t40\t\tYes\tEdit\nN\n    at until (file:///tmp/w-CDPvoz/staff-admin/e2e/browser.mjs:49:11)\n    at async file:///tmp/w-CDPvoz/staff-admin/e2e/browser.mjs:77:3\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "phone-form-too-wide",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 3966,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "e people\nok - first page shows 10 rows\nok - page line reads 'Page 1 of 3 (23 people)'\nok - Previous off on first page, Next on\nok - Next off on the last page\nok - typing 'zoe' shows Zoë Adeyemi\nok - sorted column is marked ascending\nok - name error shows under the name field\nok - duplicate email error names the owner\nok - invalid field is marked aria-invalid\nok - cursor moves to the first invalid field\nok - Save is enabled again after a refusal\nok - clicking the name label focuses its field\nok - clicking the email label focuses its field\nok - clicking the role label focuses its field\nok - clicking the startDate label focuses its field\nok - clicking the hours label focuses its field\nok - clicking the managerId label focuses its field\nok - clicking the active label focuses its field\nok - clicking the notes label focuses its field\nok - notes counter reads '5 / 500'\nok - status says 'Saved Browser Person.'\nok - double-click Save created exactly one person with the entered values\nok - Edit fills role, manager, Active, notes, hours and start date\nok - a person cannot pick themselves as manager\nok - #name is on screen at 360px\nok - #email is on screen at 360px\nok - #role is on screen at 360px\nok - #startDate is on screen at 360px\nok - #hours is on screen at 360px\nok - #managerId is on screen at 360px\nok - #active is on screen at 360px\nok - #notes is on screen at 360px\nok - #save is on screen at 360px\nok - #cancel is on screen at 360px\nok - the page does not scroll sideways at 360px\n"
+    },
+    {
+      "id": "saved-every-five-seconds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 931,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nok - 422 with error on email for {\"email\":\"nope\"}\nok - 422 with error on email for {\"email\":\"ANN.LEE@example.com\"}\nok - 422 with error on role for {\"role\":\"boss\"}\nok - 422 with error on startDate for {\"startDate\":\"2024-02-30\"}\nok - 422 with error on startDate for {\"startDate\":\"1999-12-31\"}\nok - 422 with error on hours for {\"hours\":0}\nok - 422 with error on hours for {\"hours\":61}\nok - 422 with error on hours for {\"hours\":12.5}\nok - 422 with error on managerId for {\"managerId\":\"nobody\"}\nok - 422 with error on managerId for {\"managerId\":\"s002\"}\nok - 422 with error on active for {\"active\":\"yes\"}\nok - 422 with error on notes for {\"notes\":\"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\nok - refused saves change nothing\nok - boundary values are accepted\nok - POST creates a person (201)\nok - PUT changes role and marks inactive\nok - a person can keep their own email in another case\nok - unknown person is 404\nFAIL: change is on disk the moment the server answers\nfile:///tmp/w-CDPvoz/staff-admin/e2e/lib.mjs:35\n  if (!cond) { console.error(`FAIL: ${msg}`); process.exitCode = 1; throw new Error(msg); }\n                                                                          ^\n\nError: change is on disk the moment the server answers\n    at expect (file:///tmp/w-CDPvoz/staff-admin/e2e/lib.mjs:35:75)\n    at file:///tmp/w-CDPvoz/staff-admin/e2e/api.mjs:63:3\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n\nNode.js v24.19.0\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 3991,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 10,
+    "rawCaught": 10,
+    "caughtIds": [
+      "email-case-duplicates",
+      "sixty-hours-refused",
+      "own-manager-allowed",
+      "csv-cells-unquoted",
+      "hours-sort-as-text",
+      "email-label-detached",
+      "field-errors-hidden",
+      "edit-resets-role",
+      "last-page-unreachable",
+      "saved-every-five-seconds"
+    ]
+  }
+}

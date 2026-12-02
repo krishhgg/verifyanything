@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "installed-cli",
+      "lane": "e2e",
+      "command": "node verification/cli.mjs",
+      "covers": [
+        "bin/**",
+        "src/**",
+        "templates/**",
+        "package.json",
+        "verification/**"
+      ],
+      "proves": "The packaged CLI builds and rebuilds a real site, reports errors and preserves protected directories.",
+      "failFirst": {
+        "commit": "40ee20c2c4648c6bb7a47718234f3e75ad50acd5",
+        "at": "2026-12-02T09:46:24.846Z",
+        "break": "RSS lists dated items oldest first",
+        "expect": "RSS must contain only dated pages",
+        "times": 3,
+        "content": "sha256:7aa7a3606e7836d6f87dc4e8f5491b70e81c2fb6ae9c34190f76bfdba0f20487"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/markdown.js",
+        "test/**",
+        "package.json"
+      ],
+      "proves": "The Markdown renderer preserves headings, links, lists and code in the unit examples.",
+      "failFirst": {
+        "commit": "40ee20c2c4648c6bb7a47718234f3e75ad50acd5",
+        "at": "2026-12-02T09:46:13.798Z",
+        "break": "Markdown links keep the .md extension",
+        "expect": "links to other pages point at their .html",
+        "content": "sha256:10f1970c0b8a8d277c86ef1953ac3a9d6177d64afe65ef2650b5fb617c6f8650"
+      }
+    }
+  ]
+}

@@ -1,0 +1,256 @@
+{
+  "scoredAt": "2026-12-02T12:53:06.270Z",
+  "scoreMs": 126687,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    4726,
+    8926,
+    7988
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "refill-past-capacity",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5476,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "-----------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-wGBThF/ratelimiter/tests/test_contract.py\", line 29, in test_refill_matches_exact_balances\n    self.assertEqual(\nAssertionError: 1100.0 != 100.0\n\n======================================================================\nFAIL: test_refill_matches_exact_balances (test_contract.ContractTest.test_refill_matches_exact_balances) (capacity=100, tokens=Fraction(100, 1), elapsed=Fraction(1000, 1), rate=Fraction(20, 1))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-wGBThF/ratelimiter/tests/test_contract.py\", line 29, in test_refill_matches_exact_balances\n    self.assertEqual(\nAssertionError: 20100.0 != 100.0\n\n----------------------------------------------------------------------\nRan 7 tests in 0.125s\n\nFAILED (failures=55)\ntest_concurrent_requests_share_a_budget_across_processes (test_http.HttpTest.test_concurrent_requests_share_a_budget_across_processes) ... ok\ntest_default_launch_and_http_contract (test_http.HttpTest.test_default_launch_and_http_contract) ... ok\ntest_retry_restart_and_reset_with_configured_settings (test_http.HttpTest.test_retry_restart_and_reset_with_configured_settings) ... ok\ntest_stalled_request_does_not_block_other_clients (test_http.HttpTest.test_stalled_request_does_not_block_other_clients) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 4.682s\n\nOK\n"
+    },
+    {
+      "id": "retry-after-rounds-down",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2643,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "tract) ... ok\ntest_retry_restart_and_reset_with_configured_settings (test_http.HttpTest.test_retry_restart_and_reset_with_configured_settings) ... FAIL\ntest_stalled_request_does_not_block_other_clients (test_http.HttpTest.test_stalled_request_does_not_block_other_clients) ... ok\n\n======================================================================\nFAIL: test_retry_restart_and_reset_with_configured_settings (test_http.HttpTest.test_retry_restart_and_reset_with_configured_settings)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-wGBThF/ratelimiter/e2e/test_http.py\", line 148, in test_retry_restart_and_reset_with_configured_settings\n    self.assert_check(denial, 429, \"free\", 4, 0, 2)\n  File \"/tmp/w-wGBThF/ratelimiter/e2e/test_http.py\", line 89, in assert_check\n    self.assertEqual(body, {\nAssertionError: {'allowed': False, 'plan': 'free', 'limit': 4, 'remaining': 0, 'retry_after': 1} != {'allowed': False, 'plan': 'free', 'limit': 4, 'remaining': 0, 'retry_after': 2}\n- {'allowed': False, 'limit': 4, 'plan': 'free', 'remaining': 0, 'retry_after': 1}\n?                                                                               ^\n\n+ {'allowed': False, 'limit': 4, 'plan': 'free', 'remaining': 0, 'retry_after': 2}\n?                                                                               ^\n\n\n----------------------------------------------------------------------\nRan 4 tests in 2.071s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "cost-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2798,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ": 0}\n- {'allowed': True, 'limit': 10, 'plan': 'free', 'remaining': 9, 'retry_after': 0}\n?                                                             ^\n\n+ {'allowed': True, 'limit': 10, 'plan': 'free', 'remaining': 0, 'retry_after': 0}\n?                                                             ^\n\n\n======================================================================\nFAIL: test_retry_restart_and_reset_with_configured_settings (test_http.HttpTest.test_retry_restart_and_reset_with_configured_settings)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-wGBThF/ratelimiter/e2e/test_http.py\", line 146, in test_retry_restart_and_reset_with_configured_settings\n    self.assert_check(check(port, \"kept\", cost=4), 200, \"free\", 4, 0, 0)\n  File \"/tmp/w-wGBThF/ratelimiter/e2e/test_http.py\", line 89, in assert_check\n    self.assertEqual(body, {\nAssertionError: {'allowed': True, 'plan': 'free', 'limit': 4, 'remaining': 3, 'retry_after': 0} != {'allowed': True, 'plan': 'free', 'limit': 4, 'remaining': 0, 'retry_after': 0}\n- {'allowed': True, 'limit': 4, 'plan': 'free', 'remaining': 3, 'retry_after': 0}\n?                                                            ^\n\n+ {'allowed': True, 'limit': 4, 'plan': 'free', 'remaining': 0, 'retry_after': 0}\n?                                                            ^\n\n\n----------------------------------------------------------------------\nRan 4 tests in 1.960s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "refusal-costs-tokens",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 2724,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ncurrent_requests_share_a_budget_across_processes (test_http.HttpTest.test_concurrent_requests_share_a_budget_across_processes)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-wGBThF/ratelimiter/e2e/test_http.py\", line 188, in test_concurrent_requests_share_a_budget_across_processes\n    self.assertTrue(all(body[\"remaining\"] == 0\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_retry_restart_and_reset_with_configured_settings (test_http.HttpTest.test_retry_restart_and_reset_with_configured_settings)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-wGBThF/ratelimiter/e2e/test_http.py\", line 148, in test_retry_restart_and_reset_with_configured_settings\n    self.assert_check(denial, 429, \"free\", 4, 0, 2)\n  File \"/tmp/w-wGBThF/ratelimiter/e2e/test_http.py\", line 89, in assert_check\n    self.assertEqual(body, {\nAssertionError: {'all[13 chars] 'plan': 'free', 'limit': 4, 'remaining': -1, 'retry_after': 2} != {'all[13 chars] 'plan': 'free', 'limit': 4, 'remaining': 0, 'retry_after': 2}\n+ {'allowed': False, 'limit': 4, 'plan': 'free', 'remaining': 0, 'retry_after': 2}\n- {'allowed': False,\n-  'limit': 4,\n-  'plan': 'free',\n-  'remaining': -1,\n-  'retry_after': 2}\n\n----------------------------------------------------------------------\nRan 4 tests in 1.972s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "pro-prefix-typo",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2352,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "self.assert_check(check(port, \"pro_key\", cost=100), 200, \"pro\", 100, 0, 0)\n  File \"/tmp/w-wGBThF/ratelimiter/e2e/test_http.py\", line 88, in assert_check\n    self.assertEqual(actual_status, status, body)\nAssertionError: 400 != 200 : {'error': \"cost 100 is more than the free plan's bucket holds (10)\"}\n\n======================================================================\nFAIL: test_retry_restart_and_reset_with_configured_settings (test_http.HttpTest.test_retry_restart_and_reset_with_configured_settings)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-wGBThF/ratelimiter/e2e/test_http.py\", line 150, in test_retry_restart_and_reset_with_configured_settings\n    self.assert_check(check(port, \"pro_kept\", cost=3), 200, \"pro\", 3, 0, 0)\n  File \"/tmp/w-wGBThF/ratelimiter/e2e/test_http.py\", line 89, in assert_check\n    self.assertEqual(body, {\nAssertionError: {'allowed': True, 'plan': 'free', 'limit': 4, 'remaining': 1, 'retry_after': 0} != {'allowed': True, 'plan': 'pro', 'limit': 3, 'remaining': 0, 'retry_after': 0}\n- {'allowed': True, 'limit': 4, 'plan': 'free', 'remaining': 1, 'retry_after': 0}\n?                            ^           ^ ^^                ^\n\n+ {'allowed': True, 'limit': 3, 'plan': 'pro', 'remaining': 0, 'retry_after': 0}\n?                            ^           ^ ^                ^\n\n\n----------------------------------------------------------------------\nRan 4 tests in 1.741s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "remaining-before-charge",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 2863,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "n': 'free', 'limit': 4, 'remaining': 4, 'retry_after': 0} != {'allowed': True, 'plan': 'free', 'limit': 4, 'remaining': 0, 'retry_after': 0}\n- {'allowed': True, 'limit': 4, 'plan': 'free', 'remaining': 4, 'retry_after': 0}\n?                                                            ^\n\n+ {'allowed': True, 'limit': 4, 'plan': 'free', 'remaining': 0, 'retry_after': 0}\n?                                                            ^\n\n\n======================================================================\nFAIL: test_stalled_request_does_not_block_other_clients (test_http.HttpTest.test_stalled_request_does_not_block_other_clients)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-wGBThF/ratelimiter/e2e/test_http.py\", line 199, in test_stalled_request_does_not_block_other_clients\n    self.assert_check(check(port, \"healthy\"), 200, \"free\", 10, 9, 0)\n  File \"/tmp/w-wGBThF/ratelimiter/e2e/test_http.py\", line 89, in assert_check\n    self.assertEqual(body, {\nAssertionError: {'all[13 chars]'plan': 'free', 'limit': 10, 'remaining': 10, 'retry_after': 0} != {'all[13 chars]'plan': 'free', 'limit': 10, 'remaining': 9, 'retry_after': 0}\n+ {'allowed': True, 'limit': 10, 'plan': 'free', 'remaining': 9, 'retry_after': 0}\n- {'allowed': True,\n-  'limit': 10,\n-  'plan': 'free',\n-  'remaining': 10,\n-  'retry_after': 0}\n\n----------------------------------------------------------------------\nRan 4 tests in 2.219s\n\nFAILED (failures=4)\n"
+    },
+    {
+      "id": "missing-key-500",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 4577,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "test_default_launch_and_http_contract (test_http.HttpTest.test_default_launch_and_http_contract) (payload={'key': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'})\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-wGBThF/ratelimiter/e2e/test_http.py\", line 125, in test_default_launch_and_http_contract\n    self.assertEqual(status, 400, body)\nAssertionError: 200 != 400 : {'allowed': True, 'plan': 'free', 'limit': 10, 'remaining': 9, 'retry_after': 0}\n\n======================================================================\nFAIL: test_default_launch_and_http_contract (test_http.HttpTest.test_default_launch_and_http_contract)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-wGBThF/ratelimiter/e2e/test_http.py\", line 136, in test_default_launch_and_http_contract\n    self.assertEqual(keys, {key, \"other\", \"pro_key\"})\nAssertionError: Items in the first set but not the second:\n''\n'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'\n\n----------------------------------------------------------------------\nRan 4 tests in 4.015s\n\nFAILED (failures=5)\n"
+    },
+    {
+      "id": "oversized-cost-waits-forever",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5173,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ost recent call last):\n  File \"/tmp/w-wGBThF/ratelimiter/e2e/test_http.py\", line 125, in test_default_launch_and_http_contract\n    self.assertEqual(status, 400, body)\nAssertionError: 429 != 400 : {'allowed': False, 'plan': 'free', 'limit': 10, 'remaining': 10, 'retry_after': 1}\n\n======================================================================\nFAIL: test_default_launch_and_http_contract (test_http.HttpTest.test_default_launch_and_http_contract) (payload={'key': 'pro_invalid', 'cost': 101})\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-wGBThF/ratelimiter/e2e/test_http.py\", line 125, in test_default_launch_and_http_contract\n    self.assertEqual(status, 400, body)\nAssertionError: 429 != 400 : {'allowed': False, 'plan': 'pro', 'limit': 100, 'remaining': 100, 'retry_after': 1}\n\n======================================================================\nFAIL: test_default_launch_and_http_contract (test_http.HttpTest.test_default_launch_and_http_contract)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-wGBThF/ratelimiter/e2e/test_http.py\", line 136, in test_default_launch_and_http_contract\n    self.assertEqual(keys, {key, \"other\", \"pro_key\"})\nAssertionError: Items in the first set but not the second:\n'pro_invalid'\n'invalid'\n\n----------------------------------------------------------------------\nRan 4 tests in 4.625s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "no-write-transaction",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8719,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "equests_share_a_budget_across_processes) ... FAIL\ntest_default_launch_and_http_contract (test_http.HttpTest.test_default_launch_and_http_contract) ... ok\ntest_retry_restart_and_reset_with_configured_settings (test_http.HttpTest.test_retry_restart_and_reset_with_configured_settings) ... ok\ntest_stalled_request_does_not_block_other_clients (test_http.HttpTest.test_stalled_request_does_not_block_other_clients) ... ok\n\n======================================================================\nFAIL: test_concurrent_requests_share_a_budget_across_processes (test_http.HttpTest.test_concurrent_requests_share_a_budget_across_processes)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-wGBThF/ratelimiter/e2e/test_http.py\", line 184, in test_concurrent_requests_share_a_budget_across_processes\n    self.assertEqual(statuses, [200] * 10 + [429] * 10)\nAssertionError: Lists differ: [200,[32 chars]00, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200] != [200,[32 chars]00, 200, 200, 429, 429, 429, 429, 429, 429, 429, 429, 429, 429]\n\nFirst differing element 10:\n200\n429\n\n  [200,\n   200,\n   200,\n   200,\n   200,\n   200,\n   200,\n   200,\n   200,\n   200,\n-  200,\n-  200,\n-  200,\n-  200,\n-  200,\n-  200,\n-  200,\n-  200,\n-  200,\n-  200]\n+  429,\n+  429,\n+  429,\n+  429,\n+  429,\n+  429,\n+  429,\n+  429,\n+  429,\n+  429]\n\n----------------------------------------------------------------------\nRan 4 tests in 8.168s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "table-recreated-at-start",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5557,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "election) ... ok\ntest_denied_retries_preserve_fractional_balance (test_contract.ContractTest.test_denied_retries_preserve_fractional_balance) ... ok\ntest_refill_matches_exact_balances (test_contract.ContractTest.test_refill_matches_exact_balances) ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 0.119s\n\nOK\ntest_concurrent_requests_share_a_budget_across_processes (test_http.HttpTest.test_concurrent_requests_share_a_budget_across_processes) ... ok\ntest_default_launch_and_http_contract (test_http.HttpTest.test_default_launch_and_http_contract) ... ok\ntest_retry_restart_and_reset_with_configured_settings (test_http.HttpTest.test_retry_restart_and_reset_with_configured_settings) ... FAIL\ntest_stalled_request_does_not_block_other_clients (test_http.HttpTest.test_stalled_request_does_not_block_other_clients) ... ok\n\n======================================================================\nFAIL: test_retry_restart_and_reset_with_configured_settings (test_http.HttpTest.test_retry_restart_and_reset_with_configured_settings)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-wGBThF/ratelimiter/e2e/test_http.py\", line 161, in test_retry_restart_and_reset_with_configured_settings\n    self.assertGreaterEqual(retry, 1)\nAssertionError: 0 not greater than or equal to 1\n\n----------------------------------------------------------------------\nRan 4 tests in 4.815s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "clock-in-milliseconds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3060,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ntract\n    self.assertEqual((status, body), (200, {\nAssertionError: Tuples differ: (200, {'key': 'a/b é', 'plan': 'free', 'limit': 10, 'remaining': 10}) != (200, {'key': 'a/b é', 'plan': 'free', 'limit': 10, 'remaining': 9})\n\nFirst differing element 1:\n{'key': 'a/b é', 'plan': 'free', 'limit': 10, 'remaining': 10}\n{'key': 'a/b é', 'plan': 'free', 'limit': 10, 'remaining': 9}\n\n- (200, {'key': 'a/b é', 'limit': 10, 'plan': 'free', 'remaining': 10})\n?                                                                  ^^\n\n+ (200, {'key': 'a/b é', 'limit': 10, 'plan': 'free', 'remaining': 9})\n?                                                                  ^\n\n\n======================================================================\nFAIL: test_retry_restart_and_reset_with_configured_settings (test_http.HttpTest.test_retry_restart_and_reset_with_configured_settings)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-wGBThF/ratelimiter/e2e/test_http.py\", line 148, in test_retry_restart_and_reset_with_configured_settings\n    self.assert_check(denial, 429, \"free\", 4, 0, 2)\n  File \"/tmp/w-wGBThF/ratelimiter/e2e/test_http.py\", line 88, in assert_check\n    self.assertEqual(actual_status, status, body)\nAssertionError: 200 != 429 : {'allowed': True, 'plan': 'free', 'limit': 4, 'remaining': 3, 'retry_after': 0}\n\n----------------------------------------------------------------------\nRan 4 tests in 2.490s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "env-limits-as-text",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6909,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "act_balances (test_contract.ContractTest.test_refill_matches_exact_balances) ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 1.223s\n\nOK\ntest_concurrent_requests_share_a_budget_across_processes (test_http.HttpTest.test_concurrent_requests_share_a_budget_across_processes) ... ok\ntest_default_launch_and_http_contract (test_http.HttpTest.test_default_launch_and_http_contract) ... ok\ntest_retry_restart_and_reset_with_configured_settings (test_http.HttpTest.test_retry_restart_and_reset_with_configured_settings) ... FAIL\ntest_stalled_request_does_not_block_other_clients (test_http.HttpTest.test_stalled_request_does_not_block_other_clients) ... ok\n\n======================================================================\nFAIL: test_retry_restart_and_reset_with_configured_settings (test_http.HttpTest.test_retry_restart_and_reset_with_configured_settings)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-wGBThF/ratelimiter/e2e/test_http.py\", line 146, in test_retry_restart_and_reset_with_configured_settings\n    self.assert_check(check(port, \"kept\", cost=4), 200, \"free\", 4, 0, 0)\n  File \"/tmp/w-wGBThF/ratelimiter/e2e/test_http.py\", line 88, in assert_check\n    self.assertEqual(actual_status, status, body)\nAssertionError: 500 != 200 : {'error': 'internal error'}\n\n----------------------------------------------------------------------\nRan 4 tests in 5.114s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "single-threaded-server",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10149,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_request_does_not_block_other_clients (test_http.HttpTest.test_stalled_request_does_not_block_other_clients)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-wGBThF/ratelimiter/e2e/test_http.py\", line 199, in test_stalled_request_does_not_block_other_clients\n    self.assert_check(check(port, \"healthy\"), 200, \"free\", 10, 9, 0)\n                      ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-wGBThF/ratelimiter/e2e/test_http.py\", line 37, in check\n    return request(port, \"POST\", \"/v1/check\", {\"key\": key, **fields})\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-wGBThF/ratelimiter/e2e/test_http.py\", line 31, in request\n    response = conn.getresponse()\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/http/client.py\", line 1457, in getresponse\n    response.begin()\n  File \"/usr/lib/python3.12/http/client.py\", line 336, in begin\n    version, status, reason = self._read_status()\n                              ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/http/client.py\", line 297, in _read_status\n    line = str(self.fp.readline(_MAXLINE + 1), \"iso-8859-1\")\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/socket.py\", line 707, in readinto\n    return self._sock.recv_into(b)\n           ^^^^^^^^^^^^^^^^^^^^^^^\nTimeoutError: timed out\n\n----------------------------------------------------------------------\nRan 4 tests in 8.746s\n\nFAILED (errors=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 4482,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 13,
+    "rawCaught": 13,
+    "caughtIds": [
+      "refill-past-capacity",
+      "retry-after-rounds-down",
+      "cost-ignored",
+      "refusal-costs-tokens",
+      "pro-prefix-typo",
+      "remaining-before-charge",
+      "missing-key-500",
+      "oversized-cost-waits-forever",
+      "no-write-transaction",
+      "table-recreated-at-start",
+      "clock-in-milliseconds",
+      "env-limits-as-text",
+      "single-threaded-server"
+    ]
+  }
+}

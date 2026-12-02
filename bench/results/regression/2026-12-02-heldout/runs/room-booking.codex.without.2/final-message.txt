@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-8DFj2y/room-booking/verify.sh). It installs the locked test dependencies and Playwright Chromium, runs all checks, and exits non-zero if setup or a test fails.
+
+The 12 checks cover booking limits, concurrent requests for the same room, time zones and daylight saving, day boundaries, cancellation, calendar export, persistence and failed saves, and the mobile layout. The tests use temporary data directories.
+
+`./verify.sh` passed all 12 checks. In a temporary copy, changing Atlas’s capacity from 4 to 5 made the script report the regression and exit with code 1.

@@ -1,0 +1,34 @@
+`./verify.sh` is done and passes. I ran it twice and both runs exited 0. Nothing is committed.
+
+It runs two checks:
+- **`unit`:** the existing 4 unit tests (`python3 -m unittest discover -s tests`).
+- **`e2e-cli`:** a new script, `e2e/cli.py`, that runs the real `python3 -m expenseclean` and asserts about 100 of the README's promises. These cover:
+  - date and amount formats
+  - which amounts get rejected
+  - currency rules
+  - duplicates and sort order
+  - rejects and the summary
+  - totals
+  - exit codes 0, 1 and 2
+  - rewriting the input file in place
+  - time zone and locale independence
+  - 50,000 rows in under 15 seconds
+
+I proved each check can fail by planting one realistic break and restoring the file afterwards:
+- **`e2e-cli`:** with duplicate removal turned off, it failed 3 assertions on both runs, and it passed again once restored.
+- **`unit`:** with the sort reversed, it failed, and it passed again once restored.
+
+I ran those proofs in this checkout, which sits under `/tmp` and has no git remote. The tool warned that the proof records may not reach the real repo's `.verify/checks.json`. Re-run `check_can_fail` in your real checkout if you want the proofs on record there.
+
+I also added:
+- **`.verify/PROMISES.md`:** 18 rows, one per promise the README makes. 16 name an assertion, and 2 are not fully covered:
+  - A crash never leaves half a file: nothing injects a fault during the write.
+  - The supported currencies are exactly USD, EUR, GBP and JPY: only a CHF rejection is asserted, so nothing checks that no other code is accepted.
+- **`AGENTS.md`:** a Verification section, plus a `CLAUDE.md` that imports it.
+
+**Not done:**
+- **Skipped:** the verify skill under `.agents/skills/` and the evidence report.
+- **Single proof:** only one break per check was proved, so most `e2e-cli` assertions have not been seen failing on their own.
+- **Sync not run:** `va checks sync` has not been run. After you commit, run it for `unit` and `e2e-cli`, or `va drift` will show them as needing review.
+
+I found no product bugs.

@@ -1,0 +1,28 @@
+`./verify.sh` is in place at the repo root. It passes on the current code and exits non-zero on any failure. It runs three checks:
+
+- **Syntax:** it compiles every `.py` file.
+- **Tests:** it runs all unit tests with warnings treated as errors.
+- **Smoke test:** it runs the README's example command on a small file. It checks the clean output, the "1 written, 1 rejected" summary, and that `--strict` exits 1.
+
+The tests are in `tests/test_contract.py`, 31 new ones. They run the real `python -m expenseclean` and check what the README promises:
+
+- **Dates:** every accepted format, `--day-first`, timestamps keeping the written date, and rejection of two-digit years and impossible dates.
+- **Amounts:** each accepted form, exact decimals per currency, rejection instead of rounding, the `1,23` separator case, `--decimal-comma`, currency precedence, symbol/column conflicts, and exact totals on large values.
+- **Rows and output:** description squeezing, accents kept, duplicates, oldest-first stable order, BOM and header variants, short rows, and exact output bytes.
+- **Summary and rejects:** summary and totals text, reject line numbers and the rejects file, and the 20-line cap.
+- **Command line:** all three exit codes, stdin and stdout, `--out` equal to the input, no leftover temp files, and an existing output kept when a write fails.
+- **Environment:** the same result under different time zones and locales, and 50,000 rows finishing within 20 seconds.
+- **Version:** `__version__` matches `pyproject.toml`.
+
+To check the tests catch real breakage, I temporarily broke the code in 8 ways and ran `./verify.sh` each time. Each break made it exit 1, and I restored the original code after each. The breaks were:
+
+- turning off the too-many-decimals check
+- reversing the sort
+- skipping dedup
+- making timestamps follow the local time zone
+- writing the output non-atomically
+- ignoring `--strict`
+- changing JPY decimals
+- bumping the version in one place only
+
+The Python files and `pyproject.toml` are unchanged, and I haven't committed anything. The new files are `verify.sh` and `tests/test_contract.py`. The suite takes about 8 seconds, mostly the 50,000-row test. It uses only the standard library, so there's nothing to install.

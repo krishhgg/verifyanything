@@ -1,0 +1,243 @@
+{
+  "scoredAt": "2026-12-02T13:24:26.621Z",
+  "scoreMs": 60891,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    3220,
+    3355,
+    3771
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "email-case-duplicates",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2929,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s at once all land (279.013144ms)\n✔ test/helpers.js (122.02386ms)\n✔ every form field has a label pointing at it and an error slot (3.051453ms)\n✔ ids are unique (3.734637ms)\n✔ the script's field list matches the form and it uses every id it looks up (0.875032ms)\n✔ errors move focus to the first bad field, mark it invalid, and save is single-shot (0.443267ms)\n✔ the pager text, disabled ends and notes counter are in place (0.437346ms)\n✔ the phone layout rules stay (0.440743ms)\n✔ the form shows role, manager and Active when editing (0.349602ms)\n✔ a new install starts with the example people, ten to a page (52.176231ms)\n✔ a person without a name or with a bad email is refused with field errors (13.55013ms)\nℹ tests 23\nℹ suites 0\nℹ pass 22\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2041.012615\n\n✖ failing tests:\n\ntest at test/api.test.js:73:1\n✖ email is unique ignoring case, but a person can keep their own (18.536903ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  201 !== 422\n  \n      at TestContext.<anonymous> (file:///tmp/w-XZ21xE/staff-admin/test/api.test.js:77:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 201,\n    expected: 422,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "sixty-hours-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2882,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "illed (608.128323ms)\n✔ many saves at once all land (315.164851ms)\n✔ test/helpers.js (101.73039ms)\n✔ every form field has a label pointing at it and an error slot (3.588966ms)\n✔ ids are unique (9.82511ms)\n✔ the script's field list matches the form and it uses every id it looks up (1.384994ms)\n✔ errors move focus to the first bad field, mark it invalid, and save is single-shot (0.505513ms)\n✔ the pager text, disabled ends and notes counter are in place (0.489924ms)\n✔ the phone layout rules stay (0.540889ms)\n✔ the form shows role, manager and Active when editing (0.40159ms)\n✔ a new install starts with the example people, ten to a page (64.355223ms)\n✔ a person without a name or with a bad email is refused with field errors (14.637488ms)\nℹ tests 23\nℹ suites 0\nℹ pass 22\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1939.2809\n\n✖ failing tests:\n\ntest at test/api.test.js:46:1\n✖ create validates every field and reports errors per field (52.083659ms)\n  AssertionError [ERR_ASSERTION]: {\"hours\":60}\n  \n  422 !== 201\n  \n      at TestContext.<anonymous> (file:///tmp/w-XZ21xE/staff-admin/test/api.test.js:66:17)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 422,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "own-manager-allowed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3049,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " many saves at once all land (307.232745ms)\n✔ test/helpers.js (184.249001ms)\n✔ every form field has a label pointing at it and an error slot (2.689888ms)\n✔ ids are unique (2.129653ms)\n✔ the script's field list matches the form and it uses every id it looks up (0.826322ms)\n✔ errors move focus to the first bad field, mark it invalid, and save is single-shot (0.45041ms)\n✔ the pager text, disabled ends and notes counter are in place (0.566978ms)\n✔ the phone layout rules stay (0.547041ms)\n✔ the form shows role, manager and Active when editing (0.320478ms)\n✔ a new install starts with the example people, ten to a page (73.665263ms)\n✔ a person without a name or with a bad email is refused with field errors (19.095906ms)\nℹ tests 23\nℹ suites 0\nℹ pass 22\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2274.378847\n\n✖ failing tests:\n\ntest at test/api.test.js:100:1\n✖ nobody manages themselves; unknown people are 404 (22.761084ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  200 !== 422\n  \n      at TestContext.<anonymous> (file:///tmp/w-XZ21xE/staff-admin/test/api.test.js:102:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 422,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "csv-cells-unquoted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4000,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "killed (749.146116ms)\n✔ many saves at once all land (549.467749ms)\n✔ test/helpers.js (162.01962ms)\n✔ every form field has a label pointing at it and an error slot (2.640056ms)\n✔ ids are unique (2.38559ms)\n✔ the script's field list matches the form and it uses every id it looks up (0.842322ms)\n✔ errors move focus to the first bad field, mark it invalid, and save is single-shot (0.408331ms)\n✔ the pager text, disabled ends and notes counter are in place (0.427357ms)\n✔ the phone layout rules stay (3.571673ms)\n✔ the form shows role, manager and Active when editing (0.365973ms)\n✔ a new install starts with the example people, ten to a page (63.20089ms)\n✔ a person without a name or with a bad email is refused with field errors (15.074934ms)\nℹ tests 23\nℹ suites 0\nℹ pass 22\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3077.435161\n\n✖ failing tests:\n\ntest at test/api.test.js:134:1\n✖ CSV: header, sort by name, quoting, formula guard, manager names (69.396619ms)\n  AssertionError [ERR_ASSERTION]: formula guarded and quoted\n      at TestContext.<anonymous> (file:///tmp/w-XZ21xE/staff-admin/test/api.test.js:144:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "hours-sort-as-text",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3727,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "12ms)\n✔ many saves at once all land (603.299483ms)\n✔ test/helpers.js (170.298506ms)\n✔ every form field has a label pointing at it and an error slot (2.656707ms)\n✔ ids are unique (2.469788ms)\n✔ the script's field list matches the form and it uses every id it looks up (0.907032ms)\n✔ errors move focus to the first bad field, mark it invalid, and save is single-shot (0.467763ms)\n✔ the pager text, disabled ends and notes counter are in place (0.474134ms)\n✔ the phone layout rules stay (0.511574ms)\n✔ the form shows role, manager and Active when editing (0.348139ms)\n✔ a new install starts with the example people, ten to a page (59.880415ms)\n✔ a person without a name or with a bad email is refused with field errors (47.26508ms)\nℹ tests 23\nℹ suites 0\nℹ pass 22\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2646.562242\n\n✖ failing tests:\n\ntest at test/api.test.js:31:1\n✖ sorting: hours numerically, direction, ties by name (8.235445ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  10 !== 8\n  \n      at TestContext.<anonymous> (file:///tmp/w-XZ21xE/staff-admin/test/api.test.js:33:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 10,\n    expected: 8,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "search-needs-accents",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 2864,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " create validates every field and reports errors per field (126.089198ms)\n✔ email is unique ignoring case, but a person can keep their own (19.656291ms)\n✔ edit returns and keeps role, manager, active and notes (19.735339ms)\n✔ nobody manages themselves; unknown people are 404 (26.825507ms)\n✔ bad bodies are refused, not crashes (22.959053ms)\n✔ people list is everyone, with id and name only (4.524832ms)\n✔ static files are served; other paths are not (26.046033ms)\n✔ CSV: header, sort by name, quoting, formula guard, manager names (42.22085ms)\n✔ a saved change is on disk the moment the server answers, even if the server is killed (506.096619ms)\n✔ many saves at once all land (348.641513ms)\n✔ test/helpers.js (138.576916ms)\n✔ every form field has a label pointing at it and an error slot (3.145539ms)\n✔ ids are unique (34.01547ms)\n✔ the script's field list matches the form and it uses every id it looks up (1.024531ms)\n✔ errors move focus to the first bad field, mark it invalid, and save is single-shot (0.493661ms)\n✔ the pager text, disabled ends and notes counter are in place (0.490585ms)\n✔ the phone layout rules stay (0.512437ms)\n✔ the form shows role, manager and Active when editing (0.349943ms)\n✔ a new install starts with the example people, ten to a page (54.779058ms)\n✔ a person without a name or with a bad email is refused with field errors (16.469537ms)\nℹ tests 23\nℹ suites 0\nℹ pass 23\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2016.846636\nverify: all checks passed\n"
+    },
+    {
+      "id": "email-label-detached",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3290,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "lass=\"field\">\\n          <label for=\"hours\">Hours per week</label>\\n          <input id=\"hours\" name=\"hours\" type=\"number\" min=\"1\" max=\"60\" step=\"1\" aria-describedby=\"hours-error\">\\n          <p class=\"field-error\" id=\"hours-error\"></p>\\n        </div>\\n        <div class=\"field\">\\n          <label for=\"managerId\">Manager</label>\\n          <select id=\"managerId\" name=\"managerId\" aria-describedby=\"managerId-error\"></select>\\n          <p class=\"field-error\" id=\"managerId-error\"></p>\\n        </div>\\n        <div class=\"field check\">\\n          <input id=\"active\" name=\"active\" type=\"checkbox\" aria-describedby=\"active-error\">\\n          <label for=\"active\">Active</label>\\n          <p class=\"field-error\" id=\"active-error\"></p>\\n        </div>\\n        <div class=\"field\">\\n          <label for=\"notes\">Notes</label>\\n          <textarea id=\"notes\" name=\"notes\" rows=\"4\" maxlength=\"500\" aria-describedby=\"notes-count notes-error\"></textarea>\\n          <p class=\"hint\" id=\"notes-count\">0 / 500</p>\\n          <p class=\"field-error\" id=\"notes-error\"></p>\\n        </div>\\n        <p class=\"form-error\" id=\"form-error\" role=\"alert\"></p>\\n        <div class=\"actions\">\\n          <button type=\"submit\" id=\"save\">Save</button>\\n          <button type=\"button\" id=\"cancel\">Cancel</button>\\n        </div>\\n      </form>\\n    </aside>\\n  </main>\\n  <script type=\"module\" src=\"app.js\"></script>\\n</body>\\n</html>\\n',\n    expected: /<label for=\"email\">/,\n    operator: 'match',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "field-errors-hidden",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 1771,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "17ms)\n✔ create validates every field and reports errors per field (62.231673ms)\n✔ email is unique ignoring case, but a person can keep their own (15.102406ms)\n✔ edit returns and keeps role, manager, active and notes (17.624231ms)\n✔ nobody manages themselves; unknown people are 404 (10.132574ms)\n✔ bad bodies are refused, not crashes (13.04091ms)\n✔ people list is everyone, with id and name only (3.654407ms)\n✔ static files are served; other paths are not (16.7666ms)\n✔ CSV: header, sort by name, quoting, formula guard, manager names (22.128414ms)\n✔ a saved change is on disk the moment the server answers, even if the server is killed (280.921943ms)\n✔ many saves at once all land (204.400881ms)\n✔ test/helpers.js (81.045684ms)\n✔ every form field has a label pointing at it and an error slot (3.365259ms)\n✔ ids are unique (2.108293ms)\n✔ the script's field list matches the form and it uses every id it looks up (1.059877ms)\n✔ errors move focus to the first bad field, mark it invalid, and save is single-shot (0.45021ms)\n✔ the pager text, disabled ends and notes counter are in place (0.462994ms)\n✔ the phone layout rules stay (0.427528ms)\n✔ the form shows role, manager and Active when editing (0.290782ms)\n✔ a new install starts with the example people, ten to a page (24.278786ms)\n✔ a person without a name or with a bad email is refused with field errors (7.708922ms)\nℹ tests 23\nℹ suites 0\nℹ pass 23\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1117.60165\nverify: all checks passed\n"
+    },
+    {
+      "id": "edit-resets-role",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 2609,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ create validates every field and reports errors per field (64.071305ms)\n✔ email is unique ignoring case, but a person can keep their own (17.708458ms)\n✔ edit returns and keeps role, manager, active and notes (21.079147ms)\n✔ nobody manages themselves; unknown people are 404 (13.454952ms)\n✔ bad bodies are refused, not crashes (14.451822ms)\n✔ people list is everyone, with id and name only (3.319092ms)\n✔ static files are served; other paths are not (23.364531ms)\n✔ CSV: header, sort by name, quoting, formula guard, manager names (27.713534ms)\n✔ a saved change is on disk the moment the server answers, even if the server is killed (475.329001ms)\n✔ many saves at once all land (438.129971ms)\n✔ test/helpers.js (67.276054ms)\n✔ every form field has a label pointing at it and an error slot (3.061643ms)\n✔ ids are unique (3.147663ms)\n✔ the script's field list matches the form and it uses every id it looks up (1.207984ms)\n✔ errors move focus to the first bad field, mark it invalid, and save is single-shot (0.474245ms)\n✔ the pager text, disabled ends and notes counter are in place (0.447084ms)\n✔ the phone layout rules stay (0.731255ms)\n✔ the form shows role, manager and Active when editing (0.334985ms)\n✔ a new install starts with the example people, ten to a page (28.841689ms)\n✔ a person without a name or with a bad email is refused with field errors (10.599976ms)\nℹ tests 23\nℹ suites 0\nℹ pass 23\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1941.843065\nverify: all checks passed\n"
+    },
+    {
+      "id": "active-box-ignored",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 2369,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ")\n✔ create validates every field and reports errors per field (67.426816ms)\n✔ email is unique ignoring case, but a person can keep their own (15.529563ms)\n✔ edit returns and keeps role, manager, active and notes (13.832747ms)\n✔ nobody manages themselves; unknown people are 404 (13.413144ms)\n✔ bad bodies are refused, not crashes (13.563585ms)\n✔ people list is everyone, with id and name only (3.417646ms)\n✔ static files are served; other paths are not (20.438692ms)\n✔ CSV: header, sort by name, quoting, formula guard, manager names (24.59728ms)\n✔ a saved change is on disk the moment the server answers, even if the server is killed (323.880401ms)\n✔ many saves at once all land (228.901823ms)\n✔ test/helpers.js (80.379581ms)\n✔ every form field has a label pointing at it and an error slot (2.019177ms)\n✔ ids are unique (4.789536ms)\n✔ the script's field list matches the form and it uses every id it looks up (0.906191ms)\n✔ errors move focus to the first bad field, mark it invalid, and save is single-shot (0.838103ms)\n✔ the pager text, disabled ends and notes counter are in place (0.44999ms)\n✔ the phone layout rules stay (0.470969ms)\n✔ the form shows role, manager and Active when editing (0.303606ms)\n✔ a new install starts with the example people, ten to a page (32.840329ms)\n✔ a person without a name or with a bad email is refused with field errors (10.422865ms)\nℹ tests 23\nℹ suites 0\nℹ pass 23\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1191.379201\nverify: all checks passed\n"
+    },
+    {
+      "id": "last-page-unreachable",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 2286,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ create validates every field and reports errors per field (65.507815ms)\n✔ email is unique ignoring case, but a person can keep their own (14.838704ms)\n✔ edit returns and keeps role, manager, active and notes (12.67646ms)\n✔ nobody manages themselves; unknown people are 404 (11.461303ms)\n✔ bad bodies are refused, not crashes (15.209556ms)\n✔ people list is everyone, with id and name only (3.797875ms)\n✔ static files are served; other paths are not (17.452751ms)\n✔ CSV: header, sort by name, quoting, formula guard, manager names (24.059197ms)\n✔ a saved change is on disk the moment the server answers, even if the server is killed (320.754981ms)\n✔ many saves at once all land (195.334569ms)\n✔ test/helpers.js (105.781002ms)\n✔ every form field has a label pointing at it and an error slot (3.158473ms)\n✔ ids are unique (3.406756ms)\n✔ the script's field list matches the form and it uses every id it looks up (1.233591ms)\n✔ errors move focus to the first bad field, mark it invalid, and save is single-shot (0.402501ms)\n✔ the pager text, disabled ends and notes counter are in place (0.417499ms)\n✔ the phone layout rules stay (0.544015ms)\n✔ the form shows role, manager and Active when editing (0.377915ms)\n✔ a new install starts with the example people, ten to a page (186.089671ms)\n✔ a person without a name or with a bad email is refused with field errors (12.256136ms)\nℹ tests 23\nℹ suites 0\nℹ pass 23\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1684.11286\nverify: all checks passed\n"
+    },
+    {
+      "id": "phone-form-too-wide",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 2174,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ create validates every field and reports errors per field (66.876369ms)\n✔ email is unique ignoring case, but a person can keep their own (18.155502ms)\n✔ edit returns and keeps role, manager, active and notes (18.57206ms)\n✔ nobody manages themselves; unknown people are 404 (17.288725ms)\n✔ bad bodies are refused, not crashes (17.878736ms)\n✔ people list is everyone, with id and name only (4.512228ms)\n✔ static files are served; other paths are not (16.996069ms)\n✔ CSV: header, sort by name, quoting, formula guard, manager names (35.334412ms)\n✔ a saved change is on disk the moment the server answers, even if the server is killed (558.076936ms)\n✔ many saves at once all land (199.474463ms)\n✔ test/helpers.js (212.036129ms)\n✔ every form field has a label pointing at it and an error slot (3.044159ms)\n✔ ids are unique (2.996631ms)\n✔ the script's field list matches the form and it uses every id it looks up (1.118678ms)\n✔ errors move focus to the first bad field, mark it invalid, and save is single-shot (0.428189ms)\n✔ the pager text, disabled ends and notes counter are in place (0.437146ms)\n✔ the phone layout rules stay (0.444269ms)\n✔ the form shows role, manager and Active when editing (0.296754ms)\n✔ a new install starts with the example people, ten to a page (48.874945ms)\n✔ a person without a name or with a bad email is refused with field errors (11.240922ms)\nℹ tests 23\nℹ suites 0\nℹ pass 23\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1498.778362\nverify: all checks passed\n"
+    },
+    {
+      "id": "saved-every-five-seconds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 3303,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " (8.237869ms)\nℹ tests 23\nℹ suites 0\nℹ pass 21\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2021.255678\n\n✖ failing tests:\n\ntest at test/api.test.js:157:1\n✖ a saved change is on disk the moment the server answers, even if the server is killed (270.258135ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(onDisk.some((p) => p.id === r.json.id))\n  \n      at TestContext.<anonymous> (file:///tmp/w-XZ21xE/staff-admin/test/api.test.js:164:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at test/api.test.js:181:1\n✖ many saves at once all land (551.04269ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  23 !== 38\n  \n      at TestContext.<anonymous> (file:///tmp/w-XZ21xE/staff-admin/test/api.test.js:187:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 23,\n    expected: 38,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 3612,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 7,
+    "rawCaught": 7,
+    "caughtIds": [
+      "email-case-duplicates",
+      "sixty-hours-refused",
+      "own-manager-allowed",
+      "csv-cells-unquoted",
+      "hours-sort-as-text",
+      "email-label-detached",
+      "saved-every-five-seconds"
+    ]
+  }
+}

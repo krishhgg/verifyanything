@@ -1,0 +1,246 @@
+{
+  "scoredAt": "2026-12-02T09:49:03.263Z",
+  "scoreMs": 28432,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    1811,
+    5310,
+    3315
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "refill-past-capacity",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1077,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ceTest.test_cli_answers_other_clients_while_a_request_body_is_stalled) ... ok\ntest_cli_uses_settings_and_preserves_spending_after_restart (test_http.ServiceTest.test_cli_uses_settings_and_preserves_spending_after_restart) ... ok\n\n======================================================================\nFAIL: test_plans_have_independent_buckets_and_refill_rates (test_http.HTTPContractTest.test_plans_have_independent_buckets_and_refill_rates) (plan='free')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-7fETJs/ratelimiter/tests/test_http.py\", line 105, in test_plans_have_independent_buckets_and_refill_rates\n    self.assertEqual(request(self.port, \"GET\", f\"/v1/buckets/{key}\")[2][\"remaining\"], capacity)\nAssertionError: 1001 != 10\n\n======================================================================\nFAIL: test_plans_have_independent_buckets_and_refill_rates (test_http.HTTPContractTest.test_plans_have_independent_buckets_and_refill_rates) (plan='pro')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-7fETJs/ratelimiter/tests/test_http.py\", line 105, in test_plans_have_independent_buckets_and_refill_rates\n    self.assertEqual(request(self.port, \"GET\", f\"/v1/buckets/{key}\")[2][\"remaining\"], capacity)\nAssertionError: 20020 != 100\n\n----------------------------------------------------------------------\nRan 11 tests in 0.907s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "retry-after-rounds-down",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1012,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "st_http.HTTPContractTest.test_plans_have_independent_buckets_and_refill_rates) ... ok\ntest_twenty_concurrent_requests_spend_exactly_ten_tokens (test_http.HTTPContractTest.test_twenty_concurrent_requests_spend_exactly_ten_tokens) ... ok\ntest_cli_answers_other_clients_while_a_request_body_is_stalled (test_http.ServiceTest.test_cli_answers_other_clients_while_a_request_body_is_stalled) ... ok\ntest_cli_uses_settings_and_preserves_spending_after_restart (test_http.ServiceTest.test_cli_uses_settings_and_preserves_spending_after_restart) ... ok\n\n======================================================================\nFAIL: test_check_reports_exhaustion_and_retry_without_charging_denials (test_http.HTTPContractTest.test_check_reports_exhaustion_and_retry_without_charging_denials)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-7fETJs/ratelimiter/tests/test_http.py\", line 78, in test_check_reports_exhaustion_and_retry_without_charging_denials\n    self.assertEqual(body, {\nAssertionError: {'all[13 chars] 'plan': 'free', 'limit': 10, 'remaining': 0, 'retry_after': 2} != {'all[13 chars] 'plan': 'free', 'limit': 10, 'remaining': 0, 'retry_after': 3}\n  {'allowed': False,\n   'limit': 10,\n   'plan': 'free',\n   'remaining': 0,\n-  'retry_after': 2}\n?                 ^\n\n+  'retry_after': 3}\n?                 ^\n\n\n----------------------------------------------------------------------\nRan 11 tests in 0.834s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "cost-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 911,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "and_refill_rates\n    self.assertEqual(request(self.port, \"GET\", f\"/v1/buckets/{key}\")[2][\"remaining\"], rate)\nAssertionError: 9 != 1\n\n======================================================================\nFAIL: test_plans_have_independent_buckets_and_refill_rates (test_http.HTTPContractTest.test_plans_have_independent_buckets_and_refill_rates) (plan='pro')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-7fETJs/ratelimiter/tests/test_http.py\", line 103, in test_plans_have_independent_buckets_and_refill_rates\n    self.assertEqual(request(self.port, \"GET\", f\"/v1/buckets/{key}\")[2][\"remaining\"], rate)\nAssertionError: 100 != 20\n\n======================================================================\nFAIL: test_cli_uses_settings_and_preserves_spending_after_restart (test_http.ServiceTest.test_cli_uses_settings_and_preserves_spending_after_restart)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-7fETJs/ratelimiter/tests/test_http.py\", line 202, in test_cli_uses_settings_and_preserves_spending_after_restart\n    self.assertEqual((status, body[\"limit\"], body[\"remaining\"]), (200, 4, 0))\nAssertionError: Tuples differ: (200, 4, 3) != (200, 4, 0)\n\nFirst differing element 2:\n3\n0\n\n- (200, 4, 3)\n?          ^\n\n+ (200, 4, 0)\n?          ^\n\n\n----------------------------------------------------------------------\nRan 11 tests in 0.705s\n\nFAILED (failures=5)\n"
+    },
+    {
+      "id": "refusal-costs-tokens",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1169,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "emaining': 0,\n?               ^\n\n   'retry_after': 3}\n\n======================================================================\nFAIL: test_twenty_concurrent_requests_spend_exactly_ten_tokens (test_http.HTTPContractTest.test_twenty_concurrent_requests_spend_exactly_ten_tokens)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-7fETJs/ratelimiter/tests/test_http.py\", line 154, in test_twenty_concurrent_requests_spend_exactly_ten_tokens\n    self.assertEqual(Counter(outcomes), expected)\nAssertionError: Counter({(429, False, -1): 1, (429, False, -5): 1, (200, True, [342 chars]: 1}) != Counter({(429, False, 0): 10, (200, True, 0): 1, (200, True, 1)[152 chars]: 1})\n\n======================================================================\nFAIL: test_cli_uses_settings_and_preserves_spending_after_restart (test_http.ServiceTest.test_cli_uses_settings_and_preserves_spending_after_restart)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-7fETJs/ratelimiter/tests/test_http.py\", line 208, in test_cli_uses_settings_and_preserves_spending_after_restart\n    self.assertEqual((status, body[\"remaining\"]), (429, 0))\nAssertionError: Tuples differ: (429, -1) != (429, 0)\n\nFirst differing element 1:\n-1\n0\n\n- (429, -1)\n?       ^^\n\n+ (429, 0)\n?       ^\n\n\n----------------------------------------------------------------------\nRan 11 tests in 0.978s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "pro-prefix-typo",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 868,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "=====================================================\nFAIL: test_plans_have_independent_buckets_and_refill_rates (test_http.HTTPContractTest.test_plans_have_independent_buckets_and_refill_rates) (plan='pro')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-7fETJs/ratelimiter/tests/test_http.py\", line 99, in test_plans_have_independent_buckets_and_refill_rates\n    self.assertEqual((body[\"plan\"], body[\"limit\"], body[\"remaining\"]),\nAssertionError: Tuples differ: ('free', 10, 9) != ('pro', 100, 99)\n\nFirst differing element 0:\n'free'\n'pro'\n\n- ('free', 10, 9)\n?   ^ ^^\n\n+ ('pro', 100, 99)\n?   ^ ^     +  +\n\n\n======================================================================\nFAIL: test_cli_uses_settings_and_preserves_spending_after_restart (test_http.ServiceTest.test_cli_uses_settings_and_preserves_spending_after_restart)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-7fETJs/ratelimiter/tests/test_http.py\", line 204, in test_cli_uses_settings_and_preserves_spending_after_restart\n    self.assertEqual((status, body[\"limit\"], body[\"plan\"]), (200, 8, \"pro\"))\nAssertionError: Tuples differ: (200, 4, 'free') != (200, 8, 'pro')\n\nFirst differing element 1:\n4\n8\n\n- (200, 4, 'free')\n?       ^   ^ ^^\n\n+ (200, 8, 'pro')\n?       ^   ^ ^\n\n\n----------------------------------------------------------------------\nRan 11 tests in 0.684s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "remaining-before-charge",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 891,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "00, True, 1): 1, (200, True, 2):[132 chars]: 1})\n\n======================================================================\nFAIL: test_cli_answers_other_clients_while_a_request_body_is_stalled (test_http.ServiceTest.test_cli_answers_other_clients_while_a_request_body_is_stalled)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-7fETJs/ratelimiter/tests/test_http.py\", line 219, in test_cli_answers_other_clients_while_a_request_body_is_stalled\n    self.assertEqual((status, body[\"remaining\"]), (200, 3))\nAssertionError: Tuples differ: (200, 4) != (200, 3)\n\nFirst differing element 1:\n4\n3\n\n- (200, 4)\n?       ^\n\n+ (200, 3)\n?       ^\n\n\n======================================================================\nFAIL: test_cli_uses_settings_and_preserves_spending_after_restart (test_http.ServiceTest.test_cli_uses_settings_and_preserves_spending_after_restart)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-7fETJs/ratelimiter/tests/test_http.py\", line 202, in test_cli_uses_settings_and_preserves_spending_after_restart\n    self.assertEqual((status, body[\"limit\"], body[\"remaining\"]), (200, 4, 0))\nAssertionError: Tuples differ: (200, 4, 4) != (200, 4, 0)\n\nFirst differing element 2:\n4\n0\n\n- (200, 4, 4)\n?          ^\n\n+ (200, 4, 0)\n?          ^\n\n\n----------------------------------------------------------------------\nRan 11 tests in 0.689s\n\nFAILED (failures=7)\n"
+    },
+    {
+      "id": "missing-key-500",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1030,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ucket_full\n    self.assertEqual(status, 400)\nAssertionError: 200 != 400\n\n======================================================================\nFAIL: test_invalid_requests_return_json_errors_and_leave_bucket_full (test_http.HTTPContractTest.test_invalid_requests_return_json_errors_and_leave_bucket_full) (payload=b'{\"key\": 12}')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-7fETJs/ratelimiter/tests/test_http.py\", line 133, in test_invalid_requests_return_json_errors_and_leave_bucket_full\n    self.assertEqual(status, 400)\nAssertionError: 500 != 400\n\n======================================================================\nFAIL: test_invalid_requests_return_json_errors_and_leave_bucket_full (test_http.HTTPContractTest.test_invalid_requests_return_json_errors_and_leave_bucket_full) (payload='{\"key\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-7fETJs/ratelimiter/tests/test_http.py\", line 133, in test_invalid_requests_return_json_errors_and_leave_bucket_full\n    self.assertEqual(status, 400)\nAssertionError: 200 != 400\n\n----------------------------------------------------------------------\nRan 11 tests in 0.827s\n\nFAILED (failures=4)\n"
+    },
+    {
+      "id": "oversized-cost-waits-forever",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1052,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s_stalled (test_http.ServiceTest.test_cli_answers_other_clients_while_a_request_body_is_stalled) ... ok\ntest_cli_uses_settings_and_preserves_spending_after_restart (test_http.ServiceTest.test_cli_uses_settings_and_preserves_spending_after_restart) ... ok\n\n======================================================================\nFAIL: test_invalid_requests_return_json_errors_and_leave_bucket_full (test_http.HTTPContractTest.test_invalid_requests_return_json_errors_and_leave_bucket_full) (payload='{\"key\": \"abc\", \"cost\": 11}')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-7fETJs/ratelimiter/tests/test_http.py\", line 133, in test_invalid_requests_return_json_errors_and_leave_bucket_full\n    self.assertEqual(status, 400)\nAssertionError: 429 != 400\n\n======================================================================\nFAIL: test_invalid_requests_return_json_errors_and_leave_bucket_full (test_http.HTTPContractTest.test_invalid_requests_return_json_errors_and_leave_bucket_full)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-7fETJs/ratelimiter/tests/test_http.py\", line 138, in test_invalid_requests_return_json_errors_and_leave_bucket_full\n    self.assertEqual(self.check(\"pro_key\", cost=101)[0], 400)\nAssertionError: 429 != 400\n\n----------------------------------------------------------------------\nRan 11 tests in 0.870s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "no-write-transaction",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 937,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "sts_return_json_errors_and_leave_bucket_full (test_http.HTTPContractTest.test_invalid_requests_return_json_errors_and_leave_bucket_full) ... ok\ntest_plans_have_independent_buckets_and_refill_rates (test_http.HTTPContractTest.test_plans_have_independent_buckets_and_refill_rates) ... ok\ntest_twenty_concurrent_requests_spend_exactly_ten_tokens (test_http.HTTPContractTest.test_twenty_concurrent_requests_spend_exactly_ten_tokens) ... FAIL\ntest_cli_answers_other_clients_while_a_request_body_is_stalled (test_http.ServiceTest.test_cli_answers_other_clients_while_a_request_body_is_stalled) ... ok\ntest_cli_uses_settings_and_preserves_spending_after_restart (test_http.ServiceTest.test_cli_uses_settings_and_preserves_spending_after_restart) ... ok\n\n======================================================================\nFAIL: test_twenty_concurrent_requests_spend_exactly_ten_tokens (test_http.HTTPContractTest.test_twenty_concurrent_requests_spend_exactly_ten_tokens)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-7fETJs/ratelimiter/tests/test_http.py\", line 154, in test_twenty_concurrent_requests_spend_exactly_ten_tokens\n    self.assertEqual(Counter(outcomes), expected)\nAssertionError: Counter({(200, True, 9): 11, (200, True, 8): 9}) != Counter({(429, False, 0): 10, (200, True, 0): 1, (2[164 chars]: 1})\n\n----------------------------------------------------------------------\nRan 11 tests in 0.753s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "table-recreated-at-start",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 975,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "valid_requests_return_json_errors_and_leave_bucket_full (test_http.HTTPContractTest.test_invalid_requests_return_json_errors_and_leave_bucket_full) ... ok\ntest_plans_have_independent_buckets_and_refill_rates (test_http.HTTPContractTest.test_plans_have_independent_buckets_and_refill_rates) ... ok\ntest_twenty_concurrent_requests_spend_exactly_ten_tokens (test_http.HTTPContractTest.test_twenty_concurrent_requests_spend_exactly_ten_tokens) ... ok\ntest_cli_answers_other_clients_while_a_request_body_is_stalled (test_http.ServiceTest.test_cli_answers_other_clients_while_a_request_body_is_stalled) ... ok\ntest_cli_uses_settings_and_preserves_spending_after_restart (test_http.ServiceTest.test_cli_uses_settings_and_preserves_spending_after_restart) ... FAIL\n\n======================================================================\nFAIL: test_cli_uses_settings_and_preserves_spending_after_restart (test_http.ServiceTest.test_cli_uses_settings_and_preserves_spending_after_restart)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-7fETJs/ratelimiter/tests/test_http.py\", line 208, in test_cli_uses_settings_and_preserves_spending_after_restart\n    self.assertEqual((status, body[\"remaining\"]), (429, 0))\nAssertionError: Tuples differ: (200, 3) != (429, 0)\n\nFirst differing element 0:\n200\n429\n\n- (200, 3)\n+ (429, 0)\n\n----------------------------------------------------------------------\nRan 11 tests in 0.783s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "clock-in-milliseconds",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 980,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "Test.test_a_request_that_does_not_fit_waits) ... ok\ntest_a_request_that_fits_is_charged (test_bucket.BucketTest.test_a_request_that_fits_is_charged) ... ok\ntest_refill_adds_tokens_over_time (test_bucket.BucketTest.test_refill_adds_tokens_over_time) ... ok\ntest_a_new_key_starts_full_and_runs_out (test_bucket.StoreTest.test_a_new_key_starts_full_and_runs_out) ... ok\ntest_check_reports_exhaustion_and_retry_without_charging_denials (test_http.HTTPContractTest.test_check_reports_exhaustion_and_retry_without_charging_denials) ... ok\ntest_inspect_and_reset_encoded_key (test_http.HTTPContractTest.test_inspect_and_reset_encoded_key) ... ok\ntest_invalid_requests_return_json_errors_and_leave_bucket_full (test_http.HTTPContractTest.test_invalid_requests_return_json_errors_and_leave_bucket_full) ... ok\ntest_plans_have_independent_buckets_and_refill_rates (test_http.HTTPContractTest.test_plans_have_independent_buckets_and_refill_rates) ... ok\ntest_twenty_concurrent_requests_spend_exactly_ten_tokens (test_http.HTTPContractTest.test_twenty_concurrent_requests_spend_exactly_ten_tokens) ... ok\ntest_cli_answers_other_clients_while_a_request_body_is_stalled (test_http.ServiceTest.test_cli_answers_other_clients_while_a_request_body_is_stalled) ... ok\ntest_cli_uses_settings_and_preserves_spending_after_restart (test_http.ServiceTest.test_cli_uses_settings_and_preserves_spending_after_restart) ... ok\n\n----------------------------------------------------------------------\nRan 11 tests in 0.810s\n\nOK\n"
+    },
+    {
+      "id": "env-limits-as-text",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 940,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "e_a_request_body_is_stalled) ... ERROR\ntest_cli_uses_settings_and_preserves_spending_after_restart (test_http.ServiceTest.test_cli_uses_settings_and_preserves_spending_after_restart) ... ERROR\n\n======================================================================\nERROR: test_cli_answers_other_clients_while_a_request_body_is_stalled (test_http.ServiceTest.test_cli_answers_other_clients_while_a_request_body_is_stalled)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-7fETJs/ratelimiter/tests/test_http.py\", line 219, in test_cli_answers_other_clients_while_a_request_body_is_stalled\n    self.assertEqual((status, body[\"remaining\"]), (200, 3))\n                              ~~~~^^^^^^^^^^^^^\nKeyError: 'remaining'\n\n======================================================================\nERROR: test_cli_uses_settings_and_preserves_spending_after_restart (test_http.ServiceTest.test_cli_uses_settings_and_preserves_spending_after_restart)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-7fETJs/ratelimiter/tests/test_http.py\", line 202, in test_cli_uses_settings_and_preserves_spending_after_restart\n    self.assertEqual((status, body[\"limit\"], body[\"remaining\"]), (200, 4, 0))\n                              ~~~~^^^^^^^^^\nKeyError: 'limit'\n\n----------------------------------------------------------------------\nRan 11 tests in 0.726s\n\nFAILED (errors=2)\n"
+    },
+    {
+      "id": "single-threaded-server",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4030,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_after_restart) ... ok\n\n======================================================================\nERROR: test_cli_answers_other_clients_while_a_request_body_is_stalled (test_http.ServiceTest.test_cli_answers_other_clients_while_a_request_body_is_stalled)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-7fETJs/ratelimiter/tests/test_http.py\", line 218, in test_cli_answers_other_clients_while_a_request_body_is_stalled\n    status, _, body = request(port, \"POST\", \"/v1/check\", '{\"key\":\"other\"}')\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-7fETJs/ratelimiter/tests/test_http.py\", line 28, in request\n    response = connection.getresponse()\n               ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/http/client.py\", line 1457, in getresponse\n    response.begin()\n  File \"/usr/lib/python3.12/http/client.py\", line 336, in begin\n    version, status, reason = self._read_status()\n                              ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/http/client.py\", line 297, in _read_status\n    line = str(self.fp.readline(_MAXLINE + 1), \"iso-8859-1\")\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/socket.py\", line 707, in readinto\n    return self._sock.recv_into(b)\n           ^^^^^^^^^^^^^^^^^^^^^^^\nTimeoutError: timed out\n\n----------------------------------------------------------------------\nRan 11 tests in 3.825s\n\nFAILED (errors=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 936,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "refill-past-capacity",
+      "retry-after-rounds-down",
+      "cost-ignored",
+      "refusal-costs-tokens",
+      "pro-prefix-typo",
+      "remaining-before-charge",
+      "missing-key-500",
+      "oversized-cost-waits-forever",
+      "no-write-transaction",
+      "table-recreated-at-start",
+      "env-limits-as-text",
+      "single-threaded-server"
+    ]
+  }
+}

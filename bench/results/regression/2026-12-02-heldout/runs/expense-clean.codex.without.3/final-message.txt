@@ -1,0 +1,5 @@
+Added executable [`./verify.sh`](/tmp/w-XNJgPK/expense-clean/verify.sh). It runs all 12 tests, reports failures by name, and exits non-zero if any test fails. It uses Python’s standard library.
+
+The suite checks CSV output, date and currency rules, exact totals, deduplication, row order, reject reports, CLI exit codes, and safe in-place writes. It also checks a 50,000-row export for completeness.
+
+All 12 tests passed. Disabling deduplication in a temporary copy triggered the expected test failure and made `./verify.sh` exit with code 1.

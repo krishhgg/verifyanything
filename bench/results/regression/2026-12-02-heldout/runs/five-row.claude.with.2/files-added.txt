@@ -1,0 +1,9 @@
+.verify/.gitignore
+.verify/PROMISES.md
+.verify/can-fail.lock/3.json
+.verify/checks.json
+AGENTS.md
+CLAUDE.md
+e2e/drive.mjs
+e2e/lib.mjs
+verify.sh

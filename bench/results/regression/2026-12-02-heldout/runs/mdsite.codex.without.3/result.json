@@ -1,0 +1,41 @@
+{
+  "id": "mdsite.codex.without.3",
+  "set": "heldout",
+  "fixture": "mdsite",
+  "agent": "codex",
+  "arm": "without",
+  "n": 3,
+  "repo": "/tmp/w-trmsJS/mdsite",
+  "base": "/tmp/w-trmsJS",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 109786,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 28.5,
+    "freeMemMb": 9480,
+    "availableMemMb": 9480
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 31.7,
+    "freeMemMb": 9603,
+    "availableMemMb": 9603
+  },
+  "leftoverProcesses": 0,
+  "turns": 6,
+  "mcpCalls": 0,
+  "costUsd": null,
+  "inputTokens": 272856,
+  "outputTokens": 4098,
+  "productChanged": [],
+  "filesAdded": 2,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

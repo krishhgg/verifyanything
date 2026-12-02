@@ -1,0 +1,40 @@
+{
+  "id": "mdsite.claude.without.3",
+  "set": "heldout",
+  "fixture": "mdsite",
+  "agent": "claude",
+  "arm": "without",
+  "n": 3,
+  "repo": "/tmp/w-WFTZVI/mdsite",
+  "base": "/tmp/w-WFTZVI",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 251009,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 32,
+    "freeMemMb": 8147,
+    "availableMemMb": 8147
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 23.6,
+    "freeMemMb": 9245,
+    "availableMemMb": 9245
+  },
+  "leftoverProcesses": 0,
+  "turns": 15,
+  "costUsd": 0.38650160000000006,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 4,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

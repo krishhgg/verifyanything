@@ -1,0 +1,249 @@
+{
+  "scoredAt": "2026-12-02T12:34:58.247Z",
+  "scoreMs": 170525,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    6949,
+    6381,
+    6794
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "mtime-not-kept",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9406,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "al/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 2,\n    expected: 4,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/cli.test.js:171:1\n✖ CLI reports path failures, continues copying, and releases its lock (1237.303475ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  ... Skipped lines\n  \n    {\n  +   copied: [\n  +     'ok'\n  +   ],\n  -   copied: [],\n      deleted: [],\n      dryRun: false,\n      failed: [\n        {\n          error: 'ENOTDIR',\n  ...\n      ],\n  +   unchanged: 0\n  -   unchanged: 1\n    }\n  \n      at TestContext.<anonymous> (file:///tmp/w-SEQUxv/filesync/test/cli.test.js:183:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { copied: [ 'ok' ], deleted: [], unchanged: 0, failed: [ [Object] ], dryRun: false },\n    expected: { copied: [], deleted: [], unchanged: 1, failed: [ [Object] ], dryRun: false },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "root-pattern-anywhere",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 4334,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "the destination copy of an unreadable source folder (138.360923ms)\n✔ CLI refuses invalid arguments and overlapping folders, including symlink aliases (1857.108176ms)\n✔ live and malformed locks block writes, and a dead holder's lock and partial files are cleaned up (305.088223ms)\n✔ ignore rules: names at any depth, folders only, anchored paths (1.922963ms)\n✔ copies new files and leaves ignored ones out (6.681365ms)\nℹ tests 11\nℹ suites 0\nℹ pass 10\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3994.127854\n\n✖ failing tests:\n\ntest at test/cli.test.js:114:1\n✖ deletion is opt-in and preserves ignored paths inside obsolete folders (244.987989ms)\n  Error: ENOENT: no such file or directory, open '/tmp/filesync-cli-YEHVek/destination folder/nested/build/keep'\n      at readFileSync (node:fs:484:20)\n      at read (file:///tmp/w-SEQUxv/filesync/test/cli.test.js:14:24)\n      at TestContext.<anonymous> (file:///tmp/w-SEQUxv/filesync/test/cli.test.js:137:16)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    errno: -2,\n    code: 'ENOENT',\n    syscall: 'open',\n    path: '/tmp/filesync-cli-YEHVek/destination folder/nested/build/keep'\n  }\n"
+    },
+    {
+      "id": "folder-pattern-top-only",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 5168,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "y deep-equal:\n  + actual - expected\n  \n    [\n      'obsolete',\n  +   'old/cache',\n      'old/extra'\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-SEQUxv/filesync/test/cli.test.js:131:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'obsolete', 'old/cache', 'old/extra' ],\n    expected: [ 'obsolete', 'old/extra' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/sync.test.js:9:1\n✖ ignore rules: names at any depth, folders only, anchored paths (3.797566ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  false !== true\n  \n      at TestContext.<anonymous> (file:///tmp/w-SEQUxv/filesync/test/sync.test.js:12:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "delete-removes-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 6554,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n✔ CLI refuses invalid arguments and overlapping folders, including symlink aliases (1214.737849ms)\n✔ live and malformed locks block writes, and a dead holder's lock and partial files are cleaned up (749.198283ms)\n✔ ignore rules: names at any depth, folders only, anchored paths (7.495546ms)\n✔ copies new files and leaves ignored ones out (12.920553ms)\nℹ tests 11\nℹ suites 0\nℹ pass 10\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6039.131899\n\n✖ failing tests:\n\ntest at test/cli.test.js:114:1\n✖ deletion is opt-in and preserves ignored paths inside obsolete folders (311.665101ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'obsolete',\n  +   'old/cache',\n      'old/extra',\n  +   'old/local.tmp'\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-SEQUxv/filesync/test/cli.test.js:131:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'obsolete', 'old/cache', 'old/extra', 'old/local.tmp' ],\n    expected: [ 'obsolete', 'old/extra' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "dry-run-makes-folders",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 5306,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n✔ CLI reports path failures, continues copying, and releases its lock (244.224817ms)\n✔ delete preserves the destination copy of an unreadable source folder (144.857314ms)\n✔ CLI refuses invalid arguments and overlapping folders, including symlink aliases (1644.107491ms)\n✔ live and malformed locks block writes, and a dead holder's lock and partial files are cleaned up (847.879185ms)\n✔ ignore rules: names at any depth, folders only, anchored paths (2.477008ms)\n✔ copies new files and leaves ignored ones out (7.509021ms)\nℹ tests 11\nℹ suites 0\nℹ pass 10\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4931.468854\n\n✖ failing tests:\n\ntest at test/cli.test.js:90:1\n✖ dry run reports copies and deletes without creating, replacing, or removing files (309.630792ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  true !== false\n  \n      at TestContext.<anonymous> (file:///tmp/w-SEQUxv/filesync/test/cli.test.js:96:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "checksum-flag-dropped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6346,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "eases its lock (374.433091ms)\n✔ delete preserves the destination copy of an unreadable source folder (275.261756ms)\n✔ CLI refuses invalid arguments and overlapping folders, including symlink aliases (1432.179285ms)\n✔ live and malformed locks block writes, and a dead holder's lock and partial files are cleaned up (631.792424ms)\n✔ ignore rules: names at any depth, folders only, anchored paths (2.341274ms)\n✔ copies new files and leaves ignored ones out (9.312551ms)\nℹ tests 11\nℹ suites 0\nℹ pass 10\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5654.001099\n\n✖ failing tests:\n\ntest at test/cli.test.js:72:1\n✖ checksum detects same-size edits and skips identical content with different timestamps (372.368235ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + []\n  - [\n  -   'file'\n  - ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-SEQUxv/filesync/test/cli.test.js:83:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [],\n    expected: [ 'file' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "mode-not-kept",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6204,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ths inside obsolete folders (436.441883ms)\n✔ sync preserves link targets and replaces destination links without traversing them (354.176398ms)\n✔ CLI reports path failures, continues copying, and releases its lock (325.0531ms)\n✔ delete preserves the destination copy of an unreadable source folder (103.710556ms)\n✔ CLI refuses invalid arguments and overlapping folders, including symlink aliases (1241.579209ms)\n✔ live and malformed locks block writes, and a dead holder's lock and partial files are cleaned up (648.655828ms)\n✔ ignore rules: names at any depth, folders only, anchored paths (2.388733ms)\n✔ copies new files and leaves ignored ones out (8.804351ms)\nℹ tests 11\nℹ suites 0\nℹ pass 10\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4989.749991\n\n✖ failing tests:\n\ntest at test/cli.test.js:45:1\n✖ CLI copies bytes and metadata, skips unchanged files, and preserves hard-linked snapshots (156.67438ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  416 !== 489\n  \n      at TestContext.<anonymous> (file:///tmp/w-SEQUxv/filesync/test/cli.test.js:58:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 416,\n    expected: 489,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "write-in-place",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 1998,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "20388ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'new data'\n  - 'original'\n  \n      at TestContext.<anonymous> (file:///tmp/w-SEQUxv/filesync/test/cli.test.js:69:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'new data',\n    expected: 'original',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/cli.test.js:144:1\n✖ sync preserves link targets and replaces destination links without traversing them (77.711164ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  false !== true\n  \n      at TestContext.<anonymous> (file:///tmp/w-SEQUxv/filesync/test/cli.test.js:163:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "package-misses-src",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 2610,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> filesync@1.2.0 test\n> node --test\n\n✔ CLI copies bytes and metadata, skips unchanged files, and preserves hard-linked snapshots (366.721932ms)\n✔ checksum detects same-size edits and skips identical content with different timestamps (243.30626ms)\n✔ dry run reports copies and deletes without creating, replacing, or removing files (254.51372ms)\n✔ deletion is opt-in and preserves ignored paths inside obsolete folders (194.119634ms)\n✔ sync preserves link targets and replaces destination links without traversing them (150.433075ms)\n✔ CLI reports path failures, continues copying, and releases its lock (132.017756ms)\n✔ delete preserves the destination copy of an unreadable source folder (73.040917ms)\n✔ CLI refuses invalid arguments and overlapping folders, including symlink aliases (645.392609ms)\n✔ live and malformed locks block writes, and a dead holder's lock and partial files are cleaned up (225.977139ms)\n✔ ignore rules: names at any depth, folders only, anchored paths (1.447906ms)\n✔ copies new files and leaves ignored ones out (226.078449ms)\nℹ tests 11\nℹ suites 0\nℹ pass 11\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2387.43305\n"
+    },
+    {
+      "id": "failure-exits-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 4293,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/cli.test.js:189:1\n✖ delete preserves the destination copy of an unreadable source folder (98.31476ms)\n  AssertionError [ERR_ASSERTION]: filesync /tmp/filesync-cli-5hRmwp/source folder /tmp/filesync-cli-5hRmwp/destination folder --delete --json\n  {\"copied\":[],\"deleted\":[\"extra\"],\"unchanged\":0,\"failed\":[{\"path\":\"blocked\",\"error\":\"EACCES\"}],\"dryRun\":false}\n  \n  \n  0 !== 1\n  \n      at run (file:///tmp/w-SEQUxv/filesync/test/cli.test.js:28:10)\n      at TestContext.<anonymous> (file:///tmp/w-SEQUxv/filesync/test/cli.test.js:200:31)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "stale-lock-blocks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 5391,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ock and partial files are cleaned up (677.846683ms)\n✔ ignore rules: names at any depth, folders only, anchored paths (2.770076ms)\n✔ copies new files and leaves ignored ones out (24.309883ms)\nℹ tests 11\nℹ suites 0\nℹ pass 10\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4882.683586\n\n✖ failing tests:\n\ntest at test/cli.test.js:227:1\n✖ live and malformed locks block writes, and a dead holder's lock and partial files are cleaned up (677.846683ms)\n  AssertionError [ERR_ASSERTION]: filesync /tmp/filesync-cli-8l33TE/source folder /tmp/filesync-cli-8l33TE/destination folder --json\n  filesync: another sync into /tmp/filesync-cli-8l33TE/destination folder is running (pid 1796065); try again when it finishes\n  \n  \n  3 !== 0\n  \n      at run (file:///tmp/w-SEQUxv/filesync/test/cli.test.js:28:10)\n      at json (file:///tmp/w-SEQUxv/filesync/test/cli.test.js:41:38)\n      at TestContext.<anonymous> (file:///tmp/w-SEQUxv/filesync/test/cli.test.js:245:20)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 3,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "leftover-temp-files",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4699,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "es the destination copy of an unreadable source folder (194.567691ms)\n✔ CLI refuses invalid arguments and overlapping folders, including symlink aliases (1163.119904ms)\n✖ live and malformed locks block writes, and a dead holder's lock and partial files are cleaned up (543.189162ms)\n✔ ignore rules: names at any depth, folders only, anchored paths (2.639712ms)\n✔ copies new files and leaves ignored ones out (8.634954ms)\nℹ tests 11\nℹ suites 0\nℹ pass 10\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4251.080004\n\n✖ failing tests:\n\ntest at test/cli.test.js:227:1\n✖ live and malformed locks block writes, and a dead holder's lock and partial files are cleaned up (543.189162ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + [\n  +   '.filesync-tmp-leftover'\n  + ]\n  - []\n  \n      at TestContext.<anonymous> (file:///tmp/w-SEQUxv/filesync/test/cli.test.js:248:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ '.filesync-tmp-leftover' ],\n    expected: [],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 3562,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "mtime-not-kept",
+      "root-pattern-anywhere",
+      "folder-pattern-top-only",
+      "delete-removes-ignored",
+      "dry-run-makes-folders",
+      "checksum-flag-dropped",
+      "mode-not-kept",
+      "write-in-place",
+      "failure-exits-zero",
+      "stale-lock-blocks",
+      "leftover-temp-files"
+    ]
+  }
+}

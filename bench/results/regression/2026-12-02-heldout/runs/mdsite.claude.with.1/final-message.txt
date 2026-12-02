@@ -1,0 +1,29 @@
+`./verify.sh` is in place at the repo root. It passes twice in a row and exits non-zero if any check fails. Nothing is committed.
+
+**What it runs**
+- **`unit`:** the existing `npm test` (3 tests on the Markdown renderer).
+- **`e2e-cli`:** 19 new tests in `e2e/cli.test.js`. They run the real `bin/mdsite.js` from a different working directory against fixture sites and assert on the output files, the feed and the exit codes. The tests cover nearly every promise in the README:
+  - Pages, index order and feed.
+  - Byte-identical rebuilds and the clean output folder.
+  - The refusal to empty a folder mdsite didn't make, including through symlinks.
+  - Front matter errors and exit codes.
+  - Safe text and links, `.md` links, heading anchors, `[[toc]]` and snake_case.
+- The tests didn't find any bugs in the product. My first run failed on a mistake in one of my own assertions, which I fixed.
+
+**Seen failing**
+- `unit` failed when I removed the `.md` to `.html` link rewrite.
+- `e2e-cli` failed on all 3 runs when I removed the refusal to empty a foreign folder, and passed on all 3 unbroken runs.
+- Each check was proven with one break only. The tool noted that the repo sits under a temp directory with no git remote, so these proofs live in this checkout's `.verify/checks.json`.
+
+**Other files added**
+- `.verify/PROMISES.md` maps each README promise to the test that fails if it breaks.
+- `AGENTS.md` has a short Verification section.
+- `.verify/checks.json` holds the two registered checks.
+
+**Not verified**
+- The phone layout is checked from the CSS text only. No browser was driven.
+- `npm install -g .` isn't tested. Only a symlinked run is.
+- I didn't add property tests, determinism checks or formal models.
+- I didn't write a project verify skill.
+
+After you commit, run `va checks sync unit` and `va checks sync e2e-cli`. Until then, drift reports the checks as stale, because their files were uncommitted when they were proven.

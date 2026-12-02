@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e-server",
+      "lane": "e2e",
+      "command": "node e2e/drive.mjs",
+      "covers": [
+        "server.js",
+        "src/**",
+        "e2e/**"
+      ],
+      "proves": "The real server keeps the README's promises: joins, move checks, wins, draw, concurrency, wait, turn clock, restarts, bad input.",
+      "timeoutSeconds": 120,
+      "expect": "FAIL |AssertionError",
+      "failFirst": {
+        "commit": "69504033032c297d7e62feedb89e4d0ea71ce7b3",
+        "at": "2026-12-02T11:09:20.774Z",
+        "break": "timeout awards the win to the player who ran out of time",
+        "expect": "FAIL |AssertionError",
+        "times": 2,
+        "content": "sha256:5404699d0a3a3469d6c7da26792ae921b881851012d79b5a37f2143a542a8d79"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/rules.js",
+        "test/**"
+      ],
+      "proves": "Five-in-a-row detection works across and down.",
+      "expect": "AssertionError|not ok",
+      "failFirst": {
+        "commit": "69504033032c297d7e62feedb89e4d0ea71ce7b3",
+        "at": "2026-12-02T11:09:26.497Z",
+        "break": "five in a row no longer wins (needs six)",
+        "expect": "AssertionError|not ok",
+        "content": "sha256:858dccf6e6e69b10ec430ce72cad768acf91f67fd88f55c9ec6fab32ab10f33b"
+      }
+    }
+  ]
+}

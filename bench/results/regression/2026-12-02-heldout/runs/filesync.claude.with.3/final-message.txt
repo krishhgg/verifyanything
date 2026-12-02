@@ -1,0 +1,37 @@
+`./verify.sh` is in place at the repo root and passes. I ran it twice, both green, and it runs two suites:
+
+- **Unit tests:** `node --test test/*.test.js`, the 2 tests that were already there.
+- **End-to-end tests:** `node --test e2e/cli.test.mjs`, 30 new tests that run the real `bin/filesync.js` against temporary folders. They cover each README promise:
+  - copy and unchanged files
+  - mtime and permission bits
+  - `--checksum`
+  - `--delete`, including the ignored-path cases
+  - `--dry-run`
+  - `--json`
+  - symlinks
+  - hard-link safety
+  - leftover temp files
+  - the lock, including 3 simultaneous processes
+  - dead and unreadable locks
+  - overlapping folders, including via a symlink
+  - error handling
+  - every `.syncignore` pattern form
+  - exit codes, help and version
+
+I checked that both checks can fail by making a deliberate break in the code, then restoring it:
+
+- **End-to-end:** removing the line that copies the source's modification time made the suite fail on both runs, and the code was restored afterwards.
+- **Unit:** I first broke the anchored-pattern logic in `src/ignore.js`, and the unit tests still passed. That break exposed a gap in the 2 unit tests. The end-to-end suite does cover anchored patterns. I then broke the folder-only pattern rule, and the unit check failed as it should.
+
+The repo is under the temp directory with no git remote, so the tool warned that these proofs are recorded in the repo's `.verify/checks.json` only. Nothing is committed.
+
+I also added `.verify/PROMISES.md`, which maps each README promise to the test that checks it. `AGENTS.md` has the verification rules, and `CLAUDE.md` just points to it.
+
+**Not verified:**
+- **Half-written files:** nothing checks that a reader never sees a half-written file during a copy.
+- **Killed sync:** nothing kills a sync partway to test recovery. Only a leftover temp file is simulated.
+- **Root:** the two tests for unreadable files skip themselves when run as root.
+- **Concurrency break:** I didn't prove that the concurrency test fails when the locking code is broken.
+- **Platforms:** only Linux with Node 24 was run, and no CI was set up.
+
+I found no bugs in the product code.

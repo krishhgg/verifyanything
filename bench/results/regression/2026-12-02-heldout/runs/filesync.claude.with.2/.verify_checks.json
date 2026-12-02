@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e-cli",
+      "lane": "e2e",
+      "command": "node --test e2e/cli.e2e.mjs",
+      "covers": [
+        "bin/**",
+        "src/**",
+        "e2e/**"
+      ],
+      "proves": "The real filesync CLI keeps the README's promises: copy rules, delete, dry run, json, links, safe writes, locking, overlap refusal, ignore rules, exit codes.",
+      "expect": "AssertionError|not ok|failing tests",
+      "failFirst": {
+        "commit": "d62cf4595c5cbfb51f7356d0cc666cd48bdb4cd3",
+        "at": "2026-12-02T10:27:50.719Z",
+        "break": "a live lock holder no longer blocks a second sync",
+        "expect": "AssertionError|not ok|failing tests",
+        "times": 3,
+        "content": "sha256:52e00ae334be9a738e86025f44f15937c4055a889c7fed683bf72e3f98eea2e7"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**"
+      ],
+      "proves": "Ignore rules and the basic copy work at the function level.",
+      "failFirst": {
+        "commit": "d62cf4595c5cbfb51f7356d0cc666cd48bdb4cd3",
+        "at": "2026-12-02T10:26:04.452Z",
+        "break": "dirOnly rules also match files",
+        "expect": "AssertionError|not ok",
+        "content": "sha256:c2325881c5c24e7ebe2e24bc03335e87687fef41db00b3bd3ad19e80119f06bf"
+      }
+    }
+  ]
+}

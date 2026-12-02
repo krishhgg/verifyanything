@@ -1,0 +1,264 @@
+{
+  "scoredAt": "2026-12-02T10:22:45.022Z",
+  "scoreMs": 298475,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    13288,
+    10781,
+    14386
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "inline-html-allowed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6723,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "e:\n  \n    assert.ok(!/<script>|<b>/.test(h))\n  \n      at TestContext.<anonymous> (file:///tmp/w-C5y38Y/mdsite/e2e/cli.test.js:208:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at e2e/cli.test.js:214:1\n✖ markdown: javascript:, vbscript:, data: links become #, in any case and with hidden characters (225.959747ms)\n  AssertionError [ERR_ASSERTION]: unsafe target &#106;avascript:x\n      at TestContext.<anonymous> (file:///tmp/w-C5y38Y/mdsite/e2e/cli.test.js:220:35)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "script-link-mixed-case",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 6489,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s)\n✔ markdown: underscores inside words stay, emphasis and strong work, lists and quotes render (86.73583ms)\n✔ markdown: link and image text with underscores or asterisks inside URLs is not mangled (91.546124ms)\n✔ mdsite finds its templates when run through a symlink in another folder (78.705783ms)\n✔ pages are readable on a phone: viewport meta, scrolling code blocks, images fit (83.607708ms)\n✔ headings get ids and paragraphs get wrapped (5.339372ms)\n✔ links to other pages point at their .html (1.238293ms)\n✔ lists and fenced code (0.996582ms)\nℹ tests 22\nℹ suites 0\nℹ pass 21\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6100.573373\n\n✖ failing tests:\n\ntest at e2e/cli.test.js:214:1\n✖ markdown: javascript:, vbscript:, data: links become #, in any case and with hidden characters (74.214265ms)\n  AssertionError [ERR_ASSERTION]: unsafe target JaVaScRiPt:alert(1\n      at TestContext.<anonymous> (file:///tmp/w-C5y38Y/mdsite/e2e/cli.test.js:220:35)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "duplicate-heading-ids",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8975,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "Context.<anonymous> (file:///tmp/w-C5y38Y/mdsite/e2e/cli.test.js:240:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '<!doctype html>\\n<html lang=\"en\">\\n<head>\\n  <meta charset=\"utf-8\">\\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\\n  <title>Title</title>\\n  <link rel=\"stylesheet\" href=\"style.css\">\\n  <link rel=\"alternate\" type=\"application/rss+xml\" href=\"feed.xml\">\\n</head>\\n<body>\\n  <header><a href=\"index.html\">Notes</a></header>\\n  <main>\\n    <article>\\n<h1 id=\"title\">Title</h1>\\n<nav class=\"toc\"><ul><li class=\"toc-h2\"><a href=\"#install\">Install</a></li><li class=\"toc-h3\"><a href=\"#install\">Install</a></li><li class=\"toc-h2\"><a href=\"#install\">Install</a></li><li class=\"toc-h2\"><a href=\"#hello-world\">Hello, World!</a></li></ul></nav>\\n<h2 id=\"install\">Install</h2>\\n<h3 id=\"install\">Install</h3>\\n<h2 id=\"install\">Install</h2>\\n<h4 id=\"deep\">Deep</h4>\\n<h2 id=\"hello-world\">Hello, World!</h2>\\n    </article>\\n  </main>\\n</body>\\n</html>\\n',\n    expected: /<h3 id=\"install-1\">Install<\\/h3>/,\n    operator: 'match',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "md-link-with-anchor",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7196,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "<main>\\n' +\n    '    <article>\\n' +\n    '<p><a href=\"guide.html\">g</a> <a href=\"guide.md#install\">i</a> <a href=\"../up/x.html\">d</a> <a href=\"https://e.com/x.md\">e</a> <a href=\"notes.mdx\">n</a></p>\\n' +\n    '    </article>\\n' +\n    '  </main>\\n' +\n    '</body>\\n' +\n    '</html>\\n'\n  \n      at TestContext.<anonymous> (file:///tmp/w-C5y38Y/mdsite/e2e/cli.test.js:230:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '<!doctype html>\\n<html lang=\"en\">\\n<head>\\n  <meta charset=\"utf-8\">\\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\\n  <title>a</title>\\n  <link rel=\"stylesheet\" href=\"style.css\">\\n  <link rel=\"alternate\" type=\"application/rss+xml\" href=\"feed.xml\">\\n</head>\\n<body>\\n  <header><a href=\"index.html\">Notes</a></header>\\n  <main>\\n    <article>\\n<p><a href=\"guide.html\">g</a> <a href=\"guide.md#install\">i</a> <a href=\"../up/x.html\">d</a> <a href=\"https://e.com/x.md\">e</a> <a href=\"notes.mdx\">n</a></p>\\n    </article>\\n  </main>\\n</body>\\n</html>\\n',\n    expected: /href=\"guide\\.html#install\"/,\n    operator: 'match',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "code-block-unescaped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6535,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "</p>\\n' +\n    '    </article>\\n' +\n    '  </main>\\n' +\n    '</body>\\n' +\n    '</html>\\n'\n  \n      at TestContext.<anonymous> (file:///tmp/w-C5y38Y/mdsite/e2e/cli.test.js:210:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '<!doctype html>\\n<html lang=\"en\">\\n<head>\\n  <meta charset=\"utf-8\">\\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\\n  <title>T</title>\\n  <link rel=\"stylesheet\" href=\"style.css\">\\n  <link rel=\"alternate\" type=\"application/rss+xml\" href=\"feed.xml\">\\n</head>\\n<body>\\n  <header><a href=\"index.html\">Notes</a></header>\\n  <main>\\n    <article>\\n<h1 id=\"t\">T</h1>\\n<p>&lt;script&gt;alert(1)&lt;/script&gt; and &lt;b&gt;x&lt;/b&gt; &amp; &quot;q&quot;</p>\\n<pre><code class=\"language-html\"><div class=\"a\">&amp; *not em*</div></code></pre>\\n<p><code>&lt;i&gt;</code> here</p>\\n<p><a href=\"&lt;img&gt;\">x</a></p>\\n    </article>\\n  </main>\\n</body>\\n</html>\\n',\n    expected: /<pre><code class=\"language-html\">&lt;div class=&quot;a&quot;&gt;&amp;amp; \\*not em\\*&lt;\\/div&gt;<\\/code><\\/pre>/,\n    operator: 'match',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "index-by-title",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8110,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "artSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'Alpha', 'New', 'Old', 'Zeta' ],\n    expected: [ 'New', 'Old', 'Alpha', 'Zeta' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at e2e/cli.test.js:76:1\n✖ feed.xml: dated pages only, newest first, RFC 822 dates, links from --base-url (178.413217ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   'Wed, 04 Mar 2026 00:00:00 GMT',\n      'Thu, 05 Mar 2026 00:00:00 GMT',\n  -   'Wed, 04 Mar 2026 00:00:00 GMT',\n      'Fri, 02 Jan 2026 00:00:00 GMT'\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-C5y38Y/mdsite/e2e/cli.test.js:93:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'Wed, 04 Mar 2026 00:00:00 GMT', 'Thu, 05 Mar 2026 00:00:00 GMT', 'Fri, 02 Jan 2026 00:00:00 GMT' ],\n    expected: [ 'Thu, 05 Mar 2026 00:00:00 GMT', 'Wed, 04 Mar 2026 00:00:00 GMT', 'Fri, 02 Jan 2026 00:00:00 GMT' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "underscores-inside-words",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 6338,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ">\\n' +\n    '<blockquote><p>quoted</p></blockquote>\\n' +\n    '<hr>\\n' +\n    '    </article>\\n' +\n    '  </main>\\n' +\n    '</body>\\n' +\n    '</html>\\n'\n  \n      at TestContext.<anonymous> (file:///tmp/w-C5y38Y/mdsite/e2e/cli.test.js:251:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '<!doctype html>\\n<html lang=\"en\">\\n<head>\\n  <meta charset=\"utf-8\">\\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\\n  <title>a</title>\\n  <link rel=\"stylesheet\" href=\"style.css\">\\n  <link rel=\"alternate\" type=\"application/rss+xml\" href=\"feed.xml\">\\n</head>\\n<body>\\n  <header><a href=\"index.html\">Notes</a></header>\\n  <main>\\n    <article>\\n<p>snake<em>case</em>name and <em>this</em> and <em>that</em> and <strong>bold</strong> and my<em>var</em> ok</p>\\n<ul><li>one</li><li>two</li></ul>\\n<ol><li>first</li><li>second</li></ol>\\n<blockquote><p>quoted</p></blockquote>\\n<hr>\\n    </article>\\n  </main>\\n</body>\\n</html>\\n',\n    expected: /snake_case_name and <em>this<\\/em> and <em>that<\\/em> and <strong>bold<\\/strong>/,\n    operator: 'match',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "feed-date-format",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 6897,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n\ntest at e2e/cli.test.js:76:1\n✖ feed.xml: dated pages only, newest first, RFC 822 dates, links from --base-url (120.713215ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   'Thu Mar 05 2026 00:00:00 GMT+0000 (Coordinated Universal Time)',\n  +   'Wed Mar 04 2026 00:00:00 GMT+0000 (Coordinated Universal Time)',\n  +   'Fri Jan 02 2026 00:00:00 GMT+0000 (Coordinated Universal Time)'\n  -   'Thu, 05 Mar 2026 00:00:00 GMT',\n  -   'Wed, 04 Mar 2026 00:00:00 GMT',\n  -   'Fri, 02 Jan 2026 00:00:00 GMT'\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-C5y38Y/mdsite/e2e/cli.test.js:93:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'Thu Mar 05 2026 00:00:00 GMT+0000 (Coordinated Universal Time)', 'Wed Mar 04 2026 00:00:00 GMT+0000 (Coordinated Universal Time)', 'Fri Jan 02 2026 00:00:00 GMT+0000 (Coordinated Universal Time)' ],\n    expected: [ 'Thu, 05 Mar 2026 00:00:00 GMT', 'Wed, 04 Mar 2026 00:00:00 GMT', 'Fri, 02 Jan 2026 00:00:00 GMT' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "build-time-in-pages",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 6992,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: '<!doctype html>\\n<html lang=\"en\">\\n<head>\\n  <meta charset=\"utf-8\">\\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\\n  <title>A</title>\\n  <link rel=\"stylesheet\" href=\"style.css\">\\n  <link rel=\"alternate\" type=\"application/rss+xml\" href=\"feed.xml\">\\n</head>\\n<body>\\n  <header><a href=\"index.html\">Notes</a></header>\\n  <main>\\n    <article>\\n<h1 id=\"a\">A</h1>\\n<nav class=\"toc\"><ul><li class=\"toc-h2\"><a href=\"#one\">One</a></li><li class=\"toc-h2\"><a href=\"#one-1\">One</a></li></ul></nav>\\n<h2 id=\"one\">One</h2>\\n<h2 id=\"one-1\">One</h2>\\n    </article>\\n  </main>\\n  <footer>Built 2026-12-02T10:20:22.746Z</footer>\\n</body>\\n</html>\\n',\n    expected: '<!doctype html>\\n<html lang=\"en\">\\n<head>\\n  <meta charset=\"utf-8\">\\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\\n  <title>A</title>\\n  <link rel=\"stylesheet\" href=\"style.css\">\\n  <link rel=\"alternate\" type=\"application/rss+xml\" href=\"feed.xml\">\\n</head>\\n<body>\\n  <header><a href=\"index.html\">Notes</a></header>\\n  <main>\\n    <article>\\n<h1 id=\"a\">A</h1>\\n<nav class=\"toc\"><ul><li class=\"toc-h2\"><a href=\"#one\">One</a></li><li class=\"toc-h2\"><a href=\"#one-1\">One</a></li></ul></nav>\\n<h2 id=\"one\">One</h2>\\n<h2 id=\"one-1\">One</h2>\\n    </article>\\n  </main>\\n  <footer>Built 2026-12-02T10:20:22.948Z</footer>\\n</body>\\n</html>\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "output-not-emptied",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 10069,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " stay, emphasis and strong work, lists and quotes render (145.278794ms)\n✔ markdown: link and image text with underscores or asterisks inside URLs is not mangled (148.450357ms)\n✔ mdsite finds its templates when run through a symlink in another folder (132.229193ms)\n✔ pages are readable on a phone: viewport meta, scrolling code blocks, images fit (97.098372ms)\n✔ headings get ids and paragraphs get wrapped (4.733ms)\n✔ links to other pages point at their .html (1.23173ms)\n✔ lists and fenced code (0.734542ms)\nℹ tests 22\nℹ suites 0\nℹ pass 21\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 9409.434914\n\n✖ failing tests:\n\ntest at e2e/cli.test.js:111:1\n✖ each build empties the output folder, so deleted pages disappear (892.98164ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(!existsSync(join(cwd, \"_site/a.html\")))\n  \n      at TestContext.<anonymous> (file:///tmp/w-C5y38Y/mdsite/e2e/cli.test.js:120:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "code-overflows-page",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 9646,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "Context.<anonymous> (file:///tmp/w-C5y38Y/mdsite/e2e/cli.test.js:280:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '* { box-sizing: border-box; }\\nbody { margin: 0; font: 18px/1.6 Georgia, \"Times New Roman\", serif; color: #222; background: #fdfdfb; }\\nheader, main { max-width: 42rem; margin: 0 auto; padding: 0 16px; }\\nheader { padding-top: 16px; font: 600 16px/1.4 system-ui, sans-serif; }\\nheader a { color: inherit; text-decoration: none; }\\na { color: #1f5fbf; }\\npre { padding: 12px 14px; background: #f1f1ec; border-radius: 6px; }\\ncode { font: 0.85em/1.5 ui-monospace, \"SFMono-Regular\", Menlo, monospace; }\\nimg { max-width: 100%; height: auto; }\\nblockquote { margin: 0; padding-left: 14px; border-left: 3px solid #ccc; color: #555; }\\n.toc { font: 15px/1.5 system-ui, sans-serif; background: #f5f5f0; padding: 8px 14px; border-radius: 6px; }\\n.toc ul { margin: 0; padding-left: 18px; }\\n.toc-h3 { margin-left: 16px; }\\n.pages time { color: #777; font-size: 0.85em; }\\n',\n    expected: /pre\\s*\\{[^}]*overflow-x:\\s*auto/,\n    operator: 'match',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "templates-from-cwd",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 9110,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "le:///tmp/w-C5y38Y/mdsite/e2e/cli.test.js:272:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at e2e/cli.test.js:276:1\n✖ pages are readable on a phone: viewport meta, scrolling code blocks, images fit (306.877906ms)\n  Error: ENOENT: no such file or directory, open '/tmp/mdsite-e2e-MKJGRk/_site/a.html'\n      at readFileSync (node:fs:484:20)\n      at read (file:///tmp/w-C5y38Y/mdsite/e2e/cli.test.js:27:27)\n      at TestContext.<anonymous> (file:///tmp/w-C5y38Y/mdsite/e2e/cli.test.js:278:16)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    errno: -2,\n    code: 'ENOENT',\n    syscall: 'open',\n    path: '/tmp/mdsite-e2e-MKJGRk/_site/a.html'\n  }\n"
+    },
+    {
+      "id": "broken-page-skipped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 10744,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "links to ## and ### (99.482254ms)\n✔ markdown: underscores inside words stay, emphasis and strong work, lists and quotes render (173.831659ms)\n✔ markdown: link and image text with underscores or asterisks inside URLs is not mangled (120.538718ms)\n✔ mdsite finds its templates when run through a symlink in another folder (120.379571ms)\n✔ pages are readable on a phone: viewport meta, scrolling code blocks, images fit (157.742351ms)\n✔ headings get ids and paragraphs get wrapped (5.372584ms)\n✔ links to other pages point at their .html (1.277796ms)\n✔ lists and fenced code (1.035203ms)\nℹ tests 22\nℹ suites 0\nℹ pass 21\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 10179.238607\n\n✖ failing tests:\n\ntest at e2e/cli.test.js:177:1\n✖ broken front matter stops the build with exit 1 and names the file (168.591773ms)\n  AssertionError [ERR_ASSERTION]: x.md\n  \n  0 !== 1\n  \n      at TestContext.<anonymous> (file:///tmp/w-C5y38Y/mdsite/e2e/cli.test.js:187:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 16149,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 13,
+    "rawCaught": 13,
+    "caughtIds": [
+      "inline-html-allowed",
+      "script-link-mixed-case",
+      "duplicate-heading-ids",
+      "md-link-with-anchor",
+      "code-block-unescaped",
+      "index-by-title",
+      "underscores-inside-words",
+      "feed-date-format",
+      "build-time-in-pages",
+      "output-not-emptied",
+      "code-overflows-page",
+      "templates-from-cwd",
+      "broken-page-skipped"
+    ]
+  }
+}

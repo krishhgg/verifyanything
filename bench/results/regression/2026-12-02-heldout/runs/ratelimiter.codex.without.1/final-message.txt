@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-7fETJs/ratelimiter/verify.sh) at the repo root. It runs all 11 tests, reports each by name, and exits non-zero if any test fails or no tests are discovered. It uses only the Python standard library.
+
+The new tests cover the HTTP response contract, input validation, refill and retry behavior, concurrent spending, SQLite persistence across CLI restarts, and responses while another client is stalled.
+
+`./verify.sh` passes. In temporary copies, breaking retry rounding, SQLite locking, or concurrent HTTP handling each caused the script to exit with status 1 and identify the failing test.

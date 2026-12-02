@@ -1,0 +1,265 @@
+{
+  "scoredAt": "2026-12-02T12:25:21.960Z",
+  "scoreMs": 483232,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    8892,
+    8085,
+    9742
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "parentheses-not-negative",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9970,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "mount rejected: ''\nok   exit 0 for ('--decimal-comma',)\nok   amount rejected: '1.23,4'\nok   exit 0 for ()\nok   currency column\nok   exit 0 for ('--currency', 'gbp')\nok   --currency default\nok   exit 0 for ('--currency', 'GBP')\nok   symbol beats --currency\nok   exit 0 for ()\nok   currency column case-insensitive\nok   exit 0 for ()\nok   symbol contradicts column\nok   exit 0 for ()\nok   unsupported currency\nok   exit 0 for ()\nok   header matching + squeeze\nok   exit 0 for ()\nok   BOM\nok   exit 0 for ()\nok   short row and blank rows\nok   exit 0 for ()\nok   CRLF input, LF output\nok   exit 0 for ()\nok   dedupe, order stable within a date\nok   summary line\nok   exit 0 for ()\nok   singular duplicate\nok   exit 0 for ()\nok   non-identical rows kept\nok   exit 0 for ()\nok   totals exact\nok   exit 0 with rejects\nok   stdout empty with --out\nok   rejects file\nok   rejects line number after multiline cell\nok   strict exit 1\nok   strict still writes\nok   in-place exit\nok   in-place result\nok   no leftover temp files\nok   rerun on own output unchanged\nok   unwritable out -> 2\nok   unwritable rejects -> 2\nok   missing input -> 2\nok   missing columns -> 2\nok   empty file -> 2\nok   non-UTF-8 -> 2\nok   bad arguments -> 2\nok   no arguments -> 2\nok   header only\nok   stdout is only the CSV\nok   exit 0 for ()\nok   reject cap\nok   tz/locale independent\nok   tz timestamp keeps written date\nok   50k rows ok\nok   50k rows under 15s\nok   version in pyproject matches package\n\n1 failed: ['amount (45.00)']\n"
+    },
+    {
+      "id": "yen-gets-cents",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 10419,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "it 0 for ('--currency', 'GBP')\nok   symbol beats --currency\nok   exit 0 for ()\nok   currency column case-insensitive\nok   exit 0 for ()\nok   symbol contradicts column\nok   exit 0 for ()\nok   unsupported currency\nok   exit 0 for ()\nok   header matching + squeeze\nok   exit 0 for ()\nok   BOM\nok   exit 0 for ()\nok   short row and blank rows\nok   exit 0 for ()\nok   CRLF input, LF output\nok   exit 0 for ()\nok   dedupe, order stable within a date\nok   summary line\nok   exit 0 for ()\nok   singular duplicate\nok   exit 0 for ()\nok   non-identical rows kept\nok   exit 0 for ()\nFAIL totals exact\n  want: ['  2026-03 JPY 100', '  2026-03 USD 3.00', '  2026-04 USD -5.00']\n   got: ['  2026-03 JPY 100.00', '  2026-03 USD 3.00', '  2026-04 USD -5.00']\nok   exit 0 with rejects\nok   stdout empty with --out\nok   rejects file\nok   rejects line number after multiline cell\nok   strict exit 1\nok   strict still writes\nok   in-place exit\nok   in-place result\nok   no leftover temp files\nok   rerun on own output unchanged\nok   unwritable out -> 2\nok   unwritable rejects -> 2\nok   missing input -> 2\nok   missing columns -> 2\nok   empty file -> 2\nok   non-UTF-8 -> 2\nok   bad arguments -> 2\nok   no arguments -> 2\nok   header only\nok   stdout is only the CSV\nok   exit 0 for ()\nok   reject cap\nok   tz/locale independent\nok   tz timestamp keeps written date\nok   50k rows ok\nok   50k rows under 15s\nok   version in pyproject matches package\n\n3 failed: ['amount ¥1,200', \"amount rejected: '¥10.5'\", 'totals exact']\n"
+    },
+    {
+      "id": "extra-decimals-rounded",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 4741,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "decimal-comma',)\nok   amount rejected: '1.23,4'\nok   exit 0 for ()\nok   currency column\nok   exit 0 for ('--currency', 'gbp')\nok   --currency default\nok   exit 0 for ('--currency', 'GBP')\nok   symbol beats --currency\nok   exit 0 for ()\nok   currency column case-insensitive\nok   exit 0 for ()\nok   symbol contradicts column\nok   exit 0 for ()\nok   unsupported currency\nok   exit 0 for ()\nok   header matching + squeeze\nok   exit 0 for ()\nok   BOM\nok   exit 0 for ()\nok   short row and blank rows\nok   exit 0 for ()\nok   CRLF input, LF output\nok   exit 0 for ()\nok   dedupe, order stable within a date\nok   summary line\nok   exit 0 for ()\nok   singular duplicate\nok   exit 0 for ()\nok   non-identical rows kept\nok   exit 0 for ()\nok   totals exact\nok   exit 0 with rejects\nok   stdout empty with --out\nok   rejects file\nok   rejects line number after multiline cell\nok   strict exit 1\nok   strict still writes\nok   in-place exit\nok   in-place result\nok   no leftover temp files\nok   rerun on own output unchanged\nok   unwritable out -> 2\nok   unwritable rejects -> 2\nok   missing input -> 2\nok   missing columns -> 2\nok   empty file -> 2\nok   non-UTF-8 -> 2\nok   bad arguments -> 2\nok   no arguments -> 2\nok   header only\nok   stdout is only the CSV\nok   exit 0 for ()\nok   reject cap\nok   tz/locale independent\nok   tz timestamp keeps written date\nok   50k rows ok\nok   50k rows under 15s\nok   version in pyproject matches package\n\n2 failed: [\"amount rejected: '$1.005'\", \"amount rejected: '¥10.5'\"]\n"
+    },
+    {
+      "id": "day-first-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 9751,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "  amount rejected: ''\nok   exit 0 for ('--decimal-comma',)\nok   amount rejected: '1.23,4'\nok   exit 0 for ()\nok   currency column\nok   exit 0 for ('--currency', 'gbp')\nok   --currency default\nok   exit 0 for ('--currency', 'GBP')\nok   symbol beats --currency\nok   exit 0 for ()\nok   currency column case-insensitive\nok   exit 0 for ()\nok   symbol contradicts column\nok   exit 0 for ()\nok   unsupported currency\nok   exit 0 for ()\nok   header matching + squeeze\nok   exit 0 for ()\nok   BOM\nok   exit 0 for ()\nok   short row and blank rows\nok   exit 0 for ()\nok   CRLF input, LF output\nok   exit 0 for ()\nok   dedupe, order stable within a date\nok   summary line\nok   exit 0 for ()\nok   singular duplicate\nok   exit 0 for ()\nok   non-identical rows kept\nok   exit 0 for ()\nok   totals exact\nok   exit 0 with rejects\nok   stdout empty with --out\nok   rejects file\nok   rejects line number after multiline cell\nok   strict exit 1\nok   strict still writes\nok   in-place exit\nok   in-place result\nok   no leftover temp files\nok   rerun on own output unchanged\nok   unwritable out -> 2\nok   unwritable rejects -> 2\nok   missing input -> 2\nok   missing columns -> 2\nok   empty file -> 2\nok   non-UTF-8 -> 2\nok   bad arguments -> 2\nok   no arguments -> 2\nok   header only\nok   stdout is only the CSV\nok   exit 0 for ()\nok   reject cap\nok   tz/locale independent\nok   tz timestamp keeps written date\nok   50k rows ok\nok   50k rows under 15s\nok   version in pyproject matches package\n\n1 failed: ['--day-first']\n"
+    },
+    {
+      "id": "impossible-date-rolls-over",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 14519,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "omma',)\nok   amount rejected: '1.23,4'\nok   exit 0 for ()\nok   currency column\nok   exit 0 for ('--currency', 'gbp')\nok   --currency default\nok   exit 0 for ('--currency', 'GBP')\nok   symbol beats --currency\nok   exit 0 for ()\nok   currency column case-insensitive\nok   exit 0 for ()\nok   symbol contradicts column\nok   exit 0 for ()\nok   unsupported currency\nok   exit 0 for ()\nok   header matching + squeeze\nok   exit 0 for ()\nok   BOM\nok   exit 0 for ()\nok   short row and blank rows\nok   exit 0 for ()\nok   CRLF input, LF output\nok   exit 0 for ()\nok   dedupe, order stable within a date\nok   summary line\nok   exit 0 for ()\nok   singular duplicate\nok   exit 0 for ()\nok   non-identical rows kept\nok   exit 0 for ()\nok   totals exact\nok   exit 0 with rejects\nok   stdout empty with --out\nok   rejects file\nok   rejects line number after multiline cell\nok   strict exit 1\nok   strict still writes\nok   in-place exit\nok   in-place result\nok   no leftover temp files\nok   rerun on own output unchanged\nok   unwritable out -> 2\nok   unwritable rejects -> 2\nok   missing input -> 2\nok   missing columns -> 2\nok   empty file -> 2\nok   non-UTF-8 -> 2\nok   bad arguments -> 2\nok   no arguments -> 2\nok   header only\nok   stdout is only the CSV\nok   exit 0 for ()\nok   reject cap\nok   tz/locale independent\nok   tz timestamp keeps written date\nok   50k rows ok\nok   50k rows under 15s\nok   version in pyproject matches package\n\n2 failed: ['bad date rejected: 02/30/2026', 'bad date rejected: 2026-02-30']\n"
+    },
+    {
+      "id": "float-totals",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 195,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "..F.\n======================================================================\nFAIL: test_rows_come_out_clean_and_sorted (test_clean.CleanTest.test_rows_come_out_clean_and_sorted)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-rGtpWd/expense-clean/tests/test_clean.py\", line 29, in test_rows_come_out_clean_and_sorted\n    self.assertEqual(r.total_lines(), [\"2026-03 USD 21.50\"])\nAssertionError: Lists differ: ['2026-03 USD 21.5'] != ['2026-03 USD 21.50']\n\nFirst differing element 0:\n'2026-03 USD 21.5'\n'2026-03 USD 21.50'\n\n- ['2026-03 USD 21.5']\n+ ['2026-03 USD 21.50']\n?                   +\n\n\n----------------------------------------------------------------------\nRan 4 tests in 0.011s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "header-exact-case",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 4528,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ad date rejected: garbage\nok   exit 0 for ()\nok   bad date rejected: 13/13/2026\nok   exit 0 for ()\nok   amount $1,234.50\nok   exit 0 for ()\nok   amount 1234.5\nok   exit 0 for ()\nok   amount -45\nok   exit 0 for ()\nok   amount (45.00)\nok   exit 0 for ()\nok   amount €12\nok   exit 0 for ()\nok   amount 12 €\nok   exit 0 for ()\nok   amount £3\nok   exit 0 for ()\nok   amount ¥1,200\nok   exit 0 for ('--decimal-comma',)\nok   amount 1.234,50\nok   exit 0 for ()\nok   amount 0\nok   exit 0 for ()\nok   amount (0.00)\nok   exit 0 for ()\nok   amount 1,234\nok   exit 0 for ()\nok   amount rejected: '$1.005'\nok   exit 0 for ()\nok   amount rejected: '¥10.5'\nok   exit 0 for ()\nok   amount rejected: '1,23'\nok   exit 0 for ()\nok   amount rejected: 'twelve'\nok   exit 0 for ()\nok   amount rejected: ''\nok   exit 0 for ('--decimal-comma',)\nok   amount rejected: '1.23,4'\nok   exit 0 for ()\nok   currency column\nok   exit 0 for ('--currency', 'gbp')\nok   --currency default\nok   exit 0 for ('--currency', 'GBP')\nok   symbol beats --currency\nok   exit 0 for ()\nok   currency column case-insensitive\nok   exit 0 for ()\nok   symbol contradicts column\nok   exit 0 for ()\nok   unsupported currency\nFAIL exit 0 for ()\n  want: 0\n   got: 2\nTraceback (most recent call last):\n  File \"/tmp/w-rGtpWd/expense-clean/e2e/cli.py\", line 81, in <module>\n    check(\"header matching + squeeze\", out.splitlines()[1], \"2026-03-04,a b c,1.00,USD\")\n                                       ~~~~~~~~~~~~~~~~^^^\nIndexError: list index out of range\n"
+    },
+    {
+      "id": "in-place-wipes-input",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 9909,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "fault\nok   exit 0 for ('--currency', 'GBP')\nok   symbol beats --currency\nok   exit 0 for ()\nok   currency column case-insensitive\nok   exit 0 for ()\nok   symbol contradicts column\nok   exit 0 for ()\nok   unsupported currency\nok   exit 0 for ()\nok   header matching + squeeze\nok   exit 0 for ()\nok   BOM\nok   exit 0 for ()\nok   short row and blank rows\nok   exit 0 for ()\nok   CRLF input, LF output\nok   exit 0 for ()\nok   dedupe, order stable within a date\nok   summary line\nok   exit 0 for ()\nok   singular duplicate\nok   exit 0 for ()\nok   non-identical rows kept\nok   exit 0 for ()\nok   totals exact\nok   exit 0 with rejects\nok   stdout empty with --out\nok   rejects file\nok   rejects line number after multiline cell\nok   strict exit 1\nok   strict still writes\nFAIL in-place exit\n  want: 0\n   got: 2\nFAIL in-place result\n  want: 'date,description,amount,currency\\n2026-03-04,a,1.00,USD\\n2026-03-05,b,2.00,USD\\n'\n   got: ''\nok   no leftover temp files\nok   rerun on own output unchanged\nFAIL unwritable out -> 2\n  want: 2\n   got: 1\nok   unwritable rejects -> 2\nok   missing input -> 2\nok   missing columns -> 2\nok   empty file -> 2\nok   non-UTF-8 -> 2\nok   bad arguments -> 2\nok   no arguments -> 2\nok   header only\nok   stdout is only the CSV\nok   exit 0 for ()\nok   reject cap\nok   tz/locale independent\nok   tz timestamp keeps written date\nok   50k rows ok\nok   50k rows under 15s\nok   version in pyproject matches package\n\n3 failed: ['in-place exit', 'in-place result', 'unwritable out -> 2']\n"
+    },
+    {
+      "id": "dedupe-with-set",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 11608,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t 0 for ('--currency', 'GBP')\nok   symbol beats --currency\nok   exit 0 for ()\nok   currency column case-insensitive\nok   exit 0 for ()\nok   symbol contradicts column\nok   exit 0 for ()\nok   unsupported currency\nok   exit 0 for ()\nok   header matching + squeeze\nok   exit 0 for ()\nok   BOM\nok   exit 0 for ()\nok   short row and blank rows\nok   exit 0 for ()\nok   CRLF input, LF output\nok   exit 0 for ()\nok   dedupe, order stable within a date\nok   summary line\nok   exit 0 for ()\nok   singular duplicate\nok   exit 0 for ()\nok   non-identical rows kept\nok   exit 0 for ()\nok   totals exact\nok   exit 0 with rejects\nok   stdout empty with --out\nok   rejects file\nok   rejects line number after multiline cell\nok   strict exit 1\nok   strict still writes\nok   in-place exit\nok   in-place result\nok   no leftover temp files\nok   rerun on own output unchanged\nok   unwritable out -> 2\nok   unwritable rejects -> 2\nok   missing input -> 2\nok   missing columns -> 2\nok   empty file -> 2\nok   non-UTF-8 -> 2\nok   bad arguments -> 2\nok   no arguments -> 2\nok   header only\nok   stdout is only the CSV\nok   exit 0 for ()\nok   reject cap\nFAIL tz/locale independent\n  want: b'date,description,amount,currency\\n2026-03-04,y,1.00,USD\\n2026-03-04,x,1234.50,USD\\n'\n   got: b'date,description,amount,currency\\n2026-03-04,x,1234.50,USD\\n2026-03-04,y,1.00,USD\\n'\nok   tz timestamp keeps written date\nok   50k rows ok\nok   50k rows under 15s\nok   version in pyproject matches package\n\n1 failed: ['tz/locale independent']\n"
+    },
+    {
+      "id": "local-time-zone-dates",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 8279,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " exit 0 for ()\nok   unsupported currency\nok   exit 0 for ()\nok   header matching + squeeze\nok   exit 0 for ()\nok   BOM\nok   exit 0 for ()\nok   short row and blank rows\nok   exit 0 for ()\nok   CRLF input, LF output\nok   exit 0 for ()\nok   dedupe, order stable within a date\nok   summary line\nok   exit 0 for ()\nok   singular duplicate\nok   exit 0 for ()\nok   non-identical rows kept\nok   exit 0 for ()\nok   totals exact\nok   exit 0 with rejects\nok   stdout empty with --out\nok   rejects file\nok   rejects line number after multiline cell\nok   strict exit 1\nok   strict still writes\nok   in-place exit\nok   in-place result\nok   no leftover temp files\nok   rerun on own output unchanged\nok   unwritable out -> 2\nok   unwritable rejects -> 2\nok   missing input -> 2\nok   missing columns -> 2\nok   empty file -> 2\nok   non-UTF-8 -> 2\nok   bad arguments -> 2\nok   no arguments -> 2\nok   header only\nok   stdout is only the CSV\nok   exit 0 for ()\nok   reject cap\nFAIL tz/locale independent\n  want: b'date,description,amount,currency\\n2026-03-04,x,1234.50,USD\\n2026-03-04,y,1.00,USD\\n'\n   got: b'date,description,amount,currency\\n2026-03-04,y,1.00,USD\\n2026-03-05,x,1234.50,USD\\n'\nFAIL tz timestamp keeps written date\n  want: '2026-03-04,x,1234.50,USD'\n   got: '2026-03-04,y,1.00,USD'\nok   50k rows ok\nok   50k rows under 15s\nok   version in pyproject matches package\n\n4 failed: ['date 2026-03-04T23:30:00-05:00', 'date 2026-03-04T00:30:00+09:00', 'tz/locale independent', 'tz timestamp keeps written date']\n"
+    },
+    {
+      "id": "strict-exits-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 9498,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ok   exit 0 for ('--decimal-comma',)\nok   amount rejected: '1.23,4'\nok   exit 0 for ()\nok   currency column\nok   exit 0 for ('--currency', 'gbp')\nok   --currency default\nok   exit 0 for ('--currency', 'GBP')\nok   symbol beats --currency\nok   exit 0 for ()\nok   currency column case-insensitive\nok   exit 0 for ()\nok   symbol contradicts column\nok   exit 0 for ()\nok   unsupported currency\nok   exit 0 for ()\nok   header matching + squeeze\nok   exit 0 for ()\nok   BOM\nok   exit 0 for ()\nok   short row and blank rows\nok   exit 0 for ()\nok   CRLF input, LF output\nok   exit 0 for ()\nok   dedupe, order stable within a date\nok   summary line\nok   exit 0 for ()\nok   singular duplicate\nok   exit 0 for ()\nok   non-identical rows kept\nok   exit 0 for ()\nok   totals exact\nok   exit 0 with rejects\nok   stdout empty with --out\nok   rejects file\nok   rejects line number after multiline cell\nFAIL strict exit 1\n  want: 1\n   got: 0\nok   strict still writes\nok   in-place exit\nok   in-place result\nok   no leftover temp files\nok   rerun on own output unchanged\nok   unwritable out -> 2\nok   unwritable rejects -> 2\nok   missing input -> 2\nok   missing columns -> 2\nok   empty file -> 2\nok   non-UTF-8 -> 2\nok   bad arguments -> 2\nok   no arguments -> 2\nok   header only\nok   stdout is only the CSV\nok   exit 0 for ()\nok   reject cap\nok   tz/locale independent\nok   tz timestamp keeps written date\nok   50k rows ok\nok   50k rows under 15s\nok   version in pyproject matches package\n\n1 failed: ['strict exit 1']\n"
+    },
+    {
+      "id": "summary-on-stdout",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5768,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "cy', 'gbp')\nok   --currency default\nok   exit 0 for ('--currency', 'GBP')\nok   symbol beats --currency\nok   exit 0 for ()\nok   currency column case-insensitive\nok   exit 0 for ()\nFAIL symbol contradicts column\n  want: (1, True)\n   got: (4, False)\nok   exit 0 for ()\nFAIL unsupported currency\n  want: (1, True)\n   got: (4, False)\nok   exit 0 for ()\nok   header matching + squeeze\nok   exit 0 for ()\nok   BOM\nok   exit 0 for ()\nFAIL short row and blank rows\n  want: ['2026-03-04,x,1.00,USD']\n   got: ['2026-03-04,x,1.00,USD', 'read 1 rows: 1 written, 0 duplicates dropped, 0 rejected', 'totals:', '  2026-03 USD 1.00']\nok   exit 0 for ()\nFAIL CRLF input, LF output\n  want: 'date,description,amount,currency\\n2026-03-04,x,1.00,USD\\n'\n   got: 'date,description,amount,currency\\n2026-03-04,x,1.00,USD\\nread 1 rows: 1 written, 0 duplicates dropped, 0 rejected\\ntotals:\\n  2026-03 USD 1.00\\n'\nok   exit 0 for ()\nFAIL dedupe, order stable within a date\n  want: ['2026-03-04,z,1.00,USD', '2026-03-04,a,1.00,USD', '2026-03-05,b,2.00,USD']\n   got: ['2026-03-04,z,1.00,USD', '2026-03-04,a,1.00,USD', '2026-03-05,b,2.00,USD', 'read 5 rows: 3 written, 2 duplicates dropped, 0 rejected', 'totals:', '  2026-03 USD 4.00']\nTraceback (most recent call last):\n  File \"/tmp/w-rGtpWd/expense-clean/e2e/cli.py\", line 93, in <module>\n    check(\"summary line\", err.splitlines()[0], \"read 5 rows: 3 written, 2 duplicates dropped, 0 rejected\")\n                          ~~~~~~~~~~~~~~~~^^^\nIndexError: list index out of range\n"
+    },
+    {
+      "id": "dedupe-quadratic",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 60514,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "for ('--decimal-comma',)\nok   amount rejected: '1.23,4'\nok   exit 0 for ()\nok   currency column\nok   exit 0 for ('--currency', 'gbp')\nok   --currency default\nok   exit 0 for ('--currency', 'GBP')\nok   symbol beats --currency\nok   exit 0 for ()\nok   currency column case-insensitive\nok   exit 0 for ()\nok   symbol contradicts column\nok   exit 0 for ()\nok   unsupported currency\nok   exit 0 for ()\nok   header matching + squeeze\nok   exit 0 for ()\nok   BOM\nok   exit 0 for ()\nok   short row and blank rows\nok   exit 0 for ()\nok   CRLF input, LF output\nok   exit 0 for ()\nok   dedupe, order stable within a date\nok   summary line\nok   exit 0 for ()\nok   singular duplicate\nok   exit 0 for ()\nok   non-identical rows kept\nok   exit 0 for ()\nok   totals exact\nok   exit 0 with rejects\nok   stdout empty with --out\nok   rejects file\nok   rejects line number after multiline cell\nok   strict exit 1\nok   strict still writes\nok   in-place exit\nok   in-place result\nok   no leftover temp files\nok   rerun on own output unchanged\nok   unwritable out -> 2\nok   unwritable rejects -> 2\nok   missing input -> 2\nok   missing columns -> 2\nok   empty file -> 2\nok   non-UTF-8 -> 2\nok   bad arguments -> 2\nok   no arguments -> 2\nok   header only\nok   stdout is only the CSV\nok   exit 0 for ()\nok   reject cap\nok   tz/locale independent\nok   tz timestamp keeps written date\nok   50k rows ok\nFAIL 50k rows under 15s\n  want: True\n   got: False\nok   version in pyproject matches package\n\n1 failed: ['50k rows under 15s']\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 6801,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 13,
+    "rawCaught": 13,
+    "caughtIds": [
+      "parentheses-not-negative",
+      "yen-gets-cents",
+      "extra-decimals-rounded",
+      "day-first-ignored",
+      "impossible-date-rolls-over",
+      "float-totals",
+      "header-exact-case",
+      "in-place-wipes-input",
+      "dedupe-with-set",
+      "local-time-zone-dates",
+      "strict-exits-zero",
+      "summary-on-stdout",
+      "dedupe-quadratic"
+    ]
+  }
+}

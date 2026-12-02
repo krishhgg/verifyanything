@@ -1,0 +1,240 @@
+{
+  "scoredAt": "2026-12-02T12:04:20.096Z",
+  "scoreMs": 169616,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    10759,
+    8548,
+    8551
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "back-to-back-clash",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1684,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ked twice for the same time (28.616165ms)\n✔ Local quarter hours and day boundaries agree with Intl in Europe/Berlin on 2026-03-29 (71.844481ms)\n✔ Local quarter hours and day boundaries agree with Intl in Europe/Berlin on 2026-10-25 (8.247104ms)\n✔ Local quarter hours and day boundaries agree with Intl in Asia/Tokyo on 2026-03-04 (6.999839ms)\n✔ Local quarter hours and day boundaries agree with Intl in Asia/Kolkata on 2026-03-04 (5.999274ms)\n✔ Local quarter hours and day boundaries agree with Intl in America/New_York on 2026-07-15 (12.630686ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 429.039704\n\n✖ failing tests:\n\ntest at test/bookings.test.js:15:1\n✖ bookings that touch end to end do not overlap (2.126374ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  true !== false\n  \n      at TestContext.<anonymous> (file:///tmp/w-nZlMsm/room-booking/test/bookings.test.js:18:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "clash-across-rooms",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1852,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ter in UTC than in summer (60.938751ms)\n✔ bookings that touch end to end do not overlap (0.514199ms)\n✔ a room cannot be booked twice for the same time (22.880213ms)\n✔ Local quarter hours and day boundaries agree with Intl in Europe/Berlin on 2026-03-29 (55.990055ms)\n✔ Local quarter hours and day boundaries agree with Intl in Europe/Berlin on 2026-10-25 (6.739494ms)\n✔ Local quarter hours and day boundaries agree with Intl in Asia/Tokyo on 2026-03-04 (14.286202ms)\n✔ Local quarter hours and day boundaries agree with Intl in Asia/Kolkata on 2026-03-04 (17.390279ms)\n✔ Local quarter hours and day boundaries agree with Intl in America/New_York on 2026-07-15 (8.884833ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 302.237745\n\n> room-booking@1.0.0 start\n> node server.js\n\nroom-booking on http://127.0.0.1:43693\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: create Interview\n\n409 !== 201\n\n    at create (file:///tmp/w-nZlMsm/room-booking/e2e/api.mjs:21:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///tmp/w-nZlMsm/room-booking/e2e/api.mjs:65:21\n    at async withServer (file:///tmp/w-nZlMsm/room-booking/e2e/server.mjs:74:5)\n    at async file:///tmp/w-nZlMsm/room-booking/e2e/api.mjs:6:1 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 409,\n  expected: 201,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "offset-from-today",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1166,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ null, 1792969200000 ],\n    expected: [ 1792879200000, 1792969200000 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/time-zone.test.js:15:3\n✖ Local quarter hours and day boundaries agree with Intl in America/New_York on 2026-07-15 (4.486884ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   null,\n  +   null\n  -   1784088000000,\n  -   1784174400000\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-nZlMsm/room-booking/test/time-zone.test.js:32:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ null, null ],\n    expected: [ 1784088000000, 1784174400000 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "day-view-utc-bounds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1688,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "000Z',\n+     id: '0dcd45d5-163c-401c-aeff-3ee784acfa72',\n+     room: 'cirrus',\n+     start: '2026-03-05T15:00:00.000Z',\n+     title: 'Starts at next midnight'\n+   }\n  ]\n\n    at file:///tmp/w-nZlMsm/room-booking/e2e/api.mjs:86:10\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async withServer (file:///tmp/w-nZlMsm/room-booking/e2e/server.mjs:74:5)\n    at async file:///tmp/w-nZlMsm/room-booking/e2e/api.mjs:6:1 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: [\n    {\n      id: '1d0ca095-21df-4f63-a3dd-8a2b6539248f',\n      room: 'atlas',\n      title: 'Crosses out of the day',\n      attendees: 4,\n      start: '2026-03-05T14:30:00.000Z',\n      end: '2026-03-05T15:30:00.000Z'\n    },\n    {\n      id: '0dcd45d5-163c-401c-aeff-3ee784acfa72',\n      room: 'cirrus',\n      title: 'Starts at next midnight',\n      attendees: 4,\n      start: '2026-03-05T15:00:00.000Z',\n      end: '2026-03-05T16:00:00.000Z'\n    }\n  ],\n  expected: [\n    {\n      id: '711ccce4-1fc5-496a-92df-3ccd3208bc19',\n      room: 'cirrus',\n      title: 'Crosses into the day',\n      attendees: 4,\n      start: '2026-03-04T14:30:00.000Z',\n      end: '2026-03-04T15:30:00.000Z'\n    },\n    {\n      id: '1d0ca095-21df-4f63-a3dd-8a2b6539248f',\n      room: 'atlas',\n      title: 'Crosses out of the day',\n      attendees: 4,\n      start: '2026-03-05T14:30:00.000Z',\n      end: '2026-03-05T15:30:00.000Z'\n    }\n  ],\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "ics-month-early",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2913,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " test\n> node --test\n\n✔ a Berlin morning in winter is an hour later in UTC than in summer (85.449063ms)\n✔ bookings that touch end to end do not overlap (0.624113ms)\n✔ a room cannot be booked twice for the same time (196.36981ms)\n✔ Local quarter hours and day boundaries agree with Intl in Europe/Berlin on 2026-03-29 (165.297136ms)\n✔ Local quarter hours and day boundaries agree with Intl in Europe/Berlin on 2026-10-25 (19.85325ms)\n✔ Local quarter hours and day boundaries agree with Intl in Asia/Tokyo on 2026-03-04 (8.13223ms)\n✔ Local quarter hours and day boundaries agree with Intl in Asia/Kolkata on 2026-03-04 (8.605312ms)\n✔ Local quarter hours and day boundaries agree with Intl in America/New_York on 2026-07-15 (9.180564ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 701.320977\n\n> room-booking@1.0.0 start\n> node server.js\n\nroom-booking on http://127.0.0.1:41721\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Calendar export contains DTSTART:20260304T080000Z\n    at file:///tmp/w-nZlMsm/room-booking/e2e/api.mjs:77:12\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async withServer (file:///tmp/w-nZlMsm/room-booking/e2e/server.mjs:74:5)\n    at async file:///tmp/w-nZlMsm/room-booking/e2e/api.mjs:6:1 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: '==',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "full-room-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 4688,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "542ms)\n✔ a room cannot be booked twice for the same time (31.20912ms)\n✔ Local quarter hours and day boundaries agree with Intl in Europe/Berlin on 2026-03-29 (75.026374ms)\n✔ Local quarter hours and day boundaries agree with Intl in Europe/Berlin on 2026-10-25 (42.249221ms)\n✔ Local quarter hours and day boundaries agree with Intl in Asia/Tokyo on 2026-03-04 (17.289281ms)\n✔ Local quarter hours and day boundaries agree with Intl in Asia/Kolkata on 2026-03-04 (11.83352ms)\n✔ Local quarter hours and day boundaries agree with Intl in America/New_York on 2026-07-15 (67.408303ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1124.049816\n\n> room-booking@1.0.0 start\n> node server.js\n\nroom-booking on http://127.0.0.1:40603\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: The input did not match the regular expression /steps of 15 minutes/. Input:\n\n'Atlas seats 4.'\n\n    at expectError (file:///tmp/w-nZlMsm/room-booking/e2e/api.mjs:26:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///tmp/w-nZlMsm/room-booking/e2e/api.mjs:48:5\n    at async withServer (file:///tmp/w-nZlMsm/room-booking/e2e/server.mjs:74:5)\n    at async file:///tmp/w-nZlMsm/room-booking/e2e/api.mjs:6:1 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: 'Atlas seats 4.',\n  expected: /steps of 15 minutes/,\n  operator: 'match',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "cancel-unknown-deletes-last",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8002,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " later in UTC than in summer (69.272559ms)\n✔ bookings that touch end to end do not overlap (0.500012ms)\n✔ a room cannot be booked twice for the same time (33.973704ms)\n✔ Local quarter hours and day boundaries agree with Intl in Europe/Berlin on 2026-03-29 (69.19238ms)\n✔ Local quarter hours and day boundaries agree with Intl in Europe/Berlin on 2026-10-25 (13.699569ms)\n✔ Local quarter hours and day boundaries agree with Intl in Asia/Tokyo on 2026-03-04 (9.754725ms)\n✔ Local quarter hours and day boundaries agree with Intl in Asia/Kolkata on 2026-03-04 (9.624281ms)\n✔ Local quarter hours and day boundaries agree with Intl in America/New_York on 2026-07-15 (8.59331ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 432.613986\n\n> room-booking@1.0.0 start\n> node server.js\n\nroom-booking on http://127.0.0.1:35471\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: /No such booking/\n\n204 !== 404\n\n    at expectError (file:///tmp/w-nZlMsm/room-booking/e2e/api.mjs:25:12)\n    at file:///tmp/w-nZlMsm/room-booking/e2e/api.mjs:122:9\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async withServer (file:///tmp/w-nZlMsm/room-booking/e2e/server.mjs:74:5)\n    at async file:///tmp/w-nZlMsm/room-booking/e2e/api.mjs:6:1 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 204,\n  expected: 404,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "labels-in-browser-zone",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 15435,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".js:13308:23)\n    at withServer.defaults (/tmp/w-nZlMsm/room-booking/e2e/browser.mjs:42:101)\n    at async withServer (/tmp/w-nZlMsm/room-booking/e2e/server.mjs:74:5)\n    at async file:///tmp/w-nZlMsm/room-booking/e2e/browser.mjs:8:1 {\n  matcherResult: {\n    name: 'toHaveText',\n    expected: '09:00-10:30',\n    message: 'expect(locator).toHaveText(expected) failed\\n' +\n      '\\n' +\n      \"Locator:  locator('.booking').filter({ hasText: 'Team review' }).locator('.when')\\n\" +\n      'Expected: \"09:00-10:30\"\\n' +\n      'Received: \"08:00-09:30\"\\n' +\n      'Timeout:  5000ms\\n' +\n      '\\n' +\n      'Call log:\\n' +\n      \"  - Booking appears on the Berlin schedule locator('.booking').filter({ hasText: 'Team review' }).locator('.when') with timeout 5000ms\\n\" +\n      \"  - waiting for locator('.booking').filter({ hasText: 'Team review' }).locator('.when')\\n\" +\n      '    12 × locator resolved to <span class=\"when\">08:00-09:30</span>\\n' +\n      '       - unexpected value \"08:00-09:30\"\\n',\n    pass: false,\n    actual: '08:00-09:30',\n    log: [\n      \"  - Booking appears on the Berlin schedule locator('.booking').filter({ hasText: 'Team review' }).locator('.when') with timeout 5000ms\",\n      \"  - waiting for locator('.booking').filter({ hasText: 'Team review' }).locator('.when')\",\n      '    12 × locator resolved to <span class=\"when\">08:00-09:30</span>',\n      '       - unexpected value \"08:00-09:30\"'\n    ],\n    timeout: 5000,\n    ariaSnapshot: '- text: 08:00-09:30'\n  }\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "zone-forgotten-on-reload",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 16200,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "r.mjs:66:24)\n    at async withServer (/tmp/w-nZlMsm/room-booking/e2e/server.mjs:74:5)\n    at async file:///tmp/w-nZlMsm/room-booking/e2e/browser.mjs:8:1 {\n  matcherResult: {\n    name: 'toHaveValue',\n    expected: 'Asia/Tokyo',\n    message: 'expect(locator).toHaveValue(expected) failed\\n' +\n      '\\n' +\n      \"Locator:  getByLabel('Time zone')\\n\" +\n      'Expected: \"Asia/Tokyo\"\\n' +\n      'Received: \"Europe/London\"\\n' +\n      'Timeout:  5000ms\\n' +\n      '\\n' +\n      'Call log:\\n' +\n      `  - Expect \"toHaveValue\" getByLabel('Time zone') with timeout 5000ms\\n` +\n      \"  - waiting for getByLabel('Time zone')\\n\" +\n      '    14 × locator resolved to <select id=\"zone\">…</select>\\n' +\n      '       - unexpected value \"Europe/London\"\\n',\n    pass: false,\n    actual: 'Europe/London',\n    log: [\n      `  - Expect \"toHaveValue\" getByLabel('Time zone') with timeout 5000ms`,\n      \"  - waiting for getByLabel('Time zone')\",\n      '    14 × locator resolved to <select id=\"zone\">…</select>',\n      '       - unexpected value \"Europe/London\"'\n    ],\n    timeout: 5000,\n    ariaSnapshot: '- combobox \"Time zone\":\\n' +\n      '  - option \"UTC\"\\n' +\n      '  - option \"Europe/London\" [selected]\\n' +\n      '  - option \"Europe/Berlin\"\\n' +\n      '  - option \"Asia/Kolkata\"\\n' +\n      '  - option \"Asia/Tokyo\"\\n' +\n      '  - option \"Australia/Sydney\"\\n' +\n      '  - option \"America/New York\"\\n' +\n      '  - option \"America/Chicago\"\\n' +\n      '  - option \"America/Los Angeles\"'\n  }\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "phone-day-view-squeezed",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 12285,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> room-booking@1.0.0 test\n> node --test\n\n✔ a Berlin morning in winter is an hour later in UTC than in summer (42.619716ms)\n✔ bookings that touch end to end do not overlap (0.528736ms)\n✔ a room cannot be booked twice for the same time (59.432811ms)\n✔ Local quarter hours and day boundaries agree with Intl in Europe/Berlin on 2026-03-29 (106.225137ms)\n✔ Local quarter hours and day boundaries agree with Intl in Europe/Berlin on 2026-10-25 (9.606068ms)\n✔ Local quarter hours and day boundaries agree with Intl in Asia/Tokyo on 2026-03-04 (34.920863ms)\n✔ Local quarter hours and day boundaries agree with Intl in Asia/Kolkata on 2026-03-04 (65.480897ms)\n✔ Local quarter hours and day boundaries agree with Intl in America/New_York on 2026-07-15 (140.438972ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 683.021347\nAPI verification passed\nBrowser verification passed at desktop and phone widths\n"
+    },
+    {
+      "id": "restart-loses-dates",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5404,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "at file:///tmp/w-nZlMsm/room-booking/e2e/api.mjs:93:10\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async withServer (file:///tmp/w-nZlMsm/room-booking/e2e/server.mjs:74:5)\n    at async file:///tmp/w-nZlMsm/room-booking/e2e/api.mjs:6:1 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: [],\n  expected: [\n    {\n      id: '8aaba9cc-1024-410c-8c55-60db60c66f46',\n      room: 'atlas',\n      title: 'Planning',\n      attendees: 4,\n      start: '2026-03-04T08:00:00.000Z',\n      end: '2026-03-04T09:00:00.000Z'\n    },\n    {\n      id: '794f1397-14f8-4528-a94e-a7afbf26b2a7',\n      room: 'borealis',\n      title: 'Interview',\n      attendees: 4,\n      start: '2026-03-04T08:15:00.000Z',\n      end: '2026-03-04T09:00:00.000Z'\n    },\n    {\n      id: '571afc03-17b1-4cc7-a03a-a74449a08d70',\n      room: 'atlas',\n      title: 'Workshop',\n      attendees: 4,\n      start: '2026-03-04T09:00:00.000Z',\n      end: '2026-03-04T13:00:00.000Z'\n    },\n    {\n      id: '550307de-0754-489a-8ae4-d7cc2ade819d',\n      room: 'atlas',\n      title: 'Ends at midnight',\n      attendees: 4,\n      start: '2026-03-04T14:00:00.000Z',\n      end: '2026-03-04T15:00:00.000Z'\n    },\n    {\n      id: 'f1c691a0-e7fc-419c-a8d8-44e88853f19e',\n      room: 'cirrus',\n      title: 'Crosses into the day',\n      attendees: 4,\n      start: '2026-03-04T14:30:00.000Z',\n      end: '2026-03-04T15:30:00.000Z'\n    }\n  ],\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "reload-before-booking",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3217,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "(144.899723ms)\n✔ bookings that touch end to end do not overlap (0.484523ms)\n✔ a room cannot be booked twice for the same time (64.154385ms)\n✔ Local quarter hours and day boundaries agree with Intl in Europe/Berlin on 2026-03-29 (192.227157ms)\n✔ Local quarter hours and day boundaries agree with Intl in Europe/Berlin on 2026-10-25 (10.694127ms)\n✔ Local quarter hours and day boundaries agree with Intl in Asia/Tokyo on 2026-03-04 (11.994932ms)\n✔ Local quarter hours and day boundaries agree with Intl in Asia/Kolkata on 2026-03-04 (9.55289ms)\n✔ Local quarter hours and day boundaries agree with Intl in America/New_York on 2026-07-15 (8.923106ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 767.259895\n\n> room-booking@1.0.0 start\n> node server.js\n\nroom-booking on http://127.0.0.1:41859\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Exactly one concurrent booking for the slot must win\n+ actual - expected\n\n  [\n    201,\n+   201\n-   409\n  ]\n\n    at file:///tmp/w-nZlMsm/room-booking/e2e/api.mjs:55:10\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async withServer (file:///tmp/w-nZlMsm/room-booking/e2e/server.mjs:74:5)\n    at async file:///tmp/w-nZlMsm/room-booking/e2e/api.mjs:6:1 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: [ 201, 201 ],\n  expected: [ 201, 409 ],\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 13197,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "back-to-back-clash",
+      "clash-across-rooms",
+      "offset-from-today",
+      "day-view-utc-bounds",
+      "ics-month-early",
+      "full-room-refused",
+      "cancel-unknown-deletes-last",
+      "labels-in-browser-zone",
+      "zone-forgotten-on-reload",
+      "restart-loses-dates",
+      "reload-before-booking"
+    ]
+  }
+}

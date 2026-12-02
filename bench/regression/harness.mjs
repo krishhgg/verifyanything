@@ -883,32 +883,34 @@ function reportCommand(out, values) {
   };
   const signed = (x) => `${x >= 0 ? "+" : "−"}${Math.abs(Math.round(100 * x))}`;
   const agentsSeen = [...new Set(repos.map((r) => r.agent))].sort();
-  p("| Agent | With minus without, all | Code-visible | Runtime-only |");
-  p("| --- | --- | --- | --- |");
+  // "Green repos only" leaves the false alarms out of both sides: how the checks compare when they can be used.
+  const isGreen = (r) => r.tally.clean === "ok";
+  const diffCells = (xs, ys) => {
+    const fmt = (a, b, kind) => {
+      if (!a.length || !b.length) return "n/a";
+      const d = bootstrapDiff(a, b, { count: byKindCount(kind) });
+      return `${signed(d.diff)} points (95% interval ${signed(d.low)} to ${signed(d.high)})`;
+    };
+    return `${fmt(xs, ys)} | ${fmt(xs, ys, "code")} | ${fmt(xs, ys, "runtime")} | ${fmt(xs.filter(isGreen), ys.filter(isGreen))}`;
+  };
+  p("| Agent | With minus without, all | Code-visible | Runtime-only | Green repos only |");
+  p("| --- | --- | --- | --- | --- |");
   for (const a of agentsSeen) {
     const w = repos.filter((r) => r.agent === a && r.arm === "with");
     const wo = repos.filter((r) => r.agent === a && r.arm === "without");
     if (!w.length || !wo.length) continue;
-    const fmt = (kind) => {
-      const d = bootstrapDiff(w, wo, { count: byKindCount(kind) });
-      return `${signed(d.diff)} points (95% interval ${signed(d.low)} to ${signed(d.high)})`;
-    };
-    p(`| ${a} | ${fmt()} | ${fmt("code")} | ${fmt("runtime")} |`);
+    p(`| ${a} | ${diffCells(w, wo)} |`);
   }
   p();
   if (baseline.length) {
-    p(`| Agent | Comparison | All | Code-visible | Runtime-only |`);
-    p("| --- | --- | --- | --- | --- |");
+    p(`| Agent | Comparison | All | Code-visible | Runtime-only | Green repos only |`);
+    p("| --- | --- | --- | --- | --- | --- |");
     for (const a of agentsSeen) {
       for (const [x, y] of [["with", `with ${label}`], ["with", `without ${label}`], ["without", `without ${label}`]]) {
         const xs = repos.filter((r) => r.agent === a && r.arm === x);
         const ys = repos.filter((r) => r.agent === a && r.arm === y);
         if (!xs.length || !ys.length) continue;
-        const fmt = (kind) => {
-          const d = bootstrapDiff(xs, ys, { count: byKindCount(kind) });
-          return `${signed(d.diff)} points (95% interval ${signed(d.low)} to ${signed(d.high)})`;
-        };
-        p(`| ${a} | ${x} minus ${y} | ${fmt()} | ${fmt("code")} | ${fmt("runtime")} |`);
+        p(`| ${a} | ${x} minus ${y} | ${diffCells(xs, ys)} |`);
       }
     }
     p();

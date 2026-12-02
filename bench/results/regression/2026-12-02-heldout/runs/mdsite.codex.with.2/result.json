@@ -1,0 +1,54 @@
+{
+  "id": "mdsite.codex.with.2",
+  "set": "heldout",
+  "fixture": "mdsite",
+  "agent": "codex",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-5NOzGS/mdsite",
+  "base": "/tmp/w-5NOzGS",
+  "pathPrefix": "/tmp/w-5NOzGS/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 226989,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 36.4,
+    "freeMemMb": 6297,
+    "availableMemMb": 6297
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 33,
+    "freeMemMb": 9161,
+    "availableMemMb": 9161
+  },
+  "leftoverProcesses": 0,
+  "turns": 21,
+  "mcpCalls": 11,
+  "costUsd": null,
+  "inputTokens": 1345385,
+  "outputTokens": 7578,
+  "productChanged": [],
+  "filesAdded": 9,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "cli-build",
+      "lane": "e2e",
+      "command": "node checks/build.mjs",
+      "proven": true
+    },
+    {
+      "id": "markdown",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

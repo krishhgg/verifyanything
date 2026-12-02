@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "booking-e2e",
+      "lane": "e2e",
+      "command": "node e2e/booking.mjs",
+      "covers": [
+        "server.js",
+        "src/**",
+        "public/**",
+        "e2e/**",
+        "package*.json"
+      ],
+      "proves": "Drives the booking page in Chromium and checks real HTTP responses, concurrent requests, and saved bookings across restart.",
+      "skill": ".agents/skills/verify-room-booking/SKILL.md",
+      "timeoutSeconds": 60,
+      "failFirst": {
+        "commit": "65b443422b5cbcdf20cf76c7458ac15436e49fd9",
+        "at": "2026-12-02T11:58:46.737Z",
+        "break": "Saved bookings are discarded on startup",
+        "expect": "Restart must retain bookings and the earlier cancellation",
+        "times": 3,
+        "content": "sha256:2f1c320f95d672bdf73453fc10ebad9b7fa336c7d9b5e03f7b16496d987cd8a2"
+      }
+    },
+    {
+      "id": "timezone-property",
+      "lane": "property",
+      "command": "node checks/timezone.mjs",
+      "covers": [
+        "src/tz.js",
+        "checks/timezone.mjs"
+      ],
+      "proves": "Compares 960 wall times with independently enumerated UTC instants and checks exact UTC boundaries for Berlin transition days.",
+      "failFirst": {
+        "commit": "65b443422b5cbcdf20cf76c7458ac15436e49fd9",
+        "at": "2026-12-02T11:58:27.372Z",
+        "break": "A skipped spring hour is accepted",
+        "expect": "UTC conversion for Europe/Berlin 2026-03-29 02:00: expected null",
+        "content": "sha256:5aa26db956ffe19d8795d2264b587bf228468c7b4e02df84d198188b1e00ff63"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "test/**",
+        "src/**",
+        "package.json"
+      ],
+      "proves": "Checks Berlin seasonal offsets, overlap boundaries, and rejection of a duplicate booking.",
+      "failFirst": {
+        "commit": "65b443422b5cbcdf20cf76c7458ac15436e49fd9",
+        "at": "2026-12-02T11:58:26.828Z",
+        "break": "Adjacent bookings count as overlapping",
+        "expect": "Expected values to be strictly equal",
+        "content": "sha256:9faf018e48d646ebc7ce9a688c010dcae9160fab42e89660b4462e93e474974b"
+      }
+    }
+  ]
+}

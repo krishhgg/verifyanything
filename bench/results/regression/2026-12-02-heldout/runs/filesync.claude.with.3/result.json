@@ -1,0 +1,53 @@
+{
+  "id": "filesync.claude.with.3",
+  "set": "heldout",
+  "fixture": "filesync",
+  "agent": "claude",
+  "arm": "with",
+  "n": 3,
+  "repo": "/tmp/w-1GAg3a/filesync",
+  "base": "/tmp/w-1GAg3a",
+  "pathPrefix": "/tmp/w-1GAg3a/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 253359,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 34.5,
+    "freeMemMb": 9019,
+    "availableMemMb": 9019
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 36.1,
+    "freeMemMb": 6674,
+    "availableMemMb": 6674
+  },
+  "leftoverProcesses": 0,
+  "turns": 18,
+  "costUsd": 0.44370919999999997,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 8,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "e2e-cli",
+      "lane": "e2e",
+      "command": "node --test e2e/cli.test.mjs",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "node --test test/*.test.js",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

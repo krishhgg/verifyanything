@@ -1,0 +1,5 @@
+Run [`./verify.sh`](/tmp/w-9jcJcX/expense-clean/verify.sh) from the repo root. It runs all 12 tests using Python’s standard library, prints each test by name, and exits non-zero if any check fails.
+
+The tests cover CSV normalization, deduplication, stable ordering, exact totals, reject reports, CLI exit codes, and safe in-place writes.
+
+All 12 tests passed. In a temporary copy, I deliberately broke deduplication and strict-mode exit handling. Each regression produced a named test failure and exit code 1.

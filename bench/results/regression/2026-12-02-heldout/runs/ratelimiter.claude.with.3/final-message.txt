@@ -1,0 +1,29 @@
+`./verify.sh` now runs everything and exits non-zero on any failure. I ran it twice at the end and both runs passed. Nothing is committed.
+
+`verify.sh` runs two checks:
+- **Unit:** `python3 -m unittest discover -s tests`. I added 4 tests, so it now has 8, covering the bucket cap, clock going backwards, rounding of `Retry-After`, and a refused request spending nothing.
+- **End to end:** `e2e/drive.py` starts the real server and calls it over HTTP, with 15 tests. Most run with no environment settings, on port 4340 and `data/limits.db`. The restart, settings, concurrency and refill-cap tests use a temporary database and a free port.
+
+I proved each check can fail by breaking the code, running the check and restoring the files:
+
+| Check | Break | Result |
+| --- | --- | --- |
+| End to end | A refused request spends tokens | Failed, as it should |
+| End to end | `BEGIN IMMEDIATE` changed to `BEGIN`, so concurrent requests double-spend | Failed on 3 of 3 runs; only 2 of 20 got through instead of 10 |
+| Unit | The refill cap is removed | Failed, but only after I added the cap test. The original unit tests missed this break. |
+
+The tool warned that the repo sits under `/tmp` with no git remote, so it looks like a scratch copy. The proofs are recorded in this checkout's `.verify/checks.json`.
+
+I also added:
+- **Promise table:** `.verify/PROMISES.md` lists each README promise and the assertion behind it. 13 of 15 rows have an assertion.
+- **Agent rules:** `AGENTS.md`, plus a `CLAUDE.md` that points to it.
+
+Not covered:
+- **Pro refill rate:** no test exercises `RL_PRO_REFILL_PER_SEC`.
+- **Free refill rate:** only a slow `RL_REFILL_PER_SEC` is set, so the 1 token per second default is checked only by the retry-after test.
+- **Default database path:** no test asserts that `data/limits.db` is created.
+- **Python version:** only the local Python was run, not every version from 3.10 up.
+- **Verify skill:** I didn't write `.agents/skills/verify-ratelimiter/`.
+- **Evidence report:** I didn't generate one.
+
+The default-settings tests need port 4340 free and fail with a clear message if it isn't.

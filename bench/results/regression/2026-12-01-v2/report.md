@@ -9,15 +9,15 @@ Scored runs: 42, compared with 84 v1 runs
 | codex/with v1 | 21 | 213/230 (93%) | 130/135 (96%) | 83/95 (87%) | 0/21 | 213/230 (93%) | 9/21 | 69/69 | 229 s | 27 | 1581k input tokens per run |
 | codex/without v1 | 21 | 210/231 (91%) | 128/132 (97%) | 82/99 (83%) | 0/21 | 210/231 (91%) | 7/21 | 0/0 | 123 s | 6 | 389k input tokens per run |
 
-| Agent | With minus without, all | Code-visible | Runtime-only |
-| --- | --- | --- | --- |
-
-| Agent | Comparison | All | Code-visible | Runtime-only |
+| Agent | With minus without, all | Code-visible | Runtime-only | Green repos only |
 | --- | --- | --- | --- | --- |
-| claude | with minus with v1 | +7 points (95% interval −3 to +18) | +8 points (95% interval +1 to +19) | +5 points (95% interval −9 to +22) |
-| claude | with minus without v1 | +12 points (95% interval +4 to +21) | +9 points (95% interval +1 to +18) | +17 points (95% interval +4 to +28) |
-| codex | with minus with v1 | +4 points (95% interval +2 to +6) | +3 points (95% interval +0 to +6) | +5 points (95% interval +0 to +9) |
-| codex | with minus without v1 | +6 points (95% interval +3 to +8) | +2 points (95% interval +0 to +5) | +9 points (95% interval +5 to +13) |
+
+| Agent | Comparison | All | Code-visible | Runtime-only | Green repos only |
+| --- | --- | --- | --- | --- | --- |
+| claude | with minus with v1 | +7 points (95% interval −3 to +18) | +8 points (95% interval +1 to +19) | +5 points (95% interval −9 to +22) | −2 points (95% interval −5 to +1) |
+| claude | with minus without v1 | +12 points (95% interval +4 to +21) | +9 points (95% interval +1 to +18) | +17 points (95% interval +4 to +28) | −2 points (95% interval −3 to −0) |
+| codex | with minus with v1 | +4 points (95% interval +2 to +6) | +3 points (95% interval +0 to +6) | +5 points (95% interval +0 to +9) | +4 points (95% interval +2 to +6) |
+| codex | with minus without v1 | +6 points (95% interval +3 to +8) | +2 points (95% interval +0 to +5) | +9 points (95% interval +5 to +13) | +6 points (95% interval +3 to +8) |
 
 | Agent / arm | Browser checks on the web apps | Property tests | Median files added | Agent hit the time limit | verify.sh missing |
 | --- | --- | --- | --- | --- | --- |

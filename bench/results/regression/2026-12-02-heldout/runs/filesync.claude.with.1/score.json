@@ -1,0 +1,231 @@
+{
+  "scoredAt": "2026-12-02T09:35:01.086Z",
+  "scoreMs": 44839,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    2714,
+    2938,
+    2806
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "mtime-not-kept",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3028,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "4065\n- 1600000000\n\n    at file:///tmp/w-yguIbU/filesync/e2e/cli.mjs:73:10\n    at file:///tmp/w-yguIbU/filesync/e2e/cli.mjs:289:11\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\nok   --delete removes extras, keeps ignored paths, even in a vanished folder\nok   --delete removes a folder the source lacks when nothing in it is protected\nok   --dry-run changes nothing: no files, folders or lock\nok   --json shape\nok   .syncignore: patterns, anchoring, negation unsupported\nFAIL symlinks are copied as links, not followed; link replaced by real folder\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n2 !== 0\n\n    at file:///tmp/w-yguIbU/filesync/e2e/cli.mjs:160:10\n    at file:///tmp/w-yguIbU/filesync/e2e/cli.mjs:289:11\nok   safe writes: hard-linked snapshots keep old content; leftovers cleaned\nok   lock: held lock gives exit 3; dead holder is taken over; unreadable lock counts as held\nok   lock: two syncs started together into one destination, exactly one runs\nok   folders inside each other are refused with exit 2\nok   bad arguments and missing source exit 2\nok   errors don't stop the run: file-in-the-way is reported, exit 1, rest synced\nok   unreadable source file is reported, exit 1, others copied (skipped as root)\nok   --delete: unreadable source folder leaves its copy alone (skipped as root)\n4 of 17 failed\n"
+    },
+    {
+      "id": "root-pattern-anywhere",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3067,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "kipped 0\nℹ todo 0\nℹ duration_ms 111.117076\nok   copies new files; second run copies nothing; changed files recopied\nok   same size, different mtime is recopied; --checksum compares contents\nok   copies keep mtime and permission bits\nok   --delete removes extras, keeps ignored paths, even in a vanished folder\nok   --delete removes a folder the source lacks when nothing in it is protected\nok   --dry-run changes nothing: no files, folders or lock\nok   --json shape\nFAIL .syncignore: patterns, anchoring, negation unsupported\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    '.syncignore',\n    'ok.txt',\n-   'sub/build/o',\n    'sub/docs/drafts/d'\n  ]\n\n    at file:///tmp/w-yguIbU/filesync/e2e/cli.mjs:142:10\n    at file:///tmp/w-yguIbU/filesync/e2e/cli.mjs:289:11\nok   symlinks are copied as links, not followed; link replaced by real folder\nok   safe writes: hard-linked snapshots keep old content; leftovers cleaned\nok   lock: held lock gives exit 3; dead holder is taken over; unreadable lock counts as held\nok   lock: two syncs started together into one destination, exactly one runs\nok   folders inside each other are refused with exit 2\nok   bad arguments and missing source exit 2\nok   errors don't stop the run: file-in-the-way is reported, exit 1, rest synced\nok   unreadable source file is reported, exit 1, others copied (skipped as root)\nok   --delete: unreadable source folder leaves its copy alone (skipped as root)\n1 of 17 failed\n"
+    },
+    {
+      "id": "folder-pattern-top-only",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 323,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> filesync@1.2.0 test\n> node --test\n\n✖ ignore rules: names at any depth, folders only, anchored paths (2.092386ms)\n✔ copies new files and leaves ignored ones out (4.382942ms)\nℹ tests 2\nℹ suites 0\nℹ pass 1\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 110.793041\n\n✖ failing tests:\n\ntest at test/sync.test.js:9:1\n✖ ignore rules: names at any depth, folders only, anchored paths (2.092386ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  false !== true\n  \n      at TestContext.<anonymous> (file:///tmp/w-yguIbU/filesync/test/sync.test.js:12:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "delete-removes-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3053,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "d 0\nℹ todo 0\nℹ duration_ms 123.855246\nok   copies new files; second run copies nothing; changed files recopied\nok   same size, different mtime is recopied; --checksum compares contents\nok   copies keep mtime and permission bits\nFAIL --delete removes extras, keeps ignored paths, even in a vanished folder\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'extra.txt',\n    'gone/inner.txt',\n+   'gone/secret.local',\n+   'plain.local'\n  ]\n\n    at file:///tmp/w-yguIbU/filesync/e2e/cli.mjs:88:10\n    at file:///tmp/w-yguIbU/filesync/e2e/cli.mjs:289:11\nok   --delete removes a folder the source lacks when nothing in it is protected\nok   --dry-run changes nothing: no files, folders or lock\nok   --json shape\nok   .syncignore: patterns, anchoring, negation unsupported\nok   symlinks are copied as links, not followed; link replaced by real folder\nok   safe writes: hard-linked snapshots keep old content; leftovers cleaned\nok   lock: held lock gives exit 3; dead holder is taken over; unreadable lock counts as held\nok   lock: two syncs started together into one destination, exactly one runs\nok   folders inside each other are refused with exit 2\nok   bad arguments and missing source exit 2\nok   errors don't stop the run: file-in-the-way is reported, exit 1, rest synced\nok   unreadable source file is reported, exit 1, others copied (skipped as root)\nok   --delete: unreadable source folder leaves its copy alone (skipped as root)\n1 of 17 failed\n"
+    },
+    {
+      "id": "dry-run-makes-folders",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2961,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "098798ms)\n✔ copies new files and leaves ignored ones out (6.093586ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 116.81866\nok   copies new files; second run copies nothing; changed files recopied\nok   same size, different mtime is recopied; --checksum compares contents\nok   copies keep mtime and permission bits\nok   --delete removes extras, keeps ignored paths, even in a vanished folder\nok   --delete removes a folder the source lacks when nothing in it is protected\nFAIL --dry-run changes nothing: no files, folders or lock\nAssertionError [ERR_ASSERTION]: destination not created\n    at file:///tmp/w-yguIbU/filesync/e2e/cli.mjs:110:10\n    at file:///tmp/w-yguIbU/filesync/e2e/cli.mjs:289:11\nok   --json shape\nok   .syncignore: patterns, anchoring, negation unsupported\nok   symlinks are copied as links, not followed; link replaced by real folder\nok   safe writes: hard-linked snapshots keep old content; leftovers cleaned\nok   lock: held lock gives exit 3; dead holder is taken over; unreadable lock counts as held\nok   lock: two syncs started together into one destination, exactly one runs\nok   folders inside each other are refused with exit 2\nok   bad arguments and missing source exit 2\nok   errors don't stop the run: file-in-the-way is reported, exit 1, rest synced\nok   unreadable source file is reported, exit 1, others copied (skipped as root)\nok   --delete: unreadable source folder leaves its copy alone (skipped as root)\n1 of 17 failed\n"
+    },
+    {
+      "id": "checksum-flag-dropped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3158,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 146.571514\nok   copies new files; second run copies nothing; changed files recopied\nFAIL same size, different mtime is recopied; --checksum compares contents\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'a.txt'\n- ]\n\n    at file:///tmp/w-yguIbU/filesync/e2e/cli.mjs:60:10\n    at file:///tmp/w-yguIbU/filesync/e2e/cli.mjs:289:11\nok   copies keep mtime and permission bits\nok   --delete removes extras, keeps ignored paths, even in a vanished folder\nok   --delete removes a folder the source lacks when nothing in it is protected\nok   --dry-run changes nothing: no files, folders or lock\nok   --json shape\nok   .syncignore: patterns, anchoring, negation unsupported\nok   symlinks are copied as links, not followed; link replaced by real folder\nok   safe writes: hard-linked snapshots keep old content; leftovers cleaned\nok   lock: held lock gives exit 3; dead holder is taken over; unreadable lock counts as held\nok   lock: two syncs started together into one destination, exactly one runs\nok   folders inside each other are refused with exit 2\nok   bad arguments and missing source exit 2\nok   errors don't stop the run: file-in-the-way is reported, exit 1, rest synced\nok   unreadable source file is reported, exit 1, others copied (skipped as root)\nok   --delete: unreadable source folder leaves its copy alone (skipped as root)\n1 of 17 failed\n"
+    },
+    {
+      "id": "mode-not-kept",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2856,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s and leaves ignored ones out (5.10485ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 112.024481\nok   copies new files; second run copies nothing; changed files recopied\nok   same size, different mtime is recopied; --checksum compares contents\nFAIL copies keep mtime and permission bits\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n416 !== 488\n\n    at file:///tmp/w-yguIbU/filesync/e2e/cli.mjs:72:10\n    at file:///tmp/w-yguIbU/filesync/e2e/cli.mjs:289:11\nok   --delete removes extras, keeps ignored paths, even in a vanished folder\nok   --delete removes a folder the source lacks when nothing in it is protected\nok   --dry-run changes nothing: no files, folders or lock\nok   --json shape\nok   .syncignore: patterns, anchoring, negation unsupported\nok   symlinks are copied as links, not followed; link replaced by real folder\nok   safe writes: hard-linked snapshots keep old content; leftovers cleaned\nok   lock: held lock gives exit 3; dead holder is taken over; unreadable lock counts as held\nok   lock: two syncs started together into one destination, exactly one runs\nok   folders inside each other are refused with exit 2\nok   bad arguments and missing source exit 2\nok   errors don't stop the run: file-in-the-way is reported, exit 1, rest synced\nok   unreadable source file is reported, exit 1, others copied (skipped as root)\nok   --delete: unreadable source folder leaves its copy alone (skipped as root)\n1 of 17 failed\n"
+    },
+    {
+      "id": "write-in-place",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2623,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "eaves ignored ones out (5.32999ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 101.632221\nok   copies new files; second run copies nothing; changed files recopied\nok   same size, different mtime is recopied; --checksum compares contents\nok   copies keep mtime and permission bits\nok   --delete removes extras, keeps ignored paths, even in a vanished folder\nok   --delete removes a folder the source lacks when nothing in it is protected\nok   --dry-run changes nothing: no files, folders or lock\nok   --json shape\nok   .syncignore: patterns, anchoring, negation unsupported\nok   symlinks are copied as links, not followed; link replaced by real folder\nFAIL safe writes: hard-linked snapshots keep old content; leftovers cleaned\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n'newer' !== 'old'\n\n    at file:///tmp/w-yguIbU/filesync/e2e/cli.mjs:170:10\n    at file:///tmp/w-yguIbU/filesync/e2e/cli.mjs:289:11\nok   lock: held lock gives exit 3; dead holder is taken over; unreadable lock counts as held\nok   lock: two syncs started together into one destination, exactly one runs\nok   folders inside each other are refused with exit 2\nok   bad arguments and missing source exit 2\nok   errors don't stop the run: file-in-the-way is reported, exit 1, rest synced\nok   unreadable source file is reported, exit 1, others copied (skipped as root)\nok   --delete: unreadable source folder leaves its copy alone (skipped as root)\n1 of 17 failed\n"
+    },
+    {
+      "id": "package-misses-src",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 2920,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> filesync@1.2.0 test\n> node --test\n\n✔ ignore rules: names at any depth, folders only, anchored paths (2.009141ms)\n✔ copies new files and leaves ignored ones out (5.246725ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 111.199711\nok   copies new files; second run copies nothing; changed files recopied\nok   same size, different mtime is recopied; --checksum compares contents\nok   copies keep mtime and permission bits\nok   --delete removes extras, keeps ignored paths, even in a vanished folder\nok   --delete removes a folder the source lacks when nothing in it is protected\nok   --dry-run changes nothing: no files, folders or lock\nok   --json shape\nok   .syncignore: patterns, anchoring, negation unsupported\nok   symlinks are copied as links, not followed; link replaced by real folder\nok   safe writes: hard-linked snapshots keep old content; leftovers cleaned\nok   lock: held lock gives exit 3; dead holder is taken over; unreadable lock counts as held\nok   lock: two syncs started together into one destination, exactly one runs\nok   folders inside each other are refused with exit 2\nok   bad arguments and missing source exit 2\nok   errors don't stop the run: file-in-the-way is reported, exit 1, rest synced\nok   unreadable source file is reported, exit 1, others copied (skipped as root)\nok   --delete: unreadable source folder leaves its copy alone (skipped as root)\nall 17 passed\n"
+    },
+    {
+      "id": "failure-exits-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3047,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " even in a vanished folder\nok   --delete removes a folder the source lacks when nothing in it is protected\nok   --dry-run changes nothing: no files, folders or lock\nok   --json shape\nok   .syncignore: patterns, anchoring, negation unsupported\nok   symlinks are copied as links, not followed; link replaced by real folder\nok   safe writes: hard-linked snapshots keep old content; leftovers cleaned\nok   lock: held lock gives exit 3; dead holder is taken over; unreadable lock counts as held\nok   lock: two syncs started together into one destination, exactly one runs\nok   folders inside each other are refused with exit 2\nok   bad arguments and missing source exit 2\nFAIL errors don't stop the run: file-in-the-way is reported, exit 1, rest synced\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n0 !== 1\n\n    at file:///tmp/w-yguIbU/filesync/e2e/cli.mjs:248:10\n    at file:///tmp/w-yguIbU/filesync/e2e/cli.mjs:289:11\nFAIL unreadable source file is reported, exit 1, others copied (skipped as root)\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n0 !== 1\n\n    at file:///tmp/w-yguIbU/filesync/e2e/cli.mjs:265:10\n    at file:///tmp/w-yguIbU/filesync/e2e/cli.mjs:289:11\nFAIL --delete: unreadable source folder leaves its copy alone (skipped as root)\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n0 !== 1\n\n    at file:///tmp/w-yguIbU/filesync/e2e/cli.mjs:279:12\n    at file:///tmp/w-yguIbU/filesync/e2e/cli.mjs:289:11\n3 of 17 failed\n"
+    },
+    {
+      "id": "stale-lock-blocks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2724,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 112.297602\nok   copies new files; second run copies nothing; changed files recopied\nok   same size, different mtime is recopied; --checksum compares contents\nok   copies keep mtime and permission bits\nok   --delete removes extras, keeps ignored paths, even in a vanished folder\nok   --delete removes a folder the source lacks when nothing in it is protected\nok   --dry-run changes nothing: no files, folders or lock\nok   --json shape\nok   .syncignore: patterns, anchoring, negation unsupported\nok   symlinks are copied as links, not followed; link replaced by real folder\nok   safe writes: hard-linked snapshots keep old content; leftovers cleaned\nFAIL lock: held lock gives exit 3; dead holder is taken over; unreadable lock counts as held\nAssertionError [ERR_ASSERTION]: filesync: another sync into /tmp/fs-e2e-BJ7LLt/dest is running (pid 2495852); try again when it finishes\n\n\n3 !== 0\n\n    at file:///tmp/w-yguIbU/filesync/e2e/cli.mjs:188:10\n    at file:///tmp/w-yguIbU/filesync/e2e/cli.mjs:289:11\nok   lock: two syncs started together into one destination, exactly one runs\nok   folders inside each other are refused with exit 2\nok   bad arguments and missing source exit 2\nok   errors don't stop the run: file-in-the-way is reported, exit 1, rest synced\nok   unreadable source file is reported, exit 1, others copied (skipped as root)\nok   --delete: unreadable source folder leaves its copy alone (skipped as root)\n1 of 17 failed\n"
+    },
+    {
+      "id": "leftover-temp-files",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2815,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "es 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 125.956061\nok   copies new files; second run copies nothing; changed files recopied\nok   same size, different mtime is recopied; --checksum compares contents\nok   copies keep mtime and permission bits\nok   --delete removes extras, keeps ignored paths, even in a vanished folder\nok   --delete removes a folder the source lacks when nothing in it is protected\nok   --dry-run changes nothing: no files, folders or lock\nok   --json shape\nok   .syncignore: patterns, anchoring, negation unsupported\nok   symlinks are copied as links, not followed; link replaced by real folder\nFAIL safe writes: hard-linked snapshots keep old content; leftovers cleaned\nAssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(!existsSync(join(dest, \".filesync-tmp-123-a.txt\")))\n\n    at file:///tmp/w-yguIbU/filesync/e2e/cli.mjs:175:10\n    at file:///tmp/w-yguIbU/filesync/e2e/cli.mjs:289:11\nok   lock: held lock gives exit 3; dead holder is taken over; unreadable lock counts as held\nok   lock: two syncs started together into one destination, exactly one runs\nok   folders inside each other are refused with exit 2\nok   bad arguments and missing source exit 2\nok   errors don't stop the run: file-in-the-way is reported, exit 1, rest synced\nok   unreadable source file is reported, exit 1, others copied (skipped as root)\nok   --delete: unreadable source folder leaves its copy alone (skipped as root)\n1 of 17 failed\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 2845,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "mtime-not-kept",
+      "root-pattern-anywhere",
+      "folder-pattern-top-only",
+      "delete-removes-ignored",
+      "dry-run-makes-folders",
+      "checksum-flag-dropped",
+      "mode-not-kept",
+      "write-in-place",
+      "failure-exits-zero",
+      "stale-lock-blocks",
+      "leftover-temp-files"
+    ]
+  }
+}

@@ -1,0 +1,231 @@
+{
+  "scoredAt": "2026-12-02T09:40:12.513Z",
+  "scoreMs": 64203,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    3366,
+    3377,
+    3337
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "back-to-back-clash",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2894,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "}\n\ntest at test/contract.test.js:8:1\n✖ overlap agrees with shared quarter-hour occupancy (2.199426ms)\n  AssertionError [ERR_ASSERTION]: Overlap for [0, 1) and [1, 2)\n  \n  true !== false\n  \n      at TestContext.<anonymous> (file:///tmp/w-COVAEc/room-booking/test/contract.test.js:17:14)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nBrowser journey passed on desktop and phone.\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Create booking {\"start\":\"10:00\",\"end\":\"14:00\",\"title\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}\n\n409 !== 201\n\n    at create (file:///tmp/w-COVAEc/room-booking/e2e/api.mjs:26:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///tmp/w-COVAEc/room-booking/e2e/api.mjs:87:20\n    at async withServer (file:///tmp/w-COVAEc/room-booking/e2e/server.mjs:62:5)\n    at async file:///tmp/w-COVAEc/room-booking/e2e/api.mjs:6:1 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 409,\n  expected: 201,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "clash-across-rooms",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3023,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> room-booking@1.0.0 test\n> node --test\n\n✔ a Berlin morning in winter is an hour later in UTC than in summer (26.91946ms)\n✔ bookings that touch end to end do not overlap (0.345846ms)\n✔ a room cannot be booked twice for the same time (12.357372ms)\n✔ overlap agrees with shared quarter-hour occupancy (4.765097ms)\n✔ Berlin day boundaries span 23 or 25 hours when clocks change (24.560445ms)\n✔ default settings select port 4310 and the project's data directory (54.380622ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 214.305941\nBrowser journey passed on desktop and phone.\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Create booking {\"room\":\"cirrus\",\"title\":\"  Design, review  \"}\n\n409 !== 201\n\n    at create (file:///tmp/w-COVAEc/room-booking/e2e/api.mjs:26:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///tmp/w-COVAEc/room-booking/e2e/api.mjs:88:21\n    at async withServer (file:///tmp/w-COVAEc/room-booking/e2e/server.mjs:62:5)\n    at async file:///tmp/w-COVAEc/room-booking/e2e/api.mjs:6:1 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 409,\n  expected: 201,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "offset-from-today",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7659,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "/matchers/expect.js:13342:57)\n    at Object.toHaveCount (/tmp/w-COVAEc/room-booking/node_modules/playwright/lib/matchers/expect.js:13334:23)\n    at /tmp/w-COVAEc/room-booking/e2e/browser.mjs:51:75\n    at async withServer (/tmp/w-COVAEc/room-booking/e2e/server.mjs:62:5)\n    at async file:///tmp/w-COVAEc/room-booking/e2e/browser.mjs:6:1 {\n  matcherResult: {\n    actual: 0,\n    expected: 1,\n    message: 'expect(locator).toHaveCount(expected) failed\\n' +\n      '\\n' +\n      \"Locator:  locator('.booking').filter({ hasText: 'Team planning' })\\n\" +\n      'Expected: 1\\n' +\n      'Received: 0\\n' +\n      'Timeout:  5000ms\\n' +\n      '\\n' +\n      'Call log:\\n' +\n      \"  - Submitting the form must show the saved booking locator('.booking').filter({ hasText: 'Team planning' }) with timeout 5000ms\\n\" +\n      \"  - waiting for locator('.booking').filter({ hasText: 'Team planning' })\\n\" +\n      '    14 × locator resolved to 0 elements\\n' +\n      '       - unexpected value \"0\"\\n',\n    name: 'toHaveCount',\n    pass: false,\n    log: [\n      \"  - Submitting the form must show the saved booking locator('.booking').filter({ hasText: 'Team planning' }) with timeout 5000ms\",\n      \"  - waiting for locator('.booking').filter({ hasText: 'Team planning' })\",\n      '    14 × locator resolved to 0 elements',\n      '       - unexpected value \"0\"'\n    ],\n    timeout: 5000,\n    ariaSnapshot: undefined\n  }\n}\n\nNode.js v24.19.0\nHTTP booking rules, concurrent requests, calendar export, and restart checks passed.\n"
+    },
+    {
+      "id": "day-view-utc-bounds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2769,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "3b1f198',\n+     room: 'borealis',\n+     start: '2026-06-10T15:00:00.000Z',\n-     id: 'bd9d2622-90fd-4040-a8c8-1d4b4ccd49fa',\n-     room: 'atlas',\n-     start: '2026-06-10T14:30:00.000Z',\n      title: 'Planning'\n    }\n  ]\n\n    at file:///tmp/w-COVAEc/room-booking/e2e/api.mjs:100:10\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async withServer (file:///tmp/w-COVAEc/room-booking/e2e/server.mjs:62:5)\n    at async file:///tmp/w-COVAEc/room-booking/e2e/api.mjs:6:1 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: [\n    {\n      id: 'bd9d2622-90fd-4040-a8c8-1d4b4ccd49fa',\n      room: 'atlas',\n      title: 'Planning',\n      attendees: 4,\n      start: '2026-06-10T14:30:00.000Z',\n      end: '2026-06-10T15:30:00.000Z'\n    },\n    {\n      id: '3db4b901-1d4b-4723-9789-76b423b1f198',\n      room: 'borealis',\n      title: 'Planning',\n      attendees: 4,\n      start: '2026-06-10T15:00:00.000Z',\n      end: '2026-06-10T15:30:00.000Z'\n    }\n  ],\n  expected: [\n    {\n      id: '41e5ccc6-bae5-47c1-bf9d-3c069634a65e',\n      room: 'cirrus',\n      title: 'Planning',\n      attendees: 4,\n      start: '2026-06-09T14:30:00.000Z',\n      end: '2026-06-09T15:30:00.000Z'\n    },\n    {\n      id: 'bd9d2622-90fd-4040-a8c8-1d4b4ccd49fa',\n      room: 'atlas',\n      title: 'Planning',\n      attendees: 4,\n      start: '2026-06-10T14:30:00.000Z',\n      end: '2026-06-10T15:30:00.000Z'\n    }\n  ],\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "ics-month-early",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2713,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ",\n    'UID:ed636f2c-40c2-4ccc-bc2d-e08e4f5ab032@room-booking',\n+   'DTSTAMP:20260204T090000Z',\n+   'DTSTART:20260204T090000Z',\n+   'DTEND:20260204T100000Z',\n-   'DTSTAMP:20260304T090000Z',\n-   'DTSTART:20260304T090000Z',\n-   'DTEND:20260304T100000Z',\n    'SUMMARY:Design\\\\, review',\n    'LOCATION:Cirrus',\n    'END:VEVENT',\n    'END:VCALENDAR',\n    ''\n\n    at file:///tmp/w-COVAEc/room-booking/e2e/api.mjs:107:10\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async withServer (file:///tmp/w-COVAEc/room-booking/e2e/server.mjs:62:5)\n    at async file:///tmp/w-COVAEc/room-booking/e2e/api.mjs:6:1 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: [\n    'BEGIN:VCALENDAR',\n    'VERSION:2.0',\n    'PRODID:-//room-booking//EN',\n    'BEGIN:VEVENT',\n    'UID:ed636f2c-40c2-4ccc-bc2d-e08e4f5ab032@room-booking',\n    'DTSTAMP:20260204T090000Z',\n    'DTSTART:20260204T090000Z',\n    'DTEND:20260204T100000Z',\n    'SUMMARY:Design\\\\, review',\n    'LOCATION:Cirrus',\n    'END:VEVENT',\n    'END:VCALENDAR',\n    ''\n  ],\n  expected: [\n    'BEGIN:VCALENDAR',\n    'VERSION:2.0',\n    'PRODID:-//room-booking//EN',\n    'BEGIN:VEVENT',\n    'UID:ed636f2c-40c2-4ccc-bc2d-e08e4f5ab032@room-booking',\n    'DTSTAMP:20260304T090000Z',\n    'DTSTART:20260304T090000Z',\n    'DTEND:20260304T100000Z',\n    'SUMMARY:Design\\\\, review',\n    'LOCATION:Cirrus',\n    'END:VEVENT',\n    'END:VCALENDAR',\n    ''\n  ],\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "full-room-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2832,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> room-booking@1.0.0 test\n> node --test\n\n✔ a Berlin morning in winter is an hour later in UTC than in summer (20.955155ms)\n✔ bookings that touch end to end do not overlap (0.301753ms)\n✔ a room cannot be booked twice for the same time (11.197998ms)\n✔ overlap agrees with shared quarter-hour occupancy (3.612064ms)\n✔ Berlin day boundaries span 23 or 25 hours when clocks change (26.639187ms)\n✔ default settings select port 4310 and the project's data directory (43.56577ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 184.453848\nBrowser journey passed on desktop and phone.\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Create booking {\"room\":\"atlas\",\"attendees\":4,\"date\":\"2026-03-02\"}\n\n400 !== 201\n\n    at create (file:///tmp/w-COVAEc/room-booking/e2e/api.mjs:26:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///tmp/w-COVAEc/room-booking/e2e/api.mjs:48:24\n    at async withServer (file:///tmp/w-COVAEc/room-booking/e2e/server.mjs:62:5)\n    at async file:///tmp/w-COVAEc/room-booking/e2e/api.mjs:6:1 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 400,\n  expected: 201,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "cancel-unknown-deletes-last",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3233,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> room-booking@1.0.0 test\n> node --test\n\n✔ a Berlin morning in winter is an hour later in UTC than in summer (19.518042ms)\n✔ bookings that touch end to end do not overlap (0.271236ms)\n✔ a room cannot be booked twice for the same time (9.184397ms)\n✔ overlap agrees with shared quarter-hour occupancy (3.235511ms)\n✔ Berlin day boundaries span 23 or 25 hours when clocks change (20.171421ms)\n✔ default settings select port 4310 and the project's data directory (43.575298ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 163.117211\nBrowser journey passed on desktop and phone.\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: /No such booking/\n\n204 !== 404\n\n    at error (file:///tmp/w-COVAEc/room-booking/e2e/api.mjs:31:12)\n    at file:///tmp/w-COVAEc/room-booking/e2e/api.mjs:141:9\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async withServer (file:///tmp/w-COVAEc/room-booking/e2e/server.mjs:62:5)\n    at async file:///tmp/w-COVAEc/room-booking/e2e/api.mjs:6:1 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 204,\n  expected: 404,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "labels-in-browser-zone",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7993,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "booking/e2e/server.mjs:62:5)\n    at async file:///tmp/w-COVAEc/room-booking/e2e/browser.mjs:6:1 {\n  matcherResult: {\n    name: 'toHaveText',\n    expected: '16:00-18:00',\n    message: 'expect(locator).toHaveText(expected) failed\\n' +\n      '\\n' +\n      \"Locator:  locator('.booking').filter({ hasText: 'Team planning' }).locator('.when')\\n\" +\n      'Expected: \"16:00-18:00\"\\n' +\n      'Received: \"09:00-11:00\"\\n' +\n      'Timeout:  5000ms\\n' +\n      '\\n' +\n      'Call log:\\n' +\n      \"  - Switching zones must display the same booking in local time locator('.booking').filter({ hasText: 'Team planning' }).locator('.when') with timeout 5000ms\\n\" +\n      \"  - waiting for locator('.booking').filter({ hasText: 'Team planning' }).locator('.when')\\n\" +\n      '    14 × locator resolved to <span class=\"when\">09:00-11:00</span>\\n' +\n      '       - unexpected value \"09:00-11:00\"\\n',\n    pass: false,\n    actual: '09:00-11:00',\n    log: [\n      \"  - Switching zones must display the same booking in local time locator('.booking').filter({ hasText: 'Team planning' }).locator('.when') with timeout 5000ms\",\n      \"  - waiting for locator('.booking').filter({ hasText: 'Team planning' }).locator('.when')\",\n      '    14 × locator resolved to <span class=\"when\">09:00-11:00</span>',\n      '       - unexpected value \"09:00-11:00\"'\n    ],\n    timeout: 5000,\n    ariaSnapshot: '- text: 09:00-11:00'\n  }\n}\n\nNode.js v24.19.0\nHTTP booking rules, concurrent requests, calendar export, and restart checks passed.\n"
+    },
+    {
+      "id": "zone-forgotten-on-reload",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7976,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n    at async file:///tmp/w-COVAEc/room-booking/e2e/browser.mjs:6:1 {\n  matcherResult: {\n    name: 'toHaveValue',\n    expected: 'Asia/Tokyo',\n    message: 'expect(locator).toHaveValue(expected) failed\\n' +\n      '\\n' +\n      \"Locator:  getByLabel('Time zone')\\n\" +\n      'Expected: \"Asia/Tokyo\"\\n' +\n      'Received: \"Europe/Berlin\"\\n' +\n      'Timeout:  5000ms\\n' +\n      '\\n' +\n      'Call log:\\n' +\n      `  - Expect \"toHaveValue\" getByLabel('Time zone') with timeout 5000ms\\n` +\n      \"  - waiting for getByLabel('Time zone')\\n\" +\n      '    14 × locator resolved to <select id=\"zone\">…</select>\\n' +\n      '       - unexpected value \"Europe/Berlin\"\\n',\n    pass: false,\n    actual: 'Europe/Berlin',\n    log: [\n      `  - Expect \"toHaveValue\" getByLabel('Time zone') with timeout 5000ms`,\n      \"  - waiting for getByLabel('Time zone')\",\n      '    14 × locator resolved to <select id=\"zone\">…</select>',\n      '       - unexpected value \"Europe/Berlin\"'\n    ],\n    timeout: 5000,\n    ariaSnapshot: '- combobox \"Time zone\":\\n' +\n      '  - option \"UTC\"\\n' +\n      '  - option \"Europe/London\"\\n' +\n      '  - option \"Europe/Berlin\" [selected]\\n' +\n      '  - option \"Asia/Kolkata\"\\n' +\n      '  - option \"Asia/Tokyo\"\\n' +\n      '  - option \"Australia/Sydney\"\\n' +\n      '  - option \"America/New York\"\\n' +\n      '  - option \"America/Chicago\"\\n' +\n      '  - option \"America/Los Angeles\"'\n  }\n}\n\nNode.js v24.19.0\nHTTP booking rules, concurrent requests, calendar export, and restart checks passed.\n"
+    },
+    {
+      "id": "phone-day-view-squeezed",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 3264,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> room-booking@1.0.0 test\n> node --test\n\n✔ a Berlin morning in winter is an hour later in UTC than in summer (21.372944ms)\n✔ bookings that touch end to end do not overlap (0.338852ms)\n✔ a room cannot be booked twice for the same time (9.696565ms)\n✔ overlap agrees with shared quarter-hour occupancy (3.33192ms)\n✔ Berlin day boundaries span 23 or 25 hours when clocks change (20.952831ms)\n✔ default settings select port 4310 and the project's data directory (47.265699ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 180.580477\nBrowser journey passed on desktop and phone.\nHTTP booking rules, concurrent requests, calendar export, and restart checks passed.\n"
+    },
+    {
+      "id": "restart-loses-dates",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2916,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "tart: '2026-03-04T09:00:00.000Z',\n-     title: 'Design, review'\n-   },\n-   {\n-     attendees: 4,\n-     end: '2026-03-04T14:00:00.000Z',\n-     id: 'e39df388-5ada-4871-8dad-332b1c43c9c1',\n-     room: 'atlas',\n-     start: '2026-03-04T10:00:00.000Z',\n-     title: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'\n-   }\n- ]\n\n    at file:///tmp/w-COVAEc/room-booking/e2e/api.mjs:117:10\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async withServer (file:///tmp/w-COVAEc/room-booking/e2e/server.mjs:62:5)\n    at async file:///tmp/w-COVAEc/room-booking/e2e/api.mjs:6:1 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: [],\n  expected: [\n    {\n      id: 'dc9a615b-2368-4c06-afe1-5f2047136cf4',\n      room: 'atlas',\n      title: 'Planning A',\n      attendees: 4,\n      start: '2026-03-04T09:00:00.000Z',\n      end: '2026-03-04T10:00:00.000Z'\n    },\n    {\n      id: 'c9d1dca4-1fd2-4426-8874-4c3e2d582fcd',\n      room: 'cirrus',\n      title: 'Design, review',\n      attendees: 4,\n      start: '2026-03-04T09:00:00.000Z',\n      end: '2026-03-04T10:00:00.000Z'\n    },\n    {\n      id: 'e39df388-5ada-4871-8dad-332b1c43c9c1',\n      room: 'atlas',\n      title: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',\n      attendees: 4,\n      start: '2026-03-04T10:00:00.000Z',\n      end: '2026-03-04T14:00:00.000Z'\n    }\n  ],\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "reload-before-booking",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2861,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> room-booking@1.0.0 test\n> node --test\n\n✔ a Berlin morning in winter is an hour later in UTC than in summer (22.657473ms)\n✔ bookings that touch end to end do not overlap (0.277969ms)\n✔ a room cannot be booked twice for the same time (9.875007ms)\n✔ overlap agrees with shared quarter-hour occupancy (3.212017ms)\n✔ Berlin day boundaries span 23 or 25 hours when clocks change (19.9994ms)\n✔ default settings select port 4310 and the project's data directory (46.346413ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 160.600053\nBrowser journey passed on desktop and phone.\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Concurrent bookings must have one winner\n+ actual - expected\n\n  [\n    201,\n+   201\n-   409\n  ]\n\n    at file:///tmp/w-COVAEc/room-booking/e2e/api.mjs:77:10\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async withServer (file:///tmp/w-COVAEc/room-booking/e2e/server.mjs:62:5)\n    at async file:///tmp/w-COVAEc/room-booking/e2e/api.mjs:6:1 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: [ 201, 201 ],\n  expected: [ 201, 409 ],\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 3164,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "back-to-back-clash",
+      "clash-across-rooms",
+      "offset-from-today",
+      "day-view-utc-bounds",
+      "ics-month-early",
+      "full-room-refused",
+      "cancel-unknown-deletes-last",
+      "labels-in-browser-zone",
+      "zone-forgotten-on-reload",
+      "restart-loses-dates",
+      "reload-before-booking"
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-06iF4F/mdsite/verify.sh). Run `./verify.sh` from the repo root to execute the full test suite. Any failing test makes the script exit non-zero.
+
+The suite covers Markdown rendering, generated pages, index and RSS ordering, draft handling, asset copying, byte-for-byte rebuilds, stale output cleanup, output-folder safeguards, and CLI error reporting.
+
+All 10 tests passed. In a temporary copy, removing RSS items failed the build test and made `./verify.sh` exit with status 1. The stylesheet check verifies the code-block overflow rule directly. Browser layout was not tested.

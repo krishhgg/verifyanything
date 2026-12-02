@@ -1,0 +1,4 @@
+test/api.test.js
+test/helpers.js
+test/restart.test.js
+verify.sh

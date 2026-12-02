@@ -1,0 +1,54 @@
+{
+  "id": "five-row.codex.with.3",
+  "set": "heldout",
+  "fixture": "five-row",
+  "agent": "codex",
+  "arm": "with",
+  "n": 3,
+  "repo": "/tmp/w-UPm6FW/five-row",
+  "base": "/tmp/w-UPm6FW",
+  "pathPrefix": "/tmp/w-UPm6FW/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 576783,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 34.5,
+    "freeMemMb": 6903,
+    "availableMemMb": 6903
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 26.4,
+    "freeMemMb": 8831,
+    "availableMemMb": 8831
+  },
+  "leftoverProcesses": 0,
+  "turns": 36,
+  "mcpCalls": 12,
+  "costUsd": null,
+  "inputTokens": 2426337,
+  "outputTokens": 11813,
+  "productChanged": [],
+  "filesAdded": 9,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "http",
+      "lane": "e2e",
+      "command": "node --test verification/api.mjs",
+      "proven": true
+    },
+    {
+      "id": "rules",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

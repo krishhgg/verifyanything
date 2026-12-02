@@ -1,0 +1,54 @@
+{
+  "id": "staff-admin.codex.with.1",
+  "set": "heldout",
+  "fixture": "staff-admin",
+  "agent": "codex",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-YtC4wo/staff-admin",
+  "base": "/tmp/w-YtC4wo",
+  "pathPrefix": "/tmp/w-YtC4wo/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 503360,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 23.1,
+    "freeMemMb": 10052,
+    "availableMemMb": 10052
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 16.1,
+    "freeMemMb": 8244,
+    "availableMemMb": 8244
+  },
+  "leftoverProcesses": 0,
+  "turns": 39,
+  "mcpCalls": 18,
+  "costUsd": null,
+  "inputTokens": 3745586,
+  "outputTokens": 14724,
+  "productChanged": [],
+  "filesAdded": 17,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "e2e",
+      "lane": "e2e",
+      "command": "npm run test:e2e",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": true,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-FU0SLt/room-booking/verify.sh). It installs the pinned test dependencies and headless Chromium, runs the full suite, and exits non-zero if setup or any check fails.
+
+All 12 checks passed. They cover booking limits, concurrent conflicts, time zones and daylight saving, day boundaries, cancellation, calendar export, restart persistence, failed writes, and phone layout. The calendar test caught an escaping bug in titles containing semicolons, which I fixed.
+
+In a temporary copy, I disabled overlap protection and broke the phone layout. `./verify.sh` reported both regressions and exited 1.

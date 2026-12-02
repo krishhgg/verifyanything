@@ -1,0 +1,60 @@
+{
+  "id": "five-row.codex.with.1",
+  "set": "heldout",
+  "fixture": "five-row",
+  "agent": "codex",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-kDTiy6/five-row",
+  "base": "/tmp/w-kDTiy6",
+  "pathPrefix": "/tmp/w-kDTiy6/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 399517,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 7.8,
+    "freeMemMb": 9650,
+    "availableMemMb": 9650
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 43.3,
+    "freeMemMb": 6427,
+    "availableMemMb": 6427
+  },
+  "leftoverProcesses": 0,
+  "turns": 29,
+  "mcpCalls": 15,
+  "costUsd": null,
+  "inputTokens": 2682582,
+  "outputTokens": 10459,
+  "productChanged": [],
+  "filesAdded": 9,
+  "checks": 3,
+  "checksProven": 3,
+  "checkList": [
+    {
+      "id": "http-defaults",
+      "lane": "e2e",
+      "command": "node e2e/http.mjs defaults",
+      "proven": true
+    },
+    {
+      "id": "http-runtime",
+      "lane": "e2e",
+      "command": "node e2e/http.mjs runtime",
+      "proven": true
+    },
+    {
+      "id": "rules",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

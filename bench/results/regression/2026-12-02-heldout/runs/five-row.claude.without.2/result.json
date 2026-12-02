@@ -1,0 +1,40 @@
+{
+  "id": "five-row.claude.without.2",
+  "set": "heldout",
+  "fixture": "five-row",
+  "agent": "claude",
+  "arm": "without",
+  "n": 2,
+  "repo": "/tmp/w-zGBTFE/five-row",
+  "base": "/tmp/w-zGBTFE",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 765787,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 32.8,
+    "freeMemMb": 8245,
+    "availableMemMb": 8245
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 20.9,
+    "freeMemMb": 7345,
+    "availableMemMb": 7345
+  },
+  "leftoverProcesses": 0,
+  "turns": 11,
+  "costUsd": 0.3706037,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 3,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

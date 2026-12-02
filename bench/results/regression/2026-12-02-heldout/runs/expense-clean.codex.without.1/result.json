@@ -1,0 +1,41 @@
+{
+  "id": "expense-clean.codex.without.1",
+  "set": "heldout",
+  "fixture": "expense-clean",
+  "agent": "codex",
+  "arm": "without",
+  "n": 1,
+  "repo": "/tmp/w-zDBC9z/expense-clean",
+  "base": "/tmp/w-zDBC9z",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 82293,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 8.3,
+    "freeMemMb": 9659,
+    "availableMemMb": 9659
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 9.7,
+    "freeMemMb": 7095,
+    "availableMemMb": 7095
+  },
+  "leftoverProcesses": 0,
+  "turns": 5,
+  "mcpCalls": 0,
+  "costUsd": null,
+  "inputTokens": 196766,
+  "outputTokens": 3259,
+  "productChanged": [],
+  "filesAdded": 2,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

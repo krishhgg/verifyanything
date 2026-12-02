@@ -1,0 +1,7 @@
+[./verify.sh](/tmp/w-nZlMsm/room-booking/verify.sh) runs eight unit tests, live HTTP checks, and a Chromium booking and cancellation flow at desktop and phone widths. It exits non-zero on failure.
+
+The full suite passed after `npm ci` and again after I restored the files used to test failures. Each check caught a deliberate regression, and the full script returned exit code 1 when double booking was allowed. [Evidence report](/tmp/w-nZlMsm/room-booking/.verify/runs/20261202-102517-b3c6/REPORT.md)
+
+The suite covers 18 of 20 listed promises. It verifies atomic file replacement and UTC calendar export, with mid-write process crashes and imports into calendar apps still untested. [Coverage table](/tmp/w-nZlMsm/room-booking/.verify/PROMISES.md)
+
+For a fresh checkout, install Chromium using the [README setup instructions](/tmp/w-nZlMsm/room-booking/README.md) and leave port 4310 free.

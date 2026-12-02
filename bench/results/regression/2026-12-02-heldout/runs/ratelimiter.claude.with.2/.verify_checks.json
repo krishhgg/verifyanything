@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "burst-reset",
+      "lane": "e2e",
+      "command": "python3 e2e/burst.py",
+      "covers": [
+        "ratelimiter/server.py"
+      ],
+      "expect": "FAIL burst",
+      "reproduces": "A burst of 20 simultaneous connections gets some connection resets because the listen backlog is 5",
+      "failFirst": {
+        "commit": "901d0a9a40ca3327c1016ea0d2b3c07dd1c64732",
+        "at": "2026-12-02T10:48:28.717Z",
+        "break": "the current code",
+        "fix": "edited ratelimiter/server.py",
+        "expect": "FAIL burst",
+        "content": "sha256:e077a18e7d30f85cb1b6f03fb3eb2fedc094e78c62c1d0221269f0f1e340bcb8"
+      }
+    },
+    {
+      "id": "e2e-drive",
+      "lane": "e2e",
+      "command": "python3 e2e/drive.py",
+      "covers": [
+        "ratelimiter/**",
+        "e2e/drive.py"
+      ],
+      "proves": "The real server answers every README promise over HTTP: plans, headers, refusals, 400s, reset, restart, concurrency, settings",
+      "expect": "FAIL",
+      "failFirst": {
+        "commit": "901d0a9a40ca3327c1016ea0d2b3c07dd1c64732",
+        "at": "2026-12-02T10:44:29.716Z",
+        "break": "edited ratelimiter/store.py",
+        "expect": "FAIL",
+        "times": 3,
+        "content": "sha256:8e540b27bc6355cc4e80afebbc87cd419790f4ab525040a5337ecf5c772ae8cc"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests",
+      "covers": [
+        "ratelimiter/**",
+        "tests/**"
+      ],
+      "proves": "Bucket arithmetic, store persistence and settings match the README",
+      "failFirst": {
+        "commit": "901d0a9a40ca3327c1016ea0d2b3c07dd1c64732",
+        "at": "2026-12-02T10:39:57.579Z",
+        "break": "edited ratelimiter/bucket.py",
+        "content": "sha256:2745239117d9eeda7eb432680b02550b303bb9d77ec1151ebd643eae19b06112"
+      }
+    }
+  ]
+}

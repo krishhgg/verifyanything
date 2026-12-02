@@ -1,0 +1,40 @@
+`./verify.sh` now runs everything and exits non-zero on any failure. It passed on four consecutive runs, and nothing is committed.
+
+**What it runs**
+- **`npm test`** has 10 tests, 8 of them new in `test/promises.test.js`. They cover:
+  - search ignoring case and accents
+  - numeric sort with name tiebreak
+  - paging
+  - every validation rule, with boundary values
+  - saves reaching disk
+  - CSV quoting and formula defusing
+- **`node e2e/drive.mjs`** starts the real server and drives the page in headless Chromium. The server uses a temporary `DATA_FILE` and `PORT=0`, so `data/` is never touched. The drive covers:
+  - paging
+  - search
+  - sort
+  - the add form's errors and focus
+  - a save and an edit
+  - the CSV download
+  - a server restart
+  - a 360 px phone layout with every field and button on screen and no sideways scroll
+
+**Proof the checks can fail**
+Each check failed on one planted break and passed again after the files were restored.
+- **`unit`:** I turned off formula defusing in `src/csv.js`.
+- **`e2e-drive`:** I made email uniqueness case-sensitive. It failed on both runs.
+
+**Other files**
+- `.verify/PROMISES.md` lists the README promises. 15 of 18 rows have an assertion.
+- `AGENTS.md` has a Verification section, and `CLAUDE.md` imports it.
+- `.verify/checks.json` has both checks registered.
+
+**Not verified**
+- The API status codes and bodies (201, 422, 404) are only reached through the page.
+- "One save per click" has no double-click test.
+- The default port 4320 and the default `data/staff.json` path are not exercised.
+- The browser drive ran on this machine only, using Chromium's headless shell. Full Chrome here lacks `libcups`.
+
+**Changes to review**
+- The README says "No dependencies". I added `playwright-core` as a devDependency (`package.json` and `package-lock.json`). `verify.sh` runs `npm ci` if it's missing, so a fresh clone needs network access once.
+- `verify.sh` starts the server with `node server.js`, not `npm start`. `npm start` left a child process behind that hung the first runs.
+- The registry warns that this checkout is under `/tmp` with no git remote. I ran can-fail in place, but the proof records are in this copy's `.verify/checks.json`. After you commit, run `va checks sync unit` and `va checks sync e2e-drive` so drift tracking starts clean.

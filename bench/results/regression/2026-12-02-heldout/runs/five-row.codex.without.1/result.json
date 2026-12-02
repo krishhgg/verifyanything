@@ -1,0 +1,41 @@
+{
+  "id": "five-row.codex.without.1",
+  "set": "heldout",
+  "fixture": "five-row",
+  "agent": "codex",
+  "arm": "without",
+  "n": 1,
+  "repo": "/tmp/w-N2uI57/five-row",
+  "base": "/tmp/w-N2uI57",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 167236,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 43.3,
+    "freeMemMb": 6480,
+    "availableMemMb": 6479
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 32.8,
+    "freeMemMb": 8643,
+    "availableMemMb": 8643
+  },
+  "leftoverProcesses": 0,
+  "turns": 7,
+  "mcpCalls": 0,
+  "costUsd": null,
+  "inputTokens": 462812,
+  "outputTokens": 6133,
+  "productChanged": [],
+  "filesAdded": 2,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

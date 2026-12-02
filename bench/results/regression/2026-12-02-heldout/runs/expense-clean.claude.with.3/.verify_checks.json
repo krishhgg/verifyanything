@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e-cli",
+      "lane": "e2e",
+      "command": "python3 e2e/cli.py",
+      "covers": [
+        "expenseclean/**",
+        "e2e/**"
+      ],
+      "proves": "The real command line meets the README's promises on dates, amounts, currencies, duplicates, order, rejects, exit codes, in-place rewrite and scale.",
+      "timeoutSeconds": 300,
+      "expect": "^FAIL ",
+      "failFirst": {
+        "commit": "a803629b27260c528e183459e719d79cdc154cc0",
+        "at": "2026-12-02T12:11:36.702Z",
+        "break": "duplicates are no longer dropped",
+        "expect": "FAIL dedupe",
+        "times": 2,
+        "content": "sha256:1d21b0097a897cdd0503a83cf672df9f4e6197c7552f6aba15538b14a549cae1"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests",
+      "covers": [
+        "expenseclean/**",
+        "tests/**"
+      ],
+      "proves": "The parsers and clean() return the expected rows and totals for the sample cases.",
+      "failFirst": {
+        "commit": "a803629b27260c528e183459e719d79cdc154cc0",
+        "at": "2026-12-02T12:11:37.134Z",
+        "break": "output is sorted newest first",
+        "expect": "AssertionError",
+        "content": "sha256:39ff8b2fc45f5b4e7936515099c6fd0e87da1c59f8416d7a3c74ee04014d4bae"
+      }
+    }
+  ]
+}

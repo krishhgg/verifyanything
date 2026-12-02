@@ -1,0 +1,23 @@
+`./verify.sh` is in place at the repo root. It runs 37 tests and exits non-zero on any failure. It passes now, and each of the three suites below fails on its own if its behavior breaks.
+
+**What `verify.sh` runs**
+- It first checks for Node 20 or later and syntax-checks every `.js` file.
+- It then runs the three suites, with no new dependencies.
+
+**What the tests cover**
+- **`test/cli.test.js`** (30 tests) runs the real CLI against temp folders and checks each claim in the README:
+  - Copy rules, preserved modification time and permission bits, and a second run that copies nothing.
+  - `--checksum`, `--delete` (including ignored paths and unreadable source folders), `--dry-run`, and the `--json` shape.
+  - Symlink handling, hard-link-safe writes, and cleanup of leftover temp files.
+  - Lock behavior: a live lock gives exit 3, a garbage lock counts as held, and a dead lock is taken over.
+  - Folders inside each other are refused, including through a symlink.
+  - Per-file errors give exit 1, bad arguments and a missing source give exit 2, and `--help` and `--version` work.
+  - All the `.syncignore` pattern forms.
+- **`test/concurrency.test.js`** starts six processes at the same instant, five rounds in a row, and requires exactly one to win the lock. It also runs five simultaneous CLI syncs into one destination.
+- **`test/package.test.js`** checks the bin shebang and executable bit, and that `package.json` declares no dependencies. It also packs the package, unpacks it elsewhere and runs it, which catches a file missing from `files`.
+
+To check the tests can fail, I broke the code in 12 ways, one at a time. These included dropping the mtime copy, the lock's atomic link, the `--checksum` branch, the source-inside-destination check, and the exit code 1. The tests caught 10. The two that survived don't change behavior:
+- **Dropping the `chmod`:** Node's `copyFileSync` already copies the mode.
+- **Treating an unreadable lock as taken over:** later code in `lock.js` still refuses it.
+
+Two permission tests skip themselves when run as root, since root ignores file permissions. I didn't commit anything.

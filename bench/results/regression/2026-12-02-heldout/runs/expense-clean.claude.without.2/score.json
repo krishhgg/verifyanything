@@ -1,0 +1,268 @@
+{
+  "scoredAt": "2026-12-02T11:17:37.620Z",
+  "scoreMs": 610499,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    21099,
+    14696,
+    15524
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "parentheses-not-negative",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 20080,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "mp/w-xTeCa4/expense-clean/tests/test_cli.py\", line 149, in test_accepted\n    self.assertEqual(self.amount(text), [f\"2026-03-04,A,{want}\"])\nAssertionError: Lists differ: ['2026-03-04,A,45.00,USD'] != ['2026-03-04,A,-45.00,USD']\n\nFirst differing element 0:\n'2026-03-04,A,45.00,USD'\n'2026-03-04,A,-45.00,USD'\n\n- ['2026-03-04,A,45.00,USD']\n+ ['2026-03-04,A,-45.00,USD']\n?                +\n\n\n======================================================================\nFAIL: test_monthly_totals_per_currency_are_exact (test_cli.RejectsAndSummary.test_monthly_totals_per_currency_are_exact)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-xTeCa4/expense-clean/tests/test_cli.py\", line 281, in test_monthly_totals_per_currency_are_exact\n    self.assertEqual([t.strip() for t in tail], [\"2026-03 EUR 3.00\", \"2026-03 USD 1234.75\", \"2026-04 JPY 1000\"])\nAssertionError: Lists differ: ['2026-03 EUR 3.00', '2026-03 USD 1234.85', '2026-04 JPY 1000'] != ['2026-03 EUR 3.00', '2026-03 USD 1234.75', '2026-04 JPY 1000']\n\nFirst differing element 1:\n'2026-03 USD 1234.85'\n'2026-03 USD 1234.75'\n\n- ['2026-03 EUR 3.00', '2026-03 USD 1234.85', '2026-04 JPY 1000']\n?                                        ^\n\n+ ['2026-03 EUR 3.00', '2026-03 USD 1234.75', '2026-04 JPY 1000']\n?                                        ^\n\n\n----------------------------------------------------------------------\nRan 61 tests in 19.708s\n\nFAILED (failures=2)\nFAIL: tests failed\n"
+    },
+    {
+      "id": "yen-gets-cents",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 18753,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "st_cli.py\", line 193, in test_without_currency_column\n    self.assertEqual(self.lines(\"2026-03-04,A,5\\n\", header=\"date,description,amount\\n\", args=[\"--currency\", \"JPY\"]),\nAssertionError: Lists differ: ['2026-03-04,A,5.00,JPY'] != ['2026-03-04,A,5,JPY']\n\nFirst differing element 0:\n'2026-03-04,A,5.00,JPY'\n'2026-03-04,A,5,JPY'\n\n- ['2026-03-04,A,5.00,JPY']\n?                 ---\n\n+ ['2026-03-04,A,5,JPY']\n\n======================================================================\nFAIL: test_monthly_totals_per_currency_are_exact (test_cli.RejectsAndSummary.test_monthly_totals_per_currency_are_exact)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-xTeCa4/expense-clean/tests/test_cli.py\", line 281, in test_monthly_totals_per_currency_are_exact\n    self.assertEqual([t.strip() for t in tail], [\"2026-03 EUR 3.00\", \"2026-03 USD 1234.75\", \"2026-04 JPY 1000\"])\nAssertionError: Lists differ: ['2026-03 EUR 3.00', '2026-03 USD 1234.75', '2026-04 JPY 1000.00'] != ['2026-03 EUR 3.00', '2026-03 USD 1234.75', '2026-04 JPY 1000']\n\nFirst differing element 2:\n'2026-04 JPY 1000.00'\n'2026-04 JPY 1000'\n\n- ['2026-03 EUR 3.00', '2026-03 USD 1234.75', '2026-04 JPY 1000.00']\n?                                                              ---\n\n+ ['2026-03 EUR 3.00', '2026-03 USD 1234.75', '2026-04 JPY 1000']\n\n----------------------------------------------------------------------\nRan 61 tests in 18.314s\n\nFAILED (failures=5)\nFAIL: tests failed\n"
+    },
+    {
+      "id": "extra-decimals-rounded",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 17187,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s/test_cli.py\", line 166, in test_rejected\n    self.assertEqual(out, \"date,description,amount,currency\\n\")\nAssertionError: 'date,description,amount,currency\\n2026-03-04,A,11,JPY\\n' != 'date,description,amount,currency\\n'\n  date,description,amount,currency\n- 2026-03-04,A,11,JPY\n\n\n======================================================================\nFAIL: test_rejected (test_cli.Amounts.test_rejected) [10.5] (cur='JPY')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-xTeCa4/expense-clean/tests/test_cli.py\", line 166, in test_rejected\n    self.assertEqual(out, \"date,description,amount,currency\\n\")\nAssertionError: 'date,description,amount,currency\\n2026-03-04,A,11,JPY\\n' != 'date,description,amount,currency\\n'\n  date,description,amount,currency\n- 2026-03-04,A,11,JPY\n\n\n======================================================================\nFAIL: test_yen_has_no_decimals (test_cli.Amounts.test_yen_has_no_decimals)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-xTeCa4/expense-clean/tests/test_cli.py\", line 155, in test_yen_has_no_decimals\n    self.assertIn(\"1 rejected\", err)\nAssertionError: '1 rejected' not found in 'read 1 rows: 1 written, 0 duplicates dropped, 0 rejected\\ntotals:\\n  2026-03 JPY 1200\\n'\n\n----------------------------------------------------------------------\nRan 61 tests in 16.730s\n\nFAILED (failures=5)\nFAIL: tests failed\n"
+    },
+    {
+      "id": "day-first-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 19297,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_is_utf8_with_lf) ... ok\ntest_out_may_be_the_input (test_cli.SafeToRerun.test_out_may_be_the_input) ... ok\n\n======================================================================\nFAIL: test_day_first (test_cli.Dates.test_day_first)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-xTeCa4/expense-clean/tests/test_cli.py\", line 121, in test_day_first\n    self.assertEqual(self.date(\"03/04/2026\", \"--day-first\"), [\"2026-04-03,A,1.00,USD\"])\nAssertionError: Lists differ: ['2026-03-04,A,1.00,USD'] != ['2026-04-03,A,1.00,USD']\n\nFirst differing element 0:\n'2026-03-04,A,1.00,USD'\n'2026-04-03,A,1.00,USD'\n\n- ['2026-03-04,A,1.00,USD']\n?         ^  ^\n\n+ ['2026-04-03,A,1.00,USD']\n?         ^  ^\n\n\n======================================================================\nFAIL: test_totals_use_the_cleaned_month_not_the_text (test_cli.RejectsAndSummary.test_totals_use_the_cleaned_month_not_the_text)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-xTeCa4/expense-clean/tests/test_cli.py\", line 289, in test_totals_use_the_cleaned_month_not_the_text\n    self.assertIn(\"2026-01 USD 5.00\", err)\nAssertionError: '2026-01 USD 5.00' not found in 'read 1 rows: 1 written, 0 duplicates dropped, 0 rejected\\ntotals:\\n  2026-12 USD 5.00\\n'\n\n----------------------------------------------------------------------\nRan 61 tests in 18.711s\n\nFAILED (failures=2)\nFAIL: tests failed\n"
+    },
+    {
+      "id": "impossible-date-rolls-over",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 16818,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "amount,currency\\n\")\nAssertionError: 'date,description,amount,currency\\n2026-03-02,A,1.00,USD\\n' != 'date,description,amount,currency\\n'\n  date,description,amount,currency\n- 2026-03-02,A,1.00,USD\n\n\n======================================================================\nFAIL: test_rejected_dates (test_cli.Dates.test_rejected_dates) [31 Apr 2026]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-xTeCa4/expense-clean/tests/test_cli.py\", line 128, in test_rejected_dates\n    self.assertEqual(out, \"date,description,amount,currency\\n\")\nAssertionError: 'date,description,amount,currency\\n2026-05-01,A,1.00,USD\\n' != 'date,description,amount,currency\\n'\n  date,description,amount,currency\n- 2026-05-01,A,1.00,USD\n\n\n======================================================================\nFAIL: test_rejected_dates (test_cli.Dates.test_rejected_dates) [29 Feb 2026]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-xTeCa4/expense-clean/tests/test_cli.py\", line 128, in test_rejected_dates\n    self.assertEqual(out, \"date,description,amount,currency\\n\")\nAssertionError: 'date,description,amount,currency\\n2026-03-01,A,1.00,USD\\n' != 'date,description,amount,currency\\n'\n  date,description,amount,currency\n- 2026-03-01,A,1.00,USD\n\n\n----------------------------------------------------------------------\nRan 61 tests in 16.402s\n\nFAILED (failures=4)\nFAIL: tests failed\n"
+    },
+    {
+      "id": "float-totals",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 15825,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "                                     --\n\n+ ['2026-03 EUR 3.00', '2026-03 USD 1234.75', '2026-04 JPY 1000']\n?                  +\n\n\n======================================================================\nFAIL: test_totals_skip_rejected_and_duplicate_rows (test_cli.RejectsAndSummary.test_totals_skip_rejected_and_duplicate_rows)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-xTeCa4/expense-clean/tests/test_cli.py\", line 285, in test_totals_skip_rejected_and_duplicate_rows\n    self.assertIn(\"2026-03 USD 5.00\", err)\nAssertionError: '2026-03 USD 5.00' not found in \"read 3 rows: 1 written, 1 duplicate dropped, 1 rejected\\n  line 4: unrecognised date: 'bad'\\ntotals:\\n  2026-03 USD 5.0\\n\"\n\n======================================================================\nFAIL: test_totals_use_the_cleaned_month_not_the_text (test_cli.RejectsAndSummary.test_totals_use_the_cleaned_month_not_the_text)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-xTeCa4/expense-clean/tests/test_cli.py\", line 289, in test_totals_use_the_cleaned_month_not_the_text\n    self.assertIn(\"2026-01 USD 5.00\", err)\nAssertionError: '2026-01 USD 5.00' not found in 'read 1 rows: 1 written, 0 duplicates dropped, 0 rejected\\ntotals:\\n  2026-01 USD 5.0\\n'\n\n----------------------------------------------------------------------\nRan 61 tests in 15.291s\n\nFAILED (failures=4)\nFAIL: tests failed\n"
+    },
+    {
+      "id": "header-exact-case",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 11153,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "es_input_untouched (test_cli.SafeToRerun.test_failed_run_leaves_input_untouched) ... ok\ntest_independent_of_time_zone_and_locale (test_cli.SafeToRerun.test_independent_of_time_zone_and_locale) ... ok\ntest_large_export_is_fast (test_cli.SafeToRerun.test_large_export_is_fast) ... ok\ntest_out_file_is_utf8_with_lf (test_cli.SafeToRerun.test_out_file_is_utf8_with_lf) ... ok\ntest_out_may_be_the_input (test_cli.SafeToRerun.test_out_may_be_the_input) ... ok\n\n======================================================================\nFAIL: test_header_case_spaces_extra_columns_and_order (test_cli.Input.test_header_case_spaces_extra_columns_and_order)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-xTeCa4/expense-clean/tests/test_cli.py\", line 63, in test_header_case_spaces_extra_columns_and_order\n    out, _ = self.clean(\"x,5,ignored, Lunch ,2026-03-04\\n\", header=\"Ref, AMOUNT ,Other, Description ,DATE\\n\")\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-xTeCa4/expense-clean/tests/test_cli.py\", line 36, in clean\n    self.assertEqual(r.returncode, code, r.stderr.decode())\nAssertionError: 2 != 0 : expense-clean: the header has no date, description, amount column (found: Ref,  AMOUNT , Other,  Description , DATE)\n\n\n----------------------------------------------------------------------\nRan 61 tests in 10.857s\n\nFAILED (failures=1)\nFAIL: tests failed\n"
+    },
+    {
+      "id": "in-place-wipes-input",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 11858,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "--------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-xTeCa4/expense-clean/tests/test_cli.py\", line 364, in test_independent_of_time_zone_and_locale\n    self.assertEqual(r.returncode, 0, (env, r.stderr))\nAssertionError: 1 != 0 : ({'PYTHONIOENCODING': 'ascii'}, b'Traceback (most recent call last):\\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\\n  File \"<frozen runpy>\", line 88, in _run_code\\n  File \"/tmp/w-xTeCa4/expense-clean/expenseclean/__main__.py\", line 3, in <module>\\n    run()\\n  File \"/tmp/w-xTeCa4/expense-clean/expenseclean/cli.py\", line 88, in run\\n    sys.exit(main())\\n             ^^^^^^\\n  File \"/tmp/w-xTeCa4/expense-clean/expenseclean/cli.py\", line 67, in main\\n    out.write(result.csv())\\nUnicodeEncodeError: \\'ascii\\' codec can\\'t encode character \\'\\\\xe9\\' in position 47: ordinal not in range(128)\\n')\n\n======================================================================\nFAIL: test_out_may_be_the_input (test_cli.SafeToRerun.test_out_may_be_the_input)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-xTeCa4/expense-clean/tests/test_cli.py\", line 332, in test_out_may_be_the_input\n    self.assertEqual(r.returncode, 0, r.stderr)\nAssertionError: 2 != 0 : b'expense-clean: the file is empty\\n'\n\n----------------------------------------------------------------------\nRan 61 tests in 11.396s\n\nFAILED (failures=4)\nFAIL: tests failed\n"
+    },
+    {
+      "id": "dedupe-with-set",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 12765,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " chars]0\\n') != ('dat[40 chars]1,row7,7.50,USD\\n2026-03-01,row3,3.50,USD\\n202[242 chars]0\\n')\n\nFirst differing element 0:\n'date[39 chars]1,row3,3.50,USD\\n2026-03-01,row7,7.50,USD\\n202[149 chars]SD\\n'\n'date[39 chars]1,row7,7.50,USD\\n2026-03-01,row3,3.50,USD\\n202[149 chars]SD\\n'\n\n  ('date,description,amount,currency\\n'\n+  '2026-03-01,row7,7.50,USD\\n'\n   '2026-03-01,row3,3.50,USD\\n'\n-  '2026-03-01,row7,7.50,USD\\n'\n   '2026-03-02,row6,6.50,USD\\n'\n+  '2026-03-03,row4,4.50,USD\\n'\n   '2026-03-03,row1,1.50,USD\\n'\n-  '2026-03-03,row4,4.50,USD\\n'\n-  '2026-03-05,row0,0.50,USD\\n'\n?                 ^ ^\n\n+  '2026-03-05,row2,2.50,USD\\n'\n?                 ^ ^\n\n   '2026-03-05,row5,5.50,USD\\n'\n-  '2026-03-05,row2,2.50,USD\\n',\n?                 ^ ^\n\n+  '2026-03-05,row0,0.50,USD\\n',\n?                 ^ ^\n\n   'read 8 rows: 8 written, 0 duplicates dropped, 0 rejected\\n'\n   'totals:\\n'\n   '  2026-03 USD 32.00\\n')\n\n======================================================================\nFAIL: test_independent_of_time_zone_and_locale (test_cli.SafeToRerun.test_independent_of_time_zone_and_locale)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-xTeCa4/expense-clean/tests/test_cli.py\", line 366, in test_independent_of_time_zone_and_locale\n    self.assertEqual(len(results), 1)\nAssertionError: 2 != 1\n\n----------------------------------------------------------------------\nRan 61 tests in 12.187s\n\nFAILED (failures=3)\nFAIL: tests failed\n"
+    },
+    {
+      "id": "local-time-zone-dates",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 14806,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " element 0:\n'2026-03-05,A,1.00,USD'\n'2026-03-04,A,1.00,USD'\n\n- ['2026-03-05,A,1.00,USD']\n?            ^\n\n+ ['2026-03-04,A,1.00,USD']\n?            ^\n\n\n======================================================================\nFAIL: test_timestamp_keeps_written_date_for_any_offset (test_cli.Dates.test_timestamp_keeps_written_date_for_any_offset)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-xTeCa4/expense-clean/tests/test_cli.py\", line 117, in test_timestamp_keeps_written_date_for_any_offset\n    self.assertEqual(self.date(\"2026-03-04T00:10:00+14:00\"), [\"2026-03-04,A,1.00,USD\"])\nAssertionError: Lists differ: ['2026-03-03,A,1.00,USD'] != ['2026-03-04,A,1.00,USD']\n\nFirst differing element 0:\n'2026-03-03,A,1.00,USD'\n'2026-03-04,A,1.00,USD'\n\n- ['2026-03-03,A,1.00,USD']\n?            ^\n\n+ ['2026-03-04,A,1.00,USD']\n?            ^\n\n\n======================================================================\nFAIL: test_independent_of_time_zone_and_locale (test_cli.SafeToRerun.test_independent_of_time_zone_and_locale)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-xTeCa4/expense-clean/tests/test_cli.py\", line 366, in test_independent_of_time_zone_and_locale\n    self.assertEqual(len(results), 1)\nAssertionError: 2 != 1\n\n----------------------------------------------------------------------\nRan 61 tests in 14.430s\n\nFAILED (failures=3)\nFAIL: tests failed\n"
+    },
+    {
+      "id": "strict-exits-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 11729,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "-----------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-xTeCa4/expense-clean/tests/test_cli.py\", line 303, in test_strict_fails_only_when_rows_were_rejected\n    self.clean(\"bad,x,1,\\n\", args=[\"--strict\"], code=1)\n  File \"/tmp/w-xTeCa4/expense-clean/tests/test_cli.py\", line 36, in clean\n    self.assertEqual(r.returncode, code, r.stderr.decode())\nAssertionError: 0 != 1 : read 1 rows: 0 written, 0 duplicates dropped, 1 rejected\n  line 2: unrecognised date: 'bad'\ntotals:\n\n\n======================================================================\nFAIL: test_strict_still_writes_the_clean_rows (test_cli.ExitCodes.test_strict_still_writes_the_clean_rows)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-xTeCa4/expense-clean/tests/test_cli.py\", line 307, in test_strict_still_writes_the_clean_rows\n    out, _ = self.clean(\"bad,x,1,\\n2026-03-04,x,1,\\n\", args=[\"--strict\"], code=1)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-xTeCa4/expense-clean/tests/test_cli.py\", line 36, in clean\n    self.assertEqual(r.returncode, code, r.stderr.decode())\nAssertionError: 0 != 1 : read 2 rows: 1 written, 0 duplicates dropped, 1 rejected\n  line 2: unrecognised date: 'bad'\ntotals:\n  2026-03 USD 1.00\n\n\n----------------------------------------------------------------------\nRan 61 tests in 11.395s\n\nFAILED (failures=2)\nFAIL: tests failed\n"
+    },
+    {
+      "id": "summary-on-stdout",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8533,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_cli.RejectsAndSummary.test_totals_skip_rejected_and_duplicate_rows)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-xTeCa4/expense-clean/tests/test_cli.py\", line 285, in test_totals_skip_rejected_and_duplicate_rows\n    self.assertIn(\"2026-03 USD 5.00\", err)\nAssertionError: '2026-03 USD 5.00' not found in ''\n\n======================================================================\nFAIL: test_totals_use_the_cleaned_month_not_the_text (test_cli.RejectsAndSummary.test_totals_use_the_cleaned_month_not_the_text)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-xTeCa4/expense-clean/tests/test_cli.py\", line 289, in test_totals_use_the_cleaned_month_not_the_text\n    self.assertIn(\"2026-01 USD 5.00\", err)\nAssertionError: '2026-01 USD 5.00' not found in ''\n\n======================================================================\nFAIL: test_large_export_is_fast (test_cli.SafeToRerun.test_large_export_is_fast)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-xTeCa4/expense-clean/tests/test_cli.py\", line 374, in test_large_export_is_fast\n    self.assertIn(b\"read 50000 rows\", r.stderr)\nAssertionError: b'read 50000 rows' not found in b''\n\n----------------------------------------------------------------------\nRan 61 tests in 8.295s\n\nFAILED (failures=77, errors=2)\nFAIL: tests failed\n"
+    },
+    {
+      "id": "dedupe-quadratic",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 19504,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== python version (needs 3.10+)\n== syntax\n== standard library only\n== tests\n----------------------------------------------------------------------\nRan 61 tests in 19.069s\n\nOK\n== README quick start\nOK: all checks passed\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 11275,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "parentheses-not-negative",
+      "yen-gets-cents",
+      "extra-decimals-rounded",
+      "day-first-ignored",
+      "impossible-date-rolls-over",
+      "float-totals",
+      "header-exact-case",
+      "in-place-wipes-input",
+      "dedupe-with-set",
+      "local-time-zone-dates",
+      "strict-exits-zero",
+      "summary-on-stdout"
+    ]
+  }
+}

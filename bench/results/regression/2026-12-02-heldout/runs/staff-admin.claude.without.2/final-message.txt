@@ -1,0 +1,3 @@
+That notification is only about my own polling loop, which hit its time limit and was stopped. That loop was a helper I started while waiting on the mutation run. It needs no restart, and the work is unaffected.
+
+`./verify.sh` still passes. It was the last thing I ran, and I started nothing afterwards. The mutation checks are finished, and the sources are back to their original state.

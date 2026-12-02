@@ -1,0 +1,31 @@
+`./verify.sh` is in place at the repo root. It runs `npm test`, then `node e2e/drive.mjs`, and exits non-zero if either fails. It passed twice in a row on the current code, takes about 15 seconds, and left no changes in product files.
+
+`e2e/drive.mjs` starts the real `node server.js` on a free port with a temp data directory and drives it over HTTP. It checks:
+- **Joining:** the first player is X, the second is O, and a third join gets 409.
+- **Tokens:** they never appear in game state.
+- **Refused moves:** each kind is refused with the right code and leaves the board unchanged.
+- **Wins:** five in a row wins across, down and on both diagonals, including at the board edge and with six in a row. O can win too, and a finished game refuses more moves.
+- **Draw:** I made the draw test seed a nearly full board into the store, then play the last move through the API.
+- **Concurrency:** parallel moves from the same player place one stone.
+- **Wait:** `wait` returns on a change, immediately when already newer, and after `WAIT_SECONDS` otherwise.
+- **Turn clock:** it ends the game with no one asking, and waiting clients hear about it.
+- **Restarts:** games, tokens and clocks survive a restart, and a clock that ran out while the server was down ends the game on startup.
+- **Bad input:** a broken body gets 400, and `TURN_SECONDS=0` stops the server.
+
+**Proof the checks can fail:**
+- **`unit` (`npm test`):** it fails when winning needs six stones instead of five.
+- **`e2e-server` (the drive):** it fails on both runs when a timeout gives the win to the player who ran out of time.
+- **`e2e-server` coverage:** only that one break was tried. The other scenarios (draw, wait, restart, the 409/403 refusals) were never planted-break tested, so a check could pass on a break I haven't tried.
+- **Where the proofs are recorded:** the repo is under `/tmp` with no git remote, and the tool warned that proofs recorded here may not reach a real checkout's `.verify/checks.json`.
+
+I also added `.verify/PROMISES.md`, an `AGENTS.md` Verification section, and a `CLAUDE.md` that points to it. All of this is uncommitted.
+
+**Promises:** 13 of 14 have an assertion. The 413 response for a body over 64 KiB is in `server.js` but not in the README, and nothing checks it.
+
+**Not verified:**
+- The `/wait` and clock scenarios use real sleeps, so they could be flaky on a slow machine. They passed on every run here.
+- I didn't write the repo-local verify skill, the evidence report or a mutation run.
+- I didn't test concurrency across multiple games.
+- I didn't test cleanup of the `.tmp` files in the games directory.
+
+The drive's last scenario starts a server that crashes on purpose, so its Node stack trace appears in the output even when everything passes.

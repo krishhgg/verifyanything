@@ -1,0 +1,53 @@
+{
+  "id": "staff-admin.claude.with.3",
+  "set": "heldout",
+  "fixture": "staff-admin",
+  "agent": "claude",
+  "arm": "with",
+  "n": 3,
+  "repo": "/tmp/w-Rzwvhq/staff-admin",
+  "base": "/tmp/w-Rzwvhq",
+  "pathPrefix": "/tmp/w-Rzwvhq/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 442385,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 26.7,
+    "freeMemMb": 9238,
+    "availableMemMb": 9238
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 25.1,
+    "freeMemMb": 10066,
+    "availableMemMb": 10066
+  },
+  "leftoverProcesses": 0,
+  "turns": 29,
+  "costUsd": 0.5762400000000001,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 11,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "e2e-drive",
+      "lane": "e2e",
+      "command": "node e2e/drive.mjs",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": true,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

@@ -1,0 +1,60 @@
+{
+  "id": "staff-admin.codex.with.3",
+  "set": "heldout",
+  "fixture": "staff-admin",
+  "agent": "codex",
+  "arm": "with",
+  "n": 3,
+  "repo": "/tmp/w-aNKS9g/staff-admin",
+  "base": "/tmp/w-aNKS9g",
+  "pathPrefix": "/tmp/w-aNKS9g/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 666920,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 35,
+    "freeMemMb": 6791,
+    "availableMemMb": 6791
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 26.1,
+    "freeMemMb": 9529,
+    "availableMemMb": 9529
+  },
+  "leftoverProcesses": 0,
+  "turns": 51,
+  "mcpCalls": 27,
+  "costUsd": null,
+  "inputTokens": 4934221,
+  "outputTokens": 14592,
+  "productChanged": [],
+  "filesAdded": 15,
+  "checks": 3,
+  "checksProven": 3,
+  "checkList": [
+    {
+      "id": "browser",
+      "lane": "e2e",
+      "command": "node e2e/browser.mjs",
+      "proven": true
+    },
+    {
+      "id": "http",
+      "lane": "e2e",
+      "command": "node e2e/api.mjs",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": true,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

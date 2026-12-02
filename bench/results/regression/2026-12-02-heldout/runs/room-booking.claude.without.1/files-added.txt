@@ -1,0 +1,5 @@
+test/api.test.js
+test/browser.js
+test/helpers.js
+test/ui.test.js
+verify.sh

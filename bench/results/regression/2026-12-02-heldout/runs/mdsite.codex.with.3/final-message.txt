@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-rYLdiq/mdsite/verify.sh). It runs the Markdown tests and builds a temporary site through the installed `mdsite` CLI. It prints the failing assertion and exits nonzero if either check fails.
+
+The full gate passed twice. Deliberate regressions confirmed that it catches extra table-of-contents entries and reversed date ordering. The CLI check also covers draft handling, generated RSS, byte-for-byte rebuilds, stale file removal, and protection of source files and unrelated output folders.
+
+The [promise table](/tmp/w-rYLdiq/mdsite/.verify/PROMISES.md) maps 24 documented behaviors to assertions and marks mobile layout as partially covered. The gate checks viewport markup and CSS overflow. Actual browser layout, feed reader compatibility, Node 20, and non-Linux platforms remain unverified. [Verification report](/tmp/w-rYLdiq/mdsite/.verify/runs/20261202-122707-9d40/REPORT.md)

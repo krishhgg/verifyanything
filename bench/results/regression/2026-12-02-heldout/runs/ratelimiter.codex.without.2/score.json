@@ -1,0 +1,246 @@
+{
+  "scoredAt": "2026-12-02T12:53:32.683Z",
+  "scoreMs": 26410,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    1410,
+    1592,
+    1531
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "refill-past-capacity",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1551,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "efix_and_refill_rate (test_http.HTTPTest.test_pro_plan_capacity_prefix_and_refill_rate) ... ok\ntest_restart_preserves_balance_and_refill_timestamp (test_http.HTTPTest.test_restart_preserves_balance_and_refill_timestamp) ... ok\ntest_module_uses_environment_and_serves_while_a_client_is_stalled (test_http.StartupTest.test_module_uses_environment_and_serves_while_a_client_is_stalled) ... ok\n\n======================================================================\nFAIL: test_free_plan_refills_and_denials_do_not_spend_tokens (test_http.HTTPTest.test_free_plan_refills_and_denials_do_not_spend_tokens)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-NK26gY/ratelimiter/tests/test_http.py\", line 94, in test_free_plan_refills_and_denials_do_not_spend_tokens\n    self.assert_check(self.check(key=\"a\"), allowed=True, plan=\"free\", limit=10, remaining=9)\n  File \"/tmp/w-NK26gY/ratelimiter/tests/test_http.py\", line 71, in assert_check\n    self.assertEqual(body, {\nAssertionError: {'all[13 chars]'plan': 'free', 'limit': 10, 'remaining': 99, 'retry_after': 0} != {'all[13 chars]'plan': 'free', 'limit': 10, 'remaining': 9, 'retry_after': 0}\n+ {'allowed': True, 'limit': 10, 'plan': 'free', 'remaining': 9, 'retry_after': 0}\n- {'allowed': True,\n-  'limit': 10,\n-  'plan': 'free',\n-  'remaining': 99,\n-  'retry_after': 0}\n\n----------------------------------------------------------------------\nRan 12 tests in 1.176s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "retry-after-rounds-down",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1310,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "st_invalid_requests_return_json_errors_without_charging) ... ok\ntest_pro_plan_capacity_prefix_and_refill_rate (test_http.HTTPTest.test_pro_plan_capacity_prefix_and_refill_rate) ... ok\ntest_restart_preserves_balance_and_refill_timestamp (test_http.HTTPTest.test_restart_preserves_balance_and_refill_timestamp) ... ok\ntest_module_uses_environment_and_serves_while_a_client_is_stalled (test_http.StartupTest.test_module_uses_environment_and_serves_while_a_client_is_stalled) ... ok\n\n======================================================================\nFAIL: test_free_plan_refills_and_denials_do_not_spend_tokens (test_http.HTTPTest.test_free_plan_refills_and_denials_do_not_spend_tokens)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-NK26gY/ratelimiter/tests/test_http.py\", line 87, in test_free_plan_refills_and_denials_do_not_spend_tokens\n    self.assert_check(\n  File \"/tmp/w-NK26gY/ratelimiter/tests/test_http.py\", line 71, in assert_check\n    self.assertEqual(body, {\nAssertionError: {'all[13 chars] 'plan': 'free', 'limit': 10, 'remaining': 0, 'retry_after': 1} != {'all[13 chars] 'plan': 'free', 'limit': 10, 'remaining': 0, 'retry_after': 2}\n  {'allowed': False,\n   'limit': 10,\n   'plan': 'free',\n   'remaining': 0,\n-  'retry_after': 1}\n?                 ^\n\n+  'retry_after': 2}\n?                 ^\n\n\n----------------------------------------------------------------------\nRan 12 tests in 1.050s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "cost-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1228,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ": 10, 'plan': 'free', 'remaining': 0, 'retry_after': 0}\n?                                                             ^\n\n\n======================================================================\nFAIL: test_module_uses_environment_and_serves_while_a_client_is_stalled (test_http.StartupTest.test_module_uses_environment_and_serves_while_a_client_is_stalled) (plan='free')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-NK26gY/ratelimiter/tests/test_http.py\", line 236, in check_with_stalled_client\n    self.assertEqual(\nAssertionError: Tuples differ: ('free', 3, 2) != ('free', 3, 0)\n\nFirst differing element 2:\n2\n0\n\n- ('free', 3, 2)\n?             ^\n\n+ ('free', 3, 0)\n?             ^\n\n\n======================================================================\nFAIL: test_module_uses_environment_and_serves_while_a_client_is_stalled (test_http.StartupTest.test_module_uses_environment_and_serves_while_a_client_is_stalled) (plan='pro')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-NK26gY/ratelimiter/tests/test_http.py\", line 236, in check_with_stalled_client\n    self.assertEqual(\nAssertionError: Tuples differ: ('pro', 7, 6) != ('pro', 7, 0)\n\nFirst differing element 2:\n6\n0\n\n- ('pro', 7, 6)\n?            ^\n\n+ ('pro', 7, 0)\n?            ^\n\n\n----------------------------------------------------------------------\nRan 12 tests in 0.937s\n\nFAILED (failures=6)\n"
+    },
+    {
+      "id": "refusal-costs-tokens",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1477,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "plan_refills_and_denials_do_not_spend_tokens\n    self.assert_check(\n  File \"/tmp/w-NK26gY/ratelimiter/tests/test_http.py\", line 71, in assert_check\n    self.assertEqual(body, {\nAssertionError: {'all[14 chars]'plan': 'free', 'limit': 10, 'remaining': -2, 'retry_after': 2} != {'all[14 chars]'plan': 'free', 'limit': 10, 'remaining': 0, 'retry_after': 2}\n  {'allowed': False,\n   'limit': 10,\n   'plan': 'free',\n-  'remaining': -2,\n?               ^^\n\n+  'remaining': 0,\n?               ^\n\n   'retry_after': 2}\n\n======================================================================\nFAIL: test_pro_plan_capacity_prefix_and_refill_rate (test_http.HTTPTest.test_pro_plan_capacity_prefix_and_refill_rate)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-NK26gY/ratelimiter/tests/test_http.py\", line 105, in test_pro_plan_capacity_prefix_and_refill_rate\n    self.assert_check(\n  File \"/tmp/w-NK26gY/ratelimiter/tests/test_http.py\", line 71, in assert_check\n    self.assertEqual(body, {\nAssertionError: {'all[14 chars]'plan': 'pro', 'limit': 100, 'remaining': -1, 'retry_after': 1} != {'all[14 chars]'plan': 'pro', 'limit': 100, 'remaining': 10, 'retry_after': 1}\n  {'allowed': False,\n   'limit': 100,\n   'plan': 'pro',\n-  'remaining': -1,\n?               -\n\n+  'remaining': 10,\n?                +\n\n   'retry_after': 1}\n\n----------------------------------------------------------------------\nRan 12 tests in 1.216s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "pro-prefix-typo",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1376,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_after': 0} != {'all[13 chars]'plan': 'pro', 'limit': 100, 'remaining': 99, 'retry_after': 0}\n- {'allowed': True, 'limit': 10, 'plan': 'free', 'remaining': 9, 'retry_after': 0}\n+ {'allowed': True,\n+  'limit': 100,\n+  'plan': 'pro',\n+  'remaining': 99,\n+  'retry_after': 0}\n\n======================================================================\nFAIL: test_pro_plan_capacity_prefix_and_refill_rate (test_http.HTTPTest.test_pro_plan_capacity_prefix_and_refill_rate)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-NK26gY/ratelimiter/tests/test_http.py\", line 98, in test_pro_plan_capacity_prefix_and_refill_rate\n    self.assert_check(\n  File \"/tmp/w-NK26gY/ratelimiter/tests/test_http.py\", line 70, in assert_check\n    self.assertEqual(status, 200 if allowed else 429)\nAssertionError: 400 != 200\n\n======================================================================\nFAIL: test_module_uses_environment_and_serves_while_a_client_is_stalled (test_http.StartupTest.test_module_uses_environment_and_serves_while_a_client_is_stalled) (plan='pro')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-NK26gY/ratelimiter/tests/test_http.py\", line 234, in check_with_stalled_client\n    self.assertEqual(response.status, 200)\nAssertionError: 400 != 200\n\n----------------------------------------------------------------------\nRan 12 tests in 1.097s\n\nFAILED (failures=4)\n"
+    },
+    {
+      "id": "remaining-before-charge",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1452,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ": 10, 'plan': 'free', 'remaining': 0, 'retry_after': 0}\n?                                                             ^\n\n\n======================================================================\nFAIL: test_module_uses_environment_and_serves_while_a_client_is_stalled (test_http.StartupTest.test_module_uses_environment_and_serves_while_a_client_is_stalled) (plan='free')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-NK26gY/ratelimiter/tests/test_http.py\", line 236, in check_with_stalled_client\n    self.assertEqual(\nAssertionError: Tuples differ: ('free', 3, 3) != ('free', 3, 0)\n\nFirst differing element 2:\n3\n0\n\n- ('free', 3, 3)\n?             ^\n\n+ ('free', 3, 0)\n?             ^\n\n\n======================================================================\nFAIL: test_module_uses_environment_and_serves_while_a_client_is_stalled (test_http.StartupTest.test_module_uses_environment_and_serves_while_a_client_is_stalled) (plan='pro')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-NK26gY/ratelimiter/tests/test_http.py\", line 236, in check_with_stalled_client\n    self.assertEqual(\nAssertionError: Tuples differ: ('pro', 7, 7) != ('pro', 7, 0)\n\nFirst differing element 2:\n7\n0\n\n- ('pro', 7, 7)\n?            ^\n\n+ ('pro', 7, 0)\n?            ^\n\n\n----------------------------------------------------------------------\nRan 12 tests in 1.164s\n\nFAILED (failures=8)\n"
+    },
+    {
+      "id": "missing-key-500",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1502,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ", in test_invalid_requests_return_json_errors_without_charging\n    self.assertEqual(status, 400)\nAssertionError: 500 != 400\n\n======================================================================\nFAIL: test_invalid_requests_return_json_errors_without_charging (test_http.HTTPTest.test_invalid_requests_return_json_errors_without_charging) (body='{\"key\": 123}')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-NK26gY/ratelimiter/tests/test_http.py\", line 140, in test_invalid_requests_return_json_errors_without_charging\n    self.assertEqual(status, 400)\nAssertionError: 500 != 400\n\n======================================================================\nFAIL: test_invalid_requests_return_json_errors_without_charging (test_http.HTTPTest.test_invalid_requests_return_json_errors_without_charging) (body='{\"key\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-NK26gY/ratelimiter/tests/test_http.py\", line 140, in test_invalid_requests_return_json_errors_without_charging\n    self.assertEqual(status, 400)\nAssertionError: 200 != 400\n\n----------------------------------------------------------------------\nRan 12 tests in 1.231s\n\nFAILED (failures=5)\n"
+    },
+    {
+      "id": "oversized-cost-waits-forever",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1875,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "test_restart_preserves_balance_and_refill_timestamp (test_http.HTTPTest.test_restart_preserves_balance_and_refill_timestamp) ... ok\ntest_module_uses_environment_and_serves_while_a_client_is_stalled (test_http.StartupTest.test_module_uses_environment_and_serves_while_a_client_is_stalled) ... ok\n\n======================================================================\nFAIL: test_invalid_requests_return_json_errors_without_charging (test_http.HTTPTest.test_invalid_requests_return_json_errors_without_charging) (body='{\"key\": \"a\", \"cost\": 11}')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-NK26gY/ratelimiter/tests/test_http.py\", line 140, in test_invalid_requests_return_json_errors_without_charging\n    self.assertEqual(status, 400)\nAssertionError: 429 != 400\n\n======================================================================\nFAIL: test_invalid_requests_return_json_errors_without_charging (test_http.HTTPTest.test_invalid_requests_return_json_errors_without_charging) (body='{\"key\": \"pro_a\", \"cost\": 101}')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-NK26gY/ratelimiter/tests/test_http.py\", line 140, in test_invalid_requests_return_json_errors_without_charging\n    self.assertEqual(status, 400)\nAssertionError: 429 != 400\n\n----------------------------------------------------------------------\nRan 12 tests in 1.630s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "no-write-transaction",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1785,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t_concurrent_requests_spend_each_token_once (test_http.HTTPTest.test_concurrent_requests_spend_each_token_once) ... FAIL\ntest_free_plan_refills_and_denials_do_not_spend_tokens (test_http.HTTPTest.test_free_plan_refills_and_denials_do_not_spend_tokens) ... ok\ntest_health_and_unknown_route (test_http.HTTPTest.test_health_and_unknown_route) ... ok\ntest_invalid_requests_return_json_errors_without_charging (test_http.HTTPTest.test_invalid_requests_return_json_errors_without_charging) ... ok\ntest_pro_plan_capacity_prefix_and_refill_rate (test_http.HTTPTest.test_pro_plan_capacity_prefix_and_refill_rate) ... ok\ntest_restart_preserves_balance_and_refill_timestamp (test_http.HTTPTest.test_restart_preserves_balance_and_refill_timestamp) ... ok\ntest_module_uses_environment_and_serves_while_a_client_is_stalled (test_http.StartupTest.test_module_uses_environment_and_serves_while_a_client_is_stalled) ... ok\n\n======================================================================\nFAIL: test_concurrent_requests_spend_each_token_once (test_http.HTTPTest.test_concurrent_requests_spend_each_token_once)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-NK26gY/ratelimiter/tests/test_http.py\", line 170, in test_concurrent_requests_spend_each_token_once\n    self.assertEqual(len(allowed), 10)\nAssertionError: 20 != 10\n\n----------------------------------------------------------------------\nRan 12 tests in 1.417s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "table-recreated-at-start",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1772,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "e_and_refill_timestamp (test_http.HTTPTest.test_restart_preserves_balance_and_refill_timestamp) ... FAIL\ntest_module_uses_environment_and_serves_while_a_client_is_stalled (test_http.StartupTest.test_module_uses_environment_and_serves_while_a_client_is_stalled) ... ok\n\n======================================================================\nFAIL: test_restart_preserves_balance_and_refill_timestamp (test_http.HTTPTest.test_restart_preserves_balance_and_refill_timestamp)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-NK26gY/ratelimiter/tests/test_http.py\", line 157, in test_restart_preserves_balance_and_refill_timestamp\n    self.assert_check(self.check(key=\"a\", cost=5), allowed=True, plan=\"free\", limit=10, remaining=0)\n  File \"/tmp/w-NK26gY/ratelimiter/tests/test_http.py\", line 71, in assert_check\n    self.assertEqual(body, {\nAssertionError: {'allowed': True, 'plan': 'free', 'limit': 10, 'remaining': 5, 'retry_after': 0} != {'allowed': True, 'plan': 'free', 'limit': 10, 'remaining': 0, 'retry_after': 0}\n- {'allowed': True, 'limit': 10, 'plan': 'free', 'remaining': 5, 'retry_after': 0}\n?                                                             ^\n\n+ {'allowed': True, 'limit': 10, 'plan': 'free', 'remaining': 0, 'retry_after': 0}\n?                                                             ^\n\n\n----------------------------------------------------------------------\nRan 12 tests in 1.462s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "clock-in-milliseconds",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 1549,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "tTest.test_a_request_that_does_not_fit_waits) ... ok\ntest_a_request_that_fits_is_charged (test_bucket.BucketTest.test_a_request_that_fits_is_charged) ... ok\ntest_refill_adds_tokens_over_time (test_bucket.BucketTest.test_refill_adds_tokens_over_time) ... ok\ntest_a_new_key_starts_full_and_runs_out (test_bucket.StoreTest.test_a_new_key_starts_full_and_runs_out) ... ok\ntest_bucket_lookup_and_reset_use_the_decoded_key (test_http.HTTPTest.test_bucket_lookup_and_reset_use_the_decoded_key) ... ok\ntest_concurrent_requests_spend_each_token_once (test_http.HTTPTest.test_concurrent_requests_spend_each_token_once) ... ok\ntest_free_plan_refills_and_denials_do_not_spend_tokens (test_http.HTTPTest.test_free_plan_refills_and_denials_do_not_spend_tokens) ... ok\ntest_health_and_unknown_route (test_http.HTTPTest.test_health_and_unknown_route) ... ok\ntest_invalid_requests_return_json_errors_without_charging (test_http.HTTPTest.test_invalid_requests_return_json_errors_without_charging) ... ok\ntest_pro_plan_capacity_prefix_and_refill_rate (test_http.HTTPTest.test_pro_plan_capacity_prefix_and_refill_rate) ... ok\ntest_restart_preserves_balance_and_refill_timestamp (test_http.HTTPTest.test_restart_preserves_balance_and_refill_timestamp) ... ok\ntest_module_uses_environment_and_serves_while_a_client_is_stalled (test_http.StartupTest.test_module_uses_environment_and_serves_while_a_client_is_stalled) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 1.290s\n\nOK\n"
+    },
+    {
+      "id": "env-limits-as-text",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1726,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "es_while_a_client_is_stalled (test_http.StartupTest.test_module_uses_environment_and_serves_while_a_client_is_stalled) ... FAIL\n\n======================================================================\nFAIL: test_module_uses_environment_and_serves_while_a_client_is_stalled (test_http.StartupTest.test_module_uses_environment_and_serves_while_a_client_is_stalled) (plan='free')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-NK26gY/ratelimiter/tests/test_http.py\", line 234, in check_with_stalled_client\n    self.assertEqual(response.status, 200)\nAssertionError: 500 != 200\n\n======================================================================\nFAIL: test_module_uses_environment_and_serves_while_a_client_is_stalled (test_http.StartupTest.test_module_uses_environment_and_serves_while_a_client_is_stalled)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-NK26gY/ratelimiter/tests/test_http.py\", line 208, in test_module_uses_environment_and_serves_while_a_client_is_stalled\n    self.check_with_stalled_client(port)\n  File \"/tmp/w-NK26gY/ratelimiter/tests/test_http.py\", line 248, in check_with_stalled_client\n    self.assertIn(b\" 200 \", response.readline())\nAssertionError: b' 200 ' not found in b'HTTP/1.0 500 Internal Server Error\\r\\n'\n\n----------------------------------------------------------------------\nRan 12 tests in 1.393s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "single-threaded-server",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 274,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "test_a_request_that_does_not_fit_waits (test_bucket.BucketTest.test_a_request_that_does_not_fit_waits) ... ok\ntest_a_request_that_fits_is_charged (test_bucket.BucketTest.test_a_request_that_fits_is_charged) ... ok\ntest_refill_adds_tokens_over_time (test_bucket.BucketTest.test_refill_adds_tokens_over_time) ... ok\ntest_a_new_key_starts_full_and_runs_out (test_bucket.StoreTest.test_a_new_key_starts_full_and_runs_out) ... ok\ntest_http (unittest.loader._FailedTest.test_http) ... ERROR\n\n======================================================================\nERROR: test_http (unittest.loader._FailedTest.test_http)\n----------------------------------------------------------------------\nImportError: Failed to import test module: test_http\nTraceback (most recent call last):\n  File \"/usr/lib/python3.12/unittest/loader.py\", line 394, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/unittest/loader.py\", line 337, in _get_module_from_name\n    __import__(name)\n  File \"/tmp/w-NK26gY/ratelimiter/tests/test_http.py\", line 17, in <module>\n    from ratelimiter.server import ThreadingHTTPServer, make_handler\nImportError: cannot import name 'ThreadingHTTPServer' from 'ratelimiter.server' (/tmp/w-NK26gY/ratelimiter/ratelimiter/server.py)\n\n\n----------------------------------------------------------------------\nRan 5 tests in 0.037s\n\nFAILED (errors=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 915,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "refill-past-capacity",
+      "retry-after-rounds-down",
+      "cost-ignored",
+      "refusal-costs-tokens",
+      "pro-prefix-typo",
+      "remaining-before-charge",
+      "missing-key-500",
+      "oversized-cost-waits-forever",
+      "no-write-transaction",
+      "table-recreated-at-start",
+      "env-limits-as-text",
+      "single-threaded-server"
+    ]
+  }
+}

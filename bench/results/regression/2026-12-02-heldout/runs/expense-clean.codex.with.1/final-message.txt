@@ -1,0 +1,5 @@
+Added [verify.sh](/tmp/w-6PIOGl/expense-clean/verify.sh). It runs all nine tests across both suites and exits non-zero if either suite fails. It needs Bash and Python 3.10 or later, with no third-party dependencies.
+
+The CLI checks cover exact CSV output and totals, sorting, deduplication, reject reports, exit codes, in-place writes, and a 50,000-row import. The full gate passed twice. Deliberate regressions confirmed that reversed sorting, retained duplicates, and float-based totals fail the checks. I also confirmed that the CLI suite still runs when the unit suite fails.
+
+The [promise table](/tmp/w-6PIOGl/expense-clean/.verify/PROMISES.md) maps 21 documented behaviors to assertions. The large-file check uses a 30-second timeout. Crash recovery, the installed console script, and other platforms remain unverified. [Verification report](/tmp/w-6PIOGl/expense-clean/.verify/runs/20261202-094013-e150/REPORT.md)

@@ -1,0 +1,247 @@
+{
+  "scoredAt": "2026-12-02T13:39:04.008Z",
+  "scoreMs": 305290,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    13805,
+    11864,
+    14071
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "email-case-duplicates",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 20374,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ery labeled field and action within the page (1.2s)\n\n\n  1) verification/staff.spec.js:80:1 › the form shows field errors and saves an add and an edit ────\n\n    Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAttribute\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\n    Locator:  getByLabel('Email', { exact: true })\n    Expected: \u001b[32m\"true\"\u001b[39m\n    Received: \u001b[31m\"\"\u001b[39m\n    Timeout:  5000ms\n\n    Call log:\n    \u001b[2m  - Expect \"toHaveAttribute\" with timeout 5000ms\u001b[22m\n    \u001b[2m  - waiting for getByLabel('Email', { exact: true })\u001b[22m\n    \u001b[2m    9 × locator resolved to <input id=\"email\" name=\"email\" type=\"email\" aria-describedby=\"email-error\"/>\u001b[22m\n    \u001b[2m      - unexpected value \"null\"\u001b[22m\n\n\n       97 |   await expect(name).toBeFocused();\n       98 |   await expect(name).toHaveAttribute(\"aria-invalid\", \"true\");\n    >  99 |   await expect(email).toHaveAttribute(\"aria-invalid\", \"true\");\n          |                       ^\n      100 |   await expect(panel.getByText(\"Enter a name.\")).toBeVisible();\n      101 |   await expect(panel.getByText(/That email is already used/)).toBeVisible();\n      102 |   await expect(name).toHaveAccessibleDescription(/Enter a name/);\n        at /tmp/w-El9pK3/staff-admin/verification/staff.spec.js:99:23\n\n    Error Context: test-results/staff-the-form-shows-field-c1b33-nd-saves-an-add-and-an-edit/error-context.md\n\n  1 failed\n    verification/staff.spec.js:80:1 › the form shows field errors and saves an add and an edit ─────\n  2 passed (14.5s)\n"
+    },
+    {
+      "id": "sixty-hours-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 14014,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ithout changing staff data (217.200173ms)\n✔ CSV downloads the entire name-sorted list and escapes cells for spreadsheets (200.601238ms)\n✔ a new install starts with the example people, ten to a page (33.900603ms)\n✔ a person without a name or with a bad email is refused with field errors (9.311808ms)\nℹ tests 6\nℹ suites 0\nℹ pass 5\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1065.400876\n\n✖ failing tests:\n\ntest at test/api.test.js:71:1\n✖ create and edit persist before the response and survive a server restart (166.884308ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  422 !== 200\n  \n      at TestContext.<anonymous> (file:///tmp/w-El9pK3/staff-admin/test/api.test.js:82:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 422,\n    expected: 200,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\nRunning 3 tests using 1 worker\n\n  ✓  1 verification/staff.spec.js:20:1 › search, sortable columns, pagination, and CSV download work through the page (2.4s)\n  ✓  2 verification/staff.spec.js:80:1 › the form shows field errors and saves an add and an edit (1.6s)\n  ✓  3 verification/staff.spec.js:167:1 › a narrow viewport keeps every labeled field and action within the page (1.1s)\n\n  3 passed (7.6s)\n"
+    },
+    {
+      "id": "own-manager-allowed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 16368,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "hout changing staff data (192.773691ms)\n✔ CSV downloads the entire name-sorted list and escapes cells for spreadsheets (288.849482ms)\n✔ a new install starts with the example people, ten to a page (36.225201ms)\n✔ a person without a name or with a bad email is refused with field errors (11.497957ms)\nℹ tests 6\nℹ suites 0\nℹ pass 5\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1356.82652\n\n✖ failing tests:\n\ntest at test/api.test.js:98:1\n✖ invalid creates and edits return field errors without changing staff data (192.773691ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  200 !== 422\n  \n      at TestContext.<anonymous> (file:///tmp/w-El9pK3/staff-admin/test/api.test.js:117:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 422,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\nRunning 3 tests using 1 worker\n\n  ✓  1 verification/staff.spec.js:20:1 › search, sortable columns, pagination, and CSV download work through the page (3.4s)\n  ✓  2 verification/staff.spec.js:80:1 › the form shows field errors and saves an add and an edit (1.6s)\n  ✓  3 verification/staff.spec.js:167:1 › a narrow viewport keeps every labeled field and action within the page (1.1s)\n\n  3 passed (8.9s)\n"
+    },
+    {
+      "id": "csv-cells-unquoted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 14841,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "3,8,Ann Lee,yes,\n  Olga Ivanova,olga.ivanova@example.com,editor,2018-12-03,36,Ann Lee,yes,\n  Pedro Alves,pedro@example.com,viewer,2022-09-19,20,Ann Lee,yes,\n  Qiu Lan,qiu.lan@example.com,editor,2019-09-09,40,Ann Lee,yes,\n  Rosa Martínez,rosa.martinez@example.com,viewer,2021-05-17,30,Ann Lee,yes,\n  Sven Larsen,sven@example.com,editor,2013-04-15,40,Ann Lee,yes,\n  Tomás Herrera,tomas@example.com,viewer,2024-07-01,10,Ann Lee,yes,\n  Uma Reddy,uma.reddy@example.com,editor,2020-10-12,35,Ann Lee,yes,\n  Victor Okafor,victor@example.com,admin,2010-06-07,40,,yes,\n  Zoë Adeyemi,zoe.adeyemi@example.com,editor,2023-02-20,28,Ann Lee,yes,\n  \n      at TestContext.<anonymous> (file:///tmp/w-El9pK3/staff-admin/test/api.test.js:156:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\nRunning 3 tests using 1 worker\n\n  ✓  1 verification/staff.spec.js:20:1 › search, sortable columns, pagination, and CSV download work through the page (2.5s)\n  ✓  2 verification/staff.spec.js:80:1 › the form shows field errors and saves an add and an edit (1.5s)\n  ✓  3 verification/staff.spec.js:167:1 › a narrow viewport keeps every labeled field and action within the page (997ms)\n\n  3 passed (7.5s)\n"
+    },
+    {
+      "id": "hours-sort-as-text",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 20354,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\n    Locator: locator('tbody tr').first()\n    Expected substring: \u001b[32m\"Noah Fischer\"\u001b[39m\n    Received string:    \u001b[31m\"Tomás Herreratomas@example.comviewer2024-07-0110Ann LeeYesEdit\"\u001b[39m\n    Timeout: 5000ms\n\n    Call log:\n    \u001b[2m  - Expect \"toContainText\" with timeout 5000ms\u001b[22m\n    \u001b[2m  - waiting for locator('tbody tr').first()\u001b[22m\n    \u001b[2m    9 × locator resolved to <tr data-id=\"s020\">…</tr>\u001b[22m\n    \u001b[2m      - unexpected value \"Tomás Herreratomas@example.comviewer2024-07-0110Ann LeeYesEdit\"\u001b[22m\n\n\n      40 |   await expect(info).toHaveText(\"Page 1 of 3 (23 people)\");\n      41 |   await expect(page.getByRole(\"columnheader\", { name: \"Hours\" })).toHaveAttribute(\"aria-sort\", \"ascending\");\n    > 42 |   await expect(rows.first()).toContainText(\"Noah Fischer\");\n         |                              ^\n      43 |   await page.getByRole(\"button\", { name: \"Hours\", exact: true }).click();\n      44 |   await expect(page.getByRole(\"columnheader\", { name: \"Hours\" })).toHaveAttribute(\"aria-sort\", \"descending\");\n      45 |   await expect(firstName).toHaveText(\"Liam O'Brien\");\n        at /tmp/w-El9pK3/staff-admin/verification/staff.spec.js:42:30\n\n    Error Context: test-results/staff-search-sortable-colu-df010-nload-work-through-the-page/error-context.md\n\n  1 failed\n    verification/staff.spec.js:20:1 › search, sortable columns, pagination, and CSV download work through the page \n  2 passed (13.3s)\n"
+    },
+    {
+      "id": "search-needs-accents",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 21185,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "rtable columns, pagination, and CSV download work through the page \n\n    Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\n    Locator:  locator('#page-info')\n    Expected: \u001b[32m\"Page 1 of 1 (\u001b[7m1\u001b[27m people)\"\u001b[39m\n    Received: \u001b[31m\"Page 1 of 1 (\u001b[7m0\u001b[27m people)\"\u001b[39m\n    Timeout:  5000ms\n\n    Call log:\n    \u001b[2m  - Expect \"toHaveText\" with timeout 5000ms\u001b[22m\n    \u001b[2m  - waiting for locator('#page-info')\u001b[22m\n    \u001b[2m    3 × locator resolved to <span id=\"page-info\">Page 2 of 3 (23 people)</span>\u001b[22m\n    \u001b[2m      - unexpected value \"Page 2 of 3 (23 people)\"\u001b[22m\n    \u001b[2m    6 × locator resolved to <span id=\"page-info\">Page 1 of 1 (0 people)</span>\u001b[22m\n    \u001b[2m      - unexpected value \"Page 1 of 1 (0 people)\"\u001b[22m\n\n\n      65 |   await expect(info).toHaveText(\"Page 2 of 3 (23 people)\");\n      66 |   await search.fill(\"NUÑEZ\");\n    > 67 |   await expect(info).toHaveText(\"Page 1 of 1 (1 people)\");\n         |                      ^\n      68 |   await expect(rows).toHaveCount(1);\n      69 |   await expect(rows.first()).toContainText(\"José Núñez\");\n      70 |   await search.fill(\"ZOE.ADEYEMI@\");\n        at /tmp/w-El9pK3/staff-admin/verification/staff.spec.js:67:22\n\n    Error Context: test-results/staff-search-sortable-colu-df010-nload-work-through-the-page/error-context.md\n\n  1 failed\n    verification/staff.spec.js:20:1 › search, sortable columns, pagination, and CSV download work through the page \n  2 passed (15.6s)\n"
+    },
+    {
+      "id": "email-label-detached",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 25688,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ults/staff-the-form-shows-field-c1b33-nd-saves-an-add-and-an-edit/error-context.md\n\n  2) verification/staff.spec.js:167:1 › a narrow viewport keeps every labeled field and action within the page \n\n    Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAccessibleName\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\n    Locator: locator('#panel').getByLabel('Email', { exact: true })\n    Expected: \u001b[32m\"Email\"\u001b[39m\n    Timeout: 5000ms\n    Error: element(s) not found\n\n    Call log:\n    \u001b[2m  - Expect \"toHaveAccessibleName\" with timeout 5000ms\u001b[22m\n    \u001b[2m  - waiting for locator('#panel').getByLabel('Email', { exact: true })\u001b[22m\n\n\n      185 |   for (const label of [\"Name\", \"Email\", \"Role\", \"Start date\", \"Hours per week\", \"Manager\", \"Active\", \"Notes\"]) {\n      186 |     const field = panel.getByLabel(label, { exact: true });\n    > 187 |     await expect(field).toHaveAccessibleName(label);\n          |                         ^\n      188 |     await field.scrollIntoViewIfNeeded();\n      189 |     await expect(field).toBeInViewport({ ratio: 1 });\n      190 |   }\n        at /tmp/w-El9pK3/staff-admin/verification/staff.spec.js:187:25\n\n    Error Context: test-results/staff-a-narrow-viewport-ke-31a22--and-action-within-the-page/error-context.md\n\n  2 failed\n    verification/staff.spec.js:80:1 › the form shows field errors and saves an add and an edit ─────\n    verification/staff.spec.js:167:1 › a narrow viewport keeps every labeled field and action within the page \n  1 passed (18.5s)\n"
+    },
+    {
+      "id": "field-errors-hidden",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 20323,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "field errors and saves an add and an edit (5.5s)\n  ✓  3 verification/staff.spec.js:167:1 › a narrow viewport keeps every labeled field and action within the page (1.2s)\n\n\n  1) verification/staff.spec.js:80:1 › the form shows field errors and saves an add and an edit ────\n\n    Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeFocused\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\n    Locator:  getByLabel('Name', { exact: true })\n    Expected: focused\n    Received: inactive\n    Timeout:  5000ms\n\n    Call log:\n    \u001b[2m  - Expect \"toBeFocused\" with timeout 5000ms\u001b[22m\n    \u001b[2m  - waiting for getByLabel('Name', { exact: true })\u001b[22m\n    \u001b[2m    9 × locator resolved to <input id=\"name\" name=\"name\" maxlength=\"80\" aria-describedby=\"name-error\"/>\u001b[22m\n    \u001b[2m      - unexpected value \"inactive\"\u001b[22m\n\n\n       95 |   await email.fill(\"ANN.LEE@EXAMPLE.COM\");\n       96 |   await save.click();\n    >  97 |   await expect(name).toBeFocused();\n          |                      ^\n       98 |   await expect(name).toHaveAttribute(\"aria-invalid\", \"true\");\n       99 |   await expect(email).toHaveAttribute(\"aria-invalid\", \"true\");\n      100 |   await expect(panel.getByText(\"Enter a name.\")).toBeVisible();\n        at /tmp/w-El9pK3/staff-admin/verification/staff.spec.js:97:22\n\n    Error Context: test-results/staff-the-form-shows-field-c1b33-nd-saves-an-add-and-an-edit/error-context.md\n\n  1 failed\n    verification/staff.spec.js:80:1 › the form shows field errors and saves an add and an edit ─────\n  2 passed (14.2s)\n"
+    },
+    {
+      "id": "edit-resets-role",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 21019,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ":167:1 › a narrow viewport keeps every labeled field and action within the page (1.4s)\n\n\n  1) verification/staff.spec.js:80:1 › the form shows field errors and saves an add and an edit ────\n\n    Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveValue\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\n    Locator:  getByLabel('Role', { exact: true })\n    Expected: \u001b[32m\"\u001b[7medito\u001b[27mr\"\u001b[39m\n    Received: \u001b[31m\"\u001b[7mviewe\u001b[27mr\"\u001b[39m\n    Timeout:  5000ms\n\n    Call log:\n    \u001b[2m  - Expect \"toHaveValue\" with timeout 5000ms\u001b[22m\n    \u001b[2m  - waiting for getByLabel('Role', { exact: true })\u001b[22m\n    \u001b[2m    9 × locator resolved to <select id=\"role\" name=\"role\" aria-describedby=\"role-error\">…</select>\u001b[22m\n    \u001b[2m      - unexpected value \"viewer\"\u001b[22m\n\n\n      143 |   await expect(name).toHaveValue(\"Ada Browser\");\n      144 |   await expect(email).toHaveValue(\"ada.browser@example.com\");\n    > 145 |   await expect(role).toHaveValue(\"editor\");\n          |                      ^\n      146 |   await expect(startDate).toHaveValue(\"2024-02-29\");\n      147 |   await expect(hours).toHaveValue(\"8\");\n      148 |   await expect(manager.locator(\"option:checked\")).toHaveText(\"Ann Lee\");\n        at /tmp/w-El9pK3/staff-admin/verification/staff.spec.js:145:22\n\n    Error Context: test-results/staff-the-form-shows-field-c1b33-nd-saves-an-add-and-an-edit/error-context.md\n\n  1 failed\n    verification/staff.spec.js:80:1 › the form shows field errors and saves an add and an edit ─────\n  2 passed (15.0s)\n"
+    },
+    {
+      "id": "active-box-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 23632,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✓  3 verification/staff.spec.js:167:1 › a narrow viewport keeps every labeled field and action within the page (1.9s)\n\n\n  1) verification/staff.spec.js:80:1 › the form shows field errors and saves an add and an edit ────\n\n    Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\n    Locator: getByRole('row').filter({ hasText: 'Ada Browser' }).getByRole('cell', { name: 'No', exact: true })\n    Expected: visible\n    Timeout: 5000ms\n    Error: element(s) not found\n\n    Call log:\n    \u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n    \u001b[2m  - waiting for getByRole('row').filter({ hasText: 'Ada Browser' }).getByRole('cell', { name: 'No', exact: true })\u001b[22m\n\n\n      156 |   await expect(panel).toBeHidden();\n      157 |   const row = page.getByRole(\"row\").filter({ hasText: \"Ada Browser\" });\n    > 158 |   await expect(row.getByRole(\"cell\", { name: \"No\", exact: true })).toBeVisible();\n          |                                                                    ^\n      159 |   await page.reload();\n      160 |   await page.getByRole(\"button\", { name: \"Edit Ada Browser\" }).click();\n      161 |   await expect(active).not.toBeChecked();\n        at /tmp/w-El9pK3/staff-admin/verification/staff.spec.js:158:68\n\n    Error Context: test-results/staff-the-form-shows-field-c1b33-nd-saves-an-add-and-an-edit/error-context.md\n\n  1 failed\n    verification/staff.spec.js:80:1 › the form shows field errors and saves an add and an edit ─────\n  2 passed (16.5s)\n"
+    },
+    {
+      "id": "last-page-unreachable",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 20482,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ut 5000ms exceeded.\n    Call log:\n    \u001b[2m  - waiting for getByRole('button', { name: 'Next' })\u001b[22m\n    \u001b[2m    - locator resolved to <button disabled id=\"next\" type=\"button\">Next</button>\u001b[22m\n    \u001b[2m  - attempting click action\u001b[22m\n    \u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n    \u001b[2m      - element is not enabled\u001b[22m\n    \u001b[2m    - retrying click action\u001b[22m\n    \u001b[2m    - waiting 20ms\u001b[22m\n    \u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n    \u001b[2m      - element is not enabled\u001b[22m\n    \u001b[2m    - retrying click action\u001b[22m\n    \u001b[2m      - waiting 100ms\u001b[22m\n    \u001b[2m    10 × waiting for element to be visible, enabled and stable\u001b[22m\n    \u001b[2m       - element is not enabled\u001b[22m\n    \u001b[2m     - retrying click action\u001b[22m\n    \u001b[2m       - waiting 500ms\u001b[22m\n\n\n      30 |   await expect(info).toHaveText(\"Page 2 of 3 (23 people)\");\n      31 |   await expect(previous).toBeEnabled();\n    > 32 |   await next.click();\n         |              ^\n      33 |   await expect(info).toHaveText(\"Page 3 of 3 (23 people)\");\n      34 |   await expect(rows).toHaveCount(3);\n      35 |   await expect(next).toBeDisabled();\n        at /tmp/w-El9pK3/staff-admin/verification/staff.spec.js:32:14\n\n    Error Context: test-results/staff-search-sortable-colu-df010-nload-work-through-the-page/error-context.md\n\n  1 failed\n    verification/staff.spec.js:20:1 › search, sortable columns, pagination, and CSV download work through the page \n  2 passed (13.0s)\n"
+    },
+    {
+      "id": "phone-form-too-wide",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 13947,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1317.54199\n\nRunning 3 tests using 1 worker\n\n  ✓  1 verification/staff.spec.js:20:1 › search, sortable columns, pagination, and CSV download work through the page (2.9s)\n  ✓  2 verification/staff.spec.js:80:1 › the form shows field errors and saves an add and an edit (1.6s)\n  ✘  3 verification/staff.spec.js:167:1 › a narrow viewport keeps every labeled field and action within the page (553ms)\n\n\n  1) verification/staff.spec.js:167:1 › a narrow viewport keeps every labeled field and action within the page \n\n    Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\n    Expected: \u001b[32m320\u001b[39m\n    Received: \u001b[31m393\u001b[39m\n\n      181 |   });\n      182 |   expect(dimensions.panel).toBeCloseTo(dimensions.available, 0);\n    > 183 |   expect(dimensions.page).toBe(dimensions.viewport);\n          |                           ^\n      184 |\n      185 |   for (const label of [\"Name\", \"Email\", \"Role\", \"Start date\", \"Hours per week\", \"Manager\", \"Active\", \"Notes\"]) {\n      186 |     const field = panel.getByLabel(label, { exact: true });\n        at /tmp/w-El9pK3/staff-admin/verification/staff.spec.js:183:27\n\n    Error Context: test-results/staff-a-narrow-viewport-ke-31a22--and-action-within-the-page/error-context.md\n\n  1 failed\n    verification/staff.spec.js:167:1 › a narrow viewport keeps every labeled field and action within the page \n  2 passed (7.7s)\n"
+    },
+    {
+      "id": "saved-every-five-seconds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 14751,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".620476\n\n✖ failing tests:\n\ntest at test/api.test.js:71:1\n✖ create and edit persist before the response and survive a server restart (162.763567ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + undefined\n  - {\n  -   active: true,\n  -   email: 'ada.test@example.com',\n  -   hours: 8,\n  -   id: '7e6cd588-f772-4222-9a8f-07823810fc06',\n  -   managerId: 's001',\n  -   name: 'Ada Test',\n  -   notes: '',\n  -   role: 'editor',\n  -   startDate: '2024-02-29'\n  - }\n  \n      at TestContext.<anonymous> (file:///tmp/w-El9pK3/staff-admin/test/api.test.js:78:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: { id: '7e6cd588-f772-4222-9a8f-07823810fc06', name: 'Ada Test', email: 'ada.test@example.com', role: 'editor', startDate: '2024-02-29', hours: 8, managerId: 's001', active: true, notes: '' },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\nRunning 3 tests using 1 worker\n\n  ✓  1 verification/staff.spec.js:20:1 › search, sortable columns, pagination, and CSV download work through the page (2.6s)\n  ✓  2 verification/staff.spec.js:80:1 › the form shows field errors and saves an add and an edit (1.6s)\n  ✓  3 verification/staff.spec.js:167:1 › a narrow viewport keeps every labeled field and action within the page (1.1s)\n\n  3 passed (8.0s)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 16924,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 13,
+    "rawCaught": 13,
+    "caughtIds": [
+      "email-case-duplicates",
+      "sixty-hours-refused",
+      "own-manager-allowed",
+      "csv-cells-unquoted",
+      "hours-sort-as-text",
+      "search-needs-accents",
+      "email-label-detached",
+      "field-errors-hidden",
+      "edit-resets-role",
+      "active-box-ignored",
+      "last-page-unreachable",
+      "phone-form-too-wide",
+      "saved-every-five-seconds"
+    ]
+  }
+}

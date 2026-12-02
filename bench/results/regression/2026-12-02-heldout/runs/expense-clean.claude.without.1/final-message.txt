@@ -1,0 +1,31 @@
+`./verify.sh` now runs all the checks and exits non-zero on any failure. It passes on the current code, and I haven't committed anything.
+
+I confirmed it fails when it should. I changed JPY to two decimals in `money.py`, and the script exited 1. After I reverted the change it exited 0.
+
+The script does three things:
+- **Syntax check:** it compiles the package and the tests.
+- **Test suite:** it runs `python3 -W error -m unittest discover -s tests`. The `-W error` flag turns warnings into failures. There are 35 tests (the 4 that already existed plus new ones in `tests/test_behavior.py`). The suite needs only the standard library, since pytest isn't installed.
+- **README quick start:** it runs the README's example command on a small file and checks the output.
+
+`tests/test_behavior.py` covers each promise in the README, at both function and command-line level:
+- **Amounts:**
+  - Every accepted form is covered, including `(45.00)`, `12 €`, `¥1,200` and `--decimal-comma`.
+  - Inputs the README says are rejected rather than guessed: `$1.005`, `¥10.5`, `1,23`, a symbol that contradicts the currency column, and an unsupported currency.
+  - Exact decimal arithmetic on large and small values.
+- **Dates:**
+  - Every accepted format, `--day-first`, and timestamps keeping the date as written.
+  - Rejected inputs: two-digit years, `02/30/2026`, and leap-day edge cases.
+- **Cleaning:**
+  - Header matching ignoring case and spaces, extra columns, and short rows.
+  - Currency precedence, and description whitespace squeezing with accented and non-English text kept.
+  - Duplicate removal, stable oldest-first order, and reject line numbers (including a multi-line cell).
+  - Exact monthly totals per currency.
+- **Command line:**
+  - Stdout and stderr separation, a byte-order mark, and stdin.
+  - `--out` and `--rejects` files, `--strict` returning 1, and the exit-2 cases.
+  - `--out` pointing at the input file, with no temporary files left behind.
+  - A failed write leaving the existing output untouched (skipped when the tests run as root).
+  - Identical output under different time zones and locales.
+  - 50,000 rows finishing under a generous 30-second limit, with identical output on a second run.
+
+One of my own tests failed on the first run because I miscounted a line number, so I corrected the test. I found no bugs in the code.

@@ -1,0 +1,25 @@
+`./verify.sh` is in place and runs green twice in a row. It exits non-zero if either step fails. Nothing is committed.
+
+- **Unit tests:** `python3 -m unittest discover -s tests` runs the 4 existing tests.
+- **Service drive:** `e2e/drive.py` starts the real service with `python3 -m ratelimiter` and calls it over HTTP, checking 12 of the README's promises. These include:
+  - the free and pro limits, and `Retry-After` rounding;
+  - refused requests spending nothing, and the 400 errors;
+  - exactly 10 of 20 simultaneous requests getting through;
+  - buckets surviving a restart, and a stuck client not blocking others;
+  - `RL_CAPACITY` changing the bucket size, and a bad value stopping startup.
+- **Isolation:** the drive sets `PORT` and `RL_DB` so it never touches `data/limits.db` or port 4340.
+
+I proved each check can fail by planting a break in the code and watching it go red, and the tool restored the file each time.
+- **Unit tests:** they failed when I removed the bucket-size cap from refill.
+- **Drive, first attempt:** it did not notice when a refused request still spent tokens, so I added a step for that case.
+- **Drive, second attempt:** with the added step it fails as it should, on both runs.
+
+`.verify/PROMISES.md` lists each promise against the check that covers it. Two promises are not covered:
+- The `RL_PRO_*` settings, `RL_REFILL_PER_SEC` and the default port and db path, because the drive overrides the port and db.
+- An idle key refilling only up to its size over real time.
+
+I did not prove the drive against breaks in any other promise, such as the concurrency or restart checks.
+
+My first concurrency run let 11 requests through instead of 10, and I did not find out why. With `RL_REFILL_PER_SEC=0.001` it let exactly 10 through on every run, so the drive uses that rate for the concurrency test. A bucket that refills at 1 token per second may have gained a token while the 20 requests were still being served. I did not investigate whether that is a real race in `store.py`, and it is worth a look.
+
+I did not add the `AGENTS.md` verification section or a verify skill. Once you commit, run `va checks sync unit` and `va checks sync e2e-drive` so the checks don't show as needing review.

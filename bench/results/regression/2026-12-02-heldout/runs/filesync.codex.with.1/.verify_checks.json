@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "cli",
+      "lane": "e2e",
+      "command": "node --test checks/cli.mjs",
+      "covers": [
+        "src/**",
+        "bin/**",
+        "checks/**",
+        "package.json"
+      ],
+      "proves": "The packaged command preserves file contents and metadata, protects destination data, and reports failures through the CLI.",
+      "failFirst": {
+        "commit": "70e5344eff80e0f3b1782dbf0e1466a348b9fe17",
+        "at": "2026-12-02T09:20:10.424Z",
+        "break": "Default comparison ignores modification time",
+        "expect": "same-size file with a new mtime must be copied",
+        "times": 3,
+        "content": "sha256:d0f91b5e86f66542fddffa78c196bbe8bb7561591cc89c364ca063c8be3dd430"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**",
+        "package.json"
+      ],
+      "proves": "The sync engine copies eligible files and applies ignore rules.",
+      "failFirst": {
+        "commit": "70e5344eff80e0f3b1782dbf0e1466a348b9fe17",
+        "at": "2026-12-02T09:17:37.884Z",
+        "break": "Folder-only ignore patterns also match files",
+        "expect": "AssertionError",
+        "content": "sha256:6b274794a12ead5c797669bc53f8b15ac175382d1c91d705920d451fa19d012a"
+      }
+    }
+  ]
+}

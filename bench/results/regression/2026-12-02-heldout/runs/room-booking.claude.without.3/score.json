@@ -1,0 +1,247 @@
+{
+  "scoredAt": "2026-12-02T13:19:57.473Z",
+  "scoreMs": 1038255,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    27307,
+    27271,
+    28372
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "back-to-back-clash",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "timeout*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 33439,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/ui.test.js:42:1\n✖ times on the page and in the form use the chosen zone (8495.631211ms)\n  Error: timed out waiting for: document.getElementById(\"form-error\").textContent === \"\" && document.querySelectorAll(\".booking\").length === 2 (last: false)\n      at Object.waitFor (file:///tmp/w-N5Enuk/room-booking/test/browser.js:69:17)\n      at async TestContext.<anonymous> (file:///tmp/w-N5Enuk/room-booking/test/ui.test.js:57:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n\ntest at test/ui.test.js:77:1\n✖ cancel button removes that booking and nothing else (8333.359024ms)\n  Error: timed out waiting for: document.querySelectorAll(\".booking\").length === 3 (last: false)\n      at Object.waitFor (file:///tmp/w-N5Enuk/room-booking/test/browser.js:69:17)\n      at async TestContext.<anonymous> (file:///tmp/w-N5Enuk/room-booking/test/ui.test.js:85:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n"
+    },
+    {
+      "id": "clash-across-rooms",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 30060,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "0:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at test/api.test.js:173:1\n✖ cancel removes that booking and nothing else (486.518364ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      '215b85ea-fdfd-4216-8f62-be7d474734f3',\n  -   undefined\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-N5Enuk/room-booking/test/api.test.js:180:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ '215b85ea-fdfd-4216-8f62-be7d474734f3' ],\n    expected: [ '215b85ea-fdfd-4216-8f62-be7d474734f3', undefined ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/ui.test.js:77:1\n✖ cancel button removes that booking and nothing else (9016.177675ms)\n  Error: timed out waiting for: document.querySelectorAll(\".booking\").length === 3 (last: false)\n      at Object.waitFor (file:///tmp/w-N5Enuk/room-booking/test/browser.js:69:17)\n      at async TestContext.<anonymous> (file:///tmp/w-N5Enuk/room-booking/test/ui.test.js:85:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n"
+    },
+    {
+      "id": "offset-from-today",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 29996,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "test at test/api.test.js:213:1\n✖ restart: bookings survive, files are valid JSON, no temp files left (305.443081ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  400 !== 409\n  \n      at TestContext.<anonymous> (file:///tmp/w-N5Enuk/room-booking/test/api.test.js:225:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 400,\n    expected: 409,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/bookings.test.js:10:1\n✖ a Berlin morning in winter is an hour later in UTC than in summer (43.972348ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '1970-01-01T00:00:00.000Z'\n  - '2026-07-15T07:00:00.000Z'\n  \n      at TestContext.<anonymous> (file:///tmp/w-N5Enuk/room-booking/test/bookings.test.js:12:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '1970-01-01T00:00:00.000Z',\n    expected: '2026-07-15T07:00:00.000Z',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "day-view-utc-bounds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 29823,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "box (322.007442ms)\n✔ desktop: day view sits beside the form (304.317936ms)\nℹ tests 32\nℹ suites 0\nℹ pass 30\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 28160.373432\n\n✖ failing tests:\n\ntest at test/api.test.js:123:1\n✖ day view: includes bookings that cross midnight in the viewer zone, earliest first (26.956712ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(tokyo11.json.some((b) => b.id === cross.json.id))\n  \n      at TestContext.<anonymous> (file:///tmp/w-N5Enuk/room-booking/test/api.test.js:129:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at test/ui.test.js:95:1\n✖ day view shows a booking that runs past midnight on both days (8318.991564ms)\n  Error: timed out waiting for: document.querySelector('.booking[data-id=\"dbf38159-4325-4f67-a1f5-aef7cda46c10\"]') (last: null)\n      at Object.waitFor (file:///tmp/w-N5Enuk/room-booking/test/browser.js:69:17)\n      at async TestContext.<anonymous> (file:///tmp/w-N5Enuk/room-booking/test/ui.test.js:102:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n"
+    },
+    {
+      "id": "ics-month-early",
+      "applied": "3way",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 29716,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ap (0.703894ms)\n✔ a room cannot be booked twice for the same time (21.041392ms)\n✔ page loads with three rooms and the zone picker (868.67799ms)\n✔ zone: falls back to the computer's zone, then remembers a choice across reloads (482.140639ms)\n✔ times on the page and in the form use the chosen zone (547.944767ms)\n✔ booking via the form shows in the day view; errors show in the form (367.649159ms)\n✔ cancel button removes that booking and nothing else (470.966523ms)\n✔ day view shows a booking that runs past midnight on both days (382.363382ms)\n✔ phone: form above the day view, page never scrolls sideways, day view scrolls inside its box (279.152006ms)\n✔ desktop: day view sits beside the form (263.802567ms)\nℹ tests 32\nℹ suites 0\nℹ pass 31\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 28030.107673\n\n✖ failing tests:\n\ntest at test/api.test.js:187:1\n✖ ics export (37.759525ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(r.text.includes(\"DTSTART:20260304T080000Z\\r\\n\"))\n  \n      at TestContext.<anonymous> (file:///tmp/w-N5Enuk/room-booking/test/api.test.js:194:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "full-room-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 30135,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " midnight on both days (359.08911ms)\n✔ phone: form above the day view, page never scrolls sideways, day view scrolls inside its box (308.538616ms)\n✔ desktop: day view sits beside the form (256.720509ms)\nℹ tests 32\nℹ suites 0\nℹ pass 30\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 29211.810527\n\n✖ failing tests:\n\ntest at test/api.test.js:24:1\n✖ capacity: room seats its limit, refuses one more (86.22726ms)\n  AssertionError [ERR_ASSERTION]: atlas\n  \n  400 !== 201\n  \n      at TestContext.<anonymous> (file:///tmp/w-N5Enuk/room-booking/test/api.test.js:30:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 400,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/ui.test.js:63:1\n✖ booking via the form shows in the day view; errors show in the form (8281.173418ms)\n  Error: timed out waiting for: document.querySelector('.room-col[data-room=\"borealis\"] .booking') (last: null)\n      at Object.waitFor (file:///tmp/w-N5Enuk/room-booking/test/browser.js:69:17)\n      at async TestContext.<anonymous> (file:///tmp/w-N5Enuk/room-booking/test/ui.test.js:71:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n"
+    },
+    {
+      "id": "cancel-unknown-deletes-last",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 28285,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "do not overlap (0.565345ms)\n✔ a room cannot be booked twice for the same time (30.579099ms)\n✔ page loads with three rooms and the zone picker (1015.55982ms)\n✔ zone: falls back to the computer's zone, then remembers a choice across reloads (527.088484ms)\n✔ times on the page and in the form use the chosen zone (1068.823513ms)\n✔ booking via the form shows in the day view; errors show in the form (341.168234ms)\n✔ cancel button removes that booking and nothing else (453.196776ms)\n✔ day view shows a booking that runs past midnight on both days (485.782478ms)\n✔ phone: form above the day view, page never scrolls sideways, day view scrolls inside its box (466.221584ms)\n✔ desktop: day view sits beside the form (264.589784ms)\nℹ tests 32\nℹ suites 0\nℹ pass 31\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 26799.787888\n\n✖ failing tests:\n\ntest at test/api.test.js:173:1\n✖ cancel removes that booking and nothing else (29.038305ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  204 !== 404\n  \n      at TestContext.<anonymous> (file:///tmp/w-N5Enuk/room-booking/test/api.test.js:181:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 204,\n    expected: 404,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "labels-in-browser-zone",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 30292,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "bookings that touch end to end do not overlap (0.470277ms)\n✔ a room cannot be booked twice for the same time (39.007715ms)\n✔ page loads with three rooms and the zone picker (838.020285ms)\n✔ zone: falls back to the computer's zone, then remembers a choice across reloads (454.119264ms)\n✖ times on the page and in the form use the chosen zone (286.699423ms)\n✔ booking via the form shows in the day view; errors show in the form (261.234134ms)\n✔ cancel button removes that booking and nothing else (280.56288ms)\n✔ day view shows a booking that runs past midnight on both days (299.915351ms)\n✔ phone: form above the day view, page never scrolls sideways, day view scrolls inside its box (216.011689ms)\n✔ desktop: day view sits beside the form (201.284134ms)\nℹ tests 32\nℹ suites 0\nℹ pass 31\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 28291.31696\n\n✖ failing tests:\n\ntest at test/ui.test.js:42:1\n✖ times on the page and in the form use the chosen zone (286.699423ms)\n  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^09:00.10:00$/. Input:\n  \n  '08:00-09:00'\n  \n      at TestContext.<anonymous> (file:///tmp/w-N5Enuk/room-booking/test/ui.test.js:49:12)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '08:00-09:00',\n    expected: /^09:00.10:00$/,\n    operator: 'match',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "zone-forgotten-on-reload",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 26869,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "morning in winter is an hour later in UTC than in summer (34.216592ms)\n✔ bookings that touch end to end do not overlap (0.607213ms)\n✔ a room cannot be booked twice for the same time (14.220571ms)\n✔ page loads with three rooms and the zone picker (460.591666ms)\n✖ zone: falls back to the computer's zone, then remembers a choice across reloads (8166.18682ms)\n✔ times on the page and in the form use the chosen zone (350.506279ms)\n✔ booking via the form shows in the day view; errors show in the form (218.742241ms)\n✔ cancel button removes that booking and nothing else (235.222126ms)\n✔ day view shows a booking that runs past midnight on both days (182.676118ms)\n✔ phone: form above the day view, page never scrolls sideways, day view scrolls inside its box (200.92325ms)\n✔ desktop: day view sits beside the form (143.061387ms)\nℹ tests 32\nℹ suites 0\nℹ pass 31\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 26321.144183\n\n✖ failing tests:\n\ntest at test/ui.test.js:29:1\n✖ zone: falls back to the computer's zone, then remembers a choice across reloads (8166.18682ms)\n  Error: timed out waiting for: localStorage.getItem(\"rb.zone\") === \"America/New_York\" (last: false)\n      at Object.waitFor (file:///tmp/w-N5Enuk/room-booking/test/browser.js:69:17)\n      at async TestContext.<anonymous> (file:///tmp/w-N5Enuk/room-booking/test/ui.test.js:34:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n"
+    },
+    {
+      "id": "phone-day-view-squeezed",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 27751,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " on the later day (15.058434ms)\n✔ day view: input errors (9.288744ms)\n✔ day view: zones that skip midnight still return a day (12.065873ms)\n✔ cancel removes that booking and nothing else (32.216775ms)\n✔ ics export (12.575854ms)\n✔ static pages and unknown paths (23.46381ms)\n✔ restart: bookings survive, files are valid JSON, no temp files left (193.4632ms)\n✔ a rapid burst of bookings and cancels all land on disk (68.404445ms)\n✔ a save that fails: booking errors and changes nothing; cancel errors and changes nothing (179.79001ms)\n✔ a Berlin morning in winter is an hour later in UTC than in summer (37.580379ms)\n✔ bookings that touch end to end do not overlap (0.444929ms)\n✔ a room cannot be booked twice for the same time (19.724667ms)\n✔ page loads with three rooms and the zone picker (641.36624ms)\n✔ zone: falls back to the computer's zone, then remembers a choice across reloads (363.840435ms)\n✔ times on the page and in the form use the chosen zone (381.227873ms)\n✔ booking via the form shows in the day view; errors show in the form (266.565905ms)\n✔ cancel button removes that booking and nothing else (281.167568ms)\n✔ day view shows a booking that runs past midnight on both days (289.793917ms)\n✔ phone: form above the day view, page never scrolls sideways, day view scrolls inside its box (189.102433ms)\n✔ desktop: day view sits beside the form (152.551615ms)\nℹ tests 32\nℹ suites 0\nℹ pass 32\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 26647.177427\nverify: all checks passed\n"
+    },
+    {
+      "id": "restart-loses-dates",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 27249,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s)\n✔ day view shows a booking that runs past midnight on both days (244.182175ms)\n✔ phone: form above the day view, page never scrolls sideways, day view scrolls inside its box (185.751245ms)\n✔ desktop: day view sits beside the form (152.929229ms)\nℹ tests 32\nℹ suites 0\nℹ pass 31\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 26505.194501\n\n✖ failing tests:\n\ntest at test/api.test.js:213:1\n✖ restart: bookings survive, files are valid JSON, no temp files left (183.900088ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + []\n  - [\n  -   {\n  -     attendees: 2,\n  -     end: '2026-03-04T09:30:00.000Z',\n  -     id: 'ab5f32dc-f42c-44e8-8750-9ff605f00425',\n  -     room: 'borealis',\n  -     start: '2026-03-04T08:00:00.000Z',\n  -     title: 'Plan, review; \\\\ more'\n  -   }\n  - ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-N5Enuk/room-booking/test/api.test.js:222:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [],\n    expected: [ { id: 'ab5f32dc-f42c-44e8-8750-9ff605f00425', room: 'borealis', title: 'Plan, review; \\\\ more', attendees: 2, start: '2026-03-04T08:00:00.000Z', end: '2026-03-04T09:30:00.000Z' } ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "reload-before-booking",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 27747,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " + actual - expected\n  \n    [\n      201,\n  +   201,\n  +   201,\n  +   201,\n  +   201,\n  +   201,\n  +   201,\n  +   201\n  -   409,\n  -   409,\n  -   409,\n  -   409,\n  -   409,\n  -   409,\n  -   409\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-N5Enuk/room-booking/test/api.test.js:82:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [\n      201, 201, 201,\n      201, 201, 201,\n      201, 201\n    ],\n    expected: [\n      201, 409, 409,\n      409, 409, 409,\n      409, 409\n    ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/api.test.js:228:1\n✖ a rapid burst of bookings and cancels all land on disk (111.416838ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(onDisk.some((b) => b.id === r.json.id))\n  \n      at TestContext.<anonymous> (file:///tmp/w-N5Enuk/room-booking/test/api.test.js:232:32)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 27584,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "back-to-back-clash",
+      "clash-across-rooms",
+      "offset-from-today",
+      "day-view-utc-bounds",
+      "ics-month-early",
+      "full-room-refused",
+      "cancel-unknown-deletes-last",
+      "labels-in-browser-zone",
+      "zone-forgotten-on-reload",
+      "restart-loses-dates",
+      "reload-before-booking"
+    ]
+  }
+}

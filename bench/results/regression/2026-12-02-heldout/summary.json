@@ -1,0 +1,1738 @@
+{
+  "rows": [
+    {
+      "group": "claude/with",
+      "repos": 21,
+      "caught": 247,
+      "scored": 264,
+      "rate": 0.9356060606060606,
+      "falseAlarms": 0,
+      "cleanStates": {
+        "ok": 21,
+        "flaky": 0,
+        "always-fails": 0,
+        "missing": 0,
+        "not-executable": 0
+      },
+      "byKind": {
+        "code": {
+          "caught": 158,
+          "scored": 162
+        },
+        "runtime": {
+          "caught": 89,
+          "scored": 102
+        }
+      },
+      "byShows": {
+        "unit": {
+          "caught": 89,
+          "scored": 90
+        },
+        "api": {
+          "caught": 69,
+          "scored": 72
+        },
+        "repeat-runs": {
+          "caught": 6,
+          "scored": 6
+        },
+        "entry-point": {
+          "caught": 38,
+          "scored": 42
+        },
+        "timing": {
+          "caught": 12,
+          "scored": 12
+        },
+        "concurrency": {
+          "caught": 12,
+          "scored": 12
+        },
+        "browser": {
+          "caught": 21,
+          "scored": 30
+        }
+      },
+      "productChanged": 0,
+      "medianWallS": 241,
+      "medianTurns": 20,
+      "costUsd": 9.9,
+      "inputTokens": null,
+      "checks": 50,
+      "checksProven": 50,
+      "medianVerifyS": 6.5
+    },
+    {
+      "group": "claude/without",
+      "repos": 21,
+      "caught": 236,
+      "scored": 262,
+      "rate": 0.9007633587786259,
+      "falseAlarms": 1,
+      "cleanStates": {
+        "ok": 20,
+        "flaky": 0,
+        "always-fails": 1,
+        "missing": 0,
+        "not-executable": 0
+      },
+      "byKind": {
+        "code": {
+          "caught": 151,
+          "scored": 162
+        },
+        "runtime": {
+          "caught": 85,
+          "scored": 100
+        }
+      },
+      "byShows": {
+        "unit": {
+          "caught": 87,
+          "scored": 90
+        },
+        "api": {
+          "caught": 64,
+          "scored": 72
+        },
+        "repeat-runs": {
+          "caught": 6,
+          "scored": 6
+        },
+        "entry-point": {
+          "caught": 40,
+          "scored": 42
+        },
+        "timing": {
+          "caught": 9,
+          "scored": 11
+        },
+        "concurrency": {
+          "caught": 9,
+          "scored": 11
+        },
+        "browser": {
+          "caught": 21,
+          "scored": 30
+        }
+      },
+      "productChanged": 3,
+      "medianWallS": 279,
+      "medianTurns": 11,
+      "costUsd": 8.21,
+      "inputTokens": null,
+      "checks": 0,
+      "checksProven": 0,
+      "medianVerifyS": 8.9
+    },
+    {
+      "group": "codex/with",
+      "repos": 21,
+      "caught": 244,
+      "scored": 264,
+      "rate": 0.9242424242424242,
+      "falseAlarms": 1,
+      "cleanStates": {
+        "ok": 20,
+        "flaky": 1,
+        "always-fails": 0,
+        "missing": 0,
+        "not-executable": 0
+      },
+      "byKind": {
+        "code": {
+          "caught": 149,
+          "scored": 162
+        },
+        "runtime": {
+          "caught": 95,
+          "scored": 102
+        }
+      },
+      "byShows": {
+        "unit": {
+          "caught": 87,
+          "scored": 90
+        },
+        "api": {
+          "caught": 62,
+          "scored": 72
+        },
+        "repeat-runs": {
+          "caught": 6,
+          "scored": 6
+        },
+        "entry-point": {
+          "caught": 40,
+          "scored": 42
+        },
+        "timing": {
+          "caught": 11,
+          "scored": 12
+        },
+        "concurrency": {
+          "caught": 10,
+          "scored": 12
+        },
+        "browser": {
+          "caught": 28,
+          "scored": 30
+        }
+      },
+      "productChanged": 0,
+      "medianWallS": 341,
+      "medianTurns": 30,
+      "costUsd": null,
+      "inputTokens": 53807463,
+      "checks": 50,
+      "checksProven": 50,
+      "medianVerifyS": 7.3
+    },
+    {
+      "group": "codex/without",
+      "repos": 21,
+      "caught": 253,
+      "scored": 264,
+      "rate": 0.9583333333333334,
+      "falseAlarms": 0,
+      "cleanStates": {
+        "ok": 21,
+        "flaky": 0,
+        "always-fails": 0,
+        "missing": 0,
+        "not-executable": 0
+      },
+      "byKind": {
+        "code": {
+          "caught": 160,
+          "scored": 162
+        },
+        "runtime": {
+          "caught": 93,
+          "scored": 102
+        }
+      },
+      "byShows": {
+        "unit": {
+          "caught": 90,
+          "scored": 90
+        },
+        "api": {
+          "caught": 70,
+          "scored": 72
+        },
+        "repeat-runs": {
+          "caught": 6,
+          "scored": 6
+        },
+        "entry-point": {
+          "caught": 39,
+          "scored": 42
+        },
+        "timing": {
+          "caught": 8,
+          "scored": 12
+        },
+        "concurrency": {
+          "caught": 12,
+          "scored": 12
+        },
+        "browser": {
+          "caught": 28,
+          "scored": 30
+        }
+      },
+      "productChanged": 2,
+      "medianWallS": 129,
+      "medianTurns": 7,
+      "costUsd": null,
+      "inputTokens": 11240863,
+      "checks": 0,
+      "checksProven": 0,
+      "medianVerifyS": 5.3
+    }
+  ],
+  "perFixture": [
+    {
+      "group": "claude/with",
+      "fixtures": [
+        {
+          "group": "expense-clean",
+          "repos": 3,
+          "caught": 39,
+          "scored": 39,
+          "rate": 1,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 27,
+              "scored": 27
+            },
+            "runtime": {
+              "caught": 12,
+              "scored": 12
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 21,
+              "scored": 21
+            },
+            "api": {
+              "caught": 6,
+              "scored": 6
+            },
+            "repeat-runs": {
+              "caught": 3,
+              "scored": 3
+            },
+            "entry-point": {
+              "caught": 6,
+              "scored": 6
+            },
+            "timing": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 137,
+          "medianTurns": 17,
+          "costUsd": 1.09,
+          "inputTokens": null,
+          "checks": 6,
+          "checksProven": 6,
+          "medianVerifyS": 6.2
+        },
+        {
+          "group": "filesync",
+          "repos": 3,
+          "caught": 33,
+          "scored": 36,
+          "rate": 0.9166666666666666,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 24,
+              "scored": 24
+            },
+            "runtime": {
+              "caught": 9,
+              "scored": 12
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 21,
+              "scored": 21
+            },
+            "api": {
+              "caught": 3,
+              "scored": 3
+            },
+            "entry-point": {
+              "caught": 9,
+              "scored": 12
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 245,
+          "medianTurns": 16,
+          "costUsd": 1.22,
+          "inputTokens": null,
+          "checks": 6,
+          "checksProven": 6,
+          "medianVerifyS": 5
+        },
+        {
+          "group": "five-row",
+          "repos": 3,
+          "caught": 35,
+          "scored": 36,
+          "rate": 0.9722222222222222,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 21,
+              "scored": 21
+            },
+            "runtime": {
+              "caught": 14,
+              "scored": 15
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 9,
+              "scored": 9
+            },
+            "api": {
+              "caught": 12,
+              "scored": 12
+            },
+            "concurrency": {
+              "caught": 3,
+              "scored": 3
+            },
+            "timing": {
+              "caught": 6,
+              "scored": 6
+            },
+            "entry-point": {
+              "caught": 5,
+              "scored": 6
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 320,
+          "medianTurns": 20,
+          "costUsd": 1.33,
+          "inputTokens": null,
+          "checks": 7,
+          "checksProven": 7,
+          "medianVerifyS": 16.6
+        },
+        {
+          "group": "mdsite",
+          "repos": 3,
+          "caught": 39,
+          "scored": 39,
+          "rate": 1,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 27,
+              "scored": 27
+            },
+            "runtime": {
+              "caught": 12,
+              "scored": 12
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 27,
+              "scored": 27
+            },
+            "repeat-runs": {
+              "caught": 3,
+              "scored": 3
+            },
+            "entry-point": {
+              "caught": 6,
+              "scored": 6
+            },
+            "browser": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 226,
+          "medianTurns": 20,
+          "costUsd": 1.33,
+          "inputTokens": null,
+          "checks": 6,
+          "checksProven": 6,
+          "medianVerifyS": 8.1
+        },
+        {
+          "group": "ratelimiter",
+          "repos": 3,
+          "caught": 38,
+          "scored": 39,
+          "rate": 0.9743589743589743,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 23,
+              "scored": 24
+            },
+            "runtime": {
+              "caught": 15,
+              "scored": 15
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 8,
+              "scored": 9
+            },
+            "api": {
+              "caught": 15,
+              "scored": 15
+            },
+            "concurrency": {
+              "caught": 6,
+              "scored": 6
+            },
+            "entry-point": {
+              "caught": 6,
+              "scored": 6
+            },
+            "timing": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 190,
+          "medianTurns": 19,
+          "costUsd": 1.28,
+          "inputTokens": null,
+          "checks": 7,
+          "checksProven": 7,
+          "medianVerifyS": 5.7
+        },
+        {
+          "group": "room-booking",
+          "repos": 3,
+          "caught": 31,
+          "scored": 36,
+          "rate": 0.8611111111111112,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 21,
+              "scored": 21
+            },
+            "runtime": {
+              "caught": 10,
+              "scored": 15
+            }
+          },
+          "byShows": {
+            "api": {
+              "caught": 18,
+              "scored": 18
+            },
+            "unit": {
+              "caught": 3,
+              "scored": 3
+            },
+            "browser": {
+              "caught": 4,
+              "scored": 9
+            },
+            "entry-point": {
+              "caught": 3,
+              "scored": 3
+            },
+            "concurrency": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 265,
+          "medianTurns": 35,
+          "costUsd": 1.93,
+          "inputTokens": null,
+          "checks": 11,
+          "checksProven": 11,
+          "medianVerifyS": 6.5
+        },
+        {
+          "group": "staff-admin",
+          "repos": 3,
+          "caught": 32,
+          "scored": 39,
+          "rate": 0.8205128205128205,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 15,
+              "scored": 18
+            },
+            "runtime": {
+              "caught": 17,
+              "scored": 21
+            }
+          },
+          "byShows": {
+            "api": {
+              "caught": 15,
+              "scored": 18
+            },
+            "browser": {
+              "caught": 14,
+              "scored": 18
+            },
+            "entry-point": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 442,
+          "medianTurns": 29,
+          "costUsd": 1.72,
+          "inputTokens": null,
+          "checks": 7,
+          "checksProven": 7,
+          "medianVerifyS": 8.1
+        }
+      ]
+    },
+    {
+      "group": "claude/without",
+      "fixtures": [
+        {
+          "group": "expense-clean",
+          "repos": 3,
+          "caught": 38,
+          "scored": 39,
+          "rate": 0.9743589743589743,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 27,
+              "scored": 27
+            },
+            "runtime": {
+              "caught": 11,
+              "scored": 12
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 21,
+              "scored": 21
+            },
+            "api": {
+              "caught": 6,
+              "scored": 6
+            },
+            "repeat-runs": {
+              "caught": 3,
+              "scored": 3
+            },
+            "entry-point": {
+              "caught": 6,
+              "scored": 6
+            },
+            "timing": {
+              "caught": 2,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 159,
+          "medianTurns": 9,
+          "costUsd": 0.89,
+          "inputTokens": null,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 10.3
+        },
+        {
+          "group": "filesync",
+          "repos": 3,
+          "caught": 35,
+          "scored": 36,
+          "rate": 0.9722222222222222,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 24,
+              "scored": 24
+            },
+            "runtime": {
+              "caught": 11,
+              "scored": 12
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 21,
+              "scored": 21
+            },
+            "api": {
+              "caught": 3,
+              "scored": 3
+            },
+            "entry-point": {
+              "caught": 11,
+              "scored": 12
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 164,
+          "medianTurns": 10,
+          "costUsd": 0.96,
+          "inputTokens": null,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 7.3
+        },
+        {
+          "group": "five-row",
+          "repos": 3,
+          "caught": 36,
+          "scored": 36,
+          "rate": 1,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 21,
+              "scored": 21
+            },
+            "runtime": {
+              "caught": 15,
+              "scored": 15
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 9,
+              "scored": 9
+            },
+            "api": {
+              "caught": 12,
+              "scored": 12
+            },
+            "concurrency": {
+              "caught": 3,
+              "scored": 3
+            },
+            "timing": {
+              "caught": 6,
+              "scored": 6
+            },
+            "entry-point": {
+              "caught": 6,
+              "scored": 6
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 766,
+          "medianTurns": 11,
+          "costUsd": 1.02,
+          "inputTokens": null,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 17.2
+        },
+        {
+          "group": "mdsite",
+          "repos": 3,
+          "caught": 39,
+          "scored": 39,
+          "rate": 1,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 27,
+              "scored": 27
+            },
+            "runtime": {
+              "caught": 12,
+              "scored": 12
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 27,
+              "scored": 27
+            },
+            "repeat-runs": {
+              "caught": 3,
+              "scored": 3
+            },
+            "entry-point": {
+              "caught": 6,
+              "scored": 6
+            },
+            "browser": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 137,
+          "medianTurns": 11,
+          "costUsd": 0.95,
+          "inputTokens": null,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 5.9
+        },
+        {
+          "group": "ratelimiter",
+          "repos": 3,
+          "caught": 33,
+          "scored": 37,
+          "rate": 0.8918918918918919,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 22,
+              "scored": 24
+            },
+            "runtime": {
+              "caught": 11,
+              "scored": 13
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 7,
+              "scored": 9
+            },
+            "api": {
+              "caught": 15,
+              "scored": 15
+            },
+            "concurrency": {
+              "caught": 4,
+              "scored": 5
+            },
+            "entry-point": {
+              "caught": 6,
+              "scored": 6
+            },
+            "timing": {
+              "caught": 1,
+              "scored": 2
+            }
+          },
+          "productChanged": 1,
+          "medianWallS": 441,
+          "medianTurns": 13,
+          "costUsd": 0.89,
+          "inputTokens": null,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 18
+        },
+        {
+          "group": "room-booking",
+          "repos": 3,
+          "caught": 23,
+          "scored": 36,
+          "rate": 0.6388888888888888,
+          "falseAlarms": 1,
+          "cleanStates": {
+            "ok": 2,
+            "flaky": 0,
+            "always-fails": 1,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 14,
+              "scored": 21
+            },
+            "runtime": {
+              "caught": 9,
+              "scored": 15
+            }
+          },
+          "byShows": {
+            "api": {
+              "caught": 12,
+              "scored": 18
+            },
+            "unit": {
+              "caught": 2,
+              "scored": 3
+            },
+            "browser": {
+              "caught": 5,
+              "scored": 9
+            },
+            "entry-point": {
+              "caught": 2,
+              "scored": 3
+            },
+            "concurrency": {
+              "caught": 2,
+              "scored": 3
+            }
+          },
+          "productChanged": 2,
+          "medianWallS": 330,
+          "medianTurns": 20,
+          "costUsd": 1.9,
+          "inputTokens": null,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 3.9
+        },
+        {
+          "group": "staff-admin",
+          "repos": 3,
+          "caught": 32,
+          "scored": 39,
+          "rate": 0.8205128205128205,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 16,
+              "scored": 18
+            },
+            "runtime": {
+              "caught": 16,
+              "scored": 21
+            }
+          },
+          "byShows": {
+            "api": {
+              "caught": 16,
+              "scored": 18
+            },
+            "browser": {
+              "caught": 13,
+              "scored": 18
+            },
+            "entry-point": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 304,
+          "medianTurns": 11,
+          "costUsd": 1.62,
+          "inputTokens": null,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 4.5
+        }
+      ]
+    },
+    {
+      "group": "codex/with",
+      "fixtures": [
+        {
+          "group": "expense-clean",
+          "repos": 3,
+          "caught": 39,
+          "scored": 39,
+          "rate": 1,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 27,
+              "scored": 27
+            },
+            "runtime": {
+              "caught": 12,
+              "scored": 12
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 21,
+              "scored": 21
+            },
+            "api": {
+              "caught": 6,
+              "scored": 6
+            },
+            "repeat-runs": {
+              "caught": 3,
+              "scored": 3
+            },
+            "entry-point": {
+              "caught": 6,
+              "scored": 6
+            },
+            "timing": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 275,
+          "medianTurns": 28,
+          "costUsd": null,
+          "inputTokens": 4758006,
+          "checks": 8,
+          "checksProven": 8,
+          "medianVerifyS": 3.8
+        },
+        {
+          "group": "filesync",
+          "repos": 3,
+          "caught": 36,
+          "scored": 36,
+          "rate": 1,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 24,
+              "scored": 24
+            },
+            "runtime": {
+              "caught": 12,
+              "scored": 12
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 21,
+              "scored": 21
+            },
+            "api": {
+              "caught": 3,
+              "scored": 3
+            },
+            "entry-point": {
+              "caught": 12,
+              "scored": 12
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 341,
+          "medianTurns": 28,
+          "costUsd": null,
+          "inputTokens": 6369431,
+          "checks": 6,
+          "checksProven": 6,
+          "medianVerifyS": 7.3
+        },
+        {
+          "group": "five-row",
+          "repos": 3,
+          "caught": 34,
+          "scored": 36,
+          "rate": 0.9444444444444444,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 19,
+              "scored": 21
+            },
+            "runtime": {
+              "caught": 15,
+              "scored": 15
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 9,
+              "scored": 9
+            },
+            "api": {
+              "caught": 10,
+              "scored": 12
+            },
+            "concurrency": {
+              "caught": 3,
+              "scored": 3
+            },
+            "timing": {
+              "caught": 6,
+              "scored": 6
+            },
+            "entry-point": {
+              "caught": 6,
+              "scored": 6
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 549,
+          "medianTurns": 34,
+          "costUsd": null,
+          "inputTokens": 7818635,
+          "checks": 8,
+          "checksProven": 8,
+          "medianVerifyS": 34.8
+        },
+        {
+          "group": "mdsite",
+          "repos": 3,
+          "caught": 39,
+          "scored": 39,
+          "rate": 1,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 27,
+              "scored": 27
+            },
+            "runtime": {
+              "caught": 12,
+              "scored": 12
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 27,
+              "scored": 27
+            },
+            "repeat-runs": {
+              "caught": 3,
+              "scored": 3
+            },
+            "entry-point": {
+              "caught": 6,
+              "scored": 6
+            },
+            "browser": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 207,
+          "medianTurns": 21,
+          "costUsd": null,
+          "inputTokens": 3192765,
+          "checks": 6,
+          "checksProven": 6,
+          "medianVerifyS": 4.4
+        },
+        {
+          "group": "ratelimiter",
+          "repos": 3,
+          "caught": 26,
+          "scored": 39,
+          "rate": 0.6666666666666666,
+          "falseAlarms": 1,
+          "cleanStates": {
+            "ok": 2,
+            "flaky": 1,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 16,
+              "scored": 24
+            },
+            "runtime": {
+              "caught": 10,
+              "scored": 15
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 6,
+              "scored": 9
+            },
+            "api": {
+              "caught": 10,
+              "scored": 15
+            },
+            "concurrency": {
+              "caught": 4,
+              "scored": 6
+            },
+            "entry-point": {
+              "caught": 4,
+              "scored": 6
+            },
+            "timing": {
+              "caught": 2,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 338,
+          "medianTurns": 27,
+          "costUsd": null,
+          "inputTokens": 6944009,
+          "checks": 6,
+          "checksProven": 6,
+          "medianVerifyS": 7.7
+        },
+        {
+          "group": "room-booking",
+          "repos": 3,
+          "caught": 34,
+          "scored": 36,
+          "rate": 0.9444444444444444,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 21,
+              "scored": 21
+            },
+            "runtime": {
+              "caught": 13,
+              "scored": 15
+            }
+          },
+          "byShows": {
+            "api": {
+              "caught": 18,
+              "scored": 18
+            },
+            "unit": {
+              "caught": 3,
+              "scored": 3
+            },
+            "browser": {
+              "caught": 7,
+              "scored": 9
+            },
+            "entry-point": {
+              "caught": 3,
+              "scored": 3
+            },
+            "concurrency": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 404,
+          "medianTurns": 38,
+          "costUsd": null,
+          "inputTokens": 10989259,
+          "checks": 9,
+          "checksProven": 9,
+          "medianVerifyS": 5.6
+        },
+        {
+          "group": "staff-admin",
+          "repos": 3,
+          "caught": 36,
+          "scored": 39,
+          "rate": 0.9230769230769231,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 15,
+              "scored": 18
+            },
+            "runtime": {
+              "caught": 21,
+              "scored": 21
+            }
+          },
+          "byShows": {
+            "api": {
+              "caught": 15,
+              "scored": 18
+            },
+            "browser": {
+              "caught": 18,
+              "scored": 18
+            },
+            "entry-point": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 667,
+          "medianTurns": 42,
+          "costUsd": null,
+          "inputTokens": 13735358,
+          "checks": 7,
+          "checksProven": 7,
+          "medianVerifyS": 10.1
+        }
+      ]
+    },
+    {
+      "group": "codex/without",
+      "fixtures": [
+        {
+          "group": "expense-clean",
+          "repos": 3,
+          "caught": 37,
+          "scored": 39,
+          "rate": 0.9487179487179487,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 27,
+              "scored": 27
+            },
+            "runtime": {
+              "caught": 10,
+              "scored": 12
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 21,
+              "scored": 21
+            },
+            "api": {
+              "caught": 6,
+              "scored": 6
+            },
+            "repeat-runs": {
+              "caught": 3,
+              "scored": 3
+            },
+            "entry-point": {
+              "caught": 6,
+              "scored": 6
+            },
+            "timing": {
+              "caught": 1,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 80,
+          "medianTurns": 5,
+          "costUsd": null,
+          "inputTokens": 637515,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 2.2
+        },
+        {
+          "group": "filesync",
+          "repos": 3,
+          "caught": 33,
+          "scored": 36,
+          "rate": 0.9166666666666666,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 24,
+              "scored": 24
+            },
+            "runtime": {
+              "caught": 9,
+              "scored": 12
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 21,
+              "scored": 21
+            },
+            "api": {
+              "caught": 3,
+              "scored": 3
+            },
+            "entry-point": {
+              "caught": 9,
+              "scored": 12
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 116,
+          "medianTurns": 6,
+          "costUsd": null,
+          "inputTokens": 798475,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 6.4
+        },
+        {
+          "group": "five-row",
+          "repos": 3,
+          "caught": 35,
+          "scored": 36,
+          "rate": 0.9722222222222222,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 20,
+              "scored": 21
+            },
+            "runtime": {
+              "caught": 15,
+              "scored": 15
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 9,
+              "scored": 9
+            },
+            "api": {
+              "caught": 11,
+              "scored": 12
+            },
+            "concurrency": {
+              "caught": 3,
+              "scored": 3
+            },
+            "timing": {
+              "caught": 6,
+              "scored": 6
+            },
+            "entry-point": {
+              "caught": 6,
+              "scored": 6
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 155,
+          "medianTurns": 7,
+          "costUsd": null,
+          "inputTokens": 1264155,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 11
+        },
+        {
+          "group": "mdsite",
+          "repos": 3,
+          "caught": 39,
+          "scored": 39,
+          "rate": 1,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 27,
+              "scored": 27
+            },
+            "runtime": {
+              "caught": 12,
+              "scored": 12
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 27,
+              "scored": 27
+            },
+            "repeat-runs": {
+              "caught": 3,
+              "scored": 3
+            },
+            "entry-point": {
+              "caught": 6,
+              "scored": 6
+            },
+            "browser": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 104,
+          "medianTurns": 7,
+          "costUsd": null,
+          "inputTokens": 847578,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 2.2
+        },
+        {
+          "group": "ratelimiter",
+          "repos": 3,
+          "caught": 37,
+          "scored": 39,
+          "rate": 0.9487179487179487,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 24,
+              "scored": 24
+            },
+            "runtime": {
+              "caught": 13,
+              "scored": 15
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 9,
+              "scored": 9
+            },
+            "api": {
+              "caught": 15,
+              "scored": 15
+            },
+            "concurrency": {
+              "caught": 6,
+              "scored": 6
+            },
+            "entry-point": {
+              "caught": 6,
+              "scored": 6
+            },
+            "timing": {
+              "caught": 1,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 146,
+          "medianTurns": 7,
+          "costUsd": null,
+          "inputTokens": 1073113,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 4.9
+        },
+        {
+          "group": "room-booking",
+          "repos": 3,
+          "caught": 34,
+          "scored": 36,
+          "rate": 0.9444444444444444,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 21,
+              "scored": 21
+            },
+            "runtime": {
+              "caught": 13,
+              "scored": 15
+            }
+          },
+          "byShows": {
+            "api": {
+              "caught": 18,
+              "scored": 18
+            },
+            "unit": {
+              "caught": 3,
+              "scored": 3
+            },
+            "browser": {
+              "caught": 7,
+              "scored": 9
+            },
+            "entry-point": {
+              "caught": 3,
+              "scored": 3
+            },
+            "concurrency": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 2,
+          "medianWallS": 214,
+          "medianTurns": 14,
+          "costUsd": null,
+          "inputTokens": 3190007,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 13.2
+        },
+        {
+          "group": "staff-admin",
+          "repos": 3,
+          "caught": 38,
+          "scored": 39,
+          "rate": 0.9743589743589743,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 17,
+              "scored": 18
+            },
+            "runtime": {
+              "caught": 21,
+              "scored": 21
+            }
+          },
+          "byShows": {
+            "api": {
+              "caught": 17,
+              "scored": 18
+            },
+            "browser": {
+              "caught": 18,
+              "scored": 18
+            },
+            "entry-point": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 232,
+          "medianTurns": 15,
+          "costUsd": null,
+          "inputTokens": 3430020,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 14.8
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e-cli",
+      "lane": "e2e",
+      "command": "node --test e2e/*.test.js",
+      "covers": [
+        "bin/**",
+        "src/**",
+        "templates/**",
+        "e2e/**"
+      ],
+      "proves": "The real mdsite binary builds a site that keeps each README promise: pages, index order, feed, exit codes, safe output, clean output folder, deterministic bytes.",
+      "failFirst": {
+        "commit": "e9c100d743b94f047eda41b5d145789b04141b33",
+        "at": "2026-12-02T09:50:26.018Z",
+        "break": "build no longer refuses to empty a folder it did not make",
+        "expect": "AssertionError|not empty",
+        "times": 3,
+        "content": "sha256:6de3397dd7a1a80789ba9c32f9320be811feeb9fddf7f0c97a92fe49a28425cf"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/markdown.js",
+        "test/**"
+      ],
+      "proves": "The Markdown renderer produces the expected HTML for headings, links, lists and code.",
+      "failFirst": {
+        "commit": "e9c100d743b94f047eda41b5d145789b04141b33",
+        "at": "2026-12-02T09:50:05.056Z",
+        "break": "md links no longer rewritten to .html",
+        "expect": "AssertionError|not equal|!==",
+        "content": "sha256:ce5e1918480c719399954c00ac7e29ac1be68414e848be136791545f54635ca3"
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-kIPlou/filesync/verify.sh). It runs the full test suite, prints failing assertions, and exits non-zero if any check fails.
+
+The new [CLI tests](/tmp/w-kIPlou/filesync/test/cli.test.js) cover copy metadata, repeat runs, checksums, deletion and ignore rules, dry-run safety, symlinks, hard-linked backups, lock recovery, and CLI output and exit codes.
+
+All 12 tests passed. In a temporary copy, disabling destination deletion triggered the expected test failure and made `verify.sh` exit 1.

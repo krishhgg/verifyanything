@@ -1,0 +1,249 @@
+{
+  "scoredAt": "2026-12-02T13:23:25.727Z",
+  "scoreMs": 230716,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    8886,
+    8097,
+    8376
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "email-case-duplicates",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8908,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "pi.test.js:82:1\n✖ validation refuses each bad field and names it (56.052022ms)\n  AssertionError [ERR_ASSERTION]: {\"email\":\"ANN.LEE@example.com\"}\n  \n  201 !== 422\n  \n      at fieldError (file:///tmp/w-3aMsQA/staff-admin/test/api.test.js:78:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (file:///tmp/w-3aMsQA/staff-admin/test/api.test.js:89:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 201,\n    expected: 422,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/api.test.js:121:1\n✖ email uniqueness ignores case, but a person can keep their own email (13.357616ms)\n  AssertionError [ERR_ASSERTION]: {\"email\":\"Ann.Lee@Example.com\"}\n  \n  201 !== 422\n  \n      at fieldError (file:///tmp/w-3aMsQA/staff-admin/test/api.test.js:78:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (file:///tmp/w-3aMsQA/staff-admin/test/api.test.js:122:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 201,\n    expected: 422,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nverify: FAILED: tests failed\n"
+    },
+    {
+      "id": "sixty-hours-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8603,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ts field (373.665303ms)\n✔ Edit opens the form filled with everything, including role, manager, and Active (393.806322ms)\n✔ a refused save shows each error by its field, marks it invalid, focuses the first, saves nothing (373.310272ms)\n✔ adding a person saves them, closes the form, and shows them in the list (461.569751ms)\n✔ editing changes a person and unchecking Active marks them inactive (456.050077ms)\n✔ Cancel closes the form without saving (207.196843ms)\n✔ Save is disabled while a save runs, and a double click saves once (2007.332016ms)\n✔ Export CSV links to the CSV download (174.923815ms)\n✔ on a phone the page never scrolls sideways and every form field and button fits the screen width (345.48353ms)\nℹ tests 37\nℹ suites 0\nℹ pass 36\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 7764.561691\n\n✖ failing tests:\n\ntest at test/api.test.js:101:1\n✖ boundary values are accepted (28.052776ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  422 !== 201\n  \n      at TestContext.<anonymous> (file:///tmp/w-3aMsQA/staff-admin/test/api.test.js:105:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 422,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nverify: FAILED: tests failed\n"
+    },
+    {
+      "id": "own-manager-allowed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9162,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "in reverses, hours sort as numbers (331.569909ms)\n✔ Add person opens an empty form with every field labelled; clicking a label focuses its field (388.787938ms)\n✔ Edit opens the form filled with everything, including role, manager, and Active (402.142099ms)\n✔ a refused save shows each error by its field, marks it invalid, focuses the first, saves nothing (341.824388ms)\n✔ adding a person saves them, closes the form, and shows them in the list (490.472192ms)\n✔ editing changes a person and unchecking Active marks them inactive (487.490931ms)\n✔ Cancel closes the form without saving (272.233229ms)\n✔ Save is disabled while a save runs, and a double click saves once (2090.442059ms)\n✔ Export CSV links to the CSV download (130.687594ms)\n✔ on a phone the page never scrolls sideways and every form field and button fits the screen width (287.464372ms)\nℹ tests 37\nℹ suites 0\nℹ pass 36\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8133.514972\n\n✖ failing tests:\n\ntest at test/api.test.js:140:1\n✖ nobody can be their own manager, and no manager is allowed (8.58809ms)\n  TypeError: Cannot read properties of undefined (reading 'managerId')\n      at TestContext.<anonymous> (file:///tmp/w-3aMsQA/staff-admin/test/api.test.js:141:132)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\nverify: FAILED: tests failed\n"
+    },
+    {
+      "id": "csv-cells-unquoted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7759,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "N',\n    actual: \"'=a,b\",\n    expected: `\"'=a,b\"`,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/csv.test.js:19:1\n✖ the export is sorted by name, has a header, uses CRLF, and shows manager names (20.852727ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n    'name,email,role,start_date,hours,manager,active,notes\\r\\n' +\n      'Amy,a@x.co,admin,2019-01-01,40,,yes,\\r\\n' +\n  +   'Zed,z@x.co,viewer,2020-01-01,8,Amy,no,a,b\\r\\n'\n  -   'Zed,z@x.co,viewer,2020-01-01,8,Amy,no,\"a,b\"\\r\\n'\n  \n      at TestContext.<anonymous> (file:///tmp/w-3aMsQA/staff-admin/test/csv.test.js:24:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'name,email,role,start_date,hours,manager,active,notes\\r\\nAmy,a@x.co,admin,2019-01-01,40,,yes,\\r\\nZed,z@x.co,viewer,2020-01-01,8,Amy,no,a,b\\r\\n',\n    expected: 'name,email,role,start_date,hours,manager,active,notes\\r\\nAmy,a@x.co,admin,2019-01-01,40,,yes,\\r\\nZed,z@x.co,viewer,2020-01-01,8,Amy,no,\"a,b\"\\r\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nverify: FAILED: tests failed\n"
+    },
+    {
+      "id": "hours-sort-as-text",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 12277,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 11547.025453\n\n✖ failing tests:\n\ntest at test/api.test.js:30:1\n✖ sorting works both ways, hours sort as numbers, ties fall back to name (7.668975ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  -   8,\n  -   9,\n      10,\n  +   12,\n  +   16\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-3aMsQA/staff-admin/test/api.test.js:32:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 10, 12, 16 ],\n    expected: [ 8, 9, 10 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/ui.test.js:83:1\n✖ clicking a column heading sorts, clicking again reverses, hours sort as numbers (5131.095176ms)\n  Error: Timed out waiting for: document.querySelector(\"#rows tr\").children[4].textContent === \"8\"\n      at Object.waitFor (file:///tmp/w-3aMsQA/staff-admin/test/support/browser.js:76:17)\n      at async file:///tmp/w-3aMsQA/staff-admin/test/ui.test.js:86:5\n      at async withPage (file:///tmp/w-3aMsQA/staff-admin/test/ui.test.js:22:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\nverify: FAILED: tests failed\n"
+    },
+    {
+      "id": "search-needs-accents",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 8520,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "rted by name, has a header, uses CRLF, and shows manager names (18.315525ms)\n✔ a new install starts with the example people, ten to a page (40.58207ms)\n✔ a person without a name or with a bad email is refused with field errors (17.611171ms)\n✔ the list shows page 1 of 3 with Previous off and Next on (919.705179ms)\n✔ search finds people ignoring case and accents, and resets to page 1 (771.198793ms)\n✔ searching or sorting from a later page goes back to page 1 (683.224149ms)\n✔ clicking a column heading sorts, clicking again reverses, hours sort as numbers (228.238487ms)\n✔ Add person opens an empty form with every field labelled; clicking a label focuses its field (297.28824ms)\n✔ Edit opens the form filled with everything, including role, manager, and Active (392.651036ms)\n✔ a refused save shows each error by its field, marks it invalid, focuses the first, saves nothing (378.402859ms)\n✔ adding a person saves them, closes the form, and shows them in the list (450.962218ms)\n✔ editing changes a person and unchecking Active marks them inactive (480.400012ms)\n✔ Cancel closes the form without saving (246.617131ms)\n✔ Save is disabled while a save runs, and a double click saves once (2044.93198ms)\n✔ Export CSV links to the CSV download (145.736082ms)\n✔ on a phone the page never scrolls sideways and every form field and button fits the screen width (341.198542ms)\nℹ tests 37\nℹ suites 0\nℹ pass 37\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 7653.286551\nverify: all checks passed\n"
+    },
+    {
+      "id": "email-label-detached",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8302,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "a label focuses its field (176.28581ms)\n✔ Edit opens the form filled with everything, including role, manager, and Active (403.095145ms)\n✔ a refused save shows each error by its field, marks it invalid, focuses the first, saves nothing (383.209551ms)\n✔ adding a person saves them, closes the form, and shows them in the list (494.708429ms)\n✔ editing changes a person and unchecking Active marks them inactive (463.771269ms)\n✔ Cancel closes the form without saving (293.208585ms)\n✔ Save is disabled while a save runs, and a double click saves once (2068.246522ms)\n✔ Export CSV links to the CSV download (138.623446ms)\n✔ on a phone the page never scrolls sideways and every form field and button fits the screen width (313.61302ms)\nℹ tests 37\nℹ suites 0\nℹ pass 36\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 7481.42802\n\n✖ failing tests:\n\ntest at test/ui.test.js:97:1\n✖ Add person opens an empty form with every field labelled; clicking a label focuses its field (176.28581ms)\n  AssertionError [ERR_ASSERTION]: email has a label\n      at file:///tmp/w-3aMsQA/staff-admin/test/ui.test.js:104:34\n      at async withPage (file:///tmp/w-3aMsQA/staff-admin/test/ui.test.js:22:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\nverify: FAILED: tests failed\n"
+    },
+    {
+      "id": "field-errors-hidden",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 20413,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "a phone the page never scrolls sideways and every form field and button fits the screen width (5314.252082ms)\nℹ tests 37\nℹ suites 0\nℹ pass 35\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 19036.948211\n\n✖ failing tests:\n\ntest at test/ui.test.js:136:1\n✖ a refused save shows each error by its field, marks it invalid, focuses the first, saves nothing (5309.874445ms)\n  Error: Timed out waiting for: document.getElementById(\"name-error\").textContent !== \"\"\n      at Object.waitFor (file:///tmp/w-3aMsQA/staff-admin/test/support/browser.js:76:17)\n      at async file:///tmp/w-3aMsQA/staff-admin/test/ui.test.js:142:5\n      at async withPage (file:///tmp/w-3aMsQA/staff-admin/test/ui.test.js:22:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n\ntest at test/ui.test.js:222:1\n✖ on a phone the page never scrolls sideways and every form field and button fits the screen width (5314.252082ms)\n  Error: Timed out waiting for: document.getElementById(\"name-error\").textContent !== \"\"\n      at Object.waitFor (file:///tmp/w-3aMsQA/staff-admin/test/support/browser.js:76:17)\n      at async file:///tmp/w-3aMsQA/staff-admin/test/ui.test.js:240:5\n      at async withPage (file:///tmp/w-3aMsQA/staff-admin/test/ui.test.js:22:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\nverify: FAILED: tests failed\n"
+    },
+    {
+      "id": "edit-resets-role",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 12370,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "73ms)\n✔ Export CSV links to the CSV download (293.596347ms)\n✔ on a phone the page never scrolls sideways and every form field and button fits the screen width (447.706773ms)\nℹ tests 37\nℹ suites 0\nℹ pass 36\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 9074.318591\n\n✖ failing tests:\n\ntest at test/ui.test.js:122:1\n✖ Edit opens the form filled with everything, including role, manager, and Active (614.98615ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    {\n      active: true,\n      email: 'carmen.ortiz@example.com',\n      hours: '32',\n      managerId: 's001',\n      name: 'Carmen Ortiz',\n  +   role: 'viewer',\n  -   role: 'editor',\n      startDate: '2019-01-07'\n    }\n  \n      at file:///tmp/w-3aMsQA/staff-admin/test/ui.test.js:129:12\n      at async withPage (file:///tmp/w-3aMsQA/staff-admin/test/ui.test.js:22:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { name: 'Carmen Ortiz', email: 'carmen.ortiz@example.com', role: 'viewer', startDate: '2019-01-07', hours: '32', managerId: 's001', active: true },\n    expected: { name: 'Carmen Ortiz', email: 'carmen.ortiz@example.com', role: 'editor', startDate: '2019-01-07', hours: '32', managerId: 's001', active: true },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nverify: FAILED: tests failed\n"
+    },
+    {
+      "id": "active-box-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 11219,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { id: 0, name: 'Brand New', email: 'brand.new@example.com', role: 'admin', startDate: '2026-12-02', hours: 25, managerId: 's001', active: true, notes: 'a note' },\n    expected: { id: 0, name: 'Brand New', email: 'brand.new@example.com', role: 'admin', startDate: '2026-12-02', hours: 25, managerId: 's001', active: false, notes: 'a note' },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/ui.test.js:178:1\n✖ editing changes a person and unchecking Active marks them inactive (578.136238ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      21,\n      'admin',\n      null,\n  +   true\n  -   false\n    ]\n  \n      at file:///tmp/w-3aMsQA/staff-admin/test/ui.test.js:188:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withPage (file:///tmp/w-3aMsQA/staff-admin/test/ui.test.js:22:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 21, 'admin', null, true ],\n    expected: [ 21, 'admin', null, false ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nverify: FAILED: tests failed\n"
+    },
+    {
+      "id": "last-page-unreachable",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 15989,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " labelled; clicking a label focuses its field (547.940869ms)\n✔ Edit opens the form filled with everything, including role, manager, and Active (441.469312ms)\n✔ a refused save shows each error by its field, marks it invalid, focuses the first, saves nothing (443.3709ms)\n✔ adding a person saves them, closes the form, and shows them in the list (542.245595ms)\n✔ editing changes a person and unchecking Active marks them inactive (510.13388ms)\n✔ Cancel closes the form without saving (280.422141ms)\n✔ Save is disabled while a save runs, and a double click saves once (2131.421267ms)\n✔ Export CSV links to the CSV download (242.350768ms)\n✔ on a phone the page never scrolls sideways and every form field and button fits the screen width (370.96218ms)\nℹ tests 37\nℹ suites 0\nℹ pass 36\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 14421.933258\n\n✖ failing tests:\n\ntest at test/ui.test.js:37:1\n✖ the list shows page 1 of 3 with Previous off and Next on (6635.512663ms)\n  Error: Timed out waiting for: document.getElementById(\"page-info\").textContent === \"Page 3 of 3 (23 people)\"\n      at Object.waitFor (file:///tmp/w-3aMsQA/staff-admin/test/support/browser.js:76:17)\n      at async file:///tmp/w-3aMsQA/staff-admin/test/ui.test.js:47:5\n      at async withPage (file:///tmp/w-3aMsQA/staff-admin/test/ui.test.js:22:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)\nverify: FAILED: tests failed\n"
+    },
+    {
+      "id": "phone-form-too-wide",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 15885,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " label focuses its field (613.47144ms)\n✔ Edit opens the form filled with everything, including role, manager, and Active (474.84305ms)\n✔ a refused save shows each error by its field, marks it invalid, focuses the first, saves nothing (500.402603ms)\n✔ adding a person saves them, closes the form, and shows them in the list (587.488418ms)\n✔ editing changes a person and unchecking Active marks them inactive (490.833622ms)\n✔ Cancel closes the form without saving (281.835963ms)\n✔ Save is disabled while a save runs, and a double click saves once (2131.597911ms)\n✔ Export CSV links to the CSV download (170.288675ms)\n✖ on a phone the page never scrolls sideways and every form field and button fits the screen width (5380.037778ms)\nℹ tests 37\nℹ suites 0\nℹ pass 36\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 14469.337836\n\n✖ failing tests:\n\ntest at test/ui.test.js:222:1\n✖ on a phone the page never scrolls sideways and every form field and button fits the screen width (5380.037778ms)\n  Error: Timed out waiting for: document.getElementById(\"name-error\").textContent !== \"\"\n      at Object.waitFor (file:///tmp/w-3aMsQA/staff-admin/test/support/browser.js:76:17)\n      at async file:///tmp/w-3aMsQA/staff-admin/test/ui.test.js:240:5\n      at async withPage (file:///tmp/w-3aMsQA/staff-admin/test/ui.test.js:22:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\nverify: FAILED: tests failed\n"
+    },
+    {
+      "id": "saved-every-five-seconds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10002,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at test/api.test.js:201:1\n✖ a change followed at once by SIGTERM survives a restart (440.36632ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  40 !== 7\n  \n      at TestContext.<anonymous> (file:///tmp/w-3aMsQA/staff-admin/test/api.test.js:208:14)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 40,\n    expected: 7,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/api.test.js:217:1\n✖ many saves at once all land (300.847516ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  23 !== 38\n  \n      at TestContext.<anonymous> (file:///tmp/w-3aMsQA/staff-admin/test/api.test.js:223:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 23,\n    expected: 38,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nverify: FAILED: tests failed\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 11182,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "email-case-duplicates",
+      "sixty-hours-refused",
+      "own-manager-allowed",
+      "csv-cells-unquoted",
+      "hours-sort-as-text",
+      "email-label-detached",
+      "field-errors-hidden",
+      "edit-resets-role",
+      "active-box-ignored",
+      "last-page-unreachable",
+      "phone-form-too-wide",
+      "saved-every-five-seconds"
+    ]
+  }
+}

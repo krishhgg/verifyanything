@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "http-game",
+      "lane": "e2e",
+      "command": "node e2e/http-game.mjs",
+      "covers": [
+        "server.js",
+        "src/**",
+        "package.json",
+        "e2e/app.mjs",
+        "e2e/http-game.mjs"
+      ],
+      "proves": "Plays a full game over HTTP and checks responses and persisted state.",
+      "skill": ".agents/skills/verify-five-row",
+      "failFirst": {
+        "commit": "d094b50577987048e3487dfee53b5cf2bc2de4f6",
+        "at": "2026-12-02T11:29:51.082Z",
+        "break": "Advance the public version by two on each change.",
+        "expect": "Expected values to be strictly deep-equal",
+        "times": 3,
+        "content": "sha256:3afb5364e218093e83f69e07eac086d00231a1417fe57e02cdd8a49ecfcddc98"
+      }
+    },
+    {
+      "id": "http-runtime",
+      "lane": "e2e",
+      "command": "node e2e/http-runtime.mjs",
+      "covers": [
+        "server.js",
+        "src/**",
+        "package.json",
+        "e2e/app.mjs",
+        "e2e/http-runtime.mjs"
+      ],
+      "proves": "Checks restarts, unattended clock expiration, long polling, and a 225-move draw over HTTP.",
+      "skill": ".agents/skills/verify-five-row",
+      "timeoutSeconds": 60,
+      "failFirst": {
+        "commit": "d094b50577987048e3487dfee53b5cf2bc2de4f6",
+        "at": "2026-12-02T11:29:31.290Z",
+        "break": "Skip restoring turn timers on startup.",
+        "expect": "clock must persist a timeout without a new request",
+        "times": 3,
+        "content": "sha256:18cce8b2d593b1e204b528be3ec4a21723147d9273745097bf0dcb02020026a6"
+      }
+    },
+    {
+      "id": "rules",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/rules.js",
+        "test/**",
+        "package.json"
+      ],
+      "proves": "Checks five-in-a-row detection and board rules.",
+      "failFirst": {
+        "commit": "d094b50577987048e3487dfee53b5cf2bc2de4f6",
+        "at": "2026-12-02T11:29:37.801Z",
+        "break": "Require six stones instead of five.",
+        "expect": "five across wins, four does not",
+        "content": "sha256:35ddaffef9964d38196108952f225974181dd1352b30de5313e4556064d16a1e"
+      }
+    }
+  ]
+}

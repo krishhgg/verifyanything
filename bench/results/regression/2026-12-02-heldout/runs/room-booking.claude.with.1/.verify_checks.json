@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e-api",
+      "lane": "e2e",
+      "command": "node e2e/api.mjs",
+      "covers": [
+        "server.js",
+        "src/**",
+        "e2e/api.mjs"
+      ],
+      "proves": "The real server keeps the README's promises over HTTP: capacity, steps, no double booking incl. a race, DST, day view, cancel, ics, restart persistence, failed saves.",
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "50afb6fd9f0abc8580c8c6aa43e348dbb49b6a11",
+        "at": "2026-12-02T09:32:13.884Z",
+        "break": "cancel removes the booking from memory but does not save, so restart brings it back",
+        "expect": "AssertionError",
+        "times": 2,
+        "content": "sha256:9c9ead913a7466af6e28aa6a88a12a653d8c18812a21ed3261c9a1506b621f71"
+      }
+    },
+    {
+      "id": "e2e-ui",
+      "lane": "e2e",
+      "command": "node e2e/ui.mjs",
+      "covers": [
+        "public/**",
+        "server.js",
+        "e2e/ui.mjs"
+      ],
+      "proves": "In Chromium a user can pick a zone, book, see times in that zone, keep the zone across reload, cancel, and the phone layout holds.",
+      "expect": "AssertionError|TimeoutError",
+      "failFirst": {
+        "commit": "50afb6fd9f0abc8580c8c6aa43e348dbb49b6a11",
+        "at": "2026-12-02T09:32:23.274Z",
+        "break": "the chosen zone is no longer saved, so a reload forgets it",
+        "expect": "AssertionError|TimeoutError",
+        "times": 2,
+        "content": "sha256:a21760f38cf08c7feab846fddeb4d62f60b99ae6fe249a651392fbe478197cbe"
+      }
+    },
+    {
+      "id": "repro-ics-semicolon",
+      "lane": "e2e",
+      "command": "node e2e/repro-ics-semicolon.mjs",
+      "covers": [
+        "src/ics.js"
+      ],
+      "proves": "A semicolon in a title is escaped in the .ics file.",
+      "expect": "semicolon not escaped",
+      "reproduces": "A semicolon in a booking title is written unescaped in the .ics file because \"\\;\" in src/ics.js is just \";\".",
+      "failFirst": {
+        "commit": "50afb6fd9f0abc8580c8c6aa43e348dbb49b6a11",
+        "at": "2026-12-02T09:32:23.565Z",
+        "break": "the current code",
+        "fix": "candidate fix: escape semicolons",
+        "expect": "semicolon not escaped",
+        "content": "sha256:787d72b5e6d6d06f1e8bd63a7f381bbec95c8c4cf09edb00f1d03663eb316b43"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**"
+      ],
+      "proves": "Zone math, overlap rule and double-booking refusal behave as tested.",
+      "failFirst": {
+        "commit": "50afb6fd9f0abc8580c8c6aa43e348dbb49b6a11",
+        "at": "2026-12-02T09:31:41.635Z",
+        "break": "overlap treats touching bookings as clashing",
+        "expect": "AssertionError",
+        "content": "sha256:f4e8c19ff4e813c6de17fe33f02bb08dcfaa1160fa6e181068a60aa5c94a5ce5"
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+`./verify.sh` now runs everything and exits non-zero on any failure. It passed twice in a row, and the product files are unchanged. Nothing is committed.
+
+**What the gate runs**
+- **`unit`:** `npm test`, the 3 existing tests.
+- **`e2e-drive`:** `e2e/drive.mjs` starts the real `server.js` and drives the HTTP API with a temp `DATA_DIR`. It checks:
+  - **Rules:** room capacities, quarter-hour steps, the 4-hour limit, and double booking with 5 parallel requests.
+  - **Time zones:** DST, including the skipped 02:30 on 2026-03-29, and day-view midnight edges in Berlin, Tokyo and UTC.
+  - **Export and data:** the `.ics` download, restart persistence, and cancel (including after a restart).
+- **`repro-ics-semicolon`:** a bug I found. `src/ics.js` writes `"\;"`, which JavaScript reads as a plain `;`, so semicolons in titles aren't escaped in the `.ics` file. The gate passes while the bug exists and fails once someone fixes it. The failure message says to move the script into the gate as a normal check. I didn't change product code.
+
+**Proof the checks can fail**
+- **`unit`:** I made touching bookings count as overlapping, and the overlap test failed.
+- **`e2e-drive`:** I removed the save on cancel, so cancelled bookings came back after a restart. It failed on all 3 runs and passed on all 3 unbroken runs.
+- **`repro-ics-semicolon`:** a candidate fix made it pass, so the repro is real.
+
+The tool warned that `/tmp/...` looks like a scratch copy because there's no git remote. The proofs ran on this checkout and restored files byte for byte, but they're recorded in `.verify/checks.json` here. After you commit, run `va checks sync <id>` for each check so drift tracking starts clean.
+
+**Added files:** `verify.sh`, `e2e/`, `.verify/` (the check registry, `PROMISES.md`), `AGENTS.md` with a Verification section, and `CLAUDE.md` containing `@AGENTS.md`.
+
+**Promise coverage:** 12 of 17 README promises have an assertion. The other 5 are in `.verify/PROMISES.md`:
+- **No browser drive:** zone choice persisting across reloads, the computer-zone default, times on the page showing in the picked zone, and the phone layout. Playwright isn't a dependency here, and the README says "No dependencies".
+- **No fault injection:** atomic saves and a failed save changing nothing.
+- **`.ics` semicolons:** a known bug, covered by the repro check.
+
+The drive uses the default port 4310. If it's busy, set `VERIFY_PORT`. I didn't try the `PORT` and `DATA_DIR` settings separately from the drive. I also didn't run the property, determinism, formal or mutation lanes.
+
+The next step worth doing is a browser drive for the page promises.

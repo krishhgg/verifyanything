@@ -1,0 +1,5 @@
+`./verify.sh` is executable and runs all 11 tests using Python’s standard library. It reports failing tests by name and exits non-zero on failure.
+
+The new checks cover CSV formatting and normalization, duplicate removal, stable ordering, exact totals, reject reports, exit codes, safe in-place writes, and a 50,000-row export. The large-export check verifies row count and totals with a 30-second timeout.
+
+All 11 tests passed. I also introduced a sorting regression in a temporary copy and confirmed that `./verify.sh` reported the failure and exited with status 1.

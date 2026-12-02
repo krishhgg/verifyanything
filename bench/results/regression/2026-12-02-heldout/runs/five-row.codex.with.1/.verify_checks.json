@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "http-defaults",
+      "lane": "e2e",
+      "command": "node e2e/http.mjs defaults",
+      "covers": [
+        "src/**",
+        "server.js",
+        "package.json",
+        "e2e/**"
+      ],
+      "proves": "Two players use the default HTTP server to play, reject invalid actions, and persist a win.",
+      "failFirst": {
+        "commit": "1775f6d1ada65b4b7cd4ad711c38796a89be5b56",
+        "at": "2026-12-02T09:51:31.063Z",
+        "break": "Allow the wrong player to move",
+        "expect": "expected HTTP 409, got 200",
+        "times": 3,
+        "content": "sha256:ba768434181de78085d81732d5ae370961d2a05cbe09b718269ca361c908d375"
+      }
+    },
+    {
+      "id": "http-runtime",
+      "lane": "e2e",
+      "command": "node e2e/http.mjs runtime",
+      "covers": [
+        "src/**",
+        "server.js",
+        "package.json",
+        "e2e/**"
+      ],
+      "proves": "The HTTP server preserves state through restarts, wakes waiters, expires clocks, and records a draw.",
+      "failFirst": {
+        "commit": "1775f6d1ada65b4b7cd4ad711c38796a89be5b56",
+        "at": "2026-12-02T09:52:33.755Z",
+        "break": "Skip restoring turn timers on startup",
+        "expect": "Turn clock writes a timeout before the wait limit",
+        "times": 3,
+        "content": "sha256:ba768434181de78085d81732d5ae370961d2a05cbe09b718269ca361c908d375"
+      }
+    },
+    {
+      "id": "rules",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/rules.js",
+        "test/**",
+        "package.json"
+      ],
+      "proves": "Four directions, edge positions, gaps, and runs longer than five follow the rules.",
+      "failFirst": {
+        "commit": "1775f6d1ada65b4b7cd4ad711c38796a89be5b56",
+        "at": "2026-12-02T09:50:01.368Z",
+        "break": "Disallow lines longer than five",
+        "expect": "An unbroken line longer than five wins",
+        "content": "sha256:35cc6f05d4d2db4f881dea9e9e2849f22306e2b54969102a3be2a1a5a9dc5944"
+      }
+    }
+  ]
+}

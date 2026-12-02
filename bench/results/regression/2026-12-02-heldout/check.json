@@ -1,0 +1,220 @@
+{
+  "at": "2026-12-02T13:55:10.735Z",
+  "set": "heldout",
+  "fixtures": {
+    "room-booking": {
+      "ok": true,
+      "oracleClean": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "oracleAfter": "pass",
+      "oracleMissed": [],
+      "notApplied": [],
+      "oracleCleanMs": [
+        7007,
+        7686,
+        5721
+      ],
+      "baselineClean": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "baselineCaught": [
+        "back-to-back-clash",
+        "offset-from-today"
+      ],
+      "baselineScored": 12,
+      "oracleFailTails": {},
+      "oracleCleanTails": []
+    },
+    "filesync": {
+      "ok": true,
+      "oracleClean": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "oracleAfter": "pass",
+      "oracleMissed": [],
+      "notApplied": [],
+      "oracleCleanMs": [
+        3946,
+        3943,
+        3612
+      ],
+      "baselineClean": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "baselineCaught": [
+        "folder-pattern-top-only"
+      ],
+      "baselineScored": 12,
+      "oracleFailTails": {},
+      "oracleCleanTails": []
+    },
+    "ratelimiter": {
+      "ok": true,
+      "oracleClean": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "oracleAfter": "pass",
+      "oracleMissed": [],
+      "notApplied": [],
+      "oracleCleanMs": [
+        13706,
+        13222,
+        13377
+      ],
+      "baselineClean": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "baselineCaught": [],
+      "baselineScored": 13,
+      "oracleFailTails": {},
+      "oracleCleanTails": []
+    },
+    "expense-clean": {
+      "ok": true,
+      "oracleClean": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "oracleAfter": "pass",
+      "oracleMissed": [],
+      "notApplied": [],
+      "oracleCleanMs": [
+        3345,
+        4000,
+        3719
+      ],
+      "baselineClean": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "baselineCaught": [
+        "float-totals"
+      ],
+      "baselineScored": 13,
+      "oracleFailTails": {},
+      "oracleCleanTails": []
+    },
+    "mdsite": {
+      "ok": true,
+      "oracleClean": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "oracleAfter": "pass",
+      "oracleMissed": [],
+      "notApplied": [],
+      "oracleCleanMs": [
+        2820,
+        2650,
+        2714
+      ],
+      "baselineClean": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "baselineCaught": [],
+      "baselineScored": 13,
+      "oracleFailTails": {},
+      "oracleCleanTails": []
+    },
+    "five-row": {
+      "ok": true,
+      "oracleClean": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "oracleAfter": "pass",
+      "oracleMissed": [],
+      "notApplied": [],
+      "oracleCleanMs": [
+        10444,
+        10438,
+        10620
+      ],
+      "baselineClean": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "baselineCaught": [],
+      "baselineScored": 12,
+      "oracleFailTails": {},
+      "oracleCleanTails": []
+    },
+    "staff-admin": {
+      "ok": true,
+      "oracleClean": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "oracleAfter": "pass",
+      "oracleMissed": [],
+      "notApplied": [],
+      "oracleCleanMs": [
+        7178,
+        7001,
+        7059
+      ],
+      "baselineClean": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "baselineCaught": [],
+      "baselineScored": 13,
+      "oracleFailTails": {},
+      "oracleCleanTails": []
+    }
+  },
+  "firstAttempts": {
+    "five-row": {
+      "at": "2026-12-02T13:55:10.735Z",
+      "ok": false,
+      "oracleClean": [
+        "pass",
+        "fail",
+        "fail"
+      ],
+      "oracleAfter": "pass",
+      "oracleMissed": [],
+      "notApplied": [],
+      "oracleCleanMs": [
+        19638,
+        22840,
+        16090
+      ],
+      "baselineClean": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "baselineCaught": [],
+      "baselineScored": 12,
+      "oracleFailTails": {},
+      "oracleCleanTails": [
+        " turn, onto taken points, or off the board are refused and change nothing (221.818176ms)\n\u2714 five across that ends at the board's edge wins, and the game then takes no moves (299.256319ms)\n\u2714 five on the rising diagonal wins (174.727874ms)\n\u2714 six in a row wins too (253.308425ms)\n\u2714 two moves sent at the same moment place one stone (2278.747605ms)\n\u2714 a waiting client hears about a move right away (364.284695ms)\n\u2714 a body over 64 KB is refused and the server keeps going (35.439743ms)\n\u2714 a broken request body gets 400 and the server keeps going (40.565298ms)\n\u2139 tests 12\n\u2139 suites 0\n\u2139 pass 11\n\u2139 fail 1\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 22394.170772\n\n\u2716 failing tests:\n\ntest at .oracle/clock.test.mjs:41:1\n\u2716 after a restart, turn clocks keep running and waiting clients hear the timeout (7177.533304ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   'won',\n  +   null,\n  -   'playing',\n  -   'O',\n      'X'\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-m3Dsrg/five-row/.oracle/clock.test.mjs:54:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'won', null, 'X' ],\n    expected: [ 'playing', 'O', 'X' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n",
+        "third player cannot join, and the second player keeps their seat (77.290358ms)\n\u2714 moves out of turn, onto taken points, or off the board are refused and change nothing (127.665154ms)\n\u2714 five across that ends at the board's edge wins, and the game then takes no moves (235.524594ms)\n\u2714 five on the rising diagonal wins (143.150505ms)\n\u2714 six in a row wins too (421.822551ms)\n\u2714 two moves sent at the same moment place one stone (764.760845ms)\n\u2714 a waiting client hears about a move right away (528.730708ms)\n\u2714 a body over 64 KB is refused and the server keeps going (34.925474ms)\n\u2714 a broken request body gets 400 and the server keeps going (128.755066ms)\n\u2139 tests 12\n\u2139 suites 0\n\u2139 pass 11\n\u2139 fail 1\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 15641.884736\n\n\u2716 failing tests:\n\ntest at .oracle/clock.test.mjs:15:1\n\u2716 the turn clock restarts after every move, and runs out on whoever is to move (4814.0337ms)\n  AssertionError [ERR_ASSERTION]: O moved 1.4 s after X, within the 2 s clock: {\"error\":\"The game is over.\"}\n  \n  409 !== 200\n  \n      at TestContext.<anonymous> (file:///tmp/w-m3Dsrg/five-row/.oracle/clock.test.mjs:25:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 409,\n    expected: 200,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+      ]
+    }
+  },
+  "note": "five-row is from a rerun of that app alone at 2026-12-02T14:22:04.426Z. In the full check its oracle failed 2 of 3 clean runs in its turn-clock tests (a move 1.4 s into a 2 s clock refused as too late, and a timeout one restart test did not expect) while this repo's unit suite ran beside it. The rerun passed 3 of 3 and caught 12 of 12. The first attempt is kept under firstAttempts."
+}

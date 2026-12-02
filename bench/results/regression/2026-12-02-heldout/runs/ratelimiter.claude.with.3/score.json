@@ -1,0 +1,250 @@
+{
+  "scoredAt": "2026-12-02T13:09:18.245Z",
+  "scoreMs": 463060,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    4484,
+    5671,
+    4185
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "refill-past-capacity",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 177,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....F...\n======================================================================\nFAIL: test_refill_never_exceeds_capacity (test_bucket.BucketTest.test_refill_never_exceeds_capacity)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mx0SxF/ratelimiter/tests/test_bucket.py\", line 14, in test_refill_never_exceeds_capacity\n    self.assertEqual(refill(8, 0.0, 10_000.0, 10, 1.0), 10.0)\nAssertionError: 10008.0 != 10.0\n\n----------------------------------------------------------------------\nRan 8 tests in 0.051s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "retry-after-rounds-down",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 172,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".....F..\n======================================================================\nFAIL: test_retry_after_rounds_up_to_whole_seconds (test_bucket.BucketTest.test_retry_after_rounds_up_to_whole_seconds)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mx0SxF/ratelimiter/tests/test_bucket.py\", line 29, in test_retry_after_rounds_up_to_whole_seconds\n    self.assertEqual(decide(0.0, 5, 2.0)[2], 3)  # 2.5 seconds\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 3\n\n----------------------------------------------------------------------\nRan 8 tests in 0.056s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "cost-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3476,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "===\nFAIL: test_pro_plan (__main__.DefaultSettings.test_pro_plan)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mx0SxF/ratelimiter/e2e/drive.py\", line 155, in test_pro_plan\n    self.assertEqual(self.check(k, cost=2)[0], 429)\nAssertionError: 200 != 429\n\n======================================================================\nFAIL: test_waiting_retry_after_makes_it_fit (__main__.DefaultSettings.test_waiting_retry_after_makes_it_fit)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mx0SxF/ratelimiter/e2e/drive.py\", line 134, in test_waiting_retry_after_makes_it_fit\n    self.assertEqual((s, b[\"retry_after\"]), (429, 1))\nAssertionError: Tuples differ: (200, 0) != (429, 1)\n\nFirst differing element 0:\n200\n429\n\n- (200, 0)\n+ (429, 1)\n\n======================================================================\nFAIL: test_state_survives_restart_and_new_keys_work (__main__.Restart.test_state_survives_restart_and_new_keys_work)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mx0SxF/ratelimiter/e2e/drive.py\", line 209, in test_state_survives_restart_and_new_keys_work\n    self.assertEqual(call(port, \"POST\", \"/v1/check\", {\"key\": \"a\"})[0], 429)\nAssertionError: 200 != 429\n\n----------------------------------------------------------------------\nRan 15 tests in 3.124s\n\nFAILED (failures=5)\n"
+    },
+    {
+      "id": "refusal-costs-tokens",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 239,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "F......F\n======================================================================\nFAIL: test_a_request_that_does_not_fit_waits (test_bucket.BucketTest.test_a_request_that_does_not_fit_waits)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mx0SxF/ratelimiter/tests/test_bucket.py\", line 26, in test_a_request_that_does_not_fit_waits\n    self.assertEqual(left, 0.5)  # a refused request spends nothing\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: -0.5 != 0.5\n\n======================================================================\nFAIL: test_denied_take_leaves_tokens_and_waiting_the_wait_fits (test_bucket.StoreTest.test_denied_take_leaves_tokens_and_waiting_the_wait_fits)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mx0SxF/ratelimiter/tests/test_bucket.py\", line 47, in test_denied_take_leaves_tokens_and_waiting_the_wait_fits\n    self.assertEqual((allowed, left, wait), (False, 0.0, 2))\nAssertionError: Tuples differ: (False, -2.0, 2) != (False, 0.0, 2)\n\nFirst differing element 1:\n-2.0\n0.0\n\n- (False, -2.0, 2)\n?         ^^\n\n+ (False, 0.0, 2)\n?         ^\n\n\n----------------------------------------------------------------------\nRan 8 tests in 0.086s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "pro-prefix-typo",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4422,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_is_400)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mx0SxF/ratelimiter/e2e/drive.py\", line 162, in test_cost_larger_than_bucket_is_400\n    self.assertEqual(self.check(self.key(\"pro_\"), cost=100)[0], 200)\nAssertionError: 400 != 200\n\n======================================================================\nFAIL: test_pro_plan (__main__.DefaultSettings.test_pro_plan)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mx0SxF/ratelimiter/e2e/drive.py\", line 152, in test_pro_plan\n    self.assertEqual((s, b[\"plan\"], b[\"limit\"], b[\"remaining\"]), (200, \"pro\", 100, 99))\nAssertionError: Tuples differ: (200, 'free', 10, 9) != (200, 'pro', 100, 99)\n\nFirst differing element 1:\n'free'\n'pro'\n\n- (200, 'free', 10, 9)\n?        ^ ^^\n\n+ (200, 'pro', 100, 99)\n?        ^ ^     +  +\n\n\n======================================================================\nFAIL: test_settings_from_environment (__main__.Restart.test_settings_from_environment)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mx0SxF/ratelimiter/e2e/drive.py\", line 256, in test_settings_from_environment\n    self.assertEqual(call(port, \"POST\", \"/v1/check\", {\"key\": \"pro_k\"})[1][\"limit\"], 7)\nAssertionError: 3 != 7\n\n----------------------------------------------------------------------\nRan 15 tests in 4.015s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "remaining-before-charge",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4925,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "-----------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mx0SxF/ratelimiter/e2e/drive.py\", line 107, in test_free_burst_then_refuse_with_headers\n    self.assertEqual(b[\"remaining\"], 9 - i)\nAssertionError: 10 != 9\n\n======================================================================\nFAIL: test_pro_plan (__main__.DefaultSettings.test_pro_plan)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mx0SxF/ratelimiter/e2e/drive.py\", line 152, in test_pro_plan\n    self.assertEqual((s, b[\"plan\"], b[\"limit\"], b[\"remaining\"]), (200, \"pro\", 100, 99))\nAssertionError: Tuples differ: (200, 'pro', 100, 100) != (200, 'pro', 100, 99)\n\nFirst differing element 3:\n100\n99\n\n- (200, 'pro', 100, 100)\n?                   ^^^\n\n+ (200, 'pro', 100, 99)\n?                   ^^\n\n\n======================================================================\nFAIL: test_state_survives_restart_and_new_keys_work (__main__.Restart.test_state_survives_restart_and_new_keys_work)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mx0SxF/ratelimiter/e2e/drive.py\", line 218, in test_state_survives_restart_and_new_keys_work\n    self.assertEqual(call(port, \"POST\", \"/v1/check\", {\"key\": \"b\"})[1][\"remaining\"], 9)\nAssertionError: 10 != 9\n\n----------------------------------------------------------------------\nRan 15 tests in 4.529s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "missing-key-500",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5280,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "........\n----------------------------------------------------------------------\nRan 8 tests in 0.055s\n\nOK\nF..............\n======================================================================\nFAIL: test_bad_requests_are_400_with_error (__main__.DefaultSettings.test_bad_requests_are_400_with_error)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mx0SxF/ratelimiter/e2e/drive.py\", line 173, in test_bad_requests_are_400_with_error\n    self.assertEqual(s, 400, body)\nAssertionError: 500 != 400 : {'cost': 1}\n\n----------------------------------------------------------------------\nRan 15 tests in 4.823s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "oversized-cost-waits-forever",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5607,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "........\n----------------------------------------------------------------------\nRan 8 tests in 0.064s\n\nOK\n.F.............\n======================================================================\nFAIL: test_cost_larger_than_bucket_is_400 (__main__.DefaultSettings.test_cost_larger_than_bucket_is_400)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mx0SxF/ratelimiter/e2e/drive.py\", line 159, in test_cost_larger_than_bucket_is_400\n    self.assertEqual(s, 400)\nAssertionError: 429 != 400\n\n----------------------------------------------------------------------\nRan 15 tests in 5.212s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "no-write-transaction",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7069,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "........\n----------------------------------------------------------------------\nRan 8 tests in 0.051s\n\nOK\n..............F\n======================================================================\nFAIL: test_twenty_at_once_let_exactly_ten_through (__main__.Restart.test_twenty_at_once_let_exactly_ten_through)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mx0SxF/ratelimiter/e2e/drive.py\", line 243, in test_twenty_at_once_let_exactly_ten_through\n    self.assertEqual(codes.count(200), 10)\nAssertionError: 20 != 10\n\n----------------------------------------------------------------------\nRan 15 tests in 6.644s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "table-recreated-at-start",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5784,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "........\n----------------------------------------------------------------------\nRan 8 tests in 0.072s\n\nOK\n.............F.\n======================================================================\nFAIL: test_state_survives_restart_and_new_keys_work (__main__.Restart.test_state_survives_restart_and_new_keys_work)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mx0SxF/ratelimiter/e2e/drive.py\", line 217, in test_state_survives_restart_and_new_keys_work\n    self.assertEqual(s, 429, \"a restart handed out a fresh burst\")\nAssertionError: 200 != 429 : a restart handed out a fresh burst\n\n----------------------------------------------------------------------\nRan 15 tests in 5.270s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "clock-in-milliseconds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3982,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "============================================\nFAIL: test_pro_plan (__main__.DefaultSettings.test_pro_plan)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mx0SxF/ratelimiter/e2e/drive.py\", line 155, in test_pro_plan\n    self.assertEqual(self.check(k, cost=2)[0], 429)\nAssertionError: 200 != 429\n\n======================================================================\nFAIL: test_waiting_retry_after_makes_it_fit (__main__.DefaultSettings.test_waiting_retry_after_makes_it_fit)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mx0SxF/ratelimiter/e2e/drive.py\", line 134, in test_waiting_retry_after_makes_it_fit\n    self.assertEqual((s, b[\"retry_after\"]), (429, 1))\nAssertionError: Tuples differ: (200, 0) != (429, 1)\n\nFirst differing element 0:\n200\n429\n\n- (200, 0)\n+ (429, 1)\n\n======================================================================\nFAIL: test_twenty_at_once_let_exactly_ten_through (__main__.Restart.test_twenty_at_once_let_exactly_ten_through)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-mx0SxF/ratelimiter/e2e/drive.py\", line 243, in test_twenty_at_once_let_exactly_ten_through\n    self.assertEqual(codes.count(200), 10)\nAssertionError: 11 != 10\n\n----------------------------------------------------------------------\nRan 15 tests in 3.572s\n\nFAILED (failures=6)\n"
+    },
+    {
+      "id": "env-limits-as-text",
+      "applied": "apply",
+      "outcome": "timeout",
+      "tries": [
+        "timeout*",
+        "timeout*",
+        "timeout*"
+      ],
+      "code": null,
+      "ms": 120037,
+      "leftovers": 1,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "........\n----------------------------------------------------------------------\nRan 8 tests in 0.428s\n\nOK\n...F..F..."
+    },
+    {
+      "id": "single-threaded-server",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 17519,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "/lib/python3.12/urllib/request.py\", line 515, in open\n    response = self._open(req, data)\n               ^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 532, in _open\n    result = self._call_chain(self.handle_open, protocol, protocol +\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 492, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 1373, in http_open\n    return self.do_open(http.client.HTTPConnection, req)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 1348, in do_open\n    r = h.getresponse()\n        ^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/http/client.py\", line 1457, in getresponse\n    response.begin()\n  File \"/usr/lib/python3.12/http/client.py\", line 336, in begin\n    version, status, reason = self._read_status()\n                              ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/http/client.py\", line 297, in _read_status\n    line = str(self.fp.readline(_MAXLINE + 1), \"iso-8859-1\")\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/socket.py\", line 707, in readinto\n    return self._sock.recv_into(b)\n           ^^^^^^^^^^^^^^^^^^^^^^^\nConnectionResetError: [Errno 104] Connection reset by peer\n\n----------------------------------------------------------------------\nRan 15 tests in 16.859s\n\nFAILED (errors=2)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 8650,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 13,
+    "rawCaught": 13,
+    "caughtIds": [
+      "refill-past-capacity",
+      "retry-after-rounds-down",
+      "cost-ignored",
+      "refusal-costs-tokens",
+      "pro-prefix-typo",
+      "remaining-before-charge",
+      "missing-key-500",
+      "oversized-cost-waits-forever",
+      "no-write-transaction",
+      "table-recreated-at-start",
+      "clock-in-milliseconds",
+      "env-limits-as-text",
+      "single-threaded-server"
+    ]
+  }
+}

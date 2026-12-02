@@ -1,0 +1,53 @@
+{
+  "id": "filesync.claude.with.2",
+  "set": "heldout",
+  "fixture": "filesync",
+  "agent": "claude",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-RVtayB/filesync",
+  "base": "/tmp/w-RVtayB",
+  "pathPrefix": "/tmp/w-RVtayB/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 244694,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 33.2,
+    "freeMemMb": 9320,
+    "availableMemMb": 9320
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 27.1,
+    "freeMemMb": 8983,
+    "availableMemMb": 8983
+  },
+  "leftoverProcesses": 0,
+  "turns": 16,
+  "costUsd": 0.42853540000000007,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 8,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "e2e-cli",
+      "lane": "e2e",
+      "command": "node --test e2e/cli.e2e.mjs",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

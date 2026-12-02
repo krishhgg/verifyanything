@@ -1,0 +1,14 @@
+.agents/skills/verify-ratelimiter/SKILL.md
+.agents/skills/verify-ratelimiter/features/README.md
+.agents/skills/verify-ratelimiter/features/buckets.md
+.agents/skills/verify-ratelimiter/features/health.md
+.agents/skills/verify-ratelimiter/features/spending.md
+.verify/.gitignore
+.verify/PLAN.md
+.verify/PROMISES.md
+.verify/can-fail.lock/7.json
+.verify/checks.json
+AGENTS.md
+tests/http_contract.py
+tests/test_verification_contract.py
+verify.sh

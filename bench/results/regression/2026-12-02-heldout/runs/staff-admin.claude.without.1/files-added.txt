@@ -1,0 +1,6 @@
+test/api.test.js
+test/browser.test.js
+test/persistence.test.js
+tools/cdp.js
+tools/server-harness.js
+verify.sh

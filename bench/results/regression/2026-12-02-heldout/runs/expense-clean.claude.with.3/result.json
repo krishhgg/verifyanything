@@ -1,0 +1,53 @@
+{
+  "id": "expense-clean.claude.with.3",
+  "set": "heldout",
+  "fixture": "expense-clean",
+  "agent": "claude",
+  "arm": "with",
+  "n": 3,
+  "repo": "/tmp/w-rGtpWd/expense-clean",
+  "base": "/tmp/w-rGtpWd",
+  "pathPrefix": "/tmp/w-rGtpWd/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 173373,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 34.4,
+    "freeMemMb": 9286,
+    "availableMemMb": 9286
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 25.3,
+    "freeMemMb": 8727,
+    "availableMemMb": 8727
+  },
+  "leftoverProcesses": 0,
+  "turns": 18,
+  "costUsd": 0.37172210000000006,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 8,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "e2e-cli",
+      "lane": "e2e",
+      "command": "python3 e2e/cli.py",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

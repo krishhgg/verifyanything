@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "cli",
+      "lane": "e2e",
+      "command": "python3 checks/cli.py -v",
+      "covers": [
+        "expenseclean/*.py",
+        "checks/cli.py",
+        "verify.sh",
+        "README.md"
+      ],
+      "proves": "The CLI emits exact CSV and totals, reports rejected input, and handles in-place writes and exit codes.",
+      "skill": ".agents/skills/verify-expense-clean",
+      "failFirst": {
+        "commit": "8e8723f16f0962d170d0f7e0a5ee2c2b578bdbe0",
+        "at": "2026-12-02T09:40:32.893Z",
+        "break": "Convert amounts to floats before summing",
+        "expect": "FAIL: test_exact_totals_beyond_float_precision",
+        "times": 3,
+        "content": "sha256:0776fd24d0a5f24a51c74208fa8b7b6a3f35cf10c2747a9c1913f8c53f2d78c0"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -v",
+      "covers": [
+        "expenseclean/*.py",
+        "tests/*.py",
+        "verify.sh"
+      ],
+      "proves": "The existing parser and cleaning examples produce the expected values.",
+      "failFirst": {
+        "commit": "8e8723f16f0962d170d0f7e0a5ee2c2b578bdbe0",
+        "at": "2026-12-02T09:40:20.449Z",
+        "break": "Sort newest first",
+        "expect": "FAIL: test_rows_come_out_clean_and_sorted",
+        "content": "sha256:d405e091778b45cd51eecbe2f156864594a27e10be0978e0f7694b025ad7cd22"
+      }
+    }
+  ]
+}

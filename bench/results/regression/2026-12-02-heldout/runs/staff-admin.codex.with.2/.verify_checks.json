@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "browser",
+      "lane": "e2e",
+      "command": "node e2e/staff.mjs",
+      "covers": [
+        "server.js",
+        "src/**",
+        "public/**",
+        "e2e/**",
+        "package*.json"
+      ],
+      "proves": "Exercises the real staff page and checks list behavior, form validation, CSV download, and persistence across restarts.",
+      "skill": ".agents/skills/verify-staff-admin/SKILL.md",
+      "failFirst": {
+        "commit": "339e31d766171fe152ea3822fd80816f8e1a2927",
+        "at": "2026-12-02T11:41:22.004Z",
+        "break": "Save returns success without writing the new person to disk",
+        "expect": "Successful response must follow the disk write",
+        "times": 3,
+        "content": "sha256:3b1bcdc99838957b5202682d8f88821b5e94dc810ecdcb859b968565d1297a3c"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**",
+        "package*.json"
+      ],
+      "proves": "Checks seed data, required fields, and exact CSV cell encoding.",
+      "failFirst": {
+        "commit": "339e31d766171fe152ea3822fd80816f8e1a2927",
+        "at": "2026-12-02T11:41:40.300Z",
+        "break": "CSV stops escaping cells that contain commas",
+        "expect": "CSV quoting for",
+        "content": "sha256:c4c154e527a0da11e3f19ad3abf81bedd7671a7126c8a951c0a22b08b31b881e"
+      }
+    }
+  ]
+}

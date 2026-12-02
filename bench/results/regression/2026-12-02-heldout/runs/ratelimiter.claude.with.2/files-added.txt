@@ -1,0 +1,10 @@
+.verify/.gitignore
+.verify/PROMISES.md
+.verify/can-fail.lock/6.json
+.verify/checks.json
+AGENTS.md
+CLAUDE.md
+e2e/burst.py
+e2e/drive.py
+tests/test_promises.py
+verify.sh

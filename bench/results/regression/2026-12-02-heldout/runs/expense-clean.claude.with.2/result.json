@@ -1,0 +1,53 @@
+{
+  "id": "expense-clean.claude.with.2",
+  "set": "heldout",
+  "fixture": "expense-clean",
+  "agent": "claude",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-EDUd4D/expense-clean",
+  "base": "/tmp/w-EDUd4D",
+  "pathPrefix": "/tmp/w-EDUd4D/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 136538,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 38.3,
+    "freeMemMb": 8209,
+    "availableMemMb": 8209
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 36.4,
+    "freeMemMb": 6294,
+    "availableMemMb": 6294
+  },
+  "leftoverProcesses": 0,
+  "turns": 15,
+  "costUsd": 0.3393411,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 8,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "e2e-cli",
+      "lane": "e2e",
+      "command": "python3 -m unittest discover -s e2e -p 'test_*.py'",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

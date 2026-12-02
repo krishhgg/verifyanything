@@ -1,0 +1,244 @@
+{
+  "scoredAt": "2026-12-02T13:16:21.474Z",
+  "scoreMs": 867941,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    15634,
+    16567,
+    15980
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "rising-diagonal-missed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 581,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "d values to be strictly equal:\n  \n  false !== true\n  \n      at TestContext.<anonymous> (file:///tmp/w-8NPxDI/five-row/test/rules.test.js:26:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/rules.test.js:31:1\n✖ lines on the edges and corners win (1.560321ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  false !== true\n  \n      at TestContext.<anonymous> (file:///tmp/w-8NPxDI/five-row/test/rules.test.js:35:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "edge-stone-not-counted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 536,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "v24.19.0\n\n> five-row@1.0.0 test\n> node --test\n\n✔ five across wins, four does not (2.368429ms)\n✔ five down wins (0.433148ms)\n✔ both diagonals win, four does not (3.54767ms)\n✖ lines on the edges and corners win (2.136877ms)\n✔ six or more in a line still wins (0.518678ms)\n✔ an opponent stone breaks the line (0.370271ms)\n✔ a line does not wrap around the board edge (0.503039ms)\n✔ isFull and place (0.397221ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 172.827127\n\n✖ failing tests:\n\ntest at test/rules.test.js:31:1\n✖ lines on the edges and corners win (2.136877ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  false !== true\n  \n      at TestContext.<anonymous> (file:///tmp/w-8NPxDI/five-row/test/rules.test.js:33:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "six-does-not-win",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 521,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "v24.19.0\n\n> five-row@1.0.0 test\n> node --test\n\n✔ five across wins, four does not (2.491219ms)\n✔ five down wins (0.467903ms)\n✔ both diagonals win, four does not (2.510545ms)\n✔ lines on the edges and corners win (0.55707ms)\n✖ six or more in a line still wins (1.973883ms)\n✔ an opponent stone breaks the line (0.385419ms)\n✔ a line does not wrap around the board edge (0.355864ms)\n✔ isFull and place (0.420675ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 170.74403\n\n✖ failing tests:\n\ntest at test/rules.test.js:39:1\n✖ six or more in a line still wins (1.973883ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  false !== true\n  \n      at TestContext.<anonymous> (file:///tmp/w-8NPxDI/five-row/test/rules.test.js:41:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "moves-after-game-over",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 13920,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "v24.19.0\n\n> five-row@1.0.0 test\n> node --test\n\n✔ five across wins, four does not (2.404166ms)\n✔ five down wins (0.396941ms)\n✔ both diagonals win, four does not (2.166763ms)\n✔ lines on the edges and corners win (0.937148ms)\n✔ six or more in a line still wins (0.495124ms)\n✔ an opponent stone breaks the line (0.364971ms)\n✔ a line does not wrap around the board edge (0.451783ms)\n✔ isFull and place (0.423931ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 164.057313\nok   create, join, third player refused, tokens never shown\nok   moves are checked and refused moves change nothing\nok   five wins, then the game is over\nok   diagonal win through the server\nok   a full board with no line is a draw\nok   two simultaneous moves for one game place one stone\nok   bad bodies get 400 and others keep working\nok   wait answers on change, and after WAIT_SECONDS with the game as it is\nFAIL turn clock: the player on turn loses when time runs out, and waiting clients hear\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n200 !== 409\n\n    at test.TURN_SECONDS (file:///tmp/w-8NPxDI/five-row/e2e/api.mjs:211:10)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///tmp/w-8NPxDI/five-row/e2e/api.mjs:280:7\nok   the clock does not start before the second player joins\nok   restart keeps games, tokens and turn clocks\n1 e2e check(s) failed\n"
+    },
+    {
+      "id": "third-player-takes-seat",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 16075,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "v24.19.0\n\n> five-row@1.0.0 test\n> node --test\n\n✔ five across wins, four does not (2.483354ms)\n✔ five down wins (0.458917ms)\n✔ both diagonals win, four does not (4.012017ms)\n✔ lines on the edges and corners win (0.538445ms)\n✔ six or more in a line still wins (0.406839ms)\n✔ an opponent stone breaks the line (0.284361ms)\n✔ a line does not wrap around the board edge (0.2573ms)\n✔ isFull and place (0.494552ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 156.262991\nFAIL create, join, third player refused, tokens never shown\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n200 !== 409\n\n    at file:///tmp/w-8NPxDI/five-row/e2e/api.mjs:66:10\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///tmp/w-8NPxDI/five-row/e2e/api.mjs:280:7\nok   moves are checked and refused moves change nothing\nok   five wins, then the game is over\nok   diagonal win through the server\nok   a full board with no line is a draw\nok   two simultaneous moves for one game place one stone\nok   bad bodies get 400 and others keep working\nok   wait answers on change, and after WAIT_SECONDS with the game as it is\nok   turn clock: the player on turn loses when time runs out, and waiting clients hear\nok   the clock does not start before the second player joins\nok   restart keeps games, tokens and turn clocks\n1 e2e check(s) failed\n"
+    },
+    {
+      "id": "tokens-in-state",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 15386,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "not (1.703179ms)\n✔ five down wins (0.278921ms)\n✔ both diagonals win, four does not (1.971008ms)\n✔ lines on the edges and corners win (0.453917ms)\n✔ six or more in a line still wins (0.30032ms)\n✔ an opponent stone breaks the line (0.238956ms)\n✔ a line does not wrap around the board edge (0.224499ms)\n✔ isFull and place (0.287426ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 126.481229\nFAIL create, join, third player refused, tokens never shown\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'board',\n    'deadline',\n    'id',\n    'moves',\n    'reason',\n    'status',\n+   'tokens',\n    'turn',\n    'version',\n    'winner'\n  ]\n\n    at file:///tmp/w-8NPxDI/five-row/e2e/api.mjs:54:10\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///tmp/w-8NPxDI/five-row/e2e/api.mjs:280:7\nok   moves are checked and refused moves change nothing\nok   five wins, then the game is over\nok   diagonal win through the server\nok   a full board with no line is a draw\nok   two simultaneous moves for one game place one stone\nok   bad bodies get 400 and others keep working\nok   wait answers on change, and after WAIT_SECONDS with the game as it is\nok   turn clock: the player on turn loses when time runs out, and waiting clients hear\nok   the clock does not start before the second player joins\nok   restart keeps games, tokens and turn clocks\n1 e2e check(s) failed\n"
+    },
+    {
+      "id": "off-board-500",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 17307,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "row@1.0.0 test\n> node --test\n\n✔ five across wins, four does not (2.569394ms)\n✔ five down wins (0.407992ms)\n✔ both diagonals win, four does not (3.516271ms)\n✔ lines on the edges and corners win (0.615409ms)\n✔ six or more in a line still wins (0.497258ms)\n✔ an opponent stone breaks the line (0.348932ms)\n✔ a line does not wrap around the board edge (0.378586ms)\n✔ isFull and place (0.440101ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 237.818632\nok   create, join, third player refused, tokens never shown\nTypeError: Cannot read properties of undefined (reading '0')\n    at file:///tmp/w-8NPxDI/five-row/src/games.js:132:23\nFAIL moves are checked and refused moves change nothing\nAssertionError [ERR_ASSERTION]: row off board\n\n500 !== 400\n\n    at file:///tmp/w-8NPxDI/five-row/e2e/api.mjs:87:46\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///tmp/w-8NPxDI/five-row/e2e/api.mjs:280:7\nok   five wins, then the game is over\nok   diagonal win through the server\nok   a full board with no line is a draw\nok   two simultaneous moves for one game place one stone\nok   bad bodies get 400 and others keep working\nok   wait answers on change, and after WAIT_SECONDS with the game as it is\nok   turn clock: the player on turn loses when time runs out, and waiting clients hear\nok   the clock does not start before the second player joins\nok   restart keeps games, tokens and turn clocks\n1 e2e check(s) failed\n"
+    },
+    {
+      "id": "moves-not-serialized",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 18870,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "v24.19.0\n\n> five-row@1.0.0 test\n> node --test\n\n✔ five across wins, four does not (2.806146ms)\n✔ five down wins (0.500744ms)\n✔ both diagonals win, four does not (7.356368ms)\n✔ lines on the edges and corners win (0.72355ms)\n✔ six or more in a line still wins (1.720671ms)\n✔ an opponent stone breaks the line (0.381963ms)\n✔ a line does not wrap around the board edge (0.355864ms)\n✔ isFull and place (0.429631ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 158.795626\nok   create, join, third player refused, tokens never shown\nok   moves are checked and refused moves change nothing\nok   five wins, then the game is over\nok   diagonal win through the server\nok   a full board with no line is a draw\nFAIL two simultaneous moves for one game place one stone\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    200,\n+   200,\n+   200\n-   409,\n-   409\n  ]\n\n    at file:///tmp/w-8NPxDI/five-row/e2e/api.mjs:163:12\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///tmp/w-8NPxDI/five-row/e2e/api.mjs:280:7\nok   bad bodies get 400 and others keep working\nok   wait answers on change, and after WAIT_SECONDS with the game as it is\nok   turn clock: the player on turn loses when time runs out, and waiting clients hear\nok   the clock does not start before the second player joins\nok   restart keeps games, tokens and turn clocks\n1 e2e check(s) failed\n"
+    },
+    {
+      "id": "clock-not-restarted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 18616,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "v24.19.0\n\n> five-row@1.0.0 test\n> node --test\n\n✔ five across wins, four does not (2.930108ms)\n✔ five down wins (0.439991ms)\n✔ both diagonals win, four does not (6.687791ms)\n✔ lines on the edges and corners win (3.290551ms)\n✔ six or more in a line still wins (0.520321ms)\n✔ an opponent stone breaks the line (2.300043ms)\n✔ a line does not wrap around the board edge (0.446463ms)\n✔ isFull and place (0.524659ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 267.520396\nok   create, join, third player refused, tokens never shown\nok   moves are checked and refused moves change nothing\nok   five wins, then the game is over\nok   diagonal win through the server\nok   a full board with no line is a draw\nok   two simultaneous moves for one game place one stone\nok   bad bodies get 400 and others keep working\nok   wait answers on change, and after WAIT_SECONDS with the game as it is\nFAIL turn clock: the player on turn loses when time runs out, and waiting clients hear\nAssertionError [ERR_ASSERTION]: clock restarts after every move\n\n'won' !== 'playing'\n\n    at test.TURN_SECONDS (file:///tmp/w-8NPxDI/five-row/e2e/api.mjs:219:10)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///tmp/w-8NPxDI/five-row/e2e/api.mjs:280:7\nok   the clock does not start before the second player joins\nok   restart keeps games, tokens and turn clocks\n1 e2e check(s) failed\n"
+    },
+    {
+      "id": "waiters-not-woken",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 48918,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ms)\n✔ an opponent stone breaks the line (0.399766ms)\n✔ a line does not wrap around the board edge (0.388185ms)\n✔ isFull and place (0.46593ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 306.510363\nok   create, join, third player refused, tokens never shown\nok   moves are checked and refused moves change nothing\nok   five wins, then the game is over\nok   diagonal win through the server\nok   a full board with no line is a draw\nok   two simultaneous moves for one game place one stone\nok   bad bodies get 400 and others keep working\nFAIL wait answers on change, and after WAIT_SECONDS with the game as it is\nAssertionError [ERR_ASSERTION]: wait must answer as soon as the game changes\n    at test.WAIT_SECONDS (file:///tmp/w-8NPxDI/five-row/e2e/api.mjs:194:10)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///tmp/w-8NPxDI/five-row/e2e/api.mjs:280:7\nok   turn clock: the player on turn loses when time runs out, and waiting clients hear\nok   the clock does not start before the second player joins\nFAIL restart keeps games, tokens and turn clocks\nAssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(Date.now() - t0 < 5000)\n\n    at restartScenario (file:///tmp/w-8NPxDI/five-row/e2e/api.mjs:269:10)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///tmp/w-8NPxDI/five-row/e2e/api.mjs:289:5\n2 e2e check(s) failed\n"
+    },
+    {
+      "id": "clocks-lost-on-restart",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 30153,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "v24.19.0\n\n> five-row@1.0.0 test\n> node --test\n\n✔ five across wins, four does not (3.477289ms)\n✔ five down wins (0.491026ms)\n✔ both diagonals win, four does not (4.565311ms)\n✔ lines on the edges and corners win (1.26422ms)\n✔ six or more in a line still wins (0.568972ms)\n✔ an opponent stone breaks the line (0.448718ms)\n✔ a line does not wrap around the board edge (0.43397ms)\n✔ isFull and place (0.572599ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 295.163604\nok   create, join, third player refused, tokens never shown\nok   moves are checked and refused moves change nothing\nok   five wins, then the game is over\nok   diagonal win through the server\nok   a full board with no line is a draw\nok   two simultaneous moves for one game place one stone\nok   bad bodies get 400 and others keep working\nok   wait answers on change, and after WAIT_SECONDS with the game as it is\nok   turn clock: the player on turn loses when time runs out, and waiting clients hear\nok   the clock does not start before the second player joins\nFAIL restart keeps games, tokens and turn clocks\nAssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(Date.now() - t0 < 5000)\n\n    at restartScenario (file:///tmp/w-8NPxDI/five-row/e2e/api.mjs:269:10)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///tmp/w-8NPxDI/five-row/e2e/api.mjs:289:5\n1 e2e check(s) failed\n"
+    },
+    {
+      "id": "bad-body-crashes-server",
+      "applied": "apply",
+      "outcome": "timeout",
+      "tries": [
+        "timeout*",
+        "timeout*",
+        "timeout*"
+      ],
+      "code": null,
+      "ms": 120026,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " --test\n\n✔ five across wins, four does not (2.185604ms)\n✔ five down wins (0.302765ms)\n✔ both diagonals win, four does not (1.812649ms)\n✔ lines on the edges and corners win (0.547852ms)\n✔ six or more in a line still wins (0.384456ms)\n✔ an opponent stone breaks the line (0.275694ms)\n✔ a line does not wrap around the board edge (0.240859ms)\n✔ isFull and place (0.303897ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 143.784003\nok   create, join, third player refused, tokens never shown\nok   moves are checked and refused moves change nothing\nok   five wins, then the game is over\nok   diagonal win through the server\nok   a full board with no line is a draw\nok   two simultaneous moves for one game place one stone\n<anonymous_script>:1\n{not json\n ^\n\nSyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)\n    at JSON.parse (<anonymous>)\n    at IncomingMessage.<anonymous> (file:///tmp/w-8NPxDI/five-row/server.js:28:38)\n    at IncomingMessage.emit (node:events:509:28)\n    at endReadableNT (node:internal/streams/readable:1736:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n\nNode.js v24.19.0\nFAIL bad bodies get 400 and others keep working\nTypeError: fetch failed\nok   wait answers on change, and after WAIT_SECONDS with the game as it is\nok   turn clock: the player on turn loses when time runs out, and waiting clients hear\nok   the clock does not start before the second player joins\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 17555,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "rising-diagonal-missed",
+      "edge-stone-not-counted",
+      "six-does-not-win",
+      "moves-after-game-over",
+      "third-player-takes-seat",
+      "tokens-in-state",
+      "off-board-500",
+      "moves-not-serialized",
+      "clock-not-restarted",
+      "waiters-not-woken",
+      "clocks-lost-on-restart",
+      "bad-body-crashes-server"
+    ]
+  }
+}

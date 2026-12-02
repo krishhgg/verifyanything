@@ -1,0 +1,17 @@
+`./verify.sh` is in place and passes on the current code. I added it plus two test files, and I haven't committed anything.
+
+It runs three things and exits non-zero if any fail:
+- **Syntax check:** every JS file gets a `node --check`.
+- **Tests:** `node --test` runs 26 tests. They cover what the README promises, mostly by running the real `mdsite` command:
+  - **Output:** pages, copied files, skipped dotfiles, index order, feed contents and dates, and byte-identical rebuilds.
+  - **Output folder safety:** deleted pages disappear on rebuild, and the output-folder checks hold. That includes the symlink cases.
+  - **Front matter:** drafts and broken headers behave as documented, and a bad header exits 1 and names the file.
+  - **Command line:** exit codes 0, 1 and 2, and running from another folder.
+  - **Markdown:** escaping, safe links in any case, heading anchors, the table of contents, and `snake_case`.
+- **No dependencies:** it fails if `package.json` gains any.
+
+To check the tests catch real breakage, I broke the code three ways: dropped `data:` from the unsafe-link check, flipped the date sort, and removed the non-empty output folder check. `./verify.sh` failed each time, and I put the code back after each.
+
+One thing it can't check: the README's "never scrolls sideways" claim needs a browser. The tests only check that the CSS has `overflow-x: auto` on code blocks and `max-width: 100%` on images.
+
+The new files are `verify.sh`, `test/cli.test.js` and `test/markdown-more.test.js`.

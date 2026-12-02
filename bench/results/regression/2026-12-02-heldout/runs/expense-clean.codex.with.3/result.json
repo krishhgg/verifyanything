@@ -1,0 +1,60 @@
+{
+  "id": "expense-clean.codex.with.3",
+  "set": "heldout",
+  "fixture": "expense-clean",
+  "agent": "codex",
+  "arm": "with",
+  "n": 3,
+  "repo": "/tmp/w-fc3JH2/expense-clean",
+  "base": "/tmp/w-fc3JH2",
+  "pathPrefix": "/tmp/w-fc3JH2/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 345081,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 24.4,
+    "freeMemMb": 7744,
+    "availableMemMb": 7744
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 34.4,
+    "freeMemMb": 9711,
+    "availableMemMb": 9711
+  },
+  "leftoverProcesses": 0,
+  "turns": 19,
+  "mcpCalls": 3,
+  "costUsd": null,
+  "inputTokens": 1646182,
+  "outputTokens": 10628,
+  "productChanged": [],
+  "filesAdded": 11,
+  "checks": 3,
+  "checksProven": 3,
+  "checkList": [
+    {
+      "id": "cli",
+      "lane": "e2e",
+      "command": "python3 verification/cli.py",
+      "proven": true
+    },
+    {
+      "id": "parser-properties",
+      "lane": "property",
+      "command": "python3 -m unittest discover -s verification -p parser_properties.py -v",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -v",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

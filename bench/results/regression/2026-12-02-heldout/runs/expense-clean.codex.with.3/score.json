@@ -1,0 +1,256 @@
+{
+  "scoredAt": "2026-12-02T12:26:58.485Z",
+  "scoreMs": 96522,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    4607,
+    4049,
+    4945
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "parentheses-not-negative",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3734,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "xpense-clean/verification/cli.py\", line 146, in test_streams_and_locale\n    self.assertEqual(\nAssertionError: Tuples differ: (b'da[114 chars]fund,45.00,USD\\n2026-03-31,Lunch,-45.00,USD\\n2[721 chars]0\\n\") != (b'da[114 chars]fund,-45.00,USD\\n2026-03-31,Lunch,-45.00,USD\\n[722 chars]0\\n\")\n\nFirst differing element 0:\nb'dat[113 chars]fund,45.00,USD\\n2026-03-31,Lunch,-45.00,USD\\n2[198 chars]SD\\n'\nb'dat[113 chars]fund,-45.00,USD\\n2026-03-31,Lunch,-45.00,USD\\n[199 chars]SD\\n'\n\nDiff is 1730 characters long. Set self.maxDiff to None to see it.\n\n======================================================================\nFAIL: test_streams_and_locale (__main__.CliTest.test_streams_and_locale) (zone='HST10', locale='C.UTF-8')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-fc3JH2/expense-clean/verification/cli.py\", line 146, in test_streams_and_locale\n    self.assertEqual(\nAssertionError: Tuples differ: (b'da[114 chars]fund,45.00,USD\\n2026-03-31,Lunch,-45.00,USD\\n2[721 chars]0\\n\") != (b'da[114 chars]fund,-45.00,USD\\n2026-03-31,Lunch,-45.00,USD\\n[722 chars]0\\n\")\n\nFirst differing element 0:\nb'dat[113 chars]fund,45.00,USD\\n2026-03-31,Lunch,-45.00,USD\\n2[198 chars]SD\\n'\nb'dat[113 chars]fund,-45.00,USD\\n2026-03-31,Lunch,-45.00,USD\\n[199 chars]SD\\n'\n\nDiff is 1730 characters long. Set self.maxDiff to None to see it.\n\n----------------------------------------------------------------------\nRan 8 tests in 3.224s\n\nFAILED (failures=5)\n"
+    },
+    {
+      "id": "yen-gets-cents",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 3408,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "xpense-clean/verification/cli.py\", line 146, in test_streams_and_locale\n    self.assertEqual(\nAssertionError: Tuples differ: (b'da[176 chars],1200.00,JPY\\n2026-03-31,Book,12.00,EUR\\n2026-[655 chars]0\\n\") != (b'da[176 chars],1200,JPY\\n2026-03-31,Book,12.00,EUR\\n2026-03-[660 chars]0\\n\")\n\nFirst differing element 0:\nb'dat[175 chars],1200.00,JPY\\n2026-03-31,Book,12.00,EUR\\n2026-[176 chars]SD\\n'\nb'dat[175 chars],1200,JPY\\n2026-03-31,Book,12.00,EUR\\n2026-03-[137 chars]SD\\n'\n\nDiff is 1648 characters long. Set self.maxDiff to None to see it.\n\n======================================================================\nFAIL: test_streams_and_locale (__main__.CliTest.test_streams_and_locale) (zone='HST10', locale='C.UTF-8')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-fc3JH2/expense-clean/verification/cli.py\", line 146, in test_streams_and_locale\n    self.assertEqual(\nAssertionError: Tuples differ: (b'da[176 chars],1200.00,JPY\\n2026-03-31,Book,12.00,EUR\\n2026-[655 chars]0\\n\") != (b'da[176 chars],1200,JPY\\n2026-03-31,Book,12.00,EUR\\n2026-03-[660 chars]0\\n\")\n\nFirst differing element 0:\nb'dat[175 chars],1200.00,JPY\\n2026-03-31,Book,12.00,EUR\\n2026-[176 chars]SD\\n'\nb'dat[175 chars],1200,JPY\\n2026-03-31,Book,12.00,EUR\\n2026-03-[137 chars]SD\\n'\n\nDiff is 1648 characters long. Set self.maxDiff to None to see it.\n\n----------------------------------------------------------------------\nRan 8 tests in 3.107s\n\nFAILED (failures=6)\n"
+    },
+    {
+      "id": "extra-decimals-rounded",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3576,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "/expense-clean/verification/cli.py\", line 146, in test_streams_and_locale\n    self.assertEqual(\nAssertionError: Tuples differ: (b'da[242 chars]026-03-31,Precision,1.01,USD\\n2026-03-31,Yen p[563 chars]0\\n\") != (b'da[242 chars]026-04-01,Caf\\xc3\\xa9,0.10,USD\\n2026-04-01,Tea[594 chars]0\\n\")\n\nFirst differing element 0:\nb'dat[241 chars]026-03-31,Precision,1.01,USD\\n2026-03-31,Yen p[135 chars]SD\\n'\nb'dat[241 chars]026-04-01,Caf\\xc3\\xa9,0.10,USD\\n2026-04-01,Tea[71 chars]SD\\n'\n\nDiff is 1685 characters long. Set self.maxDiff to None to see it.\n\n======================================================================\nFAIL: test_streams_and_locale (__main__.CliTest.test_streams_and_locale) (zone='HST10', locale='C.UTF-8')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-fc3JH2/expense-clean/verification/cli.py\", line 146, in test_streams_and_locale\n    self.assertEqual(\nAssertionError: Tuples differ: (b'da[242 chars]026-03-31,Precision,1.01,USD\\n2026-03-31,Yen p[563 chars]0\\n\") != (b'da[242 chars]026-04-01,Caf\\xc3\\xa9,0.10,USD\\n2026-04-01,Tea[594 chars]0\\n\")\n\nFirst differing element 0:\nb'dat[241 chars]026-03-31,Precision,1.01,USD\\n2026-03-31,Yen p[135 chars]SD\\n'\nb'dat[241 chars]026-04-01,Caf\\xc3\\xa9,0.10,USD\\n2026-04-01,Tea[71 chars]SD\\n'\n\nDiff is 1685 characters long. Set self.maxDiff to None to see it.\n\n----------------------------------------------------------------------\nRan 8 tests in 3.190s\n\nFAILED (failures=5)\n"
+    },
+    {
+      "id": "day-first-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3841,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "est_rows_come_out_clean_and_sorted) ... ok\ntest_formats (test_clean.DateTest.test_formats) ... ok\ntest_destination_survives_failed_replace (test_output.OutputTest.test_destination_survives_failed_replace) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.008s\n\nOK\ntest_default_stdout (__main__.CliTest.test_default_stdout) ... ok\ntest_errors (__main__.CliTest.test_errors) ... ok\ntest_exact_totals (__main__.CliTest.test_exact_totals) ... ok\ntest_files_and_strict (__main__.CliTest.test_files_and_strict) ... ok\ntest_in_place_rerun (__main__.CliTest.test_in_place_rerun) ... ok\ntest_large_export (__main__.CliTest.test_large_export) ... ok\ntest_regional_options (__main__.CliTest.test_regional_options) ... FAIL\ntest_streams_and_locale (__main__.CliTest.test_streams_and_locale) ... ok\n\n======================================================================\nFAIL: test_regional_options (__main__.CliTest.test_regional_options)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-fc3JH2/expense-clean/verification/cli.py\", line 133, in test_regional_options\n    self.assertEqual(stdout, HEADER + (\nAssertionError: b'dat[32 chars]026-03-04,Default,1234.50,GBP\\n2026-04-04,Symb[37 chars]PY\\n' != b'dat[32 chars]026-04-03,Default,1234.50,GBP\\n2026-04-04,Symb[37 chars]PY\\n'\n\n----------------------------------------------------------------------\nRan 8 tests in 3.327s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "impossible-date-rolls-over",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3398,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "fc3JH2/expense-clean/verification/cli.py\", line 146, in test_streams_and_locale\n    self.assertEqual(\nAssertionError: Tuples differ: (b'da[35 chars]6-03-02,Impossible,1.00,USD\\n2026-03-31,\"\\xe6\\[796 chars]0\\n\") != (b'da[35 chars]6-03-31,\"\\xe6\\x9d\\xb1\\xe4\\xba\\xac, \"\"\\xe8\\x8c\\[801 chars]0\\n\")\n\nFirst differing element 0:\nb'dat[34 chars]6-03-02,Impossible,1.00,USD\\n2026-03-31,\"\\xe6\\[310 chars]SD\\n'\nb'dat[34 chars]6-03-31,\"\\xe6\\x9d\\xb1\\xe4\\xba\\xac, \"\"\\xe8\\x8c\\[278 chars]SD\\n'\n\nDiff is 1694 characters long. Set self.maxDiff to None to see it.\n\n======================================================================\nFAIL: test_streams_and_locale (__main__.CliTest.test_streams_and_locale) (zone='HST10', locale='C.UTF-8')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-fc3JH2/expense-clean/verification/cli.py\", line 146, in test_streams_and_locale\n    self.assertEqual(\nAssertionError: Tuples differ: (b'da[35 chars]6-03-02,Impossible,1.00,USD\\n2026-03-31,\"\\xe6\\[796 chars]0\\n\") != (b'da[35 chars]6-03-31,\"\\xe6\\x9d\\xb1\\xe4\\xba\\xac, \"\"\\xe8\\x8c\\[801 chars]0\\n\")\n\nFirst differing element 0:\nb'dat[34 chars]6-03-02,Impossible,1.00,USD\\n2026-03-31,\"\\xe6\\[310 chars]SD\\n'\nb'dat[34 chars]6-03-31,\"\\xe6\\x9d\\xb1\\xe4\\xba\\xac, \"\"\\xe8\\x8c\\[278 chars]SD\\n'\n\nDiff is 1694 characters long. Set self.maxDiff to None to see it.\n\n----------------------------------------------------------------------\nRan 8 tests in 3.087s\n\nFAILED (failures=5)\n"
+    },
+    {
+      "id": "float-totals",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 230,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "test_symbols_and_separators (test_clean.AmountTest.test_symbols_and_separators) ... ok\ntest_text_is_rejected (test_clean.AmountTest.test_text_is_rejected) ... ok\ntest_rows_come_out_clean_and_sorted (test_clean.CleanTest.test_rows_come_out_clean_and_sorted) ... FAIL\ntest_formats (test_clean.DateTest.test_formats) ... ok\ntest_destination_survives_failed_replace (test_output.OutputTest.test_destination_survives_failed_replace) ... ok\n\n======================================================================\nFAIL: test_rows_come_out_clean_and_sorted (test_clean.CleanTest.test_rows_come_out_clean_and_sorted)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-fc3JH2/expense-clean/tests/test_clean.py\", line 29, in test_rows_come_out_clean_and_sorted\n    self.assertEqual(r.total_lines(), [\"2026-03 USD 21.50\"])\nAssertionError: Lists differ: ['2026-03 USD 21.5'] != ['2026-03 USD 21.50']\n\nFirst differing element 0:\n'2026-03 USD 21.5'\n'2026-03 USD 21.50'\n\n- ['2026-03 USD 21.5']\n+ ['2026-03 USD 21.50']\n?                   +\n\n\n----------------------------------------------------------------------\nRan 5 tests in 0.008s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "header-exact-case",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 3343,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "---------------------\nTraceback (most recent call last):\n  File \"/tmp/w-fc3JH2/expense-clean/verification/cli.py\", line 147, in test_streams_and_locale\n    self.run_cli(\"-\", \"--out\", \"-\", data=INPUT, settings={\n  File \"/tmp/w-fc3JH2/expense-clean/verification/cli.py\", line 84, in run_cli\n    self.assertEqual(result.returncode, status, f\"{command!r}\\n{stderr}\")\nAssertionError: 2 != 0 : ['/usr/bin/python3', '-m', 'expenseclean', '-', '--out', '-']\nexpense-clean: the header has no date, description, amount column (found:  DESCRIPTION ,  Amount ,  DATE , ignored,  Currency )\n\n\n======================================================================\nFAIL: test_streams_and_locale (__main__.CliTest.test_streams_and_locale) (zone='HST10', locale='C.UTF-8')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-fc3JH2/expense-clean/verification/cli.py\", line 147, in test_streams_and_locale\n    self.run_cli(\"-\", \"--out\", \"-\", data=INPUT, settings={\n  File \"/tmp/w-fc3JH2/expense-clean/verification/cli.py\", line 84, in run_cli\n    self.assertEqual(result.returncode, status, f\"{command!r}\\n{stderr}\")\nAssertionError: 2 != 0 : ['/usr/bin/python3', '-m', 'expenseclean', '-', '--out', '-']\nexpense-clean: the header has no date, description, amount column (found:  DESCRIPTION ,  Amount ,  DATE , ignored,  Currency )\n\n\n----------------------------------------------------------------------\nRan 8 tests in 3.049s\n\nFAILED (failures=7)\n"
+    },
+    {
+      "id": "in-place-wipes-input",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2393,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " runpy>\", line 88, in _run_code\n  File \"/tmp/w-fc3JH2/expense-clean/expenseclean/__main__.py\", line 3, in <module>\n    run()\n  File \"/tmp/w-fc3JH2/expense-clean/expenseclean/cli.py\", line 88, in run\n    sys.exit(main())\n             ^^^^^^\n  File \"/tmp/w-fc3JH2/expense-clean/expenseclean/cli.py\", line 48, in main\n    out = sys.stdout if args.out == \"-\" else open(args.out, \"w\", encoding=\"utf-8\", newline=\"\")\n                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nIsADirectoryError: [Errno 21] Is a directory: '/tmp/tmpes_22mh0'\n\n\n======================================================================\nFAIL: test_in_place_rerun (__main__.CliTest.test_in_place_rerun)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-fc3JH2/expense-clean/verification/cli.py\", line 154, in test_in_place_rerun\n    self.assertEqual(self.run_cli(self.source, \"--out\", self.source), (b\"\", SUMMARY))\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-fc3JH2/expense-clean/verification/cli.py\", line 84, in run_cli\n    self.assertEqual(result.returncode, status, f\"{command!r}\\n{stderr}\")\nAssertionError: 2 != 0 : ['/usr/bin/python3', '-m', 'expenseclean', '/tmp/tmpaniq5_fj/export.csv', '--out', '/tmp/tmpaniq5_fj/export.csv']\nexpense-clean: the file is empty\n\n\n----------------------------------------------------------------------\nRan 8 tests in 2.139s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "dedupe-with-set",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2468,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "fc3JH2/expense-clean/verification/cli.py\", line 146, in test_streams_and_locale\n    self.assertEqual(\nAssertionError: Tuples differ: (b'da[38 chars]3-31,Refund,-45.00,USD\\n2026-03-31,Book,12.00,[798 chars]0\\n\") != (b'da[38 chars]3-31,\"\\xe6\\x9d\\xb1\\xe4\\xba\\xac, \"\"\\xe8\\x8c\\xb6[798 chars]0\\n\")\n\nFirst differing element 0:\nb'dat[37 chars]3-31,Refund,-45.00,USD\\n2026-03-31,Book,12.00,[275 chars]BP\\n'\nb'dat[37 chars]3-31,\"\\xe6\\x9d\\xb1\\xe4\\xba\\xac, \"\"\\xe8\\x8c\\xb6[275 chars]SD\\n'\n\nDiff is 1702 characters long. Set self.maxDiff to None to see it.\n\n======================================================================\nFAIL: test_streams_and_locale (__main__.CliTest.test_streams_and_locale) (zone='HST10', locale='C.UTF-8')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-fc3JH2/expense-clean/verification/cli.py\", line 146, in test_streams_and_locale\n    self.assertEqual(\nAssertionError: Tuples differ: (b'da[38 chars]3-31,Refund,-45.00,USD\\n2026-03-31,Lunch,-45.0[798 chars]0\\n\") != (b'da[38 chars]3-31,\"\\xe6\\x9d\\xb1\\xe4\\xba\\xac, \"\"\\xe8\\x8c\\xb6[798 chars]0\\n\")\n\nFirst differing element 0:\nb'dat[37 chars]3-31,Refund,-45.00,USD\\n2026-03-31,Lunch,-45.0[275 chars]SD\\n'\nb'dat[37 chars]3-31,\"\\xe6\\x9d\\xb1\\xe4\\xba\\xac, \"\"\\xe8\\x8c\\xb6[275 chars]SD\\n'\n\nDiff is 1638 characters long. Set self.maxDiff to None to see it.\n\n----------------------------------------------------------------------\nRan 8 tests in 2.157s\n\nFAILED (failures=6)\n"
+    },
+    {
+      "id": "local-time-zone-dates",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2605,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "test_in_place_rerun\n    self.assertEqual(self.run_cli(self.source, \"--out\", self.source), (b\"\", SUMMARY))\nAssertionError: Tuples differ: (b'',[461 chars]03 USD -90.00\\n  2026-04 GBP 1234.50\\n  2026-04 USD 1234.50\\n\") != (b'',[461 chars]03 USD 1144.50\\n  2026-04 GBP 1234.50\\n  2026-04 USD 0.00\\n\")\n\nFirst differing element 1:\n\"read[454 chars]-03 USD -90.00\\n  2026-04 GBP 1234.50\\n  2026-04 USD 1234.50\\n\"\n\"read[454 chars]-03 USD 1144.50\\n  2026-04 GBP 1234.50\\n  2026-04 USD 0.00\\n\"\n\nDiff is 769 characters long. Set self.maxDiff to None to see it.\n\n======================================================================\nFAIL: test_streams_and_locale (__main__.CliTest.test_streams_and_locale) (zone='UTC0', locale='C')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-fc3JH2/expense-clean/verification/cli.py\", line 146, in test_streams_and_locale\n    self.assertEqual(\nAssertionError: Tuples differ: (b'da[38 chars]3-31,Refund,-45.00,USD\\n2026-03-31,Lunch,-45.0[800 chars]0\\n\") != (b'da[38 chars]3-31,\"\\xe6\\x9d\\xb1\\xe4\\xba\\xac, \"\"\\xe8\\x8c\\xb6[798 chars]0\\n\")\n\nFirst differing element 0:\nb'dat[37 chars]3-31,Refund,-45.00,USD\\n2026-03-31,Lunch,-45.0[275 chars]SD\\n'\nb'dat[37 chars]3-31,\"\\xe6\\x9d\\xb1\\xe4\\xba\\xac, \"\"\\xe8\\x8c\\xb6[275 chars]SD\\n'\n\nDiff is 1759 characters long. Set self.maxDiff to None to see it.\n\n----------------------------------------------------------------------\nRan 8 tests in 2.347s\n\nFAILED (failures=4)\n"
+    },
+    {
+      "id": "strict-exits-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2515,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " (__main__.CliTest.test_regional_options) ... ok\ntest_streams_and_locale (__main__.CliTest.test_streams_and_locale) ... ok\n\n======================================================================\nFAIL: test_files_and_strict (__main__.CliTest.test_files_and_strict)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-fc3JH2/expense-clean/verification/cli.py\", line 107, in test_files_and_strict\n    stdout, stderr = self.run_cli(\n                     ^^^^^^^^^^^^^\n  File \"/tmp/w-fc3JH2/expense-clean/verification/cli.py\", line 84, in run_cli\n    self.assertEqual(result.returncode, status, f\"{command!r}\\n{stderr}\")\nAssertionError: 0 != 1 : ['/usr/bin/python3', '-m', 'expenseclean', '/tmp/tmpskxmy46j/export.csv', '--out', '/tmp/tmpskxmy46j/clean.csv', '--rejects', '/tmp/tmpskxmy46j/rejects.csv', '--strict']\nread 18 rows: 10 written, 1 duplicate dropped, 7 rejected\n  line 13: too many decimals for USD: '$1.005'\n  line 14: too many decimals for JPY: '¥10.5'\n  line 15: unclear amount, check --decimal-comma: '1,23'\n  line 16: the amount's symbol says EUR but the currency column says USD\n  line 17: no such date: 2026-02-30\n  line 18: two-digit years are ambiguous: '03/31/26'\n  line 19: empty amount\ntotals:\n  2026-03 EUR 15.00\n  2026-03 JPY 1200\n  2026-03 USD 1144.50\n  2026-04 GBP 1234.50\n  2026-04 USD 0.00\n\n\n----------------------------------------------------------------------\nRan 8 tests in 2.207s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "summary-on-stdout",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2152,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "----------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-fc3JH2/expense-clean/verification/cli.py\", line 146, in test_streams_and_locale\n    self.assertEqual(\nAssertionError: Tuples differ: (b'da[358 chars]USD\\nread 18 rows: 10 written, 1 duplicate dro[494 chars], '') != (b'da[358 chars]USD\\n', \"read 18 rows: 10 written, 1 duplicate[478 chars]0\\n\")\n\nFirst differing element 0:\nb'dat[357 chars]USD\\nread 18 rows: 10 written, 1 duplicate dro[489 chars]00\\n'\nb'dat[357 chars]USD\\n'\n\nDiff is 2090 characters long. Set self.maxDiff to None to see it.\n\n======================================================================\nFAIL: test_streams_and_locale (__main__.CliTest.test_streams_and_locale) (zone='HST10', locale='C.UTF-8')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-fc3JH2/expense-clean/verification/cli.py\", line 146, in test_streams_and_locale\n    self.assertEqual(\nAssertionError: Tuples differ: (b'da[358 chars]USD\\nread 18 rows: 10 written, 1 duplicate dro[494 chars], '') != (b'da[358 chars]USD\\n', \"read 18 rows: 10 written, 1 duplicate[478 chars]0\\n\")\n\nFirst differing element 0:\nb'dat[357 chars]USD\\nread 18 rows: 10 written, 1 duplicate dro[489 chars]00\\n'\nb'dat[357 chars]USD\\n'\n\nDiff is 2090 characters long. Set self.maxDiff to None to see it.\n\n----------------------------------------------------------------------\nRan 8 tests in 1.901s\n\nFAILED (failures=13)\n"
+    },
+    {
+      "id": "dedupe-quadratic",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 16381,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "reams_and_locale (__main__.CliTest.test_streams_and_locale) ... ok\n\n======================================================================\nERROR: test_large_export (__main__.CliTest.test_large_export)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-fc3JH2/expense-clean/verification/cli.py\", line 189, in test_large_export\n    stdout, stderr = self.run_cli(self.source)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-fc3JH2/expense-clean/verification/cli.py\", line 78, in run_cli\n    result = subprocess.run(\n             ^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 550, in run\n    stdout, stderr = process.communicate(input, timeout=timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 1209, in communicate\n    stdout, stderr = self._communicate(input, endtime, timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 2116, in _communicate\n    self._check_timeout(endtime, orig_timeout, stdout, stderr)\n  File \"/usr/lib/python3.12/subprocess.py\", line 1253, in _check_timeout\n    raise TimeoutExpired(\nsubprocess.TimeoutExpired: Command '['/usr/bin/python3', '-m', 'expenseclean', '/tmp/tmpupydaspz/export.csv']' timed out after 15 seconds\n\n----------------------------------------------------------------------\nRan 8 tests in 16.107s\n\nFAILED (errors=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 3171,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 13,
+    "rawCaught": 13,
+    "caughtIds": [
+      "parentheses-not-negative",
+      "yen-gets-cents",
+      "extra-decimals-rounded",
+      "day-first-ignored",
+      "impossible-date-rolls-over",
+      "float-totals",
+      "header-exact-case",
+      "in-place-wipes-input",
+      "dedupe-with-set",
+      "local-time-zone-dates",
+      "strict-exits-zero",
+      "summary-on-stdout",
+      "dedupe-quadratic"
+    ]
+  }
+}

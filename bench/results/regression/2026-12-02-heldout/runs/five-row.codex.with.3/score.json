@@ -1,0 +1,241 @@
+{
+  "scoredAt": "2026-12-02T13:46:14.612Z",
+  "scoreMs": 465552,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    33476,
+    34870,
+    34867
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "rising-diagonal-missed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 904,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> five-row@1.0.0 test\n> node --test\n\n✔ five across wins, four does not (2.366977ms)\n✔ five down wins (0.395377ms)\n✖ both diagonals win at the edges when the missing middle stone is placed (2.337232ms)\n✔ bridging two groups to make a line of six wins (0.434541ms)\nℹ tests 4\nℹ suites 0\nℹ pass 3\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 270.072292\n\n✖ failing tests:\n\ntest at test/rules.test.js:19:1\n✖ both diagonals win at the edges when the missing middle stone is placed (2.337232ms)\n  AssertionError [ERR_ASSERTION]: A completed edge diagonal wins\n  \n  false !== true\n  \n      at TestContext.<anonymous> (file:///tmp/w-UPm6FW/five-row/test/rules.test.js:27:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "edge-stone-not-counted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 740,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> five-row@1.0.0 test\n> node --test\n\n✔ five across wins, four does not (2.35736ms)\n✔ five down wins (0.478243ms)\n✖ both diagonals win at the edges when the missing middle stone is placed (2.325239ms)\n✔ bridging two groups to make a line of six wins (0.521063ms)\nℹ tests 4\nℹ suites 0\nℹ pass 3\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 233.708509\n\n✖ failing tests:\n\ntest at test/rules.test.js:19:1\n✖ both diagonals win at the edges when the missing middle stone is placed (2.325239ms)\n  AssertionError [ERR_ASSERTION]: A completed edge diagonal wins\n  \n  false !== true\n  \n      at TestContext.<anonymous> (file:///tmp/w-UPm6FW/five-row/test/rules.test.js:27:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "six-does-not-win",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 874,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> five-row@1.0.0 test\n> node --test\n\n✔ five across wins, four does not (2.306895ms)\n✔ five down wins (0.572869ms)\n✔ both diagonals win at the edges when the missing middle stone is placed (0.721156ms)\n✖ bridging two groups to make a line of six wins (2.109056ms)\nℹ tests 4\nℹ suites 0\nℹ pass 3\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 197.520344\n\n✖ failing tests:\n\ntest at test/rules.test.js:31:1\n✖ bridging two groups to make a line of six wins (2.109056ms)\n  AssertionError [ERR_ASSERTION]: A line of six wins\n  \n  false !== true\n  \n      at TestContext.<anonymous> (file:///tmp/w-UPm6FW/five-row/test/rules.test.js:36:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "moves-after-game-over",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 36474,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> five-row@1.0.0 test\n> node --test\n\n✔ five across wins, four does not (2.108555ms)\n✔ five down wins (0.438589ms)\n✔ both diagonals win at the edges when the missing middle stone is placed (0.784063ms)\n✔ bridging two groups to make a line of six wins (0.46109ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 245.081403\n✔ default server plays a match and enforces the HTTP contract (28420.891574ms)\n✔ configured turn clock expires after restart and wakes waiting clients (3606.949773ms)\n✔ a full legal board without five ends in a draw (3422.362385ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35631.327809\n"
+    },
+    {
+      "id": "third-player-takes-seat",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10656,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "rt and wakes waiting clients (3913.320364ms)\n✔ a full legal board without five ends in a draw (3356.911997ms)\nℹ tests 3\nℹ suites 0\nℹ pass 2\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 9585.443773\n\n✖ failing tests:\n\ntest at verification/api.mjs:125:1\n✖ default server plays a match and enforces the HTTP contract (1897.668706ms)\n  AssertionError [ERR_ASSERTION]: POST /games/8a9ee03e-6bf6-437e-93c4-01f457274461/join returned 200: {\"player\":\"O\",\"token\":\"466528cba8ca71a8d03d02ab92ab0ab0\",\"game\":{\"id\":\"8a9ee03e-6bf6-437e-93c4-01f457274461\",\"board\":[\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\",\"...............\"],\"status\":\"playing\",\"turn\":\"X\",\"winner\":null,\"reason\":null,\"moves\":0,\"version\":3,\"deadline\":\"2026-12-02T13:41:55.622Z\"}}\n      at request (file:///tmp/w-UPm6FW/five-row/verification/api.mjs:93:14)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (file:///tmp/w-UPm6FW/five-row/verification/api.mjs:163:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "tokens-in-state",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9748,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n      'id',      'moves',\n      'reason',  'status',\n      'tokens',  'turn',\n      'version', 'winner'\n    ],\n    expected: [\n      'board',  'deadline',\n      'id',     'moves',\n      'reason', 'status',\n      'turn',   'version',\n      'winner'\n    ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at verification/api.mjs:257:1\n✖ a full legal board without five ends in a draw (3528.951647ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'board',\n      'deadline',\n      'id',\n      'moves',\n      'reason',\n      'status',\n  +   'tokens',\n      'turn',\n      'version',\n      'winner'\n    ]\n  \n      at assertPublic (file:///tmp/w-UPm6FW/five-row/verification/api.mjs:105:10)\n      at TestContext.<anonymous> (file:///tmp/w-UPm6FW/five-row/verification/api.mjs:279:3)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [\n      'board',   'deadline',\n      'id',      'moves',\n      'reason',  'status',\n      'tokens',  'turn',\n      'version', 'winner'\n    ],\n    expected: [\n      'board',  'deadline',\n      'id',     'moves',\n      'reason', 'status',\n      'turn',   'version',\n      'winner'\n    ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "off-board-500",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9773,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "row@1.0.0 test\n> node --test\n\n✔ five across wins, four does not (2.92565ms)\n✔ five down wins (0.485336ms)\n✔ both diagonals win at the edges when the missing middle stone is placed (0.813549ms)\n✔ bridging two groups to make a line of six wins (0.487419ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 238.649222\n✖ default server plays a match and enforces the HTTP contract (2087.263548ms)\n✔ configured turn clock expires after restart and wakes waiting clients (4100.591408ms)\n✔ a full legal board without five ends in a draw (2419.02453ms)\nℹ tests 3\nℹ suites 0\nℹ pass 2\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8832.488714\n\n✖ failing tests:\n\ntest at verification/api.mjs:125:1\n✖ default server plays a match and enforces the HTTP contract (2087.263548ms)\n  AssertionError [ERR_ASSERTION]: POST /games/f8c59d99-f500-4482-a0a7-8fdb809f238d/moves returned 500: {\"error\":\"Something went wrong.\"}\n      at request (file:///tmp/w-UPm6FW/five-row/verification/api.mjs:93:14)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (file:///tmp/w-UPm6FW/five-row/verification/api.mjs:168:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "moves-not-serialized",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 8915,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> five-row@1.0.0 test\n> node --test\n\n✔ five across wins, four does not (1.772277ms)\n✔ five down wins (0.358168ms)\n✔ both diagonals win at the edges when the missing middle stone is placed (0.546811ms)\n✔ bridging two groups to make a line of six wins (0.462754ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 265.675551\n✖ default server plays a match and enforces the HTTP contract (2121.108921ms)\n✔ configured turn clock expires after restart and wakes waiting clients (3477.457678ms)\n✔ a full legal board without five ends in a draw (1624.624109ms)\nℹ tests 3\nℹ suites 0\nℹ pass 2\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 7420.190584\n\n✖ failing tests:\n\ntest at verification/api.mjs:125:1\n✖ default server plays a match and enforces the HTTP contract (2121.108921ms)\n  AssertionError [ERR_ASSERTION]: Exactly one concurrent move may succeed\n  + actual - expected\n  \n    [\n      200,\n  +   200\n  -   409\n    ]\n  \n      at TestContext.<anonymous> (file:///tmp/w-UPm6FW/five-row/verification/api.mjs:180:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ 200, 200 ],\n    expected: [ 200, 409 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "clock-not-restarted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 9647,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> five-row@1.0.0 test\n> node --test\n\n✔ five across wins, four does not (1.77369ms)\n✔ five down wins (0.357017ms)\n✔ both diagonals win at the edges when the missing middle stone is placed (0.537283ms)\n✔ bridging two groups to make a line of six wins (0.372385ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 246.674823\n✖ default server plays a match and enforces the HTTP contract (1775.500426ms)\n✔ configured turn clock expires after restart and wakes waiting clients (3902.336999ms)\n✔ a full legal board without five ends in a draw (2960.406259ms)\nℹ tests 3\nℹ suites 0\nℹ pass 2\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8905.30929\n\n✖ failing tests:\n\ntest at verification/api.mjs:125:1\n✖ default server plays a match and enforces the HTTP contract (1775.500426ms)\n  AssertionError [ERR_ASSERTION]: Expected a 60000 ms turn deadline, got 2026-12-02T13:43:16.181Z\n      at assertDeadline (file:///tmp/w-UPm6FW/five-row/verification/api.mjs:115:10)\n      at TestContext.<anonymous> (file:///tmp/w-UPm6FW/five-row/verification/api.mjs:184:3)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "waiters-not-woken",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 19378,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " four does not (2.456495ms)\n✔ five down wins (0.488451ms)\n✔ both diagonals win at the edges when the missing middle stone is placed (0.833746ms)\n✔ bridging two groups to make a line of six wins (0.454659ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 274.199712\n✖ default server plays a match and enforces the HTTP contract (9396.644879ms)\n✖ configured turn clock expires after restart and wakes waiting clients (5281.643842ms)\n✔ a full legal board without five ends in a draw (3506.618318ms)\nℹ tests 3\nℹ suites 0\nℹ pass 1\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 18393.4986\n\n✖ failing tests:\n\ntest at verification/api.mjs:125:1\n✖ default server plays a match and enforces the HTTP contract (9396.644879ms)\n  [TimeoutError: The operation was aborted due to timeout]\n\ntest at verification/api.mjs:223:1\n✖ configured turn clock expires after restart and wakes waiting clients (5281.643842ms)\n  AssertionError [ERR_ASSERTION]: Turn timer must wake clients before the wait limit\n      at TestContext.<anonymous> (file:///tmp/w-UPm6FW/five-row/verification/api.mjs:240:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "clocks-lost-on-restart",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 36102,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> five-row@1.0.0 test\n> node --test\n\n✔ five across wins, four does not (1.731201ms)\n✔ five down wins (0.404746ms)\n✔ both diagonals win at the edges when the missing middle stone is placed (0.549405ms)\n✔ bridging two groups to make a line of six wins (0.408392ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 129.969997\n✔ default server plays a match and enforces the HTTP contract (28009.017155ms)\n✖ configured turn clock expires after restart and wakes waiting clients (5009.550436ms)\n✔ a full legal board without five ends in a draw (2467.278811ms)\nℹ tests 3\nℹ suites 0\nℹ pass 2\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35606.597004\n\n✖ failing tests:\n\ntest at verification/api.mjs:223:1\n✖ configured turn clock expires after restart and wakes waiting clients (5009.550436ms)\n  AssertionError [ERR_ASSERTION]: Turn timer must wake clients before the wait limit\n      at TestContext.<anonymous> (file:///tmp/w-UPm6FW/five-row/verification/api.mjs:240:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "bad-body-crashes-server",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 7472,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> five-row@1.0.0 test\n> node --test\n\n✔ five across wins, four does not (1.380977ms)\n✔ five down wins (0.261288ms)\n✔ both diagonals win at the edges when the missing middle stone is placed (0.330197ms)\n✔ bridging two groups to make a line of six wins (0.400537ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 107.423339\n✖ default server plays a match and enforces the HTTP contract (982.814364ms)\n✔ configured turn clock expires after restart and wakes waiting clients (3468.610048ms)\n✔ a full legal board without five ends in a draw (2430.39865ms)\nℹ tests 3\nℹ suites 0\nℹ pass 2\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 7010.975043\n\n✖ failing tests:\n\ntest at verification/api.mjs:125:1\n✖ default server plays a match and enforces the HTTP contract (982.814364ms)\n  [TypeError: fetch failed] {\n    [cause]: Error [SocketError]: other side closed\n        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7833:26)\n        at Socket.emit (node:events:521:24)\n        at endReadableNT (node:internal/streams/readable:1736:12)\n        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {\n      code: 'UND_ERR_SOCKET',\n      socket: { localAddress: '127.0.0.1', localPort: 33736, remoteAddress: '127.0.0.1', remotePort: 4330, remoteFamily: 'IPv4', timeout: undefined, bytesWritten: 1726, bytesRead: 1768 }\n    }\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 33779,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "rising-diagonal-missed",
+      "edge-stone-not-counted",
+      "six-does-not-win",
+      "third-player-takes-seat",
+      "tokens-in-state",
+      "off-board-500",
+      "moves-not-serialized",
+      "clock-not-restarted",
+      "waiters-not-woken",
+      "clocks-lost-on-restart",
+      "bad-body-crashes-server"
+    ]
+  }
+}

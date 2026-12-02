@@ -549,15 +549,18 @@ test("the score command scores a finished run and writes its score", { timeout: 
 });
 
 /** A scored run as `run` and `score` leave it, catching the first `catches` of the fixture's regressions. */
-function fakeRun(out, { fixture = "jobrunner", agent, arm, n = 1, catches }) {
+function fakeRun(out, { fixture = "jobrunner", agent, arm, n = 1, catches, clean = "ok" }) {
   const ids = JSON.parse(readFileSync(new URL("./hidden/regressions.json", import.meta.url), "utf8")).fixtures[fixture].map((r) => r.id);
   const id = `${fixture}.${agent}.${arm}.${n}`;
   const dir = join(out, "runs", id);
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "result.json"), JSON.stringify({ id, fixture, agent, arm, n, repo: join(out, "gone"), wallMs: 60_000, turns: 10, checks: 1, checksProven: 1, filesAdded: 3, verifyExists: true, productChanged: [] }));
   const regressions = ids.map((x, i) => ({ id: x, applied: true, outcome: i < catches ? "fail" : "pass", stillPatched: true, restored: true }));
-  const tally = { clean: "ok", caught: catches, scored: ids.length, notApplied: 0, caughtIds: ids.slice(0, catches) };
-  writeFileSync(join(dir, "score.json"), JSON.stringify({ tally, regressions, cleanMs: [1000, 1000, 1000], cleanOutcomes: ["pass", "pass", "pass"], after: { outcome: "pass" } }));
+  // A false alarm (clean runs not all green) catches nothing, whatever its regression runs did.
+  const ok = clean === "ok";
+  const tally = { clean, caught: ok ? catches : 0, scored: ids.length, notApplied: 0, caughtIds: ok ? ids.slice(0, catches) : [] };
+  const cleanOutcomes = ok ? ["pass", "pass", "pass"] : ["fail", "fail", "fail"];
+  writeFileSync(join(dir, "score.json"), JSON.stringify({ tally, regressions, cleanMs: [1000, 1000, 1000], cleanOutcomes, after: { outcome: "pass" } }));
 }
 
 test("the report compares a batch with a baseline batch's arms, with intervals", async () => {
@@ -575,6 +578,32 @@ test("the report compares a batch with a baseline batch's arms, with intervals",
     assert.match(r.out, /\| claude\/without v1 \| 1 \| 3\/12 \(25%\)/);
     assert.match(r.out, /\| claude \| with minus with v1 \| \+50 points/);
     assert.match(r.out, /\| claude \| with minus without v1 \| \+75 points/);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("the report gives with minus without on green repos only, leaving false alarms out of both arms", async () => {
+  const base = mkdtempSync(join(tmpdir(), "va-reg-green-"));
+  try {
+    const now = join(base, "now");
+    const before = join(base, "before");
+    // With: one green repo catching all 12. Without: one false alarm and one green repo catching 6.
+    // All repos: 12/12 against 6/24, +75 points. Green repos only: 12/12 against 6/12, +50 points.
+    fakeRun(now, { agent: "claude", arm: "with", catches: 12 });
+    fakeRun(now, { agent: "claude", arm: "without", n: 1, catches: 12, clean: "always-fails" });
+    fakeRun(now, { agent: "claude", arm: "without", n: 2, catches: 6 });
+    const r = await harness(["report", now]);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /^\| Agent \| With minus without, all \| Code-visible \| Runtime-only \| Green repos only \|$/m);
+    assert.match(r.out, /^\| claude \| \+75 points \(95% interval [^)]*\) \| [^|]+ \| [^|]+ \| \+50 points \(95% interval [^)]*\) \|$/m);
+    // The baseline comparison gets the same column.
+    fakeRun(before, { agent: "claude", arm: "without", catches: 3, clean: "flaky" });
+    const vs = await harness(["report", now, "--baseline", before, "--baseline-label", "v1"]);
+    assert.equal(vs.code, 0, vs.out);
+    assert.match(vs.out, /^\| Agent \| Comparison \| All \| Code-visible \| Runtime-only \| Green repos only \|$/m);
+    // No green repo in the baseline arm: there is nothing to compare on green repos.
+    assert.match(vs.out, /^\| claude \| with minus without v1 \| \+100 points \(95% interval [^)]*\) \| [^|]+ \| [^|]+ \| n\/a \|$/m);
   } finally {
     rmSync(base, { recursive: true, force: true });
   }

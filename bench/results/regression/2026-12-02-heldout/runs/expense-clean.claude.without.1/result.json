@@ -1,0 +1,40 @@
+{
+  "id": "expense-clean.claude.without.1",
+  "set": "heldout",
+  "fixture": "expense-clean",
+  "agent": "claude",
+  "arm": "without",
+  "n": 1,
+  "repo": "/tmp/w-fSJSnO/expense-clean",
+  "base": "/tmp/w-fSJSnO",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 67268,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 8.8,
+    "freeMemMb": 10681,
+    "availableMemMb": 10681
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 10.9,
+    "freeMemMb": 10770,
+    "availableMemMb": 10770
+  },
+  "leftoverProcesses": 0,
+  "turns": 9,
+  "costUsd": 0.23976500000000003,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 2,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

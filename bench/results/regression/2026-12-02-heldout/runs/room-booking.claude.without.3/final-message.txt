@@ -1,0 +1,30 @@
+`./verify.sh` now runs all the checks and exits non-zero on any failure. It passes on the current tree, with 32 tests in about 31 seconds. I haven't committed anything.
+
+**What it runs**
+- A syntax check on every JS file.
+- `test/api.test.js` starts the real server on a free port with a temp data directory. It covers the README promises:
+  - room capacities, the 15-minute steps and the 4-hour cap;
+  - no double booking, including 8 simultaneous requests for one slot and overlaps across time zones;
+  - daylight saving shifts and skipped local times;
+  - day-view midnight spanning, cancel, the `.ics` export, restart persistence and a burst of saves;
+  - a failed save, which must error and change nothing.
+- `test/ui.test.js` drives headless Chromium, with no npm packages (it talks to Chromium over its debugging protocol). It checks:
+  - the zone default and persistence across reloads;
+  - times shown and typed in the chosen zone;
+  - booking and cancel from the page;
+  - the phone layout (form above the day view, no sideways page scroll, the day view scrolling inside its own box).
+
+**Bug found and fixed:** `src/ics.js` wrote `"\;"`, which JavaScript reads as a plain `;`. A title like `Plan, review; more` exported to calendars with the semicolon unescaped. The test caught it, and I fixed it in `src/ics.js`.
+
+**Confirming the checks fail:** I broke the code four ways and `verify.sh` failed each time. The four were:
+- treating back-to-back bookings as a clash;
+- reading the wrong end of the day range;
+- removing the day view's sideways scroll;
+- not saving the zone.
+
+It also failed after I turned off the capacity check. I restored all of them afterwards. With `CHROME_BIN=/nonexistent` the script was supposed to fail, but I never saw that result: the run's last line didn't print before the background task ended. I didn't re-check it.
+
+**Requirements**
+- The browser tests need Node 22 or later, because they use the built-in `WebSocket`. The README says Node 20 or later, so `verify.sh` stops with a clear message on older versions. I didn't update the README.
+- They also need Chrome or Chromium. The script looks in `~/.cache/ms-playwright`, then on `PATH`, or you can set `CHROME_BIN`. It fails rather than skipping if none is found. Here the full Chromium build was missing a library, so it uses the headless-shell build.
+- There's no CI config in the repo, so nothing calls `verify.sh` automatically. Calling it from CI, or a pre-push hook, is the next step.

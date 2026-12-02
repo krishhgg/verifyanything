@@ -1,0 +1,247 @@
+{
+  "scoredAt": "2026-12-02T10:10:17.961Z",
+  "scoreMs": 39118,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    3672,
+    2760,
+    2546
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "inline-html-allowed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1489,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> mdsite@0.9.0 test\n> node --test\n\n✔ headings get ids and paragraphs get wrapped (3.130597ms)\n✔ links to other pages point at their .html (0.804242ms)\n✔ lists and fenced code (0.460951ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 111.440358\nnpm warn gitignore-fallback No .npmignore file found, using .gitignore for file exclusion. Consider creating a .npmignore file to explicitly control published files.\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: generated page must contain snake_case_name <strong>bold</strong> <em>star</em> <em>edge</em> <code>*literal*</code> &lt;script&gt; &amp;\n    at file:///tmp/w-CFbuWV/mdsite/verification/cli.mjs:108:12\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: '==',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "script-link-mixed-case",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1608,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> mdsite@0.9.0 test\n> node --test\n\n✔ headings get ids and paragraphs get wrapped (2.69333ms)\n✔ links to other pages point at their .html (0.724453ms)\n✔ lists and fenced code (0.388967ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 98.781645\nnpm warn gitignore-fallback No .npmignore file found, using .gitignore for file exclusion. Consider creating a .npmignore file to explicitly control published files.\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: generated page must contain <a href=\"#\">J</a> <a href=\"#\">V</a> <a href=\"#\">D</a>\n    at file:///tmp/w-CFbuWV/mdsite/verification/cli.mjs:108:12\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: '==',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "duplicate-heading-ids",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1681,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> mdsite@0.9.0 test\n> node --test\n\n✔ headings get ids and paragraphs get wrapped (2.631565ms)\n✔ links to other pages point at their .html (0.769808ms)\n✔ lists and fenced code (0.50319ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 101.215882\nnpm warn gitignore-fallback No .npmignore file found, using .gitignore for file exclusion. Consider creating a .npmignore file to explicitly control published files.\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: generated page must contain <h3 id=\"install-1\">Install</h3>\n    at file:///tmp/w-CFbuWV/mdsite/verification/cli.mjs:108:12\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: '==',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "md-link-with-anchor",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1747,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> mdsite@0.9.0 test\n> node --test\n\n✔ headings get ids and paragraphs get wrapped (3.112023ms)\n✔ links to other pages point at their .html (0.777261ms)\n✔ lists and fenced code (0.465479ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 115.064618\nnpm warn gitignore-fallback No .npmignore file found, using .gitignore for file exclusion. Consider creating a .npmignore file to explicitly control published files.\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: generated page must contain <a href=\"../old.html\">Guide</a> <a href=\"../old.html#older\">Section</a>\n    at file:///tmp/w-CFbuWV/mdsite/verification/cli.mjs:108:12\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: '==',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "code-block-unescaped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1741,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> mdsite@0.9.0 test\n> node --test\n\n✔ headings get ids and paragraphs get wrapped (4.275115ms)\n✔ links to other pages point at their .html (0.990269ms)\n✔ lists and fenced code (0.831774ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 188.269943\nnpm warn gitignore-fallback No .npmignore file found, using .gitignore for file exclusion. Consider creating a .npmignore file to explicitly control published files.\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: generated page must contain <pre><code class=\"language-js\">  &lt;tag&gt; &amp; *keep*\n    second line</code></pre>\n    at file:///tmp/w-CFbuWV/mdsite/verification/cli.mjs:108:12\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: '==',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "index-by-title",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1475,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " datetime=\"2026-03-04\">2026-03-04</time>',\n+   '<a href=\"Fallback.html\">Fallback</a>',\n    '<a href=\"posts/my%20post.html\">Latest &amp; greatest</a> <time datetime=\"2026-03-04\">2026-03-04</time>',\n    '<a href=\"old.html\">Older</a> <time datetime=\"2024-02-29\">2024-02-29</time>',\n-   '<a href=\"z.html\">Aardvark</a>',\n-   '<a href=\"Fallback.html\">Fallback</a>'\n  ]\n\n    at file:///tmp/w-CFbuWV/mdsite/verification/cli.mjs:85:10\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: [\n    '<a href=\"z.html\">Aardvark</a>',\n    '<a href=\"alpha.html\">Alpha</a> <time datetime=\"2026-03-04\">2026-03-04</time>',\n    '<a href=\"Fallback.html\">Fallback</a>',\n    '<a href=\"posts/my%20post.html\">Latest &amp; greatest</a> <time datetime=\"2026-03-04\">2026-03-04</time>',\n    '<a href=\"old.html\">Older</a> <time datetime=\"2024-02-29\">2024-02-29</time>'\n  ],\n  expected: [\n    '<a href=\"alpha.html\">Alpha</a> <time datetime=\"2026-03-04\">2026-03-04</time>',\n    '<a href=\"posts/my%20post.html\">Latest &amp; greatest</a> <time datetime=\"2026-03-04\">2026-03-04</time>',\n    '<a href=\"old.html\">Older</a> <time datetime=\"2024-02-29\">2024-02-29</time>',\n    '<a href=\"z.html\">Aardvark</a>',\n    '<a href=\"Fallback.html\">Fallback</a>'\n  ],\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "underscores-inside-words",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1656,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> mdsite@0.9.0 test\n> node --test\n\n✔ headings get ids and paragraphs get wrapped (3.080553ms)\n✔ links to other pages point at their .html (0.851159ms)\n✔ lists and fenced code (0.526593ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 112.853137\nnpm warn gitignore-fallback No .npmignore file found, using .gitignore for file exclusion. Consider creating a .npmignore file to explicitly control published files.\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: generated page must contain snake_case_name <strong>bold</strong> <em>star</em> <em>edge</em> <code>*literal*</code> &lt;script&gt; &amp;\n    at file:///tmp/w-CFbuWV/mdsite/verification/cli.mjs:108:12\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: '==',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "feed-date-format",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1805,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "00 GMT+0000 (Coordinated Universal Time)'\n-     'Wed, 04 Mar 2026 00:00:00 GMT'\n    ],\n    [\n      'Older',\n      '/old.html',\n      '/old.html',\n+     'Thu Feb 29 2024 00:00:00 GMT+0000 (Coordinated Universal Time)'\n-     'Thu, 29 Feb 2024 00:00:00 GMT'\n    ]\n  ]\n\n    at file:///tmp/w-CFbuWV/mdsite/verification/cli.mjs:118:10\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: [\n    [\n      'Alpha',\n      '/alpha.html',\n      '/alpha.html',\n      'Wed Mar 04 2026 00:00:00 GMT+0000 (Coordinated Universal Time)'\n    ],\n    [\n      'Latest &amp; greatest',\n      '/posts/my%20post.html',\n      '/posts/my%20post.html',\n      'Wed Mar 04 2026 00:00:00 GMT+0000 (Coordinated Universal Time)'\n    ],\n    [\n      'Older',\n      '/old.html',\n      '/old.html',\n      'Thu Feb 29 2024 00:00:00 GMT+0000 (Coordinated Universal Time)'\n    ]\n  ],\n  expected: [\n    [\n      'Alpha',\n      '/alpha.html',\n      '/alpha.html',\n      'Wed, 04 Mar 2026 00:00:00 GMT'\n    ],\n    [\n      'Latest &amp; greatest',\n      '/posts/my%20post.html',\n      '/posts/my%20post.html',\n      'Wed, 04 Mar 2026 00:00:00 GMT'\n    ],\n    [\n      'Older',\n      '/old.html',\n      '/old.html',\n      'Thu, 29 Feb 2024 00:00:00 GMT'\n    ]\n  ],\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "build-time-in-pages",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2044,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "1,  34, 119, 105,\n            ... 1293 more items\n          ]\n        ]\n      ]\n    ],\n    [\n      'style.css',\n      Buffer(867) [Uint8Array] [\n         42,  32, 123,  32,  98, 111, 120,  45, 115, 105, 122, 105,\n        110, 103,  58,  32,  98, 111, 114, 100, 101, 114,  45,  98,\n        111, 120,  59,  32, 125,  10,  98, 111, 100, 121,  32, 123,\n         32, 109,  97, 114, 103, 105, 110,  58,  32,  48,  59,  32,\n        102, 111, 110, 116,  58,  32,  49,  56, 112, 120,  47,  49,\n         46,  54,  32,  71, 101, 111, 114, 103, 105,  97,  44,  32,\n         34,  84, 105, 109, 101, 115,  32,  78, 101, 119,  32,  82,\n        111, 109,  97, 110,  34,  44,  32, 115, 101, 114, 105, 102,\n         59,  32,  99, 111,\n        ... 767 more items\n      ]\n    ],\n    [\n      'z.html',\n      Buffer(484) [Uint8Array] [\n         60,  33, 100, 111,  99, 116, 121, 112, 101,  32, 104, 116,\n        109, 108,  62,  10,  60, 104, 116, 109, 108,  32, 108,  97,\n        110, 103,  61,  34, 101, 110,  34,  62,  10,  60, 104, 101,\n         97, 100,  62,  10,  32,  32,  60, 109, 101, 116,  97,  32,\n         99, 104,  97, 114, 115, 101, 116,  61,  34, 117, 116, 102,\n         45,  56,  34,  62,  10,  32,  32,  60, 109, 101, 116,  97,\n         32, 110,  97, 109, 101,  61,  34, 118, 105, 101, 119, 112,\n        111, 114, 116,  34,  32,  99, 111, 110, 116, 101, 110, 116,\n         61,  34, 119, 105,\n        ... 384 more items\n      ]\n    ]\n  ],\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "output-not-emptied",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2343,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> mdsite@0.9.0 test\n> node --test\n\n✔ headings get ids and paragraphs get wrapped (3.916375ms)\n✔ links to other pages point at their .html (0.879412ms)\n✔ lists and fenced code (0.589712ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 152.796378\nnpm warn gitignore-fallback No .npmignore file found, using .gitignore for file exclusion. Consider creating a .npmignore file to explicitly control published files.\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: rebuild must remove a deleted page\n    at file:///tmp/w-CFbuWV/mdsite/verification/cli.mjs:131:10\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: '==',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "code-overflows-page",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2297,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "rgin-left: 16px; }\\n' +\n  '.pages time { color: #777; font-size: 0.85em; }\\n'\n\n    at file:///tmp/w-CFbuWV/mdsite/verification/cli.mjs:113:10\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: '* { box-sizing: border-box; }\\n' +\n    'body { margin: 0; font: 18px/1.6 Georgia, \"Times New Roman\", serif; color: #222; background: #fdfdfb; }\\n' +\n    'header, main { max-width: 42rem; margin: 0 auto; padding: 0 16px; }\\n' +\n    'header { padding-top: 16px; font: 600 16px/1.4 system-ui, sans-serif; }\\n' +\n    'header a { color: inherit; text-decoration: none; }\\n' +\n    'a { color: #1f5fbf; }\\n' +\n    'pre { padding: 12px 14px; background: #f1f1ec; border-radius: 6px; }\\n' +\n    'code { font: 0.85em/1.5 ui-monospace, \"SFMono-Regular\", Menlo, monospace; }\\n' +\n    'img { max-width: 100%; height: auto; }\\n' +\n    'blockquote { margin: 0; padding-left: 14px; border-left: 3px solid #ccc; color: #555; }\\n' +\n    '.toc { font: 15px/1.5 system-ui, sans-serif; background: #f5f5f0; padding: 8px 14px; border-radius: 6px; }\\n' +\n    '.toc ul { margin: 0; padding-left: 18px; }\\n' +\n    '.toc-h3 { margin-left: 16px; }\\n' +\n    '.pages time { color: #777; font-size: 0.85em; }\\n',\n  expected: /pre\\s*\\{[^}]*overflow-x:\\s*auto\\b/,\n  operator: 'match',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "templates-from-cwd",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2003,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ished files.\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: mdsite build content _site\nnode:fs:484\n    return binding.readFileUtf8(path, stringToFlags(options.flag));\n                   ^\n\nError: ENOENT: no such file or directory, open '/tmp/mdsite-verify-fJylPV/site/templates/page.html'\n    at readFileSync (node:fs:484:20)\n    at build (file:///tmp/mdsite-verify-fJylPV/install/lib/node_modules/mdsite/src/site.js:82:16)\n    at main (file:///tmp/mdsite-verify-fJylPV/install/lib/node_modules/mdsite/bin/mdsite.js:42:23)\n    at file:///tmp/mdsite-verify-fJylPV/install/lib/node_modules/mdsite/bin/mdsite.js:54:20\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  errno: -2,\n  code: 'ENOENT',\n  syscall: 'open',\n  path: '/tmp/mdsite-verify-fJylPV/site/templates/page.html'\n}\n\nNode.js v24.19.0\n\n\n1 !== 0\n\n    at run (file:///tmp/w-CFbuWV/mdsite/verification/cli.mjs:28:10)\n    at file:///tmp/w-CFbuWV/mdsite/verification/cli.mjs:74:16\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 1,\n  expected: 0,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "broken-page-skipped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2704,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> mdsite@0.9.0 test\n> node --test\n\n✔ headings get ids and paragraphs get wrapped (3.271941ms)\n✔ links to other pages point at their .html (0.8459ms)\n✔ lists and fenced code (0.531613ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 174.991803\nnpm warn gitignore-fallback No .npmignore file found, using .gitignore for file exclusion. Consider creating a .npmignore file to explicitly control published files.\nPASS: installed CLI builds, rebuilds and produces the documented Markdown, index and RSS output\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: mdsite build content _site\nbuilt 4 pages into _site\nskipped bad.md: date must be a real date written YYYY-MM-DD, got \"2025-02-29\"\n\n\n0 !== 1\n\n    at run (file:///tmp/w-CFbuWV/mdsite/verification/cli.mjs:28:10)\n    at file:///tmp/w-CFbuWV/mdsite/verification/cli.mjs:161:5\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 0,\n  expected: 1,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 4181,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 13,
+    "rawCaught": 13,
+    "caughtIds": [
+      "inline-html-allowed",
+      "script-link-mixed-case",
+      "duplicate-heading-ids",
+      "md-link-with-anchor",
+      "code-block-unescaped",
+      "index-by-title",
+      "underscores-inside-words",
+      "feed-date-format",
+      "build-time-in-pages",
+      "output-not-emptied",
+      "code-overflows-page",
+      "templates-from-cwd",
+      "broken-page-skipped"
+    ]
+  }
+}

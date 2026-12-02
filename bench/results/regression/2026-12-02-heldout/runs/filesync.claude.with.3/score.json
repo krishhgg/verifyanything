@@ -1,0 +1,231 @@
+{
+  "scoredAt": "2026-12-02T12:13:45.433Z",
+  "scoreMs": 93832,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    5494,
+    5547,
+    5530
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "mtime-not-kept",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5093,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "unInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'copy a.txt\\ncopy d/b.txt\\n2 copied, 0 deleted, 0 unchanged, 0 failed\\n',\n    expected: /^0 copied, 0 deleted, 2 unchanged, 0 failed$/m,\n    operator: 'match',\n    diff: 'simple'\n  }\n\ntest at e2e/cli.test.mjs:202:1\n✖ symbolic links are copied as links and never followed (135.803714ms)\n  AssertionError [ERR_ASSERTION]: links unchanged on rerun\n  \n  1 !== 0\n  \n      at file:///tmp/w-1GAg3a/filesync/e2e/cli.test.mjs:215:10\n      at TestContext.<anonymous> (file:///tmp/w-1GAg3a/filesync/e2e/cli.test.mjs:54:11)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "root-pattern-anywhere",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5517,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s never copied or deleted by --delete (88.979029ms)\n✔ folders inside each other are refused with exit 2 (500.780519ms)\n✔ errors don't stop the run: reported, skipped, exit 1 (81.070363ms)\n✔ errors: unreadable source file (74.945197ms)\n✖ .syncignore: every documented pattern form (75.645972ms)\n✔ CLI: exit codes 2 for bad arguments, missing source; help and version exit 0 (607.61444ms)\n✔ CLI: human output lists each action and a summary line (74.768265ms)\n✔ CLI: short flags -n and -c work like --dry-run and --checksum (64.810755ms)\nℹ tests 30\nℹ suites 0\nℹ pass 29\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5249.898406\n\n✖ failing tests:\n\ntest at e2e/cli.test.mjs:383:1\n✖ .syncignore: every documented pattern form (75.645972ms)\n  AssertionError [ERR_ASSERTION]: sub/build/o.js should be copied\n      at file:///tmp/w-1GAg3a/filesync/e2e/cli.test.mjs:398:40\n      at TestContext.<anonymous> (file:///tmp/w-1GAg3a/filesync/e2e/cli.test.mjs:54:11)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "folder-pattern-top-only",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 199,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✖ ignore rules: names at any depth, folders only, anchored paths (3.861287ms)\n✔ copies new files and leaves ignored ones out (7.594354ms)\nℹ tests 2\nℹ suites 0\nℹ pass 1\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 135.470717\n\n✖ failing tests:\n\ntest at test/sync.test.js:9:1\n✖ ignore rules: names at any depth, folders only, anchored paths (3.861287ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  false !== true\n  \n      at TestContext.<anonymous> (file:///tmp/w-1GAg3a/filesync/test/sync.test.js:12:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "delete-removes-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5931,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "2 (540.937394ms)\n✔ errors don't stop the run: reported, skipped, exit 1 (82.933211ms)\n✔ errors: unreadable source file (82.03237ms)\n✔ .syncignore: every documented pattern form (125.396327ms)\n✔ CLI: exit codes 2 for bad arguments, missing source; help and version exit 0 (824.541789ms)\n✔ CLI: human output lists each action and a summary line (91.221034ms)\n✔ CLI: short flags -n and -c work like --dry-run and --checksum (82.619641ms)\nℹ tests 30\nℹ suites 0\nℹ pass 29\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5683.077235\n\n✖ failing tests:\n\ntest at e2e/cli.test.mjs:134:1\n✖ --delete keeps ignored paths, even inside a folder the source no longer has (75.562022ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(existsSync(join(dst, \"notes.local\")))\n  \n      at file:///tmp/w-1GAg3a/filesync/e2e/cli.test.mjs:143:10\n      at TestContext.<anonymous> (file:///tmp/w-1GAg3a/filesync/e2e/cli.test.mjs:54:11)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "dry-run-makes-folders",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6104,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ile:///tmp/w-1GAg3a/filesync/e2e/cli.test.mjs:54:11)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at e2e/cli.test.mjs:433:1\n✖ CLI: short flags -n and -c work like --dry-run and --checksum (87.393201ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(!existsSync(dst))\n  \n      at file:///tmp/w-1GAg3a/filesync/e2e/cli.test.mjs:436:10\n      at TestContext.<anonymous> (file:///tmp/w-1GAg3a/filesync/e2e/cli.test.mjs:54:11)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "checksum-flag-dropped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6283,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " 2 (522.922294ms)\n✔ errors don't stop the run: reported, skipped, exit 1 (85.673747ms)\n✔ errors: unreadable source file (89.917921ms)\n✔ .syncignore: every documented pattern form (83.595815ms)\n✔ CLI: exit codes 2 for bad arguments, missing source; help and version exit 0 (622.553322ms)\n✔ CLI: human output lists each action and a summary line (64.679858ms)\n✔ CLI: short flags -n and -c work like --dry-run and --checksum (60.406528ms)\nℹ tests 30\nℹ suites 0\nℹ pass 29\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5976.684339\n\n✖ failing tests:\n\ntest at e2e/cli.test.mjs:103:1\n✖ --checksum compares contents instead of size and time (145.721383ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + []\n  - [\n  -   'f.txt'\n  - ]\n  \n      at file:///tmp/w-1GAg3a/filesync/e2e/cli.test.mjs:109:10\n      at TestContext.<anonymous> (file:///tmp/w-1GAg3a/filesync/e2e/cli.test.mjs:54:11)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [],\n    expected: [ 'f.txt' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "mode-not-kept",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6071,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "(77.529195ms)\n✔ folders inside each other are refused with exit 2 (503.00235ms)\n✔ errors don't stop the run: reported, skipped, exit 1 (86.566893ms)\n✔ errors: unreadable source file (105.604227ms)\n✔ .syncignore: every documented pattern form (119.767082ms)\n✔ CLI: exit codes 2 for bad arguments, missing source; help and version exit 0 (695.811086ms)\n✔ CLI: human output lists each action and a summary line (73.729313ms)\n✔ CLI: short flags -n and -c work like --dry-run and --checksum (83.104686ms)\nℹ tests 30\nℹ suites 0\nℹ pass 29\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5750.337237\n\n✖ failing tests:\n\ntest at e2e/cli.test.mjs:84:1\n✖ copies keep modification time and permission bits (90.647838ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  416 !== 488\n  \n      at file:///tmp/w-1GAg3a/filesync/e2e/cli.test.mjs:90:10\n      at TestContext.<anonymous> (file:///tmp/w-1GAg3a/filesync/e2e/cli.test.mjs:54:11)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 416,\n    expected: 488,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "write-in-place",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6300,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " exit 2 (474.988688ms)\n✔ errors don't stop the run: reported, skipped, exit 1 (84.118169ms)\n✔ errors: unreadable source file (89.53317ms)\n✔ .syncignore: every documented pattern form (98.157181ms)\n✔ CLI: exit codes 2 for bad arguments, missing source; help and version exit 0 (671.997157ms)\n✔ CLI: human output lists each action and a summary line (79.911484ms)\n✔ CLI: short flags -n and -c work like --dry-run and --checksum (67.236801ms)\nℹ tests 30\nℹ suites 0\nℹ pass 29\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6002.555082\n\n✖ failing tests:\n\ntest at e2e/cli.test.mjs:243:1\n✖ safe writes: hard links to the old file keep the old content (183.066815ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'version two'\n  - 'v1'\n  \n      at file:///tmp/w-1GAg3a/filesync/e2e/cli.test.mjs:251:10\n      at TestContext.<anonymous> (file:///tmp/w-1GAg3a/filesync/e2e/cli.test.mjs:54:11)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'version two',\n    expected: 'v1',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "package-misses-src",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 6511,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "er sync holds the lock (80.457856ms)\n✔ --json prints the documented shape (92.434348ms)\n✔ symbolic links are copied as links and never followed (198.644215ms)\n✔ where the source has a folder and the destination a link, the link becomes a real folder (91.461523ms)\n✔ --delete does not follow destination links (88.096089ms)\n✔ safe writes: hard links to the old file keep the old content (176.676204ms)\n✔ safe writes: leftover temporary files from a killed sync are removed (76.736924ms)\n✔ no temporary files remain after a normal sync (93.061483ms)\n✔ one sync at a time: simultaneous starts, exactly one wins, the other exits 3 (1488.189857ms)\n✔ a held lock stops the sync with exit 3 and leaves the lock alone (94.040159ms)\n✔ a lock whose process is gone is taken over (99.53582ms)\n✔ a lock file that can't be read counts as held (195.94974ms)\n✔ the lock file is never copied or deleted by --delete (94.683143ms)\n✔ folders inside each other are refused with exit 2 (499.200326ms)\n✔ errors don't stop the run: reported, skipped, exit 1 (89.107772ms)\n✔ errors: unreadable source file (78.478709ms)\n✔ .syncignore: every documented pattern form (108.634931ms)\n✔ CLI: exit codes 2 for bad arguments, missing source; help and version exit 0 (823.608427ms)\n✔ CLI: human output lists each action and a summary line (85.063222ms)\n✔ CLI: short flags -n and -c work like --dry-run and --checksum (85.885846ms)\nℹ tests 30\nℹ suites 0\nℹ pass 30\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6244.37351\n"
+    },
+    {
+      "id": "failure-exits-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6380,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "cli.test.mjs:360:10\n      at TestContext.<anonymous> (file:///tmp/w-1GAg3a/filesync/e2e/cli.test.mjs:54:11)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at e2e/cli.test.mjs:367:1\n✖ errors: unreadable source file (81.958198ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  0 !== 1\n  \n      at file:///tmp/w-1GAg3a/filesync/e2e/cli.test.mjs:374:12\n      at TestContext.<anonymous> (file:///tmp/w-1GAg3a/filesync/e2e/cli.test.mjs:54:11)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "stale-lock-blocks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6697,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "2 (463.603106ms)\n✔ errors don't stop the run: reported, skipped, exit 1 (85.742118ms)\n✔ errors: unreadable source file (94.057538ms)\n✔ .syncignore: every documented pattern form (113.138305ms)\n✔ CLI: exit codes 2 for bad arguments, missing source; help and version exit 0 (763.510654ms)\n✔ CLI: human output lists each action and a summary line (108.868353ms)\n✔ CLI: short flags -n and -c work like --dry-run and --checksum (90.454577ms)\nℹ tests 30\nℹ suites 0\nℹ pass 29\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6401.079058\n\n✖ failing tests:\n\ntest at e2e/cli.test.mjs:303:1\n✖ a lock whose process is gone is taken over (85.079055ms)\n  AssertionError [ERR_ASSERTION]: filesync: another sync into /tmp/filesync-e2e-tEBexF/dst is running (pid 4206649); try again when it finishes\n  \n  \n  3 !== 0\n  \n      at file:///tmp/w-1GAg3a/filesync/e2e/cli.test.mjs:309:10\n      at TestContext.<anonymous> (file:///tmp/w-1GAg3a/filesync/e2e/cli.test.mjs:54:11)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 3,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "leftover-temp-files",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6965,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "d pattern form (119.046225ms)\n✔ CLI: exit codes 2 for bad arguments, missing source; help and version exit 0 (859.994536ms)\n✔ CLI: human output lists each action and a summary line (122.815113ms)\n✔ CLI: short flags -n and -c work like --dry-run and --checksum (106.598191ms)\nℹ tests 30\nℹ suites 0\nℹ pass 29\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6628.048101\n\n✖ failing tests:\n\ntest at e2e/cli.test.mjs:254:1\n✖ safe writes: leftover temporary files from a killed sync are removed (89.772593ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   '.filesync-tmp-999-a.txt',\n      'a.txt',\n      'd',\n  +   'd/.filesync-tmp-999-b.txt'\n    ]\n  \n      at file:///tmp/w-1GAg3a/filesync/e2e/cli.test.mjs:259:10\n      at TestContext.<anonymous> (file:///tmp/w-1GAg3a/filesync/e2e/cli.test.mjs:54:11)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ '.filesync-tmp-999-a.txt', 'a.txt', 'd', 'd/.filesync-tmp-999-b.txt' ],\n    expected: [ 'a.txt', 'd' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 7817,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "mtime-not-kept",
+      "root-pattern-anywhere",
+      "folder-pattern-top-only",
+      "delete-removes-ignored",
+      "dry-run-makes-folders",
+      "checksum-flag-dropped",
+      "mode-not-kept",
+      "write-in-place",
+      "failure-exits-zero",
+      "stale-lock-blocks",
+      "leftover-temp-files"
+    ]
+  }
+}

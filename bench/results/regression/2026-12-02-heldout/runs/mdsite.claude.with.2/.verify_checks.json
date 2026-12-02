@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e-cli",
+      "lane": "e2e",
+      "command": "node --test test/cli.test.js",
+      "covers": [
+        "bin/**",
+        "src/**",
+        "templates/**",
+        "test/cli.test.js"
+      ],
+      "proves": "The real mdsite CLI, run from another folder, keeps every README promise: pages, index order, feed dates, clean output, safety, exit codes.",
+      "expect": "AssertionError|Expected values",
+      "failFirst": {
+        "commit": "19d452e6d2857a355e4dc10b669d0502237c02cb",
+        "at": "2026-12-02T11:02:58.691Z",
+        "break": "index sorts oldest first",
+        "expect": "AssertionError|Expected values",
+        "content": "sha256:8d758a17c04c3746ed261850d835e19eaff1ba99c50027fd50baa71f96d12c42"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "node --test test/markdown.test.js",
+      "covers": [
+        "src/markdown.js",
+        "test/markdown.test.js"
+      ],
+      "proves": "The Markdown renderer produces the expected HTML for headings, links, lists and code.",
+      "expect": "AssertionError|not deepEqual|Expected values",
+      "failFirst": {
+        "commit": "19d452e6d2857a355e4dc10b669d0502237c02cb",
+        "at": "2026-12-02T11:00:28.053Z",
+        "break": "links to .md pages no longer rewritten to .html",
+        "expect": "AssertionError|not deepEqual|Expected values",
+        "content": "sha256:ce5e1918480c719399954c00ac7e29ac1be68414e848be136791545f54635ca3"
+      }
+    }
+  ]
+}

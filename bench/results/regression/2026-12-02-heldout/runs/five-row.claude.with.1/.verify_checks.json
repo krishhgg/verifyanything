@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e-drive",
+      "lane": "e2e",
+      "command": "node e2e/drive.mjs",
+      "covers": [
+        "server.js",
+        "src/**",
+        "e2e/drive.mjs",
+        "e2e/lib.mjs"
+      ],
+      "proves": "The server started with defaults hosts a whole game to a win over HTTP.",
+      "timeoutSeconds": 60,
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "1a19045761f2f2ffc9169e15604447d06f6b52b5",
+        "at": "2026-12-02T10:01:23.990Z",
+        "break": "five-in-a-row needs six",
+        "expect": "AssertionError",
+        "times": 3,
+        "content": "sha256:954d88cb810c1ed88912c1fa2740f018ca6fd99c8c60b7668fd00cca16960e5e"
+      }
+    },
+    {
+      "id": "e2e-promises",
+      "lane": "e2e",
+      "command": "node e2e/promises.mjs",
+      "covers": [
+        "server.js",
+        "src/**",
+        "e2e/promises.mjs",
+        "e2e/lib.mjs"
+      ],
+      "proves": "Every README promise to clients holds on a real server: rules, tokens, move checks, locking, wait, restart, turn clock, bad requests, settings.",
+      "timeoutSeconds": 120,
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "1a19045761f2f2ffc9169e15604447d06f6b52b5",
+        "at": "2026-12-02T10:01:17.526Z",
+        "break": "per-game lock removed, so simultaneous moves interleave",
+        "expect": "AssertionError",
+        "times": 3,
+        "content": "sha256:7e199e74a202e14670b66d4e3b360d61cb7afac028181662decd1418814858f2"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/rules.js",
+        "test/**"
+      ],
+      "proves": "Five across and down wins and four does not.",
+      "expect": "AssertionError|not ok",
+      "failFirst": {
+        "commit": "1a19045761f2f2ffc9169e15604447d06f6b52b5",
+        "at": "2026-12-02T09:59:56.283Z",
+        "break": "five-in-a-row needs six",
+        "expect": "AssertionError|not ok",
+        "content": "sha256:858dccf6e6e69b10ec430ce72cad768acf91f67fd88f55c9ec6fab32ab10f33b"
+      }
+    }
+  ]
+}

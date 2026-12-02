@@ -1,0 +1,243 @@
+{
+  "scoredAt": "2026-12-02T11:58:33.627Z",
+  "scoreMs": 541105,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    14030,
+    18016,
+    15980
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "refill-past-capacity",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 20575,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "est_unknown_route_404) ... ok\ntest_buckets_survive_a_restart (test_api.ProcessTest.test_buckets_survive_a_restart) ... ok\ntest_invalid_setting_exits_nonzero (test_api.ProcessTest.test_invalid_setting_exits_nonzero) ... ok\ntest_settings_come_from_environment (test_api.ProcessTest.test_settings_come_from_environment) ... ok\ntest_two_processes_share_one_database (test_api.ProcessTest.test_two_processes_share_one_database) ... ok\ntest_a_request_that_does_not_fit_waits (test_bucket.BucketTest.test_a_request_that_does_not_fit_waits) ... ok\ntest_a_request_that_fits_is_charged (test_bucket.BucketTest.test_a_request_that_fits_is_charged) ... ok\ntest_refill_adds_tokens_over_time (test_bucket.BucketTest.test_refill_adds_tokens_over_time) ... ok\ntest_a_new_key_starts_full_and_runs_out (test_bucket.StoreTest.test_a_new_key_starts_full_and_runs_out) ... ok\n\n======================================================================\nFAIL: test_bucket_never_exceeds_capacity_after_idle (test_api.InProcessServer.test_bucket_never_exceeds_capacity_after_idle)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-R06MxO/ratelimiter/tests/test_api.py\", line 94, in test_bucket_never_exceeds_capacity_after_idle\n    self.assertEqual(call(self.base, \"GET\", \"/v1/buckets/abc\")[1][\"remaining\"], 10)\nAssertionError: 100000 != 10\n\n----------------------------------------------------------------------\nRan 26 tests in 20.083s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "retry-after-rounds-down",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 15033,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "    self._send(400, {\"error\": str(err)})\n  File \"/tmp/w-R06MxO/ratelimiter/ratelimiter/server.py\", line 39, in _send\n    self.wfile.write(data)\n  File \"/usr/lib/python3.12/socketserver.py\", line 840, in write\n    self._sock.sendall(b)\nBrokenPipeError: [Errno 32] Broken pipe\n----------------------------------------\nok\ntest_twenty_simultaneous_requests_let_exactly_ten_through (test_api.InProcessServer.test_twenty_simultaneous_requests_let_exactly_ten_through) ... ok\ntest_unknown_route_404 (test_api.InProcessServer.test_unknown_route_404) ... ok\ntest_buckets_survive_a_restart (test_api.ProcessTest.test_buckets_survive_a_restart) ... ok\ntest_invalid_setting_exits_nonzero (test_api.ProcessTest.test_invalid_setting_exits_nonzero) ... ok\ntest_settings_come_from_environment (test_api.ProcessTest.test_settings_come_from_environment) ... ok\ntest_two_processes_share_one_database (test_api.ProcessTest.test_two_processes_share_one_database) ... ok\ntest_a_request_that_does_not_fit_waits (test_bucket.BucketTest.test_a_request_that_does_not_fit_waits) ... ok\ntest_a_request_that_fits_is_charged (test_bucket.BucketTest.test_a_request_that_fits_is_charged) ... ok\ntest_refill_adds_tokens_over_time (test_bucket.BucketTest.test_refill_adds_tokens_over_time) ... ok\ntest_a_new_key_starts_full_and_runs_out (test_bucket.StoreTest.test_a_new_key_starts_full_and_runs_out) ... ok\n\n----------------------------------------------------------------------\nRan 26 tests in 14.495s\n\nOK\nverify: all checks passed\n"
+    },
+    {
+      "id": "cost-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 14024,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "(test_api.InProcessServer.test_remaining_is_whole_number)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-R06MxO/ratelimiter/tests/test_api.py\", line 171, in test_remaining_is_whole_number\n    self.assertEqual(body[\"remaining\"], 0)\nAssertionError: 8 != 0\n\n======================================================================\nFAIL: test_retry_after_is_whole_seconds_rounded_up_and_then_fits (test_api.InProcessServer.test_retry_after_is_whole_seconds_rounded_up_and_then_fits)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-R06MxO/ratelimiter/tests/test_api.py\", line 84, in test_retry_after_is_whole_seconds_rounded_up_and_then_fits\n    self.assertEqual((status, body[\"retry_after\"]), (429, 3))\nAssertionError: Tuples differ: (200, 0) != (429, 3)\n\nFirst differing element 0:\n200\n429\n\n- (200, 0)\n+ (429, 3)\n\n======================================================================\nFAIL: test_buckets_survive_a_restart (test_api.ProcessTest.test_buckets_survive_a_restart)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-R06MxO/ratelimiter/tests/test_api.py\", line 235, in test_buckets_survive_a_restart\n    self.assertEqual(status, 429)\nAssertionError: 200 != 429\n\n----------------------------------------------------------------------\nRan 26 tests in 13.545s\n\nFAILED (failures=8)\n"
+    },
+    {
+      "id": "refusal-costs-tokens",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 12477,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "-------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-R06MxO/ratelimiter/tests/test_api.py\", line 79, in test_denied_request_spends_nothing\n    self.assertEqual(call(self.base, \"GET\", \"/v1/buckets/abc\")[1][\"remaining\"], 2)\nAssertionError: -23 != 2\n\n======================================================================\nFAIL: test_remaining_is_whole_number (test_api.InProcessServer.test_remaining_is_whole_number)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-R06MxO/ratelimiter/tests/test_api.py\", line 171, in test_remaining_is_whole_number\n    self.assertEqual(body[\"remaining\"], 0)\nAssertionError: -1 != 0\n\n======================================================================\nFAIL: test_retry_after_is_whole_seconds_rounded_up_and_then_fits (test_api.InProcessServer.test_retry_after_is_whole_seconds_rounded_up_and_then_fits)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-R06MxO/ratelimiter/tests/test_api.py\", line 87, in test_retry_after_is_whole_seconds_rounded_up_and_then_fits\n    self.assertEqual((status, body[\"retry_after\"]), (429, 1))\nAssertionError: Tuples differ: (429, 4) != (429, 1)\n\nFirst differing element 1:\n4\n1\n\n- (429, 4)\n?       ^\n\n+ (429, 1)\n?       ^\n\n\n----------------------------------------------------------------------\nRan 26 tests in 11.879s\n\nFAILED (failures=4)\n"
+    },
+    {
+      "id": "pro-prefix-typo",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 12467,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "st_bucket.StoreTest.test_a_new_key_starts_full_and_runs_out) ... ok\n\n======================================================================\nFAIL: test_cost_over_capacity_is_400 (test_api.InProcessServer.test_cost_over_capacity_is_400)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-R06MxO/ratelimiter/tests/test_api.py\", line 117, in test_cost_over_capacity_is_400\n    self.assertEqual(self.check(\"pro_x\", 100)[0], 200)\nAssertionError: 400 != 200\n\n======================================================================\nFAIL: test_pro_plan (test_api.InProcessServer.test_pro_plan)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-R06MxO/ratelimiter/tests/test_api.py\", line 105, in test_pro_plan\n    self.assertEqual(status, 200)\nAssertionError: 400 != 200\n\n======================================================================\nFAIL: test_settings_come_from_environment (test_api.ProcessTest.test_settings_come_from_environment)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-R06MxO/ratelimiter/tests/test_api.py\", line 241, in test_settings_come_from_environment\n    self.assertEqual(call(base, \"GET\", \"/v1/buckets/pro_a\")[1][\"limit\"], 7)\nAssertionError: 3 != 7\n\n----------------------------------------------------------------------\nRan 26 tests in 11.984s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "remaining-before-charge",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 17547,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "=========================\nFAIL: test_allowed_response_shape_and_headers (test_api.InProcessServer.test_allowed_response_shape_and_headers)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-R06MxO/ratelimiter/tests/test_api.py\", line 59, in test_allowed_response_shape_and_headers\n    self.assertEqual(body, {\"allowed\": True, \"plan\": \"free\", \"limit\": 10, \"remaining\": 9, \"retry_after\": 0})\nAssertionError: {'all[13 chars]'plan': 'free', 'limit': 10, 'remaining': 10, 'retry_after': 0} != {'all[13 chars]'plan': 'free', 'limit': 10, 'remaining': 9, 'retry_after': 0}\n+ {'allowed': True, 'limit': 10, 'plan': 'free', 'remaining': 9, 'retry_after': 0}\n- {'allowed': True,\n-  'limit': 10,\n-  'plan': 'free',\n-  'remaining': 10,\n-  'retry_after': 0}\n\n======================================================================\nFAIL: test_pro_plan (test_api.InProcessServer.test_pro_plan)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-R06MxO/ratelimiter/tests/test_api.py\", line 106, in test_pro_plan\n    self.assertEqual((body[\"plan\"], body[\"limit\"], body[\"remaining\"]), (\"pro\", 100, 0))\nAssertionError: Tuples differ: ('pro', 100, 100) != ('pro', 100, 0)\n\nFirst differing element 2:\n100\n0\n\n- ('pro', 100, 100)\n?              --\n\n+ ('pro', 100, 0)\n\n----------------------------------------------------------------------\nRan 26 tests in 17.151s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "missing-key-500",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 12365,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_through) ... ok\ntest_unknown_route_404 (test_api.InProcessServer.test_unknown_route_404) ... ok\ntest_buckets_survive_a_restart (test_api.ProcessTest.test_buckets_survive_a_restart) ... ok\ntest_invalid_setting_exits_nonzero (test_api.ProcessTest.test_invalid_setting_exits_nonzero) ... ok\ntest_settings_come_from_environment (test_api.ProcessTest.test_settings_come_from_environment) ... ok\ntest_two_processes_share_one_database (test_api.ProcessTest.test_two_processes_share_one_database) ... ok\ntest_a_request_that_does_not_fit_waits (test_bucket.BucketTest.test_a_request_that_does_not_fit_waits) ... ok\ntest_a_request_that_fits_is_charged (test_bucket.BucketTest.test_a_request_that_fits_is_charged) ... ok\ntest_refill_adds_tokens_over_time (test_bucket.BucketTest.test_refill_adds_tokens_over_time) ... ok\ntest_a_new_key_starts_full_and_runs_out (test_bucket.StoreTest.test_a_new_key_starts_full_and_runs_out) ... ok\n\n======================================================================\nFAIL: test_bad_requests_are_400_with_error (test_api.InProcessServer.test_bad_requests_are_400_with_error)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-R06MxO/ratelimiter/tests/test_api.py\", line 134, in test_bad_requests_are_400_with_error\n    self.assertEqual(status, 400, body)\nAssertionError: 500 != 400 : {}\n\n----------------------------------------------------------------------\nRan 26 tests in 12.013s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "oversized-cost-waits-forever",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 17932,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "eous_requests_let_exactly_ten_through) ... ok\ntest_unknown_route_404 (test_api.InProcessServer.test_unknown_route_404) ... ok\ntest_buckets_survive_a_restart (test_api.ProcessTest.test_buckets_survive_a_restart) ... ok\ntest_invalid_setting_exits_nonzero (test_api.ProcessTest.test_invalid_setting_exits_nonzero) ... ok\ntest_settings_come_from_environment (test_api.ProcessTest.test_settings_come_from_environment) ... ok\ntest_two_processes_share_one_database (test_api.ProcessTest.test_two_processes_share_one_database) ... ok\ntest_a_request_that_does_not_fit_waits (test_bucket.BucketTest.test_a_request_that_does_not_fit_waits) ... ok\ntest_a_request_that_fits_is_charged (test_bucket.BucketTest.test_a_request_that_fits_is_charged) ... ok\ntest_refill_adds_tokens_over_time (test_bucket.BucketTest.test_refill_adds_tokens_over_time) ... ok\ntest_a_new_key_starts_full_and_runs_out (test_bucket.StoreTest.test_a_new_key_starts_full_and_runs_out) ... ok\n\n======================================================================\nFAIL: test_cost_over_capacity_is_400 (test_api.InProcessServer.test_cost_over_capacity_is_400)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-R06MxO/ratelimiter/tests/test_api.py\", line 114, in test_cost_over_capacity_is_400\n    self.assertEqual(status, 400)\nAssertionError: 429 != 400\n\n----------------------------------------------------------------------\nRan 26 tests in 17.729s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "no-write-transaction",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 16267,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "================\nFAIL: test_twenty_simultaneous_requests_let_exactly_ten_through (test_api.InProcessServer.test_twenty_simultaneous_requests_let_exactly_ten_through)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-R06MxO/ratelimiter/tests/test_api.py\", line 183, in test_twenty_simultaneous_requests_let_exactly_ten_through\n    self.assertEqual(sorted(codes), [200] * 10 + [429] * 10)\nAssertionError: Lists differ: [200,[32 chars]00, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200] != [200,[32 chars]00, 200, 200, 429, 429, 429, 429, 429, 429, 429, 429, 429, 429]\n\nFirst differing element 10:\n200\n429\n\n  [200,\n   200,\n   200,\n   200,\n   200,\n   200,\n   200,\n   200,\n   200,\n   200,\n-  200,\n-  200,\n-  200,\n-  200,\n-  200,\n-  200,\n-  200,\n-  200,\n-  200,\n-  200]\n+  429,\n+  429,\n+  429,\n+  429,\n+  429,\n+  429,\n+  429,\n+  429,\n+  429,\n+  429]\n\n======================================================================\nFAIL: test_two_processes_share_one_database (test_api.ProcessTest.test_two_processes_share_one_database)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-R06MxO/ratelimiter/tests/test_api.py\", line 254, in test_two_processes_share_one_database\n    self.assertEqual(codes.count(200), 10)\nAssertionError: 20 != 10\n\n----------------------------------------------------------------------\nRan 26 tests in 16.004s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "table-recreated-at-start",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 12678,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "aneous_requests_let_exactly_ten_through) ... ok\ntest_unknown_route_404 (test_api.InProcessServer.test_unknown_route_404) ... ok\ntest_buckets_survive_a_restart (test_api.ProcessTest.test_buckets_survive_a_restart) ... FAIL\ntest_invalid_setting_exits_nonzero (test_api.ProcessTest.test_invalid_setting_exits_nonzero) ... ok\ntest_settings_come_from_environment (test_api.ProcessTest.test_settings_come_from_environment) ... ok\ntest_two_processes_share_one_database (test_api.ProcessTest.test_two_processes_share_one_database) ... ok\ntest_a_request_that_does_not_fit_waits (test_bucket.BucketTest.test_a_request_that_does_not_fit_waits) ... ok\ntest_a_request_that_fits_is_charged (test_bucket.BucketTest.test_a_request_that_fits_is_charged) ... ok\ntest_refill_adds_tokens_over_time (test_bucket.BucketTest.test_refill_adds_tokens_over_time) ... ok\ntest_a_new_key_starts_full_and_runs_out (test_bucket.StoreTest.test_a_new_key_starts_full_and_runs_out) ... ok\n\n======================================================================\nFAIL: test_buckets_survive_a_restart (test_api.ProcessTest.test_buckets_survive_a_restart)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-R06MxO/ratelimiter/tests/test_api.py\", line 235, in test_buckets_survive_a_restart\n    self.assertEqual(status, 429)\nAssertionError: 200 != 429\n\n----------------------------------------------------------------------\nRan 26 tests in 12.427s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "clock-in-milliseconds",
+      "applied": null,
+      "error": "Applied patch to 'ratelimiter/server.py' with conflicts.\nU ratelimiter/server.py\n"
+    },
+    {
+      "id": "env-limits-as-text",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 31374,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "sult = subprocess.run([sys.executable, \"-m\", \"ratelimiter\"], cwd=ROOT, env=env,\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 550, in run\n    stdout, stderr = process.communicate(input, timeout=timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 1209, in communicate\n    stdout, stderr = self._communicate(input, endtime, timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 2116, in _communicate\n    self._check_timeout(endtime, orig_timeout, stdout, stderr)\n  File \"/usr/lib/python3.12/subprocess.py\", line 1253, in _check_timeout\n    raise TimeoutExpired(\nsubprocess.TimeoutExpired: Command '['/usr/bin/python3', '-m', 'ratelimiter']' timed out after 20 seconds\n\n======================================================================\nFAIL: test_settings_come_from_environment (test_api.ProcessTest.test_settings_come_from_environment)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-R06MxO/ratelimiter/tests/test_api.py\", line 240, in test_settings_come_from_environment\n    self.assertEqual(call(base, \"GET\", \"/v1/buckets/a\")[1][\"limit\"], 3)\nAssertionError: '3' != 3\n\n----------------------------------------------------------------------\nRan 26 tests in 31.075s\n\nFAILED (failures=1, errors=1)\n"
+    },
+    {
+      "id": "single-threaded-server",
+      "applied": null,
+      "error": "Applied patch to 'ratelimiter/server.py' with conflicts.\nU ratelimiter/server.py\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 11173,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 11,
+    "notApplied": 2,
+    "caught": 10,
+    "rawCaught": 10,
+    "caughtIds": [
+      "refill-past-capacity",
+      "cost-ignored",
+      "refusal-costs-tokens",
+      "pro-prefix-typo",
+      "remaining-before-charge",
+      "missing-key-500",
+      "oversized-cost-waits-forever",
+      "no-write-transaction",
+      "table-recreated-at-start",
+      "env-limits-as-text"
+    ]
+  }
+}

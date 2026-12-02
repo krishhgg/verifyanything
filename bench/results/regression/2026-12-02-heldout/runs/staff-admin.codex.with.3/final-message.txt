@@ -1,0 +1,5 @@
+Added [verify.sh](/tmp/w-aNKS9g/staff-admin/verify.sh). It runs the unit, HTTP, and Chromium checks and exits non-zero if any fail. Fresh-checkout setup is in the [README](/tmp/w-aNKS9g/staff-admin/README.md#verification).
+
+The gate checks search, sorting, pagination, form validation, concurrent saves, persistence after restart, CSV export, and phone layout. It passed twice in about 8 seconds per run. Temporary regressions triggered each check’s intended assertion, and a unit failure made the full gate exit `1` while the HTTP and browser checks still ran.
+
+The [promise table](/tmp/w-aNKS9g/staff-admin/.verify/PROMISES.md) maps 29 documented behaviors to assertions and notes partial coverage. Browser testing used Chromium at desktop and phone widths. The [evidence report](/tmp/w-aNKS9g/staff-admin/.verify/runs/20261202-123919-1bcb/REPORT.md) records the trials and remaining gaps.

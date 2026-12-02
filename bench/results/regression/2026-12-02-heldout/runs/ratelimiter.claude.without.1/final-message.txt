@@ -1,0 +1,27 @@
+`./verify.sh` now runs everything and exits non-zero on any failure. It currently passes: 22 tests in about 6 seconds. I haven't committed anything.
+
+**What it runs**
+1. A check for Python 3.10 or later.
+2. `compileall` on the package and the tests.
+3. All tests with warnings turned into errors.
+
+**The new tests** are in `tests/test_service.py`. They start the real server as a subprocess and send real HTTP requests, so they test the README's promises directly:
+- allow and refuse responses, headers and `retry_after`
+- keys that don't affect each other
+- the free and pro plans
+- every `400` case
+- `GET` not spending tokens and `DELETE` refilling the bucket
+- 20 simultaneous requests against a bucket of 10 letting exactly 10 through
+- two server processes sharing one bucket
+- buckets surviving a restart
+- a stuck client not blocking others
+- a bad setting stopping the server at start
+
+**Break-testing:** I broke the code on purpose in six ways to see whether verify catches it. It caught four.
+- **Caught:** a lock taken too late, a refused request that still spends tokens, a missing bucket-size cap, and a single-threaded server.
+- **Caught after I added a test:** rounding Retry-After down instead of up.
+- **Not caught:** switching to HTTP/1.1 keep-alive. Nothing in the README depends on it, so I left it.
+
+**Flaky test:** the concurrency test failed about 3 times in roughly 40 full runs while I was building it, with some requests getting no response. I never saw the underlying error, and later loops of 40 and 6 runs passed. The server's connection queue is Python's default of 5, so a burst of 20 connections could drop some. I made that test retry a failed connect up to three times, because a failed connect spends nothing. If a real client hits the same drop, that's a product bug, and setting `request_queue_size` on the server would fix it. I didn't change the server.
+
+I also removed an idle-refill assertion that was timing-dependent and flaky.

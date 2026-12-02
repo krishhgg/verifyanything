@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "http-api",
+      "lane": "e2e",
+      "command": "python3 checks/http_api.py -v",
+      "covers": [
+        "ratelimiter/**",
+        "checks/http_api.py",
+        "README.md"
+      ],
+      "proves": "Launches the documented module and checks the HTTP contract, concurrent spending, and restart persistence.",
+      "skill": ".agents/skills/verify-ratelimiter/SKILL.md",
+      "failFirst": {
+        "commit": "86e390e2ffb6f7d9d83669934f08ea5f472bcb5e",
+        "at": "2026-12-02T11:00:06.517Z",
+        "break": "DELETE acknowledges a bucket reset without saving it",
+        "expect": "FAIL: test_documented_defaults_and_api",
+        "times": 3,
+        "content": "sha256:569047853ab3466207b82624c73f8b2de40b80ff58f5a3a39210480fe3665626"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -v",
+      "covers": [
+        "ratelimiter/bucket.py",
+        "ratelimiter/config.py",
+        "ratelimiter/store.py",
+        "tests/**"
+      ],
+      "proves": "Checks token arithmetic against an integer reference, plan defaults, and SQLite accounting on a controlled clock.",
+      "failFirst": {
+        "commit": "86e390e2ffb6f7d9d83669934f08ea5f472bcb5e",
+        "at": "2026-12-02T11:00:26.643Z",
+        "break": "Refill credits idle time without capping the balance",
+        "expect": "FAIL: test_refill_and_admission_against_quarter_token_reference",
+        "content": "sha256:b37649f06b1e2b1cdbf13241117fbc60d2f540866c200e9dde9de2d59380f7f8"
+      }
+    }
+  ]
+}

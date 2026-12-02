@@ -1,0 +1,54 @@
+{
+  "id": "ratelimiter.codex.with.1",
+  "set": "heldout",
+  "fixture": "ratelimiter",
+  "agent": "codex",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-lLsNf7/ratelimiter",
+  "base": "/tmp/w-lLsNf7",
+  "pathPrefix": "/tmp/w-lLsNf7/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 337993,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 10.6,
+    "freeMemMb": 7252,
+    "availableMemMb": 7252
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 7.8,
+    "freeMemMb": 9663,
+    "availableMemMb": 9663
+  },
+  "leftoverProcesses": 0,
+  "turns": 37,
+  "mcpCalls": 22,
+  "costUsd": null,
+  "inputTokens": 2755194,
+  "outputTokens": 11241,
+  "productChanged": [],
+  "filesAdded": 14,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "http",
+      "lane": "e2e",
+      "command": "python3 tests/http_contract.py -v",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -v",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

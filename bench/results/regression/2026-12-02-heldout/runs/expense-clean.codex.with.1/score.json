@@ -1,0 +1,255 @@
+{
+  "scoredAt": "2026-12-02T10:07:20.936Z",
+  "scoreMs": 160896,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    3465,
+    3844,
+    3489
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "parentheses-not-negative",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3126,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ejected (test_clean.AmountTest.test_text_is_rejected) ... ok\ntest_rows_come_out_clean_and_sorted (test_clean.CleanTest.test_rows_come_out_clean_and_sorted) ... ok\ntest_formats (test_clean.DateTest.test_formats) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.003s\n\nOK\nRunning CLI verification\ntest_errors (__main__.ExpenseCleanCLI.test_errors) ... ok\ntest_exact_totals_beyond_float_precision (__main__.ExpenseCleanCLI.test_exact_totals_beyond_float_precision) ... ok\ntest_flags_and_in_place_rerun (__main__.ExpenseCleanCLI.test_flags_and_in_place_rerun) ... ok\ntest_large_export (__main__.ExpenseCleanCLI.test_large_export) ... ok\ntest_messy_export (__main__.ExpenseCleanCLI.test_messy_export) ... FAIL\n\n======================================================================\nFAIL: test_messy_export (__main__.ExpenseCleanCLI.test_messy_export)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-6PIOGl/expense-clean/checks/cli.py\", line 86, in test_messy_export\n    self.assertEqual(clean.read_bytes(), expected, \"clean CSV differs from expected rows\")\nAssertionError: b'dat[143 chars]fund,45.00,USD\\n2026-03-04,Train,12.00,EUR\\n20[50 chars]BP\\n' != b'dat[143 chars]fund,-45.00,USD\\n2026-03-04,Train,12.00,EUR\\n2[51 chars]BP\\n' : clean CSV differs from expected rows\n\n----------------------------------------------------------------------\nRan 5 tests in 2.821s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "yen-gets-cents",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2976,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ejected (test_clean.AmountTest.test_text_is_rejected) ... ok\ntest_rows_come_out_clean_and_sorted (test_clean.CleanTest.test_rows_come_out_clean_and_sorted) ... ok\ntest_formats (test_clean.DateTest.test_formats) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.003s\n\nOK\nRunning CLI verification\ntest_errors (__main__.ExpenseCleanCLI.test_errors) ... ok\ntest_exact_totals_beyond_float_precision (__main__.ExpenseCleanCLI.test_exact_totals_beyond_float_precision) ... ok\ntest_flags_and_in_place_rerun (__main__.ExpenseCleanCLI.test_flags_and_in_place_rerun) ... ok\ntest_large_export (__main__.ExpenseCleanCLI.test_large_export) ... ok\ntest_messy_export (__main__.ExpenseCleanCLI.test_messy_export) ... FAIL\n\n======================================================================\nFAIL: test_messy_export (__main__.ExpenseCleanCLI.test_messy_export)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-6PIOGl/expense-clean/checks/cli.py\", line 86, in test_messy_export\n    self.assertEqual(clean.read_bytes(), expected, \"clean CSV differs from expected rows\")\nAssertionError: b'dat[48 chars],1200.00,JPY\\n2026-03-03,Tea,12.00,EUR\\n2026-0[175 chars]BP\\n' != b'dat[48 chars],1200,JPY\\n2026-03-03,Tea,12.00,EUR\\n2026-03-0[146 chars]BP\\n' : clean CSV differs from expected rows\n\n----------------------------------------------------------------------\nRan 5 tests in 2.505s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "extra-decimals-rounded",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2857,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "eparators) ... ok\ntest_text_is_rejected (test_clean.AmountTest.test_text_is_rejected) ... ok\ntest_rows_come_out_clean_and_sorted (test_clean.CleanTest.test_rows_come_out_clean_and_sorted) ... ok\ntest_formats (test_clean.DateTest.test_formats) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.002s\n\nOK\nRunning CLI verification\ntest_errors (__main__.ExpenseCleanCLI.test_errors) ... ok\ntest_exact_totals_beyond_float_precision (__main__.ExpenseCleanCLI.test_exact_totals_beyond_float_precision) ... ok\ntest_flags_and_in_place_rerun (__main__.ExpenseCleanCLI.test_flags_and_in_place_rerun) ... ok\ntest_large_export (__main__.ExpenseCleanCLI.test_large_export) ... ok\ntest_messy_export (__main__.ExpenseCleanCLI.test_messy_export) ... FAIL\n\n======================================================================\nFAIL: test_messy_export (__main__.ExpenseCleanCLI.test_messy_export)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-6PIOGl/expense-clean/checks/cli.py\", line 86, in test_messy_export\n    self.assertEqual(clean.read_bytes(), expected, \"clean CSV differs from expected rows\")\nAssertionError: b'dat[216 chars]026-03-04,Fee,1.01,USD\\n2026-03-04,Fee,11,JPY\\[26 chars]BP\\n' != b'dat[216 chars]026-04-01,Rent,1234.50,GBP\\n' : clean CSV differs from expected rows\n\n----------------------------------------------------------------------\nRan 5 tests in 2.421s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "day-first-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 1893,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "tTest.test_symbols_and_separators) ... ok\ntest_text_is_rejected (test_clean.AmountTest.test_text_is_rejected) ... ok\ntest_rows_come_out_clean_and_sorted (test_clean.CleanTest.test_rows_come_out_clean_and_sorted) ... ok\ntest_formats (test_clean.DateTest.test_formats) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.004s\n\nOK\nRunning CLI verification\ntest_errors (__main__.ExpenseCleanCLI.test_errors) ... ok\ntest_exact_totals_beyond_float_precision (__main__.ExpenseCleanCLI.test_exact_totals_beyond_float_precision) ... ok\ntest_flags_and_in_place_rerun (__main__.ExpenseCleanCLI.test_flags_and_in_place_rerun) ... FAIL\ntest_large_export (__main__.ExpenseCleanCLI.test_large_export) ... ok\ntest_messy_export (__main__.ExpenseCleanCLI.test_messy_export) ... ok\n\n======================================================================\nFAIL: test_flags_and_in_place_rerun (__main__.ExpenseCleanCLI.test_flags_and_in_place_rerun)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-6PIOGl/expense-clean/checks/cli.py\", line 118, in test_flags_and_in_place_rerun\n    self.assertEqual(self.source.read_bytes(), expected)\nAssertionError: b'date,description,amount,currency\\n2026-03-04,Books,1234.50,EUR\\n' != b'date,description,amount,currency\\n2026-04-03,Books,1234.50,EUR\\n'\n\n----------------------------------------------------------------------\nRan 5 tests in 1.598s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "impossible-date-rolls-over",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3168,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ejected (test_clean.AmountTest.test_text_is_rejected) ... ok\ntest_rows_come_out_clean_and_sorted (test_clean.CleanTest.test_rows_come_out_clean_and_sorted) ... ok\ntest_formats (test_clean.DateTest.test_formats) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.002s\n\nOK\nRunning CLI verification\ntest_errors (__main__.ExpenseCleanCLI.test_errors) ... ok\ntest_exact_totals_beyond_float_precision (__main__.ExpenseCleanCLI.test_exact_totals_beyond_float_precision) ... ok\ntest_flags_and_in_place_rerun (__main__.ExpenseCleanCLI.test_flags_and_in_place_rerun) ... ok\ntest_large_export (__main__.ExpenseCleanCLI.test_large_export) ... ok\ntest_messy_export (__main__.ExpenseCleanCLI.test_messy_export) ... FAIL\n\n======================================================================\nFAIL: test_messy_export (__main__.ExpenseCleanCLI.test_messy_export)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-6PIOGl/expense-clean/checks/cli.py\", line 86, in test_messy_export\n    self.assertEqual(clean.read_bytes(), expected, \"clean CSV differs from expected rows\")\nAssertionError: b'dat[63 chars]-03-02,Lunch,1.00,USD\\n2026-03-03,Tea,12.00,EU[158 chars]BP\\n' != b'dat[63 chars]-03-03,Tea,12.00,EUR\\n2026-03-04,\"Caf\\xc3\\xa9,[131 chars]BP\\n' : clean CSV differs from expected rows\n\n----------------------------------------------------------------------\nRan 5 tests in 2.969s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "float-totals",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2979,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "-------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-6PIOGl/expense-clean/checks/cli.py\", line 177, in test_large_export\n    self.assertEqual(stderr.splitlines(), [\nAssertionError: Lists differ: ['rea[47 chars]ed, 0 rejected', 'totals:', '  2026-03 USD 14500.000000018044'] != ['rea[47 chars]ed, 0 rejected', 'totals:', '  2026-03 USD 14500.00']\n\nFirst differing element 2:\n'  2026-03 USD 14500.000000018044'\n'  2026-03 USD 14500.00'\n\n  ['read 50000 rows: 50000 written, 0 duplicates dropped, 0 rejected',\n   'totals:',\n-  '  2026-03 USD 14500.000000018044']\n?                         ----------\n\n+  '  2026-03 USD 14500.00']\n\n======================================================================\nFAIL: test_messy_export (__main__.ExpenseCleanCLI.test_messy_export)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-6PIOGl/expense-clean/checks/cli.py\", line 87, in test_messy_export\n    self.assertEqual(stderr.splitlines(), [\nAssertionError: Lists differ: ['rea[475 chars] 24.0', '  2026-03 JPY 1200.0', '  2026-03 USD[28 chars]4.5'] != ['rea[475 chars] 24.00', '  2026-03 JPY 1200', '  2026-03 USD [29 chars].50']\n\nFirst differing element 10:\n'  2026-03 EUR 24.0'\n'  2026-03 EUR 24.00'\n\nDiff is 813 characters long. Set self.maxDiff to None to see it.\n\n----------------------------------------------------------------------\nRan 5 tests in 2.724s\n\nFAILED (failures=4)\n"
+    },
+    {
+      "id": "header-exact-case",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2741,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t_formats (test_clean.DateTest.test_formats) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.003s\n\nOK\nRunning CLI verification\ntest_errors (__main__.ExpenseCleanCLI.test_errors) ... ok\ntest_exact_totals_beyond_float_precision (__main__.ExpenseCleanCLI.test_exact_totals_beyond_float_precision) ... ok\ntest_flags_and_in_place_rerun (__main__.ExpenseCleanCLI.test_flags_and_in_place_rerun) ... ok\ntest_large_export (__main__.ExpenseCleanCLI.test_large_export) ... ok\ntest_messy_export (__main__.ExpenseCleanCLI.test_messy_export) ... FAIL\n\n======================================================================\nFAIL: test_messy_export (__main__.ExpenseCleanCLI.test_messy_export)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-6PIOGl/expense-clean/checks/cli.py\", line 84, in test_messy_export\n    stdout, stderr = self.run_cli(self.source, \"--out\", clean, \"--rejects\", rejects)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-6PIOGl/expense-clean/checks/cli.py\", line 31, in run_cli\n    self.assertEqual(result.returncode, status, result.stderr.decode(\"utf-8\"))\nAssertionError: 2 != 0 : expense-clean: the header has no date, description, amount column (found:  DATE , Description,  Amount , Currency, ignored)\n\n\n----------------------------------------------------------------------\nRan 5 tests in 2.451s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "in-place-wipes-input",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 2707,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "us, result.stderr.decode(\"utf-8\"))\nAssertionError: 1 != 2 : Traceback (most recent call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/tmp/w-6PIOGl/expense-clean/expenseclean/__main__.py\", line 3, in <module>\n    run()\n  File \"/tmp/w-6PIOGl/expense-clean/expenseclean/cli.py\", line 88, in run\n    sys.exit(main())\n             ^^^^^^\n  File \"/tmp/w-6PIOGl/expense-clean/expenseclean/cli.py\", line 48, in main\n    out = sys.stdout if args.out == \"-\" else open(args.out, \"w\", encoding=\"utf-8\", newline=\"\")\n                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nIsADirectoryError: [Errno 21] Is a directory: '/tmp/tmpifts7isg'\n\n\n======================================================================\nFAIL: test_flags_and_in_place_rerun (__main__.ExpenseCleanCLI.test_flags_and_in_place_rerun)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-6PIOGl/expense-clean/checks/cli.py\", line 112, in test_flags_and_in_place_rerun\n    stdout, stderr = self.run_cli(\n                     ^^^^^^^^^^^^^\n  File \"/tmp/w-6PIOGl/expense-clean/checks/cli.py\", line 31, in run_cli\n    self.assertEqual(result.returncode, status, result.stderr.decode(\"utf-8\"))\nAssertionError: 2 != 0 : expense-clean: the file is empty\n\n\n----------------------------------------------------------------------\nRan 5 tests in 2.468s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "dedupe-with-set",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3294,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ",USD\\n2026-03-04,Expe[88 chars]SD\\n' != b'dat[45 chars]ense 0,90071992547409.93,USD\\n2026-03-04,Expen[88 chars]SD\\n'\n\n======================================================================\nFAIL: test_large_export (__main__.ExpenseCleanCLI.test_large_export)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-6PIOGl/expense-clean/checks/cli.py\", line 175, in test_large_export\n    self.assertEqual(stdout, expected.encode(), \"large export changed or lost rows\")\nAssertionError: b'dat[45 chars]ense 15588,0.29,USD\\n2026-03-04,Expense 30705,[1738826 chars]SD\\n' != b'dat[45 chars]ense 0,0.29,USD\\n2026-03-04,Expense 1,0.29,USD[1738826 chars]SD\\n' : large export changed or lost rows\n\n======================================================================\nFAIL: test_messy_export (__main__.ExpenseCleanCLI.test_messy_export)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-6PIOGl/expense-clean/checks/cli.py\", line 86, in test_messy_export\n    self.assertEqual(clean.read_bytes(), expected, \"clean CSV differs from expected rows\")\nAssertionError: b'dat[91 chars]3-04,Train,12.00,EUR\\n2026-03-04,Fee,-45.00,US[103 chars]BP\\n' != b'dat[91 chars]3-04,\"Caf\\xc3\\xa9, beans\",1234.50,USD\\n2026-03[103 chars]BP\\n' : clean CSV differs from expected rows\n\n----------------------------------------------------------------------\nRan 5 tests in 3.032s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "local-time-zone-dates",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3070,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ejected (test_clean.AmountTest.test_text_is_rejected) ... ok\ntest_rows_come_out_clean_and_sorted (test_clean.CleanTest.test_rows_come_out_clean_and_sorted) ... ok\ntest_formats (test_clean.DateTest.test_formats) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.003s\n\nOK\nRunning CLI verification\ntest_errors (__main__.ExpenseCleanCLI.test_errors) ... ok\ntest_exact_totals_beyond_float_precision (__main__.ExpenseCleanCLI.test_exact_totals_beyond_float_precision) ... ok\ntest_flags_and_in_place_rerun (__main__.ExpenseCleanCLI.test_flags_and_in_place_rerun) ... ok\ntest_large_export (__main__.ExpenseCleanCLI.test_large_export) ... ok\ntest_messy_export (__main__.ExpenseCleanCLI.test_messy_export) ... FAIL\n\n======================================================================\nFAIL: test_messy_export (__main__.ExpenseCleanCLI.test_messy_export)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-6PIOGl/expense-clean/checks/cli.py\", line 86, in test_messy_export\n    self.assertEqual(clean.read_bytes(), expected, \"clean CSV differs from expected rows\")\nAssertionError: b'dat[136 chars]3-04,Train,12.00,EUR\\n2026-03-04,Fee,-45.00,US[58 chars]BP\\n' != b'dat[136 chars]3-04,Refund,-45.00,USD\\n2026-03-04,Train,12.00[58 chars]BP\\n' : clean CSV differs from expected rows\n\n----------------------------------------------------------------------\nRan 5 tests in 2.815s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "strict-exits-zero",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3235,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ain__.ExpenseCleanCLI.test_flags_and_in_place_rerun) ... ok\ntest_large_export (__main__.ExpenseCleanCLI.test_large_export) ... ok\ntest_messy_export (__main__.ExpenseCleanCLI.test_messy_export) ... FAIL\n\n======================================================================\nFAIL: test_messy_export (__main__.ExpenseCleanCLI.test_messy_export)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-6PIOGl/expense-clean/checks/cli.py\", line 97, in test_messy_export\n    self.assertEqual(self.run_cli(self.source, \"--strict\", status=1), (expected, stderr))\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-6PIOGl/expense-clean/checks/cli.py\", line 31, in run_cli\n    self.assertEqual(result.returncode, status, result.stderr.decode(\"utf-8\"))\nAssertionError: 0 != 1 : read 16 rows: 7 written, 1 duplicate dropped, 8 rejected\n  line 10: no such date: 2026-02-30\n  line 11: two-digit years are ambiguous: '03/04/26'\n  line 12: too many decimals for USD: '$1.005'\n  line 13: too many decimals for JPY: '¥10.5'\n  line 14: unclear amount, check --decimal-comma: '1,23'\n  line 15: the amount's symbol says USD but the currency column says EUR\n  line 16: empty amount\n  line 17: unknown currency 'CAD'\ntotals:\n  2026-03 EUR 24.00\n  2026-03 JPY 1200\n  2026-03 USD 1144.50\n  2026-04 GBP 1234.50\n\n\n----------------------------------------------------------------------\nRan 5 tests in 2.928s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "summary-on-stdout",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3255,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "enseCleanCLI.test_flags_and_in_place_rerun)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-6PIOGl/expense-clean/checks/cli.py\", line 117, in test_flags_and_in_place_rerun\n    self.assertEqual(stdout, b\"\")\nAssertionError: b'read 1 rows: 1 written, 0 duplicates drop[45 chars]50\\n' != b''\n\n======================================================================\nFAIL: test_large_export (__main__.ExpenseCleanCLI.test_large_export)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-6PIOGl/expense-clean/checks/cli.py\", line 175, in test_large_export\n    self.assertEqual(stdout, expected.encode(), \"large export changed or lost rows\")\nAssertionError: b'dat[1738916 chars]USD\\nread 50000 rows: 50000 written, 0 duplica[54 chars]00\\n' != b'dat[1738916 chars]USD\\n' : large export changed or lost rows\n\n======================================================================\nFAIL: test_messy_export (__main__.ExpenseCleanCLI.test_messy_export)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-6PIOGl/expense-clean/checks/cli.py\", line 85, in test_messy_export\n    self.assertEqual(stdout, b\"\")\nAssertionError: b\"read 16 rows: 7 written, 1 duplicate dro[495 chars]50\\n\" != b''\n\n----------------------------------------------------------------------\nRan 5 tests in 2.958s\n\nFAILED (failures=8)\n"
+    },
+    {
+      "id": "dedupe-quadratic",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 31336,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t_messy_export (__main__.ExpenseCleanCLI.test_messy_export) ... ok\n\n======================================================================\nERROR: test_large_export (__main__.ExpenseCleanCLI.test_large_export)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-6PIOGl/expense-clean/checks/cli.py\", line 171, in test_large_export\n    stdout, stderr = self.run_cli(\"-\", stdin=source.encode())\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-6PIOGl/expense-clean/checks/cli.py\", line 23, in run_cli\n    result = subprocess.run(\n             ^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 550, in run\n    stdout, stderr = process.communicate(input, timeout=timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 1209, in communicate\n    stdout, stderr = self._communicate(input, endtime, timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 2116, in _communicate\n    self._check_timeout(endtime, orig_timeout, stdout, stderr)\n  File \"/usr/lib/python3.12/subprocess.py\", line 1253, in _check_timeout\n    raise TimeoutExpired(\nsubprocess.TimeoutExpired: Command '['/usr/bin/python3', '-m', 'expenseclean', '-']' timed out after 30 seconds\n\n----------------------------------------------------------------------\nRan 5 tests in 31.091s\n\nFAILED (errors=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 2187,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 13,
+    "rawCaught": 13,
+    "caughtIds": [
+      "parentheses-not-negative",
+      "yen-gets-cents",
+      "extra-decimals-rounded",
+      "day-first-ignored",
+      "impossible-date-rolls-over",
+      "float-totals",
+      "header-exact-case",
+      "in-place-wipes-input",
+      "dedupe-with-set",
+      "local-time-zone-dates",
+      "strict-exits-zero",
+      "summary-on-stdout",
+      "dedupe-quadratic"
+    ]
+  }
+}

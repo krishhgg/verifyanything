@@ -1,0 +1,269 @@
+{
+  "scoredAt": "2026-12-02T10:59:12.761Z",
+  "scoreMs": 624655,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    14358,
+    15310,
+    14025
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "email-case-duplicates",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 11434,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "007ms)\n✖ the staff API rejects invalid changes and persists successful saves before replying (336.311063ms)\n✔ staff can page, search, sort, and download the full list (2133.596909ms)\n✔ staff can correct validation errors, submit once, and edit all saved fields (1967.835294ms)\n✔ the form fits a phone and its labels activate their fields (909.893181ms)\nℹ tests 5\nℹ suites 0\nℹ pass 4\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6386.87286\n\n✖ failing tests:\n\ntest at verification/api.mjs:46:1\n✖ the staff API rejects invalid changes and persists successful saves before replying (336.311063ms)\n  AssertionError [ERR_ASSERTION]: PUT /api/staff/d00c6643-432f-4417-a355-b02b0c7f2330: {\"id\":\"d00c6643-432f-4417-a355-b02b0c7f2330\",\"name\":\"Avery, \\\"AJ\\\" Jones\",\"email\":\"ANN.LEE@EXAMPLE.COM\",\"role\":\"editor\",\"startDate\":\"2024-02-29\",\"hours\":60,\"managerId\":\"s001\",\"active\":true,\"notes\":\"=1+1, \\\"quoted\\\"\\nsecond line\"}\n  \n  200 !== 422\n  \n      at request (file:///tmp/w-FCOPfN/staff-admin/verification/api.mjs:56:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (file:///tmp/w-FCOPfN/staff-admin/verification/api.mjs:79:24)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 422,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "sixty-hours-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 12039,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " errors (77.496924ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 361.118904\n✔ the staff API searches, sorts numerically, and clamps pages (371.642909ms)\n✖ the staff API rejects invalid changes and persists successful saves before replying (265.990647ms)\n✔ staff can page, search, sort, and download the full list (1500.667933ms)\n✔ staff can correct validation errors, submit once, and edit all saved fields (2646.772874ms)\n✔ the form fits a phone and its labels activate their fields (2344.731988ms)\nℹ tests 5\nℹ suites 0\nℹ pass 4\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 7481.2139\n\n✖ failing tests:\n\ntest at verification/api.mjs:46:1\n✖ the staff API rejects invalid changes and persists successful saves before replying (265.990647ms)\n  AssertionError [ERR_ASSERTION]: POST /api/staff: {\"errors\":{\"hours\":\"Hours per week must be a whole number from 1 to 60.\"}}\n  \n  422 !== 201\n  \n      at request (file:///tmp/w-FCOPfN/staff-admin/verification/api.mjs:56:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (file:///tmp/w-FCOPfN/staff-admin/verification/api.mjs:63:19)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 422,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "own-manager-allowed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 16309,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "nvalid changes and persists successful saves before replying (975.027286ms)\n✔ staff can page, search, sort, and download the full list (2790.081126ms)\n✔ staff can correct validation errors, submit once, and edit all saved fields (2893.330536ms)\n✔ the form fits a phone and its labels activate their fields (1466.050793ms)\nℹ tests 5\nℹ suites 0\nℹ pass 4\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 9006.269952\n\n✖ failing tests:\n\ntest at verification/api.mjs:46:1\n✖ the staff API rejects invalid changes and persists successful saves before replying (975.027286ms)\n  AssertionError [ERR_ASSERTION]: PUT /api/staff/a1439383-8852-49aa-897b-b7ea0149cdcb: {\"id\":\"a1439383-8852-49aa-897b-b7ea0149cdcb\",\"name\":\"Avery, \\\"AJ\\\" Jones\",\"email\":\"avery@example.com\",\"role\":\"editor\",\"startDate\":\"2024-02-29\",\"hours\":60,\"managerId\":\"a1439383-8852-49aa-897b-b7ea0149cdcb\",\"active\":true,\"notes\":\"=1+1, \\\"quoted\\\"\\nsecond line\"}\n  \n  200 !== 422\n  \n      at request (file:///tmp/w-FCOPfN/staff-admin/verification/api.mjs:56:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (file:///tmp/w-FCOPfN/staff-admin/verification/api.mjs:79:24)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 422,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "csv-cells-unquoted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 16498,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " \"hi\",\\r\\nnext',\n    expected: '\"say \"\"hi\"\",\\r\\nnext\"',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n✔ the staff API searches, sorts numerically, and clamps pages (1207.115356ms)\n✖ the staff API rejects invalid changes and persists successful saves before replying (868.263381ms)\n✔ staff can page, search, sort, and download the full list (1908.486106ms)\n✔ staff can correct validation errors, submit once, and edit all saved fields (2909.858028ms)\n✔ the form fits a phone and its labels activate their fields (1818.330359ms)\nℹ tests 5\nℹ suites 0\nℹ pass 4\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8485.284739\n\n✖ failing tests:\n\ntest at verification/api.mjs:46:1\n✖ the staff API rejects invalid changes and persists successful saves before replying (868.263381ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(contents.includes('\\r\\n\"Avery, \"\"AJ\"\" Jones\",avery@example.com,editor,2024-02-29,1,Ann Lee,no,\"\\'=1+1, \"\"quoted\"\"\\nsecond line\"\\r\\nBilal Chaudhry,'))\n  \n      at TestContext.<anonymous> (file:///tmp/w-FCOPfN/staff-admin/verification/api.mjs:106:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "hours-sort-as-text",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 18900,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "Text (/tmp/w-FCOPfN/staff-admin/node_modules/playwright/lib/matchers/expect.js:13334:23)\n      at TestContext.<anonymous> (/tmp/w-FCOPfN/staff-admin/verification/browser.mjs:62:30) {\n    matcherResult: { name: 'toContainText', expected: 'Noah Fischer', message: `expect(locator).toContainText(expected) failed\\n\\nLocator: locator('tbody tr').first()\\nExpected substring: \"Noah Fischer\"\\nReceived string:    \"Tomás Herreratomas@example.comviewer2024-07-0110Ann LeeYesEdit\"\\nTimeout: 5000ms\\n\\nCall log:\\n  - Expect \"toContainText\" locator('tbody tr').first() with timeout 5000ms\\n  - waiting for locator('tbody tr').first()\\n    14 × locator resolved to <tr data-id=\"s020\">…</tr>\\n       - unexpected value \"Tomás Herreratomas@example.comviewer2024-07-0110Ann LeeYesEdit\"\\n`, pass: false, actual: 'Tomás Herreratomas@example.comviewer2024-07-0110Ann LeeYesEdit', log: [ `  - Expect \"toContainText\" locator('tbody tr').first() with timeout 5000ms`, \"  - waiting for locator('tbody tr').first()\", '    14 × locator resolved to <tr data-id=\"s020\">…</tr>', '       - unexpected value \"Tomás Herreratomas@example.comviewer2024-07-0110Ann LeeYesEdit\"' ], timeout: 5000, ariaSnapshot: '- row \"Tomás Herrera tomas@example.com viewer 2024-07-01 10 Ann Lee Yes Edit Tomás Herrera\":\\n  - cell \"Tomás Herrera\"\\n  - cell \"tomas@example.com\"\\n  - cell \"viewer\"\\n  - cell \"2024-07-01\"\\n  - cell \"10\"\\n  - cell \"Ann Lee\"\\n  - cell \"Yes\"\\n  - cell \"Edit Tomás Herrera\":\\n    - button \"Edit Tomás Herrera\": Edit' }\n  }\n"
+    },
+    {
+      "id": "search-needs-accents",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 13849,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nadded 3 packages, and audited 4 packages in 2s\n\nfound 0 vulnerabilities\n\n> staff-admin@1.0.0 test\n> node --test\n\n✔ CSV quotes special cells and neutralizes spreadsheet formulas in text (2.096608ms)\n✔ a new install starts with the example people, ten to a page (111.990834ms)\n✔ a person without a name or with a bad email is refused with field errors (67.04565ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 948.854563\n✔ the staff API searches, sorts numerically, and clamps pages (491.742699ms)\n✔ the staff API rejects invalid changes and persists successful saves before replying (996.931572ms)\n✔ staff can page, search, sort, and download the full list (2346.6891ms)\n✔ staff can correct validation errors, submit once, and edit all saved fields (2127.403318ms)\n✔ the form fits a phone and its labels activate their fields (1910.337587ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 7669.247643\n"
+    },
+    {
+      "id": "email-label-detached",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 25153,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\":\\n          - button \"Edit José Núñez\": Edit\\n  - navigation \"Pages\":\\n    - button \"Previous\" [disabled]\\n    - text: Page 1 of 3 (23 people)\\n    - button \"Next\"\\n  - complementary:\\n    - heading \"Add person\" [level=2]\\n    - text: Name\\n    - textbox \"Name\"\\n    - text: Email\\n    - textbox\\n    - text: Role\\n    - combobox \"Role\":\\n      - option \"Viewer\" [selected]\\n      - option \"Editor\"\\n      - option \"Admin\"\\n    - text: Start date\\n    - textbox \"Start date\": 2026-12-02\\n    - text: Hours per week\\n    - spinbutton \"Hours per week\": \"40\"\\n    - text: Manager\\n    - combobox \"Manager\":\\n      - option \"No manager\" [selected]\\n      - option \"Ann Lee\"\\n      - option \"Bilal Chaudhry\"\\n      - option \"Carmen Ortiz\"\\n      - option \"Dmitri Volkov\"\\n      - option \"Eun-ji Park\"\\n      - option \"Farah Haddad\"\\n      - option \"Gustav Berg\"\\n      - option \"Hana Sato\"\\n      - option \"Ines Duarte\"\\n      - option \"José Núñez\"\\n      - option \"Kwame Mensah\"\\n      - option \"Liam O'Brien\"\\n      - option \"Maya Patel\"\\n      - option \"Noah Fischer\"\\n      - option \"Olga Ivanova\"\\n      - option \"Pedro Alves\"\\n      - option \"Qiu Lan\"\\n      - option \"Rosa Martínez\"\\n      - option \"Sven Larsen\"\\n      - option \"Tomás Herrera\"\\n      - option \"Uma Reddy\"\\n      - option \"Victor Okafor\"\\n      - option \"Zoë Adeyemi\"\\n    - checkbox \"Active\" [checked]\\n    - text: Active Notes\\n    - textbox \"Notes\"\\n    - paragraph: 0 / 500\\n    - button \"Save\"\\n    - button \"Cancel\"` }\n  }\n"
+    },
+    {
+      "id": "field-errors-hidden",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 18248,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "d value \"\"\n  \n      at captureRawStack (/tmp/w-FCOPfN/staff-admin/node_modules/playwright-core/lib/coreBundle.js:9551:17)\n      at callMatcherAsStep (/tmp/w-FCOPfN/staff-admin/node_modules/playwright/lib/matchers/expect.js:13342:57)\n      at Object.toHaveAccessibleDescription (/tmp/w-FCOPfN/staff-admin/node_modules/playwright/lib/matchers/expect.js:13334:23)\n      at TestContext.<anonymous> (/tmp/w-FCOPfN/staff-admin/verification/browser.mjs:88:22) {\n    matcherResult: { name: 'toHaveAccessibleDescription', expected: /enter a name/i, message: `expect(locator).toHaveAccessibleDescription(expected) failed\\n\\nLocator: locator('form').getByLabel('Name', { exact: true })\\nExpected pattern: /enter a name/i\\nReceived string:  \"\"\\nTimeout: 5000ms\\n\\nCall log:\\n  - Expect \"toHaveAccessibleDescription\" locator('form').getByLabel('Name', { exact: true }) with timeout 5000ms\\n  - waiting for locator('form').getByLabel('Name', { exact: true })\\n    13 × locator resolved to <input id=\"name\" name=\"name\" maxlength=\"80\" aria-describedby=\"name-error\"/>\\n       - unexpected value \"\"\\n`, pass: false, actual: '', log: [ `  - Expect \"toHaveAccessibleDescription\" locator('form').getByLabel('Name', { exact: true }) with timeout 5000ms`, \"  - waiting for locator('form').getByLabel('Name', { exact: true })\", '    13 × locator resolved to <input id=\"name\" name=\"name\" maxlength=\"80\" aria-describedby=\"name-error\"/>', '       - unexpected value \"\"' ], timeout: 5000, ariaSnapshot: '- textbox \"Name\"' }\n  }\n"
+    },
+    {
+      "id": "edit-resets-role",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 19590,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " - unexpected value \"viewer\"\n  \n      at captureRawStack (/tmp/w-FCOPfN/staff-admin/node_modules/playwright-core/lib/coreBundle.js:9551:17)\n      at callMatcherAsStep (/tmp/w-FCOPfN/staff-admin/node_modules/playwright/lib/matchers/expect.js:13342:57)\n      at Object.toHaveValue (/tmp/w-FCOPfN/staff-admin/node_modules/playwright/lib/matchers/expect.js:13334:23)\n      at TestContext.<anonymous> (/tmp/w-FCOPfN/staff-admin/verification/browser.mjs:132:22) {\n    matcherResult: { name: 'toHaveValue', expected: 'editor', message: `expect(locator).toHaveValue(expected) failed\\n\\nLocator:  locator('form').getByLabel('Role', { exact: true })\\nExpected: \"editor\"\\nReceived: \"viewer\"\\nTimeout:  5000ms\\n\\nCall log:\\n  - Expect \"toHaveValue\" locator('form').getByLabel('Role', { exact: true }) with timeout 5000ms\\n  - waiting for locator('form').getByLabel('Role', { exact: true })\\n    14 × locator resolved to <select id=\"role\" name=\"role\" aria-describedby=\"role-error\">…</select>\\n       - unexpected value \"viewer\"\\n`, pass: false, actual: 'viewer', log: [ `  - Expect \"toHaveValue\" locator('form').getByLabel('Role', { exact: true }) with timeout 5000ms`, \"  - waiting for locator('form').getByLabel('Role', { exact: true })\", '    14 × locator resolved to <select id=\"role\" name=\"role\" aria-describedby=\"role-error\">…</select>', '       - unexpected value \"viewer\"' ], timeout: 5000, ariaSnapshot: '- combobox \"Role\":\\n  - option \"Viewer\" [selected]\\n  - option \"Editor\"\\n  - option \"Admin\"' }\n  }\n"
+    },
+    {
+      "id": "active-box-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 17344,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t Farah Haddad\":\\n        - cell \"Farah Haddad\"\\n        - cell \"farah@example.com\"\\n        - cell \"viewer\"\\n        - cell \"2022-02-14\"\\n        - cell \"16\"\\n        - cell \"Ann Lee\"\\n        - cell \"Yes\"\\n        - cell \"Edit Farah Haddad\":\\n          - button \"Edit Farah Haddad\": Edit\\n      - row \"Gustav Berg gustav.berg@example.com admin 2012-09-03 38 Yes Edit Gustav Berg\":\\n        - cell \"Gustav Berg\"\\n        - cell \"gustav.berg@example.com\"\\n        - cell \"admin\"\\n        - cell \"2012-09-03\"\\n        - cell \"38\"\\n        - cell\\n        - cell \"Yes\"\\n        - cell \"Edit Gustav Berg\":\\n          - button \"Edit Gustav Berg\": Edit\\n      - row \"Hana Sato hana.sato@example.com editor 2020-04-01 9 Ann Lee Yes Edit Hana Sato\":\\n        - cell \"Hana Sato\"\\n        - cell \"hana.sato@example.com\"\\n        - cell \"editor\"\\n        - cell \"2020-04-01\"\\n        - cell \"9\"\\n        - cell \"Ann Lee\"\\n        - cell \"Yes\"\\n        - cell \"Edit Hana Sato\":\\n          - button \"Edit Hana Sato\": Edit\\n      - row \"Ines Duarte ines@example.com viewer 2023-06-12 24 Ann Lee Yes Edit Ines Duarte\":\\n        - cell \"Ines Duarte\"\\n        - cell \"ines@example.com\"\\n        - cell \"viewer\"\\n        - cell \"2023-06-12\"\\n        - cell \"24\"\\n        - cell \"Ann Lee\"\\n        - cell \"Yes\"\\n        - cell \"Edit Ines Duarte\":\\n          - button \"Edit Ines Duarte\": Edit\\n  - navigation \"Pages\":\\n    - button \"Previous\" [disabled]\\n    - text: Page 1 of 3 (24 people)\\n    - button \"Next\"' }\n  }\n"
+    },
+    {
+      "id": "last-page-unreachable",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 12403,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "rch, sort, and download the full list (5737.871982ms)\n  locator.click: Timeout 5000ms exceeded.\n  Call log:\n    - waiting for getByRole('button', { name: 'Next' })\n      - locator resolved to <button disabled id=\"next\" type=\"button\">Next</button>\n    - attempting click action\n      2 × waiting for element to be visible, enabled and stable\n        - element is not enabled\n      - retrying click action\n      - waiting 20ms\n      2 × waiting for element to be visible, enabled and stable\n        - element is not enabled\n      - retrying click action\n        - waiting 100ms\n      9 × waiting for element to be visible, enabled and stable\n        - element is not enabled\n      - retrying click action\n        - waiting 500ms\n  \n      at TestContext.<anonymous> (/tmp/w-FCOPfN/staff-admin/verification/browser.mjs:33:14) {\n    name: 'TimeoutError',\n    log: [ \"  - waiting for getByRole('button', { name: 'Next' })\", '    - locator resolved to <button disabled id=\"next\" type=\"button\">Next</button>', '  - attempting click action', '    2 × waiting for element to be visible, enabled and stable', '      - element is not enabled', '    - retrying click action', '    - waiting 20ms', '    2 × waiting for element to be visible, enabled and stable', '      - element is not enabled', '    - retrying click action', '      - waiting 100ms', '    9 × waiting for element to be visible, enabled and stable', '      - element is not enabled', '    - retrying click action', '      - waiting 500ms' ]\n  }\n"
+    },
+    {
+      "id": "phone-form-too-wide",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 11841,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ample people, ten to a page (32.561024ms)\n✔ a person without a name or with a bad email is refused with field errors (8.472559ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 240.857742\n✔ the staff API searches, sorts numerically, and clamps pages (443.825664ms)\n✔ the staff API rejects invalid changes and persists successful saves before replying (664.603066ms)\n✔ staff can page, search, sort, and download the full list (2210.896884ms)\n✔ staff can correct validation errors, submit once, and edit all saved fields (2371.469615ms)\n✖ the form fits a phone and its labels activate their fields (2051.947291ms)\nℹ tests 5\nℹ suites 0\nℹ pass 4\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 7737.620423\n\n✖ failing tests:\n\ntest at verification/browser.mjs:155:1\n✖ the form fits a phone and its labels activate their fields (2051.947291ms)\n  AssertionError [ERR_ASSERTION]: The page should not scroll horizontally\n  \n  393 !== 360\n  \n      at TestContext.<anonymous> (file:///tmp/w-FCOPfN/staff-admin/verification/browser.mjs:175:10)\n      at runNextTicks (node:internal/process/task_queues:65:5)\n      at process.processImmediate (node:internal/timers:502:9)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 393,\n    expected: 360,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "saved-every-five-seconds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 12549,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ CSV quotes special cells and neutralizes spreadsheet formulas in text (2.279864ms)\n✔ a new install starts with the example people, ten to a page (36.479912ms)\n✔ a person without a name or with a bad email is refused with field errors (6.524213ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 286.550848\n✔ the staff API searches, sorts numerically, and clamps pages (773.880673ms)\n✖ the staff API rejects invalid changes and persists successful saves before replying (1174.838587ms)\n✔ staff can page, search, sort, and download the full list (1878.71256ms)\n✔ staff can correct validation errors, submit once, and edit all saved fields (2414.749682ms)\n✔ the form fits a phone and its labels activate their fields (1350.99916ms)\nℹ tests 5\nℹ suites 0\nℹ pass 4\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 7779.452237\n\n✖ failing tests:\n\ntest at verification/api.mjs:46:1\n✖ the staff API rejects invalid changes and persists successful saves before replying (1174.838587ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  23 !== 24\n  \n      at TestContext.<anonymous> (file:///tmp/w-FCOPfN/staff-admin/verification/api.mjs:92:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 23,\n    expected: 24,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 11544,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "email-case-duplicates",
+      "sixty-hours-refused",
+      "own-manager-allowed",
+      "csv-cells-unquoted",
+      "hours-sort-as-text",
+      "email-label-detached",
+      "field-errors-hidden",
+      "edit-resets-role",
+      "active-box-ignored",
+      "last-page-unreachable",
+      "phone-form-too-wide",
+      "saved-every-five-seconds"
+    ]
+  }
+}

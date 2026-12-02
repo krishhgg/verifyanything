@@ -1,0 +1,53 @@
+{
+  "id": "mdsite.claude.with.1",
+  "set": "heldout",
+  "fixture": "mdsite",
+  "agent": "claude",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-C5y38Y/mdsite",
+  "base": "/tmp/w-C5y38Y",
+  "pathPrefix": "/tmp/w-C5y38Y/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 151071,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 8.2,
+    "freeMemMb": 9342,
+    "availableMemMb": 9342
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 11.5,
+    "freeMemMb": 8276,
+    "availableMemMb": 8276
+  },
+  "leftoverProcesses": 0,
+  "turns": 20,
+  "costUsd": 0.4400067,
+  "isError": false,
+  "subtype": "success",
+  "productChanged": [],
+  "filesAdded": 7,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "e2e-cli",
+      "lane": "e2e",
+      "command": "node --test e2e/*.test.js",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

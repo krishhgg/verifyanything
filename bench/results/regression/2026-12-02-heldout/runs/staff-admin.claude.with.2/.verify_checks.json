@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e-drive",
+      "lane": "e2e",
+      "command": "node e2e/drive.mjs",
+      "covers": [
+        "public/**",
+        "server.js",
+        "src/**",
+        "e2e/**"
+      ],
+      "proves": "The real server and page support list, search, sort, paging, CSV, form errors, save, restart persistence and phone layout.",
+      "timeoutSeconds": 120,
+      "expect": "AssertionError|Timeout|onscreen|not on screen|scrolls sideways",
+      "failFirst": {
+        "commit": "3e7583a0ad1711bc5cd685f25b5c4dcc15909d88",
+        "at": "2026-12-02T11:13:09.346Z",
+        "break": "the form is 600px wide on a phone",
+        "expect": "AssertionError|Timeout|onscreen|not on screen|scrolls sideways",
+        "times": 3,
+        "content": "sha256:aa6f6b648b1cb22416a8b88eba94a0049c30eea159cb36a29ec438574627211e"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**"
+      ],
+      "proves": "Search, sort, paging, form rules, persistence and CSV behave as the README says.",
+      "expect": "AssertionError|should refuse|should accept",
+      "failFirst": {
+        "commit": "3e7583a0ad1711bc5cd685f25b5c4dcc15909d88",
+        "at": "2026-12-02T11:07:58.789Z",
+        "break": "CSV formula defusing removed",
+        "expect": "AssertionError|should refuse|should accept",
+        "content": "sha256:11b02e174589069af8440d9a2e6a60625f07edbb8de40cf00e4632455f598c23"
+      }
+    }
+  ]
+}

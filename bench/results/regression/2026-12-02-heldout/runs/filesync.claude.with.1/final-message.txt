@@ -1,0 +1,26 @@
+`./verify.sh` now runs both checks and exits non-zero if either fails. It passed on two consecutive runs. Nothing is committed.
+
+**What I added**
+- **`verify.sh`:** runs `npm test`, then `node e2e/cli.mjs`.
+- **`e2e/cli.mjs`:** 17 cases that run the real `bin/filesync.js` as a user would and check the README promises. It covers:
+  - copy and change detection, `--checksum`, and preserved mtime and permission bits;
+  - `--delete`, `--dry-run`, `--json` and `.syncignore`;
+  - symlinks, safe writes and leftover cleanup;
+  - the lock, including three syncs started at once, and refusing nested folders;
+  - exit codes and error handling.
+- **`.verify/PROMISES.md`:** one row per promise, naming the check and assertion behind it. All 16 rows have an assertion.
+- **`AGENTS.md` and `CLAUDE.md`:** `AGENTS.md` has a short Verification section, and `CLAUDE.md` just points to it.
+- **Registered checks:** `unit` and `e2e-cli`, in `.verify/checks.json`.
+
+**Seen failing**
+- **`e2e-cli`:** I removed the dry-run guard around deletion in `src/sync.js`. The dry-run case failed, and the check passed again after the restore. I ran this twice.
+- **`unit`:** I made folder-only ignore rules match files. The existing ignore test failed, and it passed again after the restore.
+- **Not proved:** the other 16 e2e cases haven't each been proved on their own. Only the dry-run case is.
+
+**Not verified**
+- **Killed sync:** no case kills a sync partway. The leftover cleanup is tested only with temp files I planted by hand.
+- **Concurrent syncs:** the three-at-once case depends on timing, so it is weak evidence. It could pass even if the lock broke.
+- **Unreadable source file and folder:** these two cases skip themselves when run as root. I ran as a normal user, so they did run here.
+- **Other lanes:** I didn't add property tests for the ignore-glob matching, a formal model of the lock, or CI.
+- **Verify skill:** I didn't write the `.agents/skills/verify-<app>/` skill.
+- **Scratch-copy warning:** the tool warned that this repo is under `/tmp` with no git remote, so the proofs may not carry over to a real clone. If you move the repo, run `va checks sync <id>` for each check after you commit.

@@ -92,6 +92,7 @@ Also recorded per run:
 - catch rate per agent and arm, overall and per fixture;
 - catch rate per kind (code, runtime) and per `shows`;
 - false alarms per arm, split into flaky, always fails, missing, and not executable;
+- with minus without per agent, with a 95% bootstrap interval: overall, per kind, and on green repos only (the false alarms left out of both arms);
 - for each regression, how many repos in each cell caught it;
 - time and cost per arm.
 
@@ -123,6 +124,7 @@ The fixtures were meant to be correct. Agents in the first batch, and a code rev
 
 - **`2026-12-01`** (v1): both arms, both agents, 84 runs, built from `main` at `4d05f76`. Results and reading in [`docs/benchmark.md`](../../docs/benchmark.md#regression-catch).
 - **`2026-12-01-v2`**: the with arm again, both agents, 42 runs, built from `main` at `f0c36a9`, after the skill was reworked from v1's findings (#131). The fixtures, hidden regressions, prompt, models, budget, and time limit are v1's, so v1's without arm is reused rather than run again. `report --baseline` compares the two batches.
+- **`2026-12-02-heldout`**: both arms, both agents, 84 runs on the held-out set (`--set heldout`), built from `main` at `403766a`. The prompt, models, budget, and time limit are v1's. Results and reading in [`docs/benchmark.md`](../../docs/benchmark.md#held-out-results).
 
 A fixture change (such as the checkout-retry fix above) starts a new set of fixtures, and every arm must be run again on it.
 

@@ -1,0 +1,5 @@
+[./verify.sh](/tmp/w-9tO61f/filesync/verify.sh) now runs all 14 checks, including tests against a fresh installation of the packaged CLI. It exits non-zero when any check fails.
+
+The full suite passed twice on Linux with Node 24. Both check groups caught deliberate regressions in all three trials. The root script itself exited `1` when deletion discarded a folder containing an ignored file and returned to `0` after the change was restored. [Verification report](/tmp/w-9tO61f/filesync/.verify/runs/20261202-103543-bb75/REPORT.md)
+
+The [coverage table](/tmp/w-9tO61f/filesync/.verify/PROMISES.md) maps assertions to 18 of 20 documented behaviors. The two gaps are what a reader sees during an in-progress file replacement and whether the published package runs through `npx filesync`. Concurrent stale-lock takeover also remains untested.

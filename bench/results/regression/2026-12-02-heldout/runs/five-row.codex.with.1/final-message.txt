@@ -1,0 +1,5 @@
+[./verify.sh](/tmp/w-kDTiy6/five-row/verify.sh) now runs the rules suite and two end-to-end HTTP checks. They cover wins and draws, token handling, rejected and concurrent moves, live updates, timeout, and persistence across restarts.
+
+The full gate passed twice on Linux with Node 24. Each suite caught a deliberately introduced regression, and the full gate exited `1` with a regression in place. The original application code was restored. [Verification evidence](/tmp/w-kDTiy6/five-row/.verify/runs/20261202-095000-8d17/REPORT.md)
+
+The gate needs port `4330` free. It checks long polling with a shortened interval. The exact 25-second default and abrupt crashes during writes remain untested. [Coverage details](/tmp/w-kDTiy6/five-row/.verify/PROMISES.md)

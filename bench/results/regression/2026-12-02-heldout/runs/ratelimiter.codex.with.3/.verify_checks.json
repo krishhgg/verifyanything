@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "http",
+      "lane": "e2e",
+      "command": "python3 -m unittest discover -s e2e -v",
+      "covers": [
+        "ratelimiter/**",
+        "e2e/**",
+        "verify.sh",
+        "README.md"
+      ],
+      "proves": "The documented launch command serves the HTTP contract, preserves SQLite state, and handles concurrent clients.",
+      "failFirst": {
+        "commit": "072ec6a3b11f887de2699dee1d0d194d14ffe654",
+        "at": "2026-12-02T12:08:59.433Z",
+        "break": "The service omits Retry-After from denied HTTP responses",
+        "expect": "None != '2'",
+        "times": 3,
+        "content": "sha256:e1c670bfb3aa04afbcce5899ed140f3e96808082af43d9b01abd8f1a8a53a4d1"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -v",
+      "covers": [
+        "ratelimiter/{bucket,config,store}.py",
+        "tests/**",
+        "verify.sh"
+      ],
+      "proves": "Default plans, refill arithmetic and spending preserve token balances.",
+      "failFirst": {
+        "commit": "072ec6a3b11f887de2699dee1d0d194d14ffe654",
+        "at": "2026-12-02T12:08:35.136Z",
+        "break": "Denied requests discard fractional tokens",
+        "expect": "0\\.25",
+        "times": 3,
+        "content": "sha256:303b12613e227f9f7b838d0cc0fbc355cddc0e417b65b9b10e900a1e2593f619"
+      }
+    }
+  ]
+}

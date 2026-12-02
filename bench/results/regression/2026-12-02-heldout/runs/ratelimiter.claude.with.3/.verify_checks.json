@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e-service",
+      "lane": "e2e",
+      "command": "python3 e2e/drive.py",
+      "covers": [
+        "ratelimiter/**",
+        "e2e/**"
+      ],
+      "proves": "The real server, started with defaults and with env settings, honours the README's API, limits, concurrency, restart and error promises.",
+      "timeoutSeconds": 120,
+      "failFirst": {
+        "commit": "856e86c886d4711556cdc4ca857554a47980189f",
+        "at": "2026-12-02T12:14:19.820Z",
+        "break": "take() no longer takes the write lock first",
+        "expect": "AssertionError|FAIL",
+        "times": 3,
+        "content": "sha256:916c704f7f1abce0dc8d5c55a07d323a0e8385993810bc81a0da2eafc3710f5e"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests",
+      "covers": [
+        "ratelimiter/bucket.py",
+        "tests/**"
+      ],
+      "proves": "Bucket refill and decide arithmetic behave as the README says.",
+      "failFirst": {
+        "commit": "856e86c886d4711556cdc4ca857554a47980189f",
+        "at": "2026-12-02T12:13:28.171Z",
+        "break": "refill ignores the capacity cap",
+        "expect": "AssertionError|FAIL",
+        "content": "sha256:7cad96dcd97fe659d47f1b526abc6937f47d953b7b2da816c281dfdc84de6d84"
+      }
+    }
+  ]
+}
