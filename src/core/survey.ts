@@ -564,6 +564,49 @@ function unbornBranch(root: string): string | undefined {
   }
 }
 
+/**
+ * Functions a JavaScript or TypeScript file exports by name without `export function`: through
+ * module.exports = { ... }, exports.name = ..., module.exports = name, or an ES export list. Each comes
+ * with the 0-based line that declares it as a function, so a plain value such as a config object is left out.
+ */
+function listedExports(text: string, lines: string[]): { fn: string; line: number }[] {
+  if (!/\bexports\b|^\s*export\s*\{/m.test(text)) return [];
+  const names: string[] = [];
+  for (const m of text.matchAll(/^\s*(?:module\.)?exports\.(\w+)\s*=/gm)) names.push(m[1]!);
+  for (const m of text.matchAll(/^\s*module\.exports\s*=\s*(\w+)\s*;?\s*$/gm)) names.push(m[1]!);
+  const lists = [...text.matchAll(/^\s*module\.exports\s*=\s*\{([^}]*)\}/gm), ...text.matchAll(/^\s*export\s*\{([^}]*)\}(?!\s*from\b)/gm)];
+  for (const m of lists) {
+    for (const part of m[1]!.split(",")) {
+      // tax, tax: computeTax, or tax as salesTax: the local name is the one declared in this file.
+      const local = /^\s*(\w+)\s*(?:$|:\s*(\w+)\s*$|as\s+\w+\s*$)/.exec(part);
+      if (local) names.push(local[2] ?? local[1]!);
+    }
+  }
+  // Every function declaration, read once: function tax(, const tax = (...) =>, exports.tax = function.
+  const declared = new Map<string, number>();
+  const decl = /^\s*(?:async\s+)?function\s*\*?\s*(\w+)\s*\(|^\s*(?:const|let|var)\s+(\w+)\s*=\s*(?:async\s+)?(?:function\b|\([^)]*\)\s*=>|\w+\s*=>)|^\s*(?:module\.)?exports\.(\w+)\s*=\s*(?:async\s+)?(?:function\b|\([^)]*\)\s*=>|\w+\s*=>)/;
+  lines.forEach((l, i) => {
+    const m = decl.exec(l);
+    const fn = m?.[1] ?? m?.[2] ?? m?.[3];
+    if (fn && !declared.has(fn)) declared.set(fn, i);
+  });
+  const out: { fn: string; line: number }[] = [];
+  for (const fn of new Set(names)) {
+    const line = declared.get(fn);
+    if (line !== undefined) out.push({ fn, line });
+  }
+  return out;
+}
+
+/** The end of a surface's claim when every piece of its evidence sits in examples, test apps, or tooling. */
+export const AUX_ONLY = " (only in examples, test apps, or tooling)";
+
+/** A function that takes a request and a response, or Koa's context and next: a route handler or middleware, not pure logic. */
+const REQUEST_HANDLER = /\(\s*(?:err\w*\s*,\s*)?req\w*\s*,\s*res\w*\b|\(\s*ctx\s*,\s*next\s*\)/;
+
+/** Folders at the repo root whose index.html a server or static host serves as the app's own page. */
+const SERVED_DIR = /^(public|static|www|web)\/index\.html$/;
+
 export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = {}): Survey {
   const root = resolve(rootInput);
   const maxWalk = opts.maxWalkFiles ?? MAX_WALK_FILES;
@@ -942,7 +985,9 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
       if (seen.has(e.path)) continue;
       seen.add(e.path);
       const dir = dirname(e.path);
-      const depth = dir ? dir.split("/").length : 0;
+      // public/, static/, www/, and web/ at the root hold the page the root app serves, as Express's
+      // express.static("public") does, so a page there is as close to the product as a root file.
+      const depth = kind === "web-ui" && SERVED_DIR.test(e.path) ? 0 : dir ? dir.split("/").length : 0;
       let w = 1 / (1 + depth);
       if (e.inferred) w *= 0.3;
       if (isAux(e.path)) w *= 0.1;
@@ -967,7 +1012,7 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
     const s = surfaceEvidence.get(kind)!;
     const allAux = onlyAux.get(kind)!;
     const evidence = s.evidence.slice(0, 4).map(({ inferred: _i, ...e }) => e);
-    return { kind, primary: kind === primaryKind, claim: s.claims.slice(0, 3).join("; ") + (allAux ? " (only in examples, test apps, or tooling)" : ""), evidence };
+    return { kind, primary: kind === primaryKind, claim: s.claims.slice(0, 3).join("; ") + (allAux ? AUX_ONLY : ""), evidence };
   });
   if (surfaces.length === 0) unknowns.push("Could not tell what a user touches (web UI, CLI, API, MCP server, app, or library). Read the README and entry points.");
   const contenders = kinds.filter((k) => k !== primaryKind && scores.get(k)! >= scores.get(primaryKind!)! * 0.6);
@@ -1227,12 +1272,25 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
       const lines = text.split("\n");
       for (let i = 0; i < lines.length && signals.length < 8; i++) {
         const m = exportRe.exec(lines[i]!);
-        if (!m) continue;
+        if (!m || REQUEST_HANDLER.test(lines[i]!)) continue;
         const fn = m.slice(3).find((g) => g && /^\w+$/.test(g) && !/^(public|static|async)$/.test(g)) ?? "function";
         if (hasWordStarting(fn, PURE_NAME_TOKENS)) namedHits++;
         signals.push({ signal: `function ${fn}`, line: i + 1, text: lines[i]!.trim().slice(0, 140) });
       }
-      if (signals.length && (fileTokens.length || namedHits)) {
+      // CommonJS (module.exports = { tax }, exports.tax = ...) and ES export lists (export { tax }) name
+      // functions declared elsewhere in the file. Such a list in an app is often a bag of controllers or
+      // validators, so a file seen only through one counts when a function's name says what it computes.
+      const direct = signals.length;
+      if (/\.[cm]?[jt]s$/.test(f)) {
+        for (const { fn, line } of listedExports(text, lines)) {
+          if (REQUEST_HANDLER.test(lines[line]!)) continue;
+          if (signals.length >= 8) break;
+          if (signals.some((x) => x.signal === `function ${fn}`)) continue;
+          if (hasWordStarting(fn, PURE_NAME_TOKENS)) namedHits++;
+          signals.push({ signal: `function ${fn}`, line: line + 1, text: lines[line]!.trim().slice(0, 140) });
+        }
+      }
+      if (signals.length && (namedHits || (direct && fileTokens.length))) {
         pure.push({ path: f, score: fileTokens.length * 3 + namedHits * 2 + Math.min(signals.length, 6), signals: signals.slice(0, 6) });
       }
     }

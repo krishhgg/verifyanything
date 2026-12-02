@@ -1573,3 +1573,84 @@ describe("existing verification the survey reads", () => {
     expect(claims.filter((c) => c.startsWith("verification skill "))).toEqual([]);
   });
 });
+
+describe("surfaces and pure code an Express app commonly has", () => {
+  const express = (files: Record<string, string>): Record<string, string> => ({
+    "package.json": JSON.stringify({ name: "shop", scripts: { start: "node server.js" }, dependencies: { express: "^5.1.0" } }),
+    "server.js": "const express=require('express');const app=express();app.use(express.static('public'));app.listen(3000);\n",
+    ...files,
+  });
+
+  it("reads an interactive page in public/ as the web UI it serves, and plans a browser drive", () => {
+    const repo = makeRepo(express({ "public/index.html": '<!doctype html><form><input name="name"><button>Checkout</button></form>\n' }));
+    const survey = surveyRepo(repo);
+    expect(survey.surfaces.find((s) => s.primary)?.kind).toBe("web-ui");
+    expect(survey.surfaces.map((s) => s.kind)).toContain("api");
+    const plan = planVerification(survey);
+    const e2e = plan.lanes.find((l) => l.lane === "e2e")!;
+    expect(e2e.tools.map((t) => t.name)).toContain("Playwright");
+    expect(plan.lanes.find((l) => l.lane === "scenario")!.why).not.toBe("No visual surface.");
+  });
+
+  it("plans the page an API serves too, when the API stays primary", () => {
+    const repo = makeRepo(express({ "public/index.html": '<!doctype html><form><input name="name"><button>Checkout</button></form>\n' }));
+    const survey = surveyRepo(repo);
+    // The same survey with the API picked as primary, as a repo with more API evidence would have it.
+    const apiFirst: Survey = { ...survey, surfaces: survey.surfaces.map((s) => ({ ...s, primary: s.kind === "api" })) };
+    const plan = planVerification(apiFirst);
+    const scenario = plan.lanes.find((l) => l.lane === "scenario")!;
+    expect(scenario.verdict).toBe("skip");
+    expect(scenario.why).toBe("The primary surface is api. public/index.html is a page users see too; capture its named screens only if it must not drift visually.");
+    expect(scenario.evidence.map((e) => e.path)).toEqual(["public/index.html"]);
+    expect(plan.lanes.find((l) => l.lane === "e2e")!.tools.map((t) => t.name)).toContain("a browser drive of the page the app serves");
+    // A web UI seen only in an example is not a page the product serves.
+    const example: Survey = { ...apiFirst, surfaces: apiFirst.surfaces.map((s) => (s.kind === "web-ui" ? { ...s, claim: `${s.claim} (only in examples, test apps, or tooling)` } : s)) };
+    expect(planVerification(example).lanes.find((l) => l.lane === "scenario")!.why).toBe("No visual surface.");
+    expect(planVerification(example).lanes.find((l) => l.lane === "e2e")!.tools.map((t) => t.name)).not.toContain("a browser drive of the page the app serves");
+    // A page with no controls is not counted.
+    const placeholder = surveyRepo(makeRepo(express({ "public/index.html": "<p>It works.</p>\n" })));
+    expect(placeholder.surfaces.find((s) => s.primary)?.kind).toBe("api");
+    expect(planVerification(placeholder).lanes.find((l) => l.lane === "scenario")!.why).toBe("No visual surface.");
+  });
+
+  it("finds pure money code exported through module.exports or an export list, as it does for export function", () => {
+    const body = "function tax(cents) { return Math.floor((cents * 725 + 5000) / 10000); }\nconst totals = (items) => items.reduce((s, i) => s + i.price * i.qty, 0);\nconst config = { rate: 725 };\n";
+    for (const tail of ["module.exports = { tax, totals, config };\n", "exports.tax = tax;\nexports.totals = totals;\n", "export { tax, totals as sum, config };\n"]) {
+      const repo = makeRepo(express({ "lib/cart.js": body + tail }));
+      const survey = surveyRepo(repo);
+      const hot = survey.hotspots.pure.find((h) => h.path === "lib/cart.js");
+      expect(hot?.signals.map((s) => s.signal), tail).toEqual(["function tax", "function totals"]);
+      expect(hot?.signals[0]?.line).toBe(1);
+      const plan = planVerification(survey);
+      expect(plan.lanes.find((l) => l.lane === "property")!.verdict, tail).toBe("recommended");
+    }
+    const inline = makeRepo(express({ "lib/cart.js": "exports.tax = function (cents) { return cents * 2; };\nmodule.exports.total = (a) => a;\n" }));
+    expect(surveyRepo(inline).hotspots.pure.find((h) => h.path === "lib/cart.js")?.signals.map((s) => s.signal)).toEqual(["function tax", "function total"]);
+    // Each file is read once for its declarations, so many exported values stay fast.
+    const many = Array.from({ length: 10_000 }, (_, i) => `exports.c${i} = ${i};`).join("\n");
+    const big = makeRepo(express({ "lib/consts.js": many + "\nfunction total(a) { return a; }\nexports.total = total;\n" }));
+    const started = Date.now();
+    expect(surveyRepo(big).hotspots.pure.find((h) => h.path === "lib/consts.js")?.signals.map((s) => s.signal)).toEqual(["function total"]);
+    expect(Date.now() - started).toBeLessThan(3000);
+    // Middleware and route handlers take a request and a response; they are not pure logic, whatever their name.
+    const handlers = makeRepo(
+      express({
+        "src/middlewares/validate.js": "const validate = (schema) => (req, res, next) => next();\nmodule.exports = validate;\n",
+        "src/middlewares/error.js": "const errorConverter = (err, req, res, next) => next(err);\nexport function parseHandler(req, res) { res.end(); }\nmodule.exports = { errorConverter };\n",
+      }),
+    );
+    expect(surveyRepo(handlers).hotspots.pure).toEqual([]);
+  });
+
+  it("counts playwright-core as Playwright, so the plan does not ask to install it again", () => {
+    const repo = makeRepo({
+      "package.json": JSON.stringify({ name: "web", scripts: { dev: "vite" }, dependencies: { react: "^19" }, devDependencies: { vite: "^6", "playwright-core": "^1.50.0" } }),
+      "index.html": "<div id=root></div>",
+      "src/main.tsx": "export {};\n",
+    });
+    const plan = planVerification(surveyRepo(repo));
+    const tools = plan.lanes.find((l) => l.lane === "e2e")!.tools;
+    expect(tools.map((t) => t.name)).toContain("Playwright, already in the repo");
+    expect(tools.map((t) => t.setup)).not.toContain("npm init playwright@latest");
+  });
+});

@@ -3128,6 +3128,26 @@
       }
     },
     {
+      "id": "survey-express-cjs",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts -t \"Express app commonly has\"",
+      "covers": [
+        "src/core/survey.ts",
+        "src/core/plan.ts",
+        "src/core/signatures.ts",
+        "test/survey-plan.test.ts"
+      ],
+      "proves": "the survey reads an interactive page in public/ as the web UI an Express app serves, the plan names a page an API serves when the API stays primary, pure money code exported through module.exports or an export list is a property-test candidate, and playwright-core counts as Playwright",
+      "expect": "FAIL +test/survey-plan\\.test\\.ts > surfaces and pure code an Express app commonly has",
+      "failFirst": {
+        "commit": "2457d8245dd33508a56c870e2d0a014ab9e8ba40",
+        "at": "2026-12-02T16:51:26.167Z",
+        "break": "the survey and plan as main has them",
+        "expect": "FAIL +test/survey-plan\\.test\\.ts > surfaces and pure code an Express app commonly has",
+        "content": "sha256:1e99e6bb503f421eb1a5789bf593f969a6a902f42a6901cc0f4dc751c90c376c"
+      }
+    },
+    {
       "id": "survey-file-listing",
       "lane": "unit",
       "command": "npx vitest run test/survey-plan.test.ts -t 'which files the survey reads'",

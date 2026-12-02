@@ -1,4 +1,4 @@
-import { appSlug, hasWordStarting } from "./survey.js";
+import { AUX_ONLY, appSlug, hasWordStarting } from "./survey.js";
 import { join } from "node:path";
 import { ensureVerifyDir, verifyLink, writeFileAtomic } from "./evidence.js";
 import type { Evidence, Lane, Survey, SurfaceKind } from "./types.js";
@@ -208,6 +208,11 @@ export function planVerification(survey: Survey): VerificationPlan {
   const existingSkill = verifySkillDir(survey);
   const skillDir = existingSkill ?? `.agents/skills/verify-${slug}`;
   const isGame = survey.surfaces.some((s) => s.kind === "game");
+  // A page users see next to another primary surface, such as the public/index.html an Express API serves.
+  // An HTML entry page with no controls is left out: it is often a placeholder or a docs page.
+  // One seen only in examples, test apps, or tooling is not a page the product serves.
+  const page = primary === "web-ui" ? undefined : survey.surfaces.find((s) => s.kind === "web-ui" && s.claim !== "HTML entry page" && !s.claim.endsWith(AUX_ONLY));
+  const pagePath = page?.evidence[0]?.path ?? "a page";
 
   // Rules
   const rulesWithVerification = survey.agentRules.filter((r) => r.mentionsVerification);
@@ -244,7 +249,12 @@ export function planVerification(survey: Survey): VerificationPlan {
         : "The survey could not find the user-facing surface. Find the entry point first.",
     evidence: [...(survey.verification.find((f) => f.claim.startsWith("verification skill "))?.evidence ?? []), ...(survey.surfaces.find((s) => s.primary)?.evidence ?? [])],
     targets: [skillDir],
-    tools: e2eTools(survey, primary),
+    tools: [
+      ...e2eTools(survey, primary),
+      ...(page
+        ? [{ name: "a browser drive of the page the app serves", why: `${pagePath} is a page users touch too: drive it with Playwright, and check its controls with the skill's on-screen helper (scripts/onscreen.mjs)`, docs: "https://playwright.dev" }]
+        : []),
+    ],
     steps: existingSkill
       ? [
           `Read ${existingSkill}/SKILL.md and run its Doctor step.`,
@@ -430,8 +440,10 @@ export function planVerification(survey: Survey): VerificationPlan {
       ? "Feel and visuals are hard to unit test. A fixed list of named scenarios captured headless every night, compared against reference frames, catches regressions a person would only notice by playing."
       : visual
         ? "For UI that must not drift visually, capture named screens and compare them against approved baselines."
-        : "No visual surface.",
-    evidence: baselines?.evidence ?? [],
+        : page
+          ? `The primary surface is ${primary}. ${pagePath} is a page users see too; capture its named screens only if it must not drift visually.`
+          : "No visual surface.",
+    evidence: baselines?.evidence ?? (!visual && page ? page.evidence.slice(0, 1) : []),
     targets: [],
     tools: [
       { name: "Playwright screenshots or toHaveScreenshot", why: "deterministic captures and pixel diffs against approved baselines", docs: "https://playwright.dev/docs/test-snapshots" },

@@ -128,6 +128,7 @@ export const NPM_TEST_TOOLS: DepSignature[] = [
   { dep: "uvu", label: "uvu" },
   { dep: "@playwright/test", label: "Playwright Test" },
   { dep: "playwright", label: "Playwright" },
+  { dep: "playwright-core", label: "Playwright (playwright-core)" },
   { dep: "cypress", label: "Cypress" },
   { dep: "e2e", label: "e2e (TesterArmy)" },
   { dep: "@e2e-dev/*", label: "e2e (TesterArmy)" },
