@@ -775,6 +775,15 @@ function slugify(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48) || "output";
 }
 
+/**
+ * The extension an attached file is stored with: the letters and digits that start the original's, in
+ * lowercase. The stored name reaches the report, the PR, and the branch publish pushes, so a control byte
+ * or other text a file name carries after its extension stays out of it: shot.md<ESC>[k is stored as .md.
+ */
+function storedExtension(path: string): string {
+  return /^\.[a-z0-9]{1,16}/.exec(extname(path).toLowerCase())?.[0] ?? "";
+}
+
 /** Writes a new file, never over another run's output. */
 function writeNew(path: string, text: string): boolean {
   try {
@@ -873,7 +882,7 @@ export function recordArtifact(
       let name: string;
       let dest: string;
       for (let n = readdirSync(join(run.dir, "artifacts")).length + 1; ; n++) {
-        name = `${String(n).padStart(2, "0")}-${slugify(opts.label)}${extname(real).toLowerCase()}`;
+        name = `${String(n).padStart(2, "0")}-${slugify(opts.label)}${storedExtension(real)}`;
         dest = join(run.dir, "artifacts", name);
         if (!existsSync(dest)) break;
       }

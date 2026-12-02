@@ -77,6 +77,25 @@
       }
     },
     {
+      "id": "attach-stored-name",
+      "lane": "unit",
+      "command": "npx vitest run test/attach-policy.test.ts -t 'name attach stores'",
+      "covers": [
+        "src/core/evidence.ts",
+        "test/attach-policy.test.ts"
+      ],
+      "proves": "attach stores a file under its label's slug and a plain extension, never control bytes or other text from its name",
+      "syncCommit": "525062233f714fb34b36cdced3480ea5c287e7d2",
+      "syncContent": "sha256:1d80160ed43acad8159b80b29181a758b606feac3b6c5837aa0b1a0de9c1555a",
+      "failFirst": {
+        "commit": "525062233f714fb34b36cdced3480ea5c287e7d2",
+        "at": "2026-12-02T17:45:10.749Z",
+        "break": "the stored extension as main has it, the original's as it was, lowercased",
+        "expect": "to deeply equal \\[ 'artifacts/01-shot\\.md'",
+        "content": "sha256:1d80160ed43acad8159b80b29181a758b606feac3b6c5837aa0b1a0de9c1555a"
+      }
+    },
+    {
       "id": "bench-cache",
       "lane": "unit",
       "command": "node --test bench/checkout.test.mjs",

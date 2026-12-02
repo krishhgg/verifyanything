@@ -122,6 +122,27 @@ describe("attach refuses data it cannot mask", () => {
   });
 });
 
+// The stored name goes into the report, the PR, and the branch publish pushes, so it holds only the label's
+// slug and the file's extension in plain letters and digits, whatever bytes the original name had.
+describe("the name attach stores a file under", () => {
+  it("keeps only letters and digits of the extension, never a control byte or other text after it", () => {
+    const repo = makeRepo({ "a.txt": "a\n" });
+    const dir = tempDir("va-ev-");
+    const cases: [string, string][] = [
+      ["shot.md\u001b[k", "shot.md"],
+      ["notes.TXT", "notes.txt"],
+      ["notes.\u202etxt", "notes"],
+      ["page.html\u0007", "page.html"],
+    ];
+    const stored = cases.map(([name]) => {
+      writeFileSync(join(dir, name), "# heading\n");
+      return recordArtifact(repo, { path: join(dir, name), label: "Shot" }).path;
+    });
+    expect(stored).toEqual(["artifacts/01-shot.md", "artifacts/02-shot.txt", "artifacts/03-shot", "artifacts/04-shot.html"]);
+    expect(readEntries(currentRun(repo)).map((e) => (e as { path?: string }).path)).toEqual(stored);
+  });
+});
+
 describe("attach refuses credential files by name", () => {
   it("refuses an editor backup or copy of a credential file", () => {
     const repo = makeRepo({ "a.txt": "a\n" });
