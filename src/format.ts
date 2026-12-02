@@ -242,6 +242,7 @@ export function formatDoctor(r: DoctorReport): string {
 /** What happens to an agent's config file, and to the record setup keeps of it. */
 function fileChange(a: SetupAction): string {
   if (a.kind === "register-mcp") {
+    if (a.replaced) return `${replacedCopy(a)}, then edits ${a.path}${a.backup ? `; first backup kept at ${a.backup}` : ""}`;
     if (a.backup) return `edits ${a.path}, first backup at ${a.backup}`;
     if (a.created) return `creates ${a.path}, and notes that in ${a.created} so uninstall can delete it`;
     return `edits ${a.path}`;
@@ -251,12 +252,18 @@ function fileChange(a: SetupAction): string {
   return `edits ${a.path}`;
 }
 
+/** The copy --force keeps of a file whose records do not hold the entry it replaces. */
+function replacedCopy(a: SetupAction): string {
+  return `copies ${a.path} to ${a.replaced}, which keeps the "verifyanything" entry --force replaces`;
+}
+
 export function formatSetupPlan(actions: SetupAction[]): string {
   const out: string[] = [];
   for (const a of actions) {
     const mark = a.blocked ? red("blocked ") : a.upToDate ? dim("current ") : green("change  ");
     out.push(`${mark}${clientLabel(a.client)}: ${a.summary}`);
     if (a.commands) {
+      if (!a.upToDate && !a.blocked && a.replaced) out.push(dim(`          ${replacedCopy(a)}`));
       if (!a.upToDate && !a.blocked && a.backup) out.push(dim(a.kind === "register-mcp" ? `          first backup of ${a.path} at ${a.backup}` : `          then deletes ${a.backup} if ${a.path} matches it`));
       for (const c of a.commands) out.push(dim(`          runs: ${c.join(" ")}`));
     } else if (!a.upToDate && !a.blocked && (a.kind === "register-mcp" || a.kind === "remove-mcp")) out.push(dim(`          ${fileChange(a)}`));
