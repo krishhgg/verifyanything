@@ -1450,6 +1450,24 @@
       }
     },
     {
+      "id": "setup-launcher-switch",
+      "lane": "unit",
+      "command": "npx vitest run test/setup-launcher-switch.test.ts",
+      "covers": [
+        "src/setup/clients.ts",
+        "test/setup-launcher-switch.test.ts"
+      ],
+      "proves": "setup and uninstall know setup's local entry from any checkout of this package, or from one that is gone, whichever launcher the run uses: a switch to npx updates it in place and keeps the person's env, uninstall from another checkout removes it, and the first backup never holds it; Node running another package's dist/cli.js stays the person's",
+      "expect": "FAIL .*a switch to npx updates setup's local entry in place",
+      "failFirst": {
+        "commit": "3190ea23f3c8d3a684543b7c61af40647d35fec3",
+        "at": "2026-12-02T01:13:33.150Z",
+        "break": "isOurs as on main: a local entry is setup's only with this launcher's args or a path that says verifyanything",
+        "expect": "FAIL .*a switch to npx updates setup's local entry in place",
+        "content": "sha256:3768ac77fd169dc51a6cec5c56b5a1a694ec3649ec50eae99cabe06bc6751a35"
+      }
+    },
+    {
       "id": "setup-properties",
       "lane": "property",
       "command": "npx vitest run test/setup-properties.test.ts",
