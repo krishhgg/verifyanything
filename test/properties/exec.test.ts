@@ -355,7 +355,8 @@ describe.skipIf(!posix)("runCommand output and result", () => {
     expect(passed(r)).toBe(false);
     expect(passed(await runCommand("true", { cwd: tempDir() }))).toBe(true);
     const slow = await runCommand("sleep 5", { cwd: tempDir(), timeoutMs: 200 });
-    expect(slow).toMatchObject({ timedOut: true, signal: "SIGKILL" });
+    // va sends SIGTERM first, so a command that does not handle it ends by it; SIGKILL follows only if it lingers.
+    expect(slow).toMatchObject({ timedOut: true, signal: "SIGTERM" });
     expect(passed(slow)).toBe(false);
   });
 

@@ -10,7 +10,7 @@ One script that starts the app, does the main thing a user does, checks the resu
 2. **Wait until it is usable, not just running.** Poll the page, the health route, or the prompt until it answers with real content, with a deadline (30 seconds is plenty for most apps). Then fail with the last thing you saw.
 3. **Do the main action through the real interface.** Click the button in the browser, call the endpoint over HTTP, run the command in a terminal. Use what the README promises: add an item, check out, convert a file.
 4. **Check what the user sees and what was stored.** Assert the exact text, count, or total on screen or in the response, against a value the test computes itself ([below](#numbers-the-page-shows)). Then read the side effect back through a second path: reload the page, `GET` the record, read the file written.
-5. **Stop what you started**, by the PID you recorded, also when the check fails (`trap` in shell, `finally` in code).
+5. **Stop what you started**, by the PID you recorded, also when the check fails (`trap` in shell, `finally` in code), and also when va stops the check. A check that runs past its timeout gets SIGTERM, then SIGKILL 5 seconds later. A `finally` block does not run on SIGTERM in Node or Python, so stop the server from a SIGTERM handler too (`process.on("SIGTERM", ...)` in Node, `signal.signal(signal.SIGTERM, ...)` in Python, `trap stop EXIT TERM` in shell).
 
 Starting points by surface:
 

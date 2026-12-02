@@ -5,7 +5,7 @@ import { appendFileSync, chmodSync, copyFileSync, existsSync, linkSync, lstatSyn
 import { hostname, tmpdir } from "node:os";
 import { basename, dirname, join, resolve, relative, isAbsolute } from "node:path";
 import { addEntryToCurrentRun, checkedOut, currentRun, currentRunId, ensureVerifyDir, entryCode, movedNote, newEntryId, saveOutputs, VERIFY_DIR, type CanFailEntry, type CanFailVerdict } from "./evidence.js";
-import { CommandCancelled, currentCancelSignal, execGit, killRunningCommands, passed, programFile, repoFolder, runCommand, type CommandResult } from "./exec.js";
+import { CommandCancelled, currentCancelSignal, execGit, killRunningCommands, passed, programFile, repoFolder, runCommand, STOP_GRACE_MS, type CommandResult } from "./exec.js";
 import { headCommit, isGitRepo, resolveRef, trackedFilesDifferentFromRef, untrackedFiles } from "./git.js";
 import { matchesAny } from "./glob.js";
 import { changedBetween, checkRegExp, coveredFilesNow, getCheck, recordFailFirst, scratchCopyWarning, workingContent } from "./checks.js";
@@ -733,6 +733,35 @@ function restoreSnapshots(repo: string, id: string, snapshots: Snapshot[], phase
     }
   }
   return { ok: !conflicts.length && !errors.length, restored, conflicts, conflictPaths, errors, errorPaths };
+}
+
+/**
+ * The processes whose working folder is inside the repo, each keyed by pid and start time, with its command
+ * line. From /proc, so Linux only; undefined elsewhere. A process of another user is skipped.
+ */
+function processesIn(repo: string): Map<string, string> | undefined {
+  if (process.platform !== "linux") return undefined;
+  const root = canonical(repo);
+  let pids: string[];
+  try {
+    pids = readdirSync("/proc").filter((p) => /^\d+$/.test(p) && Number(p) !== process.pid);
+  } catch {
+    return undefined;
+  }
+  const found = new Map<string, string>();
+  for (const pid of pids) {
+    try {
+      const rel = relative(root, readlinkSync(`/proc/${pid}/cwd`));
+      if (rel.startsWith("..") || isAbsolute(rel)) continue;
+      const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
+      const start = stat.slice(stat.lastIndexOf(")") + 2).split(" ")[19];
+      const cmd = readFileSync(`/proc/${pid}/cmdline`, "utf8").split("\0").filter(Boolean).join(" ");
+      found.set(`${pid}:${start}`, cmd.length > 120 ? `${cmd.slice(0, 117)}...` : cmd);
+    } catch {
+      // Gone meanwhile, a kernel thread, or another user's.
+    }
+  }
+  return found;
 }
 
 /** Names untracked files that againstRef left as they are, and what to do if they belong to the change. */
@@ -1793,8 +1822,13 @@ async function breakAndRun(
 
   // 1. Clean runs.
   const times = input.times ?? 1;
+  // Processes a broken run started that are still running once it ends: a server the check started in its own
+  // process group keeps the broken code in memory after the restore, and a later run of the check talks to it.
+  const strays = new Map<string, string>();
   const pass = async (side: "unbroken" | "broken", i: number): Promise<Pass> => {
+    const before = side === "broken" ? processesIn(repo) : undefined;
     const result = await runCommand(command, { cwd: repo, timeoutMs });
+    if (before) for (const [key, cmd] of processesIn(repo) ?? []) if (!before.has(key)) strays.set(key, cmd);
     return { label: times > 1 ? `${name} (${side} ${i + 1} of ${times})` : `${name} (${side})`, result, passed: passed(result), output: `${result.stdout}\n${result.stderr}` };
   };
   // The covered files and commit the proof is about: what the unbroken runs ran on.
@@ -2005,6 +2039,13 @@ async function breakAndRun(
   if (prior.problems.length) explanation += ` Before this run: ${prior.problems.join(" ")}`;
   const scratch = scratchCopyWarning(repo);
   if (scratch) explanation += ` ${scratch}`;
+  const left = [...strays].map(([key, cmd]) => ({ pid: key.split(":")[0]!, cmd })).filter(({ pid }) => pidAlive(Number(pid)));
+  if (left.length) {
+    const one = left.length === 1;
+    explanation += ` WARNING: ${left.map(({ pid, cmd }) => `pid ${pid} (${cmd})`).join(", ")} started during the broken run and ${one ? "is" : "are"} still running in this repo, so ${one ? "it" : "they"} may still run the broken code, and the next run of the check can talk to ${one ? "it" : "them"}. If the check started ${one ? "it" : "them"}, stop ${one ? "it" : "them"} with kill ${left.map(({ pid }) => pid).join(" ")}, and make the check stop what it starts when it gets SIGTERM, which va sends to a run that times out.`;
+  } else if (process.platform !== "linux" && brokenRuns.some((r) => r.result.timedOut)) {
+    explanation += ` The broken run timed out, so va sent its process group SIGTERM, then SIGKILL ${STOP_GRACE_MS / 1000} seconds later. A server the check started in a process group of its own may still be running the broken code: stop it before you rerun the check.`;
+  }
   if (!restored) {
     explanation += ` WARNING: ${restoreProblems.join(" ")} No proof is recorded, and checks refuse to run until you settle it: run va restore (restore_interrupted_break) to see the backup and choose what to keep.`;
   }

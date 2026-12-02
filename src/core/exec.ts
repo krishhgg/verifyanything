@@ -61,11 +61,27 @@ export function currentCancelSignal(): AbortSignal | undefined {
 /** How long a command's output is read after its shell exits, when something else still holds it open. */
 const DRAIN_MS = 1000;
 
+/**
+ * How long a command that timed out has after SIGTERM before its process group gets SIGKILL. Its trap or
+ * signal handler can stop a server it started in a process group of its own, which no kill of this group reaches.
+ */
+export const STOP_GRACE_MS = 5000;
+
 /** Bytes runCommand keeps per stream unless told otherwise. */
 export const OUTPUT_LIMIT = 16 * 1024 * 1024;
 
 export function passed(result: CommandResult): boolean {
   return result.exitCode === 0 && !result.timedOut && !result.spawnError;
+}
+
+/** Whether any process of the group `pid` leads is still running. */
+function groupAlive(pid: number): boolean {
+  try {
+    process.kill(-pid, 0);
+    return true;
+  } catch (e) {
+    return (e as NodeJS.ErrnoException).code === "EPERM";
+  }
 }
 
 /** Kills a command's process tree. `cwd` is the folder it ran in, whose repo taskkill must not come from. */
@@ -217,6 +233,8 @@ function start(what: Start, opts: RunOptions): Promise<CommandResult> {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      // Not the grace poll: a process of the group that holds no output pipe can outlive the result, and still
+      // gets SIGKILL when the grace ends.
       clearTimeout(drain);
       signal?.removeEventListener("abort", onAbort);
       // Rejected only once the process group is gone, so a caller that restores files does so after it.
@@ -243,11 +261,37 @@ function start(what: Start, opts: RunOptions): Promise<CommandResult> {
     if (child.pid) running.set(child.pid, opts.cwd);
     let exited = false;
     let drain: NodeJS.Timeout | undefined;
+    // After a timeout's SIGTERM: whether the group is still stopping, and what the "exit" handler left to run
+    // once it is gone or has had SIGKILL.
+    let stopping = false;
+    let afterStop: (() => void) | undefined;
     const timer = setTimeout(() => {
       // The shell has exited, so the command did not time out: only a helper it started still holds the output.
       if (exited) return;
       timedOut = true;
-      if (child.pid) killTree(child.pid, opts.cwd);
+      if (!child.pid) return;
+      if (process.platform === "win32") {
+        killTree(child.pid, opts.cwd);
+        return;
+      }
+      // Ask first, as GNU timeout does, so the command's trap or SIGTERM handler can stop what it started.
+      // The whole group gets the grace, not only the shell: `sh -c "node check.js"` dies on SIGTERM at once
+      // while node is still in its handler. Whatever is left when the grace ends gets SIGKILL.
+      try {
+        process.kill(-child.pid, "SIGTERM");
+      } catch {
+        // The group may already be gone.
+      }
+      stopping = true;
+      const pid = child.pid;
+      const deadline = Date.now() + STOP_GRACE_MS;
+      const poll = setInterval(() => {
+        if (groupAlive(pid) && Date.now() < deadline) return;
+        clearInterval(poll);
+        if (groupAlive(pid)) killTree(pid, opts.cwd);
+        stopping = false;
+        afterStop?.();
+      }, 50);
     }, timerMs(opts.timeoutMs));
     const onAbort = (): void => {
       cancelled = true;
@@ -289,19 +333,27 @@ function start(what: Start, opts: RunOptions): Promise<CommandResult> {
     // Kill the group as soon as the shell exits; their output so far stays readable.
     child.on("exit", (code, exitSignal) => {
       exited = true;
-      if (child.pid && process.platform !== "win32") killTree(child.pid, opts.cwd);
       // A helper started in its own session (detached: true, as test harnesses start servers) is out of
-      // reach of that kill and holds the output open for as long as it runs. Read what arrives for a
+      // reach of the kill below and holds the output open for as long as it runs. Read what arrives for a
       // moment, then stop waiting for it.
-      drain = setTimeout(() => {
-        // Output still open now is cut off: say so, as when it passes maxBuffer.
-        if (!outEnded) outTruncated = true;
-        if (!errEnded) errTruncated = true;
-        child.stdout.destroy();
-        child.stderr.destroy();
-        release(child.pid);
-        finish(code, exitSignal);
-      }, DRAIN_MS);
+      const drainThenFinish = (): void => {
+        drain = setTimeout(() => {
+          // Output still open now is cut off: say so, as when it passes maxBuffer.
+          if (!outEnded) outTruncated = true;
+          if (!errEnded) errTruncated = true;
+          child.stdout.destroy();
+          child.stderr.destroy();
+          release(child.pid);
+          finish(code, exitSignal);
+        }, DRAIN_MS);
+      };
+      // A timed-out group still has its grace: the poll above kills what is left when it ends.
+      if (stopping) {
+        afterStop = drainThenFinish;
+        return;
+      }
+      if (child.pid && process.platform !== "win32") killTree(child.pid, opts.cwd);
+      drainThenFinish();
     });
     child.on("close", (code, signal) => {
       release(child.pid);
