@@ -1143,14 +1143,17 @@
       "covers": [
         "src/core/report.ts",
         "src/core/evidence.ts",
+        "src/core/checks.ts",
+        "src/core/determinism.ts",
         "test/report-commits.test.ts"
       ],
-      "proves": "Each result records the commit and whether the tree had uncommitted changes when it was saved. The report header names the commit checked out, and every result recorded on another commit or with uncommitted changes.",
+      "proves": "Each result is filed under the commit and uncommitted changes its command started on. The report table shows each check's latest result on the reported code, one fail-first line per check and break, and the header names every result recorded on another commit, with uncommitted changes, or before the uncommitted files changed. A closed run's report keeps naming the code it named at close.",
       "failFirst": {
-        "commit": "78985872a6d4afb82e2ead427d6c010a401b8b22",
-        "at": "2026-12-01T22:02:22.007Z",
-        "break": "the header names where the run started, not the commit checked out",
-        "expect": "names the commit and branch checked out now"
+        "commit": "13e5db848db0989d03abf7a59cb0a037ae1c71fe",
+        "at": "2026-12-02T01:15:02.546Z",
+        "break": "a dirty submodule fingerprints as a plain folder",
+        "expect": "submodule",
+        "content": "sha256:345322cb8c82ddc33d5abd348f383031c37d7adc9d02b5b36f3a8b3c2b8a2bb6"
       }
     },
     {

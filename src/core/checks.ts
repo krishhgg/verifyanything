@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, readlinkSync, realpathSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, posix, resolve, sep } from "node:path";
-import { addEntryToCurrentRun, ensureVerifyDir, VERIFY_DIR, currentRun, newEntryId, saveOutputs, withStateLock, writeFileAtomic, type CheckEntry } from "./evidence.js";
+import { addEntryToCurrentRun, checkedOut, ensureVerifyDir, entryCode, VERIFY_DIR, currentRun, newEntryId, saveOutputs, withStateLock, writeFileAtomic, type CheckEntry } from "./evidence.js";
 import { runCommand } from "./exec.js";
 import { changedFilesBetween, changedFilesSince, commitSubjects, currentBranch, dirtyFiles, hasRemote, headCommit, isAncestor, isGitRepo, listGitFiles, resolveRef, treeBlobs, worktreeBlobs } from "./git.js";
 import { bracesClosed, expandBraces, forwardSlashes, matchesAny } from "./glob.js";
@@ -351,6 +351,8 @@ export async function runAndRecord(
   if (!command) throw new Error("Pass a command or a registered check id.");
   assertNoBreakOnDisk(repo);
   const startedIn = currentRun(repo).runId;
+  // The result is evidence for the code the command started on, even if HEAD or the files change while it runs.
+  const code = entryCode(checkedOut(repo));
   const result = await runCommand(command, { cwd: repo, timeoutMs: (timeoutSeconds ?? 600) * 1000, env: opts.env });
   const name = opts.name ?? opts.checkId ?? command;
   // The run may have been closed while the command ran; the result goes to the run that is current now.
@@ -364,6 +366,7 @@ export async function runAndRecord(
       checkId: opts.checkId,
       lane,
       command: command!,
+      ...code,
       result: saveOutputs(run, name, result),
       ...(reproduces ? { reproduces } : {}),
       ...(run.runId !== startedIn ? { startedIn } : {}),

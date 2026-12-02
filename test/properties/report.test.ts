@@ -126,6 +126,11 @@ const run: fc.Arbitrary<RunInfo> = fc.record({
 
 // What the report promises to show for a piece of user text: one line, whitespace collapsed, credentials masked.
 const flat = (s: string): string => maskSecrets(s).replace(/\s+/g, " ").trim();
+// Text the report puts mid-sentence: no trailing period, and a capital first letter lowered unless it starts an acronym or is "I".
+function clause(s: string): string {
+  const t = s.trim().replace(/[\s.]+$/, "");
+  return /^[A-Z](?![A-Z0-9])/.test(t) && !/^I\b/.test(t) ? t[0]!.toLowerCase() + t.slice(1) : t;
+}
 // Commands and other code go in a code span: one line, at most 80 characters, backticks shown as quotes.
 function codeText(s: string): string {
   const chars = [...flat(s)];
@@ -256,13 +261,20 @@ function checkReport(r: RunInfo, es: Entry[], linkFor?: (p: string) => string): 
     });
   }
 
-  // Fail-first runs: one item each, naming the check and the break.
-  const cfs = es.filter((e): e is CanFailEntry => e.type === "can-fail");
+  // Fail-first runs: one item per check and break, the latest attempt, naming the check and the break.
+  const latestProof = new Map<string, CanFailEntry>();
+  for (const c of es.filter((e): e is CanFailEntry => e.type === "can-fail")) {
+    const who = c.checkId !== undefined ? `id ${c.checkId}` : `run ${c.name}\u0000${c.command}`;
+    const key = JSON.stringify([who, c.breakDescription, c.brokenFiles]);
+    // A Map keeps the order keys first appear in, and set replaces the value: the latest attempt wins.
+    latestProof.set(key, c);
+  }
+  const cfs = [...latestProof.values()];
   const cfItems = items(section(tokens, "Seen failing first"));
   expect(cfItems).toHaveLength(cfs.length);
   cfs.forEach((c, i) => {
     expect(cfItems[i]).toContain(codeText(c.checkId ?? c.name));
-    if (c.verdict === "can-fail" || c.verdict === "never-fails") expect(cfItems[i]).toContain(flat(c.breakDescription));
+    if (c.verdict === "can-fail" || c.verdict === "never-fails") expect(cfItems[i]).toContain(flat(clause(c.breakDescription)));
     if (c.verdict === "can-fail" || c.verdict === "never-fails") for (const f of c.brokenFiles.slice(0, 4)) expect(cfItems[i]).toContain(codeText(f));
   });
 
@@ -348,9 +360,9 @@ describe("renderReport exact output", () => {
     { id: "5", at, type: "check", name: "boot", command: "./boot.sh", result: s(false, { exitCode: null, spawnError: "spawn ENOENT" }) },
     { id: "6", at, type: "can-fail", name: "unit", checkId: "unit", command: "npm test", verdict: "can-fail", breakDescription: "the century rule is removed", brokenFiles: ["a.js", "b.js", "c.js", "d.js", "e.js"], clean: s(true), restored: true },
     { id: "7", at, type: "can-fail", name: "npm test", command: "npm test", verdict: "never-fails", breakDescription: "x is 2", brokenFiles: ["x.js"], clean: s(true), restored: true },
-    { id: "8", at, type: "can-fail", name: "e2e", command: "e", verdict: "baseline-fails", breakDescription: "b", brokenFiles: [], clean: s(false), restored: true },
-    { id: "9", at, type: "can-fail", name: "e2e", command: "e", verdict: "inverted", breakDescription: "b", brokenFiles: [], clean: s(false), restored: true },
-    { id: "10", at, type: "can-fail", name: "e2e", command: "e", verdict: "error", breakDescription: "b", brokenFiles: [], clean: s(false), restored: true },
+    { id: "8", at, type: "can-fail", name: "e2e", command: "e", verdict: "baseline-fails", breakDescription: "b1", brokenFiles: [], clean: s(false), restored: true },
+    { id: "9", at, type: "can-fail", name: "e2e", command: "e", verdict: "inverted", breakDescription: "b2", brokenFiles: [], clean: s(false), restored: true },
+    { id: "10", at, type: "can-fail", name: "e2e", command: "e", verdict: "error", breakDescription: "b3", brokenFiles: [], clean: s(false), restored: true },
     { id: "11", at, type: "determinism", name: "r", commands: ["node a", "node b"], runs: [], verdict: "deterministic", reason: "2 runs produced identical output (3 compared lines, digest abc)." },
     { id: "12", at, type: "determinism", name: "r", commands: ["node a"], runs: [], verdict: "nondeterministic", reason: "x", divergence: { a: "run 1", b: "run 2", line: 4, aText: "hash 1", bText: "hash 2" } },
     { id: "13", at, type: "determinism", name: "r", commands: ["node a"], runs: [], verdict: "inconclusive", reason: "The command printed nothing to compare." },

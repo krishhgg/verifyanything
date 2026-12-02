@@ -1,20 +1,29 @@
-import { closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
+import { closeSync, copyFileSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
 import { hostname } from "node:os";
 import { join, resolve, relative, extname, basename, isAbsolute, posix, sep } from "node:path";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { currentBranch, dirtyFiles, headCommit, isGitRepo } from "./git.js";
 import { tail, type CommandResult, passed } from "./exec.js";
 
 export const VERIFY_DIR = ".verify";
 
-export interface RunInfo {
+/** The code checked out at one moment: a commit and branch, and the uncommitted changes on top of them. */
+export interface Checkout {
+  head?: string;
+  branch?: string;
+  /** How many files had uncommitted changes, outside .verify/. */
+  dirtyFiles: number;
+  /** A fingerprint of those changes, so two moments with the same count can still be told apart. Absent when there were none. */
+  changes?: string;
+}
+
+export interface RunInfo extends Checkout {
   runId: string;
   repo: string;
   dir: string;
   startedAt: string;
-  head?: string;
-  branch?: string;
-  dirtyFiles: number;
+  /** Set once the run is closed: when, and the code its report named then. A closed run's report keeps naming that code. */
+  closed?: Checkout & { at: string };
 }
 
 /**
@@ -41,13 +50,18 @@ export interface OutputSummary {
 interface EntryBase {
   id: string;
   at: string;
-  /** The commit checked out when the entry was saved. A run can span commits. Notes have none. */
+  /**
+   * The commit checked out when the command started, or when the entry was saved for one that runs no
+   * command. A run can span commits. Notes have none.
+   */
   head?: string;
   /**
-   * How many files had uncommitted changes, outside .verify/, when the entry was saved. Absent when there
-   * were none. A result with uncommitted changes is not evidence for `head` alone.
+   * How many files had uncommitted changes, outside .verify/, at that moment. Absent when there were none.
+   * A result with uncommitted changes is not evidence for `head` alone.
    */
   dirty?: number;
+  /** A fingerprint of those uncommitted changes, so the report can tell when they changed after the result. */
+  changes?: string;
 }
 
 export interface CheckEntry extends EntryBase {
@@ -290,10 +304,17 @@ export function newEntryId(): string {
   return `${Date.now().toString(36)}-${randomBytes(3).toString("hex")}`;
 }
 
-/** Starts a fresh run and points CURRENT at it. The run that was current is closed on purpose. */
-export function startRun(repoInput: string): RunInfo {
+/**
+ * Starts a fresh run and points CURRENT at it. The run that was current is closed on purpose, and keeps
+ * `closedAs` as the code its report names: by default, the code checked out now.
+ */
+export function startRun(repoInput: string, opts: { closedAs?: Checkout } = {}): RunInfo {
   const repo = resolve(repoInput);
-  return withStateLock(repo, () => createRun(repo));
+  return withStateLock(repo, () => {
+    const open = readCurrentRun(repo);
+    if (open && !open.closed) markClosed(repo, open, opts.closedAs ?? checkedOut(repo));
+    return createRun(repo);
+  });
 }
 
 function createRun(repo: string): RunInfo {
@@ -314,24 +335,78 @@ function createRun(repo: string): RunInfo {
   mkdirSync(join(dir, "entries"), { recursive: true });
   mkdirSync(join(dir, "output"), { recursive: true });
   mkdirSync(join(dir, "artifacts"), { recursive: true });
-  const git = isGitRepo(repo);
-  const info: RunInfo = {
-    runId,
-    repo,
-    dir,
-    startedAt: new Date().toISOString(),
-    head: git ? headCommit(repo) : undefined,
-    branch: git ? currentBranch(repo) : undefined,
-    dirtyFiles: git ? uncommittedFiles(repo) : 0,
-  };
+  const info: RunInfo = { runId, repo, dir, startedAt: new Date().toISOString(), ...checkedOut(repo) };
   writeFileSync(join(dir, "run.json"), JSON.stringify(info, null, 2) + "\n");
   writeFileAtomic(repo, join(base, "runs", "CURRENT"), runId + "\n");
   return info;
 }
 
+/**
+ * Marks a run closed, keeping the code its report names from now on. A run's report names the code
+ * checked out while the run is open, so a closed run keeps the code checked out when it closed.
+ */
+function markClosed(repo: string, run: RunInfo, as: Checkout): void {
+  const info: RunInfo = { ...run, closed: { at: new Date().toISOString(), ...as } };
+  writeFileAtomic(repo, join(run.dir, "run.json"), JSON.stringify(info, null, 2) + "\n");
+}
+
+function uncommittedPaths(repo: string): string[] {
+  return dirtyFiles(repo).filter((f) => !f.startsWith(".verify/"));
+}
+
 /** How many files have uncommitted changes, leaving out the evidence under .verify/. 0 outside git. */
 export function uncommittedFiles(repo: string): number {
-  return dirtyFiles(repo).filter((f) => !f.startsWith(".verify/")).length;
+  return uncommittedPaths(repo).length;
+}
+
+/** Bytes of uncommitted files hashed by content. Past this, a file counts by size and modification time. */
+const CHANGES_BYTES = 64 * 1024 * 1024;
+
+/**
+ * A fingerprint of the uncommitted changes: each changed path and what is on disk there now. Two
+ * moments with the same fingerprint have the same code on top of the commit. Undefined when there are none.
+ */
+function changesFingerprint(repo: string, paths: string[]): string | undefined {
+  if (!paths.length) return undefined;
+  const hash = createHash("sha256");
+  let budget = CHANGES_BYTES;
+  for (const path of [...paths].sort()) {
+    const abs = join(repo, path);
+    let state: string;
+    try {
+      const st = lstatSync(abs);
+      if (st.isSymbolicLink()) state = `link ${readlinkSync(abs)}`;
+      else if (st.isDirectory()) {
+        // A submodule: its checked-out commit and its own uncommitted changes.
+        const sub = existsSync(join(abs, ".git")) ? checkedOut(abs) : undefined;
+        state = sub ? `submodule ${sub.head ?? "none"} ${sub.changes ?? "clean"}` : "folder";
+      } else if (st.size <= budget) {
+        budget -= st.size;
+        state = `${st.mode & 0o111 ? "x" : "-"} ${createHash("sha256").update(readFileSync(abs)).digest("hex")}`;
+      } else state = `${st.mode & 0o111 ? "x" : "-"} ${st.size} bytes, modified ${st.mtimeMs}`;
+    } catch {
+      state = "deleted";
+    }
+    hash.update(`${path}\0${state}\n`);
+  }
+  return `sha256:${hash.digest("hex")}`;
+}
+
+/** The commit, branch, and uncommitted changes checked out now. */
+export function checkedOut(repo: string): Checkout {
+  if (!isGitRepo(repo)) return { dirtyFiles: 0 };
+  const paths = uncommittedPaths(repo);
+  const changes = changesFingerprint(repo, paths);
+  return { head: headCommit(repo), branch: currentBranch(repo), dirtyFiles: paths.length, ...(changes ? { changes } : {}) };
+}
+
+/**
+ * The fields an entry keeps about the code it was recorded on. Work that runs a command takes this before
+ * the command starts and passes it in the entry, so the result is filed under the code it ran on even if
+ * HEAD or the files change while it runs.
+ */
+export function entryCode(at: Checkout = { dirtyFiles: 0 }): Pick<EntryBase, "head" | "dirty" | "changes"> {
+  return { head: at.head, ...(at.dirtyFiles ? { dirty: at.dirtyFiles } : {}), ...(at.changes ? { changes: at.changes } : {}) };
 }
 
 export function loadRun(repoInput: string, runId: string): RunInfo | undefined {
@@ -390,17 +465,13 @@ export function movedNote(startedIn: string | undefined, runId: string): string 
   return startedIn ? `Run ${startedIn} was closed while this ran, so this result is in run ${runId}.` : undefined;
 }
 
+/**
+ * Saves an entry in the run. An entry that does not name its code (see entryCode) is filed under the
+ * code checked out now.
+ */
 export function addEntry(run: RunInfo, entry: Entry): void {
-  if (entry.type !== "note") {
-    if (entry.head === undefined) {
-      const head = headCommit(run.repo);
-      if (head) entry.head = head;
-    }
-    if (entry.dirty === undefined && entry.head !== undefined) {
-      const dirty = uncommittedFiles(run.repo);
-      if (dirty) entry.dirty = dirty;
-    }
-  }
+  if (entry.type !== "note" && !("head" in entry)) Object.assign(entry, entryCode(checkedOut(run.repo)));
+  for (const key of ["head", "dirty", "changes"] as const) if (entry[key] === undefined) delete entry[key];
   // A sequence number keeps entries in the order they were recorded; timestamps alone tie within a millisecond.
   const dir = join(run.dir, "entries");
   const seq = readdirSync(dir).filter((f) => f.endsWith(".json")).length + 1;

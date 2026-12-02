@@ -1,7 +1,8 @@
 import { writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { addEntry, currentRun, currentRunId, loadRun, newEntryId, readEntries, startRun, uncommittedFiles, withStateLock, type Entry, type RunInfo } from "./evidence.js";
-import { currentBranch, headCommit, isGitRepo } from "./git.js";
+import { addEntry, checkedOut, currentRun, currentRunId, loadRun, newEntryId, readEntries, startRun, withStateLock, type Checkout, type Entry, type RunInfo } from "./evidence.js";
+
+export { checkedOut };
 
 export interface ReportOptions {
   runId?: string;
@@ -126,55 +127,73 @@ function checkKey(c: { checkId?: string; name: string; command: string }): strin
   return c.checkId !== undefined ? `id ${c.checkId}` : `run ${JSON.stringify([c.name, c.command])}`;
 }
 
-/** The code a report vouches for: a commit and branch, and how many files had uncommitted changes. */
-export interface ReportSubject {
-  head?: string;
-  branch?: string;
-  dirtyFiles: number;
-}
+/** The code a report vouches for: a commit and branch, and the uncommitted changes on top of them. */
+export type ReportSubject = Checkout;
 
 /**
  * The code a run's report vouches for. The open run's report names the code checked out now, which is what
- * the PR shows. A closed run's report keeps describing where that run started.
+ * the PR shows. A closed run's report keeps naming the code checked out when it was closed, which its
+ * close-time report named. A run closed before runs kept that falls back to where it started.
  */
 export function reportSubject(repo: string, run: RunInfo): ReportSubject {
-  return run.runId === currentRunId(repo) ? checkedOut(repo) : run;
+  if (run.runId === currentRunId(repo)) return checkedOut(repo);
+  if (run.closed) {
+    const { at: _at, ...code } = run.closed;
+    return code;
+  }
+  return { head: run.head, branch: run.branch, dirtyFiles: run.dirtyFiles, ...(run.changes ? { changes: run.changes } : {}) };
 }
 
-/** The commit, branch, and uncommitted files checked out now. */
-export function checkedOut(repo: string): ReportSubject {
-  if (!isGitRepo(repo)) return { dirtyFiles: 0 };
-  return { head: headCommit(repo), branch: currentBranch(repo), dirtyFiles: uncommittedFiles(repo) };
+type Code = { head?: string; dirty?: number; changes?: string };
+
+/**
+ * Where a result was recorded, against the code the report names. here: on that code. uncommitted: on
+ * that commit with the same uncommitted changes as now. changed: on that commit, but the uncommitted
+ * files changed after it. elsewhere: on another commit. A result with no commit (notes, or outside git)
+ * counts as here.
+ */
+function placeOf(e: Code, subject: ReportSubject): "here" | "uncommitted" | "changed" | "elsewhere" {
+  if (!e.head) return "here";
+  if (e.head !== subject.head) return "elsewhere";
+  if (!e.dirty) return subject.dirtyFiles ? "changed" : "here";
+  if (!subject.dirtyFiles) return "changed";
+  // A result saved before entries kept a fingerprint cannot be compared, so it is taken as recorded on these changes.
+  return e.changes === undefined || subject.changes === undefined || e.changes === subject.changes ? "uncommitted" : "changed";
+}
+
+/** Whether a result was recorded on exactly the code the report names. */
+const onThisCode = (e: Code, subject: ReportSubject): boolean => ["here", "uncommitted"].includes(placeOf(e, subject));
+
+/** Two results recorded on the same code. */
+const codeKey = (e: Code): string => `${e.head ?? ""} ${e.dirty ? (e.changes ?? "uncommitted") : "clean"}`;
+
+/** For each key, in the order keys first appear, the latest entry recorded on the reported code, or else the latest. */
+function shownPerKey<E extends Code>(list: E[], keyOf: (e: E) => string, subject: ReportSubject): { shown: E; all: E[] }[] {
+  const groups = new Map<string, E[]>();
+  for (const e of list) groups.set(keyOf(e), [...(groups.get(keyOf(e)) ?? []), e]);
+  return [...groups.values()].map((all) => ({ shown: [...all].reverse().find((e) => onThisCode(e, subject)) ?? all.at(-1)!, all }));
 }
 
 /**
- * The header lines that name results not recorded on the header's commit as it is: results from another
- * commit, grouped by commit, and results recorded with uncommitted changes. A check counts by its latest
- * result, as in the table. Empty when every result is from the clean commit.
+ * The header lines that name results not recorded on the code the header names: results from another
+ * commit, grouped by commit; results recorded with uncommitted changes; and results recorded before the
+ * uncommitted files changed. Pass the results the report shows. Empty when every one is from the clean commit.
  */
-function elsewhere(head: string | undefined, entries: Entry[]): string[] {
-  type Mark = { head?: string; dirty?: number; name: string };
-  const latestCheck = new Map<string, Mark>();
-  const rest: Mark[][] = [[], [], []];
-  for (const e of entries) {
-    if (e.type === "check") latestCheck.set(checkKey(e), { head: e.head, dirty: e.dirty, name: mdCode(e.checkId ?? e.name) });
-    else if (e.type === "can-fail") rest[0]!.push({ head: e.head, dirty: e.dirty, name: `${mdCode(e.checkId ?? e.name)} fail-first` });
-    else if (e.type === "determinism") rest[1]!.push({ head: e.head, dirty: e.dirty, name: `${mdCode(e.name)} repeat runs` });
-    else if (e.type === "artifact") rest[2]!.push({ head: e.head, dirty: e.dirty, name: mdLabel(e.label) || "(no label)" });
-  }
+function elsewhere(subject: ReportSubject, marks: (Code & { name: string })[]): string[] {
   // Grouped by commit, and by whether the tree had uncommitted changes on top of it.
   const byCommit = new Map<string, { head: string; dirty: boolean; names: string[] }>();
   const dirtyHere: string[] = [];
-  for (const r of [...latestCheck.values(), ...rest.flat()]) {
-    if (!r.head) continue;
-    if (r.head === head) {
-      if (r.dirty) dirtyHere.push(r.name);
-      continue;
+  const changed: string[] = [];
+  for (const r of marks) {
+    const place = placeOf(r, subject);
+    if (place === "uncommitted") dirtyHere.push(r.name);
+    else if (place === "changed") changed.push(r.name);
+    else if (place === "elsewhere") {
+      const key = `${r.head} ${Boolean(r.dirty)}`;
+      const group = byCommit.get(key) ?? { head: r.head!, dirty: Boolean(r.dirty), names: [] };
+      group.names.push(r.name);
+      byCommit.set(key, group);
     }
-    const key = `${r.head} ${Boolean(r.dirty)}`;
-    const group = byCommit.get(key) ?? { head: r.head, dirty: Boolean(r.dirty), names: [] };
-    group.names.push(r.name);
-    byCommit.set(key, group);
   }
   const lines: string[] = [];
   if (byCommit.size) {
@@ -183,7 +202,17 @@ function elsewhere(head: string | undefined, entries: Entry[]): string[] {
     lines.push(`Recorded on ${commits === 1 ? "another commit" : "other commits"}: ${groups.join("; ")}.`);
   }
   if (dirtyHere.length) lines.push(`Recorded with uncommitted changes on top of this commit: ${listOf(dirtyHere)}.`);
+  if (changed.length) lines.push(`Uncommitted files changed after these ran: ${listOf(changed)}. Rerun them on this code.`);
   return lines;
+}
+
+/** Text the report ends with its own period: a trailing period is dropped, so the line has one. */
+const bare = (s: string): string => s.trim().replace(/[\s.]+$/, "");
+
+/** Text placed mid-sentence: no trailing period, and a capital first letter lowered unless it starts an acronym or is "I". */
+function clause(s: string): string {
+  const t = bare(s);
+  return /^[A-Z](?![A-Z0-9])/.test(t) && !/^I\b/.test(t) ? t[0]!.toLowerCase() + t.slice(1) : t;
 }
 
 /**
@@ -198,13 +227,25 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
     subject.dirtyFiles ? `, ${subject.dirtyFiles} uncommitted file${subject.dirtyFiles === 1 ? "" : "s"}` : "",
     `. Run ${mdCode(run.runId)}.`,
   ].join("");
-  out.push(where, ...elsewhere(subject.head, entries));
-  out.push("");
 
   const checks = entries.filter((e): e is Extract<Entry, { type: "check" }> => e.type === "check");
   const canFail = entries.filter((e): e is Extract<Entry, { type: "can-fail" }> => e.type === "can-fail");
+  // One row per check, and one line per check and break: the latest recorded on this code, or else the
+  // latest, which the header then names. Earlier attempts are superseded.
+  const rows = shownPerKey(checks, checkKey, subject);
+  const proofs = shownPerKey(canFail, (c) => JSON.stringify([checkKey(c), c.breakDescription, c.brokenFiles]), subject).map((p) => p.shown);
   const det = entries.filter((e): e is Extract<Entry, { type: "determinism" }> => e.type === "determinism");
   const artifacts = entries.filter((e): e is Extract<Entry, { type: "artifact" }> => e.type === "artifact");
+  out.push(
+    where,
+    ...elsewhere(subject, [
+      ...rows.map(({ shown: e }) => ({ ...e, name: mdCode(e.checkId ?? e.name) })),
+      ...proofs.map((e) => ({ ...e, name: `${mdCode(e.checkId ?? e.name)} fail-first` })),
+      ...det.map((e) => ({ ...e, name: `${mdCode(e.name)} repeat runs` })),
+      ...artifacts.map((e) => ({ ...e, name: mdLabel(e.label) || "(no label)" })),
+    ]),
+    "",
+  );
   // A note recorded twice with the same text is listed once.
   const seenNotes = new Set<string>();
   const notes = entries.filter((e): e is Extract<Entry, { type: "note" }> => {
@@ -215,16 +256,9 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
     return true;
   });
 
-  if (checks.length) {
-    // Latest result per check wins; earlier attempts are listed as reruns.
-    const latest = new Map<string, (typeof checks)[number]>();
-    const attempts = new Map<string, number>();
-    for (const c of checks) {
-      latest.set(checkKey(c), c);
-      attempts.set(checkKey(c), (attempts.get(checkKey(c)) ?? 0) + 1);
-    }
+  if (rows.length) {
     out.push("| Check | Result | Time |", "| --- | --- | --- |");
-    for (const [n, c] of latest) {
+    for (const { shown: c, all } of rows) {
       const command = mdCode(c.command, { table: true });
       const label = c.checkId ? `${mdText(c.checkId)}: ${command}` : c.name !== c.command ? `${mdText(c.name)}: ${command}` : command;
       const status = c.reproduces
@@ -238,7 +272,9 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
             : c.result.spawnError
               ? "**could not start**"
             : `**FAIL** (exit ${c.result.exitCode ?? c.result.signal})`;
-      const tries = attempts.get(n)! > 1 ? ` (${attempts.get(n)} runs, latest shown)` : "";
+      // Runs on the same code as the one shown; runs on other code are not attempts at this result.
+      const runs = all.filter((a) => codeKey(a) === codeKey(c)).length;
+      const tries = runs > 1 ? ` (${runs} runs, latest shown)` : "";
       out.push(`| ${label} | ${status}${tries} | ${seconds(c.result.durationMs)} |`);
     }
     out.push("");
@@ -246,10 +282,14 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
 
   // A repro check that failed in this run, or was proven with a fix, is a bug shown, not a failure.
   const reproduced = new Map<string, string>();
-  for (const c of canFail) if (c.verdict === "reproduces") reproduced.set(c.checkId ?? c.name, `${mdText(c.reproduces ?? "")}. Fails on this code and passes when ${mdText(c.breakDescription)}.`);
-  for (const c of checks) {
+  for (const c of proofs) {
+    if (c.verdict !== "reproduces") continue;
+    const proof = onThisCode(c, subject) ? "Fails on this code and passes when" : "Failed on other code and passed when";
+    reproduced.set(c.checkId ?? c.name, `${mdText(bare(c.reproduces ?? ""))}. ${proof} ${mdText(clause(c.breakDescription))}.`);
+  }
+  for (const { shown: c } of rows) {
     const who = c.checkId ?? c.name;
-    if (c.reproduces && !c.result.passed && !reproduced.has(who)) reproduced.set(who, `${mdText(c.reproduces)}. Fails on this code.`);
+    if (c.reproduces && !c.result.passed && !reproduced.has(who)) reproduced.set(who, `${mdText(bare(c.reproduces))}. ${onThisCode(c, subject) ? "Fails on this code" : "Failed on other code"}.`);
   }
   if (reproduced.size) {
     out.push("### Reproduced bugs", "");
@@ -257,23 +297,24 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
     out.push("");
   }
 
-  const proofs = canFail.filter((c) => c.verdict !== "reproduces");
-  if (proofs.length) {
+  const seen = proofs.filter((c) => c.verdict !== "reproduces");
+  if (seen.length) {
     out.push("### Seen failing first", "");
-    for (const c of proofs) {
+    for (const c of seen) {
       const who = mdCode(c.checkId ?? c.name);
-      const what = mdText(c.breakDescription);
+      const what = mdText(clause(c.breakDescription));
       const files = c.brokenFiles.length ? ` (${c.brokenFiles.slice(0, 4).map((f) => mdCode(f)).join(", ")}${c.brokenFiles.length > 4 ? ", ..." : ""})` : "";
       switch (c.verdict) {
         case "can-fail":
           if (c.crash) out.push(`- ${who} fails when ${what}${files}, **but only because the code stopped loading**: ${mdCode(c.crash)}.`);
-          else out.push(`- ${who} passes on this code and fails when ${what}${files}${c.times ? `, on all ${c.times} runs` : ""}.`);
+          else if (onThisCode(c, subject)) out.push(`- ${who} passes on this code and fails when ${what}${files}${c.times ? `, on all ${c.times} runs` : ""}.`);
+          else out.push(`- ${who} fails when ${what}${files}, but that proof ran on other code. Prove it again on this code.`);
           break;
         case "wrong-reason":
           out.push(`- **${who} failed for another reason** when ${what}${files}: the output does not match ${mdCode(c.expect ?? "")}.`);
           break;
         case "does-not-reproduce":
-          out.push(`- **${who} passes on this code**, so it does not reproduce: ${mdText(c.reproduces ?? "")}.`);
+          out.push(`- **${who} passes on this code**, so it does not reproduce: ${mdText(bare(c.reproduces ?? ""))}.`);
           break;
         case "fix-fails":
           out.push(`- **${who} still fails with the fix** (${what}).`);
@@ -386,10 +427,12 @@ function writeReport(repo: string, opts: ReportOptions): BuiltReport {
   for (const text of opts.notVerified ?? []) note("not-verified", text);
   for (const text of opts.findings ?? []) note("finding", text);
   const entries = readEntries(run);
-  const markdown = renderReport(run, entries, opts.linkFor, reportSubject(repo, run));
+  const subject = reportSubject(repo, run);
+  const markdown = renderReport(run, entries, opts.linkFor, subject);
   const path = join(run.dir, "REPORT.md");
   writeFileSync(path, markdown);
-  // Close closes the run it reports. An older run is closed already, and the current one stays open.
-  const next = opts.close && run.runId === currentRunId(repo) ? startRun(repo).runId : undefined;
+  // Close closes the run it reports, keeping the code this report named. An older run is closed already,
+  // and the current one stays open.
+  const next = opts.close && run.runId === currentRunId(repo) ? startRun(repo, { closedAs: subject }).runId : undefined;
   return { markdown, path, run, entries: entries.length, ...(next ? { next } : {}) };
 }
