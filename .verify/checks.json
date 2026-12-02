@@ -1362,6 +1362,26 @@
       }
     },
     {
+      "id": "linear-trim",
+      "lane": "unit",
+      "command": "npx vitest run test/linear-trim.test.ts",
+      "covers": [
+        "src/core/text.ts",
+        "src/core/exec.ts",
+        "src/core/determinism.ts",
+        "src/core/report.ts",
+        "test/linear-trim.test.ts"
+      ],
+      "expect": "to be less than 1000",
+      "failFirst": {
+        "commit": "eda956f8b8ce296d9c364f96dc2bd6a0b7de1823",
+        "at": "2026-12-02T14:22:54.249Z",
+        "break": "tail strips trailing whitespace with an end-anchored regex",
+        "expect": "to be less than 1000",
+        "content": "sha256:3cdddd0974fc300354d8036e40f33248198e5e4d0d1b48d23a915c05ff7c16a2"
+      }
+    },
+    {
       "id": "masking-corpus",
       "lane": "unit",
       "command": "npx vitest run test/masking-corpus.test.ts",

@@ -2,7 +2,7 @@ import { existsSync, writeFileSync } from "node:fs";
 import { loadRegistry } from "./checks.js";
 import { join, resolve } from "node:path";
 import { maskSecrets } from "./secrets.js";
-import { bare, clause } from "./text.js";
+import { bare, clause, trimEndWhile } from "./text.js";
 import { addEntry, checkedOut, currentRun, currentRunId, loadRun, newEntryId, readEntries, showsBug, startRun, withStateLock, type Checkout, type Entry, type RunInfo } from "./evidence.js";
 
 export { checkedOut };
@@ -50,7 +50,7 @@ export function mdText(s: string): string {
   let at = 0;
   for (const m of flat.matchAll(URL_RUN)) {
     // Trailing punctuation reads as the end of the sentence, not part of the address.
-    const url = m[0].replace(/[.,:;!?'"*_~)\]]+$/, "");
+    const url = trimEndWhile(m[0], (c) => ".,:;!?'\"*_~)]".includes(c));
     if (!/^https?:\/\/./.test(url)) continue;
     out += escapeText(flat.slice(at, m.index)) + `<${url}>`;
     at = m.index + url.length;

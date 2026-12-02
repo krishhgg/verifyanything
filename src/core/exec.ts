@@ -370,8 +370,9 @@ const TAIL_CHARS = 4000;
 
 /** The last lines of a command's output, at most `maxChars` characters in all. */
 export function tail(text: string, lines = 40, maxChars = TAIL_CHARS): string {
+  // trimEnd, not /\s+$/: that regex takes quadratic time on a long run of spaces before the last word.
   const all = text
-    .replace(/\s+$/, "")
+    .trimEnd()
     .split(/\r?\n/)
     // A progress bar redraws its line after \r; keep what the terminal showed last.
     .map((l) => l.slice(l.lastIndexOf("\r") + 1))
