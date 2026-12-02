@@ -1,70 +1,591 @@
 // Credentials that show up in command lines, output, notes, and text artifacts. The report and the
 // artifacts can be pushed to GitHub and pasted into a PR, so they show *** in their place. The logs under
 // output/ keep the full text and stay local.
-// Each rule scans a value once from where it starts, and a value runs to its end however long it is, so
-// masking stays linear even on a megabyte of hyphenated words and never leaves the tail of a long token.
+//
+// Every rule finds spans: the characters of a credential's value. Names, quotes, brackets, scheme words,
+// and the rest of the line stay as they were, so a masked line reads as it did and JSON still parses.
+// Masking covers common formats, not every one, so the publish plan names each artifact it pushes
+// unchanged and the person decides. Each rule scans forward from where its last match ended, so masking
+// stays linear even on a megabyte of text built to make a rule rescan.
 
-/** A name that says its value is secret: API_TOKEN, db_password, "passphrase", X-Api-Key, AccountKey. */
-// pass, auth, and sig count only as a whole word or segment (DB_PASS, "auth", &sig=), not inside bypass or
-// author; pwd only after a prefix (DB_PWD), since PWD alone is the working folder. One prefix scan serves
-// every word, which keeps the cost per start position as low as a single keyword list.
-const SECRET_NAME = String.raw`[A-Za-z0-9_.-]{0,40}(?:token|secret|passw(?:or)?d|passphrase|api[_-]?key|access[_-]?key|account[_-]?key|private[_-]?key|credentials?|authorization|signature|(?<![A-Za-z0-9])(?:pass|auth|sig)(?![a-z])|(?<=[_.-])pwd(?![a-z]))[A-Za-z0-9_.-]{0,40}`;
-/** Words that come before the credential in a header value: Authorization: Token abc, X-Api-Key: Bearer abc. */
-const SCHEME = String.raw`(?:Bearer|Basic|Token|Digest|Bot|ApiKey|Api-Key|Key|JWT|OAuth|Signature|HMAC|SSWS|GenieKey|Negotiate|NTLM|AWS4-HMAC-SHA256)`;
-/** A masked value keeps its quotes, escaped or not, so the text around it still reads as it did. */
-const maskValue = (value: string): string => {
-  const quote = /^(?:\\["']|["'])/.exec(value)?.[0];
-  return quote ? `${quote}***${quote}` : "***";
-};
-/** A value: quoted, quoted with escaped quotes as inside a JSON string, or a run up to the next space. */
-const VALUE = String.raw`\\"(?:[^"\\]|\\[^"])*\\"|\\'(?:[^'\\]|\\[^'])*\\'|"[^"]*"|'[^']*'`;
+/** Characters [start, end) of a text that hold a credential, replaced by `by` (default ***). */
+export interface Span {
+  start: number;
+  end: number;
+  by?: string;
+}
 
-const SECRETS: [RegExp, string | ((...m: string[]) => string)][] = [
-  // A PEM private key, whole or cut off: everything between the markers.
-  [/(-----BEGIN ([A-Z0-9 ]{0,40}PRIVATE KEY(?: BLOCK)?)-----)(?:[\s\S]{0,65536}?(-----END \2-----)|[A-Za-z0-9+/=\s\\:,-]{0,65536})/g, (_, begin, _kind, end) => `${begin} *** ${end ?? ""}`.trimEnd()],
-  // curl -b/--cookie with name=value pairs.
-  [/(\s(?:-b|--cookie)(?:\s+|=))("[^"]*"|'[^']*'|[^\s"']*=\S*)/g, (_, flag, value) => `${flag}${maskValue(value!)}`],
-  [/\b(Bearer|Basic)([ \t]+)[A-Za-z0-9._~+/=-]{4,}/gi, "$1$2***"],
-  // curl -u user:password, --user=user:password.
-  // A quoted argument keeps its spaces and the other quote, so the password runs to the closing quote.
-  [
-    /(\s(?:-u|--user|--proxy-user)(?:\s+|=)?)(?:"([^\s:"]{1,128}):[^"]*"|'([^\s:']{1,128}):[^']*'|([^\s:"']{1,128}):[^\s"']+)/g,
-    (_, flag, dq, sq, bare) => (dq !== undefined ? `${flag}"${dq}:***"` : sq !== undefined ? `${flag}'${sq}:***'` : `${flag}${bare}:***`),
-  ],
-  // mysql -pPASSWORD: the password is joined to the flag.
-  [/\b((?:mysql|mysqldump|mysqladmin|mysqlimport|mariadb|mariadb-dump)\b[^\n;|&]{0,300}?\s-p)([^\s"']+)/g, "$1***"],
-  [new RegExp(String.raw`(--?(?:token|password|passwd|pass|passphrase|secret|api-?key|access-?key|auth-?token)(?:\s+|=))("[^"]*"|'[^']*'|[^\s"']+)`, "gi"), (_, flag, value) => `${flag}${maskValue(value!)}`],
-  // A YAML block value (| or >) under a secret key: every indented line after it goes, replaced by one
-  // line of ***, so the file still parses.
-  [
-    new RegExp(String.raw`^([ \t]*)(${SECRET_NAME})([ \t]*:[ \t]*)([|>][+-]?[1-9]?[ \t]*(?:#[^\r\n]*)?)(\r?\n)((?:[ \t]*\r?\n)*)([ \t]+)\S[^\r\n]*(?:\r?\n(?:\7[^\r\n]*|[ \t]*(?=\r?\n)))*`, "gim"),
-    (whole, indent, name, sep, block, eol, _blank, inner) => (inner!.length > indent!.length ? `${indent}${name}${sep}${block}${eol}${inner}***` : whole!),
-  ],
-  // NAME=value and "name": "value". The value runs to the next space unless quoted; a scheme word before
-  // it (X-Api-Key: Token abc) goes with it. It is left alone when a rule above already masked it.
-  [
-    new RegExp(String.raw`\b(${SECRET_NAME})((?:\\?["'])?\s*[=:]\s*)(?!(?:\\?["'])?(?:${SCHEME}[ \t]+)?\*\*\*|[|>][+-]?[1-9]?[ \t]*(?:#[^\r\n]*)?(?:\r?\n|$))(${VALUE}|(?:${SCHEME}[ \t]+)?(?:[^\s"'\\<]|\\(?!["']))+)`, "gi"),
-    (_, name, sep, value) => `${name}${sep}${maskValue(value!)}`,
-  ],
-  // Token formats with a known prefix.
-  [
-    /\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|npm_[A-Za-z0-9]{36}|hf_[A-Za-z0-9]{30,}|(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{8,}|sk-[A-Za-z0-9_-]{20,}|xox[abposr]-[A-Za-z0-9-]{10,}|xapp-[A-Za-z0-9-]{10,}|(?:AKIA|ASIA)[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|ya29\.[0-9A-Za-z_-]{20,}|GOCSPX-[0-9A-Za-z_-]{20,}|SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}|dop_v1_[a-f0-9]{64}|shp(?:at|ss|ca|pa)_[a-fA-F0-9]{32}|pypi-[A-Za-z0-9_-]{50,}|eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]+)/g,
-    "***",
-  ],
-  // A Slack or Discord webhook URL is a credential in its path.
-  [/\b(https:\/\/(?:hooks\.slack\.com\/services|(?:discord|discordapp)\.com\/api\/webhooks))\/[A-Za-z0-9/_-]{8,}/g, "$1/***"],
-];
+// ---------------------------------------------------------------------------------------------------
+// Names
+
+/** Words that make a name secret wherever they sit in it: db_password, X-Api-Key, clientSecret. */
+const STRONG = new Set(["token", "secret", "password", "passwd", "passphrase", "credential", "credentials", "authorization", "signature", "cookie", "cookies", "bearer", "apikey", "accesskey", "privatekey", "secretkey"]);
+/** The same words run into another word, as in GITHUBTOKEN, dbpassword, or xapikey. */
+const GLUED = ["password", "passwd", "passphrase", "token", "secret", "apikey", "accesskey", "privatekey", "secretkey", "credentials", "credential"];
+/**
+ * Short words that are secret only as the last part of a longer name (DB_PASS, X-Auth, &sig=) or where
+ * the text leaves no doubt: a quoted name, an = sign, or a quoted value. Alone they are also Go's
+ * "--- PASS:", an npm script "auth:e2e", or the shell's PWD.
+ */
+const WEAK = new Set(["pass", "pwd", "auth", "sig"]);
+/** A last word that makes the name about a credential, not the credential: token_type, password_hint. */
+const NOT_SECRET_LAST = new Set(
+  (
+    "count counts limit limits type types length len size budget ttl expiry expires expiration expire expired lifetime endpoint endpoints " +
+    "url urls uri uris path paths file files dir name names env id ids index idx offset position pos prefix suffix version format header " +
+    "field fields param params policy rotation age enabled required set present provided used mode kind hint label description desc " +
+    "placeholder regex pattern min max store manager provider source ref arn location method methods scheme algorithm algorithms alg " +
+    "supported values valid validity strength changed stdin prompt command cmd helper chars characters lowercase uppercase digits symbols " +
+    "complexity history attempts retries timeout interval at date time timestamp created updated rotated status state error errors " +
+    "message msg flow grant secure httponly samesite domain issuer audience scope scopes claims schema template var variable bucket " +
+    "region server host hostname port protocol user username login email"
+  ).split(" "),
+);
+/** A first word that makes the name a switch or a question about a credential: use_token, has_password. */
+const BOOLEAN_FIRST = new Set("no has is use uses show hide require requires allow allows enable disable skip should can with without need needs ask include exclude".split(" "));
+/** Words after the secret word that still name its value: client-key-data, api_key_value. */
+const VALUE_TAIL = new Set("data value b64 base64 pem hex raw string str text material bytes content".split(" "));
+/** Keys that are not credentials: primary_key, public_key, cache_key. A key with any other word before it is: MASTER_KEY, APP_KEY. */
+const KEY_NOT_SECRET = new Set(
+  (
+    "public pub primary foreign sort partition hash range cache idempotency dedup dedupe deduplication routing lookup unique composite row " +
+    "object group map i18n translation message msg shard sharding cluster distribution index sequence natural surrogate candidate alternate " +
+    "parameter param query dictionary " +
+    "order react list dict s3 file path config setting settings env feature flag event metric label tag column field attribute attr property " +
+    "prop json yaml redis entity record item resource kms hot short shortcut keyboard music sort"
+  ).split(" "),
+);
+/** All-caps words that end in PASS or PWD but are not a password: BYPASS, and the shell's OLDPWD. */
+const NOT_PASS = new Set(["BYPASS", "COMPASS", "SURPASS", "TRESPASS", "OVERPASS", "UNDERPASS", "IMPASS", "OLDPWD"]);
+
+const wordCache = new Map<string, { lower: string[]; raw: string[] }>();
+
+/** A name's words, lowercased: X-Api-Key, xApiKey, and X_API_KEY all give x, api, key. */
+function words(name: string): { lower: string[]; raw: string[] } {
+  const known = wordCache.get(name);
+  if (known) return known;
+  const raw = name
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+    .split(/[^A-Za-z0-9]+/)
+    .filter(Boolean);
+  const result = { raw, lower: raw.map((w) => w.toLowerCase()) };
+  if (wordCache.size > 20_000) wordCache.clear();
+  wordCache.set(name, result);
+  return result;
+}
+
+const nameCache = new Map<string, boolean>();
+
+/**
+ * Whether a name says its value is a credential. `loose` lets a short word such as pass or auth count
+ * on its own: the text leaves no doubt it is a name, as a quoted name, an = sign, or a JSON key does.
+ */
+export function secretName(name: string, loose = false): boolean {
+  const key = `${loose ? 1 : 0}${name}`;
+  const known = nameCache.get(key);
+  if (known !== undefined) return known;
+  const result = judgeName(name, loose);
+  if (nameCache.size > 20_000) nameCache.clear();
+  nameCache.set(key, result);
+  return result;
+}
+
+function judgeName(name: string, loose: boolean): boolean {
+  const all = words(name);
+  // A number on its own at the end names one of several: API_KEY_1, DB_PASS_2.
+  let n = all.lower.length;
+  while (n > 1 && /^\d+$/.test(all.lower[n - 1]!)) n--;
+  const lower = all.lower.slice(0, n);
+  const raw = all.raw.slice(0, n);
+  if (!n || n > 12) return false;
+  if (n > 1 && (NOT_SECRET_LAST.has(lower[n - 1]!) || BOOLEAN_FIRST.has(lower[0]!))) return false;
+  for (let i = 0; i < n; i++) {
+    // A number on the end names one of several: PASSWORD1, apiKey2.
+    const w = lower[i]!.replace(/(?<=[a-z])\d+$/, "");
+    const tail = lower.slice(i + 1).every((t) => VALUE_TAIL.has(t));
+    if (STRONG.has(w)) return true;
+    if (w === "key" && i > 0 && tail && !KEY_NOT_SECRET.has(lower[i - 1]!)) return true;
+    // An npm script (test:auth) or a path (/api/auth) is not a credential's name.
+    if (WEAK.has(w) && tail && (n > 1 || loose) && name !== "PWD" && !/[:/]/.test(name)) return true;
+    if (GLUED.some((g) => w.length > g.length && w.endsWith(g))) return true;
+    const r = raw[i]!.replace(/(?<=[A-Z])\d+$/, "");
+    if (/^[A-Z0-9]{5,}$/.test(r) && (r.endsWith("PASS") || r.endsWith("PWD")) && !NOT_PASS.has(r) && tail) return true;
+  }
+  return false;
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Values
+
+/** Words before the credential in a header or value: Authorization: Token abc, X-Api-Key: Bearer abc. */
+const SCHEMES = new Set(["bearer", "basic", "token", "digest", "bot", "apikey", "api-key", "key", "jwt", "oauth", "signature", "hmac", "ssws", "geniekey", "negotiate", "ntlm", "aws4-hmac-sha256"]);
+/**
+ * A value that names where a credential comes from, or stands in for one, not the credential: $TOKEN,
+ * ${{ secrets.X }}, %PASS%, <token>, ***, Rails' [FILTERED], Terraform's (sensitive value).
+ */
+const REFERENCE = /^(?:\$[A-Za-z_][A-Za-z0-9_]*|\$\{[^{}]*\}|\$\([^()]*\)|\$?\{\{[^{}]*\}\}|%[A-Za-z_]+%|<[^<>]*>?|\*+|\[(?:FILTERED|REDACTED|MASKED|HIDDEN)\]|REDACTED|FILTERED|\((?:sensitive|known after apply)\)?)$/;
+/** Literals that hold no credential, in JSON, YAML, and code. */
+const LITERAL = /^(?:true|false|null|nil|none|undefined|yes|no|on|off)$/i;
+
+const isSpace = (c: string | undefined): boolean => c === " " || c === "\t";
+const isEol = (c: string | undefined): boolean => c === undefined || c === "\n" || c === "\r";
+
+/**
+ * The end of an unquoted value: the next space, quote, or <, as in a shell command. In a query string or
+ * a connection string (`list`), & and ; end it too. A backslash before a quote ends it, as inside a JSON
+ * string. Punctuation at the very end (a comma, a period, a closing bracket) reads as the end of the
+ * sentence or the structure around the value, so it stays.
+ */
+function bareEnd(text: string, p: number, list = false): number {
+  let e = p;
+  const n = text.length;
+  while (e < n) {
+    const c = text.charCodeAt(e);
+    if (c === 92) {
+      // A backslash: before a quote or a space it ends the value; before anything else it is part of it.
+      const next = text.charCodeAt(e + 1);
+      if (next !== next || next === 34 || next === 39 || next <= 32) break;
+      e += 2;
+      continue;
+    }
+    // Space and control characters, " ' ` <, and & ; in a list.
+    if (c <= 32 || c === 34 || c === 39 || c === 96 || c === 60 || (list && (c === 38 || c === 59))) break;
+    e++;
+  }
+  e = Math.min(e, n);
+  // , . ) ] } :
+  for (let c = text.charCodeAt(e - 1); e > p && (c === 44 || c === 46 || c === 41 || c === 93 || c === 125 || c === 58); c = text.charCodeAt(e - 1)) e--;
+  return e;
+}
+
+/**
+ * A quoted value starting at p: "...", '...', or \"...\" inside a JSON string. Returns the inner
+ * characters and where the value ends. A value not closed on its line runs to the end of the line. With
+ * `across`, a "..." or '...' value, as a shell argument can, may run on to a closing quote on a later line
+ * within 4 KB; a search that finds none is not repeated over the text it covered, so it stays linear.
+ */
+function quotedAt(text: string, p: number, across?: { scannedTo: number }): { start: number; end: number; after: number } | undefined {
+  const n = text.length;
+  if (text[p] === "\\" && (text[p + 1] === '"' || text[p + 1] === "'")) {
+    const close = `\\${text[p + 1]}`;
+    const start = p + 2;
+    let e = start;
+    while (e < n && !isEol(text[e]) && !text.startsWith(close, e)) e++;
+    return { start, end: e, after: text.startsWith(close, e) ? e + 2 : e };
+  }
+  const q = text[p];
+  if (q !== '"' && q !== "'" && q !== "`") return undefined;
+  const start = p + 1;
+  let e = start;
+  while (e < n && text[e] !== q && !isEol(text[e])) e += text[e] === "\\" && text[e + 1] !== "\n" ? 2 : 1;
+  e = Math.min(e, n);
+  if (across && q !== "`" && e < n && text[e] !== q && p >= across.scannedTo) {
+    const limit = Math.min(n, p + 4096);
+    let f = e;
+    while (f < limit && text[f] !== q) f += text[f] === "\\" ? 2 : 1;
+    if (f < limit) return { start, end: f, after: f + 1 };
+    across.scannedTo = limit;
+  }
+  return { start, end: e, after: text[e] === q ? e + 1 : e };
+}
+
+/**
+ * Adds a span for [start, end) unless it is empty, a reference, or already masked. An unquoted true,
+ * false, or null is a literal, not a credential; a quoted one is a string like any other.
+ */
+function addValue(spans: Span[], text: string, start: number, end: number, quoted = false): void {
+  const v = text.slice(start, end);
+  if (!v.trim() || REFERENCE.test(v.trim()) || (!quoted && LITERAL.test(v.trim()))) return;
+  spans.push({ start, end });
+}
+
+/** Where a structure that opens at p ([ or {) closes, or -1. Quotes are skipped. Stops at `limit`, or with `oneLine` at the line's end. */
+function closeOf(text: string, p: number, limit: number, oneLine = false): number {
+  const stack: string[] = [];
+  const n = Math.min(text.length, limit);
+  for (let i = p; i < n; i++) {
+    const c = text[i]!;
+    if (oneLine && (c === "\n" || c === "\r")) return -1;
+    if (c === "[" || c === "{") stack.push(c === "[" ? "]" : "}");
+    else if (c === "]" || c === "}") {
+      if (stack.pop() !== c) return -1;
+      if (!stack.length) return i;
+    } else if (c === '"' || c === "'") {
+      const q = quotedAt(text, i)!;
+      if (q.after === q.end) return -1;
+      i = q.after - 1;
+    }
+  }
+  return -1;
+}
+
+/**
+ * Masks every value inside a list or object that sits under a secret name: each quoted string and each
+ * unquoted word that is not a key. Keys, brackets, commas, and true/false/null stay, so the structure
+ * still parses.
+ */
+function structureValues(text: string, from: number, to: number, spans: Span[]): void {
+  let i = from;
+  while (i < to) {
+    const c = text[i]!;
+    if (c === '"' || c === "'") {
+      const q = quotedAt(text, i)!;
+      const after = Math.min(q.after, to);
+      if (!/^[ \t]*(?::(?=[\s"'])|=>|=)/.test(text.slice(after, after + 4))) addValue(spans, text, q.start, Math.min(q.end, to), true);
+      i = Math.max(after, i + 1);
+      continue;
+    }
+    if (/[\s,[\]{}()=>]/.test(c)) {
+      i++;
+      continue;
+    }
+    let e = i;
+    while (e < to && !/[\s,[\]{}()"']/.test(text[e]!)) e++;
+    let word = e;
+    // A word followed by ": " or "=" is a key.
+    if (text[e - 1] === ":" && /[\s"'[{]/.test(text[e] ?? " ")) word = -1;
+    else if (/^[ \t]*(?:=>|=|:[ \t])/.test(text.slice(e, e + 3))) word = -1;
+    if (word !== -1) addValue(spans, text, i, e);
+    i = e;
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Rules on text
+
+/**
+ * A name and the separator after it: NAME=value, "name": value, name: value, :name => value, $name = value,
+ * and Ruby's @name = value and @@name = value.
+ * A quoted name may hold spaces or dashes. The value is read by code, not by this pattern.
+ */
+const NAME_SEP = /(?<![A-Za-z0-9_.$@/-])(?:(\\?["'`])([^"'`\\\n]{1,80})\1|(:|\$|@@?)?([A-Za-z0-9_][A-Za-z0-9_.-]{0,79}))[ \t]*(=>|:=|=(?![=~])|:(?![:/]))[ \t]*/g;
+
+/**
+ * Whether a name at p starts a line or follows structure ({ [ ( , ; | # > or a YAML dash) rather than a
+ * word, as in "invalid token: expired". Only the spaces before p are read.
+ */
+function structuralAt(text: string, p: number): boolean {
+  let b = p - 1;
+  while (b >= 0 && isSpace(text[b])) b--;
+  return b < 0 || text[b] === "\n" || text[b] === "\r" || "{[(,;|#>-".includes(text[b]!);
+}
+
+/** The column of position p on its line. */
+function columnOf(text: string, p: number): number {
+  let s = p;
+  while (s > 0 && text[s - 1] !== "\n") s--;
+  return p - s;
+}
+
+/** Whether an unquoted word after "name:" in a sentence looks like a credential rather than a word: hunter2, not "expired". */
+const looksLikeCredential = (v: string): boolean => /\d/.test(v) || /[^A-Za-z]/.test(v) || v.length >= 20;
+
+/** The end of the line holding position p. */
+function lineEnd(text: string, p: number): number {
+  let e = p;
+  while (e < text.length && text[e] !== "\n") e++;
+  return e > p && text[e - 1] === "\r" ? e - 1 : e;
+}
+
+/**
+ * The lines indented deeper than `indent` that follow the line ending at `eol`, as [start, end) of the
+ * block, skipping blank lines in between. Undefined when the next non-blank line is not deeper.
+ */
+function deeperBlock(text: string, eol: number, indent: number): { start: number; end: number; inner: string } | undefined {
+  let p = eol;
+  if (text[p] === "\r") p++;
+  if (text[p] !== "\n") return undefined;
+  p++;
+  const blockStart = p;
+  let first = -1;
+  let inner = "";
+  let end = p;
+  while (p < text.length) {
+    let q = p;
+    while (isSpace(text[q])) q++;
+    const e = lineEnd(text, p);
+    if (q >= e) {
+      // A blank line: part of the block only if a deeper line follows.
+      p = e + (text[e] === "\r" ? 2 : 1);
+      continue;
+    }
+    if (q - p <= indent) break;
+    if (first === -1) {
+      first = q;
+      inner = text.slice(p, q);
+    }
+    end = e;
+    p = e + (text[e] === "\r" ? 2 : 1);
+  }
+  if (first === -1) return undefined;
+  return { start: blockStart, end, inner };
+}
+
+/** What may follow "name:" on its line before a YAML block: a | or > indicator, or a comment. */
+const BLOCK_REST = /(?:[|>][+-]?[1-9]?[+-]?)?[ \t]*(?:#[^\n]*)?(?=\r?\n|$)/y;
+
+/** NAME=value, name: value, and their quoted, structured, and YAML block forms. */
+function nameSpans(text: string, spans: Span[]): void {
+  const re = NAME_SEP;
+  re.lastIndex = 0;
+  // A list or object closes on its line, or, when its bracket ends the line (pretty-printed JSON or YAML),
+  // within 64 KB. A scan across lines that found no close is not repeated over the text it covered, so
+  // many unclosed brackets stay linear.
+  let scannedTo = -1;
+  const quotes = { scannedTo: -1 };
+  for (let m = re.exec(text); m; m = re.exec(text)) {
+    const quoted = m[1] !== undefined;
+    const name = (m[2] ?? m[4])!;
+    const sep = m[5]!;
+    let p = m.index + m[0].length;
+    // Pretty-printed JSON can put the value on the next line: "password":\n "x".
+    if (quoted && isEol(text[p])) {
+      let q = p;
+      while (q < text.length && q - p < 256 && /\s/.test(text[q]!)) q++;
+      if (text[q] === '"' || text[q] === "[" || text[q] === "{") p = q;
+    }
+    const c = text[p];
+    const valueQuoted = c === '"' || c === "'" || c === "`" || (c === "\\" && (text[p + 1] === '"' || text[p + 1] === "'"));
+    const loose = quoted || sep !== ":" || valueQuoted;
+    if (!secretName(name, loose)) continue;
+    const structural = structuralAt(text, m.index);
+    if (valueQuoted) {
+      const q = quotedAt(text, p, quotes)!;
+      addValue(spans, text, q.start, q.end, true);
+      re.lastIndex = Math.max(q.after, p);
+      continue;
+    }
+    if (c === "[" || (c === "{" && text[p + 1] !== "{")) {
+      let w = p + 1;
+      while (isSpace(text[w])) w++;
+      const multiline = isEol(text[w]);
+      let close = -1;
+      if (!multiline) close = closeOf(text, p, text.length, true);
+      else if (p >= scannedTo) {
+        const limit = Math.min(text.length, p + 65_536);
+        close = closeOf(text, p, limit);
+        if (close === -1) scannedTo = limit;
+      }
+      if (close === -1) {
+        const e = lineEnd(text, p);
+        structureValues(text, p + 1, e, spans);
+        re.lastIndex = Math.max(e, p);
+      } else {
+        structureValues(text, p + 1, close, spans);
+        re.lastIndex = close + 1;
+      }
+      continue;
+    }
+    if (sep === ":" && structural) {
+      // A YAML block (| or >) or a nested block under the name: every deeper line goes.
+      BLOCK_REST.lastIndex = p;
+      const rest = BLOCK_REST.exec(text);
+      if (rest) {
+        const block = deeperBlock(text, p + rest[0].length, columnOf(text, m.index));
+        if (block) {
+          if (/^[|>]/.test(rest[0])) spans.push({ start: block.start, end: block.end, by: `${block.inner}***` });
+          else nestedValues(text, block.start, block.end, spans);
+          re.lastIndex = block.end;
+        }
+        continue;
+      }
+    }
+    if (isEol(c)) continue;
+    // An unquoted value, after a scheme word if there is one: X-Api-Key: Token abc.
+    const list = m.index > 0 && "?&;".includes(text[m.index - 1]!);
+    let start = p;
+    let end = bareEnd(text, start, list);
+    // A template (${{ secrets.X }}, {{ .Values.x }}, (sensitive value)) runs to its close and names no credential.
+    const template = /^(?:\$?\{\{[^{}\n]*\}\}|\$\{[^{}\n]*\}|\([^()\n]*\))/.exec(text.slice(start, start + 200));
+    if (template && REFERENCE.test(template[0])) {
+      re.lastIndex = start + template[0].length;
+      continue;
+    }
+    const word = text.slice(start, end);
+    if (SCHEMES.has(word.toLowerCase()) && isSpace(text[end])) {
+      let q = end;
+      while (isSpace(text[q])) q++;
+      if (!isEol(text[q])) {
+        start = q;
+        end = bareEnd(text, q, list);
+      }
+    }
+    const value = text.slice(start, end);
+    const nameWords = words(name).lower;
+    if (name === "PWD" || (nameWords.at(-1) === "pwd" && /^(?:[/~]|[A-Za-z]:[\\/])/.test(value))) continue;
+    // "invalid token: expired" is a sentence. A lone word after name: counts only where it looks like a credential.
+    if (sep === ":" && !quoted && !structural && nameWords.length === 1 && !looksLikeCredential(value)) continue;
+    addValue(spans, text, start, end);
+    re.lastIndex = Math.max(end, p);
+  }
+}
+
+/** The values in a nested YAML block under a secret name: list items and the values of key: value lines. */
+function nestedValues(text: string, from: number, to: number, spans: Span[]): void {
+  let p = from;
+  while (p < to) {
+    const e = Math.min(lineEnd(text, p), to);
+    let s = p;
+    while (isSpace(text[s])) s++;
+    while (text[s] === "-" && isSpace(text[s + 1])) {
+      s++;
+      while (isSpace(text[s])) s++;
+    }
+    const key = /^(?:"[^"\n]*"|'[^'\n]*'|[^\s"'#:][^:#\n]*?)[ \t]*:(?=[ \t]|$)/.exec(text.slice(s, e));
+    if (key) {
+      s += key[0].length;
+      while (isSpace(text[s])) s++;
+    }
+    if (s < e && !/[|>#]/.test(text[s]!)) {
+      const q = quotedAt(text, s);
+      if (q) addValue(spans, text, q.start, Math.min(q.end, e), true);
+      else {
+        const hash = text.slice(s, e).search(/[ \t]#/);
+        let end = hash === -1 ? e : s + hash;
+        while (end > s && isSpace(text[end - 1])) end--;
+        addValue(spans, text, s, end);
+      }
+    }
+    p = e + (text[e] === "\r" ? 2 : 1);
+  }
+}
+
+/**
+ * A name and its value written as two YAML keys of one item, as Kubernetes lists environment variables:
+ * `- name: DB_PASSWORD` with `value: x` beside it, in either order.
+ */
+const YAML_PAIR_NAME = /^([ \t]*)(-[ \t]+)?(["']?)(?:name|key|Name|Key)\3[ \t]*:[ \t]*(["']?)([^\s"'#]{1,100})\4[ \t]*(?:#.*)?$/gm;
+
+function yamlPairSpans(text: string, spans: Span[]): void {
+  YAML_PAIR_NAME.lastIndex = 0;
+  for (let m = YAML_PAIR_NAME.exec(text); m; m = YAML_PAIR_NAME.exec(text)) {
+    if (!secretName(m[5]!, true)) continue;
+    const col = m[1]!.length + (m[2]?.length ?? 0);
+    const dashCol = m[2] ? m[1]!.length : -1;
+    const lineStartAt = m.index;
+    const sibling = (lineStart: number): boolean => {
+      const e = lineEnd(text, lineStart);
+      const line = text.slice(lineStart, e);
+      const v = /^([ \t]*)(-[ \t]+)?(["']?)(?:value|Value)\3[ \t]*:[ \t]*/.exec(line);
+      if (!v || v[1]!.length + (v[2]?.length ?? 0) !== col) return false;
+      const s = lineStart + v[0].length;
+      const q = quotedAt(text, s);
+      if (q) addValue(spans, text, q.start, q.end, true);
+      else if (/^[|>]/.test(text.slice(s, e))) {
+        const block = deeperBlock(text, e, col);
+        if (block) spans.push({ start: block.start, end: block.end, by: `${block.inner}***` });
+      } else {
+        const hash = text.slice(s, e).search(/[ \t]#/);
+        addValue(spans, text, s, hash === -1 ? e : s + hash);
+      }
+      return true;
+    };
+    // Forward to the end of the item.
+    let p = lineEnd(text, lineStartAt);
+    for (let k = 0; k < 40 && p < text.length; k++) {
+      p += text[p] === "\r" ? 2 : 1;
+      if (p >= text.length) break;
+      const e = lineEnd(text, p);
+      const line = text.slice(p, e);
+      if (!line.trim()) {
+        p = e;
+        continue;
+      }
+      const indent = /^[ \t]*/.exec(line)![0].length;
+      if (indent < col || (indent === dashCol && line.slice(indent).startsWith("-"))) break;
+      if (indent === col && sibling(p)) break;
+      p = e;
+    }
+    // Back to the start of the item, when the value comes first.
+    if (!m[2]) {
+      let s = lineStartAt;
+      for (let k = 0; k < 40 && s > 0; k++) {
+        let b = s - 1;
+        if (b > 0 && text[b - 1] === "\r") b--;
+        let ls = b;
+        while (ls > 0 && text[ls - 1] !== "\n") ls--;
+        const line = text.slice(ls, lineEnd(text, ls));
+        s = ls;
+        if (!line.trim()) continue;
+        const indent = /^[ \t]*/.exec(line)![0].length;
+        const dash = /^[ \t]*-[ \t]+/.exec(line)?.[0].length;
+        if (dash === col) {
+          sibling(ls);
+          break;
+        }
+        if (indent < col) break;
+        if (indent === col && sibling(ls)) break;
+      }
+    }
+  }
+}
+
+/** A flat JSON or Ruby object: {"name": ..., "value": ...}, as HTTP archives, traces, Postman, and AWS list pairs. */
+const FLAT_OBJECT = /\{[^{}]{0,4096}\}/g;
+const PAIR_NAME = /(["'])(?:name|key|header|field|param|parameter|parameterkey|variable|var|Name|Key|Header|Field|ParameterKey|Variable)\1\s*(?::|=>|=)\s*(["'])([^"'\n]{1,100})\2/;
+const PAIR_VALUE = /(["'])(?:value|Value|ParameterValue|parametervalue|val|secret|content|data)\1\s*(?::|=>|=)\s*/g;
+
+function pairObjectSpans(text: string, spans: Span[]): void {
+  FLAT_OBJECT.lastIndex = 0;
+  for (let m = FLAT_OBJECT.exec(text); m; m = FLAT_OBJECT.exec(text)) {
+    const obj = m[0];
+    const named = PAIR_NAME.exec(obj);
+    if (!named || !secretName(named[3]!, true)) continue;
+    PAIR_VALUE.lastIndex = 0;
+    for (let v = PAIR_VALUE.exec(obj); v; v = PAIR_VALUE.exec(obj)) {
+      const p = m.index + v.index + v[0].length;
+      const q = quotedAt(text, p);
+      if (q) addValue(spans, text, q.start, q.end, true);
+      else {
+        const num = /^-?\d[\d.eE+-]*/.exec(text.slice(p, p + 64));
+        if (num) spans.push({ start: p, end: p + num[0].length, by: v[1] === '"' ? '"***"' : "***" });
+      }
+    }
+  }
+}
+
+// Headers whose whole value is a credential. The quote before the name, if any, is captured.
+const AUTH_HEAD = /(["']?)\b(?:proxy-)?authorization["']?[ \t]*(?:=>|[:=])[ \t]*/gi;
+const COOKIE_HEAD = /(["']?)\b(?:set-)?cookie["']?[ \t]*(?:=>|[:=])[ \t]*/gi;
+
+/**
+ * The value after each header `head` finds. It runs to the end of the line, to the quote that opened the
+ * header (curl -H "Cookie: ..."), or to a < that starts markup. A quoted value keeps its quotes, and with
+ * keepScheme, the scheme word before it (Token, Digest) stays. A list or object is left to the name rule.
+ */
+function headerSpans(text: string, head: RegExp, keepScheme: boolean, spans: Span[]): void {
+  const n = text.length;
+  head.lastIndex = 0;
+  for (let m = head.exec(text); m; m = head.exec(text)) {
+    const delim = m[1] ?? "";
+    let start = m.index + m[0].length;
+    let end = start;
+    if (text[start] === "[" || text[start] === "{") continue;
+    const q = quotedAt(text, start);
+    if (q) {
+      start = q.start;
+      end = q.end;
+    } else {
+      while (end < n && !isEol(text[end]) && text[end] !== "<" && text[end] !== delim) end++;
+    }
+    const value = text.slice(start, end);
+    const scheme = keepScheme ? (/^[A-Za-z][A-Za-z0-9-]{0,30}[ \t]+/.exec(value)?.[0] ?? "") : "";
+    head.lastIndex = Math.max(end, m.index + 1);
+    addValue(spans, text, start + scheme.length, end, Boolean(q));
+  }
+}
 
 const SCHEME_START = /\b([a-z][a-z0-9+.-]{0,30}:\/\/)/gi;
 /** Characters that end a URL's host: a path, a query, a fragment, or a closing quote. */
 const HOST_END = new Set(["/", "?", "#", '"', "'"]);
 
 /**
- * A run of text with no spaces, with the credentials in each URL's userinfo masked: user:password@ and
- * token@. The password can hold @, /, or a quote, so it runs to the last @ before the host. An ssh login
- * with no password names an account, not a secret. One pass over the run, however many URLs it holds.
+ * The credentials in each URL's userinfo in a run of text with no spaces: user:password@ and token@.
+ * The password can hold @, /, or a quote, so it runs to the last @ before the host. host:port/path/@x is
+ * a path, not a password. An ssh login with no password names an account, not a secret.
  */
-function maskUrlRun(run: string): string {
+function urlRunSpans(run: string, offset: number, spans: Span[]): void {
   const n = run.length;
   // For each position, the next @ that ends a userinfo: one with no other @ before the host ends.
   const nextAt = new Int32Array(n + 1).fill(-1);
@@ -79,99 +600,591 @@ function maskUrlRun(run: string): string {
     if (c === "@") afterIsAt = true;
     else if (HOST_END.has(c)) afterIsAt = false;
   }
-  let out = "";
   let done = 0;
   for (const m of run.matchAll(SCHEME_START)) {
     const start = m.index + m[0].length;
     if (start < done) continue;
     const at = nextAt[start]!;
     if (at === -1) break;
-    if (at === start) continue;
+    if (at === start || run[start] === "[") continue;
     const colon = nextColon[start]!;
     const slash = nextSlash[start]!;
-    const password = colon !== -1 && colon < at && (slash === -1 || slash > colon);
+    // localhost:5173/@vite/client: a host and a port, then a path that holds an @. app:1234/x@db is a password.
+    const port =
+      colon !== -1 && slash !== -1 && colon < slash && slash < at && /^\d{1,5}$/.test(run.slice(colon + 1, slash)) && /^(?:localhost|[\w-]+(?:\.[\w-]+)+)$/i.test(run.slice(start, colon));
+    const password = !port && colon !== -1 && colon < at && (slash === -1 || slash > colon);
     const token = (colon === -1 || colon > at) && (slash === -1 || slash > at) && !/^(?:git\+)?ssh:\/\/$/i.test(m[0]);
     if (!password && !token) continue;
-    out += run.slice(done, start) + "***";
+    // $USER:hunter2@ names its user by reference, but the password is literal.
+    if (!REFERENCE.test(run.slice(password ? colon + 1 : start, at))) spans.push({ start: offset + start, end: offset + at });
     done = at;
   }
-  return done ? out + run.slice(done) : run;
 }
 
-// Headers whose whole value is a credential. The quote before the name, if any, is captured.
-const AUTH_HEAD = /(["']?)\b(?:proxy-)?authorization["']?[ \t]*[:=][ \t]*/gi;
-const COOKIE_HEAD = /(["']?)\b(?:set-)?cookie["']?[ \t]*[:=][ \t]*/gi;
+/** An argument value: quoted, or a run up to the next space. A flag (-x) is not a value. */
+const ARG = String.raw`("[^"\n]*"|'[^'\n]*'|[^\s"'-][^\s"']*)`;
+/** The rest of one command: up to a pipe, ;, &, or the end of the line. A quoted argument (a URL with &) is part of it. */
+const SAME_COMMAND = String.raw`(?:[^\n;|&'"]|'[^'\n]*'|"[^"\n]*"){0,300}?`;
 
-/**
- * Masks the value after each header `head` finds. The value runs to the end of the line, to the quote that
- * opened the header (curl -H "Cookie: ..."), or to a < that starts markup. A quoted value keeps its quotes,
- * and with keepScheme, the scheme word before it (Token, Digest) stays. One pass over the text.
- */
-function maskHeader(text: string, head: RegExp, keepScheme: boolean): string {
-  const n = text.length;
-  const lineEnd = (c: string): boolean => c === "\n" || c === "\r";
-  let out = "";
-  let done = 0;
-  head.lastIndex = 0;
-  for (let m = head.exec(text); m; m = head.exec(text)) {
-    const delim = m[1] ?? "";
-    let start = m.index + m[0].length;
-    let open = "";
-    let end = start;
-    if (text[start] === '"' || text[start] === "'") {
-      open = text[start]!;
-      start++;
-      end = start;
-      while (end < n && text[end] !== open && !lineEnd(text[end]!)) end++;
-    } else {
-      while (end < n && !lineEnd(text[end]!) && text[end] !== "<" && text[end] !== delim) end++;
-    }
-    const value = text.slice(start, end);
-    const scheme = keepScheme ? (/^[A-Za-z][A-Za-z0-9-]{0,30}[ \t]+/.exec(value)?.[0] ?? "") : "";
-    head.lastIndex = Math.max(end, m.index + 1);
-    if (!value.slice(scheme.length).trim() || value.slice(scheme.length).startsWith("***")) continue;
-    out += text.slice(done, start) + scheme + "***";
-    done = end;
+/** Rules whose first group, or last group, is the credential. */
+const VALUE_RULES: { re: RegExp; group: number }[] = [
+  // curl -b and --cookie with name=value pairs.
+  { re: new RegExp(String.raw`(?:\bcurl\b${SAME_COMMAND}\s-b|\s--cookie)(?:\s+|=)("[^"]*"|'[^']*'|[^\s"']*=\S*)`, "g"), group: 1 },
+  // mysql -pPASSWORD and 7z -pPASSWORD: the password is joined to the flag.
+  { re: new RegExp(String.raw`\b(?:mysql|mysqldump|mysqladmin|mysqlimport|mysqlshow|mysqlcheck|mysqlpump|mariadb|mariadb-dump|mariadb-admin|7z|7za|7zr)\b${SAME_COMMAND}\s-p([^\s"'-][^\s"']*)`, "g"), group: 1 },
+  // Tools whose short flag takes a password.
+  { re: new RegExp(String.raw`\b(?:mongosh|mongo|mongodump|mongorestore|mongoexport|mongoimport|mongostat|mongotop|mongofiles)\b${SAME_COMMAND}\s-p(?:[ \t]+|=)${ARG}`, "g"), group: 1 },
+  { re: new RegExp(String.raw`\b(?:redis-cli|valkey-cli|keydb-cli)\b${SAME_COMMAND}\s-a[ \t]+${ARG}`, "g"), group: 1 },
+  { re: new RegExp(String.raw`\b(?:docker|podman|nerdctl|buildah|skopeo|oras|crane|helm|regctl|az|cf)\b${SAME_COMMAND}\blogin\b${SAME_COMMAND}\s-p[ \t]+${ARG}`, "g"), group: 1 },
+  { re: new RegExp(String.raw`\bsshpass\b${SAME_COMMAND}\s-p[ \t]*${ARG}`, "g"), group: 1 },
+  { re: new RegExp(String.raw`\b(?:sqlcmd|bcp|osql|isql)\b${SAME_COMMAND}\s-P[ \t]*${ARG}`, "g"), group: 1 },
+  { re: new RegExp(String.raw`\bldap(?:search|add|modify|delete|whoami|passwd|compare|modrdn|exop)\b${SAME_COMMAND}\s-w[ \t]+${ARG}`, "g"), group: 1 },
+  { re: new RegExp(String.raw`\b(?:mosquitto_pub|mosquitto_sub|mosquitto_rr|zip|unzip|zipcloak)\b${SAME_COMMAND}\s-P[ \t]+${ARG}`, "g"), group: 1 },
+  { re: new RegExp(String.raw`\bopenssl\b${SAME_COMMAND}\s-k[ \t]+${ARG}`, "g"), group: 1 },
+  { re: /\s-pass(?:in|out)?[ \t]+pass:("[^"\n]*"|'[^'\n]*'|[^\s"']+)/g, group: 1 },
+  { re: new RegExp(String.raw`\bsmbclient\b${SAME_COMMAND}\s(?:-U|--user)(?:[ \t]+|=)[^\s%]+%([^\s"']+)`, "g"), group: 1 },
+  // kubectl create secret --from-literal=KEY=value: the value is a secret whatever the key is called.
+  { re: /--from-literal(?:=|[ \t]+)[^\s=]+=("[^"\n]*"|'[^'\n]*'|[^\s"']+)/g, group: 1 },
+  { re: new RegExp(String.raw`\b(?:gh|glab)[ \t]+secret[ \t]+set\b${SAME_COMMAND}\s(?:-b|--body)(?:=|[ \t]+)${ARG}`, "g"), group: 1 },
+  // .netrc lines: machine host login user password value.
+  { re: /\bmachine[ \t]+\S+[ \t]+(?:login[ \t]+\S+[ \t]+)?password[ \t]+(\S+)/g, group: 1 },
+  // Token formats with a known prefix.
+  {
+    re: new RegExp(
+      [
+        String.raw`gh[pousr]_[A-Za-z0-9]{20,}`,
+        String.raw`github_pat_[A-Za-z0-9_]{20,}`,
+        String.raw`gl(?:pat|ptt|dt|rt|cbt|soat|ffct|imt|agent|oas|ft)-[A-Za-z0-9_-]{20,}`,
+        String.raw`npm_[A-Za-z0-9]{36}`,
+        String.raw`hf_[A-Za-z0-9]{30,}`,
+        String.raw`(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{8,}`,
+        String.raw`whsec_[A-Za-z0-9+/=]{20,}`,
+        String.raw`sk-[A-Za-z0-9_-]{20,}`,
+        String.raw`xox[abposre]-[A-Za-z0-9-]{10,}`,
+        String.raw`xoxe\.xox[bp]-[A-Za-z0-9-]{10,}`,
+        String.raw`xapp-[A-Za-z0-9-]{10,}`,
+        String.raw`(?:AKIA|ASIA|ABIA|ACCA)[0-9A-Z]{16}`,
+        String.raw`AIza[0-9A-Za-z_-]{35}`,
+        String.raw`ya29\.[0-9A-Za-z_-]{20,}`,
+        String.raw`GOCSPX-[0-9A-Za-z_-]{20,}`,
+        String.raw`SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}`,
+        String.raw`do[por]_v1_[a-f0-9]{64}`,
+        String.raw`shp(?:at|ss|ca|pa)_[a-fA-F0-9]{32}`,
+        String.raw`pypi-[A-Za-z0-9_-]{50,}`,
+        String.raw`hv[sbr]\.[A-Za-z0-9_-]{20,}`,
+        String.raw`AGE-SECRET-KEY-1[0-9A-Z]{50,}`,
+        String.raw`dapi[a-f0-9]{32}(?:-\d+)?`,
+        String.raw`lin_(?:api|oauth)_[A-Za-z0-9]{32,}`,
+        String.raw`PMAK-[a-f0-9]{24}-[a-f0-9]{34}`,
+        String.raw`gsk_[A-Za-z0-9]{20,}`,
+        String.raw`xai-[A-Za-z0-9]{40,}`,
+        String.raw`r8_[A-Za-z0-9]{30,}`,
+        String.raw`pplx-[A-Za-z0-9]{40,}`,
+        String.raw`dckr_pat_[A-Za-z0-9_-]{20,}`,
+        String.raw`tskey-[a-z]+-[A-Za-z0-9-]{10,}`,
+        String.raw`sntr[ysu]_[A-Za-z0-9+/=_-]{20,}`,
+        String.raw`glc_[A-Za-z0-9+/=_-]{20,}`,
+        String.raw`ATATT3[A-Za-z0-9_=-]{20,}`,
+        String.raw`NRAK-[A-Z0-9]{27}`,
+        String.raw`CFPAT-[A-Za-z0-9_-]{20,}`,
+        String.raw`nfp_[A-Za-z0-9]{36,}`,
+        String.raw`figd_[A-Za-z0-9_-]{30,}`,
+        String.raw`rnd_[A-Za-z0-9]{20,}`,
+        String.raw`sq0(?:atp|csp)-[0-9A-Za-z_-]{20,}`,
+        String.raw`key-[0-9a-f]{32}`,
+        String.raw`xkeysib-[a-f0-9]{64}-[A-Za-z0-9]{16}`,
+        String.raw`ntn_[A-Za-z0-9]{40,}`,
+        String.raw`eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]+`,
+      ]
+        .map((p) => `\\b${p}`)
+        .join("|")
+        .replace(/^/, "(")
+        .replace(/$/, ")"),
+      "g",
+    ),
+    group: 1,
+  },
+  // A Slack, Discord, or Teams webhook URL is a credential in its path.
+  { re: /\bhttps:\/\/(?:hooks\.slack\.com\/services|(?:discord|discordapp)\.com\/api\/webhooks|[a-z0-9.-]*webhook\.office\.com\/webhookb2)\/([A-Za-z0-9/@_-]{8,})/g, group: 1 },
+];
+
+/** A credential after a scheme word outside a header: "Bearer abc123", not "basic login flow". */
+const LONE_SCHEME = /\b(?:Bearer|Basic)[ \t]+([A-Za-z0-9._~+/=-]{4,})/gi;
+/** Programs whose -u takes a user and a group, not a password. */
+const CONTAINER = /\b(?:docker|podman|nerdctl|buildah|ctr|crictl|singularity|apptainer)\b/;
+
+/** The command line before position p: back to a pipe, ;, &, or the start of the line, at most 300 characters. */
+function commandBefore(text: string, p: number): string {
+  let s = p;
+  while (s > 0 && p - s < 300 && !"\n;|&".includes(text[s - 1]!)) s--;
+  return text.slice(s, p);
+}
+
+/** curl -u user:password, --user=user:password. A quoted argument keeps its spaces. */
+const CURL_USER = /\s(?:-u|--user|--proxy-user)(?:\s+|=)?(?:"([^\s:"]{1,128}):([^"]*)"|'([^\s:']{1,128}):([^']*)'|([^\s:"']{1,128}):([^\s"']+))/g;
+/** A flag and its value: --db-password x, -storepass x, --token=x. Its name says whether the value is secret. */
+const FLAG = /(?<![^\s"'=(])--?([A-Za-z][A-Za-z0-9]*(?:[-_.][A-Za-z0-9]+){0,8})(=|[ \t]+)/g;
+/** `config set NAME VALUE` as aws, npm, and yarn write it. */
+const CONFIG_SET = /\bconfig(?:ure)?[ \t]+(?:--?[\w-]+[ \t]+)*set[ \t]+([^\s=]+)[ \t]+("[^"\n]*"|'[^'\n]*'|[^\s"']+)/g;
+/** A PEM private key, whole or cut off: everything between the markers. */
+const PEM = /-----BEGIN ([A-Z0-9 ]{0,40}PRIVATE KEY(?: BLOCK)?)-----(?:[\s\S]{0,65536}?(-----END \1-----)|[A-Za-z0-9+/=\s\\:,-]{0,65536})/g;
+/** A PEM block in base64, as kubeconfig's client-key-data holds one: LS0tLS1CRUdJTi is "-----BEGIN". */
+const PEM_BASE64 = /\bLS0tLS1CRUdJTi[A-Za-z0-9+/]{16,}={0,2}/g;
+
+function ruleSpans(text: string, spans: Span[]): void {
+  const pushGroup = (m: RegExpExecArray, g: number): void => {
+    const v = m[g];
+    if (v === undefined) return;
+    const at = m.index + m[0].lastIndexOf(v);
+    const q = /^["']/.test(v) ? 1 : 0;
+    addValue(spans, text, at + q, at + v.length - (q && v.length > 1 && v.endsWith(v[0]!) ? 1 : 0), Boolean(q));
+  };
+  for (const { re, group } of VALUE_RULES) {
+    re.lastIndex = 0;
+    for (let m = re.exec(text); m; m = re.exec(text)) pushGroup(m, group);
   }
-  return done ? out + text.slice(done) : text;
+  LONE_SCHEME.lastIndex = 0;
+  for (let m = LONE_SCHEME.exec(text); m; m = LONE_SCHEME.exec(text)) {
+    // A Basic credential is user:password in base64; "Basic Authentication" decodes to bytes with no colon.
+    const basic = m[0].slice(0, 5).toLowerCase() === "basic" && /^[\x21-\x7e]+:[\x20-\x7e]*$/.test(Buffer.from(m[1]!, "base64").toString("latin1"));
+    if (basic || /\d/.test(m[1]!) || m[1]!.length >= 20) pushGroup(m, 1);
+  }
+  CURL_USER.lastIndex = 0;
+  for (let m = CURL_USER.exec(text); m; m = CURL_USER.exec(text)) {
+    const user = m[1] ?? m[3] ?? m[5]!;
+    const pass = m[2] ?? m[4] ?? m[6]!;
+    // On a command line, $... is a shell expansion, not the password: -u "$(id -u):$(id -g)".
+    if (pass.startsWith("$")) continue;
+    // docker run -u 1000:1000 names a user and a group. Anywhere else, -u takes a password.
+    if (/^\d+$/.test(user) && /^\d+$/.test(pass) && CONTAINER.test(commandBefore(text, m.index))) continue;
+    const at = m.index + m[0].length - pass.length - (m[5] === undefined ? 1 : 0);
+    addValue(spans, text, at, at + pass.length);
+  }
+  FLAG.lastIndex = 0;
+  const quotes = { scannedTo: -1 };
+  for (let m = FLAG.exec(text); m; m = FLAG.exec(text)) {
+    const flag = m[1]!;
+    const glued = /^[a-z]+pass(?:word)?$/i.test(flag) && flag.length > 4 && !NOT_PASS.has(flag.toUpperCase());
+    if (!glued && !secretName(flag, true)) continue;
+    const p = m.index + m[0].length;
+    const q = quotedAt(text, p, quotes);
+    if (q) {
+      addValue(spans, text, q.start, q.end, true);
+      FLAG.lastIndex = q.after;
+    } else if ((m[2] === "=" || text[p] !== "-") && !isEol(text[p])) {
+      let e = p;
+      while (e < text.length && !/[\s"']/.test(text[e]!)) e++;
+      if (words(flag).lower.at(-1) === "pwd" && /^[/~]/.test(text.slice(p, e))) continue;
+      addValue(spans, text, p, e);
+      FLAG.lastIndex = e;
+    }
+  }
+  CONFIG_SET.lastIndex = 0;
+  for (let m = CONFIG_SET.exec(text); m; m = CONFIG_SET.exec(text)) if (secretName(m[1]!, true)) pushGroup(m, 2);
+  PEM.lastIndex = 0;
+  for (let m = PEM.exec(text); m; m = PEM.exec(text)) {
+    let s = m.index + m[0].indexOf("-----", 5) + 5;
+    let e = m.index + m[0].length - (m[2]?.length ?? 0);
+    // The key's lines go; the line breaks around them, real or escaped, stay.
+    while (s < e && /\s/.test(text[s]!)) s++;
+    while (s < e && text.startsWith("\\n", s)) s += 2;
+    while (e > s && /\s/.test(text[e - 1]!)) e--;
+    while (e > s + 1 && text.startsWith("\\n", e - 2)) e -= 2;
+    while (e > s && /\s/.test(text[e - 1]!)) e--;
+    if (e > s) spans.push({ start: s, end: e });
+  }
+  PEM_BASE64.lastIndex = 0;
+  for (let m = PEM_BASE64.exec(text); m; m = PEM_BASE64.exec(text)) {
+    const head = Buffer.from(m[0].slice(0, 80), "base64").toString("latin1");
+    if (/PRIVATE KEY/.test(head)) spans.push({ start: m.index, end: m.index + m[0].length });
+  }
+}
+
+/** Sorted, with overlapping spans joined. A span inside another takes the outer one's replacement. */
+function merge(spans: Span[]): Span[] {
+  const sorted = spans.filter((s) => s.end > s.start).sort((a, b) => a.start - b.start || b.end - a.end);
+  const out: Span[] = [];
+  for (const s of sorted) {
+    const last = out.at(-1);
+    if (last && s.start < last.end) {
+      if (s.end > last.end) {
+        last.end = s.end;
+        delete last.by;
+      }
+      continue;
+    }
+    if (last && s.start === last.end && !last.by && !s.by) {
+      last.end = s.end;
+      continue;
+    }
+    out.push({ ...s });
+  }
+  return out;
+}
+
+/** The text with each span replaced. */
+export function applySpans(text: string, spans: Span[]): string {
+  let out = "";
+  let at = 0;
+  for (const s of spans) {
+    out += text.slice(at, s.start) + (s.by ?? "***");
+    at = s.end;
+  }
+  return out + text.slice(at);
+}
+
+/** The credentials in a text, as sorted spans that do not overlap. */
+export function findSecrets(text: string): Span[] {
+  const spans: Span[] = [];
+  if (text.includes("://")) for (const m of text.matchAll(/[^\s<>]+/g)) if (m[0].includes("://")) urlRunSpans(m[0], m.index, spans);
+  headerSpans(text, AUTH_HEAD, true, spans);
+  headerSpans(text, COOKIE_HEAD, false, spans);
+  ruleSpans(text, spans);
+  nameSpans(text, spans);
+  yamlPairSpans(text, spans);
+  pairObjectSpans(text, spans);
+  return merge(spans);
 }
 
 /** The text with credentials replaced by ***. */
 export function maskSecrets(s: string): string {
-  let out = s.replace(/[^\s<>]+/g, (run) => (run.includes("://") ? maskUrlRun(run) : run));
-  out = maskHeader(maskHeader(out, AUTH_HEAD, true), COOKIE_HEAD, false);
-  for (const [re, by] of SECRETS) out = out.replace(re, by as (substring: string, ...args: string[]) => string);
+  const spans = findSecrets(s);
+  return spans.length ? applySpans(s, spans) : s;
+}
+
+// ---------------------------------------------------------------------------------------------------
+// JSON
+
+interface Token {
+  start: number;
+  end: number;
+  kind: "open" | "close" | "str" | "num" | "lit";
+  /** A string's decoded text. */
+  text?: string;
+  key?: boolean;
+  /** The whole value is a credential: it sits under a secret key, or is the value of a secret name/value pair. */
+  whole?: boolean;
+}
+
+/** Keys that hold a pair's name, and keys that hold its value: {"name": "Cookie", "value": "..."}. */
+const NAMEISH = /^(?:name|key|header|field|param|parameter|parameterkey|variable|var)$/i;
+const VALUEISH = /^(?:value|parametervalue|val|secret|content|data)$/i;
+
+/**
+ * The tokens of one JSON value in text[from, to), with each value under a secret key marked whole.
+ * Undefined when the text is not exactly one JSON value.
+ */
+function jsonTokens(text: string, from: number, to: number): Token[] | undefined {
+  const toks: Token[] = [];
+  interface Frame {
+    obj: boolean;
+    secret: boolean;
+    open: number;
+    key?: string;
+    expect: "key" | "colon" | "value" | "comma";
+    /** How many members the object has had. */
+    n: number;
+    members: { key: string; first: number; last: number; str?: string }[];
+  }
+  const stack: Frame[] = [];
+  let i = from;
+  let done = false;
+  const ws = (): void => {
+    while (i < to && (text[i] === " " || text[i] === "\t" || text[i] === "\n" || text[i] === "\r")) i++;
+  };
+  const valueSecret = (): boolean => {
+    const f = stack.at(-1);
+    if (!f) return false;
+    return f.secret || (f.obj && f.key !== undefined && secretName(f.key, true));
+  };
+  const valueDone = (first: number): void => {
+    const f = stack.at(-1);
+    if (!f) {
+      done = true;
+      return;
+    }
+    if (f.obj) {
+      const t = toks[first]!;
+      f.n++;
+      // Only a pair's name and value members matter once the object closes.
+      if (NAMEISH.test(f.key!) || VALUEISH.test(f.key!)) f.members.push({ key: f.key!, first, last: toks.length - 1, ...(t.kind === "str" && first === toks.length - 1 ? { str: t.text! } : {}) });
+    }
+    f.expect = "comma";
+  };
+  for (;;) {
+    ws();
+    if (i >= to) break;
+    if (done) return undefined;
+    const c = text[i]!;
+    const f = stack.at(-1);
+    if (f && f.expect === "comma") {
+      if (c === ",") {
+        f.expect = f.obj ? "key" : "value";
+        i++;
+        continue;
+      }
+      if (c !== (f.obj ? "}" : "]")) return undefined;
+    }
+    if (f && f.expect === "colon") {
+      if (c !== ":") return undefined;
+      f.expect = "value";
+      i++;
+      continue;
+    }
+    if (c === "}" || c === "]") {
+      if (!f || c !== (f.obj ? "}" : "]") || (f.expect === "key" && f.n) || (f.expect === "value" && !f.obj && toks.length - 1 !== f.open)) return undefined;
+      if (f.obj && f.expect !== "comma" && f.n) return undefined;
+      toks.push({ start: i, end: i + 1, kind: "close" });
+      stack.pop();
+      i++;
+      if (f.obj) {
+        // A name/value pair whose name is a secret one: its value goes whole.
+        const named = f.members.find((m) => NAMEISH.test(m.key) && m.str !== undefined && secretName(m.str, true));
+        if (named) for (const m of f.members) if (VALUEISH.test(m.key)) for (let k = m.first; k <= m.last; k++) if (!toks[k]!.key) toks[k]!.whole = true;
+      }
+      valueDone(f.open);
+      continue;
+    }
+    if (f && f.obj && f.expect === "key") {
+      if (c !== '"') return undefined;
+      const e = stringEnd(text, i, to);
+      if (e === -1) return undefined;
+      const key = decodeString(text, i, e);
+      if (key === undefined) return undefined;
+      toks.push({ start: i, end: e, kind: "str", key: true, text: key });
+      f.key = key;
+      f.expect = "colon";
+      i = e;
+      continue;
+    }
+    // A value.
+    const first = toks.length;
+    const secret = valueSecret();
+    if (c === "{" || c === "[") {
+      toks.push({ start: i, end: i + 1, kind: "open" });
+      stack.push({ obj: c === "{", secret, open: first, expect: c === "{" ? "key" : "value", n: 0, members: [] });
+      i++;
+      continue;
+    }
+    if (c === '"') {
+      const e = stringEnd(text, i, to);
+      if (e === -1) return undefined;
+      const decoded = decodeString(text, i, e);
+      if (decoded === undefined) return undefined;
+      const tok: Token = { start: i, end: e, kind: "str", text: decoded };
+      if (secret) tok.whole = true;
+      toks.push(tok);
+      i = e;
+      valueDone(first);
+      continue;
+    }
+    NUMBER.lastIndex = i;
+    const num = NUMBER.exec(text);
+    if (num && i + num[0].length <= to) {
+      toks.push({ start: i, end: i + num[0].length, kind: "num", ...(secret ? { whole: true } : {}) });
+      i += num[0].length;
+      valueDone(first);
+      continue;
+    }
+    const lit = text.startsWith("true", i) ? 4 : text.startsWith("null", i) ? 4 : text.startsWith("false", i) ? 5 : 0;
+    if (lit && i + lit <= to) {
+      toks.push({ start: i, end: i + lit, kind: "lit" });
+      i += lit;
+      valueDone(first);
+      continue;
+    }
+    return undefined;
+  }
+  return done && !stack.length ? toks : undefined;
+}
+
+const NUMBER = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
+
+/** The decoded text of the JSON string literal text[i, e), or undefined when it is not valid JSON. */
+function decodeString(text: string, i: number, e: number): string | undefined {
+  const inner = text.slice(i + 1, e - 1);
+  // Most strings have no escape: their text is the characters between the quotes, if none is a control character.
+  if (!inner.includes("\\")) return /[\u0000-\u001f]/.test(inner) ? undefined : inner;
+  try {
+    return JSON.parse(text.slice(i, e)) as string;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Where the JSON string starting at i ends (after its closing quote), or -1. */
+function stringEnd(text: string, i: number, to: number): number {
+  let e = i + 1;
+  while (e < to) {
+    const c = text[e]!;
+    if (c === '"') return e + 1;
+    if (c === "\\") e += 2;
+    else if (c === "\n" || c === "\r") return -1;
+    else e++;
+  }
+  return -1;
+}
+
+/** How many credentials a masking pass replaced. A string masked inside JSON counts each value in it. */
+interface Tally {
+  n: number;
+}
+
+/** Masked strings by their text, and how many values each had masked: logs and recordings repeat the same values many times. */
+const stringCache = new Map<string, { out?: string; n: number }>();
+
+/** A decoded string masked as text, or undefined when it holds no credential. */
+function maskedString(decoded: string, tally: Tally): string | undefined {
+  const hit = stringCache.get(decoded);
+  if (hit) {
+    tally.n += hit.n;
+    return hit.out;
+  }
+  const inner = findSecrets(decoded);
+  const out = inner.length ? applySpans(decoded, inner) : undefined;
+  tally.n += inner.length;
+  if (decoded.length < 4096) {
+    if (stringCache.size > 20_000) stringCache.clear();
+    stringCache.set(decoded, { out, n: inner.length });
+  }
   return out;
 }
 
-/** A JSON member or header name whose whole value is a credential. */
-const WHOLE_SECRET_NAME = new RegExp(String.raw`^(?:${SECRET_NAME}|(?:set-)?cookies?)$`, "i");
+/** Spans for one JSON value's tokens: whole values become ***, and every other string is masked as text. */
+function tokenSpans(text: string, toks: Token[], spans: Span[], tally: Tally): void {
+  for (const t of toks) {
+    if (t.kind === "num" && t.whole) {
+      spans.push({ start: t.start, end: t.end, by: '"***"' });
+      tally.n++;
+    }
+    if (t.kind !== "str") continue;
+    if (t.whole) {
+      const before = spans.length;
+      addValue(spans, text, t.start + 1, t.end - 1, true);
+      tally.n += spans.length - before;
+      continue;
+    }
+    const masked = maskedString(t.text!, tally);
+    if (masked !== undefined) spans.push({ start: t.start, end: t.end, by: JSON.stringify(masked) });
+  }
+}
+
+/** Spans for text that is one JSON value, or undefined when it is not. */
+function jsonSpans(text: string, tally: Tally): Span[] | undefined {
+  const toks = jsonTokens(text, 0, text.length);
+  if (!toks) return undefined;
+  const spans: Span[] = [];
+  tokenSpans(text, toks, spans, tally);
+  return merge(spans);
+}
+
+/** Line ranges of a text, without their line breaks. */
+function lines(text: string): { start: number; end: number }[] {
+  const out: { start: number; end: number }[] = [];
+  let s = 0;
+  for (let i = 0; i <= text.length; i++) {
+    if (i === text.length || text[i] === "\n") {
+      out.push({ start: s, end: i > s && text[i - 1] === "\r" ? i - 1 : i });
+      s = i + 1;
+    }
+  }
+  return out;
+}
+
+/** Spans for JSON lines: each line that parses is masked as JSON, any other as text. */
+function jsonLineSpans(text: string, tally: Tally): Span[] {
+  const spans: Span[] = [];
+  for (const l of lines(text)) {
+    if (!text.slice(l.start, l.end).trim()) continue;
+    const toks = jsonTokens(text, l.start, l.end);
+    if (toks) {
+      tokenSpans(text, toks, spans, tally);
+      continue;
+    }
+    const found = findSecrets(text.slice(l.start, l.end));
+    tally.n += found.length;
+    for (const f of found) spans.push({ ...f, start: f.start + l.start, end: f.end + l.start });
+  }
+  return merge(spans);
+}
 
 /**
- * JSON text with credentials masked in place: the value of a member whose key names a secret becomes
- * "***", and every other string is decoded, masked as text, and encoded again. Everything else, numbers
- * and spacing included, stays byte for byte. Masking decoded strings reaches values behind escaped
- * quotes, as in an asciinema recording. Pass text that parses as JSON or JSON lines.
+ * An asciinema recording: a header line, then one event per line, [time, "o", "data"]. asciinema writes
+ * one event per read from the terminal, so a typed password arrives a key at a time and a long token can
+ * break anywhere. The output stream and the input stream are each masked whole, then each event keeps
+ * its share of the masked text, so a replay shows *** where the credential was.
  */
-/** Header names whose value is a credential, as HTTP archives and traces list headers: {"name": ..., "value": ...}. */
-const SECRET_HEADER = String.raw`(?:${SECRET_NAME}|(?:set-)?cookies?)`;
-const STRING = String.raw`"(?:[^"\\]|\\.)*"`;
-/** A flat JSON object, as HTTP archives and traces list each header: {"name": ..., "value": ..., ...}. */
-const FLAT_OBJECT = /\{[^{}]*\}/g;
-const SECRET_HEADER_NAME = new RegExp(String.raw`"name"\s*:\s*"${SECRET_HEADER}"`, "i");
-const VALUE_MEMBER = new RegExp(String.raw`("value"\s*:\s*)${STRING}`, "g");
+function castSpans(text: string, tally: Tally): Span[] | undefined {
+  const spans: Span[] = [];
+  const streams = new Map<string, { tok: Token; data: string }[]>();
+  let header = false;
+  for (const l of lines(text)) {
+    if (!text.slice(l.start, l.end).trim()) continue;
+    const toks = jsonTokens(text, l.start, l.end);
+    if (!toks) return undefined;
+    const event = toks.length === 5 && toks[0]!.kind === "open" && toks[1]!.kind === "num" && toks[2]!.kind === "str" && toks[3]!.kind === "str";
+    const code = event ? toks[2]!.text! : "";
+    if (!header || (code !== "o" && code !== "i")) {
+      header = true;
+      tokenSpans(text, toks, spans, tally);
+      continue;
+    }
+    const tok = toks[3]!;
+    const list = streams.get(code) ?? [];
+    list.push({ tok, data: tok.text! });
+    streams.set(code, list);
+  }
+  for (const events of streams.values()) {
+    const joined = events.map((e) => e.data).join("");
+    const found = findSecrets(joined);
+    tally.n += found.length;
+    let offset = 0;
+    let k = 0;
+    for (const e of events) {
+      const a = offset;
+      const b = offset + e.data.length;
+      offset = b;
+      while (k < found.length && found[k]!.end <= a) k++;
+      let out = "";
+      let at = a;
+      for (let j = k; j < found.length && found[j]!.start < b; j++) {
+        const f = found[j]!;
+        out += joined.slice(at, Math.max(f.start, a)) + (f.start >= a ? (f.by ?? "***") : "");
+        at = Math.min(f.end, b);
+      }
+      if (at === a && out === "") continue;
+      spans.push({ start: e.tok.start, end: e.tok.end, by: JSON.stringify(out + joined.slice(at, b)) });
+    }
+  }
+  return merge(spans);
+}
 
+/**
+ * JSON text with credentials masked in place: a value under a secret key becomes "***" (each string in a
+ * list or object under it too), and every other string is decoded, masked as text, and encoded again.
+ * Everything else, numbers and spacing included, stays byte for byte. Lines that are not JSON are masked
+ * as text.
+ */
 export function maskJsonText(text: string): string {
-  const literal = (lit: string): string => {
-    const decoded = JSON.parse(lit) as string;
-    const masked = maskSecrets(decoded);
-    return masked === decoded ? lit : JSON.stringify(masked);
-  };
-  // A header object's value goes when its name is a secret one, whatever members sit between them.
-  const pairs = text.replace(FLAT_OBJECT, (obj) => (SECRET_HEADER_NAME.test(obj) ? obj.replace(VALUE_MEMBER, '$1"***"') : obj));
-  return pairs.replace(/("(?:[^"\\]|\\.)*")(?:(\s*:\s*)("(?:[^"\\]|\\.)*"|-?\d[\d.eE+-]*))?/g, (_, lit: string, sep?: string, value?: string) => {
-    if (sep === undefined || value === undefined) return literal(lit);
-    if (WHOLE_SECRET_NAME.test(JSON.parse(lit) as string)) return `${lit}${sep}"***"`;
-    return `${lit}${sep}${value.startsWith('"') ? literal(value) : value}`;
-  });
+  const tally = { n: 0 };
+  const spans = jsonSpans(text, tally) ?? jsonLineSpans(text, tally);
+  return spans.length ? applySpans(text, spans) : text;
+}
+
+/**
+ * A text artifact with credentials masked, read as its extension says, and how many values were
+ * replaced. JSON and JSON lines are masked value by value and an asciinema recording stream by stream;
+ * when they do not parse, and for any other text, the whole text is masked as text.
+ */
+export function maskText(text: string, ext: string): { text: string; count: number } {
+  const tally = { n: 0 };
+  let spans: Span[] | undefined;
+  if (ext === ".cast") spans = castSpans(text, tally);
+  else if (ext === ".json") spans = jsonSpans(text, tally);
+  else if (ext === ".jsonl" || ext === ".ndjson") spans = jsonLineSpans(text, tally);
+  if (!spans) {
+    spans = findSecrets(text);
+    tally.n = spans.length;
+  }
+  return { text: spans.length ? applySpans(text, spans) : text, count: spans.length ? tally.n : 0 };
 }

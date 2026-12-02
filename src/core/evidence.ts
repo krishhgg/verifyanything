@@ -4,7 +4,7 @@ import { join, resolve, relative, extname, basename, isAbsolute, posix, sep } fr
 import { createHash, randomBytes } from "node:crypto";
 import { currentBranch, dirtyFiles, headCommit, isGitRepo } from "./git.js";
 import { execGit, tail, type CommandResult, passed } from "./exec.js";
-import { maskJsonText, maskSecrets } from "./secrets.js";
+import { maskText } from "./secrets.js";
 
 export const VERIFY_DIR = ".verify";
 
@@ -157,6 +157,8 @@ export interface ArtifactEntry extends EntryBase {
   proves?: string;
   /** Set when credentials in the file were replaced with *** in the copy kept, as the report masks them. */
   masked?: true;
+  /** How many values were replaced. */
+  maskedValues?: number;
 }
 
 export interface NoteEntry extends EntryBase {
@@ -687,26 +689,11 @@ function isCommandLog(real: string): boolean {
 }
 
 /**
- * JSON, and JSON lines such as an asciinema .cast, masked value by value, so a credential behind escaped
- * quotes is masked and the file still parses. Undefined when the text does not parse as its extension says.
- */
-function maskStructured(text: string, ext: string): string | undefined {
-  const lines = ext === ".cast" || ext === ".jsonl" || ext === ".ndjson";
-  if (ext !== ".json" && !lines) return undefined;
-  try {
-    for (const part of lines ? text.split("\n").filter((l) => l.trim()) : [text]) JSON.parse(part);
-  } catch {
-    return undefined;
-  }
-  return maskJsonText(text);
-}
-
-/**
  * The bytes to keep for an artifact, with credentials masked when the file is text: no NUL byte in its
  * first 8000 bytes, as git judges text. UTF-8 is masked as text; any other single-byte text as latin1,
  * so the bytes around a mask stay as they were. Undefined for a binary file, which is copied as it is.
  */
-function maskedCopy(real: string, shown: string, kind: ArtifactEntry["kind"]): { data: Buffer; masked: boolean } | undefined {
+function maskedCopy(real: string, shown: string, kind: ArtifactEntry["kind"]): { data: Buffer; masked: number } | undefined {
   const size = statSync(real).size;
   const fd = openSync(real, "r");
   let head: Buffer;
@@ -731,8 +718,9 @@ function maskedCopy(real: string, shown: string, kind: ArtifactEntry["kind"]): {
     encoding = "latin1";
     text = raw.toString("latin1");
   }
-  const out = encoding === "utf8" ? (maskStructured(text, extname(real).toLowerCase()) ?? maskSecrets(text)) : maskSecrets(text);
-  return out === text ? { data: raw, masked: false } : { data: Buffer.from(out, encoding), masked: true };
+  // JSON, JSON lines, and recordings are read as such only in UTF-8; other text is masked as text.
+  const out = maskText(text, encoding === "utf8" ? extname(real).toLowerCase() : ".txt");
+  return out.count ? { data: Buffer.from(out.text, encoding), masked: out.count } : { data: raw, masked: 0 };
 }
 
 export function recordArtifact(
@@ -786,7 +774,7 @@ export function recordArtifact(
         bytes: statSync(dest).size,
         feature: opts.feature,
         proves: opts.proves,
-        ...(copy?.masked ? { masked: true as const } : {}),
+        ...(copy?.masked ? { masked: true as const, maskedValues: copy.masked } : {}),
       };
     }).entry;
   } finally {
