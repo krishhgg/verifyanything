@@ -430,11 +430,11 @@
       "syncCommit": "2a8b0ca1c13ac4d69ff43033663a0442f399b7b2",
       "syncContent": "sha256:9ee701eeded08a1f7d1d9cf5b3a97255b9204ef5324da4228c997d824f8b6fba",
       "failFirst": {
-        "commit": "2a8b0ca1c13ac4d69ff43033663a0442f399b7b2",
-        "at": "2026-12-02T00:57:56.050Z",
+        "commit": "ec7b6e3b07ace4532a37936247113b49b19a57cf",
+        "at": "2026-12-02T01:13:24.070Z",
         "break": "cli.ts as on main: global flags only after the command, no per-command help, any skill value, and edit paths read from the repo root",
         "expect": "Unknown command|Unknown option|Unexpected argument|is not valid JSON|does not exist|Expected|expected",
-        "content": "sha256:9ee701eeded08a1f7d1d9cf5b3a97255b9204ef5324da4228c997d824f8b6fba"
+        "content": "sha256:bec3a9059f7594bfbeebe20d8d9cbfdb5035799ed9eb941a72ac9fff8d733357"
       }
     },
     {
