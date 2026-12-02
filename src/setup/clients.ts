@@ -1126,22 +1126,89 @@ function cliCommands(def: ClientDef, state: Registration["state"], launcher: Lau
   return commands;
 }
 
+const TOML_ESCAPES: Record<string, string> = { b: "\b", t: "\t", n: "\n", f: "\f", r: "\r", e: "\x1b", '"': '"', "\\": "\\" };
+
 /**
- * Reads command and args from a table setup wrote, with any comment after them, since an update keeps
- * the person's comments. Other quoting leaves the field undefined, so the entry counts as not ours.
+ * Reads a TOML string or an array of strings, the forms command and args take: basic "..." and literal
+ * '...' strings, and arrays that span lines, with comments and a trailing comma. Anything else, a
+ * multi-line string included, gives undefined.
  */
-function parseTomlEntry(block: string): { command?: string; args?: string[] } {
-  const field = <T>(key: string): T | undefined => {
-    const m = new RegExp(String.raw`^\s*${key}\s*=(.*)$`, "m").exec(block);
-    if (!m) return undefined;
-    const value = m[1]!.replace(/\r$/, "");
-    try {
-      return JSON.parse(value.slice(0, value.length - trailingComment(value).length)) as T;
-    } catch {
-      return undefined;
+function tomlStrings(src: string): string | string[] | undefined {
+  let i = 0;
+  const skip = (newlines: boolean): void => {
+    while (i < src.length) {
+      if (src[i] === " " || src[i] === "\t" || (newlines && (src[i] === "\n" || src[i] === "\r"))) i++;
+      else if (src[i] === "#") while (i < src.length && src[i] !== "\n") i++;
+      else return;
     }
   };
-  return { command: field<string>("command"), args: field<string[]>("args") };
+  const string = (): string | undefined => {
+    const quote = src[i];
+    if ((quote !== '"' && quote !== "'") || src.startsWith(quote.repeat(3), i)) return undefined;
+    let out = "";
+    for (i++; i < src.length && src[i] !== "\n"; i++) {
+      const c = src[i]!;
+      if (c === quote) {
+        i++;
+        return out;
+      }
+      if (c !== "\\" || quote === "'") {
+        out += c;
+        continue;
+      }
+      const e = src[++i] ?? "";
+      if (e in TOML_ESCAPES) out += TOML_ESCAPES[e];
+      else if (e === "u" || e === "U") {
+        const hex = src.slice(i + 1, i + 1 + (e === "u" ? 4 : 8));
+        const code = /^[0-9a-fA-F]+$/.test(hex) && hex.length === (e === "u" ? 4 : 8) ? parseInt(hex, 16) : NaN;
+        if (!(code <= 0x10ffff) || (code >= 0xd800 && code <= 0xdfff)) return undefined;
+        out += String.fromCodePoint(code);
+        i += hex.length;
+      } else return undefined;
+    }
+    return undefined;
+  };
+  skip(false);
+  let value: string | string[] | undefined;
+  if (src[i] !== "[") value = string();
+  else {
+    const items: string[] = [];
+    for (i++; ; ) {
+      skip(true);
+      if (src[i] === "]") break;
+      const item = string();
+      if (item === undefined) return undefined;
+      items.push(item);
+      skip(true);
+      if (src[i] === ",") i++;
+      else if (src[i] !== "]") return undefined;
+    }
+    i++;
+    value = items;
+  }
+  skip(false);
+  return i >= src.length || src[i] === "\r" || src[i] === "\n" ? value : undefined;
+}
+
+/**
+ * Reads command and args from setup's table, `block`, as Codex does: a value may span lines, as an
+ * args array a formatter wrapped does, and may use either kind of TOML string. A field in any other
+ * form is undefined, so the entry counts as not ours.
+ */
+export function parseTomlEntry(block: string): { command?: string; args?: string[] } {
+  const scan = scanToml(block);
+  const out: { command?: string; args?: string[] } = {};
+  for (const [i, key] of scan.keys) {
+    const name = key.length === 1 ? key[0] : undefined;
+    if ((name !== "command" && name !== "args") || name in out) continue;
+    let to = i + 1;
+    while (to < scan.lines.length && scan.kinds[to] === "value") to++;
+    const first = TOML_KEY_LINE.exec(scan.lines[i]!.replace(/\r$/, ""))![2]!;
+    const value = tomlStrings([first, ...scan.lines.slice(i + 1, to)].join("\n"));
+    if (name === "command") out.command = typeof value === "string" ? value : undefined;
+    else out.args = Array.isArray(value) ? value : undefined;
+  }
+  return out;
 }
 
 /**
