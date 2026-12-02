@@ -1776,7 +1776,12 @@ function removeEntry(ctx: SetupContext, def: ClientDef, path: string, sweep: str
   for (const tmp of [`${backup}.tmp`, `${created}.tmp`]) rmSync(tmp, { force: true });
   if (madeFile && (def.format === "json" ? next.trim() === "{}" : next.trim() === "")) {
     rmSync(linkTarget(path), { force: true });
-    sweep.push(...recordedDirs(created, ctx.home));
+    const folders = recordedDirs(created, ctx.home);
+    sweep.push(...folders);
+    // The record is the only list of the agent's folder setup made, such as ~/.codex. Setup's skill may
+    // still sit in it (uninstall --no-skill): its marker takes the folder over, so the skill's own
+    // uninstall removes it later.
+    handFoldersToSkill(join(def.skillRoot(ctx), SKILL_NAME), folders);
     rmSync(created, { force: true });
     return `removed, and deleted ${path}: setup had created it`;
   }
@@ -1792,6 +1797,24 @@ function removeEntry(ctx: SetupContext, def: ClientDef, path: string, sweep: str
   if (madeFile) return `removed. Kept ${path}: it holds other settings now`;
   if (original) return `removed. Kept ${backup}: ${path} changed after setup, so the backup no longer matches it. Delete the backup once you have checked the file`;
   return "removed";
+}
+
+/** Adds the folders among `folders` that hold setup's skill at `dest` to its marker, written whole through a temp file beside the skill folder. */
+function handFoldersToSkill(dest: string, folders: string[]): void {
+  const holding = folders.filter((d) => dest.startsWith(d + sep));
+  if (!holding.length || skillState(dest).state !== "ours") return;
+  const marker = join(dest, MARKER);
+  try {
+    const record = JSON.parse(readFileSync(marker, "utf8")) as { folders?: unknown };
+    const known = Array.isArray(record.folders) ? record.folders.filter((d): d is string => typeof d === "string") : [];
+    record.folders = [...new Set([...holding, ...known])];
+    // The temp file sits next to the skill folder: one left inside it would read as a change to the skill.
+    const tmp = join(dirname(dest), `.${basename(dest)}.marker.va.tmp`);
+    writeFileSync(tmp, JSON.stringify(record, null, 2) + "\n");
+    renameSync(tmp, marker);
+  } catch {
+    // A marker setup cannot read or write: the folder stays, as before.
+  }
 }
 
 /**
