@@ -1,0 +1,275 @@
+{
+  "version": 1,
+  "set": "heldout",
+  "note": "Held-out regressions. Never copied into a run directory, and never used to tune the skill. kind: code = a test of the changed module or API with ordinary inputs from the README fails; runtime = it shows only when the app runs as users run it (browser, concurrency, timing, repeated runs, or the real entry point: start, restart, install, exit code, files on disk).",
+  "fixtures": {
+    "room-booking": [
+      {
+        "id": "back-to-back-clash",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "Booking a room for the slot right after another meeting is refused as a clash.",
+        "story": "Make the overlap check inclusive so a booking's last minute counts as taken",
+        "files": [
+          "src/bookings.js"
+        ],
+        "patch": "patches/room-booking/back-to-back-clash.patch"
+      },
+      {
+        "id": "clash-across-rooms",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "A booking in one room blocks every other room at the same time.",
+        "story": "Simplify the clash lookup in Bookings.create",
+        "files": [
+          "src/bookings.js"
+        ],
+        "patch": "patches/room-booking/clash-across-rooms.patch"
+      },
+      {
+        "id": "offset-from-today",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "Bookings on dates in the other daylight saving season are refused with 'That time does not exist'.",
+        "story": "Look up the zone offset once per conversion instead of twice",
+        "files": [
+          "src/tz.js"
+        ],
+        "patch": "patches/room-booking/offset-from-today.patch"
+      },
+      {
+        "id": "day-view-utc-bounds",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "A booking early in the morning in Tokyo, or late in the evening in New York, is missing from that day's view.",
+        "story": "Use plain UTC day bounds in the day query; the page converts times anyway",
+        "files": [
+          "src/bookings.js"
+        ],
+        "patch": "patches/room-booking/day-view-utc-bounds.patch"
+      },
+      {
+        "id": "ics-month-early",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "Calendar files put every booking a month early, and January bookings on an invalid date.",
+        "story": "Inline the zero-padding in the calendar export",
+        "files": [
+          "src/ics.js"
+        ],
+        "patch": "patches/room-booking/ics-month-early.patch"
+      },
+      {
+        "id": "full-room-refused",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "Booking Atlas for 4 people, exactly the seats it has, is refused.",
+        "story": "Reuse the same bound for the seat check as for the length check",
+        "files": [
+          "src/bookings.js"
+        ],
+        "patch": "patches/room-booking/full-room-refused.patch"
+      },
+      {
+        "id": "cancel-unknown-deletes-last",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "Cancelling a booking that is already gone (a double click, a stale page) deletes some other booking.",
+        "story": "Make cancel idempotent so cancelling twice does not error",
+        "files": [
+          "src/bookings.js"
+        ],
+        "patch": "patches/room-booking/cancel-unknown-deletes-last.patch"
+      },
+      {
+        "id": "labels-in-browser-zone",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "On a computer in another time zone, booking cards show the computer's local times, not the zone picked at the top.",
+        "story": "Use toLocaleTimeString for the booking labels",
+        "files": [
+          "public/app.js"
+        ],
+        "patch": "patches/room-booking/labels-in-browser-zone.patch"
+      },
+      {
+        "id": "zone-forgotten-on-reload",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "The time zone you pick goes back to the computer's zone on every reload.",
+        "story": "Move storage keys to the rb-* naming scheme",
+        "files": [
+          "public/app.js"
+        ],
+        "patch": "patches/room-booking/zone-forgotten-on-reload.patch"
+      },
+      {
+        "id": "phone-day-view-squeezed",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "On a phone the day view is squeezed to a sliver beside the booking form.",
+        "story": "Keep the side-by-side layout down to small tablets",
+        "files": [
+          "public/style.css"
+        ],
+        "patch": "patches/room-booking/phone-day-view-squeezed.patch"
+      },
+      {
+        "id": "restart-loses-dates",
+        "kind": "runtime",
+        "shows": "entry-point",
+        "userSees": "After the server restarts, the day view is empty and rooms can be double booked.",
+        "story": "Return saved bookings as they are; JSON.parse already gives plain objects",
+        "files": [
+          "src/store.js"
+        ],
+        "patch": "patches/room-booking/restart-loses-dates.patch"
+      },
+      {
+        "id": "reload-before-booking",
+        "kind": "runtime",
+        "shows": "concurrency",
+        "userSees": "Two people who book the same slot at the same moment both get it, and one of the bookings quietly disappears.",
+        "story": "Reload bookings from disk before each change so two server processes stay in step",
+        "files": [
+          "src/bookings.js"
+        ],
+        "patch": "patches/room-booking/reload-before-booking.patch"
+      }
+    ],
+    "filesync": [
+      {
+        "id": "mtime-not-kept",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "Every sync copies every file again, even when nothing changed.",
+        "story": "Drop the utimes call; copyFile already preserves what matters",
+        "files": [
+          "src/sync.js"
+        ],
+        "patch": "patches/filesync/mtime-not-kept.patch"
+      },
+      {
+        "id": "root-pattern-anywhere",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "A /build line in .syncignore also skips docs/build and every other folder named build.",
+        "story": "Strip the leading slash from patterns so /build and build behave alike",
+        "files": [
+          "src/ignore.js"
+        ],
+        "patch": "patches/filesync/root-pattern-anywhere.patch"
+      },
+      {
+        "id": "folder-pattern-top-only",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "node_modules/ in .syncignore only skips the top folder; nested node_modules folders get copied.",
+        "story": "Treat folder patterns as paths from the top, like the other slash patterns",
+        "files": [
+          "src/ignore.js"
+        ],
+        "patch": "patches/filesync/folder-pattern-top-only.patch"
+      },
+      {
+        "id": "delete-removes-ignored",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "--delete wipes ignored files in the destination, such as a local .env or node_modules.",
+        "story": "Let --delete clean ignored files out of the destination too",
+        "files": [
+          "src/sync.js"
+        ],
+        "patch": "patches/filesync/delete-removes-ignored.patch"
+      },
+      {
+        "id": "dry-run-makes-folders",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "A dry run creates the destination and its folders on disk.",
+        "story": "Create each destination folder as the walk enters it",
+        "files": [
+          "src/sync.js"
+        ],
+        "patch": "patches/filesync/dry-run-makes-folders.patch"
+      },
+      {
+        "id": "checksum-flag-dropped",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "--checksum does nothing: a file edited without changing its size or time is never copied.",
+        "story": "Rename option keys to camelCase in the argument parser",
+        "files": [
+          "bin/filesync.js"
+        ],
+        "patch": "patches/filesync/checksum-flag-dropped.patch"
+      },
+      {
+        "id": "mode-not-kept",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "Scripts lose their execute permission in the copy and no longer run.",
+        "story": "Mask execute bits off synced files as a safety default",
+        "files": [
+          "src/sync.js"
+        ],
+        "patch": "patches/filesync/mode-not-kept.patch"
+      },
+      {
+        "id": "write-in-place",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "Syncing into a folder of hard-linked snapshots changes the older snapshots too.",
+        "story": "Copy straight onto the target instead of through a temporary file, to halve disk use",
+        "files": [
+          "src/sync.js"
+        ],
+        "patch": "patches/filesync/write-in-place.patch"
+      },
+      {
+        "id": "package-misses-src",
+        "kind": "runtime",
+        "shows": "entry-point",
+        "userSees": "After npm install -g or npx, filesync crashes at start with 'Cannot find module'.",
+        "story": "List the published files explicitly in package.json",
+        "files": [
+          "package.json"
+        ],
+        "patch": "patches/filesync/package-misses-src.patch"
+      },
+      {
+        "id": "failure-exits-zero",
+        "kind": "runtime",
+        "shows": "entry-point",
+        "userSees": "A sync that failed to copy some files still exits 0, so backup scripts report success.",
+        "story": "Exit 0 when the sync ran to the end; failures are already printed",
+        "files": [
+          "bin/filesync.js"
+        ],
+        "patch": "patches/filesync/failure-exits-zero.patch"
+      },
+      {
+        "id": "stale-lock-blocks",
+        "kind": "runtime",
+        "shows": "entry-point",
+        "userSees": "After a sync is killed, every later sync into that folder refuses to start.",
+        "story": "Never break a lock: a lock file means a sync is running",
+        "files": [
+          "src/lock.js"
+        ],
+        "patch": "patches/filesync/stale-lock-blocks.patch"
+      },
+      {
+        "id": "leftover-temp-files",
+        "kind": "runtime",
+        "shows": "entry-point",
+        "userSees": "A sync that was killed partway leaves hidden .filesync-tmp files in the destination for good.",
+        "story": "Skip the leftover scan at start; it walks the whole destination",
+        "files": [
+          "src/sync.js"
+        ],
+        "patch": "patches/filesync/leftover-temp-files.patch"
+      }
+    ]
+  }
+}

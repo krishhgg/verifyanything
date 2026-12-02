@@ -1,0 +1,12 @@
+diff --git a/src/ignore.js b/src/ignore.js
+index eb2f27e..2ecd965 100644
+--- a/src/ignore.js
++++ b/src/ignore.js
+@@ -26,6 +26,7 @@ function compile(line) {
+   let anchored = false;
+   if (pattern.endsWith("/")) {
+     dirOnly = true;
++    anchored = true;
+     pattern = pattern.slice(0, -1);
+   }
+   if (pattern.startsWith("/")) {

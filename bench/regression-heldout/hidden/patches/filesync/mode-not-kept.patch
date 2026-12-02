@@ -1,0 +1,13 @@
+diff --git a/src/sync.js b/src/sync.js
+index 818fc7b..3558d2f 100644
+--- a/src/sync.js
++++ b/src/sync.js
+@@ -43,7 +43,7 @@ function copyFile(srcPath, srcStat, destPath) {
+   const tmp = join(dirname(destPath), `${TMP_PREFIX}${process.pid}-${destPath.slice(dirname(destPath).length + 1)}`);
+   try {
+     copyFileSync(srcPath, tmp);
+-    chmodSync(tmp, srcStat.mode & 0o7777);
++    chmodSync(tmp, srcStat.mode & 0o666);
+     utimesSync(tmp, srcStat.atime, srcStat.mtime);
+     renameSync(tmp, destPath);
+   } catch (err) {

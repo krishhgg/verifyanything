@@ -1,0 +1,13 @@
+diff --git a/src/bookings.js b/src/bookings.js
+index 7c59e92..ad62c7b 100644
+--- a/src/bookings.js
++++ b/src/bookings.js
+@@ -14,7 +14,7 @@ const TIME = /^\d{2}:\d{2}$/;
+ 
+ /** Two bookings clash when their times overlap. One may start the minute the other ends. */
+ export function overlaps(a, b) {
+-  return a.start < b.end && b.start < a.end;
++  return a.start <= b.end && b.start <= a.end;
+ }
+ 
+ /** Checks a booking request and turns its local times into UTC instants. */

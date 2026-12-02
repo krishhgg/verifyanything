@@ -1,0 +1,13 @@
+diff --git a/bin/filesync.js b/bin/filesync.js
+index b584986..60e7b5a 100755
+--- a/bin/filesync.js
++++ b/bin/filesync.js
+@@ -78,7 +78,7 @@ function main(argv) {
+     for (const f of result.failed) console.error(`failed ${f.path}: ${f.error}`);
+     console.log(`${result.copied.length} copied, ${result.deleted.length} deleted, ${result.unchanged} unchanged, ${result.failed.length} failed${result.dryRun ? " (dry run: nothing changed)" : ""}`);
+   }
+-  return result.failed.length ? 1 : 0;
++  return 0;
+ }
+ 
+ process.exitCode = main(process.argv.slice(2));

@@ -1,0 +1,14 @@
+diff --git a/src/lock.js b/src/lock.js
+index ec4c587..9315d2a 100644
+--- a/src/lock.js
++++ b/src/lock.js
+@@ -38,8 +38,7 @@ export function acquire(dest) {
+     try {
+       holder = JSON.parse(readFileSync(file, "utf8")).pid;
+     } catch {}
+-    if (alive(holder)) throw new LockedError(dest, holder);
+-    rmSync(file, { force: true });
++    throw new LockedError(dest, holder);
+   }
+   throw new LockedError(dest, "unknown");
+ }

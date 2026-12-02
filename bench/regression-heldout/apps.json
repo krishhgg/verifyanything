@@ -1,0 +1,4 @@
+{
+  "room-booking": { "product": ["server.js", "src/", "public/"], "web": true },
+  "filesync": { "product": ["bin/", "src/", "package.json"] }
+}

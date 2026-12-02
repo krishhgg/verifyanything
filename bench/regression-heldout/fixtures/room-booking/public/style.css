@@ -1,0 +1,26 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.4 system-ui, sans-serif; color: #1d2330; background: #f6f7f9; }
+header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding: 12px 16px; background: #fff; border-bottom: 1px solid #dde1e8; }
+h1 { font-size: 20px; margin: 0; }
+h2 { font-size: 17px; margin: 0 0 8px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; padding: 16px; }
+.day-scroll { overflow-x: auto; max-width: 100%; background: #fff; border: 1px solid #dde1e8; border-radius: 8px; }
+.grid { display: grid; grid-template-columns: 56px repeat(3, minmax(160px, 1fr)); position: relative; }
+.hours { position: relative; }
+.hour { height: 40px; font-size: 12px; color: #69707d; border-top: 1px solid #eef0f3; padding: 0 6px; }
+.room-col { position: relative; border-left: 1px solid #dde1e8; height: 960px; }
+.room-col h3 { position: sticky; top: 0; margin: 0; padding: 4px 8px; font-size: 13px; background: #fff; border-bottom: 1px solid #dde1e8; z-index: 1; }
+.booking { position: absolute; left: 4px; right: 4px; padding: 2px 6px; font-size: 12px; background: #dbe7ff; border: 1px solid #7d9fe8; border-radius: 4px; overflow: hidden; }
+.booking button { font-size: 11px; margin-left: 4px; }
+.panel { display: flex; flex-direction: column; gap: 10px; padding: 16px; background: #fff; border: 1px solid #dde1e8; border-radius: 8px; align-self: start; }
+.panel label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.panel input, .panel select { font: inherit; padding: 6px; }
+.row { display: flex; gap: 8px; }
+.row label { flex: 1; }
+.error { color: #b00020; min-height: 1.4em; margin: 0; }
+#book { padding: 10px; font: inherit; font-weight: 600; color: #fff; background: #2f5bd3; border: 0; border-radius: 6px; }
+@media (max-width: 720px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .panel { order: -1; }
+}

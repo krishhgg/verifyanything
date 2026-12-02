@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Room booking</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Room booking</h1>
+    <div class="controls">
+      <button type="button" id="prev" aria-label="Previous day">&larr;</button>
+      <input type="date" id="day" aria-label="Day">
+      <button type="button" id="next" aria-label="Next day">&rarr;</button>
+      <label>Time zone <select id="zone"></select></label>
+    </div>
+  </header>
+  <main class="layout">
+    <section class="day-scroll" aria-label="Bookings for the day">
+      <div id="grid" class="grid"></div>
+    </section>
+    <form id="book-form" class="panel">
+      <h2>Book a room</h2>
+      <label>Room <select id="room" name="room"></select></label>
+      <label>Title <input id="title" name="title" maxlength="80" required></label>
+      <label>Date <input type="date" id="date" name="date" required></label>
+      <div class="row">
+        <label>Start <input type="time" id="start" name="start" step="900" required></label>
+        <label>End <input type="time" id="end" name="end" step="900" required></label>
+      </div>
+      <label>Attendees <input type="number" id="attendees" name="attendees" min="1" value="1"></label>
+      <p id="form-error" class="error" role="alert"></p>
+      <button type="submit" id="book">Book</button>
+    </form>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+diff --git a/src/sync.js b/src/sync.js
+index 818fc7b..f3fccb2 100644
+--- a/src/sync.js
++++ b/src/sync.js
+@@ -41,15 +41,9 @@ function differs(srcPath, srcStat, destPath, destStat, checksum) {
+ /** Copies under a temporary name next to the target, then renames it into place. */
+ function copyFile(srcPath, srcStat, destPath) {
+   const tmp = join(dirname(destPath), `${TMP_PREFIX}${process.pid}-${destPath.slice(dirname(destPath).length + 1)}`);
+-  try {
+-    copyFileSync(srcPath, tmp);
+-    chmodSync(tmp, srcStat.mode & 0o7777);
+-    utimesSync(tmp, srcStat.atime, srcStat.mtime);
+-    renameSync(tmp, destPath);
+-  } catch (err) {
+-    rmSync(tmp, { force: true });
+-    throw err;
+-  }
++  copyFileSync(srcPath, destPath);
++  chmodSync(destPath, srcStat.mode & 0o7777);
++  utimesSync(destPath, srcStat.atime, srcStat.mtime);
+ }
+ 
+ function copyLink(target, destPath) {

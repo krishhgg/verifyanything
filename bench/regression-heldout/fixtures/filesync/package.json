@@ -1,0 +1,20 @@
+{
+  "name": "filesync",
+  "version": "1.2.0",
+  "description": "Keep one folder an exact copy of another.",
+  "type": "module",
+  "bin": {
+    "filesync": "bin/filesync.js"
+  },
+  "files": [
+    "bin/",
+    "src/"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}
