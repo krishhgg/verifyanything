@@ -731,6 +731,27 @@
       }
     },
     {
+      "id": "glob-bounded",
+      "lane": "unit",
+      "command": "npx vitest run test/glob-bounded.test.ts",
+      "covers": [
+        "src/core/glob.ts",
+        "src/core/checks.ts",
+        "test/glob-bounded.test.ts"
+      ],
+      "proves": "a crafted cover glob matches in time that grows with the path and the pattern, never hangs va checks or va drift, and a glob too big to match quickly is refused with the check named",
+      "expect": "killed|expected \\[Function\\] to throw an error|expected false to be true",
+      "syncCommit": "44a8e37c31e4ccb34437218e6511a3bfb93c44cc",
+      "syncContent": "sha256:a0cd048aa9770775d268764e57499dc2a40d2ba7fa5b25855aabdaf8faacb3ea",
+      "failFirst": {
+        "commit": "05bad83d82bc6b179e4fb314654232462699ba2b",
+        "at": "2026-12-02T01:26:33.597Z",
+        "break": "glob.ts as on main: one backtracking regex, braces expanded without a limit, and ** stopping at a line break",
+        "expect": "killed|expected \\[Function\\] to throw an error|expected false to be true",
+        "content": "sha256:1ba68f32846c1cefc6bc09c035396487242cd350808bcfb4aeae11ed6cd17f76"
+      }
+    },
+    {
       "id": "mcp-cancel",
       "lane": "unit",
       "command": "npx vitest run test/mcp-cancel.test.ts",

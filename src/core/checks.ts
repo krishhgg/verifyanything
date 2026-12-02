@@ -5,7 +5,7 @@ import { join, posix, resolve, sep } from "node:path";
 import { addEntryToCurrentRun, checkedOut, ensureVerifyDir, entryCode, VERIFY_DIR, currentRun, newEntryId, saveOutputs, withStateLock, writeFileAtomic, type CheckEntry } from "./evidence.js";
 import { runCommand } from "./exec.js";
 import { changedFilesBetween, changedFilesSince, commitSubjects, currentBranch, dirtyFiles, hasRemote, headCommit, isAncestor, isGitRepo, listGitFiles, resolveRef, treeBlobs, worktreeBlobs } from "./git.js";
-import { bracesClosed, expandBraces, forwardSlashes, matchesAny } from "./glob.js";
+import { bracesClosed, expandBraces, forwardSlashes, globProblem, matchesAny, shortGlob } from "./glob.js";
 import { assertNoBreakOnDisk } from "./canFail.js";
 import { LANES, type Lane } from "./types.js";
 
@@ -116,6 +116,11 @@ function checkedEntry(file: string, entry: unknown, index: number): CheckDef {
   }
   const bad = check.covers.find((c) => typeof c !== "string");
   if (bad !== undefined) throw new Error(`${file}: ${name} has a cover that is not a string: ${JSON.stringify(bad)}. Each cover is a glob in quotes, such as "src/**".`);
+  // A glob this big would take minutes to match against every file.
+  for (const cover of check.covers as string[]) {
+    const problem = globProblem(forwardSlashes(cover));
+    if (problem) throw new Error(`${file}: ${name} has the cover ${JSON.stringify(shortGlob(cover))}, which ${problem}`);
+  }
   return check as CheckDef;
 }
 
@@ -162,6 +167,8 @@ export function checkCovers(repoInput: string, covers: string[]): string[] {
   for (const raw of covers) {
     const cover = forwardSlashes(raw);
     if (!cover.trim()) throw new Error("A cover is empty. Remove it, or name the files the check is about, such as src/**.");
+    const problem = globProblem(cover);
+    if (problem) throw new Error(`Cover "${shortGlob(cover)}" ${problem}`);
     if (cover.startsWith("/") || /^[A-Za-z]:\//.test(cover)) {
       if (sameCase(cover).startsWith(sameCase(root) + "/")) {
         const rel = cover.slice(root.length + 1).replace(/^\/+/, "");
