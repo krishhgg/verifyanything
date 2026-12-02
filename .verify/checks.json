@@ -1301,11 +1301,11 @@
       "proves": "the programs git starts by name for va, the ssh of va publish and a git-lfs filter when va hashes a changed file, never come from the repo's node_modules/.bin",
       "expect": "node_modules/\\.bin: (ssh|git-lfs) ",
       "failFirst": {
-        "commit": "e627db0815ea89ea3d2f697b4ccaccfc14328799",
-        "at": "2026-12-02T10:31:34.714Z",
+        "commit": "dfb744ce48512b01d4ca147ec6799952038a3fa6",
+        "at": "2026-12-02T13:33:37.602Z",
         "break": "git gets the PATH as it is, so a filter it starts by name can be the repo's",
         "expect": "node_modules/\\.bin: (ssh|git-lfs) ",
-        "content": "sha256:dc9f1f8d433b710d6682d3a41b5115eed96c47d220b802058afbef484727039b"
+        "content": "sha256:0c2b1624acf07b07962e8d52fa763556a81e8c87860e8552eda240dc9216745f"
       }
     },
     {
@@ -1334,11 +1334,11 @@
       "proves": "drift lists commits without starting the gpg.program the repo's config names, even with log.showSignature set and a signed commit in the range",
       "expect": "AssertionError",
       "failFirst": {
-        "commit": "e627db0815ea89ea3d2f697b4ccaccfc14328799",
-        "at": "2026-12-02T10:30:32.525Z",
+        "commit": "3cece05a0b42f1f4081c5b128d7bb94bc7f13538",
+        "at": "2026-12-02T12:59:33.306Z",
         "break": "drift's git log honors log.showSignature, as main did",
         "expect": "AssertionError",
-        "content": "sha256:68fe20373df46fb813c129853e81ce16d3a38c5ea6fea9057acdf90dbe881136"
+        "content": "sha256:3ba11ea6f46debb55feabef870e81da145cc52ce2e6b91462cf53edcc800d470"
       }
     },
     {
@@ -1352,11 +1352,11 @@
       "proves": "va survey, plan, checks, and drift start no core.fsmonitor hook from git config the repo commits and asks contributors to include",
       "expect": "AssertionError",
       "failFirst": {
-        "commit": "e627db0815ea89ea3d2f697b4ccaccfc14328799",
-        "at": "2026-12-02T10:30:04.579Z",
+        "commit": "f7ba9d0c9914c77507dba79d34341924933771af",
+        "at": "2026-12-02T13:47:57.974Z",
         "break": "va's git calls honor core.fsmonitor, as main did",
         "expect": "AssertionError",
-        "content": "sha256:0f04e6001c2b3967d969fe12cb5861807e89338cbb444e062dcdf8db9eff11a8"
+        "content": "sha256:e91506a1f93800de459179d637020920d066d8fba99a6c2e8ce65d06f21ef8c8"
       }
     },
     {
@@ -1370,10 +1370,10 @@
       ],
       "proves": "va's git calls, the evidence push included, run no hook the repo commits",
       "failFirst": {
-        "commit": "e627db0815ea89ea3d2f697b4ccaccfc14328799",
-        "at": "2026-12-02T10:31:17.814Z",
+        "commit": "f7ba9d0c9914c77507dba79d34341924933771af",
+        "at": "2026-12-02T13:48:19.702Z",
         "break": "the evidence push runs the repo's hooks again",
-        "content": "sha256:f9b62bd0d52ddbb3b523f6f7a4975b5fc118c5f2f8f95c378861018c7f2c96ae"
+        "content": "sha256:ab3274c15287b5d65fc622966561a3909643f0670d7b102c1886831e50601392"
       }
     },
     {
@@ -1405,11 +1405,11 @@
       "proves": "with the repo's own filter turned off, file lists and files git trusts by timestamp read the same, a touched filtered file reads as changed, and a filter from the person's global config, such as git-lfs, still runs so that file reads unchanged",
       "expect": "AssertionError",
       "failFirst": {
-        "commit": "e627db0815ea89ea3d2f697b4ccaccfc14328799",
-        "at": "2026-12-02T10:30:44.273Z",
+        "commit": "3cece05a0b42f1f4081c5b128d7bb94bc7f13538",
+        "at": "2026-12-02T12:59:44.537Z",
         "break": "va turns off a filter from the person's global config too",
         "expect": "AssertionError",
-        "content": "sha256:68fe20373df46fb813c129853e81ce16d3a38c5ea6fea9057acdf90dbe881136"
+        "content": "sha256:3ba11ea6f46debb55feabef870e81da145cc52ce2e6b91462cf53edcc800d470"
       }
     },
     {
@@ -1423,11 +1423,11 @@
       "proves": "va's reads of the working tree start no clean filter that the repo's own config names, in the repo or in a submodule's own config, while survey, drift, checks, and affected read and hash changed files",
       "expect": "AssertionError",
       "failFirst": {
-        "commit": "e627db0815ea89ea3d2f697b4ccaccfc14328799",
-        "at": "2026-12-02T10:30:17.710Z",
+        "commit": "3cece05a0b42f1f4081c5b128d7bb94bc7f13538",
+        "at": "2026-12-02T12:59:23.003Z",
         "break": "reads of the working tree leave the repo's filters on, as main did",
         "expect": "AssertionError",
-        "content": "sha256:68fe20373df46fb813c129853e81ce16d3a38c5ea6fea9057acdf90dbe881136"
+        "content": "sha256:3ba11ea6f46debb55feabef870e81da145cc52ce2e6b91462cf53edcc800d470"
       }
     },
     {
