@@ -677,10 +677,11 @@
       "syncCommit": "6b78a536c849477a226aa6e53f5e54b59ee7cfc7",
       "syncContent": "sha256:c93750940491e19e2a539992804849043a6bcd592bd867009117fe221fedfc67",
       "failFirst": {
-        "commit": "a881e284a2d1fc3f4025d91217bb48cf2946112c",
-        "at": "2026-12-01T22:16:05.023Z",
-        "break": "drift ignores the content hash after a squash merge, as main did",
-        "expect": "to match object \\{ status: 'in-sync'|expected 'unknown' to be 'in-sync'|to contain 'unknown:'"
+        "commit": "d15e8c55b7d1f81f5ff51f293959c6bc508ac0b2",
+        "at": "2026-12-02T04:52:45.867Z",
+        "break": "the maintain prompt says nothing about proofs on older code",
+        "expect": "older code",
+        "content": "sha256:2aa997fc49b0b76cf14b877cd6245acf38f30d341e06b13db518e7f6c791fb1a"
       }
     },
     {
@@ -1055,6 +1056,23 @@
       }
     },
     {
+      "id": "mcp-result-size",
+      "lane": "unit",
+      "command": "npx vitest run test/mcp-result-size.test.ts",
+      "covers": [
+        "src/mcp/server.ts",
+        "test/mcp-result-size.test.ts"
+      ],
+      "proves": "Every MCP tool result stays under 40,000 characters and still parses: long lists keep their first items and say how many more, long text is cut, and a cut field says so.",
+      "failFirst": {
+        "commit": "606f41073c84cf4105a834f45ebad21eccd3ad93",
+        "at": "2026-12-02T05:24:35.275Z",
+        "break": "a publish plan too long to show is cut but keeps its fingerprint",
+        "expect": "never cut a publish plan",
+        "content": "sha256:04dd8b05d64ee79ee1b6d9bec48fe489a74290440d4b86f58b615af063d0fd00"
+      }
+    },
+    {
       "id": "mcp-setup-prompt",
       "lane": "unit",
       "command": "npx vitest run test/mcp-setup-prompt.test.ts",
@@ -1255,10 +1273,11 @@
       ],
       "proves": "for random process trees, nothing a command starts outlives it: on timeout, when the shell exits with background children holding its output, and when the parent is killed by SIGINT, SIGTERM, or SIGHUP (POSIX only)",
       "failFirst": {
-        "commit": "ffdd87a8f183485762e390e74d2b4fa7e4582fed",
-        "at": "2026-12-01T19:07:42.320Z",
-        "break": "a timeout or exit kills only the shell, not its process group",
-        "expect": "kills the whole tree on timeout"
+        "commit": "d15e8c55b7d1f81f5ff51f293959c6bc508ac0b2",
+        "at": "2026-12-02T04:52:33.743Z",
+        "break": "runCommand waits for every holder of its output",
+        "expect": "helper in its own session",
+        "content": "sha256:f871298dc6ff4861dae61038278de409aa3f7f6f394574e4319695533e4729dc"
       }
     },
     {
@@ -1620,10 +1639,11 @@
       "expect": "expected \\+?0 to be 2|expected false to be true|No folder at",
       "syncCommit": "f09ba71eff33d2b4b5ec31c78b24aa0ba33204cd",
       "failFirst": {
-        "commit": "28bea272e00d68518991e9c3e202ce4ac2c481bc",
-        "at": "2026-12-01T22:22:25.218Z",
-        "break": "a repo path that does not exist is read as an empty repo, as main did",
-        "expect": "expected \\+?0 to be 2|expected false to be true|No folder at"
+        "commit": "d15e8c55b7d1f81f5ff51f293959c6bc508ac0b2",
+        "at": "2026-12-02T04:52:00.256Z",
+        "break": "an empty repo argument resolves to the server's folder",
+        "expect": "treat an empty repo like a missing one",
+        "content": "sha256:6f6b9b08ac029056dee4db681a77f47004b4a0dc17ed64c0a85684a24544cad5"
       },
       "syncContent": "sha256:b64595dcebd79b219ff7885e0fa1643d11deedcddf7ecdc513cb571563fc72c1"
     },

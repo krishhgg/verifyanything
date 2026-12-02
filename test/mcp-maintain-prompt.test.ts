@@ -32,6 +32,14 @@ describe("maintain_verification prompt", () => {
     expect(text).toContain("failFirst never:");
   });
 
+  it("says to prove again a check whose only fail-first proof ran on older code", async () => {
+    const text = await maintainPrompt();
+    // DriftItem.failFirstOn is "older-code" when the covered code changed after the proof.
+    const value: NonNullable<DriftItem["failFirstOn"]> = "older-code";
+    expect(text).toContain(`failFirstOn ${value}:`);
+    expect(text).toMatch(/failFirstOn older-code:[^\n]*check_can_fail/);
+  });
+
   it("says how to handle each kind of unknown check", async () => {
     const text = await maintainPrompt();
     expect(text).toMatch(/no sync commit/i);

@@ -136,9 +136,10 @@ describe("a cancelled publish_evidence", () => {
   it("stops git push, pushes nothing, and other calls are answered while it runs", async () => {
     const repo = makeRepo({ "a.txt": "a\n", ".gitignore": ".verify/\n" });
     const dir = tempDir("va-push-");
-    // For the push itself, the fake ssh marks that git reached it, then waits before it talks to the remote, as a slow network would.
+    // For the push itself, the fake ssh says it started and waits for a go file before it talks to the
+    // remote, so the push stays in flight until the test lets it go.
     const bare = fakeGitHub(repo, {
-      ssh: `for a; do last="$a"; done\ncase "$last" in git-receive-pack*) touch "${join(dir, "started")}"; sleep 4;; esac\ncd "$(dirname "$0")" && exec sh -c "$(printf %s "$last" | sed 's/^git-/git /')"\n`,
+      ssh: `for a; do last="$a"; done\ncase "$last" in git-receive-pack*) echo $$ > "${join(dir, "ssh.pid")}"; touch "${join(dir, "started")}"; n=0; while [ ! -f "${join(dir, "go")}" ] && [ $n -lt 600 ]; do sleep 0.05; n=$((n+1)); done;; esac\ncd "$(dirname "$0")" && exec sh -c "$(printf %s "$last" | sed 's/^git-/git /')"\n`,
     });
     const client = await connect(repo);
     try {
@@ -147,17 +148,25 @@ describe("a cancelled publish_evidence", () => {
       const ac = new AbortController();
       const call = client.callTool({ name: "publish_evidence", arguments: { confirm: true, fingerprint: plan.fingerprint } }, undefined, { signal: ac.signal }).catch((e: Error) => e);
       await until(() => existsSync(join(dir, "started")));
-      const asked = Date.now();
+      // The push cannot finish before the go file exists, so an answer here shows the server is not blocked by it.
       await client.callTool({ name: "list_checks", arguments: {} });
-      expect(Date.now() - asked).toBeLessThan(2000);
+      const pid = Number(readFileSync(join(dir, "ssh.pid"), "utf8"));
       ac.abort("cancelled by the person");
       expect(await call).toBeInstanceOf(Error);
-      await pause(5000);
+      await until(() => {
+        try {
+          process.kill(pid, 0);
+          return false;
+        } catch {
+          return true;
+        }
+      });
+      writeFileSync(join(dir, "go"), "");
       expect(git(bare, "for-each-ref")).toBe("");
     } finally {
       await client.close();
     }
-  }, 30_000);
+  }, 60_000);
 });
 
 describe("a client that goes away", () => {

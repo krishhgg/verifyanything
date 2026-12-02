@@ -9,7 +9,7 @@ import { currentRun, currentRunId, recordArtifact, recordNote, startRun } from "
 import { CommandCancelled, withCancel } from "../src/core/exec.js";
 import { planPublish, publishEvidence } from "../src/core/publish.js";
 import { buildReport } from "../src/core/report.js";
-import { cleanupTemp, fakeGitHub, git, makeRepo } from "./helpers.js";
+import { cleanupTemp, fakeGitHub, git, makeRepo, tempDir } from "./helpers.js";
 
 afterAll(cleanupTemp);
 
@@ -141,27 +141,39 @@ describe("publish right after report --close", () => {
 });
 
 describe("a cancelled publish", () => {
-  // The fake ssh waits before it lets git talk to the remote, so the cancel lands mid-push.
-  const slow = (seconds: number): string => `sleep ${seconds}\nfor a; do last="$a"; done\ncd "$(dirname "$0")" && exec sh -c "$(printf %s "$last" | sed 's/^git-/git /')"\n`;
-
   it("stops git, pushes nothing, and keeps answering while the push runs", async () => {
     const repo = makeRepo({ "a.txt": "a\n", ".gitignore": ".verify/\n" });
-    const bare = fakeGitHub(repo, { ssh: slow(4) });
+    const dir = tempDir("va-push-");
+    // The fake ssh says it started and gives its pid, then waits for a go file before it talks to the
+    // remote. So the test acts on events, not on timing: the push is in flight until the test says go.
+    const bare = fakeGitHub(repo, {
+      ssh: `echo $$ > "${join(dir, "ssh.pid")}"\ntouch "${join(dir, "started")}"\nn=0; while [ ! -f "${join(dir, "go")}" ] && [ $n -lt 600 ]; do sleep 0.05; n=$((n+1)); done\nfor a; do last="$a"; done\ncd "$(dirname "$0")" && exec sh -c "$(printf %s "$last" | sed 's/^git-/git /')"\n`,
+    });
     recordNote(repo, "note", "hello");
     const ac = new AbortController();
-    const started = Date.now();
-    let ticks = 0;
-    const timer = setInterval(() => ticks++, 50);
-    setTimeout(() => ac.abort(), 600);
-    try {
-      await expect(withCancel(ac.signal, async () => publishEvidence(repo))).rejects.toBeInstanceOf(CommandCancelled);
-    } finally {
-      clearInterval(timer);
-    }
-    expect(Date.now() - started).toBeLessThan(3000);
-    expect(ticks).toBeGreaterThan(5);
-    await new Promise((r) => setTimeout(r, 4500));
+    let settled = false;
+    const publish = withCancel(ac.signal, async () => publishEvidence(repo));
+    publish.then(() => (settled = true), () => (settled = true));
+    // This wait runs only if publishing leaves the event loop free while git runs.
+    while (!existsSync(join(dir, "started"))) await new Promise((r) => setTimeout(r, 20));
+    expect(settled).toBe(false);
+    const pid = Number(readFileSync(join(dir, "ssh.pid"), "utf8"));
+    ac.abort();
+    await expect(publish).rejects.toBeInstanceOf(CommandCancelled);
+    // git and the ssh it started are gone, so nothing can reach the remote once the ssh is let go. A killed
+    // process can linger a moment until it is reaped, so wait for it to go.
+    const gone = (): boolean => {
+      try {
+        process.kill(pid, 0);
+        return false;
+      } catch {
+        return true;
+      }
+    };
+    for (let i = 0; i < 200 && !gone(); i++) await new Promise((r) => setTimeout(r, 50));
+    expect(gone()).toBe(true);
+    writeFileSync(join(dir, "go"), "");
     expect(git(bare, "for-each-ref")).toBe("");
     expect(existsSync(join(currentRun(repo).dir, ".publish.lock"))).toBe(false);
-  }, 20_000);
+  }, 60_000);
 });

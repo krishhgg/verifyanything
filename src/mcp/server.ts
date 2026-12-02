@@ -1,6 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { join } from "node:path";
+import { isAbsolute, join, win32 } from "node:path";
 import { z } from "zod";
 import { surveyRepo } from "../core/survey.js";
 import { planVerification, writePlan } from "../core/plan.js";
@@ -32,7 +32,11 @@ const PASS_REPO = "Pass the repository's absolute path as repo.";
  * argument the server's own folder is used only when it is inside a git repository: agents often start
  * the server in a home folder, and a tool would then write .verify/ there.
  */
-function repoOf(repo?: string, opts: { anyFolder?: boolean } = {}): string {
+function repoOf(repoArg?: string, opts: { anyFolder?: boolean } = {}): string {
+  // Some clients send "" for an argument the model left out. It means the same as leaving it out.
+  const repo = repoArg?.trim() ? repoArg : undefined;
+  // A relative path would resolve against the server's folder, which is where an omitted repo is refused.
+  if (repo !== undefined && !isAbsolute(repo) && !win32.isAbsolute(repo)) throw new Error(`repo must be an absolute path, not "${repo}". ${PASS_REPO}`);
   try {
     if (repo !== undefined || opts.anyFolder) return repoRoot(repo ?? process.cwd());
   } catch (e) {
@@ -44,12 +48,49 @@ function repoOf(repo?: string, opts: { anyFolder?: boolean } = {}): string {
   return top;
 }
 
-function json(value: unknown): { content: { type: "text"; text: string }[] } {
-  return { content: [{ type: "text", text: JSON.stringify(value, null, 1) }] };
+/** The most characters one tool result holds. Clients cut or drop longer results, so the agent may never see the answer. */
+export const RESULT_LIMIT = 40_000;
+
+/** A copy of value with each list cut to its first `items` entries and each string to `chars` characters. */
+function shrink(value: unknown, items: number, chars: number): unknown {
+  if (typeof value === "string") return value.length > chars ? `${value.slice(0, chars)} ... (${value.length - chars} more characters)` : value;
+  if (Array.isArray(value)) {
+    const kept = value.slice(0, items).map((v) => shrink(v, items, chars));
+    return value.length > items ? [...kept, `... and ${value.length - items} more`] : kept;
+  }
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, shrink(v, items, chars)]));
+  return value;
 }
 
-function text(value: string): { content: { type: "text"; text: string }[] } {
-  return { content: [{ type: "text", text: value }] };
+/**
+ * The value as a tool returns it: unchanged when it fits in RESULT_LIMIT, or else with lists and long
+ * text cut, as little as fits, and a `cut` field that says so. The CLI with --json gives everything.
+ */
+export function capResult(value: unknown): unknown {
+  const fits = (v: unknown): boolean => JSON.stringify(v, null, 1).length <= RESULT_LIMIT;
+  if (fits(value)) return value;
+  for (const [items, chars] of [[100, 4000], [50, 2000], [20, 1000], [10, 500], [5, 200], [2, 100], [1, 50]] as const) {
+    const note = `This result was cut to fit: lists show their first ${items} items and text its first ${chars} characters. Run the same command with the va CLI and --json for all of it.`;
+    const small = shrink(value, items, chars);
+    const out = small && typeof small === "object" && !Array.isArray(small) ? { ...small, cut: note } : { cut: note, value: small };
+    if (fits(out)) return out;
+  }
+  return { cut: "This result was too large to return. Run the same command with the va CLI and --json." };
+}
+
+function json(value: unknown): { content: { type: "text"; text: string }[] } {
+  return { content: [{ type: "text", text: JSON.stringify(capResult(value), null, 1) }] };
+}
+
+/** Text a tool returns, cut to RESULT_LIMIT with a note that names `file`, which holds all of it. */
+export function capText(value: string, file: string): string {
+  if (value.length <= RESULT_LIMIT) return value;
+  const note = `\n\n[This result was cut here. The full text is in ${file}.]`;
+  return value.slice(0, RESULT_LIMIT - note.length) + note;
+}
+
+function text(value: string, file: string): { content: { type: "text"; text: string }[] } {
+  return { content: [{ type: "text", text: capText(value, file) }] };
 }
 
 function fail(e: unknown): { content: { type: "text"; text: string }[]; isError: true } {
@@ -106,7 +147,7 @@ export function compactSurvey(s: Survey): unknown {
   };
 }
 
-const repoArg = z.string().optional().describe("Absolute path to the repository. Defaults to the server's working directory.");
+const repoArg = z.string().optional().describe("Absolute path to the repository. Without it, the server's working folder is used when that folder is inside a git repository.");
 
 /** The bundled on-screen check, for a prompt to name to an agent that may not have the skill installed. */
 const ONSCREEN_HELPER = join(packageRoot(), "skill", "verify-anything", "scripts", "onscreen.mjs");
@@ -458,7 +499,7 @@ export function createServer(): McpServer {
       try {
         const r = buildReport(repoOf(repo), opts);
         const closed = closeLine(r, opts.close);
-        return text(`Report written to ${r.path} (${r.entries} entries).${closed ? ` ${closed}` : ""}\n\n${r.markdown}`);
+        return text(`Report written to ${r.path} (${r.entries} entries).${closed ? ` ${closed}` : ""}\n\n${r.markdown}`, r.path);
       } catch (e) {
         return fail(e);
       }
@@ -501,10 +542,20 @@ export function createServer(): McpServer {
         const root = repoOf(repo);
         if (!confirm) {
           const plan = planPublish(root, { runId, remote });
-          return json({
+          const result = {
             plan,
             next: `Show the person the remote, the branch, and every artifact with its source. If they agree, call again with confirm: true and fingerprint: "${plan.fingerprint}".`,
-          });
+          };
+          // The person approves what they see. A plan cut to fit would hide artifacts its fingerprint
+          // still covers, so a plan too long to show whole comes with no fingerprint.
+          if (capResult(result) !== result) {
+            return fail(
+              new Error(
+                `This plan pushes ${plan.artifacts.length} artifacts to ${plan.remote} as ${plan.branch}, too many to show here whole, so it carries no fingerprint. Run va publish from the repo to show the person the whole plan, then va publish --yes --plan <fingerprint> once they agree. Or start a new run with fewer artifacts.`,
+              ),
+            );
+          }
+          return json(result);
         }
         if (!fingerprint) return fail(new Error("Pass the fingerprint of the plan the person approved. Call publish_evidence without confirm to get the plan, and show it to them first."));
         // Cancelling the call, or the client going away, stops git push.
@@ -513,7 +564,7 @@ export function createServer(): McpServer {
           r.status === "unchanged"
             ? `Nothing new since the earlier push. ${r.branch} on ${r.remote} is still at ${r.commit.slice(0, 10)}.`
             : `Pushed ${r.files.length} files to ${r.remote} as ${r.branch} (${r.commit.slice(0, 10)})${r.previous ? `, on top of the earlier push (${r.previous.slice(0, 10)})` : ""}.`;
-        return text(`${pushed}\n\n${r.markdown}`);
+        return text(`${pushed} The report with links is in ${r.reportPath}.\n\n${r.markdown}`, r.reportPath);
       } catch (e) {
         return fail(e);
       }
@@ -525,7 +576,7 @@ export function createServer(): McpServer {
     {
       title: "Find checks that no longer match the code",
       description:
-        "For each registered check, compare its covered files between its sync commit and now. needs-review means the code under the check changed and the check may describe code that no longer exists; a stale pass looks like proof but is not. Also reports checks never seen failing, and structural problems in verify-* skills and their feature maps.",
+        "For each registered check, compare its covered files between its sync commit and now. needs-review means the code under the check changed and the check may describe code that no longer exists; a stale pass looks like proof but is not. Also reports checks never seen failing (failFirst never), checks whose only fail-first proof ran on code that has changed since (failFirstOn older-code; prove them again with check_can_fail), and structural problems in verify-* skills and their feature maps.",
       inputSchema: { repo: repoArg },
       annotations: { readOnlyHint: true },
     },
@@ -640,6 +691,7 @@ export function createServer(): McpServer {
               "- unknown: read the reason. No sync commit, or a sync commit left behind by a squash merge or rebase: read the covered code as it is now, rerun the check, and treat it as needs-review. Covers that match no file: fix the covers with register_check first. Not a git repository: drift cannot be checked; say so.",
               "- in-sync: nothing changed under it. Rerun it before you cite it as proof.",
               "- failFirst never: the check has never been seen failing. Prove it with check_can_fail before you count it.",
+              "- failFirstOn older-code: the check was seen failing, but its covered code changed since that proof. Prove it again with check_can_fail before you cite it as proof.",
               "2. Update the check from the code, not from the result. Rerun it. A pass must be re-proven with check_can_fail; a failure must be replayed against the real code to tell drift from a bug.",
               "3. Fix feature map problems it lists, and drive every mapped feature once live.",
               "4. sync_check only checks you reran and confirmed. Report per check: in sync, updated, bug, or blocked. Keep verification edits separate from product fixes.",

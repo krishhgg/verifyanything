@@ -118,4 +118,21 @@ describe("the MCP tools with a mistyped repo path", () => {
     });
     expect(existsSync(join(outside, ".verify"))).toBe(false);
   });
+
+  it("treat an empty repo like a missing one, and refuse a relative path, so nothing lands in the server's folder", async () => {
+    const outside = tempDir();
+    await withServer(outside, async (call) => {
+      const empty = await call("register_check", { repo: "", id: "unit", lane: "unit", command: "true" });
+      expect(empty.isError).toBe(true);
+      expect(empty.text).toContain(`The server runs in ${outside}, which is not in a git repository. Pass the repository's absolute path as repo.`);
+      for (const repo of [".", "sub", "../x"]) {
+        const r = await call("plan_verification", { repo, write: true });
+        expect(r.isError, repo).toBe(true);
+        expect(r.text).toContain(`repo must be an absolute path, not "${repo}"`);
+      }
+      // doctor needs no repository, so an empty repo means the server's folder there.
+      expect((await call("doctor", { repo: "" })).isError).toBe(false);
+    });
+    expect(existsSync(join(outside, ".verify"))).toBe(false);
+  });
 });
