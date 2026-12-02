@@ -3,6 +3,7 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { checkCanFail } from "../src/core/canFail.js";
 import { loadRegistry, upsertCheck, verificationDrift } from "../src/core/checks.js";
+import { buildReport } from "../src/core/report.js";
 import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
 
 afterAll(cleanupTemp);
@@ -114,5 +115,19 @@ users.push("ann"); fs.writeFileSync(${JSON.stringify(db)}, JSON.stringify(users)
     expect(res.explanation).toMatch(/failed again on the restored code/);
     expect(loadRegistry(repo).checks[0]!.failFirst).toBeUndefined();
     expect(JSON.parse(readFileSync(db, "utf8"))).toEqual(["ann"]);
+  });
+
+  it("is not stored for a repro check that passes on the restored code because the fix's run left state behind, and the report says it passed", async () => {
+    // Fails on the bug until a state file exists; the run with the fix writes that file.
+    const repo = makeRepo({ "f.txt": "BUG\n" });
+    const state = join(tempDir("va-state-"), "state");
+    const command = `if [ -f ${state} ]; then exit 0; fi; if grep -q FIXED f.txt; then touch ${state}; exit 0; fi; echo "bug: f.txt says BUG" >&2; exit 1`;
+    upsertCheck(repo, { id: "repro", lane: "unit", command, reproduces: "f.txt says BUG" });
+    const res = await checkCanFail(repo, { checkId: "repro", edits: [{ file: "f.txt", find: "BUG", replace: "FIXED" }], description: "f.txt is fixed" });
+    expect(res.entry.verdict).toBe("flaky");
+    expect(res.explanation).toMatch(/then passed on the restored code too/);
+    expect(loadRegistry(repo).checks[0]!.failFirst).toBeUndefined();
+    const md = buildReport(repo).markdown;
+    expect(md).toMatch(/`repro` depends on state an earlier run left behind\.\*\* It passed when f\.txt is fixed, and again on the restored code\./);
   });
 });

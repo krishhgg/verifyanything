@@ -320,7 +320,8 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
           out.push(`- **${who} still fails with the fix** (${what}).`);
           break;
         case "flaky":
-          if (c.rerun) out.push(`- **${who} depends on state an earlier run left behind.** It failed when ${what}, and again on the restored code.`);
+          // A repro check's rerun passed where the run on the current code had failed; a regular check's failed.
+          if (c.rerun) out.push(`- **${who} depends on state an earlier run left behind.** It ${c.reproduces ? "passed" : "failed"} when ${what}, and again on the restored code.`);
           else out.push(`- **${who} is flaky.** Unbroken it passed ${c.cleanPasses} of ${c.times} runs, broken ${c.brokenPasses} of ${c.times}.`);
           break;
         case "never-fails":
