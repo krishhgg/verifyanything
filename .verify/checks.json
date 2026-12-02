@@ -643,6 +643,25 @@
       }
     },
     {
+      "id": "cli-instructions",
+      "lane": "unit",
+      "command": "npx vitest run test/cli-instructions.test.ts",
+      "covers": [
+        "skill/verify-anything/**/*.md",
+        "src/mcp/server.ts",
+        "test/cli-instructions.test.ts"
+      ],
+      "proves": "the skill and the MCP server tell agents to run the va CLI from code no repo can choose: an installed va, setup's copy by full path, or npx from the home folder, never npx inside a repo",
+      "expect": "FAIL +test/cli-instructions\\.test\\.ts > running the va CLI",
+      "failFirst": {
+        "commit": "b9c9a2485cd2ba4a5b784d433440d0330e06d76d",
+        "at": "2026-12-02T15:01:31.011Z",
+        "break": "the skill tells agents to run npx from the repo root again",
+        "expect": "FAIL +test/cli-instructions\\.test\\.ts > running the va CLI",
+        "content": "sha256:a06fee0a1e4afb7aa8d63f15b1abd5c1966a08858b98c793a274b5ad63fb85d4"
+      }
+    },
+    {
       "id": "cli-output",
       "lane": "unit",
       "command": "npx vitest run test/cli-output.test.ts",

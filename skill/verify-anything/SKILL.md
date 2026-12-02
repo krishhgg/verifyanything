@@ -11,7 +11,13 @@ Write everything you generate for the next agent, who will read it cold, mid-tas
 
 ## Tools
 
-The `verifyanything` MCP server and the `va` CLI do the same things. Use the MCP tools when they are connected; otherwise run the CLI from the repo root (`va <command>`, or `npx -y verifyanything@latest <command>` if `va` is not installed).
+The `verifyanything` MCP server and the `va` CLI do the same things. Use the MCP tools when they are connected. Otherwise run the CLI the first way that works:
+
+- From the repo root, `va <command>`, when `va` is installed (`npm install --global verifyanything`).
+- From the repo root, the copy setup installed, with Node: `node <copy>/dist/cli.js <command>`. The copy is the version folder in `~/.local/share/verifyanything/` on Linux (`$XDG_DATA_HOME/verifyanything/` when that is set), `~/Library/Application Support/verifyanything/` on macOS, or `%LOCALAPPDATA%\verifyanything\` on Windows. When the MCP server is connected, its instructions give the exact command.
+- From your home folder, npx, with the repo and every file given by absolute path: `(cd ~ && npx -y verifyanything@latest --repo <repo root> <command>)`. `--repo` goes before the command, so it never lands after a `--`.
+
+Never run `npx verifyanything` inside a repo. npx reads the repo's `.npmrc`, which can name the registry, and so the code, that runs. On Windows, Command Prompt runs a program from the current folder before PATH, so a repo could ship its own `va.cmd` or `node.exe`: use PowerShell, or give Node by its full path, such as `"C:\Program Files\nodejs\node.exe"`.
 
 | Need | MCP tool | CLI |
 | --- | --- | --- |
@@ -34,7 +40,7 @@ The `verifyanything` MCP server and the `va` CLI do the same things. Use the MCP
 
 Evidence lands in `.verify/runs/<run>/`, which is gitignored. Save screenshots and captures outside the repo, in a temp folder; `attach` copies them into the run. Anything else you save under `.verify/` is not gitignored. The check registry `.verify/checks.json`, the plan `.verify/PLAN.md`, and the promise table `.verify/PROMISES.md` are meant to be committed.
 
-If the tools are missing entirely, tell the person to run `npx verifyanything setup` and restart the agent, and carry on with the CLI through `npx`.
+If the tools are missing entirely, tell the person to run `npx verifyanything setup` in a new terminal, which starts in their home folder, and then restart the agent. Carry on with the CLI meanwhile, as above.
 
 ## Evidence and secrets
 

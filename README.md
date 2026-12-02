@@ -151,7 +151,7 @@ Setup configures Claude Code, Codex, and Cursor. Any agent that supports local M
 
 Do not start it with `npx` in an MCP entry. The agent starts its server from the repo it has open, and npx reads that repo's `.npmrc`, which can name the registry, and so the code, that runs. On Windows, use full paths too: Windows looks for a program named without its folder in the agent's current folder first, so a repo could ship its own `node.cmd`. Run `where node` in a new Command Prompt outside any repo to find Node.
 
-For agents that read skills but not MCP, run `npx verifyanything setup --yes` with no `--client`. It installs only the skill, to `~/.agents/skills`, and the agent uses the `va` CLI. `npx verifyanything uninstall` with no `--client` removes it. An uninstall that names an agent leaves it for the others.
+For agents that read skills but not MCP, run `npx verifyanything setup --yes` with no `--client`, from your home folder. It installs only the skill, to `~/.agents/skills`, and the agent uses the `va` CLI. Install the CLI too, with `npm install --global verifyanything`, so the agent never needs npx inside a repo. `npx verifyanything uninstall` with no `--client` removes it. An uninstall that names an agent leaves it for the others.
 
 </details>
 

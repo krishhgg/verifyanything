@@ -15,7 +15,7 @@ A person runs `va setup` (usually `npx verifyanything setup`), picks agents from
 
 ## How to get to it (user POV)
 
-- `npx verifyanything setup` or `va setup` in a terminal.
+- `npx verifyanything setup` in a terminal opened in the home folder, or `va setup`.
 - `va setup --client claude-code --client codex --client cursor --yes` in a script or from an agent.
 - `va setup --dry-run --json` to see the plan as data.
 
@@ -42,7 +42,7 @@ Preconditions:
 - Without `--home` or `VA_HOME`, setup edits your real agent configs. Every command here carries one.
 - With a stand-in home, setup ignores agent binaries on `PATH` and edits files directly. With your real home and `claude` installed, it runs `claude mcp add --scope user` instead. That branch is not driven here.
 - The plan box wraps long paths over several lines. Search the pane with `capture-pane -J` so wrapped lines join.
-- The launcher is the absolute path of the Node binary that ran setup. If that Node is removed later (a version manager upgrade), the agent cannot start the server.
+- The entry starts the server with Node by full path. From this checkout (launcher `local`, the default for a checkout) it runs `<checkout>/dist/cli.js`, so a rebuild takes effect on the next start. From a published package (npx, a global install, or `--launcher copy`), setup first installs a copy of itself in the user data folder, `<home>/.local/share/verifyanything/<version>` on Linux, `<home>/Library/Application Support/verifyanything/<version>` on macOS, and the entry runs that copy's `dist/cli.js`. No repo's `.npmrc` can then choose the code. Setup writes a Node path that survives an upgrade when it finds one (Homebrew, or a Volta, asdf, mise, or fnm shim), and otherwise the exact path of the Node that ran setup, which a version manager upgrade can remove.
 - Setup creates `skills/` folders under `.codex` and `.cursor` when they are missing, and records that it did. Uninstall deletes them again once they are empty.
 - With `--yes`, the last line says what to do: `Restart your agents so they load the change.` only after a change, `Everything is already set up.` when nothing changed, and a count of failed changes when any failed. In a terminal, setup and uninstall end instead with a line that names the agents to restart: setup with `Restart Claude Code, Codex, Cursor, open a repo, and ask:` and two example requests, uninstall with `Done. Restart Claude Code, Codex, Cursor.`
 - Set `VA_HOME` or `--home` for setup, never `HOME`. With `HOME=<root>/home`, the stand-in counts as your real home, so setup plans to run `claude mcp add --scope user` instead of editing the file, and the plan shows a `runs:` line. Answer No if you see one.
