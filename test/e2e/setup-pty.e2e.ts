@@ -119,7 +119,8 @@ describe("interactive setup in a real terminal", () => {
       ],
     });
     expect(r.error, r.screen).toBeNull();
-    expect(r.exitCode).toBe(0);
+    // Nothing was applied, as with needs_confirmation from a script.
+    expect(r.exitCode).toBe(1);
     expect(hashTree(home)).toEqual(before);
   });
 
@@ -201,6 +202,7 @@ describe("interactive setup in a real terminal", () => {
       steps: [{ expect: "Which agents should get Verify Anything?" }, { send: KEY.ctrlC }, { expect: "No changes made." }],
     });
     expect(r.error, r.screen).toBeNull();
+    expect(r.exitCode).toBe(1);
     expect(hashTree(home)).toEqual(before);
   });
 

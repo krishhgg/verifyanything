@@ -252,7 +252,7 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
       required: false,
     });
     if (p.isCancel(selected)) {
-      p.cancel("No changes made.");
+      cancelled(p.cancel);
       return;
     }
     const removeShared = selected.includes("agents");
@@ -260,7 +260,7 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
     if (!uninstall && !skillChosen) {
       const skillAnswer = await p.confirm({ message: "Also install the verify-anything skill (the method your agent follows)?", initialValue: true });
       if (p.isCancel(skillAnswer)) {
-        p.cancel("No changes made.");
+        cancelled(p.cancel);
         return;
       }
       withSkill = skillAnswer;
@@ -271,6 +271,8 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
       return;
     }
     p.note(formatSetupPlan(actions), "Planned changes");
+    // A blocked change cannot be made, so the run fails, as it does with --yes.
+    if (actions.some((a) => a.blocked)) process.exitCode = 1;
     if (values["dry-run"]) {
       p.outro("Dry run: nothing was written.");
       return;
@@ -281,28 +283,28 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
     }
     const ok = await p.confirm({ message: "Apply these changes?", initialValue: true });
     if (p.isCancel(ok) || !ok) {
-      p.cancel("No changes made.");
+      cancelled(p.cancel);
       return;
     }
     const results = applyActions(ctx, actions);
     p.note(formatSetupResults(results), "Results");
+    // As with --yes: a change that failed fails the run.
+    if (!results.every((r) => r.ok)) process.exitCode = 1;
     const failed = failedLine(results);
-    const labels = [...new Set(results.filter((r) => r.ok && !r.action.upToDate && r.action.client !== "agents").map((r) => statuses.find((s) => s.id === r.action.client)?.label))].filter(Boolean);
+    const changed = results.filter((r) => r.ok && !r.action.upToDate);
+    const labels = [...new Set(changed.filter((r) => r.action.client !== "agents").map((r) => statuses.find((s) => s.id === r.action.client)?.label))].filter(Boolean);
     const connected = results.some((r) => r.ok && r.action.kind === "register-mcp");
-    if (uninstall) p.outro([failed, `Done. Restart ${labels.join(", ") || "your agents"}.`].filter(Boolean).join("\n"));
-    else if (!connected)
-      p.outro(
-        [failed, agentsSkillLine(results), `No agent got the MCP server. To connect one, run ${command} again and press Space on the agent before Enter.`].filter(Boolean).join("\n"),
-      );
-    else
-      p.outro(
-        [
-          failed,
-          `Restart ${labels.join(", ") || "your agent"}, open a repo, and ask:\n  "Set up verification for this repo and show me the proof."\nLater, on any change:\n  "Verify this change and put the evidence in the PR."`,
-        ]
-          .filter(Boolean)
-          .join("\n"),
-      );
+    const lines = [failed];
+    if (uninstall) {
+      // "Done" only when nothing failed, and a restart only for an agent that changed.
+      if (changed.length) lines.push(`${failed ? "" : "Done. "}Restart ${labels.join(", ") || "your agents"}.`);
+    } else if (connected) {
+      lines.push(`Restart ${labels.join(", ") || "your agent"}, open a repo, and ask:\n  "Set up verification for this repo and show me the proof."\nLater, on any change:\n  "Verify this change and put the evidence in the PR."`);
+    } else if (clients.size === 0) {
+      // Pressing Space helps only when no agent was selected; a selected agent that failed is named above.
+      lines.push(agentsSkillLine(results), `No agent got the MCP server. To connect one, run ${command} again and press Space on the agent before Enter.`);
+    } else lines.push(agentsSkillLine(results));
+    p.outro(lines.filter(Boolean).join("\n") || "Nothing changed.");
     return;
   }
 
@@ -331,7 +333,8 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
     out({ status, actions, clients: statuses, ignoredVariables: ignored }, Boolean(values.json), () =>
       [...(homeNote ? [homeNote, ""] : []), actions.length ? formatSetupPlan(actions) : nothing, ...(noAgent ? ["", noAgent] : []), ...(next ? ["", next] : [])].join("\n"),
     );
-    if (!values["dry-run"] && pending) process.exitCode = 1;
+    // Exits 1 when changes wait for --yes, or when a blocked change could not be made even with it.
+    if ((!values["dry-run"] && pending) || actions.some((a) => a.blocked)) process.exitCode = 1;
     return;
   }
   const results = applyActions(ctx, actions);
@@ -339,6 +342,12 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
     [...(homeNote ? [homeNote, ""] : []), results.length ? `${formatSetupResults(results)}\n\n${closingLine(results, uninstall, statuses)}` : nothing].join("\n"),
   );
   if (!results.every((r) => r.ok)) process.exitCode = 1;
+}
+
+/** Ends an interactive run the person cancelled or declined. Nothing was applied, so it exits 1 as needs_confirmation does. */
+function cancelled(cancel: (message: string) => void): void {
+  cancel("No changes made.");
+  process.exitCode = 1;
 }
 
 function failedLine(results: ActionResult[]): string | undefined {
