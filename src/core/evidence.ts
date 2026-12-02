@@ -24,6 +24,8 @@ export interface RunInfo extends Checkout {
   startedAt: string;
   /** Set once the run is closed: when, and the code its report named then. A closed run's report keeps naming that code. */
   closed?: Checkout & { at: string };
+  /** The run that va report --close closed when it started this one. Publishing falls back to it while this run is empty. */
+  after?: string;
 }
 
 /**
@@ -258,6 +260,20 @@ export function withFileLock<T>(path: string, busy: string, fn: () => T): T {
   }
 }
 
+/** withFileLock for work that awaits: the lock is held until the promise settles. */
+export async function withFileLockAsync<T>(path: string, busy: string, fn: () => Promise<T>): Promise<T> {
+  const owner = JSON.stringify({ pid: process.pid, host: hostname(), at: new Date().toISOString() });
+  if (!createExclusive(path, owner)) {
+    if (lockIsStale(path)) breakStaleLock(path, owner);
+    if (!createExclusive(path, owner)) throw new Error(busy);
+  }
+  try {
+    return await fn();
+  } finally {
+    rmSync(path, { force: true });
+  }
+}
+
 /** Runs fn while holding .verify/runs/state.lock. Nested calls in one process share the lock. */
 export function withStateLock<T>(repoInput: string, fn: () => T): T {
   const dir = join(ensureVerifyDir(resolve(repoInput)), "runs");
@@ -316,18 +332,19 @@ export function newEntryId(): string {
 
 /**
  * Starts a fresh run and points CURRENT at it. The run that was current is closed on purpose, and keeps
- * `closedAs` as the code its report names: by default, the code checked out now.
+ * `closedAs` as the code its report names: by default, the code checked out now. `reported` says a
+ * report closed it, so the new run remembers it for publishing.
  */
-export function startRun(repoInput: string, opts: { closedAs?: Checkout } = {}): RunInfo {
+export function startRun(repoInput: string, opts: { closedAs?: Checkout; reported?: boolean } = {}): RunInfo {
   const repo = resolve(repoInput);
   return withStateLock(repo, () => {
     const open = readCurrentRun(repo);
     if (open && !open.closed) markClosed(repo, open, opts.closedAs ?? checkedOut(repo));
-    return createRun(repo);
+    return createRun(repo, opts.reported && open ? { after: open.runId } : {});
   });
 }
 
-function createRun(repo: string): RunInfo {
+function createRun(repo: string, extra: { after?: string } = {}): RunInfo {
   const base = ensureVerifyDir(repo);
   let runId = runIdNow();
   let dir = join(base, "runs", runId);
@@ -345,7 +362,7 @@ function createRun(repo: string): RunInfo {
   mkdirSync(join(dir, "entries"), { recursive: true });
   mkdirSync(join(dir, "output"), { recursive: true });
   mkdirSync(join(dir, "artifacts"), { recursive: true });
-  const info: RunInfo = { runId, repo, dir, startedAt: new Date().toISOString(), ...checkedOut(repo) };
+  const info: RunInfo = { runId, repo, dir, startedAt: new Date().toISOString(), ...checkedOut(repo), ...extra };
   writeFileSync(join(dir, "run.json"), JSON.stringify(info, null, 2) + "\n");
   writeFileAtomic(repo, join(base, "runs", "CURRENT"), runId + "\n");
   return info;
@@ -487,6 +504,12 @@ export function addEntry(run: RunInfo, entry: Entry): void {
   const seq = readdirSync(dir).filter((f) => f.endsWith(".json")).length + 1;
   const name = `${String(seq).padStart(6, "0")}-${entry.at.replace(/[:.]/g, "")}-${entry.id}.json`;
   writeFileSync(join(dir, name), JSON.stringify(entry, null, 2) + "\n", { flag: "wx" });
+}
+
+/** How many entries a run holds, without reading them. */
+export function entryCount(run: RunInfo): number {
+  const dir = join(run.dir, "entries");
+  return existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".json")).length : 0;
 }
 
 export function readEntries(run: RunInfo): Entry[] {

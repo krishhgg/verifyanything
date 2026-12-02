@@ -6,7 +6,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
+import { cleanupTemp, fakeGitHub, git, makeRepo, tempDir } from "./helpers.js";
 
 afterAll(cleanupTemp);
 
@@ -130,6 +130,34 @@ setTimeout(() => process.exit(1), 60000);`);
       await client.close();
     }
   }, 60_000);
+});
+
+describe("a cancelled publish_evidence", () => {
+  it("stops git push, pushes nothing, and other calls are answered while it runs", async () => {
+    const repo = makeRepo({ "a.txt": "a\n", ".gitignore": ".verify/\n" });
+    const dir = tempDir("va-push-");
+    // For the push itself, the fake ssh marks that git reached it, then waits before it talks to the remote, as a slow network would.
+    const bare = fakeGitHub(repo, {
+      ssh: `for a; do last="$a"; done\ncase "$last" in git-receive-pack*) touch "${join(dir, "started")}"; sleep 4;; esac\ncd "$(dirname "$0")" && exec sh -c "$(printf %s "$last" | sed 's/^git-/git /')"\n`,
+    });
+    const client = await connect(repo);
+    try {
+      await client.callTool({ name: "record_note", arguments: { kind: "note", text: "hello" } });
+      const plan = JSON.parse((await client.callTool({ name: "publish_evidence", arguments: {} }) as { content: { text: string }[] }).content[0]!.text).plan;
+      const ac = new AbortController();
+      const call = client.callTool({ name: "publish_evidence", arguments: { confirm: true, fingerprint: plan.fingerprint } }, undefined, { signal: ac.signal }).catch((e: Error) => e);
+      await until(() => existsSync(join(dir, "started")));
+      const asked = Date.now();
+      await client.callTool({ name: "list_checks", arguments: {} });
+      expect(Date.now() - asked).toBeLessThan(2000);
+      ac.abort("cancelled by the person");
+      expect(await call).toBeInstanceOf(Error);
+      await pause(5000);
+      expect(git(bare, "for-each-ref")).toBe("");
+    } finally {
+      await client.close();
+    }
+  }, 30_000);
 });
 
 describe("a client that goes away", () => {
