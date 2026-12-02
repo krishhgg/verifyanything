@@ -13,8 +13,11 @@
 (*                artifact: take the state lock, read CURRENT, write the   *)
 (*                entry, release.                                          *)
 (*   buildReport with close  `va report --close`: take the state lock,     *)
-(*                read CURRENT and its entries, write the report, start    *)
-(*                the next run, release.                                   *)
+(*                read CURRENT, add the gaps it was given as notes, read   *)
+(*                the entries, write the report, start the next run,       *)
+(*                release. Right after a close the run it started is      *)
+(*                empty: then the report, and its gaps, are of the run    *)
+(*                that close closed, and no run is started.               *)
 (*                                                                         *)
 (* Clients are separate processes (two agents, or CLI calls). Inside one  *)
 (* Node process these functions run to the end without yielding, except   *)
@@ -32,7 +35,8 @@ CONSTANTS
     BugResultToStartRun,   \* a check result goes to the run read when the check started, without the lock (main before #76)
     BugCloseUnlocked,      \* report --close reads the entries, then starts the next run under a separate lock (main before #76)
     BugNoteUnlocked,       \* notes and artifacts read CURRENT and write without the lock (main before the note lock)
-    BugTimeOnlyNames       \* entry files are named by time and a random id, with no sequence number (seeded)
+    BugTimeOnlyNames,      \* entry files are named by time and a random id, with no sequence number (seeded)
+    BugCloseEmpty          \* a close right after a close reports and closes the new, empty run (main before this fix)
 
 None == "none"
 NoRun == 0   \* runs are numbered from 1
@@ -46,12 +50,13 @@ VARIABLES
     files,       \* artifact files: [run, num, label, owner], owner = <<client, k>> whose bytes it holds
     artEntries,  \* artifact entries: [run, num, label, client, k]
     closed,      \* runs that startRun replaced on purpose
-    reports,     \* reports written by report --close: [run, seen], seen = the entries it listed
+    reports,     \* the latest report report --close wrote of each run: run -> the entries it listed
+    afterOf,     \* pairs <<r, p>>: the close that closed run p started run r
     lock,        \* None, or the client holding the state lock
     pc, kind, label, run, cnt, num, at, ops, clock
 
-vars == <<current, runs, nextRun, entries, files, artEntries, closed, reports, lock, pc, kind, label, run, cnt, num, at, ops, clock>>
-shared == <<current, runs, nextRun, entries, files, artEntries, closed, reports>>
+vars == <<current, runs, nextRun, entries, files, artEntries, closed, reports, afterOf, lock, pc, kind, label, run, cnt, num, at, ops, clock>>
+shared == <<current, runs, nextRun, entries, files, artEntries, closed, reports, afterOf>>
 
 Init ==
     /\ current = NoRun
@@ -61,7 +66,8 @@ Init ==
     /\ files = {}
     /\ artEntries = {}
     /\ closed = {}
-    /\ reports = {}
+    /\ reports = [r \in {} |-> {}]
+    /\ afterOf = {}
     /\ lock = None
     /\ pc = [c \in Clients |-> "idle"]
     /\ kind = [c \in Clients |-> "note"]
@@ -131,7 +137,7 @@ MakeRun(c) ==
     /\ run' = [run EXCEPT ![c] = nextRun]
     /\ nextRun' = nextRun + 1
     /\ Go(c, IF pc[c] = "mk" THEN "cw1" ELSE "nw1")
-    /\ UNCHANGED <<current, entries, files, artEntries, closed, reports, lock, kind, label, cnt, num, at, ops, clock>>
+    /\ UNCHANGED <<current, entries, files, artEntries, closed, reports, afterOf, lock, kind, label, cnt, num, at, ops, clock>>
 
 \* writeFileSync truncates CURRENT, then writes the id.
 TruncateCurrent(c) ==
@@ -139,7 +145,7 @@ TruncateCurrent(c) ==
     /\ closed' = IF pc[c] = "nw1" /\ Valid(current) THEN closed \cup {current} ELSE closed
     /\ current' = NoRun
     /\ Go(c, IF pc[c] = "cw1" THEN "cw2" ELSE "nw2")
-    /\ UNCHANGED <<runs, nextRun, entries, files, artEntries, reports, lock, kind, label, run, cnt, num, at, ops, clock>>
+    /\ UNCHANGED <<runs, nextRun, entries, files, artEntries, reports, afterOf, lock, kind, label, run, cnt, num, at, ops, clock>>
 
 WriteCurrent(c) ==
     /\ pc[c] \in {"cw2", "nw2"}
@@ -148,7 +154,7 @@ WriteCurrent(c) ==
        THEN /\ Go(c, AfterRun(c))
             /\ UNCHANGED <<ops, run, cnt, num, at>>
        ELSE Done(c)
-    /\ UNCHANGED <<runs, nextRun, entries, files, artEntries, closed, reports, lock, kind, label, clock>>
+    /\ UNCHANGED <<runs, nextRun, entries, files, artEntries, closed, reports, afterOf, lock, kind, label, clock>>
 
 \* withStateLock: create .verify/runs/state.lock exclusively.
 \*   crLock   currentRun found no run.
@@ -178,7 +184,7 @@ CreateIfMissing(c) ==
             /\ run' = [run EXCEPT ![c] = nextRun]
             /\ nextRun' = nextRun + 1
     /\ Go(c, AfterRun(c))
-    /\ UNCHANGED <<entries, files, artEntries, closed, reports, kind, label, cnt, num, at, ops, clock>>
+    /\ UNCHANGED <<entries, files, artEntries, closed, reports, afterOf, kind, label, cnt, num, at, ops, clock>>
 
 \* currentRun called inside withStateLock (addEntryToCurrentRun, report --close).
 \* The lock is shared within the process, so a missing run is made here.
@@ -192,7 +198,7 @@ LockedRead(c) ==
             /\ run' = [run EXCEPT ![c] = nextRun]
             /\ nextRun' = nextRun + 1
     /\ Go(c, AfterLockedRun(c))
-    /\ UNCHANGED <<entries, files, artEntries, closed, reports, lock, kind, label, cnt, num, at, ops, clock>>
+    /\ UNCHANGED <<entries, files, artEntries, closed, reports, afterOf, lock, kind, label, cnt, num, at, ops, clock>>
 
 \* startRun, holding the lock: the old run is closed on purpose.
 NewRun(c) ==
@@ -200,6 +206,7 @@ NewRun(c) ==
     /\ lock' = None
     /\ runs' = runs \cup {nextRun}
     /\ closed' = IF Valid(current) THEN closed \cup {current} ELSE closed
+    /\ afterOf' = IF kind[c] = "close" /\ Valid(current) THEN afterOf \cup {<<nextRun, current>>} ELSE afterOf
     /\ current' = nextRun
     /\ nextRun' = nextRun + 1
     /\ Done(c)
@@ -213,13 +220,37 @@ Exec(c) ==
     /\ Go(c, IF BugResultToStartRun THEN "count" ELSE "rlock")
     /\ UNCHANGED <<shared, lock, kind, label, run, cnt, num, at, ops, clock>>
 
-\* report --close: readEntries, renderReport, write REPORT.md. Then startRun:
-\* inside the same lock, or (before #76) after taking it again.
+\* The runs whose close started run r.
+ClosedBefore(r) == {p[2] : p \in {q \in afterOf : q[1] = r}}
+
+\* Right after a close, the run it started has no entries: the report is of the run before it.
+Redirect(c) ==
+    /\ ~BugCloseEmpty /\ ~BugCloseUnlocked
+    /\ ~\E e \in entries : e.run = run[c]
+    /\ ClosedBefore(run[c]) # {}
+
+\* The run a close reports.
+Reported(c) == IF Redirect(c) THEN CHOOSE p \in ClosedBefore(run[c]) : TRUE ELSE run[c]
+
+\* The gap a close is given, added as a note to the run it reports (writeReport's note).
+Gap(c, r) == [run |-> r, client |-> c, k |-> ops[c], seq |-> Cardinality({e \in entries : e.run = r}) + 1, at |-> clock, kind |-> "gap"]
+
+\* report --close: add the gap, readEntries, renderReport, write REPORT.md. Then startRun:
+\* inside the same lock, or (before #76) after taking it again. A report of the run
+\* before an empty one starts no run: that run is closed already.
+\* Before #76 the model leaves the gap out, so that config shows only the lock.
 WriteReport(c) ==
     /\ pc[c] = "report"
-    /\ reports' = reports \cup {[run |-> run[c], seen |-> {e \in entries : e.run = run[c]}]}
-    /\ Go(c, IF BugCloseUnlocked THEN "nlock" ELSE "nMake")
-    /\ UNCHANGED <<current, runs, nextRun, entries, files, artEntries, closed, lock, kind, label, run, cnt, num, at, ops, clock>>
+    /\ LET r == Reported(c)
+           now == IF BugCloseUnlocked THEN entries ELSE entries \cup {Gap(c, r)}
+       IN /\ entries' = now
+          /\ reports' = (r :> {e \in now : e.run = r}) @@ reports
+    /\ IF Redirect(c)
+       THEN /\ lock' = None
+            /\ Done(c)
+       ELSE /\ Go(c, IF BugCloseUnlocked THEN "nlock" ELSE "nMake")
+            /\ UNCHANGED <<lock, run, cnt, num, at, ops>>
+    /\ UNCHANGED <<current, runs, nextRun, files, artEntries, closed, afterOf, kind, label, clock>>
 
 \* addEntry: count the entry files, then write <count + 1>-<time>-<id>.json
 \* with the wx flag. The time is when the entry was made, in milliseconds, so
@@ -241,7 +272,7 @@ AddEntry(c) ==
                      ELSE artEntries
     /\ lock' = IF lock = c THEN None ELSE lock
     /\ Done(c)
-    /\ UNCHANGED <<current, runs, nextRun, files, closed, reports, kind, label, clock>>
+    /\ UNCHANGED <<current, runs, nextRun, files, closed, reports, afterOf, kind, label, clock>>
 
 \* recordArtifact: count the artifact files, then move the copy to
 \* <count + 1>-<label>. Since the note lock this happens under the state lock;
@@ -264,7 +295,7 @@ CopyArtifact(c) ==
                         \cup {[run |-> run[c], num |-> num[c], label |-> label[c], owner |-> <<c, ops[c]>>]}
             /\ Go(c, "count")
             /\ UNCHANGED num
-    /\ UNCHANGED <<current, runs, nextRun, entries, artEntries, closed, reports, lock, kind, label, run, cnt, at, ops, clock>>
+    /\ UNCHANGED <<current, runs, nextRun, entries, artEntries, closed, reports, afterOf, lock, kind, label, run, cnt, at, ops, clock>>
 
 Finished == \A c \in Clients : pc[c] = "idle" /\ ops[c] = MaxOps
 
@@ -306,14 +337,20 @@ ArtifactsKept ==
     \A a \in artEntries : \E f \in files :
         f.run = a.run /\ f.num = a.num /\ f.label = a.label /\ f.owner = <<a.client, a.k>>
 
-\* A closed run's report lists every check result in that run. No result
-\* lands in a run after report --close wrote its report.
+\* A closed run's latest report lists every check result in that run. No
+\* result lands in a run after report --close wrote its report.
 ReportHasEveryResult ==
-    \A r \in reports : \A e \in entries :
-        (e.run = r.run /\ e.kind = "check") => e \in r.seen
+    \A r \in DOMAIN reports : \A e \in entries :
+        (e.run = r /\ e.kind = "check") => e \in reports[r]
 
 \* The same for every entry, notes and artifacts included.
 ReportHasEveryEntry ==
-    \A r \in reports : \A e \in entries : e.run = r.run => e \in r.seen
+    \A r \in DOMAIN reports : \A e \in entries : e.run = r => e \in reports[r]
+
+\* A run a close started is never reported holding nothing but the gaps a close
+\* added: a second close reports the results the first one closed, and
+\* publishing, which follows the same rule, pushes them.
+FollowUpReportsEvidence ==
+    \A r \in DOMAIN reports : ClosedBefore(r) # {} => \E e \in reports[r] : e.kind # "gap"
 
 =============================================================================

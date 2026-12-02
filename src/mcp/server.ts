@@ -490,7 +490,7 @@ export function createServer(): McpServer {
     "evidence_report",
     {
       title: "Write the PR evidence report",
-      description: "Build a Markdown report from the current evidence run: check results, fail-first proofs, determinism results, screenshots and videos, findings, and what was not verified. Writes REPORT.md in the run folder and returns the Markdown for the PR body. close: true starts a fresh run afterwards when the run reported is the current one. Passing the same notVerified or findings again does not list them twice.",
+      description: "Build a Markdown report from the current evidence run: check results, fail-first proofs, determinism results, screenshots and videos, findings, and what was not verified. Writes REPORT.md in the run folder and returns the Markdown for the PR body. close: true starts a fresh run afterwards when the run reported is the current one. Right after a close, while the new run is empty, it reports the run just closed again, so notVerified or findings passed then join those results. Passing the same notVerified or findings again does not list them twice.",
       inputSchema: {
         repo: repoArg,
         runId: z.string().optional(),

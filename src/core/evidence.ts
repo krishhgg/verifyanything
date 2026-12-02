@@ -681,6 +681,15 @@ export function addEntry(run: RunInfo, entry: Entry): void {
   writeFileSync(join(dir, name), JSON.stringify(entry, null, 2) + "\n", { flag: "wx" });
 }
 
+/**
+ * The run `va report --close` closed when it started `run`, while `run` is still empty. A report or a
+ * publish with no run id means that run then, so a gap added right after the close lands with the results
+ * it is about, and publishing still pushes them.
+ */
+export function closedBefore(repo: string, run: RunInfo | undefined): RunInfo | undefined {
+  return run?.after && entryCount(run) === 0 ? loadRun(repo, run.after) : undefined;
+}
+
 /** How many entries a run holds, without reading them. */
 export function entryCount(run: RunInfo): number {
   const dir = join(run.dir, "entries");
