@@ -98,7 +98,7 @@ Proof
       [--times n]          run each side n times; runs that disagree make the verdict flaky
       -- <command> in place of --check runs a command that is not registered.
       --all replaces every match of --find instead of requiring exactly one.
-      --keep: files --against leaves as they are now (default: test files).
+      --keep: files --against leaves as they are now (default: test files, and dependency and test-runner files such as package.json).
   va same [--times 3] [--match regex] -- <command>   [--also "<other command>"]
       [--ignore regex]...  drop matching lines (timings, PIDs) before comparing
       [--file path]...     also compare these files, which the command writes, after each run

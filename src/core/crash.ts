@@ -1,6 +1,7 @@
 /**
- * Lines that show the code never loaded or compiled, so the check failed before its assertions ran.
- * Node and Python errors, TypeScript, esbuild (vitest), Rust, and Go.
+ * Lines that show the code never loaded or compiled, or the check's command never ran its tests, so the
+ * check failed before its assertions ran. Node and Python errors, TypeScript, esbuild (vitest), Rust, Go,
+ * a missing npm, pnpm, or yarn script, a test runner that found no tests, and a shell command not found.
  */
 const CRASH_PATTERNS = [
   /\b(?:SyntaxError|ReferenceError|ImportError|ModuleNotFoundError|IndentationError|TabError): .*/,
@@ -12,6 +13,12 @@ const CRASH_PATTERNS = [
   /^error: could not compile\b.*/,
   /^\S+\.go:\d+:\d+: .*/,
   /\[build failed\].*/,
+  /\bMissing script:? .*/,
+  /\berror Command ".*" not found\b.*/,
+  /\bNo test files found\b.*/,
+  /\bNo tests found, exiting with code\b.*/,
+  /\bERROR: file or directory not found: .*/,
+  /^(?:\/bin\/)?(?:sh|bash|zsh|dash)(?:: line \d+|: \d+)?: .+: (?:command )?not found$/,
 ];
 
 /**
