@@ -28,7 +28,7 @@ Preconditions:
 - **Merge.** Add `rice`, `1`, `kg`. The `Rice` row shows `3 kg` and there is still exactly one `Rice` row.
 - **Invalid.** Add an empty name. The textbox has `aria-invalid="true"` and the message `Name is required` is visible; no request is sent.
 - **API.** `curl -fsS -X POST localhost:5199/api/items -H 'content-type: application/json' -d '{"name":"Salt","qty":1,"unit":"box"}'` returns status 201 and the item; the list shows `Salt` after a reload.
-- **Proof.** `page.screenshot({ path: '.verify/shots/add-item-saved.png' })` after Save, then `va attach .verify/shots/add-item-saved.png --label "Lentils saved" --feature add-save --proves "a new item appears in the list with its quantity"`.
+- **Proof.** After Save, `page.screenshot({ path: shot })` with `shot = path.join(os.tmpdir(), 'add-item-saved.png')`, outside the repo so it is never committed. Then `va attach <shot> --label "Lentils saved" --feature add-save --proves "a new item appears in the list with its quantity"` copies it into the run.
 
 ## Gotchas
 

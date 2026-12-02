@@ -878,6 +878,23 @@
       "syncCommit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a"
     },
     {
+      "id": "evidence-from-this-machine",
+      "lane": "unit",
+      "command": "npx vitest run test/evidence-committed.test.ts",
+      "covers": [
+        "src/core/evidence.ts",
+        "test/evidence-committed.test.ts"
+      ],
+      "proves": "va refuses a run folder or CURRENT pointer that git tracks, so a cloned repo cannot plant passes in the report or the push, and a run id cannot reach outside .verify/runs.",
+      "failFirst": {
+        "commit": "7a2fe11ba03284b42a72c8b1bbcba3c6d9cf768e",
+        "at": "2026-12-02T03:48:10.318Z",
+        "break": "tracked runs are used like local ones",
+        "expect": "is refused by every call",
+        "content": "sha256:981ae635ab6656bddd49802c61f47de6b630defebd55fa50b25db203dd7f5433"
+      }
+    },
+    {
       "id": "evidence-paths",
       "lane": "unit",
       "command": "npx vitest run test/evidence-paths.test.ts",

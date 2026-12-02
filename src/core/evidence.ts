@@ -1,4 +1,5 @@
 import { closeSync, copyFileSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { hostname } from "node:os";
 import { join, resolve, relative, extname, basename, isAbsolute, posix, sep } from "node:path";
 import { createHash, randomBytes } from "node:crypto";
@@ -441,17 +442,40 @@ export function entryCode(at: Checkout = { dirtyFiles: 0 }): Pick<EntryBase, "he
   return { head: at.head, ...(at.dirtyFiles ? { dirty: at.dirtyFiles } : {}), ...(at.changes ? { changes: at.changes } : {}) };
 }
 
+/** A run id is a folder name va made: no path separators, and not . or .. */
+const RUN_ID = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/;
+
+/**
+ * Refuses evidence that git tracks. A repo can commit a run folder and CURRENT, and a clone would then
+ * add its results to that run and report passes no one ran on this machine. Evidence comes only from
+ * runs va made here, which .verify/.gitignore keeps out of git.
+ */
+function refuseCommitted(repo: string, rels: string[]): void {
+  let out: string;
+  try {
+    out = execFileSync("git", ["ls-files", "-z", "--", ...rels], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  } catch {
+    return; // Not a git repository: nothing is committed.
+  }
+  const hit = out.split("\0").find(Boolean);
+  if (hit) {
+    throw new Error(
+      `${hit} is committed to git. Evidence must come from runs va made on this machine, so va will not use a run from the repo's history. Remove them with git rm -r ${VERIFY_DIR}/runs (add --cached to keep your own runs on disk), commit that, and run va again.`,
+    );
+  }
+}
+
 export function loadRun(repoInput: string, runId: string): RunInfo | undefined {
   const repo = resolve(repoInput);
+  if (!RUN_ID.test(runId) || runId === "." || runId === "..") return undefined;
   const file = join(repo, VERIFY_DIR, "runs", runId, "run.json");
   if (!existsSync(file)) return undefined;
+  refuseCommitted(repo, [`${VERIFY_DIR}/runs/${runId}`]);
   return { ...(JSON.parse(readFileSync(file, "utf8")) as RunInfo), repo, dir: join(repo, VERIFY_DIR, "runs", runId) };
 }
 
 function readCurrentRun(repo: string): RunInfo | undefined {
-  const pointer = join(repo, VERIFY_DIR, "runs", "CURRENT");
-  if (!existsSync(pointer)) return undefined;
-  const id = readFileSync(pointer, "utf8").trim();
+  const id = currentRunId(repo);
   return id ? loadRun(repo, id) : undefined;
 }
 
@@ -463,8 +487,10 @@ export function currentRun(repoInput: string): RunInfo {
 }
 
 export function currentRunId(repoInput: string): string | undefined {
-  const pointer = join(resolve(repoInput), VERIFY_DIR, "runs", "CURRENT");
+  const repo = resolve(repoInput);
+  const pointer = join(repo, VERIFY_DIR, "runs", "CURRENT");
   if (!existsSync(pointer)) return undefined;
+  refuseCommitted(repo, [`${VERIFY_DIR}/runs/CURRENT`]);
   return readFileSync(pointer, "utf8").trim() || undefined;
 }
 
