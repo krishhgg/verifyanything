@@ -1426,7 +1426,7 @@
         "src/core/exec.ts",
         "test/setup-windows-launcher.test.ts"
       ],
-      "proves": "on Windows, setup registers npx as node.exe and npm's npx-cli.js by full paths, found only in absolute PATH folders other than the current one, so no cmd.exe reads the Node folder. Another .cmd or .bat launcher goes through cmd.exe /c by full path only when cmd.exe reads it back unchanged. Setup blocks with a clear message otherwise, or when npx is not on PATH, updates bare entries from older setups, and the ownership check, uninstall, and doctor read the new forms.",
+      "proves": "on Windows, setup registers npx as node.exe and npm's npx-cli.js by full paths, found only in absolute PATH folders that are not the current folder or a node_modules folder, so no cmd.exe reads the Node folder and no repo supplies npx. Another .cmd or .bat launcher goes through cmd.exe /c by full path only when cmd.exe reads it back unchanged. Setup blocks with a clear message otherwise, or when npx is not on PATH, updates bare entries from older setups, and the ownership check, uninstall, and doctor read the new forms.",
       "failFirst": {
         "commit": "3f7dfcf6e864e6cb4523904dca5b9395b6789b01",
         "at": "2026-12-02T00:14:24.728Z",
@@ -1709,7 +1709,7 @@
         "src/setup/clients.ts",
         "test/launch-windows.test.ts"
       ],
-      "proves": "On Windows, npm-installed CLIs such as claude.cmd are found only in absolute PATH folders other than the current one, never through where, and start through cmd.exe by its full path, with the program path and every argument quoted, so cmd.exe acts on no special character and each argument arrives unchanged. A line break and a name not on PATH are refused, an .exe starts directly, and setup registers and removes the server through claude.cmd.",
+      "proves": "On Windows, npm-installed CLIs such as claude.cmd are found only in absolute PATH folders that are not the current folder or a node_modules folder, never through where, and start through cmd.exe by its full path, with the program path and every argument quoted, so cmd.exe acts on no special character and each argument arrives unchanged. A line break and a name not on PATH are refused, an .exe starts directly, and setup registers and removes the server through claude.cmd.",
       "failFirst": {
         "commit": "637025101a7dd8c7997f13b1d127c91b817cea7d",
         "at": "2026-12-02T00:01:36.040Z",
