@@ -45,6 +45,7 @@ export async function checkOnScreen(locator, { scroll = true, allowDisabled = fa
 /**
  * Checks the control at each window size (desktop and phone unless `viewports` says otherwise), puts the
  * window size back, and throws one error that lists every size where a person cannot see or press it.
+ * On a page made with viewport: null it throws before it changes anything.
  *
  * @param {import("playwright-core").Locator} locator
  * @param {{ scroll?: boolean, allowDisabled?: boolean, viewports?: Record<string, { width: number, height: number }> }} [options]
@@ -52,6 +53,8 @@ export async function checkOnScreen(locator, { scroll = true, allowDisabled = fa
 export async function expectOnScreen(locator, { viewports = VIEWPORTS, ...options } = {}) {
   const page = locator.page();
   const original = page.viewportSize();
+  // With viewport: null the window decides the size, and nothing could put it back after the check.
+  if (!original) throw new Error("expectOnScreen sets the window size, and this page has none (viewport: null). Make the page with a viewport, or call checkOnScreen at the size the window has.");
   const results = [];
   const failed = [];
   try {
@@ -62,7 +65,7 @@ export async function expectOnScreen(locator, { viewports = VIEWPORTS, ...option
       if (!result.ok) failed.push(`- ${label} ${size.width}x${size.height}: ${explain(result)}`);
     }
   } finally {
-    if (original) await page.setViewportSize(original);
+    await page.setViewportSize(original);
   }
   if (failed.length) throw new Error(`A person cannot see or press ${String(locator)}:\n${failed.join("\n")}\n${ADVICE}`);
   return results;
@@ -235,7 +238,11 @@ async function inPage(el, { scroll, allowDisabled }) {
   const at = (fx, fy) => ({ x: box.left + box.width * fx, y: box.top + box.height * fy });
   const root = el.getRootNode();
   const hitAt = (p) => (p.x >= 0 && p.y >= 0 && p.x < width && p.y < height ? root.elementFromPoint(p.x, p.y) : undefined);
-  const lands = (hit) => hit && (hit === el || el.contains(hit));
+  // Inside the control in the tree a person sees, which includes light-DOM content slotted into it.
+  const lands = (hit) => {
+    for (let node = hit; node; node = up(node)) if (node === el) return true;
+    return false;
+  };
   const mid = at(0.5, 0.5);
   const hit = hitAt(mid);
   const round = (n) => Math.round(n);

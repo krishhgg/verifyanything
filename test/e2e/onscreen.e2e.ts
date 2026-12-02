@@ -168,6 +168,27 @@ describe.skipIf(!browser)("the on-screen helper in Chromium (needs Chromium: npx
     expect((await checkOnScreen(checkout())).problems).toEqual(["It ignores clicks (pointer-events: none), so a click at its centre lands on what is behind it."]);
   });
 
+  it("passes a shadow-root button whose centre is light-DOM text slotted into it", async () => {
+    await page.setContent(
+      '<!doctype html><pay-button><span>Pay now</span></pay-button><script>customElements.define("pay-button", class extends HTMLElement { constructor() { super(); this.attachShadow({ mode: "open" }).innerHTML = `<button style="padding: 12px 40px"><slot></slot></button>`; } });</script>',
+    );
+    const pay = page.getByRole("button", { name: "Pay now" });
+    expect((await checkOnScreen(pay)).problems).toEqual([]);
+    await pressOnScreen(pay);
+  });
+
+  it("refuses a page with no fixed window size, and leaves it unchanged", async () => {
+    const free = await browser!.newPage({ viewport: null });
+    try {
+      await free.setContent(shop());
+      await expect(expectOnScreen(free.locator("#checkout"))).rejects.toThrow(/expectOnScreen sets the window size, and this page has none \(viewport: null\)\./);
+      expect(free.viewportSize()).toBeNull();
+      expect((await checkOnScreen(free.locator("#checkout"))).ok).toBe(true);
+    } finally {
+      await free.close();
+    }
+  });
+
   it("checks a control inside a shadow root", async () => {
     await page.setContent(
       '<!doctype html><div id="host"></div><script>document.querySelector("#host").attachShadow({ mode: "open" }).innerHTML = `<div style="overflow: hidden; height: 30px"><div style="height: 60px"></div><button>Pay</button></div>`;</script>',
