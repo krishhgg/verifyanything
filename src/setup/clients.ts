@@ -354,7 +354,12 @@ interface TomlScan {
    * table's own keys end at `main`, where its first sub-table starts.
    */
   block?: { start: number; main: number; end: number };
-  /** The [mcp_servers.verifyanything.*] sub-tables in the block, by line. */
+  /**
+   * Sub-tables of setup's table that sit apart from the block, after another table or above setup's
+   * table, as [start, end) line indexes. TOML allows that, and they belong to setup's entry all the same.
+   */
+  detached?: { start: number; end: number }[];
+  /** Every [mcp_servers.verifyanything.*] sub-table, in the block or apart from it, by line. */
   subTables?: Map<number, string[]>;
   /** Why setup cannot edit this file safely, if it cannot. */
   problem?: string;
@@ -404,15 +409,28 @@ function scanToml(text: string): TomlScan {
   if (main.length > 1) problem ??= `defines [mcp_servers.${SERVER_NAME}] more than once.`;
   if (!main.length && all.some(([, h]) => underOurs(h.path))) problem ??= `has [mcp_servers.${SERVER_NAME}.*] tables but no [mcp_servers.${SERVER_NAME}] table.`;
   if (problem || !main.length) return { lines, kinds, keys, problem };
+  // A table runs from its header to the next header. Blank lines and comments just above the next
+  // header belong to that table.
+  const tableEnd = (start: number, belongs: (path: string[]) => boolean): number => {
+    let next = start + 1;
+    while (next < lines.length && !(headers.has(next) && !belongs(headers.get(next)!.path))) next++;
+    let end = next;
+    while (end > start + 1 && (kinds[end - 1] === "blank" || kinds[end - 1] === "comment")) end--;
+    return end;
+  };
   const start = main[0]![0];
-  let next = start + 1;
-  while (next < lines.length && !(headers.has(next) && !underOurs(headers.get(next)!.path))) next++;
-  // Blank lines and comments just above the next table belong to that table.
-  let end = next;
-  while (end > start + 1 && (kinds[end - 1] === "blank" || kinds[end - 1] === "comment")) end--;
-  const subTables = new Map([...headers.entries()].filter(([i]) => i > start && i < end).map(([i, h]) => [i, h.path.slice(2)]));
-  const own = Math.min(end, ...subTables.keys());
-  return { lines, kinds, keys, block: { start, main: own, end }, subTables };
+  const end = tableEnd(start, underOurs);
+  const subs = all.filter(([i, h]) => i !== start && underOurs(h.path));
+  const inBlock = new Set(subs.filter(([i]) => i > start && i < end).map(([i]) => i));
+  const own = Math.min(end, ...inBlock);
+  const detached: { start: number; end: number }[] = [];
+  for (const [i] of subs) {
+    if (inBlock.has(i) || detached.some((d) => i < d.end)) continue;
+    // Sub-tables right after this one go with it.
+    detached.push({ start: i, end: tableEnd(i, (path) => underOurs(path) && path.length > 2) });
+  }
+  const subTables = new Map(subs.map(([i, h]) => [i, h.path.slice(2)]));
+  return { lines, kinds, keys, block: { start, main: own, end }, detached, subTables };
 }
 
 function readRegistration(def: ClientDef, ctx: SetupContext): Registration {
@@ -1241,32 +1259,54 @@ function editToml(path: string, replacement: string[] | undefined): void {
   if (next !== text) atomicWrite(path, next);
 }
 
+/**
+ * Puts `ours` in place of lines [start, end), or with no `ours` cuts them out, so that no blank line
+ * sits next to another one or starts or ends the file because of it.
+ */
+function spliceLines(lines: string[], start: number, end: number, ours: string[] | undefined): string[] {
+  const blank = (l: string | undefined): boolean => l !== undefined && /^\s*$/.test(l);
+  const before = lines.slice(0, start);
+  const after = lines.slice(end);
+  if (!ours && blank(before.at(-1)) && (after.length === 0 || blank(after[0]))) before.pop();
+  else if (!ours && before.length === 0 && blank(after[0])) after.shift();
+  // The cut lines ended a file with no final newline: so does the line now last, without its "\r".
+  if (!ours && after.length === 0 && before.length) before.push(before.pop()!.replace(/\r$/, ""));
+  // Setup's last line carries the file's "\r"; if the table ended the file, end that line fully.
+  if (ours && after.length === 0) after.push("");
+  return [...before, ...(ours ?? []), ...after];
+}
+
+/**
+ * The text with setup's table replaced by `replacement`, or with no replacement taken out. Either way
+ * every sub-table of the old entry goes with it, wherever it sits in the file, so the new entry starts
+ * clean and an uninstall leaves no [mcp_servers.verifyanything.*] table behind.
+ */
 function tomlEdited(text: string, replacement: string[] | undefined): string {
   const scan = scanToml(text);
   if (scan.problem) throw new Error(scan.problem);
   // Match the file's line endings. Split on "\n", lines keep their "\r".
   const cr = text.includes("\r\n") ? "\r" : "";
-  const ours = (replacement ?? []).map((l) => l + cr);
-  const blank = (l: string | undefined): boolean => l !== undefined && /^\s*$/.test(l);
+  const ours = replacement?.map((l) => l + cr);
   let next: string;
   if (scan.block) {
-    const before = scan.lines.slice(0, scan.block.start);
-    const after = scan.lines.slice(scan.block.end);
-    // Without the table, a blank line around it would sit next to another one, or start or end the file.
-    if (!replacement && blank(before.at(-1)) && (after.length === 0 || blank(after[0]))) before.pop();
-    else if (!replacement && before.length === 0 && blank(after[0])) after.shift();
-    // The table ended a file with no final newline: so does the line now last, without its "\r".
-    if (!replacement && after.length === 0 && before.length) before.push(before.pop()!.replace(/\r$/, ""));
-    // Setup's last line carries the file's "\r"; if the table ended the file, end that line fully.
-    if (replacement && after.length === 0) after.push("");
-    next = [...before, ...ours, ...after].join("\n");
+    const cuts = [{ ...scan.block, ours }, ...(scan.detached ?? []).map((d) => ({ ...d, ours: undefined }))];
+    // Bottom up, so the indexes above each cut stay right.
+    let lines = scan.lines;
+    for (const c of cuts.sort((a, b) => b.start - a.start)) lines = spliceLines(lines, c.start, c.end, c.ours);
+    next = lines.join("\n");
   } else {
-    if (!replacement) return text;
+    if (!ours) return text;
     const eol = cr + "\n";
     const lead = text === "" ? "" : (text.endsWith("\n") ? "" : eol) + eol;
     // Each of setup's lines already ends with the file's "\r", if it has one.
     next = text + lead + ours.join("\n") + "\n";
   }
+  // Never hand back a file Codex would refuse: read the result as setup would read it next time.
+  const check = scanToml(next);
+  let wrong = check.problem;
+  if (!wrong && replacement && !check.block) wrong = `would have no [mcp_servers.${SERVER_NAME}] table after the edit.`;
+  if (!wrong && !replacement && check.block) wrong = `would still have a [mcp_servers.${SERVER_NAME}] table after the edit.`;
+  if (wrong) throw new Error(`${wrong} Setup changed nothing. Edit the [mcp_servers.${SERVER_NAME}] tables by hand.`);
   return next;
 }
 
@@ -1304,7 +1344,12 @@ function removeEntry(ctx: SetupContext, def: ClientDef, path: string, sweep: str
   const originalText = original?.toString("utf8");
   // A servers object is setup's when the file had none before setup, or setup created the file.
   const dropServers = madeFile || (originalText !== undefined && def.format === "json" && !hasServers(originalText, def.serversKey!));
-  const next = withoutEntry(def, text, dropServers);
+  let next: string;
+  try {
+    next = withoutEntry(def, text, dropServers);
+  } catch (e) {
+    throw new Error(`${path} ${(e as Error).message}`);
+  }
   // Temp copies a killed setup run left.
   for (const tmp of [`${backup}.tmp`, `${created}.tmp`]) rmSync(tmp, { force: true });
   if (madeFile && (def.format === "json" ? next.trim() === "{}" : next.trim() === "")) {
