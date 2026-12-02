@@ -28,8 +28,8 @@ export interface CanFailInput {
   /** What the break does, in plain words. */
   description?: string;
   edits?: Edit[];
-  /** A unified diff applied with `git apply`. */
-  patch?: string;
+  /** A unified diff applied with `git apply`. Bytes keep a patch to a file that is not UTF-8 exact. */
+  patch?: string | Uint8Array;
   /** Put product files back to this ref (for a bug fix: the base branch) while keeping test files as they are now. */
   againstRef?: string;
   /** Globs kept at their current content when using againstRef. Defaults to common test paths. */
@@ -913,20 +913,32 @@ export function recoverInterruptedBreak(repoInput: string): RecoveryResult {
  * What `git apply` makes of each touched file, worked out in a scratch copy so the repo is not touched:
  * its bytes, or undefined once deleted, and its mode, which a patch can set.
  */
-function patchedContents(repo: string, patchFile: string, paths: string[], strip: number): Map<string, { content?: Buffer; mode?: number }> {
+function patchedContents(repo: string, patchFile: string, paths: string[], sources: string[], strip: number): Map<string, { content?: Buffer; mode?: number }> {
   const scratch = realpathSync(mkdtempSync(join(tmpdir(), "va-patch-")));
+  const scratchEnv = { ...process.env, GIT_CEILING_DIRECTORIES: dirname(scratch) };
   try {
-    for (const p of paths) {
-      if (!existsSync(join(repo, p))) continue;
+    // A repo of its own, with the repo's attributes and line-ending settings, so git apply converts line
+    // endings and runs filters as it would in the repo.
+    execFileSync("git", ["init", "-q"], { cwd: scratch, stdio: "ignore", env: scratchEnv });
+    for (const key of ["core.autocrlf", "core.eol", "core.safecrlf"]) {
+      const value = gitConfig(repo, key);
+      if (value !== undefined) execFileSync("git", ["config", key, value], { cwd: scratch, stdio: "ignore", env: scratchEnv });
+    }
+    const attributes = new Set([".gitattributes"]);
+    for (const p of [...paths, ...sources]) for (let d = dirname(p); d !== "." && d !== "/" && d !== ""; d = dirname(d)) attributes.add(`${d}/.gitattributes`);
+    for (const p of [...paths, ...sources, ...attributes]) {
+      if (!existsSync(join(repo, p)) || existsSync(join(scratch, p))) continue;
       mkdirSync(dirname(join(scratch, p)), { recursive: true });
       copyFileSync(join(repo, p), join(scratch, p));
     }
+    const info = gitPath(repo, "info/attributes");
+    if (info && existsSync(info)) copyFileSync(info, join(scratch, ".git", "info", "attributes"));
     try {
       execFileSync("git", ["apply", `-p${strip}`, "--whitespace=nowarn", patchFile], {
         cwd: scratch,
         stdio: ["ignore", "pipe", "pipe"],
         // Keep git from finding a repository above the scratch directory.
-        env: { ...process.env, GIT_CEILING_DIRECTORIES: dirname(scratch) },
+        env: scratchEnv,
       });
     } catch (e) {
       const err = e as { stderr?: Buffer };
@@ -1006,22 +1018,54 @@ function stripLevel(repo: string, patchFile: string, patch: string): number {
   return strip;
 }
 
-function touchedByPatch(repo: string, patchFile: string, strip: number): string[] {
+/**
+ * The files a patch writes, and the files it reads to make a copy. `git apply --numstat` names each file
+ * the patch leaves behind; a rename's old path, which it removes, and a copy's source come from the git
+ * headers. `text` is the patch, one character per byte.
+ */
+function touchedByPatch(repo: string, patchFile: string, strip: number, text: string): { paths: string[]; sources: string[] } {
   const out = execFileSync("git", ["apply", `-p${strip}`, "--numstat", "-z", patchFile], { cwd: repo, encoding: "utf8" });
-  // Each record: added \t deleted \t path \0 (renames: added \t deleted \t \0 old \0 new \0)
+  // Each record: added \t deleted \t path \0. Older git wrote a rename as added \t deleted \t \0 old \0 new \0.
   const parts = out.split("\0").filter(Boolean);
   const files: string[] = [];
   for (let i = 0; i < parts.length; i++) {
     const fields = parts[i]!.split("\t");
     if (fields.length >= 3 && fields[2]) files.push(fields[2]);
     else if (fields.length >= 2) {
-      // rename: next two entries are old and new paths
       if (parts[i + 1]) files.push(parts[i + 1]!);
       if (parts[i + 2]) files.push(parts[i + 2]!);
       i += 2;
     }
   }
-  return [...new Set(files)];
+  const header = (name: string): string[] =>
+    [...text.matchAll(new RegExp(`^${name} (.+)$`, "gm"))].map((m) => Buffer.from(gitUnquote(m[1]!), "latin1").toString("utf8"));
+  const renamed = header("rename from");
+  return { paths: [...new Set([...files, ...renamed])], sources: [...new Set([...renamed, ...header("copy from")])] };
+}
+
+/** A path as git writes it in a patch header: as is, or in double quotes with C escapes. One char per byte. */
+function gitUnquote(path: string): string {
+  if (!path.startsWith('"') || !path.endsWith('"')) return path;
+  const escapes: Record<string, string> = { n: "\n", t: "\t", r: "\r", '"': '"', "\\": "\\", a: "\x07", b: "\b", f: "\f", v: "\v" };
+  return path.slice(1, -1).replace(/\\([0-7]{3}|.)/g, (_, e: string) => (e.length === 3 ? String.fromCharCode(parseInt(e, 8)) : (escapes[e] ?? e)));
+}
+
+/** A git config value of the repo, or undefined when it is not set. */
+function gitConfig(repo: string, key: string): string | undefined {
+  try {
+    return execFileSync("git", ["config", "--get", key], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The absolute path git uses for a file under the repo's .git folder, such as info/attributes. */
+function gitPath(repo: string, rel: string): string | undefined {
+  try {
+    return resolve(repo, execFileSync("git", ["rev-parse", "--git-path", rel], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim());
+  } catch {
+    return undefined;
+  }
 }
 
 export interface CanFailResult {
@@ -1036,7 +1080,7 @@ export async function checkCanFail(repoInput: string, input: CanFailInput, opts:
   // Running the registered command in place of the one given would file proof for a command that never ran.
   if (input.checkId && input.command) throw new Error("Pass a check id or a command, not both. To label a command's run, pass a name.");
   if (input.keep && !input.againstRef) throw new Error("keep works only with againstRef: it names the files againstRef leaves as they are.");
-  if (input.patch !== undefined && !input.patch.trim()) throw new Error("The patch is empty. Pass a unified diff that changes at least one file.");
+  if (input.patch !== undefined && !Buffer.from(input.patch).toString("latin1").trim()) throw new Error("The patch is empty. Pass a unified diff that changes at least one file.");
   let command = input.command;
   let timeoutSeconds = input.timeoutSeconds;
   let expect = input.expect || undefined;
@@ -1101,26 +1145,34 @@ async function breakAndRun(
   let untracked: string[] = [];
   let keptSettings: string[] = [];
   if (input.edits?.length) {
+    // Matched as bytes: the file, find, and replace each as one character per byte (latin1), so a file that
+    // is not UTF-8 keeps every byte the edit does not touch.
+    const bytes = (text: string): string => Buffer.from(text, "utf8").toString("latin1");
     const byFile = new Map<string, string>();
     for (const edit of input.edits) {
       const rel = safeRepoPath(repo, edit.file);
-      const text = byFile.get(rel) ?? current(rel)?.toString("utf8");
+      const text = byFile.get(rel) ?? current(rel)?.toString("latin1");
       if (text === undefined) throw new Error(`${rel} does not exist.`);
-      const count = text.split(edit.find).length - 1;
+      const [find, replace] = [bytes(edit.find), bytes(edit.replace)];
+      const count = text.split(find).length - 1;
       if (count === 0) throw new Error(`The text to find was not found in ${rel}.`);
       if (count > 1 && !edit.all) throw new Error(`The text to find appears ${count} times in ${rel}. Add more context or set all: true.`);
-      byFile.set(rel, edit.all ? text.split(edit.find).join(edit.replace) : text.replace(edit.find, () => edit.replace));
+      byFile.set(rel, edit.all ? text.split(find).join(replace) : text.replace(find, () => replace));
     }
-    writes = [...byFile.entries()].map(([path, text]) => ({ path, content: Buffer.from(text, "utf8") }));
+    writes = [...byFile.entries()].map(([path, text]) => ({ path, content: Buffer.from(text, "latin1") }));
     description ??= `edited ${writes.map((w) => w.path).join(", ")}`;
   } else if (input.patch !== undefined) {
     if (!isGitRepo(repo)) throw new Error("Applying a patch needs a git repository. Use edits instead.");
     const patchFile = join(backupDir, "break.patch");
-    writeFileSync(patchFile, input.patch.endsWith("\n") ? input.patch : input.patch + "\n");
-    const strip = stripLevel(repo, patchFile, input.patch);
-    const paths = touchedByPatch(repo, patchFile, strip).map((path) => safeRepoPath(repo, path));
+    // Read as one character per byte, so a patch to a file that is not UTF-8 is written back unchanged.
+    const raw = Buffer.from(input.patch).toString("latin1");
+    const text = raw.endsWith("\n") ? raw : raw + "\n";
+    writeFileSync(patchFile, Buffer.from(text, "latin1"));
+    const strip = stripLevel(repo, patchFile, text);
+    const { paths: touched, sources } = touchedByPatch(repo, patchFile, strip, text);
+    const paths = touched.map((path) => safeRepoPath(repo, path));
     for (const p of paths) current(p);
-    const after = patchedContents(repo, patchFile, paths, strip);
+    const after = patchedContents(repo, patchFile, paths, sources.map((path) => safeRepoPath(repo, path)), strip);
     writes = paths.map((path) => ({ path, ...after.get(path) }));
     description ??= `applied a patch to ${writes.map((w) => w.path).join(", ")}`;
   } else if (input.againstRef) {

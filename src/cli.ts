@@ -579,7 +579,8 @@ async function main(argv: string[]): Promise<void> {
         name: values.name,
         description: values.describe,
         edits,
-        patch: values.patch ? readFileSync(resolve(values.patch), "utf8") : undefined,
+        // Bytes, so a patch to a file that is not UTF-8 reaches git apply unchanged.
+        patch: values.patch ? readFileSync(resolve(values.patch)) : undefined,
         againstRef: values.against,
         keep: values.keep,
         timeoutSeconds: timeoutFlag(values.timeout),
