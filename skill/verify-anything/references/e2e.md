@@ -16,7 +16,7 @@ Starting points by surface:
 
 | Surface | First drive |
 | --- | --- |
-| Web app | Start the server, then Playwright (the repo's own copy if it has one, otherwise `@playwright/test` as a dev dependency) loads the page, does the action, and asserts the result and that the key control is on screen ([below](#key-controls-on-screen)). |
+| Web app | Start the server, then Playwright (the repo's own copy if it has one, otherwise `@playwright/test` as a dev dependency) loads the page, does the action, and asserts the result. Check the key control with the bundled on-screen helper ([below](#key-controls-on-screen)). |
 | HTTP API | Start the server, then `fetch` or `curl` the main endpoints, including one bad request, and read the side effect back with a second call. |
 | CLI | Run the built binary on a real input file, check stdout, the exit code, and the file written. Then one bad input and its exit code. |
 | Library | A scratch consumer that imports the built package and calls the public API the way the README shows. |
@@ -38,34 +38,27 @@ After the first drive, these find the regressions unit tests miss most often. Ad
 
 ### Key controls on screen
 
-A browser test can click a button that a person cannot see. Playwright scrolls any box, even one with `overflow: hidden`, to reach an element before it clicks, so `toBeVisible()`, `toBeInViewport()` after a scroll, and `click()` all pass on a Save button that the layout clips away. Check what a person can do instead:
+A browser test can click a button that a person cannot see. Playwright scrolls any box to reach an element, even a box with `overflow: hidden` that a person cannot scroll. So `toBeVisible()`, `toBeInViewport()`, and `click()` all pass on a Checkout button that the layout clips away. A hit test at the button's centre passes too if anything called `scrollIntoViewIfNeeded()` or clicked inside the box first, because that scrolled the clipping box. Do not write this check yourself. Use the one this skill ships:
 
-- List the controls a user must reach: the main call to action, the submit button, the navigation, the close button on a dialog.
-- Check each at a desktop and a phone viewport, for example 1280 × 800 and 390 × 844.
-- Fill the page the way real use does first: several items, long names, an error message showing.
-- For each control, scroll the page only, as a person does, then confirm the topmost element at the control's centre is the control:
+1. Copy [`scripts/onscreen.mjs`](../scripts/onscreen.mjs) from this skill's folder into the repo unchanged, for example to `e2e/onscreen.mjs`. In a TypeScript repo, also copy [`scripts/onscreen.d.mts`](../scripts/onscreen.d.mts) next to it. It works with `@playwright/test`, `playwright`, and `playwright-core`.
+2. List the controls a user must reach: the main call to action, the submit button, the navigation, the close button on a dialog.
+3. Fill the page the way real use does first: many items, long names, an error message showing. Clipping shows only on a full page.
+4. Check each control with `expectOnScreen`. It checks at 1280 × 800 and 360 × 740 and puts the window size back. When a person could not see or press the control, it throws an error that names the window size and the cause, such as the box that cuts the control off or the element that covers it.
+5. Press the main controls with `pressOnScreen`, a real mouse click at the control's centre, and check the result as in the first drive.
 
-```ts
-import { expect, type Locator } from "@playwright/test";
+```js
+import { expectOnScreen, pressOnScreen } from "./onscreen.mjs";
 
-// A person can see and press it: after scrolling the page to it, nothing clips or covers its centre.
-const onScreen = (locator: Locator) =>
-  locator.evaluate((el) => {
-    const r = el.getBoundingClientRect();
-    window.scrollBy(0, r.top + r.height / 2 - innerHeight / 2);
-    const b = el.getBoundingClientRect();
-    const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
-    return b.width > 0 && b.height > 0 && hit !== null && el.contains(hit);
-  });
-
-for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
-  await page.setViewportSize(viewport);
-  const save = page.getByRole("button", { name: "Save" });
-  expect(await onScreen(save), `Save is clipped or covered at ${viewport.width}px`).toBe(true);
-}
+for (const add of await page.getByRole("button", { name: "Add to cart" }).all()) await add.click();
+const checkout = page.getByRole("button", { name: "Checkout" });
+await expectOnScreen(checkout);
+await pressOnScreen(checkout);
+await expect(page.getByRole("status")).toHaveText(/^Thank you! Order #\d+ is paid/);
 ```
 
-Then press each control and check the result, as in the first drive.
+The helper first puts every box a person cannot scroll back to its start, so an earlier scroll or click cannot hide a clipped control. Then it scrolls only what a person can scroll: the page, and boxes with `overflow: auto` or `scroll`. Then it asks the browser which element is on top at the control's centre and at four points around it. It fails a control that is cut off, covered, outside the window, not rendered, see-through, disabled, or that ignores clicks. Pass `{ scroll: false }` when the control must show without any scrolling, and `{ allowDisabled: true }` to check a control that is meant to be disabled.
+
+When it fails on a page you think is fine, read the message before you change anything. It names the cause in the page. Fix the page, or keep the failure as a [repro check](../SKILL.md#5-found-defects-become-repro-checks). Never loosen the helper, and never replace it with `toBeVisible()`.
 
 ### Under load and over time
 
