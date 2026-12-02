@@ -168,6 +168,92 @@ describe.skipIf(!browser)("the on-screen helper in Chromium (needs Chromium: npx
     expect((await checkOnScreen(checkout())).problems).toEqual(["It ignores clicks (pointer-events: none), so a click at its centre lands on what is behind it."]);
   });
 
+  it("fails a button too small to aim at: 1x1 px, or scaled to 2%, and names the 24x24 px minimum", async () => {
+    await page.setContent(shop({ css: "#checkout { width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; }" }));
+    const err = await expectOnScreen(checkout()).catch((e: Error) => e.message);
+    expect(err).toMatch(/desktop 1280x800: It is too small: 1x1 px, under the 24x24 px minimum\. WCAG 2\.2 sets 24x24 CSS px as the smallest target a person can reliably press \(2\.5\.8, Target Size \(Minimum\)\)\./);
+    expect(err).toMatch(/phone 360x740: It is too small: 1x1 px/);
+
+    await page.setContent(shop({ css: "#checkout { transform: scale(0.02); }" }));
+    const scaled = await checkOnScreen(checkout());
+    expect(scaled.ok).toBe(false);
+    expect(scaled.problems.join(" ")).toMatch(/^It is too small: [\d.]+x[\d.]+ px, under the 24x24 px minimum\./);
+    await expect(pressOnScreen(checkout())).rejects.toThrow(/It is too small/);
+    expect(await clicks()).toBe(0);
+
+    // A control WCAG exempts, such as a link in a sentence, passes with a lower minimum.
+    await page.setContent('<!doctype html><p style="font: 14px/1.2 sans-serif">Read the <a id="terms" href="#">terms</a> first.</p>');
+    expect((await checkOnScreen(page.locator("#terms"))).problems.join(" ")).toMatch(/too small/);
+    expect((await checkOnScreen(page.locator("#terms"), { minSize: 10 })).ok).toBe(true);
+  });
+
+  it("fails a button under an opaque layer that lets clicks through, as a person sees the layer and not the button", async () => {
+    // A loading veil that was never removed: a hit test skips it, because it ignores pointer events.
+    await page.setContent(shop({ extra: '<div class="veil" style="position: fixed; inset: 0; background: #fff; pointer-events: none"></div>' }));
+    const err = await expectOnScreen(checkout()).catch((e: Error) => e.message);
+    expect(err).toMatch(/desktop 1280x800: It is covered by div\.veil \(background rgb\(255, 255, 255\)\), which lets clicks through \(pointer-events: none\) but hides what is under it\./);
+    expect(err).toMatch(/phone 360x740: It is covered by div\.veil/);
+    await expect(pressOnScreen(checkout())).rejects.toThrow(/It is covered by div\.veil/);
+    expect(await clicks()).toBe(0);
+
+    // The same veil as a ::after of the cart that holds the button.
+    await page.setContent(shop({ css: '.cart { position: relative; } .cart::after { content: ""; position: absolute; inset: 0; background: #fff; pointer-events: none; }' }));
+    expect((await checkOnScreen(checkout())).problems).toEqual(["It is covered by aside.cart::after (background rgb(255, 255, 255)), which lets clicks through (pointer-events: none) but hides what is under it."]);
+
+    // A veil over the lower half only.
+    await page.setContent(
+      '<!doctype html><body style="margin: 0"><button id="checkout" style="position: absolute; top: 100px; left: 100px; width: 200px; height: 40px">Checkout</button>' +
+        '<div class="fade" style="position: absolute; top: 125px; left: 0; right: 0; height: 100px; background: rgba(255, 255, 255, 0.95); pointer-events: none"></div></body>',
+    );
+    expect((await checkOnScreen(checkout())).problems).toEqual([
+      "Only part of it shows: 2 of 4 points around its centre are under div.fade (background rgba(255, 255, 255, 0.95)), which lets clicks through (pointer-events: none) but hides what is under it.",
+    ]);
+  });
+
+  it("passes a button under layers that let clicks through and show it: a toast container, a light tint, an image-free overlay", async () => {
+    await page.setContent(
+      shop({
+        extra:
+          '<div class="toasts" style="position: fixed; inset: 0; pointer-events: none"><div style="position: absolute; top: 8px; right: 8px; background: #333; color: #fff">Saved</div></div>' +
+          '<div class="tint" style="position: fixed; inset: 0; background: rgba(0, 0, 0, 0.3); pointer-events: none"></div>',
+      }),
+    );
+    await expectOnScreen(checkout());
+    await pressOnScreen(checkout());
+    expect(await clicks()).toBe(1);
+    // The check leaves the page's style sheets as they were, so a later hit test still skips those layers.
+    expect(await page.evaluate(() => document.adoptedStyleSheets.length)).toBe(0);
+    expect(await page.evaluate(() => document.elementFromPoint(640, 400)?.className)).not.toBe("tint");
+    // A layer that is opaque but faded out with opacity shows the button too.
+    await page.setContent(shop({ extra: '<div class="gone" style="position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none"></div>' }));
+    await expectOnScreen(checkout());
+    // A see-through container whose opaque ::after is a badge in a corner, away from the button.
+    await page.setContent(shop({ css: '.layer { position: fixed; inset: 0; pointer-events: none; } .layer::after { content: "3"; position: absolute; top: 0; left: 0; width: 20px; height: 20px; background: red; }', extra: '<div class="layer"></div>' }));
+    await expectOnScreen(checkout());
+    // An image is not read, since it may be see-through anywhere.
+    const corner = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10"/></svg>');
+    await page.setContent(shop({ extra: `<div class="art" style="position: fixed; inset: 0; background: url('${corner}') no-repeat top left; pointer-events: none"></div>` }));
+    await expectOnScreen(checkout());
+  });
+
+  it("fades a layer and the layers inside it as one group, as the browser paints them", async () => {
+    // At opacity 0.4, a white layer with a white child lets 60% through: the browser paints the two
+    // whole, then fades them once.
+    const veil = (opacity: number) =>
+      shop({ extra: `<div class="veil" style="position: fixed; inset: 0; background: #fff; opacity: ${opacity}; pointer-events: none"><div class="inner" style="position: absolute; inset: 0; background: #fff"></div></div>` });
+    await page.setContent(veil(0.4));
+    await expectOnScreen(checkout());
+    await page.setContent(veil(0.6));
+    expect((await checkOnScreen(checkout())).problems.join(" ")).toMatch(/^It is covered by div\.(veil|inner) \(background rgb\(255, 255, 255\)\)/);
+  });
+
+  it("fails a button made invisible with filter: opacity(0)", async () => {
+    await page.setContent(shop({ css: "#checkout { filter: opacity(0); }" }));
+    expect((await checkOnScreen(checkout())).problems).toEqual(["It is see-through (opacity 0.00)."]);
+    await page.setContent(shop({ css: ".cart { filter: opacity(5%) blur(1px); }" }));
+    expect((await checkOnScreen(checkout())).problems).toEqual(["It is see-through (opacity 0.05)."]);
+  });
+
   it("passes a shadow-root button whose centre is light-DOM text slotted into it", async () => {
     await page.setContent(
       '<!doctype html><pay-button><span>Pay now</span></pay-button><script>customElements.define("pay-button", class extends HTMLElement { constructor() { super(); this.attachShadow({ mode: "open" }).innerHTML = `<button style="padding: 12px 40px"><slot></slot></button>`; } });</script>',
@@ -191,7 +277,7 @@ describe.skipIf(!browser)("the on-screen helper in Chromium (needs Chromium: npx
 
   it("checks a control inside a shadow root", async () => {
     await page.setContent(
-      '<!doctype html><div id="host"></div><script>document.querySelector("#host").attachShadow({ mode: "open" }).innerHTML = `<div style="overflow: hidden; height: 30px"><div style="height: 60px"></div><button>Pay</button></div>`;</script>',
+      '<!doctype html><div id="host"></div><script>document.querySelector("#host").attachShadow({ mode: "open" }).innerHTML = `<div style="overflow: hidden; height: 30px"><div style="height: 60px"></div><button style="padding: 8px 16px">Pay</button></div>`;</script>',
     );
     const pay = page.getByRole("button", { name: "Pay" });
     expect((await checkOnScreen(pay)).problems).toEqual(["It is cut off by div (overflow: hidden), which a person cannot scroll."]);
