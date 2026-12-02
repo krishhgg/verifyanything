@@ -80,6 +80,15 @@ describe("can-fail --patch", () => {
     expect(existsSync(join(repo, "hook.sh"))).toBe(false);
   });
 
+  it("reads the prefixes from a git header whatever they are, as diff.mnemonicPrefix writes i/ and w/", async () => {
+    const repo = makeRepo({ ...LEAP_REPO, "check.sh": "if [ -e hook.sh ]; then ./hook.sh; fi\n" });
+    const patch = ["diff --git i/hook.sh w/hook.sh", "new file mode 100755", "--- /dev/null", "+++ w/hook.sh", "@@ -0,0 +1,2 @@", "+#!/bin/sh", "+echo BREAK SEEN; exit 1"].join("\n");
+    const res = await checkCanFail(repo, { command: "sh check.sh", patch, expect: "BREAK SEEN" });
+    expect(res.entry.verdict).toBe("can-fail");
+    expect(res.entry.brokenFiles).toEqual(["hook.sh"]);
+    expect(existsSync(join(repo, "w"))).toBe(false);
+  });
+
   it("applies a patch that only changes a file's mode, and puts the mode back", async () => {
     const repo = makeRepo({ ...LEAP_REPO, "tool.sh": "echo hi\n" });
     chmodSync(join(repo, "tool.sh"), 0o644);
@@ -87,6 +96,17 @@ describe("can-fail --patch", () => {
     const res = await checkCanFail(repo, { command: "test ! -x tool.sh", patch });
     expect(res.entry.verdict).toBe("can-fail");
     expect(statSync(join(repo, "tool.sh")).mode & 0o777).toBe(0o644);
+  });
+
+  it("leaves a mode someone else set while the break was applied, and says so", async () => {
+    const repo = makeRepo({ ...LEAP_REPO, "tool.sh": "echo hi\n" });
+    chmodSync(join(repo, "tool.sh"), 0o644);
+    const patch = ["diff --git a/tool.sh b/tool.sh", "old mode 100644", "new mode 100755"].join("\n");
+    // The broken pass finds tool.sh executable, as the break left it, and sets its own mode.
+    const res = await checkCanFail(repo, { command: "if [ -x tool.sh ]; then chmod 600 tool.sh; exit 1; fi", patch });
+    expect(res.entry.restored).toBe(false);
+    expect(res.explanation).toMatch(/tool\.sh's mode changed while the break was applied, so it was left as it is/);
+    expect(statSync(join(repo, "tool.sh")).mode & 0o777).toBe(0o600);
   });
 
   it("says the patch is empty instead of asking for one break", async () => {

@@ -118,6 +118,8 @@ interface Snapshot {
   /** Whether the file exists once the break is applied, and its sha256 then. */
   brokenExists: boolean;
   brokenSha256?: string;
+  /** The mode a patch gave the file, when it sets one. */
+  brokenMode?: number;
 }
 
 /**
@@ -308,10 +310,16 @@ function restoreSnapshots(repo: string, id: string, snapshots: Snapshot[], phase
       const now = hashOf(abs);
       if (now === s.sha256) {
         outcome = "original";
-        // A patch can change only the mode.
-        if (s.mode !== undefined && (statSync(abs).mode & 0o7777) !== s.mode) {
-          chmodSync(abs, s.mode);
-          outcome = "restored";
+        // A patch can change only the mode. Put it back only while the file has the mode the break gave it.
+        if (s.mode !== undefined && s.brokenMode !== undefined && s.brokenMode !== s.mode) {
+          const mode = statSync(abs).mode & 0o7777;
+          if (mode === s.brokenMode) {
+            chmodSync(abs, s.mode);
+            outcome = "restored";
+          } else if (mode !== s.mode) {
+            outcome = "kept";
+            conflicts.push(`${s.path}'s mode changed while the break was applied, so it was left as it is. Its mode before the run was ${s.mode.toString(8)}.`);
+          }
         }
         continue;
       }
@@ -671,20 +679,14 @@ function headerPath(text: string): string | undefined {
 }
 
 /**
- * Whether one file's old and new names carry a prefix: 1 when they differ only in their first part, as
- * a/ and b/ in a git diff or the two folders of `diff -ru old new`, and 0 when they are the same.
+ * Whether a file's old and new names carry a prefix: 0 when they are the same, and 1 when they differ
+ * only in their first part, as a/ and b/ in a git diff, i/ and w/ with diff.mnemonicPrefix, or the two
+ * folders of `diff -ru old new`. A rename says neither.
  */
-function prefixParts(oldPath: string | undefined, newPath: string | undefined): number | undefined {
-  if (oldPath && newPath) {
-    if (oldPath === newPath) return 0;
-    const rest = (p: string): string => p.split("/").slice(1).join("/");
-    if (rest(oldPath) !== "" && rest(oldPath) === rest(newPath)) return 1;
-    // A rename.
-    return oldPath.startsWith("a/") && newPath.startsWith("b/") ? 1 : 0;
-  }
-  if (oldPath) return oldPath.startsWith("a/") ? 1 : 0;
-  if (newPath) return newPath.startsWith("b/") ? 1 : 0;
-  return undefined;
+function prefixParts(oldPath: string, newPath: string): number | undefined {
+  if (oldPath === newPath) return 0;
+  const rest = (p: string): string => p.split("/").slice(1).join("/");
+  return rest(oldPath) !== "" && rest(oldPath) === rest(newPath) ? 1 : undefined;
 }
 
 /**
@@ -694,7 +696,10 @@ function prefixParts(oldPath: string | undefined, newPath: string | undefined): 
  * -p1, such as one adding a file that exists, can apply with -p0 to another file, such as b/src/f.js.
  */
 function stripLevel(repo: string, patchFile: string, patch: string): number {
+  // A git header or a header with both names decides. A file's single name, for a file the patch adds or
+  // deletes, counts only when nothing else does: it reads as prefixed when it starts with a/ or b/.
   const levels = new Set<number>();
+  const guesses = new Set<number>();
   const lines = patch.split(/\r?\n/);
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]!;
@@ -714,15 +719,17 @@ function stripLevel(repo: string, patchFile: string, patch: string): number {
     let level: number | undefined;
     const git = /^diff --git (.*)$/.exec(line)?.[1];
     if (git !== undefined) {
-      // Both names in one line, so only a line whose two halves name the same file can be split.
+      // Both names in one line, so only a line whose two halves have the same length can be split.
       const half = (git.length - 1) / 2;
-      const [a, b] = [git.slice(0, half), git.slice(half + 1)];
-      if (git[half] === " ") level = a === b ? 0 : a.startsWith("a/") && b.startsWith("b/") && a.slice(2) === b.slice(2) ? 1 : undefined;
+      if (git[half] === " ") level = prefixParts(git.slice(0, half), git.slice(half + 1));
     } else if (line.startsWith("--- ") && lines[i + 1]?.startsWith("+++ ")) {
-      level = prefixParts(headerPath(line.slice(4)), headerPath(lines[++i]!.slice(4)));
+      const [from, to] = [headerPath(line.slice(4)), headerPath(lines[++i]!.slice(4))];
+      if (from && to) level = prefixParts(from, to);
+      else if (from ?? to) guesses.add(/^[ab]\//.test((from ?? to)!) ? 1 : 0);
     }
     if (level !== undefined) levels.add(level);
   }
+  if (!levels.size) for (const g of guesses) levels.add(g);
   if (levels.size > 1) throw new Error("The patch writes some paths with a/ and b/ prefixes and some without, so va cannot tell which files it changes. Write every path the same way.");
   const strip = levels.has(0) ? 0 : 1;
   try {
@@ -869,7 +876,7 @@ async function breakAndRun(
     if (bytes === undefined) return { path: w.path, existed: false, brokenExists, brokenSha256 };
     const backup = join(backupDir, `${i}.bak`);
     writeFileSync(backup, bytes);
-    return { path: w.path, existed: true, sha256: sha(bytes), backup, mode: statSync(abs).mode & 0o7777, brokenExists, brokenSha256 };
+    return { path: w.path, existed: true, sha256: sha(bytes), backup, mode: statSync(abs).mode & 0o7777, brokenExists, brokenSha256, ...(w.mode !== undefined ? { brokenMode: w.mode } : {}) };
   });
   step("snapshot", trace, { files: writes.map((w) => w.path) });
 
