@@ -1145,10 +1145,13 @@ function releaseLock(lock: HeldLock, state: "done" | "failed", snapshots?: Snaps
 /**
  * Throws when a check run now could see a can-fail break: a live run holds the lock, or a run that was
  * killed or failed to restore left its break on disk. guardCheckRun calls it once the check run is registered.
+ * With `register`, for a check about to be registered, a live run throws only while its break is on disk or
+ * va restore is putting files back: registering reads the covered files, and runs no check.
  */
-export function assertNoBreakOnDisk(repoInput: string): void {
+export function assertNoBreakOnDisk(repoInput: string, purpose: "run" | "register" = "run"): void {
   const repo = resolve(repoInput);
   const dir = lockDir(repo);
+  const against = purpose === "register" ? "so registering a check now would read the broken files" : "so this check would run against it";
   ownLockDir(repo);
   let isFile: boolean;
   try {
@@ -1162,7 +1165,7 @@ export function assertNoBreakOnDisk(repoInput: string): void {
     trustedSnapshots(repo, legacy.snapshots);
     const owner = legacyOwner(repo, legacy);
     const rel = `${VERIFY_DIR}/${LOCK}`;
-    if (owner !== "gone") throw new Error(`A can-fail run (${describe(legacy)}) has a break on disk in this repo, so this check would run against it. Its lock is ${rel}. ${holderAdvice(rel, legacy, owner, "rerun")}`);
+    if (owner !== "gone") throw new Error(`A can-fail run (${describe(legacy)}) has a break on disk in this repo, ${against}. Its lock is ${rel}. ${holderAdvice(rel, legacy, owner, "rerun")}`);
     throw new Error(`A can-fail run (${describe(legacy)}) was interrupted and may have left its break in ${legacy.snapshots.map((s) => s.path).join(", ")}. Run va restore, then rerun.`);
   }
   const holdingBreak = (snapshots: Snapshot[]): string[] =>
@@ -1181,8 +1184,9 @@ export function assertNoBreakOnDisk(repoInput: string): void {
     if (owner !== "gone") {
       const rel = `${VERIFY_DIR}/${LOCK}/${gen}.json`;
       const advice = `Its lock is ${rel}. ${holderAdvice(rel, r, owner, "rerun")}`;
-      if (r.state === "breaking") throw new Error(`A can-fail run (${describe(r)}) has a break on disk in this repo, so this check would run against it. ${advice}`);
+      if (r.state === "breaking") throw new Error(`A can-fail run (${describe(r)}) has a break on disk in this repo, ${against}. ${advice}`);
       if (r.id.startsWith("restore-")) throw new Error(`va restore (${describe(r)}) is putting files back in this repo. ${advice}`);
+      if (purpose === "register") continue;
       throw new Error(`A can-fail run (${describe(r)}) is about to plant a break in this repo, so this check could run against it. ${advice}`);
     }
     const left = (r.state === "breaking" || r.state === "failed") && r.snapshots ? holdingBreak(trustedSnapshots(repo, r.snapshots)) : [];
