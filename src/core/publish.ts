@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
 import { currentRunId, entryCount, loadRun, readEntries, withFileLockAsync, withStateLock, type ArtifactEntry, type Entry, type RunInfo } from "./evidence.js";
-import { execGit, runProgram } from "./exec.js";
+import { execGit, GIT_NO_HOOKS, runProgram } from "./exec.js";
 import { isGitRepo, redactUrl } from "./git.js";
 import { presentEntries, renderReport, reportSubject, type ReportSubject } from "./report.js";
 
@@ -311,7 +311,7 @@ export async function publishEvidence(repoInput: string, opts: { runId?: string;
 
 /** Runs git in the repo with the push environment, failing with a message that says what to do. */
 async function gitRemote(repo: string, args: string[], remote: string, branch: string): Promise<string> {
-  const r = await runProgram("git", args, { cwd: repo, env: gitPushEnv(repo), timeoutMs: PUSH_TIMEOUT_MS });
+  const r = await runProgram("git", [...GIT_NO_HOOKS, ...args], { cwd: repo, env: gitPushEnv(repo), timeoutMs: PUSH_TIMEOUT_MS });
   if (r.timedOut) throw new Error(`git ${args[0]} to ${remote} did not finish in ${PUSH_TIMEOUT_MS / 60000} minutes, so publish stopped it. Check the network and the remote, then publish again.`);
   if (r.exitCode !== 0) throw pushFailure(r.stderr || r.spawnError || "", remote, branch);
   return r.stdout;
