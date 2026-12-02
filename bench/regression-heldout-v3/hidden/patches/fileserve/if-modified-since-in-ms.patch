@@ -1,13 +1,13 @@
 diff --git a/src/server.js b/src/server.js
-index 164aae1..51e4ea9 100644
+index f56787b..3aed48e 100644
 --- a/src/server.js
 +++ b/src/server.js
-@@ -60,7 +60,7 @@ function createServer(dir, { log = (line) => process.stdout.write(line + "\n") }
+@@ -64,7 +64,7 @@ function createServer(dir, { log = (line) => process.stdout.write(line + "\n") }
  
      const inm = req.headers["if-none-match"];
      const ims = Date.parse(req.headers["if-modified-since"] ?? "");
--    if ((inm && inm.split(/\s*,\s*/).includes(etag)) || (!inm && ims && Math.floor(stat.mtimeMs / 1000) <= Math.floor(ims / 1000))) {
-+    if ((inm && inm.split(/\s*,\s*/).includes(etag)) || (!inm && ims && stat.mtimeMs <= ims)) {
+-    if ((inm && inm.split(/\s*,\s*/).includes(etag)) || (!inm && !Number.isNaN(ims) && Math.floor(stat.mtimeMs / 1000) <= Math.floor(ims / 1000))) {
++    if ((inm && inm.split(/\s*,\s*/).includes(etag)) || (!inm && !Number.isNaN(ims) && stat.mtimeMs <= ims)) {
        return finish(req, res, 304, headers);
      }
  

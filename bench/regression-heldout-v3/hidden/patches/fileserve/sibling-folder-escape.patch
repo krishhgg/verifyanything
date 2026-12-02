@@ -1,5 +1,5 @@
 diff --git a/src/server.js b/src/server.js
-index 164aae1..cdde763 100644
+index f56787b..03ef305 100644
 --- a/src/server.js
 +++ b/src/server.js
 @@ -32,7 +32,7 @@ function createServer(dir, { log = (line) => process.stdout.write(line + "\n") }
@@ -10,4 +10,4 @@ index 164aae1..cdde763 100644
 +  const inside = (real) => real.startsWith(root);
  
    /** A small file's bytes, from memory when the file has not changed since it was read. */
-   async function cachedBody(file, stat) {
+   async function cachedBody(file, version) {

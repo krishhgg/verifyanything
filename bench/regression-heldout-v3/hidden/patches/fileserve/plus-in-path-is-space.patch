@@ -1,8 +1,8 @@
 diff --git a/src/server.js b/src/server.js
-index 164aae1..ba229c0 100644
+index f56787b..bdf621b 100644
 --- a/src/server.js
 +++ b/src/server.js
-@@ -108,7 +108,7 @@ function createServer(dir, { log = (line) => process.stdout.write(line + "\n") }
+@@ -112,7 +112,7 @@ function createServer(dir, { log = (line) => process.stdout.write(line + "\n") }
      const url = new URL(`http://localhost${req.url.startsWith("/") ? req.url : `/${req.url}`}`);
      let decoded;
      try {

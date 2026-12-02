@@ -1,8 +1,8 @@
 diff --git a/public/app.js b/public/app.js
-index dc208f4..8d6ea84 100644
+index 455d503..c1a1006 100644
 --- a/public/app.js
 +++ b/public/app.js
-@@ -164,6 +164,7 @@ async function send(e) {
+@@ -165,6 +165,7 @@ async function send(e) {
    $("text").value = "";
    updateCount();
    add([body]);

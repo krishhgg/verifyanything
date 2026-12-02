@@ -1,5 +1,5 @@
 diff --git a/src/app.js b/src/app.js
-index 4b7ded0..3f07612 100644
+index 6b05b9f..6f7bddd 100644
 --- a/src/app.js
 +++ b/src/app.js
 @@ -42,7 +42,7 @@ function createApp({ file }) {

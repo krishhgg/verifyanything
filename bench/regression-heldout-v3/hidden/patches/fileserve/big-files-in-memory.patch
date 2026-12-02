@@ -1,5 +1,5 @@
 diff --git a/src/server.js b/src/server.js
-index 164aae1..cee52bb 100644
+index f56787b..305c3b9 100644
 --- a/src/server.js
 +++ b/src/server.js
 @@ -11,7 +11,7 @@ const { renderListing } = require("./listing");

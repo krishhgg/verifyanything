@@ -1,8 +1,8 @@
 diff --git a/src/server.js b/src/server.js
-index 164aae1..37cca9d 100644
+index f56787b..dabc7f2 100644
 --- a/src/server.js
 +++ b/src/server.js
-@@ -72,7 +72,7 @@ function createServer(dir, { log = (line) => process.stdout.write(line + "\n") }
+@@ -76,7 +76,7 @@ function createServer(dir, { log = (line) => process.stdout.write(line + "\n") }
        return pipeline(fs.createReadStream(file, range), res, () => {});
      }
  

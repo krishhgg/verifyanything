@@ -1,5 +1,5 @@
 diff --git a/public/app.js b/public/app.js
-index dc208f4..9b3c874 100644
+index 455d503..9ba18f9 100644
 --- a/public/app.js
 +++ b/public/app.js
 @@ -116,7 +116,7 @@ async function loadLatest() {

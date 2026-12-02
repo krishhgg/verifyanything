@@ -35,11 +35,11 @@ function createServer(dir, { log = (line) => process.stdout.write(line + "\n") }
   const inside = (real) => real === root || real.startsWith(prefix);
 
   /** A small file's bytes, from memory when the file has not changed since it was read. */
-  async function cachedBody(file, stat) {
+  async function cachedBody(file, version) {
     const hit = cache.get(file);
-    if (hit && hit.size === stat.size && hit.mtimeMs === stat.mtimeMs) return hit.body;
+    if (hit && hit.version === version) return hit.body;
     const body = await fsp.readFile(file);
-    cache.set(file, { size: stat.size, mtimeMs: stat.mtimeMs, body });
+    cache.set(file, { version, body });
     return body;
   }
 
@@ -54,13 +54,17 @@ function createServer(dir, { log = (line) => process.stdout.write(line + "\n") }
 
   async function serveFile(req, res, file, stat) {
     const type = contentType(file);
-    const etag = `W/"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}"`;
+    // The size and the nanosecond modification and change times: any edit changes this, even one that keeps the
+    // size and puts the old modification time back (cp -p, rsync -t).
+    const big = await fsp.stat(file, { bigint: true });
+    const version = `${stat.size.toString(16)}-${big.mtimeNs.toString(16)}-${big.ctimeNs.toString(16)}`;
+    const etag = `W/"${version}"`;
     const headers = { "Content-Type": type, ETag: etag, "Last-Modified": stat.mtime.toUTCString(), "Accept-Ranges": "bytes", "Cache-Control": "no-cache" };
     if (compressible(type)) headers.Vary = "Accept-Encoding";
 
     const inm = req.headers["if-none-match"];
     const ims = Date.parse(req.headers["if-modified-since"] ?? "");
-    if ((inm && inm.split(/\s*,\s*/).includes(etag)) || (!inm && ims && Math.floor(stat.mtimeMs / 1000) <= Math.floor(ims / 1000))) {
+    if ((inm && inm.split(/\s*,\s*/).includes(etag)) || (!inm && !Number.isNaN(ims) && Math.floor(stat.mtimeMs / 1000) <= Math.floor(ims / 1000))) {
       return finish(req, res, 304, headers);
     }
 
@@ -81,7 +85,7 @@ function createServer(dir, { log = (line) => process.stdout.write(line + "\n") }
 
     res.writeHead(200, { ...headers, "Content-Length": stat.size });
     if (req.method === "HEAD") return res.end();
-    if (stat.size <= CACHE_LIMIT) return res.end(await cachedBody(file, stat));
+    if (stat.size <= CACHE_LIMIT) return res.end(await cachedBody(file, version));
     pipeline(fs.createReadStream(file), res, () => {});
   }
 

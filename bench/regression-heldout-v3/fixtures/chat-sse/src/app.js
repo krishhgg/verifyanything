@@ -18,12 +18,12 @@ function readBody(req, limit = 256 * 1024) {
     let size = 0;
     req.on("data", (c) => {
       size += c.length;
-      if (size > limit) {
-        reject(Object.assign(new Error("too large"), { status: 413 }));
-        req.destroy();
-      } else chunks.push(c);
+      // Too large: keep reading (and dropping) the rest, so the client gets the 413 instead of a reset. Give up
+      // on a body many times over the limit.
+      if (size > 16 * limit) req.destroy();
+      else if (size <= limit) chunks.push(c);
     });
-    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+    req.on("end", () => (size > limit ? reject(Object.assign(new Error("too large"), { status: 413 })) : resolve(Buffer.concat(chunks).toString("utf8"))));
     req.on("error", reject);
   });
 }

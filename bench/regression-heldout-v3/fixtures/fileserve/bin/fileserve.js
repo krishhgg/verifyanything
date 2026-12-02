@@ -25,11 +25,12 @@ try {
 server.listen(port, host, () => {
   console.error(`Serving ${server.root} at http://${host}:${port}/`);
 });
-// Stop at once: a download in progress would otherwise keep the server alive.
+// Stop soon: a download in progress would otherwise keep the server alive. Cut the connections, give their
+// log lines a moment to be written, flush standard output, then exit.
 for (const sig of ["SIGINT", "SIGTERM"]) {
   process.on(sig, () => {
     server.close();
     server.closeAllConnections();
-    process.exit(0);
+    setTimeout(() => process.stdout.write("", () => process.exit(0)), 100);
   });
 }

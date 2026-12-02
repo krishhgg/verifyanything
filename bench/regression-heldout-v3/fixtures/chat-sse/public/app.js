@@ -43,7 +43,7 @@ function renderText(el, text) {
     // Punctuation that ends a sentence is not part of the link: "see https://example.com." links without the dot.
     // A closing parenthesis stays when the link opened one, as in https://en.wikipedia.org/wiki/Mercury_(planet).
     let url = m[0];
-    while (/[.,;:!?)\]'"]$/.test(url)) {
+    while (/[\p{Terminal_Punctuation}\p{Sentence_Terminal}\p{Pe}\p{Pf}'"…]$/u.test(url)) {
       if (url.endsWith(")") && (url.match(/\(/g) ?? []).length >= (url.match(/\)/g) ?? []).length) break;
       url = url.slice(0, -1);
     }
@@ -155,6 +155,7 @@ async function send(e) {
   $("error").textContent = "";
   if (!author) return ($("error").textContent = "Enter your name.");
   if (!text.trim()) return ($("error").textContent = "Write a message first.");
+  if (length(text) > MAX) return ($("error").textContent = `Messages are at most ${MAX} characters.`);
   try {
     localStorage.setItem("chat-name", author);
   } catch {}
@@ -180,4 +181,17 @@ try {
   $("name").value = localStorage.getItem("chat-name") ?? "";
 } catch {}
 updateCount();
+// "Today" and "Yesterday" move at midnight; redraw then, and whenever the page comes back into view.
+function redrawAtMidnight() {
+  const now = new Date();
+  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  setTimeout(() => {
+    render();
+    redrawAtMidnight();
+  }, midnight - now + 500);
+}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) render();
+});
+redrawAtMidnight();
 loadLatest().then(connect);

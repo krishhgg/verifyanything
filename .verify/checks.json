@@ -2675,11 +2675,11 @@
       "proves": "the heldout-v3 chat-sse app passes its hidden oracle 3 times on clean code, and every one of its hidden regressions fails it: each regression is real and visible to a user",
       "timeoutSeconds": 3600,
       "failFirst": {
-        "commit": "b53bcb942f5164ed41467674e7ea25100cba2ee7",
-        "at": "2026-12-02T17:15:11.405Z",
-        "break": "the chat-sse oracle only sends empty messages, never blank ones, so the blank-text-accepted regression goes uncaught",
-        "expect": "missed blank-text-accepted",
-        "content": "sha256:b77625dae8768e75194dd256cf645785594cd17667b15616febba0bb3a87f089"
+        "commit": "ee0c520f8264e9d7035e160b30345bf4aeb859b1",
+        "at": "2026-12-02T22:48:57.538Z",
+        "break": "the chat-sse oracle stops reading times in US English, so the clock-forced-24h regression goes uncaught",
+        "expect": "missed clock-forced-24h",
+        "content": "sha256:54551e411799e949d3652ab6ae37b77dfb3bb67b79ce605cc41a55ca827a36fa"
       }
     },
     {
@@ -2700,11 +2700,11 @@
       "proves": "the heldout-v3 fileserve app passes its hidden oracle 3 times on clean code, and every one of its hidden regressions fails it: each regression is real and visible to a user",
       "timeoutSeconds": 3600,
       "failFirst": {
-        "commit": "43fc3958c98247cb430cdf56476401387d848f4b",
-        "at": "2026-12-02T18:31:40.611Z",
-        "break": "the fileserve oracle stops checking the Vary header, so the vary-only-when-gzipped regression goes uncaught",
-        "expect": "missed vary-only-when-gzipped",
-        "content": "sha256:b8dd0d42d229bebe1c193b99f488d7d4f98d46c0213b4125aa8faa516c4b6604"
+        "commit": "ee0c520f8264e9d7035e160b30345bf4aeb859b1",
+        "at": "2026-12-02T22:14:27.043Z",
+        "break": "the fileserve oracle stops sending refusals of gzip, so the gzip-refusal-ignored regression goes uncaught",
+        "expect": "missed gzip-refusal-ignored",
+        "content": "sha256:73a5dd04137190f35ddbda5d35013b1e7a45124b186c897fcc098f29036da9d7"
       }
     },
     {
@@ -2725,11 +2725,11 @@
       "proves": "the heldout-v3 when-words app passes its hidden oracle 3 times on clean code, and every one of its hidden regressions fails it: each regression is real and visible to a user",
       "timeoutSeconds": 3600,
       "failFirst": {
-        "commit": "43fc3958c98247cb430cdf56476401387d848f4b",
-        "at": "2026-12-02T18:20:03.765Z",
-        "break": "the when-words oracle runs the command through node instead of the installed bin, so the bin-no-shebang regression goes uncaught",
-        "expect": "missed bin-no-shebang",
-        "content": "sha256:914709ce94d4b15cf793994ee3558c7d1b763e96a33edbd29737561793b67ef0"
+        "commit": "ee0c520f8264e9d7035e160b30345bf4aeb859b1",
+        "at": "2026-12-02T22:08:58.974Z",
+        "break": "the when-words oracle stops checking German day durations, so the german-duration-days regression goes uncaught",
+        "expect": "missed german-duration-days",
+        "content": "sha256:83e457000b7928659a373e7a3093e13e542d5807813b0206796d5e02591e8626"
       }
     },
     {
@@ -2747,11 +2747,11 @@
       ],
       "proves": "the heldout-v3 set is well formed (its own apps, 10 to 15 regressions each, at least half runtime-only, patches that apply cleanly and touch only product files, nothing hidden in a run folder), and the harness's --set heldout-v3 reaches check, score, and report, with a report column for each new way a regression shows",
       "failFirst": {
-        "commit": "b53bcb942f5164ed41467674e7ea25100cba2ee7",
-        "at": "2026-12-02T16:36:38.002Z",
+        "commit": "ee0c520f8264e9d7035e160b30345bf4aeb859b1",
+        "at": "2026-12-02T22:07:49.160Z",
         "break": "the report keeps only the standard columns, so the new ways a v3 regression shows get none",
         "expect": "no [a-z-]+ column in",
-        "content": "sha256:cf9840e610bffe361d8808919348a239fc7e492d31ca48890a26d677a7b476f7"
+        "content": "sha256:09ba50013a490d1ee3f9a8716fd3b7d6b76900515023b3a1ae1f577ad5f3acd3"
       }
     },
     {
