@@ -403,9 +403,9 @@ function pathFolders(env: NodeJS.ProcessEnv, windows: boolean): string[] {
  */
 function trustedFolder(dir: string, cwd: string, avoid: readonly string[], windows: boolean): boolean {
   if (windows ? !fullWindowsPath(dir) : !posix.isAbsolute(dir)) return false;
-  const same = windows
-    ? win32.normalize(dir).replace(/[\\/]+$/, "").toLowerCase() === win32.normalize(cwd).replace(/[\\/]+$/, "").toLowerCase()
-    : posix.resolve(dir) === posix.resolve(cwd);
+  // The current folder by any name: as written, or through a link to it.
+  const key = (p: string): string => (windows ? win32.normalize(p).replace(/[\\/]+$/, "").toLowerCase() : posix.resolve(p));
+  const same = key(dir) === key(cwd) || key(real(dir)) === key(real(cwd));
   return !same && !nodeModulesFolder(dir) && !avoid.some((a) => inside(dir, a, windows));
 }
 

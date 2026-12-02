@@ -734,11 +734,11 @@
       "proves": "va doctor finds git from /, a tool under the home folder from the home folder, and Hypothesis in the repo's virtualenv by its metadata, while it still runs no program from the repo it checks or the repo the current folder is in, and never runs the virtualenv's Python",
       "expect": "not found|not installed",
       "failFirst": {
-        "commit": "5403e776d7f6b104e6e0d017b181d46c109b287c",
-        "at": "2026-12-02T11:10:05.627Z",
-        "break": "probes skip none of the folders of the repo the current folder is in",
-        "expect": "toEqual|\\[\\]",
-        "content": "sha256:703b73d701bbf67fcdd8b814a2f560d461edfd54103f6532f81805b88b967430"
+        "commit": "13dc7ddd7f397902d9b3599cca569d585e716718",
+        "at": "2026-12-02T12:12:01.639Z",
+        "break": "doctor ignores the packages a virtualenv includes from its base Python",
+        "expect": "not installed in|6.1.0",
+        "content": "sha256:fac1bcb2dacebaa07fec1bccea247cc78ac95478a53a17b9dad58f8772bd1533"
       }
     },
     {

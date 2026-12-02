@@ -147,8 +147,32 @@ function venvPackageVersion(venv: string, name: string): string | undefined {
   return undefined;
 }
 
-/** The Python a person runs in a virtualenv, by full path, to name in a remedy. */
-const venvPython = (venv: string): string => (existsSync(join(venv, "Scripts")) && !existsSync(join(venv, "bin")) ? join(venv, "Scripts", "python.exe") : join(venv, "bin", "python"));
+/** The Python a person runs in a virtualenv, by full path and quoted when it needs to be, to name in a remedy. */
+function venvPython(venv: string): string {
+  const windows = existsSync(join(venv, "Scripts")) && !existsSync(join(venv, "bin"));
+  const python = windows ? join(venv, "Scripts", "python.exe") : join(venv, "bin", "python");
+  if (!/[\s"'$`\\&|;()<>*?!#~]/.test(windows ? python.replace(/\\/g, "") : python)) return python;
+  return windows ? `"${python}"` : `'${python.replace(/'/g, "'\\''")}'`;
+}
+
+/**
+ * The Python a virtualenv is based on, when the virtualenv includes that Python's packages
+ * (include-system-site-packages = true in pyvenv.cfg), and it sits outside the repo.
+ */
+function basePython(venv: string, repo: string): string | undefined {
+  let cfg: string;
+  try {
+    cfg = readFileSync(join(venv, "pyvenv.cfg"), "utf8");
+  } catch {
+    return undefined;
+  }
+  if (!/^\s*include-system-site-packages\s*=\s*true\s*$/im.test(cfg)) return undefined;
+  const home = /^\s*home\s*=\s*(.+?)\s*$/m.exec(cfg)?.[1];
+  if (!home || !isAbsolute(home)) return undefined;
+  const rel = relative(repo, home);
+  if (rel === "" || (!rel.startsWith("..") && !isAbsolute(rel))) return undefined;
+  return ["python3", "python", "python.exe"].map((n) => join(home, n)).find((p) => existsSync(p));
+}
 
 /**
  * Which tools each lane needs and whether they are installed. It only looks: no program from the repo
@@ -239,13 +263,22 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
     const venv = repoVenvs(repo)[0];
     if (venv) {
       const version = venvPackageVersion(venv, "hypothesis");
+      // A virtualenv that includes its base Python's packages can import Hypothesis from there. That Python
+      // is outside the repo; -I keeps it to its own packages, as the virtualenv sees them.
+      const base = version ? undefined : basePython(venv, repo);
+      const inherited = base ? probe(base, ["-I", "-c", "import importlib.metadata as m; print(m.version('hypothesis'))"], { avoid }) : undefined;
+      const ok = Boolean(version) || Boolean(inherited?.ok);
       add({
         id: "hypothesis",
         area: "property",
         label: "Hypothesis (Python)",
-        ok: Boolean(version),
-        detail: version ? `hypothesis ${version} in ${venv} (read from its metadata; doctor does not run the repo's Python)` : `not installed in ${venv}`,
-        remedy: version ? undefined : `${venvPython(venv)} -m pip install hypothesis`,
+        ok,
+        detail: version
+          ? `hypothesis ${version} in ${venv} (read from its metadata; doctor does not run the repo's Python)`
+          : inherited?.ok
+            ? `hypothesis ${inherited.output} from ${base}, whose packages ${venv} includes`
+            : `not installed in ${venv}`,
+        remedy: ok ? undefined : `${venvPython(venv)} -m pip install hypothesis`,
       });
     } else {
       const hyp = probe("python3", ["-E", "-c", "import importlib.metadata as m; print(m.version('hypothesis'))"], { avoid });

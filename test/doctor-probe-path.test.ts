@@ -3,10 +3,10 @@
 // sdkman when it runs from the home folder, and Hypothesis in the repo's own virtualenv, read from its
 // metadata, since running that virtualenv's Python would run the repo's .pth files.
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
+import { cleanupTemp, git, makeRepo, tempDir } from "./helpers.js";
 
 afterAll(cleanupTemp);
 
@@ -62,10 +62,29 @@ describe.skipIf(process.platform === "win32")("va doctor finds installed tools f
   });
 });
 
+describe.skipIf(process.platform === "win32")("the current folder, by another name", () => {
+  it("runs no program from a PATH entry that links to the current folder", () => {
+    const marks = tempDir("va-marks-");
+    const here = tempDir("va-doctor-here-");
+    program(join(here, "java"), 'openjdk version "99"', marks);
+    const alias = join(tempDir("va-doctor-alias-"), "here");
+    symlinkSync(here, alias);
+    const probes = doctor(here, tempDir("va-doctor-home-"), [makeRepo({ "README.md": "x\n" })], { PATH: `${alias}:${process.env.PATH}` });
+    expect(readdirSync(marks)).toEqual([]);
+    expect(probes.java!.detail).not.toContain("99");
+  });
+});
+
 describe.skipIf(process.platform === "win32")("Hypothesis in the repo's virtualenv", () => {
   /** A repo with a .venv whose python3 leaves a mark if anything runs it, as a .pth file in it would. */
-  function pythonRepo(marks: string, hypothesis?: string): { repo: string; venv: string } {
-    const repo = makeRepo({ "pyproject.toml": '[project]\nname = "x"\nversion = "0"\n' });
+  function pythonRepo(marks: string, hypothesis?: string, at?: string): { repo: string; venv: string } {
+    let repo: string;
+    if (at) {
+      repo = at;
+      mkdirSync(repo, { recursive: true });
+      writeFileSync(join(repo, "pyproject.toml"), '[project]\nname = "x"\nversion = "0"\n');
+      git(repo, "init", "-q");
+    } else repo = makeRepo({ "pyproject.toml": '[project]\nname = "x"\nversion = "0"\n' });
     const venv = join(repo, ".venv");
     for (const name of ["python3", "python"]) program(join(venv, "bin", name), "", marks);
     const site = join(venv, "lib", "python3.12", "site-packages");
@@ -103,6 +122,25 @@ describe.skipIf(process.platform === "win32")("Hypothesis in the repo's virtuale
     expect(hyp.ok).toBe(false);
     expect(hyp.detail).toContain(`not installed in ${venv}`);
     expect(hyp.remedy).toBe(`${join(venv, "bin", "python")} -m pip install hypothesis`);
+    expect(readdirSync(marks)).toEqual([]);
+  });
+
+  it("quotes the virtualenv's Python in the remedy when its path has a space", () => {
+    const marks = tempDir("va-marks-");
+    const { repo, venv } = pythonRepo(marks, undefined, join(tempDir("va-doctor-spaced-"), "my repo"));
+    expect(doctor(repo, tempDir("va-doctor-home-"), []).hypothesis!.remedy).toBe(`'${join(venv, "bin", "python")}' -m pip install hypothesis`);
+  });
+
+  it("asks the Python a virtualenv is based on when the virtualenv includes its packages", () => {
+    const marks = tempDir("va-marks-");
+    const { repo, venv } = pythonRepo(marks);
+    // The base Python, outside the repo, reports the version its own site-packages hold.
+    const base = tempDir("va-doctor-base-python-");
+    writeFileSync(join(base, "python3"), "#!/bin/sh\necho 6.1.0\n");
+    chmodSync(join(base, "python3"), 0o755);
+    writeFileSync(join(venv, "pyvenv.cfg"), `home = ${base}\ninclude-system-site-packages = true\nversion = 3.12.0\n`);
+    const hyp = doctor(repo, tempDir("va-doctor-home-"), []).hypothesis!;
+    expect(hyp).toMatchObject({ ok: true, detail: `hypothesis 6.1.0 from ${join(base, "python3")}, whose packages ${venv} includes` });
     expect(readdirSync(marks)).toEqual([]);
   });
 });
