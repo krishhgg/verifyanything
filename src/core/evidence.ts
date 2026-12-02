@@ -6,8 +6,7 @@ import { currentBranch, dirtyFiles, headCommit, isGitRepo, worktreeBlobs } from 
 import { execGit, tail, type CommandResult, passed } from "./exec.js";
 import { artifactKind, HEAD_BYTES, keepingOf, MASK_LIMIT, maskedText, nameRefusal, TOO_LARGE, type Refusal } from "./keep.js";
 import { matchesAny } from "./glob.js";
-
-export const VERIFY_DIR = ".verify";
+import { isVerifyState, VERIFY_DIR } from "./verifyDir.js";
 
 /** The code checked out at one moment: a commit and branch, and the uncommitted changes on top of them. */
 export interface Checkout {
@@ -542,14 +541,6 @@ function changesFingerprint(repo: string, paths: string[]): string | undefined {
   return `sha256:${hash.digest("hex")}`;
 }
 
-/** Files va writes under .verify/, which no check covers; files people write there, such as PROMISES.md, count. As checks.ts reads it. */
-const VA_FILES = new Set(["checks.json", "PLAN.md", "plan.json", ".gitignore", "can-fail.lock"]);
-function vaOwnState(path: string): boolean {
-  if (!path.startsWith(`${VERIFY_DIR}/`)) return false;
-  const rest = path.slice(VERIFY_DIR.length + 1);
-  return VA_FILES.has(rest) || rest.startsWith("runs/") || rest.startsWith("can-fail.lock/");
-}
-
 /**
  * For each check id, a fingerprint of the files on disk that the registered check covers: each path, mode,
  * and blob id, as `va checks` reads covered files. A check that is gone, covers nothing, or a registry that
@@ -569,7 +560,7 @@ export function coveredOf(repo: string, ids: Iterable<string>, listing?: { path:
   for (const id of new Set(ids)) {
     const covers = checks.find((c) => c.id === id)?.covers;
     if (!Array.isArray(covers) || !covers.length || !covers.every((g) => typeof g === "string")) continue;
-    blobs ??= worktreeBlobs(repo, (p) => !vaOwnState(p));
+    blobs ??= worktreeBlobs(repo, (p) => !isVerifyState(p));
     if (!blobs) return out;
     let matched: { path: string; mode: string; id: string }[];
     try {
@@ -616,7 +607,7 @@ export function checkedOut(repo: string): Checkout {
   // With checks registered, keep the files on disk as of this moment: a check reads its starting code here,
   // and its result is filed under the covered files the command started on (addEntry).
   if (existsSync(join(repo, VERIFY_DIR, "checks.json"))) {
-    const blobs = worktreeBlobs(repo, (p) => !vaOwnState(p));
+    const blobs = worktreeBlobs(repo, (p) => !isVerifyState(p));
     if (blobs) {
       listings.delete(listingKey(repo, head, changes));
       listings.set(listingKey(repo, head, changes), blobs);
