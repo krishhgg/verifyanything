@@ -32,7 +32,7 @@ The `verifyanything` MCP server and the `va` CLI do the same things. Use the MCP
 | Make images render in a PR (pushes a branch to a github.com remote; show the plan, then confirm with its fingerprint) | `publish_evidence` | `va publish`, then `va publish --yes --plan <fingerprint>` |
 | Checks whose code changed since they were confirmed | `verification_drift` | `va drift` |
 
-Evidence lands in `.verify/runs/<run>/`, which is gitignored. The check registry `.verify/checks.json` and the plan `.verify/PLAN.md` are meant to be committed.
+Evidence lands in `.verify/runs/<run>/`, which is gitignored. The check registry `.verify/checks.json`, the plan `.verify/PLAN.md`, and the promise table `.verify/PROMISES.md` are meant to be committed.
 
 If the tools are missing entirely, tell the person to run `npx verifyanything setup` and restart the agent, and carry on with the CLI through `npx`.
 
@@ -51,7 +51,7 @@ Each step below leaves a gate that runs and passes. Work in order, so that if yo
 
 Run `date` and write down the time. If the person gave a time budget, use it. If not, hand off a first pass within 30 minutes; the person can ask for more lanes after. Run `date` again after each step.
 
-- The budget is a limit, not a target, but a gate built in five minutes usually leaves promises unchecked. Keep deepening (step 4) until each promise has an assertion or two thirds of the budget is gone.
+- The budget is a limit, not a target, but a gate built in five minutes usually leaves promises unchecked. Keep deepening (step 4) until every row of the promise table names an assertion, or two thirds of the budget is gone.
 - Two thirds of the budget gone (20 minutes of 30): stop adding checks. Finish the one you are on, then go to **Hand off**.
 - A check that will not go green in a few more minutes: take it out of the gate, and list it as not verified.
 
@@ -89,7 +89,15 @@ Prove the fast-path checks now, and each later check as soon as it joins the gat
 
 Call `plan_verification` with `write: true`. It is built from static signals: open the files it cites before you trust a verdict, and drop a lane whose evidence is noise. Run `doctor` and install only what the lanes you will do need. Then add lanes in this order, skipping any that do not apply:
 
-1. **Every promise users rely on.** List what the README and docs promise, one line each: each command, field, limit, default, error, and guarantee. Check that each has an assertion in the gate, and add the missing ones to the drive or the tests. When a promise has no assertion, a later change can break it and nothing fails. For every number a user reads, such as a price, total, count, or date, assert the exact text against a value the test computes from the README's rule, with inputs where a wrong rule gives a different answer ([references/e2e.md](references/e2e.md#numbers-the-page-shows)).
+1. **Every promise users rely on.** Write the promise table, `.verify/PROMISES.md`, before you add checks. It has one row for each thing the README, the docs, or the UI's own text tells a user: each command, field, limit, default, error, number format, and guarantee, including what is lost on purpose. Each row names the check and the assertion that would fail if the promise broke, or says `not covered`. Fill the gaps with assertions in the drive or the tests, and update each row as its assertion lands. When a promise has no assertion, a later change can break it and nothing fails. For every number a user reads, such as a price, total, count, or date, assert the exact text against a value the test computes from the README's rule, with inputs where a wrong rule gives a different answer ([references/e2e.md](references/e2e.md#numbers-the-page-shows)).
+
+   ```markdown
+   | Promise | Stated in | Check | Assertion |
+   | --- | --- | --- | --- |
+   | Tax is 7.25% of the subtotal, rounded half up once | README, Money | e2e-checkout | `e2e/checkout.mjs`: tax reads `$0.69` for a cart where rounding per line gives `$0.68` |
+   | Checkout shows on a 360 px phone with a full cart | README, Checkout | e2e-checkout | `e2e/checkout.mjs`: `expectOnScreen(checkout)` with 12 lines in the cart |
+   | Orders are lost on restart | README | not covered | no restart in the gate |
+   ```
 2. **Run-time behavior** that a unit test cannot see: a restart after every kind of write, with a new item made after it ([recipe](references/e2e.md#restart-and-persistence)), a fresh install, the controls a user needs actually on screen at desktop and phone widths, concurrent requests, error paths through the real server or binary, behavior as time passes. See [references/e2e.md](references/e2e.md#run-time-behavior). For the controls on screen, copy the bundled [scripts/onscreen.mjs](scripts/onscreen.mjs) into the repo unchanged and use it. Playwright scrolls boxes a person cannot scroll, so `toBeVisible()` and a hit test you write yourself both pass on a button the layout clips away.
 3. **Determinism** for simulations, replays, and anything seeded: [references/determinism.md](references/determinism.md).
 4. **Property tests and reference vectors** for parsers, money, dates, and math: [references/property.md](references/property.md).
@@ -116,14 +124,15 @@ Start by 25 minutes of 30, or the same share of another budget.
 1. **The gate is green.** Run `./verify.sh` twice. Both must pass. A check that passes once and fails once is flaky: fix the cause or take it out of the gate and report it. Then `git status`: product files show only changes you meant.
 2. **Repo rules.** Add a Verification section to `AGENTS.md` from the plan's `rulesSection`, keeping only commands that exist, with `./verify.sh` first. If the team uses Claude Code and there is no `CLAUDE.md`, add one containing `@AGENTS.md`. See [references/repo-rules.md](references/repo-rules.md).
 3. **The verify skill.** Write down how to launch, drive, and observe the app as `.agents/skills/verify-<app>/`, from what the first drive taught you. With little time left, write Launch, Drive, and Cleanup and say the rest is missing. See [Write the verify skill](references/e2e.md#write-the-verify-skill).
-4. **Evidence.** `evidence_report` with `notVerified` filled in (every lane you skipped, every check not seen failing, every entry point you did not drive) and `close: true`, so the next task starts a fresh run.
-5. **Tell the person** what landed (files and checks, and which were seen failing), what each lane found, and what remains. Do not commit or push unless asked. If the work stays uncommitted, give them the commands to run after they commit it: `va checks sync <id>` for each check. A check synced before its own files were committed reads `needs-review` in `va drift` once they are.
+4. **The promise table.** `.verify/PROMISES.md` exists and is current: every check it names is registered and runs in `verify.sh`, and every assertion it cites is in the file it names. `record_artifact` it with the label "Promise table", so the evidence report carries it.
+5. **Evidence.** `evidence_report` with `notVerified` filled in (every lane you skipped, every check not seen failing, every entry point you did not drive, and each `not covered` promise as `Promise not covered: <promise>`) and `close: true`, so the next task starts a fresh run.
+6. **Tell the person** what landed (files and checks, and which were seen failing), how many promises have an assertion out of how many the table lists, what each lane found, and what remains. Do not commit or push unless asked. If the work stays uncommitted, give them the commands to run after they commit it: `va checks sync <id>` for each check. A check synced before its own files were committed reads `needs-review` in `va drift` once they are.
 
 ## Verify a change
 
 1. **Start a clean run.** Call `new_evidence_run` (`va new-run`) before you run anything for this change. A run keeps results until it is closed, so without this the report mixes this change's results with earlier ones. Run the checks on the code as it will be committed. Each result is filed under the code its command started on. The table shows each check's latest result on the code checked out now. The lines under the header name any result recorded on another commit, with uncommitted changes, or before the uncommitted files changed; rerun those before you cite them.
 2. `run_affected_checks` (pass `base` if the base branch is not main). Every failure is either fixed or reported; never weakened to pass.
-3. Drive the changed feature through the repo's verify skill (`.agents/skills/verify-*/SKILL.md`). Exercise the real user path, capture the action and the resulting state, and check side effects (files, rows, messages). `record_artifact` each screenshot, video, or transcript with the feature id and one sentence on what it shows. If the repo has no verify skill, build one first ([Write the verify skill](references/e2e.md#write-the-verify-skill)) or say plainly that the change was not driven.
+3. Drive the changed feature through the repo's verify skill (`.agents/skills/verify-*/SKILL.md`). Exercise the real user path, capture the action and the resulting state, and check side effects (files, rows, messages). `record_artifact` each screenshot, video, or transcript with the feature id and one sentence on what it shows. If the repo has no verify skill, build one first ([Write the verify skill](references/e2e.md#write-the-verify-skill)) or say plainly that the change was not driven. If the change adds, changes, or removes something a user is told, update its row in `.verify/PROMISES.md` and the assertion with it.
 4. For each new or changed test, `check_can_fail`. For a bug fix, use `againstRef` with the base branch: the new test must fail on the old code and pass on the new. `againstRef` puts back only tracked files, so commit or stage the fix first; the result lists untracked files it left alone. It keeps tests, and dependency and test-runner files such as package.json and lockfiles, as they are now, and names those it kept. If the fix itself is in one of them, pass `keep` with your own globs. That one line ("the new tests fail on main") is the strongest proof a PR can carry. If the repo has a mutation tool and the change adds unit or property tests, also run it on the changed files and sort every survivor ([references/mutation.md](references/mutation.md)).
 5. If the change touched code that a formal or determinism check covers, rerun that check, and if the change altered what the model describes, update the model from the code (see [references/formal.md](references/formal.md)) before you trust a pass.
 6. `evidence_report` with `notVerified` listing every path you did not drive and every platform you did not run on, and `close: true` (`va report --close`), so the next change starts a fresh run. Put its Markdown in the PR body.
@@ -156,6 +165,7 @@ If these are installed, they cover a lane in more depth, and you can use them fo
 End with a short summary the person can act on:
 
 - What now exists in the repo (paths), the gate command, and which checks are registered, with fail-first status for each.
+- The promise table: how many promises have an assertion, and each one that does not.
 - What each lane found, in plain words. Counterexamples as numbered steps in the code's terms.
 - The evidence report path, or the Markdown itself when a PR body is the goal.
 - What was not verified, and the next lane worth doing.
