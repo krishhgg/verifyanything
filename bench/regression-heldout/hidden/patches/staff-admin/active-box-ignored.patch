@@ -1,0 +1,13 @@
+diff --git a/public/app.js b/public/app.js
+index f69c813..6d5f178 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -117,7 +117,7 @@ function readForm() {
+     startDate: $("startDate").value,
+     hours: /^\d+$/.test(hours) ? Number(hours) : hours === "" ? null : Number(hours),
+     managerId: $("managerId").value || null,
+-    active: $("active").checked,
++    active: $("active").value === "on",
+     notes: $("notes").value,
+   };
+ }

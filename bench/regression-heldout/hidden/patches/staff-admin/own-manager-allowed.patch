@@ -1,0 +1,14 @@
+diff --git a/src/staff.js b/src/staff.js
+index 442b162..e6b7cf5 100644
+--- a/src/staff.js
++++ b/src/staff.js
+@@ -77,8 +77,7 @@ export class Staff {
+     if (!Number.isInteger(input.hours) || input.hours < 1 || input.hours > 60) errors.hours = "Hours per week must be a whole number from 1 to 60.";
+     const managerId = input.managerId || null;
+     if (managerId !== null) {
+-      if (managerId === id) errors.managerId = "Someone can't be their own manager.";
+-      else if (!this.people.some((p) => p.id === managerId)) errors.managerId = "Choose a manager from the list.";
++      if (!this.people.some((p) => p.id === managerId)) errors.managerId = "Choose a manager from the list.";
+     }
+     if (typeof input.active !== "boolean") errors.active = "Active must be on or off.";
+     const notes = typeof input.notes === "string" ? input.notes : "";

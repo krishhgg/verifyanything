@@ -560,6 +560,431 @@
         ],
         "patch": "patches/expense-clean/dedupe-quadratic.patch"
       }
+    ],
+    "mdsite": [
+      {
+        "id": "inline-html-allowed",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "A <script> tag typed in a page runs in readers' browsers instead of showing as text.",
+        "story": "Let authors write inline HTML in paragraphs",
+        "files": [
+          "src/markdown.js"
+        ],
+        "patch": "patches/mdsite/inline-html-allowed.patch"
+      },
+      {
+        "id": "script-link-mixed-case",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "A link written as JavaScript:alert(1) runs script when a reader clicks it.",
+        "story": "Simplify the link scheme check",
+        "files": [
+          "src/markdown.js"
+        ],
+        "patch": "patches/mdsite/script-link-mixed-case.patch"
+      },
+      {
+        "id": "duplicate-heading-ids",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "With two headings of the same name, both table of contents links jump to the first one.",
+        "story": "Make heading ids from the text alone",
+        "files": [
+          "src/markdown.js"
+        ],
+        "patch": "patches/mdsite/duplicate-heading-ids.patch"
+      },
+      {
+        "id": "md-link-with-anchor",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "Links like guide.md#install still point at the .md file, which the site does not have.",
+        "story": "Only rewrite links that end in .md",
+        "files": [
+          "src/markdown.js"
+        ],
+        "patch": "patches/mdsite/md-link-with-anchor.patch"
+      },
+      {
+        "id": "code-block-unescaped",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "HTML examples inside code blocks vanish or render as markup instead of showing as code.",
+        "story": "Stop escaping code blocks twice",
+        "files": [
+          "src/markdown.js"
+        ],
+        "patch": "patches/mdsite/code-block-unescaped.patch"
+      },
+      {
+        "id": "index-by-title",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "The index and the feed list pages alphabetically, not newest first.",
+        "story": "Shorten the index comparator",
+        "files": [
+          "src/site.js"
+        ],
+        "patch": "patches/mdsite/index-by-title.patch"
+      },
+      {
+        "id": "underscores-inside-words",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "Names like snake_case_name show with an italic middle and lose their underscores.",
+        "story": "Use the same emphasis rule for _ as for *",
+        "files": [
+          "src/markdown.js"
+        ],
+        "patch": "patches/mdsite/underscores-inside-words.patch"
+      },
+      {
+        "id": "feed-date-format",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "Feed readers show the wrong date or drop the posts, because pubDate is not in RFC 822 form.",
+        "story": "Use the date's default string in the feed",
+        "files": [
+          "src/site.js"
+        ],
+        "patch": "patches/mdsite/feed-date-format.patch"
+      },
+      {
+        "id": "build-time-in-pages",
+        "kind": "runtime",
+        "shows": "repeat-runs",
+        "userSees": "Every build changes every page, so each deploy uploads the whole site again.",
+        "story": "Show the build time at the bottom of every page",
+        "files": [
+          "src/site.js",
+          "templates/page.html"
+        ],
+        "patch": "patches/mdsite/build-time-in-pages.patch"
+      },
+      {
+        "id": "output-not-emptied",
+        "kind": "runtime",
+        "shows": "entry-point",
+        "userSees": "A page deleted from the source stays on the published site.",
+        "story": "Keep the output folder between builds; rebuilds are faster",
+        "files": [
+          "src/site.js"
+        ],
+        "patch": "patches/mdsite/output-not-emptied.patch"
+      },
+      {
+        "id": "code-overflows-page",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "On a phone, a page with a long code line scrolls sideways and the text runs off the screen.",
+        "story": "Trim the code block styles",
+        "files": [
+          "templates/style.css"
+        ],
+        "patch": "patches/mdsite/code-overflows-page.patch"
+      },
+      {
+        "id": "templates-from-cwd",
+        "kind": "runtime",
+        "shows": "entry-point",
+        "userSees": "Run from a site's own folder (or once installed), mdsite crashes: it cannot find its template.",
+        "story": "Look for templates in the working folder so a site can override them",
+        "files": [
+          "src/site.js"
+        ],
+        "patch": "patches/mdsite/templates-from-cwd.patch"
+      },
+      {
+        "id": "broken-page-skipped",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "A typo in a page's header silently drops the page, and the build still exits 0.",
+        "story": "Skip pages with broken front matter instead of failing the whole build",
+        "files": [
+          "src/site.js"
+        ],
+        "patch": "patches/mdsite/broken-page-skipped.patch"
+      }
+    ],
+    "five-row": [
+      {
+        "id": "rising-diagonal-missed",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "Five in a row on a rising diagonal does not win; the game just goes on.",
+        "story": "List the line directions once, in reading order",
+        "files": [
+          "src/rules.js"
+        ],
+        "patch": "patches/five-row/rising-diagonal-missed.patch"
+      },
+      {
+        "id": "edge-stone-not-counted",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "A line of five that reaches the edge of the board does not win.",
+        "story": "Tighten the bounds check in the line scan",
+        "files": [
+          "src/rules.js"
+        ],
+        "patch": "patches/five-row/edge-stone-not-counted.patch"
+      },
+      {
+        "id": "six-does-not-win",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "Six stones in a row do not win; only exactly five do.",
+        "story": "Win on a line of exactly five, as in tournament rules",
+        "files": [
+          "src/rules.js"
+        ],
+        "patch": "patches/five-row/six-does-not-win.patch"
+      },
+      {
+        "id": "moves-after-game-over",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "Players can keep placing stones after the game was won.",
+        "story": "Fold the game-over check into the turn check",
+        "files": [
+          "src/games.js"
+        ],
+        "patch": "patches/five-row/moves-after-game-over.patch"
+      },
+      {
+        "id": "third-player-takes-seat",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "A third person who joins a full game takes over the second player's seat.",
+        "story": "Let a player rejoin a game after losing their token",
+        "files": [
+          "src/games.js"
+        ],
+        "patch": "patches/five-row/third-player-takes-seat.patch"
+      },
+      {
+        "id": "tokens-in-state",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "Anyone watching a game can read both players' tokens and move for them.",
+        "story": "Return the stored game as it is instead of copying fields",
+        "files": [
+          "src/games.js"
+        ],
+        "patch": "patches/five-row/tokens-in-state.patch"
+      },
+      {
+        "id": "off-board-500",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "A move at row or column 15 crashes the request with a 500 error instead of a clear 400.",
+        "story": "Use the board's last index in the bounds check",
+        "files": [
+          "src/games.js"
+        ],
+        "patch": "patches/five-row/off-board-500.patch"
+      },
+      {
+        "id": "moves-not-serialized",
+        "kind": "runtime",
+        "shows": "concurrency",
+        "userSees": "A double click places two stones, or two moves both get accepted and one silently vanishes.",
+        "story": "Drop the per-game lock; moves are rare enough",
+        "files": [
+          "src/games.js"
+        ],
+        "patch": "patches/five-row/moves-not-serialized.patch"
+      },
+      {
+        "id": "clock-not-restarted",
+        "kind": "runtime",
+        "shows": "timing",
+        "userSees": "Players lose on time even though they moved within the limit, because the clock never restarts after a move.",
+        "story": "Set the turn deadline once, when the game starts",
+        "files": [
+          "src/games.js"
+        ],
+        "patch": "patches/five-row/clock-not-restarted.patch"
+      },
+      {
+        "id": "waiters-not-woken",
+        "kind": "runtime",
+        "shows": "timing",
+        "userSees": "Opponents see a move only up to 25 seconds after it was made.",
+        "story": "Notify waiting clients from one place after saving",
+        "files": [
+          "src/games.js"
+        ],
+        "patch": "patches/five-row/waiters-not-woken.patch"
+      },
+      {
+        "id": "clocks-lost-on-restart",
+        "kind": "runtime",
+        "shows": "entry-point",
+        "userSees": "After a server restart, a player who stopped moving never loses on time, and waiting opponents hear nothing.",
+        "story": "Skip the startup scan of saved games; it slows down boot",
+        "files": [
+          "server.js"
+        ],
+        "patch": "patches/five-row/clocks-lost-on-restart.patch"
+      },
+      {
+        "id": "bad-body-crashes-server",
+        "kind": "runtime",
+        "shows": "entry-point",
+        "userSees": "One request with a broken body takes the whole game server down for everyone.",
+        "story": "Read request bodies with stream events instead of async iteration",
+        "files": [
+          "server.js"
+        ],
+        "patch": "patches/five-row/bad-body-crashes-server.patch"
+      }
+    ],
+    "staff-admin": [
+      {
+        "id": "email-case-duplicates",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "Two people can be saved with the same email in different case, and sign-in mail goes to the wrong one.",
+        "story": "Compare emails as stored; the lowercase pass is slow on big lists",
+        "files": [
+          "src/staff.js"
+        ],
+        "patch": "patches/staff-admin/email-case-duplicates.patch"
+      },
+      {
+        "id": "sixty-hours-refused",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "Saving someone who works 60 hours a week is refused, though the form says 1 to 60.",
+        "story": "Tighten the hours bound check",
+        "files": [
+          "src/staff.js"
+        ],
+        "patch": "patches/staff-admin/sixty-hours-refused.patch"
+      },
+      {
+        "id": "own-manager-allowed",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "Someone can be saved as their own manager, and the org chart loops.",
+        "story": "Simplify the manager check to 'must exist'",
+        "files": [
+          "src/staff.js"
+        ],
+        "patch": "patches/staff-admin/own-manager-allowed.patch"
+      },
+      {
+        "id": "csv-cells-unquoted",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "In the CSV export, a name or note with a comma spills into the next columns in a spreadsheet.",
+        "story": "Write CSV cells as plain text; quoting confused the payroll import",
+        "files": [
+          "src/csv.js"
+        ],
+        "patch": "patches/staff-admin/csv-cells-unquoted.patch"
+      },
+      {
+        "id": "hours-sort-as-text",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "Sorting by hours puts 9 after 40.",
+        "story": "Use one string comparison for every column",
+        "files": [
+          "src/staff.js"
+        ],
+        "patch": "patches/staff-admin/hours-sort-as-text.patch"
+      },
+      {
+        "id": "search-needs-accents",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "Searching for 'zoe adeyemi' or 'tomas herrera' finds nobody; names must be typed with their accents.",
+        "story": "Lowercase search text without the Unicode normalisation pass",
+        "files": [
+          "src/staff.js"
+        ],
+        "patch": "patches/staff-admin/search-needs-accents.patch"
+      },
+      {
+        "id": "email-label-detached",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "Clicking 'Email' no longer puts the cursor in the email field, and screen readers announce it without a name.",
+        "story": "Point labels at the API field names",
+        "files": [
+          "public/index.html"
+        ],
+        "patch": "patches/staff-admin/email-label-detached.patch"
+      },
+      {
+        "id": "field-errors-hidden",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "When a save is refused, no message appears; the form just sits there.",
+        "story": "Read validation errors from the new response shape",
+        "files": [
+          "public/app.js"
+        ],
+        "patch": "patches/staff-admin/field-errors-hidden.patch"
+      },
+      {
+        "id": "edit-resets-role",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "Editing an admin shows Viewer as their role, and saving any change demotes them.",
+        "story": "Rebuild the role options each time the form opens, to pick up new roles",
+        "files": [
+          "public/app.js"
+        ],
+        "patch": "patches/staff-admin/edit-resets-role.patch"
+      },
+      {
+        "id": "active-box-ignored",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "Unticking Active and saving leaves the person active.",
+        "story": "Read every field through .value for consistency",
+        "files": [
+          "public/app.js"
+        ],
+        "patch": "patches/staff-admin/active-box-ignored.patch"
+      },
+      {
+        "id": "last-page-unreachable",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "Next turns off one page early, so the last page of people can't be reached.",
+        "story": "Count pages from zero in the pager",
+        "files": [
+          "public/app.js"
+        ],
+        "patch": "patches/staff-admin/last-page-unreachable.patch"
+      },
+      {
+        "id": "phone-form-too-wide",
+        "kind": "runtime",
+        "shows": "browser",
+        "userSees": "On a phone the form fields are wider than the screen; the page scrolls sideways and the fields are cut off.",
+        "story": "Give form inputs a comfortable minimum width",
+        "files": [
+          "public/style.css"
+        ],
+        "patch": "patches/staff-admin/phone-form-too-wide.patch"
+      },
+      {
+        "id": "saved-every-five-seconds",
+        "kind": "runtime",
+        "shows": "entry-point",
+        "userSees": "Changes made just before the server restarts or is redeployed are lost.",
+        "story": "Save the staff list every 5 seconds instead of on every change",
+        "files": [
+          "src/staff.js"
+        ],
+        "patch": "patches/staff-admin/saved-every-five-seconds.patch"
+      }
     ]
   }
 }

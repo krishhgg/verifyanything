@@ -1,0 +1,13 @@
+diff --git a/public/style.css b/public/style.css
+index 5122764..9a72145 100644
+--- a/public/style.css
++++ b/public/style.css
+@@ -18,7 +18,7 @@ th button { border: 0; padding: 0; font-weight: 600; background: none; }
+ .panel { flex: 0 1 380px; width: 380px; max-width: 100%; padding: 16px; background: #fff; border: 1px solid #dde1e8; border-radius: 8px; }
+ .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+ .field.check { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; }
+-.field input:not([type="checkbox"]), .field select, .field textarea { width: 100%; padding: 6px; font: inherit; }
++.field input:not([type="checkbox"]), .field select, .field textarea { width: 100%; min-width: 360px; padding: 6px; font: inherit; }
+ .field [aria-invalid="true"] { border: 2px solid #b00020; }
+ .field-error, .form-error { margin: 0; color: #b00020; font-size: 13px; }
+ .field-error:empty, .form-error:empty { display: none; }

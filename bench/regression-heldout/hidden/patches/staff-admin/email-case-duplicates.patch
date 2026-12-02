@@ -1,0 +1,13 @@
+diff --git a/src/staff.js b/src/staff.js
+index 442b162..2e4c293 100644
+--- a/src/staff.js
++++ b/src/staff.js
+@@ -68,7 +68,7 @@ export class Staff {
+     if (!email) errors.email = "Enter an email address.";
+     else if (!EMAIL.test(email)) errors.email = "Enter an email address like name@example.com.";
+     else {
+-      const taken = this.people.find((p) => p.id !== id && p.email.toLowerCase() === email.toLowerCase());
++      const taken = this.people.find((p) => p.id !== id && p.email === email);
+       if (taken) errors.email = `That email is already used by ${taken.name}.`;
+     }
+     if (!ROLES.includes(input.role)) errors.role = "Choose a role.";

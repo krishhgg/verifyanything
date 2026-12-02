@@ -1,0 +1,12 @@
+diff --git a/src/rules.js b/src/rules.js
+index 4a13b29..d557c96 100644
+--- a/src/rules.js
++++ b/src/rules.js
+@@ -6,7 +6,6 @@ const DIRECTIONS = [
+   [0, 1],
+   [1, 0],
+   [1, 1],
+-  [1, -1],
+ ];
+ 
+ export const emptyBoard = () => Array.from({ length: SIZE }, () => ".".repeat(SIZE));

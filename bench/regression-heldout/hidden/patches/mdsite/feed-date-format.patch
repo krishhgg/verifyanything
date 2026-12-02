@@ -1,0 +1,13 @@
+diff --git a/src/site.js b/src/site.js
+index ad992da..7e1c318 100644
+--- a/src/site.js
++++ b/src/site.js
+@@ -48,7 +48,7 @@ function byDateThenTitle(a, b) {
+   return a.title.localeCompare(b.title, "en");
+ }
+ 
+-const rfc822 = (date) => new Date(`${date}T00:00:00Z`).toUTCString();
++const rfc822 = (date) => new Date(`${date}T00:00:00Z`).toString();
+ const xml = (s) => escapeHtml(s);
+ 
+ /**

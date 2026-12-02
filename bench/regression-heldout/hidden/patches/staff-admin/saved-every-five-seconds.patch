@@ -1,0 +1,27 @@
+diff --git a/src/staff.js b/src/staff.js
+index 442b162..bf2f780 100644
+--- a/src/staff.js
++++ b/src/staff.js
+@@ -36,6 +36,7 @@ export class Staff {
+       this.people = seed();
+       await this.save();
+     }
++    setInterval(() => this.save(), 5000).unref();
+     return this;
+   }
+ 
+@@ -90,14 +91,12 @@ export class Staff {
+   async create(input) {
+     const person = { id: randomUUID(), ...this.validate(input) };
+     this.people.push(person);
+-    await this.save();
+     return person;
+   }
+ 
+   async update(id, input) {
+     const p = this.get(id);
+     Object.assign(p, this.validate(input, id));
+-    await this.save();
+     return p;
+   }
+ 

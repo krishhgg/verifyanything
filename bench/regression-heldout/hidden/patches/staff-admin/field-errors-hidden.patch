@@ -1,0 +1,13 @@
+diff --git a/public/app.js b/public/app.js
+index f69c813..caee28d 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -130,7 +130,7 @@ async function submit(e) {
+   try {
+     const body = readForm();
+     const res = state.editing ? await api("PUT", `/api/staff/${state.editing}`, body) : await api("POST", "/api/staff", body);
+-    if (res.status === 422) return showErrors(res.data.errors ?? {});
++    if (res.status === 422) return showErrors(res.data.fieldErrors ?? {});
+     if (!res.ok) {
+       $("form-error").textContent = res.data.error ?? `Saving failed (${res.status}).`;
+       return;

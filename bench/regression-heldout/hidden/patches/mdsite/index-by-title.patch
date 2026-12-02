@@ -1,0 +1,18 @@
+diff --git a/src/site.js b/src/site.js
+index ad992da..708dd1f 100644
+--- a/src/site.js
++++ b/src/site.js
+@@ -40,12 +40,7 @@ const fill = (template, vars) => template.replace(/\{\{(\w+)\}\}/g, (_, k) => va
+ 
+ /** Newest first; pages without a date after the dated ones; ties by title. */
+ function byDateThenTitle(a, b) {
+-  if (a.date !== b.date) {
+-    if (a.date === null) return 1;
+-    if (b.date === null) return -1;
+-    return a.date < b.date ? 1 : -1;
+-  }
+-  return a.title.localeCompare(b.title, "en");
++  return b.date - a.date || a.title.localeCompare(b.title, "en");
+ }
+ 
+ const rfc822 = (date) => new Date(`${date}T00:00:00Z`).toUTCString();

@@ -1,0 +1,13 @@
+diff --git a/src/markdown.js b/src/markdown.js
+index 9b63d1e..d2aa253 100644
+--- a/src/markdown.js
++++ b/src/markdown.js
+@@ -6,7 +6,7 @@ export const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ESC[c]);
+ 
+ /** Links and images: no script URLs, and links to other pages' .md files point at their .html. */
+ export function safeUrl(url) {
+-  if (/^\s*(javascript|vbscript|data):/i.test(url)) return "#";
++  if (url.startsWith("javascript:") || url.startsWith("vbscript:") || url.startsWith("data:")) return "#";
+   if (!/^[a-z][a-z0-9+.-]*:/i.test(url) && !url.startsWith("#")) return url.replace(/\.md(#|$)/, ".html$1");
+   return url;
+ }

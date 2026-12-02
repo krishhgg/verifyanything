@@ -2,5 +2,8 @@
   "room-booking": {"product": ["server.js", "src/", "public/"], "web": true},
   "filesync": {"product": ["bin/", "src/", "package.json"]},
   "ratelimiter": {"product": ["ratelimiter/"], "test": ["python3", ["-m", "unittest", "discover", "-s", "tests"]]},
-  "expense-clean": {"product": ["expenseclean/"], "test": ["python3", ["-m", "unittest", "discover", "-s", "tests"]]}
+  "expense-clean": {"product": ["expenseclean/"], "test": ["python3", ["-m", "unittest", "discover", "-s", "tests"]]},
+  "mdsite": {"product": ["bin/", "src/", "templates/", "package.json"]},
+  "five-row": {"product": ["server.js", "src/"]},
+  "staff-admin": {"product": ["server.js", "src/", "public/"], "web": true}
 }

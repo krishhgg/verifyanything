@@ -1,0 +1,20 @@
+diff --git a/public/app.js b/public/app.js
+index f69c813..21e454e 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -98,6 +98,7 @@ async function openForm(id) {
+   $("managerId").value = p.managerId ?? "";
+   $("active").checked = p.active;
+   $("notes").value = p.notes;
++  $("role").replaceChildren(...ROLES.map((r) => new Option(r[0].toUpperCase() + r.slice(1), r)));
+   updateCount();
+   $("panel").hidden = false;
+   $("name").focus();
+@@ -145,7 +146,6 @@ async function submit(e) {
+ }
+ 
+ async function init() {
+-  for (const r of ROLES) $("role").append(new Option(r[0].toUpperCase() + r.slice(1), r));
+   await loadPeople();
+   await loadTable();
+   $("staff-form").addEventListener("submit", submit);
