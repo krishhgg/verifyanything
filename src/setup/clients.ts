@@ -860,6 +860,11 @@ export interface SetupAction {
   commands?: string[][];
   /** The person's file as it was before setup first changed it. */
   backup?: string;
+  /**
+   * --force over the person's own entry when the record above does not hold it: where setup copies the
+   * file before it replaces the entry, so the entry and its secrets are not lost.
+   */
+  replaced?: string;
   /** The record that setup created the file, and the folders it made for it. */
   created?: string;
   blocked?: string;
@@ -876,6 +881,31 @@ function backupPath(path: string): string {
 
 function createdPath(path: string): string {
   return `${path}.va.created`;
+}
+
+function replacedPath(path: string): string {
+  return `${path}.va.replaced`;
+}
+
+/**
+ * Whether replacing the entry in `path` needs a copy of the file first: setup already keeps a record of
+ * it, from before its first change, so it takes no new backup, and that record does not hold what the
+ * file holds now. Without a record, the first backup takes the file as it is, entry and all.
+ */
+function needsReplacedCopy(path: string): boolean {
+  if (!existsSync(path)) return false;
+  const backup = backupPath(path);
+  if (existsSync(backup)) return !readFileSync(path).equals(readFileSync(backup));
+  return existsSync(createdPath(path));
+}
+
+/** Copies the file to its .va.replaced path, through a temp file, with the file's permissions. */
+function keepReplacedCopy(path: string): string {
+  const replaced = replacedPath(path);
+  if (present(replaced)) throw new Error(`${replaced} holds a copy from an earlier run, so setup cannot keep another copy of your entry there. Nothing was changed. Move it, then rerun.`);
+  copyFileSync(path, `${replaced}.tmp`);
+  renameSync(`${replaced}.tmp`, replaced);
+  return replaced;
 }
 
 function inside(home: string, path: string): boolean {
@@ -987,8 +1017,13 @@ export function planSetup(ctx: SetupContext, opts: { clients: ClientId[]; skill:
       }
     }
     if (useCli) action.commands = cliCommands(def, reg.state, ctx.launcher);
-    if (existsSync(path) && (reg.state !== "ours" || existsSync(backupPath(path)))) {
-      // A file that already holds setup's entry is not the person's original, so it is never backed up.
+    if (reg.state === "foreign" && opts.force && needsReplacedCopy(path)) {
+      action.replaced = replacedPath(path);
+      if (present(action.replaced)) action.blocked ??= `${action.replaced} holds a copy from an earlier run, so setup cannot keep another copy of your entry there. Move it, then rerun.`;
+    }
+    if (existsSync(path) && (existsSync(backupPath(path)) || (reg.state !== "ours" && !existsSync(createdPath(path))))) {
+      // A first backup is kept, or taken now. A file that already holds setup's entry is not the
+      // person's original, and a file setup created has its record already, so neither gets one.
       action.backup = backupPath(path);
     } else if (!existsSync(path) && !cliAvailable) {
       // The claude CLI creates and owns ~/.claude.json, so on that path setup never deletes it.
@@ -1658,6 +1693,8 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
           const state = now.reg?.state ?? "none";
           // What the file held before this write, to put back if the readback below fails.
           const direct = state === "ours" || !usesCli(def, ctx);
+          // --force over the person's entry, which no record holds: copy the file before replacing it.
+          const replaced = state === "foreign" && needsReplacedCopy(action.path) ? keepReplacedCopy(action.path) : undefined;
           const before = direct && existsSync(action.path) ? readFileSync(action.path) : undefined;
           if (state === "ours") {
             relaunch(def, action.path, ctx.launcher);
@@ -1684,7 +1721,8 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
             else rmSync(linkTarget(action.path), { force: true });
             throw new Error(`after writing, ${action.path} did not show the server, so setup put ${action.path} back as it was.${where} Check the file, then rerun setup.`);
           }
-          results.push({ action, ok: true, message: action.backup && existsSync(action.backup) ? `done (first backup kept at ${action.backup})` : "done" });
+          const notes = [action.backup && existsSync(action.backup) ? `first backup kept at ${action.backup}` : "", replaced ? `the entry it replaced is saved in ${replaced}` : ""].filter(Boolean);
+          results.push({ action, ok: true, message: notes.length ? `done (${notes.join("; ")})` : "done" });
           break;
         }
         case "remove-mcp": {
