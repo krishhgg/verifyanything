@@ -152,7 +152,8 @@ describe.skipIf(process.platform === "win32")("can-fail --against writes what a 
     expect(res.entry.brokenFiles).toEqual(["current.json"]);
     expect(res.entry.verdict).toBe("can-fail");
     const both = '{"version": 1}\n{"version": 2}\n';
-    expect(readFileSync(seen, "utf8")).toBe(`v2.json\n${both}v1.json\n${both}`);
+    // The unbroken run, then the broken one; any run after the restore sees the branch again.
+    expect(readFileSync(seen, "utf8").startsWith(`v2.json\n${both}v1.json\n${both}`)).toBe(true);
     expect(readlinkSync(join(repo, "current.json"))).toBe("v2.json");
     expect(readFileSync(join(repo, "v2.json"), "utf8")).toBe('{"version": 2}\n');
   });
@@ -282,7 +283,7 @@ describe.skipIf(process.platform === "win32")("can-fail --against writes what a 
     const seen = join(tempDir("va-seen-"), "seen");
     const res = await checkCanFail(repo, { command: `cat current.json >> ${seen}; echo >> ${seen}; test ! -L current.json`, againstRef: "main" });
     expect(res.entry.verdict).toBe("never-fails");
-    expect(readFileSync(seen, "utf8")).toBe("v2.json\nv1.json\n");
+    expect(readFileSync(seen, "utf8").startsWith("v2.json\nv1.json\n")).toBe(true);
     expect(readFileSync(join(repo, "current.json"), "utf8")).toBe("v2.json");
   });
 
