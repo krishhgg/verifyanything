@@ -32,6 +32,7 @@ describe("the promise table", () => {
     expect(step).toMatch(/A README example is a starting point, not the test/);
     expect(step).toMatch(/another field that holds the same text/);
     expect(step).toMatch(/`check_can_fail` with the wrong rule planted[^\n]*`expect` set to that row's assertion/);
+    expect(step).toMatch(/registered as its own check, `promises`[^\n]*prove each row against that check/);
   });
 
   it("is checked at hand-off and reported as promises proved by their own break", () => {
