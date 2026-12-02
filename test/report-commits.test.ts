@@ -299,3 +299,16 @@ describe("fail-first lines", () => {
     expect(md).not.toContain("..");
   });
 });
+
+describe("uncommitted changes inside a submodule", () => {
+  it("count as changed code when the submodule's files change after a run", async () => {
+    const lib = makeRepo({ "value": "good\n" });
+    const repo = makeRepo({ ".gitignore": ".verify/\n" });
+    git(repo, "-c", "protocol.file.allow=always", "submodule", "add", "-q", lib, "sub");
+    git(repo, "commit", "-q", "-m", "add sub");
+    writeFiles(repo, { "sub/value": "edited\n" });
+    await runAndRecord(repo, { command: "grep -q edited sub/value", name: "c" });
+    writeFiles(repo, { "sub/value": "bad\n" });
+    expect(header(buildReport(repo).markdown)[1]).toBe("Uncommitted files changed after these ran: `c`. Rerun them on this code.");
+  });
+});

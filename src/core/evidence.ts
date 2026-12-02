@@ -376,8 +376,11 @@ function changesFingerprint(repo: string, paths: string[]): string | undefined {
     try {
       const st = lstatSync(abs);
       if (st.isSymbolicLink()) state = `link ${readlinkSync(abs)}`;
-      else if (st.isDirectory()) state = "folder";
-      else if (st.size <= budget) {
+      else if (st.isDirectory()) {
+        // A submodule: its checked-out commit and its own uncommitted changes.
+        const sub = existsSync(join(abs, ".git")) ? checkedOut(abs) : undefined;
+        state = sub ? `submodule ${sub.head ?? "none"} ${sub.changes ?? "clean"}` : "folder";
+      } else if (st.size <= budget) {
         budget -= st.size;
         state = `${st.mode & 0o111 ? "x" : "-"} ${createHash("sha256").update(readFileSync(abs)).digest("hex")}`;
       } else state = `${st.mode & 0o111 ? "x" : "-"} ${st.size} bytes, modified ${st.mtimeMs}`;
