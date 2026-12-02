@@ -1229,6 +1229,26 @@
       }
     },
     {
+      "id": "mutation-glob",
+      "lane": "unit",
+      "command": "npx vitest run test/mutation/glob.test.ts",
+      "covers": [
+        "src/core/glob.ts",
+        "src/core/checks.ts",
+        "test/mutation/glob.test.ts"
+      ],
+      "proves": "glob.ts keeps a comma inside a negated or multi-character class in one cover, matches several folders between two **, warns about an unclosed brace only when one is unclosed, and refuses a glob only past its length and expansion limits, naming the glob in full when it is short",
+      "failFirst": {
+        "commit": "61e8ebd4368eac4175040d4ec6e298956f577512",
+        "at": "2026-12-02T08:01:57.163Z",
+        "break": "the folders between two ** are joined with text between them (Stryker mutant 387)",
+        "expect": "FAIL .*several folders between two \\*\\*",
+        "content": "sha256:01e9a8015099fabb0d3b4f1d8a414e469e8072c28fafdfabff5d3eca3ca59b1a"
+      },
+      "syncCommit": "77ef3a629d0e95a20e6c80ba865427ff34f7e377",
+      "syncContent": "sha256:01e9a8015099fabb0d3b4f1d8a414e469e8072c28fafdfabff5d3eca3ca59b1a"
+    },
+    {
       "id": "node-determinism",
       "lane": "determinism",
       "command": "sh -c 'npm run build && node scripts/e2e-node-versions.mjs'",
