@@ -102,6 +102,27 @@
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
+      "id": "can-fail-check-overlap",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-check-overlap.test.ts",
+      "covers": [
+        "src/core/canFail.ts",
+        "src/core/checks.ts",
+        "src/core/determinism.ts",
+        "src/cli.ts",
+        "src/mcp/server.ts",
+        "test/canfail-check-overlap.test.ts"
+      ],
+      "expect": "planted its break|AssertionError|expected|instead of rejecting",
+      "failFirst": {
+        "commit": "422a7e832268156d86b28f1011cf8f672f624ba2",
+        "at": "2026-12-02T00:55:20.855Z",
+        "break": "can-fail no longer waits for check runs that started before it",
+        "expect": "planted its break|AssertionError|expected|instead of rejecting",
+        "content": "sha256:0d9384cf8f0752247b635897b283dd476e6db0afb6f59e7bab3f81228d4b2f04"
+      }
+    },
+    {
       "id": "can-fail-closed-run",
       "lane": "unit",
       "command": "npx vitest run test/canfail-closed-run.test.ts",

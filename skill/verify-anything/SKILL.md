@@ -82,6 +82,7 @@ Prove the fast-path checks now, and each later check as soon as it joins the gat
 - **Say why it must fail.** Pass `expect`, a regular expression for the failure the check exists to report: an assertion message, a property name, an invariant. A break that crashes the code at load then comes back `wrong-reason` instead of counting.
 - **Repeat what can flake.** Pass `times: 3` for e2e checks and anything that touches time, the network, or threads. Every unbroken run must pass and every broken run must fail, or the verdict is `flaky`.
 - **Budget the run.** A proof takes about the check's run time × 2 × `times`. Give the shell command a timeout longer than that, or run it in the background. If a can-fail command is cut off anyway, run `restore_interrupted_break` (`va restore`) before anything else.
+- **Proofs and check runs take turns.** `check_can_fail` waits for the check runs already going in the repo (`run_check`, `run_affected_checks`, `check_determinism`, and their `va` commands) before it reads a file, and those refuse while a proof runs. When one refuses with "A can-fail run ...", wait for the proof to finish, then run it again.
 - **Cheap checks first.** When time runs short, register the rest and list them as not seen failing.
 
 ### 4. Deepen, most valuable first

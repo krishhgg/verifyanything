@@ -46,6 +46,11 @@ export function withCancel<T>(signal: AbortSignal | undefined, fn: () => Promise
   return signal ? cancelSignal.run(signal, fn) : fn();
 }
 
+/** The cancel signal of the surrounding withCancel, for work that waits without running a command. */
+export function currentCancelSignal(): AbortSignal | undefined {
+  return cancelSignal.getStore();
+}
+
 /** Bytes runCommand keeps per stream unless told otherwise. */
 export const OUTPUT_LIMIT = 16 * 1024 * 1024;
 

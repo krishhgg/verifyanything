@@ -7,7 +7,7 @@ import { passed, runCommand, type CommandResult } from "./exec.js";
 import { loadCrash } from "./crash.js";
 import { changedFilesBetween, changedFilesSince, commitSubjects, dirtyFiles, hasRemote, headCommit, isAncestor, isGitRepo, listGitFiles, resolveRef, treeBlobs, UNREADABLE, worktreeBlobs } from "./git.js";
 import { bracesClosed, expandBraces, forwardSlashes, globProblem, matchesAny, shortGlob } from "./glob.js";
-import { assertNoBreakOnDisk } from "./canFail.js";
+import { guardCheckRun } from "./canFail.js";
 import { LANES, type Lane } from "./types.js";
 
 export interface FailFirstRecord {
@@ -376,31 +376,44 @@ export async function runAndRecord(
   // A registered check's own timeout was checked when the registry was read.
   checkTimeoutSeconds(opts.timeoutSeconds);
   if (!command) throw new Error("Pass a command or a registered check id.");
-  assertNoBreakOnDisk(repo);
-  const startedIn = currentRun(repo).runId;
-  // The result is evidence for the code the command started on, even if HEAD or the files change while it runs.
-  const code = entryCode(checkedOut(repo));
-  const result = await runCommand(command, { cwd: repo, timeoutMs: (timeoutSeconds ?? 600) * 1000, env: opts.env });
+  const timeoutMs = (timeoutSeconds ?? 600) * 1000;
   const name = opts.name ?? opts.checkId ?? command;
-  const notReproduced = reproduces && !passed(result) ? failureNotTheBug(result, expect, timeoutSeconds ?? 600) : undefined;
-  // The run may have been closed while the command ran; the result goes to the run that is current now.
-  return addEntryToCurrentRun(
-    repo,
-    (run): CheckEntry => ({
-      type: "check",
-      id: newEntryId(),
-      at: new Date().toISOString(),
-      name,
-      checkId: opts.checkId,
-      lane,
-      command: command!,
-      ...code,
-      result: saveOutputs(run, name, result),
-      ...(reproduces ? { reproduces } : {}),
-      ...(notReproduced ? { notReproduced } : {}),
-      ...(run.runId !== startedIn ? { startedIn } : {}),
-    }),
-  ).entry;
+  // Registered while it runs, so a can-fail run waits for it before it breaks anything, and refused while
+  // a can-fail run is active.
+  return guardCheckRun(repo, { what: opts.checkId ? `check ${opts.checkId}` : name, budgetMs: timeoutMs }, async () => {
+    const startedIn = currentRun(repo).runId;
+    // The result is evidence for the code the command started on, even if HEAD or the files change while it runs.
+    const code = entryCode(checkedOut(repo));
+    const result = await runCommand(command!, { cwd: repo, timeoutMs, env: opts.env });
+    const notReproduced = reproduces && !passed(result) ? failureNotTheBug(result, expect, timeoutSeconds ?? 600) : undefined;
+    // The run may have been closed while the command ran; the result goes to the run that is current now.
+    return addEntryToCurrentRun(
+      repo,
+      (run): CheckEntry => ({
+        type: "check",
+        id: newEntryId(),
+        at: new Date().toISOString(),
+        name,
+        checkId: opts.checkId,
+        lane,
+        command: command!,
+        ...code,
+        result: saveOutputs(run, name, result),
+        ...(reproduces ? { reproduces } : {}),
+        ...(notReproduced ? { notReproduced } : {}),
+        ...(run.runId !== startedIn ? { startedIn } : {}),
+      }),
+    ).entry;
+  });
+}
+
+/**
+ * Runs `fn`, which runs several registered checks one after another, as one check run: a can-fail run that
+ * starts between two of them waits for the last one, instead of making the next one refuse.
+ */
+export function runChecksTogether<T>(repoInput: string, checks: CheckDef[], fn: () => Promise<T>): Promise<T> {
+  const budgetMs = checks.reduce((sum, c) => sum + (c.timeoutSeconds ?? 600) * 1000 + 10_000, 0);
+  return guardCheckRun(repoInput, { what: `${checks.length} affected check${checks.length === 1 ? "" : "s"}`, budgetMs }, fn);
 }
 
 export function defaultBase(repo: string): string | undefined {

@@ -59,6 +59,7 @@ Match(e) ==
       [] e.step = "recover-file"       -> RecoverFile(a) /\ FileStep(a, e, seen[a].snaps, seen[a].owner)
       [] e.step = "deleted-generation" -> (Recover(a) /\ e.n \in recq[a] /\ recq'[a] = recq[a] \ {e.n} /\ pc'[a] = "recover")
                                           \/ (RecoverDelete(a) /\ cur[a] = e.n)
+      [] e.step = "drained"            -> DrainRead(a) /\ pc'[a] = "snapshot"
       [] e.step = "snapshot"           -> Snapshot(a)
       [] e.step = "clean-pass"         -> CleanPass(a)
       [] e.step = "journal"            -> Journal(a)
@@ -73,10 +74,12 @@ Match(e) ==
       [] OTHER                         -> FALSE
 
 \* Steps of the traced agent that the code takes without writing a trace line: ending the restore loop,
-\* finding no more generations to recover, starting to restore one, and looking again after a generation
-\* vanished or another run took the next one first.
+\* finding no more generations to recover, starting to restore one, looking again after a generation
+\* vanished or another run took the next one first, and listing and reading the check runs' files.
 Silent(a) ==
     \/ RestoreDone(a)
+    \/ DrainList(a)
+    \/ DrainRead(a) /\ pc'[a] \in {"dread", "drain"}
     \/ Recover(a) /\ (recq[a] = {} \/ pc'[a] = "recfile")
     \/ Read(a) /\ pc'[a] = "list"
     \/ Create(a) /\ pc'[a] = "list"
