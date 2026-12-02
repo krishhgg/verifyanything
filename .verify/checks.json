@@ -1644,11 +1644,11 @@
       "proves": "va refuses a checks.json in which two checks share an id, naming both entries, and runs neither, so a merge that kept both sides never runs the first check's command for the second",
       "expect": "to throw an error",
       "failFirst": {
-        "commit": "58ee1bc6f0ce73e4e55de15aa7471b80a7497d36",
-        "at": "2026-12-02T10:10:45.526Z",
+        "commit": "523d0bd51067f98309d3b44bc84d6fbb0c585865",
+        "at": "2026-12-02T10:33:21.368Z",
         "break": "loadRegistry no longer remembers which ids it has read, so a second check with the same id loads",
         "expect": "to throw an error",
-        "content": "sha256:cd0d8231ed245951435cfa35d6a3266508728b3f903c43234f3a5416875d94bc"
+        "content": "sha256:c012cb1c3cc8695ceced98f9eaab080785c77daa12f4a0b7f9b81ee1072dbdd2"
       }
     },
     {
@@ -1662,11 +1662,11 @@
       "proves": "an error for a checks.json field va refuses writes control characters and bidirectional marks from the file as escapes, so the message cannot hide or reorder text in the terminal",
       "expect": "to contain|not to match",
       "failFirst": {
-        "commit": "58ee1bc6f0ce73e4e55de15aa7471b80a7497d36",
-        "at": "2026-12-02T10:10:26.165Z",
-        "break": "error messages quote the file's value as JSON.stringify writes it, with bidirectional marks left raw",
+        "commit": "523d0bd51067f98309d3b44bc84d6fbb0c585865",
+        "at": "2026-12-02T10:33:13.315Z",
+        "break": "error messages quote values from checks.json with control characters and bidirectional marks left raw",
         "expect": "to contain|not to match",
-        "content": "sha256:5255a60969a12b24de0c637c9d2fd40f7b57ad5cfe888cf469689f8167fab3f6"
+        "content": "sha256:e83c5bf2785a97b693c24a83f7c1471c92711156eba4e3d122dcdfa225f7cfde"
       }
     },
     {
@@ -1680,11 +1680,11 @@
       "proves": "va names the file, the check, the field, and the fix for every checks.json field of the wrong type, an unknown lane, an expect that is not a regular expression, and a proof record va did not write, before any check runs, never a TypeError later",
       "expect": "to throw an error",
       "failFirst": {
-        "commit": "58ee1bc6f0ce73e4e55de15aa7471b80a7497d36",
-        "at": "2026-12-02T10:11:33.386Z",
+        "commit": "523d0bd51067f98309d3b44bc84d6fbb0c585865",
+        "at": "2026-12-02T10:33:59.138Z",
         "break": "loadRegistry no longer checks that the text fields are text",
         "expect": "to throw an error",
-        "content": "sha256:cd0d8231ed245951435cfa35d6a3266508728b3f903c43234f3a5416875d94bc"
+        "content": "sha256:c012cb1c3cc8695ceced98f9eaab080785c77daa12f4a0b7f9b81ee1072dbdd2"
       }
     },
     {
@@ -1699,11 +1699,11 @@
       "expect": "not valid JSON|which is not a list|expected undefined to deeply equal \\[\\]",
       "syncCommit": "f09ba71eff33d2b4b5ec31c78b24aa0ba33204cd",
       "failFirst": {
-        "commit": "58ee1bc6f0ce73e4e55de15aa7471b80a7497d36",
-        "at": "2026-12-02T10:12:44.727Z",
+        "commit": "523d0bd51067f98309d3b44bc84d6fbb0c585865",
+        "at": "2026-12-02T10:34:42.216Z",
         "break": "loadRegistry takes covers that are not a list, as main did",
         "expect": "not valid JSON|which is not a list|expected undefined to deeply equal \\[\\]",
-        "content": "sha256:cd0d8231ed245951435cfa35d6a3266508728b3f903c43234f3a5416875d94bc"
+        "content": "sha256:c012cb1c3cc8695ceced98f9eaab080785c77daa12f4a0b7f9b81ee1072dbdd2"
       },
       "syncContent": "sha256:74e0ca23c90d08c563438952ce76289c6ec819642ac1ebb98cc59b3810bc580c"
     },
@@ -1740,11 +1740,11 @@
       "proves": "va refuses a syncCommit in checks.json that is not a full commit id, such as HEAD, main, or a short id, so drift never diffs a moving ref against HEAD and calls a rewritten check in sync",
       "expect": "to throw an error",
       "failFirst": {
-        "commit": "58ee1bc6f0ce73e4e55de15aa7471b80a7497d36",
-        "at": "2026-12-02T10:10:59.285Z",
+        "commit": "523d0bd51067f98309d3b44bc84d6fbb0c585865",
+        "at": "2026-12-02T10:33:30.564Z",
         "break": "loadRegistry accepts any text as the sync commit, as before",
         "expect": "to throw an error",
-        "content": "sha256:cd0d8231ed245951435cfa35d6a3266508728b3f903c43234f3a5416875d94bc"
+        "content": "sha256:c012cb1c3cc8695ceced98f9eaab080785c77daa12f4a0b7f9b81ee1072dbdd2"
       }
     },
     {
@@ -1761,11 +1761,11 @@
       "syncCommit": "0a7875c3b897d067a79b276250f61a5b12249a9b",
       "syncContent": "sha256:451240c6b2ab107a6beff149f8e194eeb90ff577693d98a77bdcf5502b1dc053",
       "failFirst": {
-        "commit": "58ee1bc6f0ce73e4e55de15aa7471b80a7497d36",
-        "at": "2026-12-02T10:13:00.117Z",
+        "commit": "523d0bd51067f98309d3b44bc84d6fbb0c585865",
+        "at": "2026-12-02T10:34:56.025Z",
         "break": "loadRegistry takes any id, as main did",
         "expect": "expected \\[Function\\] to throw an error|not to match|is not valid JSON",
-        "content": "sha256:fbc72e807e6a8cc10f260b25f8246ef92849e2663b88476daf34bc1b7fb36b50"
+        "content": "sha256:dd56377c9fa2bf40e7c4e1d9f70f1ed976f38d6002b267450bd9bfa0d0894633"
       }
     },
     {

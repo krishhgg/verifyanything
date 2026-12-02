@@ -46,11 +46,15 @@ describe("a checks.json from someone else", () => {
     expect(JSON.parse(va(repo, "checks", "--json").out).checks[0].command).toBe(command);
   });
 
-  it("writes control characters as escapes in the error for a field it refuses", () => {
-    const repo = makeRepo(registry([{ id: "unit", lane: "unit\u202e\u001b[8m", command: "true", covers: ["src/**"] }]));
+  it.each([
+    [{ lane: "unit\u202e\u001b[8m" }, 'check "unit" has "lane": "unit\\u202e\\u001b[8m". Use one of:'],
+    // The regular expression engine repeats the pattern in its own message, which goes into va's.
+    [{ lane: "unit", expect: "\u001b[8m\u202e(" }, 'check "unit" has "expect": "\\u001b[8m\\u202e(", which is not a valid regular expression (Invalid regular expression: /\\u001b[8m\\u202e(/m'],
+  ])("writes control characters as escapes in the error for a field it refuses: %j", (fields, message) => {
+    const repo = makeRepo(registry([{ id: "unit", command: "true", covers: ["src/**"], ...fields }]));
     const r = va(repo, "checks");
     expect(r.code).toBe(1);
-    expect(r.err).toContain('check "unit" has "lane": "unit\\u202e\\u001b[8m". Use one of:');
+    expect(r.err).toContain(message);
     expect(r.err).not.toMatch(/[\u0000-\u0008\u000b-\u001f\u007f‮]/);
   });
 

@@ -111,11 +111,16 @@ export function loadRegistry(repoInput: string): Registry {
 const COMMIT_ID = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i;
 
 /**
- * A value from checks.json as an error message quotes it. The message reaches a terminal and the file may
- * come from someone else's commit, so control characters and bidirectional marks are written as escapes.
+ * Text from checks.json for an error message. The message reaches a terminal and the file may come from
+ * someone else's commit, so control characters and bidirectional marks are written as escapes.
  */
+function escaped(text: string): string {
+  return text.replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
+}
+
+/** A value from checks.json as an error message quotes it, escaped. */
 function shown(value: unknown): string {
-  return (JSON.stringify(value) ?? String(value)).replace(/[\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
+  return escaped(JSON.stringify(value) ?? String(value));
 }
 
 /**
@@ -146,7 +151,7 @@ function checkedEntry(file: string, entry: unknown, index: number): CheckDef {
     try {
       new RegExp(check.expect, "m");
     } catch (e) {
-      throw new Error(`${at} has "expect": ${shown(check.expect)}, which is not a valid regular expression (${(e as Error).message}). Fix it, or remove it.`);
+      throw new Error(`${at} has "expect": ${shown(check.expect)}, which is not a valid regular expression (${escaped((e as Error).message)}). Fix it, or remove it.`);
     }
   }
   // Drift diffs the sync commit against HEAD. A ref such as HEAD or main resolves again on every run, so it
