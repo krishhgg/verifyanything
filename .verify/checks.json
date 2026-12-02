@@ -243,11 +243,11 @@
       "expect": "AssertionError|expected|does not apply",
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1",
       "failFirst": {
-        "commit": "cb6aa0c041d23f4804d979389ae47351845f340c",
-        "at": "2026-12-02T00:54:22.846Z",
-        "break": "can-fail is main's, which retries a patch with -p0 and drops the modes a patch sets",
-        "expect": "promise resolved|expected 'wrong-reason' to be 'can-fail'|expected 'never-fails' to be 'can-fail'",
-        "content": "sha256:7fac2739bfbd1e8658a41dcafe0985f97ee6de8241ddcc988a08c1b303e13600"
+        "commit": "8e6e2e923027c8ad9c05c628e03db8516105e86d",
+        "at": "2026-12-02T02:28:39.812Z",
+        "break": "the scratch copy a patch is applied in has no .gitattributes",
+        "expect": "AssertionError|expected|does not apply",
+        "content": "sha256:8fb8fd8a46e8472d6580cd302e381c182d67667741316897c33de035f88b469b"
       }
     },
     {

@@ -1,9 +1,9 @@
 import { afterAll, describe, expect, it } from "vitest";
-import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, statSync, writeFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { chmodSync, existsSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { checkCanFail } from "../src/core/canFail.js";
-import { cleanupTemp, git, LEAP_REPO, makeRepo, tempDir } from "./helpers.js";
+import { cleanupTemp, git, LEAP_REPO, makeRepo, tempDir, writeFiles } from "./helpers.js";
 
 afterAll(cleanupTemp);
 
@@ -122,5 +122,74 @@ describe("can-fail --patch", () => {
     const r = spawnSync(process.execPath, [join(import.meta.dirname, "..", "dist", "cli.js"), "can-fail", "--patch", file, "--", "npm", "test"], { cwd: repo, encoding: "utf8", env: { ...process.env, NO_COLOR: "1" } });
     expect(r.status).toBe(1);
     expect(r.stderr).toMatch(/The patch is empty/);
+  });
+});
+
+// Patches that `git apply --check` accepts in the repo must apply as the break, byte for byte.
+describe("can-fail --patch applies what git apply accepts", () => {
+  const ADD = {
+    "src/add.js": "exports.add = (a, b) => a + b;\n",
+    "test/add.test.js": 'const { add } = require("../src/add");\nif (add(1, 2) !== 3) { console.error("AssertionError: add(1,2) expected 3 got " + add(1, 2)); process.exit(1); }\n',
+  };
+  const cli = (cwd: string, ...args: string[]): { code: number | null; out: string; err: string } => {
+    const r = spawnSync(process.execPath, [join(import.meta.dirname, "..", "dist", "cli.js"), ...args], { cwd, encoding: "utf8", env: { ...process.env, NO_COLOR: "1" } });
+    return { code: r.status, out: r.stdout, err: r.stderr };
+  };
+  /** The patch `git diff` prints for what `change` does, with the repo put back after. */
+  const diffOf = (repo: string, change: () => void, staged = false): string => {
+    change();
+    if (staged) git(repo, "add", "-A");
+    const patch = git(repo, "diff", ...(staged ? ["--cached"] : [])) + "\n";
+    git(repo, "reset", "-q", "--hard");
+    return patch;
+  };
+
+  it("applies a rename, as plain git diff writes it, and puts both paths back", async () => {
+    const repo = makeRepo(ADD);
+    const patch = diffOf(repo, () => git(repo, "mv", "src/add.js", "src/sum.js"), true);
+    expect(patch).toMatch(/rename from src\/add\.js/);
+    const res = await checkCanFail(repo, { command: "node test/add.test.js", patch });
+    expect(res.entry.brokenFiles.sort()).toEqual(["src/add.js", "src/sum.js"]);
+    expect(res.entry.broken?.passed).toBe(false);
+    expect(readFileSync(join(repo, "src/add.js"), "utf8")).toBe(ADD["src/add.js"]);
+    expect(existsSync(join(repo, "src/sum.js"))).toBe(false);
+  });
+
+  it("applies a patch to a file checked out with CRLF line endings, and keeps them", async () => {
+    const repo = makeRepo({ ...ADD, ".gitattributes": "*.js text eol=crlf\n" });
+    rmSync(join(repo, "src/add.js"));
+    git(repo, "checkout", "--", "src/add.js");
+    expect(readFileSync(join(repo, "src/add.js"), "utf8")).toBe("exports.add = (a, b) => a + b;\r\n");
+    const patch = diffOf(repo, () => writeFiles(repo, { "src/add.js": "exports.add = (a, b) => a - b;\r\n" }));
+    const seen = join(tempDir("va-seen-"), "seen");
+    const res = await checkCanFail(repo, { command: `node -e "require('fs').appendFileSync('${seen}', require('fs').readFileSync('src/add.js'))" && node test/add.test.js`, patch, expect: "AssertionError" });
+    expect(res.entry.verdict).toBe("can-fail");
+    expect(readFileSync(seen, "utf8")).toBe("exports.add = (a, b) => a + b;\r\nexports.add = (a, b) => a - b;\r\n");
+  });
+
+  const LATIN1 = Buffer.from("exports.add = (a, b) => a + b; // r\xe9sum\xe9\n", "latin1");
+  // Prints "broken add" when add subtracts, and fails without it if a non-UTF-8 byte was lost.
+  const BYTES_CHECK = `node -e "const b = require('fs').readFileSync('src/add.js'); if (!b.includes(0xe9)) { console.error('lost a byte'); process.exit(2); } if (b.includes('a - b')) { console.error('broken add'); process.exit(1); }"`;
+
+  it("applies a patch to a Latin-1 file from the command line without changing its other bytes", () => {
+    const repo = makeRepo(ADD);
+    writeFileSync(join(repo, "src/add.js"), LATIN1);
+    git(repo, "commit", "-qam", "latin1");
+    writeFileSync(join(repo, "src/add.js"), Buffer.from(LATIN1.toString("latin1").replace("a + b", "a - b"), "latin1"));
+    const patchFile = join(tempDir("va-patch-"), "latin1.diff");
+    writeFileSync(patchFile, execFileSync("git", ["diff"], { cwd: repo }));
+    git(repo, "checkout", "--", "src/add.js");
+    const r = cli(repo, "can-fail", "--patch", patchFile, "--expect", "broken add", "--", BYTES_CHECK);
+    expect(r.out, r.err).toMatch(/^can fail/);
+    expect(readFileSync(join(repo, "src/add.js"))).toEqual(LATIN1);
+  });
+
+  it("edits a Latin-1 file without changing its other bytes", async () => {
+    const repo = makeRepo(ADD);
+    writeFileSync(join(repo, "src/add.js"), LATIN1);
+    git(repo, "commit", "-qam", "latin1");
+    const res = await checkCanFail(repo, { command: BYTES_CHECK, edits: [{ file: "src/add.js", find: "a + b", replace: "a - b" }], expect: "broken add" });
+    expect(res.entry.verdict).toBe("can-fail");
+    expect(readFileSync(join(repo, "src/add.js"))).toEqual(LATIN1);
   });
 });
