@@ -17,7 +17,10 @@
 (*   - Absent: no entry.                                                   *)
 (* The person never writes a launcher value, and tunes only an entry       *)
 (* setup wrote, so every launcher value in the file, tuned or not, started *)
-(* as setup's. The properties rely on that.                               *)
+(* as setup's. The properties rely on that. The code knows a launcher      *)
+(* value as setup's whichever launcher the current run uses (isOurs and    *)
+(* runsACheckout), so Classify does not look at the run's launcher.        *)
+(* BugOwnershipByLauncher switches that off.                               *)
 (*                                                                         *)
 (* Setup records what the file was before its first change: a backup of   *)
 (* the file, or, for a file it creates, a note that there was none.  The  *)
@@ -25,7 +28,7 @@
 (* Uninstall writes that original back when nothing else changed, and     *)
 (* drops the record once the file matches it.                              *)
 (*                                                                         *)
-(* Each Bug* constant switches on one bug. Nine are bugs setup had; four  *)
+(* Each Bug* constant switches on one bug. Ten are bugs setup had; five   *)
 (* are seeded to prove a property can fail (see README.md). The main      *)
 (* config sets them all to FALSE. Each <bug>.cfg sets one to TRUE and     *)
 (* names the property TLC must report as broken.                           *)
@@ -50,7 +53,8 @@ CONSTANTS
     BugNoLeftoverCleanup,\* uninstall ignores a backup a killed uninstall left behind
     BugCliNoBackup,      \* `claude mcp add` runs without a backup of ~/.claude.json first
     BugReplaceEntry,     \* an update writes setup's whole entry, dropping the person's settings
-    BugCliReadd          \* an update through the claude CLI runs `claude mcp remove`, then `add`
+    BugCliReadd,         \* an update through the claude CLI runs `claude mcp remove`, then `add`
+    BugOwnershipByLauncher \* a local entry read by a run with the npx launcher counts as the person's
 
 ASSUME Method \in {"edit", "cli"}
 ASSUME MaxRuns \in Nat /\ MaxEdits \in Nat
@@ -105,12 +109,16 @@ TypeOK ==
     /\ seenClass \in {"none", "ours", "foreign", "hidden", "unreadable"}
     /\ done \in {"", "setup", "uninstall", "crash"}
 
-\* What the code concludes about the entry under VA (readRegistration).
-Classify(f) ==
+\* What the code concludes about the entry under VA (readRegistration), in a
+\* run whose launcher is l. With BugOwnershipByLauncher, a local entry from a
+\* checkout whose path does not name the package reads as the person's to a
+\* run with the npx launcher, as isOurs did before runsACheckout.
+Classify(f, l) ==
     IF f.kind = "missing" THEN "none"
     ELSE IF f.kind # "ok" THEN "unreadable"
     ELSE LET v == f.cfg[VA] IN
         IF v = Absent THEN "none"
+        ELSE IF v \in SetupValues /\ BugOwnershipByLauncher /\ LauncherOf(v) = "local" /\ l = "npx" THEN "foreign"
         ELSE IF v \in SetupValues THEN (IF BugMissOwnBlock THEN "none" ELSE "ours")
         ELSE IF v = Hidden THEN (IF BugMissHidden THEN "none" ELSE "hidden")
         ELSE IF BugHeaderOwnership THEN "ours" ELSE "foreign"
@@ -221,7 +229,7 @@ Leftover(cls) ==
 ApplyRead ==
     /\ pc = "planned"
     /\ LET view == IF BugTrustPlan THEN planFile ELSE file
-           cls == Classify(view)
+           cls == Classify(view, run.launcher)
            broken == file.kind \notin {"missing", "ok"}
            blocked == run.kind = "setup" /\ (cls \in {"unreadable", "hidden"} \/ (cls = "foreign" /\ ~run.force))
            upToDate == run.kind = "setup" /\ cls = "ours" /\ LauncherOf(view.cfg[VA]) = run.launcher
@@ -405,6 +413,11 @@ UninstallRestores ==
         /\ IF seen.cfg[VA] \in SetupValues
            THEN file'.cfg[VA] \in {Absent, orig.file.cfg[VA]} \ SetupValues
            ELSE file'.cfg[VA] = seen.cfg[VA]]_vars
+
+\* 11. A finished uninstall leaves no entry setup wrote in a file it could read,
+\*     whichever launcher the uninstall run uses.
+UninstallRemovesEntry ==
+    [][(done' = "uninstall" /\ file'.kind = "ok") => file'.cfg[VA] \notin SetupValues]_vars
 
 \* 6. When the person changed nothing but setup's entry, uninstall leaves the
 \*    file exactly as setup found it, a missing file included. Through the

@@ -12,7 +12,7 @@ One config file: `~/.claude.json` (or `$CLAUDE_CONFIG_DIR/.claude.json`), `~/.co
 
 An entry is one of:
 
-- a launcher (`npx` or `local`): setup wrote it. The person never writes one, so a launcher value in the file always came from setup.
+- a launcher (`npx` or `local`): setup wrote it. The person never writes one, so a launcher value in the file always came from setup. The code knows such an entry as setup's whichever launcher the current run uses (`isOurs` and `runsACheckout`), so the model's `Classify` ignores the run's launcher. `ownership-by-launcher` shows what breaks when it does not.
 - a tuned launcher (`npx+s` or `local+s`): setup's entry with a setting the person added to it, such as env vars or a longer timeout.
 - a person value (`p1`, `p2`): the person, or another tool, wrote it.
 - `Hidden`: the person wrote `verifyanything` in a form a line scanner can miss, such as a Codex inline table or a table header with a trailing comment.
@@ -49,6 +49,7 @@ The person can edit while no run is active and while a run waits at the approval
 | `NoClobber` | action | No setup or uninstall step changes another server's entry or a file the person broke. It changes a person's `verifyanything` entry only for `setup --force`. |
 | `SetupTwiceIsOnce` | action | A setup run that follows a setup run with the same arguments leaves the file and the backup exactly as the first run left them. Crashed runs with the same arguments may happen in between. |
 | `UninstallRestores` | action | When uninstall finishes, every entry other than setup's is exactly what uninstall read. Setup's entry is gone, or replaced by the person's entry that `setup --force` had replaced. |
+| `UninstallRemovesEntry` | action | A finished uninstall leaves no entry setup wrote in a file it could read, whichever launcher the uninstall run uses. |
 | `UninstallGivesBack` | action | When the person changed nothing but setup's entry, uninstall leaves the file exactly as setup found it, and deletes a file setup created. Through the claude CLI this holds when setup found no entry under `verifyanything`: `claude mcp remove` cannot put back an entry `setup --force` replaced, so the backup keeps it. |
 | `RecordDroppedOnlyWhenRestored` | action | Setup deletes a backup or record only in a step that leaves the file equal to it, so the original always survives in the file or in the backup. |
 | `NoLeftoverRecord` | action | A finished uninstall leaves no backup or record that the file already matches. |
@@ -76,6 +77,8 @@ Each other config switches one behavior back on, and its first line names the pr
 | `cli-readd` | `KeepsSettings` | The same bug through the claude CLI: an update ran `claude mcp remove` and `claude mcp add`. | Bug on main, fixed in #97 |
 | `cli-no-backup` | `BackupBeforeChange` | Claude Code on a real home ran `claude mcp add` with no backup of `~/.claude.json`, though the README promised a backup of every config setup edits. | Bug on main, fixed here |
 | `no-restore` | `UninstallGivesBack` | Uninstall cuts its entry out and keeps the backup for good. A config came back reformatted, with a `"mcpServers": {}` setup had added, and the backups and files setup created stayed behind. | Bug on main, fixed here |
+| `ownership-by-launcher` | `KeepsSettings` | Setup's entry counts as its own only under the launcher that wrote it. A local entry from a checkout whose path does not say `verifyanything`, such as a clone into `va/`, read as the person's to a run with the npx launcher or from another checkout. Setup refused it, and the `--force` it advised dropped the person's settings. | Bug on main, fixed here |
+| `ownership-by-launcher-uninstall` | `UninstallRemovesEntry` | The same bug, seen from uninstall: it said "Nothing to remove." and left setup's entry in the file. | Bug on main, fixed here |
 | `restore-always` | `NoClobber` | Uninstall writes the backup back even when the person changed other entries after setup. | Seeded, to prove the property can fail |
 | `drop-unverified` | `RecordDroppedOnlyWhenRestored` | Uninstall deletes the backup without checking that the file matches it. | Seeded, to prove the property can fail |
 | `no-leftover-cleanup` | `NoLeftoverRecord` | An uninstall killed between its restore and deleting the backup leaves the backup for good. | Seeded, to prove the property can fail |
@@ -102,4 +105,4 @@ Not modeled:
 - Several clients in one run. Each client's file is independent, so one file covers them.
 - Folders. Setup lists the folders it creates in `.va.created` and in the skill's `.verifyanything.json`, and uninstall removes them only if they are empty. `test/setup-uninstall.test.ts` checks that a home comes back with the same files, bytes, and folders. A run killed between making a folder and writing that list leaves the empty folder behind.
 - The skill directory that setup copies. `test/setup-skill-backup.test.ts` checks that setup never deletes the person's work there: it refuses a folder with their changes, or with `--force` moves it to `skills.verify-anything.va.backup`, and uninstall puts a folder of their own back. `test/setup-skill-crash.test.ts` checks that a run killed while it deletes or replaces the folder leaves setup's whole folder or none, never files without the marker, and that runs at the same time never leave a partial copy: setup builds each copy in a work folder of its own next to the skills folder, or inside it when the folder above cannot be written, and moves an old copy aside before it deletes it.
-- An entry the person writes by hand that names this package, such as the `npx -y verifyanything@latest mcp` entry in the README. Setup treats it as its own, on purpose, and uninstall removes it.
+- An entry the person writes by hand that runs this package. That covers one that names the package, such as the `npx -y verifyanything@latest mcp` entry in the README. It also covers Node running `<checkout>/dist/cli.js mcp`, where that checkout's `package.json` names this package or the checkout is gone. Setup treats such an entry as its own, on purpose, and uninstall removes it. Node running another package's `dist/cli.js` stays the person's. `test/setup-launcher-switch.test.ts` checks these cases for Cursor and Codex.

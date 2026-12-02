@@ -301,11 +301,13 @@ export function clientLabel(id: ClientId | "agents"): string {
 }
 
 /**
- * An entry is ours when its command line runs this package: this launcher's script with any Node (an
- * entry from before a Node upgrade), or a command or argument naming verifyanything (npx
- * verifyanything@latest, a global install, an older checkout). Only the command and its arguments
- * count. A table header, an env value, or a comment that mentions the name says nothing about who
- * wrote the entry.
+ * An entry is ours when its command line runs this package, whichever launcher wrote it, so a run with
+ * another launcher still knows setup's entry: this launcher's script with any Node (an entry from before
+ * a Node upgrade), a command or argument naming verifyanything (npx verifyanything@latest, a global
+ * install, a checkout in a folder with that name), or Node running a checkout's dist/cli.js with `mcp`,
+ * the shape of the local launcher, from any checkout of this package. Only the command and its
+ * arguments count. A table header, an env value, or a comment that mentions the name says nothing about
+ * who wrote the entry.
  */
 function isOurs(entry: { command?: unknown; args?: unknown }, launcher: Launcher): boolean {
   if (sameEntry(entry, { command: launcher.command, args: launcher.args })) return true;
@@ -313,7 +315,27 @@ function isOurs(entry: { command?: unknown; args?: unknown }, launcher: Launcher
   const inner = unwrapCmd(entry);
   if (launcher.kind === "local" && JSON.stringify(inner.args) === JSON.stringify(unwrapCmd(launcher).args)) return true;
   const words = [inner.command, ...(Array.isArray(inner.args) ? inner.args : [])];
-  return words.some((w) => typeof w === "string" && w.includes(SERVER_NAME));
+  return words.some((w) => typeof w === "string" && w.includes(SERVER_NAME)) || runsACheckout(inner);
+}
+
+/**
+ * Whether the entry has the local launcher's shape, Node with [<checkout>/dist/cli.js, "mcp"], and the
+ * checkout is this package. A checkout that is gone counts too: setup wrote that entry from a folder
+ * that was since moved or deleted, and a rerun points it at a working one. A checkout that is still
+ * there and holds another package is the person's.
+ */
+function runsACheckout({ command, args }: { command?: unknown; args?: unknown }): boolean {
+  if (typeof command !== "string" || !/^node(\.exe)?$/i.test(command.split(/[\\/]/).pop()!)) return false;
+  if (!Array.isArray(args) || args.length !== 2 || args[1] !== "mcp" || typeof args[0] !== "string") return false;
+  const script = args[0];
+  if (!(isAbsolute(script) || win32.isAbsolute(script)) || !/[\\/]dist[\\/]cli\.js$/.test(script)) return false;
+  const manifest = join(script.replace(/[\\/]dist[\\/]cli\.js$/, ""), "package.json");
+  if (!existsSync(manifest)) return !existsSync(script);
+  try {
+    return (JSON.parse(readFileSync(manifest, "utf8")) as { name?: unknown }).name === SERVER_NAME;
+  } catch {
+    return false;
+  }
 }
 
 // Codex config.toml is edited as text, so the person's comments and layout survive. scanToml reads just
