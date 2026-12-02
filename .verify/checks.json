@@ -3089,11 +3089,11 @@
       "proves": "the skill's fast path makes the first drive of a package users install run the installed copy, and of a web UI a real browser drive with the on-screen helper, and does not accept either as not covered",
       "expect": "skill's fast path",
       "failFirst": {
-        "commit": "8effd6f37f19993163c2152b5c9c3c95d0cc77ba",
-        "at": "2026-12-02T17:32:43.005Z",
+        "commit": "566468940c650d4da8c56117b6c7ec8c8f5368d4",
+        "at": "2026-12-02T18:14:25.896Z",
         "break": "the fast path lets an agent list the install as not covered",
         "expect": "does not finish this step",
-        "content": "sha256:8e7d94c11a6a5ad44db9859429a4f3946120b848e4c94551826b85fb2e4ba06c"
+        "content": "sha256:77827b8754992e3af457c20f5038be3bcb0038a9f1560edce14ed5ad3811e29f"
       }
     },
     {
@@ -3127,7 +3127,14 @@
         "test/e2e/install-recipes.e2e.ts"
       ],
       "proves": "the npm, pip, and go install recipes in the e2e reference pass on a package users can install and run, fail on one that leaves out what its command needs or breaks the build, and leave the checkout as it was; the copy step keeps tracked and new files and drops ignored and deleted ones",
-      "expect": "the npm recipe|the pip recipe|the go install recipe|files git would commit"
+      "expect": "the npm recipe|the pip recipe|the go install recipe|files git would commit",
+      "failFirst": {
+        "commit": "566468940c650d4da8c56117b6c7ec8c8f5368d4",
+        "at": "2026-12-02T18:14:14.209Z",
+        "break": "the npm recipe installs from the checkout instead of the packed tarball",
+        "expect": "the npm recipe",
+        "content": "sha256:d3e447c269fd012646e773c4c30d762355c26526ca8cfdd10c3c3cf20a21f7b1"
+      }
     },
     {
       "id": "skill-links",
@@ -3141,11 +3148,11 @@
       "proves": "every relative link and #anchor in the bundled skill and this repo's verify skill opens a file and heading that exist, and the skill's Tools table names only MCP tools the server registers",
       "expect": "has no heading with the anchor|does not exist|does not register",
       "failFirst": {
-        "commit": "1d72d00f82f25b2857cc996ec5e948c583b62364",
-        "at": "2026-12-02T17:50:10.875Z",
-        "break": "a link in SKILL.md points at a file that does not exist",
+        "commit": "566468940c650d4da8c56117b6c7ec8c8f5368d4",
+        "at": "2026-12-02T18:14:27.324Z",
+        "break": "a link in e2e.md names a heading that does not exist",
         "expect": "has no heading with the anchor|does not exist|does not register",
-        "content": "sha256:ec89eafd1753898ee81cd801865cd9c2450d8c849d4b54117f914961d4850081"
+        "content": "sha256:da527f3bed897601d4ffa4aa4c6e17907a9d0e98b3575d42241bee3a0770ce13"
       },
       "syncCommit": "1d72d00f82f25b2857cc996ec5e948c583b62364",
       "syncContent": "sha256:ec89eafd1753898ee81cd801865cd9c2450d8c849d4b54117f914961d4850081"
