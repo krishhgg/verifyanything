@@ -207,10 +207,11 @@
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1",
       "syncContent": "sha256:6ec24769a47218cccccf2333871f27bdfcb45373df3ee3f794ff41c26b9a02d2",
       "failFirst": {
-        "commit": "4f5884d891b45dd0fa575e9d8a339671ddb41b94",
-        "at": "2026-12-01T13:01:59.109Z",
-        "break": "can-fail ignores runs that disagree and judges by the first run of each side",
-        "expect": "AssertionError|expected"
+        "commit": "fefa8cc5adac1ecf4250826e681493e7a840eab9",
+        "at": "2026-12-02T00:51:56.218Z",
+        "break": "the registry is main's, which keeps a proof when expect changes",
+        "expect": "AssertionError|expected",
+        "content": "sha256:3ec9669d0d3fce1b2c84c7a034261028d036e95ab807b5ad20178bf254914623"
       }
     },
     {
@@ -252,10 +253,11 @@
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1",
       "syncContent": "sha256:3fb38a034cdce01224882bf59bd90a0d92dfb005cba37b8c79c090cb96cd5043",
       "failFirst": {
-        "commit": "3f7730572d4aaf710d0a49cb56e0edd0f339681a",
-        "at": "2026-12-01T13:20:38.296Z",
-        "break": "the report shows a failing repro check as FAIL",
-        "expect": "AssertionError|expected"
+        "commit": "fefa8cc5adac1ecf4250826e681493e7a840eab9",
+        "at": "2026-12-02T00:51:26.151Z",
+        "break": "va run is main's, which counts any failure of a repro check as the bug",
+        "expect": "AssertionError|expected",
+        "content": "sha256:7cd5ce60b7a948d27ef18f9422877a42f784861832d771d2cbf69b26ab232551"
       }
     },
     {
