@@ -312,3 +312,19 @@ describe("uncommitted changes inside a submodule", () => {
     expect(header(buildReport(repo).markdown)[1]).toBe("Uncommitted files changed after these ran: `c`. Rerun them on this code.");
   });
 });
+
+// A repro check is registered with reproduces while its bug stands. Once the bug is fixed and reproduces
+// is cleared, the check is an ordinary check: the report must not keep telling the reviewer to clear it.
+describe("a repro check whose bug was fixed and cleared", () => {
+  it("shows its latest result as an ordinary pass once the registration no longer reproduces", async () => {
+    const repo = makeRepo({ "value": "good\n", "check.sh": 'test "$(cat value)" = good || { echo "value is not good"; exit 1; }\n', ".gitignore": ".verify/runs/\n" });
+    const { upsertCheck } = await import("../src/core/checks.js");
+    upsertCheck(repo, { id: "r", lane: "unit", command: "sh check.sh", reproduces: "value is bad" });
+    await runAndRecord(repo, { checkId: "r" });
+    expect(buildReport(repo).markdown).toContain("| r: `sh check.sh` | pass, **the bug looks fixed**");
+    upsertCheck(repo, { id: "r", lane: "unit", command: "sh check.sh", reproduces: "" });
+    const md = buildReport(repo).markdown;
+    expect(md).toContain("| r: `sh check.sh` | pass |");
+    expect(md).not.toContain("the bug looks fixed");
+  });
+});

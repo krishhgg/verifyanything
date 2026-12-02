@@ -1,4 +1,5 @@
 import { existsSync, writeFileSync } from "node:fs";
+import { loadRegistry } from "./checks.js";
 import { join, resolve } from "node:path";
 import { addEntry, checkedOut, currentRun, currentRunId, loadRun, newEntryId, readEntries, showsBug, startRun, withStateLock, type Checkout, type Entry, type RunInfo } from "./evidence.js";
 
@@ -391,9 +392,26 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
   return out.join("\n");
 }
 
-/** The entries a report shows: all but artifacts whose file was deleted from the run, which nothing could link to. */
+/**
+ * The entries a report shows: all but artifacts whose file was deleted from the run, which nothing could
+ * link to. A check result goes by the check's registration now: once reproduces is cleared because the bug
+ * was fixed, its earlier results read as an ordinary check's, not as a bug still to clear.
+ */
 export function presentEntries(run: RunInfo, entries: Entry[]): Entry[] {
-  return entries.filter((e) => e.type !== "artifact" || existsSync(join(run.dir, e.path)));
+  let reproducing: Map<string, boolean> | undefined;
+  try {
+    reproducing = new Map(loadRegistry(run.repo).checks.map((c) => [c.id, Boolean(c.reproduces)]));
+  } catch {
+    reproducing = undefined; // A registry that cannot be read changes nothing here; va checks says what is wrong with it.
+  }
+  return entries.flatMap((e): Entry[] => {
+    if (e.type === "artifact" && !existsSync(join(run.dir, e.path))) return [];
+    if (e.type === "check" && e.reproduces && e.checkId !== undefined && reproducing?.get(e.checkId) === false) {
+      const { reproduces: _r, notReproduced: _n, ...plain } = e;
+      return [plain];
+    }
+    return [e];
+  });
 }
 
 export interface BuiltReport {

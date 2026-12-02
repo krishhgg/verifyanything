@@ -1499,11 +1499,11 @@
       ],
       "proves": "Each result is filed under the commit and uncommitted changes its command started on. The report table shows each check's latest result on the reported code, one fail-first line per check and break, and the header names every result recorded on another commit, with uncommitted changes, or before the uncommitted files changed. A closed run's report keeps naming the code it named at close.",
       "failFirst": {
-        "commit": "13e5db848db0989d03abf7a59cb0a037ae1c71fe",
-        "at": "2026-12-02T01:15:02.546Z",
-        "break": "a dirty submodule fingerprints as a plain folder",
-        "expect": "submodule",
-        "content": "sha256:345322cb8c82ddc33d5abd348f383031c37d7adc9d02b5b36f3a8b3c2b8a2bb6"
+        "commit": "4d2afc52b11cb9dccf310f95bc19dc7f57191574",
+        "at": "2026-12-02T04:38:55.489Z",
+        "break": "the report reads a cleared repro check's old reproduces flag",
+        "expect": "bug was fixed and cleared",
+        "content": "sha256:2d94949c850a0b9ebeb954d9e78f3f7cd49619a979704a05804ff2cf40d28d15"
       }
     },
     {
