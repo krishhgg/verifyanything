@@ -35,6 +35,7 @@ import {
   dim,
   formatAffected,
   formatCanFail,
+  formatRecovery,
   formatCheckEntry,
   formatChecks,
   formatDeterminism,
@@ -115,7 +116,9 @@ Proof
       [--plan fingerprint]  push only if the evidence still matches the plan va publish showed
       Publishing a run again adds a commit on top of the earlier push.
   va new-run                                 start a fresh evidence run
-  va restore                                 put files back after an interrupted can-fail
+  va restore [--original | --keep]           put files back after an interrupted can-fail
+      A file that changed while the break was on disk is left as it is until you choose:
+      --original puts the backup back over it, --keep keeps it as it is now.
 
 Every command but va mcp takes --repo <path> (default: the git root of the current directory) and --json,
 before or after the command name. Add --help to a command to see its lines alone.
@@ -671,7 +674,8 @@ async function main(argv: string[]): Promise<void> {
         times: wholeNumber("--times", values.times, 50, "", 3),
       }, { onWait: (message) => void (!process.stderr.destroyed && process.stderr.write(`${onStderr.dim(message)}\n`)) });
       out({ ...res.entry, explanation: res.explanation }, Boolean(values.json), () => formatCanFail(res));
-      if (res.entry.verdict !== "can-fail" && res.entry.verdict !== "reproduces") process.exitCode = 1;
+      // A file that was not put back may still hold the break: never a success, whatever the verdict.
+      if ((res.entry.verdict !== "can-fail" && res.entry.verdict !== "reproduces") || !res.entry.restored) process.exitCode = 1;
       return;
     }
     case "same": {
@@ -798,9 +802,11 @@ async function main(argv: string[]): Promise<void> {
       return;
     }
     case "restore": {
-      const { values } = parse(rest, {});
-      const r = recoverInterruptedBreak(repoFrom(values));
-      out(r, Boolean(values.json), () => (r.recovered ? `Restored ${r.files.join(", ")}${r.problems.length ? `; problems: ${r.problems.join("; ")}` : ""}.` : "Nothing to restore."));
+      const { values } = parse(rest, { original: { type: "boolean" }, keep: { type: "boolean" } });
+      if (values.original && values.keep) die("Pass --original or --keep, not both.");
+      const r = recoverInterruptedBreak(repoFrom(values), { resolve: values.original ? "original" : values.keep ? "keep" : undefined });
+      out(r, Boolean(values.json), () => formatRecovery(r));
+      if (r.retry || r.unresolved.length) process.exitCode = 1;
       return;
     }
     default:

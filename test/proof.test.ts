@@ -171,8 +171,14 @@ describe("check_can_fail", () => {
     expect(r.files).toEqual(["src/leap.js"]);
     expect(readFileSync(join(repo, "src/leap.js"))).toEqual(original);
     expect(readFileSync(join(repo, "src/other.js"), "utf8")).toBe("someone's edit\n");
-    expect(r.problems).toEqual([`src/other.js changed while the break was applied, so it was left as it is. The original is in .verify/runs/x/can-fail-dead/1.bak.`]);
+    expect(r.problems).toEqual([`src/other.js changed while the break was applied, so it was left as it is, and may still hold the break. The original is in .verify/runs/x/can-fail-dead/1.bak.`]);
+    expect(r.unresolved).toEqual(["src/other.js"]);
     expect(existsSync(join(repo, "src/.leap.js.va-dead.tmp"))).toBe(false);
+    // The lock stays until the person chooses, so the backup is still there to take.
+    expect(existsSync(join(repo, ".verify", "can-fail.lock", "1.json"))).toBe(true);
+    expect(recoverInterruptedBreak(repo).unresolved).toEqual(["src/other.js"]);
+    expect(recoverInterruptedBreak(repo, { resolve: "keep" }).unresolved).toEqual([]);
+    expect(readFileSync(join(repo, "src/other.js"), "utf8")).toBe("someone's edit\n");
     expect(existsSync(join(repo, ".verify", "can-fail.lock", "1.json"))).toBe(false);
     expect(recoverInterruptedBreak(repo).recovered).toBe(false);
   });

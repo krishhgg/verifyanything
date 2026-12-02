@@ -1,0 +1,98 @@
+// can-fail could not put a file back: the check rewrote the broken file, someone edited it, or the write
+// failed. It must say so with a non-zero exit, record no proof, keep the lock so checks refuse and
+// `va restore` still has the backup, and `va restore` must say what it could not do.
+import { afterAll, describe, expect, it } from "vitest";
+import { chmodSync, readFileSync, readdirSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { join } from "node:path";
+import { checkCanFail } from "../src/core/canFail.js";
+import { loadRegistry, upsertCheck } from "../src/core/checks.js";
+import { cleanupTemp, makeRepo } from "./helpers.js";
+
+afterAll(cleanupTemp);
+
+const CLI = join(import.meta.dirname, "..", "dist", "cli.js");
+
+function va(cwd: string, ...args: string[]): { code: number | null; out: string; err: string } {
+  const r = spawnSync(process.execPath, [CLI, ...args], { cwd, encoding: "utf8", env: { ...process.env, NO_COLOR: "1" } });
+  return { code: r.status, out: r.stdout, err: r.stderr };
+}
+
+const ADD = {
+  "src/add.js": "exports.add = (a, b) => a + b;\n",
+  "test/add.test.js": 'const { add } = require("../src/add");\nif (add(1, 2) !== 3) { console.error("AssertionError: add(1,2) expected 3 got " + add(1, 2)); process.exit(1); }\n',
+};
+
+// Formats code before it tests, as `prettier --write . && npm test` does: it rewrites the broken file.
+function formatterRepo(): string {
+  const repo = makeRepo(ADD);
+  upsertCheck(repo, { id: "fmt", lane: "unit", command: "sed -i.orig 's/a-b/a - b/' src/add.js && rm -f src/add.js.orig && node test/add.test.js" });
+  return repo;
+}
+const SQUEEZE = ["--edit", "src/add.js", "--find", "a + b", "--replace", "a-b"];
+
+describe.skipIf(process.platform === "win32")("a can-fail run that cannot put a file back", () => {
+  it("exits 1, records no proof, and keeps checks out until va restore", () => {
+    const repo = formatterRepo();
+    const cf = va(repo, "can-fail", "--check", "fmt", ...SQUEEZE);
+    expect(cf.code).toBe(1);
+    expect(cf.out).toMatch(/files restored: NO/);
+    expect(readFileSync(join(repo, "src/add.js"), "utf8")).toBe("exports.add = (a, b) => a - b;\n");
+    expect(loadRegistry(repo).checks[0]!.failFirst).toBeUndefined();
+    const run = va(repo, "run", "--check", "fmt");
+    expect(run.code).toBe(1);
+    expect(run.err).toMatch(/could not put back src\/add\.js.*Run va restore/);
+    // A plain va restore says what it could not do, and how to finish.
+    const r = va(repo, "restore");
+    expect(r.code).toBe(1);
+    expect(r.out).not.toMatch(/^Restored/);
+    expect(r.out).toMatch(/src\/add\.js changed while the break was applied/);
+    expect(r.out).toMatch(/va restore --original/);
+    expect(r.out).toMatch(/va restore --keep/);
+    expect(va(repo, "run", "--check", "fmt").code).toBe(1);
+    // Taking the original back from the backup ends it.
+    const orig = va(repo, "restore", "--original");
+    expect(orig.code, orig.out + orig.err).toBe(0);
+    expect(readFileSync(join(repo, "src/add.js"), "utf8")).toBe(ADD["src/add.js"]);
+    expect(va(repo, "run", "--check", "fmt").code).toBe(0);
+    expect(va(repo, "restore").out).toMatch(/Nothing to restore/);
+  });
+
+  it("refuses the next can-fail run until it is resolved, and --keep keeps the file as it is", async () => {
+    const repo = formatterRepo();
+    const res = await checkCanFail(repo, { checkId: "fmt", edits: [{ file: "src/add.js", find: "a + b", replace: "a-b" }] });
+    expect(res.entry.restored).toBe(false);
+    await expect(checkCanFail(repo, { command: "true", edits: [{ file: "src/add.js", find: "exports.add", replace: "exports.sum" }] })).rejects.toThrow(/could not put back src\/add\.js/);
+    const keep = va(repo, "restore", "--keep");
+    expect(keep.code).toBe(0);
+    expect(readFileSync(join(repo, "src/add.js"), "utf8")).toBe("exports.add = (a, b) => a - b;\n");
+    expect(va(repo, "run", "--", "true").code).toBe(0);
+  });
+
+  it("va restore exits 1 and says the break is still there when it cannot write the file", () => {
+    const repo = makeRepo({ "src/a.js": "export const v = 1;\n" });
+    const killed = spawnSync(process.execPath, [CLI, "can-fail", "--edit", "src/a.js", "--find", "v = 1", "--replace", "v = 2", "--", "true"], {
+      cwd: repo,
+      env: { ...process.env, VA_FAULT: "broken-pass" },
+    });
+    expect(killed.signal).toBe("SIGKILL");
+    expect(readFileSync(join(repo, "src/a.js"), "utf8")).toBe("export const v = 2;\n");
+    chmodSync(join(repo, "src"), 0o555);
+    try {
+      const r = va(repo, "restore");
+      expect(r.code).toBe(1);
+      expect(r.out).not.toMatch(/^Restored/);
+      expect(r.out).toMatch(/Could not restore src\/a\.js: EACCES/);
+      expect(r.out).toMatch(/still holds the break/);
+      const json = JSON.parse(va(repo, "restore", "--json").out) as { retry: boolean };
+      expect(json.retry).toBe(true);
+    } finally {
+      chmodSync(join(repo, "src"), 0o755);
+    }
+    const r = va(repo, "restore");
+    expect(r.code).toBe(0);
+    expect(r.out).toMatch(/^Restored src\/a\.js\./);
+    expect(readFileSync(join(repo, "src/a.js"), "utf8")).toBe("export const v = 1;\n");
+    expect(readdirSync(join(repo, "src"))).toEqual(["a.js"]);
+  });
+});

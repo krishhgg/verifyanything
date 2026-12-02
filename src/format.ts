@@ -3,7 +3,7 @@ import type { VerificationPlan } from "./core/plan.js";
 import type { DriftReport, Registry, AffectedResult } from "./core/checks.js";
 import type { DoctorReport } from "./core/doctor.js";
 import { showsBug, type CheckEntry, type DeterminismEntry, type OutputSummary } from "./core/evidence.js";
-import type { CanFailResult } from "./core/canFail.js";
+import type { CanFailResult, RecoveryResult } from "./core/canFail.js";
 import type { ActionResult, SetupAction } from "./setup/clients.js";
 import { clientLabel } from "./setup/clients.js";
 
@@ -301,4 +301,19 @@ const KIND_TEXT: Record<SetupAction["kind"], string> = {
 
 export function formatSetupResults(results: ActionResult[]): string {
   return results.map((r) => `${r.ok ? green("ok   ") : red("fail ")}${clientLabel(r.action.client)} ${KIND_TEXT[r.action.kind]}: ${dim(r.message)}`).join("\n");
+}
+
+/** What `va restore` did, what it could not do, and what to run next. */
+export function formatRecovery(r: RecoveryResult): string {
+  if (!r.recovered) return "Nothing to restore.";
+  const out: string[] = [];
+  if (r.files.length) out.push(`Restored ${r.files.join(", ")}.`);
+  out.push(...r.problems);
+  if (r.retry) out.push("Fix what stopped the restore, then run va restore again.");
+  if (r.unresolved.length) {
+    const one = r.unresolved.length === 1;
+    out.push(`To put the original back from the backup: va restore --original. To keep ${one ? "it" : "them"} as ${one ? "it is" : "they are"} now: va restore --keep. Checks refuse to run until you choose.`);
+  }
+  if (!out.length) out.push("Done. Nothing was left to put back.");
+  return out.join("\n");
 }

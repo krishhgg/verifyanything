@@ -323,6 +323,19 @@
       }
     },
     {
+      "id": "can-fail-restore-failure",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-restore-failure.test.ts",
+      "covers": [
+        "src/core/canFail.ts",
+        "src/cli.ts",
+        "src/format.ts",
+        "src/mcp/server.ts",
+        "test/canfail-restore-failure.test.ts"
+      ],
+      "expect": "AssertionError|expected"
+    },
+    {
       "id": "can-fail-run-lock",
       "lane": "unit",
       "command": "npx vitest run test/canfail-run-lock.test.ts",
