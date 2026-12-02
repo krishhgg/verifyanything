@@ -73,3 +73,33 @@ describe("a submodule with no ignore setting", () => {
     expect(verificationDrift(app).checks[0]).toMatchObject({ status: "in-sync" });
   });
 });
+
+// A build file inside a submodule's working tree does not change the commit the superproject records,
+// and nothing in the superproject can commit it. It must not read as an uncommitted change to the
+// submodule, or drift asks for a commit that cannot be made. An edit to a tracked file still counts.
+describe("a submodule with files of its own that are not committed", () => {
+  function synced(): string {
+    const lib = makeRepo({ "lib.c": "v1\n" });
+    const app = makeRepo({ "README.md": "x\n" });
+    git(app, "-c", "protocol.file.allow=always", "submodule", "-q", "add", lib, "vendor/lib");
+    git(app, "commit", "-q", "-m", "add lib");
+    upsertCheck(app, { id: "lib", lane: "unit", command: "true", covers: ["vendor/lib"], syncCommit: "HEAD" });
+    git(app, "add", "-A");
+    git(app, "commit", "-q", "-m", "register lib check");
+    return app;
+  }
+
+  it("reads in sync with an untracked build file in the submodule", () => {
+    const app = synced();
+    writeFiles(app, { "vendor/lib/lib.o": "obj\n" });
+    expect(verificationDrift(app).checks[0]).toMatchObject({ status: "in-sync", changedFiles: [] });
+    expect(affectedChecks(app, "HEAD").affected).toEqual([]);
+  });
+
+  it("still counts an edit to a tracked file in the submodule as uncommitted", () => {
+    const app = synced();
+    writeFiles(app, { "vendor/lib/lib.c": "v1 edited\n" });
+    expect(verificationDrift(app).checks[0]).toMatchObject({ status: "uncommitted", changedFiles: ["vendor/lib"] });
+    expect(affectedChecks(app, "HEAD").affected.map((a) => a.check.id)).toEqual(["lib"]);
+  });
+});

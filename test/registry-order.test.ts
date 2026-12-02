@@ -149,6 +149,22 @@ describe("fail-first content, review findings", () => {
     expect(verificationDrift(repo).checks[0]).toMatchObject({ failFirstOn: "current-code" });
   });
 
+  // git add records 100755 only when the owner may execute the file. A group or other execute bit alone
+  // gives 100644, so the proof must hash the file the same way or committing it reads as a change.
+  it.skipIf(process.platform === "win32")("reads the mode from the owner's execute bit, as git add does", () => {
+    const repo = makeRepo({ "src/a.ts": "a\n" });
+    upsertCheck(repo, { id: "a", lane: "unit", command: "true", covers: ["src/**"] });
+    writeFiles(repo, { "src/a.ts": "changed\n" });
+    chmodSync(join(repo, "src", "a.ts"), 0o674);
+    expect(prove(repo)).toBe(true);
+    git(repo, "add", "src/a.ts");
+    git(repo, "commit", "-q", "-m", "commit the proven code");
+    expect(git(repo, "ls-files", "-s", "src/a.ts")).toMatch(/^100644 /);
+    expect(verificationDrift(repo).checks[0]).toMatchObject({ failFirstOn: "current-code" });
+    chmodSync(join(repo, "src", "a.ts"), 0o744);
+    expect(verificationDrift(repo).checks[0]).toMatchObject({ failFirstOn: "older-code" });
+  });
+
   it.skipIf(process.platform === "win32")("keeps the index mode when core.filemode is false, so staging a file is not a change", () => {
     const repo = makeRepo({ "src/a.ts": "a\n" });
     git(repo, "config", "core.filemode", "false");
