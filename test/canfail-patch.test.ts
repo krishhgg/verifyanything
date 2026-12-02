@@ -164,7 +164,8 @@ describe("can-fail --patch applies what git apply accepts", () => {
     const seen = join(tempDir("va-seen-"), "seen");
     const res = await checkCanFail(repo, { command: `node -e "require('fs').appendFileSync('${seen}', require('fs').readFileSync('src/add.js'))" && node test/add.test.js`, patch, expect: "AssertionError" });
     expect(res.entry.verdict).toBe("can-fail");
-    expect(readFileSync(seen, "utf8")).toBe("exports.add = (a, b) => a + b;\r\nexports.add = (a, b) => a - b;\r\n");
+    // Unbroken, broken, and unbroken again after the restore.
+    expect(readFileSync(seen, "utf8")).toBe("exports.add = (a, b) => a + b;\r\nexports.add = (a, b) => a - b;\r\nexports.add = (a, b) => a + b;\r\n");
   });
 
   const LATIN1 = Buffer.from("exports.add = (a, b) => a + b; // r\xe9sum\xe9\n", "latin1");
