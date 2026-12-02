@@ -616,11 +616,11 @@
       "syncCommit": "af47c16bf31be2bf1e6ae3af5a3f81ec4e91be64",
       "syncContent": "sha256:d2fe284aad61018fa4388712cf5a944de6ca58cf71ea4ca9a7e40264f6dfa7fd",
       "failFirst": {
-        "commit": "1e7414d216ea4bd3c43dc4ef5d2c2c4ec189e0b5",
-        "at": "2026-12-02T10:15:09.398Z",
+        "commit": "5915305f035b74c60c7f5d6da595095c89829763",
+        "at": "2026-12-02T11:18:22.295Z",
         "break": "upsertCheck moves the proof onto the new covers even when the old covered files changed",
         "expect": "seen failing on older code|To match the text|shows as unknown in drift",
-        "content": "sha256:f00ed30bb28fcb9e800e8411d420e200ed6b9608defc7cfc72d896205ef1169c"
+        "content": "sha256:6ff468681e42ba118ab91aec7dd79cf7d0eaf7ec6f70e928975383967d13a418"
       }
     },
     {
@@ -1471,11 +1471,11 @@
       "proves": "when covers are added or changed after a proof, the proof moves onto the new covers only if every newly covered file is as the proof's commit has it, so drift --strict fails on code rewritten after the proof, including a proof recorded with no covers or with covers that matched nothing",
       "expect": "older-code",
       "failFirst": {
-        "commit": "403766aa233d80d20ce215d169441794b16a62a9",
-        "at": "2026-12-02T10:06:45.768Z",
+        "commit": "5915305f035b74c60c7f5d6da595095c89829763",
+        "at": "2026-12-02T11:17:45.370Z",
         "break": "a newly covered file counts as the proof left it whenever it still exists",
         "expect": "older-code",
-        "content": "sha256:f00ed30bb28fcb9e800e8411d420e200ed6b9608defc7cfc72d896205ef1169c"
+        "content": "sha256:6ff468681e42ba118ab91aec7dd79cf7d0eaf7ec6f70e928975383967d13a418"
       }
     },
     {
