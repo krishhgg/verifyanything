@@ -282,7 +282,7 @@ RecoverDelete(a) ==
 (* releases the lock.                                                      *)
 (***************************************************************************)
 
-\* checkRunActive: in this process, the check run must still be running; otherwise its process must be alive.
+\* checkRunOwner: in this process, the check run must still be running; otherwise its process must be alive.
 CheckLive(c, a) == IF ProcOf(c) = ProcOf(a) THEN Running(c) ELSE ProcAlive(ProcOf(c))
 
 DrainList(r) ==

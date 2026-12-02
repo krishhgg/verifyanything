@@ -121,6 +121,8 @@ Proof
   va restore [--original | --keep]           put files back after an interrupted can-fail
       A file that changed while the break was on disk is left as it is until you choose:
       --original puts the backup back over it, --keep keeps it as it is now.
+      [--force-stale file]   a lock file or check-run record an error named, whose process you know is gone
+                             (a stopped container or another machine): va checks the backups, then restores.
 
 Every command but va mcp takes --repo <path> (default: the git root of the current directory) and --json,
 before or after the command name. Add --help to a command to see its lines alone.
@@ -806,9 +808,9 @@ async function main(argv: string[]): Promise<void> {
       return;
     }
     case "restore": {
-      const { values } = parse(rest, { original: { type: "boolean" }, keep: { type: "boolean" } });
+      const { values } = parse(rest, { original: { type: "boolean" }, keep: { type: "boolean" }, "force-stale": { type: "string" } });
       if (values.original && values.keep) die("Pass --original or --keep, not both.");
-      const r = recoverInterruptedBreak(repoFrom(values), { resolve: values.original ? "original" : values.keep ? "keep" : undefined });
+      const r = recoverInterruptedBreak(repoFrom(values), { resolve: values.original ? "original" : values.keep ? "keep" : undefined, forceStale: values["force-stale"] });
       out(r, Boolean(values.json), () => formatRecovery(r));
       if (r.retry || r.unresolved.length) process.exitCode = 1;
       return;

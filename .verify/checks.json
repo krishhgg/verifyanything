@@ -478,6 +478,26 @@
       }
     },
     {
+      "id": "can-fail-stale-lock",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-stale-lock.test.ts",
+      "covers": [
+        "src/core/canFail.ts",
+        "src/cli.ts",
+        "src/format.ts",
+        "src/mcp/server.ts",
+        "test/canfail-stale-lock.test.ts"
+      ],
+      "expect": "AssertionError|expected",
+      "failFirst": {
+        "commit": "a44498463fa326fbafd1b6e25826e0034b6c99a6",
+        "at": "2026-12-02T12:56:09.278Z",
+        "break": "va looks up ps on a PATH that may lead into the repo",
+        "expect": "expected true to be false",
+        "content": "sha256:e2e1e3390965b8555dbae53560e5f53b3ea0dfbf411b5e4c469abf8972f954a6"
+      }
+    },
+    {
       "id": "can-fail-trace",
       "lane": "unit",
       "command": "npx vitest run test/canfail-trace.test.ts",

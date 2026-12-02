@@ -386,12 +386,16 @@ export function createServer(): McpServer {
     {
       title: "Restore files after an interrupted fail-first run",
       description:
-        "If a check_can_fail run was killed mid-break, or could not put a file back, restore the files it changed from its backups. A file that changed while the break was on disk is left as it is and listed in unresolved; checks refuse until you settle it. Ask the person, then call again with resolve: original (put the backup back over it) or keep (keep it as it is now). retry: true means a restore failed; fix the cause and call again.",
-      inputSchema: { repo: repoArg, resolve: z.enum(["original", "keep"]).optional().describe("only for files in unresolved, and only after the person chose") },
+        "If a check_can_fail run was killed mid-break, or could not put a file back, restore the files it changed from its backups. A file that changed while the break was on disk is left as it is and listed in unresolved; checks refuse until you settle it. Ask the person, then call again with resolve: original (put the backup back over it) or keep (keep it as it is now). retry: true means a restore failed; fix the cause and call again. When an error says va cannot see the process behind a lock file or check-run record (another machine, or a container with its own hostname), ask the person whether that process is gone, and only then pass that file as forceStale.",
+      inputSchema: {
+        repo: repoArg,
+        resolve: z.enum(["original", "keep"]).optional().describe("only for files in unresolved, and only after the person chose"),
+        forceStale: z.string().optional().describe("a lock file or check-run record an error named, such as .verify/can-fail.lock/3.json; only after the person confirms its process is gone"),
+      },
     },
-    async ({ repo, resolve }) => {
+    async ({ repo, resolve, forceStale }) => {
       try {
-        const r = recoverInterruptedBreak(repoOf(repo), { resolve });
+        const r = recoverInterruptedBreak(repoOf(repo), { resolve, forceStale });
         return r.retry || r.unresolved.length ? { ...json(r), isError: true } : json(r);
       } catch (e) {
         return fail(e);

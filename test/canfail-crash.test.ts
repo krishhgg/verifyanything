@@ -233,7 +233,7 @@ describe.skipIf(process.platform === "win32")("can-fail killed at every step", (
     writeFileSync(go, "");
     const pEnd = await p.done;
     expect(pEnd.code).toBe(1);
-    expect(pEnd.stderr).toMatch(/Another can-fail run \(pid \d+\) is changing files in this repo/);
+    expect(pEnd.stderr).toMatch(/Another can-fail run \(pid \d+, started [^)]+\) holds the lock \.verify\/can-fail\.lock\/\d+\.json and may be changing files in this repo\. Wait for it to finish/);
     expect(read(f.repo, "b.txt")).toBe("b original\n");
     rmSync(join(f.side, "hold"));
     expect((await r2.done).code).toBe(0);
