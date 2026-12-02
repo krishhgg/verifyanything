@@ -1,0 +1,13 @@
+diff --git a/expenseclean/cli.py b/expenseclean/cli.py
+index 17d8dde..8424359 100644
+--- a/expenseclean/cli.py
++++ b/expenseclean/cli.py
+@@ -10,7 +10,7 @@ from .clean import MissingColumns, clean
+ 
+ def say(message):
+     """The summary goes to stderr, so the cleaned CSV on stdout stays clean."""
+-    print(message, file=sys.stderr)
++    print(message)
+ 
+ 
+ def write_output(path, text):

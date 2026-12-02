@@ -1,0 +1,13 @@
+diff --git a/expenseclean/cli.py b/expenseclean/cli.py
+index 17d8dde..58c7aa4 100644
+--- a/expenseclean/cli.py
++++ b/expenseclean/cli.py
+@@ -76,7 +76,7 @@ def main(argv=None):
+     say("totals:")
+     for t in result.total_lines():
+         say(f"  {t}")
+-    return 1 if args.strict and result.rejects else 0
++    return 0
+ 
+ 
+ def run():

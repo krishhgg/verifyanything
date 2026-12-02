@@ -1,0 +1,22 @@
+diff --git a/ratelimiter/server.py b/ratelimiter/server.py
+index 35e248c..4cb36fc 100644
+--- a/ratelimiter/server.py
++++ b/ratelimiter/server.py
+@@ -3,7 +3,7 @@ import json
+ import math
+ import signal
+ import time
+-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
++from http.server import BaseHTTPRequestHandler, HTTPServer
+ from urllib.parse import unquote
+ 
+ from .config import Settings
+@@ -99,7 +99,7 @@ def make_handler(settings, store):
+ def main():
+     settings = Settings()
+     store = Store(settings.db, clock=time.time)
+-    server = ThreadingHTTPServer(("127.0.0.1", settings.port), make_handler(settings, store))
++    server = HTTPServer(("127.0.0.1", settings.port), make_handler(settings, store))
+     server.daemon_threads = True
+ 
+     def stop(*_):

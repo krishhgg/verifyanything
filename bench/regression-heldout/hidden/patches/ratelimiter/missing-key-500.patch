@@ -1,0 +1,13 @@
+diff --git a/ratelimiter/server.py b/ratelimiter/server.py
+index 35e248c..910dd10 100644
+--- a/ratelimiter/server.py
++++ b/ratelimiter/server.py
+@@ -57,7 +57,7 @@ def make_handler(settings, store):
+                 return self._send(200, {"ok": True})
+             if self.command == "POST" and self.path == "/v1/check":
+                 body = self._body()
+-                key = self._key(body.get("key"))
++                key = body["key"]
+                 cost = body.get("cost", 1)
+                 if not isinstance(cost, int) or isinstance(cost, bool) or cost < 1:
+                     raise BadRequest("cost must be a whole number, at least 1")

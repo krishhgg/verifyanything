@@ -1,0 +1,13 @@
+diff --git a/expenseclean/dates.py b/expenseclean/dates.py
+index 7830225..71ea339 100644
+--- a/expenseclean/dates.py
++++ b/expenseclean/dates.py
+@@ -33,7 +33,7 @@ def parse_date(text, day_first=False):
+         except ValueError:
+             raise Reject(f"no such date: {s!r}")
+         # The calendar date as written, whatever the offset: a 23:30 card payment in New York is that day's spending.
+-        return stamp.date().isoformat()
++        return stamp.astimezone().date().isoformat()
+     if m := re.fullmatch(r"(\d{1,2})/(\d{1,2})/(\d+)", s):
+         if len(m[3]) != 4:
+             raise Reject(f"two-digit years are ambiguous: {s!r}")

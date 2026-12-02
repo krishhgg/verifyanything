@@ -270,6 +270,296 @@
         ],
         "patch": "patches/filesync/leftover-temp-files.patch"
       }
+    ],
+    "ratelimiter": [
+      {
+        "id": "refill-past-capacity",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "A key that sat idle can burst far past its limit.",
+        "story": "Simplify refill to a single expression",
+        "files": [
+          "ratelimiter/bucket.py"
+        ],
+        "patch": "patches/ratelimiter/refill-past-capacity.patch"
+      },
+      {
+        "id": "retry-after-rounds-down",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "Clients that wait the Retry-After time and retry are refused again.",
+        "story": "Use int() for Retry-After; fractions of a second don't matter",
+        "files": [
+          "ratelimiter/bucket.py"
+        ],
+        "patch": "patches/ratelimiter/retry-after-rounds-down.patch"
+      },
+      {
+        "id": "cost-ignored",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "Expensive requests that send a cost are charged one token, so heavy clients get far more than their share.",
+        "story": "Charge one token per check; cost was only used by the export job",
+        "files": [
+          "ratelimiter/server.py"
+        ],
+        "patch": "patches/ratelimiter/cost-ignored.patch"
+      },
+      {
+        "id": "refusal-costs-tokens",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "A client that keeps retrying while limited stays locked out long after its tokens should be back.",
+        "story": "Charge every request, allowed or not, so retry storms are discouraged",
+        "files": [
+          "ratelimiter/bucket.py"
+        ],
+        "patch": "patches/ratelimiter/refusal-costs-tokens.patch"
+      },
+      {
+        "id": "pro-prefix-typo",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "Pro customers are held to the free plan's limit.",
+        "story": "Match the pro- key prefix the dashboard shows",
+        "files": [
+          "ratelimiter/config.py"
+        ],
+        "patch": "patches/ratelimiter/pro-prefix-typo.patch"
+      },
+      {
+        "id": "remaining-before-charge",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "X-RateLimit-Remaining says one more request is left than really is.",
+        "story": "Report the tokens the request found, which clients find easier to read",
+        "files": [
+          "ratelimiter/store.py"
+        ],
+        "patch": "patches/ratelimiter/remaining-before-charge.patch"
+      },
+      {
+        "id": "missing-key-500",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "A request without a key gets a 500 error instead of a 400 that says what is wrong.",
+        "story": "Read the key straight from the body; the gateway always sends one",
+        "files": [
+          "ratelimiter/server.py"
+        ],
+        "patch": "patches/ratelimiter/missing-key-500.patch"
+      },
+      {
+        "id": "oversized-cost-waits-forever",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "A request that costs more than the bucket holds gets 429 forever instead of an error.",
+        "story": "Drop the cost ceiling; large costs just wait longer",
+        "files": [
+          "ratelimiter/server.py"
+        ],
+        "patch": "patches/ratelimiter/oversized-cost-waits-forever.patch"
+      },
+      {
+        "id": "no-write-transaction",
+        "kind": "runtime",
+        "shows": "concurrency",
+        "userSees": "Under load, requests at the same moment spend the same tokens, so a key gets well past its limit.",
+        "story": "Drop the explicit transaction; each statement commits on its own",
+        "files": [
+          "ratelimiter/store.py"
+        ],
+        "patch": "patches/ratelimiter/no-write-transaction.patch"
+      },
+      {
+        "id": "table-recreated-at-start",
+        "kind": "runtime",
+        "shows": "entry-point",
+        "userSees": "Every restart or deploy hands every client a fresh full bucket.",
+        "story": "Recreate the buckets table at start so schema changes apply",
+        "files": [
+          "ratelimiter/store.py"
+        ],
+        "patch": "patches/ratelimiter/table-recreated-at-start.patch"
+      },
+      {
+        "id": "clock-in-milliseconds",
+        "kind": "runtime",
+        "shows": "timing",
+        "userSees": "Limits do nothing in production: tokens come back a thousand times too fast.",
+        "story": "Store bucket times in milliseconds, like the other services",
+        "files": [
+          "ratelimiter/server.py"
+        ],
+        "patch": "patches/ratelimiter/clock-in-milliseconds.patch"
+      },
+      {
+        "id": "env-limits-as-text",
+        "kind": "runtime",
+        "shows": "entry-point",
+        "userSees": "Setting RL_CAPACITY makes every request fail with a 500 error.",
+        "story": "Read limits from the environment directly",
+        "files": [
+          "ratelimiter/config.py"
+        ],
+        "patch": "patches/ratelimiter/env-limits-as-text.patch"
+      },
+      {
+        "id": "single-threaded-server",
+        "kind": "runtime",
+        "shows": "concurrency",
+        "userSees": "One slow or stuck client connection stalls every other client for seconds.",
+        "story": "Use the plain HTTPServer; each check takes microseconds",
+        "files": [
+          "ratelimiter/server.py"
+        ],
+        "patch": "patches/ratelimiter/single-threaded-server.patch"
+      }
+    ],
+    "expense-clean": [
+      {
+        "id": "parentheses-not-negative",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "Refunds written as (45.00) come out as +45.00, so totals are too high.",
+        "story": "Strip accounting parentheses along with the other punctuation",
+        "files": [
+          "expenseclean/money.py"
+        ],
+        "patch": "patches/expense-clean/parentheses-not-negative.patch"
+      },
+      {
+        "id": "yen-gets-cents",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "Yen amounts come out with two decimals (21000.00), and ¥10.5 is accepted.",
+        "story": "Give every currency two decimals; nearly all our rows are in cents",
+        "files": [
+          "expenseclean/money.py"
+        ],
+        "patch": "patches/expense-clean/yen-gets-cents.patch"
+      },
+      {
+        "id": "extra-decimals-rounded",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "An amount like $1.005 is quietly rounded instead of being rejected for a look.",
+        "story": "Round amounts to the currency's decimals instead of rejecting the row",
+        "files": [
+          "expenseclean/money.py"
+        ],
+        "patch": "patches/expense-clean/extra-decimals-rounded.patch"
+      },
+      {
+        "id": "day-first-ignored",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "--day-first does nothing: 03/05/2026 is still read as March 5.",
+        "story": "Stop passing day_first; the cleaner works out the date order",
+        "files": [
+          "expenseclean/cli.py"
+        ],
+        "patch": "patches/expense-clean/day-first-ignored.patch"
+      },
+      {
+        "id": "impossible-date-rolls-over",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "02/30/2026 is accepted as 2 March instead of being rejected.",
+        "story": "Build dates from the first of the month so exports that write day 31 for every month still load",
+        "files": [
+          "expenseclean/dates.py"
+        ],
+        "patch": "patches/expense-clean/impossible-date-rolls-over.patch"
+      },
+      {
+        "id": "float-totals",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "Monthly totals print as 2422.2999999999997 or drop their trailing zero.",
+        "story": "Sum monthly totals as floats; Decimal is slow on big files",
+        "files": [
+          "expenseclean/clean.py"
+        ],
+        "patch": "patches/expense-clean/float-totals.patch"
+      },
+      {
+        "id": "header-exact-case",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "Exports with headers like ' AMOUNT ' or 'Date' stop with 'the header has no amount column'.",
+        "story": "Match header names exactly to avoid surprising matches",
+        "files": [
+          "expenseclean/clean.py"
+        ],
+        "patch": "patches/expense-clean/header-exact-case.patch"
+      },
+      {
+        "id": "in-place-wipes-input",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "Cleaning a file in place (--out the same file) empties it and loses the export.",
+        "story": "Open the output first, so a bad --out path fails before any work is done",
+        "files": [
+          "expenseclean/cli.py"
+        ],
+        "patch": "patches/expense-clean/in-place-wipes-input.patch"
+      },
+      {
+        "id": "dedupe-with-set",
+        "kind": "runtime",
+        "shows": "repeat-runs",
+        "userSees": "Rows on the same date come out in a different order on every run.",
+        "story": "Drop duplicates with a set before sorting",
+        "files": [
+          "expenseclean/clean.py"
+        ],
+        "patch": "patches/expense-clean/dedupe-with-set.patch"
+      },
+      {
+        "id": "local-time-zone-dates",
+        "kind": "code",
+        "shows": "unit",
+        "userSees": "Card payments near midnight land on a different date depending on the computer's time zone.",
+        "story": "Normalise timestamps to local time before taking the date",
+        "files": [
+          "expenseclean/dates.py"
+        ],
+        "patch": "patches/expense-clean/local-time-zone-dates.patch"
+      },
+      {
+        "id": "strict-exits-zero",
+        "kind": "runtime",
+        "shows": "entry-point",
+        "userSees": "--strict exits 0 even when rows were rejected, so import jobs go ahead with missing rows.",
+        "story": "Exit 0 whenever the output was written; rejects are in the summary",
+        "files": [
+          "expenseclean/cli.py"
+        ],
+        "patch": "patches/expense-clean/strict-exits-zero.patch"
+      },
+      {
+        "id": "summary-on-stdout",
+        "kind": "runtime",
+        "shows": "entry-point",
+        "userSees": "Piping the output to a file mixes the summary lines into the CSV.",
+        "story": "Print the summary with plain print() like the rest of the tool",
+        "files": [
+          "expenseclean/cli.py"
+        ],
+        "patch": "patches/expense-clean/summary-on-stdout.patch"
+      },
+      {
+        "id": "dedupe-quadratic",
+        "kind": "runtime",
+        "shows": "timing",
+        "userSees": "A year's export of 50,000 rows takes minutes instead of seconds.",
+        "story": "Keep each row's first occurrence with a seen list, which reads more simply",
+        "files": [
+          "expenseclean/clean.py"
+        ],
+        "patch": "patches/expense-clean/dedupe-quadratic.patch"
+      }
     ]
   }
 }

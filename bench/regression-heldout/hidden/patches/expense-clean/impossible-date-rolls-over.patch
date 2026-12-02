@@ -1,0 +1,21 @@
+diff --git a/expenseclean/dates.py b/expenseclean/dates.py
+index 7830225..7ec2010 100644
+--- a/expenseclean/dates.py
++++ b/expenseclean/dates.py
+@@ -1,6 +1,6 @@
+ """Dates in the formats bank and card exports use, turned into YYYY-MM-DD."""
+ import re
+-from datetime import date, datetime
++from datetime import date, datetime, timedelta
+ 
+ from .money import Reject
+ 
+@@ -10,7 +10,7 @@ MONTHS = {**{n: i for i, n in enumerate(_NAMES, 1)}, **{n[:3]: i for i, n in enu
+ 
+ def _make(year, month, day):
+     try:
+-        return date(year, month, day)
++        return date(year, month, 1) + timedelta(days=day - 1)
+     except ValueError:
+         raise Reject(f"no such date: {year:04d}-{month:02d}-{day:02d}")
+ 

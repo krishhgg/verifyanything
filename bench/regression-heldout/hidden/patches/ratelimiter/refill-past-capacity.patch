@@ -1,0 +1,13 @@
+diff --git a/ratelimiter/bucket.py b/ratelimiter/bucket.py
+index 4154d8e..60118f4 100644
+--- a/ratelimiter/bucket.py
++++ b/ratelimiter/bucket.py
+@@ -5,7 +5,7 @@ import math
+ def refill(tokens, last, now, capacity, refill_per_sec):
+     """Tokens in the bucket at `now`, given `tokens` at `last`. Never more than the capacity."""
+     elapsed = max(0.0, now - last)
+-    return min(float(capacity), tokens + elapsed * refill_per_sec)
++    return tokens + elapsed * refill_per_sec
+ 
+ 
+ def decide(tokens, cost, refill_per_sec):

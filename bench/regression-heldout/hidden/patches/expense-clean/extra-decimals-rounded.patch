@@ -1,0 +1,22 @@
+diff --git a/expenseclean/money.py b/expenseclean/money.py
+index c87fcaf..e174d2a 100644
+--- a/expenseclean/money.py
++++ b/expenseclean/money.py
+@@ -1,6 +1,6 @@
+ """Amounts as exact decimals. Never floats."""
+ import re
+-from decimal import Decimal, localcontext
++from decimal import ROUND_HALF_UP, Decimal, localcontext
+ 
+ # Digits after the decimal point for each currency (ISO 4217).
+ MINOR = {"USD": 2, "EUR": 2, "GBP": 2, "JPY": 0}
+@@ -48,8 +48,7 @@ def parse_amount(text, currency=None, decimal_comma=False):
+     if code is not None:
+         if code not in MINOR:
+             raise Reject(f"unknown currency {code!r}")
+-        if -value.as_tuple().exponent > MINOR[code]:
+-            raise Reject(f"too many decimals for {code}: {text.strip()!r}")
++        value = value.quantize(Decimal(1).scaleb(-MINOR[code]), rounding=ROUND_HALF_UP)
+     if negative and value != 0:
+         value = -value
+     return value, code

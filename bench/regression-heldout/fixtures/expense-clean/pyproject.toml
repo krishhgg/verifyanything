@@ -1,0 +1,8 @@
+[project]
+name = "expense-clean"
+version = "1.1.0"
+description = "Clean messy expense exports into one tidy CSV."
+requires-python = ">=3.10"
+
+[project.scripts]
+expense-clean = "expenseclean.cli:run"

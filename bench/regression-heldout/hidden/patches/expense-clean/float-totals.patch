@@ -1,0 +1,20 @@
+diff --git a/expenseclean/clean.py b/expenseclean/clean.py
+index d985c21..412aeb2 100644
+--- a/expenseclean/clean.py
++++ b/expenseclean/clean.py
+@@ -39,7 +39,7 @@ class Result:
+ 
+     def total_lines(self):
+         """'2026-03 USD 1234.50' per month and currency, in order."""
+-        return [f"{month} {cur} {format_amount(total, cur)}" for (month, cur), total in sorted(self.totals.items())]
++        return [f"{month} {cur} {total}" for (month, cur), total in sorted(self.totals.items())]
+ 
+ 
+ def _columns(header):
+@@ -84,5 +84,5 @@ def clean(text, currency="USD", day_first=False, decimal_comma=False):
+     result.rows = unique
+     for day, _, amount, code in unique:
+         key = (day[:7], code)
+-        result.totals[key] = result.totals.get(key, Decimal(0)) + Decimal(amount)
++        result.totals[key] = result.totals.get(key, 0.0) + float(amount)
+     return result
