@@ -936,6 +936,26 @@
       "syncCommit": "82c071dcf04c967d708b8bf8d33bdd8641052e04"
     },
     {
+      "id": "onscreen-helper",
+      "lane": "e2e",
+      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/onscreen.e2e.ts",
+      "covers": [
+        "skill/verify-anything/scripts/onscreen.mjs",
+        "skill/verify-anything/scripts/onscreen.d.mts",
+        "test/e2e/onscreen.e2e.ts"
+      ],
+      "proves": "the bundled on-screen helper fails a control a person cannot see or press (clipped, covered, off the window, hidden at one size) in real Chromium, even after scrollIntoViewIfNeeded or a click scrolled the clipping box, and passes a visible one",
+      "expect": "fails a Checkout button the cart box clips",
+      "failFirst": {
+        "commit": "c50c735dac7828b1644fe7e172e0166b50cdbe18",
+        "at": "2026-12-02T02:25:06.474Z",
+        "break": "the helper leaves boxes a person cannot scroll where an earlier scrollIntoViewIfNeeded put them, as a hand-written hit test does",
+        "expect": "fails a Checkout button the cart box clips",
+        "times": 3,
+        "content": "sha256:7c29fc5401524d8d2aad2cd52d73c00d44dc8fcc44669d2b41bb11c74ae67691"
+      }
+    },
+    {
       "id": "output-bounds",
       "lane": "unit",
       "command": "npx vitest run test/properties/exec.test.ts test/properties/determinism.test.ts test/mcp-cli.test.ts -t 'stays short|stay short|cuts the differing'",
