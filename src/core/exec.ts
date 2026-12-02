@@ -117,10 +117,24 @@ function release(pid: number | undefined): void {
  * process exits or is killed by SIGINT, SIGTERM, or SIGHUP. A descendant that calls setsid escapes this.
  */
 export function runCommand(command: string, opts: RunOptions): Promise<CommandResult> {
+  return start({ file: command, args: [], shell: true, shown: command, env: { CI: process.env.CI ?? "1" } }, opts);
+}
+
+/**
+ * Runs a program with arguments, no shell, the way runCommand runs a command: in its own process group,
+ * stopped on timeout, on cancel, and when this process is killed. For git push and the like, which a
+ * person must be able to cancel.
+ */
+export function runProgram(file: string, args: string[], opts: RunOptions): Promise<CommandResult> {
+  return start({ file, args, shell: false, shown: [file, ...args].join(" "), env: {} }, opts);
+}
+
+function start(what: { file: string; args: string[]; shell: boolean; shown: string; env: NodeJS.ProcessEnv }, opts: RunOptions): Promise<CommandResult> {
   const maxBuffer = opts.maxBuffer ?? OUTPUT_LIMIT;
   const startedAt = new Date();
   const signal = opts.signal ?? cancelSignal.getStore();
   if (signal?.aborted) return Promise.reject(new CommandCancelled());
+  const command = what.shown;
   return new Promise((resolve, reject) => {
     const out: Buffer[] = [];
     const err: Buffer[] = [];
@@ -133,10 +147,10 @@ export function runCommand(command: string, opts: RunOptions): Promise<CommandRe
     let settled = false;
 
     arm();
-    const child = spawn(command, {
+    const child = spawn(what.file, what.args, {
       cwd: opts.cwd,
-      env: { ...process.env, CI: process.env.CI ?? "1", ...opts.env },
-      shell: true,
+      env: { ...process.env, ...what.env, ...opts.env },
+      shell: what.shell,
       detached: process.platform !== "win32",
       stdio: ["ignore", "pipe", "pipe"],
     });

@@ -663,6 +663,7 @@ async function main(argv: string[]): Promise<void> {
             `Would push ${plan.files.length} files to ${plan.remote} (${plan.remoteUrl}) as branch ${bold(plan.branch)}${plan.previous ? `, on top of the earlier push (${plan.previous.slice(0, 10)})` : ""}:`,
             "  REPORT.md",
             ...plan.artifacts.map((a) => `  ${a.file}  from ${a.source}, ${size(a.bytes)}${a.outsideRepo ? yellow(", outside the repo") : ""}`),
+            ...(plan.missing ? [yellow(`Left out because the file is gone: ${plan.missing.join(", ")}.`)] : []),
             ...(plan.warning ? [yellow(plan.warning)] : []),
             dim(plan.note),
             "",
@@ -673,7 +674,7 @@ async function main(argv: string[]): Promise<void> {
         process.exitCode = 1;
         return;
       }
-      const r = publishEvidence(repo, { runId: values.run, remote: values.remote, fingerprint: values.plan });
+      const r = await publishEvidence(repo, { runId: values.run, remote: values.remote, fingerprint: values.plan });
       const pushed =
         r.status === "unchanged"
           ? `Nothing new since the earlier push. ${r.branch} is still at ${r.commit.slice(0, 10)}.`

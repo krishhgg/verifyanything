@@ -1,4 +1,4 @@
-import { writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { addEntry, checkedOut, currentRun, currentRunId, loadRun, newEntryId, readEntries, showsBug, startRun, withStateLock, type Checkout, type Entry, type RunInfo } from "./evidence.js";
 
@@ -389,6 +389,11 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
   return out.join("\n");
 }
 
+/** The entries a report shows: all but artifacts whose file was deleted from the run, which nothing could link to. */
+export function presentEntries(run: RunInfo, entries: Entry[]): Entry[] {
+  return entries.filter((e) => e.type !== "artifact" || existsSync(join(run.dir, e.path)));
+}
+
 export interface BuiltReport {
   markdown: string;
   path: string;
@@ -401,7 +406,9 @@ export interface BuiltReport {
 /** What close did, in one line for people and agents. Empty without close. */
 export function closeLine(r: BuiltReport, close: boolean | undefined): string {
   if (!close) return "";
-  return r.next ? `Closed run ${r.run.runId}. New evidence goes to run ${r.next}.` : `Run ${r.run.runId} was already closed, so no run was started.`;
+  return r.next
+    ? `Closed run ${r.run.runId}. New evidence goes to run ${r.next}. Until it has some, publishing publishes run ${r.run.runId}.`
+    : `Run ${r.run.runId} was already closed, so no run was started.`;
 }
 
 export function buildReport(repoInput: string, opts: ReportOptions = {}): BuiltReport {
@@ -426,13 +433,13 @@ function writeReport(repo: string, opts: ReportOptions): BuiltReport {
   };
   for (const text of opts.notVerified ?? []) note("not-verified", text);
   for (const text of opts.findings ?? []) note("finding", text);
-  const entries = readEntries(run);
+  const entries = presentEntries(run, readEntries(run));
   const subject = reportSubject(repo, run);
   const markdown = renderReport(run, entries, opts.linkFor, subject);
   const path = join(run.dir, "REPORT.md");
   writeFileSync(path, markdown);
   // Close closes the run it reports, keeping the code this report named. An older run is closed already,
   // and the current one stays open.
-  const next = opts.close && run.runId === currentRunId(repo) ? startRun(repo, { closedAs: subject }).runId : undefined;
+  const next = opts.close && run.runId === currentRunId(repo) ? startRun(repo, { closedAs: subject, reported: true }).runId : undefined;
   return { markdown, path, run, entries: entries.length, ...(next ? { next } : {}) };
 }

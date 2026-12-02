@@ -475,7 +475,7 @@ export function createServer(): McpServer {
     {
       title: "Push evidence so it renders in a PR",
       description:
-        "Push REPORT.md and the recorded artifacts to the branch verify-evidence/<run> on the GitHub remote (without touching the working tree), and return the report with image links that render in a PR body. Publishing the same run again adds a commit on top, so earlier links keep working. This pushes to a remote. Without confirm it returns the plan: the remote, the branch, every artifact with the file it came from, and a fingerprint. Show the person that plan, and only after they agree call again with confirm: true and the plan's fingerprint. If the evidence changed since, nothing is pushed.",
+        "Push REPORT.md and the recorded artifacts to the branch verify-evidence/<run> on the GitHub remote (without touching the working tree), and return the report with image links that render in a PR body. Without runId it publishes the current run, or, while that is still empty, the run evidence_report with close: true just closed. Publishing the same run again adds a commit on top, so earlier links keep working. This pushes to a remote. Without confirm it returns the plan: the remote, the branch, every artifact with the file it came from, and a fingerprint. Show the person that plan, and only after they agree call again with confirm: true and the plan's fingerprint. If the evidence changed since, nothing is pushed.",
       inputSchema: {
         repo: repoArg,
         runId: z.string().optional(),
@@ -485,7 +485,7 @@ export function createServer(): McpServer {
       },
       annotations: { openWorldHint: true },
     },
-    async ({ repo, runId, remote, confirm, fingerprint }) => {
+    async ({ repo, runId, remote, confirm, fingerprint }, extra) => {
       try {
         const root = repoOf(repo);
         if (!confirm) {
@@ -496,7 +496,8 @@ export function createServer(): McpServer {
           });
         }
         if (!fingerprint) return fail(new Error("Pass the fingerprint of the plan the person approved. Call publish_evidence without confirm to get the plan, and show it to them first."));
-        const r = publishEvidence(root, { runId, remote, fingerprint });
+        // Cancelling the call, or the client going away, stops git push.
+        const r = await cancellable(extra, () => publishEvidence(root, { runId, remote, fingerprint }));
         const pushed =
           r.status === "unchanged"
             ? `Nothing new since the earlier push. ${r.branch} on ${r.remote} is still at ${r.commit.slice(0, 10)}.`

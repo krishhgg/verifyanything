@@ -74,12 +74,12 @@ describe("evidence paths on Windows", () => {
     expect.soft(links(md)).toEqual(["artifacts/01-home-page.png", "artifacts/02-notes.txt"]);
   });
 
-  it("are pushed and linked with / when evidence is published", () => {
+  it("are pushed and linked with / when evidence is published", async () => {
     const repo = makeRepo({ "shots/a.png": "png" });
     const bare = fakeGitHub(repo);
     recordArtifact(repo, { path: "shots/a.png", label: "Shot" });
 
-    const res = publishEvidence(repo);
+    const res = await publishEvidence(repo);
     expect(git(bare, "ls-tree", "-r", "--name-only", res.commit).split("\n").sort()).toEqual(["REPORT.md", "artifacts/01-shot.png"]);
     expect(res.markdown).toContain(`![Shot](https://github.com/acme/leap/blob/${res.commit}/artifacts/01-shot.png?raw=true)`);
     expect(links(readFileSync(res.reportPath, "utf8")).every((l) => !l.includes("\\"))).toBe(true);

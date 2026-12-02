@@ -143,9 +143,9 @@ describe("planning and publishing", () => {
     artifacts: fc.array(fc.constantFrom("shot.png", "run.webm", "log.txt"), { maxLength: 3 }),
   });
 
-  it("never moves HEAD, touches the index or working tree, or changes local branches", () => {
-    fc.assert(
-      fc.property(state, (s) => {
+  it("never moves HEAD, touches the index or working tree, or changes local branches", async () => {
+    await fc.assert(
+      fc.asyncProperty(state, async (s) => {
         const repo = makeRepo({ "src/a.ts": "a\n", "src/b.ts": "b\n", "shot.png": "png", "run.webm": "webm", "log.txt": "log" });
         const bare = fakeGitHub(repo);
         if (s.detached) git(repo, "checkout", "-q", "--detach");
@@ -162,7 +162,7 @@ describe("planning and publishing", () => {
 
         const plan = planPublish(repo);
         expect(snapshot(repo)).toBe(before);
-        const res = publishEvidence(repo);
+        const res = await publishEvidence(repo);
         expect(snapshot(repo)).toBe(before);
 
         // The pushed branch holds the report and the artifacts, and nothing else.
@@ -176,13 +176,13 @@ describe("planning and publishing", () => {
     );
   }, PROPERTY_TIMEOUT);
 
-  it("cleans up its temporary index and changes nothing when the push fails", () => {
+  it("cleans up its temporary index and changes nothing when the push fails", async () => {
     const repo = makeRepo({ "a.txt": "a\n" });
     // The remote is on github.com, but the repository is gone, so the push fails.
     rmSync(fakeGitHub(repo), { recursive: true, force: true });
     recordNote(repo, "note", "x");
     const before = snapshot(repo);
-    expect(() => publishEvidence(repo)).toThrow();
+    await expect(publishEvidence(repo)).rejects.toThrow();
     expect(snapshot(repo)).toBe(before);
     const runs = join(repo, ".verify", "runs");
     const id = readFileSync(join(runs, "CURRENT"), "utf8").trim();
@@ -233,7 +233,7 @@ describe("planPublish errors and plan", () => {
     });
   });
 
-  it("publishes an older run by id, links images to the pushed commit, and keeps the local report's relative links", () => {
+  it("publishes an older run by id, links images to the pushed commit, and keeps the local report's relative links", async () => {
     const repo = makeRepo({ "shot.png": "png" });
     const bare = fakeGitHub(repo);
     recordArtifact(repo, { path: "shot.png", label: "Old shot" });
@@ -241,7 +241,7 @@ describe("planPublish errors and plan", () => {
     startRun(repo);
     recordNote(repo, "note", "newer run");
 
-    const res = publishEvidence(repo, { runId: old.runId });
+    const res = await publishEvidence(repo, { runId: old.runId });
     expect(res.runId).toBe(old.runId);
     expect(git(bare, "log", "-1", "--format=%s", res.commit)).toBe(`Verification evidence for run ${old.runId}`);
     const pushed = git(bare, "show", `${res.commit}:REPORT.md`);
@@ -265,15 +265,15 @@ describe("publishing the same run again", () => {
     return { repo, bare };
   }
 
-  it("adds a commit on top of the earlier push, so links to the earlier commit keep working", () => {
+  it("adds a commit on top of the earlier push, so links to the earlier commit keep working", async () => {
     const { repo, bare } = setup();
-    const first = publishEvidence(repo);
+    const first = await publishEvidence(repo);
     expect(first.status).toBe("created");
     recordArtifact(repo, { path: "after.png", label: "After" });
     recordNote(repo, "finding", "found after the first push");
 
     expect(planPublish(repo).previous).toBe(first.commit);
-    const second = publishEvidence(repo);
+    const second = await publishEvidence(repo);
     expect(second).toMatchObject({ status: "updated", previous: first.commit, branch: first.branch });
     expect(second.commit).not.toBe(first.commit);
     expect(git(bare, "rev-parse", `refs/heads/${first.branch}`)).toBe(second.commit);
@@ -285,24 +285,24 @@ describe("publishing the same run again", () => {
     expect(git(bare, "show", `${first.commit}:artifacts/01-before.png`)).toBe("png");
   });
 
-  it("pushes nothing new when the evidence has not changed", () => {
+  it("pushes nothing new when the evidence has not changed", async () => {
     const { repo, bare } = setup();
-    const first = publishEvidence(repo);
-    const again = publishEvidence(repo);
+    const first = await publishEvidence(repo);
+    const again = await publishEvidence(repo);
     expect(again).toMatchObject({ status: "unchanged", commit: first.commit, previous: first.commit });
     expect(git(bare, "rev-list", "--count", `refs/heads/${first.branch}`)).toBe("1");
   });
 
-  it("stops with the command to run when the remote branch has commits it did not push", () => {
+  it("stops with the command to run when the remote branch has commits it did not push", async () => {
     const { repo, bare } = setup();
-    const first = publishEvidence(repo);
+    const first = await publishEvidence(repo);
     // Someone else's commit lands on the evidence branch.
     const other = makeRepo({ "x.txt": "x\n" });
     git(other, "push", "-q", bare, `HEAD:refs/heads/${first.branch}`, "--force");
     const before = snapshot(repo);
     let message = "";
     try {
-      publishEvidence(repo);
+      await publishEvidence(repo);
     } catch (e) {
       message = (e as Error).message;
     }
@@ -375,7 +375,7 @@ describe("what the person approves before a push", () => {
     expect(r.stderr).toMatch(/state\.lock/);
   });
 
-  it("pushes nothing when the evidence changed after the plan was shown", () => {
+  it("pushes nothing when the evidence changed after the plan was shown", async () => {
     const repo = makeRepo({ "shot.png": "png", "other.png": "other" });
     const bare = remote(repo);
     recordArtifact(repo, { path: "shot.png", label: "Cart" });
@@ -383,9 +383,9 @@ describe("what the person approves before a push", () => {
     expect(planPublish(repo).fingerprint).toBe(plan.fingerprint);
     recordArtifact(repo, { path: "other.png", label: "Added after the plan" });
 
-    expect(() => publishEvidence(repo, { fingerprint: plan.fingerprint })).toThrow(/changed since the plan/);
+    await expect(publishEvidence(repo, { fingerprint: plan.fingerprint })).rejects.toThrow(/changed since the plan/);
     expect(git(bare, "for-each-ref")).toBe("");
-    const res = publishEvidence(repo, { fingerprint: planPublish(repo).fingerprint });
+    const res = await publishEvidence(repo, { fingerprint: planPublish(repo).fingerprint });
     expect(git(bare, "ls-tree", "-r", "--name-only", res.commit).split("\n")).toEqual(["REPORT.md", "artifacts/01-cart.png", "artifacts/02-added-after-the-plan.png"]);
   });
 });
@@ -395,7 +395,7 @@ describe("what the person approves before a push", () => {
 describe("where publish pushes, and asking for nothing", () => {
   const CLI = join(import.meta.dirname, "..", "..", "dist", "cli.js");
 
-  it("plans and links against the push URL, and says when it differs from the fetch URL", () => {
+  it("plans and links against the push URL, and says when it differs from the fetch URL", async () => {
     const repo = makeRepo({ "shot.png": "png" });
     const fork = fakeGitHub(repo, { ownerRepo: "me/app-fork" });
     git(repo, "remote", "set-url", "origin", "https://github.com/upstream/app.git");
@@ -404,7 +404,7 @@ describe("where publish pushes, and asking for nothing", () => {
     const plan = planPublish(repo);
     expect(plan.remoteUrl).toBe("git@github.com:me/app-fork.git");
     expect(plan.warning).toBe("origin fetches from upstream/app but pushes to me/app-fork. The evidence goes to me/app-fork, and the links point there.");
-    const res = publishEvidence(repo, { fingerprint: plan.fingerprint });
+    const res = await publishEvidence(repo, { fingerprint: plan.fingerprint });
     expect(git(fork, "rev-parse", `refs/heads/${plan.branch}`)).toBe(res.commit);
     expect(res.markdown).toContain(`https://github.com/me/app-fork/blob/${res.commit}/artifacts/01-home.png?raw=true`);
   });
@@ -439,23 +439,23 @@ describe("where publish pushes, and asking for nothing", () => {
     expect(gitPushEnv(repo, { GIT_SSH_COMMAND: "my-ssh", GIT_SSH_VARIANT: "simple" }).GIT_SSH_COMMAND).toBe("my-ssh");
   });
 
-  it("needs a new approval when the push destination changes after the plan", () => {
+  it("needs a new approval when the push destination changes after the plan", async () => {
     const repo = makeRepo({ "a.txt": "a\n" });
     const bare = fakeGitHub(repo);
     recordNote(repo, "note", "x");
     const plan = planPublish(repo);
     git(repo, "remote", "set-url", "--push", "origin", "git@github.com:acme/other.git");
-    expect(() => publishEvidence(repo, { fingerprint: plan.fingerprint })).toThrow(/changed since the plan/);
+    await expect(publishEvidence(repo, { fingerprint: plan.fingerprint })).rejects.toThrow(/changed since the plan/);
     expect(git(bare, "for-each-ref")).toBe("");
   });
 
-  it("stops at once when ssh would ask for a passphrase or a host key, and says how to sign in", () => {
+  it("stops at once when ssh would ask for a passphrase or a host key, and says how to sign in", async () => {
     const repo = makeRepo({ "a.txt": "a\n" });
     // Without BatchMode=yes this ssh waits, as a prompt would. With it, ssh gives up as real ssh does.
     fakeGitHub(repo, { ssh: 'case " $* " in *" BatchMode=yes "*) echo "git@github.com: Permission denied (publickey)." >&2; exit 255;; esac\nsleep 60\n' });
     recordNote(repo, "note", "x");
     const started = Date.now();
-    expect(() => publishEvidence(repo)).toThrow(/git could not sign in to origin, and publish never waits for a prompt/);
+    await expect(publishEvidence(repo)).rejects.toThrow(/git could not sign in to origin, and publish never waits for a prompt/);
     expect(Date.now() - started).toBeLessThan(20_000);
   }, 30_000);
 

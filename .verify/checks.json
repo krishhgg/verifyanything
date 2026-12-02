@@ -765,15 +765,17 @@
       "command": "npx vitest run test/mcp-cancel.test.ts",
       "covers": [
         "src/core/exec.ts",
+        "src/core/publish.ts",
         "src/mcp/server.ts",
         "test/mcp-cancel.test.ts"
       ],
-      "proves": "A cancelled MCP tool call, or a client that goes away, stops the command the call started, records nothing for it, and lets can-fail put files back at once.",
+      "proves": "A cancelled MCP tool call, or a client that goes away, stops the command the call started, records nothing for it, and lets can-fail put files back at once. A cancelled publish_evidence stops git push, and other calls are answered while a push runs.",
       "failFirst": {
-        "commit": "82a0cb18a68898642576155eda0712ef68d59ec4",
-        "at": "2026-12-01T22:16:17.651Z",
-        "break": "the server keeps running commands after the client leaves",
-        "expect": "stops the running command, and the server exits"
+        "commit": "5cc3c26f9e2d093fd7eef7e528e99a8b04fe67cd",
+        "at": "2026-12-02T01:24:16.482Z",
+        "break": "publish_evidence ignores a cancelled call",
+        "expect": "stops git push, pushes nothing",
+        "content": "sha256:ec23b669342304f3a74c75ec88d36e91bbf51ffadb4c62d10f0fab56aab2b1ac"
       }
     },
     {
@@ -1024,6 +1026,27 @@
         "at": "2026-12-01T21:59:12.037Z",
         "break": "a publish ignores the plan it was given",
         "expect": "changed since the plan"
+      }
+    },
+    {
+      "id": "publish-history",
+      "lane": "unit",
+      "command": "npx vitest run test/publish-history.test.ts",
+      "covers": [
+        "src/core/publish.ts",
+        "src/core/evidence.ts",
+        "src/core/report.ts",
+        "src/core/exec.ts",
+        "test/publish-history.test.ts",
+        "test/helpers.ts"
+      ],
+      "proves": "A publish pushes only what its plan lists: it builds on the remote branch's tip or starts a fresh history, never on an earlier push the remote lacks or one from another remote, hashes artifacts byte for byte, needs a new approval when the commit it builds on changes, publishes the run report --close just closed, refuses an empty run, and stops git when cancelled.",
+      "failFirst": {
+        "commit": "5cc3c26f9e2d093fd7eef7e528e99a8b04fe67cd",
+        "at": "2026-12-02T01:21:19.222Z",
+        "break": "artifacts are hashed through the repo's .gitattributes filters",
+        "expect": "byte for byte",
+        "content": "sha256:7b4c27f4c616d1619e8e1e0f86dddca92e90325b553ba42e40dae7af1e0bd3f9"
       }
     },
     {
