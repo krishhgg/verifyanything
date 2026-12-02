@@ -1001,6 +1001,26 @@
       }
     },
     {
+      "id": "mcp-setup-prompt",
+      "lane": "unit",
+      "command": "npx vitest run test/mcp-setup-prompt.test.ts",
+      "covers": [
+        "src/mcp/server.ts",
+        "src/setup/clients.ts",
+        "skill/verify-anything/scripts/onscreen.mjs",
+        "test/mcp-setup-prompt.test.ts"
+      ],
+      "proves": "the set_up_verification prompt asks for the promise table, numbers the test computes, and a restart that makes a new item, and names the bundled on-screen helper by an absolute path that exists; verify_change keeps the table current",
+      "expect": "does not exist|names no onscreen",
+      "failFirst": {
+        "commit": "d2d843243af9305dedf75c17dfed5da2c4958260",
+        "at": "2026-12-02T03:47:19.847Z",
+        "break": "the prompt names the helper at a path that does not exist, as it would after a rename",
+        "expect": "does not exist|names no onscreen",
+        "content": "sha256:b14406d2541c8d90955f846c899a4f61d90c264d6fcf4e1fdde7314ef6cc137a"
+      }
+    },
+    {
       "id": "node-determinism",
       "lane": "determinism",
       "command": "sh -c 'npm run build && node scripts/e2e-node-versions.mjs'",
