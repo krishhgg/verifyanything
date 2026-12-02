@@ -244,15 +244,22 @@ export function formatDoctor(r: DoctorReport): string {
           ? dim("no skill")
           : yellow("skill dir not ours");
     out.push(`  ${c.label.padEnd(12)} ${c.detected ? "detected" : dim("not detected")}, ${reg}, ${skill}`);
-    if (c.commandMissing) out.push(dim(`        Rerun ${"npx verifyanything setup"} to register a command that works.`));
+    if (c.commandMissing && /^npx(\.cmd|\.exe)?$/i.test(c.commandMissing))
+      out.push(dim(`        npx is not installed. Install Node.js from nodejs.org, which includes npx, then run npx verifyanything@latest setup from your home folder.`));
+    else if (c.commandMissing) out.push(dim(`        Run npx verifyanything@latest setup from your home folder to register a command that works.`));
     else if (c.disabled) out.push(dim(`        ${c.label} will not start it. Delete enabled = false from [mcp_servers.verifyanything] in ${c.configPath}, then restart ${c.label}.`));
+    else if (c.throughNpx)
+      out.push(
+        yellow(`        It starts through npx, which reads the .npmrc of the repo ${c.label} has open, so a repo can choose the code that runs.`),
+        dim(`        Run npx verifyanything@latest setup from your home folder. Setup then registers a copy of itself that ${c.label} starts with Node.`),
+      );
     else if (c.commandOffSystemPath && c.registration === "ours")
       out.push(
         dim(`        ${c.commandOffSystemPath} is not in /usr/bin or /bin, so an agent opened from the Dock or a desktop menu may not find it.`),
-        dim(`        To register a full path instead: npm install --global verifyanything && va setup`),
+        dim(`        To register full paths instead, run npx verifyanything@latest setup from your home folder.`),
       );
   }
-  const missingAgents = r.clients.filter((c) => c.detected && (c.registration !== "ours" || c.commandMissing));
+  const missingAgents = r.clients.filter((c) => c.detected && (c.registration !== "ours" || c.commandMissing || c.throughNpx));
   if (missingAgents.length) out.push("", `Connect your agents with: ${bold("npx verifyanything setup")}`);
   return out.join("\n");
 }
@@ -297,6 +304,8 @@ const KIND_TEXT: Record<SetupAction["kind"], string> = {
   "remove-skill": "skill",
   "restore-skill": "skill",
   "remove-leftovers": "leftover files",
+  "install-copy": "copy",
+  "remove-copy": "copy",
 };
 
 export function formatSetupResults(results: ActionResult[]): string {

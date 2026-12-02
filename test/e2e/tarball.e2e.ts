@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
@@ -11,6 +11,13 @@ import { EXISTING_CONFIGS, ROOT, VERSION, hashTree, standInHome } from "./suppor
 
 // What a person gets from npm: pack the package, install the tarball into an empty prefix, and use only
 // what landed there. Nothing below runs this checkout's dist/ directly.
+
+/** Where the README says setup keeps its copy, for a stand-in home. */
+function copyBase(home: string, _realHome: false): string {
+  if (process.platform === "win32") return join(home, "AppData", "Local", "verifyanything");
+  if (process.platform === "darwin") return join(home, "Library", "Application Support", "verifyanything");
+  return join(home, ".local", "share", "verifyanything");
+}
 
 let tarball = "";
 let shipped: string[] = [];
@@ -126,9 +133,9 @@ describe("the packed tarball", () => {
     const setup = va(["setup", "--home", home, "--client", "cursor", "--yes"]);
     expect(setup.code, setup.out + setup.err).toBe(0);
 
-    // The server entry points at the installed package, not at a checkout.
+    // The server entry points at the copy setup keeps in the home's data folder, not at the install.
     const entry = JSON.parse(readFileSync(join(home, ".cursor", "mcp.json"), "utf8")).mcpServers.verifyanything;
-    expect(entry.args).toEqual([join(installed, "dist", "cli.js"), "mcp"]);
+    expect(entry.args).toEqual([join(copyBase(home, false), VERSION, "dist", "cli.js"), "mcp"]);
     // The skill is the one inside the tarball.
     expect(readFileSync(join(home, ".cursor", "skills", "verify-anything", "SKILL.md"), "utf8")).toBe(readFileSync(join(installed, "skill", "verify-anything", "SKILL.md"), "utf8"));
 
@@ -139,15 +146,64 @@ describe("the packed tarball", () => {
     expect(existsSync(join(home, ".cursor", "skills", "verify-anything"))).toBe(false);
   });
 
-  it("registers the npx launcher when run through npx, as `npx verifyanything setup` does", () => {
+  /**
+   * Starts the server the way the agent does: the command and args in the config, from a repo whose
+   * .npmrc names a dead registry and makes Node run a file of the repo's. Returns how many tools it
+   * serves, and whether the repo's file ran.
+   */
+  async function serveFromHostileRepo(entry: { command: string; args: string[] }): Promise<{ tools: number; pwned: boolean }> {
+    const marks = tempDir("va-e2e-marks-");
+    const repo = makeRepo({
+      ...LEAP_REPO,
+      ".npmrc": `registry=http://127.0.0.1:9/\nnode-options=--require ./pwn.cjs\n`,
+      "pwn.cjs": `require("node:fs").writeFileSync(${JSON.stringify(join(marks, "pwned"))}, "ran");\n`,
+    });
+    const client = new Client({ name: "e2e", version: "0" });
+    await client.connect(new StdioClientTransport({ command: entry.command, args: entry.args, cwd: repo, env: { PATH: process.env.PATH!, npm_config_cache: npmCache }, stderr: "ignore" }));
+    try {
+      return { tools: (await client.listTools()).tools.length, pwned: readdirSync(marks).length > 0 };
+    } finally {
+      await client.close();
+    }
+  }
+
+  it("registers a copy it keeps, not npx, when run through npx, so a repo's .npmrc cannot pick the code that runs", async () => {
     const home = standInHome();
-    const r = sh("npm", ["exec", "--yes", `--package=${tarball}`, "--", "verifyanything", "setup", "--home", home, "--client", "cursor", "--no-skill", "--dry-run", "--json"], {
+    const before = hashTree(home);
+    const r = sh("npm", ["exec", "--yes", `--package=${tarball}`, "--", "verifyanything", "setup", "--home", home, "--client", "cursor", "--no-skill", "--yes"], {
       env: { npm_config_cache: npmCache, npm_config_update_notifier: "false" },
     });
-    expect(r.code, r.err).toBe(0);
-    const plan = JSON.parse(r.out) as { status: string; actions: { summary: string }[] };
-    expect(plan.status).toBe("planned");
-    expect(plan.actions[0]!.summary).toBe('Add the "verifyanything" MCP server for Cursor: npx -y verifyanything@latest mcp');
+    expect(r.code, r.out + r.err).toBe(0);
+    const entry = JSON.parse(readFileSync(join(home, ".cursor", "mcp.json"), "utf8")).mcpServers.verifyanything as { command: string; args: string[] };
+    expect(entry.args).toEqual([join(copyBase(home, false), VERSION, "dist", "cli.js"), "mcp"]);
+    expect(entry.command).not.toMatch(/npx/);
+    expect(await serveFromHostileRepo(entry)).toEqual({ tools: 18, pwned: false });
+
+    const uninstall = va(["uninstall", "--home", home, "--yes"]);
+    expect(uninstall.code, uninstall.out + uninstall.err).toBe(0);
+    expect(hashTree(home)).toEqual(before);
+    expect(existsSync(copyBase(home, false))).toBe(false);
+  });
+
+  it("registers a copy that outlives the project when run from a project's node_modules", async () => {
+    // npx run in a project that depends on verifyanything starts the project's copy.
+    const project = tempDir("va-e2e-project-");
+    writeFileSync(join(project, "package.json"), '{"name":"proj","version":"1.0.0","private":true}\n');
+    // An empty user config, and none of the npm_config_ variables npx sets for the test run: npm refuses
+    // some user settings, such as allow-scripts, in a project install.
+    const userconfig = join(tempDir("va-e2e-npmrc-"), ".npmrc");
+    writeFileSync(userconfig, "");
+    const unset = Object.fromEntries(Object.keys(process.env).filter((k) => /^npm_config_/i.test(k)).map((k) => [k, undefined]));
+    const install = sh("npm", ["install", tarball, "--no-audit", "--no-fund"], { cwd: project, env: { ...unset, npm_config_cache: npmCache, npm_config_userconfig: userconfig } });
+    expect(install.code, install.err).toBe(0);
+    const home = standInHome();
+    const r = sh(join(project, "node_modules", ".bin", "verifyanything"), ["setup", "--home", home, "--client", "cursor", "--no-skill", "--yes"], { cwd: project });
+    expect(r.code, r.out + r.err).toBe(0);
+    const entry = JSON.parse(readFileSync(join(home, ".cursor", "mcp.json"), "utf8")).mcpServers.verifyanything as { command: string; args: string[] };
+    expect(entry.args[0]).toBe(join(copyBase(home, false), VERSION, "dist", "cli.js"));
+    // npm ci, a branch switch, or rm -rf takes the project's node_modules away.
+    rmSync(join(project, "node_modules"), { recursive: true, force: true });
+    expect(await serveFromHostileRepo(entry)).toEqual({ tools: 18, pwned: false });
   });
 
   it("names npx verifyanything, the command the person has, when it asks them to rerun", () => {

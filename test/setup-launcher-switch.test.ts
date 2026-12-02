@@ -7,7 +7,7 @@ import { cleanupTemp, tempDir } from "./helpers.js";
 
 // Setup and uninstall decide whether the entry is setup's own whatever launcher the current run uses.
 // A local entry written from a checkout whose path does not say "verifyanything" (a clone into va/, a
-// renamed or moved folder) is still setup's when npx, or another checkout, reads it. specs/setup
+// renamed or moved folder) is still setup's when a run with the copy launcher, or another checkout, reads it. specs/setup
 // models this: Classify does not depend on the run's launcher.
 
 afterAll(cleanupTemp);
@@ -29,7 +29,11 @@ function home(): string {
 }
 
 const local = (h: string, root: string): SetupContext => ({ home: h, realHome: false, launcher: { kind: "local", command: process.execPath, args: [join(root, "dist", "cli.js"), "mcp"] } });
-const npx = (h: string): SetupContext => ({ home: h, realHome: false, launcher: { kind: "npx", command: "npx", args: ["-y", "verifyanything@latest", "mcp"] } });
+/** A run whose launcher starts a copy in the home, as setup's copy launcher does. Nothing is copied. */
+const copy = (h: string): SetupContext => {
+  const dir = join(h, ".local", "share", "verifyanything", "0.0.1");
+  return { home: h, realHome: false, launcher: { kind: "copy", command: process.execPath, args: [join(dir, "dist", "cli.js"), "mcp"] } };
+};
 const setup = (c: SetupContext, client: ClientId, force = false) => applyActions(c, planSetup(c, { clients: [client], skill: false, force }));
 const state = (c: SetupContext, client: ClientId) => clientStatus(c).find((s) => s.id === client)!.registration;
 
@@ -55,15 +59,15 @@ function entry(client: ClientId, path: string): Record<string, unknown> | undefi
 }
 
 describe("ownership after a launcher switch", () => {
-  it.each(CONFIGS)("%s: a switch to npx updates setup's local entry in place and keeps the person's env", (client, rel) => {
+  it.each(CONFIGS)("%s: a switch to the copy updates setup's local entry in place and keeps the person's env", (client, rel) => {
     const h = home();
     const path = join(h, rel);
     expect(setup(local(h, checkout()), client).every((r) => r.ok)).toBe(true);
     addEnv(h, client, path);
 
-    expect(state(npx(h), client)).toBe("ours");
-    expect(setup(npx(h), client).map((r) => r.ok)).toEqual([true]);
-    expect(entry(client, path)).toMatchObject({ command: "npx", env: { VA_LOCK_TIMEOUT_MS: "60000" } });
+    expect(state(copy(h), client)).toBe("ours");
+    expect(setup(copy(h), client).map((r) => r.ok)).toEqual([true]);
+    expect(entry(client, path)).toMatchObject({ args: copy(h).launcher.args, env: { VA_LOCK_TIMEOUT_MS: "60000" } });
   });
 
   it.each(CONFIGS)("%s: uninstall from another checkout removes the entry an earlier checkout wrote", (client, rel) => {
@@ -85,9 +89,9 @@ describe("ownership after a launcher switch", () => {
     addEnv(h, "cursor", path);
     rmSync(old, { recursive: true, force: true });
 
-    expect(state(npx(h), "cursor")).toBe("foreign");
-    expect(planSetup(npx(h), { clients: ["cursor"], skill: false })[0]!.blocked).toMatch(/did not create/);
-    expect(planUninstall(npx(h), ["cursor"]).filter((a) => a.kind === "remove-mcp")).toEqual([]);
+    expect(state(copy(h), "cursor")).toBe("foreign");
+    expect(planSetup(copy(h), { clients: ["cursor"], skill: false })[0]!.blocked).toMatch(/did not create/);
+    expect(planUninstall(copy(h), ["cursor"]).filter((a) => a.kind === "remove-mcp")).toEqual([]);
     expect(entry("cursor", path)).toMatchObject({ env: { VA_LOCK_TIMEOUT_MS: "60000" } });
   });
 
@@ -99,9 +103,9 @@ describe("ownership after a launcher switch", () => {
     expect(setup(local(h, checkout()), "cursor").every((r) => r.ok)).toBe(true);
     rmSync(`${path}.va.backup`);
 
-    expect(setup(npx(h), "cursor").map((r) => r.ok)).toEqual([true]);
+    expect(setup(copy(h), "cursor").map((r) => r.ok)).toEqual([true]);
     expect(existsSync(`${path}.va.backup`)).toBe(false);
-    expect(applyActions(npx(h), planUninstall(npx(h), ["cursor"])).map((r) => r.ok)).toEqual([true]);
+    expect(applyActions(copy(h), planUninstall(copy(h), ["cursor"])).map((r) => r.ok)).toEqual([true]);
     expect(entry("cursor", path)).toBeUndefined();
   });
 
@@ -111,9 +115,9 @@ describe("ownership after a launcher switch", () => {
     const other = local(h, checkout("other-tool"));
     // Written as setup would write it, but the checkout it runs is another package.
     expect(setup(other, client).every((r) => r.ok)).toBe(true);
-    expect(state(npx(h), client)).toBe("foreign");
-    expect(planSetup(npx(h), { clients: [client], skill: false })[0]!.blocked).toMatch(/did not create/);
-    expect(planUninstall(npx(h), [client]).filter((a) => a.kind === "remove-mcp")).toEqual([]);
+    expect(state(copy(h), client)).toBe("foreign");
+    expect(planSetup(copy(h), { clients: [client], skill: false })[0]!.blocked).toMatch(/did not create/);
+    expect(planUninstall(copy(h), [client]).filter((a) => a.kind === "remove-mcp")).toEqual([]);
     expect(entry(client, path)).toBeDefined();
   });
 });

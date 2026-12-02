@@ -2,6 +2,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync, realpathSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { execFileSync } from "node:child_process";
+import type { SetupContext } from "../src/setup/clients.js";
 
 const made: string[] = [];
 
@@ -101,3 +102,12 @@ export function fakeGitHub(repo: string, opts: { ownerRepo?: string; remote?: st
   return bare;
 }
 
+
+/**
+ * A second launcher for tests that switch launchers: Node running another install of this package.
+ * Setup copies nothing for it, so a test can switch to it as often as it likes. Its paths do not exist.
+ */
+export const OTHER_LAUNCHER: SetupContext["launcher"] = { kind: "local", command: "/opt/node/bin/node", args: ["/opt/verifyanything/dist/cli.js", "mcp"] };
+
+/** A context for a stand-in home with {@link OTHER_LAUNCHER}. */
+export const otherContext = (home: string): SetupContext => ({ home, realHome: false, launcher: OTHER_LAUNCHER });

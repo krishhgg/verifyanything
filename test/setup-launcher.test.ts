@@ -145,6 +145,6 @@ describe("after Node moves", () => {
 
     const text = formatDoctor({ probes: [], clients });
     expect(text).toContain(`Cursor       detected, registered, but ${gone} no longer exists`);
-    expect(text).toContain("Rerun npx verifyanything setup to register a command that works.");
+    expect(text).toContain("Run npx verifyanything@latest setup from your home folder to register a command that works.");
   });
 });

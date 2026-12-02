@@ -7,6 +7,7 @@ import { execFileSync } from "node:child_process";
 import { isDeepStrictEqual } from "node:util";
 import { execProgram, findWindowsProgram, fullWindowsPath, which, windowsShell } from "../core/exec.js";
 import { findServer, hasServers, nodeValue, readJsonConfig, removeServer, setServer, updateServer } from "./jsonEdit.js";
+import { copiesIn, copyBase, copyFolders, copyState, installCopy, isCopy, namedIn, planCopy, removeCopy, staleCopyWork, type CopyPlan } from "./copy.js";
 
 export type ClientId = "claude-code" | "codex" | "cursor";
 export const CLIENT_IDS: ClientId[] = ["claude-code", "codex", "cursor"];
@@ -28,12 +29,17 @@ export function packageVersion(): string {
 }
 
 export interface Launcher {
-  kind: "npx" | "local";
+  /** copy: a copy of this package setup keeps in a per-user folder. local: this package where it is. */
+  kind: "copy" | "local";
   command: string;
   args: string[];
-  /** Why setup cannot register this launcher, such as npx missing from PATH on Windows. */
+  /** Why setup cannot register this launcher, such as a Node path cmd.exe cannot start on Windows. */
   problem?: string;
+  /** For the copy launcher: the package to copy and where the copy goes. */
+  copy?: { root: string; base: string; dir: string };
 }
+
+export type LauncherMode = "auto" | "copy" | "local";
 
 /** The Node running setup, and where to look for a path to it that survives an upgrade. */
 export interface NodeInstall {
@@ -151,11 +157,9 @@ function cmdReads([program, ...rest]: string[]): boolean {
 /**
  * On Windows, setup writes full paths. An agent starts its command from the folder it has open, and
  * Windows looks a bare name up in that folder before PATH, so a repo could ship its own cmd.exe or
- * npx.cmd. npx is npx.cmd there, which runs npm's npx-cli.js with Node, so setup starts those two
- * directly: cmd.exe would misread a folder such as C:\\Program Files (x86)\\nodejs. Any other .cmd or .bat
- * file runs through `cmd.exe /c`, the form Claude Code's docs give. A PATH folder with a Node version in
- * it, such as the one fnm adds for each shell, is a link that may go away, so setup writes the folder it
- * links to.
+ * node.cmd. A Node that is a .cmd or .bat file, such as a scoop shim, runs through `cmd.exe /c`, the form
+ * Claude Code's docs give. A PATH folder with a Node version in it, such as the one fnm adds for each
+ * shell, is a link that may go away, so setup writes the folder it links to.
  */
 function forPlatform(entry: { command: string; args: string[] }, node: NodeInstall): { command: string; args: string[]; problem?: string } {
   if (node.platform !== "win32") return entry;
@@ -171,13 +175,6 @@ function forPlatform(entry: { command: string; args: string[] }, node: NodeInsta
     command = versioned(found) ? realpathOr(found) : found;
   }
   if (!/\.(cmd|bat)$/i.test(command)) return { command, args: entry.args };
-  const dir = win32.dirname(command);
-  const npxScript = win32.join(dir, "node_modules", "npm", "bin", "npx-cli.js");
-  if (/^npx\.cmd$/i.test(win32.basename(command)) && existsSync(npxScript)) {
-    // npm's npx.cmd uses the node.exe next to it, if there is one.
-    const nodeExe = win32.join(dir, "node.exe");
-    return { command: existsSync(nodeExe) ? nodeExe : stableNodePath(node), args: [npxScript, ...entry.args] };
-  }
   const args = [command, ...entry.args];
   if (!cmdReads(args)) {
     return {
@@ -196,13 +193,28 @@ function unwrapCmd(entry: { command?: unknown; args?: unknown }): { command?: un
   return entry;
 }
 
-export function resolveLauncher(mode: "auto" | "npx" | "local" = "auto", node: NodeInstall = thisNode()): Launcher {
+/** Whether `root` is an installed package, in a node_modules folder, rather than a checkout. */
+function installed(root: string): boolean {
+  return root.split(/[\\/]/).includes("node_modules");
+}
+
+/**
+ * How agents start the server. A copy of this package that setup keeps in a per-user folder, started
+ * with Node by full path, when this package is installed: from npx's cache, bunx's folder in /tmp, a
+ * project's node_modules, or a global install. Those can go away, and npx at server start would read the
+ * .npmrc of the repo the agent has open, which can name the code that runs. A checkout, such as a
+ * clone someone builds, runs where it is (`local`), so a rebuild takes effect on the next start.
+ */
+export function resolveLauncher(mode: LauncherMode = "auto", node: NodeInstall = thisNode(), place: { home: string; realHome: boolean } = { home: node.home, realHome: true }): Launcher {
   const root = packageRoot();
-  const fromNpx = /[\\/]_npx[\\/]/.test(root);
-  if (mode === "npx" || (mode === "auto" && fromNpx)) {
-    return { kind: "npx", ...forPlatform({ command: "npx", args: ["-y", "verifyanything@latest", "mcp"] }, node) };
+  const command = stableNodePath(node);
+  if (mode === "copy" || (mode === "auto" && installed(root))) {
+    const base = copyBase(place.home, place.realHome, node.platform, node.env);
+    const dir = (node.platform === "win32" ? win32.join : join)(base, packageVersion());
+    const script = (node.platform === "win32" ? win32.join : join)(dir, "dist", "cli.js");
+    return { kind: "copy", ...forPlatform({ command, args: [script, "mcp"] }, node), copy: { root, base, dir } };
   }
-  return { kind: "local", ...forPlatform({ command: stableNodePath(node), args: [join(root, "dist", "cli.js"), "mcp"] }, node) };
+  return { kind: "local", ...forPlatform({ command, args: [join(root, "dist", "cli.js"), "mcp"] }, node) };
 }
 
 export interface SetupContext {
@@ -234,8 +246,9 @@ export function resolveHome(given?: string): { home: string; realHome: boolean }
   return { home: real ? homedir() : home, realHome: real };
 }
 
-export function makeContext(opts: { home?: string; launcher?: "auto" | "npx" | "local" } = {}): SetupContext {
-  return { ...resolveHome(opts.home), launcher: resolveLauncher(opts.launcher) };
+export function makeContext(opts: { home?: string; launcher?: LauncherMode } = {}): SetupContext {
+  const place = resolveHome(opts.home);
+  return { ...place, launcher: resolveLauncher(opts.launcher, thisNode(), place) };
 }
 
 type Registration =
@@ -354,8 +367,8 @@ export function skillRoots(ctx: SetupContext): string[] {
   return [...CLIENT_IDS.map((id) => CLIENTS[id].skillRoot(ctx)), join(ctx.home, ".agents", "skills")];
 }
 
-export function clientLabel(id: ClientId | "agents"): string {
-  return id === "agents" ? "Other agents (~/.agents/skills)" : CLIENTS[id].label;
+export function clientLabel(id: ClientId | "agents" | "server"): string {
+  return id === "agents" ? "Other agents (~/.agents/skills)" : id === "server" ? "Verify Anything" : CLIENTS[id].label;
 }
 
 /**
@@ -371,7 +384,7 @@ function isOurs(entry: { command?: unknown; args?: unknown }, launcher: Launcher
   if (sameEntry(entry, { command: launcher.command, args: launcher.args })) return true;
   // A `cmd /c` wrapper, which setup writes on Windows, says nothing about whose entry it is.
   const inner = unwrapCmd(entry);
-  if (launcher.kind === "local" && JSON.stringify(inner.args) === JSON.stringify(unwrapCmd(launcher).args)) return true;
+  if (JSON.stringify(inner.args) === JSON.stringify(unwrapCmd(launcher).args)) return true;
   const words = [inner.command, ...(Array.isArray(inner.args) ? inner.args : [])];
   return words.some((w) => typeof w === "string" && w.includes(SERVER_NAME)) || runsACheckout(inner);
 }
@@ -854,6 +867,11 @@ export interface ClientStatus {
    * desktop menu searches. A terminal finds it; such an app may not.
    */
   commandOffSystemPath?: string;
+  /**
+   * Setup's entry starts the server through npx, as older versions of setup wrote it. npx reads the
+   * .npmrc of the repo the agent has open, so that repo can choose the code that runs as the server.
+   */
+  throughNpx?: boolean;
 }
 
 /** The folders an app opened outside a terminal searches for a bare command (the macOS Dock's PATH). */
@@ -864,6 +882,13 @@ function offSystemPath(def: ClientDef, entry: unknown): string | undefined {
   const { command } = def.format === "json" ? ((entry ?? {}) as { command?: unknown }) : parseTomlEntry(String(entry));
   if (typeof command !== "string" || isAbsolute(command) || command.includes("/")) return undefined;
   return SYSTEM_PATH.some((dir) => existsSync(join(dir, command))) ? undefined : command;
+}
+
+/** Whether setup's entry starts the server through npx: npx itself, or npm's npx-cli.js run by Node. */
+function runsNpx(def: ClientDef, entry: unknown): boolean {
+  const { command, args } = unwrapCmd(def.format === "json" ? ((entry ?? {}) as { command?: unknown; args?: unknown }) : parseTomlEntry(String(entry)));
+  if (typeof command === "string" && /^npx(\.cmd|\.exe)?$/i.test(command.split(/[\\/]/).pop()!)) return true;
+  return Array.isArray(args) && args.some((a) => typeof a === "string" && /[\\/]npx-cli\.js$/i.test(a));
 }
 
 /** The command and script setup's entry runs, if one of them is a path that is gone. */
@@ -901,6 +926,7 @@ export function clientStatus(ctx: SetupContext): ClientStatus[] {
       commandMissing: reg.state === "ours" ? missingCommand(def, reg.entry, ctx) : undefined,
       disabled: reg.state === "ours" && turnedOff(def, reg.entry) ? true : undefined,
       commandOffSystemPath: reg.state === "ours" ? offSystemPath(def, reg.entry) : undefined,
+      throughNpx: reg.state === "ours" && runsNpx(def, reg.entry) ? true : undefined,
     };
   });
 }
@@ -910,8 +936,9 @@ function CLIENTS_LIST(): ClientDef[] {
 }
 
 export interface SetupAction {
-  client: ClientId | "agents";
-  kind: "register-mcp" | "install-skill" | "remove-mcp" | "remove-skill" | "restore-skill" | "remove-leftovers";
+  /** "server": the copy of this package that the agents' entries start. */
+  client: ClientId | "agents" | "server";
+  kind: "register-mcp" | "install-skill" | "remove-mcp" | "remove-skill" | "restore-skill" | "remove-leftovers" | "install-copy" | "remove-copy";
   method: "client-cli" | "edit-json" | "edit-toml" | "copy-dir" | "remove-dir" | "move-dir" | "remove-file";
   path: string;
   summary: string;
@@ -1030,6 +1057,9 @@ function sameEntry(a: unknown, b: unknown): boolean {
 
 export function planSetup(ctx: SetupContext, opts: { clients: ClientId[]; skill: boolean; force?: boolean }): SetupAction[] {
   const actions: SetupAction[] = [];
+  // The copy the entries start goes in first, so no entry ever names a copy that is not there.
+  const copy = opts.clients.length ? copyAction(ctx) : undefined;
+  if (copy) actions.push(copy);
   for (const id of opts.clients) {
     const def = CLIENTS[id];
     const path = def.configPath(ctx);
@@ -1059,6 +1089,8 @@ export function planSetup(ctx: SetupContext, opts: { clients: ClientId[]; skill:
       action.blocked = `${path} already has an MCP server named "${SERVER_NAME}" that setup did not create. Rename or remove it, or rerun with --force to replace it.`;
     } else if (ctx.launcher.problem) {
       action.blocked = ctx.launcher.problem;
+    } else if (copy?.blocked) {
+      action.blocked = `The copy of Verify Anything this entry would start cannot be installed. Fix what the Verify Anything line says, then rerun setup.`;
     } else if (reg.state === "ours" && turnedOff(def, reg.entry)) {
       action.blocked = offMessage(def, path);
     }
@@ -1129,7 +1161,95 @@ export function planSetup(ctx: SetupContext, opts: { clients: ClientId[]; skill:
       }
     }
   }
+  const registers = actions.filter((a) => a.kind === "register-mcp");
+  // No entry will start a new copy when every agent is blocked, so none is installed.
+  if (copy && !copy.blocked && registers.every((a) => a.blocked)) actions.splice(actions.indexOf(copy), 1);
+  const changing = registers.filter((a) => !a.blocked).map((a) => a.client as ClientId);
+  actions.push(...copyRemovals(ctx, changing, ctx.launcher));
   return actions;
+}
+
+/**
+ * The step that installs the copy the copy launcher starts, or nothing for the local launcher. A copy
+ * already there that holds the same files is current. A folder there that setup did not make is the
+ * person's, and blocks the run.
+ */
+function copyAction(ctx: SetupContext): SetupAction | undefined {
+  const c = ctx.launcher.copy;
+  if (ctx.launcher.kind !== "copy" || !c) return undefined;
+  const plan = planCopy(c.root, c.base);
+  const action: SetupAction = { client: "server", kind: "install-copy", method: "copy-dir", path: c.dir, summary: "" };
+  if (plan.problem) {
+    action.summary = `Install Verify Anything ${plan.version} at ${c.dir}`;
+    action.blocked = `Setup cannot copy itself to ${c.dir}: ${plan.problem} Run npx verifyanything@latest setup from your home folder.`;
+    return action;
+  }
+  const state = copyState(plan);
+  if (state === "current") {
+    action.upToDate = true;
+    action.summary = `Version ${plan.version} is already installed at ${c.dir}.`;
+  } else if (state === "foreign") {
+    action.summary = `Install Verify Anything ${plan.version} at ${c.dir}`;
+    action.blocked = `${c.dir} exists and setup did not make it. Move it, then rerun setup.`;
+  } else {
+    action.summary =
+      state === "none"
+        ? `Install version ${plan.version} at ${c.dir}. The agents start this copy, so no repo can change the code that runs`
+        : `Replace the copy at ${c.dir}, which holds other files than this version ${plan.version}`;
+  }
+  return action;
+}
+
+/** Every file in this home that the agents setup knows may read MCP servers from, Claude Code's two included. */
+function configFiles(ctx: SetupContext): string[] {
+  const claude = [join(claudeDir(ctx), ".config.json"), join(envDir(ctx, "CLAUDE_CONFIG_DIR") ?? ctx.home, ".claude.json")];
+  return [...new Set([...claude, ...CLIENT_IDS.map((id) => CLIENTS[id].configPath(ctx))])];
+}
+
+/**
+ * The copies setup made that no config would start after this run, and the work folders killed runs
+ * left: the ones setup may delete. A client this run changes counts without setup's entry; every other
+ * file counts as it is, any server in it, so a copy the person wired up by hand stays.
+ */
+function copyRemovals(ctx: SetupContext, changing: ClientId[], launcher?: Launcher): SetupAction[] {
+  const base = copyBase(ctx.home, ctx.realHome);
+  // The copy a setup run registers stays, whether it installs it or runs from it.
+  const copies = copiesIn(base).filter((d) => !launcher || !namedIn(d, JSON.stringify([launcher.command, ...launcher.args])));
+  const actions: SetupAction[] = staleCopyWork(base).map((path) => ({ client: "server", kind: "remove-copy", method: "remove-dir", path, summary: `Remove the unfinished copy a killed run left at ${path}` }));
+  if (!copies.length) return actions;
+  const texts = configFiles(ctx).flatMap((file) => {
+    let text: string;
+    try {
+      text = readFileSync(file, "utf8");
+    } catch {
+      return [];
+    }
+    const def = CLIENT_IDS.map((id) => CLIENTS[id]).find((d) => changing.includes(d.id) && d.configPath(ctx) === file);
+    if (def) {
+      try {
+        text = withoutEntry(def, text, false);
+      } catch {
+        // Setup cannot take its entry out of this text, so the whole file counts.
+      }
+    }
+    return [text];
+  });
+  for (const dir of copies) {
+    if (texts.some((t) => namedIn(dir, t))) continue;
+    actions.push({ client: "server", kind: "remove-copy", method: "remove-dir", path: dir, summary: `Remove the copy at ${dir}: no agent's config starts it once this run is done` });
+  }
+  return actions;
+}
+
+/** The config file that names a path inside `dir` now, if any. */
+function copyUser(ctx: SetupContext, dir: string): string | undefined {
+  return configFiles(ctx).find((file) => {
+    try {
+      return namedIn(dir, readFileSync(file, "utf8"));
+    } catch {
+      return false;
+    }
+  });
 }
 
 /** The skill setup installs for agents it does not configure, when no agent is named. */
@@ -1198,6 +1318,8 @@ export function planUninstall(ctx: SetupContext, clients: ClientId[], opts: { ag
     if (skill) actions.push(...skillRemoval(id, join(def.skillRoot(ctx), SKILL_NAME)));
   }
   if (opts.agents && skill) actions.push(...skillRemoval("agents", sharedSkillPath(ctx)));
+  const changing = actions.filter((a) => a.kind === "remove-mcp" && !a.blocked).map((a) => a.client as ClientId);
+  actions.push(...copyRemovals(ctx, changing));
   return actions;
 }
 
@@ -1732,6 +1854,11 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
       results.push({ action, ok: true, message: "already up to date" });
       continue;
     }
+    // An entry never names a copy that is not there: the install above failed, or a run deleted it since.
+    if (action.kind === "register-mcp" && ctx.launcher.kind === "copy" && ctx.launcher.copy && !isCopy(ctx.launcher.copy.dir)) {
+      results.push({ action, ok: false, message: `not registered: the copy it would start is not installed at ${ctx.launcher.copy.dir}. Fix what the Verify Anything line says, then rerun setup.` });
+      continue;
+    }
     const now = recheck(ctx, action);
     if ("stop" in now) {
       // The entry went after the plan. A record the file now matches is a leftover; delete it as the plan would have.
@@ -1868,6 +1995,38 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
             message = `removed, and put back your own folder from ${backup}`;
           } else if (present(backup)) message = `removed; kept your edited copy at ${backup}. Delete it once you have what you need from it`;
           results.push({ action, ok: true, message });
+          break;
+        }
+        case "install-copy": {
+          const c = ctx.launcher.copy!;
+          const plan: CopyPlan = planCopy(c.root, c.base);
+          const state = copyState(plan);
+          if (state === "foreign") throw new Error(`After the plan was shown, ${c.dir} appeared and setup did not make it. Nothing was changed. Move it, then rerun setup.`);
+          if (state === "current") {
+            results.push({ action, ok: true, message: "already up to date" });
+            break;
+          }
+          // The folders setup makes for its copies, kept from earlier copies, so uninstall can remove them.
+          installCopy(plan, [...new Set([...copyFolders(c.base, ctx.home), ...missingDirs(c.base, ctx.home)])]);
+          results.push({ action, ok: true, message: state === "stale" ? "replaced" : "installed" });
+          break;
+        }
+        case "remove-copy": {
+          if (!isCopy(action.path)) {
+            // A work folder a killed run left: its name says it is setup's.
+            rmSync(action.path, { recursive: true, force: true });
+            results.push({ action, ok: true, message: "removed" });
+            break;
+          }
+          // Decided again now: an entry this run could not change may still start it.
+          const user = copyUser(ctx, action.path);
+          if (user) {
+            results.push({ action, ok: true, message: `kept: ${user} still starts it` });
+            break;
+          }
+          sweep.push(...copyFolders(dirname(action.path), ctx.home));
+          removeCopy(action.path);
+          results.push({ action, ok: true, message: "removed" });
           break;
         }
         case "restore-skill": {

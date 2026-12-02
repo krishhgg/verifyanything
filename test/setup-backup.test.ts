@@ -2,7 +2,7 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 import * as fs from "node:fs";
 import { join } from "node:path";
 import { applyActions, makeContext, planSetup, planUninstall, SERVER_NAME } from "../src/setup/clients.js";
-import { cleanupTemp, tempDir } from "./helpers.js";
+import { cleanupTemp, otherContext, tempDir } from "./helpers.js";
 
 // A copy that dies halfway, the way a killed process leaves it: the first half of the bytes is on disk.
 // For a folder copy, the folder exists with its first file and nothing else.
@@ -71,7 +71,7 @@ describe("setup backups", () => {
   it("does not back up a file that holds setup's entry, on a launcher change", () => {
     const h = home();
     applyActions(makeContext({ home: h, launcher: "local" }), planSetup(makeContext({ home: h, launcher: "local" }), { clients: ["codex"], skill: false }));
-    const npx = makeContext({ home: h, launcher: "npx" });
+    const npx = otherContext(h);
     expect(applyActions(npx, planSetup(npx, { clients: ["codex"], skill: false })).every((r) => r.ok)).toBe(true);
     const backup = join(h, ".codex", "config.toml.va.backup");
     expect(fs.existsSync(backup) ? fs.readFileSync(backup, "utf8") : "").not.toContain(SERVER_NAME);
@@ -158,7 +158,7 @@ describe("setup backups", () => {
     fs.writeFileSync(path, original);
     const local = makeContext({ home: h, launcher: "local" });
     applyActions(local, planSetup(local, { clients: ["cursor"], skill: false }));
-    const npx = makeContext({ home: h, launcher: "npx" });
+    const npx = otherContext(h);
     applyActions(npx, planSetup(npx, { clients: ["cursor"], skill: false }));
     expect(fs.readFileSync(cursorBackup(h), "utf8")).toBe(original);
     // Uninstall writes the original back, checks it, and only then deletes the backup.

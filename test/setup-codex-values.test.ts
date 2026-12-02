@@ -4,7 +4,7 @@ import { join } from "node:path";
 import fc from "fast-check";
 import { parse as parseToml } from "smol-toml";
 import { applyActions, clientStatus, makeContext, parseTomlEntry, planSetup, planUninstall, SERVER_NAME } from "../src/setup/clients.js";
-import { cleanupTemp, tempDir } from "./helpers.js";
+import { cleanupTemp, OTHER_LAUNCHER, otherContext, tempDir } from "./helpers.js";
 
 // A TOML formatter such as taplo wraps a long args array across lines and adds a trailing comma, and a
 // person may write 'literal' strings. Codex reads all of them the same, so setup must too: its own
@@ -12,10 +12,10 @@ import { cleanupTemp, tempDir } from "./helpers.js";
 
 afterAll(cleanupTemp);
 
-function codexHome(launcher: "local" | "npx" = "local"): { path: string; ctx: ReturnType<typeof makeContext> } {
+function codexHome(launcher: "local" | "other" = "local"): { path: string; ctx: ReturnType<typeof makeContext> } {
   const h = tempDir("va-codex-values-");
   mkdirSync(join(h, ".codex"), { recursive: true });
-  return { path: join(h, ".codex", "config.toml"), ctx: makeContext({ home: h, launcher }) };
+  return { path: join(h, ".codex", "config.toml"), ctx: launcher === "other" ? otherContext(h) : makeContext({ home: h, launcher }) };
 }
 
 const setup = (ctx: ReturnType<typeof makeContext>) => applyActions(ctx, planSetup(ctx, { clients: ["codex"], skill: false }));
@@ -25,7 +25,7 @@ const codex = (ctx: ReturnType<typeof makeContext>) => clientStatus(ctx).find((s
 const wrap = (text: string): string => text.replace(/^args = \[(.*)\]$/m, (_, inner: string) => `args = [\n${inner.split(",").map((v) => `  ${v},`).join("\n")}\n]`);
 
 describe("Codex values setup reads", () => {
-  it.each(["local", "npx"] as const)("knows its own %s entry after a formatter wraps the args array", (launcher) => {
+  it.each(["local", "other"] as const)("knows its own %s entry after a formatter wraps the args array", (launcher) => {
     const { path, ctx } = codexHome(launcher);
     writeFileSync(path, 'model = "gpt-5"\n');
     expect(setup(ctx).every((r) => r.ok)).toBe(true);
@@ -47,25 +47,25 @@ describe("Codex values setup reads", () => {
     const { path, ctx } = codexHome("local");
     expect(setup(ctx).every((r) => r.ok)).toBe(true);
     writeFileSync(path, wrap(readFileSync(path, "utf8")) + `\n[mcp_servers.${SERVER_NAME}.env]\nTOKEN = "t"\n`);
-    const npx = makeContext({ home: ctx.home, launcher: "npx" });
-    expect(applyActions(npx, planSetup(npx, { clients: ["codex"], skill: false })).map((r) => r.ok)).toEqual([true]);
+    const other = otherContext(ctx.home);
+    expect(applyActions(other, planSetup(other, { clients: ["codex"], skill: false })).map((r) => r.ok)).toEqual([true]);
     const server = (parseToml(readFileSync(path, "utf8")) as { mcp_servers: Record<string, Record<string, unknown>> }).mcp_servers[SERVER_NAME];
-    expect(server).toMatchObject({ command: "npx", args: ["-y", "verifyanything@latest", "mcp"], env: { TOKEN: "t" } });
+    expect(server).toMatchObject({ command: OTHER_LAUNCHER.command, args: OTHER_LAUNCHER.args, env: { TOKEN: "t" } });
   });
 
   it.each([
-    ["a trailing comma", 'args = ["-y", "verifyanything@latest", "mcp",]'],
-    ["literal strings", "args = ['-y', 'verifyanything@latest', 'mcp']"],
-    ["comments inside the array", 'args = [ # how it starts\n  "-y", # no prompt\n  "verifyanything@latest",\n  "mcp" # stdio\n] # end'],
+    ["a trailing comma", 'args = ["/opt/verifyanything/dist/cli.js", "mcp",]'],
+    ["literal strings", "args = ['/opt/verifyanything/dist/cli.js', 'mcp']"],
+    ["comments inside the array", 'args = [ # how it starts\n  "/opt/verifyanything/dist/cli.js", # the script\n  "mcp" # stdio\n] # end'],
   ])("reads an args array with %s", (_, args) => {
-    const { path, ctx } = codexHome("npx");
-    writeFileSync(path, `[mcp_servers.${SERVER_NAME}]\ncommand = 'npx'\n${args}\nstartup_timeout_sec = 30\n`);
+    const { path, ctx } = codexHome("other");
+    writeFileSync(path, `[mcp_servers.${SERVER_NAME}]\ncommand = '${OTHER_LAUNCHER.command}'\n${args}\nstartup_timeout_sec = 30\n`);
     expect(codex(ctx).registration).toBe("ours");
     expect(planSetup(ctx, { clients: ["codex"], skill: false })[0]!.upToDate).toBe(true);
   });
 
   it("still counts an entry that runs something else as the person's", () => {
-    const { path, ctx } = codexHome("npx");
+    const { path, ctx } = codexHome("other");
     writeFileSync(path, `[mcp_servers.${SERVER_NAME}]\ncommand = 'my-server'\nargs = [\n  "--port",\n  "9",\n]\n`);
     expect(codex(ctx).registration).toBe("foreign");
   });

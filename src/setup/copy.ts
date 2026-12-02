@@ -1,0 +1,345 @@
+import { copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { createHash, randomBytes } from "node:crypto";
+import { basename, dirname, isAbsolute, join, relative, sep, win32 } from "node:path";
+
+// Setup registers a copy of this package that it keeps in a per-user folder, and starts it with Node by
+// full path. An agent starts its MCP server from the repo it has open. npx run there reads that repo's
+// .npmrc, which can name the registry, and so the code, that runs as the server. A copy setup made needs
+// no npx, no network, and no project config when the server starts, and nothing in a repo can change it.
+// A project's node_modules, npx's cache, or bunx's folder in /tmp also go away; the copy stays until
+// uninstall removes it, once no agent's config runs it.
+
+/** The file setup writes last into a copy it made. A folder without it is not setup's. */
+export const COPY_MARKER = ".verifyanything-copy.json";
+
+/** The folder setup keeps its copies in: the per-user data folder of each platform. */
+export function copyBase(home: string, realHome: boolean, platform: NodeJS.Platform = process.platform, env: NodeJS.ProcessEnv = process.env): string {
+  // A stand-in home ignores the variables, so a test never writes into the real data folder.
+  if (platform === "win32") {
+    const local = realHome && env.LOCALAPPDATA && win32.isAbsolute(env.LOCALAPPDATA) ? env.LOCALAPPDATA : win32.join(home, "AppData", "Local");
+    return win32.join(local, "verifyanything");
+  }
+  if (platform === "darwin") return join(home, "Library", "Application Support", "verifyanything");
+  const data = realHome && env.XDG_DATA_HOME && isAbsolute(env.XDG_DATA_HOME) ? env.XDG_DATA_HOME : join(home, ".local", "share");
+  return join(data, "verifyanything");
+}
+
+export interface CopyPlan {
+  /** The package folder the copy is made from. */
+  source: string;
+  version: string;
+  /** Where the copy goes: <base>/<version>. */
+  dir: string;
+  base: string;
+  /** Hash of every file the copy holds, by path. */
+  hash: string;
+  /** Each package to copy, and where it goes inside the copy. The package itself goes to "". */
+  packages: { src: string; dest: string; files?: string[] }[];
+  /** Why setup cannot make the copy, such as a dependency it cannot find. */
+  problem?: string;
+}
+
+interface Manifest {
+  name?: string;
+  version?: string;
+  files?: unknown;
+  dependencies?: Record<string, string>;
+  optionalDependencies?: Record<string, string>;
+  peerDependencies?: Record<string, string>;
+}
+
+function manifest(dir: string): Manifest {
+  return JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as Manifest;
+}
+
+/** The folder Node loads package `name` from for code in `from`: node_modules/<name> in `from` or the nearest folder above it. */
+function findPackage(from: string, name: string): string | undefined {
+  for (let d = from; ; d = dirname(d)) {
+    if (basename(d) !== "node_modules") {
+      const p = join(d, "node_modules", name);
+      if (existsSync(join(p, "package.json"))) return realpathSync(p);
+    }
+    if (dirname(d) === d) return undefined;
+  }
+}
+
+/** Where Node finds `name` for a package at `dest` in the copy, among the places already taken. */
+function placedFor(placed: Map<string, string>, dest: string, name: string): string | undefined {
+  for (let d = dest; ; d = dirname(d)) {
+    if (d === ".") d = "";
+    if (basename(d) !== "node_modules") {
+      const p = join(d, "node_modules", name);
+      if (placed.has(p)) return p;
+    }
+    if (d === "") return undefined;
+  }
+}
+
+/**
+ * The package at `root` and every package it loads, each placed in the copy so Node finds the same
+ * version from it as from the original: at the top of node_modules when that name is free there, and
+ * under the package that needs it when another version holds the name. Dependencies are found the way
+ * Node finds them, from the folder each package really sits in, so npm, pnpm, bun, and a project's
+ * node_modules all work. An optional or peer dependency that is not installed is left out, as Node
+ * would not find it either.
+ */
+function packageTree(root: string): { packages: CopyPlan["packages"]; problem?: string } {
+  const top = realpathSync(root);
+  const placed = new Map<string, string>();
+  const packages: CopyPlan["packages"] = [{ src: top, dest: "" }];
+  const queue: { src: string; dest: string; depth: number }[] = [{ src: top, dest: "", depth: 0 }];
+  while (queue.length) {
+    const { src, dest, depth } = queue.shift()!;
+    const m = manifest(src);
+    const required = new Set(Object.keys(m.dependencies ?? {}));
+    const names = [...new Set([...required, ...Object.keys(m.optionalDependencies ?? {}), ...Object.keys(m.peerDependencies ?? {})])].sort();
+    for (const name of names) {
+      const target = findPackage(src, name);
+      if (!target) {
+        if (!required.has(name) || m.optionalDependencies?.[name] !== undefined) continue;
+        return { packages: [], problem: `${m.name ?? src} needs ${name}, and setup could not find it installed next to ${src}.` };
+      }
+      const seen = placedFor(placed, dest, name);
+      if (seen !== undefined && placed.get(seen) === target) continue;
+      const at = seen === undefined ? join("node_modules", name) : join(dest, "node_modules", name);
+      if (placed.has(at) || depth > 40) return { packages: [], problem: `setup could not lay out the packages ${m.name ?? src} needs.` };
+      placed.set(at, target);
+      packages.push({ src: target, dest: at });
+      queue.push({ src: target, dest: at, depth: depth + 1 });
+    }
+  }
+  // The package itself: the files it publishes, which in a checkout leaves out the sources and tests.
+  const files = manifest(top).files;
+  if (Array.isArray(files)) packages[0]!.files = ["package.json", ...files.filter((f): f is string => typeof f === "string" && !f.includes("*") && !isAbsolute(f) && !f.startsWith(".."))];
+  return { packages };
+}
+
+/** Every file of one package, relative to it: its own node_modules and .git left out, links followed. */
+function packageFiles(src: string, files?: string[]): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  const walk = (abs: string, rel: string): void => {
+    let st;
+    try {
+      st = statSync(abs);
+    } catch {
+      return; // A link that points nowhere.
+    }
+    if (st.isDirectory()) {
+      const real = realpathSync(abs);
+      if (seen.has(real)) return;
+      seen.add(real);
+      for (const name of readdirSync(abs).sort()) {
+        if (rel === "" && (name === "node_modules" || name === ".git")) continue;
+        walk(join(abs, name), rel ? join(rel, name) : name);
+      }
+    } else if (st.isFile()) out.push(rel);
+  };
+  if (files) for (const f of files) walk(join(src, f), f);
+  else walk(src, "");
+  return [...new Set(out)].sort();
+}
+
+const sourceCache = new Map<string, Omit<CopyPlan, "dir" | "base">>();
+
+/** What a copy of the package at `root` holds, and its hash. Kept for the life of the process. */
+function sourceOf(root: string): Omit<CopyPlan, "dir" | "base"> {
+  const known = sourceCache.get(root);
+  if (known) return known;
+  let version = "0.0.0";
+  let result: Omit<CopyPlan, "dir" | "base">;
+  try {
+    version = manifest(root).version ?? version;
+    const tree = packageTree(root);
+    if (tree.problem) {
+      result = { source: root, version, hash: "", packages: [], problem: tree.problem };
+    } else {
+      const all: [string, string][] = [];
+      for (const p of tree.packages) {
+        p.files = packageFiles(p.src, p.files);
+        for (const f of p.files) all.push([join(p.dest, f).split(sep).join("/"), join(p.src, f)]);
+      }
+      result = { source: root, version, hash: hashFiles(all), packages: tree.packages };
+    }
+  } catch (e) {
+    result = { source: root, version, hash: "", packages: [], problem: `setup could not read the package at ${root}: ${(e as Error).message}` };
+  }
+  sourceCache.set(root, result);
+  return result;
+}
+
+/** The copy of the package at `root` that setup keeps in `base`. */
+export function planCopy(root: string, base: string): CopyPlan {
+  const src = sourceOf(root);
+  return { ...src, base, dir: join(base, src.version) };
+}
+
+/** The hash of files by their paths in the copy, with "/" between folders, in one sorted order. */
+function hashFiles(files: [string, string][]): string {
+  const h = createHash("sha256");
+  for (const [rel, abs] of [...files].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) h.update(rel).update("\0").update(readFileSync(abs)).update("\0");
+  return h.digest("hex");
+}
+
+/**
+ * The hash of what a copy setup made holds now, the marker left out, or undefined when it cannot be
+ * read. Setup copies only plain files, so a link or anything else in it means the copy changed.
+ */
+function hashCopy(dir: string): string | undefined {
+  try {
+    const all: [string, string][] = [];
+    const walk = (abs: string, rel: string): void => {
+      for (const name of readdirSync(abs)) {
+        if (rel === "" && name === COPY_MARKER) continue;
+        const a = join(abs, name);
+        const r = rel ? `${rel}/${name}` : name;
+        const st = lstatSync(a);
+        if (st.isDirectory()) walk(a, r);
+        else if (st.isFile()) all.push([r, a]);
+        else throw new Error(`${a} is not a plain file`);
+      }
+    };
+    walk(dir, "");
+    return hashFiles(all);
+  } catch {
+    return undefined;
+  }
+}
+
+/** Whether the copy the plan names is there and holds what the plan would copy. */
+export function copyState(plan: CopyPlan): "none" | "current" | "stale" | "foreign" {
+  return stateOf(plan.dir, plan.hash);
+}
+
+function stateOf(dir: string, hash?: string): "none" | "current" | "stale" | "foreign" {
+  let st;
+  try {
+    st = lstatSync(dir);
+  } catch {
+    return "none";
+  }
+  if (!st.isDirectory() || !isCopy(dir)) return "foreign";
+  return hash !== undefined && hashCopy(dir) === hash ? "current" : "stale";
+}
+
+/** Whether `dir` is a copy setup made: a real folder, not a link, with setup's marker in it. */
+export function isCopy(dir: string): boolean {
+  try {
+    if (!lstatSync(dir).isDirectory()) return false;
+    const m = JSON.parse(readFileSync(join(dir, COPY_MARKER), "utf8")) as { package?: unknown };
+    return m.package === "verifyanything";
+  } catch {
+    return false;
+  }
+}
+
+/** The copies setup made in `base`, by full path. Unfinished work folders are not among them. */
+export function copiesIn(base: string): string[] {
+  let names: string[];
+  try {
+    names = readdirSync(base);
+  } catch {
+    return [];
+  }
+  return names.filter((n) => !n.startsWith(".")).map((n) => join(base, n)).filter(isCopy).sort();
+}
+
+/** The folders setup made for its copies, from their markers, limited to `home`. */
+export function copyFolders(base: string, home: string): string[] {
+  const out: string[] = [];
+  for (const dir of copiesIn(base)) {
+    try {
+      const folders = (JSON.parse(readFileSync(join(dir, COPY_MARKER), "utf8")) as { folders?: unknown }).folders;
+      if (Array.isArray(folders)) out.push(...folders.filter((f): f is string => typeof f === "string" && within(home, f)));
+    } catch {
+      // A marker setup cannot read lists nothing.
+    }
+  }
+  return [...new Set(out)];
+}
+
+function within(home: string, path: string): boolean {
+  const rel = relative(home, path);
+  return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
+}
+
+function running(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return (e as NodeJS.ErrnoException).code === "EPERM";
+  }
+}
+
+const WORK = /^\.(.+)\.va\.(?:tmp|old)-(\d+)-[0-9a-f]{8}$/;
+
+/** Work folders in `base` that a killed run left: from a process that is gone, or from this one. */
+export function staleCopyWork(base: string): string[] {
+  let names: string[];
+  try {
+    names = readdirSync(base);
+  } catch {
+    return [];
+  }
+  return names.flatMap((n) => {
+    const pid = Number(WORK.exec(n)?.[2] ?? NaN);
+    return Number.isNaN(pid) || (pid !== process.pid && running(pid)) ? [] : [join(base, n)];
+  });
+}
+
+/**
+ * Makes the copy: every file in a work folder of this run's own in `base`, checked against the plan's
+ * hash, then the marker, then a rename into place. A run killed partway leaves only that work folder,
+ * which a later run deletes. A copy already there that differs, from the same version built another
+ * way, moves aside first and is deleted after. `folders` are the folders setup made for the copies,
+ * which uninstall removes once they are empty.
+ */
+export function installCopy(plan: CopyPlan, folders: string[]): void {
+  if (plan.problem) throw new Error(plan.problem);
+  mkdirSync(plan.base, { recursive: true });
+  for (const d of staleCopyWork(plan.base)) rmSync(d, { recursive: true, force: true });
+  const tag = `${process.pid}-${randomBytes(4).toString("hex")}`;
+  const tmp = join(plan.base, `.${plan.version}.va.tmp-${tag}`);
+  mkdirSync(tmp, { mode: 0o700 });
+  try {
+    for (const p of plan.packages) {
+      for (const f of p.files ?? []) {
+        const to = join(tmp, p.dest, f);
+        mkdirSync(dirname(to), { recursive: true });
+        copyFileSync(join(p.src, f), to);
+      }
+    }
+    if (hashCopy(tmp) !== plan.hash) throw new Error(`the files under ${plan.source} changed while setup copied them, so setup did not install the copy. Rerun setup.`);
+    const marker = { package: "verifyanything", version: plan.version, hash: plan.hash, source: plan.source, installedAt: new Date().toISOString(), folders };
+    writeFileSync(join(tmp, COPY_MARKER), JSON.stringify(marker, null, 2) + "\n");
+    let old: string | undefined;
+    if (existsSync(plan.dir)) {
+      if (!isCopy(plan.dir)) throw new Error(`${plan.dir} appeared and setup did not make it. Nothing was changed. Move it, then rerun setup.`);
+      old = join(plan.base, `.${plan.version}.va.old-${tag}`);
+      renameSync(plan.dir, old);
+    }
+    renameSync(tmp, plan.dir);
+    if (old) rmSync(old, { recursive: true, force: true });
+  } catch (e) {
+    rmSync(tmp, { recursive: true, force: true });
+    throw e;
+  }
+}
+
+/** Deletes a copy setup made, moving it aside first so a kill partway never leaves part of it at `dir`. */
+export function removeCopy(dir: string): void {
+  if (!isCopy(dir)) throw new Error(`${dir} is not a copy setup made, so it was left in place.`);
+  const aside = join(dirname(dir), `.${basename(dir)}.va.old-${process.pid}-${randomBytes(4).toString("hex")}`);
+  renameSync(dir, aside);
+  rmSync(aside, { recursive: true, force: true });
+}
+
+/**
+ * Whether config text names a path inside `dir`: as written, or with each backslash doubled, as JSON
+ * and TOML basic strings hold a Windows path.
+ */
+export function namedIn(dir: string, text: string): boolean {
+  const escaped = dir.replace(/\\/g, "\\\\");
+  return [`${dir}/`, `${dir}\\`, `${escaped}\\\\`, `${dir}"`, `${dir}'`, `${escaped}"`].some((d) => text.includes(d));
+}

@@ -12,8 +12,8 @@ One config file: `~/.claude.json` (or `$CLAUDE_CONFIG_DIR/.claude.json`, or Clau
 
 An entry is one of:
 
-- a launcher (`npx` or `local`): setup wrote it. The person never writes one, so a launcher value in the file always came from setup. The code knows such an entry as setup's whichever launcher the current run uses (`isOurs` and `runsACheckout`), so the model's `Classify` ignores the run's launcher. That holds while the checkout a local entry runs is still there, or its path names the package. The model leaves out an entry whose checkout is gone: the code reads it as the person's. `ownership-by-launcher` shows what breaks when it does not.
-- a tuned launcher (`npx+s` or `local+s`): setup's entry with a setting the person added to it, such as env vars or a longer timeout.
+- a launcher (`copy` or `local`): setup wrote it. An entry an older version of setup wrote with `npx` counts the same way. The person never writes one, so a launcher value in the file always came from setup. The code knows such an entry as setup's whichever launcher the current run uses (`isOurs` and `runsACheckout`), so the model's `Classify` ignores the run's launcher. That holds while the checkout a local entry runs is still there, or its path names the package. The model leaves out an entry whose checkout is gone: the code reads it as the person's. `ownership-by-launcher` shows what breaks when it does not.
+- a tuned launcher (`copy+s` or `local+s`): setup's entry with a setting the person added to it, such as env vars or a longer timeout.
 - a person value (`p1`, `p2`): the person, or another tool, wrote it.
 - `Hidden`: the person wrote `verifyanything` in a form a line scanner can miss, such as a Codex inline table or a table header with a trailing comment.
 - absent.
@@ -77,7 +77,7 @@ Each other config switches one behavior back on, and its first line names the pr
 | `cli-readd` | `KeepsSettings` | The same bug through the claude CLI: an update ran `claude mcp remove` and `claude mcp add`. | Bug on main, fixed in #97 |
 | `cli-no-backup` | `BackupBeforeChange` | Claude Code on a real home ran `claude mcp add` with no backup of `~/.claude.json`, though the README promised a backup of every config setup edits. | Bug on main, fixed here |
 | `no-restore` | `UninstallGivesBack` | Uninstall cuts its entry out and keeps the backup for good. A config came back reformatted, with a `"mcpServers": {}` setup had added, and the backups and files setup created stayed behind. | Bug on main, fixed here |
-| `ownership-by-launcher` | `KeepsSettings` | Setup's entry counts as its own only under the launcher that wrote it. A local entry from a checkout whose path does not say `verifyanything`, such as a clone into `va/`, read as the person's to a run with the npx launcher or from another checkout. Setup refused it, and the `--force` it advised dropped the person's settings. | Bug on main, fixed here |
+| `ownership-by-launcher` | `KeepsSettings` | Setup's entry counts as its own only under the launcher that wrote it. A local entry from a checkout whose path does not say `verifyanything`, such as a clone into `va/`, read as the person's to a run with another launcher (npx, then) or from another checkout. Setup refused it, and the `--force` it advised dropped the person's settings. | Bug on main, fixed here |
 | `ownership-by-launcher-uninstall` | `UninstallRemovesEntry` | The same bug, seen from uninstall: it said "Nothing to remove." and left setup's entry in the file. | Bug on main, fixed here |
 | `restore-always` | `NoClobber` | Uninstall writes the backup back even when the person changed other entries after setup. | Seeded, to prove the property can fail |
 | `drop-unverified` | `RecordDroppedOnlyWhenRestored` | Uninstall deletes the backup without checking that the file matches it. | Seeded, to prove the property can fail |
@@ -106,4 +106,41 @@ Not modeled:
 - Several clients in one run. Each client's file is independent, so one file covers them.
 - Folders. Setup lists the folders it creates in `.va.created` and in the skill's `.verifyanything.json`, and uninstall removes them only if they are empty. `test/setup-uninstall.test.ts` checks that a home comes back with the same files, bytes, and folders. A run killed between making a folder and writing that list leaves the empty folder behind.
 - The skill directory that setup copies. `test/setup-skill-backup.test.ts` checks that setup never deletes the person's work there: it refuses a folder with their changes, or with `--force` moves it to `skills.verify-anything.va.backup`, and uninstall puts a folder of their own back. `test/setup-skill-crash.test.ts` checks that a run killed while it deletes or replaces the folder leaves setup's whole folder or none, never files without the marker, and that runs at the same time never leave a partial copy: setup builds each copy in a work folder of its own next to the skills folder, or inside it when the folder above cannot be written, and moves an old copy aside before it deletes it.
-- An entry the person writes by hand that runs this package. That covers one that names the package, such as the `npx -y verifyanything@latest mcp` entry in the README. It also covers Node running `<checkout>/dist/cli.js mcp`, where that checkout's `package.json` names this package. Setup treats such an entry as its own, on purpose, and uninstall removes it. Node running another package's `dist/cli.js` stays the person's. So does an entry whose checkout is gone, from a path that does not name the package: nothing on disk shows who wrote it, so setup asks for `--force` and uninstall leaves it. `test/setup-launcher-switch.test.ts` checks these cases for Cursor and Codex.
+- An entry the person writes by hand that runs this package. That covers one that names the package, such as the `npx -y verifyanything@latest mcp` entry older versions of setup wrote. It also covers Node running `<checkout>/dist/cli.js mcp`, where that checkout's `package.json` names this package. Setup treats such an entry as its own, on purpose, and uninstall removes it. Node running another package's `dist/cli.js` stays the person's. So does an entry whose checkout is gone, from a path that does not name the package: nothing on disk shows who wrote it, so setup asks for `--force` and uninstall leaves it. `test/setup-launcher-switch.test.ts` checks these cases for Cursor and Codex.
+
+# The copy the agents start (ServerCopy)
+
+Setup keeps a copy of this package in a per-user folder, `<data folder>/verifyanything/<version>`, and each agent's entry starts that copy with Node by full path. An agent starts its server from the repo it has open, and the npx launcher setup wrote before read that repo's `.npmrc`, which could name the code that runs. A copy setup made needs no npx and no network when the server starts. One copy serves every agent setup configures, so the agents' configs are no longer independent: this model checks the copy's life across two agents and a server the person added by hand.
+
+Code: `src/setup/copy.ts` (`installCopy`, `removeCopy`) and `src/setup/clients.ts` (`planSetup` with `copyAction` and `copyRemovals`, `planUninstall`, `applyActions`).
+
+Run it with `node scripts/tlc.mjs specs/setup/ServerCopy.cfg`, or with the rest of `specs/setup`.
+
+## What is modeled
+
+Two versions, two agents, and one server of the person's that may start a copy. Setup installs the copy of its version (built in a work folder, then renamed into place), points each agent it was asked to set up at it, then deletes the older copies no config starts. Uninstall takes setup's entries out, then deletes the copies no config starts. The plan picks the copies to delete. Apply reads the configs again before it deletes each one. Any install or config step can fail on its own, the run can die at any step, and the person can change a config while no run is active or while a run waits at the prompt.
+
+## Properties
+
+| Property | Kind | Meaning |
+| --- | --- | --- |
+| `NoDanglingEntry` | invariant | Every config, setup's entries and the person's own server, starts a copy that is in place, at every step, crashes included. |
+| `UninstallLeavesNothing` | action | An uninstall of every agent that did all it planned, with no server of the person's starting a copy, leaves no copy and no work folder. |
+
+## Configs
+
+| Config | Expect | What it switches on |
+| --- | --- | --- |
+| `ServerCopy` | pass | The fixed design. |
+| `register-first` | `NoDanglingEntry` | Setup writes the entries, then installs the copy. A kill in between leaves an entry that starts nothing. |
+| `no-gate` | `NoDanglingEntry` | Setup writes an entry even after the copy failed to install. `applyActions` refuses it. |
+| `prune-by-plan` | `NoDanglingEntry` | Setup deletes the copies its plan picked without reading the configs again. An agent setup could not update still starts the old copy. |
+| `ignore-hand` | `NoDanglingEntry` | Setup counts only its own entries, and deletes a copy the person's own server starts. |
+| `no-prune` | `UninstallLeavesNothing` | Uninstall never deletes the copy. |
+
+## What this proves, and what it does not
+
+- Which copy a config starts. The code reads it as text: a config starts a copy when it names a path inside the copy's folder, with backslashes doubled or not. `test/setup-copy.test.ts` checks a server the person added by hand, an older copy a Codex server still starts, and a copy a setup run starts from.
+- The files in a copy. The model treats a copy as whole or absent. `installCopy` checks the copy against the hash of the files it read before the rename, and setup replaces a copy whose files changed. `test/setup-copy.test.ts` starts the server from the copy and lists its tools, from a repo whose `.npmrc` names a dead registry and loads a file of the repo's. `test/e2e/tarball.e2e.ts` does the same from setup run through npx and from a project's `node_modules`, after that `node_modules` is gone.
+- Two setup runs at the same time. Each run builds its copy in a work folder of its own and renames it into place, but one run could delete a copy the other just registered. The model runs one at a time.
+- Configs of agents setup does not know. Setup reads the configs of Claude Code (both its files), Codex, and Cursor. A copy that only another agent's config starts is deleted once none of those name it.

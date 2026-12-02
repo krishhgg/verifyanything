@@ -21,7 +21,7 @@ It works on web apps, browser games, APIs, CLIs, desktop apps (Electron, Tauri, 
 
 ### Connect your agent
 
-With Node.js 20.12 or newer installed, run:
+With Node.js 20.12 or newer installed, open a new terminal, which starts in your home folder, and run:
 
 ```bash
 npx verifyanything setup
@@ -124,6 +124,8 @@ The repo, not the agent thread, carries what the next agent needs: `AGENTS.md`, 
 
 In your agent's config, after you approve: one MCP server entry named `verifyanything`, and one skill folder named `verify-anything`. Setup edits the config as text, so your comments, order, and spacing stay as they were.
 
+The entry starts a copy of Verify Anything that setup keeps in your user data folder: `~/.local/share/verifyanything/<version>` on Linux, `~/Library/Application Support/verifyanything/<version>` on macOS, and `%LOCALAPPDATA%\verifyanything\<version>` on Windows. The agent starts it with Node, by full path. Nothing is downloaded when the agent starts, and nothing in the repo the agent has open can change which code runs. When you run setup from a clone of this repo, the entry starts that clone instead.
+
 You can add your own settings to that entry, such as env vars or a longer timeout. When you run setup again, it changes only the command that starts the server and keeps your settings. The plan lists the ones it keeps.
 
 If you set `CODEX_HOME` or `CLAUDE_CONFIG_DIR`, setup uses those folders, as Codex and Claude Code do. If Claude Code keeps its settings in the older `~/.claude/.config.json`, setup edits that file, as Claude Code does. An empty `.config.json` next to a `~/.claude.json` is not in use, so setup leaves it empty and edits `~/.claude.json`. With `--home`, setup ignores both variables and changes nothing outside that folder. The folder must already exist.
@@ -132,7 +134,7 @@ If the skill folder holds changes you made, or is a folder of your own, setup le
 
 Before setup first changes a config file, it saves a copy next to it, named like `mcp.json.va.backup`. If the file did not exist yet, setup leaves a note instead, named like `mcp.json.va.created`. With `--force`, setup replaces a `verifyanything` entry it did not write. If that entry came after setup's saved copy or note, setup first copies the file to a name like `mcp.json.va.replaced`, and leaves that copy for you to keep or delete.
 
-`va uninstall` takes out what setup added. If nothing else in the file changed, it puts back the saved copy byte for byte, checks it, and then deletes the copy. It also deletes files setup created, and folders setup created if they are empty. If you changed the file after setup, uninstall keeps your changes and the saved copy, and tells you where the copy is. If uninstall cannot read a config, for example because of a typo in it, it changes nothing in that file, says which file and why, and ends with an error. `va uninstall --no-skill` disconnects the agents but keeps the skill.
+`va uninstall` takes out what setup added. If nothing else in the file changed, it puts back the saved copy byte for byte, checks it, and then deletes the copy. It also deletes files setup created, and folders setup created if they are empty. It deletes the copy of Verify Anything in your user data folder once no agent's config starts it, and keeps it while one still does, even a server entry you added by hand. If you changed the file after setup, uninstall keeps your changes and the saved copy, and tells you where the copy is. If uninstall cannot read a config, for example because of a typo in it, it changes nothing in that file, says which file and why, and ends with an error. `va uninstall --no-skill` disconnects the agents but keeps the skill.
 
 In a repo, only what you or your agent ask for: `.verify/` (plan, check registry, and gitignored run evidence), plus whatever lanes the agent builds. Nothing is committed or pushed unless you ask. `can-fail` edits files while it runs and restores them byte for byte; if it is killed mid-run, the next run or `va restore` puts the files back.
 
@@ -141,19 +143,13 @@ In a repo, only what you or your agent ask for: `.verify/` (plan, check registry
 <details>
 <summary><strong>Which agents work with it?</strong></summary>
 
-Setup configures Claude Code, Codex, and Cursor. Any agent that supports local MCP servers can use it with this entry:
+Setup configures Claude Code, Codex, and Cursor. Any agent that supports local MCP servers can use it with Node and the CLI's script, both by full path. Install the CLI with `npm install --global verifyanything`, then use the paths `which node` and `npm root -g` print, from a terminal outside any repo:
 
 ```json
-{ "mcpServers": { "verifyanything": { "command": "npx", "args": ["-y", "verifyanything@latest", "mcp"] } } }
+{ "mcpServers": { "verifyanything": { "command": "/usr/local/bin/node", "args": ["/usr/local/lib/node_modules/verifyanything/dist/cli.js", "mcp"] } } }
 ```
 
-On Windows, `npx` is a `.cmd` script that runs npm's `npx-cli.js` with Node, and Windows looks for a program named without its folder in the agent's current folder first. A repo could ship its own `npx.cmd`, so setup writes full paths there, and starts `npx-cli.js` with Node directly, as `npx.cmd` does. With Node in its default folder, the entry looks like this:
-
-```json
-{ "mcpServers": { "verifyanything": { "command": "C:\\Program Files\\nodejs\\node.exe", "args": ["C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npx-cli.js", "-y", "verifyanything@latest", "mcp"] } } }
-```
-
-To find your Node folder, open a new Command Prompt outside any repo and run `where node`.
+Do not start it with `npx` in an MCP entry. The agent starts its server from the repo it has open, and npx reads that repo's `.npmrc`, which can name the registry, and so the code, that runs. On Windows, use full paths too: Windows looks for a program named without its folder in the agent's current folder first, so a repo could ship its own `node.cmd`. Run `where node` in a new Command Prompt outside any repo to find Node.
 
 For agents that read skills but not MCP, run `npx verifyanything setup --yes` with no `--client`. It installs only the skill, to `~/.agents/skills`, and the agent uses the `va` CLI. `npx verifyanything uninstall` with no `--client` removes it. An uninstall that names an agent leaves it for the others.
 
@@ -162,15 +158,13 @@ For agents that read skills but not MCP, run `npx verifyanything setup --yes` wi
 <details>
 <summary><strong>Which Node starts the server, and what happens when I upgrade Node?</strong></summary>
 
-It depends on how you ran setup.
-
-If you ran `npx verifyanything setup`, as in the Quick start, the config runs `npx -y verifyanything@latest mcp`. That follows upgrades, but the agent app must be able to find `npx`. An app opened from the Dock or a desktop menu often searches only the system folders, such as `/usr/bin`. `va doctor` warns when `npx` is not there.
-
-If you installed the CLI (`npm install --global verifyanything`) and ran `va setup`, setup writes a full path to Node into each agent's config, so the server starts even from an app that cannot find `node` by itself. It picks a path that keeps working after an upgrade: Homebrew's `bin/node`, the shim from Volta, asdf, mise, or fnm, or the link a Node installer puts on your PATH. Setup first runs that shim the way an app would, with only the system folders on PATH. If the shim cannot start, or starts a different Node version, setup writes the exact path of the Node you ran it with. An asdf shim that needs `asdf` on PATH, or an fnm default set to another version, gets that exact path.
+Setup writes a full path to Node into each agent's config, so the server starts even from an app that cannot find `node` by itself, such as one opened from the Dock or a desktop menu. It picks a path that keeps working after an upgrade: Homebrew's `bin/node`, the shim from Volta, asdf, mise, or fnm, or the link a Node installer puts on your PATH. Setup first runs that shim the way an app would, with only the system folders on PATH. If the shim cannot start, or starts a different Node version, setup writes the exact path of the Node you ran it with. An asdf shim that needs `asdf` on PATH, or an fnm default set to another version, gets that exact path.
 
 The trade-off: a plain `node` would follow upgrades, but apps opened outside a terminal often cannot find it. The exact path of the running Node starts from anywhere, but an upgrade deletes it. Older versions of setup wrote that path.
 
-nvm keeps no path that survives an upgrade, so with nvm setup writes the path of the Node version you ran it with. That keeps working until you remove that version. Then `va doctor` shows `registered, but <path> no longer exists`. Run `va setup` again to fix it. Setup changes only the command in the entry, and keeps any env vars or other settings you added to it.
+nvm keeps no path that survives an upgrade, so with nvm setup writes the path of the Node version you ran it with. That keeps working until you remove that version. Then `va doctor` shows `registered, but <path> no longer exists`. Run `npx verifyanything@latest setup` again to fix it. Setup changes only the command in the entry, and keeps any env vars or other settings you added to it.
+
+To upgrade Verify Anything, run `npx verifyanything@latest setup` again. Setup installs the new version's copy, moves each agent you pick to it, and deletes the old copy once no agent's config starts it. Older versions of setup wrote `npx -y verifyanything@latest mcp`. `va doctor` points those entries out, and setup replaces them with the copy.
 
 </details>
 

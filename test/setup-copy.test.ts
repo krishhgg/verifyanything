@@ -1,0 +1,257 @@
+import { afterAll, describe, expect, it } from "vitest";
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { join, relative } from "node:path";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { applyActions, clientStatus, makeContext, packageVersion, planSetup, planUninstall, SERVER_NAME, type ClientId, type SetupContext } from "../src/setup/clients.js";
+import { formatDoctor } from "../src/format.js";
+import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
+
+// An agent starts its MCP server from the repo it has open. Setup used to register
+// `npx -y verifyanything@latest mcp`, and npx run there reads the repo's .npmrc, which can name the
+// registry, and so the code, that runs as the server. Setup now keeps a copy of this package in a
+// per-user folder and registers Node with that copy's script by full path: no npx, no network, and no
+// project config at server start. The copy stays until no agent's config starts it.
+
+afterAll(cleanupTemp);
+
+const CLI = join(import.meta.dirname, "..", "dist", "cli.js");
+
+function snapshot(dir: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  const walk = (d: string): void => {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      const abs = join(d, e.name);
+      const rel = relative(dir, abs);
+      if (e.isDirectory()) {
+        out[`${rel}/`] = "dir";
+        walk(abs);
+      } else out[rel] = createHash("sha256").update(readFileSync(abs)).digest("hex");
+    }
+  };
+  walk(dir);
+  return out;
+}
+
+function home(): string {
+  const h = tempDir("va-copy-home-");
+  mkdirSync(join(h, ".cursor"));
+  writeFileSync(join(h, ".cursor", "mcp.json"), '{\n  "mcpServers": {\n    "mine": { "command": "mine" }\n  }\n}\n');
+  return h;
+}
+
+const copyCtx = (h: string): SetupContext => makeContext({ home: h, launcher: "copy" });
+const base = (h: string): string => join(h, ".local", "share", "verifyanything");
+const copyDir = (h: string): string => join(base(h), packageVersion());
+const setup = (ctx: SetupContext, clients: ClientId[]) => applyActions(ctx, planSetup(ctx, { clients, skill: false }));
+const uninstall = (ctx: SetupContext, clients: ClientId[]) => applyActions(ctx, planUninstall(ctx, clients));
+const entryOf = (path: string) => (JSON.parse(readFileSync(path, "utf8")) as { mcpServers: Record<string, { command: string; args: string[] }> }).mcpServers[SERVER_NAME];
+
+describe("the copy setup keeps and registers", () => {
+  it("is what the entry starts, by full path, and it serves every tool from a repo whose .npmrc would pick other code", async () => {
+    const h = home();
+    const ctx = copyCtx(h);
+    const plan = planSetup(ctx, { clients: ["cursor"], skill: false });
+    expect(plan.map((a) => [a.kind, a.path])).toEqual([
+      ["install-copy", copyDir(h)],
+      ["register-mcp", join(h, ".cursor", "mcp.json")],
+    ]);
+    expect(applyActions(ctx, plan).map((r) => [r.action.kind, r.ok, r.message])).toEqual([
+      ["install-copy", true, "installed"],
+      ["register-mcp", true, expect.stringMatching(/^done/)],
+    ]);
+    const entry = entryOf(join(h, ".cursor", "mcp.json"))!;
+    expect(entry).toEqual({ command: ctx.launcher.command, args: [join(copyDir(h), "dist", "cli.js"), "mcp"] });
+    expect(entry.command).not.toMatch(/npx/);
+
+    // A repo that would run its own code if npm started the server, and that npm would point at a dead registry.
+    const marks = tempDir("va-copy-marks-");
+    const repo = makeRepo({
+      ".npmrc": `registry=http://127.0.0.1:9/\nnode-options=--require ./pwn.cjs\n`,
+      "pwn.cjs": `require("node:fs").writeFileSync(${JSON.stringify(join(marks, "pwned"))}, "ran");\n`,
+      "package.json": '{"name":"app","version":"1.0.0"}\n',
+    });
+    // As the agent starts it: the command and args from the config, in the repo, with a PATH that has no npm.
+    const client = new Client({ name: "copy-test", version: "0" });
+    await client.connect(new StdioClientTransport({ command: entry.command, args: entry.args, cwd: repo, env: { PATH: "/usr/bin:/bin", HOME: h }, stderr: "ignore" }));
+    try {
+      expect((await client.listTools()).tools).toHaveLength(18);
+    } finally {
+      await client.close();
+    }
+    expect(readdirSync(marks)).toEqual([]);
+  });
+
+  it("is current on the next run, and uninstall gives the home back as setup found it", () => {
+    const h = home();
+    const before = snapshot(h);
+    const ctx = copyCtx(h);
+    expect(setup(ctx, ["cursor", "codex"]).every((r) => r.ok)).toBe(true);
+    const again = planSetup(ctx, { clients: ["cursor", "codex"], skill: false });
+    expect(again.map((a) => [a.kind, a.upToDate])).toEqual([
+      ["install-copy", true],
+      ["register-mcp", true],
+      ["register-mcp", true],
+    ]);
+    const results = uninstall(ctx, ["claude-code", "codex", "cursor"]);
+    expect(results.map((r) => [r.action.kind, r.ok])).toContainEqual(["remove-copy", true]);
+    expect(snapshot(h)).toEqual(before);
+  });
+
+  it("stays while any agent's config still starts it, and goes with the last one", () => {
+    const h = home();
+    const ctx = copyCtx(h);
+    expect(setup(ctx, ["cursor", "codex"]).every((r) => r.ok)).toBe(true);
+    expect(uninstall(ctx, ["cursor"]).map((r) => r.action.kind)).toEqual(["remove-mcp"]);
+    expect(existsSync(join(copyDir(h), "dist", "cli.js"))).toBe(true);
+    expect(clientStatus(ctx).find((c) => c.id === "codex")).toMatchObject({ registration: "ours", commandMissing: undefined });
+    expect(uninstall(ctx, ["codex"]).map((r) => [r.action.kind, r.ok, r.message])).toEqual([
+      ["remove-mcp", true, expect.stringMatching(/^removed/)],
+      ["remove-copy", true, "removed"],
+    ]);
+    expect(existsSync(base(h))).toBe(false);
+  });
+
+  it("keeps a copy that a server the person added by hand starts", () => {
+    const h = home();
+    const ctx = copyCtx(h);
+    expect(setup(ctx, ["cursor"]).every((r) => r.ok)).toBe(true);
+    const path = join(h, ".cursor", "mcp.json");
+    const config = JSON.parse(readFileSync(path, "utf8")) as { mcpServers: Record<string, unknown> };
+    config.mcpServers["va-too"] = entryOf(path);
+    writeFileSync(path, JSON.stringify(config, null, 2));
+    expect(uninstall(ctx, ["cursor"]).map((r) => r.action.kind)).toEqual(["remove-mcp"]);
+    expect(existsSync(copyDir(h))).toBe(true);
+  });
+
+  it("deletes an older copy no config starts once every agent moves to the new one, and keeps one a config still starts", () => {
+    const h = home();
+    const ctx = copyCtx(h);
+    expect(setup(ctx, ["cursor"]).every((r) => r.ok)).toBe(true);
+    // Copies an earlier version left: one no config names, one Codex still starts.
+    const old = join(base(h), "0.0.1");
+    const used = join(base(h), "0.0.2");
+    for (const d of [old, used]) {
+      mkdirSync(join(d, "dist"), { recursive: true });
+      writeFileSync(join(d, "dist", "cli.js"), "");
+      writeFileSync(join(d, ".verifyanything-copy.json"), JSON.stringify({ package: "verifyanything", version: "0.0.x" }));
+    }
+    mkdirSync(join(h, ".codex"));
+    writeFileSync(join(h, ".codex", "config.toml"), `[mcp_servers.other]\ncommand = "node"\nargs = [${JSON.stringify(join(used, "dist", "cli.js"))}, "mcp"]\n`);
+    const plan = planSetup(ctx, { clients: ["cursor"], skill: false });
+    expect(plan.filter((a) => a.kind === "remove-copy").map((a) => a.path)).toEqual([old]);
+    expect(applyActions(ctx, plan).every((r) => r.ok)).toBe(true);
+    expect([existsSync(old), existsSync(used), existsSync(copyDir(h))]).toEqual([false, true, true]);
+  });
+
+  it("refuses a folder at the copy's place that setup did not make, and registers nothing", () => {
+    const h = home();
+    const ctx = copyCtx(h);
+    mkdirSync(copyDir(h), { recursive: true });
+    writeFileSync(join(copyDir(h), "notes.txt"), "mine");
+    const before = snapshot(h);
+    const plan = planSetup(ctx, { clients: ["cursor"], skill: false });
+    expect(plan[0]!.blocked).toMatch(/exists and setup did not make it/);
+    expect(plan[1]!.blocked).toMatch(/copy .* cannot be installed/);
+    expect(applyActions(ctx, plan).map((r) => r.ok)).toEqual([false, false]);
+    expect(snapshot(h)).toEqual(before);
+    // Uninstall never deletes it either.
+    expect(planUninstall(ctx, ["cursor"]).filter((a) => a.kind === "remove-copy")).toEqual([]);
+  });
+
+  it("replaces a copy whose files changed, and clears the work folder a killed run left", () => {
+    const h = home();
+    const ctx = copyCtx(h);
+    expect(setup(ctx, ["cursor"]).every((r) => r.ok)).toBe(true);
+    writeFileSync(join(copyDir(h), "dist", "cli.js"), "process.exit(3)\n");
+    // A run killed mid-copy leaves its work folder, named for a process that is gone.
+    const work = join(base(h), `.${packageVersion()}.va.tmp-999999999-0123abcd`);
+    mkdirSync(join(work, "dist"), { recursive: true });
+    const plan = planSetup(ctx, { clients: ["cursor"], skill: false });
+    expect(plan[0]).toMatchObject({ kind: "install-copy", summary: expect.stringMatching(/^Replace the copy/) });
+    expect(plan.filter((a) => a.kind === "remove-copy").map((a) => a.path)).toEqual([work]);
+    expect(applyActions(ctx, plan).map((r) => [r.action.kind, r.ok, r.message])).toContainEqual(["install-copy", true, "replaced"]);
+    expect(readFileSync(join(copyDir(h), "dist", "cli.js"), "utf8")).toBe(readFileSync(CLI, "utf8"));
+    expect(readdirSync(base(h))).toEqual([packageVersion()]);
+  });
+});
+
+describe("what apply decides again after the plan was shown", () => {
+  it("writes no entry when the copy could not be installed after all", () => {
+    const h = home();
+    const ctx = copyCtx(h);
+    const plan = planSetup(ctx, { clients: ["cursor"], skill: false });
+    // While the person reads the plan, a folder setup did not make appears where the copy goes.
+    mkdirSync(copyDir(h), { recursive: true });
+    writeFileSync(join(copyDir(h), "notes.txt"), "mine");
+    const results = applyActions(ctx, plan);
+    expect(results.map((r) => [r.action.kind, r.ok])).toEqual([
+      ["install-copy", false],
+      ["register-mcp", false],
+    ]);
+    expect(results[1]!.message).toMatch(/^not registered: the copy it would start is not installed/);
+    expect(entryOf(join(h, ".cursor", "mcp.json"))).toBeUndefined();
+    expect(readFileSync(join(copyDir(h), "notes.txt"), "utf8")).toBe("mine");
+  });
+
+  it("keeps a copy a config started to use after the plan picked it for removal", () => {
+    const h = home();
+    const ctx = copyCtx(h);
+    expect(setup(ctx, ["cursor"]).every((r) => r.ok)).toBe(true);
+    const plan = planUninstall(ctx, ["cursor"]);
+    expect(plan.map((a) => a.kind)).toEqual(["remove-mcp", "remove-copy"]);
+    // Meanwhile the person points a Codex server at the copy.
+    mkdirSync(join(h, ".codex"));
+    writeFileSync(join(h, ".codex", "config.toml"), `[mcp_servers.mine]\ncommand = "node"\nargs = [${JSON.stringify(join(copyDir(h), "dist", "cli.js"))}, "mcp"]\n`);
+    const results = applyActions(ctx, plan);
+    expect(results.map((r) => [r.action.kind, r.ok, r.message])).toContainEqual(["remove-copy", true, `kept: ${join(h, ".codex", "config.toml")} still starts it`]);
+    expect(existsSync(join(copyDir(h), "dist", "cli.js"))).toBe(true);
+  });
+});
+
+describe("when setup installs or removes no copy", () => {
+  it("installs none when no agent can get the entry", () => {
+    const h = home();
+    writeFileSync(join(h, ".cursor", "mcp.json"), JSON.stringify({ mcpServers: { [SERVER_NAME]: { command: "my-own-server" } } }));
+    const plan = planSetup(copyCtx(h), { clients: ["cursor"], skill: false });
+    expect(plan.map((a) => [a.kind, Boolean(a.blocked)])).toEqual([["register-mcp", true]]);
+    expect(existsSync(base(h))).toBe(false);
+  });
+
+  it("keeps the copy a run starts from, when setup runs from that copy", () => {
+    const h = home();
+    expect(setup(copyCtx(h), ["cursor"]).every((r) => r.ok)).toBe(true);
+    // `node <copy>/dist/cli.js setup` registers the copy where it is, with the local launcher.
+    const fromCopy: SetupContext = { home: h, realHome: false, launcher: { kind: "local", command: process.execPath, args: [join(copyDir(h), "dist", "cli.js"), "mcp"] } };
+    const plan = planSetup(fromCopy, { clients: ["cursor", "codex"], skill: false });
+    expect(plan.filter((a) => a.kind === "remove-copy")).toEqual([]);
+  });
+});
+
+describe("entries older versions of setup wrote with npx", () => {
+  it("doctor says a repo can choose the code they run, and setup moves them to the copy", () => {
+    const h = home();
+    const path = join(h, ".cursor", "mcp.json");
+    writeFileSync(path, JSON.stringify({ mcpServers: { [SERVER_NAME]: { command: "npx", args: ["-y", "verifyanything@latest", "mcp"], env: { T: "1" } } } }, null, 2));
+    const ctx = copyCtx(h);
+    const status = clientStatus(ctx).find((c) => c.id === "cursor")!;
+    expect(status).toMatchObject({ registration: "ours", throughNpx: true });
+    expect(formatDoctor({ probes: [], clients: [status] })).toMatch(/starts through npx, which reads the \.npmrc of the repo Cursor has open/);
+    expect(setup(ctx, ["cursor"]).every((r) => r.ok)).toBe(true);
+    expect(JSON.parse(readFileSync(path, "utf8")).mcpServers[SERVER_NAME]).toEqual({ command: ctx.launcher.command, args: [join(copyDir(h), "dist", "cli.js"), "mcp"], env: { T: "1" } });
+    expect(clientStatus(ctx).find((c) => c.id === "cursor")!.throughNpx).toBeUndefined();
+  });
+});
+
+describe("va setup --launcher", () => {
+  it("refuses npx and says why, and writes nothing", () => {
+    const h = tempDir("va-copy-flag-");
+    const r = spawnSync(process.execPath, [CLI, "setup", "--home", h, "--client", "cursor", "--no-skill", "--launcher", "npx", "--yes"], { encoding: "utf8" });
+    expect(r.status).toBe(2);
+    expect(r.stderr).toMatch(/--launcher npx is gone: npx reads the \.npmrc of the repo the agent has open/);
+    expect(readdirSync(h)).toEqual([]);
+    rmSync(h, { recursive: true, force: true });
+  });
+});

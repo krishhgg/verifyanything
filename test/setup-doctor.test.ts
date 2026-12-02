@@ -110,7 +110,7 @@ describe.skipIf(process.platform === "win32")("doctor's check of the command an 
     expect(r.clients.find((c) => c.id === "cursor")).toMatchObject({ registration: "ours", commandOffSystemPath: "npx-not-in-system-folders" });
     const text = formatDoctor(r);
     expect(text).toContain("npx-not-in-system-folders is not in /usr/bin or /bin");
-    expect(text).toContain("npm install --global verifyanything && va setup");
+    expect(text).toContain("To register full paths instead, run npx verifyanything@latest setup from your home folder.");
   });
 
   it("says nothing for a command in the system folders", () => {
