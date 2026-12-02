@@ -627,6 +627,27 @@
       "syncContent": "sha256:68cef41b25aa4646ac2e82333462bece8c84bce43dadce38b83e80898c83c400"
     },
     {
+      "id": "determinism-times-limit",
+      "lane": "unit",
+      "command": "npx vitest run test/proof.test.ts test/mcp-cli.test.ts -t 'times past 1000|caps check_determinism'",
+      "covers": [
+        "src/core/determinism.ts",
+        "src/mcp/server.ts",
+        "src/cli.ts",
+        "test/proof.test.ts",
+        "test/mcp-cli.test.ts"
+      ],
+      "proves": "check_determinism, va same, and the core share one limit of 1000 runs; past it, or not a whole number, nothing runs.",
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "65fe2409733370f37f2a8092861f59f1ce92ad17",
+        "at": "2026-12-02T06:40:24.558Z",
+        "break": "check_determinism's schema takes any count of runs",
+        "expect": "AssertionError",
+        "content": "sha256:638693b7ddb617699efea7d1c770ca851f970d04150915ea6e9d4809304b2c29"
+      }
+    },
+    {
       "id": "doctor-no-repo-code",
       "lane": "unit",
       "command": "npx vitest run test/doctor-no-repo-code.test.ts",
@@ -967,6 +988,24 @@
         "commit": "6ec8b93835a1028a811de25c6b087663a3f4fb74",
         "at": "2026-12-01T15:29:19.590Z",
         "break": "any repo file whose name starts with two dots is treated as outside the repo"
+      }
+    },
+    {
+      "id": "exec-timeout-clamp",
+      "lane": "unit",
+      "command": "npx vitest run test/exec-timeout.test.ts",
+      "covers": [
+        "src/core/exec.ts",
+        "test/exec-timeout.test.ts"
+      ],
+      "proves": "runCommand lets a command finish when its timeout is past what setTimeout holds, instead of killing it at once and calling it timed out.",
+      "expect": "AssertionError",
+      "failFirst": {
+        "commit": "65fe2409733370f37f2a8092861f59f1ce92ad17",
+        "at": "2026-12-02T06:40:10.317Z",
+        "break": "runCommand passes the timeout to setTimeout unclamped",
+        "expect": "AssertionError",
+        "content": "sha256:5f037e2ac88f0bdf3c07cbfb86ed8146a6ad0ad9b8e5576bd0621882cbe65a92"
       }
     },
     {

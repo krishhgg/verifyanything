@@ -6,7 +6,7 @@ import { surveyRepo } from "../core/survey.js";
 import { planVerification, writePlan } from "../core/plan.js";
 import { affectedChecks, loadRegistry, MAX_TIMEOUT_SECONDS, runAndRecord, runChecksTogether, syncCheck, upsertCheck, verificationDrift, removeCheck } from "../core/checks.js";
 import { checkCanFail, recoverInterruptedBreak } from "../core/canFail.js";
-import { checkDeterminism } from "../core/determinism.js";
+import { checkDeterminism, MAX_TIMES } from "../core/determinism.js";
 import { recordArtifact, recordNote, showsBug, startRun } from "../core/evidence.js";
 import { buildReport, closeLine } from "../core/report.js";
 import { planPublish, publishEvidence } from "../core/publish.js";
@@ -408,7 +408,7 @@ export function createServer(): McpServer {
       inputSchema: {
         repo: repoArg,
         commands: z.array(z.string()).min(1),
-        times: z.number().int().positive().optional(),
+        times: z.number().int().min(1).max(MAX_TIMES).optional(),
         match: z.string().optional().describe("regex; only matching lines (or the first capture group) are compared"),
         ignore: z.array(z.string()).optional(),
         files: z.array(z.string()).optional().describe("repo-relative files the command writes, hashed after each run; a file missing after every run, or never written, makes the verdict inconclusive"),

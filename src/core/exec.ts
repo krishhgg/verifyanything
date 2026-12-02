@@ -138,6 +138,17 @@ export function runProgram(file: string, args: string[], opts: RunOptions): Prom
   return start({ file, args, shell: false, shown: [file, ...args].join(" "), env: {} }, opts);
 }
 
+/** The longest delay setTimeout holds, about 24.8 days. Past it, Node fires the timer after 1 ms. */
+const MAX_TIMER_MS = 2 ** 31 - 1;
+
+/**
+ * The timeout the timer gets. Every caller checks its own, but a longer one would kill the command at once
+ * and report it timed out, so it is cut to the longest setTimeout holds.
+ */
+function timerMs(ms: number | undefined): number {
+  return ms === undefined || Number.isNaN(ms) ? 10 * 60 * 1000 : Math.min(Math.max(ms, 1), MAX_TIMER_MS);
+}
+
 function start(what: { file: string; args: string[]; shell: boolean; shown: string; env: NodeJS.ProcessEnv }, opts: RunOptions): Promise<CommandResult> {
   const maxBuffer = opts.maxBuffer ?? OUTPUT_LIMIT;
   const startedAt = new Date();
@@ -199,7 +210,7 @@ function start(what: { file: string; args: string[]; shell: boolean; shown: stri
       if (exited) return;
       timedOut = true;
       if (child.pid) killTree(child.pid);
-    }, opts.timeoutMs ?? 10 * 60 * 1000);
+    }, timerMs(opts.timeoutMs));
     const onAbort = (): void => {
       cancelled = true;
       if (child.pid) killTree(child.pid);
