@@ -493,6 +493,24 @@
       }
     },
     {
+      "id": "claude-empty-legacy",
+      "lane": "unit",
+      "command": "npx vitest run test/setup-config-paths.test.ts -t empty",
+      "covers": [
+        "src/setup/clients.ts",
+        "test/setup-config-paths.test.ts"
+      ],
+      "proves": "setup, doctor, and uninstall pick Claude Code's config file as Claude Code 2.1.332 does: an empty or read-only empty legacy .config.json never takes setup's entry while .claude.json is there to read, so Claude Code keeps reading the person's .claude.json, on both the file and the claude CLI paths",
+      "expect": "(Received|\\+).*\\.claude/\\.config\\.json",
+      "failFirst": {
+        "commit": "26fcada804ec573b3d6e9739f2b061031544583a",
+        "at": "2026-12-02T09:47:55.114Z",
+        "break": "setup picks the legacy .config.json whenever it is a file, empty or not, as on main",
+        "expect": "(Received|\\+).*\\.claude/\\.config\\.json",
+        "content": "sha256:d622abe90fbfb52f5a3abe2f67ada1ce5f68b73644fdd207f58346d90bdb5bf2"
+      }
+    },
+    {
       "id": "cli-args",
       "lane": "unit",
       "command": "npx vitest run test/cli-args.test.ts",

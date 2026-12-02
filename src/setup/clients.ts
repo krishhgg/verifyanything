@@ -1,4 +1,4 @@
-import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmdirSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync, copyFileSync } from "node:fs";
+import { type Stats, chmodSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmdirSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync, copyFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, delimiter, dirname, isAbsolute, join, relative, resolve, sep, win32 } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -276,18 +276,40 @@ export function ignoredAgentVariables(ctx: SetupContext): string[] {
 const claudeDir = (ctx: SetupContext): string => envDir(ctx, "CLAUDE_CONFIG_DIR") ?? join(ctx.home, ".claude");
 
 /**
- * The file Claude Code keeps user MCP servers in. Claude Code 2.x still reads and writes the legacy
- * <config dir>/.config.json whenever that is a file, even when ~/.claude.json exists too; otherwise it
- * uses .claude.json in $CLAUDE_CONFIG_DIR or the home.
+ * The file Claude Code keeps user MCP servers in, picked the way Claude Code 2.1.332 picks it: the
+ * legacy <config dir>/.config.json when it has content, even when .claude.json in $CLAUDE_CONFIG_DIR or
+ * the home exists too, and otherwise .claude.json. An empty legacy file counts only while nothing else
+ * is there to read: it loses to a .claude.json that exists, and an empty read-only one is skipped.
+ * Setup writes only to the file Claude Code reads now. Writing into an empty legacy file would give it
+ * content, and Claude Code would switch to it and stop reading the person's .claude.json.
  */
 function claudeConfig(ctx: SetupContext): string {
-  const legacy = join(claudeDir(ctx), ".config.json");
+  const dir = claudeDir(ctx);
+  const legacy = join(dir, ".config.json");
+  const main = join(envDir(ctx, "CLAUDE_CONFIG_DIR") ?? ctx.home, ".claude.json");
+  let l: Stats;
   try {
-    if (statSync(legacy).isFile()) return legacy;
+    l = statSync(legacy);
   } catch {
-    // No legacy file.
+    return main;
   }
-  return join(envDir(ctx, "CLAUDE_CONFIG_DIR") ?? ctx.home, ".claude.json");
+  if (!l.isFile() || (l.size === 0 && (l.mode & 0o222) === 0)) return main;
+  let m: Stats | undefined;
+  try {
+    m = statSync(main);
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT" || l.size === 0) return legacy;
+  }
+  // An empty, read-only .claude.json is a mask a sandbox left, which Claude Code skips.
+  if (l.size === 0) return m!.isFile() && m!.size === 0 && (m!.mode & 0o222) === 0 && m!.nlink === 1 ? legacy : main;
+  if (m && (!m.isFile() || m.size === 0)) return legacy;
+  // On a file system that ignores case, the name must match exactly.
+  try {
+    if (!readdirSync(dir).includes(".config.json")) return main;
+  } catch {
+    // A folder Claude Code cannot list either: it keeps the legacy file.
+  }
+  return legacy;
 }
 /** Where Codex keeps its config and skills: $CODEX_HOME, or ~/.codex. */
 const codexDir = (ctx: SetupContext): string => envDir(ctx, "CODEX_HOME") ?? join(ctx.home, ".codex");
