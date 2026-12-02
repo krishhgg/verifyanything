@@ -407,7 +407,7 @@ function scanToml(text: string): TomlScan {
   const main = all.filter(([, h]) => !h.array && h.path.length === 2 && underOurs(h.path));
   if (all.some(([, h]) => h.array && (underOurs(h.path) || (h.path.length === 1 && h.path[0] === "mcp_servers")))) problem ??= "uses [[mcp_servers]] arrays of tables.";
   if (main.length > 1) problem ??= `defines [mcp_servers.${SERVER_NAME}] more than once.`;
-  if (!main.length && all.some(([, h]) => underOurs(h.path))) problem ??= `has [mcp_servers.${SERVER_NAME}.*] tables but no [mcp_servers.${SERVER_NAME}] table.`;
+  if (!main.length && all.some(([, h]) => underOurs(h.path))) problem ??= `has [mcp_servers.${SERVER_NAME}.*] tables but no [mcp_servers.${SERVER_NAME}] table, so Codex cannot load it.`;
   if (problem || !main.length) return { lines, kinds, keys, problem };
   // A table runs from its header to the next header. Blank lines and comments just above the next
   // header belong to that table.
@@ -983,7 +983,23 @@ export function planUninstall(ctx: SetupContext, clients: ClientId[], opts: { ag
         backup: existsSync(backupPath(path)) ? backupPath(path) : undefined,
         created: useCli || !existsSync(createdPath(path)) ? undefined : createdPath(path),
       });
-    } else if (reg.state === "none" || reg.state === "foreign") {
+    } else if (reg.state === "unreadable" || reg.state === "uneditable") {
+      // Setup's entry may still be in the file, so say so instead of skipping it.
+      const fix =
+        reg.state === "unreadable"
+          ? `could not be read (${reg.error}). Fix or move the file, then rerun uninstall.`
+          : def.format === "toml"
+            ? `${reg.error} Uninstall only edits a [mcp_servers.${SERVER_NAME}] table. Take the [mcp_servers.${SERVER_NAME}] tables out by hand, or fix that part of the file, then rerun uninstall.`
+            : `${reg.error} Fix that part of the file, then rerun uninstall.`;
+      actions.push({
+        client: id,
+        kind: "remove-mcp",
+        method: def.format === "json" ? "edit-json" : "edit-toml",
+        path,
+        summary: `Remove the "${SERVER_NAME}" MCP server from ${def.label}`,
+        blocked: `${path} ${fix}`,
+      });
+    } else {
       const leftover = leftoverRecord(path);
       if (leftover) {
         actions.push({
