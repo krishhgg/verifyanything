@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync, renameSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { addEntryToCurrentRun, currentRun, newEntryId, saveOutputs, type DeterminismEntry, type OutputSummary } from "./evidence.js";
+import { addEntryToCurrentRun, checkedOut, currentRun, entryCode, newEntryId, saveOutputs, type DeterminismEntry, type OutputSummary } from "./evidence.js";
 import { OUTPUT_LIMIT, runCommand } from "./exec.js";
 
 export interface DeterminismInput {
@@ -198,6 +198,8 @@ export async function checkDeterminism(repoInput: string, input: DeterminismInpu
   const ignore = (input.ignore ?? []).map((r) => new RegExp(r));
   const start = currentRun(repo);
   const startedIn = start.runId;
+  // The result is evidence for the code the first run started on, even if HEAD or the files change meanwhile.
+  const code = entryCode(checkedOut(repo));
   const name = input.name ?? input.commands.join(" vs ");
   const files = input.files ?? [];
   // Each listed file's state before the first run, then after the latest one.
@@ -243,6 +245,7 @@ export async function checkDeterminism(repoInput: string, input: DeterminismInpu
       type: "determinism",
       id: newEntryId(),
       at: new Date().toISOString(),
+      ...code,
       name,
       commands: input.commands,
       runs,

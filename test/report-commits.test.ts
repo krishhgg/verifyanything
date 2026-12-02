@@ -3,7 +3,7 @@
 // results came from another commit, or a reviewer reads them as evidence for the wrong code.
 import { afterAll, describe, expect, it } from "vitest";
 import { runAndRecord } from "../src/core/checks.js";
-import { currentRun, readEntries, recordArtifact, recordNote, startRun } from "../src/core/evidence.js";
+import { addEntry, currentRun, readEntries, recordArtifact, recordNote, startRun, type CanFailEntry } from "../src/core/evidence.js";
 import { buildReport } from "../src/core/report.js";
 import { cleanupTemp, git, makeRepo, writeFiles } from "./helpers.js";
 
@@ -80,9 +80,10 @@ describe("report header and uncommitted changes", () => {
 
     const [entry] = readEntries(run);
     expect(entry).toMatchObject({ type: "check", head, dirty: 1 });
+    // The fix it passed on is gone, so the pass says nothing about the code checked out now.
     expect(header(buildReport(repo).markdown)).toEqual([
       `Commit \`${head.slice(0, 10)}\` on \`main\`. Run \`${run.runId}\`.`,
-      "Recorded with uncommitted changes on top of this commit: `unit`.",
+      "Uncommitted files changed after these ran: `unit`. Rerun them on this code.",
     ]);
   });
 
@@ -114,3 +115,187 @@ describe("report header and uncommitted changes", () => {
   });
 });
 
+
+// A command runs for a while, and HEAD or the files can change under it: another agent commits, or the
+// person stashes their edits. A result is evidence for the code its command started on, so it is filed
+// under that code, never under whatever is checked out when the command ends.
+describe("the code a result is filed under", () => {
+  const grepGood = "grep -q good state.txt";
+
+  it("is the commit the command started on, when HEAD moves while it runs", async () => {
+    const repo = makeRepo({ "state.txt": "good\n", ".gitignore": ".verify/\n" });
+    const start = git(repo, "rev-parse", "HEAD");
+    const run = currentRun(repo);
+    // The command passes on the start commit, then commits a change that breaks it before it exits.
+    const command = `${grepGood} && echo bad > state.txt && git -c user.name=t -c user.email=t@t commit -qam B`;
+    const entry = await runAndRecord(repo, { command, name: "unit" });
+    const moved = git(repo, "rev-parse", "HEAD");
+    expect(moved).not.toBe(start);
+    expect(entry).toMatchObject({ head: start });
+    expect(entry).not.toHaveProperty("dirty");
+    expect(header(buildReport(repo).markdown)).toEqual([
+      `Commit \`${moved.slice(0, 10)}\` on \`main\`. Run \`${run.runId}\`.`,
+      `Recorded on another commit: \`unit\` on \`${start.slice(0, 10)}\`.`,
+    ]);
+  });
+
+  it("keeps the uncommitted changes the command started on, when they are discarded while it runs", async () => {
+    const repo = makeRepo({ "state.txt": "bad\n", ".gitignore": ".verify/\n" });
+    const head = git(repo, "rev-parse", "HEAD");
+    const run = currentRun(repo);
+    writeFiles(repo, { "state.txt": "good\n" }); // an uncommitted fix
+    const entry = await runAndRecord(repo, { command: `${grepGood} && git checkout -q -- state.txt`, name: "unit" });
+    expect(entry).toMatchObject({ head, dirty: 1 });
+    expect(header(buildReport(repo).markdown)).toEqual([
+      `Commit \`${head.slice(0, 10)}\` on \`main\`. Run \`${run.runId}\`.`,
+      "Uncommitted files changed after these ran: `unit`. Rerun them on this code.",
+    ]);
+  });
+});
+
+// The header vouches for one commit. The table must show the result recorded on that commit, not a
+// newer one from another commit that hides a failure here.
+describe("the result the table shows for a check", () => {
+  it("is the latest one recorded on the reported code, even when a later run was on another commit", async () => {
+    const repo = makeRepo({ "state.txt": "good\n", ".gitignore": ".verify/\n" });
+    writeFiles(repo, { "state.txt": "bad\n" });
+    git(repo, "commit", "-q", "-am", "the PR");
+    const pr = git(repo, "rev-parse", "HEAD");
+    const command = "grep -q good state.txt";
+    expect((await runAndRecord(repo, { command, name: "unit" })).result.passed).toBe(false);
+    git(repo, "checkout", "-q", "HEAD~1");
+    expect((await runAndRecord(repo, { command, name: "unit" })).result.passed).toBe(true);
+    git(repo, "checkout", "-q", "main");
+
+    const md = buildReport(repo).markdown;
+    expect(header(md)).toHaveLength(1);
+    expect(header(md)[0]).toContain(`Commit \`${pr.slice(0, 10)}\``);
+    expect(md).toContain("| unit: `grep -q good state.txt` | **FAIL** (exit 1) |");
+    expect(md).not.toContain("| pass");
+  });
+});
+
+// Results recorded on a clean tree, or on other uncommitted edits, are not evidence for the uncommitted
+// code checked out now. The header must say so, so the agent knows to rerun them.
+describe("results recorded before the uncommitted files changed", () => {
+  const check = "node -e 0";
+
+  it("are named when the tree was clean then and is not now", async () => {
+    const repo = makeRepo({ "value.txt": "good\n", ".gitignore": ".verify/\n" });
+    const head = git(repo, "rev-parse", "HEAD");
+    const run = currentRun(repo);
+    await runAndRecord(repo, { command: check, name: "c" });
+    writeFiles(repo, { "value.txt": "bad\n" });
+    expect(header(buildReport(repo).markdown)).toEqual([
+      `Commit \`${head.slice(0, 10)}\` on \`main\`, 1 uncommitted file. Run \`${run.runId}\`.`,
+      "Uncommitted files changed after these ran: `c`. Rerun them on this code.",
+    ]);
+  });
+
+  it("are named when the uncommitted edits changed again after the run", async () => {
+    const repo = makeRepo({ "value.txt": "good\n", ".gitignore": ".verify/\n" });
+    writeFiles(repo, { "value.txt": "edit one\n" });
+    await runAndRecord(repo, { command: check, name: "c" });
+    writeFiles(repo, { "value.txt": "edit two\n" });
+    expect(header(buildReport(repo).markdown)[1]).toBe("Uncommitted files changed after these ran: `c`. Rerun them on this code.");
+  });
+
+  it("are not named once rerun on the uncommitted code checked out now", async () => {
+    const repo = makeRepo({ "value.txt": "good\n", ".gitignore": ".verify/\n" });
+    await runAndRecord(repo, { command: check, name: "c" });
+    writeFiles(repo, { "value.txt": "edit\n" });
+    await runAndRecord(repo, { command: check, name: "c" });
+    expect(header(buildReport(repo).markdown).slice(1)).toEqual(["Recorded with uncommitted changes on top of this commit: `c`."]);
+  });
+});
+
+// Closing a run writes the report the PR gets. Asking for that run's report later, or publishing it,
+// must name the same code, not the commit the run started on, where nothing may have run.
+describe("a closed run's report", () => {
+  it("names the code its close-time report named", async () => {
+    const repo = makeRepo({ "app.txt": "v1\n", ".gitignore": ".verify/\n" });
+    const run = startRun(repo);
+    writeFiles(repo, { "app.txt": "v2\n" });
+    git(repo, "commit", "-q", "-am", "B: the change");
+    const b = git(repo, "rev-parse", "HEAD");
+    await runAndRecord(repo, { command: "grep -q v2 app.txt", name: "unit" });
+
+    const atClose = buildReport(repo, { close: true }).markdown;
+    expect(header(atClose)).toEqual([`Commit \`${b.slice(0, 10)}\` on \`main\`. Run \`${run.runId}\`.`]);
+    expect(buildReport(repo, { runId: run.runId }).markdown).toBe(atClose);
+  });
+
+  it("names the code checked out when va new-run closed it", async () => {
+    const repo = makeRepo({ "app.txt": "v1\n", ".gitignore": ".verify/\n" });
+    const run = startRun(repo);
+    git(repo, "commit", "-q", "--allow-empty", "-m", "B");
+    const b = git(repo, "rev-parse", "HEAD");
+    await runAndRecord(repo, { command: "node -e 0", name: "unit" });
+    startRun(repo);
+    git(repo, "commit", "-q", "--allow-empty", "-m", "C");
+    expect(header(buildReport(repo, { runId: run.runId }).markdown)).toEqual([`Commit \`${b.slice(0, 10)}\` on \`main\`. Run \`${run.runId}\`.`]);
+  });
+});
+
+describe("repeat runs", () => {
+  it("are filed under the commit the first run started on", async () => {
+    const repo = makeRepo({ "a.txt": "a\n", ".gitignore": ".verify/\n" });
+    const start = git(repo, "rev-parse", "HEAD");
+    const { checkDeterminism } = await import("../src/core/determinism.js");
+    const entry = await checkDeterminism(repo, { commands: ["git -c user.name=t -c user.email=t@t commit -q --allow-empty -m again && echo same"], times: 2 });
+    expect(git(repo, "rev-parse", "HEAD")).not.toBe(start);
+    expect(entry.head).toBe(start);
+  });
+});
+
+// The fail-first section is evidence like the table: one line per check and break, the latest on this
+// code. An attempt that a later one replaced stays out of the PR body.
+describe("fail-first lines", () => {
+  const proof = (over: Partial<CanFailEntry>): CanFailEntry => ({
+    type: "can-fail",
+    id: Math.random().toString(36).slice(2),
+    at: new Date().toISOString(),
+    name: "c",
+    checkId: "c",
+    command: "sh check.sh",
+    verdict: "can-fail",
+    breakDescription: "value set to bad",
+    brokenFiles: ["value"],
+    clean: { passed: true, exitCode: 0, signal: null, timedOut: false, durationMs: 1, stdout: "", stderr: "", tail: "" },
+    restored: true,
+    ...over,
+  });
+
+  it("list only the latest attempt at the same break, and the header names the check once", () => {
+    const repo = makeRepo({ "value": "good\n", ".gitignore": ".verify/\n" });
+    const run = currentRun(repo);
+    addEntry(run, proof({ verdict: "wrong-reason", expect: "value is not good" }));
+    addEntry(run, proof({}));
+    addEntry(run, proof({ breakDescription: "value removed" }));
+    writeFiles(repo, { "value": "edited\n" });
+    const md = buildReport(repo).markdown;
+    expect(md).not.toContain("failed for another reason");
+    expect(md.match(/^- `c` /gm)).toHaveLength(2);
+    expect(header(md)[1]).toBe("Uncommitted files changed after these ran: `c` fail-first and `c` fail-first. Rerun them on this code.");
+  });
+
+  it("say a proof from other code is not about this code", () => {
+    const repo = makeRepo({ "value": "good\n", ".gitignore": ".verify/\n" });
+    addEntry(currentRun(repo), proof({}));
+    git(repo, "commit", "-q", "--allow-empty", "-m", "later");
+    const md = buildReport(repo).markdown;
+    expect(md).toContain("- `c` fails when value set to bad (`value`), but that proof ran on other code. Prove it again on this code.");
+    expect(md).not.toContain("passes on this code");
+  });
+
+  it("read as one sentence when the break and the finding are written as sentences", () => {
+    const repo = makeRepo({ "value": "bad\n", ".gitignore": ".verify/\n" });
+    const run = currentRun(repo);
+    addEntry(run, proof({ breakDescription: "The value is set to bad." }));
+    addEntry(run, proof({ checkId: "r", name: "r", verdict: "reproduces", reproduces: "The value is bad.", breakDescription: "The value is set to good." }));
+    const md = buildReport(repo).markdown;
+    expect(md).toContain("- `c` passes on this code and fails when the value is set to bad (`value`).");
+    expect(md).toContain("- `r`: The value is bad. Fails on this code and passes when the value is set to good.");
+    expect(md).not.toContain("..");
+  });
+});
