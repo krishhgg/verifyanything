@@ -116,11 +116,11 @@
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1",
       "syncContent": "sha256:88871f9314ea081fbbb76c92968c6e93776a3190e142c7c4ae9d3c63a8b4ebfc",
       "failFirst": {
-        "commit": "ad64c56eb784afff3477d0196defdac13e1a67ac",
-        "at": "2026-12-02T02:58:49.212Z",
-        "break": "against writes git's stored blob instead of what a checkout writes",
-        "expect": "AssertionError|expected|outside the repository",
-        "content": "sha256:fec52e0ea7a209483e25aaf51822d1a347793ee95d19f106f7950ead51658ade"
+        "commit": "70ea28eaa41c28855081b4d0bba5176ea233f88d",
+        "at": "2026-12-02T13:23:45.621Z",
+        "break": "the restore leaves the folders a break made",
+        "expect": "expected true to be false|flaky",
+        "content": "sha256:e2b8b1d0606f7f50e1119edd61424c889a472a0dfb84bbb769a1875675b5d6b1"
       }
     },
     {
