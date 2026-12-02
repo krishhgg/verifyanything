@@ -5,7 +5,7 @@ import { join, posix, resolve, sep } from "node:path";
 import { addEntryToCurrentRun, checkedOut, ensureVerifyDir, entryCode, VERIFY_DIR, currentRun, newEntryId, saveOutputs, withStateLock, writeFileAtomic, type CheckEntry } from "./evidence.js";
 import { passed, runCommand, type CommandResult } from "./exec.js";
 import { loadCrash } from "./crash.js";
-import { changedFilesBetween, changedFilesSince, commitSubjects, currentBranch, dirtyFiles, hasRemote, headCommit, isAncestor, isGitRepo, listGitFiles, resolveRef, treeBlobs, worktreeBlobs } from "./git.js";
+import { changedFilesBetween, changedFilesSince, commitSubjects, dirtyFiles, hasRemote, headCommit, isAncestor, isGitRepo, listGitFiles, resolveRef, treeBlobs, worktreeBlobs } from "./git.js";
 import { bracesClosed, expandBraces, forwardSlashes, globProblem, matchesAny, shortGlob } from "./glob.js";
 import { assertNoBreakOnDisk } from "./canFail.js";
 import { LANES, type Lane } from "./types.js";
@@ -433,9 +433,12 @@ export function affectedChecks(repoInput: string, base?: string): AffectedResult
       "no base branch to compare with (no origin/HEAD, origin/main, origin/master, main, or master), so every check runs. Pass a base ref to select checks by changed files. A shallow checkout needs the base fetched first, as in git fetch origin main.",
     );
   }
-  if (!base && ref === currentBranch(repo)) {
+  // Compared by commit, not by name: on main with a remote the base is origin/main, and a detached HEAD has
+  // no branch name, yet both can sit on the base's own commit. A HEAD behind the base has no commits of its own either.
+  if (!base && isAncestor(repo, "HEAD", ref)) {
+    const where = resolveRef(repo, "HEAD") === resolveRef(repo, ref) ? `at ${ref}, the base itself` : `behind ${ref}, the base`;
     return everyCheck(
-      `HEAD is on ${ref}, the base itself, so commits on it cannot be told from the base and every check runs. Pass a base ref to compare with an earlier commit, or HEAD to select by uncommitted changes only.`,
+      `HEAD is ${where}, so commits on it cannot be told from the base and every check runs. Pass a base ref to compare with an earlier commit, or HEAD to select by uncommitted changes only.`,
     );
   }
   if (!resolveRef(repo, ref)) throw new Error(`Could not resolve base "${ref}".`);
