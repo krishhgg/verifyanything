@@ -1162,6 +1162,24 @@
       }
     },
     {
+      "id": "evidence-ignored",
+      "lane": "unit",
+      "command": "npx vitest run test/evidence-ignored.test.ts",
+      "covers": [
+        "src/core/evidence.ts",
+        "test/evidence-ignored.test.ts"
+      ],
+      "proves": "va records no evidence, and runs no command for it, while git would not ignore .verify/runs/ (a repo's own .verify/.gitignore without runs/, or a rule that brings it back); a top-level ignore rule or a folder outside git is fine",
+      "expect": "is refused before any command runs",
+      "failFirst": {
+        "commit": "624ff0096e18af199b7cc6aa1c5a7fc681f45ed0",
+        "at": "2026-12-02T16:08:39.304Z",
+        "break": "va never refuses, whatever git ignores",
+        "expect": "is refused before any command runs",
+        "content": "sha256:9c5f78973ec2e5f81d16508ed405fa92deea22430672c1d2f3e460233c0e1afc"
+      }
+    },
+    {
       "id": "evidence-paths",
       "lane": "unit",
       "command": "npx vitest run test/evidence-paths.test.ts",

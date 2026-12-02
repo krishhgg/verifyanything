@@ -203,6 +203,43 @@ export function ensureVerifyDir(repo: string): string {
   return dir;
 }
 
+/** One path of each kind va writes under .verify/runs/. git must ignore every one of them. */
+const RUN_PATHS = ["runs/", "runs/CURRENT", "runs/state.lock", "runs/va-probe/run.json", "runs/va-probe/entries/e.json", "runs/va-probe/output/o.stdout.txt", "runs/va-probe/artifacts/a.png", "runs/va-probe/REPORT.md"].map((p) => `${VERIFY_DIR}/${p}`);
+
+/**
+ * Refuses to write evidence where git would not ignore it. Command logs and entries keep the full output,
+ * which can hold secrets, so they must never reach a commit. A repo can ship its own .verify/.gitignore
+ * without runs/, ignore only some files under it, or add a rule such as !runs/ that lets them back in.
+ * Asked of git each time, which weighs every ignore file, core.excludesFile and a worktree's own
+ * exclude file included.
+ */
+function assertRunsIgnored(repo: string): void {
+  // Without --verbose, git prints only the paths a rule ignores: short paths, never a rule, and a path a
+  // ! rule brings back is left out. Every path must come back.
+  let out: string;
+  let failed: string | undefined;
+  try {
+    out = execGit(["check-ignore", "--no-index", "--stdin", "-z"], { cwd: repo, encoding: "utf8", input: RUN_PATHS.join("\0"), stdio: ["pipe", "pipe", "pipe"] });
+  } catch (e) {
+    const { status, stdout, stderr, message } = e as { status?: number; stdout?: unknown; stderr?: unknown; message?: string };
+    // Exit 1: none of the paths is ignored. Outside git there is nothing to check. Any other failure refuses.
+    if (status === 1 && typeof stdout === "string") out = stdout;
+    else if (!isGitRepo(repo)) return;
+    else {
+      out = "";
+      failed = (typeof stderr === "string" && stderr.trim()) || message || "git check-ignore failed";
+    }
+  }
+  const ignored = new Set(out.split("\0").filter(Boolean));
+  const open = RUN_PATHS.find((p) => !ignored.has(p));
+  if (failed) throw new Error(`va could not ask git whether ${VERIFY_DIR}/runs/ is ignored (${failed.split("\n")[0]}), so it records no evidence there. Fix what git reports, then rerun.`);
+  if (open) {
+    throw new Error(
+      `${VERIFY_DIR}/runs/ is not ignored by git, so the command logs va keeps there, which can hold secrets, could be committed. Add the line runs/ to ${VERIFY_DIR}/.gitignore and remove any rule that brings it back, such as !runs/ (git check-ignore -v --no-index ${open} names the rule git uses), then rerun.`,
+    );
+  }
+}
+
 // Two agents can work in one repo, each with its own MCP server, and a person can run va beside them.
 // Writes that read a shared file, change it, and save it hold the state lock, so no process saves over
 // another's change. specs/state models this protocol.
@@ -374,6 +411,8 @@ export function newEntryId(): string {
 export function startRun(repoInput: string, opts: { closedAs?: Checkout; reported?: boolean } = {}): RunInfo {
   const repo = resolve(repoInput);
   return withStateLock(repo, () => {
+    // Refuse before the open run is closed, so a refusal changes nothing.
+    assertRunsIgnored(repo);
     let open: RunInfo | undefined;
     try {
       open = readCurrentRun(repo);
@@ -612,6 +651,8 @@ function readCurrentRun(repo: string): RunInfo | undefined {
 /** The open run that new evidence goes into, started on first use. */
 export function currentRun(repoInput: string): RunInfo {
   const repo = resolve(repoInput);
+  ensureVerifyDir(repo);
+  assertRunsIgnored(repo);
   // Look again under the lock: two processes that both find no run must not both make one.
   return readCurrentRun(repo) ?? withStateLock(repo, () => readCurrentRun(repo) ?? createRun(repo));
 }
