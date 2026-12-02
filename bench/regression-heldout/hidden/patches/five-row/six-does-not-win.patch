@@ -1,0 +1,13 @@
+diff --git a/src/rules.js b/src/rules.js
+index 4a13b29..d113938 100644
+--- a/src/rules.js
++++ b/src/rules.js
+@@ -23,7 +23,7 @@ function run(board, r, c, dr, dc, stone) {
+ /** Whether the stone just placed at (r, c) completes a line of five or more. */
+ export function wins(board, r, c) {
+   const stone = board[r][c];
+-  return DIRECTIONS.some(([dr, dc]) => 1 + run(board, r, c, dr, dc, stone) + run(board, r, c, -dr, -dc, stone) >= 5);
++  return DIRECTIONS.some(([dr, dc]) => 1 + run(board, r, c, dr, dc, stone) + run(board, r, c, -dr, -dc, stone) === 5);
+ }
+ 
+ export const isFull = (board) => board.every((row) => !row.includes("."));

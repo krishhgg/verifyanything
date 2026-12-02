@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Staff</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="bar">
+    <h1>Staff</h1>
+    <div class="tools">
+      <label class="search">Search <input id="search" type="search" autocomplete="off" placeholder="Name or email"></label>
+      <button type="button" id="add">Add person</button>
+      <a href="/api/staff.csv" id="export">Export CSV</a>
+    </div>
+  </header>
+  <p id="status" role="status"></p>
+  <main class="layout">
+    <section class="list">
+      <table>
+        <thead>
+          <tr>
+            <th aria-sort="ascending"><button type="button" data-sort="name">Name</button></th>
+            <th><button type="button" data-sort="email">Email</button></th>
+            <th><button type="button" data-sort="role">Role</button></th>
+            <th><button type="button" data-sort="startDate">Start date</button></th>
+            <th><button type="button" data-sort="hours">Hours</button></th>
+            <th>Manager</th>
+            <th>Active</th>
+            <th><span class="hidden">Edit</span></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <nav class="pager" aria-label="Pages">
+        <button type="button" id="prev">Previous</button>
+        <span id="page-info"></span>
+        <button type="button" id="next">Next</button>
+      </nav>
+    </section>
+    <aside class="panel" id="panel" hidden>
+      <form id="staff-form" novalidate>
+        <h2 id="form-title">Add person</h2>
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" name="name" maxlength="80" aria-describedby="name-error">
+          <p class="field-error" id="name-error"></p>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" aria-describedby="email-error">
+          <p class="field-error" id="email-error"></p>
+        </div>
+        <div class="field">
+          <label for="role">Role</label>
+          <select id="role" name="role" aria-describedby="role-error"></select>
+          <p class="field-error" id="role-error"></p>
+        </div>
+        <div class="field">
+          <label for="startDate">Start date</label>
+          <input id="startDate" name="startDate" type="date" aria-describedby="startDate-error">
+          <p class="field-error" id="startDate-error"></p>
+        </div>
+        <div class="field">
+          <label for="hours">Hours per week</label>
+          <input id="hours" name="hours" type="number" min="1" max="60" step="1" aria-describedby="hours-error">
+          <p class="field-error" id="hours-error"></p>
+        </div>
+        <div class="field">
+          <label for="managerId">Manager</label>
+          <select id="managerId" name="managerId" aria-describedby="managerId-error"></select>
+          <p class="field-error" id="managerId-error"></p>
+        </div>
+        <div class="field check">
+          <input id="active" name="active" type="checkbox" aria-describedby="active-error">
+          <label for="active">Active</label>
+          <p class="field-error" id="active-error"></p>
+        </div>
+        <div class="field">
+          <label for="notes">Notes</label>
+          <textarea id="notes" name="notes" rows="4" maxlength="500" aria-describedby="notes-count notes-error"></textarea>
+          <p class="hint" id="notes-count">0 / 500</p>
+          <p class="field-error" id="notes-error"></p>
+        </div>
+        <p class="form-error" id="form-error" role="alert"></p>
+        <div class="actions">
+          <button type="submit" id="save">Save</button>
+          <button type="button" id="cancel">Cancel</button>
+        </div>
+      </form>
+    </aside>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

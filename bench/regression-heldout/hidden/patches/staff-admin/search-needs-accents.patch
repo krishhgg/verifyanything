@@ -1,0 +1,13 @@
+diff --git a/src/staff.js b/src/staff.js
+index 4fba611..9439453 100644
+--- a/src/staff.js
++++ b/src/staff.js
+@@ -17,7 +17,7 @@ export class HttpError extends Error {
+ }
+ 
+ /** Lower case, accents removed: "Zoë" and "zoe" match. */
+-export const fold = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
++export const fold = (s) => s.toLowerCase();
+ 
+ function realDate(d) {
+   if (typeof d !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;

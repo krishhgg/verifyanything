@@ -1,0 +1,12 @@
+diff --git a/src/games.js b/src/games.js
+index c1f18bb..fc66b11 100644
+--- a/src/games.js
++++ b/src/games.js
+@@ -13,6 +13,7 @@ const other = (p) => (p === "X" ? "O" : "X");
+ /** What anyone may see of a game. Player tokens are secret and never included. */
+ export function view(g) {
+   return {
++    ...g,
+     id: g.id,
+     board: g.board,
+     status: g.status,

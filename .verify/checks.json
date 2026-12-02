@@ -1516,6 +1516,56 @@
       }
     },
     {
+      "id": "regression-heldout-oracle-five-row",
+      "lane": "e2e",
+      "command": "sh -c 'npm ci --prefix bench/regression --silent && node bench/regression/harness.mjs check --set heldout --fixtures five-row'",
+      "covers": [
+        "bench/regression-heldout/fixtures/five-row/**",
+        "bench/regression-heldout/hidden/oracle/five-row/**",
+        "bench/regression-heldout/hidden/oracle/support.mjs",
+        "bench/regression-heldout/hidden/patches/five-row/**",
+        "bench/regression-heldout/hidden/regressions.json",
+        "bench/regression-heldout/apps.json",
+        "bench/regression/harness.mjs",
+        "bench/regression/lib.mjs",
+        "bench/regression/package.json"
+      ],
+      "proves": "the held-out five-row app passes its hidden oracle 3 times on clean code, and every one of its hidden regressions fails it: each regression is real and visible to a user",
+      "timeoutSeconds": 1800,
+      "failFirst": {
+        "commit": "2be812959e67156e4c41ed5a4c3392ff7de1042e",
+        "at": "2026-12-02T04:41:05.626Z",
+        "break": "the five-row oracle stops checking that six in a row wins, so the six-does-not-win regression goes uncaught",
+        "expect": "missed six-does-not-win",
+        "content": "sha256:2f2965c1b903f2633496b09fa926526976b42b832fbd5669b88163b4d66c3368"
+      }
+    },
+    {
+      "id": "regression-heldout-oracle-mdsite",
+      "lane": "e2e",
+      "command": "sh -c 'npm ci --prefix bench/regression --silent && node bench/regression/harness.mjs check --set heldout --fixtures mdsite'",
+      "covers": [
+        "bench/regression-heldout/fixtures/mdsite/**",
+        "bench/regression-heldout/hidden/oracle/mdsite/**",
+        "bench/regression-heldout/hidden/oracle/support.mjs",
+        "bench/regression-heldout/hidden/patches/mdsite/**",
+        "bench/regression-heldout/hidden/regressions.json",
+        "bench/regression-heldout/apps.json",
+        "bench/regression/harness.mjs",
+        "bench/regression/lib.mjs",
+        "bench/regression/package.json"
+      ],
+      "proves": "the held-out mdsite app passes its hidden oracle 3 times on clean code, and every one of its hidden regressions fails it: each regression is real and visible to a user",
+      "timeoutSeconds": 1800,
+      "failFirst": {
+        "commit": "86b87ffdbbf79159ee9870e2f62e6fe1b5e0d746",
+        "at": "2026-12-02T05:12:40.004Z",
+        "break": "the mdsite oracle stops reading the feed's dates, so the feed-date-format regression goes uncaught",
+        "expect": "missed feed-date-format",
+        "content": "sha256:fff23ca3cc589fe16c5da034ae354e2e0d88a77c3f414aa615b2891d63667608"
+      }
+    },
+    {
       "id": "regression-heldout-oracle-ratelimiter",
       "lane": "e2e",
       "command": "sh -c 'npm ci --prefix bench/regression --silent && node bench/regression/harness.mjs check --set heldout --fixtures ratelimiter'",
@@ -1563,6 +1613,31 @@
         "break": "the room-booking oracle stops checking the calendar file's times, so the ics-month-early regression goes uncaught",
         "expect": "missed ics-month-early",
         "content": "sha256:5ffe62b941d9bebf8fd5ab6bac885e27a4d9b644de9348b32e0ee181ae4c5a8c"
+      }
+    },
+    {
+      "id": "regression-heldout-oracle-staff-admin",
+      "lane": "e2e",
+      "command": "sh -c 'npm ci --prefix bench/regression --silent && node bench/regression/harness.mjs check --set heldout --fixtures staff-admin'",
+      "covers": [
+        "bench/regression-heldout/fixtures/staff-admin/**",
+        "bench/regression-heldout/hidden/oracle/staff-admin/**",
+        "bench/regression-heldout/hidden/oracle/support.mjs",
+        "bench/regression-heldout/hidden/patches/staff-admin/**",
+        "bench/regression-heldout/hidden/regressions.json",
+        "bench/regression-heldout/apps.json",
+        "bench/regression/harness.mjs",
+        "bench/regression/lib.mjs",
+        "bench/regression/package.json"
+      ],
+      "proves": "the held-out staff-admin app passes its hidden oracle 3 times on clean code, and every one of its hidden regressions fails it: each regression is real and visible to a user",
+      "timeoutSeconds": 1800,
+      "failFirst": {
+        "commit": "2be812959e67156e4c41ed5a4c3392ff7de1042e",
+        "at": "2026-12-02T04:46:48.772Z",
+        "break": "the staff-admin oracle stops checking that 60 hours a week is accepted, so the sixty-hours-refused regression goes uncaught",
+        "expect": "missed sixty-hours-refused",
+        "content": "sha256:d020ccdded6ca3867e199b50152bf72bd25f1f3e84c42799008501822b6f7e64"
       }
     },
     {

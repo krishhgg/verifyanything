@@ -1,0 +1,16 @@
+{
+  "name": "mdsite",
+  "version": "0.9.0",
+  "description": "Turn a folder of Markdown into a small static website with an index and a feed.",
+  "type": "module",
+  "bin": {
+    "mdsite": "bin/mdsite.js"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

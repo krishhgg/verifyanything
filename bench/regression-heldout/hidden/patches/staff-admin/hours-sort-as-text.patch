@@ -1,0 +1,13 @@
+diff --git a/src/staff.js b/src/staff.js
+index 4fba611..b42e860 100644
+--- a/src/staff.js
++++ b/src/staff.js
+@@ -115,7 +115,7 @@ export class Staff {
+     matches.sort((a, b) => {
+       const x = a[sort];
+       const y = b[sort];
+-      const c = typeof x === "number" ? x - y : String(x).localeCompare(String(y), "en");
++      const c = String(x).localeCompare(String(y), "en");
+       return sign * c || byName(a, b);
+     });
+     const pages = Math.max(1, Math.ceil(matches.length / PAGE_SIZE));

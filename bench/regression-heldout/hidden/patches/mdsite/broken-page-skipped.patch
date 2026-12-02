@@ -1,0 +1,20 @@
+diff --git a/src/site.js b/src/site.js
+index 1e966b8..98f5506 100644
+--- a/src/site.js
++++ b/src/site.js
+@@ -89,7 +89,14 @@ export function build(src, out, { drafts = false, baseUrl = "", siteTitle = "Not
+       copyFileSync(join(src, rel), join(out, rel));
+       continue;
+     }
+-    const { meta, body } = splitFrontMatter(readFileSync(join(src, rel), "utf8"), rel);
++    let parsed;
++    try {
++      parsed = splitFrontMatter(readFileSync(join(src, rel), "utf8"), rel);
++    } catch (err) {
++      console.error(`skipped ${err.message}`);
++      continue;
++    }
++    const { meta, body } = parsed;
+     if (meta.draft && !drafts) continue;
+     const { html, headings } = render(body);
+     if (rel === "index.md") {

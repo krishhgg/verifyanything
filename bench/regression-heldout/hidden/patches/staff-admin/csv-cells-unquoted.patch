@@ -1,0 +1,13 @@
+diff --git a/src/csv.js b/src/csv.js
+index 0301bb0..cfc5c3c 100644
+--- a/src/csv.js
++++ b/src/csv.js
+@@ -5,7 +5,7 @@
+ export function cell(value) {
+   let s = value === null || value === undefined ? "" : String(value);
+   if (typeof value === "string" && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+-  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
++  return s;
+ }
+ 
+ export function toCsv(people) {

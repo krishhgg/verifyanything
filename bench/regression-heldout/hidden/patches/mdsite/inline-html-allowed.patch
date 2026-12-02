@@ -1,0 +1,13 @@
+diff --git a/src/markdown.js b/src/markdown.js
+index 40310eb..0cecce9 100644
+--- a/src/markdown.js
++++ b/src/markdown.js
+@@ -22,7 +22,7 @@ function emphasis(s) {
+ }
+ 
+ function spans(text) {
+-  let s = escapeHtml(text);
++  let s = text;
+   // Images and links in one pass, set aside, so no later rule ever runs over the HTML they produce.
+   const made = [];
+   s = s.replace(/(!?)\[([^[\]]*)\]\(([^)\s]+)\)/g, (_, bang, label, url) => {

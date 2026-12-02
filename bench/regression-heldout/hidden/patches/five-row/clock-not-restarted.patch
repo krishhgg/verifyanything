@@ -1,0 +1,12 @@
+diff --git a/src/games.js b/src/games.js
+index c1f18bb..19669bd 100644
+--- a/src/games.js
++++ b/src/games.js
+@@ -140,7 +140,6 @@ export class Games {
+         g.status = "draw";
+       } else {
+         g.turn = other(player);
+-        g.deadline = this.now() + this.turnMs;
+       }
+       await this.commit(g);
+       if (g.status === "playing") this.schedule(g);

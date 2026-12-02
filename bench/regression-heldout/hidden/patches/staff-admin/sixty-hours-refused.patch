@@ -1,0 +1,13 @@
+diff --git a/src/staff.js b/src/staff.js
+index 4fba611..8f8a1bc 100644
+--- a/src/staff.js
++++ b/src/staff.js
+@@ -78,7 +78,7 @@ export class Staff {
+     if (!ROLES.includes(input.role)) errors.role = "Choose a role.";
+     if (!realDate(input.startDate ?? "")) errors.startDate = "Enter a real date.";
+     else if (input.startDate < "2000-01-01") errors.startDate = "The start date can't be before 2000.";
+-    if (!Number.isInteger(input.hours) || input.hours < 1 || input.hours > 60) errors.hours = "Hours per week must be a whole number from 1 to 60.";
++    if (!Number.isInteger(input.hours) || input.hours < 1 || input.hours >= 60) errors.hours = "Hours per week must be a whole number from 1 to 60.";
+     const managerId = input.managerId || null;
+     if (managerId !== null) {
+       if (managerId === id) errors.managerId = "Someone can't be their own manager.";

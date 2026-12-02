@@ -1,0 +1,12 @@
+diff --git a/server.js b/server.js
+index f216a7b..7309d98 100644
+--- a/server.js
++++ b/server.js
+@@ -14,7 +14,6 @@ const seconds = (name, fallback) => {
+ const PORT = Number(process.env.PORT ?? 4330);
+ const DATA_DIR = process.env.DATA_DIR ?? join(here, "data");
+ const games = new Games(new Store(join(DATA_DIR, "games")), { turnMs: seconds("TURN_SECONDS", 60), waitMs: seconds("WAIT_SECONDS", 25) });
+-await games.resume();
+ 
+ function send(res, status, body) {
+   res.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });

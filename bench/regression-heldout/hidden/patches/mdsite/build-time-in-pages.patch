@@ -1,0 +1,24 @@
+diff --git a/src/site.js b/src/site.js
+index 1e966b8..a2f4afe 100644
+--- a/src/site.js
++++ b/src/site.js
+@@ -79,7 +79,7 @@ export function build(src, out, { drafts = false, baseUrl = "", siteTitle = "Not
+   const [realSrc, realOut] = [physical(src), physical(out)];
+   if (realOut === realSrc || realOut.startsWith(realSrc + sep)) throw new BuildError("the output folder cannot be inside the source folder");
+   if (realSrc.startsWith(realOut + sep)) throw new BuildError("the source folder cannot be inside the output folder, which each build empties");
+-  const page = readFileSync(join(TEMPLATES, "page.html"), "utf8");
++  const page = readFileSync(join(TEMPLATES, "page.html"), "utf8").replace("{{built}}", new Date().toISOString());
+   prepareOutput(out);
+   const pages = [];
+   let intro = "";
+diff --git a/templates/page.html b/templates/page.html
+index 1c9091e..d955fc6 100644
+--- a/templates/page.html
++++ b/templates/page.html
+@@ -14,5 +14,6 @@
+ {{content}}
+     </article>
+   </main>
++  <footer>Built {{built}}</footer>
+ </body>
+ </html>

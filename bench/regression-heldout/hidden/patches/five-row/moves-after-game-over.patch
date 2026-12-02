@@ -1,0 +1,12 @@
+diff --git a/src/games.js b/src/games.js
+index c1f18bb..656e1ae 100644
+--- a/src/games.js
++++ b/src/games.js
+@@ -127,7 +127,6 @@ export class Games {
+       const player = Object.keys(g.tokens).find((p) => g.tokens[p] && g.tokens[p] === token);
+       if (!player) throw new GameError(403, "That token does not belong to a player in this game.");
+       if (g.status === "waiting") throw new GameError(409, "Waiting for a second player.");
+-      if (g.status !== "playing") throw new GameError(409, "The game is over.");
+       if (g.turn !== player) throw new GameError(409, "It is not your turn.");
+       if (g.board[row][col] !== ".") throw new GameError(409, "That point is taken.");
+       g.board = place(g.board, row, col, player);

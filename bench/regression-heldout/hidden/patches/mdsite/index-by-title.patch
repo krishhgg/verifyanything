@@ -1,0 +1,18 @@
+diff --git a/src/site.js b/src/site.js
+index 1e966b8..1c74ee2 100644
+--- a/src/site.js
++++ b/src/site.js
+@@ -53,12 +53,7 @@ const fill = (template, vars) => template.replace(/\{\{(\w+)\}\}/g, (_, k) => va
+ 
+ /** Newest first; pages without a date after the dated ones; ties by title. */
+ function byDateThenTitle(a, b) {
+-  if (a.date !== b.date) {
+-    if (a.date === null) return 1;
+-    if (b.date === null) return -1;
+-    return a.date < b.date ? 1 : -1;
+-  }
+-  return a.title.localeCompare(b.title, "en");
++  return b.date - a.date || a.title.localeCompare(b.title, "en");
+ }
+ 
+ /** A page path as a URL path: each segment percent-encoded, so "my post.html" becomes "my%20post.html". */

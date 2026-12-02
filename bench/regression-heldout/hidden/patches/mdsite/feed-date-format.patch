@@ -1,0 +1,13 @@
+diff --git a/src/site.js b/src/site.js
+index 1e966b8..92a174c 100644
+--- a/src/site.js
++++ b/src/site.js
+@@ -64,7 +64,7 @@ function byDateThenTitle(a, b) {
+ /** A page path as a URL path: each segment percent-encoded, so "my post.html" becomes "my%20post.html". */
+ const urlPath = (path) => path.split("/").map(encodeURIComponent).join("/");
+ 
+-const rfc822 = (date) => new Date(`${date}T00:00:00Z`).toUTCString();
++const rfc822 = (date) => new Date(`${date}T00:00:00Z`).toString();
+ const xml = (s) => escapeHtml(s);
+ 
+ /**

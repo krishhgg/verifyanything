@@ -1,0 +1,12 @@
+diff --git a/src/games.js b/src/games.js
+index c1f18bb..6ea85d3 100644
+--- a/src/games.js
++++ b/src/games.js
+@@ -68,7 +68,6 @@ export class Games {
+   async commit(g) {
+     g.version++;
+     await this.store.save(g);
+-    this.notify(g);
+     return g;
+   }
+ 

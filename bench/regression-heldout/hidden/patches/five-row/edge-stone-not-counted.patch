@@ -1,0 +1,13 @@
+diff --git a/src/rules.js b/src/rules.js
+index 4a13b29..b13925e 100644
+--- a/src/rules.js
++++ b/src/rules.js
+@@ -11,7 +11,7 @@ const DIRECTIONS = [
+ 
+ export const emptyBoard = () => Array.from({ length: SIZE }, () => ".".repeat(SIZE));
+ 
+-const inside = (r, c) => r >= 0 && r < SIZE && c >= 0 && c < SIZE;
++const inside = (r, c) => r >= 0 && r < SIZE - 1 && c >= 0 && c < SIZE - 1;
+ 
+ /** How many of `stone` run from (r, c) in direction (dr, dc), not counting (r, c). */
+ function run(board, r, c, dr, dc, stone) {

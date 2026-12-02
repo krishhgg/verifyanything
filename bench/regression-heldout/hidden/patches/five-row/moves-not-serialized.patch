@@ -1,0 +1,22 @@
+diff --git a/src/games.js b/src/games.js
+index c1f18bb..076fc8f 100644
+--- a/src/games.js
++++ b/src/games.js
+@@ -122,7 +122,7 @@ export class Games {
+   move(id, token, row, col) {
+     if (!Number.isInteger(row) || !Number.isInteger(col)) throw new GameError(400, "row and col must be whole numbers.");
+     if (row < 0 || row >= SIZE || col < 0 || col >= SIZE) throw new GameError(400, `row and col go from 0 to ${SIZE - 1}.`);
+-    return this.lock(id, async () => {
++    return (async () => {
+       const g = await this.expire(id);
+       const player = Object.keys(g.tokens).find((p) => g.tokens[p] && g.tokens[p] === token);
+       if (!player) throw new GameError(403, "That token does not belong to a player in this game.");
+@@ -146,7 +146,7 @@ export class Games {
+       if (g.status === "playing") this.schedule(g);
+       else clearTimeout(this.timers.get(g.id));
+       return view(g);
+-    });
++    })();
+   }
+ 
+   /** Answers as soon as the game's version passes `since`, or after the wait limit with the game as it is. */

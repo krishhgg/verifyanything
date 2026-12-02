@@ -1,0 +1,12 @@
+diff --git a/src/site.js b/src/site.js
+index 1e966b8..c0b34b4 100644
+--- a/src/site.js
++++ b/src/site.js
+@@ -25,7 +25,6 @@ function prepareOutput(out) {
+   if (existsSync(out)) {
+     const entries = readdirSync(out);
+     if (entries.length && !entries.includes(MARKER)) throw new BuildError(`${out} is not empty and was not made by mdsite; pick an empty folder`);
+-    for (const name of entries) rmSync(join(out, name), { recursive: true, force: true });
+   }
+   mkdirSync(out, { recursive: true });
+   writeFileSync(join(out, MARKER), "");

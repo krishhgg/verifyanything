@@ -1,0 +1,13 @@
+diff --git a/public/app.js b/public/app.js
+index 1cfe0f3..0238cb0 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -43,7 +43,7 @@ async function loadTable() {
+   $("rows").replaceChildren(...rows);
+   $("page-info").textContent = `Page ${state.page} of ${state.pages} (${data.total} people)`;
+   $("prev").disabled = state.page <= 1;
+-  $("next").disabled = state.page >= state.pages;
++  $("next").disabled = state.page >= state.pages - 1;
+   for (const th of document.querySelectorAll("th")) th.removeAttribute("aria-sort");
+   const active = document.querySelector(`th button[data-sort="${state.sort}"]`);
+   active?.parentElement.setAttribute("aria-sort", state.dir === "asc" ? "ascending" : "descending");

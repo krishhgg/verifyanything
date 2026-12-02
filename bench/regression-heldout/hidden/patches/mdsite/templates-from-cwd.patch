@@ -1,0 +1,13 @@
+diff --git a/src/site.js b/src/site.js
+index 1e966b8..6d6d800 100644
+--- a/src/site.js
++++ b/src/site.js
+@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
+ import { BuildError, splitFrontMatter } from "./frontmatter.js";
+ import { escapeHtml, render } from "./markdown.js";
+ 
+-const TEMPLATES = fileURLToPath(new URL("../templates/", import.meta.url));
++const TEMPLATES = join(process.cwd(), "templates");
+ /** Marks a folder mdsite made, so it only ever empties its own output. */
+ const MARKER = ".mdsite-output";
+ 
