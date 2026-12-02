@@ -167,7 +167,25 @@ export interface NoteEntry extends EntryBase {
 
 export type Entry = CheckEntry | CanFailEntry | DeterminismEntry | ArtifactEntry | NoteEntry;
 
+/**
+ * The first of .verify, .verify/runs, and .verify/.gitignore that is a symbolic link, if any. A clone can
+ * bring one as a link to a folder or file outside the repo, and every write under it would follow the link.
+ */
+export function verifyLink(repo: string): string | undefined {
+  for (const rel of [VERIFY_DIR, `${VERIFY_DIR}/runs`, `${VERIFY_DIR}/.gitignore`]) {
+    try {
+      if (lstatSync(join(repo, rel)).isSymbolicLink()) return rel;
+    } catch {
+      // Missing, or under a file: nothing to follow.
+    }
+  }
+  return undefined;
+}
+
+/** Makes .verify/runs and .verify/.gitignore. Refuses when a link would send them, and all evidence, outside the repo. */
 export function ensureVerifyDir(repo: string): string {
+  const link = verifyLink(repo);
+  if (link) throw new Error(`${link} is a symbolic link, so va would write evidence outside the repo. Replace it with a real ${link.endsWith(".gitignore") ? "file" : "folder"}, then rerun.`);
   const dir = join(repo, VERIFY_DIR);
   mkdirSync(join(dir, "runs"), { recursive: true });
   const gi = join(dir, ".gitignore");
@@ -346,7 +364,13 @@ export function newEntryId(): string {
 export function startRun(repoInput: string, opts: { closedAs?: Checkout; reported?: boolean } = {}): RunInfo {
   const repo = resolve(repoInput);
   return withStateLock(repo, () => {
-    const open = readCurrentRun(repo);
+    let open: RunInfo | undefined;
+    try {
+      open = readCurrentRun(repo);
+    } catch (e) {
+      // A current run whose run.json is broken cannot be closed. Leave it on disk and start a fresh one.
+      if (!(e instanceof BrokenRunFile)) throw e;
+    }
     if (open && !open.closed) markClosed(repo, open, opts.closedAs ?? checkedOut(repo));
     return createRun(repo, opts.reported && open ? { after: open.runId } : {});
   });
@@ -444,6 +468,19 @@ export function entryCode(at: Checkout = { dirtyFiles: 0 }): Pick<EntryBase, "he
   return { head: at.head, ...(at.dirtyFiles ? { dirty: at.dirtyFiles } : {}), ...(at.changes ? { changes: at.changes } : {}) };
 }
 
+/** A file under .verify/runs that is not valid JSON: a crash mid-write, or a hand edit. */
+class BrokenRunFile extends Error {}
+
+/** Parses a JSON file va wrote in a run, or names the file and the next step. */
+function parseRunFile<T>(repo: string, file: string, fix: string): T {
+  const text = readFileSync(file, "utf8");
+  try {
+    return JSON.parse(text) as T;
+  } catch (e) {
+    throw new BrokenRunFile(`${relative(repo, file).split(sep).join("/")} is not valid JSON (${(e as Error).message}). ${fix}`);
+  }
+}
+
 /** A run id is a folder name va made: no path separators, and not . or .. */
 const RUN_ID = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/;
 
@@ -473,7 +510,8 @@ export function loadRun(repoInput: string, runId: string): RunInfo | undefined {
   const file = join(repo, VERIFY_DIR, "runs", runId, "run.json");
   if (!existsSync(file)) return undefined;
   refuseCommitted(repo, [`${VERIFY_DIR}/runs/${runId}`]);
-  return { ...(JSON.parse(readFileSync(file, "utf8")) as RunInfo), repo, dir: join(repo, VERIFY_DIR, "runs", runId) };
+  const info = parseRunFile<RunInfo>(repo, file, "Run va new-run to start a fresh run. This one stays on disk as it is.");
+  return { ...info, repo, dir: join(repo, VERIFY_DIR, "runs", runId) };
 }
 
 function readCurrentRun(repo: string): RunInfo | undefined {
@@ -548,10 +586,11 @@ export function entryCount(run: RunInfo): number {
 export function readEntries(run: RunInfo): Entry[] {
   const dir = join(run.dir, "entries");
   if (!existsSync(dir)) return [];
+  const fix = `Fix the file, or move it out of ${relative(run.repo, dir).split(sep).join("/")} to leave that entry out of the run, then rerun.`;
   return readdirSync(dir)
     .filter((f) => f.endsWith(".json"))
     .sort()
-    .map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")) as Entry);
+    .map((f) => parseRunFile<Entry>(run.repo, join(dir, f), fix));
 }
 
 function slugify(s: string): string {

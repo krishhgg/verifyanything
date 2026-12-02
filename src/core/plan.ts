@@ -1,7 +1,6 @@
 import { appSlug, hasWordStarting } from "./survey.js";
-import { lstatSync } from "node:fs";
 import { join } from "node:path";
-import { VERIFY_DIR, ensureVerifyDir, writeFileAtomic } from "./evidence.js";
+import { ensureVerifyDir, verifyLink, writeFileAtomic } from "./evidence.js";
 import type { Evidence, Lane, Survey, SurfaceKind } from "./types.js";
 
 export interface ToolChoice {
@@ -558,15 +557,8 @@ export function planVerification(survey: Survey): VerificationPlan {
  * .verify, .verify/runs, or .verify/.gitignore stops the write.
  */
 export function writePlan(repo: string, plan: VerificationPlan): string {
-  for (const rel of [VERIFY_DIR, `${VERIFY_DIR}/runs`, `${VERIFY_DIR}/.gitignore`]) {
-    let link = false;
-    try {
-      link = lstatSync(join(repo, rel)).isSymbolicLink();
-    } catch {
-      // Missing: ensureVerifyDir creates it.
-    }
-    if (link) throw new Error(`${rel} is a symbolic link, so writing the plan could change files outside the repo. Replace it with a real folder or file, or plan without writing.`);
-  }
+  const link = verifyLink(repo);
+  if (link) throw new Error(`${link} is a symbolic link, so writing the plan could change files outside the repo. Replace it with a real folder or file, or plan without writing.`);
   const dir = ensureVerifyDir(repo);
   const { repo: _repo, ...saved } = plan;
   const planMd = join(dir, "PLAN.md");
