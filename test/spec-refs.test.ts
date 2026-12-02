@@ -45,7 +45,7 @@ describe("can-fail model references", () => {
   it.each(SPECS)("every step $name names is a step canFail.ts logs", ({ text }) => {
     const c = comments(text).replace(/\s*\n\s*/g, " ");
     const steps = new Set<string>();
-    for (const m of c.matchAll(/\bsteps? ((?:"[a-z-]+"(?:,? (?:or |and )?)?)+)/g)) for (const q of m[1]!.matchAll(/"([a-z-]+)"/g)) steps.add(q[1]!);
+    for (const m of c.matchAll(/\b[Ss]teps? ((?:"[a-z-]+"(?:,? (?:or |and )?)?)+)/g)) for (const q of m[1]!.matchAll(/"([a-z-]+)"/g)) steps.add(q[1]!);
     const logged = (s: string): boolean => CAN_FAIL.includes(`step("${s}"`) || (/^(recover|restore|signal)-file$/.test(s) && CAN_FAIL.includes("step(`${phase}-file`"));
     expect([...steps].filter((s) => !logged(s))).toEqual([]);
   });
