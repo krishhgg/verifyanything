@@ -60,7 +60,7 @@ describe("va affected with no base to compare with", () => {
     expect(res.base).toBe("main");
     expect(res.affected.map((a) => a.check.id)).toEqual(["docs", "unit"]);
     expect(res.affected.find((a) => a.check.id === "unit")!.because[0]).toBe(
-      "HEAD is on main, the base itself, so commits on it cannot be told from the base and every check runs. Pass a base ref to compare with an earlier commit, or HEAD to select by uncommitted changes only.",
+      "HEAD is at main, the base itself, so commits on it cannot be told from the base and every check runs. Pass a base ref to compare with an earlier commit, or HEAD to select by uncommitted changes only.",
     );
     expect(va(repo, "affected", "--run").code).toBe(1);
   });
@@ -80,6 +80,64 @@ describe("va affected with no base to compare with", () => {
     git(repo, "commit", "-qam", "change docs");
     const res = affectedChecks(repo);
     expect(res.base).toBe("main");
+    expect(res.affected.map((a) => a.check.id)).toEqual(["docs"]);
+  });
+});
+
+// The base is found by name: origin/HEAD or origin/main when a remote exists. On main with a remote, as in
+// CI on a push to main, the base and HEAD are the same commit under different names, and a detached HEAD
+// has no branch name at all. Comparing names missed both, so affected counted only uncommitted changes.
+describe("va affected when HEAD is the base's commit under another name", () => {
+  /** withChecks() with main pushed to a remote, then a commit that breaks unit, pushed too. */
+  function pushedBreak(): string {
+    const repo = withChecks();
+    const origin = tempDir("va-origin-");
+    git(origin, "init", "-q", "--bare", "-b", "main");
+    git(repo, "remote", "add", "origin", origin);
+    git(repo, "push", "-q", "-u", "origin", "main");
+    writeFiles(repo, { "src/a.ts": "broken\n" });
+    git(repo, "commit", "-qam", "break a.ts");
+    git(repo, "push", "-q");
+    return repo;
+  }
+
+  it("runs every check on main when origin/main is the same commit", () => {
+    const repo = pushedBreak();
+    const res = affectedChecks(repo);
+    expect(res.base).toBe("origin/main");
+    expect(res.affected.map((a) => a.check.id)).toEqual(["docs", "unit"]);
+    expect(res.affected[0]!.because[0]).toBe(
+      "HEAD is at origin/main, the base itself, so commits on it cannot be told from the base and every check runs. Pass a base ref to compare with an earlier commit, or HEAD to select by uncommitted changes only.",
+    );
+    const run = va(repo, "affected", "--run");
+    expect(run.code).toBe(1);
+    expect(run.out).toMatch(/FAIL \(exit 1\) unit/);
+  });
+
+  it("runs every check on a detached HEAD at the base's tip with no remote", () => {
+    const repo = withChecks();
+    writeFiles(repo, { "src/a.ts": "broken\n" });
+    git(repo, "commit", "-qam", "break a.ts");
+    git(repo, "checkout", "-q", "--detach");
+    expect(affectedChecks(repo).affected.map((a) => a.check.id)).toEqual(["docs", "unit"]);
+    expect(va(repo, "affected", "--run").code).toBe(1);
+  });
+
+  it("runs every check when HEAD is behind the base", () => {
+    const repo = pushedBreak();
+    git(repo, "checkout", "-q", "--detach", "HEAD~1");
+    const res = affectedChecks(repo);
+    expect(res.affected.map((a) => a.check.id)).toEqual(["docs", "unit"]);
+    expect(res.affected[0]!.because[0]).toMatch(/^HEAD is behind origin\/main, the base, so/);
+  });
+
+  it("still selects by the branch's changes on a branch ahead of origin/main", () => {
+    const repo = pushedBreak();
+    git(repo, "checkout", "-q", "-b", "feat");
+    writeFiles(repo, { "docs/x.md": "changed\n" });
+    git(repo, "commit", "-qam", "change docs");
+    const res = affectedChecks(repo);
+    expect(res.base).toBe("origin/main");
     expect(res.affected.map((a) => a.check.id)).toEqual(["docs"]);
   });
 });
