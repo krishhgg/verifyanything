@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
-import { bold, errorLabel, formatDrift, red } from "../src/format.js";
+import { bold, errorLabel, formatDrift, onStderr, red } from "../src/format.js";
 import type { DriftItem, DriftReport } from "../src/core/checks.js";
 import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
 
@@ -34,9 +34,11 @@ describe("color", () => {
     terminals(true, false);
     expect(red("x")).toContain(ESC);
     expect(errorLabel()).toBe("error");
+    expect(onStderr.dim("x")).toBe("x");
     terminals(false, true);
     expect(red("x")).toBe("x");
     expect(errorLabel()).toContain(ESC);
+    expect(onStderr.dim("x")).toContain(ESC);
   });
 
   it("keeps drift's status column lined up", () => {

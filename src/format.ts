@@ -9,8 +9,13 @@ import { clientLabel } from "./setup/clients.js";
 
 /** Whether text for this stream gets color: only for a terminal, and never with NO_COLOR set. */
 const colorFor = (stream: NodeJS.WriteStream): boolean => Boolean(stream.isTTY) && !process.env.NO_COLOR;
-// These color text for stdout. Text for stderr decides by stderr, as errorLabel does.
-const wrap = (open: number, close: number) => (s: string): string => (colorFor(process.stdout) ? `\x1b[${open}m${s}\x1b[${close}m` : s);
+const wrapFor =
+  (stream: NodeJS.WriteStream) =>
+  (open: number, close: number) =>
+  (s: string): string =>
+    colorFor(stream) ? `\x1b[${open}m${s}\x1b[${close}m` : s;
+// These color text for stdout. Text for stderr uses `onStderr`, which decides by stderr.
+const wrap = wrapFor(process.stdout);
 export const bold = wrap(1, 22);
 export const dim = wrap(2, 22);
 export const red = wrap(31, 39);
@@ -18,9 +23,12 @@ export const green = wrap(32, 39);
 export const yellow = wrap(33, 39);
 export const cyan = wrap(36, 39);
 
-/** The "error" that starts a line on stderr, red only when stderr is a terminal. */
+/** Colors for text written to stderr, on only when stderr is a terminal. */
+export const onStderr = { red: wrapFor(process.stderr)(31, 39), dim: wrapFor(process.stderr)(2, 22) };
+
+/** The "error" that starts a line on stderr. */
 export function errorLabel(): string {
-  return colorFor(process.stderr) ? "\x1b[31merror\x1b[39m" : "error";
+  return onStderr.red("error");
 }
 
 /**

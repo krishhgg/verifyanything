@@ -46,6 +46,7 @@ import {
   formatSurvey,
   errorLabel,
   green,
+  onStderr,
   yellow,
 } from "./format.js";
 
@@ -668,7 +669,7 @@ async function main(argv: string[]): Promise<void> {
         timeoutSeconds: timeoutFlag(values.timeout),
         expect: values.expect,
         times: wholeNumber("--times", values.times, 50, "", 3),
-      }, { onWait: (message) => process.stderr.write(`${dim(message)}\n`) });
+      }, { onWait: (message) => void (!process.stderr.destroyed && process.stderr.write(`${onStderr.dim(message)}\n`)) });
       out({ ...res.entry, explanation: res.explanation }, Boolean(values.json), () => formatCanFail(res));
       if (res.entry.verdict !== "can-fail" && res.entry.verdict !== "reproduces") process.exitCode = 1;
       return;
