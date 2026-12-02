@@ -1470,11 +1470,11 @@
       "proves": "setup --force keeps a copy of a config at <config>.va.replaced, with its permissions, when no first record holds the entry it replaces, never overwrites an earlier copy, and the plan never promises a first backup setup will not take",
       "expect": "FAIL .*in a file setup created, keeps a copy of the entry it replaces",
       "failFirst": {
-        "commit": "5ce6cf9af5bd6257304f45947fbbc3f8dc203bf9",
-        "at": "2026-12-02T01:13:54.814Z",
+        "commit": "ccf2068fd95d8f5a0637df0ba27f0a57f8bb25c4",
+        "at": "2026-12-02T01:21:05.312Z",
         "break": "planSetup and applyActions as on main: --force replaces the entry with no copy when a record already exists, and the plan still promises a first backup",
         "expect": "FAIL .*in a file setup created, keeps a copy of the entry it replaces",
-        "content": "sha256:dcd1c020e28c27a48f4340e5666ca9ea7243aa955a24071d49bf019791d2a58a"
+        "content": "sha256:552e0423313c9e9f2f36814d42205a557fa4446b05f0375035dea49e54ffef0a"
       }
     },
     {
