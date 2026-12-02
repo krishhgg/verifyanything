@@ -1842,6 +1842,25 @@
       }
     },
     {
+      "id": "publish-gc",
+      "lane": "unit",
+      "command": "npx vitest run test/publish-gc.test.ts",
+      "covers": [
+        "src/core/publish.ts",
+        "test/publish-gc.test.ts",
+        "test/helpers.ts"
+      ],
+      "proves": "publishing a run again after git gc pruned the earlier evidence commit fetches it back and adds a commit on top, so earlier links keep working, and a branch tip another repo pushed is still refused",
+      "expect": "fetches the commit it pushed before",
+      "failFirst": {
+        "commit": "44acaea4157af146de597c53edff28445a503f7c",
+        "at": "2026-12-02T11:31:48.955Z",
+        "break": "publish never fetches back the commit it pushed, as before",
+        "expect": "fetches the commit it pushed before",
+        "content": "sha256:0ab6bacc46cee5ad88d313cd233650d479576894dde1267df8a6c3942970c580"
+      }
+    },
+    {
       "id": "publish-history",
       "lane": "unit",
       "command": "npx vitest run test/publish-history.test.ts",
