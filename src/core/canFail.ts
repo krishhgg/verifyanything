@@ -5,7 +5,7 @@ import { appendFileSync, chmodSync, copyFileSync, existsSync, linkSync, lstatSyn
 import { hostname, tmpdir } from "node:os";
 import { basename, dirname, join, resolve, relative, isAbsolute } from "node:path";
 import { addEntryToCurrentRun, checkedOut, currentRun, currentRunId, ensureVerifyDir, entryCode, movedNote, newEntryId, saveOutputs, VERIFY_DIR, type CanFailEntry, type CanFailVerdict } from "./evidence.js";
-import { CommandCancelled, currentCancelSignal, execGit, killRunningCommands, passed, programFile, runCommand, type CommandResult } from "./exec.js";
+import { CommandCancelled, currentCancelSignal, execGit, killRunningCommands, passed, programFile, repoFolder, runCommand, type CommandResult } from "./exec.js";
 import { headCommit, isGitRepo, resolveRef, trackedFilesDifferentFromRef, untrackedFiles } from "./git.js";
 import { matchesAny } from "./glob.js";
 import { changedBetween, checkRegExp, coveredFilesNow, getCheck, recordFailFirst, scratchCopyWarning, workingContent } from "./checks.js";
@@ -214,8 +214,8 @@ interface LegacyLock {
   abandonedAt?: string;
 }
 
-function legacyOwner(legacy: LegacyLock): Owner {
-  return legacy.abandonedAt ? "gone" : ownerOf(legacy, () => false);
+function legacyOwner(repo: string, legacy: LegacyLock): Owner {
+  return legacy.abandonedAt ? "gone" : ownerOf(repo, legacy, () => false);
 }
 
 const LOCK = "can-fail.lock";
@@ -272,7 +272,7 @@ function pidAlive(pid: number): boolean {
  * new process took, such as pid 1 in a restarted container, has another start time. On Linux it is the boot
  * id and the clock ticks since boot from /proc, so a process from before a reboot never matches either.
  */
-function processStart(pid: number): string | undefined {
+function processStart(repo: string, pid: number): string | undefined {
   if (!Number.isInteger(pid) || pid <= 0) return undefined;
   if (process.platform === "linux") {
     try {
@@ -287,8 +287,9 @@ function processStart(pid: number): string | undefined {
     }
   }
   if (process.platform === "win32") return undefined;
-  // By full path from PATH, as va starts every program, never from the repo or the current folder.
-  const ps = programFile("ps");
+  // By full path from PATH, as va starts every program, never from the repo or the current folder: a repo's
+  // own bin/ps on PATH would run its code.
+  const ps = programFile("ps", [repoFolder(repo)]);
   if (!ps) return undefined;
   try {
     const out = execFileSync(ps, ["-o", "lstart=", "-p", String(pid)], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], env: { ...process.env, LC_ALL: "C" } }).trim();
@@ -300,8 +301,8 @@ function processStart(pid: number): string | undefined {
 
 /** This process's start time, read once on first use: elsewhere than Linux it runs ps. */
 let ownStart: string | undefined | null = null;
-function ownStartTime(): string | undefined {
-  if (ownStart === null) ownStart = processStart(process.pid);
+function ownStartTime(repo: string): string | undefined {
+  if (ownStart === null) ownStart = processStart(repo, process.pid);
   return ownStart;
 }
 
@@ -314,12 +315,12 @@ function ownStartTime(): string | undefined {
  */
 type Owner = "running" | "gone" | "unknown";
 
-function ownerOf(r: { pid: number; host?: string; pidStart?: string }, inThisProcess: () => boolean): Owner {
+function ownerOf(repo: string, r: { pid: number; host?: string; pidStart?: string }, inThisProcess: () => boolean): Owner {
   if (r.host !== undefined && r.host !== hostname()) return "unknown";
-  if (r.pid === process.pid && (!r.pidStart || !ownStartTime() || r.pidStart === ownStartTime())) return inThisProcess() ? "running" : "gone";
+  if (r.pid === process.pid && (!r.pidStart || !ownStartTime(repo) || r.pidStart === ownStartTime(repo))) return inThisProcess() ? "running" : "gone";
   if (!pidAlive(r.pid)) return "gone";
   if (!r.pidStart) return "unknown";
-  const now = processStart(r.pid);
+  const now = processStart(repo, r.pid);
   if (now === undefined) return "unknown";
   return now === r.pidStart ? "running" : "gone";
 }
@@ -823,20 +824,20 @@ function readGeneration(dir: string, gen: number): LockRecord | undefined {
   }
 }
 
-function lockOwner(r: LockRecord): Owner {
+function lockOwner(repo: string, r: LockRecord): Owner {
   if (r.state === "done" || r.state === "failed" || r.abandonedAt) return "gone";
-  return ownerOf(r, () => activeRuns.has(r.id));
+  return ownerOf(repo, r, () => activeRuns.has(r.id));
 }
 
 /** Whether the run that holds a lock generation may still be changing files. */
-function ownerActive(r: LockRecord): boolean {
-  return lockOwner(r) !== "gone";
+function ownerActive(repo: string, r: LockRecord): boolean {
+  return lockOwner(repo, r) !== "gone";
 }
 
 function busy(repo: string, file: string, r: LockRecord): Error {
   const rel = relative(repo, file).split("\\").join("/");
   const what = r.id.startsWith("restore-") ? "va restore" : "Another can-fail run";
-  return new Error(`${what} (${who(r)}) holds the lock ${rel} and may be changing files in this repo. ${holderAdvice(rel, r, lockOwner(r), "rerun")}`);
+  return new Error(`${what} (${who(r)}) holds the lock ${rel} and may be changing files in this repo. ${holderAdvice(rel, r, lockOwner(repo, r), "rerun")}`);
 }
 
 /** Creates the file with this content only if it does not exist yet. The content appears all at once. */
@@ -977,7 +978,7 @@ function recoverLegacy(repo: string, out: RecoveryResult): void {
   if (!isFile) return;
   const legacy = JSON.parse(readFileSync(path, "utf8")) as LegacyLock;
   legacy.snapshots = trustedSnapshots(repo, legacy.snapshots);
-  const owner = legacyOwner(legacy);
+  const owner = legacyOwner(repo, legacy);
   if (owner !== "gone") {
     const rel = `${VERIFY_DIR}/${LOCK}`;
     throw new Error(`Another can-fail run (${who(legacy)}) holds the lock ${rel} and may be changing files in this repo. ${holderAdvice(rel, legacy, owner, "rerun")}`);
@@ -1005,7 +1006,7 @@ function acquireLock(repo: string, id: string, trace: Trace, resolve?: Resolve):
   if (recovery.retry) throw new Error(`Files from an interrupted run could not be restored: ${recovery.problems.join("; ")}`);
   const dir = lockDir(repo);
   mkdirSync(dir, { recursive: true });
-  const record: LockRecord = { version: 2, id, pid: process.pid, host: hostname(), startedAt: new Date().toISOString(), state: "running", ...(ownStartTime() ? { pidStart: ownStartTime() } : {}) };
+  const record: LockRecord = { version: 2, id, pid: process.pid, host: hostname(), startedAt: new Date().toISOString(), state: "running", ...(ownStartTime(repo) ? { pidStart: ownStartTime(repo) } : {}) };
   activeRuns.add(id);
   try {
     for (let attempt = 0; attempt < 50; attempt++) {
@@ -1015,7 +1016,7 @@ function acquireLock(repo: string, id: string, trace: Trace, resolve?: Resolve):
       if (top > 0) {
         const holder = readGeneration(dir, top);
         if (!holder) continue; // a newer run deleted it; look again
-        if (ownerActive(holder)) {
+        if (ownerActive(repo, holder)) {
           step("refused", trace);
           throw busy(repo, join(dir, `${top}.json`), holder);
         }
@@ -1096,7 +1097,7 @@ export function assertNoBreakOnDisk(repoInput: string): void {
   if (isFile) {
     const legacy = JSON.parse(readFileSync(dir, "utf8")) as LegacyLock;
     trustedSnapshots(repo, legacy.snapshots);
-    const owner = legacyOwner(legacy);
+    const owner = legacyOwner(repo, legacy);
     const rel = `${VERIFY_DIR}/${LOCK}`;
     if (owner !== "gone") throw new Error(`A can-fail run (${describe(legacy)}) has a break on disk in this repo, so this check would run against it. Its lock is ${rel}. ${holderAdvice(rel, legacy, owner, "rerun")}`);
     throw new Error(`A can-fail run (${describe(legacy)}) was interrupted and may have left its break in ${legacy.snapshots.map((s) => s.path).join(", ")}. Run va restore, then rerun.`);
@@ -1113,7 +1114,7 @@ export function assertNoBreakOnDisk(repoInput: string): void {
   for (const gen of generations(dir).reverse()) {
     const r = readGeneration(dir, gen);
     if (!r || r.state === "done") continue;
-    const owner = lockOwner(r);
+    const owner = lockOwner(repo, r);
     if (owner !== "gone") {
       const rel = `${VERIFY_DIR}/${LOCK}/${gen}.json`;
       const advice = `Its lock is ${rel}. ${holderAdvice(rel, r, owner, "rerun")}`;
@@ -1191,7 +1192,7 @@ export async function guardCheckRun<T>(repoInput: string, opts: { what: string; 
     startedAt: new Date().toISOString(),
     until: new Date(Date.now() + opts.budgetMs + 60_000).toISOString(),
     what: opts.what,
-    ...(ownStartTime() ? { pidStart: ownStartTime() } : {}),
+    ...(ownStartTime(repo) ? { pidStart: ownStartTime(repo) } : {}),
   };
   const path = join(dir, `${id}.json`);
   const tmp = join(dir, `.${id}.tmp`);
@@ -1210,8 +1211,8 @@ export async function guardCheckRun<T>(repoInput: string, opts: { what: string; 
   }
 }
 
-function checkRunOwner(r: CheckRunRecord): Owner {
-  return ownerOf(r, () => activeCheckRuns.has(r.id));
+function checkRunOwner(repo: string, r: CheckRunRecord): Owner {
+  return ownerOf(repo, r, () => activeCheckRuns.has(r.id));
 }
 
 /** The check runs registered in the repo whose process is still running. Deletes the files of the rest. */
@@ -1244,7 +1245,7 @@ function liveCheckRuns(repo: string): { record: CheckRunRecord; file: string; ow
       throw e;
     }
     if (typeof record?.pid !== "number") throw notOurs;
-    const owner = checkRunOwner(record);
+    const owner = checkRunOwner(repo, record);
     if (owner !== "gone") live.push({ record, file, owner });
     else rmSync(file, { force: true }); // its process is gone
   }
@@ -1302,9 +1303,9 @@ async function waitForCheckRuns(repo: string, trace: Trace, onWait?: (message: s
  * cannot see processes on another host or in a container with its own hostname, and never decides that
  * itself. Refuses a process it can see running on this machine. For a lock, every file must hold its
  * original, or have a backup whose bytes match the snapshot, so the restore that follows can put it back or
- * leave it for the person to choose. Returns what it cleared.
+ * leave it for the person to choose. Returns what it cleared, and whether that was a check-run record.
  */
-function forceStale(repo: string, given: string): string {
+function forceStale(repo: string, given: string): { cleared: string; checkRun: boolean } {
   const dir = ownLockDir(repo);
   const abs = resolve(repo, given);
   const rel = relative(repo, abs).split("\\").join("/");
@@ -1323,13 +1324,13 @@ function forceStale(repo: string, given: string): string {
   if (typeof record?.pid !== "number") throw new Error(`${rel} is not a lock file or check-run record va wrote. If no va command is running in this repo, delete it with rm ${shellWord(rel)}, then rerun.`);
   const running = (): Error => new Error(`${rel} belongs to ${who(record!)}, and pid ${record!.pid} is still running on this machine, so va does not clear it. Wait for it to finish, or stop it, then rerun.`);
   if (kind === "check") {
-    if (checkRunOwner(record as unknown as CheckRunRecord) === "running") throw running();
+    if (checkRunOwner(repo, record as unknown as CheckRunRecord) === "running") throw running();
     rmSync(abs, { force: true });
-    return `Cleared ${rel}, the record of a check run (${who(record)}, ${record.what}).`;
+    return { cleared: `Cleared ${rel}, the record of a check run (${who(record)}, ${record.what}).`, checkRun: true };
   }
-  const owner = kind === "legacy" ? legacyOwner(record) : lockOwner(record as unknown as LockRecord);
+  const owner = kind === "legacy" ? legacyOwner(repo, record) : lockOwner(repo, record as unknown as LockRecord);
   if (owner === "running") throw running();
-  if (owner === "gone" && !(kind === "generation" && record.state === "breaking")) return `${rel} was not held by a live run.`;
+  if (owner === "gone" && !(kind === "generation" && record.state === "breaking")) return { cleared: `${rel} was not held by a live run.`, checkRun: false };
   for (const s of record.snapshots ? trustedSnapshots(repo, record.snapshots) : []) {
     if (!s.existed || s.link !== undefined || hashOf(join(repo, s.path)) === s.sha256) continue;
     const backup = s.backup === undefined ? undefined : backupPath(repo, s.backup);
@@ -1348,7 +1349,7 @@ function forceStale(repo: string, given: string): string {
   const tmp = `${abs}.${newEntryId()}.tmp`;
   writeFileSync(tmp, JSON.stringify({ ...record, abandonedAt: new Date().toISOString() }, null, 2));
   renameSync(tmp, abs);
-  return `Treated ${rel} (${who(record)}) as left by a process that is gone.`;
+  return { cleared: `Treated ${rel} (${who(record)}) as left by a process that is gone.`, checkRun: false };
 }
 
 /**
@@ -1358,7 +1359,11 @@ function forceStale(repo: string, given: string): string {
 export function recoverInterruptedBreak(repoInput: string, opts: { resolve?: Resolve; forceStale?: string } = {}): RecoveryResult {
   const repo = resolve(repoInput);
   ownLockDir(repo);
-  const cleared = opts.forceStale === undefined ? undefined : forceStale(repo, opts.forceStale);
+  const forced = opts.forceStale === undefined ? undefined : forceStale(repo, opts.forceStale);
+  const cleared = forced?.cleared;
+  // A check-run record is not part of the lock: a can-fail run that waits on it holds the lock and goes on
+  // by itself once it is gone. Taking the lock here would only refuse.
+  if (forced?.checkRun) return { recovered: false, files: [], problems: [], retry: false, unresolved: [], cleared };
   ensureVerifyDir(repo);
   const id = `restore-${newEntryId()}`;
   // Trace into the current evidence run if there is one; `va restore` does not start a run of its own.

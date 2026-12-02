@@ -490,11 +490,11 @@
       ],
       "expect": "AssertionError|expected",
       "failFirst": {
-        "commit": "499318053212096725947b268e32d62015b1f188",
-        "at": "2026-12-02T12:23:20.914Z",
-        "break": "va reads a backup recorded by absolute path against the repo's old place",
-        "expect": "outside \\.verify/runs",
-        "content": "sha256:39810375aadee2e290162dd21cf01e20ad914114901f69c56e95aee48736041a"
+        "commit": "a44498463fa326fbafd1b6e25826e0034b6c99a6",
+        "at": "2026-12-02T12:56:09.278Z",
+        "break": "va looks up ps on a PATH that may lead into the repo",
+        "expect": "expected true to be false",
+        "content": "sha256:e2e1e3390965b8555dbae53560e5f53b3ea0dfbf411b5e4c469abf8972f954a6"
       }
     },
     {

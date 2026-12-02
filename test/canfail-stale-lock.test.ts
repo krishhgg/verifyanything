@@ -4,8 +4,9 @@
 // owner, and give a command that clears it once the person knows that process is gone.
 import { afterAll, describe, expect, it } from "vitest";
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { runAndRecord } from "../src/core/checks.js";
 import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
 
 afterAll(cleanupTemp);
@@ -112,22 +113,23 @@ describe("a check-run record from a process va cannot see", () => {
       JSON.stringify({ version: 1, id: "abc-123", pid: 1, host: "devbox", startedAt: new Date().toISOString(), until: new Date(Date.now() + 7 * 86400_000).toISOString(), what: "va same sleep 5" }),
     );
     const waiting = spawn(process.execPath, [CLI, ...BREAK], { cwd: repo, env: { ...process.env, NO_COLOR: "1" }, stdio: ["ignore", "pipe", "pipe"] });
+    let out = "";
     let err = "";
+    waiting.stdout!.on("data", (d: Buffer) => (out += d.toString()));
     waiting.stderr!.on("data", (d: Buffer) => (err += d.toString()));
-    const done = new Promise<void>((r) => waiting.on("close", () => r()));
+    const done = new Promise<number | null>((r) => waiting.on("close", (code) => r(code)));
     const deadline = Date.now() + 30_000;
     while (!/Waiting for a check run/.test(err) && Date.now() < deadline) await new Promise((r) => setTimeout(r, 20));
-    waiting.kill("SIGTERM");
-    await done;
     expect(err).toMatch(/pid 1 on devbox, va same sleep 5/);
     expect(err).toContain(rel);
     expect(err).toContain(`va restore --force-stale ${rel}`);
+    // Cleared while that can-fail run still waits and holds the lock: the record goes, and the run goes on.
     const cleared = va(repo, ["restore", "--force-stale", rel]);
     expect(cleared.code, cleared.err).toBe(0);
+    expect(cleared.out).toContain(`Cleared ${rel}`);
     expect(existsSync(join(repo, rel))).toBe(false);
-    const proof = va(repo, BREAK);
-    expect(proof.code, proof.err).toBe(0);
-    expect(proof.out).toMatch(/can fail/);
+    expect(await done, err).toBe(0);
+    expect(out).toMatch(/can fail/);
   });
 });
 
@@ -177,5 +179,28 @@ describe("a repo moved after a can-fail run was killed", () => {
     expect(r.err).toMatch(/Put it back yourself, for example with git checkout -- a\.txt, then delete \.verify\/can-fail\.lock/);
     expect(r.err).not.toMatch(/va did not write it; delete/);
     expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("a BROKEN\n");
+  });
+});
+
+// Off Linux there is no /proc, so va reads a process's start time with ps. A repo must not be able to put its
+// own ps first on PATH and have va run it, as it would for every check run and restore.
+describe.skipIf(process.platform === "win32")("the start time on a system without /proc", () => {
+  it("is read with a ps from PATH outside the repo, never the repo's own", async () => {
+    const repo = makeRepo({ "a.txt": "a\n" });
+    const marker = join(tempDir("va-ps-"), "ran");
+    mkdirSync(join(repo, "bin"));
+    writeFileSync(join(repo, "bin", "ps"), `#!/bin/sh\ntouch "${marker}"\necho "Mon Jan  1 00:00:00 2024"\n`);
+    chmodSync(join(repo, "bin", "ps"), 0o755);
+    const platform = Object.getOwnPropertyDescriptor(process, "platform")!;
+    const path = process.env.PATH;
+    Object.defineProperty(process, "platform", { value: "darwin" });
+    process.env.PATH = `${join(repo, "bin")}:${path}`;
+    try {
+      await runAndRecord(repo, { command: "true" });
+    } finally {
+      Object.defineProperty(process, "platform", platform);
+      process.env.PATH = path;
+    }
+    expect(existsSync(marker)).toBe(false);
   });
 });
