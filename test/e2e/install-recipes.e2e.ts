@@ -77,8 +77,8 @@ describe.skipIf(process.platform === "win32")("the npm recipe", () => {
 
 describe.skipIf(process.platform === "win32")("the copy of the files git would commit", () => {
   it("holds tracked and new files, and leaves out ignored and deleted ones", () => {
-    const pip = recipe("python3 -m venv");
-    const copy = pip.slice(pip.indexOf('mkdir "$tmp/src"'), pip.indexOf('"$tmp/src"\n', pip.indexOf("tar -xf")) + '"$tmp/src"\n'.length);
+    const go = recipe("go install -mod=mod");
+    const copy = go.slice(go.indexOf('mkdir "$tmp/src"'), go.indexOf('"$tmp/src"\n', go.indexOf("tar -xf")) + '"$tmp/src"\n'.length);
     expect(copy).toContain("git ls-files");
     const dir = repo({ ".gitignore": "secret.txt\n", "pkg/a.py": "a\n", "pkg/b c.py": "b\n", "gone.py": "gone\n" }, "");
     unlinkSync(join(dir, "gone.py"));
@@ -95,7 +95,7 @@ describe.skipIf(process.platform === "win32")("the copy of the files git would c
 
 const python = has("python3", ["-c", "import ensurepip"]) || has("uv", ["--version"]);
 
-describe.skipIf(process.platform === "win32" || !python)("the pip recipe (needs python3 with ensurepip, or uv, and setuptools from the network or a cache)", () => {
+describe.skipIf(process.platform === "win32" || !python)("the pip recipe (needs python3 with ensurepip, or uv, and setuptools and setuptools-scm from the network or a cache)", () => {
   const files = {
     "pyproject.toml": '[project]\nname = "mytool"\nversion = "1.0.0"\n\n[project.scripts]\nmytool = "mytool.cli:main"\n',
     "mytool/__init__.py": "",
@@ -106,6 +106,21 @@ describe.skipIf(process.platform === "win32" || !python)("the pip recipe (needs 
     const r = run(repo(files, recipe("python3 -m venv")));
     expect(r.status, r.out).toBe(0);
     expect(r.out).toContain("usage: mytool FILE");
+    expect(r.status_after).toBe("");
+  });
+
+  it("builds a package whose version comes from a git tag (setuptools-scm) with that version", () => {
+    const scm = {
+      ...files,
+      "pyproject.toml":
+        '[build-system]\nrequires = ["setuptools>=64", "setuptools-scm>=8"]\nbuild-backend = "setuptools.build_meta"\n\n[project]\nname = "mytool"\ndynamic = ["version"]\n\n[project.scripts]\nmytool = "mytool.cli:main"\n\n[tool.setuptools_scm]\n',
+      "mytool/cli.py": 'from importlib.metadata import version\n\ndef main():\n    print("mytool", version("mytool"))\n',
+    };
+    const dir = repo(scm, recipe("python3 -m venv"));
+    expect(sh(dir, "git", ["tag", "v1.2.3"]).status).toBe(0);
+    const r = run(dir);
+    expect(r.status, r.out).toBe(0);
+    expect(r.out).toContain("mytool 1.2.3");
     expect(r.status_after).toBe("");
   });
 
@@ -123,14 +138,30 @@ describe.skipIf(process.platform === "win32" || !has("go", ["version"]))("the go
   });
 
   it("passes on a module go install can build", () => {
-    const r = run(repo(files(""), recipe("go install ./cmd/mytool")));
+    const r = run(repo(files(""), recipe("go install -mod=mod")));
     expect(r.status, r.out).toBe(0);
     expect(r.out).toContain("mytool 1.0.0");
   });
 
   it("fails on a go.mod with a replace directive", () => {
-    const r = run(repo(files("\nreplace example.com/other => ../other\n"), recipe("go install ./cmd/mytool")));
+    const r = run(repo(files("\nreplace example.com/other => ../other\n"), recipe("go install -mod=mod")));
     expect(r.status, r.out).not.toBe(0);
     expect(r.out).toContain("replace or exclude directives");
+  });
+
+  it("does not build from a vendor folder, which go install <module>@<version> never reads", () => {
+    // The dependency exists only in vendor/. With the module proxy off, a build that ignores vendor/ cannot find it.
+    const dir = repo(
+      {
+        "go.mod": "module example.com/mytool\n\ngo 1.21\n\nrequire example.com/dep v1.0.0\n",
+        "cmd/mytool/main.go": 'package main\n\nimport (\n\t"fmt"\n\n\t"example.com/dep"\n)\n\nfunc main() { fmt.Println(dep.Name) }\n',
+        "vendor/modules.txt": "# example.com/dep v1.0.0\n## explicit\nexample.com/dep\n",
+        "vendor/example.com/dep/dep.go": 'package dep\n\nconst Name = "mytool 1.0.0"\n',
+      },
+      recipe("go install -mod=mod"),
+    );
+    const r = spawnSync("bash", ["tests/installed.sh"], { cwd: dir, env: { ...env, GOPROXY: "off", GOFLAGS: "" }, encoding: "utf8" });
+    expect(r.status, `${r.stdout}${r.stderr}`).not.toBe(0);
+    expect(`${r.stdout}${r.stderr}`).toMatch(/example\.com\/dep/);
   });
 });

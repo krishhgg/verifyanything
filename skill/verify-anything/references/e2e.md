@@ -64,7 +64,7 @@ cd "$tmp"
 "$tmp/prefix/bin/mytool" --version
 ```
 
-**pip.** The script builds from a copy of the files git would commit, tracked and new, without ignored or deleted files. Debian and Ubuntu ship Python without `ensurepip` unless `python3-venv` is installed, so it falls back to `uv`. pip fetches the build backend (setuptools) unless it is cached. If the README says `pipx install`, install with `PIPX_HOME="$tmp/pipx" PIPX_BIN_DIR="$tmp/bin" pipx install "$tmp/src"` and run `"$tmp/bin/mytool"`.
+**pip.** The script builds from the files git would commit, tracked and new, without ignored or deleted files, laid over a clone of the repo's history, so a version taken from git tags (setuptools-scm, hatch-vcs) comes out as it does in the checkout. Debian and Ubuntu ship Python without `ensurepip` unless `python3-venv` is installed, so it falls back to `uv`. pip fetches the build backend (setuptools) unless it is cached. If the README says `pipx install`, install with `PIPX_HOME="$tmp/pipx" PIPX_BIN_DIR="$tmp/bin" pipx install "$tmp/src"` and run `"$tmp/bin/mytool"`.
 
 ```bash
 #!/usr/bin/env bash
@@ -73,10 +73,11 @@ set -euo pipefail
 repo=$(cd "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-mkdir "$tmp/src"
+git clone -q --no-checkout "$repo" "$tmp/src"
 (cd "$repo" && git ls-files -z --cached --others --exclude-standard |
   while IFS= read -r -d '' f; do if [ -f "$f" ]; then printf '%s\0' "$f"; fi; done |
   tar -cf - --null -T -) | tar -xf - -C "$tmp/src"
+git -C "$tmp/src" add -A
 if python3 -m venv "$tmp/venv" >/dev/null 2>&1; then
   "$tmp/venv/bin/python" -m pip install --quiet "$tmp/src"
 else
@@ -89,7 +90,7 @@ cd "$tmp"
 "$tmp/venv/bin/mytool" --help
 ```
 
-**go install.** The same copy of the files git would commit. `go install <module>@<version>` refuses a module whose `go.mod` has `replace` or `exclude` directives, while `go install ./cmd/mytool` in the checkout accepts it, so the script checks for them.
+**go install.** A copy of the files git would commit, tracked and new, without ignored or deleted files. `go install <module>@<version>` refuses a module whose `go.mod` has `replace` or `exclude` directives, and never uses a `vendor/` folder, while `go install ./cmd/mytool` in the checkout accepts both. So the script checks for the directives and builds with `-mod=mod`.
 
 ```bash
 #!/usr/bin/env bash
@@ -106,7 +107,7 @@ if grep -Eq '^[[:space:]]*(replace|exclude)([[:space:]]|\()' "$tmp/src/go.mod"; 
   echo "go.mod has replace or exclude directives, so go install <module>@<version> fails for users" >&2
   exit 1
 fi
-(cd "$tmp/src" && GOBIN="$tmp/bin" go install ./cmd/mytool)
+(cd "$tmp/src" && GOBIN="$tmp/bin" go install -mod=mod ./cmd/mytool)
 cd "$tmp"
 # The README's first example, run with the installed command:
 "$tmp/bin/mytool" --version
