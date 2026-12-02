@@ -742,7 +742,14 @@
       "proves": "a crafted cover glob matches in time that grows with the path and the pattern, never hangs va checks or va drift, and a glob too big to match quickly is refused with the check named",
       "expect": "killed|expected \\[Function\\] to throw an error|expected false to be true",
       "syncCommit": "44a8e37c31e4ccb34437218e6511a3bfb93c44cc",
-      "syncContent": "sha256:a0cd048aa9770775d268764e57499dc2a40d2ba7fa5b25855aabdaf8faacb3ea"
+      "syncContent": "sha256:a0cd048aa9770775d268764e57499dc2a40d2ba7fa5b25855aabdaf8faacb3ea",
+      "failFirst": {
+        "commit": "6756bc047975c92b827c6459417211eda347c5a2",
+        "at": "2026-12-02T01:11:19.930Z",
+        "break": "glob.ts as on main: one backtracking regex, braces expanded without a limit, and ** stopping at a line break",
+        "expect": "killed|expected \\[Function\\] to throw an error|expected false to be true",
+        "content": "sha256:36d713dd124a8ca054fd3c1734cc45b401aa3a9a8e524b874e48130995ca57f9"
+      }
     },
     {
       "id": "mcp-cancel",
