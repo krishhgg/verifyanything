@@ -7,7 +7,7 @@ import { passed, runCommand, type CommandResult } from "./exec.js";
 import { loadCrash } from "./crash.js";
 import { changedFilesBetween, changedFilesSince, commitSubjects, dirtyFiles, hasRemote, headCommit, isAncestor, isGitRepo, listGitFiles, resolveRef, treeBlobs, UNREADABLE, worktreeBlobs } from "./git.js";
 import { bracesClosed, expandBraces, forwardSlashes, globProblem, matchesAny, shortGlob } from "./glob.js";
-import { guardCheckRun } from "./canFail.js";
+import { assertNoBreakOnDisk, guardCheckRun } from "./canFail.js";
 import { LANES, type Lane } from "./types.js";
 import { isVerifyState, VERIFY_DIR } from "./verifyDir.js";
 
@@ -308,6 +308,8 @@ export function upsertCheck(repoInput: string, input: CheckInput): { check: Chec
   if (!input.command.trim()) throw new Error("A check needs a command.");
   if (input.expect) checkRegExp(input.expect);
   checkTimeoutSeconds(input.timeoutSeconds);
+  // The covers are checked against the files on disk, and a proof is moved onto new covers by hashing them.
+  assertNoBreakOnDisk(repo, "register");
   const coverWarnings = input.covers ? checkCovers(repo, input.covers) : [];
   let resolvedSync: string | undefined;
   if (input.syncCommit) {

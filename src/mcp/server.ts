@@ -253,7 +253,7 @@ export function createServer(): McpServer {
     {
       title: "Register or update a check",
       description:
-        "Add or update a check in .verify/checks.json so every later agent can run it. covers lists globs for the code the check is about (used by run_affected_checks and verification_drift). Set syncCommit to HEAD once you have confirmed the check describes the current code. Changing the command clears its fail-first record.",
+        "Add or update a check in .verify/checks.json so every later agent can run it. covers lists globs for the code the check is about (used by run_affected_checks and verification_drift). Set syncCommit to HEAD once you have confirmed the check describes the current code. Changing the command clears its fail-first record. Refuses while a check_can_fail break is on disk.",
       inputSchema: {
         repo: repoArg,
         id: z.string().describe("lowercase id, e.g. unit, replay-determinism, lease-tla"),

@@ -34,12 +34,13 @@ describe("the fail-first record", () => {
     writeFileSync(join(dir, "gate.cjs"), GATE);
     const command = `node "${join(dir, "gate.cjs")}" "${dir}"`;
     upsertCheck(repo, { id: "a", lane: "unit", command });
-    writeFileSync(join(dir, "broken-hold"), "");
+    // Held in the unbroken pass: registering refuses while a break is on disk, so the change comes first.
+    writeFileSync(join(dir, "clean-hold"), "");
     const proof = checkCanFail(repo, { checkId: "a", edits: [{ file: "a.txt", find: "original", replace: "BROKEN" }] });
-    await reached(join(dir, "broken"));
+    await reached(join(dir, "clean"));
     // Another agent changes the check's command while the old one runs.
     upsertCheck(repo, { id: "a", lane: "unit", command: "true" });
-    rmSync(join(dir, "broken-hold"));
+    rmSync(join(dir, "clean-hold"));
     const res = await proof;
     expect(res.entry.verdict).toBe("can-fail");
     const check = loadRegistry(repo).checks[0]!;
@@ -59,11 +60,11 @@ describe("the fail-first record", () => {
   it("is not stored on a check that became a repro check while can-fail ran", async () => {
     const { repo, dir, command } = gated();
     upsertCheck(repo, { id: "a", lane: "unit", command });
-    writeFileSync(join(dir, "broken-hold"), "");
+    writeFileSync(join(dir, "clean-hold"), "");
     const proof = checkCanFail(repo, { checkId: "a", edits: BREAK });
-    await reached(join(dir, "broken"));
+    await reached(join(dir, "clean"));
     upsertCheck(repo, { id: "a", lane: "unit", command, reproduces: "bug 1: a.txt says BROKEN" });
-    rmSync(join(dir, "broken-hold"));
+    rmSync(join(dir, "clean-hold"));
     const res = await proof;
     expect(res.entry.verdict).toBe("can-fail");
     expect(loadRegistry(repo).checks[0]!.failFirst).toBeUndefined();

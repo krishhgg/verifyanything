@@ -3,7 +3,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { checkCanFail } from "../src/core/canFail.js";
-import { runAndRecord, upsertCheck } from "../src/core/checks.js";
+import { loadRegistry, runAndRecord, upsertCheck } from "../src/core/checks.js";
 import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
 
 afterAll(cleanupTemp);
@@ -92,5 +92,75 @@ describe("running a check while can-fail has a break on disk", () => {
     expect(run.err).toMatch(/was interrupted and left its break in a\.txt\. Run va restore, then rerun\./);
     expect(va(repo, "restore").code).toBe(0);
     expect(va(repo, "run", "--", "true").code).toBe(0);
+  });
+});
+
+// Registering a check reads the repo's files: it warns about a cover that matches no file, and moves a proof
+// onto new covers by hashing the files they match. With a break on disk it would read the broken files, so
+// it refuses as a check run does, with the lock's message. With no break on disk, during the unbroken pass,
+// it goes ahead.
+describe("registering a check while can-fail has a break on disk", () => {
+  const BREAK = [{ file: "a.txt", find: "original", replace: "BROKEN" }];
+
+  it("refuses va checks add from another process, then works once the run is done", async () => {
+    const { repo, dir, command } = setup();
+    upsertCheck(repo, { id: "a", lane: "unit", command });
+    writeFileSync(join(dir, "broken-hold"), "");
+    const child = spawn(process.execPath, [CLI, "can-fail", "--check", "a", "--edit", "a.txt", "--find", "original", "--replace", "BROKEN"], { cwd: repo, stdio: "ignore" });
+    const exited = new Promise((r) => child.on("close", r));
+    try {
+      await reached(join(dir, "broken"));
+      const add = va(repo, "checks", "add", "b", "--lane", "unit", "--covers", "a.txt", "--", "true");
+      expect(add.code).toBe(1);
+      expect(add.err).toMatch(new RegExp(`A can-fail run \\(pid ${child.pid}, started .*\\) has a break on disk in this repo, so registering a check now would read the broken files\\. Its lock is \\.verify/can-fail\\.lock/\\d+\\.json\\. Wait for it to finish, then rerun\\.`));
+      expect(loadRegistry(repo).checks.map((c) => c.id)).toEqual(["a"]);
+    } finally {
+      rmSync(join(dir, "broken-hold"));
+      await exited;
+    }
+    expect(va(repo, "checks", "add", "b", "--lane", "unit", "--covers", "a.txt", "--", "true").code).toBe(0);
+  });
+
+  it("refuses register_check in the same process, as a second MCP call would", async () => {
+    const { repo, dir, command } = setup();
+    upsertCheck(repo, { id: "a", lane: "unit", command });
+    writeFileSync(join(dir, "broken-hold"), "");
+    const proof = checkCanFail(repo, { checkId: "a", edits: BREAK });
+    await reached(join(dir, "broken"));
+    try {
+      expect(() => upsertCheck(repo, { id: "a", lane: "unit", command, covers: ["a.txt"] })).toThrow(new RegExp(`A can-fail run \\(pid ${process.pid}, .*\\) has a break on disk in this repo, so registering a check now would read the broken files`));
+    } finally {
+      rmSync(join(dir, "broken-hold"));
+    }
+    expect((await proof).entry.verdict).toBe("can-fail");
+    expect(upsertCheck(repo, { id: "a", lane: "unit", command, covers: ["a.txt"] }).check.covers).toEqual(["a.txt"]);
+  });
+
+  it("goes ahead during the unbroken pass, when no break is on disk", async () => {
+    const { repo, dir, command } = setup();
+    upsertCheck(repo, { id: "a", lane: "unit", command });
+    writeFileSync(join(dir, "clean-hold"), "");
+    const proof = checkCanFail(repo, { checkId: "a", edits: BREAK });
+    await reached(join(dir, "clean"));
+    try {
+      expect(upsertCheck(repo, { id: "b", lane: "unit", command: "true", covers: ["a.txt"] }).warning ?? "").not.toMatch(/matches no file/);
+    } finally {
+      rmSync(join(dir, "clean-hold"));
+    }
+    expect((await proof).entry.verdict).toBe("can-fail");
+  });
+
+  it("refuses after a killed run left its break, until va restore", () => {
+    const { repo, command } = setup();
+    const killed = spawnSync(process.execPath, [CLI, "can-fail", "--edit", "a.txt", "--find", "original", "--replace", "BROKEN", "--", command], {
+      cwd: repo,
+      env: { ...process.env, VA_FAULT: "break-file" },
+    });
+    expect(killed.signal).toBe("SIGKILL");
+    const add = va(repo, "checks", "add", "b", "--lane", "unit", "--", "true");
+    expect(add.code).toBe(1);
+    expect(add.err).toMatch(/was interrupted and left its break in a\.txt\. Run va restore, then rerun\./);
+    expect(va(repo, "restore").code).toBe(0);
+    expect(va(repo, "checks", "add", "b", "--lane", "unit", "--", "true").code).toBe(0);
   });
 });

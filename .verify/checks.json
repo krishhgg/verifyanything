@@ -2243,6 +2243,26 @@
       }
     },
     {
+      "id": "register-during-break",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-run-lock.test.ts -t 'registering a check'",
+      "covers": [
+        "src/core/canFail.ts",
+        "src/core/checks.ts",
+        "test/canfail-run-lock.test.ts"
+      ],
+      "proves": "va checks add and register_check refuse with the lock's message while a can-fail break is on disk, and go ahead during the unbroken pass",
+      "syncCommit": "8abf0289078148adcd141507cc68b1a0b4168b86",
+      "syncContent": "sha256:f070eaef06b680715584a300ba059b830fb86f1adc4d0404b5ffa4eb944c2347",
+      "failFirst": {
+        "commit": "8abf0289078148adcd141507cc68b1a0b4168b86",
+        "at": "2026-12-02T17:48:51.838Z",
+        "break": "registration as main has it, which goes ahead while a break is on disk",
+        "expect": "expected \\+0 to be 1|to throw an error",
+        "content": "sha256:f070eaef06b680715584a300ba059b830fb86f1adc4d0404b5ffa4eb944c2347"
+      }
+    },
+    {
       "id": "registry-duplicate-ids",
       "lane": "unit",
       "command": "npx vitest run test/registry-load.test.ts -t 'one id'",
