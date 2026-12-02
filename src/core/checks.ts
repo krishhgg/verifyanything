@@ -71,7 +71,9 @@ export function checkTimeoutSeconds(seconds: number | undefined, where = "timeou
     throw new Error(`${where} must be a whole number of seconds from 1 to ${MAX_TIMEOUT_SECONDS}.`);
   }
 }
+// An id goes into commands va tells agents to paste, such as `va checks sync <id>`, so it never holds shell syntax.
 const ID_RE = /^[a-z0-9][a-z0-9._-]{0,63}$/;
+const ID_RULE = "A check id is 1 to 64 lowercase letters, digits, dots, dashes, or underscores, and starts with a letter or digit.";
 
 function registryPath(repo: string): string {
   return join(repo, VERIFY_DIR, REGISTRY);
@@ -83,7 +85,8 @@ export function loadRegistry(repoInput: string): Registry {
   const restore = `Fix it, or put back the committed copy with: git checkout -- ${VERIFY_DIR}/${REGISTRY}`;
   let parsed: Partial<Registry> | null;
   try {
-    parsed = JSON.parse(readFileSync(file, "utf8")) as Partial<Registry> | null;
+    // Some Windows editors start a UTF-8 file with a byte order mark, which JSON.parse rejects.
+    parsed = JSON.parse(readFileSync(file, "utf8").replace(/^\uFEFF/, "")) as Partial<Registry> | null;
   } catch (e) {
     throw new Error(`${file} is not valid JSON (${(e as Error).message}). ${restore}`);
   }
@@ -93,12 +96,14 @@ export function loadRegistry(repoInput: string): Registry {
 
 /**
  * One entry of checks.json, read by hand-editing agents and people. A missing covers means the check
- * always runs. A field that would crash affected, drift, or `va checks` later is named here instead.
+ * always runs. A field that would crash affected, drift, or `va checks` later is named here instead. The
+ * file may come from someone else's commit, so an id that could carry shell syntax is refused.
  */
 function checkedEntry(file: string, entry: unknown, index: number): CheckDef {
   if (!entry || typeof entry !== "object" || Array.isArray(entry)) throw new Error(`${file}: check ${index + 1} is not an object.`);
   const check = entry as Partial<CheckDef> & Record<string, unknown>;
   if (typeof check.id !== "string" || !check.id) throw new Error(`${file}: check ${index + 1} has no "id".`);
+  if (!ID_RE.test(check.id)) throw new Error(`${file}: check ${index + 1} has the id ${JSON.stringify(check.id)}. ${ID_RULE}`);
   const name = `check "${check.id}"`;
   if (typeof check.command !== "string") throw new Error(`${file}: ${name} has no "command".`);
   // can-fail and run read the timeout from here, and setTimeout fires a longer one after 1 ms.
@@ -205,7 +210,7 @@ export function checkCovers(repoInput: string, covers: string[]): string[] {
 
 export function upsertCheck(repoInput: string, input: CheckInput): { check: CheckDef; created: boolean; warning?: string } {
   const repo = resolve(repoInput);
-  if (!ID_RE.test(input.id)) throw new Error(`Check id "${input.id}" must be lowercase letters, digits, dots, dashes, or underscores.`);
+  if (!ID_RE.test(input.id)) throw new Error(`Check id ${JSON.stringify(input.id)} is not valid. ${ID_RULE}`);
   if (!LANES.includes(input.lane)) throw new Error(`Unknown lane "${input.lane}". Use one of: ${LANES.join(", ")}.`);
   if (!input.command.trim()) throw new Error("A check needs a command.");
   if (input.expect) checkRegExp(input.expect);

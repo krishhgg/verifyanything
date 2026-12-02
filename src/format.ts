@@ -16,6 +16,18 @@ export const green = wrap(32, 39);
 export const yellow = wrap(33, 39);
 export const cyan = wrap(36, 39);
 
+/**
+ * Text from the repo, such as a check's command from checks.json or a file name, with control characters
+ * and bidirectional marks written as escapes. A terminal would act on them instead: `\x1b[8m` hides the
+ * rest of a command from the person reviewing it.
+ */
+export function show(text: string): string {
+  return text.replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, (c) => {
+    const code = c.charCodeAt(0);
+    return code < 0x100 ? `\\x${code.toString(16).padStart(2, "0")}` : `\\u${code.toString(16).padStart(4, "0")}`;
+  });
+}
+
 function ms(n: number): string {
   return n < 1000 ? `${n}ms` : `${(n / 1000).toFixed(1)}s`;
 }
@@ -92,11 +104,11 @@ export function formatChecks(reg: Registry, drift?: DriftReport): string {
     const d = drift?.checks.find((x) => x.id === c.id);
     const ff = !c.failFirst ? yellow("never seen failing") : d?.failFirstOn === "older-code" ? yellow("seen failing on older code") : green("seen failing");
     const sync = d ? (d.status === "in-sync" ? green("in sync") : d.status === "needs-review" ? yellow("needs review") : d.status === "uncommitted" ? yellow("uncommitted changes") : dim("sync unknown")) : "";
-    out.push(`${bold(c.id)} ${dim(`[${c.lane}]`)} ${ff}${sync ? `, ${sync}` : ""}`);
-    out.push(`  ${c.command}`);
-    if (c.covers.length) out.push(dim(`  covers ${c.covers.join(", ")}`));
-    if (c.proves) out.push(dim(`  proves: ${c.proves}`));
-    if (c.reproduces) out.push(yellow(`  reproduces: ${c.reproduces}`));
+    out.push(`${bold(show(c.id))} ${dim(`[${show(c.lane)}]`)} ${ff}${sync ? `, ${sync}` : ""}`);
+    out.push(`  ${show(c.command)}`);
+    if (c.covers.length) out.push(dim(`  covers ${show(c.covers.join(", "))}`));
+    if (c.proves) out.push(dim(`  proves: ${show(c.proves)}`));
+    if (c.reproduces) out.push(yellow(`  reproduces: ${show(c.reproduces)}`));
   }
   return out.join("\n");
 }
@@ -105,11 +117,11 @@ export function formatChecks(reg: Registry, drift?: DriftReport): string {
 export function formatCheckEntry(e: CheckEntry, runId?: string): string {
   if (e.reproduces && !e.result.passed) {
     // A repro check fails on purpose until the bug is fixed.
-    return [`${yellow("reproduces")} ${bold(e.name)}: ${e.reproduces} ${dim(ms(e.result.durationMs))}`, dim(`  output: .verify/runs/${runId ?? "..."}/${e.result.stdout}`)].join("\n");
+    return [`${yellow("reproduces")} ${bold(show(e.name))}: ${show(e.reproduces)} ${dim(ms(e.result.durationMs))}`, dim(`  output: .verify/runs/${runId ?? "..."}/${e.result.stdout}`)].join("\n");
   }
   const status = e.result.passed ? green("pass") : red(e.result.timedOut ? "timed out" : `FAIL (exit ${e.result.exitCode ?? e.result.signal})`);
-  const out = [`${status} ${bold(e.name)} ${dim(ms(e.result.durationMs))}`];
-  if (e.reproduces) out.push(yellow(`  ${e.name} now passes; the bug looks fixed. Clear \`reproduces\` and re-prove it.`));
+  const out = [`${status} ${bold(show(e.name))} ${dim(ms(e.result.durationMs))}`];
+  if (e.reproduces) out.push(yellow(`  ${show(e.name)} now passes; the bug looks fixed. Clear \`reproduces\` and re-prove it.`));
   if (!e.result.passed && e.result.tail) out.push(dim(e.result.tail.split("\n").map((l) => `  ${l}`).join("\n")));
   out.push(dim(`  output: .verify/runs/${runId ?? "..."}/${e.result.stdout}`));
   if (e.startedIn && runId) out.push(`  Run ${e.startedIn} was closed while this ran, so this result is in run ${runId}.`);
@@ -119,15 +131,15 @@ export function formatCheckEntry(e: CheckEntry, runId?: string): string {
 export function formatAffected(res: AffectedResult): string {
   const out = [`Base: ${res.base ?? "(none found)"}. ${res.changed.length} changed files.`];
   if (!res.affected.length) out.push("No registered check covers the changed files.");
-  for (const a of res.affected) out.push(`  ${bold(a.check.id)} ${dim(`because ${a.because.slice(0, 3).join(", ")}${a.because.length > 3 ? ", ..." : ""}`)}`);
-  if (res.unaffected.length) out.push(dim(`Not affected: ${res.unaffected.map((c) => c.id).join(", ")}`));
+  for (const a of res.affected) out.push(`  ${bold(show(a.check.id))} ${dim(`because ${show(a.because.slice(0, 3).join(", "))}${a.because.length > 3 ? ", ..." : ""}`)}`);
+  if (res.unaffected.length) out.push(dim(`Not affected: ${show(res.unaffected.map((c) => c.id).join(", "))}`));
   return out.join("\n");
 }
 
 export function formatCanFail(r: CanFailResult): string {
   const e = r.entry;
   const head = e.verdict === "can-fail" ? green("can fail") : e.verdict === "reproduces" ? green("reproduces") : red(e.verdict);
-  const out = [`${head} ${bold(e.name)}`, `  ${r.explanation}`];
+  const out = [`${head} ${bold(show(e.name))}`, `  ${show(r.explanation)}`];
   const side = (s: typeof e.clean | undefined, passes: number | undefined): string =>
     !s ? "did not run" : e.times ? `passed ${passes} of ${e.times}` : s.passed ? "pass" : `fail (exit ${s.exitCode})`;
   out.push(dim(`  unbroken: ${side(e.clean, e.cleanPasses)}, broken: ${side(e.broken, e.brokenPasses)}, files restored: ${e.restored ? "yes" : "NO"}`));
@@ -167,14 +179,14 @@ export function formatDrift(d: DriftReport): string {
   for (const c of d.checks) {
     const s = c.status === "in-sync" ? green("in sync") : c.status === "needs-review" ? yellow("needs review") : c.status === "uncommitted" ? yellow("uncommitted") : dim("unknown");
     const proof = c.failFirst === "never" ? yellow("  never seen failing") : c.failFirstOn === "older-code" ? yellow("  seen failing on older code") : "";
-    out.push(`${s.padEnd(12)} ${bold(c.id)} ${dim(`[${c.lane}]`)}${proof}`);
-    out.push(dim(`  ${c.reason}`));
-    for (const f of c.changedFiles.slice(0, 6)) out.push(dim(`    ${f}`));
-    for (const cm of c.commits.slice(0, 4)) out.push(dim(`    ${cm.sha.slice(0, 8)} ${cm.subject}`));
+    out.push(`${s.padEnd(12)} ${bold(show(c.id))} ${dim(`[${show(c.lane)}]`)}${proof}`);
+    out.push(dim(`  ${show(c.reason)}`));
+    for (const f of c.changedFiles.slice(0, 6)) out.push(dim(`    ${show(f)}`));
+    for (const cm of c.commits.slice(0, 4)) out.push(dim(`    ${cm.sha.slice(0, 8)} ${show(cm.subject)}`));
   }
   if (d.featureMaps.length) {
     out.push("", bold("Verify skill problems"));
-    for (const f of d.featureMaps) out.push(`  ${f.skill}: ${f.issue}`);
+    for (const f of d.featureMaps) out.push(`  ${show(`${f.skill}: ${f.issue}`)}`);
   }
   return out.join("\n");
 }
