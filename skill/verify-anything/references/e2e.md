@@ -42,7 +42,7 @@ A restart check that creates data, restarts, and finds the data again misses the
 
 1. **Start clean, the README's way.** Use the documented start command, with no data yet. If the default data location is in the repo or the home folder, use the setting the README documents, such as `DATA_FILE` or `--data-dir`, to point it inside a temp folder that does not exist yet. A new user has no data folder, and the check never touches real data.
 2. **Before the restart, make every kind of write a user can,** through the interface the user has: the page for a web app, since a page can send the wrong request, and the API for an API. Create four items, edit one, toggle or complete one, and delete one from the middle, not the newest. Read the whole state back the way a user sees it, with ids, names, states, and order. Keep it as `before`.
-3. **Stop it the way a user does.** Send SIGTERM, as Ctrl-C does, and wait for the process to exit. If the README promises that a saved change survives a crash, also run it once with SIGKILL right after a write returns.
+3. **Stop it the way a user does.** Send SIGINT, as Ctrl-C does, or SIGTERM, as a service manager does, and wait for the process to exit. When the start command is a wrapper such as `npm start`, start it in its own process group (`spawn(..., { detached: true })` in Node) and signal the group (`process.kill(-child.pid, "SIGINT")`), or the server under it keeps running. If the README promises that a saved change survives a crash, also run it once with SIGKILL right after a write returns.
 4. **Start it again** with the same command and the same data, and wait until it is usable.
 5. **Everything is still there, exactly.** The state equals `before`: the edit and the toggle kept, the deleted item still gone, nothing duplicated.
 6. **New items stay new.** Create one more. Its id differs from every id issued before the restart, the deleted item's included. Then change only the new item, and check that no old item changed with it.
@@ -66,7 +66,7 @@ await change(made[0].id, { title: "one, edited" });
 await change(made[1].id, { done: true });
 await api(`/api/tasks/${made[2].id}`, { method: "DELETE" }); // from the middle, not the newest
 const before = await api("/api/tasks");
-await stop(app); // SIGTERM, then wait for exit
+await stop(app); // SIGINT to its process group, then wait for exit
 
 app = await start();
 assert.deepEqual(await api("/api/tasks"), before);
