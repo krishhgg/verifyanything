@@ -1,8 +1,8 @@
 diff --git a/cronlite/daemon.py b/cronlite/daemon.py
-index 71bcfee..a199dcd 100644
+index 44ea931..dccfd3e 100644
 --- a/cronlite/daemon.py
 +++ b/cronlite/daemon.py
-@@ -56,7 +56,7 @@ def load_jobs(path):
+@@ -74,7 +74,7 @@ def load_jobs(path):
      except (OSError, tomllib.TOMLDecodeError) as e:
          raise ConfigError(f"cannot read {path}: {e}") from e
      try:

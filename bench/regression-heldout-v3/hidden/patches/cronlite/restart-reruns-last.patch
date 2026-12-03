@@ -1,5 +1,5 @@
 diff --git a/cronlite/daemon.py b/cronlite/daemon.py
-index 71bcfee..5779ac3 100644
+index 44ea931..d1e5850 100644
 --- a/cronlite/daemon.py
 +++ b/cronlite/daemon.py
 @@ -8,7 +8,7 @@ import threading
@@ -11,7 +11,7 @@ index 71bcfee..5779ac3 100644
  from zoneinfo import ZoneInfo
  
  from .expr import Cron, latest_between, next_after
-@@ -180,7 +180,7 @@ class Scheduler:
+@@ -207,7 +207,7 @@ class Scheduler:
              last = self.state.last(job.name)
              # Missed while cronlite was stopped: run once, for the latest missed time.
              if last is not None and job.catch_up:

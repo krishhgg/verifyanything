@@ -43,10 +43,28 @@ def utcnow():
 
 
 def local_zone():
-    try:
-        return ZoneInfo(os.environ["TZ"]) if os.environ.get("TZ") else ZoneInfo(os.path.realpath("/etc/localtime").split("zoneinfo/", 1)[1])
-    except Exception:
-        return datetime.now().astimezone().tzinfo
+    """The machine's time zone with its daylight-saving rules: from TZ, else from /etc/localtime."""
+    tz = os.environ.get("TZ", "")
+    name = tz[1:] if tz.startswith(":") else tz
+    candidates = [name] if name else []
+    real = os.path.realpath("/etc/localtime")
+    if not name and "zoneinfo/" in real:
+        candidates.append(real.split("zoneinfo/", 1)[1])
+    for key in candidates:
+        try:
+            if os.path.isabs(key):
+                with open(key, "rb") as f:
+                    return ZoneInfo.from_file(f, key=key)
+            return ZoneInfo(key)
+        except Exception:
+            pass
+    if not name:
+        try:
+            with open("/etc/localtime", "rb") as f:
+                return ZoneInfo.from_file(f, key="localtime")
+        except OSError:
+            pass
+    return datetime.now().astimezone().tzinfo
 
 
 def load_jobs(path):
@@ -60,6 +78,8 @@ def load_jobs(path):
     except Exception as e:
         raise ConfigError(f"unknown time zone {data.get('timezone')!r}") from e
     jobs = []
+    if not isinstance(data.get("jobs", {}), dict):
+        raise ConfigError("jobs must be a table of jobs, such as [jobs.backup]")
     for name, spec in data.get("jobs", {}).items():
         if not isinstance(spec, dict) or not isinstance(spec.get("schedule"), str) or not isinstance(spec.get("command"), str):
             raise ConfigError(f"job {name} needs a schedule and a command, both written as text in quotes")
@@ -122,6 +142,13 @@ class State:
             with open(tmp, "w", encoding="utf-8") as f:
                 json.dump(self.data, f, indent=2)
             os.replace(tmp, self.path)
+
+
+def signal_group(proc, sig):
+    try:
+        os.killpg(proc.pid, sig)
+    except ProcessLookupError:
+        pass
 
 
 class Scheduler:
@@ -197,12 +224,15 @@ class Scheduler:
             wait = min(upcoming.values(), default=None)
             delay = 0.5 if wait is None else (wait - utcnow()).total_seconds()
             self.stopping.wait(min(max(delay, 0.005), 0.5))
-        # Stopping: stop the jobs still running, and log them before exiting.
+        # Stopping: stop the jobs still running, and log them before exiting. A job that ignores SIGTERM gets
+        # SIGKILL after a grace period.
         for proc in list(self.running.values()):
-            try:
-                os.killpg(proc.pid, signal.SIGTERM)
-            except ProcessLookupError:
-                pass
+            signal_group(proc, signal.SIGTERM)
+        deadline = time.monotonic() + 5
+        for worker in list(self.workers):
+            worker.join(timeout=max(0, deadline - time.monotonic()))
+        for proc in list(self.running.values()):
+            signal_group(proc, signal.SIGKILL)
         for worker in list(self.workers):
             worker.join(timeout=10)
 

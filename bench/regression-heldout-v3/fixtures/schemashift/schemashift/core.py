@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from .sqlsplit import split_statements
 
 FILE_RE = re.compile(r"^(\d+)_([A-Za-z0-9][A-Za-z0-9_\-]*)\.sql$")
-DOWN_RE = re.compile(r"^--\s*migrate:down\s*$", re.IGNORECASE | re.MULTILINE)
+DOWN_LINE = re.compile(r"[ \t]*--[ \t]*migrate:down[ \t]*(?:\r?\n|$)", re.IGNORECASE)
 TABLE = "schemashift_migrations"
 LEGACY_TABLE = "schema_version"
 BUSY_TIMEOUT_S = 30
@@ -37,15 +37,49 @@ class Migration:
     checksum: str
 
 
+def split_down(text):
+    """
+    The up part and the down part (None if there is none). The down part starts after the first line that reads
+    -- migrate:down outside any string or /* */ comment.
+    """
+    i, n, state, line_start = 0, len(text), None, True
+    while i < n:
+        if line_start and state is None:
+            m = DOWN_LINE.match(text, i)
+            if m:
+                return text[:i], text[m.end():]
+        c = text[i]
+        line_start = c == "\n"
+        if state is None:
+            if c in "'\"":
+                state = c
+            elif text.startswith("/*", i):
+                state, i = "/*", i + 1
+            elif text.startswith("--", i):
+                end = text.find("\n", i)
+                if end == -1:
+                    break
+                i = end
+                continue
+        elif state == "/*":
+            if text.startswith("*/", i):
+                state, i = None, i + 1
+        elif c == state:
+            if text.startswith(state * 2, i):
+                i += 1
+            else:
+                state = None
+        i += 1
+    return text, None
+
+
 def read_migration(path):
     filename = os.path.basename(path)
     m = FILE_RE.match(filename)
     # utf-8-sig drops the byte order mark some Windows editors add; text mode turns CRLF into LF.
     with open(path, encoding="utf-8-sig") as f:
         text = f.read()
-    parts = DOWN_RE.split(text, maxsplit=1)
-    up = parts[0]
-    down = parts[1] if len(parts) > 1 else None
+    up, down = split_down(text)
     checksum = hashlib.sha256(up.encode("utf-8")).hexdigest()
     return Migration(int(m.group(1)), m.group(2), filename, up, down, checksum)
 
@@ -126,8 +160,11 @@ def up(db_path, directory, to=None, log=print):
             conn.execute("BEGIN IMMEDIATE")
             try:
                 # Another deploy may have applied it while we waited for the lock.
-                if conn.execute(f"SELECT 1 FROM {TABLE} WHERE version = ?", (m.version,)).fetchone():
+                row = conn.execute(f"SELECT checksum FROM {TABLE} WHERE version = ?", (m.version,)).fetchone()
+                if row:
                     conn.execute("ROLLBACK")
+                    if row[0] != m.checksum:
+                        raise Refused(f"{m.filename} was applied meanwhile by another deploy with different SQL")
                     continue
                 for statement in split_statements(m.up):
                     conn.execute(statement)

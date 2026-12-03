@@ -1,10 +1,10 @@
 diff --git a/schemashift/core.py b/schemashift/core.py
-index 70aedaf..8aee864 100644
+index 3de0002..69da2a2 100644
 --- a/schemashift/core.py
 +++ b/schemashift/core.py
-@@ -129,10 +129,10 @@ def up(db_path, directory, to=None, log=print):
-                 if conn.execute(f"SELECT 1 FROM {TABLE} WHERE version = ?", (m.version,)).fetchone():
-                     conn.execute("ROLLBACK")
+@@ -166,10 +166,10 @@ def up(db_path, directory, to=None, log=print):
+                     if row[0] != m.checksum:
+                         raise Refused(f"{m.filename} was applied meanwhile by another deploy with different SQL")
                      continue
 -                for statement in split_statements(m.up):
 -                    conn.execute(statement)

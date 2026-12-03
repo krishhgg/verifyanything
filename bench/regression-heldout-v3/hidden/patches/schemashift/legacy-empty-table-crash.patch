@@ -1,8 +1,8 @@
 diff --git a/schemashift/core.py b/schemashift/core.py
-index 70aedaf..0b35ac7 100644
+index 3de0002..d223149 100644
 --- a/schemashift/core.py
 +++ b/schemashift/core.py
-@@ -90,7 +90,7 @@ def ensure_table(conn, migrations):
+@@ -124,7 +124,7 @@ def ensure_table(conn, migrations):
              conn.execute(f"CREATE TABLE {TABLE} (version INTEGER PRIMARY KEY, name TEXT NOT NULL, checksum TEXT NOT NULL, applied_at TEXT NOT NULL)")
              if _table_exists(conn, LEGACY_TABLE):
                  row = conn.execute(f"SELECT max(version) FROM {LEGACY_TABLE}").fetchone()

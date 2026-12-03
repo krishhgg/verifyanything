@@ -1,8 +1,8 @@
 diff --git a/schemashift/core.py b/schemashift/core.py
-index 70aedaf..0532c10 100644
+index 3de0002..23c16c9 100644
 --- a/schemashift/core.py
 +++ b/schemashift/core.py
-@@ -195,7 +195,7 @@ def new(directory, name):
+@@ -232,7 +232,7 @@ def new(directory, name):
          raise Refused("a migration name uses letters, digits, _ and -")
      os.makedirs(directory, exist_ok=True)
      versions = [int(FILE_RE.match(f).group(1)) for f in os.listdir(directory) if FILE_RE.match(f)]

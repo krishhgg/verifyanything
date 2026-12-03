@@ -1,8 +1,8 @@
 diff --git a/cronlite/daemon.py b/cronlite/daemon.py
-index 71bcfee..9034955 100644
+index 44ea931..52a0928 100644
 --- a/cronlite/daemon.py
 +++ b/cronlite/daemon.py
-@@ -180,7 +180,8 @@ class Scheduler:
+@@ -207,7 +207,8 @@ class Scheduler:
              last = self.state.last(job.name)
              # Missed while cronlite was stopped: run once, for the latest missed time.
              if last is not None and job.catch_up:
