@@ -176,12 +176,13 @@ function digest(lines: string[]): string {
 
 /**
  * A listed file's identity and timestamps, or undefined when it does not exist. Any write changes the
- * change time, so a file whose state never moves was not written by the command.
+ * change time, so a file whose state never moves was not written by the command. A relative path is
+ * from the repo root, where the command runs; an absolute one names the file itself.
  */
 function fileState(repo: string, path: string): string | undefined {
   let s;
   try {
-    s = statSync(join(repo, path));
+    s = statSync(resolve(repo, path));
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code === "ENOENT" || (e as NodeJS.ErrnoException).code === "ENOTDIR") return undefined;
     throw e;
@@ -233,7 +234,7 @@ async function compareRuns(repo: string, input: DeterminismInput, times: number,
         if (state !== undefined) seen.add(f);
         if (state !== last.get(f)) written.add(f);
         last.set(f, state);
-        lines.push(state === undefined ? `file ${f} missing` : `file ${f} sha256 ${createHash("sha256").update(readFileSync(join(repo, f))).digest("hex")}`);
+        lines.push(state === undefined ? `file ${f} missing` : `file ${f} sha256 ${createHash("sha256").update(readFileSync(resolve(repo, f))).digest("hex")}`);
       }
       const saved = saveOutputs(start, `${name} ${label}`, result);
       const cut = [result.stdoutTruncated ? "stdout" : "", input.includeStderr && result.stderrTruncated ? "stderr" : ""].filter(Boolean).join(" and ");

@@ -3761,6 +3761,25 @@
       }
     },
     {
+      "id": "same-file-paths",
+      "lane": "unit",
+      "command": "npx vitest run test/same-file-paths.test.ts",
+      "covers": [
+        "src/core/determinism.ts",
+        "src/cli.ts",
+        "test/same-file-paths.test.ts"
+      ],
+      "proves": "va same --file and check_determinism compare a file named by its absolute path, and the CLI reads a relative --file from the current folder, so a run that writes different bytes each time is reported nondeterministic, not inconclusive",
+      "expect": "expected 'inconclusive' to be 'nondeterministic'",
+      "failFirst": {
+        "commit": "c240af8bc52f5021483e68efbd052e645949be79",
+        "at": "2026-12-06T12:02:17.432Z",
+        "break": "compared files are joined to the repo path, as on main, so an absolute path never matches",
+        "expect": "expected 'inconclusive' to be 'nondeterministic'",
+        "content": "sha256:1d02f80128619806ab6321c99b82ee0acb561a8d6eca8f2d2f5612f544624a2c"
+      }
+    },
+    {
       "id": "same-rows",
       "lane": "unit",
       "command": "npx vitest run test/same-rows.test.ts",
