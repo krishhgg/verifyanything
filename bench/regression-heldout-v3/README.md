@@ -17,7 +17,7 @@ Each regression still breaks something a user relies on, and the oracle proves e
 
 ## Apps
 
-Seven apps in [`fixtures/`](fixtures), in three languages, none of them a kind the earlier sets have. Each is meant to be correct as shipped: its README says what it promises, the code does that, its own tests pass, and it runs with its default settings. Three rounds of baseline agents wrote their own test suites against the apps, and with code review they found about 70 real defects, from security holes to READMEs that promised more than the code did. Every one was fixed.
+Seven apps in [`fixtures/`](fixtures), in three languages, none of them a kind the earlier sets have. Each is meant to be correct as shipped: its README says what it promises, the code does that, its own tests pass, and it runs with its default settings. Three rounds of baseline agents wrote their own test suites against the apps, and with code review they found about 80 real defects, from security holes to READMEs that promised more than the code did. Every one was fixed.
 
 | App | Language | Kind | What users rely on |
 | --- | --- | --- | --- |

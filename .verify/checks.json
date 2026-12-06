@@ -2751,11 +2751,11 @@
       "proves": "the heldout-v3 chat-sse app passes its hidden oracle 3 times on clean code, and every one of its hidden regressions fails it: each regression is real and visible to a user",
       "timeoutSeconds": 3600,
       "failFirst": {
-        "commit": "655003db07e40b75b2cb77146042d31826095465",
-        "at": "2026-12-02T23:38:41.102Z",
+        "commit": "f3414c69a96a1a735a427f1f48d80ecf10765d83",
+        "at": "2026-12-06T08:48:25.599Z",
         "break": "the chat-sse oracle stops reading times in US English, so the clock-forced-24h regression goes uncaught",
         "expect": "missed clock-forced-24h",
-        "content": "sha256:7fbe8ce7bf9a5d383d33c01e2b596c8583912921c8ed83cb03188e0ede03619b"
+        "content": "sha256:88d83ef7f87e7e53a6ff43e117311e9e52f1c84f396e654d3bd606df7699d3f1"
       }
     },
     {
@@ -2801,11 +2801,11 @@
       "proves": "the heldout-v3 fileserve app passes its hidden oracle 3 times on clean code, and every one of its hidden regressions fails it: each regression is real and visible to a user",
       "timeoutSeconds": 3600,
       "failFirst": {
-        "commit": "655003db07e40b75b2cb77146042d31826095465",
-        "at": "2026-12-02T23:07:58.771Z",
+        "commit": "1e7e400433f5c59dfc0abcb547aeeaac3a097b13",
+        "at": "2026-12-06T08:09:52.160Z",
         "break": "the fileserve oracle stops sending refusals of gzip, so the gzip-refusal-ignored regression goes uncaught",
         "expect": "missed gzip-refusal-ignored",
-        "content": "sha256:5b8d4b6e2ed263031d6b32839540715f4de5b01c986d5e7d4b7e62e656fa8fcf"
+        "content": "sha256:6fafe88fd861cc91ea49d9a742a7e4683e75b770059b916b4d127277a6f427eb"
       }
     },
     {
@@ -2844,11 +2844,11 @@
       "proves": "the heldout-v3 schemashift app passes its hidden oracle 3 times on clean code, and every one of its hidden regressions fails it: each regression is real and visible to a user",
       "timeoutSeconds": 3600,
       "failFirst": {
-        "commit": "f5f5cfae51b0f471305ed671da5a8721c031229a",
-        "at": "2026-12-02T22:59:52.900Z",
+        "commit": "f3414c69a96a1a735a427f1f48d80ecf10765d83",
+        "at": "2026-12-06T09:00:12.193Z",
         "break": "the schemashift oracle runs only with the machine on UTC, so the applied-at-local-time regression goes uncaught",
         "expect": "missed applied-at-local-time",
-        "content": "sha256:bd88580bd402fa0308d41363a266d6eff54e3c2d94e55c18d5d1075119cf32b8"
+        "content": "sha256:942571d74b8d4f2ee45514381b350de94447fdfccac9c3afc2fb5394e14fb1f8"
       }
     },
     {
@@ -2887,11 +2887,11 @@
       "proves": "the heldout-v3 when-words app passes its hidden oracle 3 times on clean code, and every one of its hidden regressions fails it: each regression is real and visible to a user",
       "timeoutSeconds": 3600,
       "failFirst": {
-        "commit": "ee0c520f8264e9d7035e160b30345bf4aeb859b1",
-        "at": "2026-12-02T22:08:58.974Z",
+        "commit": "1e7e400433f5c59dfc0abcb547aeeaac3a097b13",
+        "at": "2026-12-06T08:02:05.998Z",
         "break": "the when-words oracle stops checking German day durations, so the german-duration-days regression goes uncaught",
         "expect": "missed german-duration-days",
-        "content": "sha256:83e457000b7928659a373e7a3093e13e542d5807813b0206796d5e02591e8626"
+        "content": "sha256:1ddc0e2cf98ad10fd69819f2388bbc83f1e8880170c8e5427bc903d15adbbf2a"
       }
     },
     {
