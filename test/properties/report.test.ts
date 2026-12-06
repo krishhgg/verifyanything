@@ -237,12 +237,12 @@ function checkReport(r: RunInfo, es: Entry[], linkFor?: (p: string) => string): 
   expect(headings).toEqual(expectedSections(es));
   const intro = section(tokens, "Verification");
 
-  // Checks: one row per check (its id, or else its label and command), latest result, label intact.
+  // Checks: one row per check and command (its id, or else its label), latest result, label intact.
   const checks = es.filter((e): e is CheckEntry => e.type === "check");
   const latest = new Map<string, CheckEntry>();
   const count = new Map<string, number>();
   for (const c of checks) {
-    const key = c.checkId !== undefined ? `id ${c.checkId}` : `run ${c.name}\u0000${c.command}`;
+    const key = c.checkId !== undefined ? `id ${c.checkId}\u0000${c.command}` : `run ${c.name}\u0000${c.command}`;
     latest.set(key, c);
     count.set(key, (count.get(key) ?? 0) + 1);
   }
@@ -265,7 +265,7 @@ function checkReport(r: RunInfo, es: Entry[], linkFor?: (p: string) => string): 
   // Fail-first runs: one item per check and break, the latest attempt, naming the check and the break.
   const latestProof = new Map<string, CanFailEntry>();
   for (const c of es.filter((e): e is CanFailEntry => e.type === "can-fail")) {
-    const who = c.checkId !== undefined ? `id ${c.checkId}` : `run ${c.name}\u0000${c.command}`;
+    const who = c.checkId !== undefined ? `id ${c.checkId}\u0000${c.command}` : `run ${c.name}\u0000${c.command}`;
     const key = JSON.stringify([who, c.breakDescription, c.brokenFiles]);
     // A Map keeps the order keys first appear in, and set replaces the value: the latest attempt wins.
     latestProof.set(key, c);
@@ -377,7 +377,9 @@ describe("renderReport exact output", () => {
   const runInfo = (extra: Partial<RunInfo>): RunInfo => ({ runId: "r1", repo: "/r", dir: "/r", startedAt: at, dirtyFiles: 0, ...extra });
 
   it("renders every section word for word", () => {
-    expect(renderReport(runInfo({ head: "0123456789abcdef", branch: "main", dirtyFiles: 1 }), entries).split("\n")).toEqual([
+    // Every result ran on the files checked out now; the one uncommitted file is a note for agents.
+    const here = entries.map((e) => ({ ...e, head: "0123456789abcdef", code: "c" }));
+    expect(renderReport(runInfo({ head: "0123456789abcdef", branch: "main", dirtyFiles: 1, code: "c", base: "c" }), here).split("\n")).toEqual([
       "## Verification",
       "",
       "Commit `0123456789` on `main`, 1 uncommitted file. Run `r1`.",
@@ -436,8 +438,8 @@ describe("renderReport exact output", () => {
   });
 
   it("words the variants the full render does not show", () => {
-    const head = runInfo({ runId: "r3", head: "0123456789abcdef" });
-    const lines = (es: Entry[]): string[] => renderReport(head, es).split("\n");
+    const head = runInfo({ runId: "r3", head: "0123456789abcdef", code: "c", base: "c" });
+    const lines = (es: Entry[]): string[] => renderReport(head, es.map((e) => ({ ...e, head: "0123456789abcdef", code: "c" }))).split("\n");
     expect(lines([])[2]).toBe("Commit `0123456789`. Run `r3`.");
     expect(lines([{ id: "c", at, type: "can-fail", name: "u", command: "u", verdict: "can-fail", breakDescription: "b", brokenFiles: [], clean: s(true), restored: true }])).toContain("- `u` passes on this code and fails when b.");
     expect(lines([{ id: "c", at, type: "can-fail", name: "u", command: "u", verdict: "can-fail", breakDescription: "b", brokenFiles: ["1", "2", "3", "4"], clean: s(true), restored: true }])).toContain("- `u` passes on this code and fails when b (`1`, `2`, `3`, `4`).");

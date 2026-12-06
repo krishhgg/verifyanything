@@ -3,7 +3,8 @@ import { loadRegistry } from "./checks.js";
 import { join, resolve } from "node:path";
 import { maskSecrets } from "./secrets.js";
 import { bare, clause, trimEndWhile } from "./text.js";
-import { addEntry, checkedOut, checkIds, closedBefore, coveredOf, currentRun, currentRunId, loadRun, newEntryId, readEntries, showsBug, startRun, withStateLock, type Checkout, type Entry, type RunInfo } from "./evidence.js";
+import { addEntry, checkedOut, checkIds, checkShapes, closedBefore, currentRun, currentRunId, loadRun, newEntryId, readEntries, showsBug, startRun, withStateLock, type Checkout, type Entry, type RunInfo } from "./evidence.js";
+import { filesKey, isCurrent, standing, type Recorded, type Standing } from "./freshness.js";
 
 export { checkedOut };
 
@@ -98,12 +99,13 @@ function listOf(items: string[]): string {
 }
 
 /**
- * What makes two check results the same check: its registered id, or else its label and its command
- * together. Two commands can share a label, and one command can run under two labels; grouping by either
- * alone would hide one result behind another.
+ * What makes two check results the same check: its registered id and the command it ran, or else its label
+ * and its command. Two commands can share a label or an id, as when a check is registered again with
+ * another command, and one command can run under two labels; grouping by any one alone would hide one
+ * result behind another.
  */
 function checkKey(c: { checkId?: string; name: string; command: string }): string {
-  return c.checkId !== undefined ? `id ${c.checkId}` : `run ${JSON.stringify([c.name, c.command])}`;
+  return c.checkId !== undefined ? `id ${JSON.stringify([c.checkId, c.command])}` : `run ${JSON.stringify([c.name, c.command])}`;
 }
 
 /** The code a report vouches for: a commit and branch, and the uncommitted changes on top of them. */
@@ -115,7 +117,7 @@ export type ReportSubject = Checkout;
  * close-time report named. A run closed before runs kept that falls back to where it started.
  */
 export function reportSubject(repo: string, run: RunInfo, entries: Entry[] = readEntries(run)): ReportSubject {
-  if (run.runId === currentRunId(repo)) return { ...checkedOut(repo), covered: coveredOf(repo, checkIds(entries)) };
+  if (run.runId === currentRunId(repo)) return { ...checkedOut(repo), checks: checkShapes(repo, checkIds(entries)) };
   if (run.closed) {
     const { at: _at, ...code } = run.closed;
     return code;
@@ -123,44 +125,11 @@ export function reportSubject(repo: string, run: RunInfo, entries: Entry[] = rea
   return { head: run.head, branch: run.branch, dirtyFiles: run.dirtyFiles, ...(run.changes ? { changes: run.changes } : {}) };
 }
 
-type Code = { head?: string; dirty?: number; changes?: string; checkId?: string; covered?: string };
+/** Whether a result was recorded on exactly the code the report names, by the rule in freshness.ts. */
+const onThisCode = (e: Recorded, subject: ReportSubject): boolean => isCurrent(standing(e, subject));
 
-/**
- * Where a result was recorded, against the code the report names. here: on that code. uncommitted: on
- * that commit with the same uncommitted changes as now. changed: on that commit, but the uncommitted
- * files changed after it. elsewhere: on another commit. unborn: recorded on uncommitted files before the
- * repository's first commit, when the report names a commit. A result with no commit, reported with none,
- * compares its uncommitted files the same way. A result that names no code at all (recorded outside git)
- * counts as here.
- */
-function placeOf(e: Code, subject: ReportSubject): "here" | "uncommitted" | "changed" | "elsewhere" | "unborn" {
-  // A registered check's covered files decide, as they do for va checks and va affected: writing AGENTS.md
-  // after a proof leaves the proof on this code.
-  const coveredNow = e.checkId !== undefined ? subject.covered?.[e.checkId] : undefined;
-  if (e.covered !== undefined && coveredNow !== undefined) {
-    if (coveredNow === e.covered) return e.dirty && subject.dirtyFiles && e.head === subject.head ? "uncommitted" : "here";
-    // The covered files changed on this commit, even where the count of uncommitted files did not (.verify/PROMISES.md).
-    if (e.head === subject.head) return "changed";
-  }
-  if (!e.head && subject.head) return e.dirty || e.changes ? "unborn" : "here";
-  if (e.head !== subject.head) return "elsewhere";
-  if (!e.dirty) return subject.dirtyFiles ? "changed" : "here";
-  if (!subject.dirtyFiles) return "changed";
-  // A result saved before entries kept a fingerprint cannot be compared, so it is taken as recorded on these changes.
-  const same = e.changes === undefined || subject.changes === undefined || e.changes === subject.changes;
-  // With no commit yet, every file is uncommitted: the same files are this code.
-  if (!subject.head) return same ? "here" : "changed";
-  return same ? "uncommitted" : "changed";
-}
-
-/** Whether a result was recorded on exactly the code the report names. */
-const onThisCode = (e: Code, subject: ReportSubject): boolean => ["here", "uncommitted"].includes(placeOf(e, subject));
-
-/** Two results recorded on the same code. */
-const codeKey = (e: Code): string => `${e.head ?? ""} ${e.dirty ? (e.changes ?? "uncommitted") : "clean"}`;
-
-/** For each key, in the order keys first appear, the latest entry recorded on the reported code, or else the latest. */
-function shownPerKey<E extends Code>(list: E[], keyOf: (e: E) => string, subject: ReportSubject): { shown: E; all: E[] }[] {
+/** For each key, in the order keys first appear, the latest entry still current on the reported code, or else the latest. */
+function shownPerKey<E extends Recorded>(list: E[], keyOf: (e: E) => string, subject: ReportSubject): { shown: E; all: E[] }[] {
   const groups = new Map<string, E[]>();
   for (const e of list) groups.set(keyOf(e), [...(groups.get(keyOf(e)) ?? []), e]);
   return [...groups.values()].map((all) => ({ shown: [...all].reverse().find((e) => onThisCode(e, subject)) ?? all.at(-1)!, all }));
@@ -171,18 +140,15 @@ function shownPerKey<E extends Code>(list: E[], keyOf: (e: E) => string, subject
  * commit, grouped by commit; results recorded with uncommitted changes; and results recorded before the
  * uncommitted files changed. Pass the results the report shows. Empty when every one is from the clean commit.
  */
-function elsewhere(subject: ReportSubject, marks: (Code & { name: string })[]): string[] {
+function elsewhere(subject: ReportSubject, marks: (Recorded & { name: string })[]): string[] {
   // Grouped by commit, and by whether the tree had uncommitted changes on top of it.
   const byCommit = new Map<string, { head: string; dirty: boolean; names: string[] }>();
-  const dirtyHere: string[] = [];
-  const changed: string[] = [];
-  const unborn: string[] = [];
+  const at: Record<Exclude<Standing, "here" | "elsewhere">, string[]> = { uncommitted: [], changed: [], unborn: [], redefined: [] };
   for (const r of marks) {
-    const place = placeOf(r, subject);
-    if (place === "uncommitted") dirtyHere.push(r.name);
-    else if (place === "changed") changed.push(r.name);
-    else if (place === "unborn") unborn.push(r.name);
-    else if (place === "elsewhere") {
+    const place = standing(r, subject);
+    if (place === "here") continue;
+    if (place !== "elsewhere") at[place].push(r.name);
+    else {
       const key = `${r.head} ${Boolean(r.dirty)}`;
       const group = byCommit.get(key) ?? { head: r.head!, dirty: Boolean(r.dirty), names: [] };
       group.names.push(r.name);
@@ -190,14 +156,15 @@ function elsewhere(subject: ReportSubject, marks: (Code & { name: string })[]): 
     }
   }
   const lines: string[] = [];
+  if (at.redefined.length) lines.push(`Recorded for the check before its command or expect changed: ${listOf(at.redefined)}. They do not count for the check as registered now.`);
   if (byCommit.size) {
     const commits = new Set([...byCommit.values()].map((g) => g.head)).size;
     const groups = [...byCommit.values()].map((g) => `${listOf(g.names)} on ${mdCode(g.head.slice(0, 10))}${g.dirty ? " with uncommitted changes" : ""}`);
     lines.push(`Recorded on ${commits === 1 ? "another commit" : "other commits"}: ${groups.join("; ")}.`);
   }
-  if (unborn.length) lines.push(`Recorded before this repository's first commit: ${listOf(unborn)}. Rerun them on this commit.`);
-  if (dirtyHere.length) lines.push(`Recorded with uncommitted changes on top of this commit: ${listOf(dirtyHere)}.`);
-  if (changed.length) lines.push(`Uncommitted files changed after these ran: ${listOf(changed)}. Rerun them on this code.`);
+  if (at.unborn.length) lines.push(`Recorded before this repository's first commit: ${listOf(at.unborn)}. Rerun them on this commit.`);
+  if (at.uncommitted.length) lines.push(`Recorded with uncommitted changes on top of this commit: ${listOf(at.uncommitted)}.`);
+  if (at.changed.length) lines.push(`Uncommitted files changed after these ran: ${listOf(at.changed)}. Rerun them on this code.`);
   return lines;
 }
 
@@ -226,7 +193,8 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
   out.push(
     where,
     ...elsewhere(subject, [
-      ...rows.map(({ shown: e }) => ({ ...e, name: mdCode(e.checkId ?? e.name) })),
+      // A row for a command the check no longer runs names that command, as the row does.
+      ...rows.map(({ shown: e }) => ({ ...e, name: mdCode(e.checkId ?? e.name) + (standing(e, subject) === "redefined" ? ` (${mdCode(e.command)})` : "") })),
       ...proofs.map((e) => ({ ...e, name: `${mdCode(e.checkId ?? e.name)} fail-first` })),
       ...det.map((e) => ({ ...e, name: `${mdCode(e.name)} repeat runs` })),
       ...artifacts.map((e) => ({ ...e, name: mdLabel(e.label) || "(no label)" })),
@@ -259,8 +227,9 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
               : c.notReproduced
                 ? `${failed}, not the bug: ${mdText(c.notReproduced)}`
                 : failed;
-      // Runs on the same code as the one shown; runs on other code are not attempts at this result.
-      const runs = all.filter((a) => codeKey(a) === codeKey(c)).length;
+      // Runs on the same files as the one shown; runs on other files are not attempts at this result.
+      const covers = c.checkId !== undefined ? subject.checks?.[c.checkId]?.covers : undefined;
+      const runs = all.filter((a) => filesKey(a, covers) === filesKey(c, covers)).length;
       const tries = runs > 1 ? ` (${runs} runs, latest shown)` : "";
       out.push(`| ${label} | ${status}${tries} | ${seconds(c.result.durationMs)} |`);
     }
@@ -271,7 +240,8 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
   const reproduced = new Map<string, string>();
   for (const c of proofs) {
     if (c.verdict !== "reproduces") continue;
-    const proof = onThisCode(c, subject) ? "Fails on this code and passes when" : "Failed on other code and passed when";
+    const place = standing(c, subject);
+    const proof = isCurrent(place) ? "Fails on this code and passes when" : place === "redefined" ? "Failed for the check before it changed, and passed when" : "Failed on other code and passed when";
     reproduced.set(c.checkId ?? c.name, `${mdText(bare(c.reproduces ?? ""))}. ${proof} ${mdText(clause(c.breakDescription))}.`);
   }
   for (const { shown: c } of rows) {
@@ -297,6 +267,7 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
         case "can-fail":
           if (c.crash) out.push(`- ${who} fails when ${what}${files}, **but only because the code stopped loading**: ${mdCode(c.crash)}.`);
           else if (onThisCode(c, subject)) out.push(`- ${who} passes on this code and fails when ${what}${files}${c.times ? `, on all ${c.times} runs` : ""}.`);
+          else if (standing(c, subject) === "redefined") out.push(`- ${who} fails when ${what}${files}, but that proof is for another command or expect than the check has now. Prove it again.`);
           else out.push(`- ${who} fails when ${what}${files}, but that proof ran on other code. Prove it again on this code.`);
           break;
         case "wrong-reason": {
