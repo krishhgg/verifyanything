@@ -1804,6 +1804,25 @@
       "syncContent": "sha256:7f3a0dcc5b998a52d7532c3ecb77870d0bf150982e38a527895073d0226723d7"
     },
     {
+      "id": "mutation-determinism",
+      "lane": "unit",
+      "command": "npx vitest run test/mutation/determinism.test.ts",
+      "covers": [
+        "src/core/determinism.ts",
+        "test/mutation/determinism.test.ts"
+      ],
+      "proves": "determinism.ts cuts a long differing line around its first difference with ... where text was left out, names the column, lists files as a, b, and c, compares files the command writes, names the signal that killed a run, refuses a fractional expected exit code, and registers each comparison with time for every run",
+      "failFirst": {
+        "commit": "5f16db20a3ea7c7340bd8dc0d9ed544c72822099",
+        "at": "2026-12-06T08:50:03.811Z",
+        "break": "cut stderr is not named (Stryker mutant 371)",
+        "expect": "FAIL .*names stdout and stderr when both were cut",
+        "content": "sha256:7da3042490b9232a7b5ec5b3fec2dd970c9c9f8e99d3be834b3c6cc16c1948f1"
+      },
+      "syncCommit": "137c01ea118a86ee47fbc47929ca0d61ed2846dc",
+      "syncContent": "sha256:7da3042490b9232a7b5ec5b3fec2dd970c9c9f8e99d3be834b3c6cc16c1948f1"
+    },
+    {
       "id": "mutation-drift",
       "lane": "unit",
       "command": "npx vitest run test/mutation/drift.test.ts",
