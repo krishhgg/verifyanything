@@ -27,7 +27,7 @@ Every tool call sends the whole conversation again, so a run costs more with eac
 - **Use the CLI's short output for survey, plan, and doctor.** `va plan --write` prints a summary of about 2,000 characters and saves the full plan to `.verify/PLAN.md`. `plan_verification` returns all of it as JSON, about 16,000 characters.
 - **Do repeated steps in one shell command.** Register the checks in one command, run their proofs in the next (`va can-fail ... && va can-fail ...`), and attach the evidence and write the report in a third. One MCP call per proof costs one turn each.
 - **Wait for a batch in the foreground.** Give the shell command a timeout above the batch's total, about three runs of the check per proof. A batch started in the background and checked on costs a call per look. If the shell hands back control early, wait in long steps (`sleep 120`) and read only the last lines.
-- **Keep long output out.** Pipe tests and builds through `tail -n 40`, and read a failure's own lines.
+- **Keep long output out.** Pipe tests and builds through `tail -n 40` with `pipefail` on, so a failure still exits non-zero (`set -o pipefail; npm test 2>&1 | tail -n 40`), and read a failure's own lines.
 - **Report once,** at the end, after the last change.
 
 | Need | MCP tool | CLI |
