@@ -105,7 +105,7 @@ export function loadRegistry(repoInput: string): Registry {
     // Some Windows editors start a UTF-8 file with a byte order mark, which JSON.parse rejects.
     parsed = JSON.parse(read.bytes.toString("utf8").replace(/^\uFEFF/, "")) as Partial<Registry> | null;
   } catch (e) {
-    throw new Error(`${file} is not valid JSON (${(e as Error).message}). ${restore}`);
+    throw new Error(`${file} is not valid JSON (${escaped((e as Error).message)}). ${restore}`);
   }
   if (!parsed || !Array.isArray(parsed.checks)) throw new Error(`${file} has no "checks" list. ${restore}`);
   if (parsed.version !== undefined && parsed.version !== 1) throw new Error(`${file} has "version": ${shown(parsed.version)}, and this va reads version 1. Update va, or put back the committed copy with: git checkout -- ${VERIFY_DIR}/${REGISTRY}`);

@@ -2555,6 +2555,26 @@
       }
     },
     {
+      "id": "registry-json-escape",
+      "lane": "unit",
+      "command": "npx vitest run test/registry-untrusted.test.ts -t 'not valid JSON'",
+      "covers": [
+        "src/core/checks.ts",
+        "test/registry-untrusted.test.ts"
+      ],
+      "proves": "The error for a checks.json that is not valid JSON writes control characters from the file as escapes, so text such as ESC[8m cannot hide the restore step in the terminal.",
+      "expect": "AssertionError",
+      "syncCommit": "dc7220fca69390763d6c0ab9f1b89cfae7aa31fc",
+      "syncContent": "sha256:9a75c0b31112e08236daceebe939c8e7167ee3d9868fe6ba5d053414336a7308",
+      "failFirst": {
+        "commit": "dc7220fca69390763d6c0ab9f1b89cfae7aa31fc",
+        "at": "2026-12-06T12:56:41.615Z",
+        "break": "the JSON error quotes checks.json without escapes",
+        "expect": "AssertionError",
+        "content": "sha256:599839446afe6662ff865db1b91a179d94176fdac218c2abb9252d976b891403"
+      }
+    },
+    {
       "id": "registry-load",
       "lane": "unit",
       "command": "npx vitest run test/registry-load.test.ts",
@@ -3066,6 +3086,29 @@
         "break": "the report's green-only column keeps the false alarms in, like the other columns",
         "expect": "green repos only",
         "content": "sha256:e437090c97e14ea8cd3275da961748062611d3693367cd39696a0987b0125702"
+      }
+    },
+    {
+      "id": "repo-file-reads",
+      "lane": "unit",
+      "command": "npx vitest run test/repo-file-reads.test.ts",
+      "covers": [
+        "src/core/files.ts",
+        "src/core/checks.ts",
+        "src/core/evidence.ts",
+        "src/core/doctor.ts",
+        "test/repo-file-reads.test.ts"
+      ],
+      "proves": "va reads checks.json, verify skill files, and playwright-core's package.json and browsers.json only as regular files of bounded size inside the repo: a link to /dev/zero, /dev/null, a FIFO, or a file outside the repo is named as a problem and never read, a dangling link, a folder, or an unreadable file is a skill problem instead of a crash, and drift still reports every check.",
+      "expect": "AssertionError",
+      "syncCommit": "dc7220fca69390763d6c0ab9f1b89cfae7aa31fc",
+      "syncContent": "sha256:b9603f7be431f04740447f323bb6b374a6d1a0d66d95f4f5d9c4fd9719e63465",
+      "failFirst": {
+        "commit": "dc7220fca69390763d6c0ab9f1b89cfae7aa31fc",
+        "at": "2026-12-06T12:56:22.374Z",
+        "break": "readFile reads devices, FIFOs, and folders again",
+        "expect": "AssertionError",
+        "content": "sha256:72dc720b83e406bb3b05a079579d4bffc13affbc0631a8fad103c56aa0b3ac4a"
       }
     },
     {
