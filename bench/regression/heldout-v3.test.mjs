@@ -51,6 +51,12 @@ test("every v3 app is its own, with a README, an oracle, and a language we can t
   assert.ok(existsSync(join(v3.hidden, "oracle", "support.mjs")));
 });
 
+test("heldout-v3 has 7 to 9 apps in at least three languages", () => {
+  assert.ok(fixtures.length >= 7 && fixtures.length <= 9, `${fixtures.length} apps`);
+  const languages = new Set(fixtures.map(language));
+  assert.ok(languages.size >= 3, `languages: ${[...languages].join(", ")}`);
+});
+
 test("every v3 regression is well formed and patches only product files", () => {
   const ids = new Set();
   for (const [fx, regs] of Object.entries(v3.manifest.fixtures)) {

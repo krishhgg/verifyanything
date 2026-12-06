@@ -1,0 +1,14 @@
+diff --git a/src/tar.rs b/src/tar.rs
+index c47b281..5acb3a4 100644
+--- a/src/tar.rs
++++ b/src/tar.rs
+@@ -247,6 +247,9 @@ impl<R: Read> Reader<R> {
+             let start = self.offset;
+             let mut h = [0u8; BLOCK];
+             let got = self.fill(&mut h)?;
++            if got == 0 && start == 0 {
++                return Ok(None);
++            }
+             if got == 0 {
+                 // Every archive ends with zero blocks; one that just stops was cut short.
+                 return Err(ReadError::Damaged(start));

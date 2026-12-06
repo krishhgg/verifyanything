@@ -17,7 +17,7 @@ Each regression still breaks something a user relies on, and the oracle proves e
 
 ## Apps
 
-Five apps in [`fixtures/`](fixtures), in Node and Python, none of them a kind the earlier sets have. More apps, in other languages, follow in later changes. Each is meant to be correct as shipped: its README says what it promises, the code does that, its own tests pass, and it runs with its default settings. Three rounds of baseline agents, and a code review, wrote their own test suites against the apps and found about 60 real defects, from security holes to READMEs that promised more than the code did. Every one was fixed.
+Seven apps in [`fixtures/`](fixtures), in three languages, none of them a kind the earlier sets have. Each is meant to be correct as shipped: its README says what it promises, the code does that, its own tests pass, and it runs with its default settings. Three rounds of baseline agents wrote their own test suites against the apps, and with code review they found more than 80 real defects, from security holes to READMEs that promised more than the code did. Every one was fixed.
 
 | App | Language | Kind | What users rely on |
 | --- | --- | --- | --- |
@@ -26,10 +26,12 @@ Five apps in [`fixtures/`](fixtures), in Node and Python, none of them a kind th
 | `chat-sse` | Node | Live chat page with server-sent events | Messages appear live, once each, in the same order for everyone, survive restarts and dropped connections, show in the viewer's time zone, and render as text |
 | `schemashift` | Python | SQLite migration CLI | Numeric order, all-or-nothing migrations, two deploys at once, CRLF and BOM files, 1.x databases, UTC times, exit codes a deploy script can trust |
 | `cronlite` | Python | Cron-style scheduler daemon | Cron syntax, daylight-saving rules, the jobs file's time zone, catch-up after a restart, one daemon per state file, timeouts, big job output, log rotation |
+| `kvlog` | Rust | Key-value store over HTTP with an append-only log | Durable writes across restarts, crashes, and compaction, many clients at once, big values, non-ASCII keys, JSON export other tools read |
+| `tarpack` | Rust | tar archiver | Archives GNU tar and Python read, GNU tar's archives read back, long names, symlinks, permissions, reproducible output, safe extraction, damaged archives that never hang |
 
 `apps.json` gives each app's product paths, its own test command, and whether it is a web app.
 
-The Python apps need Python 3.11 or later and only the standard library. The Node apps need Node 20 or later and no packages.
+The Rust apps have no dependencies and build offline with `cargo build`. The Python apps need Python 3.11 or later and only the standard library. The Node apps need Node 20 or later and no packages.
 
 ## Hidden regressions
 
@@ -41,14 +43,14 @@ The Python apps need Python 3.11 or later and only the standard library. The Nod
 
 | `shows` | Count | Shows |
 | --- | --- | --- |
-| `edge-input` | 17 | with a large or unusual input |
+| `edge-input` | 26 | with a large or unusual input |
+| `restart` | 11 | after a restart with existing data, or on data an older version left |
+| `interop` | 11 | in output another tool reads, or when reading another tool's output |
 | `locale` | 10 | in a second time zone or language, or across a daylight-saving change |
-| `restart` | 6 | after a restart with existing data, or on data an older version left |
-| `long-run` | 5 | after the app has run for a while |
+| `long-run` | 7 | after the app has run for a while |
+| `entry-point` | 5 | in an exit code or files on disk |
 | `concurrency` | 5 | with two clients, processes, or deploys at once |
-| `interop` | 4 | in output another tool reads, or when reading another tool's output |
 | `browser` | 4 | in what the page shows |
-| `entry-point` | 3 | in an exit code or files on disk |
 | `installed` | 1 | through the package as `npm install` leaves it |
 | `timing` | 1 | as time passes |
 
@@ -56,7 +58,7 @@ The Python apps need Python 3.11 or later and only the standard library. The Nod
 
 `hidden/oracle/<app>/check.mjs` holds the oracle checks for each app, written from its README, with shared helpers in `hidden/oracle/support.mjs`. They use each app the way people do: they start the real servers and daemons and restart them on the same data, run two clients or processes at once, drive pages in Chromium in other time zones and languages, install packages the way `npm install` does, cut files short as a crash would, and feed the output to the tools that read it. Every check makes its own temporary folders and free ports, so two oracle runs never share state.
 
-`node bench/regression/harness.mjs check --set heldout-v3` runs each oracle 3 times on the clean app (all must pass) and once per regression (every one must fail), and scores each app's own tests with the same rules. Besides playwright-core (`npm ci --prefix bench/regression`), it needs `python3` on the machine.
+`node bench/regression/harness.mjs check --set heldout-v3` runs each oracle 3 times on the clean app (all must pass) and once per regression (every one must fail), and scores each app's own tests with the same rules. Besides playwright-core (`npm ci --prefix bench/regression`), it needs `cargo`, `python3`, GNU `tar`, and `jq` on the machine.
 
 ## Commands
 
@@ -68,6 +70,18 @@ node bench/regression/harness.mjs score <dir>
 node bench/regression/harness.mjs report <dir>
 node --test bench/regression/heldout-v3.test.mjs     # the set is well formed and wired in
 ```
+
+## Baseline difficulty
+
+Before the set was frozen, the without-tool arm alone (Claude Code with `claude-sonnet-5-5`, the same prompt, limits, and scoring as the other sets) ran once per app in each of three rounds. Between rounds, the regressions that a README example spelled out gave way to narrower ones, and every defect the agents found in the apps was fixed. An app whose first run was a false alarm caused by such a defect ran again on the fixed app.
+
+| Round | Caught, false alarms counting as zero | Caught on repos whose checks passed on clean code | False alarms |
+| --- | --- | --- | --- |
+| 1 | 63 of 90 (70%) | 63 of 63 (100%) | 2, from defects in the apps |
+| 2 | 37 of 90 (41%) | 37 of 39 (95%) | 4: 3 from defects or a tool the README named but the machine lacks, 1 from a step that hung under heavy load |
+| 3 | 61 of 89 (69%) | 61 of 63 (97%) | 2, from defects in the apps |
+
+When the agent's checks ran green, they caught nearly every regression in every round; the few misses each needed one particular value, position, or starting folder. Most of the gap between the two columns is false alarms: the agent found a real defect in an app, left its `verify.sh` failing, and so caught nothing by the benchmark's rules. All of those defects are fixed, and the suites that failed on them in the last round pass on the final apps, so later runs should see fewer false alarms and land nearer the right-hand column. In short, the regressions are fair and catchable, but a careful agent without the tool still catches almost all of them.
 
 ## Known limits
 

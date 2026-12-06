@@ -1,0 +1,13 @@
+diff --git a/src/tar.rs b/src/tar.rs
+index c47b281..c2dc9d1 100644
+--- a/src/tar.rs
++++ b/src/tar.rs
+@@ -5,7 +5,7 @@ use std::io::{self, Read, Write};
+ pub const BLOCK: usize = 512;
+ pub const FILE: u8 = b'0';
+ pub const HARDLINK: u8 = b'1';
+-pub const SYMLINK: u8 = b'2';
++pub const SYMLINK: u8 = b'1';
+ pub const DIR: u8 = b'5';
+ const PAX: u8 = b'x';
+ const PAX_GLOBAL: u8 = b'g';

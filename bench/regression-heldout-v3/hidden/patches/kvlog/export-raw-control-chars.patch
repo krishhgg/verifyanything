@@ -1,0 +1,15 @@
+diff --git a/src/json.rs b/src/json.rs
+index 9e8f298..4ea803f 100644
+--- a/src/json.rs
++++ b/src/json.rs
+@@ -8,10 +8,6 @@ pub fn string(s: &str) -> String {
+         match c {
+             '"' => out.push_str("\\\""),
+             '\\' => out.push_str("\\\\"),
+-            '\n' => out.push_str("\\n"),
+-            '\r' => out.push_str("\\r"),
+-            '\t' => out.push_str("\\t"),
+-            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+             c => out.push(c),
+         }
+     }

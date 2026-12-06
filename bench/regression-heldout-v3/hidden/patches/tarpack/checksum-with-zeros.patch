@@ -1,0 +1,13 @@
+diff --git a/src/tar.rs b/src/tar.rs
+index c47b281..06d7ea9 100644
+--- a/src/tar.rs
++++ b/src/tar.rs
+@@ -46,7 +46,7 @@ impl From<io::Error> for ReadError {
+ 
+ /// The header checksum: every byte summed, with the checksum field itself counted as spaces.
+ pub fn checksum(h: &[u8; BLOCK]) -> u64 {
+-    h.iter().enumerate().map(|(i, &b)| if (148..156).contains(&i) { b' ' as u64 } else { b as u64 }).sum()
++    h.iter().enumerate().map(|(i, &b)| if (148..156).contains(&i) { 0 } else { b as u64 }).sum()
+ }
+ 
+ fn octal(field: &mut [u8], value: u64) {

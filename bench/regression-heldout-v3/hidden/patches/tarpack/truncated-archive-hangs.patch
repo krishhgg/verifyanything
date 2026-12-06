@@ -1,0 +1,17 @@
+diff --git a/src/tar.rs b/src/tar.rs
+index c47b281..bf701eb 100644
+--- a/src/tar.rs
++++ b/src/tar.rs
+@@ -193,11 +193,7 @@ impl<R: Read> Reader<R> {
+     fn fill(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+         let mut got = 0;
+         while got < buf.len() {
+-            let n = self.r.read(&mut buf[got..])?;
+-            if n == 0 {
+-                break;
+-            }
+-            got += n;
++            got += self.r.read(&mut buf[got..])?;
+         }
+         self.offset += got as u64;
+         Ok(got)

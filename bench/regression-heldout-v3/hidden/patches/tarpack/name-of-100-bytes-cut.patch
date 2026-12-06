@@ -1,0 +1,13 @@
+diff --git a/src/tar.rs b/src/tar.rs
+index c47b281..20248ae 100644
+--- a/src/tar.rs
++++ b/src/tar.rs
+@@ -285,7 +285,7 @@ impl<R: Read> Reader<R> {
+             // Only POSIX ustar has a name prefix there. GNU headers also start with "ustar" but end it with spaces,
+             // and keep other fields in those bytes.
+             let prefix = if &h[257..263] == b"ustar\0" { cstr(&h[345..500]) } else { String::new() };
+-            let base = cstr(&h[0..100]);
++            let base = cstr(&h[0..99]);
+             let ustar_name = if prefix.is_empty() { base } else { format!("{prefix}/{base}") };
+             // The entry's own pax attributes win over global ones.
+             let mut pax = self.global.clone().into_iter().chain(pax.drain()).collect::<HashMap<_, _>>();

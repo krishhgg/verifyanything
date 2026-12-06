@@ -1,0 +1,15 @@
+diff --git a/src/store.rs b/src/store.rs
+index 886fa91..4f0f6d6 100644
+--- a/src/store.rs
++++ b/src/store.rs
+@@ -271,10 +271,7 @@ impl Store {
+         }
+         out.sync_all()?;
+         drop(out);
+-        // Opened before the swap, so the store never goes on appending to a file that is no longer the log.
+-        let file = OpenOptions::new().append(true).open(&tmp)?;
+         fs::rename(&tmp, &self.path)?;
+-        self.file = file;
+         self.records = self.map.len() as u64;
+         self.log_bytes = bytes;
+         if let Some(dir) = self.path.parent() {

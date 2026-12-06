@@ -1,0 +1,23 @@
+diff --git a/src/main.rs b/src/main.rs
+index e608a86..92f2a68 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -322,6 +322,7 @@ fn extract(archive: &str, dir: &str) {
+                     fs::create_dir_all(&dest)?;
+                     // Writable while its contents go in; its own mode and time are set at the end.
+                     fs::set_permissions(&dest, Permissions::from_mode(e.mode | 0o700))?;
++                    set_mtime(&dest, e.mtime)?;
+                     dirs.push((dest.clone(), e.mode, e.mtime));
+                 }
+                 Kind::File => {
+@@ -362,8 +363,8 @@ fn extract(archive: &str, dir: &str) {
+     dirs.retain(|(path, _, _)| seen.insert(path.clone()));
+     dirs.sort_by_key(|(path, _, _)| path.components().count());
+     let mut unset = 0;
+-    for (path, mode, mtime) in dirs.iter().rev() {
+-        let done = set_mtime(path, *mtime).and_then(|()| fs::set_permissions(path, Permissions::from_mode(*mode)));
++    for (path, mode, _) in dirs.iter().rev() {
++        let done = fs::set_permissions(path, Permissions::from_mode(*mode));
+         if let Err(err) = done {
+             eprintln!("tarpack: {}: {err}", path.display());
+             unset += 1;

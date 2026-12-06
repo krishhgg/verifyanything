@@ -1,0 +1,13 @@
+diff --git a/src/main.rs b/src/main.rs
+index e608a86..62b90e4 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -341,7 +341,7 @@ fn extract(archive: &str, dir: &str) {
+                 }
+                 Kind::HardLink => {
+                     make_way(&dest, &mut dirs)?;
+-                    fs::hard_link(root.join(&link_target), &dest)?;
++                    fs::hard_link(&link_target, &dest)?;
+                 }
+                 Kind::Other(t) => {
+                     eprintln!("tarpack: skipping {}: entries of type {} are not supported", e.path, t as char);
