@@ -3005,11 +3005,11 @@
       ],
       "proves": "A publish pushes only what its plan lists: it builds on the remote branch's tip or starts a fresh history, never on an earlier push the remote lacks or one from another remote, hashes artifacts byte for byte, needs a new approval when the commit it builds on changes, publishes the run report --close just closed, refuses an empty run, and stops git when cancelled.",
       "failFirst": {
-        "commit": "961260b241afb0763697459bf8127ecbc9f15d91",
-        "at": "2026-12-02T17:59:01.505Z",
-        "break": "publish runs git push with execFileSync, which holds the event loop until the push ends",
-        "expect": "held the event loop while git ran",
-        "content": "sha256:210907c3ed93f2bf950c4fad8a3546e34a07cb97007324f166cc2f8c3f25aac4"
+        "commit": "0922dcc190ec56be6b757c445efbbfc8e5348efb",
+        "at": "2026-12-06T13:01:04.329Z",
+        "break": "the earlier push is matched on the exact URL text, as before",
+        "expect": "names the earlier push in the plan",
+        "content": "sha256:034f07644e754556c30c067234db1d34ee81a50e17f2c154f8802233a909cdbe"
       }
     },
     {

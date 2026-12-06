@@ -101,12 +101,21 @@ function haveCommit(repo: string, commit: string): boolean {
   }
 }
 
+/** The GitHub repositories a list of remote URLs pushes to, as owner/repo in lowercase, sorted. */
+function pushTargets(urls: unknown): string[] | undefined {
+  if (!Array.isArray(urls) || !urls.length) return undefined;
+  const targets = urls.map((u) => (typeof u === "string" ? parseGitHubRemote(u) : undefined));
+  if (targets.some((t) => !t)) return undefined;
+  return [...new Set(targets.map((t) => `${t!.owner}/${t!.repo}`.toLowerCase()))].sort();
+}
+
 /**
- * The commit an earlier publish of this run pushed to this remote and these URLs. A push to another
- * remote never counts: building on it would send that remote's history here. The commit may be gone from
- * this repo, since nothing here names it and git gc prunes it; publish fetches it back.
+ * The commit an earlier publish of this run pushed to the same GitHub repository, whatever remote name or
+ * URL form (with or without .git, ssh or https) it went through then. A push to another repository never
+ * counts: building on it would send that repository's history here. The commit may be gone from this
+ * repo, since nothing here names it and git gc prunes it; publish fetches it back.
  */
-function previousPush(run: RunInfo, remote: string, urls: string[]): string | undefined {
+function previousPush(run: RunInfo, urls: string[]): string | undefined {
   let record: { remote?: unknown; urls?: unknown; commit?: unknown };
   try {
     record = JSON.parse(readRunFile(run, PUBLISHED)?.toString("utf8") ?? "") as typeof record;
@@ -115,7 +124,8 @@ function previousPush(run: RunInfo, remote: string, urls: string[]): string | un
   }
   const { commit } = record;
   if (typeof commit !== "string" || !/^[0-9a-f]{40,64}$/.test(commit)) return undefined;
-  if (record.remote !== remote || JSON.stringify(record.urls) !== JSON.stringify(urls)) return undefined;
+  const was = pushTargets(record.urls);
+  if (!was || JSON.stringify(was) !== JSON.stringify(pushTargets(urls))) return undefined;
   return commit;
 }
 
@@ -322,7 +332,7 @@ function snapshot(repo: string, runId: string | undefined, remote: string): Snap
   const subject = reportSubject(repo, run);
   const report = renderReport(run, entries, undefined, subject);
   const branch = `verify-evidence/${run.runId}`;
-  const previous = previousPush(run, remote, shown);
+  const previous = previousPush(run, shown);
   // The commit the push builds on is part of what the person approves.
   const fingerprint = sha256(
     JSON.stringify([remote, shown, branch, previous ?? null, sha256(report), ...artifacts.map((a) => [a.file, a.source, sha256(bytes.get(a.file)!)])]),
@@ -405,6 +415,15 @@ async function publishLocked(repo: string, opts: { runId?: string; remote?: stri
       await gitRemote(repo, ["fetch", "--no-tags", "--no-write-fetch-head", pushUrl, `refs/heads/${plan.branch}`], plan.remote, plan.branch);
     }
     if (tip && !haveCommit(repo, tip)) throw pushFailure("[rejected]", plan.remote, plan.branch);
+    if (opts.fingerprint !== undefined && tip && tip !== plan.previous) {
+      // The approved plan named another commit to build on, or none: an earlier push of this run that
+      // published.json does not record, such as one whose publish stopped after the push landed. Record it,
+      // so the next plan names it, and push nothing now.
+      writeRunFile(run, PUBLISHED, JSON.stringify({ remote: plan.remote, urls: shown, branch: plan.branch, commit: tip }, null, 2) + "\n");
+      throw new Error(
+        `${plan.branch} on ${plan.remote} is at ${tip.slice(0, 10)}, an earlier push of this run that the plan ${plan.fingerprint} did not show${plan.previous ? ` (it showed ${plan.previous.slice(0, 10)})` : ""}, so nothing was pushed. Show the person the new plan, which builds on it, and publish with its fingerprint once they agree.`,
+      );
+    }
     const unchanged = tip !== undefined && execGit(["rev-parse", `${tip}^{tree}`], { cwd: repo, encoding: "utf8" }).trim() === tree;
     const commit = unchanged
       ? tip

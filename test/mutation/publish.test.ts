@@ -80,11 +80,11 @@ describe("the earlier push a publish builds on", () => {
     }
   });
 
-  it("is none when it was pushed to another remote, even with the same URL, or this remote now points elsewhere", () => {
+  it("is the earlier push to the same GitHub repository under any remote name, and none once this remote points elsewhere", () => {
     const repo = withEvidence();
     git(repo, "remote", "add", "backup", "git@github.com:acme/leap.git");
     record(repo, {});
-    expect(planPublish(repo, { remote: "backup" }).previous).toBeUndefined();
+    expect(planPublish(repo, { remote: "backup" }).previous).toBe(HEX);
     record(repo, { urls: ["git@github.com:acme/old.git"] });
     expect(planPublish(repo).previous).toBeUndefined();
   });
