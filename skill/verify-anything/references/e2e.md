@@ -24,6 +24,16 @@ Starting points by surface:
 
 Register it with `register_check --lane e2e`, add it to the gate, and prove it with `check_can_fail`, `times: 3`, and `expect` set to the assertion a user would see fail, using a break a user would notice: a handler that no longer saves, a renamed button.
 
+### A web UI gets a browser drive
+
+If users reach a feature through a page, the first drive opens that page in a real browser, even when an HTTP API sits behind it. An API drive misses what the page sends, what it shows, and whether a person can reach the control. Getting a browser adds nothing users install:
+
+- Use the repo's own Playwright if it has one.
+- Otherwise keep the drive and its Playwright in their own folder, so the product's dependencies stay as they are. Install it from the public registry with scripts off, so an `.npmrc` in the repo cannot choose the package or run code: `npm install --prefix tests/e2e --registry=https://registry.npmjs.org/ --ignore-scripts playwright`. Put the drive in `tests/e2e/drive.mjs` (Node finds `playwright` from the script's folder), `tests/e2e/node_modules/` in `.gitignore`, and `npm ci --prefix tests/e2e --ignore-scripts --silent` in `verify.sh` before the drive.
+- Without a downloaded browser, run Playwright's installer by path, never through npx in the repo: `node tests/e2e/node_modules/playwright/cli.js install chromium`. Or launch the Chrome on the machine with `chromium.launch({ channel: "chrome" })`.
+
+A README that says "no dependencies" describes what users install. It is no reason to skip the browser. Mark the drive as not done only when no browser can start on this machine, and give the error.
+
 ## Run-time behavior
 
 After the first drive, these find the regressions unit tests miss most often. Add each as its own check, or as steps in the drive script when the app is already running.
