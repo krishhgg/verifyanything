@@ -589,6 +589,9 @@ function listedExports(text: string, lines: string[]): { fn: string; line: numbe
 }
 
 /** The end of a surface's claim when every piece of its evidence sits in examples, test apps, or tooling. */
+/** The survey's claim for a ./verify.sh at the repo root, the gate that runs every check without va. */
+export const GATE_SCRIPT = "gate script at the repo root";
+
 export const AUX_ONLY = " (only in examples, test apps, or tooling)";
 
 /** A function that takes a request and a response, or Koa's context and next: a route handler or middleware, not pure logic. */
@@ -1161,6 +1164,7 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
     if (hit) verification.push({ kind: "observed", claim: label, evidence: [{ path: hit }] });
   }
   if (registry) verification.push({ kind: "observed", claim: "Verify Anything check registry", evidence: [{ path: registry }] });
+  if (files.includes("verify.sh")) verification.push({ kind: "observed", claim: GATE_SCRIPT, evidence: [{ path: "verify.sh" }] });
   const formalFiles: [RegExp, string][] = [
     [/\.tla$/, "TLA+ specs"],
     [/\.qnt$/, "Quint specs"],

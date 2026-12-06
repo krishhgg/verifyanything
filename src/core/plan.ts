@@ -1,4 +1,4 @@
-import { AUX_ONLY, appSlug, hasWordStarting } from "./survey.js";
+import { AUX_ONLY, appSlug, GATE_SCRIPT, hasWordStarting } from "./survey.js";
 import { join } from "node:path";
 import { ensureVerifyDir, verifyLink, writeFileAtomic } from "./evidence.js";
 import type { Evidence, Lane, Survey, SurfaceKind } from "./types.js";
@@ -124,6 +124,15 @@ function unitRegisterStep(survey: Survey, testCmd: string | undefined, hasTests:
   return `${first}: \`${add}<command>\`, where <command> is \`${testCmd}\` quoted for your shell as one argument. ${scope}`;
 }
 
+/**
+ * Installs a drive tool in tests/e2e, apart from the product's dependencies, from the public registry with
+ * scripts off, as the skill does. npx or npm init run in the repo read its .npmrc, which can choose the
+ * code that runs.
+ */
+function ownFolder(pkg: string): string {
+  return `npm install --prefix tests/e2e --registry=https://registry.npmjs.org/ --ignore-scripts ${pkg}`;
+}
+
 function e2eTools(survey: Survey, surface: SurfaceKind | undefined): ToolChoice[] {
   const hasPlaywright = has(survey, /Playwright/);
   const hasE2E = has(survey, /e2e \(TesterArmy\)/);
@@ -136,8 +145,8 @@ function e2eTools(survey: Survey, surface: SurfaceKind | undefined): ToolChoice[
       if (hasE2E) tools.push({ name: "e2e (TesterArmy), already in the repo", why: "the repo already drives the app with it; build the verify skill on top" });
       if (hasPlaywright) tools.push({ name: "Playwright, already in the repo", why: "existing specs hold the selectors, seeds, and sign-in steps; reuse them" });
       if (hasCypress) tools.push({ name: "Cypress, already in the repo", why: "existing specs hold the selectors and fixtures; reuse them" });
-      if (!hasE2E) tools.push({ name: "e2e (TesterArmy)", why: "plain-English agent steps plus exact assertions, an MCP server for live driving, and recordings that replay in CI with no model call", setup: "npx e2e init", docs: "https://github.com/e2e-inc/e2e" });
-      if (!hasPlaywright) tools.push({ name: "Playwright", why: "scripted browser driving with screenshots, video, and traces; no model needed", setup: "npm init playwright@latest", docs: "https://playwright.dev" });
+      if (!hasE2E) tools.push({ name: "e2e (TesterArmy)", why: "plain-English agent steps plus exact assertions, an MCP server for live driving, and recordings that replay in CI with no model call", setup: `${ownFolder("e2e")}, then tests/e2e/node_modules/.bin/e2e init`, docs: "https://github.com/e2e-inc/e2e" });
+      if (!hasPlaywright) tools.push({ name: "Playwright", why: "scripted browser driving with screenshots, video, and traces; no model needed", setup: `${ownFolder("playwright")}, then node tests/e2e/node_modules/playwright/cli.js install chromium`, docs: "https://playwright.dev" });
       if (surface === "game") tools.push({ name: "a test harness page", why: "a canvas has no accessible names to click; expose pause, step one frame, place an entity, set a seed, and read a state hash from a debug route such as /?harness" });
       if (surface === "extension") tools.push({ name: "Playwright with a persistent context loading the unpacked extension", why: "extensions only load in a persistent Chromium context", docs: "https://playwright.dev/docs/chrome-extensions" });
       break;
@@ -153,8 +162,8 @@ function e2eTools(survey: Survey, surface: SurfaceKind | undefined): ToolChoice[
       });
       tools.push({
         name: "MCP Inspector CLI",
-        why: "lists and calls the server's tools from the shell with no code: npx @modelcontextprotocol/inspector --cli <launch command> --method tools/list",
-        setup: "npx @modelcontextprotocol/inspector --cli <launch command> --method tools/call --tool-name <tool> --tool-arg key=value",
+        why: "lists and calls the server's tools from the shell with no code: tests/e2e/node_modules/.bin/mcp-inspector --cli <launch command> --method tools/list, then --method tools/call --tool-name <tool> --tool-arg key=value",
+        setup: ownFolder("@modelcontextprotocol/inspector"),
         docs: "https://github.com/modelcontextprotocol/inspector",
       });
       break;
@@ -172,7 +181,7 @@ function e2eTools(survey: Survey, surface: SurfaceKind | undefined): ToolChoice[
       if (tools.length === 0) tools.push({ name: "the platform's accessibility API plus screen capture", why: "native desktop apps need an OS-level driver" });
       break;
     case "mobile":
-      tools.push({ name: "e2e (TesterArmy) mobile engine", why: "drives iOS and Android apps with the same test API as web", setup: "npx e2e init (choose mobile)", docs: "https://github.com/e2e-inc/e2e" });
+      tools.push({ name: "e2e (TesterArmy) mobile engine", why: "drives iOS and Android apps with the same test API as web", setup: `${ownFolder("e2e")}, then tests/e2e/node_modules/.bin/e2e init (choose mobile)`, docs: "https://github.com/e2e-inc/e2e" });
       tools.push({ name: "Maestro", why: "YAML flows for iOS and Android simulators", docs: "https://maestro.mobile.dev" });
       break;
     case "library":
@@ -192,7 +201,7 @@ function formalTools(survey: Survey, lang: string | undefined): ToolChoice[] {
   }
   if (lang === "C" || lang === "C++") tools.push({ name: "CBMC", why: "bounded model checking of C code for memory safety and assertions", docs: "https://www.cprover.org/cbmc/" });
   if (lang === "Python") tools.push({ name: "CrossHair", why: "checks Python contracts and type hints with an SMT solver on the real code", setup: "pip install crosshair-tool", docs: "https://crosshair.readthedocs.io" });
-  tools.push({ name: "Quint", why: "TLA+ semantics with TypeScript-like syntax and a simulator; easier for teams new to formal methods", setup: "npm i -g @informalsystems/quint", docs: "https://quint-lang.org" });
+  tools.push({ name: "Quint", why: "TLA+ semantics with TypeScript-like syntax and a simulator; easier for teams new to formal methods", setup: "npm i -g @informalsystems/quint, run from your home folder", docs: "https://quint-lang.org" });
   tools.push({ name: "Lean 4", why: "a proof that holds at every size, when a bounded check is not enough; the checker decides whether each step is valid", setup: "curl https://elan.lean-lang.org/elan-init.sh -sSf | sh", docs: "https://lean-lang.org" });
   return tools;
 }
@@ -229,7 +238,7 @@ export function planVerification(survey: Survey): VerificationPlan {
     targets: ["AGENTS.md"],
     tools: [{ name: "AGENTS.md", why: "Codex, Cursor, and most agents read it first; Claude Code reads CLAUDE.md, which can import it with a line containing @AGENTS.md" }],
     steps: [
-      "Add a Verification section to AGENTS.md. Start from the draft in rulesSection and keep only commands that exist.",
+      "Add a Verification section to AGENTS.md. Start from the draft in rulesSection and keep only commands that exist. Put ./verify.sh first once the repo has it, and keep the line that says how to install va.",
       "Name the hard rules: every PR carries proof (screenshots, video, or transcripts), new checks must be seen failing first, and the PR body says what was not verified.",
       survey.agentRules.some((r) => r.path === "CLAUDE.md") ? "Make sure CLAUDE.md points at AGENTS.md so both agents follow the same rules." : "If the team uses Claude Code, add a CLAUDE.md containing @AGENTS.md.",
     ],
@@ -527,12 +536,17 @@ export function planVerification(survey: Survey): VerificationPlan {
           : "";
   const summary = `${what} ${lanesText}${start}`;
 
+  // The gate script needs no va, so it comes first, and the va line says how to get va.
+  const gate = survey.verification.find((f) => f.claim === GATE_SCRIPT)?.evidence[0]?.path;
+  const getVa = "It needs `va`: install it from your home folder with `npm install --global verifyanything`.";
   const rulesLines = [
     "## Verification",
     "",
     "Every PR carries proof that the change works. A PR without evidence is not ready to merge.",
     "",
-    "- Run the checks: `va affected --run` runs every registered check whose covered files changed. The list lives in `.verify/checks.json`.",
+    ...(gate
+      ? [`- Run everything: \`./${gate}\`.`, `- Run only what a change touches: \`va affected --run\` runs every registered check whose covered files changed. The list lives in \`.verify/checks.json\`. ${getVa} Without \`va\`, run \`./${gate}\`.`]
+      : [`- Run the checks: \`va affected --run\` runs every registered check whose covered files changed. The list lives in \`.verify/checks.json\`. ${getVa}`]),
   ];
   if (testCmd) rulesLines.push(`- Tests: \`${testCmd}\``);
   const evidence = primary === "mcp" ? "the tool calls and their responses" : "screenshots, video, or terminal transcripts";

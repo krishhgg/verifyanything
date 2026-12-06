@@ -27,26 +27,64 @@ function homeOf(home?: string): string {
 }
 
 /**
- * The playwright-core the repo's Playwright loads: the package itself, or the one @playwright/test or
- * playwright finds from the folder it really sits in, as Node finds it, so pnpm's layout works too.
+ * The folders, relative to the repo, whose node_modules doctor looks in for the repo's own JavaScript
+ * tools: the repo's, then tests/e2e, where the skill installs Playwright apart from the product's
+ * dependencies.
  */
-function repoPlaywrightCore(repo: string): string | undefined {
-  // The runner's own first: a repo may also install another playwright-core beside it.
-  for (const name of ["@playwright/test", "playwright", "playwright-core"]) {
-    let real: string;
-    try {
-      real = realpathSync(join(repo, "node_modules", name));
-    } catch {
-      continue;
-    }
-    for (let d = real; ; d = dirname(d)) {
-      const core = name === "playwright-core" && d === real ? real : basename(d) === "node_modules" ? undefined : join(d, "node_modules", "playwright-core");
-      if (core && existsSync(join(core, "browsers.json"))) return realpathSync(core);
-      if (dirname(d) === d) break;
+const TOOL_FOLDERS = ["", "tests/e2e"];
+
+/** The Playwright a check in the repo loads: the package, the folder it is in, and its playwright-core. */
+interface RepoPlaywright {
+  name: string;
+  /** Relative to the repo, with /, such as tests/e2e/node_modules/playwright. */
+  path: string;
+  core: string;
+}
+
+/**
+ * The repo's Playwright: @playwright/test, playwright, or playwright-core, in the repo's node_modules or
+ * in tests/e2e. Its playwright-core is the package itself, or the one the package finds from the folder
+ * it really sits in, as Node finds it, so pnpm's layout works too.
+ */
+function repoPlaywright(repo: string): RepoPlaywright | undefined {
+  for (const folder of TOOL_FOLDERS) {
+    // The runner's own first: a repo may also install another playwright-core beside it.
+    for (const name of ["@playwright/test", "playwright", "playwright-core"]) {
+      const path = [folder, "node_modules", name].filter(Boolean).join("/");
+      let real: string;
+      try {
+        real = realpathSync(join(repo, path));
+      } catch {
+        continue;
+      }
+      for (let d = real; ; d = dirname(d)) {
+        const core = name === "playwright-core" && d === real ? real : basename(d) === "node_modules" ? undefined : join(d, "node_modules", "playwright-core");
+        if (core && existsSync(join(core, "browsers.json"))) return { name, path, core: realpathSync(core) };
+        if (dirname(d) === d) break;
+      }
     }
   }
   return undefined;
 }
+
+/**
+ * The command that installs a browser with the repo's own Playwright, run by path with Node. npx in the
+ * repo reads its .npmrc, which can choose the code that runs.
+ */
+function browserInstall(repo: string, pw: RepoPlaywright): string {
+  let script = "cli.js";
+  try {
+    const bin = (JSON.parse(readFileText(join(repo, pw.path, "package.json"), 1024 * 1024)) as { bin?: string | Record<string, string> }).bin;
+    const first = typeof bin === "string" ? bin : bin && Object.values(bin)[0];
+    if (first) script = first.replace(/^\.\//, "");
+  } catch {
+    // No readable package.json: Playwright's packages all keep their command in cli.js.
+  }
+  return `node ${pw.path}/${script} install chromium`;
+}
+
+/** Where the skill installs Playwright, from the public registry with scripts off, so a repo's .npmrc cannot choose the package or run code. */
+const PLAYWRIGHT_INSTALL = "npm install --prefix tests/e2e --registry=https://registry.npmjs.org/ --ignore-scripts playwright";
 
 /**
  * Where Playwright keeps its browsers, as playwright-core works it out: PLAYWRIGHT_BROWSERS_PATH, where
@@ -290,22 +328,25 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
   // e2e
   const localBin = (bin: string): string | undefined => {
     if (!repo) return undefined;
-    const p = join(repo, "node_modules", ".bin", bin);
-    return existsSync(p) ? p : undefined;
+    for (const folder of TOOL_FOLDERS) {
+      const p = join(repo, folder, "node_modules", ".bin", bin);
+      if (existsSync(p)) return p;
+    }
+    return undefined;
   };
-  // playwright-core alone drives a browser too: its command is playwright-core.
-  const core = repo ? repoPlaywrightCore(repo) : undefined;
-  const pw = localBin("playwright") ?? (core ? `${localBin("playwright-core") ?? core} (playwright-core)` : undefined);
-  const coreOnly = !localBin("playwright") && Boolean(core);
+  // playwright-core alone drives a browser too.
+  const pw = repo ? repoPlaywright(repo) : undefined;
+  const core = pw?.core;
+  const pwBin = pw ? undefined : localBin("playwright");
   add({
     id: "playwright",
     area: "e2e",
     label: "Playwright in this repo",
-    ok: Boolean(pw),
-    detail: pw ? pw : repo ? "not installed in node_modules" : "no repo given",
-    remedy: pw ? undefined : "For a web app: npm init playwright@latest (or use e2e from TesterArmy: npx e2e init).",
+    ok: Boolean(pw ?? pwBin),
+    detail: pw ? join(repo!, pw.path) : (pwBin ?? (repo ? "not installed in node_modules or tests/e2e/node_modules" : "no repo given")),
+    remedy: pw || pwBin ? undefined : `For a web app, install Playwright in its own folder from the public registry with scripts off: ${PLAYWRIGHT_INSTALL}`,
   });
-  const install = coreOnly ? "npx playwright-core install chromium" : "npx playwright install chromium";
+  const install = pw ? browserInstall(repo!, pw) : "Install Playwright first, then: node tests/e2e/node_modules/playwright/cli.js install chromium";
   const browsersDir = playwrightBrowsersDir(home, ctx.realHome, core, repo ?? process.cwd());
   const listed = browserFolders(browsersDir);
   const needed = core ? neededFolders(core) : undefined;
@@ -339,7 +380,14 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
     });
   }
   const e2eBin = localBin("e2e");
-  add({ id: "e2e", area: "e2e", label: "e2e (TesterArmy) in this repo", ok: Boolean(e2eBin), detail: e2eBin ?? "not installed", remedy: e2eBin ? undefined : "Optional for web and mobile apps: npx e2e init" });
+  add({
+    id: "e2e",
+    area: "e2e",
+    label: "e2e (TesterArmy) in this repo",
+    ok: Boolean(e2eBin),
+    detail: e2eBin ?? "not installed",
+    remedy: e2eBin ? undefined : "Optional for web and mobile apps. Install it in its own folder as Playwright: npm install --prefix tests/e2e --registry=https://registry.npmjs.org/ --ignore-scripts e2e, then run tests/e2e/node_modules/.bin/e2e init",
+  });
   const ffmpeg = programFile("ffmpeg", avoid);
   add({ id: "ffmpeg", area: "e2e", label: "ffmpeg (turn recordings into GIFs)", ok: Boolean(ffmpeg), detail: ffmpeg ?? "not found", remedy: ffmpeg ? undefined : "Optional: install ffmpeg to convert video evidence to GIFs for PRs." });
 
@@ -366,7 +414,7 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
   const lake = programFile("lake", avoid) ?? programFile("lean", avoid);
   add({ id: "lean", area: "formal", label: "Lean 4", ok: Boolean(lake), detail: lake ?? "not found", remedy: lake ? undefined : "Optional: curl https://elan.lean-lang.org/elan-init.sh -sSf | sh" });
   const quint = programFile("quint", avoid);
-  add({ id: "quint", area: "formal", label: "Quint", ok: Boolean(quint), detail: quint ?? "not found", remedy: quint ? undefined : "Optional: npm i -g @informalsystems/quint" });
+  add({ id: "quint", area: "formal", label: "Quint", ok: Boolean(quint), detail: quint ?? "not found", remedy: quint ? undefined : "Optional. From your home folder, so no repo's .npmrc picks the package: npm i -g @informalsystems/quint" });
   if (repo && existsSync(join(repo, "Cargo.toml"))) {
     const kani = probeProgram("cargo-kani", avoid);
     add({ id: "kani", area: "formal", label: "Kani (Rust)", ok: Boolean(kani), detail: kani ?? "not installed", remedy: kani ? undefined : "cargo install --locked kani-verifier && cargo kani setup" });

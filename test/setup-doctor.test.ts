@@ -118,3 +118,12 @@ describe.skipIf(process.platform === "win32")("doctor's check of the command an 
     expect(r.clients.find((c) => c.id === "cursor")!.commandOffSystemPath).toBeUndefined();
   });
 });
+
+// va doctor is a repo command, so a person reads its last line inside the repo, where npx reads the
+// repo's .npmrc. The line names the home folder, as every other setup hint does.
+describe("doctor's closing line", () => {
+  it("says to run setup from the home folder", () => {
+    const text = formatDoctor({ probes: [], clients: [{ id: "codex", label: "Codex", detected: true, registration: "none", skill: "none" } as never] });
+    expect(text).toMatch(/Connect your agents: run npx verifyanything@latest setup from your home folder\.$/);
+  });
+});

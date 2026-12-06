@@ -61,7 +61,7 @@ describe.skipIf(process.platform === "win32")("doctor's Playwright browsers chec
     const p = probes(repo, home)["playwright-browsers"]!;
     expect(p.ok).toBe(false);
     expect(p.detail).toContain(`chromium-${REVISION}`);
-    expect(p.remedy).toBe("npx playwright install chromium");
+    expect(p.remedy).toBe("node node_modules/playwright/cli.js install chromium");
   });
 
   it("passes for the revision the repo's Playwright needs, once its install finished", () => {
@@ -121,7 +121,7 @@ describe.skipIf(process.platform === "win32")("doctor's Playwright check in a re
     const repo = repoWithPlaywright(true);
     const p = probes(repo, tempDir("va-pw-home-"));
     expect(p.playwright).toMatchObject({ ok: true, detail: expect.stringContaining("playwright-core") });
-    expect(p["playwright-browsers"]!.remedy).toBe("npx playwright-core install chromium");
+    expect(p["playwright-browsers"]!.remedy).toBe("node node_modules/playwright-core/cli.js install chromium");
   });
 
   it("uses the playwright-core the test runner loads, over another one installed beside it", () => {
@@ -151,5 +151,38 @@ describe.skipIf(process.platform === "win32")("doctor's Playwright check in a re
     const home = tempDir("va-pw-home-");
     browser(registryIn(home), "chromium-1140");
     expect(probes(repo, home)["playwright-browsers"]!.detail).toContain(`chromium-${REVISION}`);
+  });
+});
+
+// The skill installs Playwright in tests/e2e, apart from the product's dependencies, from the public
+// registry with scripts off. npx or npm init run in the repo read its .npmrc, which can choose the code
+// that runs, so no remedy names them.
+describe.skipIf(process.platform === "win32")("doctor in a repo set up the way the skill says", () => {
+  function repoWithE2ePlaywright(): string {
+    const repo = makeRepo({ "package.json": '{"name":"shop","version":"1.0.0"}\n', ".gitignore": "node_modules/\n" });
+    const modules = join(repo, "tests", "e2e", "node_modules");
+    const core = join(modules, "playwright-core");
+    mkdirSync(core, { recursive: true });
+    for (const f of ["browsers.json", "package.json"]) copyFileSync(join(CORE, f), join(core, f));
+    mkdirSync(join(modules, "playwright"));
+    writeFileSync(join(modules, "playwright", "package.json"), '{"name":"playwright","version":"1.65.1","bin":{"playwright":"cli.js"}}\n');
+    return repo;
+  }
+
+  it("finds the Playwright in tests/e2e, and installs its browsers by path", () => {
+    const repo = repoWithE2ePlaywright();
+    const p = probes(repo, tempDir("va-pw-home-"));
+    expect(p.playwright).toMatchObject({ ok: true, detail: join(repo, "tests", "e2e", "node_modules", "playwright") });
+    expect(p["playwright-browsers"]).toMatchObject({ ok: false, remedy: "node tests/e2e/node_modules/playwright/cli.js install chromium" });
+  });
+
+  it("names no npx or npm init command, with or without Playwright", () => {
+    for (const repo of [makeRepo({ "package.json": '{"name":"shop","version":"1.0.0"}\n' }), repoWithE2ePlaywright()]) {
+      const remedies = runDoctor(repo, { home: tempDir("va-pw-home-") }).probes.flatMap((x) => (x.remedy ? [x.remedy] : []));
+      expect(remedies.filter((r) => /\bnpx\b|\bnpm init\b/.test(r))).toEqual([]);
+    }
+    const bare = probes(makeRepo({ "package.json": '{"name":"shop","version":"1.0.0"}\n' }), tempDir("va-pw-home-"));
+    expect(bare.playwright!.remedy).toBe("For a web app, install Playwright in its own folder from the public registry with scripts off: npm install --prefix tests/e2e --registry=https://registry.npmjs.org/ --ignore-scripts playwright");
+    expect(bare["playwright-browsers"]!.remedy).toBe("Install Playwright first, then: node tests/e2e/node_modules/playwright/cli.js install chromium");
   });
 });

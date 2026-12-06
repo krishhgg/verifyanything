@@ -1006,6 +1006,60 @@
       }
     },
     {
+      "id": "doctor-closing-home",
+      "lane": "unit",
+      "command": "npx vitest run test/setup-doctor.test.ts -t 'closing line'",
+      "covers": [
+        "src/format.ts",
+        "test/setup-doctor.test.ts"
+      ],
+      "proves": "va doctor's last line says to run setup from the home folder, where no repo's .npmrc picks the package",
+      "expect": "to match /Connect your agents",
+      "failFirst": {
+        "commit": "c240af8bc52f5021483e68efbd052e645949be79",
+        "at": "2026-12-06T11:41:33.211Z",
+        "break": "the closing line names no folder, as main's did",
+        "expect": "to match /Connect your agents",
+        "content": "sha256:3d425ce713a22149f6db8ed0ab9b9f6e7f039f12f66e3a33971e4e1daeeca9af"
+      }
+    },
+    {
+      "id": "doctor-e2e-folder",
+      "lane": "unit",
+      "command": "npx vitest run test/doctor-playwright.test.ts -t 'finds the Playwright in tests/e2e'",
+      "covers": [
+        "src/core/doctor.ts",
+        "test/doctor-playwright.test.ts"
+      ],
+      "proves": "doctor finds Playwright installed in tests/e2e the way the skill says, and gives the browser install as the package's own script run by path",
+      "expect": "to match object",
+      "failFirst": {
+        "commit": "90b84ca327374ac452433c1e8e481c26c0949905",
+        "at": "2026-12-09T03:36:45.446Z",
+        "break": "doctor looks only in the repo's own node_modules, as main did",
+        "expect": "to match object",
+        "content": "sha256:9276ae35a9f7d17e3d41c8f2880b48b10c6e84fe8f50c4918da4b498e717fa01"
+      }
+    },
+    {
+      "id": "doctor-no-npx",
+      "lane": "unit",
+      "command": "npx vitest run test/doctor-playwright.test.ts -t 'names no npx or npm init'",
+      "covers": [
+        "src/core/doctor.ts",
+        "test/doctor-playwright.test.ts"
+      ],
+      "proves": "no doctor remedy tells anyone to run npx or npm init, which read the repo's .npmrc; Playwright and e2e install into tests/e2e from the public registry with scripts off",
+      "expect": "to deeply equal \\[\\]",
+      "failFirst": {
+        "commit": "90b84ca327374ac452433c1e8e481c26c0949905",
+        "at": "2026-12-09T03:36:52.630Z",
+        "break": "the browsers remedy is npx playwright install, as main had it",
+        "expect": "to deeply equal \\[\\]",
+        "content": "sha256:9276ae35a9f7d17e3d41c8f2880b48b10c6e84fe8f50c4918da4b498e717fa01"
+      }
+    },
+    {
       "id": "doctor-no-repo-code",
       "lane": "unit",
       "command": "npx vitest run test/doctor-no-repo-code.test.ts",
@@ -2320,6 +2374,24 @@
       }
     },
     {
+      "id": "plan-no-npx",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts -t 'tool setups'",
+      "covers": [
+        "src/core/plan.ts",
+        "test/survey-plan.test.ts"
+      ],
+      "proves": "the plan's tools for a web app, a mobile app, and an MCP server name no npx or npm init command; each installs into tests/e2e from the public registry with scripts off",
+      "expect": "not to match",
+      "failFirst": {
+        "commit": "c240af8bc52f5021483e68efbd052e645949be79",
+        "at": "2026-12-06T11:41:45.063Z",
+        "break": "tools install through npx in the repo",
+        "expect": "not to match",
+        "content": "sha256:851ddcf6f4f5219ddea98981dc4bfb0c7e2937de6589a3d1f2ea654224b80af1"
+      }
+    },
+    {
       "id": "plan-present-evidence",
       "lane": "unit",
       "command": "npx vitest run test/survey-plan.test.ts -t 'lanes the tests already cover'",
@@ -2336,6 +2408,25 @@
         "at": "2026-12-01T21:25:48.363Z",
         "break": "any skill that says formal or Lean counts as a formal verification skill",
         "expect": "expected 'present'|not to be 'present'|to not deeply equal \\[\\]|to not include 'Alloy'"
+      }
+    },
+    {
+      "id": "plan-rules-gate",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts -t 'draft AGENTS.md section'",
+      "covers": [
+        "src/core/plan.ts",
+        "src/core/survey.ts",
+        "test/survey-plan.test.ts"
+      ],
+      "proves": "the draft AGENTS.md section starts with ./verify.sh when the repo has one, and its va line says how to install va from the home folder",
+      "expect": "to be '- Run everything",
+      "failFirst": {
+        "commit": "c240af8bc52f5021483e68efbd052e645949be79",
+        "at": "2026-12-06T11:41:54.007Z",
+        "break": "the draft never looks for verify.sh, as main's did not",
+        "expect": "to be '- Run everything",
+        "content": "sha256:3465e0bad6aedf9f58fbc594934a87b24a7db9e4ef6f11dcd8385d5babf8aca5"
       }
     },
     {
