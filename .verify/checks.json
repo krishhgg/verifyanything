@@ -2876,11 +2876,11 @@
       "proves": "the heldout-v3 tarpack app passes its hidden oracle 3 times on clean code, and every one of its hidden regressions fails it: each regression is real and visible to a user",
       "timeoutSeconds": 3600,
       "failFirst": {
-        "commit": "e6c806e22a63dbf77733588a5d851e54dbe9144d",
-        "at": "2026-12-06T10:39:14.577Z",
+        "commit": "9f89b1078d158ac6173b5f8ff79701ac65ca35ab",
+        "at": "2026-12-06T10:52:57.224Z",
         "break": "the tarpack oracle tries a 95-byte path instead of a 100-byte one, so the name-of-100-bytes-cut regression goes uncaught",
         "expect": "missed name-of-100-bytes-cut",
-        "content": "sha256:4ba5b18da6dbdca9acf33b3f1a79c4153b6fabd007594ac128cb9d183dc41d82"
+        "content": "sha256:ed5171b68f8203ed5f8a17c27a4afe54f479fc0f16a917d019be4b54a201292e"
       }
     },
     {
@@ -2923,11 +2923,11 @@
       ],
       "proves": "the heldout-v3 set is well formed (its own apps, 10 to 15 regressions each, at least half runtime-only, patches that apply cleanly and touch only product files, nothing hidden in a run folder), and the harness's --set heldout-v3 reaches check, score, and report, with a report column for each new way a regression shows",
       "failFirst": {
-        "commit": "e6c806e22a63dbf77733588a5d851e54dbe9144d",
-        "at": "2026-12-06T10:39:22.823Z",
+        "commit": "0071bbc1831a878951fd7739ab09abd78f65f289",
+        "at": "2026-12-06T10:53:19.622Z",
         "break": "the report keeps only the standard columns, so the new ways a v3 regression shows get none",
         "expect": "no [a-z-]+ column in",
-        "content": "sha256:d9ed8aa811be52a70db1d62e4db788ee34b7502119628e167378353bafc1c36e"
+        "content": "sha256:ec02cb45233a9a476888e26ffe808d132a6da9a6176d9fea705b0bab4a920a44"
       }
     },
     {
