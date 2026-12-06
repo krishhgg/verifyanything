@@ -1,13 +1,15 @@
 diff --git a/src/main.rs b/src/main.rs
-index 13a5479..86841c3 100644
+index 41eee4e..86841c3 100644
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -263,10 +263,6 @@ fn extract(archive: &str, dir: &str) {
+@@ -263,12 +263,6 @@ fn extract(archive: &str, dir: &str) {
              Err(err) => read_failed(err),
          };
          let rel = normalize(&e.path);
 -        if rel.is_empty() && e.kind == Kind::Dir {
--            // "./" is the target folder itself, as in archives made with tar -C folder .
+-            // "./" is the target folder itself, as in archives made with tar -C folder . Its mode and time are
+-            // set at the end, as for any folder.
+-            dirs.push((root.clone(), e.mode, e.mtime));
 -            continue;
 -        }
          if e.path.starts_with('/') || !safe(&rel) || !no_links_on_the_way(&root, &rel) {

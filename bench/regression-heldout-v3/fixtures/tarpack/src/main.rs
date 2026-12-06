@@ -264,7 +264,9 @@ fn extract(archive: &str, dir: &str) {
         };
         let rel = normalize(&e.path);
         if rel.is_empty() && e.kind == Kind::Dir {
-            // "./" is the target folder itself, as in archives made with tar -C folder .
+            // "./" is the target folder itself, as in archives made with tar -C folder . Its mode and time are
+            // set at the end, as for any folder.
+            dirs.push((root.clone(), e.mode, e.mtime));
             continue;
         }
         if e.path.starts_with('/') || !safe(&rel) || !no_links_on_the_way(&root, &rel) {

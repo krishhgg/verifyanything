@@ -1,8 +1,8 @@
 diff --git a/src/main.rs b/src/main.rs
-index 13a5479..cd185e2 100644
+index 41eee4e..5fdf7c5 100644
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -331,7 +331,7 @@ fn extract(archive: &str, dir: &str) {
+@@ -333,7 +333,7 @@ fn extract(archive: &str, dir: &str) {
                      if fs::symlink_metadata(&dest).is_ok() {
                          fs::remove_file(&dest)?;
                      }

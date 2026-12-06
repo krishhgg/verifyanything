@@ -1,5 +1,5 @@
 diff --git a/src/tar.rs b/src/tar.rs
-index 33433d2..b92d9aa 100644
+index 199e457..ab1d32e 100644
 --- a/src/tar.rs
 +++ b/src/tar.rs
 @@ -141,9 +141,6 @@ pub fn write_header<W: Write>(out: &mut W, e: &Entry) -> io::Result<()> {

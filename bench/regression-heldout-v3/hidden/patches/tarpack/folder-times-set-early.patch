@@ -1,8 +1,8 @@
 diff --git a/src/main.rs b/src/main.rs
-index 13a5479..7c49f08 100644
+index 41eee4e..f4b149c 100644
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -306,6 +306,7 @@ fn extract(archive: &str, dir: &str) {
+@@ -308,6 +308,7 @@ fn extract(archive: &str, dir: &str) {
                      fs::create_dir_all(&dest)?;
                      // Writable while its contents go in; its own mode and time are set at the end.
                      fs::set_permissions(&dest, Permissions::from_mode(e.mode | 0o700))?;
@@ -10,7 +10,7 @@ index 13a5479..7c49f08 100644
                      dirs.push((dest.clone(), e.mode, e.mtime));
                  }
                  Kind::File => {
-@@ -352,8 +353,8 @@ fn extract(archive: &str, dir: &str) {
+@@ -354,8 +355,8 @@ fn extract(archive: &str, dir: &str) {
      dirs.retain(|(path, _, _)| seen.insert(path.clone()));
      dirs.sort_by_key(|(path, _, _)| path.components().count());
      let mut unset = 0;

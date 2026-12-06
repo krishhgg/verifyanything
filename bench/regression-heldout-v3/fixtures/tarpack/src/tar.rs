@@ -148,11 +148,11 @@ pub fn write_header<W: Write>(out: &mut W, e: &Entry) -> io::Result<()> {
     if size > OCTAL_MAX {
         pax.push_str(&pax_record("size", &size.to_string()));
     }
-    // ustar has no times before 1970; pax does.
-    if e.mtime < 0 {
+    // ustar holds times from 1970 to the year 2242 only; pax holds any.
+    if e.mtime < 0 || e.mtime as u64 > OCTAL_MAX {
         pax.push_str(&pax_record("mtime", &e.mtime.to_string()));
     }
-    let ustar_mtime = e.mtime.max(0) as u64;
+    let ustar_mtime = e.mtime.clamp(0, OCTAL_MAX as i64) as u64;
     if !pax.is_empty() {
         let short: String = name.chars().rev().take(60).collect::<Vec<_>>().into_iter().rev().collect();
         out.write_all(&header(&format!("PaxHeaders/{short}"), PAX, 0o644, pax.len() as u64, ustar_mtime, ""))?;
