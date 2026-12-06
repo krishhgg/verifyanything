@@ -282,7 +282,9 @@ impl<R: Read> Reader<R> {
                 }
                 _ => {}
             }
-            let prefix = if &h[257..262] == b"ustar" { cstr(&h[345..500]) } else { String::new() };
+            // Only POSIX ustar has a name prefix there. GNU headers also start with "ustar" but end it with spaces,
+            // and keep other fields in those bytes.
+            let prefix = if &h[257..263] == b"ustar\0" { cstr(&h[345..500]) } else { String::new() };
             let base = cstr(&h[0..100]);
             let ustar_name = if prefix.is_empty() { base } else { format!("{prefix}/{base}") };
             // The entry's own pax attributes win over global ones.

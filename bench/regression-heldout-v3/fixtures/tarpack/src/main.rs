@@ -250,6 +250,20 @@ fn set_mtime(path: &Path, mtime: i64) -> io::Result<()> {
     File::open(path)?.set_modified(at)
 }
 
+/// Makes way for an entry at `dest` by removing what an earlier entry left there: a file, a link, or an empty
+/// folder, whose queued mode and time are then dropped too. A folder that is not empty stays, and the entry fails.
+fn make_way(dest: &Path, dirs: &mut Vec<(PathBuf, u32, i64)>) -> io::Result<()> {
+    match fs::symlink_metadata(dest) {
+        Ok(m) if m.is_dir() => {
+            fs::remove_dir(dest)?;
+            dirs.retain(|(path, _, _)| path != dest);
+        }
+        Ok(_) => fs::remove_file(dest)?,
+        Err(_) => {}
+    }
+    Ok(())
+}
+
 fn extract(archive: &str, dir: &str) {
     let root = PathBuf::from(dir);
     fs::create_dir_all(&root).unwrap_or_else(|e| fail(1, format!("{dir}: {e}")));
@@ -311,9 +325,7 @@ fn extract(archive: &str, dir: &str) {
                     dirs.push((dest.clone(), e.mode, e.mtime));
                 }
                 Kind::File => {
-                    if fs::symlink_metadata(&dest).is_ok() {
-                        fs::remove_file(&dest)?;
-                    }
+                    make_way(&dest, &mut dirs)?;
                     let mut f = OpenOptions::new().write(true).create_new(true).open(&dest)?;
                     r.copy_data(e.size, &mut f).map_err(|err| match err {
                         ReadError::Io(io) => io,
@@ -324,15 +336,11 @@ fn extract(archive: &str, dir: &str) {
                     fs::set_permissions(&dest, Permissions::from_mode(e.mode))?;
                 }
                 Kind::Symlink => {
-                    if fs::symlink_metadata(&dest).is_ok() {
-                        fs::remove_file(&dest)?;
-                    }
+                    make_way(&dest, &mut dirs)?;
                     std::os::unix::fs::symlink(&e.link, &dest)?;
                 }
                 Kind::HardLink => {
-                    if fs::symlink_metadata(&dest).is_ok() {
-                        fs::remove_file(&dest)?;
-                    }
+                    make_way(&dest, &mut dirs)?;
                     fs::hard_link(root.join(&link_target), &dest)?;
                 }
                 Kind::Other(t) => {

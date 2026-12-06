@@ -1,11 +1,11 @@
 diff --git a/src/main.rs b/src/main.rs
-index 41eee4e..5fdf7c5 100644
+index e608a86..62b90e4 100644
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -333,7 +333,7 @@ fn extract(archive: &str, dir: &str) {
-                     if fs::symlink_metadata(&dest).is_ok() {
-                         fs::remove_file(&dest)?;
-                     }
+@@ -341,7 +341,7 @@ fn extract(archive: &str, dir: &str) {
+                 }
+                 Kind::HardLink => {
+                     make_way(&dest, &mut dirs)?;
 -                    fs::hard_link(root.join(&link_target), &dest)?;
 +                    fs::hard_link(&link_target, &dest)?;
                  }

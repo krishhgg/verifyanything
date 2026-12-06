@@ -1,5 +1,5 @@
 diff --git a/src/tar.rs b/src/tar.rs
-index 199e457..3d3b2f1 100644
+index c47b281..bf701eb 100644
 --- a/src/tar.rs
 +++ b/src/tar.rs
 @@ -193,11 +193,7 @@ impl<R: Read> Reader<R> {
