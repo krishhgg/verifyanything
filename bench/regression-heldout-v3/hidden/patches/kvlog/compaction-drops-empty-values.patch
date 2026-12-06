@@ -1,8 +1,8 @@
 diff --git a/src/store.rs b/src/store.rs
-index 200474e..752ff57 100644
+index 886fa91..ef07cfb 100644
 --- a/src/store.rs
 +++ b/src/store.rs
-@@ -239,7 +239,7 @@ impl Store {
+@@ -264,7 +264,7 @@ impl Store {
          let tmp = self.path.with_extension("dat.compact");
          let mut out = File::create(&tmp)?;
          let mut bytes = 0u64;

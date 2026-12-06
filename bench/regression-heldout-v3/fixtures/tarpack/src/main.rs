@@ -1,5 +1,6 @@
 mod tar;
 
+use std::collections::HashSet;
 use std::fs::{self, File, OpenOptions, Permissions};
 use std::io::{self, BufReader, BufWriter, Read, Write};
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
@@ -30,12 +31,12 @@ struct Source {
     from: PathBuf,
 }
 
-fn mtime_of(meta: &fs::Metadata) -> u64 {
-    meta.mtime().max(0) as u64
+fn mtime_of(meta: &fs::Metadata) -> i64 {
+    meta.mtime()
 }
 
 /// Adds `path` (and everything under it) to `out`, in byte order of the names.
-fn collect(path: &Path, name: &str, mtime: Option<u64>, out: &mut Vec<Source>) -> io::Result<()> {
+fn collect(path: &Path, name: &str, mtime: Option<i64>, out: &mut Vec<Source>) -> io::Result<()> {
     let meta = fs::symlink_metadata(path)?;
     let ft = meta.file_type();
     let mode = meta.mode() & 0o7777;
@@ -80,7 +81,7 @@ fn copy_file<W: Write>(src: &Path, size: u64, out: &mut W) -> io::Result<()> {
     Ok(())
 }
 
-fn create(archive: &str, paths: &[String], mtime: Option<u64>) {
+fn create(archive: &str, paths: &[String], mtime: Option<i64>) {
     let mut sources = Vec::new();
     for p in paths {
         let name = p.trim_end_matches('/');
@@ -157,9 +158,9 @@ fn read_failed(e: ReadError) -> ! {
 }
 
 /// 2026-12-02 15:04:05, in UTC.
-fn utc(secs: u64) -> String {
-    let days = (secs / 86_400) as i64;
-    let rem = secs % 86_400;
+fn utc(secs: i64) -> String {
+    let days = secs.div_euclid(86_400);
+    let rem = secs.rem_euclid(86_400);
     // Civil date from days since 1970-01-01 (Howard Hinnant's algorithm).
     let z = days + 719_468;
     let era = z.div_euclid(146_097);
@@ -244,8 +245,9 @@ fn no_links_on_the_way(root: &Path, rel: &str) -> bool {
     true
 }
 
-fn set_mtime(path: &Path, mtime: u64) -> io::Result<()> {
-    File::open(path)?.set_modified(UNIX_EPOCH + Duration::from_secs(mtime))
+fn set_mtime(path: &Path, mtime: i64) -> io::Result<()> {
+    let at = if mtime >= 0 { UNIX_EPOCH + Duration::from_secs(mtime as u64) } else { UNIX_EPOCH - Duration::from_secs(mtime.unsigned_abs()) };
+    File::open(path)?.set_modified(at)
 }
 
 fn extract(archive: &str, dir: &str) {
@@ -253,7 +255,7 @@ fn extract(archive: &str, dir: &str) {
     fs::create_dir_all(&root).unwrap_or_else(|e| fail(1, format!("{dir}: {e}")));
     let mut r = open_archive(archive);
     let mut refused = 0;
-    let mut dirs: Vec<(PathBuf, u32, u64)> = Vec::new();
+    let mut dirs: Vec<(PathBuf, u32, i64)> = Vec::new();
     loop {
         let e = match r.next_entry() {
             Ok(Some(e)) => e,
@@ -339,7 +341,11 @@ fn extract(archive: &str, dir: &str) {
         }
     }
     // Folder modes and times last, deepest first, so writing their contents does not change them and a
-    // parent whose mode shuts others out is set only after everything inside it.
+    // parent whose mode shuts others out is set only after everything inside it. A folder listed more than
+    // once ends up as its last entry says, as with other tools.
+    let mut seen = HashSet::new();
+    dirs.reverse();
+    dirs.retain(|(path, _, _)| seen.insert(path.clone()));
     dirs.sort_by_key(|(path, _, _)| path.components().count());
     let mut unset = 0;
     for (path, mode, mtime) in dirs.iter().rev() {
@@ -368,7 +374,7 @@ fn main() {
             while i < args.len() {
                 if args[i] == "--mtime" {
                     let v = args.get(i + 1).unwrap_or_else(|| usage());
-                    mtime = Some(v.parse::<u64>().unwrap_or_else(|_| fail(2, "--mtime takes seconds since 1970")));
+                    mtime = Some(v.parse::<u64>().ok().and_then(|n| i64::try_from(n).ok()).unwrap_or_else(|| fail(2, "--mtime takes seconds since 1970")));
                     i += 2;
                 } else {
                     rest.push(args[i].clone());

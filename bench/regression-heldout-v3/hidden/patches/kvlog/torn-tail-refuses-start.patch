@@ -1,8 +1,8 @@
 diff --git a/src/store.rs b/src/store.rs
-index 200474e..1658330 100644
+index 886fa91..b597620 100644
 --- a/src/store.rs
 +++ b/src/store.rs
-@@ -144,11 +144,7 @@ impl Store {
+@@ -169,11 +169,7 @@ impl Store {
                      format!("the log is damaged at byte {good}, before its last record; nothing was changed"),
                  )));
              }

@@ -1,8 +1,8 @@
 diff --git a/src/main.rs b/src/main.rs
-index 7961204..fc8800d 100644
+index 24651e5..0e8e85d 100644
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -261,10 +261,6 @@ fn extract(archive: &str, dir: &str) {
+@@ -263,10 +263,6 @@ fn extract(archive: &str, dir: &str) {
              Err(err) => read_failed(err),
          };
          let rel = normalize(&e.path);

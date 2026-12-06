@@ -1,8 +1,8 @@
 diff --git a/src/tar.rs b/src/tar.rs
-index dd0632e..1efd358 100644
+index 4369203..768aa5b 100644
 --- a/src/tar.rs
 +++ b/src/tar.rs
-@@ -45,7 +45,7 @@ impl From<io::Error> for ReadError {
+@@ -46,7 +46,7 @@ impl From<io::Error> for ReadError {
  
  /// The header checksum: every byte summed, with the checksum field itself counted as spaces.
  pub fn checksum(h: &[u8; BLOCK]) -> u64 {

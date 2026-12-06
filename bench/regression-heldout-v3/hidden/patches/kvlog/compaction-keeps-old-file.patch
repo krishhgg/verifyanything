@@ -1,8 +1,8 @@
 diff --git a/src/store.rs b/src/store.rs
-index 200474e..9aee0ca 100644
+index 886fa91..4f0f6d6 100644
 --- a/src/store.rs
 +++ b/src/store.rs
-@@ -246,10 +246,7 @@ impl Store {
+@@ -271,10 +271,7 @@ impl Store {
          }
          out.sync_all()?;
          drop(out);

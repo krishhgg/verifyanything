@@ -1,8 +1,8 @@
 diff --git a/src/tar.rs b/src/tar.rs
-index dd0632e..34971a4 100644
+index 4369203..32ee179 100644
 --- a/src/tar.rs
 +++ b/src/tar.rs
-@@ -253,10 +253,6 @@ impl<R: Read> Reader<R> {
+@@ -259,10 +259,6 @@ impl<R: Read> Reader<R> {
                      parse_pax(&data, &mut self.global).ok_or(ReadError::Damaged(start))?;
                      continue;
                  }

@@ -1,8 +1,8 @@
 diff --git a/src/store.rs b/src/store.rs
-index 200474e..8d9f32c 100644
+index 886fa91..24dc9b9 100644
 --- a/src/store.rs
 +++ b/src/store.rs
-@@ -209,7 +209,7 @@ impl Store {
+@@ -234,7 +234,7 @@ impl Store {
              None => 0,
              Some(v) => v.trim().parse::<i64>().map_err(|_| format!("the value at {key} is not a whole number"))?,
          };

@@ -1,8 +1,8 @@
 diff --git a/src/store.rs b/src/store.rs
-index 200474e..b274c7c 100644
+index 886fa91..e91490d 100644
 --- a/src/store.rs
 +++ b/src/store.rs
-@@ -189,8 +189,8 @@ impl Store {
+@@ -214,8 +214,8 @@ impl Store {
  
      pub fn put(&mut self, key: &str, value: &str) -> io::Result<()> {
          self.append(PUT, key, value)?;

@@ -27,7 +27,8 @@ pub struct Entry {
     pub kind: Kind,
     pub mode: u32,
     pub size: u64,
-    pub mtime: u64,
+    /// Seconds since 1970; before 1970 is negative.
+    pub mtime: i64,
     pub link: String,
 }
 
@@ -134,9 +135,14 @@ pub fn write_header<W: Write>(out: &mut W, e: &Entry) -> io::Result<()> {
     if size > OCTAL_MAX {
         pax.push_str(&pax_record("size", &size.to_string()));
     }
+    // ustar has no times before 1970; pax does.
+    if e.mtime < 0 {
+        pax.push_str(&pax_record("mtime", &e.mtime.to_string()));
+    }
+    let ustar_mtime = e.mtime.max(0) as u64;
     if !pax.is_empty() {
         let short: String = name.chars().rev().take(60).collect::<Vec<_>>().into_iter().rev().collect();
-        out.write_all(&header(&format!("PaxHeaders/{short}"), PAX, 0o644, pax.len() as u64, e.mtime, ""))?;
+        out.write_all(&header(&format!("PaxHeaders/{short}"), PAX, 0o644, pax.len() as u64, ustar_mtime, ""))?;
         out.write_all(pax.as_bytes())?;
         out.write_all(&vec![0u8; padding(pax.len() as u64)])?;
     }
@@ -147,7 +153,7 @@ pub fn write_header<W: Write>(out: &mut W, e: &Entry) -> io::Result<()> {
         Kind::HardLink => HARDLINK,
         Kind::Other(t) => t,
     };
-    out.write_all(&header(&name, typeflag, e.mode, if size > OCTAL_MAX { 0 } else { size }, e.mtime, &e.link))
+    out.write_all(&header(&name, typeflag, e.mode, if size > OCTAL_MAX { 0 } else { size }, ustar_mtime, &e.link))
 }
 
 /// Two zero blocks end the archive; GNU tar pads the file to a 10240-byte record, and so do we.
@@ -275,8 +281,8 @@ impl<R: Read> Reader<R> {
                 None => size,
             };
             let mtime = match pax.remove("mtime") {
-                Some(s) => s.split('.').next().unwrap_or("0").parse().unwrap_or(0),
-                None => parse_octal(&h[136..148]).unwrap_or(0),
+                Some(s) => pax_time(&s),
+                None => parse_octal(&h[136..148]).unwrap_or(0) as i64,
             };
             let kind = match h[156] {
                 FILE | 0 | b'7' => Kind::File,
@@ -291,6 +297,13 @@ impl<R: Read> Reader<R> {
             return Ok(Some(Entry { path, kind, mode, size: if matches!(kind, Kind::File | Kind::Other(_)) { size } else { 0 }, mtime, link }));
         }
     }
+}
+
+/// A pax time such as "1700000000.25" or "-315619200.5" in whole seconds, rounded down as times are.
+fn pax_time(s: &str) -> i64 {
+    let (whole, frac) = s.split_once('.').unwrap_or((s, ""));
+    let secs: i64 = whole.parse().unwrap_or(0);
+    if whole.starts_with('-') && frac.bytes().any(|b| b != b'0') { secs - 1 } else { secs }
 }
 
 fn parse_pax(data: &[u8], into: &mut HashMap<String, String>) -> Option<()> {

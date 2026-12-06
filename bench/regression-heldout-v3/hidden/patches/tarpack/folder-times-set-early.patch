@@ -1,8 +1,8 @@
 diff --git a/src/main.rs b/src/main.rs
-index 7961204..b77127b 100644
+index 24651e5..91a1bd5 100644
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -300,6 +300,7 @@ fn extract(archive: &str, dir: &str) {
+@@ -302,6 +302,7 @@ fn extract(archive: &str, dir: &str) {
                      fs::create_dir_all(&dest)?;
                      // Writable while its contents go in; its own mode and time are set at the end.
                      fs::set_permissions(&dest, Permissions::from_mode(e.mode | 0o700))?;
@@ -10,8 +10,8 @@ index 7961204..b77127b 100644
                      dirs.push((dest.clone(), e.mode, e.mtime));
                  }
                  Kind::File => {
-@@ -342,8 +343,8 @@ fn extract(archive: &str, dir: &str) {
-     // parent whose mode shuts others out is set only after everything inside it.
+@@ -348,8 +349,8 @@ fn extract(archive: &str, dir: &str) {
+     dirs.retain(|(path, _, _)| seen.insert(path.clone()));
      dirs.sort_by_key(|(path, _, _)| path.components().count());
      let mut unset = 0;
 -    for (path, mode, mtime) in dirs.iter().rev() {

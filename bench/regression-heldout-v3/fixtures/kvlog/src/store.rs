@@ -51,6 +51,13 @@ fn encode(op: u8, key: &str, value: &str) -> Vec<u8> {
     out
 }
 
+/// The key and value lengths in the record header at the start of `buf`, which holds at least `HEADER` bytes.
+fn lengths(buf: &[u8]) -> (usize, usize) {
+    let klen = u32::from_le_bytes(buf[5..9].try_into().unwrap()) as usize;
+    let vlen = u32::from_le_bytes(buf[9..13].try_into().unwrap()) as usize;
+    (klen, vlen)
+}
+
 /// The record at the start of `buf` and its length, or None if it is cut short or damaged.
 fn decode(buf: &[u8]) -> Option<(Record, usize)> {
     if buf.len() < HEADER {
@@ -58,8 +65,7 @@ fn decode(buf: &[u8]) -> Option<(Record, usize)> {
     }
     let crc = u32::from_le_bytes(buf[0..4].try_into().unwrap());
     let op = buf[4];
-    let klen = u32::from_le_bytes(buf[5..9].try_into().unwrap()) as usize;
-    let vlen = u32::from_le_bytes(buf[9..13].try_into().unwrap()) as usize;
+    let (klen, vlen) = lengths(buf);
     let total = HEADER.checked_add(klen)?.checked_add(vlen)?;
     if buf.len() < total || crc32(&buf[4..total]) != crc || (op != PUT && op != DEL) {
         return None;
@@ -69,26 +75,45 @@ fn decode(buf: &[u8]) -> Option<(Record, usize)> {
     Some((Record { op, key, value }, total))
 }
 
+const MAX_KEY: usize = 512;
+const MAX_VALUE: usize = 8 * 1024 * 1024;
 /// The largest record kvlog writes: a header, a 512-byte key, and an 8 MiB value.
-const MAX_RECORD: usize = HEADER + 512 + 8 * 1024 * 1024;
+const MAX_RECORD: usize = HEADER + MAX_KEY + MAX_VALUE;
+
+/// The length a record header at the start of `buf` claims, if it is a header kvlog could have written: a known
+/// operation and lengths within kvlog's limits.
+fn claimed_len(buf: &[u8]) -> Option<usize> {
+    if buf.len() < HEADER || (buf[4] != PUT && buf[4] != DEL) {
+        return None;
+    }
+    let (klen, vlen) = lengths(buf);
+    (klen <= MAX_KEY && vlen <= MAX_VALUE).then_some(HEADER + klen + vlen)
+}
+
+/// Whether `buf` is one or more whole records running to the end of the log, the last perhaps cut short: what
+/// writes made after a damaged record look like.
+fn later_writes(buf: &[u8]) -> bool {
+    let mut at = 0;
+    while let Some((_, used)) = decode(&buf[at..]) {
+        at += used;
+    }
+    at > 0 && (at == buf.len() || claimed_len(&buf[at..]).is_some_and(|len| len > buf.len() - at))
+}
 
 /// Whether the damaged bytes at the end of the log are one record cut short. A cut-short write is the last thing
-/// in the file, so it is no longer than one record and no whole record follows it. Anything else is damage in the
-/// middle, even when a damaged length field makes it look like the tail.
+/// in the file: a header kvlog could have written, claiming at least the bytes that are left, with no later
+/// writes after it. Anything else is damage in the middle, even when a damaged length field makes it look like
+/// the tail. Record-shaped bytes inside the cut-short value are not later writes: they do not run on to the end
+/// of the log as later writes do.
 fn reaches_end(rest: &[u8]) -> bool {
     // Some filesystems leave a run of zero bytes where a write was cut short by a power loss.
     if rest.len() < HEADER || rest.iter().all(|&b| b == 0) {
         return true;
     }
-    if rest.len() > MAX_RECORD {
+    if rest.len() > MAX_RECORD || claimed_len(rest).is_none_or(|len| len < rest.len()) {
         return false;
     }
-    let klen = u32::from_le_bytes(rest[5..9].try_into().unwrap()) as usize;
-    let vlen = u32::from_le_bytes(rest[9..13].try_into().unwrap()) as usize;
-    if HEADER.saturating_add(klen).saturating_add(vlen) < rest.len() {
-        return false;
-    }
-    (1..rest.len()).all(|at| decode(&rest[at..]).is_none())
+    !(1..rest.len()).any(|at| later_writes(&rest[at..]))
 }
 
 /// Replays one record from the log into the map.

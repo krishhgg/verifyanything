@@ -1,8 +1,8 @@
 diff --git a/src/tar.rs b/src/tar.rs
-index dd0632e..273319e 100644
+index 4369203..2d79fcd 100644
 --- a/src/tar.rs
 +++ b/src/tar.rs
-@@ -117,7 +117,7 @@ pub fn pax_record(key: &str, value: &str) -> String {
+@@ -118,7 +118,7 @@ pub fn pax_record(key: &str, value: &str) -> String {
  }
  
  pub fn padding(size: u64) -> usize {
