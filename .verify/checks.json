@@ -1794,14 +1794,14 @@
       ],
       "proves": "checks.ts refuses bad timeouts, ids, lanes, commands, expects, sync commits, and covers that can never match, names the fix for each, warns only about covers that match nothing, records a proof on the check named, and registers affected runs with time for every timeout",
       "failFirst": {
-        "commit": "7d84c3cb69d059add75d515053644c71fde4ca1c",
-        "at": "2026-12-02T18:13:15.103Z",
+        "commit": "3779f5d96e2280daa14c9e869d1a3e66eb7fb81b",
+        "at": "2026-12-06T06:31:14.659Z",
         "break": "an update without proves drops the old one (Stryker mutant 541)",
         "expect": "FAIL .*keeps a check's description and proves",
-        "content": "sha256:3af42c567a080f710291e4d3f1d3859b0538a7f655805dd4c35c819fe5b8bed9"
+        "content": "sha256:7f3a0dcc5b998a52d7532c3ecb77870d0bf150982e38a527895073d0226723d7"
       },
-      "syncCommit": "258e82f48bcc85180af2c2c930b3bcf351116b4f",
-      "syncContent": "sha256:3af42c567a080f710291e4d3f1d3859b0538a7f655805dd4c35c819fe5b8bed9"
+      "syncCommit": "3779f5d96e2280daa14c9e869d1a3e66eb7fb81b",
+      "syncContent": "sha256:7f3a0dcc5b998a52d7532c3ecb77870d0bf150982e38a527895073d0226723d7"
     },
     {
       "id": "mutation-drift",
@@ -1813,14 +1813,14 @@
       ],
       "proves": "drift names dead covers, keeps squash-merged checks in sync unless a covered file changed, caps and sorts changed files, says which covered files git cannot read, reads skill frontmatter and every Markdown link form in feature maps, and hashes covered content in path order",
       "failFirst": {
-        "commit": "7d84c3cb69d059add75d515053644c71fde4ca1c",
-        "at": "2026-12-02T18:12:06.016Z",
+        "commit": "3779f5d96e2280daa14c9e869d1a3e66eb7fb81b",
+        "at": "2026-12-06T06:31:30.206Z",
         "break": "an in-sync check with a dead cover lists a commit (Stryker mutant C174)",
         "expect": "FAIL .*names each dead cover beside a live one, and lists no changed file or commit",
-        "content": "sha256:c43eb0b3908fa3328b1584eef2d5b6ccbd841c5fd65910ff4628c0a148085177"
+        "content": "sha256:8e275e41866e043a15c1e07ed0655803c092059d0e2254735c7610c624839032"
       },
-      "syncCommit": "258e82f48bcc85180af2c2c930b3bcf351116b4f",
-      "syncContent": "sha256:c43eb0b3908fa3328b1584eef2d5b6ccbd841c5fd65910ff4628c0a148085177"
+      "syncCommit": "3779f5d96e2280daa14c9e869d1a3e66eb7fb81b",
+      "syncContent": "sha256:8e275e41866e043a15c1e07ed0655803c092059d0e2254735c7610c624839032"
     },
     {
       "id": "mutation-glob",
@@ -1833,14 +1833,33 @@
       ],
       "proves": "glob.ts keeps a comma inside a negated or multi-character class in one cover, matches several folders between two **, warns about an unclosed brace only when one is unclosed, and refuses a glob only past its length and expansion limits, naming the glob in full when it is short",
       "failFirst": {
-        "commit": "7d84c3cb69d059add75d515053644c71fde4ca1c",
-        "at": "2026-12-02T18:35:52.363Z",
+        "commit": "3779f5d96e2280daa14c9e869d1a3e66eb7fb81b",
+        "at": "2026-12-06T06:31:36.008Z",
         "break": "the folders between two ** are joined with text between them (Stryker mutant 387)",
         "expect": "FAIL .*several folders between two \\*\\*",
-        "content": "sha256:9f22d1b00a0d5365531ce6dee11ad8cf51b1ae0bde2f6dad6c07988776f21d7a"
+        "content": "sha256:1c5eebde165f4ace7afa491bb17009dffdd0292986c60112ea54983d2fb81550"
       },
-      "syncCommit": "258e82f48bcc85180af2c2c930b3bcf351116b4f",
-      "syncContent": "sha256:9f22d1b00a0d5365531ce6dee11ad8cf51b1ae0bde2f6dad6c07988776f21d7a"
+      "syncCommit": "3779f5d96e2280daa14c9e869d1a3e66eb7fb81b",
+      "syncContent": "sha256:1c5eebde165f4ace7afa491bb17009dffdd0292986c60112ea54983d2fb81550"
+    },
+    {
+      "id": "mutation-report",
+      "lane": "unit",
+      "command": "npx vitest run test/mutation/report.test.ts",
+      "covers": [
+        "src/core/report.ts",
+        "test/mutation/report.test.ts"
+      ],
+      "proves": "the report lists names as a, b, and c, decides which code each result ran on from its covered files, commit, and uncommitted changes, writes every proof and bug line in full, drops deleted artifacts, strips reproduces only from fixed checks' results, records a note once, and says what close did",
+      "failFirst": {
+        "commit": "3779f5d96e2280daa14c9e869d1a3e66eb7fb81b",
+        "at": "2026-12-06T06:08:58.036Z",
+        "break": "a note given twice in one report call is recorded twice (Stryker mutant 746)",
+        "expect": "FAIL .*are recorded once, however their spaces differ",
+        "content": "sha256:4f09fb9a8dc7a73889ea72833a53071f460e466dfc1cb700021523624b1b102e"
+      },
+      "syncCommit": "3779f5d96e2280daa14c9e869d1a3e66eb7fb81b",
+      "syncContent": "sha256:4f09fb9a8dc7a73889ea72833a53071f460e466dfc1cb700021523624b1b102e"
     },
     {
       "id": "node-determinism",

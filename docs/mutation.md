@@ -36,6 +36,7 @@ Each gap test was then proved with its mutant as the break, through `va can-fail
 | --- | --- | --- | --- | --- | --- | --- |
 | src/core/glob.ts | 425 | 88.00% | 52 | 35 | 96.00% | [test/mutation/glob.test.ts](../test/mutation/glob.test.ts) |
 | src/core/checks.ts | 1218, then 1479 | 76.85% | 285 | 167 | 88.39% of 1395 run (see below) | [test/mutation/checks.test.ts](../test/mutation/checks.test.ts), [test/mutation/drift.test.ts](../test/mutation/drift.test.ts) |
+| src/core/report.ts | 715 | 88.53% | 82 | 69 | 98.18% | [test/mutation/report.test.ts](../test/mutation/report.test.ts) |
 
 Survivors include the mutants no test reached ("no coverage"). The score counts a timed-out mutant as killed: most are a loop that no longer ends. The property tests draw new inputs on every run, so a mutant only they catch can be killed in one run and survive the next. The final run is the one after the gap tests landed.
 
@@ -276,3 +277,51 @@ Each gap has a test in [test/mutation/drift.test.ts](../test/mutation/drift.test
 | --- | --- |
 | C82, C84, C101 | `va drift --strict` in `test/drift-squash.test.ts`, `test/registry-order.test.ts`, and the other CLI tests that run it. C84 and C101 were checked with can-fail; C82 empties the whole function, which no longer type-checks. |
 | C697, C699 | `test/cli-args.test.ts` runs `va checks sync` for a check that does not exist. C699 was checked with can-fail. C697 drops the check, so it fails there with a TypeError. |
+
+## src/core/report.ts
+
+Baseline: 715 mutants, 629 killed, 4 timed out, 63 survived, 19 not covered (88.53%). The run took 86 minutes.
+
+Final: 699 killed, 3 timed out, 8 survived, 5 not covered (98.18%). The 13 left are the equivalent and not-worth-a-test mutants below. The rerun took 9 minutes on a quieter machine.
+
+Each gap has a test in [test/mutation/report.test.ts](../test/mutation/report.test.ts), check `mutation-report`. Most build entries and a subject by hand and call `renderReport`, so they run in milliseconds.
+
+### Gaps
+
+| Mutants | What the mutant does | The rule the test holds |
+| --- | --- | --- |
+| 109, 111, 114 to 118 | Three or four names in a header line read "a and b and c", run together, or repeat a name | "a, b, and c", and "a, b, c, and d", as `listOf`'s comment says. |
+| 131, 134, 135 | An older run's report names no commit, or crashes, when the run was closed before closes kept the code | It names the commit, branch, and changes the run started on. |
+| 143, 144, 146 | A result is compared by covered files when either side has no fingerprint | Only when both have one; otherwise by commit and uncommitted changes. |
+| 152 to 159 | A result whose covered files match is called uncommitted, or "here", on the wrong side | With matching covered files the result is on this code on any commit, and is noted as recorded with uncommitted changes only on this commit with both sides dirty. |
+| 161 | A covered change on another commit reads as changed here | It reads as another commit. |
+| 171 | A result from before the first commit needs a fingerprint to count as such | Any uncommitted files before the first commit put it there. |
+| 190, 191, 192, 194 | A missing fingerprint of uncommitted changes never matches | A result or subject saved before fingerprints existed counts as the same changes. |
+| 201 | Before the first commit, nothing is this code | The same uncommitted files are this code. |
+| 208 | A result recorded with the same uncommitted changes is not on this code | "uncommitted" is on this code, so its proof line says "passes on this code". |
+| 213 | Runs on different uncommitted changes count as repeats of one | Different changes are different code. |
+| 350, 351, 353 to 357 | Repeat runs and evidence files from other code are left out of the header, or have no name | They are named, and a file with no label is "(no label)". |
+| 418, 420, 425, 431, 432, 434, 435, 445 | A reproduced bug is named by its label, loses its text or where it ran, or the list loses its closing blank line | It is named by its check id, says "Fails on this code" or "Failed on other code", and a blank line ends the list. |
+| 476, 478, 483, 494, 499, 526 | A proof line misses a crash, its repeat count, a timeout, which run stopped, or that a regular check failed | Each line from the "Seen failing first" switch, written in full. |
+| 688 | A deleted artifact leaves a stray entry | `presentEntries` drops it. |
+| 692 to 696, 703 | `reproduces` is stripped from the wrong entries, or an unreadable checks.json crashes the report | Only a check result whose check no longer reproduces a bug loses it; a can-fail entry keeps it; an unreadable registry changes nothing. |
+| 709, 713 to 718 | The close line is wrong or empty | It says what close did, and nothing without close. |
+| 722, 723, 725, 746 | A note given twice is recorded twice, or two different notes count as one | Notes are compared after their spaces are collapsed, within one call and across calls. |
+
+### Equivalent
+
+| Mutants | Why no caller can see it |
+| --- | --- |
+| 137 | `subject.covered[undefined]` is only set by a check named "undefined". |
+| 212, 214, 215 | `codeKey` changes the same way for every entry, so the same entries still group together. |
+| 365 | Non-note entries in the notes list have no kind, so no section shows them. |
+| 568 | Only a nondeterministic verdict carries a divergence. |
+| 679 | Emptying the `catch` block leaves `reproducing` undefined, as it was. |
+| 699 | A result with no check id finds nothing in the registry either way. |
+| 740 | The strings added for other entries start with no note kind, so no note matches them. |
+
+### Not worth a test
+
+| Mutants | Why |
+| --- | --- |
+| 423, 433, 502, 514 | The `?? ""` fallbacks on lines that only run when `reproduces` or `crash` is set. |
