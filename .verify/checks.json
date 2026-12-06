@@ -687,6 +687,24 @@
       "syncContent": "sha256:8a74b8f530a72a6304e32181e78144bac4da9448c33e2b6221d2f85f5840ce8e"
     },
     {
+      "id": "cli-error-drain",
+      "lane": "unit",
+      "command": "npx vitest run test/cli-output.test.ts -t 'longer than a pipe'",
+      "covers": [
+        "src/cli.ts",
+        "test/cli-output.test.ts"
+      ],
+      "proves": "an error longer than a pipe holds reaches a piped stdout as whole JSON and a piped stderr whole, ending with its next step, because va sets the exit code and lets Node drain both streams instead of calling process.exit",
+      "expect": "expected 65536 to be greater than 100000",
+      "failFirst": {
+        "commit": "c240af8bc52f5021483e68efbd052e645949be79",
+        "at": "2026-12-06T11:31:04.392Z",
+        "break": "die calls process.exit right after writing, as main did, so a pipe gets only its first 64 KiB",
+        "expect": "expected 65536 to be greater than 100000",
+        "content": "sha256:11c8e69aaae699e2877f95fbe07f78d04f0031c01e1723fba10362a75a0918ae"
+      }
+    },
+    {
       "id": "cli-flags",
       "lane": "unit",
       "command": "npx vitest run test/cli-flags.test.ts",
@@ -1704,6 +1722,24 @@
         "break": "publish_evidence ignores a cancelled call",
         "expect": "stops git push, pushes nothing",
         "content": "sha256:ec23b669342304f3a74c75ec88d36e91bbf51ffadb4c62d10f0fab56aab2b1ac"
+      }
+    },
+    {
+      "id": "mcp-error-cap",
+      "lane": "unit",
+      "command": "npx vitest run test/mcp-result-size.test.ts -t 'keep an error under the limit'",
+      "covers": [
+        "src/mcp/server.ts",
+        "test/mcp-result-size.test.ts"
+      ],
+      "proves": "an MCP tool error longer than 40,000 characters is cut in the middle, so it stays under the limit and keeps both its start and its last sentence, the next step",
+      "expect": "to be less than or equal to 40000",
+      "failFirst": {
+        "commit": "c240af8bc52f5021483e68efbd052e645949be79",
+        "at": "2026-12-06T11:31:11.464Z",
+        "break": "tool errors go out uncapped, as on main",
+        "expect": "to be less than or equal to 40000",
+        "content": "sha256:aa874f87a352e502659dc97e9cf3ec0a63b11c2ef5f49ee311d738bbbd160c08"
       }
     },
     {

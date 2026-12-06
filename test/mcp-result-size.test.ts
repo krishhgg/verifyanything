@@ -78,6 +78,18 @@ describe("tool results", () => {
     expect(text).toMatch(/The full text is in \/repo\/\.verify\/runs\/r\/REPORT\.published\.md\.\]$/);
   });
 
+  // An error names its next step last, such as "Run va restore, then rerun." after the list of files a
+  // killed can-fail run left broken. Cut to fit, it keeps its start and that last step.
+  it("keep an error under the limit, with its next step at the end", async () => {
+    const repo = makeRepo({ "a.txt": "a\n" });
+    const r = await callTool("run_check", { repo, checkId: `c${"x".repeat(RESULT_LIMIT * 2)}` });
+    expect(r.isError).toBe(true);
+    expect(r.text.length).toBeLessThanOrEqual(RESULT_LIMIT);
+    expect(r.text).toMatch(/^No check "cxxx/);
+    expect(r.text).toMatch(/characters cut here\. The va CLI prints the whole error\.\]/);
+    expect(r.text).toMatch(/in \.verify\/checks\.json\. List checks with `va checks`\.$/);
+  });
+
   it("cut long JSON text and say so", () => {
     const r = capResult({ tail: "x".repeat(RESULT_LIMIT * 2) }) as { tail: string; cut: string };
     expect(JSON.stringify(r, null, 1).length).toBeLessThanOrEqual(RESULT_LIMIT);
