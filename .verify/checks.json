@@ -1881,6 +1881,25 @@
       "syncContent": "sha256:c7580b6162eb44b7c667359b405ff99e3124ec82794800a3b2ebb4468f8032d8"
     },
     {
+      "id": "mutation-publish",
+      "lane": "unit",
+      "command": "npx vitest run test/mutation/publish.test.ts",
+      "covers": [
+        "src/core/publish.ts",
+        "test/mutation/publish.test.ts"
+      ],
+      "proves": "publish masks credentials in git's errors and keeps their last three lines, gives PuTTY's programs -batch, waits for a slow push, builds only on its own earlier push to the same remote and URLs, names a non-GitHub host and every repository a remote pushes to, refuses while another publish holds the lock, lists deleted artifacts, and refuses older artifacts attach would refuse now",
+      "failFirst": {
+        "commit": "7f631d7fed42af1ffe4d1af656f1b9aa2c7a80a7",
+        "at": "2026-12-06T10:17:04.762Z",
+        "break": "an artifact named like a secret is pushed (Stryker mutant 220)",
+        "expect": "FAIL .*refuses an older artifact that attach would refuse now",
+        "content": "sha256:c00561cf29b7e82890731dac0140de243c7b6497e91c4fe6bf1c87fbf4f26612"
+      },
+      "syncCommit": "0ff1a49020bfd3abf8898794683be51479f03fdb",
+      "syncContent": "sha256:c00561cf29b7e82890731dac0140de243c7b6497e91c4fe6bf1c87fbf4f26612"
+    },
+    {
       "id": "mutation-report",
       "lane": "unit",
       "command": "npx vitest run test/mutation/report.test.ts",
