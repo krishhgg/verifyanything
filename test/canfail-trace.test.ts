@@ -275,7 +275,7 @@ function module(scenarios: Scenario[]): string {
   return out.join("\n");
 }
 
-const SEEDED = ["LockAfterCleanPass", "LockCheckNotAtomic", "CreateSkipsRecheck", "OwnerCheckByPidOnly", "TakeoverIgnoresOwner", "ReleaseDeletesLock", "ReleaseBeforeRestore", "JournalAfterBreak", "RestoreSkipsHashCheck", "BreakSkipsHashCheck", "CheckThenWrite", "CheckOnlyAtStart", "SameNeverChecks", "RegisterAfterLockCheck"];
+const SEEDED = ["LockAfterCleanPass", "LockCheckNotAtomic", "CreateSkipsRecheck", "OwnerCheckByPidOnly", "TakeoverIgnoresOwner", "ReleaseDeletesLock", "ReleaseBeforeRestore", "JournalAfterBreak", "RestoreSkipsHashCheck", "BreakSkipsHashCheck", "CheckThenWrite", "CheckOnlyAtStart", "SameNeverChecks", "RegisterAfterLockCheck", "RestoreAllSnapshots"];
 
 function config(s: Scenario): string {
   return [
@@ -294,6 +294,7 @@ function config(s: Scenario): string {
     `    MaxEdits = ${s.edits}`,
     `    MaxKills = ${s.kills}`,
     `    MaxInterrupts = ${s.interrupts}`,
+    "    EditsMatchBreak = FALSE",
     ...SEEDED.map((c) => `    ${c} = FALSE`),
     `    Trace <- ${s.key}Trace`,
     `    Traced = ${s.traced}`,

@@ -4,7 +4,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { checkCanFail } from "../src/core/canFail.js";
-import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
+import { cleanupTemp, git, makeRepo, tempDir } from "./helpers.js";
 
 afterAll(cleanupTemp);
 
@@ -71,5 +71,56 @@ describe("can-fail with a file edited mid-run", () => {
     expect(message).not.toMatch(/while the break was applied/);
     expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("the person's edit\n");
     expect(existsSync(join(g.dir, "A-broken"))).toBe(false);
+  });
+
+  // git switch to the ref an --against break puts back, or git stash, makes a file hold the break's own bytes
+  // without the break writing it. The restore must leave such a file to git, not put the branch's version back.
+  it("leaves the checkout as git switch left it when the switch to the --against ref lands during the clean pass", async () => {
+    const repo = makeRepo({ "add.mjs": "return a-b\n" });
+    git(repo, "switch", "-q", "-c", "fix");
+    writeFileSync(join(repo, "add.mjs"), "return a+b\n");
+    writeFileSync(join(repo, "helper.mjs"), "export const helper = 1;\n");
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", "fix");
+    const g = gate();
+    g.hold("A-clean");
+    const run = checkCanFail(repo, { command: g.command("add.mjs", "A"), againstRef: "main" });
+    await g.reached("A-clean");
+    git(repo, "switch", "-q", "main");
+    g.release("A-clean");
+    const message = await run.then(
+      () => "finished",
+      (e: Error) => e.message,
+    );
+    expect(message).toMatch(/changed while the clean pass ran, so no break was left in place\./);
+    expect(git(repo, "branch", "--show-current")).toBe("main");
+    expect(readFileSync(join(repo, "add.mjs"), "utf8")).toBe("return a-b\n");
+    expect(existsSync(join(repo, "helper.mjs"))).toBe(false);
+    expect(git(repo, "status", "--porcelain", "--", ".", ":!.verify")).toBe("");
+  });
+
+  it("leaves a file someone set to the break's bytes during the clean pass", async () => {
+    const repo = makeRepo({ "a.txt": "original\n", "b.txt": "original\n" });
+    const g = gate();
+    g.hold("A-clean");
+    const run = checkCanFail(repo, {
+      command: g.command("a.txt", "A"),
+      edits: [
+        { file: "a.txt", find: "original", replace: "BROKEN" },
+        { file: "b.txt", find: "original", replace: "BROKEN" },
+      ],
+    });
+    await g.reached("A-clean");
+    // The break writes a.txt first, then finds b.txt changed and stops. b.txt holds the person's bytes,
+    // which happen to be the break's.
+    writeFileSync(join(repo, "b.txt"), "BROKEN\n");
+    g.release("A-clean");
+    const message = await run.then(
+      () => "finished",
+      (e: Error) => e.message,
+    );
+    expect(message).toMatch(/^b\.txt changed while the clean pass ran/);
+    expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("original\n");
+    expect(readFileSync(join(repo, "b.txt"), "utf8")).toBe("BROKEN\n");
   });
 });

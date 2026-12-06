@@ -27,15 +27,16 @@ Writes check hashes in both directions:
 
 - The break is written only over the bytes the snapshot holds. If a file changed during the clean pass, the run stops, undoes what it already wrote, and reports the file.
 - A restore writes only over the bytes the break wrote. A file that holds anything else is left as it is, and the run reports where the backup is.
+- A run restores only the files it wrote its break to. A file the break never reached is left alone even when it holds the break's bytes: `git switch` to the ref that `--against` puts back, or `git stash`, writes exactly those bytes.
 
 The environment can act between any two steps:
 
 - SIGKILL a process. No handler runs.
 - SIGINT, SIGTERM, or SIGHUP a process while it waits on the broken pass. The handler stops the check's process group, waits for the check to exit, restores the files, releases the lock, and exits. In an MCP server that runs can-fail in several repos at once, the one handler does this for every run before the process exits; the model has one repo, so `test/canfail-signal.test.ts` covers that case.
 - Start another run, `va restore`, or a check run, in its own process or as another tool call in the same MCP server.
-- Edit a file, or put back its original, the way a person or another agent would.
+- Edit a file, or put back its original, the way a person or another agent would. With `EditsMatchBreak`, the edit can also be the exact bytes a run's break writes, to a file that run has not written.
 
-File contents are tokens: the original, a run's break, or the Nth edit. Two tokens are equal exactly when their sha256 hashes would be. A file can also be absent, so the model covers breaks that create files.
+File contents are tokens: the original, a run's break, or the Nth edit. Two tokens are equal exactly when their sha256 hashes would be. An edit that writes a break's bytes is that break's token, so the properties count a file as holding a break only while its bytes are not the person's own version (`BreakOn`). A file can also be absent, so the model covers breaks that create files.
 
 Each file read, write, or delete is one atomic step, and so is each lock-file operation: a listing, a read, a link, a rename, a delete. The code writes a file to a temporary name and renames it into place, so a kill never leaves it half written. Code that runs synchronously between two awaits is several steps in the model, so the model allows more interleavings than one Node process can produce. Safety results still hold for the real code. A violation needs a trace check against the code before you call it a bug: each bug listed below has a failing test.
 
@@ -56,7 +57,7 @@ Each file read, write, or delete is one atomic step, and so is each lock-file op
 
 `npm run formal` runs every config. A config's first line says what TLC must report. A config that expects a violation checks only `TypeOK` and that property: TLC runs several workers, so when two properties break at the same depth it could report either one.
 
-Every config has 2 files (one absent at the start) and at most 1 interrupt. Check runs appear only in the configs that name them.
+Every config has 2 files (one absent at the start) and at most 1 interrupt. Edits never match a break's bytes except in the configs that say so. Check runs appear only in the configs that name them.
 
 | Config | Agents | Environment | Expect | What it shows |
 | --- | --- | --- | --- | --- |
@@ -80,10 +81,13 @@ Every config has 2 files (one absent at the start) and at most 1 interrupt. Chec
 | `CanFail.same-never-checks.cfg` | 1 run, 1 check run | none | `ChecksIsolated` | Seeded bug, and `va same` on main: the check run neither registers nor reads the lock. |
 | `CanFail.register-after-lock-check.cfg` | 1 run, 1 check run | none | `ChecksIsolated` | Seeded bug: the check run reads the lock first and registers after. A can-fail run that takes the lock between the two steps lists no check run, and the check run saw no lock. |
 | `CanFail.check-then-write.cfg` | same | same | `SafeRecovery` | Known gap. The code hashes a file and then renames over it. An edit that lands between those two calls is overwritten. The window is two system calls wide. |
+| `CanFail.edit-matches-break.cfg` | 2 runs, 1 restore | 2 edits that may be a break's bytes, 1 interrupt | pass | Someone writes a break's bytes to a file the break has not written, as `git switch` or `git stash` can, at any step. The restore leaves it as they left it. |
+| `CanFail.restore-all-snapshots.cfg` | 1 run | 1 such edit | `NoLostContent` | Seeded bug, and the code on main: the restore went over every snapshot, so a `git switch` during the clean pass was undone. |
+| `CanFail.kill-while-breaking.cfg` | 1 run, 1 restore | 1 kill, 1 such edit | `NoLostContent` | Known gap. The lock records every snapshot before the first file is written. A run killed partway through writing the break leaves files it never reached in the lock, and if someone writes the break's bytes to one of them before recovery, recovery puts the old bytes back. The window is the loop that writes the break, a few renames wide. |
 
 ## Tests that tie the model to the code
 
-- `test/canfail-edits.test.ts` (check `can-fail-edits`) edits a file during the clean pass and during the broken pass of a real run. Both times the edit survives. On main both tests fail: the restore writes the original over the edit.
+- `test/canfail-edits.test.ts` (check `can-fail-edits`) edits a file during the clean pass and during the broken pass of a real run. Both times the edit survives. On main both tests fail: the restore writes the original over the edit. It also runs `git switch` to the `--against` ref during the clean pass, and writes the break's own bytes to a file the break has not reached (check `can-fail-written-only`). The run stops and leaves both as they are. Before the restore went over only the files the break wrote, both tests failed: the restore put the branch's version back.
 - `test/canfail-concurrency.test.ts` (check `can-fail-concurrency`) starts two real CLI runs in one repo and kills one. It also runs two runs in one process, as two MCP tool calls would. A killed run's break is restored before the next run starts, and `va restore` refuses while a run is live. On main, the first test ends with `b.txt` holding the break after `va restore` says "Nothing to restore", and the second ends with `ENOENT` on the lock.
 - `test/canfail-trace.test.ts` (check `can-fail-trace`) records the steps real processes take and keeps them in `CanFailTraces.tla`, which `npm run formal` checks against the model. See "Trace validation" below.
 - `test/canfail-check-overlap.test.ts` (check `can-fail-check-overlap`) starts `va run`, `va affected --run`, and `va same` before a can-fail run, in the same process and in separate ones. can-fail waits for each, so the check records a result on the real code. It also shows `va same` refusing during a live break and after a killed run left one, and a killed `va run` not holding can-fail up. On main every one of these fails.
@@ -155,6 +159,8 @@ TLAPS proves that `Inv` holds in the initial state and is kept by every step, so
 
 `CanFailCore.cfg` also runs the core through TLC with 2 files, 2 runs, and 2 versions. That checks quickly that the spec and the invariant agree before TLAPS runs.
 
+The core's runs restore every file their break touches; the code and `CanFail.tla` restore only the files the break was written to. In the core no edit holds a break's bytes, so a file the break never reached never holds that break, and both restore the same files. `CanFail.tla` checks the case where an edit does hold them (`CanFail.edit-matches-break.cfg`).
+
 The proof does not cover:
 
 - the generation lock itself, which only TLC checks, within bounds;
@@ -168,6 +174,8 @@ The proof does not cover:
 
 - TLC checks the model only within the bounds above. The unbounded proof covers the core, not the generation lock. Neither proves anything about the TypeScript directly.
 - The hash check and the rename are two system calls. An edit between them is lost; `CanFail.check-then-write.cfg` shows the trace.
+- A run killed while it writes the break leaves every snapshot in the lock, so recovery cannot tell a file the break never reached from one it did. Someone who writes the break's bytes to such a file before recovery loses that write; `CanFail.kill-while-breaking.cfg` shows the trace. A run that is not killed restores only the files it wrote.
+- An edit to a break's exact bytes on a file the break did write cannot be told from the break by any hash, so neither the model nor the code tries.
 - The model's owner check is exact: it knows which processes are down. The code's errs toward "still running":
   - Each lock generation and check-run record holds its process's start time (from /proc on Linux, from `ps` elsewhere). A new process that takes a dead run's pid, such as pid 1 in a restarted container, has another start time, so it does not look like the owner. Where va can read no start time, a reused pid looks alive and the lock looks held. PID reuse itself is not modeled.
   - A lock or check-run record written under another hostname always looks active, because va can't see that host's processes. The common case is a container with its own hostname and the repo mounted from this machine, not only a shared network drive.
