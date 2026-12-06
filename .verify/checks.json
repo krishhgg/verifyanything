@@ -1444,6 +1444,25 @@
       }
     },
     {
+      "id": "evidence-trust",
+      "lane": "unit",
+      "command": "npx vitest run test/evidence-trust.test.ts",
+      "covers": [
+        "src/core/evidence.ts",
+        "src/core/report.ts",
+        "src/core/publish.ts",
+        "test/evidence-trust.test.ts"
+      ],
+      "proves": "evidence comes only from runs va made in this repository: a .verify/runs submodule is refused, an archive's run without this repo's seal is ignored, and report and publish never read or write through a link inside a run folder",
+      "failFirst": {
+        "commit": "b8c2ea7f886e39b0bc6a7583497f63aec8ce348d",
+        "at": "2026-12-06T12:53:52.095Z",
+        "break": "run files such as REPORT.md and published.json are written through a link, as before",
+        "expect": "is never written through by report or publish",
+        "content": "sha256:26c3c6085e6d393762049f836081797e4416447a3c3ccc28e023f069921cb490"
+      }
+    },
+    {
       "id": "exec-detached-helper",
       "lane": "unit",
       "command": "npx vitest run test/properties/exec.test.ts -t 'helper'",

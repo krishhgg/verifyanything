@@ -1,9 +1,8 @@
-import { existsSync, writeFileSync } from "node:fs";
 import { loadRegistry } from "./checks.js";
-import { join, resolve } from "node:path";
+import { resolve } from "node:path";
 import { maskSecrets } from "./secrets.js";
 import { bare, clause, trimEndWhile } from "./text.js";
-import { addEntry, checkedOut, checkIds, checkShapes, closedBefore, currentRun, currentRunId, loadRun, newEntryId, readEntries, showsBug, startRun, withStateLock, type Checkout, type Entry, type RunInfo } from "./evidence.js";
+import { addEntry, checkedOut, checkIds, checkShapes, closedBefore, currentRun, currentRunId, loadRun, newEntryId, noRun, readEntries, runFile, showsBug, startRun, withStateLock, writeRunFile, type Checkout, type Entry, type RunInfo } from "./evidence.js";
 import { filesKey, isCurrent, standing, type Recorded, type Standing } from "./freshness.js";
 
 export { checkedOut };
@@ -357,8 +356,8 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
 }
 
 /**
- * The entries a report shows: all but artifacts whose file was deleted from the run, which nothing could
- * link to. A check result goes by the check's registration now: once reproduces is cleared because the bug
+ * The entries a report shows: all but artifacts whose file was deleted from the run, or replaced with a
+ * link, which nothing may link to. A check result goes by the check's registration now: once reproduces is cleared because the bug
  * was fixed, its earlier results read as an ordinary check's, not as a bug still to clear.
  */
 export function presentEntries(run: RunInfo, entries: Entry[]): Entry[] {
@@ -369,7 +368,8 @@ export function presentEntries(run: RunInfo, entries: Entry[]): Entry[] {
     reproducing = undefined; // A registry that cannot be read changes nothing here; va checks says what is wrong with it.
   }
   return entries.flatMap((e): Entry[] => {
-    if (e.type === "artifact" && !existsSync(join(run.dir, e.path))) return [];
+    // A file that is gone, or that a link stands in for, is left out: the report links only files va kept.
+    if (e.type === "artifact" && !runFile(run, e.path)) return [];
     if (e.type === "check" && e.reproduces && e.checkId !== undefined && reproducing?.get(e.checkId) === false) {
       const { reproduces: _r, notReproduced: _n, ...plain } = e;
       return [plain];
@@ -416,7 +416,7 @@ function writeReport(repo: string, opts: ReportOptions): BuiltReport {
   const current = opts.runId ? undefined : currentRun(repo);
   const before = closedBefore(repo, current);
   const run = opts.runId ? loadRun(repo, opts.runId) : (before ?? current);
-  if (!run) throw new Error(`No run "${opts.runId}".`);
+  if (!run) throw new Error(noRun(repo, opts.runId ?? ""));
   // Asking for the same report again must not list a gap or a finding twice.
   const noted = new Set(readEntries(run).flatMap((e) => (e.type === "note" ? [`${e.kind} ${sameText(e.text)}`] : [])));
   const note = (kind: "not-verified" | "finding", text: string): void => {
@@ -429,8 +429,7 @@ function writeReport(repo: string, opts: ReportOptions): BuiltReport {
   const entries = presentEntries(run, readEntries(run));
   const subject = reportSubject(repo, run, entries);
   const markdown = renderReport(run, entries, opts.linkFor, subject);
-  const path = join(run.dir, "REPORT.md");
-  writeFileSync(path, markdown);
+  const path = writeRunFile(run, "REPORT.md", markdown);
   // Close closes the run it reports, keeping the code this report named. An older run is closed already,
   // and the current one stays open.
   const next = opts.close && run.runId === currentRunId(repo) ? startRun(repo, { closedAs: subject, reported: true }).runId : undefined;
