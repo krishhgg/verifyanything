@@ -5,6 +5,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { currentBranch, dirtyFiles, headCommit, isGitRepo, treeBlobs, worktreeBlobs } from "./git.js";
 import { execGit, tail, type CommandResult, passed } from "./exec.js";
 import { artifactKind, HEAD_BYTES, keepingOf, MASK_LIMIT, maskedText, nameRefusal, TOO_LARGE, type Refusal } from "./keep.js";
+import { readFileText } from "./files.js";
 import { isVerifyState, VERIFY_DIR } from "./verifyDir.js";
 
 /** The code checked out at one moment: a commit and branch, and the uncommitted changes on top of them. */
@@ -596,7 +597,8 @@ export function checkShapes(repo: string, ids: Iterable<string>): Record<string,
   const out: Record<string, CheckShape> = {};
   let checks: Record<string, unknown>[];
   try {
-    const parsed = JSON.parse(readFileSync(join(repo, VERIFY_DIR, "checks.json"), "utf8").replace(/^\uFEFF/, "")) as { checks?: unknown } | null;
+    // Read as loadRegistry reads it: a link to /dev/zero or outside the repo is never read.
+    const parsed = JSON.parse(readFileText(join(repo, VERIFY_DIR, "checks.json"), 16 * 1024 * 1024, { inside: repo }).replace(/^\uFEFF/, "")) as { checks?: unknown } | null;
     checks = Array.isArray(parsed?.checks) ? (parsed.checks as unknown[]).filter((c): c is Record<string, unknown> => typeof c === "object" && c !== null) : [];
   } catch {
     return out;
