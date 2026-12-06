@@ -684,6 +684,24 @@
       }
     },
     {
+      "id": "can-fail-zombie",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-stale-lock.test.ts -t zombie",
+      "covers": [
+        "src/core/canFail.ts",
+        "test/canfail-stale-lock.test.ts"
+      ],
+      "proves": "a can-fail run or va run killed and left as a zombie by a parent that does not reap it counts as gone, so va restore puts its break back and can-fail does not wait for its record",
+      "expect": "AssertionError|expected",
+      "failFirst": {
+        "commit": "6ec44594e4f30137e6d36b4d4082e69c3843b065",
+        "at": "2026-12-06T12:05:42.081Z",
+        "break": "product code put back to origin/main (4 files), tests kept as they are now",
+        "expect": "holds the lock|Waiting for a check run",
+        "content": "sha256:04d58dab827e4683ba7d59f1dab1261f37b5faf79d559431642de5fff1a39da8"
+      }
+    },
+    {
       "id": "claude-empty-legacy",
       "lane": "unit",
       "command": "npx vitest run test/setup-config-paths.test.ts -t empty",
