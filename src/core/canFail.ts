@@ -569,7 +569,8 @@ function writeWhole(abs: string, content: Body | undefined, id: string, mode?: n
   if (isLink(content)) {
     symlinkSync(content.link, tmp);
   } else {
-    writeFileSync(tmp, content);
+    // Private until its mode is set, so the bytes of a private file are never readable by others on the way.
+    writeFileSync(tmp, content, mode === undefined ? undefined : { mode: 0o600 });
     if (mode !== undefined) chmodSync(tmp, mode);
   }
   step("temp-written");
@@ -1751,7 +1752,8 @@ async function breakAndRun(
     // Read as one character per byte, so a patch to a file that is not UTF-8 is written back unchanged.
     const raw = Buffer.from(input.patch).toString("latin1");
     const text = raw.endsWith("\n") ? raw : raw + "\n";
-    writeFileSync(patchFile, Buffer.from(text, "latin1"));
+    // Private: its context lines can come from a private file.
+    writeFileSync(patchFile, Buffer.from(text, "latin1"), { mode: 0o600 });
     const strip = stripLevel(repo, patchFile, text);
     const { paths: touched, sources } = touchedByPatch(repo, patchFile, strip, text);
     // A symlink the patch touches is the path itself, as git apply treats it, never its target.
@@ -1832,9 +1834,13 @@ async function breakAndRun(
     }
     if (isLink(body)) return { path: w.path, existed: true, sha256: bodyHash(body), link: body.link.toString("base64"), brokenExists, brokenSha256 };
     const backup = join(backupDir, `${i}.bak`);
-    writeFileSync(backup, body);
+    const mode = statSync(abs).mode & 0o7777;
+    // The backup stays as long as the run folder does. Private while it is written, then the file's own
+    // permissions, so a 0600 .env does not leave a copy that others can read.
+    writeFileSync(backup, body, { mode: 0o600, flag: "wx" });
+    chmodSync(backup, mode & 0o777);
     // Relative to the repo, so the lock still finds it after the repo moves (backupPath).
-    return { path: w.path, existed: true, sha256: sha(body), backup: repoRelative(repo, backup), mode: statSync(abs).mode & 0o7777, brokenExists, brokenSha256, ...(w.mode !== undefined ? { brokenMode: w.mode } : {}) };
+    return { path: w.path, existed: true, sha256: sha(body), backup: repoRelative(repo, backup), mode, brokenExists, brokenSha256, ...(w.mode !== undefined ? { brokenMode: w.mode } : {}) };
   });
   step("snapshot", trace, { files: writes.map((w) => w.path) });
 

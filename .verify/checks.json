@@ -180,6 +180,24 @@
       }
     },
     {
+      "id": "can-fail-backup-mode",
+      "lane": "unit",
+      "command": "npx vitest run test/proof.test.ts -t 'private file'",
+      "covers": [
+        "src/core/canFail.ts",
+        "test/proof.test.ts"
+      ],
+      "proves": "can-fail writes each backup with its file's own permissions and the patch file private, so a break of a 0600 .env leaves no copy others can read",
+      "expect": "AssertionError|expected",
+      "failFirst": {
+        "commit": "1e8537e0ea9c8a6a575da319cbbfb07bd7902032",
+        "at": "2026-12-06T11:56:38.252Z",
+        "break": "product code put back to origin/main (2 files), tests kept as they are now",
+        "expect": "\\+ +\"664\"",
+        "content": "sha256:f3ee932fb06e226197a2bf9baf5175ca954243dfccb3f0836a3550643dc1a303"
+      }
+    },
+    {
       "id": "can-fail-check-overlap",
       "lane": "unit",
       "command": "npx vitest run test/canfail-check-overlap.test.ts",
