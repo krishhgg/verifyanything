@@ -1,0 +1,17 @@
+diff --git a/src/store.rs b/src/store.rs
+index 91ca3c0..cc3929c 100644
+--- a/src/store.rs
++++ b/src/store.rs
+@@ -144,11 +144,7 @@ impl Store {
+                     format!("the log is damaged at byte {good}, before its last record; nothing was changed"),
+                 )));
+             }
+-            // A write cut short by a crash or power loss: keep everything before it.
+-            eprintln!("kvlog: dropped {} damaged bytes at the end of the log", bytes.len() - good);
+-            let f = OpenOptions::new().write(true).open(&path)?;
+-            f.set_len(good as u64)?;
+-            f.sync_all()?;
++            return Err(OpenError::Io(io::Error::new(io::ErrorKind::InvalidData, format!("damaged log at byte {good}"))));
+         }
+         let created = !path.exists();
+         let file = OpenOptions::new().create(true).append(true).open(&path)?;

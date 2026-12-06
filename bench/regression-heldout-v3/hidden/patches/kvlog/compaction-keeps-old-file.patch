@@ -1,0 +1,12 @@
+diff --git a/src/store.rs b/src/store.rs
+index 91ca3c0..e21a190 100644
+--- a/src/store.rs
++++ b/src/store.rs
+@@ -246,7 +246,6 @@ impl Store {
+         if let Some(dir) = self.path.parent() {
+             File::open(dir)?.sync_all()?;
+         }
+-        self.file = OpenOptions::new().append(true).open(&self.path)?;
+         self.records = self.map.len() as u64;
+         self.log_bytes = bytes;
+         Ok(())

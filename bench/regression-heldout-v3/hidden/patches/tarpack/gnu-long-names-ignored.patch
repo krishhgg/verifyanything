@@ -1,0 +1,15 @@
+diff --git a/src/tar.rs b/src/tar.rs
+index e9e9639..be3785d 100644
+--- a/src/tar.rs
++++ b/src/tar.rs
+@@ -250,10 +250,6 @@ impl<R: Read> Reader<R> {
+                     self.data(size)?;
+                     continue;
+                 }
+-                GNU_LONGNAME => {
+-                    long_name = Some(cstr(&self.data(size)?));
+-                    continue;
+-                }
+                 GNU_LONGLINK => {
+                     long_link = Some(cstr(&self.data(size)?));
+                     continue;

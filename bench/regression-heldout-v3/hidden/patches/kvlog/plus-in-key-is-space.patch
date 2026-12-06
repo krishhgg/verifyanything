@@ -1,0 +1,13 @@
+diff --git a/src/http.rs b/src/http.rs
+index 5f774ec..37e822e 100644
+--- a/src/http.rs
++++ b/src/http.rs
+@@ -60,7 +60,7 @@ fn percent_decode(s: &str) -> Option<Vec<u8>> {
+ 
+ /// A key from the URL: percent-decoded UTF-8, 1 to 512 bytes.
+ fn decode_key(raw: &str) -> Result<String, Response> {
+-    let bytes = percent_decode(raw).ok_or_else(|| text(400, "bad percent escape in key\n"))?;
++    let bytes = percent_decode(&raw.replace('+', " ")).ok_or_else(|| text(400, "bad percent escape in key\n"))?;
+     let key = String::from_utf8(bytes).map_err(|_| text(400, "keys must be UTF-8\n"))?;
+     if key.is_empty() || key.len() > MAX_KEY {
+         return Err(text(400, format!("keys are 1 to {MAX_KEY} bytes\n")));

@@ -1,0 +1,15 @@
+diff --git a/src/main.rs b/src/main.rs
+index 33a3db7..e6cba7b 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -251,10 +251,6 @@ fn extract(archive: &str, dir: &str) {
+             Err(err) => read_failed(err),
+         };
+         let rel = normalize(&e.path);
+-        if rel.is_empty() && e.kind == Kind::Dir {
+-            // "./" is the target folder itself, as in archives made with tar -C folder .
+-            continue;
+-        }
+         if e.path.starts_with('/') || !safe(&rel) || !no_links_on_the_way(&root, &rel) {
+             eprintln!("tarpack: refusing {}: it would land outside {dir}", e.path);
+             refused += 1;

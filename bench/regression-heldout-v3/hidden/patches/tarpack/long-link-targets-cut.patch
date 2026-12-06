@@ -1,0 +1,14 @@
+diff --git a/src/tar.rs b/src/tar.rs
+index e9e9639..707b06e 100644
+--- a/src/tar.rs
++++ b/src/tar.rs
+@@ -127,9 +127,6 @@ pub fn write_header<W: Write>(out: &mut W, e: &Entry) -> io::Result<()> {
+     if name.len() > 100 {
+         pax.push_str(&pax_record("path", &name));
+     }
+-    if e.link.len() > 100 {
+-        pax.push_str(&pax_record("linkpath", &e.link));
+-    }
+     let size = if e.kind == Kind::File { e.size } else { 0 };
+     if size > OCTAL_MAX {
+         pax.push_str(&pax_record("size", &size.to_string()));

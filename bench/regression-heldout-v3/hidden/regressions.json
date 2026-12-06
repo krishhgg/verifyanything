@@ -702,6 +702,296 @@
           "cronlite/daemon.py"
         ]
       }
+    ],
+    "kvlog": [
+      {
+        "id": "counter-wraps",
+        "kind": "runtime",
+        "shows": "edge-input",
+        "userSees": "Incrementing a counter at the largest 64-bit value wraps it to a large negative number instead of answering 409.",
+        "story": "Let counters wrap, like other stores do",
+        "patch": "patches/kvlog/counter-wraps.patch",
+        "files": [
+          "src/store.rs"
+        ]
+      },
+      {
+        "id": "largest-value-refused",
+        "kind": "code",
+        "shows": "api",
+        "userSees": "A value of exactly 8 MiB is refused with 413.",
+        "story": "Tidy the value size check",
+        "patch": "patches/kvlog/largest-value-refused.patch",
+        "files": [
+          "src/http.rs"
+        ]
+      },
+      {
+        "id": "compaction-drops-empty-values",
+        "kind": "runtime",
+        "shows": "restart",
+        "userSees": "Keys whose value is the empty string disappear after a compaction and a restart.",
+        "story": "Leave empty values out of compaction; they mark deletes",
+        "patch": "patches/kvlog/compaction-drops-empty-values.patch",
+        "files": [
+          "src/store.rs"
+        ]
+      },
+      {
+        "id": "key-length-one-byte",
+        "kind": "runtime",
+        "shows": "restart",
+        "userSees": "After a restart, kvlog refuses to start (damaged log) or loses data once any key of 256 bytes or more was written.",
+        "story": "Store the key length in one byte; keys are short",
+        "patch": "patches/kvlog/key-length-one-byte.patch",
+        "files": [
+          "src/store.rs"
+        ]
+      },
+      {
+        "id": "incr-negative-refused",
+        "kind": "runtime",
+        "shows": "edge-input",
+        "userSees": "POST /incr with a negative amount such as -2 gets 400 instead of subtracting.",
+        "story": "Amounts are counts, so parse them as unsigned",
+        "patch": "patches/kvlog/incr-negative-refused.patch",
+        "files": [
+          "src/http.rs"
+        ]
+      },
+      {
+        "id": "plus-in-key-is-space",
+        "kind": "runtime",
+        "shows": "edge-input",
+        "userSees": "A key written as /kv/a+b is stored as \"a b\": /keys and /export show a space, and /kv/a%2Bb finds nothing.",
+        "story": "Decode + as a space, as HTML forms send it",
+        "patch": "patches/kvlog/plus-in-key-is-space.patch",
+        "files": [
+          "src/http.rs"
+        ]
+      },
+      {
+        "id": "auto-compaction-drops-last-write",
+        "kind": "runtime",
+        "shows": "long-run",
+        "userSees": "The write that sets off an automatic compaction is gone after the next restart, and the key shows its previous value.",
+        "story": "Compact before updating the map, so the map never holds more than the log",
+        "patch": "patches/kvlog/auto-compaction-drops-last-write.patch",
+        "files": [
+          "src/store.rs"
+        ]
+      },
+      {
+        "id": "replay-keeps-first-value",
+        "kind": "runtime",
+        "shows": "restart",
+        "userSees": "After a restart, a key that was overwritten shows its first value again.",
+        "story": "Use the entry API in replay to avoid a second lookup",
+        "patch": "patches/kvlog/replay-keeps-first-value.patch",
+        "files": [
+          "src/store.rs"
+        ]
+      },
+      {
+        "id": "compaction-keeps-old-file",
+        "kind": "runtime",
+        "shows": "restart",
+        "userSees": "Every write made after a compaction is lost at the next restart.",
+        "story": "Skip reopening the log after compaction; the handle stays valid",
+        "patch": "patches/kvlog/compaction-keeps-old-file.patch",
+        "files": [
+          "src/store.rs"
+        ]
+      },
+      {
+        "id": "torn-tail-refuses-start",
+        "kind": "runtime",
+        "shows": "restart",
+        "userSees": "After a crash in the middle of a write, kvlog refuses to start: cannot open, damaged log.",
+        "story": "Refuse to start on a damaged log instead of silently dropping data",
+        "patch": "patches/kvlog/torn-tail-refuses-start.patch",
+        "files": [
+          "src/store.rs"
+        ]
+      },
+      {
+        "id": "export-raw-control-chars",
+        "kind": "runtime",
+        "shows": "interop",
+        "userSees": "A value with a newline or tab breaks /export: jq and other JSON readers reject the line.",
+        "story": "Simplify the JSON escaper",
+        "patch": "patches/kvlog/export-raw-control-chars.patch",
+        "files": [
+          "src/json.rs"
+        ]
+      },
+      {
+        "id": "keys-decoded-as-latin1",
+        "kind": "runtime",
+        "shows": "edge-input",
+        "userSees": "Keys outside ASCII are listed and exported garbled: café shows as cafÃ©.",
+        "story": "Build the key straight from the decoded bytes",
+        "patch": "patches/kvlog/keys-decoded-as-latin1.patch",
+        "files": [
+          "src/http.rs"
+        ]
+      },
+      {
+        "id": "no-auto-compaction-on-put",
+        "kind": "runtime",
+        "shows": "long-run",
+        "userSees": "A key written over and over, such as a counter, makes the data file grow without limit.",
+        "story": "Check for compaction on delete only; puts are the hot path",
+        "patch": "patches/kvlog/no-auto-compaction-on-put.patch",
+        "files": [
+          "src/store.rs"
+        ]
+      }
+    ],
+    "tarpack": [
+      {
+        "id": "hard-links-from-start-folder",
+        "kind": "runtime",
+        "shows": "interop",
+        "userSees": "Extracting a GNU tar archive with hard links into another folder (-C) fails with No such file or directory, or links the wrong file.",
+        "story": "The link target is already a path",
+        "patch": "patches/tarpack/hard-links-from-start-folder.patch",
+        "files": [
+          "src/main.rs"
+        ]
+      },
+      {
+        "id": "dot-entry-refused",
+        "kind": "runtime",
+        "shows": "interop",
+        "userSees": "Archives made with tar -C folder . are refused with exit code 2, because of their ./ entry.",
+        "story": "Refuse empty paths along with unsafe ones",
+        "patch": "patches/tarpack/dot-entry-refused.patch",
+        "files": [
+          "src/main.rs"
+        ]
+      },
+      {
+        "id": "empty-archive-accepted",
+        "kind": "runtime",
+        "shows": "edge-input",
+        "userSees": "An empty file, such as a failed download, lists and extracts with exit code 0 instead of being reported as damaged.",
+        "story": "Treat an empty file as an empty archive",
+        "patch": "patches/tarpack/empty-archive-accepted.patch",
+        "files": [
+          "src/tar.rs"
+        ]
+      },
+      {
+        "id": "padding-full-block",
+        "kind": "runtime",
+        "shows": "interop",
+        "userSees": "GNU tar and Python stop reading tarpack's archives at the first file whose size is a multiple of 512 (an empty file, for one), so the files after it are missing; tarpack itself reads them back fine.",
+        "story": "Drop the redundant modulo in padding",
+        "patch": "patches/tarpack/padding-full-block.patch",
+        "files": [
+          "src/tar.rs"
+        ]
+      },
+      {
+        "id": "name-of-100-bytes-cut",
+        "kind": "runtime",
+        "shows": "edge-input",
+        "userSees": "A file whose path is exactly 100 bytes long comes back with its last character missing.",
+        "story": "Leave room for the terminating NUL",
+        "patch": "patches/tarpack/name-of-100-bytes-cut.patch",
+        "files": [
+          "src/tar.rs"
+        ]
+      },
+      {
+        "id": "folder-times-set-early",
+        "kind": "runtime",
+        "shows": "entry-point",
+        "userSees": "Extracted folders get the time of extraction instead of the time stored in the archive.",
+        "story": "Set each folder's time as it is made",
+        "patch": "patches/tarpack/folder-times-set-early.patch",
+        "files": [
+          "src/main.rs"
+        ]
+      },
+      {
+        "id": "long-link-targets-cut",
+        "kind": "runtime",
+        "shows": "edge-input",
+        "userSees": "A symbolic link whose target is longer than 100 characters comes back pointing at the first 100 characters only.",
+        "story": "Drop the pax linkpath record; link targets are short",
+        "patch": "patches/tarpack/long-link-targets-cut.patch",
+        "files": [
+          "src/tar.rs"
+        ]
+      },
+      {
+        "id": "special-bits-dropped",
+        "kind": "runtime",
+        "shows": "entry-point",
+        "userSees": "Setuid, setgid, and sticky bits are lost: a shared folder's setgid bit is gone after extracting.",
+        "story": "Store only the rwx bits; setuid in archives is a security risk",
+        "patch": "patches/tarpack/special-bits-dropped.patch",
+        "files": [
+          "src/tar.rs"
+        ]
+      },
+      {
+        "id": "long-names-cut",
+        "kind": "runtime",
+        "shows": "edge-input",
+        "userSees": "Files with paths over 100 characters come back with their names cut off at 100.",
+        "story": "Drop pax path records; ustar names are enough",
+        "patch": "patches/tarpack/long-names-cut.patch",
+        "files": [
+          "src/tar.rs"
+        ]
+      },
+      {
+        "id": "checksum-with-zeros",
+        "kind": "runtime",
+        "shows": "interop",
+        "userSees": "GNU tar and Python reject every archive tarpack makes (\"This does not look like a tar archive\"), though tarpack itself reads them back.",
+        "story": "Clear the checksum field to zeros before summing, like the other fields",
+        "patch": "patches/tarpack/checksum-with-zeros.patch",
+        "files": [
+          "src/tar.rs"
+        ]
+      },
+      {
+        "id": "symlink-typeflag-one",
+        "kind": "runtime",
+        "shows": "interop",
+        "userSees": "GNU tar and Python see tarpack's symbolic links as hard links and fail to extract them.",
+        "story": "Number the link types in order",
+        "patch": "patches/tarpack/symlink-typeflag-one.patch",
+        "files": [
+          "src/tar.rs"
+        ]
+      },
+      {
+        "id": "gnu-long-names-ignored",
+        "kind": "runtime",
+        "shows": "interop",
+        "userSees": "Extracting an archive made by GNU tar gives files named with only the first 100 characters of long paths.",
+        "story": "Drop GNU long-name support; tarpack writes pax",
+        "patch": "patches/tarpack/gnu-long-names-ignored.patch",
+        "files": [
+          "src/tar.rs"
+        ]
+      },
+      {
+        "id": "truncated-archive-hangs",
+        "kind": "runtime",
+        "shows": "edge-input",
+        "userSees": "list or extract of a truncated download hangs forever instead of reporting a damaged archive.",
+        "story": "Simplify the read loop",
+        "patch": "patches/tarpack/truncated-archive-hangs.patch",
+        "files": [
+          "src/tar.rs"
+        ]
+      }
     ]
   }
 }

@@ -1,0 +1,8 @@
+[package]
+name = "kvlog"
+version = "0.4.0"
+edition = "2021"
+description = "A small key-value store over HTTP, kept in an append-only log."
+license = "MIT"
+
+[dependencies]

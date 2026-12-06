@@ -1,0 +1,13 @@
+diff --git a/src/main.rs b/src/main.rs
+index 33a3db7..87f9757 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -315,7 +315,7 @@ fn extract(archive: &str, dir: &str) {
+                     if fs::symlink_metadata(&dest).is_ok() {
+                         fs::remove_file(&dest)?;
+                     }
+-                    fs::hard_link(root.join(&link_target), &dest)?;
++                    fs::hard_link(&link_target, &dest)?;
+                 }
+                 Kind::Other(t) => {
+                     eprintln!("tarpack: skipping {}: entries of type {} are not supported", e.path, t as char);

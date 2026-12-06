@@ -1,0 +1,8 @@
+[package]
+name = "tarpack"
+version = "1.2.0"
+edition = "2021"
+description = "Create, list, and extract tar archives that other tools can read."
+license = "MIT"
+
+[dependencies]

@@ -1,0 +1,15 @@
+diff --git a/src/store.rs b/src/store.rs
+index 91ca3c0..20365c1 100644
+--- a/src/store.rs
++++ b/src/store.rs
+@@ -189,8 +189,9 @@ impl Store {
+ 
+     pub fn put(&mut self, key: &str, value: &str) -> io::Result<()> {
+         self.append(PUT, key, value)?;
++        self.maybe_compact()?;
+         self.map.insert(key.to_string(), value.to_string());
+-        self.maybe_compact()
++        Ok(())
+     }
+ 
+     pub fn delete(&mut self, key: &str) -> io::Result<()> {

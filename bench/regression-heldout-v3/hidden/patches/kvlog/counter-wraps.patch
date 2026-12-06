@@ -1,0 +1,13 @@
+diff --git a/src/store.rs b/src/store.rs
+index 91ca3c0..0f6bb81 100644
+--- a/src/store.rs
++++ b/src/store.rs
+@@ -208,7 +208,7 @@ impl Store {
+             None => 0,
+             Some(v) => v.trim().parse::<i64>().map_err(|_| format!("the value at {key} is not a whole number"))?,
+         };
+-        let next = current.checked_add(delta).ok_or_else(|| "the counter would overflow".to_string())?;
++        let next = current.wrapping_add(delta);
+         self.put(key, &next.to_string()).map_err(|e| e.to_string())?;
+         Ok(next)
+     }

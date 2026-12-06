@@ -1,0 +1,13 @@
+diff --git a/src/http.rs b/src/http.rs
+index 5f774ec..f60e5b7 100644
+--- a/src/http.rs
++++ b/src/http.rs
+@@ -227,7 +227,7 @@ pub fn serve(stream: TcpStream, store: &Mutex<Store>) -> io::Result<()> {
+         // the client sees the answer instead of a reset connection.
+         skip_chunked(&mut reader)?;
+         text(411, "send the value with a Content-Length header; chunked uploads are not supported\n")
+-    } else if content_length > MAX_VALUE {
++    } else if content_length >= MAX_VALUE {
+         // Read the body anyway, so the client sees the answer instead of a reset connection.
+         io::copy(&mut reader.by_ref().take(content_length as u64), &mut io::sink())?;
+         text(413, format!("values are at most {MAX_VALUE} bytes\n"))

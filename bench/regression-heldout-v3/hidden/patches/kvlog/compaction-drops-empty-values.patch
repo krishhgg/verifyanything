@@ -1,0 +1,13 @@
+diff --git a/src/store.rs b/src/store.rs
+index 91ca3c0..8288626 100644
+--- a/src/store.rs
++++ b/src/store.rs
+@@ -235,7 +235,7 @@ impl Store {
+         let tmp = self.path.with_extension("dat.compact");
+         let mut out = File::create(&tmp)?;
+         let mut bytes = 0u64;
+-        for (k, v) in &self.map {
++        for (k, v) in self.map.iter().filter(|(_, v)| !v.is_empty()) {
+             let rec = encode(PUT, k, v);
+             out.write_all(&rec)?;
+             bytes += rec.len() as u64;

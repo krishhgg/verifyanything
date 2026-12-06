@@ -1,0 +1,13 @@
+diff --git a/src/store.rs b/src/store.rs
+index 91ca3c0..04d86f2 100644
+--- a/src/store.rs
++++ b/src/store.rs
+@@ -95,7 +95,7 @@ fn reaches_end(rest: &[u8]) -> bool {
+ fn apply(map: &mut BTreeMap<String, String>, rec: Record) {
+     match rec.op {
+         PUT => {
+-            map.insert(rec.key, rec.value);
++            map.entry(rec.key).or_insert(rec.value);
+         }
+         DEL => {
+             map.remove(&rec.key);

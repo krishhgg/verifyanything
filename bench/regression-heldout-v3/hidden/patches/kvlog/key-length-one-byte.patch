@@ -1,0 +1,44 @@
+diff --git a/src/store.rs b/src/store.rs
+index 91ca3c0..8fbda90 100644
+--- a/src/store.rs
++++ b/src/store.rs
+@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
+ 
+ const PUT: u8 = 1;
+ const DEL: u8 = 2;
+-const HEADER: usize = 13;
++const HEADER: usize = 10;
+ /// Compact on its own once at least this many records are stale and they outnumber the live keys.
+ pub const AUTO_COMPACT_MIN_STALE: u64 = 1000;
+ 
+@@ -42,7 +42,7 @@ pub fn crc32(data: &[u8]) -> u32 {
+ fn encode(op: u8, key: &str, value: &str) -> Vec<u8> {
+     let mut body = Vec::with_capacity(9 + key.len() + value.len());
+     body.push(op);
+-    body.extend_from_slice(&(key.len() as u32).to_le_bytes());
++    body.push(key.len() as u8);
+     body.extend_from_slice(&(value.len() as u32).to_le_bytes());
+     body.extend_from_slice(key.as_bytes());
+     body.extend_from_slice(value.as_bytes());
+@@ -58,8 +58,8 @@ fn decode(buf: &[u8]) -> Option<(Record, usize)> {
+     }
+     let crc = u32::from_le_bytes(buf[0..4].try_into().unwrap());
+     let op = buf[4];
+-    let klen = u32::from_le_bytes(buf[5..9].try_into().unwrap()) as usize;
+-    let vlen = u32::from_le_bytes(buf[9..13].try_into().unwrap()) as usize;
++    let klen = buf[5] as usize;
++    let vlen = u32::from_le_bytes(buf[6..10].try_into().unwrap()) as usize;
+     let total = HEADER.checked_add(klen)?.checked_add(vlen)?;
+     if buf.len() < total || crc32(&buf[4..total]) != crc || (op != PUT && op != DEL) {
+         return None;
+@@ -83,8 +83,8 @@ fn reaches_end(rest: &[u8]) -> bool {
+     if rest.len() > MAX_RECORD {
+         return false;
+     }
+-    let klen = u32::from_le_bytes(rest[5..9].try_into().unwrap()) as usize;
+-    let vlen = u32::from_le_bytes(rest[9..13].try_into().unwrap()) as usize;
++    let klen = rest[5] as usize;
++    let vlen = u32::from_le_bytes(rest[6..10].try_into().unwrap()) as usize;
+     if HEADER.saturating_add(klen).saturating_add(vlen) < rest.len() {
+         return false;
+     }

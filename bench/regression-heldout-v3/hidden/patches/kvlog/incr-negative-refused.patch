@@ -1,0 +1,13 @@
+diff --git a/src/http.rs b/src/http.rs
+index 5f774ec..f5781b1 100644
+--- a/src/http.rs
++++ b/src/http.rs
+@@ -144,7 +144,7 @@ fn route(method: &str, target: &str, body: Vec<u8>, store: &Mutex<Store>) -> Res
+             };
+             let raw = String::from_utf8_lossy(&body).trim().to_string();
+             let delta = if raw.is_empty() { 1 } else {
+-                match raw.parse::<i64>() {
++                match raw.parse::<u64>().map(|d| d as i64) {
+                     Ok(d) => d,
+                     Err(_) => return text(400, "the body must be a whole number to add\n"),
+                 }

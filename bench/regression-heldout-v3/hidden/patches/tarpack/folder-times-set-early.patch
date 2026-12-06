@@ -1,0 +1,22 @@
+diff --git a/src/main.rs b/src/main.rs
+index 33a3db7..f45597e 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -290,6 +290,7 @@ fn extract(archive: &str, dir: &str) {
+                     fs::create_dir_all(&dest)?;
+                     // Writable while its contents go in; its own mode and time are set at the end.
+                     fs::set_permissions(&dest, Permissions::from_mode(e.mode | 0o700))?;
++                    set_mtime(&dest, e.mtime)?;
+                     dirs.push((dest.clone(), e.mode, e.mtime));
+                 }
+                 Kind::File => {
+@@ -329,8 +330,7 @@ fn extract(archive: &str, dir: &str) {
+         }
+     }
+     // Folder modes and times last, deepest first, so writing their contents does not change them.
+-    for (path, mode, mtime) in dirs.iter().rev() {
+-        let _ = set_mtime(path, *mtime);
++    for (path, mode, _) in dirs.iter().rev() {
+         let _ = fs::set_permissions(path, Permissions::from_mode(*mode));
+     }
+     if refused > 0 {
