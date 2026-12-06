@@ -39,6 +39,7 @@ Each gap test was then proved with its mutant as the break, through `va can-fail
 | src/core/report.ts | 715 | 88.53% | 82 | 69 | 98.18% | [test/mutation/report.test.ts](../test/mutation/report.test.ts) |
 | src/core/evidence.ts | 872 | not run | | | | Skipped: see below |
 | src/setup/jsonEdit.ts | 448 | 78.57% | 96 | 66 | 93.30% | [test/mutation/jsonEdit.test.ts](../test/mutation/jsonEdit.test.ts) |
+| src/core/determinism.ts | 404 | 83.91% | 65 | 43 | 94.55% | [test/mutation/determinism.test.ts](../test/mutation/determinism.test.ts) |
 
 Survivors include the mutants no test reached ("no coverage"). The score counts a timed-out mutant as killed: most are a loop that no longer ends. The property tests draw new inputs on every run, so a mutant only they catch can be killed in one run and survive the next. The final run is the one after the gap tests landed.
 
@@ -382,3 +383,49 @@ The full-suite check here ran the e2e suite too, since setup's CLI paths live th
 | 122 | Arrays inside arrays in a spaced one-line file; setup writes arrays of strings only. |
 | 144, 146, 147, 148, 150 | They change what happens only with a comment, or a space, between a member and its comma. |
 | 207 | An empty servers object holding more whitespace than one line break and the closing indent: the braces open up the same, keeping the extra blank line. |
+
+## src/core/determinism.ts
+
+Baseline: 404 mutants, 333 killed, 6 timed out, 47 survived, 18 not covered (83.91%). The run took 10 minutes.
+
+Final: 377 killed, 5 timed out, 20 survived, 2 not covered (94.55%). The 22 left are the equivalent and not-worth-a-test mutants below.
+
+Each gap has a test in [test/mutation/determinism.test.ts](../test/mutation/determinism.test.ts), check `mutation-determinism`. One mutant per test was proved with can-fail; the Stryker rerun shows the rest killed. Two tests first missed their mutant: a boundary line one character too short (62), and a written file that did not exist before the first run, so it looked written however its state was read (260). Both were fixed before the rerun.
+
+### Gaps
+
+| Mutants | What the mutant does | The rule the test holds |
+| --- | --- | --- |
+| 27, 28, 29, 31, 32 | A long line beside a short one is kept whole, or a line of exactly 160 characters is cut | A differing line over 160 characters is cut, whichever side it is on; one of 160 stays whole. |
+| 52, 54, 57, 61, 62, 65 | The `...` marks appear where nothing was left out, or go missing where text was | `...` stands exactly where text before or after the window was left out. |
+| 152 | The reason leaves out the column of a cut line | It names the character. |
+| 92, 94, 97 to 101, 114, 118, 119, 123 | File names read "a and b and c", or several files are called "it" | "a, b, and c", "they were", "the paths". |
+| 253, 254, 255 | A listed path under a file throws instead of counting as missing | It did not exist after any run. |
+| 260 | A file the command rewrites never looks changed | Every write changes its change time, so the file is compared. |
+| 361 | A file missing in one run shows as an empty line | That run's line says "file … missing". |
+| 235, 237 | A run killed by a signal is not named | "was killed by SIGKILL". |
+| 299, 305 | An expected exit code of 1.5 is accepted | It must be a whole number. |
+| 309, 310, 311, 314, 315, 316, 365 | The record a waiting can-fail run reads has the wrong deadline or name, or the run's output is saved under no name | "va same <name or commands>", a deadline that covers every run's timeout, and output files named for the comparison and the run. |
+| 371, 373, 375 | Cut stderr is not named | "stdout and stderr passed the 16 MB limit". |
+| 410 | Every result records the run it started in | Only when that run was closed meanwhile. |
+
+### Equivalent
+
+| Mutants | Why no caller can see it |
+| --- | --- |
+| 37 to 43 | The bounds in the loop that finds the first differing character: two differing lines always differ at or before the shorter one's end, where the characters stop matching anyway. |
+| 72, 73, 77 | No runs gives no divergence either way; comparing run 1 with itself finds nothing; one more step past the end compares two missing lines. |
+| 124, 126 | When no file is missing, every listed problem is "unchanged". |
+| 181, 387 | A string with no `problem` field in the file list is ignored. |
+| 307 | An ignore pattern of "Stryker was here" drops no real output. |
+| 356 | A file that changes in any run still differs from its state before the first run. |
+| 392 | Renaming a file onto itself does nothing. |
+
+### Not worth a test
+
+| Mutants | Why |
+| --- | --- |
+| 173 | `judgeRuns` with no runs; `checkDeterminism` always makes at least two. |
+| 229, 230, 238 | A run that could not start, or ended with neither an exit code nor a signal. That needs the shell itself to fail. |
+| 247 | A stat error other than missing, such as a folder without search permission. |
+| 282 | Proving that 1000 runs is allowed means making 1000 runs. The CLI's `--times` check is tested. |
