@@ -2776,11 +2776,11 @@
       "proves": "the heldout-v3 cronlite app passes its hidden oracle 3 times on clean code, and every one of its hidden regressions fails it: each regression is real and visible to a user",
       "timeoutSeconds": 3600,
       "failFirst": {
-        "commit": "f5f5cfae51b0f471305ed671da5a8721c031229a",
-        "at": "2026-12-03T01:19:47.897Z",
+        "commit": "e6c806e22a63dbf77733588a5d851e54dbe9144d",
+        "at": "2026-12-06T10:16:58.341Z",
         "break": "the cronlite oracle runs the Tokyo jobs file on a machine already on Tokyo time, so the timezone-key-ignored regression goes uncaught",
         "expect": "missed timezone-key-ignored",
-        "content": "sha256:2620b55068ec8f8416ef5fe5e07d4a2d11c2bd2e69bfd26cd0ea90522d532509"
+        "content": "sha256:a6b9b4e443d8bde93868506481389dba2450f43869b6632f06aebf589e790ff6"
       }
     },
     {
@@ -2824,7 +2824,14 @@
         "bench/regression/package.json"
       ],
       "proves": "the heldout-v3 kvlog app passes its hidden oracle 3 times on clean code, and every one of its hidden regressions fails it: each regression is real and visible to a user",
-      "timeoutSeconds": 3600
+      "timeoutSeconds": 3600,
+      "failFirst": {
+        "commit": "e6c806e22a63dbf77733588a5d851e54dbe9144d",
+        "at": "2026-12-06T10:36:29.418Z",
+        "break": "the kvlog oracle exports no values with control characters, so the export-raw-control-chars regression goes uncaught",
+        "expect": "missed export-raw-control-chars",
+        "content": "sha256:94cc25826301e7225a0ff1c382d71ded4663f0dbc71a78e7afb8b70c0c2f3f1a"
+      }
     },
     {
       "id": "regression-heldout-v3-oracle-schemashift",
@@ -2867,7 +2874,14 @@
         "bench/regression/package.json"
       ],
       "proves": "the heldout-v3 tarpack app passes its hidden oracle 3 times on clean code, and every one of its hidden regressions fails it: each regression is real and visible to a user",
-      "timeoutSeconds": 3600
+      "timeoutSeconds": 3600,
+      "failFirst": {
+        "commit": "e6c806e22a63dbf77733588a5d851e54dbe9144d",
+        "at": "2026-12-06T10:39:14.577Z",
+        "break": "the tarpack oracle tries a 95-byte path instead of a 100-byte one, so the name-of-100-bytes-cut regression goes uncaught",
+        "expect": "missed name-of-100-bytes-cut",
+        "content": "sha256:4ba5b18da6dbdca9acf33b3f1a79c4153b6fabd007594ac128cb9d183dc41d82"
+      }
     },
     {
       "id": "regression-heldout-v3-oracle-when-words",
@@ -2909,11 +2923,11 @@
       ],
       "proves": "the heldout-v3 set is well formed (its own apps, 10 to 15 regressions each, at least half runtime-only, patches that apply cleanly and touch only product files, nothing hidden in a run folder), and the harness's --set heldout-v3 reaches check, score, and report, with a report column for each new way a regression shows",
       "failFirst": {
-        "commit": "ee0c520f8264e9d7035e160b30345bf4aeb859b1",
-        "at": "2026-12-02T22:07:49.160Z",
+        "commit": "e6c806e22a63dbf77733588a5d851e54dbe9144d",
+        "at": "2026-12-06T10:39:22.823Z",
         "break": "the report keeps only the standard columns, so the new ways a v3 regression shows get none",
         "expect": "no [a-z-]+ column in",
-        "content": "sha256:09ba50013a490d1ee3f9a8716fd3b7d6b76900515023b3a1ae1f577ad5f3acd3"
+        "content": "sha256:d9ed8aa811be52a70db1d62e4db788ee34b7502119628e167378353bafc1c36e"
       }
     },
     {
