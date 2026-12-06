@@ -2,7 +2,8 @@
 // calls, each holding the lock briefly, keeps waiting; it gives up, and suggests deleting the lock, only
 // when one holder has kept it for the whole timeout.
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { hostname } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { cleanupTemp, makeRepo } from "./helpers.js";
@@ -33,11 +34,18 @@ function holder(lock: string, ms: number | undefined, turns?: number): ChildProc
 const held = (p: ChildProcess): Promise<void> => new Promise((ok) => p.stdout!.once("data", () => ok()));
 const exited = (p: ChildProcess): Promise<void> => new Promise((ok) => (p.exitCode !== null ? ok() : p.once("exit", () => ok())));
 
-/** va note, waiting for the state lock with the given timeouts. */
+/** va note, waiting for the state lock with the given timeouts. Killed after 30 s, so a hang fails the test. */
 function note(repo: string, env: Record<string, string>): { code: number | null; err: string; ms: number } {
   const started = Date.now();
-  const r = spawnSync(process.execPath, [CLI, "note", "--kind", "note", "waited"], { cwd: repo, encoding: "utf8", env: { ...process.env, ...env } });
+  const r = spawnSync(process.execPath, [CLI, "note", "--kind", "note", "waited"], { cwd: repo, encoding: "utf8", env: { ...process.env, ...env }, timeout: 30_000 });
   return { code: r.status, err: r.stderr, ms: Date.now() - started };
+}
+
+/** The pid of a process that has exited. */
+async function deadPid(): Promise<number> {
+  const p = spawn(process.execPath, ["-e", "0"], { stdio: "ignore" });
+  await exited(p);
+  return p.pid!;
 }
 
 describe("waiting for the state lock", () => {
@@ -69,6 +77,22 @@ describe("waiting for the state lock", () => {
     await exited(p);
     expect(r.code).not.toBe(0);
     expect(r.err).toContain(`Another va process (pid ${p.pid}) has held ${lock} for over 1s. If no agent or va command is working in this repo, delete`);
+  });
+
+  it("gives up, naming both files, when a breaker a stopped process left blocks taking over a dead holder's lock", async () => {
+    const repo = makeRepo({ "a.txt": "a\n" });
+    mkdirSync(join(repo, ".verify", "runs"), { recursive: true });
+    const lock = join(repo, ".verify", "runs", "state.lock");
+    const dead = JSON.stringify({ pid: await deadPid(), host: hostname(), at: "x" });
+    // Without a breaker, a dead holder's lock is taken over at once.
+    writeFileSync(lock, dead);
+    expect(note(repo, { VA_LOCK_TIMEOUT_MS: "1000" })).toMatchObject({ code: 0, err: "" });
+    writeFileSync(lock, dead);
+    writeFileSync(`${lock}.breaker`, dead);
+    const r = note(repo, { VA_LOCK_TIMEOUT_MS: "1000", VA_LOCK_WAIT_MS: "2000" });
+    expect(r.code).toBe(1);
+    expect(r.ms).toBeLessThan(15_000);
+    expect(r.err).toContain(`${lock} belongs to a va process (pid ${JSON.parse(dead).pid}) that is not running, and ${lock}.breaker, left by a va process that stopped while taking the lock over, keeps va from taking it. If no agent or va command is working in this repo, delete ${lock} and ${lock}.breaker, then retry.`);
   });
 
   it("gives up behind calls that keep taking turns past the overall bound, and says nothing is stuck", async () => {

@@ -336,16 +336,19 @@ function lockIsStale(path: string): boolean {
 
 /**
  * Deletes a stale lock. Only the holder of the breaker lock may do it, and it checks again first, so
- * two waiters cannot both break the lock and both get in (specs/state, no-breaker).
+ * two waiters cannot both break the lock and both get in (specs/state, no-breaker). False when another
+ * process holds the breaker, or left it behind when it stopped mid-break: the caller then waits, and
+ * times out, as behind a live holder.
  */
-function breakStaleLock(path: string, owner: string): void {
+function breakStaleLock(path: string, owner: string): boolean {
   const breaker = `${path}.breaker`;
-  if (!createExclusive(breaker, owner)) return;
+  if (!createExclusive(breaker, owner)) return false;
   try {
     if (lockIsStale(path)) unlinkSync(path);
   } finally {
     unlinkSync(breaker);
   }
+  return true;
 }
 
 /**
@@ -406,29 +409,33 @@ export function withStateLock<T>(repoInput: string, fn: () => T): T {
   let holder: string | undefined;
   let since = started;
   for (let wait = 1; !createExclusive(path, owner); wait = Math.min(wait * 2, 50)) {
-    if (lockIsStale(path)) breakStaleLock(path, owner);
-    else {
-      const now = Date.now();
-      const text = lockText(path);
-      if (text !== holder) {
-        holder = text;
-        since = now;
-      } else if (now - since > LOCK_TIMEOUT_MS) {
-        let pid: unknown;
-        try {
-          pid = (JSON.parse(text ?? "") as { pid?: unknown }).pid;
-        } catch {
-          pid = undefined;
-        }
-        throw new Error(
-          `Another va process${typeof pid === "number" ? ` (pid ${pid})` : ""} has held ${path} for over ${Math.round(LOCK_TIMEOUT_MS / 1000)}s. If no agent or va command is working in this repo, delete ${path} and ${path}.breaker, then retry.`,
-        );
+    // A stale lock is broken at once, unless a breaker is in the way. Then this waits and times out as it
+    // does behind a live holder: a breaker left by a process that stopped mid-break never goes by itself.
+    const stale = lockIsStale(path);
+    if (stale && breakStaleLock(path, owner)) continue;
+    const now = Date.now();
+    const text = lockText(path);
+    if (text !== holder) {
+      holder = text;
+      since = now;
+    } else if (now - since > LOCK_TIMEOUT_MS) {
+      let pid: unknown;
+      try {
+        pid = (JSON.parse(text ?? "") as { pid?: unknown }).pid;
+      } catch {
+        pid = undefined;
       }
-      if (now - started > LOCK_WAIT_MS) {
-        throw new Error(
-          `Other va calls kept ${path} busy for over ${Math.round(LOCK_WAIT_MS / 1000)}s, each holding it briefly, so this call gave up. Nothing is stuck: retry once fewer agents or va commands are working in this repo.`,
-        );
-      }
+      const who = typeof pid === "number" ? ` (pid ${pid})` : "";
+      throw new Error(
+        stale
+          ? `${path} belongs to a va process${who} that is not running, and ${path}.breaker, left by a va process that stopped while taking the lock over, keeps va from taking it. If no agent or va command is working in this repo, delete ${path} and ${path}.breaker, then retry.`
+          : `Another va process${who} has held ${path} for over ${Math.round(LOCK_TIMEOUT_MS / 1000)}s. If no agent or va command is working in this repo, delete ${path} and ${path}.breaker, then retry.`,
+      );
+    }
+    if (now - started > LOCK_WAIT_MS) {
+      throw new Error(
+        `Other va calls kept ${path} busy for over ${Math.round(LOCK_WAIT_MS / 1000)}s, each holding it briefly, so this call gave up. Nothing is stuck: retry once fewer agents or va commands are working in this repo.`,
+      );
     }
     sleepSync(wait);
   }
