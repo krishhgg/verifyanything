@@ -137,10 +137,23 @@ Lanes: ${LANES.join(", ")}.
 // Set from the command line before any parsing, so a usage error is JSON too when --json is given.
 let jsonErrors = false;
 
-function die(msg: string, code = 2): never {
+/** Thrown by die once the error is written, so main stops there and the top-level catch lets it pass. */
+class Stop extends Error {}
+
+/**
+ * Writes the error and sets the exit code. Node then exits once stdout and stderr are drained. A pipe
+ * holds 64 KiB, and process.exit() drops whatever the pipe has not taken yet, so a long error would reach
+ * an agent's shell cut off, JSON that does not parse, and its next step lost.
+ */
+function reportError(msg: string, code: number): void {
   if (jsonErrors) write(JSON.stringify({ error: msg }, null, 2) + "\n");
   if (!process.stderr.destroyed) process.stderr.write(`${errorLabel()} ${msg}\n`);
-  process.exit(code);
+  process.exitCode = code;
+}
+
+function die(msg: string, code = 2): never {
+  reportError(msg, code);
+  throw new Stop(msg);
 }
 
 /**
@@ -847,5 +860,5 @@ async function main(argv: string[]): Promise<void> {
 if (process.argv[2] !== "mcp") for (const stream of [process.stdout, process.stderr]) quietOnClosedPipe(stream);
 
 main(process.argv.slice(2)).catch((e: unknown) => {
-  die((e as Error).message ?? String(e), 1);
+  if (!(e instanceof Stop)) reportError((e as Error).message ?? String(e), 1);
 });

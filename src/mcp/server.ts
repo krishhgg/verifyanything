@@ -130,8 +130,21 @@ function ending(r: OutputSummary): { timedOut?: true; signal?: string; spawnErro
   return { ...(r.timedOut ? { timedOut: true } : {}), ...(r.signal ? { signal: r.signal } : {}), ...(r.spawnError ? { spawnError: r.spawnError } : {}) };
 }
 
+/**
+ * An error cut to RESULT_LIMIT. An error names its next step last, as "Run va restore, then rerun." ends
+ * a list of every file a killed can-fail run left broken, so the cut is in the middle: the start says
+ * what went wrong and the end says what to do.
+ */
+export function capError(message: string): string {
+  if (message.length <= RESULT_LIMIT) return message;
+  const tail = 2_000;
+  const note = (n: number): string => ` [... ${n} characters cut here. The va CLI prints the whole error.] `;
+  const head = RESULT_LIMIT - tail - note(message.length).length;
+  return message.slice(0, head) + note(message.length - head - tail) + message.slice(-tail);
+}
+
 function fail(e: unknown): { content: { type: "text"; text: string }[]; isError: true } {
-  return { content: [{ type: "text", text: (e as Error).message ?? String(e) }], isError: true };
+  return { content: [{ type: "text", text: capError((e as Error).message ?? String(e)) }], isError: true };
 }
 
 // Tool calls that run commands stop them when the call is cancelled (notifications/cancelled, sent when

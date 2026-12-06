@@ -68,6 +68,25 @@ describe("a reader that closes the pipe early", () => {
   });
 });
 
+// A pipe holds 64 KiB. An error longer than that, such as one that lists every file a killed can-fail run
+// left broken, must still reach a reader through a pipe whole, with the next step at its end.
+describe("an error longer than a pipe holds", () => {
+  const word = `nope-${"x".repeat(100_000)}`;
+
+  it.skipIf(process.platform === "win32")("reaches a piped stdout whole as JSON", () => {
+    const r = spawnSync("bash", ["-c", `"$0" "$1" --json "$2" 2>/dev/null | cat; echo "exit=\${PIPESTATUS[0]}" >&2`, process.execPath, CLI, word], { encoding: "utf8", maxBuffer: 1 << 24 });
+    expect(r.stderr.trim()).toBe("exit=2");
+    expect(r.stdout.length).toBeGreaterThan(100_000);
+    expect(JSON.parse(r.stdout).error).toBe(`Unknown command "${word}". Run va --help.`);
+  });
+
+  it.skipIf(process.platform === "win32")("reaches a piped stderr whole, ending with the next step", () => {
+    const r = spawnSync("bash", ["-c", `"$0" "$1" "$2" 2>&1 >/dev/null | cat`, process.execPath, CLI, word], { encoding: "utf8", maxBuffer: 1 << 24, env: { ...process.env, NO_COLOR: "1" } });
+    expect(r.stdout.length).toBeGreaterThan(100_000);
+    expect(r.stdout.trimEnd().endsWith("Run va --help.")).toBe(true);
+  });
+});
+
 describe("va survey's git line", () => {
   it("names the branch of a repo with no commits yet, and prints no undefined", () => {
     const repo = tempDir();
