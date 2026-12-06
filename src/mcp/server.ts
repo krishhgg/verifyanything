@@ -34,6 +34,10 @@ export function shellPath(p: string, platform: NodeJS.Platform = process.platfor
 const CLI = `${shellPath(process.execPath)} ${shellPath(join(packageRoot(), "dist", "cli.js"))}`;
 const CLI_LINE = `The va CLI does the same as these tools, and with --json it returns results whole. If va is not installed, run it as ${CLI} --repo <repo> <command>, never through npx inside a repo: npx reads the repo's .npmrc, which can choose the code that runs.`;
 
+/** What makes a run slow and costly, for agents that start from the MCP server rather than the skill. */
+const COST_LINE =
+  "Keep tool calls few: each call sends the whole conversation again. Run several registrations, proofs, or attachments in one shell command with the CLI, wait for it in the foreground rather than polling a log, and read the CLI's short output of va survey, va plan --write, and va doctor rather than the full JSON these tools return.";
+
 const INSTRUCTIONS = `Verify Anything sets up and runs the checks that prove a change works in any repository, and collects the proof for the PR.
 
 Typical flows:
@@ -43,7 +47,7 @@ Typical flows:
 
 Rules: a check counts only after it has been seen failing; say what was not verified; coverage is a hint, never a gate. The verify-anything skill holds the full method.
 
-${CLI_LINE}`;
+${CLI_LINE} ${COST_LINE}`;
 
 const PASS_REPO = "Pass the repository's absolute path as repo.";
 
@@ -670,7 +674,7 @@ export function createServer(): McpServer {
               "1. Run date and note the time. Unless I gave a budget, hand off a first pass within 30 minutes; stop adding checks once two thirds of it is gone.",
               `2. Fast path, in the first 10 minutes: read the README, scripts, and tests, and call survey_repo. Install and run the existing tests. Write ./verify.sh (or use the repo's own verify command) that runs every check in order and fails when any fails. It calls each check's own command, never va, so it runs in CI and on a fresh clone without va. Script one real drive of the app's entry point, started the way the README says with default settings, and add it to verify.sh. If the app has a web UI, the drive is a real browser drive that loads the page, does the main action, and checks the main control with expectOnScreen and pressOnScreen from ${ONSCREEN_HELPER}; an HTTP drive alone does not finish the fast path. If users install it (a bin, a published entry point, an install step), the drive packs it, installs it into a fresh prefix or venv, and runs the installed command from outside the checkout, as the recipes under "Installed the way users get it" in ${E2E_FILE} show. register_check each command with its lane, covers, and proves, then run ./verify.sh and see it pass.`,
               "3. Prove each check once with check_can_fail: one realistic break, expect set to the failure it exists to report, and times: 3 for e2e checks. Never plant a break by hand. If a run is cut off, call restore_interrupted_break first.",
-              "4. Call plan_verification with write: true and doctor. Write .verify/PROMISES.md: one row for each thing the README, the docs, or the UI tells a user, naming the check and the assertion that would fail if it broke, or `not covered`. Fill the gaps, and update each row as its assertion lands:",
+              "4. Run va plan --write with the CLI, which prints a short summary and saves the full plan to .verify/PLAN.md, or call plan_verification with write: true. Run doctor only when a lane needs a tool you lack. Write .verify/PROMISES.md: one row for each thing the README, the docs, or the UI tells a user, naming the check and the assertion that would fail if it broke, or `not covered`. Fill the gaps, and update each row as its assertion lands:",
               "- Each row gets its own break. Name the plausible wrong rule a later change could slip in (accent folding dropped while search still matches another field such as email, < for <= at a limit, the machine's locale or time zone), and assert with inputs where that rule gives a different answer, not only the README's example. Then check_can_fail with the wrong rule planted and expect set to the row's assertion, and write the break in the row. Run several of these proofs in one shell command with the CLI.",
               "- Every price, total, count, and date on screen: assert the exact text against a value the test computes from the README's rule, with inputs where a wrong rule gives a different answer.",
               "- A restart: make every kind of write (create, edit, delete one from the middle), restart, check that the state is unchanged, then create an item and check that its id is new.",
@@ -679,6 +683,7 @@ export function createServer(): McpServer {
               `6. A check that fails because the product is wrong becomes a repro check: register_check it with reproduces, prove it with check_can_fail using a candidate fix, and keep the gate green. In verify.sh, run its command through the repro wrapper in ${SKILL_FILE} (step 5), which passes while the bug reproduces and fails once it looks fixed, not through va run.`,
               "7. Hand off: run ./verify.sh twice, add the Verification section to AGENTS.md from the plan's rulesSection, and write the verify skill under .agents/skills/verify-<app>/. Check that every row with an assertion names the break that proved it, record_artifact .verify/PROMISES.md with the label Promise table, then evidence_report with notVerified listing what you did not verify, including each promise marked not covered, and close: true. Do not commit or push unless I ask. After I commit, sync each check with sync_check.",
               CLI_LINE,
+              COST_LINE,
             ]
               .filter(Boolean)
               .join("\n"),
