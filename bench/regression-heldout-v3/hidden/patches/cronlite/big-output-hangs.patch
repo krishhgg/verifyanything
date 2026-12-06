@@ -1,14 +1,23 @@
 diff --git a/cronlite/daemon.py b/cronlite/daemon.py
-index 44ea931..25da129 100644
+index 3bc8826..ed5d115 100644
 --- a/cronlite/daemon.py
 +++ b/cronlite/daemon.py
-@@ -185,7 +185,8 @@ class Scheduler:
+@@ -201,9 +201,6 @@ class Scheduler:
  
      def _collect(self, job, scheduled, started, proc):
+         output = Tail(OUTPUT_LIMIT)
+-        # Read the output while the job runs: a job that fills the pipe would otherwise wait forever.
+-        reader = threading.Thread(target=output.drain, args=(proc.stdout,), daemon=True)
+-        reader.start()
          try:
--            out, _ = proc.communicate(timeout=job.timeout)
-+            proc.wait(timeout=job.timeout)
-+            out = proc.stdout.read()
-             code = proc.returncode
+             code = proc.wait(timeout=job.timeout)
          except subprocess.TimeoutExpired:
-             # Stop the whole job, including anything its shell started.
+@@ -211,7 +208,7 @@ class Scheduler:
+             os.killpg(proc.pid, signal.SIGKILL)
+             proc.wait()
+             code = "timeout"
+-        reader.join()
++        output.drain(proc.stdout)
+         if self.stopping.is_set() and code != 0:
+             code = "stopped"
+         text = bytes(output.data).decode("utf-8", "replace")

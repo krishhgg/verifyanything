@@ -1,13 +1,13 @@
 diff --git a/cronlite/daemon.py b/cronlite/daemon.py
-index 44ea931..9d121c3 100644
+index 3bc8826..d1fc6d0 100644
 --- a/cronlite/daemon.py
 +++ b/cronlite/daemon.py
-@@ -189,7 +189,7 @@ class Scheduler:
-             code = proc.returncode
+@@ -208,7 +208,7 @@ class Scheduler:
+             code = proc.wait(timeout=job.timeout)
          except subprocess.TimeoutExpired:
              # Stop the whole job, including anything its shell started.
 -            os.killpg(proc.pid, signal.SIGKILL)
 +            proc.kill()
-             out, _ = proc.communicate()
+             proc.wait()
              code = "timeout"
-         if self.stopping.is_set() and code != 0:
+         reader.join()

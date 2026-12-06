@@ -1,8 +1,8 @@
 diff --git a/schemashift/core.py b/schemashift/core.py
-index 3de0002..fbd0462 100644
+index ddca961..c16f049 100644
 --- a/schemashift/core.py
 +++ b/schemashift/core.py
-@@ -140,7 +140,7 @@ def applied(conn):
+@@ -139,7 +139,7 @@ def applied(conn):
  
  
  def check_unchanged(migrations, done):

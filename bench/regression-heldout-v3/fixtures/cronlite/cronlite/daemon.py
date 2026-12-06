@@ -1,6 +1,7 @@
 """The scheduler: reads a jobs file, starts each job on time, and logs every run."""
 import fcntl
 import json
+import math
 import os
 import signal
 import subprocess
@@ -84,7 +85,7 @@ def load_jobs(path):
         if not isinstance(spec, dict) or not isinstance(spec.get("schedule"), str) or not isinstance(spec.get("command"), str):
             raise ConfigError(f"job {name} needs a schedule and a command, both written as text in quotes")
         timeout = spec.get("timeout")
-        if timeout is not None and (isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or timeout <= 0):
+        if timeout is not None and (isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or not math.isfinite(timeout) or timeout <= 0):
             raise ConfigError(f"job {name}: timeout must be a number of seconds above 0, without quotes")
         catch_up = spec.get("catch_up", True)
         if not isinstance(catch_up, bool):
@@ -144,6 +145,21 @@ class State:
             os.replace(tmp, self.path)
 
 
+class Tail:
+    """Keeps only the last `limit` bytes read from a stream, so a job that prints without end uses bounded memory."""
+
+    def __init__(self, limit):
+        self.limit = limit
+        self.data = bytearray()
+
+    def drain(self, stream):
+        with stream:
+            while chunk := stream.read1(65536):
+                self.data += chunk
+                if len(self.data) > self.limit:
+                    del self.data[: len(self.data) - self.limit]
+
+
 def signal_group(proc, sig):
     try:
         os.killpg(proc.pid, sig)
@@ -184,17 +200,21 @@ class Scheduler:
         worker.start()
 
     def _collect(self, job, scheduled, started, proc):
+        output = Tail(OUTPUT_LIMIT)
+        # Read the output while the job runs: a job that fills the pipe would otherwise wait forever.
+        reader = threading.Thread(target=output.drain, args=(proc.stdout,), daemon=True)
+        reader.start()
         try:
-            out, _ = proc.communicate(timeout=job.timeout)
-            code = proc.returncode
+            code = proc.wait(timeout=job.timeout)
         except subprocess.TimeoutExpired:
             # Stop the whole job, including anything its shell started.
             os.killpg(proc.pid, signal.SIGKILL)
-            out, _ = proc.communicate()
+            proc.wait()
             code = "timeout"
+        reader.join()
         if self.stopping.is_set() and code != 0:
             code = "stopped"
-        text = out[-OUTPUT_LIMIT:].decode("utf-8", "replace")
+        text = bytes(output.data).decode("utf-8", "replace")
         self.log.write({"job": job.name, "scheduled": iso(scheduled), "started": iso(started), "finished": iso(utcnow()), "exit": code, "output": text})
         self.running.pop(job.name, None)
         self.workers.discard(threading.current_thread())

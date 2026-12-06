@@ -1,8 +1,8 @@
 diff --git a/schemashift/core.py b/schemashift/core.py
-index 3de0002..728b0bb 100644
+index ddca961..bf81787 100644
 --- a/schemashift/core.py
 +++ b/schemashift/core.py
-@@ -159,13 +159,6 @@ def up(db_path, directory, to=None, log=print):
+@@ -158,13 +158,6 @@ def up(db_path, directory, to=None, log=print):
                  continue
              conn.execute("BEGIN IMMEDIATE")
              try:

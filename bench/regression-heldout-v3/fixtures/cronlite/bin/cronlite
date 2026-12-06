@@ -2,4 +2,4 @@
 # Runs cronlite from this checkout, from any folder. The checkout replaces the current folder on Python's
 # import path, so a file such as json.py in the folder you run it from cannot stand in for the standard library.
 here=$(cd "$(dirname "$0")/.." && pwd)
-exec python3 -c 'import runpy, sys; sys.path[0] = sys.argv.pop(1); runpy.run_module("cronlite", run_name="__main__", alter_sys=True)' "$here" "$@"
+exec python3 -c 'import sys; sys.path[0] = sys.argv.pop(1); import runpy; runpy.run_module("cronlite", run_name="__main__", alter_sys=True)' "$here" "$@"

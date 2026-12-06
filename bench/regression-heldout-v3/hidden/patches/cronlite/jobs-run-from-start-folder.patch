@@ -1,8 +1,8 @@
 diff --git a/cronlite/daemon.py b/cronlite/daemon.py
-index 44ea931..279d397 100644
+index 3bc8826..bd6b885 100644
 --- a/cronlite/daemon.py
 +++ b/cronlite/daemon.py
-@@ -176,7 +176,7 @@ class Scheduler:
+@@ -192,7 +192,7 @@ class Scheduler:
              self.log.write({"job": job.name, "scheduled": iso(scheduled), "skipped": "the previous run is still going"})
              return
          started = utcnow()

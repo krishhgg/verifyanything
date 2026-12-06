@@ -123,11 +123,10 @@ def ensure_table(conn, migrations):
         if not _table_exists(conn, TABLE):
             conn.execute(f"CREATE TABLE {TABLE} (version INTEGER PRIMARY KEY, name TEXT NOT NULL, checksum TEXT NOT NULL, applied_at TEXT NOT NULL)")
             if _table_exists(conn, LEGACY_TABLE):
-                row = conn.execute(f"SELECT max(version) FROM {LEGACY_TABLE}").fetchone()
-                legacy = row[0] if row and row[0] is not None else 0
-                # 1.x stored the version it had applied last: everything up to it is done.
+                legacy = conn.execute(f"SELECT max(version) FROM {LEGACY_TABLE}").fetchone()[0]
+                # 1.x stored the version it had applied last: everything up to it is done. No row means none was.
                 for m in migrations:
-                    if m.version <= legacy:
+                    if legacy is not None and m.version <= legacy:
                         conn.execute(f"INSERT INTO {TABLE} VALUES (?, ?, ?, ?)", (m.version, m.name, m.checksum, now_utc()))
         conn.execute("COMMIT")
     except BaseException:

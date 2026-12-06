@@ -1,8 +1,8 @@
 diff --git a/cronlite/daemon.py b/cronlite/daemon.py
-index 44ea931..fbb3dfb 100644
+index 3bc8826..4caf5e0 100644
 --- a/cronlite/daemon.py
 +++ b/cronlite/daemon.py
-@@ -179,9 +179,7 @@ class Scheduler:
+@@ -195,9 +195,7 @@ class Scheduler:
          proc = subprocess.Popen(job.command, shell=True, cwd=self.cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
          self.running[job.name] = proc
          self.state.record(job.name, scheduled)
@@ -12,4 +12,4 @@ index 44ea931..fbb3dfb 100644
 +        self._collect(job, scheduled, started, proc)
  
      def _collect(self, job, scheduled, started, proc):
-         try:
+         output = Tail(OUTPUT_LIMIT)

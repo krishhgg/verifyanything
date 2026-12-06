@@ -1,5 +1,5 @@
 diff --git a/schemashift/core.py b/schemashift/core.py
-index 3de0002..dcc4bdd 100644
+index ddca961..ee89152 100644
 --- a/schemashift/core.py
 +++ b/schemashift/core.py
 @@ -80,7 +80,8 @@ def read_migration(path):

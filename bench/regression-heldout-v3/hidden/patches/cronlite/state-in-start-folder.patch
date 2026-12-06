@@ -1,8 +1,8 @@
 diff --git a/cronlite/daemon.py b/cronlite/daemon.py
-index 44ea931..d5f1c34 100644
+index 3bc8826..85b9baf 100644
 --- a/cronlite/daemon.py
 +++ b/cronlite/daemon.py
-@@ -155,7 +155,7 @@ class Scheduler:
+@@ -171,7 +171,7 @@ class Scheduler:
      def __init__(self, jobs_path, state_path=None, log_path=None, out=print):
          self.jobs_path = os.path.abspath(jobs_path)
          folder = os.path.dirname(self.jobs_path)

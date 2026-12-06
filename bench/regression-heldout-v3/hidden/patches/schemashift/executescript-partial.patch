@@ -1,8 +1,8 @@
 diff --git a/schemashift/core.py b/schemashift/core.py
-index 3de0002..69da2a2 100644
+index ddca961..04e1ea8 100644
 --- a/schemashift/core.py
 +++ b/schemashift/core.py
-@@ -166,10 +166,10 @@ def up(db_path, directory, to=None, log=print):
+@@ -165,10 +165,10 @@ def up(db_path, directory, to=None, log=print):
                      if row[0] != m.checksum:
                          raise Refused(f"{m.filename} was applied meanwhile by another deploy with different SQL")
                      continue

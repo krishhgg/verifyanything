@@ -1,8 +1,8 @@
 diff --git a/cronlite/daemon.py b/cronlite/daemon.py
-index 44ea931..fe53cfd 100644
+index 3bc8826..bd0b540 100644
 --- a/cronlite/daemon.py
 +++ b/cronlite/daemon.py
-@@ -173,7 +173,6 @@ class Scheduler:
+@@ -189,7 +189,6 @@ class Scheduler:
  
      def start(self, job, scheduled):
          if job.name in self.running:

@@ -441,7 +441,7 @@
         "kind": "runtime",
         "shows": "restart",
         "userSees": "Opening a schemashift 1.x database that had applied no migration yet crashes with a TypeError traceback.",
-        "story": "Read the legacy version directly",
+        "story": "Drop the check for no row; 1.x always wrote one",
         "patch": "patches/schemashift/legacy-empty-table-crash.patch",
         "files": [
           "schemashift/core.py"
@@ -674,7 +674,7 @@
         "kind": "runtime",
         "shows": "edge-input",
         "userSees": "A job that prints more than 64 KiB never finishes: it hangs, is never logged, and its later runs are all skipped.",
-        "story": "Wait for the job, then read its output",
+        "story": "Read the output after the job ends; one thread per job is enough",
         "patch": "patches/cronlite/big-output-hangs.patch",
         "files": [
           "cronlite/daemon.py"
