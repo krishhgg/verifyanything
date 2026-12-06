@@ -587,7 +587,7 @@ export function createServer(): McpServer {
     {
       title: "Push evidence so it renders in a PR",
       description:
-        "Push REPORT.md and the recorded artifacts to the branch verify-evidence/<run> on the GitHub remote (without touching the working tree), and return the report with image links that render in a PR body. Without runId it publishes the current run, or, while that is still empty, the run evidence_report with close: true just closed. Publishing the same run again adds a commit on top, so earlier links keep working. This pushes to a remote. Without confirm it returns the plan: the remote, the branch, every artifact with the file it came from and what va masked in it, the artifacts it pushes with nothing masked (unmasked), and a fingerprint. Show the person that plan, and only after they agree call again with confirm: true and the plan's fingerprint. If the evidence changed since, nothing is pushed.",
+        "Push REPORT.md and the recorded artifacts to the branch verify-evidence/<run> on the GitHub remote (without touching the working tree), and return the report with image links that render in a PR body. Without runId it publishes the current run, or, while that is still empty, the run evidence_report with close: true just closed. Publishing the same run again adds a commit on top, so earlier links keep working. This pushes to a remote. Without confirm it returns the plan: the remote, the branch, every artifact with the file it came from and what va masked in it, the artifacts for the person to look at with what va did to each (unmasked), and a fingerprint. Show the person that plan, and only after they agree call again with confirm: true and the plan's fingerprint. If the evidence changed since, nothing is pushed.",
       inputSchema: {
         repo: repoArg,
         runId: z.string().optional(),
@@ -606,7 +606,7 @@ export function createServer(): McpServer {
           const plan = planPublish(root, { runId, remote });
           const result = {
             plan,
-            next: `Show the person the remote, the branch, and every artifact with its source. Name each artifact in unmasked: va pushes it with nothing masked (an image or video it cannot read, or text in which it found no credential), so the person decides whether it can be shared. If they agree, call again with confirm: true and fingerprint: "${plan.fingerprint}".`,
+            next: `Show the person the remote, the branch, and every artifact with its source. Name each artifact in unmasked with its why: va cannot vouch that it holds no credential (an image or video it cannot read, or text, whose masking covers common formats, not every one), so the person decides whether it can be shared. If they agree, call again with confirm: true and fingerprint: "${plan.fingerprint}".`,
           };
           // The person approves what they see. A plan cut to fit would hide artifacts its fingerprint
           // still covers, so a plan too long to show whole comes with no fingerprint.

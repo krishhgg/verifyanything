@@ -87,6 +87,16 @@ describe("maskSecrets", () => {
       ["password: [\\n", (k) => "password: [\n".repeat(k), 625],
       ["password='\\n", (k) => "password='\n".repeat(k), 625],
       ["--token '\\n", (k) => "--token '\n".repeat(k), 625],
+      // Wrapped values run to the end of the line or a delimiter; each scan must start where the last ended.
+      ["password: Some(", (k) => "password: Some(".repeat(k), 625],
+      ["password: b'", (k) => "password: b'".repeat(k), 625],
+      ["password: new x", (k) => "password: new x".repeat(k), 625],
+      ["password = 'a' + ", (k) => "password = 'a' + ".repeat(k), 625],
+      ["password: []x, ", (k) => "password: []x, ".repeat(k), 625],
+      ["API key: ", (k) => "API key: ".repeat(k), 625],
+      ["<password>", (k) => "<password>".repeat(k), 1250],
+      ["<a key='password' ", (k) => "<a key='password' ".repeat(k), 1250],
+      ['("password", ', (k) => '("password", '.repeat(k), 1250],
     ];
     for (const [label, make, n] of texts) expectLinear(label, make, n, maskSecrets);
     const json = (k: number): string => `[${'{"a":"x://u:p@h","password":1},'.repeat(k)}0]`;

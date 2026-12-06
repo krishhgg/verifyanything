@@ -1722,11 +1722,30 @@
       "syncCommit": "94e66c2a508b0414942340798f60e30921e8c66b",
       "syncContent": "sha256:756922b59c16bfc9fe7c5ae224267da30020dd9eddf97a5a11d249293e5c40d3",
       "failFirst": {
-        "commit": "94e66c2a508b0414942340798f60e30921e8c66b",
-        "at": "2026-12-02T18:45:49.217Z",
-        "break": "a bracket that never closes is scanned again from every name, as before the scannedTo memo",
-        "expect": "ms of CPU at n=625, .* to be less than 64",
-        "content": "sha256:266348aab0d3cf7306f601cf53d9ab3bdbb761f4d0390fd2b65cb5cae3be427c"
+        "commit": "cbf70b5fb02046ea1bfd9d54f4d0340bc0466625",
+        "at": "2026-12-06T12:38:06.453Z",
+        "break": "every unquoted secret value scans to the end of its line for a wrapper, even when it has none",
+        "content": "sha256:ed79bfeb68f3df221af1ebdd37e6e6ec0a54a4f323d7a5255982c4487c6085c5"
+      }
+    },
+    {
+      "id": "masking-wrappers",
+      "lane": "property",
+      "command": "npx vitest run test/masking-wrappers.test.ts",
+      "covers": [
+        "src/core/secrets.ts",
+        "src/core/keep.ts",
+        "src/core/evidence.ts",
+        "src/core/report.ts",
+        "test/masking-wrappers.test.ts"
+      ],
+      "proves": "a credential's whole value is masked whatever wraps the literal (string prefixes, Some, String::from, calls, YAML tags, concatenation), its name stays, in text, kept artifacts, and the report; API key: x, subscripts, XML elements and key/value attributes, and define-style calls are masked; compact JSON keeps every key and colon",
+      "failFirst": {
+        "commit": "cbf70b5fb02046ea1bfd9d54f4d0340bc0466625",
+        "at": "2026-12-06T12:36:42.758Z",
+        "break": "an unquoted value stops at the first quote or space, as before, so b'x' and Some(\"x\") mask only the wrapper",
+        "expect": "never survives masking",
+        "content": "sha256:f3ab982e42568f115ade0b862bbcead01e80166ea3e27088f421a09d1e613448"
       }
     },
     {
@@ -2435,11 +2454,11 @@
       "proves": "the publish plan says what va masked in each artifact and lists every one it pushes with nothing masked; it leaves out a file attach refuses now and masks text kept with older rules before pushing it",
       "expect": "says what va masked in each artifact|leaves out an archive",
       "failFirst": {
-        "commit": "fffea50ce263bd2b163fc2970e71255ba15960b4",
-        "at": "2026-12-02T11:19:00.761Z",
-        "break": "publish pushes text as it was kept and calls it read",
+        "commit": "cbf70b5fb02046ea1bfd9d54f4d0340bc0466625",
+        "at": "2026-12-06T12:37:04.372Z",
+        "break": "the plan lists only artifacts with nothing masked, as before, so a partly masked log is never shown for review",
         "expect": "says what va masked in each artifact|leaves out an archive",
-        "content": "sha256:1360c8356b31652cf8ba102497e63ebb9a4705a7c283639ff69274f75b3c48aa"
+        "content": "sha256:0e9876c419f0b6d7657c955d9181bb519cad0d3828e74a0d3e0369a69e9ae5c5"
       }
     },
     {

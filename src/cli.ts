@@ -806,7 +806,7 @@ async function main(argv: string[]): Promise<void> {
               return `  ${a.file}  from ${a.source}, ${size(a.bytes)}, ${masking}${a.outsideRepo ? yellow(", outside the repo") : ""}`;
             }),
             ...(p.unmasked.length
-              ? [yellow(`Pushed with nothing masked: ${p.unmasked.map((u) => u.file).join(", ")}. va cannot read text in images or video, and its masking covers common credential formats, not every one. Look at each before you agree.`)]
+              ? [yellow(`Look at each of these before you agree: ${p.unmasked.map((u) => u.file).join(", ")}. va cannot read text in images or video, and its masking covers common credential formats, not every one.`)]
               : []),
             ...(p.refused ?? []).map((r) => yellow(`Left out: ${r.label} (${r.file}). ${r.why}`)),
             ...(p.missing ? [yellow(`Left out because the file is gone: ${p.missing.join(", ")}.`)] : []),
