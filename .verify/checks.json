@@ -2702,6 +2702,31 @@
       }
     },
     {
+      "id": "regression-heldout-v3-oracle-cronlite",
+      "lane": "e2e",
+      "command": "sh -c 'npm ci --prefix bench/regression --silent && node bench/regression/harness.mjs check --set heldout-v3 --fixtures cronlite'",
+      "covers": [
+        "bench/regression-heldout-v3/fixtures/cronlite/**",
+        "bench/regression-heldout-v3/hidden/oracle/cronlite/**",
+        "bench/regression-heldout-v3/hidden/oracle/support.mjs",
+        "bench/regression-heldout-v3/hidden/patches/cronlite/**",
+        "bench/regression-heldout-v3/hidden/regressions.json",
+        "bench/regression-heldout-v3/apps.json",
+        "bench/regression/harness.mjs",
+        "bench/regression/lib.mjs",
+        "bench/regression/package.json"
+      ],
+      "proves": "the heldout-v3 cronlite app passes its hidden oracle 3 times on clean code, and every one of its hidden regressions fails it: each regression is real and visible to a user",
+      "timeoutSeconds": 3600,
+      "failFirst": {
+        "commit": "f5f5cfae51b0f471305ed671da5a8721c031229a",
+        "at": "2026-12-03T01:19:47.897Z",
+        "break": "the cronlite oracle runs the Tokyo jobs file on a machine already on Tokyo time, so the timezone-key-ignored regression goes uncaught",
+        "expect": "missed timezone-key-ignored",
+        "content": "sha256:2620b55068ec8f8416ef5fe5e07d4a2d11c2bd2e69bfd26cd0ea90522d532509"
+      }
+    },
+    {
       "id": "regression-heldout-v3-oracle-fileserve",
       "lane": "e2e",
       "command": "sh -c 'npm ci --prefix bench/regression --silent && node bench/regression/harness.mjs check --set heldout-v3 --fixtures fileserve'",
@@ -2724,6 +2749,31 @@
         "break": "the fileserve oracle stops sending refusals of gzip, so the gzip-refusal-ignored regression goes uncaught",
         "expect": "missed gzip-refusal-ignored",
         "content": "sha256:5b8d4b6e2ed263031d6b32839540715f4de5b01c986d5e7d4b7e62e656fa8fcf"
+      }
+    },
+    {
+      "id": "regression-heldout-v3-oracle-schemashift",
+      "lane": "e2e",
+      "command": "sh -c 'npm ci --prefix bench/regression --silent && node bench/regression/harness.mjs check --set heldout-v3 --fixtures schemashift'",
+      "covers": [
+        "bench/regression-heldout-v3/fixtures/schemashift/**",
+        "bench/regression-heldout-v3/hidden/oracle/schemashift/**",
+        "bench/regression-heldout-v3/hidden/oracle/support.mjs",
+        "bench/regression-heldout-v3/hidden/patches/schemashift/**",
+        "bench/regression-heldout-v3/hidden/regressions.json",
+        "bench/regression-heldout-v3/apps.json",
+        "bench/regression/harness.mjs",
+        "bench/regression/lib.mjs",
+        "bench/regression/package.json"
+      ],
+      "proves": "the heldout-v3 schemashift app passes its hidden oracle 3 times on clean code, and every one of its hidden regressions fails it: each regression is real and visible to a user",
+      "timeoutSeconds": 3600,
+      "failFirst": {
+        "commit": "f5f5cfae51b0f471305ed671da5a8721c031229a",
+        "at": "2026-12-02T22:59:52.900Z",
+        "break": "the schemashift oracle runs only with the machine on UTC, so the applied-at-local-time regression goes uncaught",
+        "expect": "missed applied-at-local-time",
+        "content": "sha256:bd88580bd402fa0308d41363a266d6eff54e3c2d94e55c18d5d1075119cf32b8"
       }
     },
     {

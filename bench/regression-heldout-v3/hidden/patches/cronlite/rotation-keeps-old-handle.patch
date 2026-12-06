@@ -1,0 +1,15 @@
+diff --git a/cronlite/daemon.py b/cronlite/daemon.py
+index 3f8c916..5e503f1 100644
+--- a/cronlite/daemon.py
++++ b/cronlite/daemon.py
+@@ -112,10 +112,8 @@ class Log:
+         line = json.dumps(entry, ensure_ascii=False) + "\n"
+         with self.lock:
+             if os.fstat(self.f.fileno()).st_size >= self.max_bytes:
+-                self.f.close()
+                 if os.path.exists(self.path):
+                     os.replace(self.path, self.path + ".1")
+-                self.f = open(self.path, "a", encoding="utf-8")
+             self.f.write(line)
+             self.f.flush()
+ 

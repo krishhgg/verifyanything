@@ -1,0 +1,13 @@
+diff --git a/schemashift/core.py b/schemashift/core.py
+index ddca961..bf85033 100644
+--- a/schemashift/core.py
++++ b/schemashift/core.py
+@@ -8,7 +8,7 @@ from datetime import datetime, timezone
+ 
+ from .sqlsplit import split_statements
+ 
+-FILE_RE = re.compile(r"^(\d+)_([A-Za-z0-9][A-Za-z0-9_\-]*)\.sql$")
++FILE_RE = re.compile(r"^(\d+)_([A-Za-z0-9][A-Za-z0-9_\-]*)\.sql")
+ DOWN_LINE = re.compile(r"[ \t]*--[ \t]*migrate:down[ \t]*(?:\r?\n|$)", re.IGNORECASE)
+ TABLE = "schemashift_migrations"
+ LEGACY_TABLE = "schema_version"

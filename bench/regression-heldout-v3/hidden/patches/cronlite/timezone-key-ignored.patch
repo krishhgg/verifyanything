@@ -1,0 +1,13 @@
+diff --git a/cronlite/daemon.py b/cronlite/daemon.py
+index 3f8c916..17c5bb0 100644
+--- a/cronlite/daemon.py
++++ b/cronlite/daemon.py
+@@ -75,7 +75,7 @@ def load_jobs(path):
+     except (OSError, tomllib.TOMLDecodeError) as e:
+         raise ConfigError(f"cannot read {path}: {e}") from e
+     try:
+-        tz = ZoneInfo(data["timezone"]) if "timezone" in data else local_zone()
++        tz = ZoneInfo(data["tz"]) if "tz" in data else local_zone()
+     except Exception as e:
+         raise ConfigError(f"unknown time zone {data.get('timezone')!r}") from e
+     jobs = []

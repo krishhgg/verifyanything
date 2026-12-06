@@ -1,0 +1,18 @@
+diff --git a/schemashift/core.py b/schemashift/core.py
+index ddca961..bf81787 100644
+--- a/schemashift/core.py
++++ b/schemashift/core.py
+@@ -158,13 +158,6 @@ def up(db_path, directory, to=None, log=print):
+                 continue
+             conn.execute("BEGIN IMMEDIATE")
+             try:
+-                # Another deploy may have applied it while we waited for the lock.
+-                row = conn.execute(f"SELECT checksum FROM {TABLE} WHERE version = ?", (m.version,)).fetchone()
+-                if row:
+-                    conn.execute("ROLLBACK")
+-                    if row[0] != m.checksum:
+-                        raise Refused(f"{m.filename} was applied meanwhile by another deploy with different SQL")
+-                    continue
+                 for statement in split_statements(m.up):
+                     conn.execute(statement)
+                 conn.execute(f"INSERT INTO {TABLE} VALUES (?, ?, ?, ?)", (m.version, m.name, m.checksum, now_utc()))

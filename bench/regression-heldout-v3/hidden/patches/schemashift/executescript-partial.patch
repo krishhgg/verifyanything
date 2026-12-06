@@ -1,0 +1,18 @@
+diff --git a/schemashift/core.py b/schemashift/core.py
+index ddca961..04e1ea8 100644
+--- a/schemashift/core.py
++++ b/schemashift/core.py
+@@ -165,10 +165,10 @@ def up(db_path, directory, to=None, log=print):
+                     if row[0] != m.checksum:
+                         raise Refused(f"{m.filename} was applied meanwhile by another deploy with different SQL")
+                     continue
+-                for statement in split_statements(m.up):
+-                    conn.execute(statement)
++                conn.executescript(m.up)
+                 conn.execute(f"INSERT INTO {TABLE} VALUES (?, ?, ?, ?)", (m.version, m.name, m.checksum, now_utc()))
+-                conn.execute("COMMIT")
++                if conn.in_transaction:
++                    conn.execute("COMMIT")
+             except sqlite3.Error as e:
+                 if conn.in_transaction:
+                     conn.execute("ROLLBACK")

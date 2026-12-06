@@ -1,0 +1,18 @@
+diff --git a/schemashift/sqlsplit.py b/schemashift/sqlsplit.py
+index 3abd124..ba55506 100644
+--- a/schemashift/sqlsplit.py
++++ b/schemashift/sqlsplit.py
+@@ -1,4 +1,5 @@
+ """Splits a SQL script into single statements, the way SQLite reads them."""
++import re
+ import sqlite3
+ 
+ 
+@@ -15,6 +16,7 @@ def split_statements(sql):
+     """Statements in order. Semicolons inside strings, comments, and trigger bodies stay where they are."""
+     statements = []
+     buf = ""
++    sql = re.sub(r"--[^\n]*", "", sql)
+     pieces = sql.split(";")
+     for i, piece in enumerate(pieces):
+         buf += piece

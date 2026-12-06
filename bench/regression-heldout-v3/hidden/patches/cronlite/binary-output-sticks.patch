@@ -1,0 +1,13 @@
+diff --git a/cronlite/daemon.py b/cronlite/daemon.py
+index 3f8c916..54d4e44 100644
+--- a/cronlite/daemon.py
++++ b/cronlite/daemon.py
+@@ -221,7 +221,7 @@ class Scheduler:
+         reader.join()
+         if job.name in self.interrupted:
+             code = "stopped"
+-        text = bytes(output.data).decode("utf-8", "replace")
++        text = bytes(output.data).decode("utf-8")
+         self.log.write({"job": job.name, "scheduled": iso(scheduled), "started": iso(started), "finished": iso(utcnow()), "exit": code, "output": text})
+         self.running.pop(job.name, None)
+         self.workers.discard(threading.current_thread())
