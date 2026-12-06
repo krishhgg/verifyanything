@@ -313,6 +313,33 @@ export function copiesIn(base: string): string[] {
   return names.filter((n) => !n.startsWith(".")).map((n) => join(base, n)).filter(isCopy).sort();
 }
 
+/**
+ * The config files setup registered the copy at `dir` in, from its marker. A config under another
+ * CLAUDE_CONFIG_DIR or CODEX_HOME than the one a later run sees still starts the copy.
+ */
+export function copyConfigs(dir: string): string[] {
+  try {
+    const configs = (JSON.parse(readFileSync(join(dir, COPY_MARKER), "utf8")) as { configs?: unknown }).configs;
+    return Array.isArray(configs) ? configs.filter((c): c is string => typeof c === "string" && isAbsolute(c)) : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Adds `config` to the configs the copy's marker lists. The new marker is written to a work file in the
+ * copy's folder, named as a killed run's work is, then renamed over the old one.
+ */
+export function recordConfig(dir: string, config: string): void {
+  if (!isCopy(dir) || copyConfigs(dir).includes(config)) return;
+  const marker = join(dir, COPY_MARKER);
+  const record = JSON.parse(readFileSync(marker, "utf8")) as Record<string, unknown>;
+  record.configs = [...copyConfigs(dir), config];
+  const tmp = join(dirname(dir), `.${basename(dir)}.va.tmp-${process.pid}-${randomBytes(4).toString("hex")}`);
+  writeFileSync(tmp, JSON.stringify(record, null, 2) + "\n");
+  renameSync(tmp, marker);
+}
+
 /** The folders setup made for its copies, from their markers, limited to `home`: of every copy in `base`, or of `dirs`. */
 export function copyFolders(base: string, home: string, dirs: string[] = copiesIn(base)): string[] {
   const out: string[] = [];
@@ -417,7 +444,9 @@ export function installCopy(plan: CopyPlan, folders: string[]): void {
       }
     }
     if (hashCopy(tmp) !== plan.hash) throw new Error(`the files under ${plan.source} changed while setup copied them, so setup did not install the copy. Rerun setup.`);
-    const marker = { package: "verifyanything", version: plan.version, hash: plan.hash, source: plan.source, installedAt: new Date().toISOString(), folders };
+    // A copy replaced in place keeps the list of configs setup registered it in.
+    const configs = copyConfigs(plan.dir);
+    const marker = { package: "verifyanything", version: plan.version, hash: plan.hash, source: plan.source, installedAt: new Date().toISOString(), folders, ...(configs.length ? { configs } : {}) };
     writeFileSync(join(tmp, COPY_MARKER), JSON.stringify(marker, null, 2) + "\n");
     let old: string | undefined;
     if (existsSync(plan.dir)) {

@@ -250,7 +250,7 @@ describe("interactive uninstall in a real terminal", () => {
       cast,
       steps: [
         { expect: "Remove Verify Anything from which agents?" },
-        { expect: "◼ Cursor (detected, already registered)" },
+        { expect: "◼ Cursor (detected, already registered, skill installed)" },
         { send: KEY.enter },
         { expect: "Apply these changes?" },
         { send: KEY.enter },
@@ -296,6 +296,49 @@ describe("interactive uninstall in a real terminal", () => {
     });
     expect(r.error, r.screen).toBeNull();
     expect(existsSync(shared)).toBe(false);
+  });
+
+  // Enter at the agent list must not report "Nothing to change." while setup's entry or skill is still there.
+  it("starts with an agent selected whose config it cannot edit, and fails as --yes does", () => {
+    const home = standInHome();
+    expect(va(["setup", "--home", home, "--client", "codex", "--no-skill", "--yes"]).code).toBe(0);
+    const config = join(home, ".codex", "config.toml");
+    writeFileSync(config, `${readFileSync(config, "utf8")}\n[[mcp_servers]]\nname = "x"\n`);
+    const r = runInPty({
+      argv: [process.execPath, CLI, "uninstall"],
+      env: terminalEnv(home),
+      cols: 300,
+      steps: [{ expect: "Remove Verify Anything from which agents?" }, { expect: "◼ Codex (detected, config needs a fix)" }, { send: KEY.enter }, { expect: "Some changes are blocked" }],
+    });
+    expect(r.error, r.screen).toBeNull();
+    expect(r.exitCode).toBe(1);
+    expect(r.screen).toContain("[[mcp_servers]]");
+    expect(r.screen).not.toContain("Nothing to change.");
+  });
+
+  it("starts with the agents selected whose skill uninstall --no-skill left, and removes it", () => {
+    const home = standInHome();
+    expect(va(["setup", "--home", home, "--client", "codex", "--client", "claude-code", "--yes"]).code).toBe(0);
+    expect(va(["uninstall", "--home", home, "--no-skill", "--yes"]).code).toBe(0);
+    const skills = [join(home, ".codex", "skills", "verify-anything"), join(home, ".claude", "skills", "verify-anything")];
+    for (const s of skills) expect(existsSync(s), s).toBe(true);
+    const r = runInPty({
+      argv: [process.execPath, CLI, "uninstall"],
+      env: terminalEnv(home),
+      cols: 300,
+      steps: [
+        { expect: "Remove Verify Anything from which agents?" },
+        { expect: "◼ Claude Code (detected, skill installed)" },
+        { expect: "◼ Codex (detected, skill installed)" },
+        { send: KEY.enter },
+        { expect: "Apply these changes?" },
+        { send: KEY.enter },
+        { expect: "Done." },
+      ],
+    });
+    expect(r.error, r.screen).toBeNull();
+    expect(r.exitCode).toBe(0);
+    for (const s of skills) expect(existsSync(s), s).toBe(false);
   });
 
   it("shows the plan for uninstall --dry-run and removes nothing", () => {
