@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { spawnSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { checkCanFail } from "../src/core/canFail.js";
 import { loadRegistry, runAndRecord, upsertCheck } from "../src/core/checks.js";
@@ -79,6 +80,49 @@ describe("repro checks", () => {
     const run = va(repo, "run", "--check", "half-rounding");
     expect(run.code).toBe(0);
     expect(run.out).toMatch(/half-rounding now passes; the bug looks fixed\. Clear `reproduces` and re-prove it\./);
+  });
+
+  // verify-change.md asks for the base-branch proof once a fix lands. With --against the other side is the base
+  // code, not a fix: a repro check that passes here and fails there shows the bug is fixed on this code.
+  it("say the bug looks fixed, and how to clear reproduces, when the check passes here and fails against the base", async () => {
+    const repo = makeRepo(BUGGY);
+    upsertCheck(repo, { id: "half-rounding", lane: "unit", command: "node t.js", covers: ["f.js"], reproduces: FINDING });
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", "pin the bug");
+    git(repo, "checkout", "-q", "-b", "fix");
+    spawnSync("sed", ["-i", "s/Math.floor/Math.ceil/", "f.js"], { cwd: repo });
+    git(repo, "commit", "-q", "-am", "round half up");
+    const res = await checkCanFail(repo, { checkId: "half-rounding", againstRef: "main" });
+    expect(res.entry.verdict).toBe("does-not-reproduce");
+    expect(res.explanation).not.toMatch(/backwards/);
+    expect(res.explanation).toMatch(/^The check passes on the current code and fails when product code put back to main \(1 file\), tests kept as they are now, so the bug looks fixed here: half\(5\) returns 2, not 3\./);
+    expect(res.explanation).toContain(`va checks add half-rounding --lane unit --reproduces "" -- node t.js`);
+    expect(res.explanation).toContain("register_check with reproduces");
+    expect(loadRegistry(repo).checks[0]!.failFirst).toBeUndefined();
+    // Following that advice proves it as a regular check.
+    expect(va(repo, "checks", "add", "half-rounding", "--lane", "unit", "--reproduces", "", "--", "node", "t.js").code).toBe(0);
+    const again = await checkCanFail(repo, { checkId: "half-rounding", againstRef: "main" });
+    expect(again.entry.verdict).toBe("can-fail");
+    expect(loadRegistry(repo).checks[0]!.failFirst?.break).toMatch(/put back to main/);
+  });
+
+  // The test on the branch uses a function the base does not have. The base run then fails with a TypeError,
+  // not the bug, so it shows nothing about whether the bug was there.
+  it("do not call the bug fixed when the base fails for another reason", async () => {
+    const repo = makeRepo(BUGGY);
+    upsertCheck(repo, { id: "half-rounding", lane: "unit", command: "node t.js", covers: ["f.js"], expect: "Expected values to be strictly equal", reproduces: FINDING });
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", "pin the bug");
+    git(repo, "checkout", "-q", "-b", "fix");
+    writeFileSync(join(repo, "f.js"), "exports.halve = (x) => Math.ceil(x / 2);\n");
+    writeFileSync(join(repo, "t.js"), "const assert = require('node:assert');\nconst { halve } = require('./f.js');\nassert.strictEqual(halve(5), 3);\n");
+    git(repo, "commit", "-q", "-am", "rename and fix");
+    const res = await checkCanFail(repo, { checkId: "half-rounding", againstRef: "main", keep: ["t.js"] });
+    expect(res.entry.verdict).toBe("does-not-reproduce");
+    expect(res.explanation).not.toMatch(/looks fixed|backwards/);
+    expect(res.explanation).toMatch(/^The check passes on the current code, so it does not reproduce the bug \(half\(5\) returns 2, not 3\)\. It failed when product code put back to main \(1 file\), tests kept as they are now, but its output does not match \/Expected values to be strictly equal\/, so that run does not show the bug was there\./);
+    expect(res.explanation).toContain("Read broken.tail, the run on main. Once you know the bug is fixed, clear reproduces with va checks add half-rounding");
+    expect(res.entry.broken?.tail).toMatch(/TypeError: halve is not a function/);
   });
 
   it("lose their proof when reproduces is cleared, so the check is proven again as a regular one", async () => {
