@@ -156,7 +156,7 @@ export function formatCheckEntry(e: CheckEntry, runId?: string): string {
   }
   const status = e.result.passed ? green("pass") : red(e.result.timedOut ? "timed out" : `FAIL (exit ${e.result.exitCode ?? e.result.signal})`);
   const out = [`${status} ${bold(show(e.name))} ${dim(ms(e.result.durationMs))}`];
-  if (e.reproduces && e.result.passed) out.push(yellow(`  ${show(e.name)} now passes; the bug looks fixed. Clear \`reproduces\` and re-prove it.`));
+  if (e.reproduces && e.result.passed) out.push(yellow(`  ${show(e.name)} now passes; the bug looks fixed. Clear \`reproduces\` and re-prove it. Until then va run fails.`));
   if (e.notReproduced) out.push(yellow(`  ${show(e.name)} failed, but not the bug: ${show(e.notReproduced)}`));
   if (!e.result.passed && e.result.tail) out.push(dim(e.result.tail.split("\n").map((l) => `  ${l}`).join("\n")));
   out.push(dim(`  output: .verify/runs/${runId ?? "..."}/${e.result.stdout}`));
