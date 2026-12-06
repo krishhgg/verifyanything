@@ -299,6 +299,10 @@ fn extract(archive: &str, dir: &str) {
         let result: io::Result<()> = (|| {
             match e.kind {
                 Kind::Dir => {
+                    // A file the archive put here earlier gives way to the folder, as in GNU tar.
+                    if fs::symlink_metadata(&dest).is_ok_and(|m| !m.is_dir()) {
+                        fs::remove_file(&dest)?;
+                    }
                     fs::create_dir_all(&dest)?;
                     // Writable while its contents go in; its own mode and time are set at the end.
                     fs::set_permissions(&dest, Permissions::from_mode(e.mode | 0o700))?;

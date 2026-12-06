@@ -76,6 +76,19 @@ fn parse_octal(field: &[u8]) -> Option<u64> {
     u64::from_str_radix(s, 8).ok()
 }
 
+/// A header time: octal, or GNU tar's binary form, which is two's complement when the first byte is 0xff and so
+/// also holds times before 1970.
+fn parse_time(field: &[u8]) -> Option<i64> {
+    if field.first() == Some(&0xff) {
+        let mut v: i64 = -1;
+        for &b in &field[1..] {
+            v = v.checked_mul(256)?.checked_add(b as i64)?;
+        }
+        return Some(v);
+    }
+    parse_octal(field).and_then(|v| i64::try_from(v).ok())
+}
+
 fn put_str(field: &mut [u8], s: &str) {
     let b = s.as_bytes();
     let n = b.len().min(field.len());
@@ -282,7 +295,7 @@ impl<R: Read> Reader<R> {
             };
             let mtime = match pax.remove("mtime") {
                 Some(s) => pax_time(&s),
-                None => parse_octal(&h[136..148]).unwrap_or(0) as i64,
+                None => parse_time(&h[136..148]).unwrap_or(0),
             };
             let kind = match h[156] {
                 FILE | 0 | b'7' => Kind::File,

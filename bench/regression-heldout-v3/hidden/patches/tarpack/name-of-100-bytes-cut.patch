@@ -1,8 +1,8 @@
 diff --git a/src/tar.rs b/src/tar.rs
-index 4369203..09646a8 100644
+index 33433d2..1c57660 100644
 --- a/src/tar.rs
 +++ b/src/tar.rs
-@@ -270,7 +270,7 @@ impl<R: Read> Reader<R> {
+@@ -283,7 +283,7 @@ impl<R: Read> Reader<R> {
                  _ => {}
              }
              let prefix = if &h[257..262] == b"ustar" { cstr(&h[345..500]) } else { String::new() };

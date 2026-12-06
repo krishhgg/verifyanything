@@ -1,8 +1,8 @@
 diff --git a/src/tar.rs b/src/tar.rs
-index 4369203..a81bd1a 100644
+index 33433d2..1ffaa6f 100644
 --- a/src/tar.rs
 +++ b/src/tar.rs
-@@ -90,7 +90,7 @@ fn cstr(field: &[u8]) -> String {
+@@ -103,7 +103,7 @@ fn cstr(field: &[u8]) -> String {
  pub fn header(name: &str, typeflag: u8, mode: u32, size: u64, mtime: u64, link: &str) -> [u8; BLOCK] {
      let mut h = [0u8; BLOCK];
      put_str(&mut h[0..100], name);
