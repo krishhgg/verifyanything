@@ -1843,6 +1843,25 @@
       "syncContent": "sha256:1c5eebde165f4ace7afa491bb17009dffdd0292986c60112ea54983d2fb81550"
     },
     {
+      "id": "mutation-json-edit",
+      "lane": "unit",
+      "command": "npx vitest run test/mutation/jsonEdit.test.ts",
+      "covers": [
+        "src/setup/jsonEdit.ts",
+        "test/mutation/jsonEdit.test.ts"
+      ],
+      "proves": "jsonEdit.ts refuses configs it cannot edit safely with the reason, lays a new server out like the file (one line compact or spaced, an empty object opened up in a pretty file, two spaces by default), removes only the server, and leaves every other byte",
+      "failFirst": {
+        "commit": "ccdda9af9dfd05dfd5ba65a4abcc3bc18e85e4f5",
+        "at": "2026-12-06T07:45:25.880Z",
+        "break": "no config has a servers object (Stryker mutant 445)",
+        "expect": "FAIL .*is true only for a file with that key",
+        "content": "sha256:c7580b6162eb44b7c667359b405ff99e3124ec82794800a3b2ebb4468f8032d8"
+      },
+      "syncCommit": "3c605a16fbd1673b5146b3883e958a40921355e2",
+      "syncContent": "sha256:c7580b6162eb44b7c667359b405ff99e3124ec82794800a3b2ebb4468f8032d8"
+    },
+    {
       "id": "mutation-report",
       "lane": "unit",
       "command": "npx vitest run test/mutation/report.test.ts",

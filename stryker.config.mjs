@@ -6,8 +6,10 @@
 /** @type {import("@stryker-mutator/api/core").PartialStrykerOptions} */
 export default {
   testRunner: "vitest",
-  // Only the test files that import the mutated file, directly or through other modules, run.
-  vitest: { configFile: "vitest.config.ts", related: true },
+  // Only the test files that import the mutated file, directly or through other modules, run. Forks, as
+  // npm test uses: in Stryker's default worker threads, a test that sets process.env.HOME does not change
+  // what os.homedir() returns, so the setup tests fail before any mutant runs.
+  vitest: { configFile: "vitest.config.ts", related: true, pool: "forks" },
   // Each mutant runs only the tests that reached its code in the first, unmutated run.
   coverageAnalysis: "perTest",
   // The machine is shared. Two workers keep memory use low.

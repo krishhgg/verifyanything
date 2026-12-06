@@ -6,7 +6,7 @@ The score is not a gate. No CI job reads it, and a PR is never held back because
 
 ## Run it
 
-StrykerJS runs the vitest suite against each mutant of one file. [`stryker.config.mjs`](../stryker.config.mjs) holds the settings: two workers, and per-test coverage, so each mutant runs only the tests that reached its code in the first, unmutated run.
+StrykerJS runs the vitest suite against each mutant of one file. [`stryker.config.mjs`](../stryker.config.mjs) holds the settings: two workers, per-test coverage, so each mutant runs only the tests that reached its code in the first, unmutated run, and vitest's forks pool, as `npm test` uses. Stryker's default is worker threads, where a test that sets `process.env.HOME` does not change what `os.homedir()` returns, so the setup tests failed before any mutant ran.
 
 ```bash
 npm run mutate -- --mutate src/core/glob.ts
@@ -37,6 +37,8 @@ Each gap test was then proved with its mutant as the break, through `va can-fail
 | src/core/glob.ts | 425 | 88.00% | 52 | 35 | 96.00% | [test/mutation/glob.test.ts](../test/mutation/glob.test.ts) |
 | src/core/checks.ts | 1218, then 1479 | 76.85% | 285 | 167 | 88.39% of 1395 run (see below) | [test/mutation/checks.test.ts](../test/mutation/checks.test.ts), [test/mutation/drift.test.ts](../test/mutation/drift.test.ts) |
 | src/core/report.ts | 715 | 88.53% | 82 | 69 | 98.18% | [test/mutation/report.test.ts](../test/mutation/report.test.ts) |
+| src/core/evidence.ts | 872 | not run | | | | Skipped: see below |
+| src/setup/jsonEdit.ts | 448 | 78.57% | 96 | 66 | 93.30% | [test/mutation/jsonEdit.test.ts](../test/mutation/jsonEdit.test.ts) |
 
 Survivors include the mutants no test reached ("no coverage"). The score counts a timed-out mutant as killed: most are a loop that no longer ends. The property tests draw new inputs on every run, so a mutant only they catch can be killed in one run and survive the next. The final run is the one after the gap tests landed.
 
@@ -325,3 +327,58 @@ Each gap has a test in [test/mutation/report.test.ts](../test/mutation/report.te
 | Mutants | Why |
 | --- | --- |
 | 423, 433, 502, 514 | The `?? ""` fallbacks on lines that only run when `reproduces` or `crash` is set. |
+
+## src/core/evidence.ts
+
+Skipped. Nearly every test reaches this file: the first, unmutated run ran 1132 tests. A mutant no in-process test kills reruns all of them, about 7 minutes, so Stryker put the run at 17 hours, far past the 90-minute limit, and splitting the file by lines would not help. The run was stopped after 223 of its 872 mutants: 210 not covered, 10 killed, 3 survived. Most of the file's behavior is reached through the CLI, which Stryker cannot see. A mutation pass here needs a smaller test set that still reaches this file, chosen by hand.
+
+## src/setup/jsonEdit.ts
+
+Baseline: 448 mutants, 350 killed, 2 timed out, 76 survived, 20 not covered (78.57%). The run took 13 minutes.
+
+Final: 416 killed, 2 timed out, 27 survived, 3 not covered (93.30%). The 30 left are the equivalent and not-worth-a-test mutants below.
+
+Each gap has a test in [test/mutation/jsonEdit.test.ts](../test/mutation/jsonEdit.test.ts), check `mutation-json-edit`. The tests call the exported functions on config text and compare the result byte for byte. One mutant per test was proved with can-fail; the Stryker rerun shows the rest killed.
+
+The full-suite check here ran the e2e suite too, since setup's CLI paths live there. With twelve gap mutants applied at once, the property test in `test/setup-json-text.test.ts` failed after 264 random cases, on an empty servers object holding a comment. Each of the five mutants that touch that path passed the same file three times out of three when applied alone, so the failure came from mutants acting together on a rare input, and they are counted as gaps.
+
+### Gaps
+
+| Mutants | What the mutant does | The rule the test holds |
+| --- | --- | --- |
+| 4 | A file of only spaces is not empty | A blank file is read as empty, so setup writes a new config into it. |
+| 12, 13 | A parse error names the wrong line | It names the line the error is on. |
+| 17, 18, 20, 23, 24 | A file whose root is an array or a string is accepted | It is "not a JSON object". |
+| 52, 55, 56 | A servers value that is not an object is accepted | It is refused with that reason. |
+| 337, 338, 346, 347, 348, 362, 363, 365, 366, 367, 369, 370, 372, 376, 383, 387, 394, 395, 397, 398, 399 | `setServer`, `updateServer`, or `removeServer` goes on with a file it cannot edit safely: not valid JSON, a key or server given twice, a missing server, or a field given twice | Each refuses with the reason, and the caller writes nothing. The setup tests reach these functions only through `clients.ts`, which checks the file first, so no test called them on such a file. |
+| 344 | A new config file ends without a line break | It is two-space JSON ending in a line break. |
+| 116, 117, 125, 128 to 130, 136, 195, 198, 200, 203 | A one-line file gets an entry in the wrong style, or opens up | A one-line file stays on one line, compact or spaced as it is. |
+| 106 | An empty servers object in a pretty file gets a one-line entry | It opens up, as the comment in `multiline` says. |
+| 79, 84 | A file with line breaks but no indentation gets a one-line entry, or the indent comes from the wrong line | Two spaces, from the line the object starts on. The property test in `test/setup-json-text.test.ts` catches 79 on runs whose random layout has no indentation; Stryker's run drew none. |
+| 211 | The server goes above a comment in an empty servers object | It goes below the comment. |
+| 259, 305 to 309 | Removing the first of several servers on one line breaks the file | Only that server goes. |
+| 324 | An empty object later in the file is rewritten from `{ }` to `{}` | Every byte outside the edit stays. |
+| 401, 402 | `removeServer` goes on when the server is not there | It returns the file unchanged. |
+| 443 to 451 | `hasServers` is wrong | True only for a file with the servers key; false for an empty or broken file. |
+
+### Equivalent
+
+| Mutants | Why no caller can see it |
+| --- | --- |
+| 29, 34, 35, 46, 64, 111, 183, 252, 388 | Optional chaining and `?? []` on nodes from a parse with no errors: objects always have children, and properties always have a key and a value. |
+| 86 | `[ \t]*` matches at the start of the line either way, possibly empty. |
+| 161 | A member's line is never the last line of the file: the closing brace follows. |
+| 202, 228 | The indent passed to `render` for a one-line value is not used. |
+| 287 | When the removed member is last and had no comma, the member before it always has one. |
+| 293 | `collapseEmpty` changes nothing unless the object is empty. |
+| 353, 355, 356 | The servers value is either missing or an object here; `findServer` refused anything else. |
+| 420, 422, 428, 429 | In `checked`, an unparsable result or a missing key gives a value that still differs from the expected one, or no key named "undefined" exists. |
+
+### Not worth a test
+
+| Mutants | Why |
+| --- | --- |
+| 76 | Indentation that mixes a space and then a tab. |
+| 122 | Arrays inside arrays in a spaced one-line file; setup writes arrays of strings only. |
+| 144, 146, 147, 148, 150 | They change what happens only with a comment, or a space, between a member and its comma. |
+| 207 | An empty servers object holding more whitespace than one line break and the closing indent: the braces open up the same, keeping the extra blank line. |
