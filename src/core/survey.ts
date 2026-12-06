@@ -1,7 +1,7 @@
 import { realpathSync } from "node:fs";
 import { basename as pathBasename, join, resolve } from "node:path";
 import { MAX_WALK_FILES, exists, listRepoFiles, readJson, readText, basename, dirname, extname } from "./files.js";
-import { currentBranch, dirtyFiles, headCommit, isGitRepo, remoteUrl } from "./git.js";
+import { currentBranch, dirtyFiles, GitReadError, headCommit, isGitRepo, remoteUrl } from "./git.js";
 import {
   CODE_EXTS,
   PY_MANIFEST,
@@ -621,7 +621,12 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
     git.head = headCommit(root);
     git.branch = currentBranch(root);
     git.remote = remoteUrl(root);
-    git.dirtyFiles = dirtyFiles(root).length;
+    try {
+      git.dirtyFiles = dirtyFiles(root).length;
+    } catch (e) {
+      if (!(e instanceof GitReadError)) throw e;
+      unknowns.push(`git ${e.command} failed (${e.reason}), so the number of uncommitted files is unknown, and drift and affected cannot rule out a change until it works.`);
+    }
   } else {
     unknowns.push("Not a git repository. Fail-first checks against a ref, affected checks, and drift need git.");
   }

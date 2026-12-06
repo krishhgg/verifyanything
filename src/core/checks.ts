@@ -5,9 +5,10 @@ import { join, posix, resolve, sep } from "node:path";
 import { addEntryToCurrentRun, checkedOut, ensureVerifyDir, entryCode, currentRun, newEntryId, saveOutputs, withStateLock, writeFileAtomic, type CheckEntry } from "./evidence.js";
 import { passed, runCommand, type CommandResult } from "./exec.js";
 import { loadCrash } from "./crash.js";
-import { changedFilesBetween, changedFilesSince, commitSubjects, dirtyFiles, hasRemote, headCommit, isAncestor, isGitRepo, listGitFiles, resolveRef, treeBlobs, UNREADABLE, worktreeBlobs } from "./git.js";
+import { changedFilesBetween, changedFilesSince, commitSubjects, dirtyFiles, GitReadError, hasRemote, headCommit, isAncestor, isGitRepo, listGitFiles, resolveRef, treeBlobs, UNREADABLE, worktreeBlobs } from "./git.js";
 import { bracesClosed, expandBraces, forwardSlashes, globProblem, matchesAny, shortGlob } from "./glob.js";
 import { assertNoBreakOnDisk, guardCheckRun } from "./canFail.js";
+import { escaped } from "./text.js";
 import { LANES, type Lane } from "./types.js";
 import { isVerifyState, VERIFY_DIR } from "./verifyDir.js";
 
@@ -110,14 +111,6 @@ export function loadRegistry(repoInput: string): Registry {
 
 /** A full commit id, SHA-1 or SHA-256. A ref such as HEAD or main moves with each commit. */
 const COMMIT_ID = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i;
-
-/**
- * Text from checks.json for an error message. The message reaches a terminal and the file may come from
- * someone else's commit, so control characters and bidirectional marks are written as escapes.
- */
-function escaped(text: string): string {
-  return text.replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
-}
 
 /** A value from checks.json as an error message quotes it, escaped. */
 function shown(value: unknown): string {
@@ -263,7 +256,13 @@ export function checkCovers(repoInput: string, covers: string[]): string[] {
     }
     if (parts.every((p) => /^\.?\/*$/.test(p))) throw new Error(`Cover "${cover}" names the repo folder itself, which matches no file. Use "**" to cover every file.`);
   }
-  const listed = listGitFiles(repo);
+  let listed: string[] | undefined;
+  try {
+    listed = listGitFiles(repo);
+  } catch (e) {
+    if (!(e instanceof GitReadError)) throw e;
+    return [`va could not check that the covers match files: git ${e.command} failed (${e.reason}). Run git ${e.command} to see why.`];
+  }
   if (!listed) return [];
   // Drift leaves out the files va writes itself, so a cover that matches only those can never show a change.
   const files = listed.filter((f) => !isVerifyState(f));
@@ -375,7 +374,13 @@ function proofOnCovers(repo: string, proof: FailFirstRecord, before: string[], a
   const older: FailFirstRecord = { ...rest, content: content ?? NO_FILES };
   // A proof with covers but no hash was recorded before the hash existed. Nothing says which code it ran on.
   if (content === undefined && before.length) return older;
-  const now = worktreeBlobs(repo, (p) => !isVerifyState(p) && (matchesAny(p, before) || matchesAny(p, after)));
+  let now: { path: string; mode: string; id: string }[] | undefined;
+  try {
+    now = worktreeBlobs(repo, (p) => !isVerifyState(p) && (matchesAny(p, before) || matchesAny(p, after)));
+  } catch (e) {
+    if (e instanceof GitReadError) return older;
+    throw e;
+  }
   const atProof = proof.commit ? treeBlobs(repo, proof.commit) : undefined;
   if (!now || !atProof || hashCovered(now, before) !== (content ?? NO_FILES)) return older;
   const added = (path: string): boolean => !isVerifyState(path) && matchesAny(path, after) && !matchesAny(path, before);
@@ -559,6 +564,16 @@ function given(ref: string | undefined): string | undefined {
   return ref?.trim() ? ref : undefined;
 }
 
+/** isAncestor, with false when git cannot tell, as for a HEAD with no commit yet. */
+function isAncestorOrUnknown(repo: string, ancestor: string, descendant: string): boolean {
+  try {
+    return isAncestor(repo, ancestor, descendant);
+  } catch (e) {
+    if (e instanceof GitReadError) return false;
+    throw e;
+  }
+}
+
 export function affectedChecks(repoInput: string, baseInput?: string): AffectedResult {
   const repo = resolve(repoInput);
   const base = given(baseInput);
@@ -577,14 +592,21 @@ export function affectedChecks(repoInput: string, baseInput?: string): AffectedR
   }
   // Compared by commit, not by name: on main with a remote the base is origin/main, and a detached HEAD has
   // no branch name, yet both can sit on the base's own commit. A HEAD behind the base has no commits of its own either.
-  if (!base && isAncestor(repo, "HEAD", ref)) {
+  if (!base && isAncestorOrUnknown(repo, "HEAD", ref)) {
     const where = resolveRef(repo, "HEAD") === resolveRef(repo, ref) ? `at ${ref}, the base itself` : `behind ${ref}, the base`;
     return everyCheck(
       `HEAD is ${where}, so commits on it cannot be told from the base and every check runs. Pass a base ref to compare with an earlier commit, or HEAD to select by uncommitted changes only.`,
     );
   }
   if (!resolveRef(repo, ref)) throw new Error(`Could not resolve base "${ref}".`);
-  const since = changedFilesSince(repo, ref);
+  let since: string[] | undefined;
+  try {
+    since = changedFilesSince(repo, ref);
+  } catch (e) {
+    // git could not read the uncommitted changes. Read as none, a check on a broken file would be skipped.
+    if (!(e instanceof GitReadError)) throw e;
+    return everyCheck(`git ${e.command} failed (${e.reason}), so no check can be ruled out and every check runs. Run git ${e.command} to see why`);
+  }
   // No merge base, as in a shallow clone: nothing can be ruled out.
   if (!since) return everyCheck(`could not compare with ${ref}: no common history (in a shallow clone, fetch more history), so every check runs`);
   const changed = since.filter((f) => !f.startsWith(`${VERIFY_DIR}/runs/`));
@@ -642,22 +664,44 @@ export function verificationDrift(repoInput: string): DriftReport {
   const reg = loadRegistry(repo);
   const git = isGitRepo(repo);
   const head = git ? headCommit(repo) : undefined;
+  // Each git read runs once, the first time a check needs it. A read that fails throws a GitReadError for
+  // every check that needs it, and that check's drift is unknown: read as an empty answer, a failed git
+  // status would mean no uncommitted changes, and a broken covered file would read as in sync.
   // va's own state is not code a check is about. Every sync rewrites checks.json, so a cover such as **
   // or *.json that counted it would never reach in sync.
-  const dirty = git ? dirtyFiles(repo).filter((f) => !isVerifyState(f)) : [];
+  const dirtyNow = once(() => (git ? dirtyFiles(repo).filter((f) => !isVerifyState(f)) : []));
   const unmatched = unmatchedCoversIn(repo);
-  // Read once, for the checks whose sync commit a squash merge left behind.
-  let headTree: { path: string; mode: string; id: string }[] | undefined;
-  let worktree: { path: string; mode: string; id: string }[] | undefined;
   const proved = reg.checks.filter((c) => c.failFirst?.content && c.covers.length);
+  // Only the files some proof covers are hashed.
+  const worktreeNow = once(() => worktreeBlobs(repo, (p) => !isVerifyState(p) && proved.some((c) => matchesAny(p, c.covers))) ?? []);
+  // For the checks whose sync commit a squash merge left behind.
+  const headTreeNow = once(() => treeBlobs(repo, "HEAD", { strict: true }) ?? []);
   // Per check, the covered files git could not read while hashing them for the proof.
   const unreadable: string[][] = [];
   const checks: DriftItem[] = reg.checks.map((check, index) => {
+    try {
+      return driftOf(check, index);
+    } catch (e) {
+      if (!(e instanceof GitReadError)) throw e;
+      delete unreadable[index];
+      return {
+        id: check.id,
+        lane: check.lane,
+        syncCommit: check.syncCommit,
+        failFirst: check.failFirst ? "seen" : "never",
+        status: "unknown",
+        reason: `git ${e.command} failed (${e.reason}), so drift cannot tell whether the covered files changed. Run git ${e.command} to see why, fix it, then rerun drift.`,
+        changedFiles: [],
+        commits: [],
+      };
+    }
+  });
+
+  function driftOf(check: CheckDef, index: number): DriftItem {
     const failFirst = check.failFirst ? "seen" : "never";
     let failFirstOn: DriftItem["failFirstOn"];
     if (git && check.failFirst?.content && check.covers.length) {
-      // Only the files some proof covers are hashed.
-      worktree ??= worktreeBlobs(repo, (p) => !isVerifyState(p) && proved.some((c) => matchesAny(p, c.covers))) ?? [];
+      const worktree = worktreeNow();
       failFirstOn = workingContent(repo, check.covers, worktree) === check.failFirst.content ? "current-code" : "older-code";
       unreadable[index] = worktree.filter((b) => b.id === UNREADABLE && matchesAny(b.path, check.covers)).map((b) => b.path);
     }
@@ -694,10 +738,9 @@ export function verificationDrift(repoInput: string): DriftReport {
       const where = present ? "is not in the history of HEAD" : "is not in this clone";
       if (check.syncContent && check.covers.length) {
         const covered = (f: string): boolean => !isVerifyState(f) && matchesAny(f, check.covers);
-        const uncommitted = dirty.filter(covered);
+        const uncommitted = dirtyNow().filter(covered);
         const lost = `sync commit ${short} ${where}, as after a squash merge or rebase`;
-        headTree ??= treeBlobs(repo, "HEAD") ?? [];
-        if (coveredContent(repo, "HEAD", check.covers, headTree) === check.syncContent) {
+        if (coveredContent(repo, "HEAD", check.covers, headTreeNow()) === check.syncContent) {
           if (uncommitted.length) {
             return {
               ...base,
@@ -727,7 +770,7 @@ export function verificationDrift(repoInput: string): DriftReport {
     const between = changedFilesBetween(repo, check.syncCommit, "HEAD");
     if (!between) return { ...base, status: "unknown", reason: `git could not diff ${check.syncCommit.slice(0, 12)} against HEAD`, changedFiles: [], commits: [] };
     const committed = between.filter((f) => !isVerifyState(f) && matchesAny(f, check.covers));
-    const uncommitted = dirty.filter((f) => matchesAny(f, check.covers));
+    const uncommitted = dirtyNow().filter((f) => matchesAny(f, check.covers));
     const changedFiles = [...new Set([...committed, ...uncommitted])].sort();
     if (changedFiles.length === 0) return quiet("no covered file changed since the sync commit");
     if (committed.length === 0) {
@@ -747,7 +790,7 @@ export function verificationDrift(repoInput: string): DriftReport {
       changedFiles: changedFiles.slice(0, 30),
       commits,
     };
-  });
+  }
 
   checks.forEach((item, index) => {
     const files = unreadable[index]?.sort();
@@ -758,6 +801,22 @@ export function verificationDrift(repoInput: string): DriftReport {
   });
   const featureMaps = verifySkillIssues(repo, reg.checks);
   return { head, checks, featureMaps };
+}
+
+/** A function that calls fn the first time, then returns its value, or throws its error, every time. */
+function once<T>(fn: () => T): () => T {
+  let result: { value: T } | { error: unknown } | undefined;
+  return () => {
+    if (!result) {
+      try {
+        result = { value: fn() };
+      } catch (error) {
+        result = { error };
+      }
+    }
+    if ("error" in result) throw result.error;
+    return result.value;
+  };
 }
 
 /** The frontmatter `name` of a skill file, or undefined when it has none or it is empty. */

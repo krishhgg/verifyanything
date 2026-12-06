@@ -972,6 +972,28 @@
       }
     },
     {
+      "id": "drift-git-read-errors",
+      "lane": "unit",
+      "command": "npx vitest run test/drift-git-errors.test.ts",
+      "covers": [
+        "src/core/git.ts",
+        "src/core/checks.ts",
+        "src/core/survey.ts",
+        "test/drift-git-errors.test.ts"
+      ],
+      "proves": "When git status, git diff, or git ls-files fails in a repository, as when a submodule's git folder is gone or its HEAD names a missing object, drift calls the check unknown with git's reason and --strict fails, affected runs every check, va run refuses, and the survey says the count is unknown, instead of reading the failure as no uncommitted changes.",
+      "expect": "AssertionError",
+      "syncCommit": "aa22b54de307d0f1179274711a0f7e5b637422d0",
+      "syncContent": "sha256:f56e5f6d608e62dee0f03133b8dbc250ce2209fce2c32494219ec3546e404269",
+      "failFirst": {
+        "commit": "aa22b54de307d0f1179274711a0f7e5b637422d0",
+        "at": "2026-12-06T12:08:55.661Z",
+        "break": "dirtyFiles reads a failed git status as no uncommitted changes again",
+        "expect": "AssertionError",
+        "content": "sha256:f56e5f6d608e62dee0f03133b8dbc250ce2209fce2c32494219ec3546e404269"
+      }
+    },
+    {
       "id": "drift-squash",
       "lane": "unit",
       "command": "npx vitest run test/drift-squash.test.ts",

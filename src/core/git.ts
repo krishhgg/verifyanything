@@ -1,6 +1,45 @@
 import { execGit } from "./exec.js";
 import { existsSync, lstatSync, readlinkSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { bare, escaped } from "./text.js";
+
+/**
+ * A git command va needs an answer from failed inside a repository, as when a submodule's git folder is
+ * gone or the index is corrupt. Read as an empty answer, it would mean "nothing changed": drift would call
+ * a check in sync and affected would skip it while a covered file is broken. So it is an error that names
+ * the command and git's reason.
+ */
+export class GitReadError extends Error {
+  constructor(
+    /** The git subcommand, such as "status". */
+    readonly command: string,
+    /** What git printed, escaped. */
+    readonly reason: string,
+    readonly cwd: string,
+  ) {
+    super(`git ${command} failed: ${reason}. Until it works, va cannot tell which files changed. Run git ${command} in ${cwd} to see why.`);
+    this.name = "GitReadError";
+  }
+}
+
+/** The error for a failed git call: the fatal and error lines git printed, or all of them when there are none. */
+function readError(cwd: string, args: string[], e: unknown): GitReadError {
+  const err = e as NodeJS.ErrnoException & { stderr?: Buffer | string; status?: number | null };
+  const lines = (err.stderr?.toString() ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
+  const fatal = lines.filter((l) => /^(fatal|error):/i.test(l));
+  const said = (fatal.length ? fatal : lines).join("; ");
+  const reason = said || (err.code === "ENOENT" ? "git is not installed" : typeof err.status === "number" ? `it exited with code ${err.status}` : err.message);
+  return new GitReadError(args[0] ?? "", escaped(bare(reason)).slice(0, 500), cwd);
+}
+
+/**
+ * For a git read that failed: undefined outside a repository, where there is nothing to read, and a
+ * GitReadError inside one, so the failure is never taken for an empty answer.
+ */
+function failedRead(cwd: string, args: string[], e: unknown): undefined {
+  if (isGitRepo(cwd)) throw readError(cwd, args, e);
+  return undefined;
+}
 
 function git(cwd: string, args: string[], opts: { maxBuffer?: number; env?: NodeJS.ProcessEnv } = {}): string | undefined {
   try {
@@ -19,14 +58,15 @@ function git(cwd: string, args: string[], opts: { maxBuffer?: number; env?: Node
 /**
  * git's NUL-separated output, one string per entry. Read as bytes with no size cap and split before
  * decoding: git status in a repo with hundreds of thousands of files can print more than any fixed buffer,
- * and a list cut off there read as no files at all. Undefined when git fails.
+ * and a list cut off there read as no files at all. Undefined when git fails, unless `strict` is set:
+ * then a failure inside a repository throws a GitReadError.
  */
-function gitList(cwd: string, args: string[], env?: NodeJS.ProcessEnv): string[] | undefined {
+function gitList(cwd: string, args: string[], env?: NodeJS.ProcessEnv, strict = false): string[] | undefined {
   let out: Buffer;
   try {
-    out = execGit(args, { cwd, env, stdio: ["ignore", "pipe", "ignore"], maxBuffer: Infinity });
-  } catch {
-    return undefined;
+    out = execGit(args, { cwd, env, stdio: ["ignore", "pipe", "pipe"], maxBuffer: Infinity });
+  } catch (e) {
+    return strict ? failedRead(cwd, args, e) : undefined;
   }
   const entries: string[] = [];
   for (let start = 0; start < out.length; ) {
@@ -196,22 +236,26 @@ function workingTreeEnv(cwd: string, staged?: string[]): NodeJS.ProcessEnv | und
   return env;
 }
 
-/** Tracked and untracked (not ignored) files, repo-relative. */
+/** Tracked and untracked (not ignored) files, repo-relative. Undefined outside git; a GitReadError when git fails in a repository. */
 export function listGitFiles(cwd: string): string[] | undefined {
-  const out = gitList(cwd, ["ls-files", "-z", "--cached", "--others", "--exclude-standard"]);
+  const out = gitList(cwd, ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], undefined, true);
   return out && [...new Set(out)];
 }
 
-/** Paths with uncommitted changes (staged, unstaged, or untracked). A rename lists both the old and the new path. */
+/**
+ * Paths with uncommitted changes (staged, unstaged, or untracked). A rename lists both the old and the new
+ * path. None outside git. Throws a GitReadError when git status fails in a repository.
+ */
 export function dirtyFiles(cwd: string): string[] {
-  const out = gitList(cwd, ["status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames", SUBMODULES], workingTreeEnv(cwd));
+  const out = gitList(cwd, ["status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames", SUBMODULES], workingTreeEnv(cwd), true);
   // With --no-renames there are no rename or copy entries, so each entry is "XY path".
   return (out ?? []).map((entry) => entry.slice(3));
 }
 
 /**
  * Files changed on this branch since it left `from`, plus uncommitted changes. A rename counts as both paths.
- * Undefined when git cannot diff, for example when `from` and HEAD share no history.
+ * Undefined when git cannot diff, for example when `from` and HEAD share no history. Throws a GitReadError
+ * when git cannot read the uncommitted changes.
  */
 export function changedFilesSince(cwd: string, from: string): string[] | undefined {
   const committed = gitList(cwd, ["diff", "--name-only", "--no-renames", "-z", SUBMODULES, `${from}...HEAD`]);
@@ -239,9 +283,9 @@ export function trackedFilesDifferentFromRef(cwd: string, ref: string): string[]
   return out && [...new Set(out)].sort();
 }
 
-/** Untracked files that .gitignore does not exclude. */
+/** Untracked files that .gitignore does not exclude. None outside git; a GitReadError when git fails in a repository. */
 export function untrackedFiles(cwd: string): string[] {
-  return (gitList(cwd, ["ls-files", "-z", "--others", "--exclude-standard"]) ?? []).sort();
+  return (gitList(cwd, ["ls-files", "-z", "--others", "--exclude-standard"], undefined, true) ?? []).sort();
 }
 
 /** Content of a file at a ref, or undefined if it did not exist there. */
@@ -271,9 +315,13 @@ export function commitSubjects(cwd: string, from: string, to: string, paths: str
     });
 }
 
-/** Every file in a commit's tree with its mode and blob id, from `git ls-tree`. Undefined when git cannot read the tree. */
-export function treeBlobs(cwd: string, ref: string): { path: string; mode: string; id: string }[] | undefined {
-  const out = gitList(cwd, ["ls-tree", "-r", "-z", "--full-tree", ref]);
+/**
+ * Every file in a commit's tree with its mode and blob id, from `git ls-tree`. Undefined when git cannot
+ * read the tree, as for a commit a squash merge left behind. With `strict`, for a commit that must be
+ * there, such as HEAD, that is a GitReadError instead.
+ */
+export function treeBlobs(cwd: string, ref: string, opts: { strict?: boolean } = {}): { path: string; mode: string; id: string }[] | undefined {
+  const out = gitList(cwd, ["ls-tree", "-r", "-z", "--full-tree", ref], undefined, opts.strict);
   if (out === undefined) return undefined;
   const blobs: { path: string; mode: string; id: string }[] = [];
   // Each entry is "<mode> <type> <id>\t<path>".
@@ -312,10 +360,11 @@ function hashObjects(cwd: string, paths: string[], env?: NodeJS.ProcessEnv): str
  * Every file git would track in the working tree that `wanted` keeps, with the mode and blob id `git add`
  * would record: the index entry for a file that matches it, `git hash-object` for a changed or untracked
  * one, and the checked-out commit for a submodule. A deleted file is left out, and one git cannot read
- * gets the id UNREADABLE. Undefined when git cannot list the files.
+ * gets the id UNREADABLE. Undefined outside git. Throws a GitReadError when git cannot list the files, the
+ * changed ones, or a changed submodule's commit: a file left at its index id would hash as unchanged.
  */
 export function worktreeBlobs(cwd: string, wanted: (path: string) => boolean = () => true): { path: string; mode: string; id: string }[] | undefined {
-  const staged = gitList(cwd, ["ls-files", "-s", "-z"]);
+  const staged = gitList(cwd, ["ls-files", "-s", "-z"], undefined, true);
   if (staged === undefined) return undefined;
   const env = workingTreeEnv(cwd, staged);
   const byPath = new Map<string, { path: string; mode: string; id: string }>();
@@ -329,7 +378,7 @@ export function worktreeBlobs(cwd: string, wanted: (path: string) => boolean = (
   }
   // Without core.filemode, git ignores the executable bit on disk and keeps the mode in the index.
   const diskModes = process.platform !== "win32" && git(cwd, ["config", "--bool", "core.filemode"])?.trim() !== "false";
-  const changed = new Set([...(gitList(cwd, ["diff", "--name-only", "--no-renames", "-z", SUBMODULES], env) ?? []), ...untrackedFiles(cwd)].filter(wanted));
+  const changed = new Set([...(gitList(cwd, ["diff", "--name-only", "--no-renames", "-z", SUBMODULES], env, true) ?? []), ...untrackedFiles(cwd)].filter(wanted));
   const files: { path: string; mode: string }[] = [];
   for (const path of changed) {
     let stat;
@@ -340,9 +389,19 @@ export function worktreeBlobs(cwd: string, wanted: (path: string) => boolean = (
       continue;
     }
     if (stat.isDirectory()) {
-      // A submodule's entry is the commit it has checked out.
-      const head = byPath.get(path)?.mode === "160000" ? git(join(cwd, path), ["rev-parse", "HEAD"])?.trim() : undefined;
-      if (head) byPath.set(path, { path, mode: "160000", id: head });
+      // A submodule's entry is the commit it has checked out. One git lists as changed but cannot read
+      // would otherwise keep the commit the index records.
+      if (byPath.get(path)?.mode === "160000") {
+        const sub = join(cwd, path);
+        const args = ["rev-parse", "--verify", "HEAD^{commit}"];
+        let head: string;
+        try {
+          head = execGit(args, { cwd: sub, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+        } catch (e) {
+          throw readError(sub, args, e);
+        }
+        byPath.set(path, { path, mode: "160000", id: head });
+      }
       continue;
     }
     if (stat.isSymbolicLink()) {
@@ -363,11 +422,15 @@ export function worktreeBlobs(cwd: string, wanted: (path: string) => boolean = (
   return [...byPath.values()];
 }
 
+/** Whether `ancestor` is in the history of `descendant`. Throws a GitReadError when git cannot tell, as for a missing commit. */
 export function isAncestor(cwd: string, ancestor: string, descendant: string): boolean {
+  const args = ["merge-base", "--is-ancestor", ancestor, descendant];
   try {
-    execGit(["merge-base", "--is-ancestor", ancestor, descendant], { cwd, stdio: "ignore" });
+    execGit(args, { cwd, stdio: ["ignore", "ignore", "pipe"] });
     return true;
-  } catch {
-    return false;
+  } catch (e) {
+    // Exit 1 is git's "no". Any other failure is no answer.
+    if ((e as { status?: number }).status === 1) return false;
+    throw readError(cwd, args, e);
   }
 }
