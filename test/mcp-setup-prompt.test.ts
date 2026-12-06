@@ -40,6 +40,12 @@ describe("set_up_verification prompt", () => {
     expect(text).toMatch(/expectOnScreen/);
   });
 
+  it("asks for a break per promise row that tells the promised rule from a plausible wrong one", async () => {
+    const text = await prompt("set_up_verification");
+    expect(text).toMatch(/Each row gets its own break[^\n]*wrong rule[^\n]*not only the README's example[^\n]*check_can_fail with the wrong rule planted/);
+    expect(text).toMatch(/every row with an assertion names the break that proved it/);
+  });
+
   it("asks for numbers computed by the test and a restart that makes a new item", async () => {
     const text = await prompt("set_up_verification");
     expect(text).toMatch(/value the test computes/);
@@ -84,5 +90,6 @@ describe("set_up_verification prompt, the fast path's drives", () => {
 describe("verify_change prompt", () => {
   it("keeps the promise table in step with the change", async () => {
     expect(await prompt("verify_change")).toContain(".verify/PROMISES.md");
+    expect(await prompt("verify_change")).toMatch(/prove the row again with its break/);
   });
 });
