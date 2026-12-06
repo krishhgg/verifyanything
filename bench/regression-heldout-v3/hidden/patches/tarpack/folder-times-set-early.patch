@@ -1,8 +1,8 @@
 diff --git a/src/main.rs b/src/main.rs
-index 33a3db7..f45597e 100644
+index 7961204..b77127b 100644
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -290,6 +290,7 @@ fn extract(archive: &str, dir: &str) {
+@@ -300,6 +300,7 @@ fn extract(archive: &str, dir: &str) {
                      fs::create_dir_all(&dest)?;
                      // Writable while its contents go in; its own mode and time are set at the end.
                      fs::set_permissions(&dest, Permissions::from_mode(e.mode | 0o700))?;
@@ -10,13 +10,14 @@ index 33a3db7..f45597e 100644
                      dirs.push((dest.clone(), e.mode, e.mtime));
                  }
                  Kind::File => {
-@@ -329,8 +330,7 @@ fn extract(archive: &str, dir: &str) {
-         }
-     }
-     // Folder modes and times last, deepest first, so writing their contents does not change them.
+@@ -342,8 +343,8 @@ fn extract(archive: &str, dir: &str) {
+     // parent whose mode shuts others out is set only after everything inside it.
+     dirs.sort_by_key(|(path, _, _)| path.components().count());
+     let mut unset = 0;
 -    for (path, mode, mtime) in dirs.iter().rev() {
--        let _ = set_mtime(path, *mtime);
+-        let done = set_mtime(path, *mtime).and_then(|()| fs::set_permissions(path, Permissions::from_mode(*mode)));
 +    for (path, mode, _) in dirs.iter().rev() {
-         let _ = fs::set_permissions(path, Permissions::from_mode(*mode));
-     }
-     if refused > 0 {
++        let done = fs::set_permissions(path, Permissions::from_mode(*mode));
+         if let Err(err) = done {
+             eprintln!("tarpack: {}: {err}", path.display());
+             unset += 1;

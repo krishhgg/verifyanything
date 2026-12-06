@@ -6,8 +6,8 @@ import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, readlinkSyn
 import { tmpdir } from "node:os";
 import { dirname, join, resolve, sep } from "node:path";
 
-/** Names never copied from a fixture into a run: local installs and caches. */
-const SKIP = new Set(["node_modules", "__pycache__", ".venv", "data", ".pytest_cache"]);
+/** Names never copied from a fixture into a run: local installs, caches, and build outputs. */
+const SKIP = new Set(["node_modules", "__pycache__", ".venv", "data", ".pytest_cache", "target"]);
 
 export function copyFixture(src, dest) {
   cpSync(src, dest, { recursive: true, filter: (p) => !SKIP.has(p.split(sep).at(-1)) });

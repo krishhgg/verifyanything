@@ -96,6 +96,16 @@ fn create(archive: &str, paths: &[String], mtime: Option<u64>) {
             fail(1, format!("{p}: {e}"));
         }
     }
+    // An archive written inside a folder being archived must not take in itself, under any of its names.
+    if let Ok(meta) = fs::metadata(archive) {
+        sources.retain(|s| {
+            let same = fs::symlink_metadata(&s.from).is_ok_and(|m| m.is_file() && m.dev() == meta.dev() && m.ino() == meta.ino());
+            if same {
+                eprintln!("tarpack: skipping {}: it is the archive being written", s.from.display());
+            }
+            !same
+        });
+    }
     let file = File::create(archive).unwrap_or_else(|e| fail(1, format!("{archive}: {e}")));
     let mut out = BufWriter::new(file);
     let mut written = 0u64;
@@ -328,10 +338,19 @@ fn extract(archive: &str, dir: &str) {
             fail(1, format!("{}: {err}", e.path));
         }
     }
-    // Folder modes and times last, deepest first, so writing their contents does not change them.
+    // Folder modes and times last, deepest first, so writing their contents does not change them and a
+    // parent whose mode shuts others out is set only after everything inside it.
+    dirs.sort_by_key(|(path, _, _)| path.components().count());
+    let mut unset = 0;
     for (path, mode, mtime) in dirs.iter().rev() {
-        let _ = set_mtime(path, *mtime);
-        let _ = fs::set_permissions(path, Permissions::from_mode(*mode));
+        let done = set_mtime(path, *mtime).and_then(|()| fs::set_permissions(path, Permissions::from_mode(*mode)));
+        if let Err(err) = done {
+            eprintln!("tarpack: {}: {err}", path.display());
+            unset += 1;
+        }
+    }
+    if unset > 0 {
+        fail(1, format!("could not set the mode or time of {unset} folder{}", if unset == 1 { "" } else { "s" }));
     }
     if refused > 0 {
         fail(2, format!("refused {refused} entr{} that would land outside {dir}", if refused == 1 { "y" } else { "ies" }));

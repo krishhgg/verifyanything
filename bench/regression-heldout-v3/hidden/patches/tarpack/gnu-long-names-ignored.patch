@@ -1,9 +1,9 @@
 diff --git a/src/tar.rs b/src/tar.rs
-index e9e9639..be3785d 100644
+index dd0632e..34971a4 100644
 --- a/src/tar.rs
 +++ b/src/tar.rs
-@@ -250,10 +250,6 @@ impl<R: Read> Reader<R> {
-                     self.data(size)?;
+@@ -253,10 +253,6 @@ impl<R: Read> Reader<R> {
+                     parse_pax(&data, &mut self.global).ok_or(ReadError::Damaged(start))?;
                      continue;
                  }
 -                GNU_LONGNAME => {

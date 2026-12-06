@@ -2,9 +2,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import {
   applyPatch,
   bootstrapDiff,
@@ -465,6 +465,32 @@ test("processes racing for one app never hold it at the same time", { timeout: 6
 test("product changes list edited, deleted, and new files", () => {
   assert.deepEqual(productChanges({ "src/a.js": "1", "src/b.js": "2" }, { "src/a.js": "1", "src/c.js": "3" }), ["src/b.js", "src/c.js"]);
   assert.deepEqual(productChanges({ "src/a.js": "1" }, { "src/a.js": "9" }), ["src/a.js"]);
+});
+
+test("copying a fixture leaves out local installs, caches, and build outputs, and keeps the source", () => {
+  const base = mkdtempSync(join(tmpdir(), "va-reg-copy-"));
+  try {
+    const src = join(base, "app");
+    const files = {
+      "src/main.rs": "fn main() {}\n",
+      "Cargo.toml": "[package]\n",
+      "target/release/app": "built\n",
+      "target/.rustc_info.json": "{}\n",
+      "node_modules/x/index.js": "\n",
+      "lib/__pycache__/a.cpython-312.pyc": "\n",
+    };
+    for (const [p, body] of Object.entries(files)) {
+      mkdirSync(join(src, p, ".."), { recursive: true });
+      writeFileSync(join(src, p), body);
+    }
+    const dest = join(base, "run");
+    copyFixture(src, dest);
+    // Listed with readdirSync, not walk(): walk() skips the same names, so it would hide a copied build output.
+    const copied = readdirSync(dest, { recursive: true, withFileTypes: true }).filter((e) => e.isFile());
+    assert.deepEqual(copied.map((e) => relative(dest, join(e.parentPath ?? e.path, e.name))).sort(), ["Cargo.toml", "src/main.rs"]);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
 });
 
 test("a repo that never passes on clean code skips its regression runs and catches nothing", async () => {

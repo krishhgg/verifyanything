@@ -161,11 +161,13 @@ pub fn finish<W: Write>(out: &mut W, written: u64) -> io::Result<()> {
 pub struct Reader<R: Read> {
     r: R,
     pub offset: u64,
+    /// Attributes from pax global headers: they apply to every entry after them.
+    global: HashMap<String, String>,
 }
 
 impl<R: Read> Reader<R> {
     pub fn new(r: R) -> Self {
-        Reader { r, offset: 0 }
+        Reader { r, offset: 0, global: HashMap::new() }
     }
 
     /// Reads until `buf` is full or the archive ends. Returns how much it read.
@@ -247,7 +249,8 @@ impl<R: Read> Reader<R> {
                     continue;
                 }
                 PAX_GLOBAL => {
-                    self.data(size)?;
+                    let data = self.data(size)?;
+                    parse_pax(&data, &mut self.global).ok_or(ReadError::Damaged(start))?;
                     continue;
                 }
                 GNU_LONGNAME => {
@@ -263,6 +266,8 @@ impl<R: Read> Reader<R> {
             let prefix = if &h[257..262] == b"ustar" { cstr(&h[345..500]) } else { String::new() };
             let base = cstr(&h[0..100]);
             let ustar_name = if prefix.is_empty() { base } else { format!("{prefix}/{base}") };
+            // The entry's own pax attributes win over global ones.
+            let mut pax = self.global.clone().into_iter().chain(pax.drain()).collect::<HashMap<_, _>>();
             let path = pax.remove("path").or(long_name.take()).unwrap_or(ustar_name);
             let link = pax.remove("linkpath").or(long_link.take()).unwrap_or_else(|| cstr(&h[157..257]));
             let size = match pax.remove("size") {

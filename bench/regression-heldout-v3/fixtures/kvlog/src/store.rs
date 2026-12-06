@@ -190,14 +190,15 @@ impl Store {
     pub fn put(&mut self, key: &str, value: &str) -> io::Result<()> {
         self.append(PUT, key, value)?;
         self.map.insert(key.to_string(), value.to_string());
-        self.maybe_compact()
+        self.maybe_compact();
+        Ok(())
     }
 
     pub fn delete(&mut self, key: &str) -> io::Result<()> {
         if self.map.contains_key(key) {
             self.append(DEL, key, "")?;
             self.map.remove(key);
-            self.maybe_compact()?;
+            self.maybe_compact();
         }
         Ok(())
     }
@@ -222,12 +223,15 @@ impl Store {
         self.map.iter()
     }
 
-    fn maybe_compact(&mut self) -> io::Result<()> {
+    /// The write that called this is already in the log, so a compaction that fails changes nothing for
+    /// it: the log just stays longer until a later one works.
+    fn maybe_compact(&mut self) {
         let stale = self.stale();
         if stale >= AUTO_COMPACT_MIN_STALE && stale > self.map.len() as u64 {
-            self.compact()?;
+            if let Err(e) = self.compact() {
+                eprintln!("kvlog: automatic compaction failed, the log stays as it is: {e}");
+            }
         }
-        Ok(())
     }
 
     /// Rewrites the log with only the live keys, then swaps it in.
@@ -242,13 +246,15 @@ impl Store {
         }
         out.sync_all()?;
         drop(out);
+        // Opened before the swap, so the store never goes on appending to a file that is no longer the log.
+        let file = OpenOptions::new().append(true).open(&tmp)?;
         fs::rename(&tmp, &self.path)?;
+        self.file = file;
+        self.records = self.map.len() as u64;
+        self.log_bytes = bytes;
         if let Some(dir) = self.path.parent() {
             File::open(dir)?.sync_all()?;
         }
-        self.file = OpenOptions::new().append(true).open(&self.path)?;
-        self.records = self.map.len() as u64;
-        self.log_bytes = bytes;
         Ok(())
     }
 }

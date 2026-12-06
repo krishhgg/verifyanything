@@ -1,8 +1,8 @@
 diff --git a/src/tar.rs b/src/tar.rs
-index e9e9639..f9ef1df 100644
+index dd0632e..a21550d 100644
 --- a/src/tar.rs
 +++ b/src/tar.rs
-@@ -226,6 +226,9 @@ impl<R: Read> Reader<R> {
+@@ -228,6 +228,9 @@ impl<R: Read> Reader<R> {
              let start = self.offset;
              let mut h = [0u8; BLOCK];
              let got = self.fill(&mut h)?;

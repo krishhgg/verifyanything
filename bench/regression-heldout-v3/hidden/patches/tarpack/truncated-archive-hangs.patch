@@ -1,8 +1,8 @@
 diff --git a/src/tar.rs b/src/tar.rs
-index e9e9639..4f1d71f 100644
+index dd0632e..7e62fb2 100644
 --- a/src/tar.rs
 +++ b/src/tar.rs
-@@ -172,11 +172,7 @@ impl<R: Read> Reader<R> {
+@@ -174,11 +174,7 @@ impl<R: Read> Reader<R> {
      fn fill(&mut self, buf: &mut [u8]) -> io::Result<usize> {
          let mut got = 0;
          while got < buf.len() {
