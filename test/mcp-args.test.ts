@@ -100,6 +100,34 @@ describe("an empty optional string means the argument was left out", () => {
     });
   });
 
+  it("register_check keeps description, proves, skill, and the sync commit when an update sends them empty", async () => {
+    const repo = featRepo();
+    writeFiles(repo, { ".agents/skills/verify-replay/SKILL.md": "---\nname: verify-replay\ndescription: replay\n---\n# Replay\nRun it twice.\n" });
+    await withServer(repo, async (call) => {
+      const kept = { description: "replay", proves: "two replays give the same hash", skill: ".agents/skills/verify-replay" };
+      const first = await call("register_check", { repo, id: "replay", lane: "determinism", command: "node src/a.js", covers: ["src/**"], ...kept, syncCommit: "HEAD" });
+      expect(first.isError, first.text).toBe(false);
+      const synced = (JSON.parse(first.text) as { check: { syncCommit: string } }).check.syncCommit;
+      const update = await call("register_check", { repo, id: "replay", lane: "determinism", command: "node --check src/a.js", description: "", proves: "", skill: "", syncCommit: "" });
+      expect(update.isError, update.text).toBe(false);
+      expect((JSON.parse(update.text) as { check: unknown }).check).toMatchObject({ ...kept, syncCommit: synced });
+      const drift = await call("verification_drift", { repo });
+      expect((JSON.parse(drift.text) as { featureMaps: unknown[] }).featureMaps).toEqual([]);
+    });
+  });
+
+  it("survey_repo and restore_interrupted_break take an empty detail or resolve as left out", async () => {
+    const repo = featRepo();
+    await withServer(repo, async (call) => {
+      const survey = await call("survey_repo", { repo, detail: "" });
+      expect(survey.isError, survey.text).toBe(false);
+      expect(JSON.parse(survey.text)).toMatchObject({ name: expect.any(String) });
+      const restore = await call("restore_interrupted_break", { repo, resolve: "", forceStale: "" });
+      expect(restore.isError, restore.text).toBe(false);
+      expect(JSON.parse(restore.text)).toMatchObject({ unresolved: [] });
+    });
+  });
+
   it("va publish --run '' and --remote '' plan the current run, as va report --run '' reports it", () => {
     const repo = featRepo();
     const plain = va(repo, "publish", "--json");

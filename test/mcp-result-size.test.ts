@@ -67,6 +67,29 @@ describe("tool results", () => {
     expect(r.text.length).toBeLessThanOrEqual(RESULT_LIMIT);
   }, 120_000);
 
+  // va plan prints about 2,000 characters; the whole plan as JSON was about 16,000, all of it sent again
+  // with every later call. The tool returns the lanes in short, and the full plan only when asked.
+  it("keep plan_verification short unless detail is full", async () => {
+    const repo = makeRepo({
+      "package.json": JSON.stringify({ name: "shop", scripts: { start: "node server.js", test: "node --test" }, dependencies: { express: "^5.1.0" } }),
+      "server.js": "const app = require('express')();\napp.get('/', (q, s) => s.send('<button>Buy</button>'));\napp.listen(3000);\n",
+      "src/cart.js": "export function total(items) { let t = 0; for (const i of items) t += i.price * i.qty; return Math.round(t * 100) / 100; }\n",
+      "test/cart.test.js": "import test from 'node:test';\n",
+    });
+    const short = await callTool("plan_verification", { repo, write: true });
+    expect(short.isError, short.text).toBe(false);
+    expect(short.text.length).toBeLessThan(4_000);
+    const plan = JSON.parse(short.text) as { lanes: Record<string, unknown>[]; rulesSection: string; next: string };
+    expect(plan.lanes.map((l) => l.lane)).toContain("e2e");
+    expect(plan.lanes.every((l) => !("steps" in l))).toBe(true);
+    expect(plan.rulesSection).toMatch(/## Verification/);
+    expect(plan.next).toMatch(/\.verify\/PLAN\.md/);
+    const full = await callTool("plan_verification", { repo, detail: "full" });
+    const whole = JSON.parse(full.text) as { lanes: { steps: string[] }[] };
+    expect(whole.lanes.some((l) => l.steps.length > 0)).toBe(true);
+    expect(full.text.length).toBeGreaterThan(short.text.length * 2);
+  });
+
   it("are left alone when they fit", () => {
     const value = { a: [1, 2, 3], b: "short" };
     expect(capResult(value)).toEqual(value);
