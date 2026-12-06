@@ -336,17 +336,30 @@ export function upsertCheck(repoInput: string, input: CheckInput): { check: Chec
     const syncCommit = resolvedSync ?? prev?.syncCommit;
     const covers = input.covers?.map(forwardSlashes) ?? prev?.covers ?? [];
     // Recorded with each sync, and again when the covers change, since it hashes the files they name.
-    // Repeating the same covers keeps it: the sync commit may be gone, with nothing left to hash again.
-    const sameCovers = input.covers === undefined || JSON.stringify(covers) === JSON.stringify(prev?.covers ?? []);
+    // Repeating the same covers, in any order, keeps it: the sync commit may be gone, with nothing left to
+    // hash again, and the hash sorts the files by path.
+    const sameCovers = input.covers === undefined || sameSet(covers, prev?.covers ?? []);
     const sameSync = !resolvedSync && sameCovers;
-    const syncContent = sameSync ? prev?.syncContent : syncCommit ? coveredContent(repo, syncCommit, covers) : undefined;
+    let syncContent = sameSync ? prev?.syncContent : syncCommit ? coveredContent(repo, syncCommit, covers) : undefined;
+    const warnings: string[] = [];
+    if (!sameSync && !resolvedSync && syncCommit && prev?.syncContent && !syncContent && covers.length) {
+      // The sync commit is gone, as after a squash merge. Covers that only narrow name files the old hash
+      // holds: when those are as they were at the sync, the new covers' files at HEAD are the sync's too.
+      const head = narrows(prev.covers, covers) ? treeBlobs(repo, "HEAD") : undefined;
+      if (head && hashCovered(head, prev.covers) === prev.syncContent) syncContent = hashCovered(head, covers);
+      else warnings.push(`The sync commit ${syncCommit.slice(0, 12)} is not in this clone, as after a squash merge, so the new covers cannot be hashed there and the check is no longer synced. Once it describes the code, run: va checks sync ${input.id}`);
+    }
     const reproduces = input.reproduces === "" ? undefined : (input.reproduces ?? prev?.reproduces);
     const expect = input.expect === "" ? undefined : (input.expect ?? prev?.expect);
     // A new command, a switch between a repro check and a regular one, or an expect the proof did not
     // match has not been proven yet.
     const unproven = prev && (prev.command !== input.command || prev.reproduces !== reproduces || (expect !== undefined && expect !== prev.expect && expect !== prev.failFirst?.expect));
     let failFirst = unproven ? undefined : prev?.failFirst;
-    if (failFirst && !sameCovers && isGitRepo(repo)) failFirst = proofOnCovers(repo, failFirst, prev!.covers, covers);
+    if (failFirst && !sameCovers && isGitRepo(repo)) {
+      const moved = proofOnCovers(repo, failFirst, prev!.covers, covers);
+      if (moved.lost) warnings.push(`The new covers name files the proof cannot be shown to have run on, so drift shows the proof on older code. Prove it again with: va can-fail --check ${input.id}`);
+      failFirst = moved.proof;
+    }
     const check: CheckDef = {
       id: input.id,
       lane: input.lane,
@@ -367,7 +380,7 @@ export function upsertCheck(repoInput: string, input: CheckInput): { check: Chec
     if (idx >= 0) reg.checks[idx] = check;
     else reg.checks.push(check);
     saveRegistry(repo, reg);
-    const warning = [...coverWarnings, scratchCopyWarning(repo)].filter(Boolean).join("\n");
+    const warning = [...coverWarnings, ...warnings, scratchCopyWarning(repo)].filter(Boolean).join("\n");
     return { check, created: idx < 0, ...(warning ? { warning } : {}) };
   });
 }
@@ -375,35 +388,56 @@ export function upsertCheck(repoInput: string, input: CheckInput): { check: Chec
 /**
  * A proof moved onto a check's new covers. Its content hash names the files the old covers matched when it
  * ran. It moves onto the files the new covers match only when they are the code it ran on: the old covers'
- * files still hash to it, and each file only the new covers match is as the proof's commit has it. Any
- * other proof stays on older code until can-fail runs again. A proof recorded with no covers, or with
- * covers that matched nothing, hashed no files, so every file its new covers match must be as its commit
- * has it. The commit cannot show a newly covered file that was uncommitted while the proof ran and has
- * been put back since; that file reads as unchanged.
+ * files still hash to it, and each file only the new covers match is as the proof's commit has it. Covers
+ * that only narrow add no such file, so the old hash is enough, even when a squash merge left the proof's
+ * commit out of the clone. Any other proof stays on older code until can-fail runs again; `lost` says
+ * whether it was on the current code before. A proof recorded with no covers, or with covers that matched
+ * nothing, hashed no files, so every file its new covers match must be as its commit has it. The commit
+ * cannot show a newly covered file that was uncommitted while the proof ran and has been put back since;
+ * that file reads as unchanged.
  */
-function proofOnCovers(repo: string, proof: FailFirstRecord, before: string[], after: string[]): FailFirstRecord {
+function proofOnCovers(repo: string, proof: FailFirstRecord, before: string[], after: string[]): { proof: FailFirstRecord; lost: boolean } {
   const { content, ...rest } = proof;
   // A check with no covers has no proof hash; drift gives no verdict for it.
-  if (!after.length) return rest;
+  if (!after.length) return { proof: rest, lost: false };
   const older: FailFirstRecord = { ...rest, content: content ?? NO_FILES };
   // A proof with covers but no hash was recorded before the hash existed. Nothing says which code it ran on.
-  if (content === undefined && before.length) return older;
+  if (content === undefined && before.length) return { proof: older, lost: false };
   let now: { path: string; mode: string; id: string }[] | undefined;
   try {
     now = worktreeBlobs(repo, (p) => !isVerifyState(p) && (matchesAny(p, before) || matchesAny(p, after)));
   } catch (e) {
-    if (e instanceof GitReadError) return older;
+    if (e instanceof GitReadError) return { proof: older, lost: false };
     throw e;
   }
+  if (!now || hashCovered(now, before) !== (content ?? NO_FILES)) return { proof: older, lost: false };
+  const moved = { proof: { ...rest, content: hashCovered(now, after) }, lost: false };
+  if (before.length && narrows(before, after)) return moved;
   const atProof = proof.commit ? treeBlobs(repo, proof.commit) : undefined;
-  if (!now || !atProof || hashCovered(now, before) !== (content ?? NO_FILES)) return older;
+  if (!atProof) return { proof: older, lost: true };
   const added = (path: string): boolean => !isVerifyState(path) && matchesAny(path, after) && !matchesAny(path, before);
   const key = (b: { mode: string; id: string }): string => `${b.mode} ${b.id}`;
   const then = new Map(atProof.filter((b) => added(b.path)).map((b) => [b.path, key(b)]));
   const fresh = now.filter((b) => added(b.path));
   // A file deleted since the proof is in `then` only, and a file created since is in `fresh` only.
-  if (fresh.length !== then.size || fresh.some((b) => then.get(b.path) !== key(b))) return older;
-  return { ...rest, content: hashCovered(now, after) };
+  if (fresh.length !== then.size || fresh.some((b) => then.get(b.path) !== key(b))) return { proof: older, lost: true };
+  return moved;
+}
+
+/** Whether two lists of covers hold the same globs, in any order. */
+function sameSet(a: string[], b: string[]): boolean {
+  const x = new Set(a);
+  const y = new Set(b);
+  return x.size === y.size && [...x].every((c) => y.has(c));
+}
+
+/**
+ * Whether the globs alone show that every file `after` matches is one `before` matches: each cover in
+ * `after` is one of `before`, or the path of one file in a folder, a path `before` matches. A glob is not
+ * compared with another, and a bare name such as Makefile matches that name in every folder.
+ */
+function narrows(before: string[], after: string[]): boolean {
+  return after.every((c) => before.includes(c) || (/^[^*?[\]{}\\]+$/.test(c) && c.includes("/") && !c.endsWith("/") && matchesAny(c, before)));
 }
 
 function tempRoots(): string[] {
