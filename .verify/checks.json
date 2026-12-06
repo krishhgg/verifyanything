@@ -307,6 +307,24 @@
       }
     },
     {
+      "id": "can-fail-force-stale-folder",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-stale-lock.test.ts -t 'lock folder'",
+      "covers": [
+        "src/core/canFail.ts",
+        "test/canfail-stale-lock.test.ts"
+      ],
+      "proves": "va restore --force-stale given the lock folder names the lock file to pass and never advises deleting the folder that records a break on disk",
+      "expect": "AssertionError|expected",
+      "failFirst": {
+        "commit": "ff58437f3d858326aaf87c4c8a0c44a23dd308c9",
+        "at": "2026-12-06T12:10:52.251Z",
+        "break": "product code put back to origin/main (1 file), tests kept as they are now",
+        "expect": "is not a file, so va did not write it",
+        "content": "sha256:cf0203de7570061e410bcfbcbbe83af0c34f5eac2b6f032a90b50dc71a6d9888"
+      }
+    },
+    {
       "id": "can-fail-legacy-lock",
       "lane": "unit",
       "command": "npx vitest run test/proof.test.ts -t '0.1.0 lock|whatever its name'",
@@ -322,6 +340,24 @@
         "break": "recovery is main's, which drops a 0.1.0 lock after one report and prints no command",
         "expect": "AssertionError|expected",
         "content": "sha256:fdd70180afe277d86d01afb590741d2fb9739030dcdcee0618679219367b72d0"
+      }
+    },
+    {
+      "id": "can-fail-link-conflict",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-against.test.ts -t 'old target of a symlink'",
+      "covers": [
+        "src/core/canFail.ts",
+        "test/canfail-against.test.ts"
+      ],
+      "proves": "a symlink the restore had to leave is reported with its old target, not as a file that did not exist",
+      "expect": "AssertionError|expected",
+      "failFirst": {
+        "commit": "ff58437f3d858326aaf87c4c8a0c44a23dd308c9",
+        "at": "2026-12-06T12:11:10.734Z",
+        "break": "product code put back to origin/main (1 file), tests kept as they are now",
+        "expect": "It did not exist before the run",
+        "content": "sha256:87df3b60985c4ecfdd61c130896839445abfaee94086472728a0aef197c441ab"
       }
     },
     {
