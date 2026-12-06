@@ -1,8 +1,8 @@
 diff --git a/cronlite/daemon.py b/cronlite/daemon.py
-index 3bc8826..2ce3384 100644
+index d3644c4..5b78983 100644
 --- a/cronlite/daemon.py
 +++ b/cronlite/daemon.py
-@@ -214,7 +214,7 @@ class Scheduler:
+@@ -220,7 +220,7 @@ class Scheduler:
          reader.join()
          if self.stopping.is_set() and code != 0:
              code = "stopped"

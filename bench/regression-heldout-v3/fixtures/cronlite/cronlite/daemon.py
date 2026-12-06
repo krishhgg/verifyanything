@@ -204,8 +204,14 @@ class Scheduler:
         # Read the output while the job runs: a job that fills the pipe would otherwise wait forever.
         reader = threading.Thread(target=output.drain, args=(proc.stdout,), daemon=True)
         reader.start()
+        deadline = None if job.timeout is None else time.monotonic() + job.timeout
         try:
             code = proc.wait(timeout=job.timeout)
+            # Something the job started in the background may still hold its output open. Until that closes,
+            # the run is still going, and the timeout covers it too.
+            reader.join(None if deadline is None else max(0.0, deadline - time.monotonic()))
+            if reader.is_alive():
+                raise subprocess.TimeoutExpired(job.command, job.timeout)
         except subprocess.TimeoutExpired:
             # Stop the whole job, including anything its shell started.
             os.killpg(proc.pid, signal.SIGKILL)
