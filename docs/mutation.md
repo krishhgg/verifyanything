@@ -4,6 +4,8 @@ A mutation run plants hundreds of small breaks in one source file, runs the test
 
 The score is not a gate. No CI job reads it, and a PR is never held back because of it.
 
+Where things stand: glob.ts, report.ts, publish.ts, jsonEdit.ts, and determinism.ts have a baseline, every survivor sorted, a test for each gap, and a final score. checks.ts has the same for its baseline, but main added code to it meanwhile, and 79 survivors in that code are not sorted yet. clients.ts has a partial baseline and its 904 survivors are not sorted yet. evidence.ts and canFail.ts were not run: nearly every test reaches them, so each surviving mutant reruns minutes of tests, far past the 90-minute limit for one run.
+
 ## Run it
 
 StrykerJS runs the vitest suite against each mutant of one file. [`stryker.config.mjs`](../stryker.config.mjs) holds the settings: two workers, per-test coverage, so each mutant runs only the tests that reached its code in the first, unmutated run, and vitest's forks pool, as `npm test` uses. Stryker's default is worker threads, where a test that sets `process.env.HOME` does not change what `os.homedir()` returns, so the setup tests failed before any mutant ran.
@@ -18,13 +20,13 @@ The run prints every survivor and writes `reports/mutation/mutation.html` and `m
 npm run mutate -- --mutate src/core/glob.ts --incremental --incrementalFile reports/incremental/glob.json
 ```
 
-Run one file at a time. The first, unmutated run of a file takes 6 to 7 minutes on its own, because most test files import that file through `checks.ts` or `cli.ts`.
+Run one file at a time. The first, unmutated run of a file takes from under a minute (jsonEdit.ts) to 12 minutes (canFail.ts), depending on how many test files import it, directly or through `checks.ts` or `cli.ts`. A run stopped by its time limit saves a partial incremental report, and the next run with the same `--incrementalFile` picks up from it.
 
 ## What Stryker cannot see
 
 Stryker turns a mutant on inside the test process. Many tests here run the built CLI, `dist/cli.js`, in a child process, and a mutant never reaches that process. So a mutant that only a CLI test would catch still shows as survived.
 
-So every gap below was checked against the whole unit suite before a test was written. One gap mutant from each function went into one patch, applied with `va can-fail --patch`, with `npx vitest run --exclude 'test/mutation/**'` as the command. That suite builds `dist/` first, so the CLI tests run the mutated code. A `never-fails` verdict there means no test in the repo catches them. Mutants that only change how long matching takes were checked the same way against the test that times them.
+So every gap below was checked against the whole unit suite before a test was written. One gap mutant from each function went into one patch, applied with `va can-fail --patch`, with `npx vitest run --exclude 'test/mutation/**'` as the command. That suite builds `dist/` first, so the CLI tests run the mutated code. A `never-fails` verdict there means no test in the repo catches them. For jsonEdit.ts, determinism.ts, and publish.ts the command ran the e2e suite too. Mutants that only change how long matching takes were checked the same way against the test that times them.
 
 A combined patch holds one mutant per function because two mutants in the same function can combine into a break that neither makes alone. The first combined run for `glob.ts` failed for that reason.
 
@@ -41,6 +43,8 @@ Each gap test was then proved with its mutant as the break, through `va can-fail
 | src/core/evidence.ts | 872 | not run | | | | Skipped: see below |
 | src/setup/jsonEdit.ts | 448 | 78.57% | 96 | 66 | 93.30% | [test/mutation/jsonEdit.test.ts](../test/mutation/jsonEdit.test.ts) |
 | src/core/determinism.ts | 404 | 83.91% | 65 | 43 | 94.55% | [test/mutation/determinism.test.ts](../test/mutation/determinism.test.ts) |
+| src/setup/clients.ts | 3321 | 68.75% of 2893 run | 904, not sorted | | | Partial: see below |
+| src/core/canFail.ts | 2927 | not run | | | | Skipped: see below |
 
 Survivors include the mutants no test reached ("no coverage"). The score counts a timed-out mutant as killed: most are a loop that no longer ends. The property tests draw new inputs on every run, so a mutant only they catch can be killed in one run and survive the next. The final run is the one after the gap tests landed.
 
@@ -486,3 +490,49 @@ Each gap has a test in [test/mutation/publish.test.ts](../test/mutation/publish.
 | --- | --- |
 | 183 | The push timeout becomes 166 ms. It is a constant computed once when the module loads, and Stryker's runner did not load the module again for it. `va can-fail -- npx vitest run test/publish-history.test.ts test/properties/publish.test.ts` rebuilds and returns `can-fail`. |
 | 386, 389 | A publish skips the lock, or the busy message is empty. The test in `test/properties/publish.test.ts` that runs two publishes of one run through the CLI catches both; each was checked with can-fail. |
+
+## src/setup/clients.ts
+
+Partial baseline, not sorted. The file has 3321 mutants. The first run hit the 90-minute limit after 2854, and a second run, which reuses those results, was stopped after 40 more, since the rest ran at about five a minute. Of the 2893 with a result: 1956 killed, 33 timed out, 651 survived, 253 not covered, 68.75%. 428 have no result.
+
+The 904 survivors are spread over 79 functions. Sorting them, and writing a test for each gap, is the next piece of work here. Where they are:
+
+| Function | Survived | Not covered |
+| --- | --- | --- |
+| `tomlStrings` | 21 | 56 |
+| `recheck` | 19 | 27 |
+| `planSetup` | 40 | 2 |
+| `applyActions` | 8 | 32 |
+| `tomlRelaunched` | 33 | 3 |
+| `planUninstall` | 33 | 2 |
+| `scanToml` | 22 | 10 |
+| `removeEntry` | 22 | 3 |
+| `claudeConfig` | 22 | 2 |
+| `runsACheckout` | 21 | 2 |
+| `renameIntoPlace` | 3 | 20 |
+| `spliceLines` | 22 | 0 |
+| `stableNodePath` | 18 | 2 |
+| `multilineEnd` | 20 | 0 |
+| `copyRemovals` | 18 | 0 |
+| `handFoldersToSkill` | 17 | 1 |
+| `scanValue` | 17 | 0 |
+| `clientStatus` | 16 | 0 |
+| `tomlEdited` | 11 | 5 |
+| `copyAction` | 11 | 3 |
+| 59 other functions | 257 | 83 |
+
+The TOML functions (`tomlStrings`, `scanToml`, `tomlRelaunched`, `tomlEdited`, `spliceLines`, `multilineEnd`) edit Codex's config as text, as jsonEdit.ts does for JSON, and hold about 200 of the survivors. They are the place to start. Many of the not-covered mutants are in paths only the CLI or a real agent reaches (`applyActions`, `renameIntoPlace`, Windows launchers), so check each against the e2e suite before writing a test, as the sections above do.
+
+To continue from the saved results:
+
+```bash
+npm run mutate -- --mutate src/setup/clients.ts --incremental --incrementalFile reports/incremental/clients.json
+```
+
+The incremental file is not committed (`reports/` is ignored), so a fresh clone starts the run over.
+
+## src/core/canFail.ts
+
+Skipped. The file has 2927 mutants. The first, unmutated run ran 959 tests in 12 minutes, and after 10 more minutes Stryker put the run at 38 hours: every mutant that no in-process test kills reruns the can-fail tests, which build, break, and restore a repo many times over. The run was stopped after 556 mutants: 548 not covered in-process, 1 killed, 7 survived.
+
+can-fail is the part of the tool that edits a person's files, so it has other checks that do not depend on mutation: the TLC models in `specs/can-fail`, the crash-injection and restore tests, and its own `va can-fail` proofs in `.verify/checks.json`. A mutation pass here would need a smaller, faster test set that still reaches the file, chosen by hand, or a much longer budget than one run.
