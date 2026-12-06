@@ -282,7 +282,9 @@ describe("fail-first lines", () => {
   it("say a proof from other code is not about this code", () => {
     const repo = makeRepo({ "value": "good\n", ".gitignore": ".verify/\n" });
     addEntry(currentRun(repo), proof({}));
-    git(repo, "commit", "-q", "--allow-empty", "-m", "later");
+    writeFiles(repo, { "later.txt": "later\n" });
+    git(repo, "add", "later.txt");
+    git(repo, "commit", "-q", "-m", "later");
     const md = buildReport(repo).markdown;
     expect(md).toContain("- `c` fails when value set to bad (`value`), but that proof ran on other code. Prove it again on this code.");
     expect(md).not.toContain("passes on this code");

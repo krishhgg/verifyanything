@@ -1940,19 +1940,20 @@
       "lane": "unit",
       "command": "npx vitest run test/mutation/report.test.ts",
       "covers": [
+        "src/core/freshness.ts",
         "src/core/report.ts",
         "test/mutation/report.test.ts"
       ],
-      "proves": "the report lists names as a, b, and c, decides which code each result ran on from its covered files, commit, and uncommitted changes, writes every proof and bug line in full, drops deleted artifacts, strips reproduces only from fixed checks' results, records a note once, and says what close did",
+      "proves": "the report lists names as a, b, and c, decides which code each result ran on from its file fingerprint, commit, uncommitted changes, and the check's command and expect, writes every proof and bug line in full, drops deleted artifacts, strips reproduces only from fixed checks' results, records a note once, and says what close did",
+      "syncCommit": "3779f5d96e2280daa14c9e869d1a3e66eb7fb81b",
+      "syncContent": "sha256:4f09fb9a8dc7a73889ea72833a53071f460e466dfc1cb700021523624b1b102e",
       "failFirst": {
         "commit": "3779f5d96e2280daa14c9e869d1a3e66eb7fb81b",
         "at": "2026-12-06T06:08:58.036Z",
         "break": "a note given twice in one report call is recorded twice (Stryker mutant 746)",
         "expect": "FAIL .*are recorded once, however their spaces differ",
         "content": "sha256:4f09fb9a8dc7a73889ea72833a53071f460e466dfc1cb700021523624b1b102e"
-      },
-      "syncCommit": "3779f5d96e2280daa14c9e869d1a3e66eb7fb81b",
-      "syncContent": "sha256:4f09fb9a8dc7a73889ea72833a53071f460e466dfc1cb700021523624b1b102e"
+      }
     },
     {
       "id": "node-determinism",
@@ -3032,6 +3033,7 @@
       "lane": "unit",
       "command": "npx vitest run test/report-commits.test.ts",
       "covers": [
+        "src/core/freshness.ts",
         "src/core/report.ts",
         "src/core/evidence.ts",
         "src/core/checks.ts",
@@ -3052,18 +3054,57 @@
       "lane": "unit",
       "command": "npx vitest run test/report-covered.test.ts",
       "covers": [
+        "src/core/freshness.ts",
         "src/core/report.ts",
         "src/core/evidence.ts",
         "test/report-covered.test.ts"
       ],
-      "proves": "a registered check's result or proof stays on this code when only files the check does not cover changed after it (AGENTS.md, CLAUDE.md), as va checks says, in the open report, the closed run's report, and the report publish pushes; a change to a covered file still asks for a rerun",
+      "proves": "a registered check's result or proof stays on this code when only notes for agents changed after it (AGENTS.md, CLAUDE.md), in the open report, the closed run's report, and the report publish pushes; a change to a covered file still asks for a rerun",
       "expect": "stays on this code when only files the check does not cover changed",
       "failFirst": {
-        "commit": "d0a5d905bc63c849d24a65894c8cb31a6be6248e",
-        "at": "2026-12-02T14:39:41.281Z",
-        "break": "the report compares every uncommitted file again, as before",
+        "commit": "c240af8bc52f5021483e68efbd052e645949be79",
+        "at": "2026-12-06T11:44:08.473Z",
+        "break": "AGENTS.md counts as code for every check, as before notes for agents",
         "expect": "stays on this code when only files the check does not cover changed",
-        "content": "sha256:5d450d61dec7a879b88df795f46a05c8df5f5df3017da998ed0edfa626842cd6"
+        "content": "sha256:fc99545dd57730ef6ecbc8a9e3fef96b53ba7c7bf818bbb91aeb980e07614187"
+      }
+    },
+    {
+      "id": "report-fresh",
+      "lane": "unit",
+      "command": "npx vitest run test/report-fresh.test.ts",
+      "covers": [
+        "src/core/freshness.ts",
+        "src/core/report.ts",
+        "src/core/evidence.ts",
+        "test/report-fresh.test.ts"
+      ],
+      "proves": "the report credits a result or proof only to the check as registered now and only on the files it ran on: a re-registered check's old proof and old failure stay apart from the new command, a change to the check's own test file outside its covers makes its pass stale, a commit or squash that changes no file keeps it, notes for agents count only when covered, and a repo with no commits says nothing about a commit",
+      "failFirst": {
+        "commit": "c240af8bc52f5021483e68efbd052e645949be79",
+        "at": "2026-12-06T11:40:42.953Z",
+        "break": "the report groups a check's results and proofs by its id alone, ignoring the command each ran",
+        "expect": "keeps the old command's failure on this code in its own row",
+        "content": "sha256:0f697e66e99535a30847342ae4e9106cfe913959a543fe2ef752c068b3720ce8"
+      }
+    },
+    {
+      "id": "report-fresh-model",
+      "lane": "property",
+      "command": "npx vitest run test/report-fresh-model.test.ts",
+      "covers": [
+        "src/core/freshness.ts",
+        "src/core/report.ts",
+        "src/core/evidence.ts",
+        "test/report-fresh-model.test.ts"
+      ],
+      "proves": "over generated histories of edits inside and outside covers, edits to the check's test file and to notes for agents, commits, squash merges, re-registrations with another command, covers, or expect, runs, proofs, and closes, every result in every run stands where a reference model over whole file copies says",
+      "failFirst": {
+        "commit": "c240af8bc52f5021483e68efbd052e645949be79",
+        "at": "2026-12-06T11:42:08.484Z",
+        "break": "a result counts for the check whatever command it ran",
+        "expect": "redefined",
+        "content": "sha256:5d23a28217ce60fe2cedfdce31486504cfae406d8211bb5123fded97a9e84f23"
       }
     },
     {
@@ -3071,6 +3112,7 @@
       "lane": "unit",
       "command": "npx vitest run test/report-wording.test.ts",
       "covers": [
+        "src/core/freshness.ts",
         "src/core/report.ts",
         "src/core/evidence.ts",
         "test/report-wording.test.ts"

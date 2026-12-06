@@ -1,6 +1,6 @@
-// A registered check's result or proof stands for the files the check covers, as `va checks` and
-// `va affected` read it. Writing AGENTS.md, CLAUDE.md, or the verify skill after the proofs, as the skill's
-// hand-off does, changes no covered file, so the report must not tell the agent to prove everything again.
+// Writing AGENTS.md, CLAUDE.md, or the verify skill after the proofs, as the skill's hand-off does, changes
+// only notes for agents, which no result counts unless the check covers them (src/core/freshness.ts), so the
+// report must not tell the agent to prove everything again. A covered file that changes still counts.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";

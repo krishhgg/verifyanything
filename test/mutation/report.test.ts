@@ -62,48 +62,72 @@ describe("the report header's lists of names", () => {
 });
 
 describe("which code a result counts as recorded on", () => {
-  const subject = (over: Partial<ReportSubject>): ReportSubject => ({ head: HEAD, branch: "main", dirtyFiles: 0, covered: { unit: "files-1" }, ...over });
+  const subject = (over: Partial<ReportSubject>): ReportSubject => ({ head: HEAD, branch: "main", dirtyFiles: 0, code: "files-1", notes: {}, base: "files-1", baseNotes: {}, ...over });
 
-  it("a result whose covered files are as they are now is on this code, on any commit, and notes uncommitted changes only on this commit", () => {
-    expect(headerNotes(render([proof({ covered: "files-1" })], subject({})))).toEqual([]);
-    expect(headerNotes(render([proof({ covered: "files-1", head: OTHER })], subject({})))).toEqual([]);
-    expect(headerNotes(render([proof({ covered: "files-1", dirty: 1 })], subject({})))).toEqual([]);
-    expect(headerNotes(render([proof({ covered: "files-1", dirty: 1, head: OTHER })], subject({ dirtyFiles: 1, changes: "x" })))).toEqual([]);
-    const md = render([proof({ covered: "files-1", dirty: 1, changes: "y" })], subject({ dirtyFiles: 1, changes: "x" }));
+  it("a result on the same files is on this code, on any commit, and notes files the commit does not hold", () => {
+    expect(headerNotes(render([proof({ code: "files-1" })], subject({})))).toEqual([]);
+    expect(headerNotes(render([proof({ code: "files-1", head: OTHER })], subject({})))).toEqual([]);
+    expect(headerNotes(render([proof({ code: "files-1", dirty: 1 })], subject({})))).toEqual([]);
+    const md = render([proof({ code: "files-2", dirty: 1, changes: "y", head: OTHER })], subject({ dirtyFiles: 1, changes: "x", code: "files-2" }));
     expect(headerNotes(md)).toEqual(["Recorded with uncommitted changes on top of this commit: `unit` fail-first."]);
     expect(md).toContain("- `unit` passes on this code and fails when the total is off by one (`src/cart.ts`).");
   });
 
-  it("goes by commit and uncommitted changes when either side has no covered fingerprint", () => {
+  it("goes by commit and uncommitted changes when either side has no fingerprint", () => {
     expect(headerNotes(render([proof({})], subject({})))).toEqual([]);
-    expect(headerNotes(render([proof({ covered: "files-1" })], subject({ covered: {} })))).toEqual([]);
+    expect(headerNotes(render([proof({ code: "files-1" })], subject({ code: undefined })))).toEqual([]);
+    expect(headerNotes(render([proof({})], subject({ head: OTHER })))).toEqual([`Recorded on another commit: \`unit\` fail-first on \`${HEAD.slice(0, 10)}\`.`]);
   });
 
-  it("a result whose covered files changed is on other code: changed here, or another commit", () => {
-    expect(headerNotes(render([proof({ covered: "files-0" })], subject({})))).toEqual(["Uncommitted files changed after these ran: `unit` fail-first. Rerun them on this code."]);
-    expect(headerNotes(render([proof({ covered: "files-0", head: OTHER })], subject({})))).toEqual([`Recorded on another commit: \`unit\` fail-first on \`${OTHER.slice(0, 10)}\`.`]);
+  it("a result on other files is on other code: changed here, or another commit", () => {
+    expect(headerNotes(render([proof({ code: "files-0" })], subject({})))).toEqual(["Uncommitted files changed after these ran: `unit` fail-first. Rerun them on this code."]);
+    expect(headerNotes(render([proof({ code: "files-0", head: OTHER })], subject({})))).toEqual([`Recorded on another commit: \`unit\` fail-first on \`${OTHER.slice(0, 10)}\`.`]);
+  });
+
+  it("counts a note for agents only when the check covers it", () => {
+    const shape = (covers: string[]): ReportSubject["checks"] => ({ unit: { command: "npm test", covers } });
+    const e = proof({ code: "files-1", notes: { "AGENTS.md": "100644 a" } });
+    expect(headerNotes(render([e], subject({ notes: { "AGENTS.md": "100644 b" }, checks: shape(["src/**"]) })))).toEqual([]);
+    expect(headerNotes(render([e], subject({ notes: {}, checks: shape(["src/**", "AGENTS.md"]) })))).toEqual(["Uncommitted files changed after these ran: `unit` fail-first. Rerun them on this code."]);
+    // A covered note the commit does not hold yet is a file on top of the commit.
+    expect(headerNotes(render([e], subject({ notes: { "AGENTS.md": "100644 a" }, checks: shape(["AGENTS.md"]) })))).toEqual(["Recorded with uncommitted changes on top of this commit: `unit` fail-first."]);
+  });
+
+  it("does not count a result or proof for a command or expect the check no longer has", () => {
+    const now = subject({ checks: { unit: { command: "npm test", covers: [], expect: "Total" } } });
+    expect(headerNotes(render([proof({ code: "files-1", expect: "Total" }), proof({ code: "files-1", name: "x", checkId: "x" })], now))).toEqual([]);
+    const md = render([proof({ code: "files-1", expect: "Other" }), check({ code: "files-1", command: "npm run old" })], now);
+    expect(headerNotes(md)).toEqual(["Recorded for the check before its command or expect changed: `unit` (`npm run old`) and `unit` fail-first. They do not count for the check as registered now."]);
+    expect(render([proof({ code: "files-1", reproduces: "Tax is wrong." })], now)).toContain("Recorded for the check before");
   });
 
   it("a result recorded before the first commit, on uncommitted files, is not on a later commit", () => {
-    expect(headerNotes(render([proof({ head: undefined, dirty: 3 })], subject({ covered: undefined })))).toEqual([
+    expect(headerNotes(render([proof({ head: undefined, dirty: 3 })], subject({ code: undefined })))).toEqual([
+      "Recorded before this repository's first commit: `unit` fail-first. Rerun them on this commit.",
+    ]);
+    // Nor is a result that names no code at all.
+    expect(headerNotes(render([proof({ head: undefined })], subject({ code: undefined })))).toEqual([
       "Recorded before this repository's first commit: `unit` fail-first. Rerun them on this commit.",
     ]);
   });
 
   it("a result with no fingerprint of its uncommitted changes counts as on the same changes", () => {
     const old = proof({ dirty: 1 });
-    expect(headerNotes(render([old], subject({ covered: undefined, dirtyFiles: 1, changes: "x" })))).toEqual(["Recorded with uncommitted changes on top of this commit: `unit` fail-first."]);
-    expect(headerNotes(render([proof({ dirty: 1, changes: "x" })], subject({ covered: undefined, dirtyFiles: 1 })))).toEqual(["Recorded with uncommitted changes on top of this commit: `unit` fail-first."]);
+    expect(headerNotes(render([old], subject({ code: undefined, dirtyFiles: 1, changes: "x" })))).toEqual(["Recorded with uncommitted changes on top of this commit: `unit` fail-first."]);
+    expect(headerNotes(render([proof({ dirty: 1, changes: "x" })], subject({ code: undefined, dirtyFiles: 1 })))).toEqual(["Recorded with uncommitted changes on top of this commit: `unit` fail-first."]);
   });
 
   it("before the first commit, the same uncommitted files are this code", () => {
     const md = render([proof({ head: undefined, dirty: 2, changes: "x" })], { dirtyFiles: 2, changes: "x" });
     expect(md).toContain("- `unit` passes on this code and fails when the total is off by one (`src/cart.ts`).");
+    expect(headerNotes(render([proof({ head: undefined, code: "files-1" })], { dirtyFiles: 2, code: "files-1" }))).toEqual([]);
   });
 
-  it("counts two runs on different uncommitted changes as two codes, not repeats of one", () => {
-    const md = render([check({ dirty: 1, changes: "x" }), check({ dirty: 1, changes: "y" })], subject({ covered: undefined, dirtyFiles: 1, changes: "y" }));
+  it("counts two runs on different files as two codes, not repeats of one", () => {
+    const md = render([check({ dirty: 1, changes: "x" }), check({ dirty: 1, changes: "y" })], subject({ code: undefined, dirtyFiles: 1, changes: "y" }));
     expect(md).not.toContain("runs, latest shown");
+    expect(render([check({ code: "files-0" }), check({ code: "files-1" })], subject({}))).not.toContain("runs, latest shown");
+    expect(render([check({ code: "files-1", head: OTHER }), check({ code: "files-1" })], subject({}))).toContain("(2 runs, latest shown)");
   });
 });
 
