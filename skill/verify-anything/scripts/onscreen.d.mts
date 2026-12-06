@@ -15,7 +15,11 @@ export interface OnScreenOptions {
   scroll?: boolean;
   /** Accept a disabled control. By default a disabled control fails. */
   allowDisabled?: boolean;
-  /** Smallest width and height in CSS px (default 24, WCAG 2.2's minimum target). Lower it only for a target WCAG exempts, such as a link in a sentence. */
+  /**
+   * Smallest width and height in CSS px (default 24, WCAG 2.2's minimum target). The check applies 2.5.8's
+   * Inline, User agent control, and Spacing exceptions itself. Lower it only for Equivalent or Essential,
+   * which a page cannot show.
+   */
   minSize?: number;
 }
 
@@ -33,6 +37,9 @@ export interface OnScreenResult {
 
 /** The smallest width and height of a control, in CSS px: WCAG 2.2's minimum target size (2.5.8). */
 export const MIN_SIZE: number;
+
+/** Under this width or height, in CSS px, a control fails whatever is around it: a person can hardly see it. */
+export const MIN_VISIBLE: number;
 
 export const VIEWPORTS: Readonly<Record<"desktop" | "phone", Readonly<{ width: number; height: number }>>>;
 

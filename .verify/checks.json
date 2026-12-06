@@ -2294,6 +2294,42 @@
       "syncCommit": "82c071dcf04c967d708b8bf8d33bdd8641052e04"
     },
     {
+      "id": "onscreen-browser-default",
+      "lane": "e2e",
+      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/onscreen.e2e.ts -t 'browser-default controls'",
+      "covers": [
+        "skill/verify-anything/scripts/onscreen.mjs",
+        "test/e2e/onscreen.e2e.ts"
+      ],
+      "proves": "an unstyled button, checkbox, and select pass the size rule, alone or in a tight checkbox list, as WCAG 2.5.8's User agent control exception allows",
+      "expect": "FAIL .*browser-default controls",
+      "failFirst": {
+        "commit": "2ac06c2f026f3b67f29366edb6876d2752dbc4ef",
+        "at": "2026-12-09T03:20:17.639Z",
+        "break": "no control counts as sized by the browser",
+        "expect": "FAIL .*browser-default controls",
+        "content": "sha256:98d4d16b44f03309733ff87f900afdadab8df3bee9c61410cbb53bb92df792b1"
+      }
+    },
+    {
+      "id": "onscreen-clipped-neighbour",
+      "lane": "e2e",
+      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/onscreen.e2e.ts -t 'clipped out of sight'",
+      "covers": [
+        "skill/verify-anything/scripts/onscreen.mjs",
+        "test/e2e/onscreen.e2e.ts"
+      ],
+      "proves": "a control clipped out of sight by overflow: hidden does not count as a neighbour that is too close",
+      "expect": "FAIL .*clipped out of sight",
+      "failFirst": {
+        "commit": "2ac06c2f026f3b67f29366edb6876d2752dbc4ef",
+        "at": "2026-12-09T03:20:09.740Z",
+        "break": "a neighbour's rectangles are not clipped by the boxes that hold it",
+        "expect": "FAIL .*clipped out of sight",
+        "content": "sha256:98d4d16b44f03309733ff87f900afdadab8df3bee9c61410cbb53bb92df792b1"
+      }
+    },
+    {
       "id": "onscreen-helper",
       "lane": "e2e",
       "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/onscreen.e2e.ts",
@@ -2314,6 +2350,42 @@
       }
     },
     {
+      "id": "onscreen-inline",
+      "lane": "e2e",
+      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/onscreen.e2e.ts -t 'inside a sentence'",
+      "covers": [
+        "skill/verify-anything/scripts/onscreen.mjs",
+        "test/e2e/onscreen.e2e.ts"
+      ],
+      "proves": "a link inside a sentence passes the size rule though another link sits on the line below, and the same link alone on its line does not",
+      "expect": "FAIL .*inside a sentence",
+      "failFirst": {
+        "commit": "2ac06c2f026f3b67f29366edb6876d2752dbc4ef",
+        "at": "2026-12-09T03:20:32.220Z",
+        "break": "any text in the block, even another link's, makes a link count as in a sentence",
+        "expect": "FAIL .*inside a sentence",
+        "content": "sha256:98d4d16b44f03309733ff87f900afdadab8df3bee9c61410cbb53bb92df792b1"
+      }
+    },
+    {
+      "id": "onscreen-neighbours",
+      "lane": "e2e",
+      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/onscreen.e2e.ts -t 'custom-role targets'",
+      "covers": [
+        "skill/verify-anything/scripts/onscreen.mjs",
+        "test/e2e/onscreen.e2e.ts"
+      ],
+      "proves": "the spacing rule counts custom-role targets such as a treeitem, clips a neighbour at its scaled box's real edge, and skips controls made inert by an inert ancestor or an open modal dialog",
+      "expect": "FAIL .*custom-role targets",
+      "failFirst": {
+        "commit": "2ac06c2f026f3b67f29366edb6876d2752dbc4ef",
+        "at": "2026-12-09T03:19:51.921Z",
+        "break": "a treeitem is not counted as a target",
+        "expect": "FAIL .*custom-role targets",
+        "content": "sha256:98d4d16b44f03309733ff87f900afdadab8df3bee9c61410cbb53bb92df792b1"
+      }
+    },
+    {
       "id": "onscreen-size-and-cover",
       "lane": "e2e",
       "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/onscreen.e2e.ts -t \"too small|opaque layer|filter: opacity|light tint|one group\"",
@@ -2331,6 +2403,78 @@
         "expect": "FAIL .*(too small|opaque layer|filter: opacity)",
         "times": 3,
         "content": "sha256:1d60ad720d6e7b5369f835819be51e2477fa9b30c1995cc97aa28df8bd793fd5"
+      }
+    },
+    {
+      "id": "onscreen-size-limits",
+      "lane": "e2e",
+      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/onscreen.e2e.ts -t 'keeps the size rule'",
+      "covers": [
+        "skill/verify-anything/scripts/onscreen.mjs",
+        "test/e2e/onscreen.e2e.ts"
+      ],
+      "proves": "the size exceptions do not cover nav links beside a heading, a small button in a clickable card, image inputs with author sizes, or a button 2 px from a text editor",
+      "expect": "FAIL .*keeps the size rule",
+      "failFirst": {
+        "commit": "2ac06c2f026f3b67f29366edb6876d2752dbc4ef",
+        "at": "2026-12-09T03:20:01.334Z",
+        "break": "text in a heading beside a link counts as the link's sentence",
+        "expect": "FAIL .*keeps the size rule",
+        "content": "sha256:98d4d16b44f03309733ff87f900afdadab8df3bee9c61410cbb53bb92df792b1"
+      }
+    },
+    {
+      "id": "onscreen-spacing",
+      "lane": "e2e",
+      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/onscreen.e2e.ts -t 'room around it'",
+      "covers": [
+        "skill/verify-anything/scripts/onscreen.mjs",
+        "test/e2e/onscreen.e2e.ts"
+      ],
+      "proves": "a 16x16 styled target passes with a 24 px circle of room and fails when another target or another small target's circle is too close, naming it",
+      "expect": "FAIL .*room around it",
+      "failFirst": {
+        "commit": "2ac06c2f026f3b67f29366edb6876d2752dbc4ef",
+        "at": "2026-12-09T03:20:25.049Z",
+        "break": "the spacing rule never finds a target too close",
+        "expect": "FAIL .*room around it",
+        "content": "sha256:98d4d16b44f03309733ff87f900afdadab8df3bee9c61410cbb53bb92df792b1"
+      }
+    },
+    {
+      "id": "onscreen-sticky",
+      "lane": "e2e",
+      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/onscreen.e2e.ts -t 'sticky cart'",
+      "covers": [
+        "skill/verify-anything/scripts/onscreen.mjs",
+        "test/e2e/onscreen.e2e.ts"
+      ],
+      "proves": "a Checkout in a sticky cart beside a long list passes from any starting scroll, in the page or in a box a person scrolls, and stays out of reach in a box a person cannot scroll",
+      "expect": "FAIL .*sticky cart",
+      "failFirst": {
+        "commit": "2ac06c2f026f3b67f29366edb6876d2752dbc4ef",
+        "at": "2026-12-09T03:20:50.801Z",
+        "break": "one scroll step only, as main did",
+        "expect": "FAIL .*sticky cart",
+        "content": "sha256:98d4d16b44f03309733ff87f900afdadab8df3bee9c61410cbb53bb92df792b1"
+      }
+    },
+    {
+      "id": "onscreen-tiny",
+      "lane": "e2e",
+      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/onscreen.e2e.ts -t 'too small to see'",
+      "covers": [
+        "skill/verify-anything/scripts/onscreen.mjs",
+        "test/e2e/onscreen.e2e.ts"
+      ],
+      "proves": "a 1x1 px or 2% scaled button fails as too small to see whatever is around it, and the message does not claim WCAG sets that rule",
+      "expect": "FAIL .*too small to see",
+      "failFirst": {
+        "commit": "2ac06c2f026f3b67f29366edb6876d2752dbc4ef",
+        "at": "2026-12-09T03:20:41.642Z",
+        "break": "no floor: a 1x1 button with room around it passes",
+        "expect": "FAIL .*too small to see",
+        "content": "sha256:98d4d16b44f03309733ff87f900afdadab8df3bee9c61410cbb53bb92df792b1"
       }
     },
     {
