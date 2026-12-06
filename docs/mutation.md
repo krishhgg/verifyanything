@@ -37,6 +37,7 @@ Each gap test was then proved with its mutant as the break, through `va can-fail
 | src/core/glob.ts | 425 | 88.00% | 52 | 35 | 96.00% | [test/mutation/glob.test.ts](../test/mutation/glob.test.ts) |
 | src/core/checks.ts | 1218, then 1479 | 76.85% | 285 | 167 | 88.39% of 1395 run (see below) | [test/mutation/checks.test.ts](../test/mutation/checks.test.ts), [test/mutation/drift.test.ts](../test/mutation/drift.test.ts) |
 | src/core/report.ts | 715 | 88.53% | 82 | 69 | 98.18% | [test/mutation/report.test.ts](../test/mutation/report.test.ts) |
+| src/core/publish.ts | 517 | 85.88% | 73 | 39 | 93.42% | [test/mutation/publish.test.ts](../test/mutation/publish.test.ts) |
 | src/core/evidence.ts | 872 | not run | | | | Skipped: see below |
 | src/setup/jsonEdit.ts | 448 | 78.57% | 96 | 66 | 93.30% | [test/mutation/jsonEdit.test.ts](../test/mutation/jsonEdit.test.ts) |
 | src/core/determinism.ts | 404 | 83.91% | 65 | 43 | 94.55% | [test/mutation/determinism.test.ts](../test/mutation/determinism.test.ts) |
@@ -429,3 +430,59 @@ Each gap has a test in [test/mutation/determinism.test.ts](../test/mutation/dete
 | 229, 230, 238 | A run that could not start, or ended with neither an exit code nor a signal. That needs the shell itself to fail. |
 | 247 | A stat error other than missing, such as a folder without search permission. |
 | 282 | Proving that 1000 runs is allowed means making 1000 runs. The CLI's `--times` check is tested. |
+
+## src/core/publish.ts
+
+Baseline: 517 mutants, 442 killed, 2 timed out, 65 survived, 8 not covered (85.88%). The run took 22 minutes.
+
+Final: 481 killed, 2 timed out, 28 survived, 6 not covered (93.42%). The 34 left are the equivalent, not-worth-a-test, and caught-elsewhere mutants below.
+
+Each gap has a test in [test/mutation/publish.test.ts](../test/mutation/publish.test.ts), check `mutation-publish`. The tests push to a local bare repo through `fakeGitHub`, as the existing publish tests do. One mutant per test was proved with can-fail. Two tests guard rules no mutant survived on, so each was proved with a break chosen by hand: URLs in git's errors not masked, and publish never building on its earlier push.
+
+### Gaps
+
+| Mutants | What the mutant does | The rule the test holds |
+| --- | --- | --- |
+| 62, 63, 68, 69 | A recorded commit that is not a full commit id is built on | Only a 40 to 64 character hex id counts. |
+| 74, 75, 77 | A push to another remote, or to this remote's old URL, is built on | "A push to another remote never counts", as `previousPush`'s comment says, and the URLs must match too. |
+| 130, 131 | A single-quoted ssh program path with a space is misread, so plink gets OpenSSH's flag | `'/opt/My Tools/plink.exe'` gets `-batch`. |
+| 143, 145, 149, 150, 159 | The variant `auto`, or the names `putty` and `tortoiseplink`, are not read as PuTTY | They get `-batch`, as git picks the variant. |
+| 189, 190, 193, 202, 204, 206, 208 | git's error lines are not trimmed, keep hint, remote, or blank lines, or run together | The last three real lines, trimmed and joined by spaces. |
+| 209 | Every failed push reads as a sign-in failure | Only sign-in errors get the sign-in advice. |
+| 217 | An empty git error says nothing | "no output". |
+| 220, 221, 231, 232 | An older artifact named like a secret, or holding an HTTP archive, is pushed | The plan refuses it with attach's reason. |
+| 277 | A remote that is not github.com is named by its whole URL | It names the host it points at. |
+| 299 | The repositories a remote pushes to run together | They are listed with commas. |
+| 314, 316, 317, 319 to 322, 377 | The plan's list of artifacts whose file was deleted is wrong or missing | It lists exactly those. |
+| 385, 387 | An unknown run crashes | `No run "nope".` |
+
+### Equivalent
+
+| Mutants | Why no caller can see it |
+| --- | --- |
+| 18, 125, 459 | A `.+` or `\s*` already reaches the end or the start, and git's lines start with the hash. |
+| 54, 91, 94, 116, 119 | git's stdin or stderr setting for a call whose stderr is not read; an empty setting falls back to the default. |
+| 56, 120 | An empty `catch` block returns `undefined`, which the caller reads like `false` or no value. |
+| 64 | A commit that is not a string never looks like a 40-character hex id. |
+| 97 | git prints remote URLs with plain line breaks. |
+| 151 | Any name that is not PuTTY's gets OpenSSH's flag, with or without "ssh" as its kind. |
+| 195, 196 | The mutated URL pattern still matches the last letters of the scheme, as in `ps://user:token@host`, so the credentials are still masked. |
+| 289 | Repository names are compared after the same case change on both sides. |
+| 506 | Pushing the commit the branch already has changes nothing. |
+
+### Not worth a test
+
+| Mutants | Why |
+| --- | --- |
+| 8, 16, 17, 138 | Anchors and the invalid-URL fallback in remote parsing; they change only remotes that are not URLs git accepts, or a program named like `plink.exe.bak`. |
+| 134, 135, 409 | Fallbacks for an empty ssh command or a git failure with no message, which git does not produce. |
+| 318 | It differs only when a fixed bug's repro result is rewritten and has no label. |
+| 397, 399, 400 | The message for a push that runs past 10 minutes. A test would wait 10 minutes. |
+| 517, 531, 532 | The final line break of published.json, which stays local, and removing a temp index that git always creates. |
+
+### Caught by a test Stryker cannot see
+
+| Mutants | Test |
+| --- | --- |
+| 183 | The push timeout becomes 166 ms. It is a constant computed once when the module loads, and Stryker's runner did not load the module again for it. `va can-fail -- npx vitest run test/publish-history.test.ts test/properties/publish.test.ts` rebuilds and returns `can-fail`. |
+| 386, 389 | A publish skips the lock, or the busy message is empty. The test in `test/properties/publish.test.ts` that runs two publishes of one run through the CLI catches both; each was checked with can-fail. |
