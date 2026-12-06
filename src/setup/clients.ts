@@ -1022,6 +1022,60 @@ function recordedDirs(record: string, home: string): string[] {
   }
 }
 
+/**
+ * The list of folders a setup or uninstall run is about to make, or about to empty, in a file in the home.
+ * It is written before the folders are made and before the records that list them are deleted, and
+ * deleted once the run ends, so a run killed partway leaves it, and the next run finishes the job: setup
+ * records those folders, and uninstall removes them once they are empty.
+ */
+const JOURNAL = ".verifyanything-folders.json";
+
+function journalPath(ctx: SetupContext): string {
+  return join(ctx.home, JOURNAL);
+}
+
+/** The folders the journal lists, limited to the home. */
+function journalFolders(ctx: SetupContext): string[] {
+  return recordedDirs(journalPath(ctx), ctx.home);
+}
+
+/** Adds `dirs` to the journal, written whole through a temp file. */
+function journal(ctx: SetupContext, dirs: string[]): void {
+  const known = journalFolders(ctx);
+  const add = [...new Set(dirs)].filter((d) => inside(ctx.home, d) && !known.includes(d));
+  if (!add.length) return;
+  const file = journalPath(ctx);
+  const note = `A va setup or uninstall run was working on these folders. The next run records them, or removes them if they are empty, and deletes this file.`;
+  writeFileSync(`${file}.tmp`, JSON.stringify({ note, folders: [...known, ...add] }, null, 2) + "\n");
+  renameSync(`${file}.tmp`, file);
+}
+
+/**
+ * The folders setup makes on the way to `dir`, outermost first, written to the journal before any is
+ * made: those missing now, and those a killed run made and the journal lists, which hold `dir`.
+ */
+function foldersToMake(ctx: SetupContext, dir: string): string[] {
+  const missing = missingDirs(dir, ctx.home);
+  journal(ctx, missing);
+  const held = journalFolders(ctx).filter((d) => dir === d || dir.startsWith(d + sep));
+  return [...new Set([...held, ...missing])].sort((a, b) => a.length - b.length);
+}
+
+/** The leftover a killed run's journal is, as an action, so a later setup or uninstall has something to do. */
+function journalLeftover(ctx: SetupContext): SetupAction[] {
+  const folders = journalFolders(ctx);
+  if (!existsSync(journalPath(ctx))) return [];
+  return [
+    {
+      client: "server",
+      kind: "remove-leftovers",
+      method: "remove-file",
+      path: journalPath(ctx),
+      summary: folders.length ? `Finish a killed run: remove the folders it made if they are empty (${folders.join(", ")}), and delete ${journalPath(ctx)}` : `Delete ${journalPath(ctx)}, which a killed run left`,
+    },
+  ];
+}
+
 /** Whether setup registers this client through its own CLI: Claude Code on a real home with `claude` installed. */
 function usesCli(def: ClientDef, ctx: SetupContext): boolean {
   return def.id === "claude-code" && ctx.realHome && def.bin !== undefined && which(def.bin) !== undefined;
@@ -1172,7 +1226,7 @@ export function planSetup(ctx: SetupContext, opts: { clients: ClientId[]; skill:
   // No entry will start a new copy when every agent is blocked, so none is installed.
   if (copy && !copy.blocked && registers.every((a) => a.blocked)) actions.splice(actions.indexOf(copy), 1);
   const changing = registers.filter((a) => !a.blocked).map((a) => a.client as ClientId);
-  actions.push(...copyRemovals(ctx, changing, ctx.launcher));
+  actions.push(...copyRemovals(ctx, changing, ctx.launcher), ...journalLeftover(ctx));
   return actions;
 }
 
@@ -1354,7 +1408,7 @@ export function planUninstall(ctx: SetupContext, clients: ClientId[], opts: { ag
   }
   if (opts.agents && skill) actions.push(...skillRemoval("agents", sharedSkillPath(ctx)));
   const changing = actions.filter((a) => a.kind === "remove-mcp" && !a.blocked).map((a) => a.client as ClientId);
-  actions.push(...copyRemovals(ctx, changing));
+  actions.push(...copyRemovals(ctx, changing), ...journalLeftover(ctx));
   return actions;
 }
 
@@ -1521,7 +1575,7 @@ function takeFirstRecord(ctx: SetupContext, action: SetupAction): void {
     // The claude CLI creates and owns ~/.claude.json: no note, so uninstall never deletes it.
     if (usesCli(CLIENTS[action.client as ClientId], ctx)) return;
     const dir = dirname(linkTarget(action.path));
-    const folders = [...new Set([...missingDirs(dirname(action.path), ctx.home), ...missingDirs(dir, ctx.home)])];
+    const folders = [...new Set([...foldersToMake(ctx, dirname(action.path)), ...foldersToMake(ctx, dir)])];
     mkdirSync(dir, { recursive: true });
     mkdirSync(dirname(action.path), { recursive: true });
     const note = { note: `va setup created ${action.path}. va uninstall deletes it, this record, and these folders if they are empty.`, folders };
@@ -1765,7 +1819,7 @@ function withEntryFrom(def: ClientDef, original: string, text: string): string |
  * Takes setup's entry out of a config it edited or created, and gives back what was there before when
  * nothing else changed. Returns the message for the person.
  */
-function removeEntry(ctx: SetupContext, def: ClientDef, path: string, sweep: string[]): string {
+function removeEntry(ctx: SetupContext, def: ClientDef, path: string, sweep: (dirs: string[]) => void): string {
   const text = readFileSync(path, "utf8");
   const backup = backupPath(path);
   const created = createdPath(path);
@@ -1785,7 +1839,7 @@ function removeEntry(ctx: SetupContext, def: ClientDef, path: string, sweep: str
   if (madeFile && (def.format === "json" ? next.trim() === "{}" : next.trim() === "")) {
     rmSync(linkTarget(path), { force: true });
     const folders = recordedDirs(created, ctx.home);
-    sweep.push(...folders);
+    sweep(folders);
     // The record is the only list of the agent's folder setup made, such as ~/.codex. Setup's skill may
     // still sit in it (uninstall --no-skill): its marker takes the folder over, so the skill's own
     // uninstall removes it later.
@@ -1886,6 +1940,7 @@ function recheck(ctx: SetupContext, action: SetupAction): Recheck {
     }
     return { reg };
   }
+  if (action.kind === "remove-leftovers" && action.path === journalPath(ctx)) return {};
   if (action.kind === "remove-leftovers") {
     const config = action.path.replace(/\.va\.(backup|created)$/, "");
     if (leftoverRecord(config) !== action.path) return { stop: { ok: false, message: `${config} changed after the plan, so ${action.path} was left in place.` } };
@@ -1901,8 +1956,14 @@ function recheck(ctx: SetupContext, action: SetupAction): Recheck {
 
 export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionResult[] {
   const results: ActionResult[] = [];
-  // Folders setup created, to remove at the end if nothing else is left in them.
-  const sweep: string[] = [];
+  // Folders setup created, to remove at the end if nothing else is left in them: those this run frees,
+  // and those a killed run left in the journal. Each goes in the journal before its record is deleted.
+  const pending = journalFolders(ctx);
+  const sweepList: string[] = [];
+  const sweep = (dirs: string[]): void => {
+    journal(ctx, dirs);
+    sweepList.push(...dirs);
+  };
   // Whether this run's copy is ready: installed by this run, or found current. A failed install leaves a
   // copy that may be damaged, even with its marker.
   let copyReady: boolean | undefined;
@@ -1926,7 +1987,7 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
       // The entry went after the plan. A record the file now matches is a leftover; delete it as the plan would have.
       const leftover = action.kind === "remove-mcp" && now.stop.ok ? leftoverRecord(action.path) : undefined;
       if (leftover) {
-        if (leftover.endsWith(".va.created")) sweep.push(...recordedDirs(leftover, ctx.home));
+        if (leftover.endsWith(".va.created")) sweep(recordedDirs(leftover, ctx.home));
         rmSync(leftover, { force: true });
         now.stop.message += `; deleted ${leftover}`;
       }
@@ -1994,7 +2055,12 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
           break;
         }
         case "remove-leftovers": {
-          if (action.path.endsWith(".va.created")) sweep.push(...recordedDirs(action.path, ctx.home));
+          // The journal's folders are already on the list, and it is deleted once the run ends.
+          if (action.path === journalPath(ctx)) {
+            results.push({ action, ok: true, message: "done" });
+            break;
+          }
+          if (action.path.endsWith(".va.created")) sweep(recordedDirs(action.path, ctx.home));
           rmSync(action.path, { force: true });
           results.push({ action, ok: true, message: "deleted" });
           break;
@@ -2011,7 +2077,7 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
             ...new Set([
               ...recordedDirs(join(action.path, MARKER), ctx.home),
               ...[legacy, ...stale].flatMap((d) => recordedDirs(join(d, MARKER), ctx.home)),
-              ...missingDirs(parent, ctx.home),
+              ...foldersToMake(ctx, parent),
             ]),
           ];
           mkdirSync(parent, { recursive: true });
@@ -2045,13 +2111,13 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
           const work = /\.va\.(?:tmp|old)-\d+-[0-9a-f]{8}$/.test(action.path);
           if (work) {
             // A work folder a killed run left: its name says it is setup's, even without the marker.
-            sweep.push(...recordedDirs(join(action.path, MARKER), ctx.home));
+            sweep(recordedDirs(join(action.path, MARKER), ctx.home));
             rmSync(action.path, { recursive: true, force: true });
             results.push({ action, ok: true, message: "removed" });
             break;
           }
           if (!existsSync(join(action.path, MARKER))) throw new Error("not installed by setup; left in place");
-          sweep.push(...recordedDirs(join(action.path, MARKER), ctx.home));
+          sweep(recordedDirs(join(action.path, MARKER), ctx.home));
           // Moved aside first, so a kill partway through the delete leaves no files without the marker.
           removeDirAside(action.path, dest);
           if (!stagingIsForeign(action.path)) rmSync(`${action.path}.va.tmp`, { recursive: true, force: true });
@@ -2082,7 +2148,7 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
             break;
           }
           // The folders setup makes for its copies, kept from earlier copies, so uninstall can remove them.
-          installCopy(plan, [...new Set([...copyFolders(c.base, ctx.home), ...missingDirs(c.base, ctx.home)])]);
+          installCopy(plan, [...new Set([...copyFolders(c.base, ctx.home), ...foldersToMake(ctx, c.base)])]);
           copyReady = true;
           results.push({ action, ok: true, message: state === "stale" ? "replaced" : "installed" });
           break;
@@ -2101,7 +2167,7 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
               results.push({ action, ok: true, message: "kept: a config starts the copy it holds" });
               break;
             }
-            sweep.push(...copyFolders(dirname(action.path), ctx.home, [action.path]));
+            sweep(copyFolders(dirname(action.path), ctx.home, [action.path]));
             rmSync(action.path, { recursive: true, force: true });
             results.push({ action, ok: true, message: "removed" });
             break;
@@ -2117,7 +2183,7 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
             results.push({ action, ok: true, message: `kept: ${user}` });
             break;
           }
-          sweep.push(...copyFolders(dirname(action.path), ctx.home));
+          sweep(copyFolders(dirname(action.path), ctx.home));
           removeCopy(action.path);
           results.push({ action, ok: true, message: "removed" });
           break;
@@ -2134,6 +2200,9 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
       results.push({ action, ok: false, message: (e as Error).message });
     }
   }
-  removeEmptyDirs(sweep);
+  removeEmptyDirs([...sweepList, ...pending]);
+  // Every folder this run made is in a record now, and every one it freed is gone if empty.
+  rmSync(journalPath(ctx), { force: true });
+  rmSync(`${journalPath(ctx)}.tmp`, { force: true });
   return results;
 }

@@ -4129,6 +4129,25 @@
       }
     },
     {
+      "id": "setup-killed-folders",
+      "lane": "unit",
+      "command": "npx vitest run test/setup-killed-folders.test.ts",
+      "covers": [
+        "src/setup/clients.ts",
+        "src/setup/copy.ts",
+        "test/setup-killed-folders.test.ts"
+      ],
+      "proves": "a setup or uninstall run SIGKILLed partway leaves the list of folders it was making or freeing in a journal in the home, so the next setup records them and the next uninstall removes them, and the home ends empty",
+      "expect": "to deeply equal \\[\\]",
+      "failFirst": {
+        "commit": "0b28731ed0e5f2feea18d6be1d5d1b081a9b1f13",
+        "at": "2026-12-06T12:11:56.595Z",
+        "break": "a run ignores the journal a killed run left",
+        "expect": "to deeply equal \\[\\]",
+        "content": "sha256:1045821a35b9ceecca1a1fb7bcf85bef00fec686a1c5fbcbf8c36207e6954fba"
+      }
+    },
+    {
       "id": "setup-launcher",
       "lane": "unit",
       "command": "npx vitest run test/setup-launcher.test.ts",
