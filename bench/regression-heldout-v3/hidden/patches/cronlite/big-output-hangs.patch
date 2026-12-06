@@ -1,8 +1,8 @@
 diff --git a/cronlite/daemon.py b/cronlite/daemon.py
-index d3644c4..ed5d115 100644
+index 3f8c916..ad1ebfe 100644
 --- a/cronlite/daemon.py
 +++ b/cronlite/daemon.py
-@@ -201,23 +201,14 @@ class Scheduler:
+@@ -202,23 +202,14 @@ class Scheduler:
  
      def _collect(self, job, scheduled, started, proc):
          output = Tail(OUTPUT_LIMIT)
@@ -24,6 +24,6 @@ index d3644c4..ed5d115 100644
              code = "timeout"
 -        reader.join()
 +        output.drain(proc.stdout)
-         if self.stopping.is_set() and code != 0:
+         if job.name in self.interrupted:
              code = "stopped"
          text = bytes(output.data).decode("utf-8", "replace")

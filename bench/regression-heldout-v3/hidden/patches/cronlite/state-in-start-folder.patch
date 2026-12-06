@@ -1,5 +1,5 @@
 diff --git a/cronlite/daemon.py b/cronlite/daemon.py
-index d3644c4..d58edc5 100644
+index 3f8c916..de083e7 100644
 --- a/cronlite/daemon.py
 +++ b/cronlite/daemon.py
 @@ -171,7 +171,7 @@ class Scheduler:

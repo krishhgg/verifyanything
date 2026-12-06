@@ -177,6 +177,7 @@ class Scheduler:
         self.out = out
         self.cwd = folder
         self.running = {}
+        self.interrupted = set()  # jobs that were still running when cronlite stopped them
         self.workers = set()
         self.stopping = threading.Event()
         self._lock_file = open(self.state_path + ".lock", "a")
@@ -218,7 +219,7 @@ class Scheduler:
             proc.wait()
             code = "timeout"
         reader.join()
-        if self.stopping.is_set() and code != 0:
+        if job.name in self.interrupted:
             code = "stopped"
         text = bytes(output.data).decode("utf-8", "replace")
         self.log.write({"job": job.name, "scheduled": iso(scheduled), "started": iso(started), "finished": iso(utcnow()), "exit": code, "output": text})
@@ -252,7 +253,8 @@ class Scheduler:
             self.stopping.wait(min(max(delay, 0.005), 0.5))
         # Stopping: stop the jobs still running, and log them before exiting. A job that ignores SIGTERM gets
         # SIGKILL after a grace period.
-        for proc in list(self.running.values()):
+        for name, proc in list(self.running.items()):
+            self.interrupted.add(name)
             signal_group(proc, signal.SIGTERM)
         deadline = time.monotonic() + 5
         for worker in list(self.workers):

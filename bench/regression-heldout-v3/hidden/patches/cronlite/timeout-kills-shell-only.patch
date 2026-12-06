@@ -1,8 +1,8 @@
 diff --git a/cronlite/daemon.py b/cronlite/daemon.py
-index d3644c4..eeed3ef 100644
+index 3f8c916..b050be5 100644
 --- a/cronlite/daemon.py
 +++ b/cronlite/daemon.py
-@@ -214,7 +214,7 @@ class Scheduler:
+@@ -215,7 +215,7 @@ class Scheduler:
                  raise subprocess.TimeoutExpired(job.command, job.timeout)
          except subprocess.TimeoutExpired:
              # Stop the whole job, including anything its shell started.
