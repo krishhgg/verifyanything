@@ -1,4 +1,4 @@
-import { closeSync, constants, copyFileSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
+import { closeSync, constants, copyFileSync, existsSync, linkSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
 import { hostname } from "node:os";
 import { join, resolve, relative, extname, basename, isAbsolute, posix, sep } from "node:path";
 import { createHash, createHmac, randomBytes } from "node:crypto";
@@ -475,17 +475,38 @@ const sealKeys = new Map<string, Buffer | null>();
 function sealKey(repo: string): Buffer | undefined {
   const known = sealKeys.get(repo);
   if (known !== undefined) return known ?? undefined;
-  let key: Buffer | undefined;
+  let gitDir: string;
   try {
-    const gitDir = resolve(repo, execGit(["rev-parse", "--git-common-dir"], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim());
-    const file = join(gitDir, "verifyanything-run-key");
-    createExclusive(file, randomBytes(32).toString("hex"));
-    const text = readFileSync(file, "utf8").trim();
-    key = /^[0-9a-f]{64}$/.test(text) ? Buffer.from(text, "hex") : undefined;
+    gitDir = resolve(repo, execGit(["rev-parse", "--git-common-dir"], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim());
   } catch {
-    key = undefined;
+    sealKeys.set(repo, null); // Not a git repository.
+    return undefined;
   }
-  sealKeys.set(repo, key ?? null);
+  // In git, a key va cannot load fails closed: without it va could not tell its runs from shipped ones.
+  // The key appears whole or not at all: written to a temp file, then linked into place.
+  const file = join(gitDir, "verifyanything-run-key");
+  let text: string;
+  try {
+    if (!existsSync(file)) {
+      const tmp = `${file}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`;
+      writeFileSync(tmp, randomBytes(32).toString("hex"), { flag: "wx" });
+      try {
+        linkSync(tmp, file);
+      } catch (e) {
+        if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
+      } finally {
+        rmSync(tmp, { force: true });
+      }
+    }
+    text = readFileSync(file, "utf8").trim();
+  } catch (e) {
+    throw new Error(`va could not create or read ${file}, the key that marks the runs it makes in this repository (${(e as Error).message}). Make git's folder writable, then rerun.`);
+  }
+  if (!/^[0-9a-f]{64}$/.test(text)) {
+    throw new Error(`${file} is not a key va wrote. Delete it and rerun; the runs va made before then will no longer count as evidence.`);
+  }
+  const key = Buffer.from(text, "hex");
+  sealKeys.set(repo, key);
   return key;
 }
 

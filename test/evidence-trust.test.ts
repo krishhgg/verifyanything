@@ -63,6 +63,18 @@ describe("a run folder that came with the repo", () => {
   });
 });
 
+describe("the key that seals runs", () => {
+  it("fails closed in git when it cannot be read, instead of recording unsealed runs", () => {
+    const repo = makeRepo({ "a.txt": "a\n" });
+    writeFileSync(join(repo, ".git", "verifyanything-run-key"), "half a ke");
+    expect(() => recordNote(repo, "note", "x")).toThrow(/verifyanything-run-key is not a key va wrote\. Delete it and rerun/);
+    rmSync(join(repo, ".git", "verifyanything-run-key"));
+    recordNote(repo, "note", "x");
+    expect(readFileSync(join(repo, ".git", "verifyanything-run-key"), "utf8")).toMatch(/^[0-9a-f]{64}$/);
+    expect(buildReport(repo).markdown).toContain("- x");
+  });
+});
+
 describe("a link inside a run va made", () => {
   it("is never written through by report or publish, and never read as an artifact", async () => {
     const outside = tempDir("va-outside-");
