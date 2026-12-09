@@ -618,7 +618,13 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
   }
 
   // Git
-  const gitRepo = isGitRepo(root);
+  let gitRepo: boolean;
+  try {
+    gitRepo = isGitRepo(root);
+  } catch (e) {
+    if (!(e instanceof GitReadError)) throw e;
+    gitRepo = true; // a repository git fails on: the reads below say what is unknown
+  }
   const git: Survey["git"] = { isRepo: gitRepo };
   if (gitRepo) {
     git.head = headCommit(root);

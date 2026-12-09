@@ -632,8 +632,17 @@ export function affectedChecks(repoInput: string, baseInput?: string): AffectedR
   const repo = resolve(repoInput);
   const base = given(baseInput);
   const reg = loadRegistry(repo);
-  if (!isGitRepo(repo)) {
-    return { changed: [], affected: reg.checks.map((check) => ({ check, because: ["not a git repo, so every check runs"] })), unaffected: [] };
+  let gitFailed: string | undefined;
+  let inGit: boolean;
+  try {
+    inGit = isGitRepo(repo);
+  } catch (e) {
+    if (!(e instanceof GitReadError)) throw e;
+    // Running every check is the safe answer when git cannot say what changed.
+    [inGit, gitFailed] = [false, `git ${e.command} failed (${e.reason}), so every check runs`];
+  }
+  if (!inGit) {
+    return { changed: [], affected: reg.checks.map((check) => ({ check, because: [gitFailed ?? "not a git repo, so every check runs"] })), unaffected: [] };
   }
   const ref = base ?? defaultBase(repo);
   // Counting only uncommitted changes would leave out every commit on the branch, so a check those commits
@@ -836,11 +845,19 @@ export function verificationDrift(repoInput: string): DriftReport {
         commits: [],
       };
     }
-    const commits = commitSubjects(repo, check.syncCommit, "HEAD", committed).slice(0, 20);
+    // The subjects only help a reader review: when git log fails, say so, and the status stands.
+    let commits: { sha: string; subject: string }[] = [];
+    let unlisted = "";
+    try {
+      commits = commitSubjects(repo, check.syncCommit, "HEAD", committed).slice(0, 20);
+    } catch (e) {
+      if (!(e instanceof GitReadError)) throw e;
+      unlisted = ` git log failed (${e.reason}), so the commits are not listed: run git log ${check.syncCommit.slice(0, 12)}..HEAD to see them.`;
+    }
     return {
       ...base,
       status: "needs-review",
-      reason: `${committed.length} covered file(s) changed in commits since the sync commit. Decide whether each change leaves the check describing the code, then rerun and re-sync.`,
+      reason: `${committed.length} covered file(s) changed in commits since the sync commit. Decide whether each change leaves the check describing the code, then rerun and re-sync.${unlisted}`,
       changedFiles: changedFiles.slice(0, 30),
       commits,
     };

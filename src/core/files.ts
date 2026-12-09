@@ -86,7 +86,13 @@ function gitListing(root: string): { files: string[] } | { error: string } | und
       maxBuffer: Infinity,
     });
   } catch (e) {
-    if (!isGitRepo(root)) return undefined;
+    let repo: boolean;
+    try {
+      repo = isGitRepo(root);
+    } catch {
+      repo = true; // git fails here: the listing's own error says why
+    }
+    if (!repo) return undefined;
     const err = e as NodeJS.ErrnoException & { stderr?: string };
     return { error: (err.stderr?.trim().split("\n")[0] || err.code || err.message).slice(0, 200) };
   }
