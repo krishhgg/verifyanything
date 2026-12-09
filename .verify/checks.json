@@ -3610,6 +3610,25 @@
       "syncContent": "sha256:b64595dcebd79b219ff7885e0fa1643d11deedcddf7ecdc513cb571563fc72c1"
     },
     {
+      "id": "repo-worktree",
+      "lane": "unit",
+      "command": "npx vitest run test/repo-worktree.test.ts",
+      "covers": [
+        "src/core/git.ts",
+        "src/cli.ts",
+        "test/repo-worktree.test.ts"
+      ],
+      "syncCommit": "2959f09398958f8ab79611b8ce5ecce4478175fb",
+      "syncContent": "sha256:5ae97f01e3711f4d5b95ff29a551d7522b7446f5ef2db3d56710093ef09c02bf",
+      "failFirst": {
+        "commit": "2959f09398958f8ab79611b8ce5ecce4478175fb",
+        "at": "2026-12-09T03:24:05.988Z",
+        "break": "edited src/core/git.ts",
+        "expect": "core\\.worktree",
+        "content": "sha256:5ae97f01e3711f4d5b95ff29a551d7522b7446f5ef2db3d56710093ef09c02bf"
+      }
+    },
+    {
       "id": "report-commits",
       "lane": "unit",
       "command": "npx vitest run test/report-commits.test.ts",

@@ -1,6 +1,6 @@
 import { execGit } from "./exec.js";
-import { existsSync, lstatSync, readlinkSync, statSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { existsSync, lstatSync, readlinkSync, realpathSync, statSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { bare, escaped } from "./text.js";
 
 /**
@@ -93,8 +93,40 @@ export function isGitRepo(cwd: string): boolean {
   return git(cwd, ["rev-parse", "--is-inside-work-tree"])?.trim() === "true";
 }
 
+/** The one path git printed, without its line end. A folder name can hold a newline, so only the last one goes. */
+function onePath(out: string | undefined): string | undefined {
+  return out?.replace(/\r?\n$/, "") || undefined;
+}
+
+/** A path with its links resolved, or the path itself when it cannot be resolved. */
+function real(path: string): string {
+  try {
+    return realpathSync(path);
+  } catch {
+    return path;
+  }
+}
+
+/**
+ * The work tree of the repository at cwd. Throws when the repository's own config moves the work tree
+ * with core.worktree: a project unpacked from an archive can carry a .git/config that points git at the
+ * folder around it, and va would then survey that folder, write .verify/ there, and run checks in it.
+ * A work tree counts as the repository's own when git, started there, finds the same git folder: that
+ * holds for a plain repo, a linked worktree, and a submodule.
+ */
 export function gitTopLevel(cwd: string): string | undefined {
-  return git(cwd, ["rev-parse", "--show-toplevel"])?.trim() || undefined;
+  const top = onePath(git(cwd, ["rev-parse", "--show-toplevel"]));
+  if (!top) return undefined;
+  const gitDir = onePath(git(cwd, ["rev-parse", "--absolute-git-dir"]));
+  if (!gitDir || real(dirname(gitDir)) === real(top)) return top;
+  const fromTop = onePath(git(top, ["rev-parse", "--absolute-git-dir"]));
+  if (fromTop && real(fromTop) === real(gitDir)) return top;
+  const repo = real(dirname(gitDir));
+  throw new Error(
+    `The git repository at ${escaped(repo)} has core.worktree in its config, which points git at ${escaped(top)}. ` +
+      `va acts only on the folder it was given, so it stopped before reading or writing anything. ` +
+      `If the setting is not meant to be there, remove it with: git -C ${escaped(repo)} config --unset core.worktree`,
+  );
 }
 
 /**
