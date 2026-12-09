@@ -79,3 +79,17 @@ describe("re-registering a check after a squash merge", () => {
     expect(r.out).toMatch(/drift shows the proof on older code.*va can-fail --check t/);
   });
 });
+
+describe("covers that only look narrower", () => {
+  it("does not carry a proof onto ./Makefile, which matches a Makefile at any depth", () => {
+    const repo = makeRepo({ Makefile: "all:\n", "nested/Makefile": "all:\n", "src/a.txt": "good\n" });
+    expect(va(repo, "checks", "add", "t", "--lane", "unit", "--covers", "{Makefile,src/**}", "--sync", "--", "grep", "-q", "good", "src/a.txt").code).toBe(0);
+    expect(va(repo, "can-fail", "--check", "t", "--edit", "src/a.txt", "--find", "good", "--replace", "bad").code).toBe(0);
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", "proof");
+    writeFiles(repo, { "nested/Makefile": "all: changed\n" });
+    git(repo, "commit", "-q", "-am", "change the nested Makefile");
+    expect(va(repo, "checks", "add", "t", "--lane", "unit", "--covers", "./Makefile", "--", "grep", "-q", "good", "src/a.txt").code).toBe(0);
+    expect(verificationDrift(repo).checks[0]?.failFirstOn).not.toBe("current-code");
+  });
+});

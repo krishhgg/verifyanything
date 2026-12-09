@@ -434,10 +434,16 @@ function sameSet(a: string[], b: string[]): boolean {
 /**
  * Whether the globs alone show that every file `after` matches is one `before` matches: each cover in
  * `after` is one of `before`, or the path of one file in a folder, a path `before` matches. A glob is not
- * compared with another, and a bare name such as Makefile matches that name in every folder.
+ * compared with another, and a bare name such as Makefile or ./Makefile matches that name in every folder.
  */
 function narrows(before: string[], after: string[]): boolean {
-  return after.every((c) => before.includes(c) || (/^[^*?[\]{}\\]+$/.test(c) && c.includes("/") && !c.endsWith("/") && matchesAny(c, before)));
+  return after.every((c) => before.includes(c) || (onePath(c) && matchesAny(c, before)));
+}
+
+/** Whether a cover names one file in a folder. The matcher drops a leading ./, so ./Makefile is a bare name. */
+function onePath(cover: string): boolean {
+  const p = forwardSlashes(cover).replace(/^(?:\.\/)+/, "");
+  return /^[^*?[\]{}\\]+$/.test(p) && p.includes("/") && !p.endsWith("/");
 }
 
 function tempRoots(): string[] {
