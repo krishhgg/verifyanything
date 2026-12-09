@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { parseArgs, type ParseArgsConfig } from "node:util";
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { isAbsolute, relative, resolve, sep } from "node:path";
 import { surveyRepo } from "./core/survey.js";
 import { planVerification, writePlan } from "./core/plan.js";
 import { affectedChecks, allCurrent, loadRegistry, MAX_TIMEOUT_SECONDS, removeCheck, runAndRecord, runChecksTogether, syncCheck, upsertCheck, verificationDrift } from "./core/checks.js";
@@ -111,7 +111,7 @@ Proof
       --keep: files --against leaves as they are now (default: test files, and dependency and test-runner files such as package.json). .verify/ always stays as it is.
   va same [--times 3] [--match regex] -- <command>   [--also "<other command>"]
       [--ignore regex]...  drop matching lines (timings, PIDs) before comparing
-      [--file path]...     also compare these files, which the command writes, after each run
+      [--file path]...     also compare these files, which the command writes, after each run (a relative path starts at the current folder)
       [--stderr]           compare stderr too
       [--expect-exit code]  the exit code every run must end with (default 0), for a command that fails on purpose
       [--name text] [--timeout seconds]
@@ -755,12 +755,19 @@ async function main(argv: string[]): Promise<void> {
       }
       const commands = [...(command.length ? [shellJoin(command)] : []), ...(values.also ?? []), ...trailingAlso];
       if (!commands.length) die("Usage: va same [--times 3] -- <command> [--also \"<other command>\"]");
-      const e = await checkDeterminism(repoFrom(values), {
+      const repo = repoFrom(values);
+      const e = await checkDeterminism(repo, {
         commands,
         times: wholeNumber("--times", values.times, MAX_TIMES, "", 3),
         match: values.match,
         ignore: values.ignore,
-        files: values.file,
+        // From the current folder, as --edit, --patch, and va attach read their files. A file in the repo
+        // is named from the repo root, where the command runs.
+        files: values.file?.map((f) => {
+          const abs = resolve(f);
+          const rel = relative(repo, abs);
+          return rel && !rel.startsWith("..") && !isAbsolute(rel) ? rel.split(sep).join("/") : abs;
+        }),
         includeStderr: values.stderr,
         name: values.name,
         timeoutSeconds: timeoutFlag(values.timeout),

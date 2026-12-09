@@ -505,7 +505,7 @@ export function createServer(): McpServer {
         times: z.number().int().min(1).max(MAX_TIMES).optional(),
         match: z.string().optional().describe("regex; only matching lines (or the first capture group) are compared"),
         ignore: z.array(z.string()).optional(),
-        files: z.array(z.string()).optional().describe("repo-relative files the command writes, hashed after each run; a file missing after every run, or never written, makes the verdict inconclusive"),
+        files: z.array(z.string()).optional().describe("files the command writes, repo-relative or absolute, hashed after each run; a file missing after every run, or never written, makes the verdict inconclusive"),
         includeStderr: z.boolean().optional(),
         name: z.string().optional(),
         timeoutSeconds: z.number().int().positive().max(MAX_TIMEOUT_SECONDS).optional(),
