@@ -1335,6 +1335,23 @@
       }
     },
     {
+      "id": "drift-log-failure",
+      "lane": "unit",
+      "command": "npx vitest run test/drift-git-errors.test.ts -t 'says the commits are not listed'",
+      "covers": [
+        "src/core/git.ts",
+        "src/core/checks.ts",
+        "test/drift-git-errors.test.ts"
+      ],
+      "failFirst": {
+        "commit": "823095d7201e30f1174f7f425ec559742eb2d6e0",
+        "at": "2026-12-09T05:52:59.396Z",
+        "break": "reads a failed git log as no commits again",
+        "expect": "git log failed",
+        "content": "sha256:f3cd3d1586008339f86459bb49b5792f02516b9922ca9349ca289bd6bd9a4f16"
+      }
+    },
+    {
       "id": "drift-squash",
       "lane": "unit",
       "command": "npx vitest run test/drift-squash.test.ts",
@@ -2006,6 +2023,24 @@
         "break": "changedFilesBetween drops the -- after its revisions",
         "expect": "AssertionError",
         "content": "sha256:40258ecfbebe18d9e14d20611d52f42b1c85c96dacf2bbe5514422a744f2ac9d"
+      }
+    },
+    {
+      "id": "git-refused-repo",
+      "lane": "unit",
+      "command": "npx vitest run test/drift-git-errors.test.ts -t 'a repository git refuses to read'",
+      "covers": [
+        "src/core/git.ts",
+        "src/core/checks.ts",
+        "src/core/evidence.ts",
+        "test/drift-git-errors.test.ts"
+      ],
+      "failFirst": {
+        "commit": "823095d7201e30f1174f7f425ec559742eb2d6e0",
+        "at": "2026-12-09T05:53:09.828Z",
+        "break": "reads any git failure as not a repository again",
+        "expect": "expected \\[Function\\] to throw",
+        "content": "sha256:5633a8c515ed7f1e630882d24d0ae7df98ff864b91d926f5c901559f30bb359f"
       }
     },
     {

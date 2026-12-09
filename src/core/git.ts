@@ -37,7 +37,13 @@ function readError(cwd: string, args: string[], e: unknown): GitReadError {
  * GitReadError inside one, so the failure is never taken for an empty answer.
  */
 function failedRead(cwd: string, args: string[], e: unknown): undefined {
-  if (isGitRepo(cwd)) throw readError(cwd, args, e);
+  let repo: boolean;
+  try {
+    repo = isGitRepo(cwd);
+  } catch {
+    repo = true; // git fails here too: the read's own error says more
+  }
+  if (repo) throw readError(cwd, args, e);
   return undefined;
 }
 
@@ -89,8 +95,28 @@ export function gitOrThrow(cwd: string, args: string[], input?: string | Buffer,
   });
 }
 
+/**
+ * Whether `cwd` is in a git working tree. False when git says it is not a repository, or when git cannot
+ * run and no .git is at or above `cwd`. Any other failure is a GitReadError, as when git refuses a repository
+ * another user owns or one a newer git wrote: read as "not a repository", evidence would record a run as
+ * outside git, and drift and affected would see no changes.
+ */
 export function isGitRepo(cwd: string): boolean {
-  return git(cwd, ["rev-parse", "--is-inside-work-tree"])?.trim() === "true";
+  const args = ["rev-parse", "--is-inside-work-tree"];
+  try {
+    return execGit(args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim() === "true";
+  } catch (e) {
+    if (/not a git repository/i.test((e as { stderr?: Buffer | string }).stderr?.toString() ?? "") || !gitFolderAbove(cwd)) return false;
+    throw readError(cwd, args, e);
+  }
+}
+
+/** Whether a .git folder or file is at or above `dir`. */
+function gitFolderAbove(dir: string): boolean {
+  for (let d = resolve(dir); ; d = dirname(d)) {
+    if (existsSync(join(d, ".git"))) return true;
+    if (dirname(d) === d) return false;
+  }
 }
 
 /** The one path git printed, without its line end. A folder name can hold a newline, so only the last one goes. */
@@ -335,10 +361,16 @@ export function fileAtRef(cwd: string, ref: string, path: string): Buffer | unde
   }
 }
 
+/** The commits between two refs that touch `paths`, newest first. None outside git; a GitReadError when git log fails in a repository. */
 export function commitSubjects(cwd: string, from: string, to: string, paths: string[]): { sha: string; subject: string }[] {
   // With log.showSignature set, log starts gpg.program for each signed commit, and the repo's config can name it.
-  const out = git(cwd, ["log", "--no-show-signature", "--format=%H%x09%s", SUBMODULES, `${from}..${to}`, "--", ...paths]);
-  if (!out) return [];
+  const args = ["log", "--no-show-signature", "--format=%H%x09%s", SUBMODULES, `${from}..${to}`, "--", ...paths];
+  let out: string;
+  try {
+    out = execGit(args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64 * 1024 * 1024 });
+  } catch (e) {
+    return failedRead(cwd, args, e) ?? [];
+  }
   return out
     .trim()
     .split("\n")

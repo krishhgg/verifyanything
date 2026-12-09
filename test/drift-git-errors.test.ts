@@ -8,9 +8,9 @@ import { rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { affectedChecks, allCurrent, recordFailFirst, runAndRecord, upsertCheck, verificationDrift, workingContent } from "../src/core/checks.js";
-import { changedFilesSince, dirtyFiles, untrackedFiles, worktreeBlobs } from "../src/core/git.js";
+import { changedFilesSince, dirtyFiles, isGitRepo, untrackedFiles, worktreeBlobs } from "../src/core/git.js";
 import { surveyRepo } from "../src/core/survey.js";
-import { cleanupTemp, git, makeRepo } from "./helpers.js";
+import { cleanupTemp, git, makeRepo, tempDir } from "./helpers.js";
 
 afterAll(cleanupTemp);
 
@@ -97,5 +97,58 @@ describe("untracked files", () => {
     // A corrupt index makes every listing fail.
     writeFileSync(join(app, ".git", "index"), "not an index");
     expect(() => untrackedFiles(app)).toThrow(/git ls-files failed: .*index/);
+  });
+});
+
+// git refuses some repositories outright: one another user owns (safe.directory), or one a newer git wrote
+// with a format extension this git does not know. isGitRepo read any failure as "not a repository", so a
+// run was recorded as outside git, with no commit, and affected said the folder was not a repo.
+describe("a repository git refuses to read", () => {
+  function refused(): string {
+    const repo = makeRepo({ "src/a.txt": "good\n" });
+    upsertCheck(repo, { id: "t", lane: "unit", command: "grep -q good src/a.txt", covers: ["src/**"] });
+    git(repo, "config", "core.repositoryformatversion", "1");
+    git(repo, "config", "extensions.fromthefuture", "yes");
+    expect(spawnSync("git", ["status"], { cwd: repo }).status).not.toBe(0);
+    return repo;
+  }
+
+  it("is an error that names git's reason, not a folder outside git", () => {
+    expect(() => isGitRepo(refused())).toThrow(/git rev-parse failed: fatal: unknown repository extension found/);
+    expect(isGitRepo(tempDir())).toBe(false);
+  });
+
+  it("va run refuses to record a run as outside git", () => {
+    const repo = refused();
+    const r = va(repo, "run", "--", "true");
+    expect(r.code).toBe(1);
+    expect(r.err).toMatch(/git rev-parse failed: fatal: unknown repository extension found.*Run git rev-parse in /);
+  });
+
+  it("affected runs every check and says git failed, not that the folder is no repo", () => {
+    const res = affectedChecks(refused(), "HEAD");
+    expect(res.affected.map((a) => a.check.id)).toEqual(["t"]);
+    expect(res.affected[0]!.because).toEqual([expect.stringMatching(/^git rev-parse failed \(fatal: unknown repository extension found.*\), so every check runs$/)]);
+  });
+});
+
+// The subjects of the commits that changed covered files only help a reader review them, but an empty list
+// reads as "no commits", so drift says when git log could not list them.
+describe("drift when git log cannot read the commits since the sync commit", () => {
+  it("says the commits are not listed, and how to see them", () => {
+    const repo = makeRepo({ "src/a.txt": "v1\n" });
+    const sync = git(repo, "rev-parse", "HEAD").trim();
+    upsertCheck(repo, { id: "t", lane: "unit", command: "true", covers: ["src/**"], syncCommit: "HEAD" });
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", "register");
+    writeFileSync(join(repo, "src", "a.txt"), "v2\n");
+    git(repo, "commit", "-q", "-am", "change a");
+    // A date format this git does not know, from a typo or a newer git: only git log and git show read it.
+    git(repo, "config", "log.date", "fromthefuture");
+    expect(spawnSync("git", ["log", "-1"], { cwd: repo }).status).not.toBe(0);
+    const item = verificationDrift(repo).checks[0]!;
+    expect(item.status).toBe("needs-review");
+    expect(item.commits).toEqual([]);
+    expect(item.reason).toMatch(new RegExp(`git log failed \\(.+\\), so the commits are not listed: run git log ${sync.slice(0, 12)}\\.\\.HEAD to see them\\.$`));
   });
 });
