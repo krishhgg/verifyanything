@@ -1,11 +1,12 @@
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync, readlinkSync, realpathSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readlinkSync, realpathSync, statSync, type Dirent } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, posix, resolve, sep } from "node:path";
 import { addEntryToCurrentRun, checkedOut, ensureVerifyDir, entryCode, currentRun, newEntryId, saveOutputs, withStateLock, writeFileAtomic, type CheckEntry } from "./evidence.js";
 import { passed, runCommand, type CommandResult } from "./exec.js";
 import { loadCrash } from "./crash.js";
 import { changedFilesBetween, changedFilesSince, commitSubjects, dirtyFiles, GitReadError, hasRemote, headCommit, isAncestor, isGitRepo, listGitFiles, resolveRef, treeBlobs, UNREADABLE, worktreeBlobs } from "./git.js";
+import { readFile } from "./files.js";
 import { bracesClosed, expandBraces, forwardSlashes, globProblem, matchesAny, shortGlob } from "./glob.js";
 import { assertNoBreakOnDisk, guardCheckRun } from "./canFail.js";
 import { escaped } from "./text.js";
@@ -64,6 +65,12 @@ export interface Registry {
 
 const REGISTRY = "checks.json";
 
+/** The largest checks.json va reads. Thousands of checks fit in a fraction of it. */
+const REGISTRY_MAX_BYTES = 16 * 1024 * 1024;
+
+/** The largest verify skill file drift reads: a SKILL.md, a feature map, or a feature file. */
+const SKILL_FILE_MAX_BYTES = 1024 * 1024;
+
 /** The longest timeout a check can have. setTimeout holds at most 2^31-1 ms, and Node fires a longer one after 1 ms. */
 export const MAX_TIMEOUT_SECONDS = 2_147_483;
 
@@ -83,15 +90,22 @@ function registryPath(repo: string): string {
 }
 
 export function loadRegistry(repoInput: string): Registry {
-  const file = registryPath(resolve(repoInput));
-  if (!existsSync(file)) return { version: 1, checks: [] };
+  const repo = resolve(repoInput);
+  const file = registryPath(repo);
   const restore = `Fix it, or put back the committed copy with: git checkout -- ${VERIFY_DIR}/${REGISTRY}`;
+  // The file may come from someone else's commit: a link to /dev/zero, to a file outside the repo, or a
+  // folder is named, never read.
+  const read = readFile(file, REGISTRY_MAX_BYTES, { inside: repo });
+  if (!("bytes" in read)) {
+    if (read.missing) return { version: 1, checks: [] };
+    throw new Error(`${file} ${read.problem}. ${restore}`);
+  }
   let parsed: Partial<Registry> | null;
   try {
     // Some Windows editors start a UTF-8 file with a byte order mark, which JSON.parse rejects.
-    parsed = JSON.parse(readFileSync(file, "utf8").replace(/^\uFEFF/, "")) as Partial<Registry> | null;
+    parsed = JSON.parse(read.bytes.toString("utf8").replace(/^\uFEFF/, "")) as Partial<Registry> | null;
   } catch (e) {
-    throw new Error(`${file} is not valid JSON (${(e as Error).message}). ${restore}`);
+    throw new Error(`${file} is not valid JSON (${escaped((e as Error).message)}). ${restore}`);
   }
   if (!parsed || !Array.isArray(parsed.checks)) throw new Error(`${file} has no "checks" list. ${restore}`);
   if (parsed.version !== undefined && parsed.version !== 1) throw new Error(`${file} has "version": ${shown(parsed.version)}, and this va reads version 1. Update va, or put back the committed copy with: git checkout -- ${VERIFY_DIR}/${REGISTRY}`);
@@ -876,10 +890,14 @@ function verifySkillIssues(repo: string, checks: CheckDef[]): FeatureMapIssue[] 
       .filter(Boolean),
   );
   const issues: FeatureMapIssue[] = [];
+  // A skill file may be a dangling link, a folder, a link to a device, or not readable at all. Each is a
+  // problem with that skill, not a reason to drop the drift report for every check.
   for (const root of [".agents/skills", ".cursor/skills", ".claude/skills", ".codex/skills"]) {
     const dir = join(repo, root);
-    if (!existsSync(dir)) continue;
-    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    // A root that is missing, a file, or a dangling link holds no skills.
+    const entries = listFolder(dir);
+    if (!entries) continue;
+    for (const entry of entries) {
       if (!entry.name.startsWith("verify-") || entry.name === "verify-anything") continue;
       const skillDir = join(dir, entry.name);
       const rel = `${root}/${entry.name}`;
@@ -891,11 +909,12 @@ function verifySkillIssues(repo: string, checks: CheckDef[]): FeatureMapIssue[] 
         }
         if (!statSync(target).isDirectory()) continue;
       } else if (!entry.isDirectory()) continue;
-      if (!existsSync(join(skillDir, "SKILL.md"))) {
-        issues.push({ skill: rel, issue: "SKILL.md is missing" });
+      const skill = readFile(join(skillDir, "SKILL.md"), SKILL_FILE_MAX_BYTES, { inside: repo });
+      if (!("bytes" in skill)) {
+        issues.push({ skill: rel, issue: skill.missing ? "SKILL.md is missing" : `SKILL.md ${skill.problem}` });
         continue;
       }
-      const skillText = readFileSync(join(skillDir, "SKILL.md"), "utf8");
+      const skillText = skill.bytes.toString("utf8");
       if (!frontmatterName(skillText)) issues.push({ skill: rel, issue: "SKILL.md has no frontmatter with a name, so agents will not discover it" });
       if (entry.name.endsWith("-formal") || otherLanes.has(real(skillDir))) continue;
       for (const section of ["Launch", "Doctor", "Drive", "Evidence", "Cleanup"]) {
@@ -906,17 +925,27 @@ function verifySkillIssues(repo: string, checks: CheckDef[]): FeatureMapIssue[] 
         issues.push({ skill: rel, issue: "no features/ map" });
         continue;
       }
-      const files = readdirSync(featuresDir).filter((f) => f.endsWith(".md") && f !== "README.md");
-      const readmePath = join(featuresDir, "README.md");
-      if (!existsSync(readmePath)) {
-        issues.push({ skill: rel, issue: "features/README.md index is missing" });
+      const featureEntries = listFolder(featuresDir);
+      if (!featureEntries) {
+        issues.push({ skill: rel, issue: "features is not a folder, so there is no features/ map" });
         continue;
       }
-      const linked = linkedMarkdown(readFileSync(readmePath, "utf8"));
+      const files = featureEntries.map((e) => e.name).filter((f) => f.endsWith(".md") && f !== "README.md");
+      const readme = readFile(join(featuresDir, "README.md"), SKILL_FILE_MAX_BYTES, { inside: repo });
+      if (!("bytes" in readme)) {
+        issues.push({ skill: rel, issue: readme.missing ? "features/README.md index is missing" : `features/README.md ${readme.problem}` });
+        continue;
+      }
+      const linked = linkedMarkdown(readme.bytes.toString("utf8"));
       for (const f of files) if (!linked.has(f)) issues.push({ skill: rel, issue: `features/${f} is not listed in features/README.md` });
       for (const l of [...linked].sort()) if (!files.includes(l) && !l.includes("/")) issues.push({ skill: rel, issue: `features/README.md links ${l}, which does not exist` });
       for (const f of files) {
-        const text = readFileSync(join(featuresDir, f), "utf8");
+        const feature = readFile(join(featuresDir, f), SKILL_FILE_MAX_BYTES, { inside: repo });
+        if (!("bytes" in feature)) {
+          issues.push({ skill: rel, issue: `features/${f} ${feature.problem}` });
+          continue;
+        }
+        const text = feature.bytes.toString("utf8");
         for (const h2 of ["Sub-features", "How to get to it", "Driving it with", "Gotchas"]) {
           if (!new RegExp(`^##\\s+${h2}`, "m").test(text)) issues.push({ skill: rel, issue: `features/${f} has no "${h2}" section` });
         }
@@ -924,6 +953,15 @@ function verifySkillIssues(repo: string, checks: CheckDef[]): FeatureMapIssue[] 
     }
   }
   return issues;
+}
+
+/** The entries of a folder, or undefined when it is missing, not a folder, or cannot be read. */
+function listFolder(dir: string): Dirent[] | undefined {
+  try {
+    return readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return undefined;
+  }
 }
 
 /** Why a cover that matches only files va writes can never show a change. */

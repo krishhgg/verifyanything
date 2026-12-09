@@ -1,7 +1,8 @@
 import { execGit } from "./exec.js";
-import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
-import { join, relative, sep } from "node:path";
+import { closeSync, constants, existsSync, fstatSync, lstatSync, openSync, readdirSync, readlinkSync, readSync, realpathSync, statSync, type Stats } from "node:fs";
+import { isAbsolute, join, relative, sep } from "node:path";
 import { isGitRepo } from "./git.js";
+import { escaped } from "./text.js";
 
 /**
  * Folders only tools write (dependency installs, caches, virtualenvs) and folders of someone else's code (vendor,
@@ -144,18 +145,110 @@ export function listRepoFiles(root: string, max = MAX_WALK_FILES): RepoFiles {
   return { root, files, truncated, viaGit: false, ...(fromGit ? { gitError: fromGit.error } : {}) };
 }
 
-export function readText(root: string, rel: string, maxBytes = 512 * 1024): string | undefined {
-  const abs = join(root, rel);
+/** A file read by readFile: its bytes, or what is wrong with it, worded to follow the file's name. */
+export type FileRead = { bytes: Buffer } | { problem: string; /** Nothing is at the path at all. */ missing?: true };
+
+/** A byte count for a message, such as "1 MB". */
+function sizeText(bytes: number): string {
+  if (bytes >= 1024 * 1024) return `${Math.round(bytes / (1024 * 1024))} MB`;
+  return bytes >= 1024 ? `${Math.round(bytes / 1024)} KB` : `${bytes} bytes`;
+}
+
+/** Whether `path` is `folder` or inside it. Both are real paths. */
+function within(folder: string, path: string): boolean {
+  const rel = relative(folder, path);
+  return rel === "" || (!rel.startsWith(`..${sep}`) && rel !== ".." && !isAbsolute(rel));
+}
+
+/**
+ * Reads a file va parses, such as checks.json, a skill's SKILL.md, or a package.json. A file from a repo
+ * may be a link to anything, and the repo may come from someone else's commit, so only a regular file of
+ * at most `maxBytes` is read. A link to a device such as /dev/zero never reaches the end of the file, and
+ * reading it would take memory until the system stopped va; a FIFO would wait forever. The type and size
+ * are checked on the opened file, so the file cannot change between the check and the read. With `inside`,
+ * a real path outside that folder is refused, so a link cannot make va read the person's own files.
+ */
+export function readFile(path: string, maxBytes: number, opts: { inside?: string } = {}): FileRead {
+  // The target of `path` when it is a link, to name in a problem.
+  let target: string | undefined;
   try {
-    const st = statSync(abs);
-    if (!st.isFile() || st.size > maxBytes) return undefined;
-    const buf = readFileSync(abs);
-    // Skip binary files.
-    if (buf.subarray(0, 8000).includes(0)) return undefined;
-    return buf.toString("utf8");
+    if (lstatSync(path).isSymbolicLink()) target = escaped(readlinkSync(path));
   } catch {
-    return undefined;
+    // Missing: the problem alone says enough.
   }
+  const said = (what: string): string => (target === undefined ? what : `links to ${target}, which ${what}`);
+  let real: string;
+  try {
+    real = realpathSync(path);
+  } catch (e) {
+    const code = (e as NodeJS.ErrnoException).code;
+    if (code === "ENOENT" || code === "ENOTDIR") return target === undefined ? { problem: "does not exist", missing: true } : { problem: said("does not exist") };
+    return { problem: code === "ELOOP" ? "is a link that leads back to itself" : said(`cannot be read (${code})`) };
+  }
+  // The type is checked first, without opening the file: opening some devices does something.
+  const kind = (st: Stats): string | undefined => (st.isDirectory() ? "is a folder, not a file" : st.isFile() ? undefined : "is not a regular file");
+  try {
+    const wrong = kind(statSync(real));
+    if (wrong) return { problem: said(wrong) };
+  } catch (e) {
+    return { problem: said(`cannot be read (${(e as NodeJS.ErrnoException).code})`) };
+  }
+  if (opts.inside !== undefined) {
+    let folder: string;
+    try {
+      folder = realpathSync(opts.inside);
+    } catch {
+      folder = opts.inside;
+    }
+    if (!within(folder, real)) return { problem: target === undefined ? `is in ${escaped(real)}, outside the repo` : said("is outside the repo") };
+  }
+  let fd: number;
+  try {
+    // Non-blocking, so opening a FIFO does not wait for a writer. A regular file reads as usual.
+    fd = openSync(real, constants.O_RDONLY | (constants.O_NONBLOCK ?? 0));
+  } catch (e) {
+    const code = (e as NodeJS.ErrnoException).code;
+    return { problem: code === "EISDIR" ? said("is a folder, not a file") : said(`cannot be read (${code})`) };
+  }
+  try {
+    // Again on the opened file, which cannot change type between this check and the read.
+    const st = fstatSync(fd);
+    const wrong = kind(st);
+    if (wrong) return { problem: said(wrong) };
+    if (st.size > maxBytes) return { problem: said(`is larger than ${sizeText(maxBytes)}, so va does not read it`) };
+    // Read in chunks to the end, and stop past the limit: a file can grow after fstat.
+    const chunks: Buffer[] = [];
+    let total = 0;
+    const chunk = Buffer.allocUnsafe(Math.min(64 * 1024, maxBytes + 1));
+    for (;;) {
+      const n = readSync(fd, chunk, 0, chunk.length, null);
+      if (n === 0) break;
+      total += n;
+      if (total > maxBytes) return { problem: said(`is larger than ${sizeText(maxBytes)}, so va does not read it`) };
+      chunks.push(Buffer.from(chunk.subarray(0, n)));
+    }
+    return { bytes: Buffer.concat(chunks, total) };
+  } catch (e) {
+    return { problem: said(`cannot be read (${(e as NodeJS.ErrnoException).code ?? (e as Error).message})`) };
+  } finally {
+    closeSync(fd);
+  }
+}
+
+/** The text of a file read as readFile reads it. Throws an error that names the file and its problem. */
+export function readFileText(path: string, maxBytes: number, opts: { inside?: string } = {}): string {
+  const read = readFile(path, maxBytes, opts);
+  if (!("bytes" in read)) throw new Error(`${escaped(path)} ${read.problem}.`);
+  return read.bytes.toString("utf8");
+}
+
+/** A text file in the repo, or undefined when it is missing, not a regular file in the repo, larger than maxBytes, or binary. */
+export function readText(root: string, rel: string, maxBytes = 512 * 1024): string | undefined {
+  const read = readFile(join(root, rel), maxBytes, { inside: root });
+  if (!("bytes" in read)) return undefined;
+  // Skip binary files.
+  if (read.bytes.subarray(0, 8000).includes(0)) return undefined;
+  return read.bytes.toString("utf8");
 }
 
 export function readJson<T = unknown>(root: string, rel: string): T | undefined {

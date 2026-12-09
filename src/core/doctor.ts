@@ -1,8 +1,9 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { existsSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { inProbeFolder, probe, probeEnv, probeProgram, programFile } from "./exec.js";
+import { readFileText } from "./files.js";
 import { clientStatus, makeContext, resolveHome, skillRoots, type ClientStatus, type SetupContext } from "../setup/clients.js";
 
 export interface Probe {
@@ -83,8 +84,9 @@ function browserFolders(dir: string): { names: string[] } | { problem: string } 
  */
 function neededFolders(core: string): { version: string; engines: { engine: string; folders: string[] }[] } | undefined {
   try {
-    const version = (JSON.parse(readFileSync(join(core, "package.json"), "utf8")) as { version?: string }).version ?? "";
-    const browsers = (JSON.parse(readFileSync(join(core, "browsers.json"), "utf8")) as { browsers: { name: string; revision: string; revisionOverrides?: Record<string, string> }[] }).browsers;
+    // Repo files: a link to /dev/zero would never end, so each is read only as a regular file of bounded size.
+    const version = (JSON.parse(readFileText(join(core, "package.json"), 1024 * 1024)) as { version?: string }).version ?? "";
+    const browsers = (JSON.parse(readFileText(join(core, "browsers.json"), 1024 * 1024)) as { browsers: { name: string; revision: string; revisionOverrides?: Record<string, string> }[] }).browsers;
     const folders = (name: string): string[] => {
       const b = browsers.find((x) => x.name === name);
       if (!b) return [];
@@ -224,7 +226,7 @@ function venvPackageVersion(venv: string, name: string): string | undefined {
       if (!m) continue;
       try {
         if (!statSync(join(site, e)).isDirectory()) continue;
-        const version = /^Version:\s*(\S+)/m.exec(readFileSync(join(site, e, "METADATA"), "utf8"))?.[1];
+        const version = /^Version:\s*(\S+)/m.exec(readFileText(join(site, e, "METADATA"), 16 * 1024 * 1024))?.[1];
         return version ?? m[1];
       } catch {
         return m[1];
@@ -249,7 +251,7 @@ function venvPython(venv: string): string {
 function basePython(venv: string, repo: string): string | undefined {
   let cfg: string;
   try {
-    cfg = readFileSync(join(venv, "pyvenv.cfg"), "utf8");
+    cfg = readFileText(join(venv, "pyvenv.cfg"), 1024 * 1024);
   } catch {
     return undefined;
   }
