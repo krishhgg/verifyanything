@@ -23,7 +23,15 @@
 // a layer painted only with those counts as hiding nothing.
 //
 // A control must also be at least 24x24 CSS px, the smallest target WCAG 2.2 sets for something a person
-// presses (success criterion 2.5.8, Target Size (Minimum)). A collapsed or scaled-down button fails.
+// presses (success criterion 2.5.8, Target Size (Minimum)), unless one of the exceptions 2.5.8 lists
+// applies that a page can show: the target sits in a sentence (Inline), the browser sets its size and the
+// author has not changed it (User agent control), or a 24 px circle on its centre meets no other target
+// and no other small target's circle (Spacing). Under 8 px on a side, a control fails whatever is around
+// it: a collapsed or scaled-down button is too small to see.
+//
+// The check scrolls the way a person does. A control in a sticky box moves less than the page scrolls,
+// so the check tries every scroll position of the page and of each box a person can scroll, and keeps the
+// first that shows the whole control.
 //
 // It does not see through iframes: a control inside one is checked within its frame only. A box the page
 // itself scrolls by script while it has overflow: hidden, such as a carousel moved by arrow buttons, is
@@ -31,6 +39,9 @@
 
 /** The smallest width and height of a control, in CSS px: WCAG 2.2's minimum target size (2.5.8). */
 export const MIN_SIZE = 24;
+
+/** Under this width or height, in CSS px, a control fails whatever is around it: a person can hardly see it. */
+export const MIN_VISIBLE = 8;
 
 /** Window sizes expectOnScreen checks by default. */
 export const VIEWPORTS = Object.freeze({
@@ -46,14 +57,16 @@ export const VIEWPORTS = Object.freeze({
  *   scroll: true (default) lets the check scroll the page and overflow: auto boxes, as a person does.
  *           false resets every scroll position to the start and requires the control on screen as is.
  *   allowDisabled: true accepts a disabled control. By default a disabled control fails.
- *   minSize: the smallest width and height in CSS px (default 24, the WCAG 2.2 minimum target). Lower it
- *           only for a control WCAG exempts, such as a link inside a sentence.
+ *   minSize: the smallest width and height in CSS px (default 24, the WCAG 2.2 minimum target). The check
+ *           applies 2.5.8's Inline, User agent control, and Spacing exceptions itself. Lower minSize only
+ *           for the two it cannot see: another control on the page does the same and meets the size
+ *           (Equivalent), or the size is essential or legally required (Essential).
  *
  * @param {import("playwright-core").Locator} locator
  * @param {{ scroll?: boolean, allowDisabled?: boolean, minSize?: number }} [options]
  */
 export async function checkOnScreen(locator, { scroll = true, allowDisabled = false, minSize = MIN_SIZE } = {}) {
-  return locator.evaluate(inPage, { scroll, allowDisabled, minSize });
+  return locator.evaluate(inPage, { scroll, allowDisabled, minSize, minVisible: MIN_VISIBLE });
 }
 
 /**
@@ -107,7 +120,7 @@ function explain(result) {
 }
 
 /** Runs in the page. Must not use anything from this module's scope. */
-async function inPage(el, { scroll, allowDisabled, minSize }) {
+async function inPage(el, { scroll, allowDisabled, minSize, minVisible }) {
   const nextFrame = () =>
     new Promise((resolve) => {
       requestAnimationFrame(() => resolve());
@@ -182,6 +195,128 @@ async function inPage(el, { scroll, allowDisabled, minSize }) {
     return true;
   };
 
+  // What a person can press: links, controls, editable regions, and elements with a role, a click
+  // handler, or a tab stop.
+  const PRESSED =
+    'a[href], area[href], button, input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="link"], [role="checkbox"], [role="radio"], [role="switch"], [role="tab"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"], [role="slider"], [role="treeitem"], [role="combobox"], [role="textbox"], [role="searchbox"], [role="spinbutton"], [role="gridcell"], [onclick], [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]';
+  const TARGETS = `${PRESSED}, label, [tabindex]:not([tabindex="-1"])`;
+  // WCAG 2.5.8's Inline exception: a target in a sentence, whose size the line height of the text sets.
+  // It is laid out inline, and the block it sits in holds text that is not in it or in any other target.
+  const inSentence = () => {
+    if (css(el).display !== "inline") return false;
+    let block = up(el);
+    while (block && css(block).display.startsWith("inline")) block = up(block);
+    if (!block) return false;
+    // Only text on the target's own lines: text in a heading or other block inside it sets no line height there.
+    const ownLines = (t) => {
+      for (let n = t.parentElement; n && n !== block; n = up(n)) if (!css(n).display.startsWith("inline")) return false;
+      return true;
+    };
+    const walk = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+    for (let t = walk.nextNode(); t; t = walk.nextNode()) {
+      if (!t.data.trim() || el.contains(t) || !ownLines(t)) continue;
+      const holder = t.parentElement?.closest(TARGETS);
+      if (!holder || !block.contains(holder)) return true;
+    }
+    return false;
+  };
+  // WCAG 2.5.8's User agent control exception: a native control whose size the browser sets. The same
+  // control, made fresh where no author style reaches it (a shadow root on a host with all: initial),
+  // has the same size. A button with elements inside, or anything else, is not checked this way.
+  const browserSized = (box) => {
+    const tag = el.localName;
+    if (!["input", "select", "textarea", "button"].includes(tag) || el.shadowRoot) return false;
+    // An image button is as big as its picture, and a button with elements inside as its content: the author's choice.
+    if ((tag === "button" && el.children.length) || (tag === "input" && el.type === "image")) return false;
+    const host = document.createElement("span");
+    const important = (k, v) => host.style.setProperty(k, v, "important");
+    important("all", "initial");
+    important("position", "fixed");
+    important("left", "-10000px");
+    important("top", "0");
+    important("visibility", "hidden");
+    important("pointer-events", "none");
+    const twin = el.cloneNode(tag === "select");
+    // Attributes that set a size are the author's too, so the twin goes without them.
+    for (const a of ["style", "part", "exportparts", "width", "height", "size", "cols", "rows"]) twin.removeAttribute(a);
+    if (tag === "button") twin.textContent = el.textContent;
+    try {
+      host.attachShadow({ mode: "closed" }).append(twin);
+      html.append(host);
+      const r = twin.getBoundingClientRect();
+      return Math.abs(r.width - box.width) < 0.5 && Math.abs(r.height - box.height) < 0.5;
+    } catch {
+      return false;
+    } finally {
+      host.remove();
+    }
+  };
+  // WCAG 2.5.8's Spacing exception: a 24 px circle on the centre of the target's bounding box meets no
+  // other target, and no 24 px circle of another target under 24x24 px. Says what is too close, or nothing.
+  // The parts of a target a box that holds it does not clip away: a control scrolled out of a carousel shows nothing.
+  const shown = (t) => {
+    let rects = [...t.getClientRects()].filter((x) => x.width > 0 && x.height > 0).map((x) => ({ left: x.left, top: x.top, right: x.right, bottom: x.bottom }));
+    for (let n = up(t); n && rects.length; n = up(n)) {
+      if (n === html || n === document.body) continue;
+      const ns = css(n);
+      if (ns.overflowX === "visible" && ns.overflowY === "visible") continue;
+      // In the window's coordinates, as the rectangles are: a scaled box clips at its scaled edge.
+      const r = n.getBoundingClientRect();
+      const sx = n.offsetWidth ? r.width / n.offsetWidth : 1;
+      const sy = n.offsetHeight ? r.height / n.offsetHeight : 1;
+      const box = { left: r.left + n.clientLeft * sx, top: r.top + n.clientTop * sy, right: r.left + (n.clientLeft + n.clientWidth) * sx, bottom: r.top + (n.clientTop + n.clientHeight) * sy };
+      rects = rects
+        .map((x) => ({
+          left: ns.overflowX === "visible" ? x.left : Math.max(x.left, box.left),
+          right: ns.overflowX === "visible" ? x.right : Math.min(x.right, box.right),
+          top: ns.overflowY === "visible" ? x.top : Math.max(x.top, box.top),
+          bottom: ns.overflowY === "visible" ? x.bottom : Math.min(x.bottom, box.bottom),
+        }))
+        .filter((x) => x.right > x.left && x.bottom > x.top);
+    }
+    return rects;
+  };
+  const tooClose = () => {
+    const b = el.getBoundingClientRect();
+    const c = { x: b.left + b.width / 2, y: b.top + b.height / 2 };
+    const radius = minSize / 2;
+    const roots = [document];
+    for (let i = 0; i < roots.length; i++) for (const n of roots[i].querySelectorAll("*")) if (n.shadowRoot) roots.push(n.shadowRoot);
+    const own = new Set(el.labels ?? []);
+    // While a modal dialog is open, everything outside it is inert, as is anything under an inert element.
+    const modal = document.querySelector("dialog:modal");
+    let worst;
+    for (const r of roots) {
+      for (const t of r.querySelectorAll(TARGETS)) {
+        // The control itself, what is inside it, and its own labels do the same thing. What holds it is
+        // another target only when a person presses it for something else: a clickable card around it.
+        if (t === el || own.has(t) || el.contains(t)) continue;
+        if (t.contains(el) && !t.matches(PRESSED)) continue;
+        if (t.localName === "label" && (!t.control || t.control === el)) continue;
+        if (t.matches(":disabled") || t.closest("[inert]") || (modal && !modal.contains(t))) continue;
+        const ts = css(t);
+        if (ts.visibility !== "visible" || ts.pointerEvents === "none") continue;
+        const rects = shown(t);
+        if (!rects.length) continue;
+        // From the centre to the nearest point of the target.
+        const toRect = Math.min(...rects.map((x) => Math.hypot(Math.max(x.left - c.x, 0, c.x - x.right), Math.max(x.top - c.y, 0, c.y - x.bottom))));
+        let found;
+        if (t.contains(el)) found = { d: 0, why: `${name(t)}, which holds it, is a target of its own` };
+        else if (toRect < radius) found = { d: toRect, why: `${name(t)} is ${Math.round(toRect)} px from its centre` };
+        else {
+          const tb = { left: Math.min(...rects.map((x) => x.left)), top: Math.min(...rects.map((x) => x.top)), right: Math.max(...rects.map((x) => x.right)), bottom: Math.max(...rects.map((x) => x.bottom)) };
+          const [tw, th] = [tb.right - tb.left, tb.bottom - tb.top];
+          if (tw < minSize || th < minSize) {
+            const apart = Math.hypot((tb.left + tb.right) / 2 - c.x, (tb.top + tb.bottom) / 2 - c.y);
+            if (apart < minSize) found = { d: apart - radius, why: `${name(t)}, also under ${minSize}x${minSize} px, has its centre ${Math.round(apart)} px from its centre` };
+          }
+        }
+        if (found && (!worst || found.d < worst.d)) worst = found;
+      }
+    }
+    return worst?.why;
+  };
+
   const html = document.documentElement;
   const reset = [];
   const result = (problems, at = centre()) => ({
@@ -236,25 +371,71 @@ async function inPage(el, { scroll, allowDisabled, minSize }) {
   for (const b of boxes) resetBox(b.node, name(b.node), b.x, b.y, personScrolls);
   resetBox(window, "The page", viewportStyle.overflowX, viewportStyle.overflowY, windowScrolls);
 
-  // 2. Scroll what a person can scroll, nearest box first, then the page, to bring the control to the middle.
+  // 2. Scroll what a person can scroll, nearest box first, then the page, to bring the control into view.
+  //    First one step that puts its centre in the middle. A control in a sticky box moves less than the box
+  //    scrolls, so when that step leaves part of it out of view, try the box's other scroll positions and
+  //    keep the first that shows all of it, or else the first that shows its centre.
+  const viewOf = (b) => {
+    if (b === window) return { left: 0, top: 0, right: html.clientWidth, bottom: html.clientHeight };
+    const r = b.getBoundingClientRect();
+    const left = r.left + b.clientLeft;
+    const top = r.top + b.clientTop;
+    return { left, top, right: left + b.clientWidth, bottom: top + b.clientHeight };
+  };
+  const shows = (b) => {
+    const v = viewOf(b);
+    const r = target();
+    if (!r) return { all: false, centre: false };
+    const c = centre();
+    return {
+      all: r.left >= v.left - 0.5 && r.right <= v.right + 0.5 && r.top >= v.top - 0.5 && r.bottom <= v.bottom + 0.5,
+      centre: c.x >= v.left && c.x < v.right && c.y >= v.top && c.y < v.bottom,
+    };
+  };
+  const scrollRange = (b) => {
+    const s = b === window ? document.scrollingElement ?? html : b;
+    return [Math.max(0, s.scrollWidth - s.clientWidth), Math.max(0, s.scrollHeight - s.clientHeight)];
+  };
+  const bringIntoView = (b, canX, canY) => {
+    const v = viewOf(b);
+    const c = centre();
+    const [left, top] = offsets(b);
+    const dx = canX ? c.x - (v.left + v.right) / 2 : 0;
+    const dy = canY ? c.y - (v.top + v.bottom) / 2 : 0;
+    if (dx || dy) moveScroll(b, left + dx, top + dy);
+    if (shows(b).all) return;
+    const [startLeft, startTop] = offsets(b);
+    const [maxX, maxY] = scrollRange(b);
+    // Every position a quarter of the view apart, nearest first, at most 200 a direction.
+    const stops = (from, max, size, can) => {
+      if (!can || max <= 0) return [from];
+      const step = Math.max(size / 4, max / 200, 1);
+      const out = [];
+      for (let p = 0; p < max; p += step) out.push(p);
+      out.push(max);
+      return out.sort((a, b2) => Math.abs(a - from) - Math.abs(b2 - from));
+    };
+    let firstCentre;
+    for (const y of stops(startTop, maxY, v.bottom - v.top, canY)) {
+      for (const x of stops(startLeft, maxX, v.right - v.left, canX)) {
+        scrollTo(b, x, y);
+        const seen = shows(b);
+        if (seen.all) return;
+        if (seen.centre && !firstCentre) firstCentre = offsets(b);
+      }
+    }
+    const [x, y] = firstCentre ?? [startLeft, startTop];
+    scrollTo(b, x, y);
+  };
   if (scroll) {
     for (const b of boxes) {
       const canX = personScrolls(b.x);
       const canY = personScrolls(b.y);
-      if (!canX && !canY) continue;
-      const r = b.node.getBoundingClientRect();
-      const c = centre();
-      const [left, top] = offsets(b.node);
-      const dx = canX ? c.x - (r.left + b.node.clientLeft + b.node.clientWidth / 2) : 0;
-      const dy = canY ? c.y - (r.top + b.node.clientTop + b.node.clientHeight / 2) : 0;
-      if (dx || dy) moveScroll(b.node, left + dx, top + dy);
+      if (canX || canY) bringIntoView(b.node, canX, canY);
     }
-    const c = centre();
     const canX = windowScrolls(viewportStyle.overflowX);
     const canY = windowScrolls(viewportStyle.overflowY);
-    const dx = canX ? c.x - html.clientWidth / 2 : 0;
-    const dy = canY ? c.y - html.clientHeight / 2 : 0;
-    if (dx || dy) moveScroll(window, window.scrollX + dx, window.scrollY + dy);
+    if (canX || canY) bringIntoView(window, canX, canY);
   }
   await settle();
 
@@ -269,11 +450,19 @@ async function inPage(el, { scroll, allowDisabled, minSize }) {
   const opacity = opacityOf(el);
   if (opacity < 0.1) problems.push(`It is see-through (opacity ${opacity.toFixed(2)}).`);
   if (!allowDisabled && (el.matches(":disabled") || el.getAttribute("aria-disabled") === "true")) problems.push("It is disabled.");
-  if (box.width < minSize || box.height < minSize) {
-    const size = (n) => String(Math.round(n * 10) / 10);
+  const size = (n) => String(Math.round(n * 10) / 10);
+  const floor = Math.min(minVisible, minSize);
+  if (box.width < floor || box.height < floor) {
     problems.push(
-      `It is too small: ${size(box.width)}x${size(box.height)} px, under the ${minSize}x${minSize} px minimum. WCAG 2.2 sets 24x24 CSS px as the smallest target a person can reliably press (2.5.8, Target Size (Minimum)). Lower minSize only for a target WCAG exempts, such as a link inside a sentence.`,
+      `It is too small to see or aim at: ${size(box.width)}x${size(box.height)} px. Under ${floor} px on a side, a person can hardly see it, let alone press it, so no exception for spacing or browser styling applies.`,
     );
+  } else if ((box.width < minSize || box.height < minSize) && !inSentence() && !browserSized(box)) {
+    const near = tooClose();
+    if (near) {
+      problems.push(
+        `It is too small: ${size(box.width)}x${size(box.height)} px, and ${near}. WCAG 2.2 (2.5.8, Target Size (Minimum)) sets ${minSize}x${minSize} CSS px, or a ${minSize} px circle on the target's centre that meets no other target. Make it at least ${minSize}x${minSize} px, or move what is near it.`,
+      );
+    }
   }
 
   const at = (fx, fy) => ({ x: box.left + box.width * fx, y: box.top + box.height * fy });

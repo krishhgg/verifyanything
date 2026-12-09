@@ -168,23 +168,124 @@ describe.skipIf(!browser)("the on-screen helper in Chromium (needs Chromium: npx
     expect((await checkOnScreen(checkout())).problems).toEqual(["It ignores clicks (pointer-events: none), so a click at its centre lands on what is behind it."]);
   });
 
-  it("fails a button too small to aim at: 1x1 px, or scaled to 2%, and names the 24x24 px minimum", async () => {
+  it("fails a button too small to see or aim at: 1x1 px, or scaled to 2%, whatever is around it", async () => {
     await page.setContent(shop({ css: "#checkout { width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; }" }));
     const err = await expectOnScreen(checkout()).catch((e: Error) => e.message);
-    expect(err).toMatch(/desktop 1280x800: It is too small: 1x1 px, under the 24x24 px minimum\. WCAG 2\.2 sets 24x24 CSS px as the smallest target a person can reliably press \(2\.5\.8, Target Size \(Minimum\)\)\./);
-    expect(err).toMatch(/phone 360x740: It is too small: 1x1 px/);
+    expect(err).toMatch(/desktop 1280x800: It is too small to see or aim at: 1x1 px\. Under 8 px on a side, a person can hardly see it, let alone press it, so no exception for spacing or browser styling applies\./);
+    expect(err).toMatch(/phone 360x740: It is too small to see or aim at: 1x1 px/);
+    expect(err).not.toMatch(/WCAG/);
 
     await page.setContent(shop({ css: "#checkout { transform: scale(0.02); }" }));
     const scaled = await checkOnScreen(checkout());
     expect(scaled.ok).toBe(false);
-    expect(scaled.problems.join(" ")).toMatch(/^It is too small: [\d.]+x[\d.]+ px, under the 24x24 px minimum\./);
+    expect(scaled.problems.join(" ")).toMatch(/^It is too small to see or aim at: [\d.]+x[\d.]+ px\./);
     await expect(pressOnScreen(checkout())).rejects.toThrow(/It is too small/);
     expect(await clicks()).toBe(0);
+  });
 
-    // A control WCAG exempts, such as a link in a sentence, passes with a lower minimum.
-    await page.setContent('<!doctype html><p style="font: 14px/1.2 sans-serif">Read the <a id="terms" href="#">terms</a> first.</p>');
-    expect((await checkOnScreen(page.locator("#terms"))).problems.join(" ")).toMatch(/too small/);
-    expect((await checkOnScreen(page.locator("#terms"), { minSize: 10 })).ok).toBe(true);
+  // WCAG 2.2's 2.5.8 sets 24x24 CSS px, except for a target in a sentence, one the browser sizes and the
+  // author has not changed, and one with room around it: a 24 px circle on its centre meets no other target.
+  it("passes browser-default controls the author has not resized, alone or close together", async () => {
+    const rows = Array.from({ length: 5 }, (_, i) => `<label><input type="checkbox" id="c${i}"> Option ${i + 1}</label><br>`).join("");
+    await page.setContent(
+      `<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><p><label><input type="checkbox" id="agree"> I agree</label></p><p><button id="checkout">Checkout</button> <button id="back">Back</button></p><select id="size"><option>Small</option></select><fieldset>${rows}</fieldset>`,
+    );
+    for (const id of ["agree", "checkout", "back", "size", "c0", "c2", "c4"]) {
+      const r = await checkOnScreen(page.locator(`#${id}`));
+      expect(r.problems, id).toEqual([]);
+    }
+    await expectOnScreen(page.locator("#checkout"));
+    await pressOnScreen(page.locator("#agree"));
+    expect(await page.locator("#agree").isChecked()).toBe(true);
+  });
+
+  it("passes a link inside a sentence, though the line below holds another link", async () => {
+    await page.setContent('<!doctype html><p style="font: 14px/1.2 sans-serif">Read the <a id="terms" href="#">terms</a> first.<br><a id="privacy" href="#">Privacy and cookie notes</a> come next.</p>');
+    expect((await checkOnScreen(page.locator("#terms"))).problems).toEqual([]);
+    // The same link on a line of its own is not in a sentence, and the link below is too close.
+    await page.setContent('<!doctype html><p style="font: 14px/1.2 sans-serif"><a id="terms" href="#">Read the terms first</a><br><a id="privacy" href="#">Privacy and cookie notes</a></p>');
+    expect((await checkOnScreen(page.locator("#terms"))).problems.join(" ")).toMatch(/^It is too small: [\d.]+x[\d.]+ px, and a#privacy "Privacy and cookie notes" is \d+ px from its centre\./);
+  });
+
+  it("passes a small styled target with room around it, and fails small targets packed together, naming the nearest", async () => {
+    const icons = (gap: number) =>
+      `<!doctype html><style>.icon { width: 16px; height: 16px; padding: 0; border: 0; background: #333; margin: 0; } .row { display: flex; gap: ${gap}px; padding: 40px; }</style><div class="row"><button class="icon" id="a" aria-label="Bold"></button><button class="icon" id="b" aria-label="Italic"></button></div>`;
+    await page.setContent('<!doctype html><style>.icon { width: 16px; height: 16px; padding: 0; border: 0; background: #333; }</style><p style="padding: 40px"><button class="icon" id="a" aria-label="Close"></button></p>');
+    expect((await checkOnScreen(page.locator("#a"))).problems).toEqual([]);
+    await page.setContent(icons(8));
+    expect((await checkOnScreen(page.locator("#a"))).problems).toEqual([]);
+    await page.setContent(icons(2));
+    const r = await checkOnScreen(page.locator("#a"));
+    expect(r.problems).toEqual([
+      "It is too small: 16x16 px, and button#b is 10 px from its centre. WCAG 2.2 (2.5.8, Target Size (Minimum)) sets 24x24 CSS px, or a 24 px circle on the target's centre that meets no other target. Make it at least 24x24 px, or move what is near it.",
+    ]);
+    // 6 px apart, neither touches the other's circle, but the two circles overlap.
+    await page.setContent(icons(6));
+    expect((await checkOnScreen(page.locator("#a"))).problems.join(" ")).toMatch(/^It is too small: 16x16 px, and button#b, also under 24x24 px, has its centre 22 px from its centre\./);
+    await expect(pressOnScreen(page.locator("#a"))).rejects.toThrow(/It is too small: 16x16 px, and button#b/);
+  });
+
+  // From review: what the size exceptions must not cover.
+  it("keeps the size rule for links in a nav with a heading, a button in a clickable card, image inputs, and a button beside an editor", async () => {
+    const small = "width: 16px; height: 16px; padding: 0; border: 0; margin: 0; background: #333;";
+    await page.setContent(`<!doctype html><nav style="font: 14px/1.2 sans-serif"><h2>Shop</h2><a id="one" href="#">One</a><br><a id="two" href="#">Two</a></nav>`);
+    expect((await checkOnScreen(page.locator("#one"))).problems.join(" ")).toMatch(/^It is too small: .* and a#two "Two" is \d+ px from its centre\./);
+    await page.setContent(`<!doctype html><div class="card" role="button" tabindex="0" style="width: 200px; height: 100px; padding: 20px; background: #eee">Open details <button id="x" aria-label="Remove" style="${small}"></button></div>`);
+    expect((await checkOnScreen(page.locator("#x"))).problems.join(" ")).toMatch(/^It is too small: 16x16 px, and div\.card, which holds it, is a target of its own\./);
+    const png = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
+    await page.setContent(`<!doctype html><p style="display: flex; gap: 2px"><input type="image" id="i1" width="16" height="16" alt="Bold" src="${png}"><input type="image" id="i2" width="16" height="16" alt="Italic" src="${png}"></p>`);
+    expect((await checkOnScreen(page.locator("#i1"))).problems.join(" ")).toMatch(/^It is too small: 16x16 px, and input#i2 is \d+ px from its centre\./);
+    await page.setContent(`<!doctype html><div style="display: flex; gap: 2px; padding: 40px"><div contenteditable="true" id="editor" style="width: 200px; height: 100px; border: 1px solid #999"></div><button id="b" aria-label="Bold" style="${small}"></button></div>`);
+    expect((await checkOnScreen(page.locator("#b"))).problems.join(" ")).toMatch(/^It is too small: 16x16 px, and div#editor is \d+ px from its centre\./);
+  });
+
+  it("counts custom-role targets and neighbours inside a scaled box, and skips inert ones", async () => {
+    const small = "width: 16px; height: 16px; padding: 0; border: 0; margin: 0; background: #333;";
+    await page.setContent(`<!doctype html><div style="display: flex; gap: 2px; padding: 40px"><div role="treeitem" tabindex="-1" id="ti" style="width: 100px; height: 20px">Item</div><button id="b" aria-label="Pin" style="${small}"></button></div>`);
+    expect((await checkOnScreen(page.locator("#b"))).problems.join(" ")).toMatch(/^It is too small: 16x16 px, and div#ti "Item" is \d+ px from its centre\./);
+    // A 100 px box scaled 2x shows to x=200, so its last 16 px button sits at x=168-200 on screen.
+    await page.setContent(
+      `<!doctype html><body style="margin: 0"><div style="position: absolute; left: 0; top: 40px; width: 100px; height: 20px; overflow: hidden; transform: scale(2); transform-origin: top left"><button id="n" aria-label="Next" style="position: absolute; left: 84px; top: 0; ${small}"></button></div><button id="s" aria-label="Stop" style="position: absolute; left: 202px; top: 52px; ${small}"></button></body>`,
+    );
+    expect((await checkOnScreen(page.locator("#s"))).problems.join(" ")).toMatch(/^It is too small: 16x16 px, and button#n is \d+ px from its centre\./);
+    await page.setContent(`<!doctype html><div style="display: flex; gap: 2px; padding: 40px"><div inert><button aria-label="Behind" style="${small}"></button></div><button id="c" aria-label="Close" style="${small}"></button></div>`);
+    expect((await checkOnScreen(page.locator("#c"))).problems).toEqual([]);
+    await page.setContent(
+      `<!doctype html><body style="margin: 0"><button aria-label="Behind" style="position: absolute; left: 100px; top: 100px; ${small}"></button><dialog id="d" style="position: absolute; left: 0; top: 0; margin: 0; padding: 0; border: 0; inset: auto; left: 118px; top: 100px"><button id="x" aria-label="Close" style="${small}"></button></dialog><script>document.querySelector("#d").showModal()</script></body>`,
+    );
+    expect((await checkOnScreen(page.locator("#x"))).problems).toEqual([]);
+  });
+
+  it("does not count a control clipped out of sight as too close", async () => {
+    const small = "width: 16px; height: 16px; padding: 0; border: 0; margin: 0; background: #333;";
+    await page.setContent(
+      `<!doctype html><div style="position: relative; height: 100px"><div style="position: absolute; left: 0; top: 0; width: 40px; height: 40px; overflow: hidden"><button aria-label="Next" style="position: absolute; left: 44px; top: 12px; ${small}"></button></div><button id="a" aria-label="Close" style="position: absolute; left: 62px; top: 12px; ${small}"></button></div>`,
+    );
+    expect((await checkOnScreen(page.locator("#a"))).problems).toEqual([]);
+  });
+
+  // A sticky cart beside a long product list moves less than the page scrolls. A person scrolls down to
+  // the end of the list and the cart's Checkout comes into view.
+  it("passes a Checkout in a sticky cart that comes into view as a person scrolls the page, from any starting scroll", async () => {
+    const li = (n: number, h: number) => Array.from({ length: n }, (_, i) => `<li style="height:${h}px">Item ${i + 1}</li>`).join("");
+    const sticky = (box = "") =>
+      `<!doctype html><style>body{margin:0}.shop{display:grid;grid-template-columns:1fr 320px;padding:16px}aside{position:sticky;top:0;align-self:start}#checkout{width:100%;padding:12px;font-size:16px}${box}</style><div class="scroller"><div class="shop"><ul>${li(60, 50)}</ul><aside><h2>Cart</h2><ul>${li(22, 40)}</ul><button id="checkout">Checkout</button></aside></div></div><script>window.clicks = 0; document.querySelector("#checkout").addEventListener("click", () => window.clicks++);</script>`;
+    await page.setContent(sticky());
+    expect((await checkOnScreen(checkout())).problems).toEqual([]);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expectOnScreen(checkout());
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    expect((await checkOnScreen(checkout())).problems).toEqual([]);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await pressOnScreen(checkout());
+    expect(await clicks()).toBe(1);
+
+    // The same cart inside a box a person scrolls.
+    await page.setContent(sticky(".scroller{height:100vh;overflow:auto}"));
+    expect((await checkOnScreen(checkout())).problems).toEqual([]);
+    // Inside a box a person cannot scroll, it stays out of reach.
+    await page.setContent(sticky(".scroller{height:100vh;overflow:hidden}"));
+    expect((await checkOnScreen(checkout())).problems.join(" ")).toMatch(/It is cut off by div\.scroller \(overflow: hidden\), which a person cannot scroll\.|It is outside the window/);
   });
 
   it("fails a button under an opaque layer that lets clicks through, as a person sees the layer and not the button", async () => {
