@@ -1,0 +1,38 @@
+`./verify.sh` at the repo root now runs everything and exits non-zero on any failure. It passed twice in a row with product files untouched, and nothing is committed.
+
+It runs two checks, both registered and both seen failing:
+- **`unit`:** the existing `tests/test_schemashift.py`.
+- **`promises`:** a new `tests/test_promises.py` with 28 tests. Each one runs the real `bin/schemashift` as a subprocess from a temp folder outside the checkout.
+
+The new tests cover the README's promises:
+- version ordering and `up --to`;
+- `down`, `status`, `new` and the defaults;
+- running from any folder;
+- semicolons in triggers, strings and comments;
+- all-or-nothing per migration;
+- two concurrent `up` runs, with exit 2 for different SQL on the same version;
+- edit detection, with CRLF and BOM tolerated;
+- the 1.x upgrade;
+- UTC times (TZ set to +14);
+- the exit codes.
+
+Seeing a check fail:
+- **How:** I planted a wrong rule in the code with `va can-fail`, one per promise, and each time the check failed and the files were restored.
+- **Count:** 22 planted breaks failed their check; the sorting, `--to`, all-or-nothing, edit-detection, BOM, UTC, `new` numbering, 1.x-upgrade, `down` ordering, split-on-semicolons and down-marker-in-string breaks are among them.
+- **Concurrency:** the lock-recheck break failed on 3 of 3 runs, with no flakiness.
+- **One that didn't:** replacing `if m.version in done or` with `if False or` did not fail `unit`. The transaction recheck still skips applied versions, so I treated it as an equivalent change and used a different break.
+- **Scratch-copy warning:** `va` warned that this repo looks like a scratch copy because it is under /tmp and has no remote, so those proofs may not reach a real checkout's `.verify/checks.json`.
+
+## Not verified
+- **Tests without a proving break:** editing the down part, missing down part, missing folder, `python3 -m schemashift`, and the wait for a lock (it was only broken by setting the timeout to 0, and no test waits near 30 seconds).
+- **VACUUM refusal:** not covered.
+- **Installed package:** nothing is packaged, so I drove `bin/schemashift` directly.
+
+## Files added
+- `verify.sh`
+- `tests/test_promises.py`
+- `.verify/PROMISES.md` (promise table with the break that proved each row)
+- `.verify/checks.json`
+- `AGENTS.md`, plus a `CLAUDE.md` that imports it
+
+`va` is not needed to run the gate. After you commit, run `va checks sync unit` and `va checks sync promises` so drift tracking starts from the committed files.

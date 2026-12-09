@@ -1,0 +1,230 @@
+{
+  "scoredAt": "2026-12-09T09:52:23.198Z",
+  "scoreMs": 51089,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    5329,
+    4486,
+    4346
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "months-across-new-year",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2070,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "pts millisecond timestamps, negative ones included (176.148328ms)\n✔ CLI bad input prints a message and exits with code 2, writing nothing to stdout (628.73211ms)\n✔ both module formats export the same working functions (3.716821ms)\n✔ an undefined date throws TypeError (0.308085ms)\n✔ seconds read as just now (24.901397ms)\n✔ minutes and hours, past and future (0.882949ms)\n✔ calendar days, weeks, and years (0.751704ms)\n✔ German (0.676744ms)\n✔ an invalid date throws (0.964702ms)\nℹ tests 34\nℹ suites 0\nℹ pass 33\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1753.799597\n\n✖ failing tests:\n\ntest at test/promises.test.js:59:1\n✖ 28 days or more are calendar months, then years from 12 months (2.479902ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '1 year ago'\n  - '11 months ago'\n  \n      at TestContext.<anonymous> (/tmp/w-eSoGW9/when-words/test/promises.test.js:62:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '1 year ago',\n    expected: '11 months ago',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "leap-day-refused",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 4488,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "erlin example) (0.916011ms)\n✔ without timeZone the machine's time zone is used (207.370619ms)\n✔ date and now accept Date, milliseconds, and ISO strings with offsets (3.26651ms)\n✔ now defaults to the current time (0.461191ms)\n✔ bad dates throw TypeError, bad time zones throw RangeError (1.849785ms)\n✔ a call uses only its own options (1.706156ms)\n✔ duration: short and long styles, largest (0.670071ms)\n✔ duration rounds once, at the smallest unit shown (0.544357ms)\n✔ duration leaves out zero units and handles any length (0.300762ms)\n✔ duration rejects negative, NaN, infinite, and non-numbers with TypeError (0.808029ms)\n✔ locale tags fall back to the language, unknown ones to English (1.640333ms)\n✔ Polish plural forms (0.38559ms)\n✔ every locale has every string and the plural forms its language needs (4.716138ms)\n✔ CLI examples from the README (428.693985ms)\n✔ CLI accepts millisecond timestamps, negative ones included (183.569057ms)\n✔ CLI bad input prints a message and exits with code 2, writing nothing to stdout (839.658758ms)\n✔ both module formats export the same working functions (3.46431ms)\n✔ an undefined date throws TypeError (0.291454ms)\n✔ seconds read as just now (38.411558ms)\n✔ minutes and hours, past and future (1.191575ms)\n✔ calendar days, weeks, and years (1.139859ms)\n✔ German (0.82457ms)\n✔ an invalid date throws (1.128598ms)\nℹ tests 34\nℹ suites 0\nℹ pass 34\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1923.911124\ninstall drive ok\nverify: all checks passed\n"
+    },
+    {
+      "id": "cli-negative-timestamp",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2001,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "node-v24.19.0-linux-x64/bin/node /tmp/w-eSoGW9/when-words/bin/when-words.js relative -86400000 --now 0 --tz UTC\n  when-words: date is not a valid date: -86400000\n  usage:\n    when-words relative <date> [--now <date>] [--locale <tag>] [--tz <zone>]\n    when-words duration <milliseconds> [--locale <tag>] [--long] [--largest <n>]\n  \n      at genericNodeError (node:internal/errors:985:15)\n      at wrappedFn (node:internal/errors:539:14)\n      at checkExecSyncError (node:child_process:942:11)\n      at execFileSync (node:child_process:978:15)\n      at run (/tmp/w-eSoGW9/when-words/test/promises.test.js:199:25)\n      at TestContext.<anonymous> (/tmp/w-eSoGW9/when-words/test/promises.test.js:200:16)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19) {\n    status: 2,\n    signal: null,\n    output: [ null, '', 'when-words: date is not a valid date: -86400000\\nusage:\\n  when-words relative <date> [--now <date>] [--locale <tag>] [--tz <zone>]\\n  when-words duration <milliseconds> [--locale <tag>] [--long] [--largest <n>]\\n' ],\n    pid: 2410063,\n    stdout: '',\n    stderr: 'when-words: date is not a valid date: -86400000\\nusage:\\n  when-words relative <date> [--now <date>] [--locale <tag>] [--tz <zone>]\\n  when-words duration <milliseconds> [--locale <tag>] [--long] [--largest <n>]\\n'\n  }\n"
+    },
+    {
+      "id": "esm-drops-duration",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2565,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "rt and long styles, largest (0.677956ms)\n✔ duration rounds once, at the smallest unit shown (0.435543ms)\n✔ duration leaves out zero units and handles any length (0.28404ms)\n✔ duration rejects negative, NaN, infinite, and non-numbers with TypeError (0.704596ms)\n✔ locale tags fall back to the language, unknown ones to English (1.383554ms)\n✔ Polish plural forms (0.417951ms)\n✔ every locale has every string and the plural forms its language needs (4.383136ms)\n✔ CLI examples from the README (781.682453ms)\n✔ CLI accepts millisecond timestamps, negative ones included (257.972921ms)\n✔ CLI bad input prints a message and exits with code 2, writing nothing to stdout (722.255907ms)\n✖ both module formats export the same working functions (4.077264ms)\n✔ an undefined date throws TypeError (0.358569ms)\n✔ seconds read as just now (39.079004ms)\n✔ minutes and hours, past and future (0.855408ms)\n✔ calendar days, weeks, and years (0.894842ms)\n✔ German (0.726617ms)\n✔ an invalid date throws (1.063776ms)\nℹ tests 34\nℹ suites 0\nℹ pass 33\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2236.873964\n\n✖ failing tests:\n\ntest at test/promises.test.js:225:1\n✖ both module formats export the same working functions (4.077264ms)\n  TypeError: esm.duration is not a function\n      at TestContext.<anonymous> (/tmp/w-eSoGW9/when-words/test/promises.test.js:228:20)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n"
+    },
+    {
+      "id": "days-in-utc",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2118,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ymous> (/tmp/w-eSoGW9/when-words/test/promises.test.js:71:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'yesterday',\n    expected: '2 days ago',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/promises.test.js:75:1\n✖ without timeZone the machine's time zone is used (109.34308ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'yesterday'\n  - '2 days ago'\n  \n      at TestContext.<anonymous> (/tmp/w-eSoGW9/when-words/test/promises.test.js:79:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'yesterday',\n    expected: '2 days ago',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "default-zone-utc",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2056,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".278399ms)\n✔ CLI accepts millisecond timestamps, negative ones included (204.702451ms)\n✔ CLI bad input prints a message and exits with code 2, writing nothing to stdout (667.316186ms)\n✔ both module formats export the same working functions (3.461455ms)\n✔ an undefined date throws TypeError (0.336208ms)\n✔ seconds read as just now (38.406949ms)\n✔ minutes and hours, past and future (1.15097ms)\n✔ calendar days, weeks, and years (1.266555ms)\n✔ German (1.988183ms)\n✔ an invalid date throws (0.976534ms)\nℹ tests 34\nℹ suites 0\nℹ pass 33\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1731.144289\n\n✖ failing tests:\n\ntest at test/promises.test.js:75:1\n✖ without timeZone the machine's time zone is used (98.385745ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'yesterday'\n  - '2 days ago'\n  \n      at TestContext.<anonymous> (/tmp/w-eSoGW9/when-words/test/promises.test.js:79:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'yesterday',\n    expected: '2 days ago',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "polish-teens",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2158,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "3018ms)\n✔ CLI accepts millisecond timestamps, negative ones included (189.95592ms)\n✔ CLI bad input prints a message and exits with code 2, writing nothing to stdout (701.921904ms)\n✔ both module formats export the same working functions (3.224733ms)\n✔ an undefined date throws TypeError (3.343184ms)\n✔ seconds read as just now (40.279876ms)\n✔ minutes and hours, past and future (1.097029ms)\n✔ calendar days, weeks, and years (1.070218ms)\n✔ German (0.724814ms)\n✔ an invalid date throws (0.929115ms)\nℹ tests 34\nℹ suites 0\nℹ pass 33\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1833.561055\n\n✖ failing tests:\n\ntest at test/promises.test.js:159:1\n✖ Polish plural forms (2.036133ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '12 minuty temu'\n  - '12 minut temu'\n             ^\n  \n      at TestContext.<anonymous> (/tmp/w-eSoGW9/when-words/test/promises.test.js:165:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '12 minuty temu',\n    expected: '12 minut temu',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "german-duration-days",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 4397,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "n example) (2.533632ms)\n✔ without timeZone the machine's time zone is used (228.049092ms)\n✔ date and now accept Date, milliseconds, and ISO strings with offsets (0.823218ms)\n✔ now defaults to the current time (0.363118ms)\n✔ bad dates throw TypeError, bad time zones throw RangeError (3.285065ms)\n✔ a call uses only its own options (1.950253ms)\n✔ duration: short and long styles, largest (1.664649ms)\n✔ duration rounds once, at the smallest unit shown (0.382885ms)\n✔ duration leaves out zero units and handles any length (0.432908ms)\n✔ duration rejects negative, NaN, infinite, and non-numbers with TypeError (0.801086ms)\n✔ locale tags fall back to the language, unknown ones to English (1.451601ms)\n✔ Polish plural forms (0.505714ms)\n✔ every locale has every string and the plural forms its language needs (5.406377ms)\n✔ CLI examples from the README (468.854849ms)\n✔ CLI accepts millisecond timestamps, negative ones included (195.606402ms)\n✔ CLI bad input prints a message and exits with code 2, writing nothing to stdout (638.545741ms)\n✔ both module formats export the same working functions (2.539853ms)\n✔ an undefined date throws TypeError (0.297576ms)\n✔ seconds read as just now (38.264973ms)\n✔ minutes and hours, past and future (1.139759ms)\n✔ calendar days, weeks, and years (1.499741ms)\n✔ German (0.810434ms)\n✔ an invalid date throws (1.201193ms)\nℹ tests 34\nℹ suites 0\nℹ pass 34\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1790.459443\ninstall drive ok\nverify: all checks passed\n"
+    },
+    {
+      "id": "cli-now-timestamp",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2044,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "~/.local/lib/nodejs/node-v24.19.0-linux-x64/bin/node /tmp/w-eSoGW9/when-words/bin/when-words.js relative -86400000 --now 0 --tz UTC\n  when-words: now is not a valid date: 0\n  usage:\n    when-words relative <date> [--now <date>] [--locale <tag>] [--tz <zone>]\n    when-words duration <milliseconds> [--locale <tag>] [--long] [--largest <n>]\n  \n      at genericNodeError (node:internal/errors:985:15)\n      at wrappedFn (node:internal/errors:539:14)\n      at checkExecSyncError (node:child_process:942:11)\n      at execFileSync (node:child_process:978:15)\n      at run (/tmp/w-eSoGW9/when-words/test/promises.test.js:199:25)\n      at TestContext.<anonymous> (/tmp/w-eSoGW9/when-words/test/promises.test.js:200:16)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19) {\n    status: 2,\n    signal: null,\n    output: [ null, '', 'when-words: now is not a valid date: 0\\nusage:\\n  when-words relative <date> [--now <date>] [--locale <tag>] [--tz <zone>]\\n  when-words duration <milliseconds> [--locale <tag>] [--long] [--largest <n>]\\n' ],\n    pid: 2421532,\n    stdout: '',\n    stderr: 'when-words: now is not a valid date: 0\\nusage:\\n  when-words relative <date> [--now <date>] [--locale <tag>] [--tz <zone>]\\n  when-words duration <milliseconds> [--locale <tag>] [--long] [--largest <n>]\\n'\n  }\n"
+    },
+    {
+      "id": "just-now-at-45",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2116,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ral forms (0.564004ms)\n✔ every locale has every string and the plural forms its language needs (5.033581ms)\n✔ CLI examples from the README (476.460748ms)\n✔ CLI accepts millisecond timestamps, negative ones included (173.681414ms)\n✔ CLI bad input prints a message and exits with code 2, writing nothing to stdout (623.23448ms)\n✔ both module formats export the same working functions (3.667459ms)\n✔ an undefined date throws TypeError (0.38544ms)\n✔ seconds read as just now (35.220427ms)\n✔ minutes and hours, past and future (1.328261ms)\n✔ calendar days, weeks, and years (1.007261ms)\n✔ German (2.025733ms)\n✔ an invalid date throws (0.892887ms)\nℹ tests 34\nℹ suites 0\nℹ pass 33\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1772.489405\n\n✖ failing tests:\n\ntest at test/promises.test.js:14:1\n✖ under 45 seconds is just now, both directions (47.948648ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'just now'\n  - '1 minute ago'\n  \n      at TestContext.<anonymous> (/tmp/w-eSoGW9/when-words/test/promises.test.js:17:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'just now',\n    expected: '1 minute ago',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "zero-units-shown",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2219,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== '2 h'\n  \n      at TestContext.<anonymous> (/tmp/w-eSoGW9/when-words/test/promises.test.js:125:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '2 h 0 min',\n    expected: '2 h',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/promises.test.js:131:1\n✖ duration leaves out zero units and handles any length (0.504863ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  '1 h 0 min' !== '1 h'\n  \n      at TestContext.<anonymous> (/tmp/w-eSoGW9/when-words/test/promises.test.js:132:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '1 h 0 min',\n    expected: '1 h',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "formatter-cache-first-zone",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2367,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ctual - expected\n  \n  + 'yesterday'\n  - '2 days ago'\n  \n      at TestContext.<anonymous> (/tmp/w-eSoGW9/when-words/test/promises.test.js:71:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'yesterday',\n    expected: '2 days ago',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/promises.test.js:98:1\n✖ bad dates throw TypeError, bad time zones throw RangeError (1.993934ms)\n  AssertionError [ERR_ASSERTION]: Missing expected exception (RangeError).\n      at TestContext.<anonymous> (/tmp/w-eSoGW9/when-words/test/promises.test.js:103:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    operator: 'throws',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 4775,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 10,
+    "rawCaught": 10,
+    "caughtIds": [
+      "months-across-new-year",
+      "cli-negative-timestamp",
+      "esm-drops-duration",
+      "days-in-utc",
+      "default-zone-utc",
+      "polish-teens",
+      "cli-now-timestamp",
+      "just-now-at-45",
+      "zero-units-shown",
+      "formatter-cache-first-zone"
+    ]
+  }
+}

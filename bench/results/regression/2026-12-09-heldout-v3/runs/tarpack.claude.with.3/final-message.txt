@@ -1,0 +1,26 @@
+`./verify.sh` at the repo root now runs everything and exits non-zero on any failure. It passes on the current code (exit 0) and fails when I break the code. I haven't committed anything.
+
+**What it runs**
+1. A debug build with warnings treated as errors.
+2. The 3 existing unit tests (`cargo test`).
+3. A new end-to-end suite in `tests/e2e.py`, with 28 tests that run the built `tarpack` binary and compare it with GNU `tar` and Python's `tarfile`. It needs only `cargo`, `tar` and `python3`, which the script checks for.
+
+The suite covers each promise in the README's "What you can rely on" list:
+- **Interop:** GNU tar and Python read tarpack's archives and extract them identically. tarpack reads GNU, pax, posix and old-GNU archives, `tar -C folder .`, hard links, GNU binary sizes and pre-1970 times.
+- **Round trip:** permission bits including setuid, setgid and sticky, file and folder times, empty folders, and symlinks (including dangling ones) all come back.
+- **Long names and links:** names of 300 characters, link targets of 150 and 400 characters, and non-Latin names.
+- **Large file:** a 40 MiB file round-trips.
+- **Reproducibility:** identical bytes on repeated runs, `--mtime` across differently timed copies, owner and group 0, byte-order sorting, and an archive written inside its own source folder.
+- **Safe extraction:** absolute paths, `..`, entries through symlinks, folders landing on symlinks, and hard links outside the target are refused with exit code 2. The test also checks that nothing outside the target folder changed and that the other entries still extracted.
+- **Damaged archives:** empty files, truncations (including one cut between entries before the end marker), bad checksums and garbage all give "the archive is damaged at byte N" and exit 1, with a 10-second timeout so a hang fails the test.
+- **CLI:** the `list -v` line format, exit codes for bad arguments and missing files, and the `extract` default folder.
+
+**Proof the checks can fail:** I made 12 deliberate breakages in `src/` and ran `verify.sh` on each. Examples are removing the `..` check, removing the sort, dropping long-name pax headers and removing the symlink guards. Ten failed as they should. Two survived:
+- One was a change that didn't alter behaviour, so there was nothing to catch.
+- The other was the 10240-byte record padding, which no test checked. I added a test for it, and it now fails on that breakage.
+
+A first run of the long link-target mutation also survived. I added a 150-character link target, which caught it. I put the source files back after each breakage, and `git status` shows only `verify.sh` and `tests/` as new.
+
+**Not verified**
+- Files of 8 GiB and more (the pax `size` header path). Creating one would write 8 GiB of disk on every run, so I left it out.
+- A release build. `verify.sh` only builds in debug mode.

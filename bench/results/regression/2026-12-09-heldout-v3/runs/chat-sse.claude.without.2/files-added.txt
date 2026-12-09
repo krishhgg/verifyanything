@@ -1,0 +1,4 @@
+package-lock.json
+test/browser.test.js
+test/helpers.js
+verify.sh

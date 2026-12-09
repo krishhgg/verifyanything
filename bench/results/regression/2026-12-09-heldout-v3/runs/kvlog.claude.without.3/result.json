@@ -1,0 +1,57 @@
+{
+  "id": "kvlog.claude.without.3",
+  "set": "heldout-v3",
+  "fixture": "kvlog",
+  "agent": "claude",
+  "arm": "without",
+  "n": 3,
+  "repo": "/tmp/w-CBpNzg/kvlog",
+  "base": "/tmp/w-CBpNzg",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 301930,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 14.7,
+    "freeMemMb": 11076,
+    "availableMemMb": 11076
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 9.4,
+    "freeMemMb": 10409,
+    "availableMemMb": 10409
+  },
+  "leftoverProcesses": 0,
+  "turns": 11,
+  "resultCount": 1,
+  "agentDoneMs": 300453,
+  "costUsd": 0.36627149999999997,
+  "isError": false,
+  "subtype": "success",
+  "usageLimit": null,
+  "mcpServers": [],
+  "mcpConnected": false,
+  "toolCalls": 9,
+  "mcpCalls": 0,
+  "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+  ],
+  "tokens": {
+    "input": 1246,
+    "cacheRead": 478217,
+    "cacheCreation": 43990,
+    "output": 14254
+  },
+  "productChanged": [],
+  "filesAdded": 2,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

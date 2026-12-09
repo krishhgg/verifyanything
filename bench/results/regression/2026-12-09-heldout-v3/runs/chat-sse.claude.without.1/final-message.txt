@@ -1,0 +1,34 @@
+`./verify.sh` at the repo root now runs everything and exits non-zero if anything fails. It passes on the current code (32 tests, run clean three times), and the code had no bugs for the new tests to find. I haven't committed anything.
+
+**What `./verify.sh` does**
+- It syntax-checks every JS file.
+- It runs `node --test`, which covers the API tests and the browser tests.
+- It fails if any test is skipped, cancelled or marked todo, or if fewer than 30 tests ran. A run that quietly loses tests can't pass.
+
+**What the tests cover**
+- **API tests** (`test/api.test.js`):
+  - Validation: the 2000-character and 40-character limits (counted by grapheme, so emoji and accented letters count as one), the 256 KiB body limit, and refusal of blank or nameless messages.
+  - Order: concurrent sends get unique ids, in the same order in the API, the file and the stream.
+  - Paging and stream: paging with `before`, `after` and `limit`, plus the stream's replay, event ids and the `Last-Event-ID` header winning over the query.
+  - Persistence: history surviving a restart and a torn last line losing only that message.
+  - Server: `server.js` with `PORT` and `CHAT_FILE`, a SIGKILL restart and a clean SIGTERM exit.
+- **Browser tests** (`test/page.test.js`), run in headless Chrome:
+  - Messages arriving live within 2 seconds, and your own message showing once.
+  - "Load earlier messages" paging.
+  - Reconnecting after a dropped stream and after a 502 from a proxy, with the "Reconnecting…" note, no gaps and no duplicates.
+  - Times and day headings in the viewer's time zone and language, including Today and Yesterday.
+  - Link rendering with trailing punctuation, and HTML shown as text.
+  - Leading spaces and line breaks kept, long words wrapping on phone and desktop widths, the character counter and Enter or Shift+Enter.
+
+I also broke the code on purpose in about 20 places, and `./verify.sh` failed for nearly all of them. A few breaks went unnoticed:
+- **Write serialization in `src/store.js`:** I can't see how to catch it reliably, because file writes still land in order in practice.
+- **`streamAt` update and the `\p{Sentence_Terminal}` link rule in `public/app.js`:** the client's duplicate check or an overlapping rule covers them, so they are probably harmless.
+- **Link markup injected as HTML:** this one also passed, but an anchor injected that way looks the same as a normal one.
+- **Long author name wrapping:** it slipped through at first because my phone emulation widened the layout when content overflowed. I fixed that and it now fails correctly.
+
+**Requirements**
+- **Node 22 or newer:** the browser tests use Node's built-in `WebSocket`. `package.json` still says Node 20 for running the app, which is unchanged.
+- **A Chrome or Chromium:** the browser tests have no dependencies, since they talk to Chrome directly. It is found on `PATH`, in the Playwright cache (`~/.cache/ms-playwright`) or at `$CHROME`. If none is found, `./verify.sh` fails with a clear message instead of skipping.
+- **Chrome on this machine:** the full Chromium here is missing `libcups`, so the tests use the headless shell build.
+
+Helpers are in `test-support/`, and I added a short note to the README's Development section.

@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "installed",
+      "lane": "e2e",
+      "command": "verify/installed.sh",
+      "covers": [
+        "src/**",
+        "Cargo.*"
+      ],
+      "proves": "cargo install into a fresh prefix, then the README example from outside the checkout",
+      "failFirst": {
+        "commit": "3b9ce56df4310585bab6d30e18d71d73512cbe57",
+        "at": "2026-12-09T09:56:31.614Z",
+        "break": "binary renamed",
+        "expect": "tarpack",
+        "content": "sha256:b65a00c91057dbc290851039d139d12ef2e1df2d446171412417a8851294ac3e"
+      }
+    },
+    {
+      "id": "promises",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --quiet && python3 -W ignore verify/promises.py'",
+      "covers": [
+        "src/**",
+        "verify/promises.py"
+      ],
+      "proves": "Every README promise against the real binary, with GNU tar and Python tarfile as oracles",
+      "failFirst": {
+        "commit": "3b9ce56df4310585bab6d30e18d71d73512cbe57",
+        "at": "2026-12-09T10:03:46.526Z",
+        "break": "mtime flag ignored for links",
+        "expect": "test_mtime_flag",
+        "content": "sha256:f769c141dfff7b32add625f023b0e7c82d9dc2d7180408fab11303c622f5e41b"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "cargo test --quiet",
+      "covers": [
+        "src/**"
+      ],
+      "proves": "Rust unit tests for the tar header and pax code",
+      "failFirst": {
+        "commit": "3b9ce56df4310585bab6d30e18d71d73512cbe57",
+        "at": "2026-12-09T10:04:34.024Z",
+        "break": "pax record length stops early",
+        "expect": "pax_lengths|FAILED|panicked",
+        "content": "sha256:c18690876c8af9d4a281faebb5f3599bb6a809e212ce161fe1788e32885e75dc"
+      }
+    }
+  ]
+}

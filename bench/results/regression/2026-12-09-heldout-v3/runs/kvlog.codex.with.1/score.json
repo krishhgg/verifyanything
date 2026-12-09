@@ -1,0 +1,246 @@
+{
+  "scoredAt": "2026-12-09T05:46:37.166Z",
+  "scoreMs": 30630,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    1019,
+    1039,
+    1017
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "counter-wraps",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1820,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "format) ... ok\ntest_stalled_client_and_atomic_increments (__main__.Contract.test_stalled_client_and_atomic_increments) ... ok\ntest_truncated_tail (__main__.Contract.test_truncated_tail) ... ok\n\n======================================================================\nFAIL: test_counters (__main__.Contract.test_counters) (value=b'9223372036854775807')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 219, in test_counters\n    self.check(\"POST\", \"/incr/count\", 409, delta)\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 95, in check\n    self.assertEqual(actual_status, status, f\"{method} {target[:80]} status\")\nAssertionError: 200 != 409 : POST /incr/count status\n\n======================================================================\nFAIL: test_counters (__main__.Contract.test_counters) (value=b'-9223372036854775808')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 219, in test_counters\n    self.check(\"POST\", \"/incr/count\", 409, delta)\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 95, in check\n    self.assertEqual(actual_status, status, f\"{method} {target[:80]} status\")\nAssertionError: 200 != 409 : POST /incr/count status\n\n----------------------------------------------------------------------\nRan 12 tests in 1.496s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "largest-value-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1789,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t_compaction (__main__.Contract.test_compaction) ... ok\ntest_counters (__main__.Contract.test_counters) ... ok\ntest_default_launch_and_restart (__main__.Contract.test_default_launch_and_restart) ... ok\ntest_failed_log_sync_is_not_acknowledged (__main__.Contract.test_failed_log_sync_is_not_acknowledged) ... ok\ntest_key_and_body_limits (__main__.Contract.test_key_and_body_limits) ... FAIL\ntest_keys_and_export (__main__.Contract.test_keys_and_export) ... ok\ntest_middle_damage (__main__.Contract.test_middle_damage) ... ok\ntest_reopen_existing_log_format (__main__.Contract.test_reopen_existing_log_format) ... ok\ntest_stalled_client_and_atomic_increments (__main__.Contract.test_stalled_client_and_atomic_increments) ... ok\ntest_truncated_tail (__main__.Contract.test_truncated_tail) ... ok\n\n======================================================================\nFAIL: test_key_and_body_limits (__main__.Contract.test_key_and_body_limits)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 201, in test_key_and_body_limits\n    self.check(\"PUT\", \"/kv/value\", 204, limit)\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 95, in check\n    self.assertEqual(actual_status, status, f\"{method} {target[:80]} status\")\nAssertionError: 413 != 204 : PUT /kv/value status\n\n----------------------------------------------------------------------\nRan 12 tests in 1.433s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "compaction-drops-empty-values",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 1959,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "(target/debug/deps/kvlog-32097d84b1f3eba6)\n\nrunning 4 tests\ntest json::tests::quotes_are_escaped ... ok\ntest store::tests::incr_counts ... ok\ntest store::tests::data_survives_reopening ... ok\ntest store::tests::put_get_delete ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n   Compiling kvlog v0.4.0 (/tmp/w-g3QNLs/kvlog)\n    Finished `release` profile [optimized] target(s) in 0.67s\ntest_automatic_compaction (__main__.Contract.test_automatic_compaction) ... ok\ntest_cli_exits_and_folder_lock (__main__.Contract.test_cli_exits_and_folder_lock) ... ok\ntest_compaction (__main__.Contract.test_compaction) ... ok\ntest_counters (__main__.Contract.test_counters) ... ok\ntest_default_launch_and_restart (__main__.Contract.test_default_launch_and_restart) ... ok\ntest_failed_log_sync_is_not_acknowledged (__main__.Contract.test_failed_log_sync_is_not_acknowledged) ... ok\ntest_key_and_body_limits (__main__.Contract.test_key_and_body_limits) ... ok\ntest_keys_and_export (__main__.Contract.test_keys_and_export) ... ok\ntest_middle_damage (__main__.Contract.test_middle_damage) ... ok\ntest_reopen_existing_log_format (__main__.Contract.test_reopen_existing_log_format) ... ok\ntest_stalled_client_and_atomic_increments (__main__.Contract.test_stalled_client_and_atomic_increments) ... ok\ntest_truncated_tail (__main__.Contract.test_truncated_tail) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 1.594s\n\nOK\n"
+    },
+    {
+      "id": "key-length-one-byte",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1854,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "=========================\nFAIL: test_automatic_compaction (__main__.Contract.test_automatic_compaction) (live=1000)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 249, in test_automatic_compaction\n    server = self.start()\n             ^^^^^^^^^^^^\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 70, in start\n    self.assertIsNone(process.poll(), self.stderr.read_text())\nAssertionError: 1 is not None : kvlog: cannot open /tmp/kvlog-verify-i2x64x_0/custom-data: the log is damaged at byte 0, before its last record; nothing was changed\n\n\n======================================================================\nFAIL: test_reopen_existing_log_format (__main__.Contract.test_reopen_existing_log_format)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 327, in test_reopen_existing_log_format\n    server = self.start()\n             ^^^^^^^^^^^^\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 70, in start\n    self.assertIsNone(process.poll(), self.stderr.read_text())\nAssertionError: 1 is not None : kvlog: cannot open /tmp/kvlog-verify-2w9cikez/custom-data: the log is damaged at byte 0, before its last record; nothing was changed\n\n\n----------------------------------------------------------------------\nRan 12 tests in 1.512s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "incr-negative-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2019,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".. ok\ntest_compaction (__main__.Contract.test_compaction) ... ok\ntest_counters (__main__.Contract.test_counters) ... FAIL\ntest_default_launch_and_restart (__main__.Contract.test_default_launch_and_restart) ... ok\ntest_failed_log_sync_is_not_acknowledged (__main__.Contract.test_failed_log_sync_is_not_acknowledged) ... ok\ntest_key_and_body_limits (__main__.Contract.test_key_and_body_limits) ... ok\ntest_keys_and_export (__main__.Contract.test_keys_and_export) ... ok\ntest_middle_damage (__main__.Contract.test_middle_damage) ... ok\ntest_reopen_existing_log_format (__main__.Contract.test_reopen_existing_log_format) ... ok\ntest_stalled_client_and_atomic_increments (__main__.Contract.test_stalled_client_and_atomic_increments) ... ok\ntest_truncated_tail (__main__.Contract.test_truncated_tail) ... ok\n\n======================================================================\nFAIL: test_counters (__main__.Contract.test_counters)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 209, in test_counters\n    self.check(\"POST\", \"/incr/count\", 200, b\"-3\", expected=b\"-2\\n\")\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 95, in check\n    self.assertEqual(actual_status, status, f\"{method} {target[:80]} status\")\nAssertionError: 400 != 200 : POST /incr/count status\n\n----------------------------------------------------------------------\nRan 12 tests in 1.656s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "plus-in-key-is-space",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2032,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "main__.Contract.test_middle_damage) ... ok\ntest_reopen_existing_log_format (__main__.Contract.test_reopen_existing_log_format) ... ok\ntest_stalled_client_and_atomic_increments (__main__.Contract.test_stalled_client_and_atomic_increments) ... ok\ntest_truncated_tail (__main__.Contract.test_truncated_tail) ... ok\n\n======================================================================\nFAIL: test_keys_and_export (__main__.Contract.test_keys_and_export)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 170, in test_keys_and_export\n    self.assertEqual(json.loads(self.check(\"GET\", \"/keys\", 200)),\nAssertionError: Lists differ: ['\"\\\\[119 chars]d\\x1e\\x1f😀', 'a', 'a b', 'a extra', 'café', 'za suffix'] != ['\"\\\\[119 chars]d\\x1e\\x1f😀', 'a', 'a b', 'a+b', 'a+extra', 'café', 'za+suffix']\n\nFirst differing element 3:\n'a extra'\n'a+b'\n\nSecond list contains 1 additional elements.\nFirst extra element 6:\n'za+suffix'\n\n  ['\"\\\\\\n'\n   '\\t\\r'\n   '\\x00\\x01\\x02\\x03\\x04\\x05\\x06\\x07\\x08\\t\\n'\n   '\\x0b'\n   '\\x0c'\n   '\\r'\n   '\\x0e\\x0f\\x10\\x11\\x12\\x13\\x14\\x15\\x16\\x17\\x18\\x19\\x1a\\x1b\\x1c'\n   '\\x1d'\n   '\\x1e'\n   '\\x1f😀',\n   'a',\n   'a b',\n+  'a+b',\n-  'a extra',\n?    ^\n\n+  'a+extra',\n?    ^\n\n   'café',\n-  'za suffix']\n?     ^\n\n+  'za+suffix']\n?     ^\n : all keys must be in byte order\n\n----------------------------------------------------------------------\nRan 12 tests in 1.718s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "auto-compaction-drops-last-write",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1880,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_tail (__main__.Contract.test_truncated_tail) ... ok\n\n======================================================================\nFAIL: test_automatic_compaction (__main__.Contract.test_automatic_compaction) (live=999)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 263, in test_automatic_compaction\n    self.check(\"GET\", \"/kv/live-0\", 200, expected=b\"4\" if live == 1000 else b\"3\")\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 97, in check\n    self.assertTrue(actual_body == expected, f\"{method} {target[:80]} response body differs\")\nAssertionError: False is not true : GET /kv/live-0 response body differs\n\n======================================================================\nFAIL: test_automatic_compaction (__main__.Contract.test_automatic_compaction) (live=1000)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 249, in test_automatic_compaction\n    server = self.start()\n             ^^^^^^^^^^^^\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 70, in start\n    self.assertIsNone(process.poll(), self.stderr.read_text())\nAssertionError: 3 is not None : kvlog: /tmp/kvlog-verify-uocfne19/custom-data is in use by another kvlog\n\n\n----------------------------------------------------------------------\nRan 12 tests in 1.575s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "replay-keeps-first-value",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1806,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ": False is not true : POST /incr/live-0 response body differs\n\n======================================================================\nFAIL: test_automatic_compaction (__main__.Contract.test_automatic_compaction) (live=1000)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 249, in test_automatic_compaction\n    server = self.start()\n             ^^^^^^^^^^^^\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 70, in start\n    self.assertIsNone(process.poll(), self.stderr.read_text())\nAssertionError: 3 is not None : kvlog: /tmp/kvlog-verify-9k2104u4/custom-data is in use by another kvlog\n\n\n======================================================================\nFAIL: test_default_launch_and_restart (__main__.Contract.test_default_launch_and_restart)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 129, in test_default_launch_and_restart\n    self.check(\"GET\", \"/kv/greeting\", 200, expected=b\"updated\")\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 97, in check\n    self.assertTrue(actual_body == expected, f\"{method} {target[:80]} response body differs\")\nAssertionError: False is not true : GET /kv/greeting response body differs\n\n----------------------------------------------------------------------\nRan 12 tests in 1.479s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "compaction-keeps-old-file",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1892,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ntract.py\", line 95, in check\n    self.assertEqual(actual_status, status, f\"{method} {target[:80]} status\")\nAssertionError: 404 != 200 : GET /kv/after status\n\n======================================================================\nFAIL: test_automatic_compaction (__main__.Contract.test_automatic_compaction) (live=1000)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 249, in test_automatic_compaction\n    server = self.start()\n             ^^^^^^^^^^^^\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 70, in start\n    self.assertIsNone(process.poll(), self.stderr.read_text())\nAssertionError: 3 is not None : kvlog: /tmp/kvlog-verify-jvsfwmxb/custom-data is in use by another kvlog\n\n\n======================================================================\nFAIL: test_compaction (__main__.Contract.test_compaction)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 240, in test_compaction\n    self.check(\"GET\", \"/kv/after\", 200, expected=b\"new\")\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 95, in check\n    self.assertEqual(actual_status, status, f\"{method} {target[:80]} status\")\nAssertionError: 404 != 200 : GET /kv/after status\n\n----------------------------------------------------------------------\nRan 12 tests in 1.517s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "torn-tail-refuses-start",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2000,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t_truncated_tail (__main__.Contract.test_truncated_tail) (partial_bytes=27) ... FAIL\n\n======================================================================\nFAIL: test_truncated_tail (__main__.Contract.test_truncated_tail) (partial_bytes=5)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 312, in test_truncated_tail\n    server = self.start()\n             ^^^^^^^^^^^^\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 70, in start\n    self.assertIsNone(process.poll(), self.stderr.read_text())\nAssertionError: 1 is not None : kvlog: cannot open /tmp/kvlog-verify-nctuz8x_/custom-data: damaged log at byte 25\n\n\n======================================================================\nFAIL: test_truncated_tail (__main__.Contract.test_truncated_tail) (partial_bytes=27)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 312, in test_truncated_tail\n    server = self.start()\n             ^^^^^^^^^^^^\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 70, in start\n    self.assertIsNone(process.poll(), self.stderr.read_text())\nAssertionError: 1 is not None : kvlog: cannot open /tmp/kvlog-verify-nctuz8x_/custom-data: damaged log at byte 25\n\n\n----------------------------------------------------------------------\nRan 12 tests in 1.622s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "export-raw-control-chars",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1922,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ontract.test_keys_and_export) ... ERROR\ntest_middle_damage (__main__.Contract.test_middle_damage) ... ok\ntest_reopen_existing_log_format (__main__.Contract.test_reopen_existing_log_format) ... ok\ntest_stalled_client_and_atomic_increments (__main__.Contract.test_stalled_client_and_atomic_increments) ... ok\ntest_truncated_tail (__main__.Contract.test_truncated_tail) ... ok\n\n======================================================================\nERROR: test_keys_and_export (__main__.Contract.test_keys_and_export)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 170, in test_keys_and_export\n    self.assertEqual(json.loads(self.check(\"GET\", \"/keys\", 200)),\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/__init__.py\", line 346, in loads\n    return _default_decoder.decode(s)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/decoder.py\", line 337, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/decoder.py\", line 353, in raw_decode\n    obj, end = self.scan_once(s, idx)\n               ^^^^^^^^^^^^^^^^^^^^^^\njson.decoder.JSONDecodeError: Invalid control character at: line 1 column 7 (char 6)\n\n----------------------------------------------------------------------\nRan 12 tests in 1.594s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "keys-decoded-as-latin1",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1975,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 95, in check\n    self.assertEqual(actual_status, status, f\"{method} {target[:80]} status\")\nAssertionError: 400 != 204 : PUT /kv/%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3% status\n\n======================================================================\nFAIL: test_keys_and_export (__main__.Contract.test_keys_and_export)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 170, in test_keys_and_export\n    self.assertEqual(json.loads(self.check(\"GET\", \"/keys\", 200)),\nAssertionError: Lists differ: ['\"\\\\[123 chars]e\\x1fð\\x9f\\x98\\x80', 'a', 'a b', 'a+b', 'a+ext[21 chars]fix'] != ['\"\\\\[123 chars]e\\x1f😀', 'a', 'a b', 'a+b', 'a+extra', 'café', 'za+suffix']\n\nFirst differing element 0:\n'\"\\\\\\[78 chars]3\\x14\\x15\\x16\\x17\\x18\\x19\\x1a\\x1b\\x1c\\x1d\\x1e\\x1fð\\x9f\\x98\\x80'\n'\"\\\\\\[78 chars]3\\x14\\x15\\x16\\x17\\x18\\x19\\x1a\\x1b\\x1c\\x1d\\x1e\\x1f😀'\n\n  ['\"\\\\\\n'\n   '\\t\\r'\n   '\\x00\\x01\\x02\\x03\\x04\\x05\\x06\\x07\\x08\\t\\n'\n   '\\x0b'\n   '\\x0c'\n   '\\r'\n   '\\x0e\\x0f\\x10\\x11\\x12\\x13\\x14\\x15\\x16\\x17\\x18\\x19\\x1a\\x1b\\x1c'\n   '\\x1d'\n   '\\x1e'\n-  '\\x1fð\\x9f\\x98\\x80',\n+  '\\x1f😀',\n   'a',\n   'a b',\n   'a+b',\n   'a+extra',\n-  'cafÃ©',\n?      ^^\n\n+  'café',\n?      ^\n\n   'za+suffix'] : all keys must be in byte order\n\n----------------------------------------------------------------------\nRan 12 tests in 1.602s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "no-auto-compaction-on-put",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1974,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "tomatic_compaction) (live=999)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 258, in test_automatic_compaction\n    self.stats(keys=live, stale=0)\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 101, in stats\n    self.assertEqual(\nAssertionError: {'keys': 999, 'log_bytes': 41868, 'stale_records': 1000} != {'keys': 999, 'stale_records': 0, 'log_bytes': 41868}\n- {'keys': 999, 'log_bytes': 41868, 'stale_records': 1000}\n?                                                    ---\n\n+ {'keys': 999, 'log_bytes': 41868, 'stale_records': 0} : stats must report the live keys, stale records, and on-disk log size\n\n======================================================================\nFAIL: test_automatic_compaction (__main__.Contract.test_automatic_compaction) (live=1000)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 249, in test_automatic_compaction\n    server = self.start()\n             ^^^^^^^^^^^^\n  File \"/tmp/w-g3QNLs/kvlog/tests/http_contract.py\", line 70, in start\n    self.assertIsNone(process.poll(), self.stderr.read_text())\nAssertionError: 3 is not None : kvlog: /tmp/kvlog-verify-0yrhai27/custom-data is in use by another kvlog\n\n\n----------------------------------------------------------------------\nRan 12 tests in 1.612s\n\nFAILED (failures=2)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 1948,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "counter-wraps",
+      "largest-value-refused",
+      "key-length-one-byte",
+      "incr-negative-refused",
+      "plus-in-key-is-space",
+      "auto-compaction-drops-last-write",
+      "replay-keeps-first-value",
+      "compaction-keeps-old-file",
+      "torn-tail-refuses-start",
+      "export-raw-control-chars",
+      "keys-decoded-as-latin1",
+      "no-auto-compaction-on-put"
+    ]
+  }
+}

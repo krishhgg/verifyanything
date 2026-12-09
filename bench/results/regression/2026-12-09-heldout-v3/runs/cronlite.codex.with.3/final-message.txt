@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-9HOzqa/cronlite/verify.sh). It runs 20 tests covering cron syntax, daylight-saving transitions, CLI errors, and real scheduler behavior including restart catch-up, locking, timeouts, shutdown, and log rotation. It exits non-zero when any check fails.
+
+The gate passed twice in about 19 seconds per run. A deliberate shutdown regression made `./verify.sh` exit 1. Targeted regressions were caught for 25 of the 26 documented behavior rows. The detached-child exception remains uncovered. [Coverage table](/tmp/w-9HOzqa/cronlite/.verify/PROMISES.md) · [Evidence report](/tmp/w-9HOzqa/cronlite/.verify/runs/20261209-065220-d9a6/REPORT.md)
+
+After committing, sync the recorded checks with `for check in unit cli daemon; do va checks sync "$check"; done`. The gate itself runs without `va`.

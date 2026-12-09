@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-Wdgm8e/fileserve/verify.sh). It runs the full test suite and exits non-zero if any test fails.
+
+The 14 tests cover folder boundaries and symlinks, MIME types and UTF-8, directory listings and redirects, byte ranges past 4 GiB, cache revalidation after edits, gzip negotiation, access logs for interrupted downloads, and CLI startup and errors.
+
+All 14 passed. In a temporary copy, removing the `Vary: Accept-Encoding` header failed the gzip test and made `./verify.sh` exit with status 1.

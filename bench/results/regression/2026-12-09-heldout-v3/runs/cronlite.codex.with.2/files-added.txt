@@ -1,0 +1,10 @@
+.agents/skills/verify-cronlite/SKILL.md
+.verify/.gitignore
+.verify/PLAN.md
+.verify/PROMISES.md
+.verify/can-fail.lock/39.json
+.verify/checks.json
+AGENTS.md
+e2e/verify_cli.py
+tests/test_schedule_contract.py
+verify.sh

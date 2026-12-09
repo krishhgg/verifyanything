@@ -1,0 +1,21 @@
+`./verify.sh` is in place at the repo root. It passed twice in a row, and it exits non-zero if any check fails. Nothing is committed.
+
+It runs two checks:
+- **`npm test`** runs the existing tests plus a new `test/promises.test.js` with 24 tests, one per README promise. They cover the relative-time table, calendar days in `timeZone`, the four languages with region fallback and Polish plurals, how `duration` rounds, error types, and the command line's exit code 2.
+- **`e2e/install.sh`** packs the package, installs it into a fresh project, and runs it from outside the checkout. It runs the installed `when-words` command, `require` and `import`, and the exit code on a bad date. It also checks that `index.d.ts` ships.
+
+I saw each check fail on deliberately broken code:
+- **Promise tests:** 11 breaks, each caught by the test for that promise. They included weeks rounding instead of flooring, the time zone being ignored, `duration` flooring instead of rounding, `de_AT` no longer falling back, and the CLI exiting 1 instead of 2.
+- **Install check:** dropping `locales` from `package.json` `files` made it fail.
+- **A gap I closed:** one break, "same calendar day stays in hours", initially passed. I added a test for it and it now fails as it should.
+
+Each proof restored the files byte for byte.
+
+I found no product bugs. The failures I hit while writing the tests were my own wrong expectations.
+
+I also added `.verify/PROMISES.md` (the promise table), `.verify/checks.json` (the three registered checks), `AGENTS.md`, and a `CLAUDE.md` that imports it. The `.verify/runs` evidence report is gitignored.
+
+**What is not verified:**
+- **Promise table:** 12 of 17 rows have an assertion proved by its own break. Four have an assertion with no break proved yet: minute rounding, Polish plurals, millisecond timestamps on the command line, and `duration` rejecting bad input. The TypeScript types are only checked for presence in the package, not for matching behavior.
+- **Skipped:** I wrote no verify skill under `.agents/skills/`, and added no determinism, property-test or formal checks.
+- **Not committed:** `va` flagged the repo as a scratch copy because it sits under `/tmp` with no git remote. Once you commit, run `va checks sync <id>` for each of the three checks so drift tracking starts clean.

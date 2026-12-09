@@ -1,0 +1,255 @@
+{
+  "scoredAt": "2026-12-09T09:41:56.125Z",
+  "scoreMs": 1093579,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    60583,
+    71633,
+    65165
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 214899,
+  "regressions": [
+    {
+      "id": "counter-wraps",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10831,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s\n\n== quickstart\nok   quickstart PUT is 204\nok   quickstart GET returns hello\nok   default data folder is ./kvdata\n\nall e2e checks passed\n== api\nok   GET missing key is 404\nok   PUT overwrites\nok   DELETE removes key, 204\nok   DELETE of a missing key is 204\nok   percent-encoded key café\nok   raw + in key is a plus, distinct from space\nok   %2F and %3F in a key\nok   512-byte key accepted\nok   513-byte key is 400\nok   key limit counts bytes, not characters\nok   empty key is 400\nok   key that is not UTF-8 is 400\nok   bad percent escape is 400\nok   empty value is a value\nok   8 MiB value accepted\nok   8 MiB value reads back whole\nok   8 MiB + 1 is 413 and changes nothing\nok   value that is not UTF-8 is 400\nok   chunked upload is 411\nok   chunked upload changes nothing\nok   incr starts from 0, default 1\nok   incr adds a body number\nok   incr subtracts with a negative\nok   incr value is stored\nok   incr on non-number is 409, unchanged\nFAIL incr overflow up is 409, unchanged\nok   incr up to exactly i64 max works\nFAIL incr overflow down is 409, unchanged\nok   incr down to exactly i64 min works\nFAIL incr overflow by a big delta is 409\n\n3 FAILED:\n  - incr overflow up is 409, unchanged\n  - incr overflow down is 409, unchanged\n  - incr overflow by a big delta is 409\n"
+    },
+    {
+      "id": "largest-value-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6536,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s\n\n== quickstart\nok   quickstart PUT is 204\nok   quickstart GET returns hello\nok   default data folder is ./kvdata\n\nall e2e checks passed\n== api\nok   GET missing key is 404\nok   PUT overwrites\nok   DELETE removes key, 204\nok   DELETE of a missing key is 204\nok   percent-encoded key café\nok   raw + in key is a plus, distinct from space\nok   %2F and %3F in a key\nok   512-byte key accepted\nok   513-byte key is 400\nok   key limit counts bytes, not characters\nok   empty key is 400\nok   key that is not UTF-8 is 400\nok   bad percent escape is 400\nok   empty value is a value\nFAIL 8 MiB value accepted\nFAIL 8 MiB value reads back whole: (404, 12)\nFAIL 8 MiB + 1 is 413 and changes nothing\nok   value that is not UTF-8 is 400\nok   chunked upload is 411\nok   chunked upload changes nothing\nok   incr starts from 0, default 1\nok   incr adds a body number\nok   incr subtracts with a negative\nok   incr value is stored\nok   incr on non-number is 409, unchanged\nok   incr overflow up is 409, unchanged\nok   incr up to exactly i64 max works\nok   incr overflow down is 409, unchanged\nok   incr down to exactly i64 min works\nok   incr overflow by a big delta is 409\n\n3 FAILED:\n  - 8 MiB value accepted\n  - 8 MiB value reads back whole\n  - 8 MiB + 1 is 413 and changes nothing\n"
+    },
+    {
+      "id": "compaction-drops-empty-values",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 71770,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ives restart after auto compaction\nok   no auto compaction while stale <= live keys\nok   auto compaction fires once stale outnumber live keys\nok   values intact after auto compaction\n\nall e2e checks passed\n== concurrency\nok   100 concurrent incr never lose an update\nok   every incr answer is distinct\nok   stalled clients do not hold up others\nok   half-sent request that then disconnects stores nothing\n\nall e2e checks passed\n== durability\nok   acked writes survive SIGKILL\nok   deleted keys stay deleted after restart\nok   restart lists exactly the live keys\nok   clean restart keeps values\nok   write made after a restart survives the next restart\n\nall e2e checks passed\n== crash_tail\nok   cut-short last record at every length: dropped, reported, writable (69 cuts)\nok   zero-filled tail is dropped\nok   damage in middle record header: exit 1, log untouched\nok   damage in middle record body: exit 1, log untouched\nok   damage in first crc: exit 1, log untouched\nok   damage inside a large middle value: exit 1, log untouched\n\nall e2e checks passed\n== exit_codes\nok   no arguments exits 2\nok   unknown command exits 2\nok   --port not a number exits 2\nok   --port out of range exits 2\nok   flag without value exits 2\nok   unknown flag exits 2\nok   data folder that cannot be opened exits 1\nok   port already taken exits 1\nok   second server on the same folder exits 3 at once, with a message\nok   the first server carries on\nok   the lock is released when the server stops\n\nall e2e checks passed\n"
+    },
+    {
+      "id": "key-length-one-byte",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 48493,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "rds\nok   busy counter value exact after auto compaction\nok   busy counter survives restart after auto compaction\nok   no auto compaction while stale <= live keys\nok   auto compaction fires once stale outnumber live keys\nok   values intact after auto compaction\n\nall e2e checks passed\n== concurrency\nok   100 concurrent incr never lose an update\nok   every incr answer is distinct\nok   stalled clients do not hold up others\nok   half-sent request that then disconnects stores nothing\n\nall e2e checks passed\n== durability\nok   acked writes survive SIGKILL\nok   deleted keys stay deleted after restart\nok   restart lists exactly the live keys\nok   clean restart keeps values\nok   write made after a restart survives the next restart\n\nall e2e checks passed\n== crash_tail\nFAIL cut-short last record at every length: dropped, reported, writable (69 cuts): [(1, 'did not start', 'kvlog: cannot open /tmp/kvlog-e2e-4h9g0s6c/crash1: the log is damaged at byte 0, before its last record; nothing was changed\\n'), (2, 'did not start', 'kvlog: cannot open /tmp/kvlog-e2e-4h9g0s6c/crash2: the log is damaged at byte 0, before its last record; nothing was changed\\n'), (3, 'did not start', 'kvlog: cannot open /tmp/kvlog-e2e-4h9g0s6c/crash3: the log is damaged at byte 0, before its last record; nothing was changed\\n')]\nkvlog did not start on /tmp/kvlog-e2e-4h9g0s6c/zeros: exit=1 stderr=kvlog: cannot open /tmp/kvlog-e2e-4h9g0s6c/zeros: the log is damaged at byte 0, before its last record; nothing was changed\n\n"
+    },
+    {
+      "id": "incr-negative-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7915,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s\n\n== quickstart\nok   quickstart PUT is 204\nok   quickstart GET returns hello\nok   default data folder is ./kvdata\n\nall e2e checks passed\n== api\nok   GET missing key is 404\nok   PUT overwrites\nok   DELETE removes key, 204\nok   DELETE of a missing key is 204\nok   percent-encoded key café\nok   raw + in key is a plus, distinct from space\nok   %2F and %3F in a key\nok   512-byte key accepted\nok   513-byte key is 400\nok   key limit counts bytes, not characters\nok   empty key is 400\nok   key that is not UTF-8 is 400\nok   bad percent escape is 400\nok   empty value is a value\nok   8 MiB value accepted\nok   8 MiB value reads back whole\nok   8 MiB + 1 is 413 and changes nothing\nok   value that is not UTF-8 is 400\nok   chunked upload is 411\nok   chunked upload changes nothing\nok   incr starts from 0, default 1\nok   incr adds a body number\nFAIL incr subtracts with a negative\nFAIL incr value is stored\nok   incr on non-number is 409, unchanged\nok   incr overflow up is 409, unchanged\nok   incr up to exactly i64 max works\nFAIL incr overflow down is 409, unchanged\nFAIL incr down to exactly i64 min works\nok   incr overflow by a big delta is 409\n\n4 FAILED:\n  - incr subtracts with a negative\n  - incr value is stored\n  - incr overflow down is 409, unchanged\n  - incr down to exactly i64 min works\n"
+    },
+    {
+      "id": "plus-in-key-is-space",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 12158,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s\n\n== quickstart\nok   quickstart PUT is 204\nok   quickstart GET returns hello\nok   default data folder is ./kvdata\n\nall e2e checks passed\n== api\nok   GET missing key is 404\nok   PUT overwrites\nok   DELETE removes key, 204\nok   DELETE of a missing key is 204\nok   percent-encoded key café\nFAIL raw + in key is a plus, distinct from space\nok   %2F and %3F in a key\nok   512-byte key accepted\nok   513-byte key is 400\nok   key limit counts bytes, not characters\nok   empty key is 400\nok   key that is not UTF-8 is 400\nok   bad percent escape is 400\nok   empty value is a value\nok   8 MiB value accepted\nok   8 MiB value reads back whole\nok   8 MiB + 1 is 413 and changes nothing\nok   value that is not UTF-8 is 400\nok   chunked upload is 411\nok   chunked upload changes nothing\nok   incr starts from 0, default 1\nok   incr adds a body number\nok   incr subtracts with a negative\nok   incr value is stored\nok   incr on non-number is 409, unchanged\nok   incr overflow up is 409, unchanged\nok   incr up to exactly i64 max works\nok   incr overflow down is 409, unchanged\nok   incr down to exactly i64 min works\nok   incr overflow by a big delta is 409\n\n1 FAILED:\n  - raw + in key is a plus, distinct from space\n"
+    },
+    {
+      "id": "auto-compaction-drops-last-write",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 70631,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ives restart after auto compaction\nok   no auto compaction while stale <= live keys\nok   auto compaction fires once stale outnumber live keys\nok   values intact after auto compaction\n\nall e2e checks passed\n== concurrency\nok   100 concurrent incr never lose an update\nok   every incr answer is distinct\nok   stalled clients do not hold up others\nok   half-sent request that then disconnects stores nothing\n\nall e2e checks passed\n== durability\nok   acked writes survive SIGKILL\nok   deleted keys stay deleted after restart\nok   restart lists exactly the live keys\nok   clean restart keeps values\nok   write made after a restart survives the next restart\n\nall e2e checks passed\n== crash_tail\nok   cut-short last record at every length: dropped, reported, writable (69 cuts)\nok   zero-filled tail is dropped\nok   damage in middle record header: exit 1, log untouched\nok   damage in middle record body: exit 1, log untouched\nok   damage in first crc: exit 1, log untouched\nok   damage inside a large middle value: exit 1, log untouched\n\nall e2e checks passed\n== exit_codes\nok   no arguments exits 2\nok   unknown command exits 2\nok   --port not a number exits 2\nok   --port out of range exits 2\nok   flag without value exits 2\nok   unknown flag exits 2\nok   data folder that cannot be opened exits 1\nok   port already taken exits 1\nok   second server on the same folder exits 3 at once, with a message\nok   the first server carries on\nok   the lock is released when the server stops\n\nall e2e checks passed\n"
+    },
+    {
+      "id": "replay-keeps-first-value",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 37153,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "r, as given\nok   /keys?prefix=a\nok   /keys?prefix= (empty) lists all\nok   prefix +  is a plus sign\nok   prefix %2B is a plus sign\nok   prefix %20 is a space\nok   prefix é percent-encoded\nok   prefix with no match is []\nok   bad percent escape in prefix is 400\n\nall e2e checks passed\n== export\nok   /export is 200\nok   /export ends with a newline after each record\nok   export line has only key and value\nok   export line has only key and value\nok   export line has only key and value\nok   export line has only key and value\nok   export line has only key and value\nok   export line has only key and value\nok   export line has only key and value\nok   export line has only key and value\nok   export line has only key and value\nok   export line has only key and value\nok   /export round-trips every key and value exactly\nok   export exact line\n\nall e2e checks passed\n== stats_compact\nok   stats keys / stale (2 overwrites+delete)\nok   stats log_bytes matches file\nok   /compact is 200\nok   compact leaves no stale records\nok   compact keeps values\nok   writes after compaction survive restart\n\nall e2e checks passed\n== autocompact\nok   busy counter does not pile up stale records\nok   busy counter value exact after auto compaction\nFAIL busy counter survives restart after auto compaction\nok   no auto compaction while stale <= live keys\nok   auto compaction fires once stale outnumber live keys\nok   values intact after auto compaction\n\n1 FAILED:\n  - busy counter survives restart after auto compaction\n"
+    },
+    {
+      "id": "compaction-keeps-old-file",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5838,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "th a negative\nok   incr value is stored\nok   incr on non-number is 409, unchanged\nok   incr overflow up is 409, unchanged\nok   incr up to exactly i64 max works\nok   incr overflow down is 409, unchanged\nok   incr down to exactly i64 min works\nok   incr overflow by a big delta is 409\n\nall e2e checks passed\n== listing\nok   /keys lists every key in byte order, as given\nok   /keys?prefix=a\nok   /keys?prefix= (empty) lists all\nok   prefix +  is a plus sign\nok   prefix %2B is a plus sign\nok   prefix %20 is a space\nok   prefix é percent-encoded\nok   prefix with no match is []\nok   bad percent escape in prefix is 400\n\nall e2e checks passed\n== export\nok   /export is 200\nok   /export ends with a newline after each record\nok   export line has only key and value\nok   export line has only key and value\nok   export line has only key and value\nok   export line has only key and value\nok   export line has only key and value\nok   export line has only key and value\nok   export line has only key and value\nok   export line has only key and value\nok   export line has only key and value\nok   export line has only key and value\nok   /export round-trips every key and value exactly\nok   export exact line\n\nall e2e checks passed\n== stats_compact\nok   stats keys / stale (2 overwrites+delete)\nok   stats log_bytes matches file\nok   /compact is 200\nok   compact leaves no stale records\nok   compact keeps values\nFAIL writes after compaction survive restart\n\n1 FAILED:\n  - writes after compaction survive restart\n"
+    },
+    {
+      "id": "torn-tail-refuses-start",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 79211,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "mpact is 200\nok   compact leaves no stale records\nok   compact keeps values\nok   writes after compaction survive restart\n\nall e2e checks passed\n== autocompact\nok   busy counter does not pile up stale records\nok   busy counter value exact after auto compaction\nok   busy counter survives restart after auto compaction\nok   no auto compaction while stale <= live keys\nok   auto compaction fires once stale outnumber live keys\nok   values intact after auto compaction\n\nall e2e checks passed\n== concurrency\nok   100 concurrent incr never lose an update\nok   every incr answer is distinct\nok   stalled clients do not hold up others\nok   half-sent request that then disconnects stores nothing\n\nall e2e checks passed\n== durability\nok   acked writes survive SIGKILL\nok   deleted keys stay deleted after restart\nok   restart lists exactly the live keys\nok   clean restart keeps values\nok   write made after a restart survives the next restart\n\nall e2e checks passed\n== crash_tail\nFAIL cut-short last record at every length: dropped, reported, writable (69 cuts): [(1, 'did not start', 'kvlog: cannot open /tmp/kvlog-e2e-dagxnb3s/crash1: damaged log at byte 63\\n'), (2, 'did not start', 'kvlog: cannot open /tmp/kvlog-e2e-dagxnb3s/crash2: damaged log at byte 63\\n'), (3, 'did not start', 'kvlog: cannot open /tmp/kvlog-e2e-dagxnb3s/crash3: damaged log at byte 63\\n')]\nkvlog did not start on /tmp/kvlog-e2e-dagxnb3s/zeros: exit=1 stderr=kvlog: cannot open /tmp/kvlog-e2e-dagxnb3s/zeros: damaged log at byte 63\n\n"
+    },
+    {
+      "id": "export-raw-control-chars",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2711,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "e is 400\nok   empty value is a value\nok   8 MiB value accepted\nok   8 MiB value reads back whole\nok   8 MiB + 1 is 413 and changes nothing\nok   value that is not UTF-8 is 400\nok   chunked upload is 411\nok   chunked upload changes nothing\nok   incr starts from 0, default 1\nok   incr adds a body number\nok   incr subtracts with a negative\nok   incr value is stored\nok   incr on non-number is 409, unchanged\nok   incr overflow up is 409, unchanged\nok   incr up to exactly i64 max works\nok   incr overflow down is 409, unchanged\nok   incr down to exactly i64 min works\nok   incr overflow by a big delta is 409\n\nall e2e checks passed\n== listing\nTraceback (most recent call last):\n  File \"/tmp/w-QoiD2x/kvlog/verify/e2e.py\", line 476, in <module>\n    main()\n  File \"/tmp/w-QoiD2x/kvlog/verify/e2e.py\", line 459, in main\n    fn()\n  File \"/tmp/w-QoiD2x/kvlog/verify/e2e.py\", line 193, in listing\n    allkeys = json.loads(body)\n              ^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/__init__.py\", line 346, in loads\n    return _default_decoder.decode(s)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/decoder.py\", line 337, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/decoder.py\", line 353, in raw_decode\n    obj, end = self.scan_once(s, idx)\n               ^^^^^^^^^^^^^^^^^^^^^^\njson.decoder.JSONDecodeError: Invalid control character at: line 1 column 55 (char 54)\n"
+    },
+    {
+      "id": "keys-decoded-as-latin1",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7759,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s\n\n== quickstart\nok   quickstart PUT is 204\nok   quickstart GET returns hello\nok   default data folder is ./kvdata\n\nall e2e checks passed\n== api\nok   GET missing key is 404\nok   PUT overwrites\nok   DELETE removes key, 204\nok   DELETE of a missing key is 204\nok   percent-encoded key café\nok   raw + in key is a plus, distinct from space\nok   %2F and %3F in a key\nok   512-byte key accepted\nok   513-byte key is 400\nFAIL key limit counts bytes, not characters\nok   empty key is 400\nFAIL key that is not UTF-8 is 400\nok   bad percent escape is 400\nok   empty value is a value\nok   8 MiB value accepted\nok   8 MiB value reads back whole\nok   8 MiB + 1 is 413 and changes nothing\nok   value that is not UTF-8 is 400\nok   chunked upload is 411\nok   chunked upload changes nothing\nok   incr starts from 0, default 1\nok   incr adds a body number\nok   incr subtracts with a negative\nok   incr value is stored\nok   incr on non-number is 409, unchanged\nok   incr overflow up is 409, unchanged\nok   incr up to exactly i64 max works\nok   incr overflow down is 409, unchanged\nok   incr down to exactly i64 min works\nok   incr overflow by a big delta is 409\n\n2 FAILED:\n  - key limit counts bytes, not characters\n  - key that is not UTF-8 is 400\n"
+    },
+    {
+      "id": "no-auto-compaction-on-put",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 15385,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "efix é percent-encoded\nok   prefix with no match is []\nok   bad percent escape in prefix is 400\n\nall e2e checks passed\n== export\nok   /export is 200\nok   /export ends with a newline after each record\nok   export line has only key and value\nok   export line has only key and value\nok   export line has only key and value\nok   export line has only key and value\nok   export line has only key and value\nok   export line has only key and value\nok   export line has only key and value\nok   export line has only key and value\nok   export line has only key and value\nok   export line has only key and value\nok   /export round-trips every key and value exactly\nok   export exact line\n\nall e2e checks passed\n== stats_compact\nok   stats keys / stale (2 overwrites+delete)\nok   stats log_bytes matches file\nok   /compact is 200\nok   compact leaves no stale records\nok   compact keeps values\nok   writes after compaction survive restart\n\nall e2e checks passed\n== autocompact\nFAIL busy counter does not pile up stale records: {'keys': 1, 'log_bytes': 24093, 'stale_records': 1199}\nok   busy counter value exact after auto compaction\nok   busy counter survives restart after auto compaction\nok   no auto compaction while stale <= live keys\nFAIL auto compaction fires once stale outnumber live keys: {'keys': 1200, 'log_bytes': 56180, 'stale_records': 1300}\nok   values intact after auto compaction\n\n2 FAILED:\n  - busy counter does not pile up stale records\n  - auto compaction fires once stale outnumber live keys\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 41534,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "counter-wraps",
+      "largest-value-refused",
+      "key-length-one-byte",
+      "incr-negative-refused",
+      "plus-in-key-is-space",
+      "replay-keeps-first-value",
+      "compaction-keeps-old-file",
+      "torn-tail-refuses-start",
+      "export-raw-control-chars",
+      "keys-decoded-as-latin1",
+      "no-auto-compaction-on-put"
+    ]
+  }
+}

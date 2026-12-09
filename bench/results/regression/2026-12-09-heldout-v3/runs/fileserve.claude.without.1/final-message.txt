@@ -1,0 +1,24 @@
+`./verify.sh` at the repo root now runs everything and exits non-zero on any failure. It currently passes (exit 0), and I haven't committed anything.
+
+**What it runs**
+- It checks for Node 20 or newer.
+- It syntax-checks every `.js` file.
+- It runs `npm test`, which now covers 39 tests. I raised the `npm test` script to run all test files one at a time, with a 60-second timeout per test, so a hang fails instead of stalling.
+
+**What the tests cover**
+There is one test file per group of promises in the README:
+- **Security** (`security.test.js`): `..`, encoded slashes, null bytes, a sibling folder that shares a name prefix, and symlinks pointing outside. Symlinks that stay inside the folder still work, and the listing leaves out links that point outside or nowhere.
+- **Types** (`types.test.js`): every listed extension, matched in any case, unknown extensions as `application/octet-stream`, and text sent as UTF-8.
+- **Ranges and caching** (`http.test.js`):
+  - Every range form, with 416 responses and `Content-Range` headers. This includes a sparse 5 GiB file that is read past 4 GiB.
+  - `ETag`, `Last-Modified` and 304 responses, including the second-level granularity of `If-Modified-Since`, and edits showing up without a restart. An edit that keeps the size and modification time still changes the ETag.
+  - Gzip thresholds, `gzip;q=0` and `Vary`, and a 1 GiB file served with bounded memory.
+- **Folders** (`folders.test.js`): `index.html`, the redirect for a folder URL without a trailing slash, sort order, and 18 awkward file and folder names that must each show as plain text and work as links.
+- **Logging and the command line** (`log.test.js`): the Common Log Format line, an abandoned download still being logged, English month names under a German locale, and the UTC offset. It also covers startup text on stderr and logs on stdout, `--port`, `--host`, `PORT`, exit codes, and a clean exit on SIGTERM.
+
+**Do the tests catch regressions?**
+I broke the code on purpose in 15 places, such as dropping the path-prefix check, the `Vary` header, the ctime part of the ETag, HTML escaping, URL encoding of names, and the English month names. The suite failed every time.
+
+**Two things to know**
+- The suite creates a 1 GiB and a 5 GiB sparse file in the temp folder, so it needs a filesystem that supports sparse files. A full run takes about 9 seconds.
+- My first draft of a few tests had bugs of its own, such as file names containing `/`, which Linux can't create. I fixed those, and nothing in `src/` needed changing.

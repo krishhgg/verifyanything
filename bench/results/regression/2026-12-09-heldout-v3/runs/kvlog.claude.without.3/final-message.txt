@@ -1,0 +1,26 @@
+`./verify.sh` is in place at the repo root. It passes on the current code, and it exits non-zero if any step fails.
+
+It runs three steps:
+1. A release build with `-D warnings`.
+2. `cargo test` (the 4 unit tests that were already there).
+3. `tests/e2e.py`, 32 end-to-end tests that start the real binary and check the README's promises over HTTP. It needs only Python 3 and the standard library.
+
+The end-to-end tests cover:
+- **API:**
+  - Routes, status codes and key/value limits, including the 512-byte key and exactly 8 MiB value boundaries.
+  - Chunked uploads (`411`) and non-UTF-8 values.
+  - `incr` overflow returning `409`.
+  - `/keys` prefix and byte order, with `+` kept as a plus sign.
+  - `/export` as valid JSON lines for quotes, backslashes, newlines, control characters and emoji.
+  - `/stats`.
+- **Durability:**
+  - `kill -9` after answered writes, and restarts.
+  - A torn log tail cut at every byte offset, a zero-filled tail, and the stderr message.
+  - Damage mid-log refusing to start with exit 1 and leaving the log byte-identical.
+  - Manual and automatic compaction.
+- **Concurrency:** stalled and slow clients not blocking others, and 16 threads incrementing one counter without losing updates. Writes running during compaction lose nothing.
+- **Process:** exit codes 1, 2 and 3, and the default data folder.
+
+To check the suite catches real breakage, I tried five deliberate bugs. It caught three: auto-compaction threshold changed, JSON control-character escaping broken, lock exit code changed. It missed one, and the fifth was a typo on my side. Removing `sync_data` goes unnoticed, because killing the process can't lose data still in the OS cache; only a power-loss test could catch that, and I didn't build one. The fifth mutation, an off-by-one in the 8 MiB limit check (`>` to `>=`), finished after I stopped watching. I didn't see its exit code, and the working tree was clean afterward.
+
+The full run takes about 25 to 35 seconds. No source files changed, and nothing is committed. `tests/` and `verify.sh` are untracked.

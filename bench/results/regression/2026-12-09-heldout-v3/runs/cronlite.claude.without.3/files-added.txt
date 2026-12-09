@@ -1,0 +1,3 @@
+tests/test_cli.py
+tests/test_expr_readme.py
+verify.sh

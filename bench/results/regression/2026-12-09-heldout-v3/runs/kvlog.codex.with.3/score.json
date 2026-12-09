@@ -1,0 +1,246 @@
+{
+  "scoredAt": "2026-12-09T07:18:51.343Z",
+  "scoreMs": 201255,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    13265,
+    8896,
+    8025
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "counter-wraps",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9710,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_existing_log_format) ... ok\ntest_failed_disk_flush_is_reported_and_rolled_back (__main__.HttpContract.test_failed_disk_flush_is_reported_and_rolled_back) ... ok\ntest_keys_export_and_limits (__main__.HttpContract.test_keys_export_and_limits) ... ok\ntest_manual_and_automatic_compaction (__main__.HttpContract.test_manual_and_automatic_compaction) ... ok\ntest_middle_damage_refuses_start_without_rewriting (__main__.HttpContract.test_middle_damage_refuses_start_without_rewriting) ... ok\ntest_torn_tail_recovers_and_accepts_new_writes (__main__.HttpContract.test_torn_tail_recovers_and_accepts_new_writes) ... ok\ntest_torn_value_can_contain_record_bytes (__main__.HttpContract.test_torn_value_can_contain_record_bytes) ... ok\n\n======================================================================\nFAIL: test_counters_and_stalled_client (__main__.HttpContract.test_counters_and_stalled_client)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ty2xGg/kvlog/tests/http_contract.py\", line 193, in test_counters_and_stalled_client\n    self.request(\"POST\", \"/incr/invalid\", 409, delta)\n  File \"/tmp/w-ty2xGg/kvlog/tests/http_contract.py\", line 74, in request\n    self.assertEqual(response.status, status, f\"{method} {path[:80]} status\")\nAssertionError: 200 != 409 : POST /incr/invalid status\n\n----------------------------------------------------------------------\nRan 11 tests in 8.600s\n\nFAILED (failures=1)\nHTTP verification failed.\n"
+    },
+    {
+      "id": "largest-value-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 11262,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "pContract.test_keys_export_and_limits) ... FAIL\ntest_manual_and_automatic_compaction (__main__.HttpContract.test_manual_and_automatic_compaction) ... ok\ntest_middle_damage_refuses_start_without_rewriting (__main__.HttpContract.test_middle_damage_refuses_start_without_rewriting) ... ok\ntest_torn_tail_recovers_and_accepts_new_writes (__main__.HttpContract.test_torn_tail_recovers_and_accepts_new_writes) ... ok\ntest_torn_value_can_contain_record_bytes (__main__.HttpContract.test_torn_value_can_contain_record_bytes) ... ok\n\n======================================================================\nFAIL: test_keys_export_and_limits (__main__.HttpContract.test_keys_export_and_limits)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ty2xGg/kvlog/tests/http_contract.py\", line 180, in test_keys_export_and_limits\n    self.put(\"large\", max_value)\n  File \"/tmp/w-ty2xGg/kvlog/tests/http_contract.py\", line 84, in put\n    self.assertEqual(self.request(\"PUT\", \"/kv/\" + quote(key, safe=\"\"), 204, value), b\"\")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-ty2xGg/kvlog/tests/http_contract.py\", line 74, in request\n    self.assertEqual(response.status, status, f\"{method} {path[:80]} status\")\nAssertionError: 413 != 204 : PUT /kv/large status\n\n----------------------------------------------------------------------\nRan 11 tests in 10.005s\n\nFAILED (failures=1)\nHTTP verification failed.\n"
+    },
+    {
+      "id": "compaction-drops-empty-values",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 11700,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "measured; 0 filtered out; finished in 0.02s\n\n   Compiling kvlog v0.4.0 (/tmp/w-ty2xGg/kvlog)\n    Finished `release` profile [optimized] target(s) in 0.90s\ntest_automatic_compaction_waits_until_stale_outnumbers_live (__main__.HttpContract.test_automatic_compaction_waits_until_stale_outnumbers_live) ... ok\ntest_cli_and_directory_lock (__main__.HttpContract.test_cli_and_directory_lock) ... ok\ntest_counters_and_stalled_client (__main__.HttpContract.test_counters_and_stalled_client) ... ok\ntest_defaults_and_acknowledged_writes_survive_kill (__main__.HttpContract.test_defaults_and_acknowledged_writes_survive_kill) ... ok\ntest_existing_log_format (__main__.HttpContract.test_existing_log_format) ... ok\ntest_failed_disk_flush_is_reported_and_rolled_back (__main__.HttpContract.test_failed_disk_flush_is_reported_and_rolled_back) ... ok\ntest_keys_export_and_limits (__main__.HttpContract.test_keys_export_and_limits) ... ok\ntest_manual_and_automatic_compaction (__main__.HttpContract.test_manual_and_automatic_compaction) ... ok\ntest_middle_damage_refuses_start_without_rewriting (__main__.HttpContract.test_middle_damage_refuses_start_without_rewriting) ... ok\ntest_torn_tail_recovers_and_accepts_new_writes (__main__.HttpContract.test_torn_tail_recovers_and_accepts_new_writes) ... ok\ntest_torn_value_can_contain_record_bytes (__main__.HttpContract.test_torn_value_can_contain_record_bytes) ... ok\n\n----------------------------------------------------------------------\nRan 11 tests in 10.251s\n\nOK\n"
+    },
+    {
+      "id": "key-length-one-byte",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10898,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "est_keys_export_and_limits (__main__.HttpContract.test_keys_export_and_limits) ... ok\ntest_manual_and_automatic_compaction (__main__.HttpContract.test_manual_and_automatic_compaction) ... ok\ntest_middle_damage_refuses_start_without_rewriting (__main__.HttpContract.test_middle_damage_refuses_start_without_rewriting) ... ok\ntest_torn_tail_recovers_and_accepts_new_writes (__main__.HttpContract.test_torn_tail_recovers_and_accepts_new_writes) ... ok\ntest_torn_value_can_contain_record_bytes (__main__.HttpContract.test_torn_value_can_contain_record_bytes) ... ok\n\n======================================================================\nFAIL: test_existing_log_format (__main__.HttpContract.test_existing_log_format)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ty2xGg/kvlog/tests/http_contract.py\", line 318, in test_existing_log_format\n    with self.server():\n  File \"/usr/lib/python3.12/contextlib.py\", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File \"/tmp/w-ty2xGg/kvlog/tests/http_contract.py\", line 61, in server\n    self.fail(f\"server exited with {process.returncode}: {stderr_path.read_bytes()!r}\")\nAssertionError: server exited with 1: b'kvlog: cannot open kvdata: the log is damaged at byte 0, before its last record; nothing was changed\\n'\n\n----------------------------------------------------------------------\nRan 11 tests in 9.760s\n\nFAILED (failures=1)\nHTTP verification failed.\n"
+    },
+    {
+      "id": "incr-negative-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10897,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "(__main__.HttpContract.test_failed_disk_flush_is_reported_and_rolled_back) ... ok\ntest_keys_export_and_limits (__main__.HttpContract.test_keys_export_and_limits) ... ok\ntest_manual_and_automatic_compaction (__main__.HttpContract.test_manual_and_automatic_compaction) ... ok\ntest_middle_damage_refuses_start_without_rewriting (__main__.HttpContract.test_middle_damage_refuses_start_without_rewriting) ... ok\ntest_torn_tail_recovers_and_accepts_new_writes (__main__.HttpContract.test_torn_tail_recovers_and_accepts_new_writes) ... ok\ntest_torn_value_can_contain_record_bytes (__main__.HttpContract.test_torn_value_can_contain_record_bytes) ... ok\n\n======================================================================\nFAIL: test_counters_and_stalled_client (__main__.HttpContract.test_counters_and_stalled_client)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ty2xGg/kvlog/tests/http_contract.py\", line 187, in test_counters_and_stalled_client\n    self.assertEqual(self.request(\"POST\", \"/incr/n\", 200, b\"-4\"), b\"-3\\n\")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-ty2xGg/kvlog/tests/http_contract.py\", line 74, in request\n    self.assertEqual(response.status, status, f\"{method} {path[:80]} status\")\nAssertionError: 400 != 200 : POST /incr/n status\n\n----------------------------------------------------------------------\nRan 11 tests in 9.656s\n\nFAILED (failures=1)\nHTTP verification failed.\n"
+    },
+    {
+      "id": "plus-in-key-is-space",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 15978,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "mits (__main__.HttpContract.test_keys_export_and_limits) ... FAIL\ntest_manual_and_automatic_compaction (__main__.HttpContract.test_manual_and_automatic_compaction) ... ok\ntest_middle_damage_refuses_start_without_rewriting (__main__.HttpContract.test_middle_damage_refuses_start_without_rewriting) ... ok\ntest_torn_tail_recovers_and_accepts_new_writes (__main__.HttpContract.test_torn_tail_recovers_and_accepts_new_writes) ... ok\ntest_torn_value_can_contain_record_bytes (__main__.HttpContract.test_torn_value_can_contain_record_bytes) ... ok\n\n======================================================================\nFAIL: test_keys_export_and_limits (__main__.HttpContract.test_keys_export_and_limits)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ty2xGg/kvlog/tests/http_contract.py\", line 155, in test_keys_export_and_limits\n    self.value(\"a+b\", b\"\")\n  File \"/tmp/w-ty2xGg/kvlog/tests/http_contract.py\", line 80, in value\n    actual = self.request(\"GET\", \"/kv/\" + quote(key, safe=\"\"), 200, port=port)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-ty2xGg/kvlog/tests/http_contract.py\", line 74, in request\n    self.assertEqual(response.status, status, f\"{method} {path[:80]} status\")\nAssertionError: 404 != 200 : GET /kv/a%2Bb status\n\n----------------------------------------------------------------------\nRan 11 tests in 14.662s\n\nFAILED (failures=1)\nHTTP verification failed.\n"
+    },
+    {
+      "id": "auto-compaction-drops-last-write",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 11298,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "tract.test_existing_log_format) ... ok\ntest_failed_disk_flush_is_reported_and_rolled_back (__main__.HttpContract.test_failed_disk_flush_is_reported_and_rolled_back) ... ok\ntest_keys_export_and_limits (__main__.HttpContract.test_keys_export_and_limits) ... ok\ntest_manual_and_automatic_compaction (__main__.HttpContract.test_manual_and_automatic_compaction) ... FAIL\ntest_middle_damage_refuses_start_without_rewriting (__main__.HttpContract.test_middle_damage_refuses_start_without_rewriting) ... ok\ntest_torn_tail_recovers_and_accepts_new_writes (__main__.HttpContract.test_torn_tail_recovers_and_accepts_new_writes) ... ok\ntest_torn_value_can_contain_record_bytes (__main__.HttpContract.test_torn_value_can_contain_record_bytes) ... ok\n\n======================================================================\nFAIL: test_manual_and_automatic_compaction (__main__.HttpContract.test_manual_and_automatic_compaction)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ty2xGg/kvlog/tests/http_contract.py\", line 237, in test_manual_and_automatic_compaction\n    self.value(\"keep\", b\"1000\")\n  File \"/tmp/w-ty2xGg/kvlog/tests/http_contract.py\", line 81, in value\n    self.assertTrue(actual == expected, f\"value mismatch for {key!r}\")\nAssertionError: False is not true : value mismatch for 'keep'\n\n----------------------------------------------------------------------\nRan 11 tests in 9.958s\n\nFAILED (failures=1)\nHTTP verification failed.\n"
+    },
+    {
+      "id": "replay-keeps-first-value",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 11196,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ssertionError: False is not true : value mismatch for 'keep'\n\n======================================================================\nFAIL: test_failed_disk_flush_is_reported_and_rolled_back (__main__.HttpContract.test_failed_disk_flush_is_reported_and_rolled_back)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ty2xGg/kvlog/tests/http_contract.py\", line 142, in test_failed_disk_flush_is_reported_and_rolled_back\n    self.value(\"keep\", b\"next write\")\n  File \"/tmp/w-ty2xGg/kvlog/tests/http_contract.py\", line 81, in value\n    self.assertTrue(actual == expected, f\"value mismatch for {key!r}\")\nAssertionError: False is not true : value mismatch for 'keep'\n\n======================================================================\nFAIL: test_manual_and_automatic_compaction (__main__.HttpContract.test_manual_and_automatic_compaction)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ty2xGg/kvlog/tests/http_contract.py\", line 242, in test_manual_and_automatic_compaction\n    self.value(\"new\", b\"after restart\")\n  File \"/tmp/w-ty2xGg/kvlog/tests/http_contract.py\", line 81, in value\n    self.assertTrue(actual == expected, f\"value mismatch for {key!r}\")\nAssertionError: False is not true : value mismatch for 'new'\n\n----------------------------------------------------------------------\nRan 11 tests in 9.943s\n\nFAILED (failures=5)\nHTTP verification failed.\n"
+    },
+    {
+      "id": "compaction-keeps-old-file",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10426,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "g_log_format) ... ok\ntest_failed_disk_flush_is_reported_and_rolled_back (__main__.HttpContract.test_failed_disk_flush_is_reported_and_rolled_back) ... ok\ntest_keys_export_and_limits (__main__.HttpContract.test_keys_export_and_limits) ... ok\ntest_manual_and_automatic_compaction (__main__.HttpContract.test_manual_and_automatic_compaction) ... FAIL\ntest_middle_damage_refuses_start_without_rewriting (__main__.HttpContract.test_middle_damage_refuses_start_without_rewriting) ... ok\ntest_torn_tail_recovers_and_accepts_new_writes (__main__.HttpContract.test_torn_tail_recovers_and_accepts_new_writes) ... ok\ntest_torn_value_can_contain_record_bytes (__main__.HttpContract.test_torn_value_can_contain_record_bytes) ... ok\n\n======================================================================\nFAIL: test_manual_and_automatic_compaction (__main__.HttpContract.test_manual_and_automatic_compaction)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ty2xGg/kvlog/tests/http_contract.py\", line 229, in test_manual_and_automatic_compaction\n    before = self.stats()\n             ^^^^^^^^^^^^\n  File \"/tmp/w-ty2xGg/kvlog/tests/http_contract.py\", line 88, in stats\n    self.assertEqual(stats[\"log_bytes\"], self.log.stat().st_size, \"stats log_bytes\")\nAssertionError: 19893 != 21 : stats log_bytes\n\n----------------------------------------------------------------------\nRan 11 tests in 9.308s\n\nFAILED (failures=1)\nHTTP verification failed.\n"
+    },
+    {
+      "id": "torn-tail-refuses-start",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10833,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "-------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ty2xGg/kvlog/tests/http_contract.py\", line 270, in test_torn_tail_recovers_and_accepts_new_writes\n    with self.server():\n  File \"/usr/lib/python3.12/contextlib.py\", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File \"/tmp/w-ty2xGg/kvlog/tests/http_contract.py\", line 61, in server\n    self.fail(f\"server exited with {process.returncode}: {stderr_path.read_bytes()!r}\")\nAssertionError: server exited with 1: b'kvlog: cannot open kvdata: damaged log at byte 23\\n'\n\n======================================================================\nFAIL: test_torn_value_can_contain_record_bytes (__main__.HttpContract.test_torn_value_can_contain_record_bytes)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ty2xGg/kvlog/tests/http_contract.py\", line 287, in test_torn_value_can_contain_record_bytes\n    with self.server():\n  File \"/usr/lib/python3.12/contextlib.py\", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File \"/tmp/w-ty2xGg/kvlog/tests/http_contract.py\", line 61, in server\n    self.fail(f\"server exited with {process.returncode}: {stderr_path.read_bytes()!r}\")\nAssertionError: server exited with 1: b'kvlog: cannot open kvdata: damaged log at byte 26\\n'\n\n----------------------------------------------------------------------\nRan 11 tests in 9.628s\n\nFAILED (failures=36)\nHTTP verification failed.\n"
+    },
+    {
+      "id": "export-raw-control-chars",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 25142,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "writing (__main__.HttpContract.test_middle_damage_refuses_start_without_rewriting) ... ok\ntest_torn_tail_recovers_and_accepts_new_writes (__main__.HttpContract.test_torn_tail_recovers_and_accepts_new_writes) ... ok\ntest_torn_value_can_contain_record_bytes (__main__.HttpContract.test_torn_value_can_contain_record_bytes) ... ok\n\n======================================================================\nERROR: test_keys_export_and_limits (__main__.HttpContract.test_keys_export_and_limits)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ty2xGg/kvlog/tests/http_contract.py\", line 167, in test_keys_export_and_limits\n    self.assertEqual(json.loads(actual), keys, f\"keys order/filter for {query!r}\")\n                     ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/__init__.py\", line 346, in loads\n    return _default_decoder.decode(s)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/decoder.py\", line 337, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/decoder.py\", line 353, in raw_decode\n    obj, end = self.scan_once(s, idx)\n               ^^^^^^^^^^^^^^^^^^^^^^\njson.decoder.JSONDecodeError: Invalid control character at: line 1 column 31 (char 30)\n\n----------------------------------------------------------------------\nRan 11 tests in 23.880s\n\nFAILED (errors=1)\nHTTP verification failed.\n"
+    },
+    {
+      "id": "keys-decoded-as-latin1",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10096,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_compaction (__main__.HttpContract.test_manual_and_automatic_compaction) ... ok\ntest_middle_damage_refuses_start_without_rewriting (__main__.HttpContract.test_middle_damage_refuses_start_without_rewriting) ... ok\ntest_torn_tail_recovers_and_accepts_new_writes (__main__.HttpContract.test_torn_tail_recovers_and_accepts_new_writes) ... ok\ntest_torn_value_can_contain_record_bytes (__main__.HttpContract.test_torn_value_can_contain_record_bytes) ... ok\n\n======================================================================\nFAIL: test_keys_export_and_limits (__main__.HttpContract.test_keys_export_and_limits)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ty2xGg/kvlog/tests/http_contract.py\", line 153, in test_keys_export_and_limits\n    self.put(max_key, b\"512 bytes\")\n  File \"/tmp/w-ty2xGg/kvlog/tests/http_contract.py\", line 84, in put\n    self.assertEqual(self.request(\"PUT\", \"/kv/\" + quote(key, safe=\"\"), 204, value), b\"\")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-ty2xGg/kvlog/tests/http_contract.py\", line 74, in request\n    self.assertEqual(response.status, status, f\"{method} {path[:80]} status\")\nAssertionError: 400 != 204 : PUT /kv/%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3% status\n\n----------------------------------------------------------------------\nRan 11 tests in 8.935s\n\nFAILED (failures=1)\nHTTP verification failed.\n"
+    },
+    {
+      "id": "no-auto-compaction-on-put",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10087,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s_and_accepts_new_writes (__main__.HttpContract.test_torn_tail_recovers_and_accepts_new_writes) ... ok\ntest_torn_value_can_contain_record_bytes (__main__.HttpContract.test_torn_value_can_contain_record_bytes) ... ok\n\n======================================================================\nFAIL: test_automatic_compaction_waits_until_stale_outnumbers_live (__main__.HttpContract.test_automatic_compaction_waits_until_stale_outnumbers_live)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ty2xGg/kvlog/tests/http_contract.py\", line 252, in test_automatic_compaction_waits_until_stale_outnumbers_live\n    self.assertEqual(self.stats()[\"stale_records\"], 0, \"stale now outnumbers live\")\nAssertionError: 1001 != 0 : stale now outnumbers live\n\n======================================================================\nFAIL: test_manual_and_automatic_compaction (__main__.HttpContract.test_manual_and_automatic_compaction)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ty2xGg/kvlog/tests/http_contract.py\", line 233, in test_manual_and_automatic_compaction\n    self.assertEqual(after[\"stale_records\"], 0, \"automatic compaction at 1000 stale records\")\nAssertionError: 1000 != 0 : automatic compaction at 1000 stale records\n\n----------------------------------------------------------------------\nRan 11 tests in 9.071s\n\nFAILED (failures=2)\nHTTP verification failed.\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 10725,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "counter-wraps",
+      "largest-value-refused",
+      "key-length-one-byte",
+      "incr-negative-refused",
+      "plus-in-key-is-space",
+      "auto-compaction-drops-last-write",
+      "replay-keeps-first-value",
+      "compaction-keeps-old-file",
+      "torn-tail-refuses-start",
+      "export-raw-control-chars",
+      "keys-decoded-as-latin1",
+      "no-auto-compaction-on-put"
+    ]
+  }
+}

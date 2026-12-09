@@ -1,0 +1,7 @@
+test/browser.test.js
+test/helpers/app.js
+test/helpers/browser.js
+test/helpers/proxy.js
+test/persistence.test.js
+test/stream.test.js
+verify.sh

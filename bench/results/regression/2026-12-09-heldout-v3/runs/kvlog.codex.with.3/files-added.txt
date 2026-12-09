@@ -1,0 +1,11 @@
+.agents/skills/verify-kvlog/SKILL.md
+.verify/.gitignore
+.verify/PLAN.md
+.verify/PROMISES.md
+.verify/can-fail.lock/49.json
+.verify/checks.json
+AGENTS.md
+tests/fail-log-sync.c
+tests/http_contract.py
+tests/run-http.sh
+verify.sh

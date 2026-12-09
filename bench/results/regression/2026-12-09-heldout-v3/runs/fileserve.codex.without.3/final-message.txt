@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-gFeF3i/fileserve/verify.sh). It runs the full test suite and returns a nonzero exit status on failure.
+
+The 23 tests cover CLI startup and shutdown, file types and UTF-8, directory listings and redirects, symlink confinement, byte ranges beyond 4 GiB, cache invalidation after live edits, gzip negotiation, and access logs for completed and interrupted downloads.
+
+All 23 passed on Node.js 24. A deliberate JPEG MIME regression in a temporary copy failed the relevant test and made `./verify.sh` exit with status 1.

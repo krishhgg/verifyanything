@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "cli",
+      "lane": "e2e",
+      "command": "python3 tests/cli.py",
+      "covers": [
+        "src/**",
+        "tests/**",
+        "Cargo.toml",
+        "Cargo.lock"
+      ],
+      "proves": "The release binary creates, lists, and extracts archives and interoperates with GNU tar and Python tarfile.",
+      "failFirst": {
+        "commit": "7cb0c67d0a36c457ed47be1c0ffe6634b40e3261",
+        "at": "2026-12-09T07:10:24.330Z",
+        "break": "The writer adds a block of padding after an already aligned member.",
+        "expect": "archive block alignment changed",
+        "times": 3,
+        "content": "sha256:fb083e64b93743211e21d6be0d23639588a31608486b66a7ac80d7582ab629ae"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "cargo test --locked",
+      "covers": [
+        "src/**",
+        "Cargo.toml",
+        "Cargo.lock"
+      ],
+      "proves": "Rust unit tests check tar records and the 8 GiB size boundary.",
+      "failFirst": {
+        "commit": "7cb0c67d0a36c457ed47be1c0ffe6634b40e3261",
+        "at": "2026-12-09T07:09:11.916Z",
+        "break": "The reader misses GNU binary size fields with the standard 0x80 marker.",
+        "expect": "reader_accepts_gnu_binary_size",
+        "content": "sha256:c5bb98b8660853efb65c57d8365571f8c84faa71acb161ae219bc705786175f8"
+      }
+    }
+  ]
+}

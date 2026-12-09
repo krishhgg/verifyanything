@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "http",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**"
+      ],
+      "proves": "Serves documented HTTP responses, exact bytes, and access logs through the real HTTP server.",
+      "failFirst": {
+        "commit": "5248ec726bbccddf93f1016a110c33dc662b9830",
+        "at": "2026-12-09T04:58:19.432Z",
+        "break": "sort ignores case on only the right side of the comparison",
+        "expect": "Listing sorts folders first",
+        "content": "sha256:af68bb3e5a6c3c2e6019b863446e708ddeb1772735c6de58630afb5db0aea131"
+      }
+    },
+    {
+      "id": "installed",
+      "lane": "e2e",
+      "command": "node verification/browser/installed.mjs",
+      "covers": [
+        "bin/**",
+        "src/**",
+        "package.json",
+        "verification/browser/**"
+      ],
+      "proves": "Packs and installs fileserve, opens its listing and a Unicode file in Chromium, and checks CLI options and access logs.",
+      "failFirst": {
+        "commit": "5248ec726bbccddf93f1016a110c33dc662b9830",
+        "at": "2026-12-09T04:58:33.502Z",
+        "break": "CLI announces the chosen host but binds to loopback",
+        "expect": "Server accepts requests on the address and port set by the CLI flags",
+        "times": 3,
+        "content": "sha256:b306cd7cb1ee1b75a99e4164cd55b6dbe7f131e5a2efb0640a3322f9a81cdc28"
+      }
+    },
+    {
+      "id": "reference",
+      "lane": "property",
+      "command": "node --test verification/reference.cjs",
+      "covers": [
+        "src/range.js",
+        "src/log.js",
+        "verification/reference.cjs"
+      ],
+      "proves": "Matches the Array.slice oracle for 1700 ranges and fixed Common Log Format time zone vectors.",
+      "failFirst": {
+        "commit": "5248ec726bbccddf93f1016a110c33dc662b9830",
+        "at": "2026-12-09T04:58:20.336Z",
+        "break": "parser rejects valid one-byte suffixes",
+        "expect": "Range slice for bytes=-1",
+        "content": "sha256:ce3cac65598724c87cd20c8dfd8161f048f93eb545e12f138d7488814852c504"
+      }
+    }
+  ]
+}

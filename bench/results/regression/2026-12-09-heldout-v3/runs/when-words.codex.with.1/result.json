@@ -1,0 +1,68 @@
+{
+  "id": "when-words.codex.with.1",
+  "set": "heldout-v3",
+  "fixture": "when-words",
+  "agent": "codex",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-u9a0Fx/when-words",
+  "base": "/tmp/w-u9a0Fx",
+  "pathPrefix": "/tmp/w-u9a0Fx/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 412136,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 5.4,
+    "freeMemMb": 9990,
+    "availableMemMb": 9990
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 15.9,
+    "freeMemMb": 9884,
+    "availableMemMb": 9884
+  },
+  "leftoverProcesses": 0,
+  "turns": 31,
+  "mcpCalls": 0,
+  "mcpConnected": true,
+  "costUsd": null,
+  "inputTokens": 2997074,
+  "outputTokens": 15245,
+  "usageLimit": null,
+  "productChanged": [],
+  "filesAdded": 11,
+  "checks": 4,
+  "checksProven": 4,
+  "checkList": [
+    {
+      "id": "fractional-duration",
+      "lane": "unit",
+      "command": "node verification/repro/fractional-duration.cjs",
+      "proven": true
+    },
+    {
+      "id": "installed",
+      "lane": "e2e",
+      "command": "node verification/installed-package.cjs",
+      "proven": true
+    },
+    {
+      "id": "promises",
+      "lane": "unit",
+      "command": "node --test verification/promises.js",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

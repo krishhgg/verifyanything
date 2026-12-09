@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-IOBT2l/kvlog/verify.sh). It runs four Rust unit tests, builds the release binary, and runs eleven HTTP tests against it. Any failed step exits non-zero.
+
+The gate passed twice after all deliberate product edits were restored. With deletion replay broken, the full command exited 1 on all three runs and identified the deleted key that reappeared after restart.
+
+The [promise table](/tmp/w-IOBT2l/kvlog/.verify/PROMISES.md) records 19 guarantees and the regressions their checks caught, including log recovery, compaction, concurrent counters, and folder locking. The gate uses temporary data directories and needs loopback port 7070 free for the default launch test. Physical power loss and disk I/O failures remain untested. [Verification report](/tmp/w-IOBT2l/kvlog/.verify/runs/20261209-061221-607a/REPORT.md)

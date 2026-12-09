@@ -1,0 +1,27 @@
+`./verify.sh` is in place at the repo root. It checks syntax, then runs every test, and it exits non-zero on any failure.
+
+One run failed and I couldn't find out why. It was the first of three back-to-back runs, and I only kept the log of the last. After that I ran 12 more full runs, plus 3 browser-test runs under CPU load, and all passed. I don't know whether a test is flaky or whether the cause was something outside the repo.
+
+The suite is 32 tests and takes about 13 seconds. It covers what the README promises users:
+- **API:** posting, validation, length limits counted as people count them (emoji families, accent marks), the 256 KiB body cap, and paging with `before`, `after` and `limit`.
+- **Order and history:** concurrent sends, plus a slow-write case, give the same order in the API and the file. History survives a restart and ids keep counting. A write cut short loses only that message.
+- **Stream:** `Last-Event-ID` and `lastEventId` both work, the header wins, and nothing arrives twice.
+- **Page:** I drove it in a real headless Chrome and tested:
+  - live delivery and Enter versus Shift+Enter;
+  - reconnect after a dropped connection and after a 502, with no missed or repeated messages;
+  - "Load earlier messages" and per-viewer time zone and language;
+  - links and trailing punctuation, HTML shown as text, and the character counter;
+  - no sideways scroll on phone and desktop.
+
+I broke the code in 14 ways to see whether the suite notices, for example dropping the header, using UTC for days, or removing the write queue. Twelve were caught right away. Two got past the suite, a test that measured the wrong width and a write-order test that never forced the race. I fixed both tests and checked that each now catches its mutation. I didn't rerun the other mutations after the later test edits.
+
+Things to know:
+- **Chrome:** the page tests need Chrome or Chromium. `verify.sh` fails when none works, and I checked that `CHROME=/bad/path` makes it exit 1. This machine's full Chromium lacks `libcups`, so the tests use Playwright's headless shell instead. Set `CHROME=/path/to/chrome` to choose another.
+- **No dependencies:** the browser driver is a small file that talks to Chrome directly, so the repo still has none.
+- **Other edits:**
+  - `npm test` now runs the same test files, and `npm run verify` calls the script.
+  - The README's Development section explains both.
+  - `test/api.test.js` was rewritten around a shared helper.
+- **Nothing committed:** all changes are uncommitted.
+
+The helpers are in `test/helpers/`, and the new tests are `browser.test.js`, `persistence.test.js` and `stream.test.js`.

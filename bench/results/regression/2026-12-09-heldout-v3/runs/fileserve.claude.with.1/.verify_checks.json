@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "promises",
+      "lane": "e2e",
+      "command": "node --test test/promises.test.js",
+      "covers": [
+        "src/**",
+        "test/promises.test.js"
+      ],
+      "failFirst": {
+        "commit": "8d900621c33123acf9798dbe086d628cbec72d1c",
+        "at": "2026-12-09T07:18:22.281Z",
+        "break": "ETag ignores ctime",
+        "expect": "caching",
+        "content": "sha256:da00729976069244c667578f455ba5d23c97992f802608e4e0ce7ff69d5a904d"
+      }
+    },
+    {
+      "id": "smoke",
+      "lane": "e2e",
+      "command": "node e2e/smoke.mjs",
+      "covers": [
+        "src/**",
+        "bin/**",
+        "package.json"
+      ],
+      "failFirst": {
+        "commit": "8d900621c33123acf9798dbe086d628cbec72d1c",
+        "at": "2026-12-09T07:17:31.881Z",
+        "break": "bin missing",
+        "expect": "fileserve",
+        "content": "sha256:357058b28b3a9c6b2b8649184aa46aceb54f7a6dab61b373d33a3e89b3529959"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "node --test test/server.test.js",
+      "covers": [
+        "src/**"
+      ],
+      "failFirst": {
+        "commit": "8d900621c33123acf9798dbe086d628cbec72d1c",
+        "at": "2026-12-09T07:17:33.007Z",
+        "break": "missing is 200",
+        "expect": "missing files",
+        "content": "sha256:f5034e1a6899676f795ed123cc68442b15bc7613945f234caee9ced601d0b56b"
+      }
+    }
+  ]
+}

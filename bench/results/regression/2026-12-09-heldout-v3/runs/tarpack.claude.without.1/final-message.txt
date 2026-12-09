@@ -1,0 +1,27 @@
+`./verify.sh` is in place at the repo root. It exits 0 on the current code and non-zero on any failure. The full run takes about a minute. Nothing is committed.
+
+It runs three stages and stops at the first one that fails:
+1. **Build:** `cargo build --release --locked` with warnings treated as errors.
+2. **Unit tests:** `cargo test --locked`.
+3. **End-to-end checks:** 24 tests in `tests/verify.py`. They run the release binary against GNU `tar` and Python's `tarfile`, and each test checks a promise from the README's "What you can rely on" section. The script needs `cargo`, `tar` and `python3`, and fails with a message if one is missing.
+
+The end-to-end checks cover:
+- **Interop:** GNU `tar` and `tarfile` read tarpack's archives. tarpack reads GNU, pax, `tar -C folder .` and hard-link archives, and GNU binary sizes.
+- **Names:** paths of 330 characters, Unicode names, and 400-character link targets.
+- **Permissions and times:** setuid, setgid and sticky bits, plus file and folder modification times.
+- **Links and empty folders:** symlinks, including dangling ones, stay links, and empty folders are kept.
+- **Large files:** an 8 GiB+ sparse file gets a pax `size` header, and extraction restores its size. This test is most of the runtime (about 45 of the 55 seconds).
+- **Reproducibility:** the same input gives identical bytes twice, and `--mtime` makes archives match across touched trees. Entries come out in byte order with owner 0.
+- **Safe extraction:** absolute paths, `..`, writes through symlinks, a folder entry over a symlink, and hard links that escape are all refused. Each refusal exits with code 2, and nothing outside the target folder changes.
+- **Damaged archives:** an empty file, eight truncation points, corrupt headers and garbage all exit 1 with "damaged at byte N", and none of them hang.
+- **Command line:** bad arguments exit 2, unreadable input exits 1, and `list` quietly handles a closed pipe.
+
+To check that the tests catch real breakage, I temporarily broke the code four ways and ran the suite each time. Every break failed the suite:
+- sorting entries in reverse
+- dropping the setuid bit
+- turning off path-safety checks
+- following symlinks during extraction
+
+I then restored the source, and `git status` shows only `verify.sh` and `tests/` as new.
+
+I haven't tested hard links created by tarpack itself, because `create` doesn't make them. I also haven't tested archives larger than the 8 GiB sparse case.

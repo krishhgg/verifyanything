@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "install",
+      "lane": "e2e",
+      "command": "bash e2e/install.sh",
+      "covers": [
+        "lib/**",
+        "bin/**",
+        "locales/**",
+        "package.json",
+        "index.d.ts"
+      ],
+      "failFirst": {
+        "commit": "45cfc41b23d1d81c95f3bfc025e6d9fc59a813f9",
+        "at": "2026-12-09T08:32:12.274Z",
+        "break": "locales left out of package",
+        "expect": "missing|ENOENT|failed",
+        "content": "sha256:72d1e14d68e0a8920200b890107618e0e1e7a7b7da37f608ebfa037a9684f202"
+      }
+    },
+    {
+      "id": "promises",
+      "lane": "unit",
+      "command": "node --test test/promises.test.js",
+      "covers": [
+        "lib/**",
+        "locales/**",
+        "bin/**"
+      ],
+      "failFirst": {
+        "commit": "45cfc41b23d1d81c95f3bfc025e6d9fc59a813f9",
+        "at": "2026-12-09T08:34:16.351Z",
+        "break": "nonexistent days accepted",
+        "expect": "2026-02-30|TypeError",
+        "content": "sha256:a2dd6febf1c08530b4b32e546ad908e296d54a9304638c6420bb559b37781820"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "lib/**",
+        "test/**"
+      ],
+      "failFirst": {
+        "commit": "45cfc41b23d1d81c95f3bfc025e6d9fc59a813f9",
+        "at": "2026-12-09T08:32:36.057Z",
+        "break": "just-now threshold",
+        "expect": "just now",
+        "content": "sha256:d2c425996689200b4cae4699cca24eb16c7a73d526d10d315c5b40e3b1ac4cbb"
+      }
+    }
+  ]
+}

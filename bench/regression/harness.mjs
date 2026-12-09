@@ -20,6 +20,9 @@
 //        "<arm> <name>" and compares this batch's arms with them.
 //   node bench/regression/harness.mjs clean <dir>
 //        Deletes the finished repos of a batch once it is scored.
+//   node bench/regression/harness.mjs restat <dir>
+//        Reads each run's saved agent log again and updates the agent's numbers (turns, cost, tokens, MCP status,
+//        finish time) in its result.json. For a batch whose runs finished before the log reader learned something.
 //
 // The hidden regressions (hidden/) never enter a run directory: fixtures are copied without them, to a neutral path
 // under the system temp dir, and the agents get the same prompt in both arms.
@@ -247,7 +250,9 @@ async function check(values) {
 
 function agentCommand(agent, arm, ctx) {
   if (agent === "claude") {
-    const args = ["-p", PROMPT, "--output-format", "json", "--dangerously-skip-permissions", "--no-session-persistence", "--strict-mcp-config"];
+    // stream-json prints every event, so the run records whether the MCP server connected and which tools the agent
+    // called. The agent sees the same session either way.
+    const args = ["-p", PROMPT, "--output-format", "stream-json", "--verbose", "--dangerously-skip-permissions", "--no-session-persistence", "--strict-mcp-config"];
     if (ctx.claudeModel) args.push("--model", ctx.claudeModel);
     if (ctx.maxBudget) args.push("--max-budget-usd", String(ctx.maxBudget));
     if (arm === "with") args.push("--mcp-config", ctx.mcpConfig, "--plugin-dir", ctx.pluginDir);
@@ -263,33 +268,76 @@ function agentCommand(agent, arm, ctx) {
   return { cmd: "codex", args };
 }
 
-/** Turns, cost, tokens, and MCP calls from what the agent printed. */
-export function agentStats(agent, stdout) {
-  if (agent === "claude") {
+/** The MCP server the with arm gets. */
+const SERVER = "verifyanything";
+
+/**
+ * Turns, cost, tokens, MCP status and calls, and a usage limit, from what the agent printed.
+ *
+ * Claude Code prints stream-json: an init event with each MCP server's status, the assistant's tool calls, and a
+ * result event last. Batches before 2026-12-09 printed only the result event, which this still reads.
+ * Codex prints JSON events on stdout. Whether its MCP server answered the handshake is only in its log on stderr,
+ * under RUST_LOG=rmcp::service=info.
+ */
+export function agentStats(agent, stdout, stderr = "") {
+  const events = [];
+  for (const line of stdout.split("\n")) {
+    if (!line.trim()) continue;
     try {
-      const j = JSON.parse(stdout.trim().split("\n").filter(Boolean).at(-1));
-      return { turns: j.num_turns ?? null, costUsd: j.total_cost_usd ?? null, isError: Boolean(j.is_error), subtype: j.subtype ?? null, finalMessage: String(j.result ?? "").slice(0, 4000) };
-    } catch {
-      return { turns: null, costUsd: null, isError: true, subtype: "no-json", finalMessage: stdout.slice(-2000) };
-    }
+      events.push(JSON.parse(line));
+    } catch {}
+  }
+  if (agent === "claude") {
+    const init = events.find((e) => e.type === "system" && e.subtype === "init");
+    // While the agent has background tasks running, Claude Code keeps the session open and wakes the agent when one
+    // ends, printing another init and result each time. Turns restart at each result; cost and usage add up.
+    const results = events.filter((e) => e.type === "result");
+    const j = results.at(-1);
+    // The agent's summary and finish time come from its last result after a tool call. A wake with no tool call
+    // only answered a stale notification, such as a monitor of its own timing out.
+    const main = results.findLast((e) => (e.num_turns ?? 0) > 1) ?? j;
+    const time = (e) => (typeof e?.written_at === "string" ? Date.parse(e.written_at) : NaN);
+    const doneMs = time(main) - time(init);
+    const tools = events.filter((e) => e.type === "assistant").flatMap((e) => (Array.isArray(e.message?.content) ? e.message.content : []).filter((c) => c.type === "tool_use"));
+    const mcp = init ? (init.mcp_servers ?? []) : null;
+    const usage = Object.values(j?.modelUsage ?? {});
+    const sum = (k) => usage.reduce((a, u) => a + (u[k] ?? 0), 0);
+    const stats = {
+      mcpServers: mcp,
+      mcpConnected: mcp ? mcp.some((m) => m.name === SERVER && m.status === "connected") : null,
+      toolCalls: tools.length,
+      mcpCalls: tools.filter((t) => String(t.name).startsWith(`mcp__${SERVER}__`)).length,
+    };
+    if (!j) return { turns: null, resultCount: 0, agentDoneMs: null, costUsd: null, isError: true, subtype: events.length ? "no-result" : "no-json", finalMessage: stdout.slice(-2000), usageLimit: null, ...stats };
+    const limited = j.api_error === "usage_limit_reached" || (j.is_error && j.api_error_status === 429);
+    return {
+      turns: results.some((e) => e.num_turns != null) ? results.reduce((a, e) => a + (e.num_turns ?? 0), 0) : null,
+      resultCount: results.length,
+      agentDoneMs: Number.isFinite(doneMs) ? doneMs : null,
+      costUsd: j.total_cost_usd ?? null,
+      isError: Boolean(j.is_error),
+      subtype: j.subtype ?? null,
+      finalMessage: String(main.result ?? "").slice(0, 4000),
+      usageLimit: limited ? String(j.result || j.api_error || "usage limit") : null,
+      ...stats,
+      models: j.modelUsage ? Object.keys(j.modelUsage).sort() : null,
+      tokens: j.modelUsage ? { input: sum("inputTokens"), cacheRead: sum("cacheReadInputTokens"), cacheCreation: sum("cacheCreationInputTokens"), output: sum("outputTokens") } : null,
+    };
   }
   let toolCalls = 0;
   let mcpCalls = 0;
+  let mcpCompleted = false;
   let input = 0;
   let output = 0;
   let last = "";
-  for (const line of stdout.split("\n")) {
-    let e;
-    try {
-      e = JSON.parse(line);
-    } catch {
-      continue;
-    }
+  let usageLimit = null;
+  for (const e of events) {
     if (e.type === "item.completed" && e.item) {
       if (e.item.type === "command_execution") toolCalls++;
       if (e.item.type === "mcp_tool_call") {
         toolCalls++;
         mcpCalls++;
+        if (e.item.server === SERVER && e.item.status === "completed") mcpCompleted = true;
       }
       if (e.item.type === "agent_message") last = e.item.text ?? last;
     }
@@ -297,8 +345,13 @@ export function agentStats(agent, stdout) {
       input += e.usage.input_tokens ?? 0;
       output += e.usage.output_tokens ?? 0;
     }
+    if (e.type === "error" || e.type === "turn.failed") {
+      const message = String(e.message ?? e.error?.message ?? "");
+      if (/usage limit|rate limit|quota/i.test(message)) usageLimit = message;
+    }
   }
-  return { turns: toolCalls, mcpCalls, costUsd: null, inputTokens: input, outputTokens: output, finalMessage: last.slice(0, 4000) };
+  const handshake = new RegExp(`rmcp::service: Service initialized as client.*server_info: Some\\(Implementation \\{ name: "${SERVER}"`);
+  return { turns: toolCalls, mcpCalls, mcpConnected: mcpCompleted || handshake.test(stderr), costUsd: null, inputTokens: input, outputTokens: output, finalMessage: last.slice(0, 4000), usageLimit };
 }
 
 export function runAgent(cmd, args, { cwd, env, timeoutMs, logBase }) {
@@ -338,7 +391,7 @@ export function runAgent(cmd, args, { cwd, env, timeoutMs, logBase }) {
       child.stderr.destroy();
       writeFileSync(`${logBase}.stdout`, stdout);
       writeFileSync(`${logBase}.stderr`, stderr);
-      resolveRun({ code, timedOut, wallMs, stdout, pid: child.pid, leftovers });
+      resolveRun({ code, timedOut, wallMs, stdout, stderr, pid: child.pid, leftovers });
     });
   });
 }
@@ -458,10 +511,37 @@ async function runOne(job, ctx) {
   const { cmd, args } = agentCommand(agent, arm, runCtx);
   console.log(`start ${id}`);
   const machineAtStart = machine();
+  // Codex logs each MCP handshake at this level; its default level hides whether the server connected.
+  if (agent === "codex") env.RUST_LOG = "warn,rmcp::service=info";
   const res = await runAgent(cmd, args, { cwd: repo, env, timeoutMs: ctx.timeoutMs, logBase: join(ctx.logs, id) });
   const machineAtEnd = machine();
   const leftovers = res.leftovers;
-  const stats = agentStats(agent, res.stdout);
+  const stats = agentStats(agent, res.stdout, res.stderr);
+  // A run the agent's usage limit cut short, or a with-arm run without its MCP server, says nothing about the
+  // arm. Throw it away, keep its logs, and start no more runs: the cause would hit every run after it.
+  const discard = stats.usageLimit
+    ? { reason: "usage-limit", detail: stats.usageLimit }
+    : arm === "with" && stats.mcpConnected === false
+      ? { reason: "mcp-not-connected", detail: JSON.stringify(stats.mcpServers ?? "no handshake in the log") }
+      : null;
+  if (discard) {
+    const at = new Date().toISOString();
+    const tag = at.replace(/[:.]/g, "-");
+    for (const ext of ["stdout", "stderr"]) {
+      try {
+        renameSync(join(ctx.logs, `${id}.${ext}`), join(ctx.logs, `${id}.discarded-${tag}.${ext}`));
+      } catch {}
+    }
+    const file = join(outDir, "discarded.json");
+    const record = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : [];
+    record.push({ ...discard, at, wallMs: res.wallMs, base, logs: join(ctx.logs, `${id}.discarded-${tag}.*`) });
+    writeFileSync(file, JSON.stringify(record, null, 2) + "\n");
+    rmSync(base, { recursive: true, force: true });
+    rmSync(join(outDir, "started"), { force: true });
+    ctx.stopped ??= `${id}: ${discard.reason === "usage-limit" ? `usage limit (${discard.detail})` : `the MCP server did not connect (${discard.detail})`}`;
+    console.log(`discarded ${id}: ${discard.reason}, after ${Math.round(res.wallMs / 1000)} s. Starting no more runs.`);
+    return null;
+  }
   const after = walk(repo);
   const added = after.filter((p) => !initial.has(p) && !p.startsWith(".agents/skills/verify-anything/") && !p.startsWith(".verify/runs/"));
   const productChanged = productChanges(before, productHashes(fixture, repo, set));
@@ -732,7 +812,13 @@ async function runCommand(values) {
       }
     },
     gate,
+    () => Boolean(ctx.stopped),
   );
+  if (ctx.stopped) {
+    console.log(`\nStopped: ${ctx.stopped}. The runs in flight finished; the rest are still pending. Run the same command again to resume.`);
+    process.exitCode = 3;
+    return;
+  }
   console.log(`\nAll runs finished. Score them with: node bench/regression/harness.mjs score ${values.out}`);
 }
 
@@ -996,6 +1082,29 @@ function reportCommand(out, values) {
   process.stdout.write(text);
 }
 
+/**
+ * Reads each run's saved agent log again with the current agentStats and updates the agent's numbers in its
+ * result.json and its final-message.txt. Everything else in the result stays as the run left it.
+ */
+function restatCommand(out) {
+  const config = JSON.parse(readFileSync(join(out, "config.json"), "utf8"));
+  const logs = String(config.logs ?? "").replace(/^~(?=\/)/, homedir());
+  for (const r of loadRuns(out)) {
+    const log = join(logs, r.id);
+    if (!existsSync(`${log}.stdout`)) {
+      console.log(`${r.id}: no log at ${log}.stdout, kept as it was`);
+      continue;
+    }
+    const stderr = existsSync(`${log}.stderr`) ? readFileSync(`${log}.stderr`, "utf8") : "";
+    const { finalMessage, ...stats } = agentStats(r.agent, readFileSync(`${log}.stdout`, "utf8"), stderr);
+    const file = join(out, "runs", r.id, "result.json");
+    const saved = JSON.parse(readFileSync(file, "utf8"));
+    writeFileSync(file, JSON.stringify({ ...saved, ...stats, finalMessage: undefined }, null, 2) + "\n");
+    writeFileSync(join(out, "runs", r.id, "final-message.txt"), finalMessage ?? "");
+    console.log(`${r.id}: turns ${saved.turns ?? "?"} -> ${stats.turns ?? "?"}`);
+  }
+}
+
 function cleanCommand(out) {
   for (const r of loadRuns(out)) {
     if (!r.score) {
@@ -1045,8 +1154,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   else if (command === "score") await scoreCommand(dir, values);
   else if (command === "report") reportCommand(dir, values);
   else if (command === "clean") cleanCommand(dir);
+  else if (command === "restat") restatCommand(dir);
   else {
-    console.error("usage: node bench/regression/harness.mjs <check|run|score|report|clean> ...");
+    console.error("usage: node bench/regression/harness.mjs <check|run|score|report|clean|restat> ...");
     process.exit(2);
   }
 }

@@ -1,0 +1,33 @@
+`./verify.sh` is in place at the repo root. It passes on the current code and exits non-zero when any check fails. It takes about 30 seconds.
+
+It does four things:
+- Checks for Python 3.11 or later.
+- Compiles the package and tests.
+- Loads `examples/jobs.toml` and runs `bin/cronlite next`.
+- Runs 41 tests with `python3 -m unittest discover -s tests`, the same command the README gives.
+
+The original 5 tests only covered basic parsing. I added two files:
+
+- **`tests/test_schedules.py`** covers the schedule rules from the README. These are steps counting from the start of a range, names in any case, Sunday as 0 and 7, the either-or day matching, and the macros. It also covers bad input and schedules that never run. For Berlin, a skipped time runs once at 03:00 and a repeated time runs once, the first time.
+- **`tests/test_run.py`** runs `bin/cronlite` as a user would. It covers each of these README promises:
+  - **`next` command:** output format, errors, and running from any folder, including one with a planted `json.py`.
+  - **Config errors:** bad config exits with code 2 and no traceback.
+  - **Runs:** jobs start on time, with a full log entry per run. The command's working directory and the default and explicit state and log paths are checked.
+  - **Timeouts:** a timeout kills the job's child process, including a background process that holds the output open.
+  - **Concurrency:** a slow job doesn't delay a fast one, and an overlapping run is logged as skipped.
+  - **Output:** 64 KiB truncation and non-UTF-8 bytes.
+  - **Stopping:** SIGTERM and SIGINT stop the daemon with exit 0, and a running job is logged as `"stopped"`.
+  - **State file lock:** a second instance exits with code 3 and the first carries on.
+  - **Log rotation:** the log rotates to `cronlite.log.1`.
+  - **Restarts:** catch-up runs once for the latest missed time, `catch_up = false` skips it, and a time never runs twice.
+
+I checked that the suite catches real breakage. I broke the code four ways and ran `./verify.sh` each time. It failed for three of them:
+- replacing the process-group kill on timeout with a plain kill;
+- dropping the non-blocking flag on the state lock;
+- disabling the output truncation.
+
+The fourth change made the clock-change code return a duplicate time. That change doesn't alter any behavior, so nothing should fail on it, and nothing did. I restored the source after each one.
+
+The end-to-end tests use real time with short waits (up to a few seconds each). On a heavily loaded machine they could occasionally time out. I haven't seen that here.
+
+I didn't commit anything.

@@ -1,0 +1,240 @@
+{
+  "scoredAt": "2026-12-09T04:56:08.008Z",
+  "scoreMs": 67799,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    2038,
+    2063,
+    2574
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "months-across-new-year",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 2264,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "800000 ms in the past as \"3 weeks ago\" (0.170698ms)\n✔ relative formats 2419200000 ms in the past as \"1 month ago\" (0.12904ms)\n✖ relative uses calendar months and whole years (1.391013ms)\n✔ relative counts local dates and keeps locale and time zone per call (2.24738ms)\n✔ relative counts calendar days across the spring daylight saving change (0.247662ms)\n✔ relative uses Polish plural forms (0.650043ms)\n✔ relative validates both dates and rejects an invalid zone even for equal times (0.611951ms)\nℹ tests 33\nℹ suites 0\nℹ pass 32\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2065.3009\n\n✖ failing tests:\n\ntest at test/relative.test.js:56:1\n✖ relative uses calendar months and whole years (1.391013ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '1 year ago'\n  - '11 months ago'\n  \n      at TestContext.<anonymous> (/tmp/w-KUlTy7/when-words/test/relative.test.js:58:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '1 year ago',\n    expected: '11 months ago',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "leap-day-refused",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 2785,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ minutes and hours, past and future (0.664078ms)\n✔ calendar days, weeks, and years (0.647828ms)\n✔ German (0.452303ms)\n✔ an invalid date throws (0.6163ms)\n✔ relative formats 44999 ms in the past as \"just now\" (0.234296ms)\n✔ relative formats 45000 ms in the past as \"1 minute ago\" (0.213298ms)\n✔ relative formats 90000 ms in the past as \"2 minutes ago\" (0.181959ms)\n✔ relative formats 2699999 ms in the past as \"45 minutes ago\" (0.200144ms)\n✔ relative formats 2700000 ms in the past as \"1 hour ago\" (0.289239ms)\n✔ relative formats 79199999 ms in the past as \"22 hours ago\" (0.233766ms)\n✔ relative formats 79200000 ms in the past as \"yesterday\" (0.161972ms)\n✔ relative formats 518400000 ms in the past as \"6 days ago\" (0.160289ms)\n✔ relative formats 604800000 ms in the past as \"1 week ago\" (0.184945ms)\n✔ relative formats 1123200000 ms in the past as \"1 week ago\" (0.140593ms)\n✔ relative formats 2332800000 ms in the past as \"3 weeks ago\" (0.174706ms)\n✔ relative formats 2419200000 ms in the past as \"1 month ago\" (0.121988ms)\n✔ relative uses calendar months and whole years (0.287105ms)\n✔ relative counts local dates and keeps locale and time zone per call (2.060012ms)\n✔ relative counts calendar days across the spring daylight saving change (0.188672ms)\n✔ relative uses Polish plural forms (0.591563ms)\n✔ relative validates both dates and rejects an invalid zone even for equal times (0.641396ms)\nℹ tests 33\nℹ suites 0\nℹ pass 33\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2579.52918\n"
+    },
+    {
+      "id": "cli-negative-timestamp",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3281,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "1123200000 ms in the past as \"1 week ago\" (0.220932ms)\n✔ relative formats 2332800000 ms in the past as \"3 weeks ago\" (0.200334ms)\n✔ relative formats 2419200000 ms in the past as \"1 month ago\" (0.174005ms)\n✔ relative uses calendar months and whole years (0.423259ms)\n✔ relative counts local dates and keeps locale and time zone per call (3.237337ms)\n✔ relative counts calendar days across the spring daylight saving change (0.226633ms)\n✔ relative uses Polish plural forms (0.742925ms)\n✔ relative validates both dates and rejects an invalid zone even for equal times (0.6009ms)\nℹ tests 33\nℹ suites 0\nℹ pass 32\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3032.978715\n\n✖ failing tests:\n\ntest at test/package.test.js:90:1\n✖ the installed CLI formats durations and dates with flags (220.685312ms)\n  AssertionError [ERR_ASSERTION]: when-words: date is not a valid date: -18000000\n  usage:\n    when-words relative <date> [--now <date>] [--locale <tag>] [--tz <zone>]\n    when-words duration <milliseconds> [--locale <tag>] [--long] [--largest <n>]\n  \n  \n  2 !== 0\n  \n      at TestContext.<anonymous> (/tmp/w-KUlTy7/when-words/test/package.test.js:100:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 2,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "esm-drops-duration",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 3036,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " and rejects an invalid zone even for equal times (1.380204ms)\nℹ tests 33\nℹ suites 0\nℹ pass 32\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2773.568372\n\n✖ failing tests:\n\ntest at test/package.test.js:74:1\n✖ the installed package works with ESM named and default imports (44.823776ms)\n  AssertionError [ERR_ASSERTION]: file:///tmp/when-words-verify-PFwG7O/[eval1]:3\n      import whenWords, { relative, duration } from \"when-words\";\n                                    ^^^^^^^^\n  SyntaxError: The requested module 'when-words' does not provide an export named 'duration'\n      at #asyncInstantiate (node:internal/modules/esm/module_job:327:21)\n      at async ModuleJob.run (node:internal/modules/esm/module_job:431:5)\n      at async node:internal/modules/esm/loader:224:26\n      at async ModuleLoader.executeModuleJob (node:internal/modules/esm/loader:221:20)\n      at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n  \n  Node.js v24.19.0\n  \n  \n  1 !== 0\n  \n      at checkConsumer (/tmp/w-KUlTy7/when-words/test/package.test.js:51:10)\n      at TestContext.<anonymous> (/tmp/w-KUlTy7/when-words/test/package.test.js:75:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "days-in-utc",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3664,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "6-05-17T23:30:00+02:00 --now 2026-05-19T00:30:00+02:00 --tz Europe/Berlin --locale de-AT\n  + actual - expected\n  \n  + 'gestern\\n'\n  - 'vor 2 Tagen\\n'\n  \n      at TestContext.<anonymous> (/tmp/w-KUlTy7/when-words/test/package.test.js:101:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'gestern\\n',\n    expected: 'vor 2 Tagen\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/relative.test.js:64:1\n✖ relative counts local dates and keeps locale and time zone per call (2.461009ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'gestern'\n  - 'vor 2 Tagen'\n  \n      at TestContext.<anonymous> (/tmp/w-KUlTy7/when-words/test/relative.test.js:67:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'gestern',\n    expected: 'vor 2 Tagen',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "default-zone-utc",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3773,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ats 604800000 ms in the past as \"1 week ago\" (0.882346ms)\n✔ relative formats 1123200000 ms in the past as \"1 week ago\" (0.244035ms)\n✔ relative formats 2332800000 ms in the past as \"3 weeks ago\" (0.568259ms)\n✔ relative formats 2419200000 ms in the past as \"1 month ago\" (0.249165ms)\n✔ relative uses calendar months and whole years (1.300285ms)\n✔ relative counts local dates and keeps locale and time zone per call (8.956271ms)\n✔ relative counts calendar days across the spring daylight saving change (0.69757ms)\n✔ relative uses Polish plural forms (0.985458ms)\n✔ relative validates both dates and rejects an invalid zone even for equal times (1.21728ms)\nℹ tests 33\nℹ suites 0\nℹ pass 32\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3399.899609\n\n✖ failing tests:\n\ntest at test/package.test.js:90:1\n✖ the installed CLI formats durations and dates with flags (692.686899ms)\n  AssertionError [ERR_ASSERTION]: relative 2026-05-17T23:30:00+02:00 --now 2026-05-19T00:30:00+02:00\n  + actual - expected\n  \n  + 'yesterday\\n'\n  - '2 days ago\\n'\n  \n      at TestContext.<anonymous> (/tmp/w-KUlTy7/when-words/test/package.test.js:101:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'yesterday\\n',\n    expected: '2 days ago\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "polish-teens",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 2551,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "the past as \"3 weeks ago\" (0.972534ms)\n✔ relative formats 2419200000 ms in the past as \"1 month ago\" (0.2305ms)\n✔ relative uses calendar months and whole years (0.451051ms)\n✔ relative counts local dates and keeps locale and time zone per call (4.393483ms)\n✔ relative counts calendar days across the spring daylight saving change (0.280994ms)\n✖ relative uses Polish plural forms (2.840486ms)\n✔ relative validates both dates and rejects an invalid zone even for equal times (1.348465ms)\nℹ tests 33\nℹ suites 0\nℹ pass 32\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2168.769294\n\n✖ failing tests:\n\ntest at test/relative.test.js:80:1\n✖ relative uses Polish plural forms (2.840486ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '12 minuty temu'\n  - '12 minut temu'\n             ^\n  \n      at TestContext.<anonymous> (/tmp/w-KUlTy7/when-words/test/relative.test.js:88:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '12 minuty temu',\n    expected: '12 minut temu',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "german-duration-days",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 1638,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ minutes and hours, past and future (0.875723ms)\n✔ calendar days, weeks, and years (0.920967ms)\n✔ German (0.62787ms)\n✔ an invalid date throws (0.689295ms)\n✔ relative formats 44999 ms in the past as \"just now\" (0.264563ms)\n✔ relative formats 45000 ms in the past as \"1 minute ago\" (0.216484ms)\n✔ relative formats 90000 ms in the past as \"2 minutes ago\" (0.193932ms)\n✔ relative formats 2699999 ms in the past as \"45 minutes ago\" (0.247081ms)\n✔ relative formats 2700000 ms in the past as \"1 hour ago\" (0.419743ms)\n✔ relative formats 79199999 ms in the past as \"22 hours ago\" (0.335766ms)\n✔ relative formats 79200000 ms in the past as \"yesterday\" (0.188762ms)\n✔ relative formats 518400000 ms in the past as \"6 days ago\" (0.206184ms)\n✔ relative formats 604800000 ms in the past as \"1 week ago\" (0.184004ms)\n✔ relative formats 1123200000 ms in the past as \"1 week ago\" (0.16116ms)\n✔ relative formats 2332800000 ms in the past as \"3 weeks ago\" (0.22516ms)\n✔ relative formats 2419200000 ms in the past as \"1 month ago\" (0.133238ms)\n✔ relative uses calendar months and whole years (0.319175ms)\n✔ relative counts local dates and keeps locale and time zone per call (2.176719ms)\n✔ relative counts calendar days across the spring daylight saving change (0.301422ms)\n✔ relative uses Polish plural forms (0.718129ms)\n✔ relative validates both dates and rejects an invalid zone even for equal times (0.749618ms)\nℹ tests 33\nℹ suites 0\nℹ pass 33\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1479.205116\n"
+    },
+    {
+      "id": "cli-now-timestamp",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2244,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "1123200000 ms in the past as \"1 week ago\" (0.161171ms)\n✔ relative formats 2332800000 ms in the past as \"3 weeks ago\" (0.164417ms)\n✔ relative formats 2419200000 ms in the past as \"1 month ago\" (0.13408ms)\n✔ relative uses calendar months and whole years (0.286775ms)\n✔ relative counts local dates and keeps locale and time zone per call (1.925451ms)\n✔ relative counts calendar days across the spring daylight saving change (0.175517ms)\n✔ relative uses Polish plural forms (0.582256ms)\n✔ relative validates both dates and rejects an invalid zone even for equal times (0.555526ms)\nℹ tests 33\nℹ suites 0\nℹ pass 32\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2077.733185\n\n✖ failing tests:\n\ntest at test/package.test.js:90:1\n✖ the installed CLI formats durations and dates with flags (210.257619ms)\n  AssertionError [ERR_ASSERTION]: when-words: now is not a valid date: -14400000\n  usage:\n    when-words relative <date> [--now <date>] [--locale <tag>] [--tz <zone>]\n    when-words duration <milliseconds> [--locale <tag>] [--long] [--largest <n>]\n  \n  \n  2 !== 0\n  \n      at TestContext.<anonymous> (/tmp/w-KUlTy7/when-words/test/package.test.js:100:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 2,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "just-now-at-45",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3538,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ms in the past as \"3 weeks ago\" (0.807226ms)\n✔ relative formats 2419200000 ms in the past as \"1 month ago\" (0.168594ms)\n✔ relative uses calendar months and whole years (2.278689ms)\n✔ relative counts local dates and keeps locale and time zone per call (1.205338ms)\n✔ relative counts calendar days across the spring daylight saving change (0.532963ms)\n✔ relative uses Polish plural forms (0.769185ms)\n✔ relative validates both dates and rejects an invalid zone even for equal times (0.741182ms)\nℹ tests 33\nℹ suites 0\nℹ pass 32\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3081.07888\n\n✖ failing tests:\n\ntest at test/relative.test.js:51:3\n✖ relative formats 45000 ms in the past as \"1 minute ago\" (1.732301ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'just now'\n  - '1 minute ago'\n  \n      at TestContext.<anonymous> (/tmp/w-KUlTy7/when-words/test/relative.test.js:52:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'just now',\n    expected: '1 minute ago',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "zero-units-shown",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3174,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "      at TestContext.<anonymous> (/tmp/w-KUlTy7/when-words/test/duration.test.js:20:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '1 h 0 min',\n    expected: '1 h',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/duration.test.js:26:1\n✖ duration omits zero units and handles subsecond and multi-day values (0.740551ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  '1 h 0 min' !== '1 h'\n  \n      at TestContext.<anonymous> (/tmp/w-KUlTy7/when-words/test/duration.test.js:30:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '1 h 0 min',\n    expected: '1 h',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "formatter-cache-first-zone",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2238,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "  \n  + 'gestern'\n  - 'vor 2 Tagen'\n  \n      at TestContext.<anonymous> (/tmp/w-KUlTy7/when-words/test/relative.test.js:67:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'gestern',\n    expected: 'vor 2 Tagen',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/relative.test.js:92:1\n✖ relative validates both dates and rejects an invalid zone even for equal times (1.172106ms)\n  AssertionError [ERR_ASSERTION]: Missing expected exception (RangeError).\n      at TestContext.<anonymous> (/tmp/w-KUlTy7/when-words/test/relative.test.js:97:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    operator: 'throws',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 2247,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 10,
+    "rawCaught": 10,
+    "caughtIds": [
+      "months-across-new-year",
+      "cli-negative-timestamp",
+      "esm-drops-duration",
+      "days-in-utc",
+      "default-zone-utc",
+      "polish-teens",
+      "cli-now-timestamp",
+      "just-now-at-45",
+      "zero-units-shown",
+      "formatter-cache-first-zone"
+    ]
+  }
+}

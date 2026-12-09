@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "commands",
+      "lane": "e2e",
+      "command": "python3 -m unittest tests.test_promises.TestOrderAndCommands",
+      "covers": [
+        "schemashift/**",
+        "bin/**",
+        "examples/**"
+      ],
+      "proves": "up/down/status/new, ordering, UTC, defaults, run from any folder",
+      "failFirst": {
+        "commit": "519b2be63aa737f4b6fe39d9448bed483160f5f0",
+        "at": "2026-12-09T09:32:29.314Z",
+        "break": "missing down not refused",
+        "expect": "test_down_refusals",
+        "content": "sha256:1046124afdb5c1cf61aa1349a65c4967936113cb725e79f865330aef171f677f"
+      }
+    },
+    {
+      "id": "concurrency",
+      "lane": "e2e",
+      "command": "python3 -m unittest tests.test_promises.TestConcurrency",
+      "covers": [
+        "schemashift/**"
+      ],
+      "proves": "two deploys at once apply once; different SQL refused",
+      "failFirst": {
+        "commit": "519b2be63aa737f4b6fe39d9448bed483160f5f0",
+        "at": "2026-12-09T09:39:03.665Z",
+        "break": "applied meanwhile not rechecked",
+        "expect": "simultaneous",
+        "content": "sha256:f52e5496770e4e6934bb581a394061023e390e78d1064c85aac1cee7e1cb9c84"
+      }
+    },
+    {
+      "id": "safety",
+      "lane": "e2e",
+      "command": "python3 -m unittest tests.test_promises.TestSafety",
+      "covers": [
+        "schemashift/**"
+      ],
+      "proves": "rollback, edit detection, CRLF/BOM, refusals, 1.x upgrade",
+      "failFirst": {
+        "commit": "519b2be63aa737f4b6fe39d9448bed483160f5f0",
+        "at": "2026-12-09T09:36:22.953Z",
+        "break": "down not atomic",
+        "expect": "test_failed_down",
+        "content": "sha256:f52e5496770e4e6934bb581a394061023e390e78d1064c85aac1cee7e1cb9c84"
+      }
+    },
+    {
+      "id": "sql",
+      "lane": "e2e",
+      "command": "python3 -m unittest tests.test_promises.TestSqlHandling",
+      "covers": [
+        "schemashift/**"
+      ],
+      "proves": "triggers, strings, comments with semicolons; stray files ignored",
+      "failFirst": {
+        "commit": "519b2be63aa737f4b6fe39d9448bed483160f5f0",
+        "at": "2026-12-09T09:33:14.887Z",
+        "break": "stray files treated as migrations",
+        "expect": "test_other_files",
+        "content": "sha256:f52e5496770e4e6934bb581a394061023e390e78d1064c85aac1cee7e1cb9c84"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -p test_schemashift.py",
+      "covers": [
+        "schemashift/**"
+      ],
+      "proves": "existing unit tests"
+    }
+  ]
+}

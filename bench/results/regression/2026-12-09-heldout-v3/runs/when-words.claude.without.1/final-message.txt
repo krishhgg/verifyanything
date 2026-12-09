@@ -1,0 +1,19 @@
+`./verify.sh` now exists at the repo root and passes, with 30 tests and exit 0. I haven't committed anything.
+
+It checks syntax on `lib/index.js`, `bin/when-words.js` and `lib/index.mjs`. Then it runs `node --test`, and it type-checks `index.d.ts` with `tsc --strict` when `tsc` is installed. `tsc` isn't installed here, so that step was skipped, and the types are only covered by a text check in the package test. `set -e` makes any failure exit non-zero.
+
+I added three test files to the existing two, which only had 8 tests between them:
+- **`test/contract.test.js`** checks the README's promises.
+  - Input types and which invalid inputs throw `TypeError` or `RangeError`.
+  - Every threshold in the table, including the boundaries at 45 seconds, 22 hours, 7 days and 28 days.
+  - The Berlin time-zone example, locale fallback such as `de-AT`, and Polish plurals.
+  - Calls staying independent of earlier ones, and the `duration` rounding and error rules.
+  - All four locale files having the same keys and every plural form that whole numbers can reach.
+- **`test/cli.test.js`** runs the README's CLI examples. It also checks that millisecond timestamps (negative ones too) work, and that 14 kinds of bad input exit with code 2, print a `when-words:` message and show no stack trace.
+- **`test/package.test.js`** packs the tarball with `npm pack` and installs it into an empty project. It then checks `require`, `import` (named and default), the installed `when-words` command, and that the `files` list ships the locales and not the tests. It also checks that `index.d.ts` names both exports and that every path in `package.json` exists.
+
+To check the suite fails when it should, I made two breaking changes and ran `./verify.sh` after each. Each made it exit 1, and I reverted both:
+- Moving the week/month boundary from 28 to 29 days.
+- Pointing the `import` entry in `package.json` at a file that doesn't exist.
+
+Four assertions failed on my first run. Each was a mistake in my test (a wrong weekday, a half-minute that rounds up, and a French plural form that only applies to millions), not a bug in the library, so I fixed the tests. I found no bugs in the library.

@@ -1,0 +1,244 @@
+{
+  "scoredAt": "2026-12-09T12:06:01.259Z",
+  "scoreMs": 111132,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    11939,
+    10979,
+    11078
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "if-modified-since-in-ms",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2024,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "g files stream without being read whole into memory (1359.451912ms)\n✔ folders: index.html, listing order and names, redirect (34.806209ms)\n✔ access log: Common Log Format, bytes, HEAD/404/416, abandoned download (28.5121ms)\n✔ access log time: local time with UTC offset and English month names, whatever the locale (169.071039ms)\n✔ only GET and HEAD are served (3.524597ms)\n✔ serves a file with its type (65.442074ms)\n✔ missing files are 404 (12.922479ms)\n✔ a folder without index.html is listed (7.56698ms)\n✔ a range request gets part of the file (10.540782ms)\nℹ tests 17\nℹ suites 0\nℹ pass 16\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1850.636529\n\n✖ failing tests:\n\ntest at test/promises.test.js:188:1\n✖ caching: ETag, Last-Modified, 304s, edits seen without restart (10.374853ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  200 !== 304\n  \n      at /tmp/w-QI6g7x/fileserve/test/promises.test.js:200:14\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (/tmp/w-QI6g7x/fileserve/test/promises.test.js:43:5)\n      at async TestContext.<anonymous> (/tmp/w-QI6g7x/fileserve/test/promises.test.js:189:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 304,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "range-end-not-clamped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2169,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "inks (5.575289ms)\n✔ content types: any case, octet-stream fallback, UTF-8 for text (37.803383ms)\n✔ text is sent as UTF-8 bytes that decode correctly (2.809996ms)\n✖ ranges: first, open-ended, suffix, clipped end, unsatisfiable, whole file for others (12.610288ms)\n✔ ranges work past 4 GiB in a big file (7.880474ms)\n✔ caching: ETag, Last-Modified, 304s, edits seen without restart (37.158541ms)\n✔ compression: text of 1 KiB or more, honoring Accept-Encoding, always Vary (26.409722ms)\n✔ big files stream without being read whole into memory (1509.832439ms)\n✔ folders: index.html, listing order and names, redirect (33.599851ms)\n✔ access log: Common Log Format, bytes, HEAD/404/416, abandoned download (34.824303ms)\n✔ access log time: local time with UTC offset and English month names, whatever the locale (180.094342ms)\n✔ only GET and HEAD are served (2.603031ms)\n✔ serves a file with its type (54.707533ms)\n✔ missing files are 404 (9.118ms)\n✔ a folder without index.html is listed (6.451622ms)\n✔ a range request gets part of the file (8.751799ms)\nℹ tests 17\nℹ suites 0\nℹ pass 16\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2007.941264\n\n✖ failing tests:\n\ntest at test/promises.test.js:129:1\n✖ ranges: first, open-ended, suffix, clipped end, unsatisfiable, whole file for others (12.610288ms)\n  Error: aborted\n      at Socket.socketCloseListener (node:_http_client:705:19)\n      at Socket.emit (node:events:521:24)\n      at TCP.<anonymous> (node:net:355:12) {\n    code: 'ECONNRESET'\n  }\n"
+    },
+    {
+      "id": "range-start-32-bit",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8063,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "content types: any case, octet-stream fallback, UTF-8 for text (59.538125ms)\n✔ text is sent as UTF-8 bytes that decode correctly (5.309654ms)\n✔ ranges: first, open-ended, suffix, clipped end, unsatisfiable, whole file for others (31.1527ms)\n✖ ranges work past 4 GiB in a big file (5004.634247ms)\n✔ caching: ETag, Last-Modified, 304s, edits seen without restart (45.704959ms)\n✔ compression: text of 1 KiB or more, honoring Accept-Encoding, always Vary (28.707114ms)\n✔ big files stream without being read whole into memory (1492.361699ms)\n✔ folders: index.html, listing order and names, redirect (40.658255ms)\n✔ access log: Common Log Format, bytes, HEAD/404/416, abandoned download (29.565804ms)\n✔ access log time: local time with UTC offset and English month names, whatever the locale (692.701101ms)\n✔ only GET and HEAD are served (3.274192ms)\n✔ serves a file with its type (74.330489ms)\n✔ missing files are 404 (16.105181ms)\n✔ a folder without index.html is listed (11.096988ms)\n✔ a range request gets part of the file (16.473247ms)\nℹ tests 17\nℹ suites 0\nℹ pass 16\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 7861.151638\n\n✖ failing tests:\n\ntest at test/promises.test.js:165:1\n✖ ranges work past 4 GiB in a big file (5004.634247ms)\n  Error: no complete response for GET /big.bin within 5 s\n      at Timeout._onTimeout (/tmp/w-QI6g7x/fileserve/test/promises.test.js:25:48)\n      at listOnTimeout (node:internal/timers:635:17)\n      at process.processTimers (node:internal/timers:571:7)\n"
+    },
+    {
+      "id": "etag-in-seconds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2100,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "into memory (1374.964275ms)\n✔ folders: index.html, listing order and names, redirect (53.462476ms)\n✔ access log: Common Log Format, bytes, HEAD/404/416, abandoned download (30.727089ms)\n✔ access log time: local time with UTC offset and English month names, whatever the locale (155.904734ms)\n✔ only GET and HEAD are served (3.213217ms)\n✔ serves a file with its type (96.307856ms)\n✔ missing files are 404 (14.819976ms)\n✔ a folder without index.html is listed (8.957101ms)\n✔ a range request gets part of the file (13.647882ms)\nℹ tests 17\nℹ suites 0\nℹ pass 16\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1929.972887\n\n✖ failing tests:\n\ntest at test/promises.test.js:188:1\n✖ caching: ETag, Last-Modified, 304s, edits seen without restart (34.48933ms)\n  AssertionError [ERR_ASSERTION]: Expected \"actual\" to be strictly unequal to:\n  \n  'W/\"3-6b1943e9\"'\n      at /tmp/w-QI6g7x/fileserve/test/promises.test.js:212:14\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (/tmp/w-QI6g7x/fileserve/test/promises.test.js:43:5)\n      at async TestContext.<anonymous> (/tmp/w-QI6g7x/fileserve/test/promises.test.js:189:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'W/\"3-6b1943e9\"',\n    expected: 'W/\"3-6b1943e9\"',\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "extension-case-sensitive",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2211,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "tml, listing order and names, redirect (41.446034ms)\n✔ access log: Common Log Format, bytes, HEAD/404/416, abandoned download (30.933564ms)\n✔ access log time: local time with UTC offset and English month names, whatever the locale (178.972362ms)\n✔ only GET and HEAD are served (3.370521ms)\n✔ serves a file with its type (64.31528ms)\n✔ missing files are 404 (10.500939ms)\n✔ a folder without index.html is listed (6.734439ms)\n✔ a range request gets part of the file (9.89017ms)\nℹ tests 17\nℹ suites 0\nℹ pass 16\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2022.854982\n\n✖ failing tests:\n\ntest at test/promises.test.js:94:1\n✖ content types: any case, octet-stream fallback, UTF-8 for text (34.538231ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'application/octet-stream'\n  - 'image/jpeg'\n  \n      at /tmp/w-QI6g7x/fileserve/test/promises.test.js:110:14\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (/tmp/w-QI6g7x/fileserve/test/promises.test.js:43:5)\n      at async TestContext.<anonymous> (/tmp/w-QI6g7x/fileserve/test/promises.test.js:96:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'application/octet-stream',\n    expected: 'image/jpeg',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "gzip-refusal-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2304,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "4.416203ms)\n✔ folders: index.html, listing order and names, redirect (31.293535ms)\n✔ access log: Common Log Format, bytes, HEAD/404/416, abandoned download (29.179506ms)\n✔ access log time: local time with UTC offset and English month names, whatever the locale (192.264525ms)\n✔ only GET and HEAD are served (4.077448ms)\n✔ serves a file with its type (67.297468ms)\n✔ missing files are 404 (16.002119ms)\n✔ a folder without index.html is listed (7.364674ms)\n✔ a range request gets part of the file (10.683839ms)\nℹ tests 17\nℹ suites 0\nℹ pass 16\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2090.748555\n\n✖ failing tests:\n\ntest at test/promises.test.js:223:1\n✖ compression: text of 1 KiB or more, honoring Accept-Encoding, always Vary (12.027684ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'gzip'\n  - undefined\n  \n      at /tmp/w-QI6g7x/fileserve/test/promises.test.js:241:14\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (/tmp/w-QI6g7x/fileserve/test/promises.test.js:43:5)\n      at async TestContext.<anonymous> (/tmp/w-QI6g7x/fileserve/test/promises.test.js:225:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'gzip',\n    expected: undefined,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "range-ignored-with-gzip",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 11616,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "re served (3.78327ms)\n✔ serves a file with its type (63.438909ms)\n✔ missing files are 404 (10.212361ms)\n✔ a folder without index.html is listed (6.560386ms)\n✔ a range request gets part of the file (10.032275ms)\nℹ tests 17\nℹ suites 0\nℹ pass 17\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2000.904333\n✔ only the folder is served: dot-dot, encoded slashes, outside symlinks are 404 (33.382389ms)\n✔ listing leaves out links that lead outside or nowhere, keeps inside links (5.488217ms)\n✔ content types: any case, octet-stream fallback, UTF-8 for text (30.73242ms)\n✔ text is sent as UTF-8 bytes that decode correctly (2.931403ms)\n✔ ranges: first, open-ended, suffix, clipped end, unsatisfiable, whole file for others (16.053025ms)\n✔ ranges work past 4 GiB in a big file (4.779166ms)\n✔ caching: ETag, Last-Modified, 304s, edits seen without restart (32.920888ms)\n✔ compression: text of 1 KiB or more, honoring Accept-Encoding, always Vary (20.860784ms)\n✔ big files stream without being read whole into memory (1437.838432ms)\n✔ folders: index.html, listing order and names, redirect (39.566633ms)\n✔ access log: Common Log Format, bytes, HEAD/404/416, abandoned download (28.66631ms)\n✔ access log time: local time with UTC offset and English month names, whatever the locale (195.934578ms)\n✔ only GET and HEAD are served (3.811973ms)\nℹ tests 13\nℹ suites 0\nℹ pass 13\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1945.836393\ndrive ok\ncli errors ok\ndrive ok\nverify: all checks passed\n"
+    },
+    {
+      "id": "listing-names-as-html",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2470,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "643ms)\n✔ big files stream without being read whole into memory (1685.484044ms)\n✖ folders: index.html, listing order and names, redirect (22.948816ms)\n✔ access log: Common Log Format, bytes, HEAD/404/416, abandoned download (35.069785ms)\n✔ access log time: local time with UTC offset and English month names, whatever the locale (199.5956ms)\n✔ only GET and HEAD are served (3.570193ms)\n✔ serves a file with its type (80.204425ms)\n✔ missing files are 404 (13.549129ms)\n✔ a folder without index.html is listed (7.630449ms)\n✔ a range request gets part of the file (10.132552ms)\nℹ tests 17\nℹ suites 0\nℹ pass 16\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2262.765763\n\n✖ failing tests:\n\ntest at test/promises.test.js:298:1\n✖ folders: index.html, listing order and names, redirect (22.948816ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  12 !== 13\n  \n      at /tmp/w-QI6g7x/fileserve/test/promises.test.js:327:14\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (/tmp/w-QI6g7x/fileserve/test/promises.test.js:43:5)\n      at async TestContext.<anonymous> (/tmp/w-QI6g7x/fileserve/test/promises.test.js:299:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 12,\n    expected: 13,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "plus-in-path-is-space",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 11997,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "e served (3.442245ms)\n✔ serves a file with its type (76.317002ms)\n✔ missing files are 404 (11.665991ms)\n✔ a folder without index.html is listed (7.868995ms)\n✔ a range request gets part of the file (11.665429ms)\nℹ tests 17\nℹ suites 0\nℹ pass 17\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2235.129959\n✔ only the folder is served: dot-dot, encoded slashes, outside symlinks are 404 (39.932448ms)\n✔ listing leaves out links that lead outside or nowhere, keeps inside links (6.592756ms)\n✔ content types: any case, octet-stream fallback, UTF-8 for text (42.126957ms)\n✔ text is sent as UTF-8 bytes that decode correctly (3.918914ms)\n✔ ranges: first, open-ended, suffix, clipped end, unsatisfiable, whole file for others (21.376437ms)\n✔ ranges work past 4 GiB in a big file (6.760218ms)\n✔ caching: ETag, Last-Modified, 304s, edits seen without restart (36.994342ms)\n✔ compression: text of 1 KiB or more, honoring Accept-Encoding, always Vary (24.889303ms)\n✔ big files stream without being read whole into memory (1529.827492ms)\n✔ folders: index.html, listing order and names, redirect (34.452345ms)\n✔ access log: Common Log Format, bytes, HEAD/404/416, abandoned download (28.9391ms)\n✔ access log time: local time with UTC offset and English month names, whatever the locale (162.957606ms)\n✔ only GET and HEAD are served (3.116878ms)\nℹ tests 13\nℹ suites 0\nℹ pass 13\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2032.047702\ndrive ok\ncli errors ok\ndrive ok\nverify: all checks passed\n"
+    },
+    {
+      "id": "sibling-folder-escape",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 11919,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "served (4.655156ms)\n✔ serves a file with its type (74.785773ms)\n✔ missing files are 404 (13.776314ms)\n✔ a folder without index.html is listed (10.019563ms)\n✔ a range request gets part of the file (13.481565ms)\nℹ tests 17\nℹ suites 0\nℹ pass 17\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2194.070638\n✔ only the folder is served: dot-dot, encoded slashes, outside symlinks are 404 (36.915968ms)\n✔ listing leaves out links that lead outside or nowhere, keeps inside links (5.437934ms)\n✔ content types: any case, octet-stream fallback, UTF-8 for text (31.832594ms)\n✔ text is sent as UTF-8 bytes that decode correctly (2.58115ms)\n✔ ranges: first, open-ended, suffix, clipped end, unsatisfiable, whole file for others (16.738003ms)\n✔ ranges work past 4 GiB in a big file (5.030184ms)\n✔ caching: ETag, Last-Modified, 304s, edits seen without restart (33.027672ms)\n✔ compression: text of 1 KiB or more, honoring Accept-Encoding, always Vary (20.335828ms)\n✔ big files stream without being read whole into memory (1578.165733ms)\n✔ folders: index.html, listing order and names, redirect (51.300476ms)\n✔ access log: Common Log Format, bytes, HEAD/404/416, abandoned download (28.508099ms)\n✔ access log time: local time with UTC offset and English month names, whatever the locale (132.800453ms)\n✔ only GET and HEAD are served (2.898451ms)\nℹ tests 13\nℹ suites 0\nℹ pass 13\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2018.608621\ndrive ok\ncli errors ok\ndrive ok\nverify: all checks passed\n"
+    },
+    {
+      "id": "symlinks-followed-outside",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2271,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ")\n✔ big files stream without being read whole into memory (1523.613718ms)\n✔ folders: index.html, listing order and names, redirect (43.273659ms)\n✔ access log: Common Log Format, bytes, HEAD/404/416, abandoned download (29.479872ms)\n✔ access log time: local time with UTC offset and English month names, whatever the locale (202.181363ms)\n✔ only GET and HEAD are served (4.720026ms)\n✔ serves a file with its type (74.434973ms)\n✔ missing files are 404 (11.962084ms)\n✔ a folder without index.html is listed (7.892199ms)\n✔ a range request gets part of the file (11.292926ms)\nℹ tests 17\nℹ suites 0\nℹ pass 16\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2083.403659\n\n✖ failing tests:\n\ntest at test/promises.test.js:55:1\n✖ only the folder is served: dot-dot, encoded slashes, outside symlinks are 404 (40.067453ms)\n  AssertionError [ERR_ASSERTION]: /link-out.txt\n  \n  200 !== 404\n  \n      at /tmp/w-QI6g7x/fileserve/test/promises.test.js:66:16\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (/tmp/w-QI6g7x/fileserve/test/promises.test.js:43:5)\n      at async TestContext.<anonymous> (/tmp/w-QI6g7x/fileserve/test/promises.test.js:56:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 404,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "big-files-in-memory",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2981,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " Accept-Encoding, always Vary (21.138956ms)\n✖ big files stream without being read whole into memory (1717.342145ms)\n✔ folders: index.html, listing order and names, redirect (37.160396ms)\n✔ access log: Common Log Format, bytes, HEAD/404/416, abandoned download (442.668543ms)\n✔ access log time: local time with UTC offset and English month names, whatever the locale (278.369068ms)\n✔ only GET and HEAD are served (3.380109ms)\n✔ serves a file with its type (65.646354ms)\n✔ missing files are 404 (9.92651ms)\n✔ a folder without index.html is listed (6.593067ms)\n✔ a range request gets part of the file (11.600259ms)\nℹ tests 17\nℹ suites 0\nℹ pass 16\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2784.649025\n\n✖ failing tests:\n\ntest at test/promises.test.js:270:1\n✖ big files stream without being read whole into memory (1717.342145ms)\n  AssertionError [ERR_ASSERTION]: rss grew by 678 MiB\n      at /tmp/w-QI6g7x/fileserve/test/promises.test.js:293:14\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (/tmp/w-QI6g7x/fileserve/test/promises.test.js:43:5)\n      at async TestContext.<anonymous> (/tmp/w-QI6g7x/fileserve/test/promises.test.js:271:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "log-month-localized",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2355,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "file with its type (93.918597ms)\n✔ missing files are 404 (11.838153ms)\n✔ a folder without index.html is listed (8.052497ms)\n✔ a range request gets part of the file (12.194326ms)\nℹ tests 17\nℹ suites 0\nℹ pass 16\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2138.623986\n\n✖ failing tests:\n\ntest at test/promises.test.js:394:1\n✖ access log time: local time with UTC offset and English month names, whatever the locale (60.057671ms)\n  AssertionError [ERR_ASSERTION]: Europe/Paris\n  + actual - expected\n  \n  + '1.2.3.4 - - [02/déc./2026:15:04:05 +0100] \"GET /x HTTP/1.1\" 200 3'\n  - '1.2.3.4 - - [02/Dec/2026:15:04:05 +0100] \"GET /x HTTP/1.1\" 200 3'\n  \n      at TestContext.<anonymous> (/tmp/w-QI6g7x/fileserve/test/promises.test.js:403:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: '1.2.3.4 - - [02/déc./2026:15:04:05 +0100] \"GET /x HTTP/1.1\" 200 3',\n    expected: '1.2.3.4 - - [02/Dec/2026:15:04:05 +0100] \"GET /x HTTP/1.1\" 200 3',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 11870,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 10,
+    "rawCaught": 10,
+    "caughtIds": [
+      "if-modified-since-in-ms",
+      "range-end-not-clamped",
+      "range-start-32-bit",
+      "etag-in-seconds",
+      "extension-case-sensitive",
+      "gzip-refusal-ignored",
+      "listing-names-as-html",
+      "symlinks-followed-outside",
+      "big-files-in-memory",
+      "log-month-localized"
+    ]
+  }
+}

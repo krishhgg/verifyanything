@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "install",
+      "lane": "e2e",
+      "command": "node e2e/install.mjs",
+      "covers": [
+        "lib/**",
+        "bin/**",
+        "locales/**",
+        "package.json",
+        "index.d.ts"
+      ],
+      "proves": "the packed package installs and the CLI, import and require work",
+      "failFirst": {
+        "commit": "78b8610aa5e6550889b79d5bbf2af289209e78c2",
+        "at": "2026-12-09T07:16:51.055Z",
+        "break": "no default export on require",
+        "expect": "default export differs|assert",
+        "content": "sha256:72d1e14d68e0a8920200b890107618e0e1e7a7b7da37f608ebfa037a9684f202"
+      }
+    },
+    {
+      "id": "promises",
+      "lane": "unit",
+      "command": "node --test test/promises.test.js",
+      "covers": [
+        "lib/**",
+        "locales/**",
+        "index.d.ts"
+      ],
+      "proves": "each README promise about relative and duration holds",
+      "failFirst": {
+        "commit": "78b8610aa5e6550889b79d5bbf2af289209e78c2",
+        "at": "2026-12-09T07:16:07.793Z",
+        "break": "hours cutoff 24",
+        "expect": "22 hours|yesterday",
+        "content": "sha256:2c36946bb22ed2ae6151f2d4ba2acebc840288e86c1a6b533bd6a2713342668e"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "lib/**",
+        "locales/**"
+      ],
+      "proves": "the original suite passes",
+      "failFirst": {
+        "commit": "78b8610aa5e6550889b79d5bbf2af289209e78c2",
+        "at": "2026-12-09T07:16:27.600Z",
+        "break": "just now window shrinks",
+        "expect": "just now",
+        "content": "sha256:61e795320584c1cb523fd2b98c9b71ab321cdaffbbee4663e995f542849f1997"
+      }
+    }
+  ]
+}

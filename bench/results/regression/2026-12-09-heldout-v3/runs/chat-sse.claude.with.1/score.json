@@ -1,0 +1,247 @@
+{
+  "scoredAt": "2026-12-09T07:57:01.295Z",
+  "scoreMs": 340144,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    17188,
+    17136,
+    16827
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "link-takes-the-period",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 15650,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n✔ text: leading spaces and line breaks are kept exactly (5.691061ms)\n✔ refused: empty, spaces-only, nameless and malformed messages are 400 with an error, and nothing is stored (23.088477ms)\nℹ tests 13\nℹ suites 0\nℹ pass 13\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6687.565935\n- opens on the latest 50 messages, then earlier ones back to the first ... ok\n- times and day headings follow each viewer's own zone and language ... ok\n- a sent message shows once for the sender, and in the other page within 2 seconds ... ok\n- refused messages show a short note ... ok\n- a page that is offline reconnects and shows what it missed, in order, none twice ... ok\n- a stream answered with a 502 is retried and catches up ... ok\n- text shows as typed: HTML inert, spaces kept, links without sentence punctuation ... \nE2E DRIVE FAILED: AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   'https://example.com/a.',\n+   'https://example.com/b。',\n+   'https://en.wikipedia.org/wiki/Mercury_(planet))',\n+   'https://example.com/c)'\n-   'https://example.com/a',\n-   'https://example.com/b',\n-   'https://en.wikipedia.org/wiki/Mercury_(planet)',\n-   'https://example.com/c'\n  ]\n\n    at file:///tmp/w-6WVDnW/chat-sse/e2e/drive.mjs:225:12\n    at async step (file:///tmp/w-6WVDnW/chat-sse/e2e/drive.mjs:111:3)\n    at async file:///tmp/w-6WVDnW/chat-sse/e2e/drive.mjs:214:3\nserver output:\nChat running at http://127.0.0.1:4180/ (history in chat.jsonl)\n\n"
+    },
+    {
+      "id": "after-returns-newest-500",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7669,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "r returns up to 500, bad ids are refused (1514.243935ms)\n✔ API: a posted message is { id, author, text, at } with at in ISO 8601 UTC (197.280003ms)\n✔ text: 2000 characters as people count them are accepted, 2001 are refused (69.209856ms)\n✔ text: the body is limited to 256 KiB with a 413 (14.247974ms)\n✔ names: 40 characters as people count them, trimmed first (41.138319ms)\n✔ text: leading spaces and line breaks are kept exactly (18.037119ms)\n✔ refused: empty, spaces-only, nameless and malformed messages are 400 with an error, and nothing is stored (39.45467ms)\nℹ tests 13\nℹ suites 0\nℹ pass 12\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 7170.782175\n\n✖ failing tests:\n\ntest at test/promises.test.js:168:1\n✖ API: limit is 1 to 100, after returns up to 500, bad ids are refused (1514.243935ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  21 !== 1\n  \n      at /tmp/w-6WVDnW/chat-sse/test/promises.test.js:176:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-6WVDnW/chat-sse/test/promises.test.js:25:5)\n      at async TestContext.<anonymous> (/tmp/w-6WVDnW/chat-sse/test/promises.test.js:169:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 21,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "text-trimmed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7769,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ", author, text, at } with at in ISO 8601 UTC (144.273566ms)\n✔ text: 2000 characters as people count them are accepted, 2001 are refused (35.263195ms)\n✔ text: the body is limited to 256 KiB with a 413 (11.363446ms)\n✔ names: 40 characters as people count them, trimmed first (23.000082ms)\n✖ text: leading spaces and line breaks are kept exactly (8.535314ms)\n✔ refused: empty, spaces-only, nameless and malformed messages are 400 with an error, and nothing is stored (33.170093ms)\nℹ tests 13\nℹ suites 0\nℹ pass 12\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 7043.906031\n\n✖ failing tests:\n\ntest at test/promises.test.js:225:1\n✖ text: leading spaces and line breaks are kept exactly (8.535314ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'indented\\n\\nlast'\n  - '  \\n  indented\\n\\nlast  '\n  \n      at /tmp/w-6WVDnW/chat-sse/test/promises.test.js:229:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-6WVDnW/chat-sse/test/promises.test.js:25:5)\n      at async TestContext.<anonymous> (/tmp/w-6WVDnW/chat-sse/test/promises.test.js:226:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'indented\\n\\nlast',\n    expected: '  \\n  indented\\n\\nlast  ',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "name-length-code-units",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6941,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ API: limit is 1 to 100, after returns up to 500, bad ids are refused (1313.474858ms)\n✔ API: a posted message is { id, author, text, at } with at in ISO 8601 UTC (99.896128ms)\n✔ text: 2000 characters as people count them are accepted, 2001 are refused (39.461612ms)\n✔ text: the body is limited to 256 KiB with a 413 (5.883639ms)\n✖ names: 40 characters as people count them, trimmed first (6.850242ms)\n✔ text: leading spaces and line breaks are kept exactly (6.444816ms)\n✔ refused: empty, spaces-only, nameless and malformed messages are 400 with an error, and nothing is stored (19.975993ms)\nℹ tests 13\nℹ suites 0\nℹ pass 12\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6419.929169\n\n✖ failing tests:\n\ntest at test/promises.test.js:216:1\n✖ names: 40 characters as people count them, trimmed first (6.850242ms)\n  AssertionError [ERR_ASSERTION]: 40 x \"👨‍👩‍👧‍👦\"\n  \n  400 !== 201\n  \n      at /tmp/w-6WVDnW/chat-sse/test/promises.test.js:219:14\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-6WVDnW/chat-sse/test/promises.test.js:25:5)\n      at async TestContext.<anonymous> (/tmp/w-6WVDnW/chat-sse/test/promises.test.js:217:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 400,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "stream-starts-at-connect",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 21741,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "p to 500, bad ids are refused (1263.386008ms)\n✔ API: a posted message is { id, author, text, at } with at in ISO 8601 UTC (144.829672ms)\n✔ text: 2000 characters as people count them are accepted, 2001 are refused (23.721747ms)\n✔ text: the body is limited to 256 KiB with a 413 (6.220518ms)\n✔ names: 40 characters as people count them, trimmed first (12.804694ms)\n✔ text: leading spaces and line breaks are kept exactly (5.213329ms)\n✔ refused: empty, spaces-only, nameless and malformed messages are 400 with an error, and nothing is stored (24.118577ms)\nℹ tests 13\nℹ suites 0\nℹ pass 13\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6360.445257\n- opens on the latest 50 messages, then earlier ones back to the first ... ok\n- times and day headings follow each viewer's own zone and language ... ok\n- a sent message shows once for the sender, and in the other page within 2 seconds ... ok\n- refused messages show a short note ... ok\n- a page that is offline reconnects and shows what it missed, in order, none twice ... ok\n- a stream answered with a 502 is retried and catches up ... \nE2E DRIVE FAILED: page.waitForSelector: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('.msg:has-text(\"during the 502\")') to be visible\n\n    at /tmp/w-6WVDnW/chat-sse/e2e/drive.mjs:208:13\n    at async step (/tmp/w-6WVDnW/chat-sse/e2e/drive.mjs:111:3)\n    at async file:///tmp/w-6WVDnW/chat-sse/e2e/drive.mjs:199:3\nserver output:\nChat running at http://127.0.0.1:4180/ (history in chat.jsonl)\n\n"
+    },
+    {
+      "id": "day-headings-utc",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8010,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ", and ids continue (22.276863ms)\n✔ history: a write cut short loses only that message (11.775064ms)\n✔ history: latest 50 first, then 50 before, back to the first message, hasMore false at the start (201.763357ms)\n✔ API: limit is 1 to 100, after returns up to 500, bad ids are refused (1242.886778ms)\n✔ API: a posted message is { id, author, text, at } with at in ISO 8601 UTC (81.368733ms)\n✔ text: 2000 characters as people count them are accepted, 2001 are refused (22.151359ms)\n✔ text: the body is limited to 256 KiB with a 413 (7.84204ms)\n✔ names: 40 characters as people count them, trimmed first (14.942259ms)\n✔ text: leading spaces and line breaks are kept exactly (5.232265ms)\n✔ refused: empty, spaces-only, nameless and malformed messages are 400 with an error, and nothing is stored (24.349086ms)\nℹ tests 13\nℹ suites 0\nℹ pass 13\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6161.272954\n- opens on the latest 50 messages, then earlier ones back to the first ... ok\n- times and day headings follow each viewer's own zone and language ... \nE2E DRIVE FAILED: AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'So., 6. Dez.',\n+   'Yesterday'\n-   'Today'\n  ]\n\n    at file:///tmp/w-6WVDnW/chat-sse/e2e/drive.mjs:148:14\n    at async step (file:///tmp/w-6WVDnW/chat-sse/e2e/drive.mjs:111:3)\n    at async file:///tmp/w-6WVDnW/chat-sse/e2e/drive.mjs:145:3\nserver output:\nChat running at http://127.0.0.1:4180/ (history in chat.jsonl)\n\n"
+    },
+    {
+      "id": "clock-forced-24h",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8676,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ", one JSON object per line, and ids continue (23.918423ms)\n✔ history: a write cut short loses only that message (15.913049ms)\n✔ history: latest 50 first, then 50 before, back to the first message, hasMore false at the start (246.089729ms)\n✔ API: limit is 1 to 100, after returns up to 500, bad ids are refused (1277.282792ms)\n✔ API: a posted message is { id, author, text, at } with at in ISO 8601 UTC (108.494116ms)\n✔ text: 2000 characters as people count them are accepted, 2001 are refused (44.200207ms)\n✔ text: the body is limited to 256 KiB with a 413 (6.670186ms)\n✔ names: 40 characters as people count them, trimmed first (13.984583ms)\n✔ text: leading spaces and line breaks are kept exactly (4.736962ms)\n✔ refused: empty, spaces-only, nameless and malformed messages are 400 with an error, and nothing is stored (20.739917ms)\nℹ tests 13\nℹ suites 0\nℹ pass 13\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6366.958624\n- opens on the latest 50 messages, then earlier ones back to the first ... ok\n- times and day headings follow each viewer's own zone and language ... \nE2E DRIVE FAILED: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ '01:02'\n- '01:02 AM'\n        ^\n\n    at file:///tmp/w-6WVDnW/chat-sse/e2e/drive.mjs:158:12\n    at async step (file:///tmp/w-6WVDnW/chat-sse/e2e/drive.mjs:111:3)\n    at async file:///tmp/w-6WVDnW/chat-sse/e2e/drive.mjs:145:3\nserver output:\nChat running at http://127.0.0.1:4180/ (history in chat.jsonl)\n\n"
+    },
+    {
+      "id": "replay-capped-at-500",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 16901,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "fter returns up to 500, bad ids are refused (1481.09854ms)\n✔ API: a posted message is { id, author, text, at } with at in ISO 8601 UTC (137.270807ms)\n✔ text: 2000 characters as people count them are accepted, 2001 are refused (57.845807ms)\n✔ text: the body is limited to 256 KiB with a 413 (7.830709ms)\n✔ names: 40 characters as people count them, trimmed first (17.095663ms)\n✔ text: leading spaces and line breaks are kept exactly (6.81736ms)\n✔ refused: empty, spaces-only, nameless and malformed messages are 400 with an error, and nothing is stored (25.22546ms)\nℹ tests 13\nℹ suites 0\nℹ pass 13\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6888.849451\n- opens on the latest 50 messages, then earlier ones back to the first ... ok\n- times and day headings follow each viewer's own zone and language ... ok\n- a sent message shows once for the sender, and in the other page within 2 seconds ... ok\n- refused messages show a short note ... ok\n- a page that is offline reconnects and shows what it missed, in order, none twice ... ok\n- a stream answered with a 502 is retried and catches up ... ok\n- text shows as typed: HTML inert, spaces kept, links without sentence punctuation ... ok\n- the counter and the 2000 limit count characters as people count them ... ok\n- on a phone, long words and a full-length name wrap and the controls are on screen ... ok\n- history survives a restart of the server and the default history file is used ... ok\ne2e drive passed\nverify.sh: all checks passed\n"
+    },
+    {
+      "id": "crash-tail-kept",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7645,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t, one JSON object per line, and ids continue (42.251093ms)\n✖ history: a write cut short loses only that message (27.386879ms)\n✔ history: latest 50 first, then 50 before, back to the first message, hasMore false at the start (417.062616ms)\n✔ API: limit is 1 to 100, after returns up to 500, bad ids are refused (1541.182851ms)\n✔ API: a posted message is { id, author, text, at } with at in ISO 8601 UTC (182.463863ms)\n✔ text: 2000 characters as people count them are accepted, 2001 are refused (95.05029ms)\n✔ text: the body is limited to 256 KiB with a 413 (10.48614ms)\n✔ names: 40 characters as people count them, trimmed first (22.463571ms)\n✔ text: leading spaces and line breaks are kept exactly (8.187224ms)\n✔ refused: empty, spaces-only, nameless and malformed messages are 400 with an error, and nothing is stored (30.682344ms)\nℹ tests 13\nℹ suites 0\nℹ pass 12\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 7119.042304\n\n✖ failing tests:\n\ntest at test/promises.test.js:131:1\n✖ history: a write cut short loses only that message (27.386879ms)\n  SyntaxError: Expected ':' after property name in JSON at position 27 (line 1 column 28)\n      at JSON.parse (<anonymous>)\n      at TestContext.<anonymous> (/tmp/w-6WVDnW/chat-sse/test/promises.test.js:145:81)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n"
+    },
+    {
+      "id": "code-points-counted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7491,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ", 2001 are refused (19.52353ms)\n  AssertionError [ERR_ASSERTION]: 2000 x \"👨‍👩‍👧‍👦\"\n  \n  400 !== 201\n  \n      at /tmp/w-6WVDnW/chat-sse/test/promises.test.js:200:14\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-6WVDnW/chat-sse/test/promises.test.js:25:5)\n      at async TestContext.<anonymous> (/tmp/w-6WVDnW/chat-sse/test/promises.test.js:198:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 400,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/promises.test.js:216:1\n✖ names: 40 characters as people count them, trimmed first (13.541126ms)\n  AssertionError [ERR_ASSERTION]: 40 x \"👨‍👩‍👧‍👦\"\n  \n  400 !== 201\n  \n      at /tmp/w-6WVDnW/chat-sse/test/promises.test.js:219:14\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-6WVDnW/chat-sse/test/promises.test.js:25:5)\n      at async TestContext.<anonymous> (/tmp/w-6WVDnW/chat-sse/test/promises.test.js:217:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 400,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "own-send-moves-reconnect-point",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 15440,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "r returns up to 500, bad ids are refused (1256.868291ms)\n✔ API: a posted message is { id, author, text, at } with at in ISO 8601 UTC (106.222589ms)\n✔ text: 2000 characters as people count them are accepted, 2001 are refused (18.797245ms)\n✔ text: the body is limited to 256 KiB with a 413 (5.447586ms)\n✔ names: 40 characters as people count them, trimmed first (11.447472ms)\n✔ text: leading spaces and line breaks are kept exactly (4.547318ms)\n✔ refused: empty, spaces-only, nameless and malformed messages are 400 with an error, and nothing is stored (19.210265ms)\nℹ tests 13\nℹ suites 0\nℹ pass 13\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6412.144237\n- opens on the latest 50 messages, then earlier ones back to the first ... ok\n- times and day headings follow each viewer's own zone and language ... ok\n- a sent message shows once for the sender, and in the other page within 2 seconds ... ok\n- refused messages show a short note ... ok\n- a page that is offline reconnects and shows what it missed, in order, none twice ... ok\n- a stream answered with a 502 is retried and catches up ... ok\n- text shows as typed: HTML inert, spaces kept, links without sentence punctuation ... ok\n- the counter and the 2000 limit count characters as people count them ... ok\n- on a phone, long words and a full-length name wrap and the controls are on screen ... ok\n- history survives a restart of the server and the default history file is used ... ok\ne2e drive passed\nverify.sh: all checks passed\n"
+    },
+    {
+      "id": "load-earlier-stuck",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 43062,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "r the query (4140.140451ms)\n✔ order: concurrent posts get unique ids, and file, API and stream agree on the order (828.613265ms)\n✔ history: messages survive a restart, one JSON object per line, and ids continue (73.823152ms)\n✔ history: a write cut short loses only that message (72.667237ms)\n✔ history: latest 50 first, then 50 before, back to the first message, hasMore false at the start (696.460154ms)\n✔ API: limit is 1 to 100, after returns up to 500, bad ids are refused (1297.971963ms)\n✔ API: a posted message is { id, author, text, at } with at in ISO 8601 UTC (181.129739ms)\n✔ text: 2000 characters as people count them are accepted, 2001 are refused (39.968395ms)\n✔ text: the body is limited to 256 KiB with a 413 (7.973215ms)\n✔ names: 40 characters as people count them, trimmed first (16.580011ms)\n✔ text: leading spaces and line breaks are kept exactly (5.974067ms)\n✔ refused: empty, spaces-only, nameless and malformed messages are 400 with an error, and nothing is stored (23.158916ms)\nℹ tests 13\nℹ suites 0\nℹ pass 13\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 7940.116933\n- opens on the latest 50 messages, then earlier ones back to the first ... \nE2E DRIVE FAILED: page.waitForFunction: Timeout 30000ms exceeded.\n    at /tmp/w-6WVDnW/chat-sse/e2e/drive.mjs:137:13\n    at async step (/tmp/w-6WVDnW/chat-sse/e2e/drive.mjs:111:3)\n    at async file:///tmp/w-6WVDnW/chat-sse/e2e/drive.mjs:130:3\nserver output:\nChat running at http://127.0.0.1:4180/ (history in chat.jsonl)\n\n"
+    },
+    {
+      "id": "same-moment-same-id",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 11228,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "st/promises.test.js:156:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-6WVDnW/chat-sse/test/promises.test.js:25:5)\n      at async TestContext.<anonymous> (/tmp/w-6WVDnW/chat-sse/test/promises.test.js:152:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 3,\n    expected: 71,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/promises.test.js:168:1\n✖ API: limit is 1 to 100, after returns up to 500, bad ids are refused (3549.450679ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + []\n  - [\n  -   516,\n  -   517,\n  -   518,\n  -   519,\n  -   520\n  - ]\n  \n      at /tmp/w-6WVDnW/chat-sse/test/promises.test.js:177:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-6WVDnW/chat-sse/test/promises.test.js:25:5)\n      at async TestContext.<anonymous> (/tmp/w-6WVDnW/chat-sse/test/promises.test.js:169:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [],\n    expected: [ 516, 517, 518, 519, 520 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 27099,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "link-takes-the-period",
+      "after-returns-newest-500",
+      "text-trimmed",
+      "name-length-code-units",
+      "stream-starts-at-connect",
+      "day-headings-utc",
+      "clock-forced-24h",
+      "crash-tail-kept",
+      "code-points-counted",
+      "load-earlier-stuck",
+      "same-moment-same-id"
+    ]
+  }
+}

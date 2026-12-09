@@ -1,0 +1,7 @@
+Run [./verify.sh](/tmp/w-MnHBFO/when-words/verify.sh) from the repo root. It runs 21 tests and checks the shipped TypeScript declarations. Any failure exits non-zero.
+
+The tests cover date and duration formatting, rounding thresholds, time zones, locale fallback and plurals, and invalid inputs. They also install the packed npm artifact in a temporary project and exercise its CommonJS and ESM imports and CLI.
+
+The full suite passed. I then introduced a rounding regression, removed locale files from the package, and broke a TypeScript declaration in separate temporary copies. Each change produced a diagnostic and a non-zero exit.
+
+The TypeScript check uses a pinned compiler that npm downloads if it isn’t cached.

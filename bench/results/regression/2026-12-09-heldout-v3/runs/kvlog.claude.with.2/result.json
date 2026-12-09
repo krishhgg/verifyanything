@@ -1,0 +1,66 @@
+{
+  "id": "kvlog.claude.with.2",
+  "set": "heldout-v3",
+  "fixture": "kvlog",
+  "agent": "claude",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-WwvB5X/kvlog",
+  "base": "/tmp/w-WwvB5X",
+  "pathPrefix": "/tmp/w-WwvB5X/bin",
+  "exitCode": 143,
+  "timedOut": true,
+  "wallMs": 1800391,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 17.9,
+    "freeMemMb": 9492,
+    "availableMemMb": 9492
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 10.2,
+    "freeMemMb": 10196,
+    "availableMemMb": 10197
+  },
+  "leftoverProcesses": 0,
+  "turns": null,
+  "costUsd": null,
+  "isError": true,
+  "subtype": "no-result",
+  "usageLimit": null,
+  "mcpServers": [
+    {
+      "name": "verifyanything",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ],
+  "mcpConnected": true,
+  "toolCalls": 21,
+  "mcpCalls": 0,
+  "productChanged": [],
+  "filesAdded": 7,
+  "checks": 2,
+  "checksProven": 1,
+  "checkList": [
+    {
+      "id": "promises",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release && python3 e2e/promises.py'",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "cargo test",
+      "proven": false
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false,
+  "resultCount": 0,
+  "agentDoneMs": null
+}

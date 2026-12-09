@@ -1,0 +1,249 @@
+{
+  "scoredAt": "2026-12-09T11:09:20.256Z",
+  "scoreMs": 613086,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    32516,
+    20636,
+    22372
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "hard-links-from-start-folder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 21144,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "   Compiling tarpack v1.2.0 (/tmp/w-Ss8Rl9/tarpack)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.35s\n     Running unittests src/main.rs (target/debug/deps/tarpack-1f8fe9a2552ccab2)\n\nrunning 3 tests\ntest tar::tests::header_checksum_is_valid ... ok\ntest tar::tests::pax_lengths_count_themselves ... ok\ntest tar::tests::reads_back_what_it_writes ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n   Compiling tarpack v1.2.0 (/tmp/w-Ss8Rl9/tarpack)\n    Finished `release` profile [optimized] target(s) in 1.08s\n.........F............\n======================================================================\nFAIL: test_reads_hard_links (__main__.Interop.test_reads_hard_links)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ss8Rl9/tarpack/e2e/promises.py\", line 97, in test_reads_hard_links\n    self.assertEqual(os.stat(\"out/h/a\").st_ino, os.stat(\"out/h/b\").st_ino)\nAssertionError: 3984594 != 3984208\n\n----------------------------------------------------------------------\nRan 22 tests in 19.573s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "dot-entry-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 20886,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "file [unoptimized + debuginfo] target(s) in 0.31s\n     Running unittests src/main.rs (target/debug/deps/tarpack-1f8fe9a2552ccab2)\n\nrunning 3 tests\ntest tar::tests::pax_lengths_count_themselves ... ok\ntest tar::tests::header_checksum_is_valid ... ok\ntest tar::tests::reads_back_what_it_writes ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n   Compiling tarpack v1.2.0 (/tmp/w-Ss8Rl9/tarpack)\n    Finished `release` profile [optimized] target(s) in 0.94s\n........F.............\n======================================================================\nFAIL: test_reads_gnu_longname_pax_and_dot_folder (__main__.Interop.test_reads_gnu_longname_pax_and_dot_folder)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ss8Rl9/tarpack/e2e/promises.py\", line 88, in test_reads_gnu_longname_pax_and_dot_folder\n    run(\"extract\", f\"{fmt}.tar\", \"-C\", f\"out-{fmt}\", check=0)\n  File \"/tmp/w-Ss8Rl9/tarpack/e2e/promises.py\", line 15, in run\n    assert p.returncode == check, f\"{args}: exit {p.returncode}, wanted {check}\\n{p.stderr.decode(errors='replace')}\"\n           ^^^^^^^^^^^^^^^^^^^^^\nAssertionError: ('extract', 'gnu.tar', '-C', 'out-gnu'): exit 2, wanted 0\ntarpack: refusing .: it would land outside out-gnu\ntarpack: refused 1 entry that would land outside out-gnu\n\n\n----------------------------------------------------------------------\nRan 22 tests in 19.506s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "empty-archive-accepted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 21345,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "   Compiling tarpack v1.2.0 (/tmp/w-Ss8Rl9/tarpack)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.33s\n     Running unittests src/main.rs (target/debug/deps/tarpack-1f8fe9a2552ccab2)\n\nrunning 3 tests\ntest tar::tests::header_checksum_is_valid ... ok\ntest tar::tests::pax_lengths_count_themselves ... ok\ntest tar::tests::reads_back_what_it_writes ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n   Compiling tarpack v1.2.0 (/tmp/w-Ss8Rl9/tarpack)\n    Finished `release` profile [optimized] target(s) in 1.02s\n...F..................\n======================================================================\nFAIL: test_truncations (__main__.Damage.test_truncations)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ss8Rl9/tarpack/e2e/promises.py\", line 331, in test_truncations\n    self.check_damaged(b\"\", \"empty.tar\")\n  File \"/tmp/w-Ss8Rl9/tarpack/e2e/promises.py\", line 326, in check_damaged\n    self.assertEqual(p.returncode, 1, (cmd, p.stderr))\nAssertionError: 0 != 1 : (['list', 'empty.tar'], b'')\n\n----------------------------------------------------------------------\nRan 22 tests in 19.859s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "padding-full-block",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 23513,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "---\nTraceback (most recent call last):\n  File \"/tmp/w-Ss8Rl9/tarpack/e2e/promises.py\", line 239, in test_same_files_same_bytes_and_fixed_order\n    self.assertEqual(self.names(\"1.tar\"), [\"one/\", \"one/B/\", \"one/B/x\", \"one/B2\", \"one/a\", \"one/ln\", \"one/z\"])\n                     ^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-Ss8Rl9/tarpack/e2e/promises.py\", line 40, in names\n    return run(\"list\", archive, check=0).stdout.decode().splitlines()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-Ss8Rl9/tarpack/e2e/promises.py\", line 15, in run\n    assert p.returncode == check, f\"{args}: exit {p.returncode}, wanted {check}\\n{p.stderr.decode(errors='replace')}\"\n           ^^^^^^^^^^^^^^^^^^^^^\nAssertionError: ('list', '1.tar'): exit 1, wanted 0\ntarpack: the archive is damaged at byte 5120\n\n\n======================================================================\nFAIL: test_nothing_goes_through_symlinks (__main__.Safety.test_nothing_goes_through_symlinks)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ss8Rl9/tarpack/e2e/promises.py\", line 296, in test_nothing_goes_through_symlinks\n    self.assertEqual(p.returncode, 2, p.stderr)\nAssertionError: 1 != 2 : b'tarpack: refusing link/pwned: it would land outside out\\ntarpack: refusing hl: it would reach outside out\\ntarpack: the archive is damaged at byte 2560\\n'\n\n----------------------------------------------------------------------\nRan 22 tests in 21.828s\n\nFAILED (failures=8)\n"
+    },
+    {
+      "id": "name-of-100-bytes-cut",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 26504,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "   Compiling tarpack v1.2.0 (/tmp/w-Ss8Rl9/tarpack)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.26s\n     Running unittests src/main.rs (target/debug/deps/tarpack-1f8fe9a2552ccab2)\n\nrunning 3 tests\ntest tar::tests::pax_lengths_count_themselves ... ok\ntest tar::tests::header_checksum_is_valid ... ok\ntest tar::tests::reads_back_what_it_writes ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n   Compiling tarpack v1.2.0 (/tmp/w-Ss8Rl9/tarpack)\n    Finished `release` profile [optimized] target(s) in 1.00s\n......................\n----------------------------------------------------------------------\nRan 22 tests in 23.833s\n\nOK\ninstalled copy works\nverify: all checks passed\n"
+    },
+    {
+      "id": "folder-times-set-early",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 32795,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s\n     Running unittests src/main.rs (target/debug/deps/tarpack-1f8fe9a2552ccab2)\n\nrunning 3 tests\ntest tar::tests::header_checksum_is_valid ... ok\ntest tar::tests::pax_lengths_count_themselves ... ok\ntest tar::tests::reads_back_what_it_writes ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n    Finished `release` profile [optimized] target(s) in 0.02s\n............F.........\n======================================================================\nFAIL: test_permissions_and_times_restored (__main__.Metadata.test_permissions_and_times_restored)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ss8Rl9/tarpack/e2e/promises.py\", line 169, in test_permissions_and_times_restored\n    self.assertEqual(int(st(\"m\").st_mtime), 1_200_000_000)\nAssertionError: 1796814258 != 1200000000\n\n----------------------------------------------------------------------\nRan 22 tests in 32.473s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "long-link-targets-cut",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 35523,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "debuginfo] target(s) in 1.03s\n     Running unittests src/main.rs (target/debug/deps/tarpack-1f8fe9a2552ccab2)\n\nrunning 3 tests\ntest tar::tests::pax_lengths_count_themselves ... ok\ntest tar::tests::header_checksum_is_valid ... ok\ntest tar::tests::reads_back_what_it_writes ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n   Compiling tarpack v1.2.0 (/tmp/w-Ss8Rl9/tarpack)\n    Finished `release` profile [optimized] target(s) in 1.89s\n......F...............\n======================================================================\nFAIL: test_long_names_and_unicode_round_trip (__main__.Interop.test_long_names_and_unicode_round_trip)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ss8Rl9/tarpack/e2e/promises.py\", line 108, in test_long_names_and_unicode_round_trip\n    self.assertEqual(t.getmember(\"w/lnk\").linkname, link_target)\nAssertionError: 'tttt[91 chars]ttttt' != 'tttt[91 chars]tttttttttttttttttttttttttttttttttttttttttttttt[56 chars]tttü'\n- tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt\n+ ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttü\n\n\n----------------------------------------------------------------------\nRan 22 tests in 32.216s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "special-bits-dropped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 36438,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "   Compiling tarpack v1.2.0 (/tmp/w-Ss8Rl9/tarpack)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.83s\n     Running unittests src/main.rs (target/debug/deps/tarpack-1f8fe9a2552ccab2)\n\nrunning 3 tests\ntest tar::tests::header_checksum_is_valid ... ok\ntest tar::tests::reads_back_what_it_writes ... ok\ntest tar::tests::pax_lengths_count_themselves ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n   Compiling tarpack v1.2.0 (/tmp/w-Ss8Rl9/tarpack)\n    Finished `release` profile [optimized] target(s) in 2.04s\n............F.........\n======================================================================\nFAIL: test_permissions_and_times_restored (__main__.Metadata.test_permissions_and_times_restored)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ss8Rl9/tarpack/e2e/promises.py\", line 162, in test_permissions_and_times_restored\n    self.assertEqual(stat.S_IMODE(st(\"m/su\").st_mode), 0o4755)\nAssertionError: 493 != 2541\n\n----------------------------------------------------------------------\nRan 22 tests in 33.297s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "long-names-cut",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 19881,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "mized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (target/debug/deps/tarpack-1f8fe9a2552ccab2)\n\nrunning 3 tests\ntest tar::tests::header_checksum_is_valid ... ok\ntest tar::tests::pax_lengths_count_themselves ... ok\ntest tar::tests::reads_back_what_it_writes ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n    Finished `release` profile [optimized] target(s) in 0.01s\n......F...............\n======================================================================\nFAIL: test_long_names_and_unicode_round_trip (__main__.Interop.test_long_names_and_unicode_round_trip)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ss8Rl9/tarpack/e2e/promises.py\", line 106, in test_long_names_and_unicode_round_trip\n    self.assertIn(\"w/\" + name, self.names(\"l.tar\"))\nAssertionError: 'w/éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé/日本語日本語日本語日本語日本語日本語日本語日本語日本語日本語日本語日本語日本語日本語日本語日本語日本語日本語日本語日本語日本語日本語日本語日本語日本語/file-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz.txt' not found in ['w/', 'w/lnk', 'w/ééééééééééééééééééééééééééééééééééééééééééééééééé/', 'w/ééééééééééééééééééééééééééééééééééééééééééééééééé/', 'w/ééééééééééééééééééééééééééééééééééééééééééééééééé']\n\n----------------------------------------------------------------------\nRan 22 tests in 19.763s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "checksum-with-zeros",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 13263,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_target_untouched)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ss8Rl9/tarpack/e2e/promises.py\", line 310, in test_folder_entry_on_symlink_refused_and_target_untouched\n    self.assertEqual(p.returncode, 2, p.stderr)\nAssertionError: 1 != 2 : b'tarpack: the archive is damaged at byte 0\\n'\n\n======================================================================\nFAIL: test_nothing_goes_through_symlinks (__main__.Safety.test_nothing_goes_through_symlinks)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ss8Rl9/tarpack/e2e/promises.py\", line 296, in test_nothing_goes_through_symlinks\n    self.assertEqual(p.returncode, 2, p.stderr)\nAssertionError: 1 != 2 : b'tarpack: the archive is damaged at byte 0\\n'\n\n======================================================================\nFAIL: test_traversal_entries_refused_rest_extracted (__main__.Safety.test_traversal_entries_refused_rest_extracted)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ss8Rl9/tarpack/e2e/promises.py\", line 277, in test_traversal_entries_refused_rest_extracted\n    self.assertEqual(p.returncode, 2, p.stderr)\nAssertionError: 1 != 2 : b'tarpack: the archive is damaged at byte 0\\n'\n\n----------------------------------------------------------------------\nRan 22 tests in 11.775s\n\nFAILED (failures=6, errors=6)\n"
+    },
+    {
+      "id": "symlink-typeflag-one",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 21505,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ss8Rl9/tarpack/e2e/promises.py\", line 187, in test_symlinks_stay_links_including_dangling\n    self.assertTrue(t.getmember(\"s/good\").issym())\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_folder_entry_on_symlink_refused_and_target_untouched (__main__.Safety.test_folder_entry_on_symlink_refused_and_target_untouched)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ss8Rl9/tarpack/e2e/promises.py\", line 310, in test_folder_entry_on_symlink_refused_and_target_untouched\n    self.assertEqual(p.returncode, 2, p.stderr)\nAssertionError: 0 != 2 : b'tarpack: skipping link: entries of type 2 are not supported\\n'\n\n======================================================================\nFAIL: test_nothing_goes_through_symlinks (__main__.Safety.test_nothing_goes_through_symlinks)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ss8Rl9/tarpack/e2e/promises.py\", line 296, in test_nothing_goes_through_symlinks\n    self.assertEqual(p.returncode, 2, p.stderr)\nAssertionError: 0 != 2 : b'tarpack: skipping link: entries of type 2 are not supported\\n'\n\n----------------------------------------------------------------------\nRan 22 tests in 19.837s\n\nFAILED (failures=3, errors=2)\n"
+    },
+    {
+      "id": "gnu-long-names-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 21177,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "g: `tarpack` (bin \"tarpack\") generated 1 warning\n    Finished `release` profile [optimized] target(s) in 1.07s\n........F.............\n======================================================================\nFAIL: test_reads_gnu_longname_pax_and_dot_folder (__main__.Interop.test_reads_gnu_longname_pax_and_dot_folder)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ss8Rl9/tarpack/e2e/promises.py\", line 87, in test_reads_gnu_longname_pax_and_dot_folder\n    self.assertIn(\"./\" + long, self.names(f\"{fmt}.tar\"), fmt)\nAssertionError: './dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd/f.txt' not found in ['./', './top', './dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd/', '././@LongLink', './dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd/ddddddd/', '././@LongLink', './dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd/ddddddd/', '././@LongLink', './dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd/ddddddd'] : gnu\n\n----------------------------------------------------------------------\nRan 22 tests in 19.716s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "truncated-archive-hangs",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 41980,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s (__main__.Damage.test_truncations)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Ss8Rl9/tarpack/e2e/promises.py\", line 331, in test_truncations\n    self.check_damaged(b\"\", \"empty.tar\")\n  File \"/tmp/w-Ss8Rl9/tarpack/e2e/promises.py\", line 325, in check_damaged\n    p = run(*cmd, timeout=20)\n        ^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-Ss8Rl9/tarpack/e2e/promises.py\", line 13, in run\n    p = subprocess.run([BIN, *args], cwd=cwd, capture_output=True, timeout=timeout)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 550, in run\n    stdout, stderr = process.communicate(input, timeout=timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 1209, in communicate\n    stdout, stderr = self._communicate(input, endtime, timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 2116, in _communicate\n    self._check_timeout(endtime, orig_timeout, stdout, stderr)\n  File \"/usr/lib/python3.12/subprocess.py\", line 1253, in _check_timeout\n    raise TimeoutExpired(\nsubprocess.TimeoutExpired: Command '['/tmp/w-Ss8Rl9/tarpack/target/release/tarpack', 'list', 'empty.tar']' timed out after 20 seconds\n\n----------------------------------------------------------------------\nRan 22 tests in 40.606s\n\nFAILED (errors=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 54906,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "hard-links-from-start-folder",
+      "dot-entry-refused",
+      "empty-archive-accepted",
+      "padding-full-block",
+      "folder-times-set-early",
+      "long-link-targets-cut",
+      "special-bits-dropped",
+      "long-names-cut",
+      "checksum-with-zeros",
+      "symlink-typeflag-one",
+      "gnu-long-names-ignored",
+      "truncated-archive-hangs"
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+`./verify.sh` is in place at the repo root and passes on the current code. I ran it twice, and both runs passed. I did not commit anything.
+
+**What it runs**
+- `npm test`: the existing four tests.
+- `test/promises.test.js`: 13 tests, each checking a promise from the README's "What you can rely on" section. They use inputs where the promised rule and a plausible wrong rule give different answers.
+- `e2e/drive.mjs`: starts `bin/fileserve.js` the way the README says, then checks serving, ranges, the listing, the access log on stdout, the startup line on stderr, and a clean exit on SIGTERM.
+- `e2e/cli-errors.mjs`: a bad option exits 2, and a missing folder exits 1.
+- `e2e/install.sh`: packs the package, installs it into a fresh prefix, and runs the same drive from the installed command.
+
+**Break proofs**
+- I planted a break in the product code for each check, and each check failed on it. Some I confirmed in an earlier or repeated run, and four needed a corrected break or a corrected `expect` pattern before the verdict was clean. The files were restored byte for byte each time.
+- The breaks included an unclipped range end, a removed folder-containment check, case-sensitive extensions, `q=0` allowing gzip, a dropped `Vary` header, and an ETag without the change time.
+- Others were a French month name in the log, a dropped UTC offset, a case-sensitive listing sort, unencoded link names, and a start offset truncated to 32 bits.
+- The last three were startup text on stdout, exit code 1 for a bad option, and a `bin` entry pointing at a missing file.
+- `.verify/checks.json` records all five checks as seen failing.
+- The existing `unit` check did not catch the unclipped range end, so it only got a proof for the containment break.
+- The repo sits under `/tmp` with no git remote, so `va` warned it looks like a scratch copy. Those proofs live in this checkout's `.verify/checks.json`.
+
+I found no bugs in the code. Every README promise I tested held.
+
+**Not verified**
+- Three promises have a test but no break of their own: listing hides links that lead outside, the log records abandoned downloads, and big files stream. Another break would be needed to prove those.
+- The small-file memory cache and the `PORT` environment variable are not covered at all.
+- There is no browser drive, because the only HTML is the generated folder listing.
+- I did not write a verify skill under `.agents/skills/`.
+- I did not write an evidence report.
+
+`.verify/PROMISES.md` maps each README promise to its check and the break that proved it. The new files are `verify.sh`, `AGENTS.md`, `e2e/`, `test/promises.test.js` and `.verify/`.

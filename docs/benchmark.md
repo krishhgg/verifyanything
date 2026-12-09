@@ -11,6 +11,7 @@ The short version:
 - On seven correct apps with 84 hidden regressions, the checks Claude Code and Codex set up caught 82% to 93%, with or without Verify Anything; the difference is within noise (Claude +5 points, Codex +2). The tool's point estimates are higher on regressions that only show at run time, such as a clipped Checkout button. It cost Claude 3.3 times the time and pushed 9 of 21 runs to the 30 minute limit.
 - After the skill was reworked from those findings (v2), Codex's checks caught 96% against 91% without the tool (+6 points, interval +3 to +8). Claude's caught 94% against 82% (+12, +4 to +21), but all of that gain is fewer false alarms: on repos whose clean runs pass, Claude's checks catch 2 points fewer. Claude's runs took a median 100 s instead of 521 s without the tool. Codex still takes 1.7 times as long. The apps are the ones the skill was reworked on, so this is not a held-out test.
 - On seven other apps the skill was never tuned on, with 88 hidden regressions, the tool made no measurable difference. Claude's checks caught 94% with it and 90% without (+3 points, interval −4 to +12). Codex's caught 92% with it and 96% without (−3, interval −13 to +3). Each gap comes from one false alarm caused by a real defect in the apps; on repos whose clean runs pass, the arms are within a point. Codex took 2.6 times as long with the tool and used 4.8 times the input tokens. Claude cost 20% more per run and took about as long.
+- On a harder held-out set of seven apps with 89 hidden regressions, most of which show only under a condition such as a restart, a second time zone, or an unusual input, the release candidate did not measurably help either. Counting a false alarm as catching nothing, Codex's checks caught 88% with it and 86% without (+2 points, interval −1 to +5). Claude's caught 78% with it and 86% without (−8, interval −18 to +1): two Claude repos with the tool caught nothing, one with no `verify.sh` after a hung browser drive and one with a flaky check. On repos whose clean runs pass, both agents' arms are within 2 points. The tool cost Claude 3 times the median time and pushed 6 of 21 runs to the 30 minute limit; Codex took 4.6 times as long and used 9 times the input tokens. No agent called the MCP server; they used the skill and the CLI.
 
 ## Accuracy
 
@@ -458,3 +459,141 @@ These are findings for the tool and the skill, not changes made here. A change m
 - **3 runs per cell.** One repo moves an app's rate by 33 points.
 - **A loaded, shared machine.** Wall times compare arms run side by side, not absolute speed. The restart threw away 2 runs in flight and ran them again; the other 82 ran once.
 - **No longer held out.** These results name the regressions the arms missed. A change made from them needs a new set to measure it.
+
+## Held-out v3 results
+
+The first held-out set could not tell the arms apart: without the tool, the agents' checks already caught 94% to 96% of its regressions on green repos. [`bench/regression-heldout-v3`](../bench/regression-heldout-v3/README.md) is harder on purpose. 81 of its 89 regressions show only when the app runs under a particular condition, such as after a restart, in another time zone or language, with an unusual input, in output another tool reads, or after the app has run for a while. This batch runs both arms on it with the release candidate.
+
+### Method
+
+- **Seven apps, 89 hidden regressions.** A Node date-words library with a command, a Node static file server, a Node live chat page, a Python SQLite migration tool, a Python cron daemon, a Rust key-value store over HTTP, and a Rust tar archiver. 8 regressions are code-visible and 81 runtime-only. The oracle passed 3 times on every clean app and caught all 89 ([`check.json`](../bench/results/regression/2026-12-09-heldout-v3/check.json)). The apps' own tests catch none of them.
+- **The release candidate, frozen.** Both arms use one build of `main` at `68cdaa6`, made from a `git archive` of that commit under `~/.cache/verifyanything-bench/va-build-68cdaa6`, without `bench/` and `.verify/`. Its `dist/` and `skill/` match a build in a checkout of `68cdaa6` byte for byte.
+- **Everything else is the earlier sets'.** The prompt, the $6 budget, and the 30 minute limit are v1's. Claude Code 2.1.337 ran `claude-sonnet-5-5`; every run's usage lists it, plus Haiku for Claude Code's own background tasks. Codex 0.174.0 ran its default model, which its log names as `gpt-6.2-sol` at low reasoning effort, with its sandbox bypassed. The earlier sets ran Claude Code 2.1.332 and Codex 0.172.0.
+- **84 runs** on 2026-12-09: 7 apps, 2 agents, 2 arms, 3 runs each, at most 2 at once. The Codex cells ran first (04:46 to 07:12 UTC), then the Claude cells (07:12 to 12:44), because Claude runs share a weekly usage limit with other work. Within each agent the arms alternate, so a stop at the limit would have left a balanced subset. The limit was not reached.
+- **The MCP server connected in every with-arm run.** The harness now checks this. Claude Code's init event listed `verifyanything` as connected in all 21 runs, and Codex logged the server's handshake in all 21. A run without the server, or one cut short by a usage limit, would have been thrown away and run again; none was.
+- **One restart.** After 76 runs, the agent session that had started the runner and the scorer ended and took both with it. The 2 runs in flight were thrown away and run again from the start. The scorer had left one regression patch applied in a repo the agent never edited there; it was reversed, the file matched the commit again, and that repo was scored again from the start. [`config.json`](../bench/results/regression/2026-12-09-heldout-v3/config.json) records it.
+- **Scoring is unchanged.** One repo saw a port conflict and was scored again alone, with the same result (12 of 13).
+
+```bash
+node bench/regression/harness.mjs check --set heldout-v3 --out bench/results/regression/2026-12-09-heldout-v3/check.json
+node bench/regression/harness.mjs run --set heldout-v3 --out bench/results/regression/2026-12-09-heldout-v3 --agents codex --parallel 2 --claude-model claude-sonnet-5-5 --va ~/.cache/verifyanything-bench/va-build-68cdaa6/dist/cli.js
+node bench/regression/harness.mjs run --set heldout-v3 --out bench/results/regression/2026-12-09-heldout-v3 --agents claude --parallel 2 --claude-model claude-sonnet-5-5 --va ~/.cache/verifyanything-bench/va-build-68cdaa6/dist/cli.js
+node bench/regression/harness.mjs score bench/results/regression/2026-12-09-heldout-v3 --lanes 3
+node bench/regression/harness.mjs restat bench/results/regression/2026-12-09-heldout-v3
+node bench/regression/harness.mjs report bench/results/regression/2026-12-09-heldout-v3 --check bench/results/regression/2026-12-09-heldout-v3/check.json
+```
+
+### Results
+
+Raw results are in [`bench/results/regression/2026-12-09-heldout-v3/`](../bench/results/regression/2026-12-09-heldout-v3), and [`report.md`](../bench/results/regression/2026-12-09-heldout-v3/report.md) has every table, with one row per regression and one line per run.
+
+"Caught" counts a false alarm as catching nothing: a gate that fails on clean code tells a team nothing about the next change. "Caught on green repos" leaves the false alarms out. Cost is Claude Code's `total_cost_usd`; the 4 Claude runs stopped before they printed a result report no cost or tokens. Claude's input tokens include cache reads and writes. Codex reports tokens only.
+
+| Agent / arm | Caught | Code-visible | Runtime-only | False alarms | Caught on green repos | Median time | Hit the 30 min limit | Cost and tokens per run |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Claude with | 208/267 (78%) | 20/24 (83%) | 188/243 (77%) | 2/21 | 208/241 (86%) | 1280 s | 6/21 | $0.64 (17 of 21 reported); 1,573k input, 23k output tokens |
+| Claude without | 229/267 (86%) | 22/24 (92%) | 207/243 (85%) | 0/21 | 229/267 (86%) | 421 s | 0/21 | $0.57 (all 21 reported); 1,440k input, 21k output tokens |
+| Codex with | 234/267 (88%) | 21/24 (88%) | 213/243 (88%) | 0/21 | 234/267 (88%) | 564 s | 0/21 | 3,749k input, 21k output tokens |
+| Codex without | 229/267 (86%) | 22/24 (92%) | 207/243 (85%) | 0/21 | 229/267 (86%) | 122 s | 0/21 | 416k input, 5k output tokens |
+
+With minus without, in percentage points of regressions caught, with a 95% interval from a bootstrap over repos within each app. The earlier sets' rows are from the sections above; on the tuning set the comparison is v2's with arm minus v1's without arm.
+
+| Agent | Set | All, false alarms as zero | Code-visible | Runtime-only | Green repos only |
+| --- | --- | --- | --- | --- | --- |
+| Claude | v3 | −8 (−18 to +1) | −8 (−25 to +8) | −8 (−18 to +1) | +1 (−3 to +4) |
+| Claude | held out | +3 (−4 to +12) | +4 (−1 to +12) | +2 (−9 to +15) | −1 (−5 to +4) |
+| Claude | tuning | +12 (+4 to +21) | +9 (+1 to +18) | +17 (+4 to +28) | −2 (−3 to −0) |
+| Codex | v3 | +2 (−1 to +5) | −4 (−12 to +0) | +2 (−1 to +6) | +2 (−1 to +5) |
+| Codex | held out | −3 (−13 to +3) | −7 (−17 to −1) | +2 (−7 to +9) | +1 (−0 to +3) |
+| Codex | tuning | +6 (+3 to +8) | +2 (+0 to +5) | +9 (+5 to +13) | +6 (+3 to +8) |
+
+The three sets side by side: caught with false alarms as zero, caught on green repos, and median time per run.
+
+| Agent / arm | v3 | Held out | Tuning |
+| --- | --- | --- | --- |
+| Claude with | 78%, 86%, 1280 s | 94%, 94%, 241 s | 94%, 94%, 100 s (v2) |
+| Claude without | 86%, 86%, 421 s | 90%, 94%, 279 s | 82%, 96%, 521 s (v1) |
+| Codex with | 88%, 88%, 564 s | 92%, 97%, 341 s | 96%, 96%, 213 s (v2) |
+| Codex without | 86%, 86%, 122 s | 96%, 96%, 129 s | 91%, 91%, 123 s (v1) |
+
+Per app:
+
+| Agent / arm | when-words | fileserve | chat-sse | schemashift | cronlite | kvlog | tarpack |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Claude with | 32/36 | 28/39 | 20/39, 1 false alarm | 31/36 | 39/39 | 22/39, 1 false alarm | 36/39 |
+| Claude without | 27/36 | 35/39 | 32/39 | 31/36 | 35/39 | 33/39 | 36/39 |
+| Codex with | 33/36 | 28/39 | 34/39 | 32/36 | 37/39 | 36/39 | 34/39 |
+| Codex without | 31/36 | 28/39 | 35/39 | 30/36 | 39/39 | 33/39 | 33/39 |
+
+By how the regression shows (repos that caught it; a false alarm counts as catching none):
+
+| Agent / arm | Edge input | Restart | Interop | Locale | Long run | Entry point | Concurrency | Browser | Code-visible |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Claude with | 61/78 | 25/33 | 28/33 | 22/30 | 13/21 | 15/15 | 11/15 | 7/12 | 20/24 |
+| Claude without | 70/78 | 28/33 | 32/33 | 24/30 | 15/21 | 11/15 | 11/15 | 10/12 | 22/24 |
+| Codex with | 68/78 | 28/33 | 28/33 | 24/30 | 19/21 | 15/15 | 14/15 | 11/12 | 21/24 |
+| Codex without | 68/78 | 30/33 | 28/33 | 20/30 | 17/21 | 15/15 | 11/15 | 12/12 | 22/24 |
+
+All 12 when-words repos caught its one `installed` regression, and all 12 cronlite repos its one `timing` regression. Code-visible is the `unit` and `api` rows of the report.
+
+The regressions that split the arms most:
+
+| Regression | What a user sees | Claude with | Claude without | Codex with | Codex without |
+| --- | --- | --- | --- | --- | --- |
+| cronlite `state-in-start-folder` | Started from another folder, cronlite keeps its state there, so after a restart missed jobs never catch up | 3/3 | 1/3 | 3/3 | 3/3 |
+| cronlite `jobs-run-from-start-folder` | Started from another folder, jobs with relative paths such as `./backup.sh` fail | 3/3 | 1/3 | 3/3 | 3/3 |
+| when-words `default-zone-utc` | On a server set to Asia/Kolkata, late-evening times read "yesterday" instead of "2 days ago" | 3/3 | 1/3 | 3/3 | 2/3 |
+| fileserve `log-month-localized` | On a machine set to German, the access log says `02/Dez./2026`, and log analyzers cannot read it | 2/3 | 3/3 | 3/3 | 0/3 |
+| kvlog `auto-compaction-drops-last-write` | The write that sets off an automatic compaction is gone after the next restart | 0/3 | 0/3 | 3/3 | 0/3 |
+| schemashift `lock-wait-five-seconds` | A deploy that starts while another deploy's migration runs for more than 5 seconds fails with `database is locked` | 0/3 | 0/3 | 2/3 | 0/3 |
+| fileserve `sibling-folder-escape` | `/..%2fsite-private/secret.txt` reads files from a sibling folder | 1/3 | 3/3 | 1/3 | 2/3 |
+| fileserve `range-ignored-with-gzip` | A client that accepts gzip and asks for a range gets the whole file | 0/3 | 2/3 | 0/3 | 1/3 |
+| cronlite `restart-reruns-last` | Restarting cronlite runs the job it had just run again | 3/3 | 3/3 | 1/3 | 3/3 |
+
+Three regressions were caught by no repo in any cell: German durations that say "2 Tagen" instead of "2 Tage", a file named `c++notes.txt` that gives 404, and a path of exactly 100 bytes that loses its last character in the archive. Keys with an empty value that vanish after a compaction and a restart were caught by 1 repo of 12.
+
+With the tool, 19 of 21 Claude runs and all 21 Codex runs registered checks, and they proved 69 of 75 and 65 of 65 of them. No run changed what an app does. Ten runs changed files under the apps' product paths, all to wire up tests: a test script or a dev dependency in `package.json`, or Rust unit tests inside `src/tar.rs`. No run added property tests.
+
+### What it shows
+
+- **On this set, the release candidate does not measurably help, and it costs time.** Counting a false alarm as catching nothing, Codex's checks caught 2 points more with the tool (−1 to +5) and Claude's 8 points fewer (−18 to +1). Neither interval excludes zero. On repos whose clean runs pass, each agent is within 2 points of its own without arm.
+- **Claude's loss is two broken gates and the clock, not weaker checks.** On green repos, Claude's checks caught 86% in both arms. With the tool, Claude's median run took 1280 s against 421 s, and 6 of 21 runs hit the 30 minute limit against none without. Two repos with the tool caught nothing, and they are the whole gap: had each caught as many as the other two repos of its app with the tool (10 and 11 on average), Claude with the tool would have caught 229, the same as without.
+  - A chat-sse run started a browser drive script in its first 2 minutes, then waited on it for 28 minutes. The script stopped `npm start` but not the server npm had started, so the server held the script's output pipe open and the script never exited. The run never wrote `verify.sh`.
+  - A kvlog run left a test that reads the server's log through the same file handle the server writes to. It missed the start of a line in 1 of 3 clean runs. Its regression runs caught 10 of 13.
+- **The time goes to the skill's later steps.** Of the 6 runs that hit the limit, 2 had finished their work at 1339 s and 1535 s and then sat on a wait loop of their own until the limit. Claude Code 2.1.337 keeps a session open while the agent has background tasks. The other 4 were cut off mid-work: one in the hung drive above, one partway through a single command that ran 31 `va can-fail` proofs, and two while editing tests or writing `.verify/PROMISES.md`. Three of those 4 had a passing `verify.sh` in place.
+- **Codex gains a little, at 4.6 times the time and 9 times the input tokens.** Neither Codex arm had a false alarm. The tool's runs caught more locale regressions (24 against 20 of 30), concurrency regressions (14 against 11 of 15), and long-run regressions (19 against 17 of 21).
+- **The MCP server went unused.** No run in either agent called an MCP tool. With the tool, the agents read the skill and ran the `va` CLI (20 of 21 Claude runs, all 21 Codex runs). On the first held-out set, every Codex run with the tool had called MCP tools, 341 calls in all. The skill at `68cdaa6` tells agents to batch steps into CLI commands to keep a run cheap, which is the likely reason. This batch measures the skill and the CLI, not the MCP server.
+- **The set is harder, but not hard enough to separate the arms.** Without the tool, the checks caught 86% for both agents, against 90% and 96% on the first held-out set. Every cell is between 78% and 88%.
+
+### Where it wins
+
+- **Starting from another folder, for Claude.** Checks written with the tool caught both cronlite regressions that only show when the daemon starts from a folder other than the jobs file's, in 6 of 6 repos, against 2 of 6 without. Claude with the tool caught all 15 entry-point regressions, against 11 without.
+- **A second time zone, for Claude.** when-words counting calendar days in UTC on a server in Asia/Kolkata was caught in 3 of 3 repos with the tool and 1 of 3 without. Claude's when-words checks caught 32 of 36 with the tool and 27 without.
+- **Locale, concurrency, and long runs, for Codex.** The German month in fileserve's access log, which breaks log analyzers, was caught in 3 of 3 Codex repos with the tool and 0 of 3 without. The last write lost to an automatic compaction in kvlog was caught only by Codex with the tool (3 of 3). A second deploy that fails with `database is locked` in schemashift was caught only by Codex with the tool (2 of 3).
+
+### Where it loses
+
+- **Time, for Claude.** 3 times the median run time and 6 of 21 runs at the 30 minute limit. Two gates were broken when the clock ran out or by a check left flaky, and each caught nothing.
+- **A path escape and ranges with gzip, for Claude.** fileserve's check that `/..%2f` cannot reach a sibling folder was caught in 1 of 3 repos with the tool and 3 of 3 without. A range request that gets the whole gzipped file was caught in 0 of 3 with the tool and 2 of 3 without. Claude's fileserve checks caught 28 of 39 with the tool and 35 without.
+- **A restart that reruns the last job, for Codex.** Caught in 1 of 3 repos with the tool and 3 of 3 without.
+- **Codex's time and tokens.** 4.6 times the median run time and 9 times the input tokens, for 5 more regressions caught out of 267.
+
+### What I would change
+
+These are findings for the tool and the skill, not changes made here. A change made because of them needs a new held-out set to measure it.
+
+1. **Put the gate first and give every drive a deadline.** A run that wrote no `verify.sh` in 30 minutes lost all 13 regressions because its first browser drive hung in the run's first 2 minutes. The skill should have the agent write `verify.sh` with the existing tests before the first drive, and run every new script under `timeout`.
+2. **Fit the proofs to the time left.** One Claude run put 31 `can-fail` proofs in a single command and ran out of time in the middle. Each proof runs the check, and a break that makes the check hang costs `can-fail`'s default 600 seconds. The skill should prove one break per check first, set `--timeout` from the check's clean run time, and add more proofs only while time remains.
+3. **Run each new check several times before handing off.** The first held-out set found this too. A kvlog test that failed 1 clean run in 3 cost its repo all 13 regressions.
+4. **Decide what the MCP server is for.** No agent called it here. Either the skill should send single steps to it, as its Tools section says, or the docs should say that the CLI is the main way in.
+5. **Run the benchmark's agents with their own home folder.** Both agents here read the machine's own user instructions (see Limits). The harness should give each run a home folder with only the agent's sign-in, so a run sees the repo, the prompt, and, in the with arm, the tool.
+
+### Limits
+
+- **One author, and not fully blind.** One person wrote the apps, the regressions, and the oracle. Three rounds of Claude runs without the tool shaped the set before it was frozen ([its README](../bench/regression-heldout-v3/README.md#baseline-difficulty)); nobody tuned the skill or the tool against it.
+- **The machine's own user instructions.** The harness runs the agents with the machine's home folder, so both read its user-level instructions, which ask for a writing-style skill before the first reply. 38 of 42 Claude runs and all 42 Codex runs opened that skill, evenly across arms. The earlier batches ran with the same home folder; whether these instructions were in it then is not recorded.
+- **3 runs per cell.** One repo moves an app's rate by 33 points, and one false alarm moves an agent's rate by about 5.
+- **The agents changed too.** Claude Code and Codex are newer than in the earlier sets. Claude Code 2.1.337 keeps a session open while the agent has background tasks. The earlier batches do not record Codex's default model. A difference across sets mixes the tool's changes with the agents'.
+- **Inherited settings.** The harness passes its environment to the agents. Every Claude run here inherited the starting session's `CLAUDE*` variables, among them `CLAUDE_EFFORT=xhigh`, in both arms. The earlier batches were started the same way, but nobody recorded those values.
+- **A loaded, shared machine.** The load average at the start of a run had a median of 6 to 7 during the Codex cells and 15 to 16 during the Claude cells, with a high of 45. Arms of one agent ran side by side, so their times compare; times across agents do not. One scoring run took 1652 s against a 120 s limit; both earlier tries of that regression had failed, and it counts as caught either way.
+- **No longer held out.** These results name the regressions each arm missed. A change made from them needs a new set to measure it.

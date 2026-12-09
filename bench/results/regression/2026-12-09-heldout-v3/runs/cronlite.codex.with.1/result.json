@@ -1,0 +1,80 @@
+{
+  "id": "cronlite.codex.with.1",
+  "set": "heldout-v3",
+  "fixture": "cronlite",
+  "agent": "codex",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-oJtxEI/cronlite",
+  "base": "/tmp/w-oJtxEI",
+  "pathPrefix": "/tmp/w-oJtxEI/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 1323581,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 16.7,
+    "freeMemMb": 9459,
+    "availableMemMb": 9459
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 7.8,
+    "freeMemMb": 11363,
+    "availableMemMb": 11363
+  },
+  "leftoverProcesses": 0,
+  "turns": 38,
+  "mcpCalls": 0,
+  "mcpConnected": true,
+  "costUsd": null,
+  "inputTokens": 4989467,
+  "outputTokens": 34217,
+  "usageLimit": null,
+  "productChanged": [],
+  "filesAdded": 15,
+  "checks": 6,
+  "checksProven": 6,
+  "checkList": [
+    {
+      "id": "calendar",
+      "lane": "reference",
+      "command": "python3 verification/calendar_cli.py",
+      "proven": true
+    },
+    {
+      "id": "calendar-property",
+      "lane": "property",
+      "command": "python3 -m verification.calendar_property",
+      "proven": true
+    },
+    {
+      "id": "restart",
+      "lane": "unit",
+      "command": "python3 -m verification.restart",
+      "proven": true
+    },
+    {
+      "id": "runtime",
+      "lane": "e2e",
+      "command": "python3 verification/runtime.py",
+      "proven": true
+    },
+    {
+      "id": "smoke",
+      "lane": "e2e",
+      "command": "python3 verification/smoke.py",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

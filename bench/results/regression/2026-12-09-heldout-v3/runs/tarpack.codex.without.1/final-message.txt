@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-XCkwcB/tarpack/verify.sh). It runs the Rust and CLI tests and exits nonzero on any failure.
+
+All 12 tests passed. They cover GNU tar and Python `tarfile` interoperability, reproducible archives, long Unicode paths, links, permissions, timestamps, unsafe extraction paths, damaged archives, and CLI exit codes. The 8 GiB tests check header encoding and decoding without writing a multi-gigabyte file.
+
+I also reversed archive entry order in a temporary copy and confirmed that `verify.sh` reported the regression and exited 1.

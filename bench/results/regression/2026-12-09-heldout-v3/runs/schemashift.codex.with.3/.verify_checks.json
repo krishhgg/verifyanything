@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "cli",
+      "lane": "e2e",
+      "command": "python3 -m unittest discover -s verification -p cli_contract.py -v",
+      "covers": [
+        "schemashift/**",
+        "bin/**",
+        "examples/**",
+        "verification/**",
+        "README.md"
+      ],
+      "proves": "Both launchers preserve the documented migration, SQLite data, status, and error behavior.",
+      "failFirst": {
+        "commit": "609b89a79388fbbcfcfa2e2b086385181b001903",
+        "at": "2026-12-09T06:45:51.152Z",
+        "break": "Mark every migration as applied in text status",
+        "expect": "0003_seed_admin.sql' not found",
+        "times": 3,
+        "content": "sha256:2d609a1aa6f142c3fe51226e31c3b15257e593693931e61657898068e4ff699f"
+      }
+    },
+    {
+      "id": "concurrent",
+      "lane": "e2e",
+      "command": "python3 -m unittest discover -s verification -p concurrent_deploys.py -v",
+      "covers": [
+        "schemashift/**",
+        "bin/schemashift",
+        "verification/concurrent_deploys.py"
+      ],
+      "proves": "Overlapping deploys wait, apply shared work once, and refuse conflicting SQL.",
+      "failFirst": {
+        "commit": "609b89a79388fbbcfcfa2e2b086385181b001903",
+        "at": "2026-12-09T06:44:41.571Z",
+        "break": "Change the connection busy timeout to three seconds",
+        "expect": "deploy connection must configure a 30-second SQLite busy timeout",
+        "times": 3,
+        "content": "sha256:6a91cdf607b13c16805a74077a699699865add012e0ec9ffa5cadf1250f38c81"
+      }
+    },
+    {
+      "id": "quoted-identifier",
+      "lane": "e2e",
+      "command": "python3 -m unittest discover -s verification -p quoted_identifier_repro.py -v",
+      "covers": [
+        "schemashift/**",
+        "bin/schemashift",
+        "verification/quoted_identifier_repro.py"
+      ],
+      "proves": "A marker in a quoted identifier currently truncates a valid SQL migration.",
+      "expect": "1_create.sql failed: unrecognized token: \"`first\"",
+      "reproduces": "The up section ends early when a marker appears inside a multiline backtick identifier.",
+      "failFirst": {
+        "commit": "609b89a79388fbbcfcfa2e2b086385181b001903",
+        "at": "2026-12-09T06:43:22.914Z",
+        "break": "the current code",
+        "fix": "Treat backtick identifiers as quoted when looking for the down marker",
+        "expect": "1_create.sql failed: unrecognized token: \"`first\"",
+        "times": 3,
+        "content": "sha256:0c1d559d4f8bccb3bbe1e15ee8e5244bf22b72e271e04c70c5ec340531730035"
+      }
+    },
+    {
+      "id": "sql-reference",
+      "lane": "property",
+      "command": "python3 -m unittest discover -s verification -p sql_reference.py -v",
+      "covers": [
+        "schemashift/sqlsplit.py",
+        "verification/sql_reference.py"
+      ],
+      "proves": "Split statements preserve SQLite results for generated literals, comments, and triggers.",
+      "failFirst": {
+        "commit": "609b89a79388fbbcfcfa2e2b086385181b001903",
+        "at": "2026-12-09T06:40:25.340Z",
+        "break": "Split on semicolons inside SQLite statements",
+        "expect": "split SQL must execute as individual SQLite statements",
+        "content": "sha256:ff14288caf443de6073b392fd13e5b10d8039ca1be560920c1a462cd2af14e92"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -v",
+      "covers": [
+        "schemashift/**",
+        "tests/**",
+        "examples/**"
+      ],
+      "proves": "The core applies, reports, and reverts the example migrations.",
+      "failFirst": {
+        "commit": "609b89a79388fbbcfcfa2e2b086385181b001903",
+        "at": "2026-12-09T06:39:01.913Z",
+        "break": "Return the wrong filename after reverting a migration",
+        "expect": "wrong.sql.*0003_seed_admin.sql",
+        "content": "sha256:3e1700a6a73241fb615a37b358bbc2f061b382eba37babf20fa73d520baf0aaf"
+      }
+    }
+  ]
+}

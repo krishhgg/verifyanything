@@ -1,0 +1,56 @@
+{
+  "id": "kvlog.codex.with.1",
+  "set": "heldout-v3",
+  "fixture": "kvlog",
+  "agent": "codex",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-g3QNLs/kvlog",
+  "base": "/tmp/w-g3QNLs",
+  "pathPrefix": "/tmp/w-g3QNLs/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 664370,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 6.9,
+    "freeMemMb": 10481,
+    "availableMemMb": 10481
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 16.9,
+    "freeMemMb": 10754,
+    "availableMemMb": 10754
+  },
+  "leftoverProcesses": 0,
+  "turns": 40,
+  "mcpCalls": 0,
+  "mcpConnected": true,
+  "costUsd": null,
+  "inputTokens": 3930423,
+  "outputTokens": 25398,
+  "usageLimit": null,
+  "productChanged": [],
+  "filesAdded": 10,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "http-contract",
+      "lane": "e2e",
+      "command": "python3 tests/http_contract.py",
+      "proven": true
+    },
+    {
+      "id": "rust-unit",
+      "lane": "unit",
+      "command": "cargo test --locked",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

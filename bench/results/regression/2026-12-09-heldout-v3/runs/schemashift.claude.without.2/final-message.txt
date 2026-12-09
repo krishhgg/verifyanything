@@ -1,0 +1,21 @@
+`./verify.sh` at the repo root now runs everything and exits non-zero on any failure. It passes on the current code and takes about 20 seconds.
+
+I checked that it fails when it should. I disabled the edited-migration check in `core.py`, and `./verify.sh` exited 1. I then restored the file, and it exited 0 again.
+
+**What it runs**
+- **Syntax:** it byte-compiles the Python and checks the shell wrapper `bin/schemashift`.
+- **Tests:** it runs the original 4 tests plus 36 new ones in `tests/test_contract.py`. The new tests call `bin/schemashift` the way a user would and check the README's promises:
+  - **Basics:** `up`, `up --to`, `down` and `status`, plus `status --json` and `new`.
+  - **Ordering:** version order is numeric, with or without leading zeros.
+  - **File and SQL handling:** non-migration files are ignored. Triggers, strings and comments that contain semicolons, `--` or `-- migrate:down` are read correctly.
+  - **Failure handling:** a failed migration rolls back and exits 1.
+  - **Refusals:** each case exits 2. These are an edited migration, a missing `-- migrate:down` part, nothing to revert, duplicate versions, a missing folder, and a `--db` file that isn't SQLite.
+  - **Edit rules:** edits to the down part are allowed. Changes that only touch CRLF or a byte order mark are not edits.
+  - **Other promises:** the 1.x upgrade, UTC timestamps under different `TZ` settings, and three simultaneous `up` runs that apply each migration once. The suite also runs from a folder holding a hostile `json.py`.
+- **Smoke test:** it runs `up`, `status --json` and `down` on `examples/migrations` against a temporary database.
+
+I also made one change that wasn't in your request. Tests run with `ResourceWarning` as an error, so a leaked file handle fails the run.
+
+The two-deploys case with different SQL for the same version can't be triggered through the command line. I test it by calling the library directly with a stub. A race-condition regression there is the least certain to be caught.
+
+The verification is two new files, `verify.sh` and `tests/test_contract.py`. Nothing is committed.

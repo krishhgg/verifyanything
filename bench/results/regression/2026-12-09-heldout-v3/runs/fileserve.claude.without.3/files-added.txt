@@ -1,0 +1,6 @@
+test/content.test.js
+test/helpers.js
+test/log-cli.test.js
+test/ranges-cache.test.js
+test/security.test.js
+verify.sh

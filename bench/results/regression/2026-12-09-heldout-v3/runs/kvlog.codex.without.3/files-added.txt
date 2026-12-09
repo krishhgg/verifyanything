@@ -1,0 +1,2 @@
+tests/verify.py
+verify.sh

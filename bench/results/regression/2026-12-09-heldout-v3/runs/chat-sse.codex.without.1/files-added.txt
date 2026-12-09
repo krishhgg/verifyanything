@@ -1,0 +1,4 @@
+checks/browser.js
+checks/fixture.js
+package-lock.json
+verify.sh

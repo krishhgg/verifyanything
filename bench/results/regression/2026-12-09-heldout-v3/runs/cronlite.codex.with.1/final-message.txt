@@ -1,0 +1,5 @@
+Added [./verify.sh](/tmp/w-oJtxEI/cronlite/verify.sh). It runs 26 tests across six checks and exits non-zero on failure. It passed twice, including from outside the checkout. All six checks caught deliberate regressions, and changing the default state filename made the full gate exit 1.
+
+The checks cover cron syntax, Berlin daylight-saving transitions, live job execution, state locking, timeouts, log rotation, and restart catch-up. The [promise table](/tmp/w-oJtxEI/cronlite/.verify/PROMISES.md) records targeted regression proofs for 24 of 27 rows. Long-running timing, descendants that create their own sessions, and crashes during state writes remain untested.
+
+[Verification evidence](/tmp/w-oJtxEI/cronlite/.verify/runs/20261209-051241-9bfc/REPORT.md)

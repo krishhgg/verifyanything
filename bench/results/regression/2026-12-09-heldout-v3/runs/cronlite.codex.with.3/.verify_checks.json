@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "cli",
+      "lane": "e2e",
+      "command": "python3 verification/cli.py -v",
+      "covers": [
+        "cronlite/**",
+        "bin/cronlite",
+        "verification/cli.py"
+      ],
+      "proves": "Both CLI entry points print the expected schedules and exit with code 2 on invalid input.",
+      "failFirst": {
+        "commit": "1963b31e0f2f069022bf6d472ba72c26a974ca8b",
+        "at": "2026-12-09T06:52:34.848Z",
+        "break": "Require both restricted day fields to match",
+        "expect": "FAIL: test_restricted_days_match_either_field",
+        "times": 3,
+        "content": "sha256:cc95ca2cc79d9a79bc4266b6aba674049d2c252c8bf3b80acd80924ccf48f39b"
+      }
+    },
+    {
+      "id": "daemon",
+      "lane": "e2e",
+      "command": "python3 verification/daemon.py -v",
+      "covers": [
+        "cronlite/**",
+        "bin/cronlite",
+        "verification/daemon.py"
+      ],
+      "proves": "The scheduler runs real jobs and preserves locking, restart, signal, output and log contracts.",
+      "failFirst": {
+        "commit": "1963b31e0f2f069022bf6d472ba72c26a974ca8b",
+        "at": "2026-12-09T07:02:44.053Z",
+        "break": "Run job commands relative to the launcher instead of the jobs file",
+        "expect": "job must write its marker in the jobs directory",
+        "times": 3,
+        "content": "sha256:8a76416d231f8cf15126eb3da8bd7ab667f9f7bad63167c9b5c7809621d10fed"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -v",
+      "covers": [
+        "cronlite/expr.py",
+        "cronlite/daemon.py",
+        "tests/**"
+      ],
+      "proves": "Checks cron syntax, UTC search bounds and the default log threshold.",
+      "failFirst": {
+        "commit": "1963b31e0f2f069022bf6d472ba72c26a974ca8b",
+        "at": "2026-12-09T06:58:02.891Z",
+        "break": "Set default log rotation to 512 KiB",
+        "expect": "FAIL: test_default_log_threshold_is_one_mibibyte",
+        "content": "sha256:a448a8d0b700b0610dcff193656b9d82b3cf01d1a6c986a89d7264a4712c87fc"
+      }
+    }
+  ]
+}

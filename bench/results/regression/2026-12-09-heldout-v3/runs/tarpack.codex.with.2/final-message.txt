@@ -1,0 +1,5 @@
+Run [./verify.sh](/tmp/w-KbtxWQ/tarpack/verify.sh) from the repo root. It runs four Rust tests and seven CLI tests against a fresh Cargo installation. It prints diagnostics and exits non-zero on the first failing check.
+
+The CLI tests cover GNU tar and Python interoperability, reproducible archives, metadata and links, extraction refusals, and damaged archives. Both suites passed twice. I also changed the default extraction directory temporarily and confirmed the full script exited `1`, then passed after the source was restored.
+
+The [promise table](/tmp/w-KbtxWQ/tarpack/.verify/PROMISES.md) records 15 behaviors with targeted regression proofs. The 8 GiB boundary is tested at the header level. The largest end-to-end payload tested was 128 KiB plus seven bytes.

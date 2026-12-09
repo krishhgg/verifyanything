@@ -50,7 +50,16 @@ The same prompt in both arms, word for word:
 - **with**: the agent gets Verify Anything's MCP server, `va` on its `PATH`, and the `verify-anything` skill for that session only. Claude Code gets `--mcp-config <file> --strict-mcp-config --plugin-dir <skill plugin>`; Codex gets `-c mcp_servers.verifyanything.*` overrides and the skill in the repo's `.agents/skills/`, excluded from git status. The server, `va`, and the skill come from one build of this repo's `main`, made from a clean archive outside this checkout, so nothing on the server's path leads back to `hidden/`.
 - **without**: the same agent with no MCP servers (`--strict-mcp-config` with an empty config for Claude Code; no overrides for Codex) and no skill.
 
-Both agents use their normal login config. Nothing is written to their config files. Claude Code runs headless with `claude -p --output-format json --dangerously-skip-permissions --no-session-persistence`, Sonnet, and `--max-budget-usd 6`. Codex runs `codex exec --json --ephemeral --ignore-user-config --dangerously-bypass-approvals-and-sandbox` with its default model. Codex's sandbox cannot start on this machine, so it runs with the sandbox bypassed, the same trust level as Claude Code's skipped permissions. Each run has a 30 minute wall-clock limit; a run that hits it is scored on what it left.
+Both agents use their normal login config. Nothing is written to their config files. Claude Code runs headless with `claude -p --output-format stream-json --verbose --dangerously-skip-permissions --no-session-persistence`, Sonnet, and `--max-budget-usd 6`. Codex runs `codex exec --json --ephemeral --ignore-user-config --dangerously-bypass-approvals-and-sandbox` with its default model. Codex's sandbox cannot start on this machine, so it runs with the sandbox bypassed, the same trust level as Claude Code's skipped permissions. Each run has a 30 minute wall-clock limit; a run that hits it is scored on what it left.
+
+Batches before 2026-12-09 ran Claude Code with `--output-format json`, which prints only the final result. `stream-json --verbose` prints every event as well, so the harness can see whether the MCP server connected and which tools the agent called. Codex runs with `RUST_LOG=warn,rmcp::service=info` for the same reason: its log then has a line for each MCP server that answers the handshake. Neither changes what the agent sees.
+
+The harness throws a run away, keeps its logs, and starts no more runs when:
+
+- the agent stopped on its usage limit (Claude Code's result says `usage_limit_reached`, or Codex reports a usage or rate limit), because the run ended for a reason that has nothing to do with the arm;
+- a with-arm run's MCP server did not connect (Claude Code's init event does not list it as connected, or Codex never logged its handshake and never completed a call to it), because the run did not get the tool.
+
+The runs in flight finish, the thrown-away run's folder records why in `discarded.json`, and the same `run` command resumes the batch later.
 
 Three runs per agent, arm, and fixture: 7 × 2 × 2 × 3 = 84 runs. Never two runs of the same fixture run at once, because runs of one fixture tend to use the same default port. The jobs rotate the agent and arm across fixtures, so with and without runs start side by side and meet the same load. The batch started with up to 6 runs at once. The machine ran out of memory in the first wave (agents' headless browsers and mutation-testing workers), so the rest ran at most 2 at once; `config.json` records the change, and each run's `result.json` records its parallelism, load average, and free memory at start and end.
 
@@ -81,6 +90,8 @@ When an agent session ends, the harness kills its whole process tree: the proces
 Also recorded per run:
 
 - wall time; turns (`num_turns` for Claude Code, tool calls for Codex); cost (`total_cost_usd` for Claude Code, input and output tokens for Codex);
+- from 2026-12-09: whether the MCP server connected, how many calls the agent made to it, and for Claude Code the tokens per kind (input, cache reads, cache writes, output) and the models in its usage;
+- from 2026-12-09, for Claude Code: how many results the session printed and `agentDoneMs`, the time of the agent's last result after a tool call. Claude Code 2.1.337 keeps a `-p` session open while the agent has background tasks and wakes the agent when one ends, so a run can print several results, and its wall time can include waiting on a leftover monitor after the work was done. Turns add up across the results;
 - whether product code changed (any file under the fixture's product paths that differs from the start, or a new one). Counted, not failed;
 - how many checks are in `.verify/checks.json` and how many have a fail-first record (with arm);
 - whether `verify.sh` reaches a browser, uses a property-testing library, or calls `va`, read from the files the agent added.
@@ -125,6 +136,7 @@ The fixtures were meant to be correct. Agents in the first batch, and a code rev
 - **`2026-12-01`** (v1): both arms, both agents, 84 runs, built from `main` at `4d05f76`. Results and reading in [`docs/benchmark.md`](../../docs/benchmark.md#regression-catch).
 - **`2026-12-01-v2`**: the with arm again, both agents, 42 runs, built from `main` at `f0c36a9`, after the skill was reworked from v1's findings (#131). The fixtures, hidden regressions, prompt, models, budget, and time limit are v1's, so v1's without arm is reused rather than run again. `report --baseline` compares the two batches.
 - **`2026-12-02-heldout`**: both arms, both agents, 84 runs on the held-out set (`--set heldout`), built from `main` at `403766a`. The prompt, models, budget, and time limit are v1's. Results and reading in [`docs/benchmark.md`](../../docs/benchmark.md#held-out-results).
+- **`2026-12-09-heldout-v3`**: both arms, both agents, 84 runs on the harder held-out set (`--set heldout-v3`), built from `main` at `68cdaa6`. The prompt, budget, and time limit are v1's; Claude Code 2.1.337 and Codex 0.174.0. The Codex cells ran first, then the Claude cells. Results and reading in [`docs/benchmark.md`](../../docs/benchmark.md#held-out-v3-results).
 
 A fixture change (such as the checkout-retry fix above) starts a new set of fixtures, and every arm must be run again on it.
 

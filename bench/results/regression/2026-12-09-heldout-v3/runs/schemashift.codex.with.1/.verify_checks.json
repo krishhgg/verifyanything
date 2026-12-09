@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "cli",
+      "lane": "e2e",
+      "command": "python3 -m unittest discover -s verification -p test_cli.py -v",
+      "covers": [
+        "bin/**",
+        "schemashift/**",
+        "examples/**",
+        "verification/test_cli.py"
+      ],
+      "proves": "The public launcher persists migration state across separate invocations.",
+      "failFirst": {
+        "commit": "e7f40d4c2404b9cd4c0b5ccd55dfd6e6a9f78b10",
+        "at": "2026-12-09T05:06:57.004Z",
+        "break": "Commit the partial migration when SQL fails",
+        "expect": "failed migration rolls back data",
+        "times": 3,
+        "content": "sha256:29bedad43e974fc9109e125a93c2660f81421e20068ccd826238b8468da8c730"
+      }
+    },
+    {
+      "id": "concurrency",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s verification -p test_concurrency.py -v",
+      "covers": [
+        "schemashift/core.py",
+        "verification/test_concurrency.py"
+      ],
+      "proves": "Two connections with stale snapshots commit one set of writes and refuse conflicting SQL.",
+      "failFirst": {
+        "commit": "e7f40d4c2404b9cd4c0b5ccd55dfd6e6a9f78b10",
+        "at": "2026-12-09T05:06:58.774Z",
+        "break": "Silently accept a conflicting concurrent migration",
+        "expect": "the losing deploy refuses conflicting SQL",
+        "times": 3,
+        "content": "sha256:84cdff81d4d9cdcb5e2117f5b0f523b996df526e5ff2f0a6c4af8d7ed260acc1"
+      }
+    },
+    {
+      "id": "sql-reference",
+      "lane": "reference",
+      "command": "python3 -m unittest discover -s verification -p test_sql_reference.py -v",
+      "covers": [
+        "schemashift/sqlsplit.py",
+        "verification/test_sql_reference.py"
+      ],
+      "proves": "Twenty-four SQL scripts produce the same audit rows as SQLite executescript.",
+      "failFirst": {
+        "commit": "e7f40d4c2404b9cd4c0b5ccd55dfd6e6a9f78b10",
+        "at": "2026-12-09T05:06:59.472Z",
+        "break": "Split at every semicolon even inside a trigger",
+        "expect": "split SQL must execute like SQLite",
+        "content": "sha256:43619f4e36d88a9dd3d53bc9f1774e77d5cdfc87c91e690941a20fb8aa5ea18d"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -v",
+      "covers": [
+        "schemashift/**",
+        "tests/**",
+        "examples/**"
+      ],
+      "proves": "The library applies, reverts, and reports the example migrations.",
+      "failFirst": {
+        "commit": "e7f40d4c2404b9cd4c0b5ccd55dfd6e6a9f78b10",
+        "at": "2026-12-09T05:06:28.745Z",
+        "break": "Choose the oldest migration on down",
+        "expect": "0001_create_users.sql.*0003_seed_admin.sql",
+        "content": "sha256:3e1700a6a73241fb615a37b358bbc2f061b382eba37babf20fa73d520baf0aaf"
+      }
+    }
+  ]
+}

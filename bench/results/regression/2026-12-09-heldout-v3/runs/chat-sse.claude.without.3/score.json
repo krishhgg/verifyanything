@@ -1,0 +1,257 @@
+{
+  "scoredAt": "2026-12-09T12:04:10.126Z",
+  "scoreMs": 563579,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    14984,
+    14502,
+    14475
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "link-takes-the-period",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 14524,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "starts an empty chat (4.090416ms)\n✔ the stream is event-stream and delivers new messages with the message id as event id (101.680546ms)\n✔ every open stream gets every message, in order (107.791814ms)\n✔ a reconnect with Last-Event-ID gets what it missed, once, then live messages (33.757705ms)\n✔ lastEventId in the query works, and the header wins over it (4025.121599ms)\n✔ a stream with no last id starts with live messages only (110.871523ms)\nℹ tests 32\nℹ suites 0\nℹ pass 31\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 14127.334686\n\n✖ failing tests:\n\ntest at test/browser.test.js:169:1\n✖ links are clickable, trailing punctuation is left out, HTML stays text (257.127737ms)\n  AssertionError [ERR_ASSERTION]: see https://example.com.\n  + actual - expected\n  \n    [\n  +   'https://example.com.|https://example.com.'\n  -   'https://example.com|https://example.com'\n    ]\n  \n      at /tmp/w-fAMKXc/chat-sse/test/browser.test.js:187:46\n      at Array.forEach (<anonymous>)\n      at /tmp/w-fAMKXc/chat-sse/test/browser.test.js:187:11\n      at async scenario (/tmp/w-fAMKXc/chat-sse/test/browser.test.js:19:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ 'https://example.com.|https://example.com.' ],\n    expected: [ 'https://example.com|https://example.com' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "after-returns-newest-500",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 14669,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ")\n✔ history survives a restart and ids keep counting (123.131999ms)\n✔ the file holds one JSON object per line (10.057945ms)\n✔ a write cut short loses only that message, and later messages are not damaged (38.910013ms)\n✔ a missing history file starts an empty chat (6.169957ms)\n✔ the stream is event-stream and delivers new messages with the message id as event id (107.469171ms)\n✔ every open stream gets every message, in order (113.845855ms)\n✔ a reconnect with Last-Event-ID gets what it missed, once, then live messages (33.972857ms)\n✔ lastEventId in the query works, and the header wins over it (4025.595642ms)\n✔ a stream with no last id starts with live messages only (109.281725ms)\nℹ tests 32\nℹ suites 0\nℹ pass 31\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 14271.842858\n\n✖ failing tests:\n\ntest at test/api.test.js:119:1\n✖ after returns everything after an id, up to 500 (1123.185705ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  21 !== 11\n  \n      at /tmp/w-fAMKXc/chat-sse/test/api.test.js:124:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-fAMKXc/chat-sse/test/helpers/app.js:32:12)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 21,\n    expected: 11,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "text-trimmed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 14621,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ation_ms 14194.331271\n\n✖ failing tests:\n\ntest at test/api.test.js:47:1\n✖ text keeps leading spaces and line breaks; the name is trimmed (7.089985ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  'hi' !== '  \\n  hi\\n'\n  \n      at /tmp/w-fAMKXc/chat-sse/test/api.test.js:51:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-fAMKXc/chat-sse/test/helpers/app.js:32:12)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'hi',\n    expected: '  \\n  hi\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/browser.test.js:169:1\n✖ links are clickable, trailing punctuation is left out, HTML stays text (249.645767ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'indented\\n  lines'\n  - '  indented\\n  lines'\n  \n      at /tmp/w-fAMKXc/chat-sse/test/browser.test.js:193:12\n      at async scenario (/tmp/w-fAMKXc/chat-sse/test/browser.test.js:19:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'indented\\n  lines',\n    expected: '  indented\\n  lines',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "name-length-code-units",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 38941,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "at-sse/test/helpers/app.js:32:12)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 400,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/browser.test.js:198:3\n✖ a very long word, link or name does not make the phone page scroll sideways (5251.725679ms)\n  Error: timed out waiting for: document.querySelectorAll(\".msg\").length === 3 (last: false)\n      at Object.until (/tmp/w-fAMKXc/chat-sse/test/helpers/browser.js:91:15)\n      at async /tmp/w-fAMKXc/chat-sse/test/browser.test.js:204:7\n      at async scenario (/tmp/w-fAMKXc/chat-sse/test/browser.test.js:19:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n\ntest at test/browser.test.js:198:3\n✖ a very long word, link or name does not make the desktop page scroll sideways (5317.460103ms)\n  Error: timed out waiting for: document.querySelectorAll(\".msg\").length === 3 (last: false)\n      at Object.until (/tmp/w-fAMKXc/chat-sse/test/helpers/browser.js:91:15)\n      at async /tmp/w-fAMKXc/chat-sse/test/browser.test.js:204:7\n      at async scenario (/tmp/w-fAMKXc/chat-sse/test/browser.test.js:19:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n"
+    },
+    {
+      "id": "stream-starts-at-connect",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 44017,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "browser.js:91:15)\n      at async /tmp/w-fAMKXc/chat-sse/test/browser.test.js:77:9\n      at async scenario (/tmp/w-fAMKXc/chat-sse/test/browser.test.js:19:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n\ntest at test/browser.test.js:62:3\n✖ after the connection answers 502, the page reconnects and shows every missed message once, in order (11862.077436ms)\n  Error: timed out waiting for: document.querySelectorAll(\".msg\").length === 4 (last: false)\n      at Object.until (/tmp/w-fAMKXc/chat-sse/test/helpers/browser.js:91:15)\n      at async /tmp/w-fAMKXc/chat-sse/test/browser.test.js:77:9\n      at async scenario (/tmp/w-fAMKXc/chat-sse/test/browser.test.js:19:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n\ntest at test/browser.test.js:89:1\n✖ a message you send while the stream is down does not hide the ones you missed (12895.231005ms)\n  Error: timed out waiting for: document.querySelectorAll(\".msg\").length === 2 (last: false)\n      at Object.until (/tmp/w-fAMKXc/chat-sse/test/helpers/browser.js:91:15)\n      at async /tmp/w-fAMKXc/chat-sse/test/browser.test.js:105:7\n      at async scenario (/tmp/w-fAMKXc/chat-sse/test/browser.test.js:19:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n"
+    },
+    {
+      "id": "day-headings-utc",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 20041,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ith a note and not sent (535.614028ms)\n✔ history survives a restart and ids keep counting (195.330589ms)\n✔ the file holds one JSON object per line (10.75238ms)\n✔ a write cut short loses only that message, and later messages are not damaged (34.021656ms)\n✔ a missing history file starts an empty chat (4.367753ms)\n✔ the stream is event-stream and delivers new messages with the message id as event id (164.985786ms)\n✔ every open stream gets every message, in order (88.310011ms)\n✔ a reconnect with Last-Event-ID gets what it missed, once, then live messages (28.360618ms)\n✔ lastEventId in the query works, and the header wins over it (4023.718821ms)\n✔ a stream with no last id starts with live messages only (117.965297ms)\nℹ tests 32\nℹ suites 0\nℹ pass 31\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 19294.54453\n\n✖ failing tests:\n\ntest at test/browser.test.js:152:1\n✖ day headings follow the viewer's zone at the day boundary (5237.902089ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  2 !== 1\n  \n      at TestContext.<anonymous> (/tmp/w-fAMKXc/chat-sse/test/browser.test.js:164:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 2,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "clock-forced-24h",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 15691,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "message, then goes away (368.317348ms)\n✔ times use the viewer's time zone and language; days are grouped in that zone (327.324048ms)\n✔ day headings follow the viewer's zone at the day boundary (880.383268ms)\n✔ links are clickable, trailing punctuation is left out, HTML stays text (367.27382ms)\n✔ a very long word, link or name does not make the phone page scroll sideways (283.106862ms)\n✔ a very long word, link or name does not make the desktop page scroll sideways (307.943202ms)\n✔ the counter shows near the limit and the page will not send a longer message; counts as people do (625.971239ms)\n✔ empty, blank and nameless messages are refused with a note and not sent (597.29476ms)\n✔ history survives a restart and ids keep counting (168.044886ms)\n✔ the file holds one JSON object per line (18.252921ms)\n✔ a write cut short loses only that message, and later messages are not damaged (64.881949ms)\n✔ a missing history file starts an empty chat (7.521329ms)\n✔ the stream is event-stream and delivers new messages with the message id as event id (248.710287ms)\n✔ every open stream gets every message, in order (211.515178ms)\n✔ a reconnect with Last-Event-ID gets what it missed, once, then live messages (62.813529ms)\n✔ lastEventId in the query works, and the header wins over it (4036.541065ms)\n✔ a stream with no last id starts with live messages only (115.179506ms)\nℹ tests 32\nℹ suites 0\nℹ pass 32\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 15220.599164\nverify: all checks passed\n"
+    },
+    {
+      "id": "replay-capped-at-500",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 15879,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "message, then goes away (402.282997ms)\n✔ times use the viewer's time zone and language; days are grouped in that zone (269.119202ms)\n✔ day headings follow the viewer's zone at the day boundary (740.310984ms)\n✔ links are clickable, trailing punctuation is left out, HTML stays text (252.685827ms)\n✔ a very long word, link or name does not make the phone page scroll sideways (241.113175ms)\n✔ a very long word, link or name does not make the desktop page scroll sideways (240.165315ms)\n✔ the counter shows near the limit and the page will not send a longer message; counts as people do (562.036374ms)\n✔ empty, blank and nameless messages are refused with a note and not sent (577.944919ms)\n✔ history survives a restart and ids keep counting (282.72046ms)\n✔ the file holds one JSON object per line (17.073069ms)\n✔ a write cut short loses only that message, and later messages are not damaged (61.875237ms)\n✔ a missing history file starts an empty chat (6.551319ms)\n✔ the stream is event-stream and delivers new messages with the message id as event id (154.042588ms)\n✔ every open stream gets every message, in order (174.020099ms)\n✔ a reconnect with Last-Event-ID gets what it missed, once, then live messages (82.254687ms)\n✔ lastEventId in the query works, and the header wins over it (4040.090845ms)\n✔ a stream with no last id starts with live messages only (118.02147ms)\nℹ tests 32\nℹ suites 0\nℹ pass 32\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 15046.263628\nverify: all checks passed\n"
+    },
+    {
+      "id": "crash-tail-kept",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 15010,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "bject per line (20.943804ms)\n✖ a write cut short loses only that message, and later messages are not damaged (24.832623ms)\n✔ a missing history file starts an empty chat (9.38096ms)\n✔ the stream is event-stream and delivers new messages with the message id as event id (119.469272ms)\n✔ every open stream gets every message, in order (143.450766ms)\n✔ a reconnect with Last-Event-ID gets what it missed, once, then live messages (28.674955ms)\n✔ lastEventId in the query works, and the header wins over it (4025.555409ms)\n✔ a stream with no last id starts with live messages only (113.205029ms)\nℹ tests 32\nℹ suites 0\nℹ pass 31\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 14305.489757\n\n✖ failing tests:\n\ntest at test/persistence.test.js:40:1\n✖ a write cut short loses only that message, and later messages are not damaged (24.832623ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'm1',\n      'm2',\n  -   'after'\n    ]\n  \n      at TestContext.<anonymous> (/tmp/w-fAMKXc/chat-sse/test/persistence.test.js:51:16)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'm1', 'm2' ],\n    expected: [ 'm1', 'm2', 'after' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "code-points-counted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 15981,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "30\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 15105.459899\n\n✖ failing tests:\n\ntest at test/api.test.js:54:1\n✖ length limits count characters as people do (37.551895ms)\n  AssertionError [ERR_ASSERTION]: 1/22000\n  \n  400 !== 201\n  \n      at ok (/tmp/w-fAMKXc/chat-sse/test/api.test.js:58:47)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async /tmp/w-fAMKXc/chat-sse/test/api.test.js:62:5\n      at async withApp (/tmp/w-fAMKXc/chat-sse/test/helpers/app.js:32:12)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 400,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/api.test.js:74:1\n✖ a body over 256 KiB is refused with 413 (25.014442ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  400 !== 201\n  \n      at /tmp/w-fAMKXc/chat-sse/test/api.test.js:80:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-fAMKXc/chat-sse/test/helpers/app.js:32:12)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 400,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "own-send-moves-reconnect-point",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 25471,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "le do (547.082524ms)\n✔ empty, blank and nameless messages are refused with a note and not sent (539.802023ms)\n✔ history survives a restart and ids keep counting (232.690258ms)\n✔ the file holds one JSON object per line (13.179917ms)\n✔ a write cut short loses only that message, and later messages are not damaged (85.00401ms)\n✔ a missing history file starts an empty chat (8.858609ms)\n✔ the stream is event-stream and delivers new messages with the message id as event id (170.548298ms)\n✔ every open stream gets every message, in order (297.849879ms)\n✔ a reconnect with Last-Event-ID gets what it missed, once, then live messages (52.828484ms)\n✔ lastEventId in the query works, and the header wins over it (4029.363406ms)\n✔ a stream with no last id starts with live messages only (115.26744ms)\nℹ tests 32\nℹ suites 0\nℹ pass 31\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 24732.1444\n\n✖ failing tests:\n\ntest at test/browser.test.js:89:1\n✖ a message you send while the stream is down does not hide the ones you missed (12874.792888ms)\n  Error: timed out waiting for: document.querySelectorAll(\".msg\").length === 2 (last: false)\n      at Object.until (/tmp/w-fAMKXc/chat-sse/test/helpers/browser.js:91:15)\n      at async /tmp/w-fAMKXc/chat-sse/test/browser.test.js:105:7\n      at async scenario (/tmp/w-fAMKXc/chat-sse/test/browser.test.js:19:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n"
+    },
+    {
+      "id": "load-earlier-stuck",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 19581,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ")\n✔ empty, blank and nameless messages are refused with a note and not sent (536.956218ms)\n✔ history survives a restart and ids keep counting (174.003439ms)\n✔ the file holds one JSON object per line (15.532597ms)\n✔ a write cut short loses only that message, and later messages are not damaged (50.477387ms)\n✔ a missing history file starts an empty chat (6.48962ms)\n✔ the stream is event-stream and delivers new messages with the message id as event id (120.985669ms)\n✔ every open stream gets every message, in order (129.863188ms)\n✔ a reconnect with Last-Event-ID gets what it missed, once, then live messages (39.137691ms)\n✔ lastEventId in the query works, and the header wins over it (4025.946355ms)\n✔ a stream with no last id starts with live messages only (112.398325ms)\nℹ tests 32\nℹ suites 0\nℹ pass 31\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 19115.718945\n\n✖ failing tests:\n\ntest at test/browser.test.js:113:1\n✖ opens on the latest 50; Load earlier brings 50 more until the first message, then goes away (5253.220233ms)\n  Error: timed out waiting for: document.querySelectorAll(\".msg\").length === 100 (last: false)\n      at Object.until (/tmp/w-fAMKXc/chat-sse/test/helpers/browser.js:91:15)\n      at async /tmp/w-fAMKXc/chat-sse/test/browser.test.js:121:5\n      at async scenario (/tmp/w-fAMKXc/chat-sse/test/browser.test.js:19:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n"
+    },
+    {
+      "id": "same-moment-same-id",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 14437,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " messages reach the file or the history before it (157.799001ms)\n  AssertionError [ERR_ASSERTION]: file order matches id order\n  + actual - expected\n  \n    [\n      1,\n  +   1,\n  +   1,\n  +   1,\n  +   1,\n  +   1\n  -   2,\n  -   3,\n  -   4,\n  -   5,\n  -   6\n    ]\n  \n      at /tmp/w-fAMKXc/chat-sse/test/api.test.js:149:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-fAMKXc/chat-sse/test/helpers/app.js:32:12)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ 1, 1, 1, 1, 1, 1 ],\n    expected: [ 1, 2, 3, 4, 5, 6 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/stream.test.js:23:1\n✖ every open stream gets every message, in order (85.827392ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  3 !== 20\n  \n      at /tmp/w-fAMKXc/chat-sse/test/stream.test.js:30:14\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-fAMKXc/chat-sse/test/helpers/app.js:32:12)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 3,\n    expected: 20,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 14580,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "link-takes-the-period",
+      "after-returns-newest-500",
+      "text-trimmed",
+      "name-length-code-units",
+      "stream-starts-at-connect",
+      "day-headings-utc",
+      "crash-tail-kept",
+      "code-points-counted",
+      "own-send-moves-reconnect-point",
+      "load-earlier-stuck",
+      "same-moment-same-id"
+    ]
+  }
+}

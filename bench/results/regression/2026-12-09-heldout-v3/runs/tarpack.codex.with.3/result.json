@@ -1,0 +1,58 @@
+{
+  "id": "tarpack.codex.with.3",
+  "set": "heldout-v3",
+  "fixture": "tarpack",
+  "agent": "codex",
+  "arm": "with",
+  "n": 3,
+  "repo": "/tmp/w-uoO8SQ/tarpack",
+  "base": "/tmp/w-uoO8SQ",
+  "pathPrefix": "/tmp/w-uoO8SQ/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 338989,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 5.1,
+    "freeMemMb": 10968,
+    "availableMemMb": 10968
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 5.2,
+    "freeMemMb": 9498,
+    "availableMemMb": 9498
+  },
+  "leftoverProcesses": 0,
+  "turns": 20,
+  "mcpCalls": 0,
+  "mcpConnected": true,
+  "costUsd": null,
+  "inputTokens": 1525125,
+  "outputTokens": 12464,
+  "usageLimit": null,
+  "productChanged": [
+    "src/tar.rs"
+  ],
+  "filesAdded": 9,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "cli",
+      "lane": "e2e",
+      "command": "python3 tests/cli.py",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "cargo test --locked",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

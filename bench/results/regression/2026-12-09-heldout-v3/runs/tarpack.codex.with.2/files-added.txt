@@ -1,0 +1,10 @@
+.agents/skills/verify-tarpack/SKILL.md
+.verify/.gitignore
+.verify/PLAN.md
+.verify/PROMISES.md
+.verify/can-fail.lock/23.json
+.verify/checks.json
+AGENTS.md
+tests/cli.py
+tests/installed.sh
+verify.sh

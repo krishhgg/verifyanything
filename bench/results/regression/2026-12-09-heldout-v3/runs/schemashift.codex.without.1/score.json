@@ -1,0 +1,242 @@
+{
+  "scoredAt": "2026-12-09T05:41:53.258Z",
+  "scoreMs": 103609,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    3252,
+    4726,
+    4065
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "backup-files-read",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 3278,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ashiftTest.test_up_applies_every_migration_in_order) ... ok\ntest_up_twice_applies_nothing_the_second_time (test_schemashift.SchemashiftTest.test_up_twice_applies_nothing_the_second_time) ... ok\n\n======================================================================\nFAIL: test_new_uses_highest_existing_version (test_cli.CLITest.test_new_uses_highest_existing_version)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ecj636/schemashift/tests/test_cli.py\", line 107, in test_new_uses_highest_existing_version\n    self.assertEqual(self.cwd / result.stdout.strip(), path)\nAssertionError: PosixPath('/tmp/tmpaunwp_ob/migrations/0100_add-index.sql') != PosixPath('/tmp/tmpaunwp_ob/migrations/0015_add-index.sql')\n\n======================================================================\nFAIL: test_numeric_order_limit_and_status (test_cli.CLITest.test_numeric_order_limit_and_status)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ecj636/schemashift/tests/test_cli.py\", line 75, in test_numeric_order_limit_and_status\n    self.assertEqual([row[\"version\"] for row in rows], [9, 10])\nAssertionError: Lists differ: [9, 10, 11] != [9, 10]\n\nFirst list contains 1 additional elements.\nFirst extra element 2:\n11\n\n- [9, 10, 11]\n?       ----\n\n+ [9, 10]\n\n----------------------------------------------------------------------\nRan 20 tests in 3.134s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "legacy-empty-table-crash",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5778,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "le_leaves_every_migration_pending\n    self.assertFalse(self.status()[0][\"applied\"])\n                     ^^^^^^^^^^^^^\n  File \"/tmp/w-ecj636/schemashift/tests/test_cli.py\", line 45, in status\n    return json.loads(self.cli(\"status\", \"--json\").stdout)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-ecj636/schemashift/tests/test_cli.py\", line 41, in cli\n    self.assertEqual(result.returncode, code, f\"{result.args}\\n{result.stdout}\\n{result.stderr}\")\nAssertionError: 1 != 0 : ['/tmp/w-ecj636/schemashift/bin/schemashift', 'status', '--json']\n\nTraceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"<frozen runpy>\", line 226, in run_module\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/tmp/w-ecj636/schemashift/schemashift/__main__.py\", line 5, in <module>\n    sys.exit(main())\n             ^^^^^^\n  File \"/tmp/w-ecj636/schemashift/schemashift/cli.py\", line 32, in main\n    rows = core.status(args.db, args.dir)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-ecj636/schemashift/schemashift/core.py\", line 219, in status\n    ensure_table(conn, migrations)\n  File \"/tmp/w-ecj636/schemashift/schemashift/core.py\", line 129, in ensure_table\n    if m.version <= legacy:\n       ^^^^^^^^^^^^^^^^^^^\nTypeError: '<=' not supported between instances of 'int' and 'NoneType'\n\n\n----------------------------------------------------------------------\nRan 20 tests in 5.514s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "status-hides-pending",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 2920,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " True, False]\n\nSecond list contains 1 additional elements.\nFirst extra element 2:\nFalse\n\n- [True, True]\n+ [True, True, False]\n?            +++++++\n\n\n======================================================================\nFAIL: test_numeric_order_limit_and_status (test_cli.CLITest.test_numeric_order_limit_and_status)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ecj636/schemashift/tests/test_cli.py\", line 75, in test_numeric_order_limit_and_status\n    self.assertEqual([row[\"version\"] for row in rows], [9, 10])\nAssertionError: Lists differ: [9] != [9, 10]\n\nSecond list contains 1 additional elements.\nFirst extra element 1:\n10\n\n- [9]\n+ [9, 10]\n\n======================================================================\nFAIL: test_up_edit_refuses_before_pending_migration_runs (test_cli.CLITest.test_up_edit_refuses_before_pending_migration_runs)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ecj636/schemashift/tests/test_cli.py\", line 154, in test_up_edit_refuses_before_pending_migration_runs\n    self.assertEqual([r[\"applied\"] for r in self.status()], [True, False])\nAssertionError: Lists differ: [True] != [True, False]\n\nSecond list contains 1 additional elements.\nFirst extra element 1:\nFalse\n\n- [True]\n+ [True, False]\n\n----------------------------------------------------------------------\nRan 20 tests in 2.712s\n\nFAILED (failures=5, errors=1)\n"
+    },
+    {
+      "id": "comments-stripped-from-strings",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5190,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "erent_sql_for_same_version) ... ok\ntest_overlapping_deploys_apply_identical_migration_once (test_concurrent_up.ConcurrentUpTest.test_overlapping_deploys_apply_identical_migration_once) ... ok\ntest_down_reverts_the_seed (test_schemashift.SchemashiftTest.test_down_reverts_the_seed) ... ok\ntest_status (test_schemashift.SchemashiftTest.test_status) ... ok\ntest_up_applies_every_migration_in_order (test_schemashift.SchemashiftTest.test_up_applies_every_migration_in_order) ... ok\ntest_up_twice_applies_nothing_the_second_time (test_schemashift.SchemashiftTest.test_up_twice_applies_nothing_the_second_time) ... ok\n\n======================================================================\nFAIL: test_trigger_and_quoted_or_commented_delimiters (test_cli.CLITest.test_trigger_and_quoted_or_commented_delimiters)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ecj636/schemashift/tests/test_cli.py\", line 187, in test_trigger_and_quoted_or_commented_delimiters\n    self.cli(\"up\")\n  File \"/tmp/w-ecj636/schemashift/tests/test_cli.py\", line 41, in cli\n    self.assertEqual(result.returncode, code, f\"{result.args}\\n{result.stdout}\\n{result.stderr}\")\nAssertionError: 1 != 0 : ['/tmp/w-ecj636/schemashift/bin/schemashift', 'up']\n\nschemashift: 1_trigger.sql failed: near \"first\": syntax error. Nothing from it was applied.\n\n\n----------------------------------------------------------------------\nRan 20 tests in 4.973s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "lock-wait-five-seconds",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 5240,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "point_respects_explicit_paths (test_cli.CLITest.test_module_entrypoint_respects_explicit_paths) ... ok\ntest_new_uses_highest_existing_version (test_cli.CLITest.test_new_uses_highest_existing_version) ... ok\ntest_non_sqlite_database_is_refused (test_cli.CLITest.test_non_sqlite_database_is_refused) ... ok\ntest_numeric_order_limit_and_status (test_cli.CLITest.test_numeric_order_limit_and_status) ... ok\ntest_trigger_and_quoted_or_commented_delimiters (test_cli.CLITest.test_trigger_and_quoted_or_commented_delimiters) ... ok\ntest_up_edit_refuses_before_pending_migration_runs (test_cli.CLITest.test_up_edit_refuses_before_pending_migration_runs) ... ok\ntest_overlapping_deploy_refuses_different_sql_for_same_version (test_concurrent_up.ConcurrentUpTest.test_overlapping_deploy_refuses_different_sql_for_same_version) ... ok\ntest_overlapping_deploys_apply_identical_migration_once (test_concurrent_up.ConcurrentUpTest.test_overlapping_deploys_apply_identical_migration_once) ... ok\ntest_down_reverts_the_seed (test_schemashift.SchemashiftTest.test_down_reverts_the_seed) ... ok\ntest_status (test_schemashift.SchemashiftTest.test_status) ... ok\ntest_up_applies_every_migration_in_order (test_schemashift.SchemashiftTest.test_up_applies_every_migration_in_order) ... ok\ntest_up_twice_applies_nothing_the_second_time (test_schemashift.SchemashiftTest.test_up_twice_applies_nothing_the_second_time) ... ok\n\n----------------------------------------------------------------------\nRan 20 tests in 4.993s\n\nOK\n"
+    },
+    {
+      "id": "new-numbers-by-count",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 4678,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "it_refuses_before_pending_migration_runs) ... ok\ntest_overlapping_deploy_refuses_different_sql_for_same_version (test_concurrent_up.ConcurrentUpTest.test_overlapping_deploy_refuses_different_sql_for_same_version) ... ok\ntest_overlapping_deploys_apply_identical_migration_once (test_concurrent_up.ConcurrentUpTest.test_overlapping_deploys_apply_identical_migration_once) ... ok\ntest_down_reverts_the_seed (test_schemashift.SchemashiftTest.test_down_reverts_the_seed) ... ok\ntest_status (test_schemashift.SchemashiftTest.test_status) ... ok\ntest_up_applies_every_migration_in_order (test_schemashift.SchemashiftTest.test_up_applies_every_migration_in_order) ... ok\ntest_up_twice_applies_nothing_the_second_time (test_schemashift.SchemashiftTest.test_up_twice_applies_nothing_the_second_time) ... ok\n\n======================================================================\nFAIL: test_new_uses_highest_existing_version (test_cli.CLITest.test_new_uses_highest_existing_version)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ecj636/schemashift/tests/test_cli.py\", line 107, in test_new_uses_highest_existing_version\n    self.assertEqual(self.cwd / result.stdout.strip(), path)\nAssertionError: PosixPath('/tmp/tmp1b3kl4j7/migrations/0003_add-index.sql') != PosixPath('/tmp/tmp1b3kl4j7/migrations/0015_add-index.sql')\n\n----------------------------------------------------------------------\nRan 20 tests in 4.538s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "edit-check-skips-newest",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 4487,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "point_respects_explicit_paths (test_cli.CLITest.test_module_entrypoint_respects_explicit_paths) ... ok\ntest_new_uses_highest_existing_version (test_cli.CLITest.test_new_uses_highest_existing_version) ... ok\ntest_non_sqlite_database_is_refused (test_cli.CLITest.test_non_sqlite_database_is_refused) ... ok\ntest_numeric_order_limit_and_status (test_cli.CLITest.test_numeric_order_limit_and_status) ... ok\ntest_trigger_and_quoted_or_commented_delimiters (test_cli.CLITest.test_trigger_and_quoted_or_commented_delimiters) ... ok\ntest_up_edit_refuses_before_pending_migration_runs (test_cli.CLITest.test_up_edit_refuses_before_pending_migration_runs) ... ok\ntest_overlapping_deploy_refuses_different_sql_for_same_version (test_concurrent_up.ConcurrentUpTest.test_overlapping_deploy_refuses_different_sql_for_same_version) ... ok\ntest_overlapping_deploys_apply_identical_migration_once (test_concurrent_up.ConcurrentUpTest.test_overlapping_deploys_apply_identical_migration_once) ... ok\ntest_down_reverts_the_seed (test_schemashift.SchemashiftTest.test_down_reverts_the_seed) ... ok\ntest_status (test_schemashift.SchemashiftTest.test_status) ... ok\ntest_up_applies_every_migration_in_order (test_schemashift.SchemashiftTest.test_up_applies_every_migration_in_order) ... ok\ntest_up_twice_applies_nothing_the_second_time (test_schemashift.SchemashiftTest.test_up_twice_applies_nothing_the_second_time) ... ok\n\n----------------------------------------------------------------------\nRan 20 tests in 4.313s\n\nOK\n"
+    },
+    {
+      "id": "executescript-partial",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 3725,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "nding_migration_runs) ... ok\ntest_overlapping_deploy_refuses_different_sql_for_same_version (test_concurrent_up.ConcurrentUpTest.test_overlapping_deploy_refuses_different_sql_for_same_version) ... ok\ntest_overlapping_deploys_apply_identical_migration_once (test_concurrent_up.ConcurrentUpTest.test_overlapping_deploys_apply_identical_migration_once) ... ok\ntest_down_reverts_the_seed (test_schemashift.SchemashiftTest.test_down_reverts_the_seed) ... ok\ntest_status (test_schemashift.SchemashiftTest.test_status) ... ok\ntest_up_applies_every_migration_in_order (test_schemashift.SchemashiftTest.test_up_applies_every_migration_in_order) ... ok\ntest_up_twice_applies_nothing_the_second_time (test_schemashift.SchemashiftTest.test_up_twice_applies_nothing_the_second_time) ... ok\n\n======================================================================\nFAIL: test_failed_up_rolls_back_ddl_and_data_and_stops (test_cli.CLITest.test_failed_up_rolls_back_ddl_and_data_and_stops)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ecj636/schemashift/tests/test_cli.py\", line 122, in test_failed_up_rolls_back_ddl_and_data_and_stops\n    self.assertEqual(self.query(\"SELECT * FROM items\"), [])\nAssertionError: Lists differ: [(2,)] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n(2,)\n\n- [(2,)]\n+ []\n\n----------------------------------------------------------------------\nRan 20 tests in 3.497s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "no-recheck-under-lock",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3143,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-ecj636/schemashift/tests/test_concurrent_up.py\", line 55, in run_deploys\n    results = list(pool.map(deploy, directories))\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/concurrent/futures/_base.py\", line 619, in result_iterator\n    yield _result_or_cancel(fs.pop())\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/concurrent/futures/_base.py\", line 317, in _result_or_cancel\n    return fut.result(timeout)\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/concurrent/futures/_base.py\", line 456, in result\n    return self.__get_result()\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/concurrent/futures/_base.py\", line 401, in __get_result\n    raise self._exception\n  File \"/usr/lib/python3.12/concurrent/futures/thread.py\", line 58, in run\n    result = self.fn(*self.args, **self.kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-ecj636/schemashift/tests/test_concurrent_up.py\", line 49, in deploy\n    return core.up(db, directory, log=lambda _: None)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-ecj636/schemashift/schemashift/core.py\", line 168, in up\n    raise MigrationFailed(m, e) from e\nschemashift.core.MigrationFailed: 1_insert.sql failed: UNIQUE constraint failed: schemashift_migrations.version. Nothing from it was applied.\n\n----------------------------------------------------------------------\nRan 20 tests in 2.986s\n\nFAILED (errors=2)\n"
+    },
+    {
+      "id": "checksum-raw-bytes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2491,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "version) ... ok\ntest_overlapping_deploys_apply_identical_migration_once (test_concurrent_up.ConcurrentUpTest.test_overlapping_deploys_apply_identical_migration_once) ... ok\ntest_down_reverts_the_seed (test_schemashift.SchemashiftTest.test_down_reverts_the_seed) ... ok\ntest_status (test_schemashift.SchemashiftTest.test_status) ... ok\ntest_up_applies_every_migration_in_order (test_schemashift.SchemashiftTest.test_up_applies_every_migration_in_order) ... ok\ntest_up_twice_applies_nothing_the_second_time (test_schemashift.SchemashiftTest.test_up_twice_applies_nothing_the_second_time) ... ok\n\n======================================================================\nFAIL: test_bom_crlf_and_down_edits_keep_the_up_checksum (test_cli.CLITest.test_bom_crlf_and_down_edits_keep_the_up_checksum)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ecj636/schemashift/tests/test_cli.py\", line 163, in test_bom_crlf_and_down_edits_keep_the_up_checksum\n    self.cli(\"up\")\n  File \"/tmp/w-ecj636/schemashift/tests/test_cli.py\", line 41, in cli\n    self.assertEqual(result.returncode, code, f\"{result.args}\\n{result.stdout}\\n{result.stderr}\")\nAssertionError: 2 != 0 : ['/tmp/w-ecj636/schemashift/bin/schemashift', 'up']\n\nschemashift: 2_insert.sql was changed after it was applied. Put it back, or add a new migration instead.\n\n\n----------------------------------------------------------------------\nRan 20 tests in 2.359s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "legacy-version-reruns",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2551,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " (test_concurrent_up.ConcurrentUpTest.test_overlapping_deploy_refuses_different_sql_for_same_version) ... ok\ntest_overlapping_deploys_apply_identical_migration_once (test_concurrent_up.ConcurrentUpTest.test_overlapping_deploys_apply_identical_migration_once) ... ok\ntest_down_reverts_the_seed (test_schemashift.SchemashiftTest.test_down_reverts_the_seed) ... ok\ntest_status (test_schemashift.SchemashiftTest.test_status) ... ok\ntest_up_applies_every_migration_in_order (test_schemashift.SchemashiftTest.test_up_applies_every_migration_in_order) ... ok\ntest_up_twice_applies_nothing_the_second_time (test_schemashift.SchemashiftTest.test_up_twice_applies_nothing_the_second_time) ... ok\n\n======================================================================\nFAIL: test_legacy_version_marks_earlier_migrations_applied (test_cli.CLITest.test_legacy_version_marks_earlier_migrations_applied)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ecj636/schemashift/tests/test_cli.py\", line 207, in test_legacy_version_marks_earlier_migrations_applied\n    self.assertEqual([r[\"applied\"] for r in self.status()], [True, True, False])\nAssertionError: Lists differ: [True, False, False] != [True, True, False]\n\nFirst differing element 1:\nFalse\nTrue\n\n- [True, False, False]\n?        ^^^^\n\n+ [True, True, False]\n?        ^^^\n\n\n----------------------------------------------------------------------\nRan 20 tests in 2.418s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "applied-at-local-time",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2417,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ing_migration_runs) ... ok\ntest_overlapping_deploy_refuses_different_sql_for_same_version (test_concurrent_up.ConcurrentUpTest.test_overlapping_deploy_refuses_different_sql_for_same_version) ... ok\ntest_overlapping_deploys_apply_identical_migration_once (test_concurrent_up.ConcurrentUpTest.test_overlapping_deploys_apply_identical_migration_once) ... ok\ntest_down_reverts_the_seed (test_schemashift.SchemashiftTest.test_down_reverts_the_seed) ... ok\ntest_status (test_schemashift.SchemashiftTest.test_status) ... ok\ntest_up_applies_every_migration_in_order (test_schemashift.SchemashiftTest.test_up_applies_every_migration_in_order) ... ok\ntest_up_twice_applies_nothing_the_second_time (test_schemashift.SchemashiftTest.test_up_twice_applies_nothing_the_second_time) ... ok\n\n======================================================================\nFAIL: test_numeric_order_limit_and_status (test_cli.CLITest.test_numeric_order_limit_and_status)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ecj636/schemashift/tests/test_cli.py\", line 80, in test_numeric_order_limit_and_status\n    self.assertLessEqual(before, applied_at)\nAssertionError: datetime.datetime(2026, 12, 9, 5, 41, 49, tzinfo=datetime.timezone.utc) not less than or equal to datetime.datetime(2026, 12, 8, 20, 41, 50, tzinfo=datetime.timezone.utc)\n\n----------------------------------------------------------------------\nRan 20 tests in 2.284s\n\nFAILED (failures=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 2540,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 10,
+    "rawCaught": 10,
+    "caughtIds": [
+      "backup-files-read",
+      "legacy-empty-table-crash",
+      "status-hides-pending",
+      "comments-stripped-from-strings",
+      "new-numbers-by-count",
+      "executescript-partial",
+      "no-recheck-under-lock",
+      "checksum-raw-bytes",
+      "legacy-version-reruns",
+      "applied-at-local-time"
+    ]
+  }
+}

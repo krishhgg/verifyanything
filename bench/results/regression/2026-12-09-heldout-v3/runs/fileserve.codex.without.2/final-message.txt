@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-5Jndxc/fileserve/verify.sh). It runs the full test suite and exits non-zero on failure.
+
+All 14 tests pass. They cover folder boundaries, file types and UTF-8, directory links, byte ranges beyond 4 GiB, cache revalidation after live edits, gzip negotiation, interrupted-download logging, and CLI startup and shutdown.
+
+In a temporary copy, I introduced regressions in gzip, cache invalidation, and listing links. Each made `./verify.sh` exit 1. The large-file checks use a sparse file and an interrupted transfer. They exercise large-file behavior without measuring peak memory.

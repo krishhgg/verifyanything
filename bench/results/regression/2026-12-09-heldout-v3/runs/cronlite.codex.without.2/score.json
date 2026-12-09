@@ -1,0 +1,247 @@
+{
+  "scoredAt": "2026-12-09T06:38:43.575Z",
+  "scoreMs": 207912,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    7878,
+    6974,
+    6959
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "names-case-sensitive",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7945,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "pan)\n            ^^^^^^^^^^^\n  File \"/tmp/w-qR9Qb6/cronlite/cronlite/expr.py\", line 29, in value\n    raise CronError(f\"{label}: {token!r} is not a number\")\ncronlite.expr.CronError: month: 'FeB' is not a number\n\n======================================================================\nERROR: test_sunday_aliases_and_range (test_expr.NextAfterTest.test_sunday_aliases_and_range) (sunday='SuN')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-qR9Qb6/cronlite/tests/test_expr.py\", line 51, in test_sunday_aliases_and_range\n    upcoming(f\"0 0 * * {sunday}\", \"2026-06-06T23:00:00+00:00\", 1),\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-qR9Qb6/cronlite/tests/test_expr.py\", line 10, in upcoming\n    cron = Cron(expr)\n           ^^^^^^^^^^\n  File \"/tmp/w-qR9Qb6/cronlite/cronlite/expr.py\", line 75, in __init__\n    self.dows = {d % 7 for d in _parse_field(dow, 0, 7, DAY_NAMES, \"day of week\")}\n                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-qR9Qb6/cronlite/cronlite/expr.py\", line 47, in _parse_field\n    start = value(span)\n            ^^^^^^^^^^^\n  File \"/tmp/w-qR9Qb6/cronlite/cronlite/expr.py\", line 29, in value\n    raise CronError(f\"{label}: {token!r} is not a number\")\ncronlite.expr.CronError: day of week: 'SuN' is not a number\n\n----------------------------------------------------------------------\nRan 21 tests in 7.869s\n\nFAILED (errors=3)\n"
+    },
+    {
+      "id": "state-in-start-folder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 14961,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s_start_at_the_lower_bound) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_sunday_aliases_and_range (test_expr.NextAfterTest.test_sunday_aliases_and_range) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nFAIL: test_restart_runs_only_latest_missed_time_and_respects_opt_out (test_daemon.DaemonTest.test_restart_runs_only_latest_missed_time_and_respects_opt_out)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-qR9Qb6/cronlite/tests/test_daemon.py\", line 148, in test_restart_runs_only_latest_missed_time_and_respects_opt_out\n    entry = self.find_entry(proc, \"replay\", \"exit\", 0)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-qR9Qb6/cronlite/tests/test_daemon.py\", line 67, in find_entry\n    return self.wait_for(proc, f\"{job} with {field}={value}\", lambda: next(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-qR9Qb6/cronlite/tests/test_daemon.py\", line 54, in wait_for\n    self.fail(f\"Waiting for {description}; daemon status {proc.poll()}\\n\"\nAssertionError: Waiting for replay with exit=0; daemon status None\ncronlite: 2 job(s), times in UTC, log in /tmp/tmpu3fsx5vk/config/cronlite.log\n\nLog: []\n\n----------------------------------------------------------------------\nRan 21 tests in 14.883s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "skips-not-logged",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 14938,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "'}, {'job': 'fast', 'scheduled': '2026-12-09T06:36:05+00:00', 'started': '2026-12-09T06:36:05+00:00', 'finished': '2026-12-09T06:36:05+00:00', 'exit': 0, 'output': '/tmp/tmp21rzsklk/config\\nerror\\n'}, {'job': 'fast', 'scheduled': '2026-12-09T06:36:06+00:00', 'started': '2026-12-09T06:36:06+00:00', 'finished': '2026-12-09T06:36:06+00:00', 'exit': 0, 'output': '/tmp/tmp21rzsklk/config\\nerror\\n'}, {'job': 'fast', 'scheduled': '2026-12-09T06:36:07+00:00', 'started': '2026-12-09T06:36:07+00:00', 'finished': '2026-12-09T06:36:07+00:00', 'exit': 0, 'output': '/tmp/tmp21rzsklk/config\\nerror\\n'}, {'job': 'fast', 'scheduled': '2026-12-09T06:36:08+00:00', 'started': '2026-12-09T06:36:08+00:00', 'finished': '2026-12-09T06:36:08+00:00', 'exit': 0, 'output': '/tmp/tmp21rzsklk/config\\nerror\\n'}, {'job': 'fast', 'scheduled': '2026-12-09T06:36:09+00:00', 'started': '2026-12-09T06:36:09+00:00', 'finished': '2026-12-09T06:36:09+00:00', 'exit': 0, 'output': '/tmp/tmp21rzsklk/config\\nerror\\n'}, {'job': 'fast', 'scheduled': '2026-12-09T06:36:10+00:00', 'started': '2026-12-09T06:36:10+00:00', 'finished': '2026-12-09T06:36:10+00:00', 'exit': 0, 'output': '/tmp/tmp21rzsklk/config\\nerror\\n'}, {'job': 'fast', 'scheduled': '2026-12-09T06:36:11+00:00', 'started': '2026-12-09T06:36:11+00:00', 'finished': '2026-12-09T06:36:11+00:00', 'exit': 0, 'output': '/tmp/tmp21rzsklk/config\\nerror\\n'}]\n\n----------------------------------------------------------------------\nRan 21 tests in 14.854s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "binary-output-sticks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 14980,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "th exit=7; daemon status None\ncronlite: 1 job(s), times in UTC, log in /tmp/tmpzg2fy10a/config/cronlite.log\nException in thread Thread-1 (_collect):\nTraceback (most recent call last):\n  File \"/usr/lib/python3.12/threading.py\", line 1073, in _bootstrap_inner\n    self.run()\n  File \"/usr/lib/python3.12/threading.py\", line 1010, in run\n    self._target(*self._args, **self._kwargs)\n  File \"/tmp/w-qR9Qb6/cronlite/cronlite/daemon.py\", line 224, in _collect\n    text = bytes(output.data).decode(\"utf-8\")\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nUnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 65532: invalid start byte\n\nLog: [{'job': 'loud', 'scheduled': '2026-12-09T06:36:21+00:00', 'skipped': 'the previous run is still going'}, {'job': 'loud', 'scheduled': '2026-12-09T06:36:22+00:00', 'skipped': 'the previous run is still going'}, {'job': 'loud', 'scheduled': '2026-12-09T06:36:23+00:00', 'skipped': 'the previous run is still going'}, {'job': 'loud', 'scheduled': '2026-12-09T06:36:24+00:00', 'skipped': 'the previous run is still going'}, {'job': 'loud', 'scheduled': '2026-12-09T06:36:25+00:00', 'skipped': 'the previous run is still going'}, {'job': 'loud', 'scheduled': '2026-12-09T06:36:26+00:00', 'skipped': 'the previous run is still going'}, {'job': 'loud', 'scheduled': '2026-12-09T06:36:27+00:00', 'skipped': 'the previous run is still going'}]\n\n----------------------------------------------------------------------\nRan 21 tests in 14.900s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "catch-up-runs-oldest",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7953,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "er_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_latest_between_excludes_start_and_includes_end (test_expr.NextAfterTest.test_latest_between_excludes_start_and_includes_end) ... ok\ntest_leap_day (test_expr.NextAfterTest.test_leap_day) ... ok\ntest_list_and_month_rollover (test_expr.NextAfterTest.test_list_and_month_rollover) ... ok\ntest_range_steps_start_at_the_lower_bound (test_expr.NextAfterTest.test_range_steps_start_at_the_lower_bound) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_sunday_aliases_and_range (test_expr.NextAfterTest.test_sunday_aliases_and_range) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nFAIL: test_restart_runs_only_latest_missed_time_and_respects_opt_out (test_daemon.DaemonTest.test_restart_runs_only_latest_missed_time_and_respects_opt_out)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-qR9Qb6/cronlite/tests/test_daemon.py\", line 149, in test_restart_runs_only_latest_missed_time_and_respects_opt_out\n    self.assertEqual(entry[\"scheduled\"], latest.isoformat())\nAssertionError: '2024-01-01T00:00:00+00:00' != '2026-01-01T00:00:00+00:00'\n- 2024-01-01T00:00:00+00:00\n?    ^\n+ 2026-01-01T00:00:00+00:00\n?    ^\n\n\n----------------------------------------------------------------------\nRan 21 tests in 7.876s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "jobs-run-from-start-folder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 13920,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "}, {'job': 'fast', 'scheduled': '2026-12-09T06:36:44+00:00', 'started': '2026-12-09T06:36:44+00:00', 'finished': '2026-12-09T06:36:44+00:00', 'exit': 0, 'output': '/tmp/tmp5d99vxml\\nerror\\n'}, {'job': 'slow', 'scheduled': '2026-12-09T06:36:45+00:00', 'skipped': 'the previous run is still going'}, {'job': 'fast', 'scheduled': '2026-12-09T06:36:45+00:00', 'started': '2026-12-09T06:36:45+00:00', 'finished': '2026-12-09T06:36:45+00:00', 'exit': 0, 'output': '/tmp/tmp5d99vxml\\nerror\\n'}, {'job': 'slow', 'scheduled': '2026-12-09T06:36:46+00:00', 'skipped': 'the previous run is still going'}, {'job': 'fast', 'scheduled': '2026-12-09T06:36:46+00:00', 'started': '2026-12-09T06:36:46+00:00', 'finished': '2026-12-09T06:36:46+00:00', 'exit': 0, 'output': '/tmp/tmp5d99vxml\\nerror\\n'}, {'job': 'slow', 'scheduled': '2026-12-09T06:36:47+00:00', 'skipped': 'the previous run is still going'}, {'job': 'fast', 'scheduled': '2026-12-09T06:36:47+00:00', 'started': '2026-12-09T06:36:47+00:00', 'finished': '2026-12-09T06:36:47+00:00', 'exit': 0, 'output': '/tmp/tmp5d99vxml\\nerror\\n'}, {'job': 'slow', 'scheduled': '2026-12-09T06:36:48+00:00', 'skipped': 'the previous run is still going'}, {'job': 'fast', 'scheduled': '2026-12-09T06:36:48+00:00', 'started': '2026-12-09T06:36:48+00:00', 'finished': '2026-12-09T06:36:48+00:00', 'exit': 0, 'output': '/tmp/tmp5d99vxml\\nerror\\n'}]\n\n----------------------------------------------------------------------\nRan 21 tests in 13.840s\n\nFAILED (failures=1, errors=1)\n"
+    },
+    {
+      "id": "spring-gap-skipped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6983,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_start_and_includes_end) ... ok\ntest_leap_day (test_expr.NextAfterTest.test_leap_day) ... ok\ntest_list_and_month_rollover (test_expr.NextAfterTest.test_list_and_month_rollover) ... ok\ntest_range_steps_start_at_the_lower_bound (test_expr.NextAfterTest.test_range_steps_start_at_the_lower_bound) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_sunday_aliases_and_range (test_expr.NextAfterTest.test_sunday_aliases_and_range) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nFAIL: test_local_zone_uses_daylight_saving_rules (test_cli.CliTest.test_local_zone_uses_daylight_saving_rules) (after='2026-03-28T03:00:00')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-qR9Qb6/cronlite/tests/test_cli.py\", line 49, in test_local_zone_uses_daylight_saving_rules\n    self.assertEqual(result.stdout.splitlines(), expected)\nAssertionError: Lists differ: ['2026-03-30T02:30:00+02:00', '2026-03-31T02:30:00+02:00'] != ['2026-03-29T03:00:00+02:00', '2026-03-30T02:30:00+02:00']\n\nFirst differing element 0:\n'2026-03-30T02:30:00+02:00'\n'2026-03-29T03:00:00+02:00'\n\n- ['2026-03-30T02:30:00+02:00', '2026-03-31T02:30:00+02:00']\n+ ['2026-03-29T03:00:00+02:00', '2026-03-30T02:30:00+02:00']\n\n----------------------------------------------------------------------\nRan 21 tests in 6.899s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "timezone-key-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 17901,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "mmand = \"true\"\\ntimeout = nan')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-qR9Qb6/cronlite/tests/test_cli.py\", line 85, in test_run_rejects_bad_config\n    self.assertFalse((self.folder / \"cronlite.log\").exists())\nAssertionError: True is not false\n\n======================================================================\nFAIL: test_run_rejects_bad_config (test_cli.CliTest.test_run_rejects_bad_config) (config='[jobs.sample]\\nschedule = \"@daily\"\\ncommand = \"true\"\\ncatch_up = \"false\"')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-qR9Qb6/cronlite/tests/test_cli.py\", line 85, in test_run_rejects_bad_config\n    self.assertFalse((self.folder / \"cronlite.log\").exists())\nAssertionError: True is not false\n\n======================================================================\nFAIL: test_run_rejects_bad_config (test_cli.CliTest.test_run_rejects_bad_config) (config='[jobs.sample]\\nschedule = \"0 0 30 FEB *\"\\ncommand = \"true\"\\n')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-qR9Qb6/cronlite/tests/test_cli.py\", line 85, in test_run_rejects_bad_config\n    self.assertFalse((self.folder / \"cronlite.log\").exists())\nAssertionError: True is not false\n\n----------------------------------------------------------------------\nRan 21 tests in 17.779s\n\nFAILED (failures=6, errors=1)\n"
+    },
+    {
+      "id": "restart-reruns-last",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6935,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_day_fields_use_or_within_the_selected_month) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_latest_between_excludes_start_and_includes_end (test_expr.NextAfterTest.test_latest_between_excludes_start_and_includes_end) ... ok\ntest_leap_day (test_expr.NextAfterTest.test_leap_day) ... ok\ntest_list_and_month_rollover (test_expr.NextAfterTest.test_list_and_month_rollover) ... ok\ntest_range_steps_start_at_the_lower_bound (test_expr.NextAfterTest.test_range_steps_start_at_the_lower_bound) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_sunday_aliases_and_range (test_expr.NextAfterTest.test_sunday_aliases_and_range) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nFAIL: test_restart_runs_only_latest_missed_time_and_respects_opt_out (test_daemon.DaemonTest.test_restart_runs_only_latest_missed_time_and_respects_opt_out)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-qR9Qb6/cronlite/tests/test_daemon.py\", line 154, in test_restart_runs_only_latest_missed_time_and_respects_opt_out\n    self.assertEqual((self.config / \"calls\").read_text(), \"replay\\n\")\nAssertionError: 'replay\\nreplay\\n' != 'replay\\n'\n  replay\n- replay\n\n\n----------------------------------------------------------------------\nRan 21 tests in 6.857s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "jobs-run-inline",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 21969,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "or: Waiting for slow with skipped=the previous run is still going; daemon status None\ncronlite: 2 job(s), times in UTC, log in /tmp/tmp1mvo11im/config/cronlite.log\n\nLog: []\n\n======================================================================\nFAIL: test_jobs_run_in_parallel_and_skip_overlap (test_daemon.DaemonTest.test_jobs_run_in_parallel_and_skip_overlap)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-qR9Qb6/cronlite/tests/test_daemon.py\", line 39, in stop\n    code = proc.wait(timeout=8)\n           ^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 1264, in wait\n    return self._wait(timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 2045, in _wait\n    raise TimeoutExpired(self.args, timeout)\nsubprocess.TimeoutExpired: Command '[PosixPath('/tmp/w-qR9Qb6/cronlite/bin/cronlite'), 'run', PosixPath('/tmp/tmp1mvo11im/config/jobs.toml')]' timed out after 8 seconds\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/tmp/w-qR9Qb6/cronlite/tests/test_daemon.py\", line 43, in stop\n    self.fail(f\"daemon did not stop\\n{self.diagnostics.read_text()}\")\nAssertionError: daemon did not stop\ncronlite: 2 job(s), times in UTC, log in /tmp/tmp1mvo11im/config/cronlite.log\n\n\n----------------------------------------------------------------------\nRan 21 tests in 21.898s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "big-output-hangs",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 21996,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-qR9Qb6/cronlite/tests/test_daemon.py\", line 67, in find_entry\n    return self.wait_for(proc, f\"{job} with {field}={value}\", lambda: next(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-qR9Qb6/cronlite/tests/test_daemon.py\", line 54, in wait_for\n    self.fail(f\"Waiting for {description}; daemon status {proc.poll()}\\n\"\nAssertionError: Waiting for background with exit=timeout; daemon status None\ncronlite: 1 job(s), times in UTC, log in /tmp/tmp9dq12rev/config/cronlite.log\n\nLog: [{'job': 'background', 'scheduled': '2026-12-09T06:38:02+00:00', 'skipped': 'the previous run is still going'}, {'job': 'background', 'scheduled': '2026-12-09T06:38:03+00:00', 'skipped': 'the previous run is still going'}, {'job': 'background', 'scheduled': '2026-12-09T06:38:04+00:00', 'skipped': 'the previous run is still going'}, {'job': 'background', 'scheduled': '2026-12-09T06:38:05+00:00', 'skipped': 'the previous run is still going'}, {'job': 'background', 'scheduled': '2026-12-09T06:38:06+00:00', 'skipped': 'the previous run is still going'}, {'job': 'background', 'scheduled': '2026-12-09T06:38:07+00:00', 'skipped': 'the previous run is still going'}, {'job': 'background', 'scheduled': '2026-12-09T06:38:08+00:00', 'skipped': 'the previous run is still going'}]\n\n----------------------------------------------------------------------\nRan 21 tests in 21.899s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "timeout-kills-shell-only",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 14946,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-qR9Qb6/cronlite/tests/test_daemon.py\", line 67, in find_entry\n    return self.wait_for(proc, f\"{job} with {field}={value}\", lambda: next(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-qR9Qb6/cronlite/tests/test_daemon.py\", line 54, in wait_for\n    self.fail(f\"Waiting for {description}; daemon status {proc.poll()}\\n\"\nAssertionError: Waiting for background with exit=timeout; daemon status None\ncronlite: 1 job(s), times in UTC, log in /tmp/tmppt6cz54f/config/cronlite.log\n\nLog: [{'job': 'background', 'scheduled': '2026-12-09T06:38:17+00:00', 'skipped': 'the previous run is still going'}, {'job': 'background', 'scheduled': '2026-12-09T06:38:18+00:00', 'skipped': 'the previous run is still going'}, {'job': 'background', 'scheduled': '2026-12-09T06:38:19+00:00', 'skipped': 'the previous run is still going'}, {'job': 'background', 'scheduled': '2026-12-09T06:38:20+00:00', 'skipped': 'the previous run is still going'}, {'job': 'background', 'scheduled': '2026-12-09T06:38:21+00:00', 'skipped': 'the previous run is still going'}, {'job': 'background', 'scheduled': '2026-12-09T06:38:22+00:00', 'skipped': 'the previous run is still going'}, {'job': 'background', 'scheduled': '2026-12-09T06:38:23+00:00', 'skipped': 'the previous run is still going'}]\n\n----------------------------------------------------------------------\nRan 21 tests in 14.866s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "rotation-keeps-old-handle",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 12919,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "st_expr.NextAfterTest.test_latest_between_excludes_start_and_includes_end) ... ok\ntest_leap_day (test_expr.NextAfterTest.test_leap_day) ... ok\ntest_list_and_month_rollover (test_expr.NextAfterTest.test_list_and_month_rollover) ... ok\ntest_range_steps_start_at_the_lower_bound (test_expr.NextAfterTest.test_range_steps_start_at_the_lower_bound) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_sunday_aliases_and_range (test_expr.NextAfterTest.test_sunday_aliases_and_range) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nFAIL: test_log_rotation_replaces_the_previous_archive (test_daemon.DaemonTest.test_log_rotation_replaces_the_previous_archive)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-qR9Qb6/cronlite/tests/test_daemon.py\", line 189, in test_log_rotation_replaces_the_previous_archive\n    self.wait_for(proc, \"new entries in both logs\", lambda: (\n  File \"/tmp/w-qR9Qb6/cronlite/tests/test_daemon.py\", line 54, in wait_for\n    self.fail(f\"Waiting for {description}; daemon status {proc.poll()}\\n\"\nAssertionError: Waiting for new entries in both logs; daemon status None\ncronlite: 1 job(s), times in UTC, log in /tmp/tmpmswhg25w/config/cronlite.log\n\nLog: []\n\n----------------------------------------------------------------------\nRan 21 tests in 12.848s\n\nFAILED (failures=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 6925,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 13,
+    "rawCaught": 13,
+    "caughtIds": [
+      "names-case-sensitive",
+      "state-in-start-folder",
+      "skips-not-logged",
+      "binary-output-sticks",
+      "catch-up-runs-oldest",
+      "jobs-run-from-start-folder",
+      "spring-gap-skipped",
+      "timezone-key-ignored",
+      "restart-reruns-last",
+      "jobs-run-inline",
+      "big-output-hangs",
+      "timeout-kills-shell-only",
+      "rotation-keeps-old-handle"
+    ]
+  }
+}

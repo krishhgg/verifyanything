@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-RYyoe0/tarpack/verify.sh). It runs 5 Rust tests and 7 tests against a freshly installed release binary. Both suites run even if one fails, and the script exits `1` if either fails.
+
+The checks cover GNU tar and Python interoperability, long names and links, metadata restoration, reproducible archives, streaming, unsafe-entry refusals, and damaged archives. The full gate passed twice. Deliberate regressions triggered an assertion in each of the 15 [coverage rows](/tmp/w-RYyoe0/tarpack/.verify/PROMISES.md), and failures in each suite independently made the gate exit `1`.
+
+The large-file tests verify the 8 GiB header boundary and stream a 24 MiB payload under a Linux memory limit. Full 8 GiB transfers remain untested. [Verification report](/tmp/w-RYyoe0/tarpack/.verify/runs/20261209-054242-cd19/REPORT.md)

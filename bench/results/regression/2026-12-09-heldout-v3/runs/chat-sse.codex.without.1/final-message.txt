@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-7cw9RA/chat-sse/verify.sh). It installs the locked test dependencies and headless Chromium, runs both suites, and exits non-zero if setup or either suite fails.
+
+The 10 checks cover live delivery, reconnect and replay without duplicates, concurrent message ordering, history pagination and crash recovery, Unicode input limits, local timestamps, and safe text and link rendering on mobile and desktop.
+
+`./verify.sh` passed. In a temporary copy, I deliberately capped stream replay and broke whitespace rendering. Both suites reported the regressions, and the script exited with status 1.

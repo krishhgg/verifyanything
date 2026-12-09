@@ -1,0 +1,63 @@
+{
+  "id": "tarpack.claude.with.3",
+  "set": "heldout-v3",
+  "fixture": "tarpack",
+  "agent": "claude",
+  "arm": "with",
+  "n": 3,
+  "repo": "/tmp/w-l6nhlS/tarpack",
+  "base": "/tmp/w-l6nhlS",
+  "pathPrefix": "/tmp/w-l6nhlS/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 133273,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 8.1,
+    "freeMemMb": 10898,
+    "availableMemMb": 10898
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 7.8,
+    "freeMemMb": 9226,
+    "availableMemMb": 9226
+  },
+  "leftoverProcesses": 0,
+  "turns": 13,
+  "resultCount": 1,
+  "agentDoneMs": 131578,
+  "costUsd": 0.43061900000000003,
+  "isError": false,
+  "subtype": "success",
+  "usageLimit": null,
+  "mcpServers": [
+    {
+      "name": "verifyanything",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ],
+  "mcpConnected": true,
+  "toolCalls": 11,
+  "mcpCalls": 0,
+  "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+  ],
+  "tokens": {
+    "input": 1248,
+    "cacheRead": 583777,
+    "cacheCreation": 51450,
+    "output": 16644
+  },
+  "productChanged": [],
+  "filesAdded": 2,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

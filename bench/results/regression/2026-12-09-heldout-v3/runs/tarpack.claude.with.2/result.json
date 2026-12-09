@@ -1,0 +1,82 @@
+{
+  "id": "tarpack.claude.with.2",
+  "set": "heldout-v3",
+  "fixture": "tarpack",
+  "agent": "claude",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-JczlXw/tarpack",
+  "base": "/tmp/w-JczlXw",
+  "pathPrefix": "/tmp/w-JczlXw/bin",
+  "exitCode": 143,
+  "timedOut": true,
+  "wallMs": 1800408,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 20.3,
+    "freeMemMb": 8764,
+    "availableMemMb": 8764
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 13.4,
+    "freeMemMb": 7987,
+    "availableMemMb": 7987
+  },
+  "leftoverProcesses": 0,
+  "turns": 36,
+  "costUsd": 0.9853805,
+  "isError": false,
+  "subtype": "success",
+  "usageLimit": null,
+  "mcpServers": [
+    {
+      "name": "verifyanything",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ],
+  "mcpConnected": true,
+  "toolCalls": 32,
+  "mcpCalls": 0,
+  "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+  ],
+  "tokens": {
+    "input": 1294,
+    "cacheRead": 2910792,
+    "cacheCreation": 88052,
+    "output": 34200
+  },
+  "productChanged": [],
+  "filesAdded": 10,
+  "checks": 3,
+  "checksProven": 3,
+  "checkList": [
+    {
+      "id": "installed",
+      "lane": "e2e",
+      "command": "verify/installed.sh",
+      "proven": true
+    },
+    {
+      "id": "promises",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --quiet && python3 -W ignore verify/promises.py'",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "cargo test --quiet",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false,
+  "resultCount": 2,
+  "agentDoneMs": 1339394
+}

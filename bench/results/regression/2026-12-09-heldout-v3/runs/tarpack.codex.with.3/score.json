@@ -1,0 +1,245 @@
+{
+  "scoredAt": "2026-12-09T07:25:03.972Z",
+  "scoreMs": 139707,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    228,
+    214,
+    212
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "hard-links-from-start-folder",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 1366,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "   Compiling tarpack v1.2.0 (/tmp/w-uoO8SQ/tarpack)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s\n     Running unittests src/main.rs (target/debug/deps/tarpack-1f8fe9a2552ccab2)\n\nrunning 5 tests\ntest tar::size_tests::reader_accepts_gnu_binary_size ... ok\ntest tar::size_tests::writer_switches_to_pax_at_eight_gib ... ok\ntest tar::tests::header_checksum_is_valid ... ok\ntest tar::tests::reads_back_what_it_writes ... ok\ntest tar::tests::pax_lengths_count_themselves ... ok\n\ntest result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\ntest_block_and_buffer_boundaries (__main__.ArchiveTests.test_block_and_buffer_boundaries) ... ok\ntest_create_list_extract (__main__.ArchiveTests.test_create_list_extract) ... ok\ntest_damaged_archives (__main__.ArchiveTests.test_damaged_archives) ... ok\ntest_extract_refusals (__main__.ArchiveTests.test_extract_refusals) ... ok\ntest_path_and_argument_rules (__main__.ArchiveTests.test_path_and_argument_rules) ... ok\ntest_reads_gnu_and_pax (__main__.ArchiveTests.test_reads_gnu_and_pax) ... ok\ntest_reproducible_archives (__main__.ArchiveTests.test_reproducible_archives) ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 1.064s\n\nOK\n"
+    },
+    {
+      "id": "dot-entry-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1554,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ack, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-uoO8SQ/tarpack/tests/cli.py\", line 48, in command\n    self.assertEqual(\nAssertionError: 2 != 0 : (PosixPath('/tmp/w-uoO8SQ/tarpack/target/release/tarpack'), 'extract', PosixPath('/tmp/tarpack-verify-ilt1vp4_/gnu.tar')) exited 2, expected 0\nstdout: \nstderr: tarpack: refusing .: it would land outside .\ntarpack: refused 1 entry that would land outside .\n\n\n======================================================================\nFAIL: test_reads_gnu_and_pax (__main__.ArchiveTests.test_reads_gnu_and_pax) (format='posix')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-uoO8SQ/tarpack/tests/cli.py\", line 115, in test_reads_gnu_and_pax\n    self.cli(\"extract\", archive, cwd=output)\n  File \"/tmp/w-uoO8SQ/tarpack/tests/cli.py\", line 56, in cli\n    return self.command(self.tarpack, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-uoO8SQ/tarpack/tests/cli.py\", line 48, in command\n    self.assertEqual(\nAssertionError: 2 != 0 : (PosixPath('/tmp/w-uoO8SQ/tarpack/target/release/tarpack'), 'extract', PosixPath('/tmp/tarpack-verify-ilt1vp4_/posix.tar')) exited 2, expected 0\nstdout: \nstderr: tarpack: refusing .: it would land outside .\ntarpack: refused 1 entry that would land outside .\n\n\n----------------------------------------------------------------------\nRan 7 tests in 1.165s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "empty-archive-accepted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1371,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "1)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-uoO8SQ/tarpack/tests/cli.py\", line 56, in cli\n    return self.command(self.tarpack, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-uoO8SQ/tarpack/tests/cli.py\", line 48, in command\n    self.assertEqual(\nAssertionError: 0 != 1 : (PosixPath('/tmp/w-uoO8SQ/tarpack/target/release/tarpack'), 'list', PosixPath('/tmp/tarpack-verify-brx7ulnz/input.tar')) exited 0, expected 1\nstdout: \nstderr: \n\n======================================================================\nFAIL: test_damaged_archives (__main__.ArchiveTests.test_damaged_archives) (case='empty', command='extract')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-uoO8SQ/tarpack/tests/cli.py\", line 224, in test_damaged_archives\n    result = self.cli(*args, code=1)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-uoO8SQ/tarpack/tests/cli.py\", line 56, in cli\n    return self.command(self.tarpack, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-uoO8SQ/tarpack/tests/cli.py\", line 48, in command\n    self.assertEqual(\nAssertionError: 0 != 1 : (PosixPath('/tmp/w-uoO8SQ/tarpack/target/release/tarpack'), 'extract', PosixPath('/tmp/tarpack-verify-brx7ulnz/input.tar'), '-C', 'output') exited 0, expected 1\nstdout: \nstderr: \n\n----------------------------------------------------------------------\nRan 7 tests in 0.953s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "padding-full-block",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1206,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-uoO8SQ/tarpack/tests/cli.py\", line 48, in command\n    self.assertEqual(\nAssertionError: 1 != 0 : (PosixPath('/tmp/w-uoO8SQ/tarpack/target/release/tarpack'), 'list', PosixPath('/tmp/tarpack-verify-yjhtm217/gnu.tar'), '-v') exited 1, expected 0\nstdout: drwxrwxr-x          0 2023-11-14 22:13:51 ./\n\nstderr: tarpack: the archive is damaged at byte 1024\n\n\n======================================================================\nFAIL: test_reads_gnu_and_pax (__main__.ArchiveTests.test_reads_gnu_and_pax) (format='posix')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-uoO8SQ/tarpack/tests/cli.py\", line 118, in test_reads_gnu_and_pax\n    listing = self.cli(\"list\", archive, \"-v\").stdout\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-uoO8SQ/tarpack/tests/cli.py\", line 56, in cli\n    return self.command(self.tarpack, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-uoO8SQ/tarpack/tests/cli.py\", line 48, in command\n    self.assertEqual(\nAssertionError: 1 != 0 : (PosixPath('/tmp/w-uoO8SQ/tarpack/target/release/tarpack'), 'list', PosixPath('/tmp/tarpack-verify-yjhtm217/posix.tar'), '-v') exited 1, expected 0\nstdout: drwxrwxr-x          0 2023-11-14 22:13:51 ./\n\nstderr: tarpack: the archive is damaged at byte 2048\n\n\n----------------------------------------------------------------------\nRan 7 tests in 0.863s\n\nFAILED (failures=5)\n"
+    },
+    {
+      "id": "name-of-100-bytes-cut",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 1368,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "   Compiling tarpack v1.2.0 (/tmp/w-uoO8SQ/tarpack)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s\n     Running unittests src/main.rs (target/debug/deps/tarpack-1f8fe9a2552ccab2)\n\nrunning 5 tests\ntest tar::size_tests::reader_accepts_gnu_binary_size ... ok\ntest tar::tests::header_checksum_is_valid ... ok\ntest tar::tests::pax_lengths_count_themselves ... ok\ntest tar::size_tests::writer_switches_to_pax_at_eight_gib ... ok\ntest tar::tests::reads_back_what_it_writes ... ok\n\ntest result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\ntest_block_and_buffer_boundaries (__main__.ArchiveTests.test_block_and_buffer_boundaries) ... ok\ntest_create_list_extract (__main__.ArchiveTests.test_create_list_extract) ... ok\ntest_damaged_archives (__main__.ArchiveTests.test_damaged_archives) ... ok\ntest_extract_refusals (__main__.ArchiveTests.test_extract_refusals) ... ok\ntest_path_and_argument_rules (__main__.ArchiveTests.test_path_and_argument_rules) ... ok\ntest_reads_gnu_and_pax (__main__.ArchiveTests.test_reads_gnu_and_pax) ... ok\ntest_reproducible_archives (__main__.ArchiveTests.test_reproducible_archives) ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 1.073s\n\nOK\n"
+    },
+    {
+      "id": "folder-times-set-early",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1560,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "e 80, in check_tree\n    self.assertEqual(tree.stat().st_mtime, STAMP + 31, \"directory mtime changed\")\nAssertionError: 1796800973.6622481 != 1700000031 : directory mtime changed\n\n======================================================================\nFAIL: test_reads_gnu_and_pax (__main__.ArchiveTests.test_reads_gnu_and_pax) (format='gnu')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-uoO8SQ/tarpack/tests/cli.py\", line 117, in test_reads_gnu_and_pax\n    self.check_tree(output)\n  File \"/tmp/w-uoO8SQ/tarpack/tests/cli.py\", line 80, in check_tree\n    self.assertEqual(tree.stat().st_mtime, STAMP + 31, \"directory mtime changed\")\nAssertionError: 1796800973.6969109 != 1700000031 : directory mtime changed\n\n======================================================================\nFAIL: test_reads_gnu_and_pax (__main__.ArchiveTests.test_reads_gnu_and_pax) (format='posix')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-uoO8SQ/tarpack/tests/cli.py\", line 117, in test_reads_gnu_and_pax\n    self.check_tree(output)\n  File \"/tmp/w-uoO8SQ/tarpack/tests/cli.py\", line 80, in check_tree\n    self.assertEqual(tree.stat().st_mtime, STAMP + 31, \"directory mtime changed\")\nAssertionError: 1796800973.7037637 != 1700000031 : directory mtime changed\n\n----------------------------------------------------------------------\nRan 7 tests in 1.158s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "long-link-targets-cut",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1492,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "es_to_pax_at_eight_gib ... ok\ntest tar::tests::pax_lengths_count_themselves ... ok\ntest tar::tests::header_checksum_is_valid ... ok\ntest tar::tests::reads_back_what_it_writes ... ok\n\ntest result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\ntest_block_and_buffer_boundaries (__main__.ArchiveTests.test_block_and_buffer_boundaries) ... ok\ntest_create_list_extract (__main__.ArchiveTests.test_create_list_extract) ... FAIL\ntest_damaged_archives (__main__.ArchiveTests.test_damaged_archives) ... ok\ntest_extract_refusals (__main__.ArchiveTests.test_extract_refusals) ... ok\ntest_path_and_argument_rules (__main__.ArchiveTests.test_path_and_argument_rules) ... ok\ntest_reads_gnu_and_pax (__main__.ArchiveTests.test_reads_gnu_and_pax) ... ok\ntest_reproducible_archives (__main__.ArchiveTests.test_reproducible_archives) ... ok\n\n======================================================================\nFAIL: test_create_list_extract (__main__.ArchiveTests.test_create_list_extract)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-uoO8SQ/tarpack/tests/cli.py\", line 90, in test_create_list_extract\n    self.assertTrue(any(line.endswith(f\"site/link -> {LONG_TARGET}\") for line in verbose), \"verbose link target missing\")\nAssertionError: False is not true : verbose link target missing\n\n----------------------------------------------------------------------\nRan 7 tests in 1.082s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "special-bits-dropped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1455,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "... ok\ntest tar::tests::pax_lengths_count_themselves ... ok\ntest tar::tests::reads_back_what_it_writes ... ok\n\ntest result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\ntest_block_and_buffer_boundaries (__main__.ArchiveTests.test_block_and_buffer_boundaries) ... ok\ntest_create_list_extract (__main__.ArchiveTests.test_create_list_extract) ... FAIL\ntest_damaged_archives (__main__.ArchiveTests.test_damaged_archives) ... ok\ntest_extract_refusals (__main__.ArchiveTests.test_extract_refusals) ... ok\ntest_path_and_argument_rules (__main__.ArchiveTests.test_path_and_argument_rules) ... ok\ntest_reads_gnu_and_pax (__main__.ArchiveTests.test_reads_gnu_and_pax) ... ok\ntest_reproducible_archives (__main__.ArchiveTests.test_reproducible_archives) ... ok\n\n======================================================================\nFAIL: test_create_list_extract (__main__.ArchiveTests.test_create_list_extract)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-uoO8SQ/tarpack/tests/cli.py\", line 98, in test_create_list_extract\n    self.check_tree(self.work / \"output/site\")\n  File \"/tmp/w-uoO8SQ/tarpack/tests/cli.py\", line 77, in check_tree\n    self.assertEqual(stat.S_IMODE((tree / \"run\").stat().st_mode), 0o4755, \"file mode changed\")\nAssertionError: 493 != 2541 : file mode changed\n\n----------------------------------------------------------------------\nRan 7 tests in 1.087s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "long-names-cut",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1260,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "last):\n  File \"/tmp/w-uoO8SQ/tarpack/tests/cli.py\", line 86, in test_create_list_extract\n    self.assertEqual(self.cli(\"list\", \"site.tar\").stdout.splitlines(), expected, \"plain listing changed\")\nAssertionError: Lists differ: ['sit[141 chars]zzzzz/', 'site/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz[61 chars]zzz'] != ['sit[141 chars]zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz[376 chars]txt']\n\nFirst differing element 4:\n'site[91 chars]zzzzz/'\n'site[91 chars]zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz[61 chars]zzz/'\n\nDiff is 806 characters long. Set self.maxDiff to None to see it. : plain listing changed\n\n======================================================================\nFAIL: test_reproducible_archives (__main__.ArchiveTests.test_reproducible_archives)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-uoO8SQ/tarpack/tests/cli.py\", line 140, in test_reproducible_archives\n    self.assertEqual(\nAssertionError: Lists differ: ['sit[151 chars]zzzzz', 'site/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz[60 chars]zzz'] != ['sit[151 chars]zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz[375 chars]txt']\n\nFirst differing element 5:\n'site[91 chars]zzzzz'\n'site[91 chars]zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz[60 chars]zzzz'\n\nDiff is 817 characters long. Set self.maxDiff to None to see it. : archive entry order changed\n\n----------------------------------------------------------------------\nRan 7 tests in 0.913s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "checksum-with-zeros",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1217,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ut)\n  File \"/tmp/w-uoO8SQ/tarpack/tests/cli.py\", line 56, in cli\n    return self.command(self.tarpack, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-uoO8SQ/tarpack/tests/cli.py\", line 48, in command\n    self.assertEqual(\nAssertionError: 1 != 0 : (PosixPath('/tmp/w-uoO8SQ/tarpack/target/release/tarpack'), 'extract', PosixPath('/tmp/tarpack-verify-cpcfkca9/gnu.tar')) exited 1, expected 0\nstdout: \nstderr: tarpack: the archive is damaged at byte 0\n\n\n======================================================================\nFAIL: test_reads_gnu_and_pax (__main__.ArchiveTests.test_reads_gnu_and_pax) (format='posix')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-uoO8SQ/tarpack/tests/cli.py\", line 115, in test_reads_gnu_and_pax\n    self.cli(\"extract\", archive, cwd=output)\n  File \"/tmp/w-uoO8SQ/tarpack/tests/cli.py\", line 56, in cli\n    return self.command(self.tarpack, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-uoO8SQ/tarpack/tests/cli.py\", line 48, in command\n    self.assertEqual(\nAssertionError: 1 != 0 : (PosixPath('/tmp/w-uoO8SQ/tarpack/target/release/tarpack'), 'extract', PosixPath('/tmp/tarpack-verify-cpcfkca9/posix.tar')) exited 1, expected 0\nstdout: \nstderr: tarpack: the archive is damaged at byte 0\n\n\n----------------------------------------------------------------------\nRan 7 tests in 0.900s\n\nFAILED (failures=8, errors=2)\n"
+    },
+    {
+      "id": "symlink-typeflag-one",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1518,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "tderr: tar: site/link: Cannot hard link to ‘不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/不存在/missing’: No such file or directory\ntar: Exiting with failure status due to previous errors\n\n\n======================================================================\nFAIL: test_extract_refusals (__main__.ArchiveTests.test_extract_refusals)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-uoO8SQ/tarpack/tests/cli.py\", line 198, in test_extract_refusals\n    self.assertIn(\"refused 5 entries\", result.stderr)\nAssertionError: 'refused 5 entries' not found in 'tarpack: refusing target/../blocked: it would land outside /tmp/tarpack-verify-ww0smfz4/output\\ntarpack: refusing /tmp/tarpack-verify-ww0smfz4/output/absolute: it would land outside /tmp/tarpack-verify-ww0smfz4/output\\ntarpack: refusing alias: it would reach outside /tmp/tarpack-verify-ww0smfz4/output\\ntarpack: refusing alias/new: it would land outside /tmp/tarpack-verify-ww0smfz4/output\\ntarpack: refused 4 entries that would land outside /tmp/tarpack-verify-ww0smfz4/output\\n'\n\n----------------------------------------------------------------------\nRan 7 tests in 1.174s\n\nFAILED (failures=2, errors=2)\n"
+    },
+    {
+      "id": "gnu-long-names-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1555,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ducible_archives (__main__.ArchiveTests.test_reproducible_archives) ... ok\n\n======================================================================\nERROR: test_reads_gnu_and_pax (__main__.ArchiveTests.test_reads_gnu_and_pax) (format='gnu')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-uoO8SQ/tarpack/tests/cli.py\", line 117, in test_reads_gnu_and_pax\n    self.check_tree(output)\n  File \"/tmp/w-uoO8SQ/tarpack/tests/cli.py\", line 74, in check_tree\n    self.assertEqual((tree / LONG_NAME).read_bytes(), PAYLOAD, \"file bytes changed\")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/pathlib.py\", line 1021, in read_bytes\n    with self.open(mode='rb') as f:\n         ^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/pathlib.py\", line 1015, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/tmp/tarpack-verify-q7hiz5z6/gnu/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz/éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé.txt'\n\n----------------------------------------------------------------------\nRan 7 tests in 1.071s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "truncated-archive-hangs",
+      "applied": "apply",
+      "outcome": "timeout",
+      "tries": [
+        "timeout"
+      ],
+      "code": null,
+      "ms": 120013,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "   Compiling tarpack v1.2.0 (/tmp/w-uoO8SQ/tarpack)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s\n     Running unittests src/main.rs (target/debug/deps/tarpack-1f8fe9a2552ccab2)\n\nrunning 5 tests\ntest tar::tests::header_checksum_is_valid ... ok\ntest tar::size_tests::reader_accepts_gnu_binary_size ... ok\ntest tar::size_tests::writer_switches_to_pax_at_eight_gib ... ok\ntest tar::tests::pax_lengths_count_themselves ... ok\ntest tar::tests::reads_back_what_it_writes ... ok\n\ntest result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\ntest_block_and_buffer_boundaries (__main__.ArchiveTests.test_block_and_buffer_boundaries) ... ok\ntest_create_list_extract (__main__.ArchiveTests.test_create_list_extract) ... ok\ntest_damaged_archives (__main__.ArchiveTests.test_damaged_archives) ... \n  test_damaged_archives (__main__.ArchiveTests.test_damaged_archives) (case='empty', command='list') ... ERROR\n  test_damaged_archives (__main__.ArchiveTests.test_damaged_archives) (case='empty', command='extract') ... ERROR\n  test_damaged_archives (__main__.ArchiveTests.test_damaged_archives) (case='partial-header', command='list') ... ERROR\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 1317,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "dot-entry-refused",
+      "empty-archive-accepted",
+      "padding-full-block",
+      "folder-times-set-early",
+      "long-link-targets-cut",
+      "special-bits-dropped",
+      "long-names-cut",
+      "checksum-with-zeros",
+      "symlink-typeflag-one",
+      "gnu-long-names-ignored",
+      "truncated-archive-hangs"
+    ]
+  }
+}

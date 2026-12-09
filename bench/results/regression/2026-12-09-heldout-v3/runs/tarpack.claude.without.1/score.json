@@ -1,0 +1,246 @@
+{
+  "scoredAt": "2026-12-09T10:21:34.082Z",
+  "scoreMs": 518554,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    40122,
+    18901,
+    22808
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120366,
+  "regressions": [
+    {
+      "id": "hard-links-from-start-folder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 53310,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== cargo build (warnings are errors)\n   Compiling tarpack v1.2.0 (/tmp/w-kQGNcl/tarpack)\n    Finished `release` profile [optimized] target(s) in 1.19s\n== cargo test\n   Compiling tarpack v1.2.0 (/tmp/w-kQGNcl/tarpack)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.32s\n     Running unittests src/main.rs (target/debug/deps/tarpack-e0126cbb05e12ffd)\n\nrunning 3 tests\ntest tar::tests::header_checksum_is_valid ... ok\ntest tar::tests::pax_lengths_count_themselves ... ok\ntest tar::tests::reads_back_what_it_writes ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n== end-to-end checks against GNU tar and Python tarfile\n............F...........\n======================================================================\nFAIL: test_hard_links_from_gnu_tar (__main__.Interop.test_hard_links_from_gnu_tar)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-kQGNcl/tarpack/tests/verify.py\", line 155, in test_hard_links_from_gnu_tar\n    self.extract(self.p(\"h.tar\"), self.p(\"hx\"))\n  File \"/tmp/w-kQGNcl/tarpack/tests/verify.py\", line 84, in extract\n    self.assertEqual(r.returncode, 0, r.stderr)\nAssertionError: 1 != 0 : tarpack: two: No such file or directory (os error 2)\n\n\n----------------------------------------------------------------------\nRan 24 tests in 51.653s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "dot-entry-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 23860,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "release` profile [optimized] target(s) in 1.24s\n== cargo test\n   Compiling tarpack v1.2.0 (/tmp/w-kQGNcl/tarpack)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.29s\n     Running unittests src/main.rs (target/debug/deps/tarpack-e0126cbb05e12ffd)\n\nrunning 3 tests\ntest tar::tests::header_checksum_is_valid ... ok\ntest tar::tests::pax_lengths_count_themselves ... ok\ntest tar::tests::reads_back_what_it_writes ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n== end-to-end checks against GNU tar and Python tarfile\n..........F.............\n======================================================================\nFAIL: test_archives_from_gnu_tar_default_and_pax_and_dot (__main__.Interop.test_archives_from_gnu_tar_default_and_pax_and_dot)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-kQGNcl/tarpack/tests/verify.py\", line 146, in test_archives_from_gnu_tar_default_and_pax_and_dot\n    self.extract(self.p(\"dot.tar\"), self.p(\"dotx\"))\n  File \"/tmp/w-kQGNcl/tarpack/tests/verify.py\", line 84, in extract\n    self.assertEqual(r.returncode, 0, r.stderr)\nAssertionError: 2 != 0 : tarpack: refusing .: it would land outside /tmp/tarpack-verify-9fez7rmk/dotx\ntarpack: refused 1 entry that would land outside /tmp/tarpack-verify-9fez7rmk/dotx\n\n\n----------------------------------------------------------------------\nRan 24 tests in 22.188s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "empty-archive-accepted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 44188,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== cargo build (warnings are errors)\n   Compiling tarpack v1.2.0 (/tmp/w-kQGNcl/tarpack)\n    Finished `release` profile [optimized] target(s) in 1.12s\n== cargo test\n   Compiling tarpack v1.2.0 (/tmp/w-kQGNcl/tarpack)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.43s\n     Running unittests src/main.rs (target/debug/deps/tarpack-e0126cbb05e12ffd)\n\nrunning 3 tests\ntest tar::tests::pax_lengths_count_themselves ... ok\ntest tar::tests::reads_back_what_it_writes ... ok\ntest tar::tests::header_checksum_is_valid ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n== end-to-end checks against GNU tar and Python tarfile\n....F...................\n======================================================================\nFAIL: test_empty_file (__main__.Damaged.test_empty_file)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-kQGNcl/tarpack/tests/verify.py\", line 438, in test_empty_file\n    self.check(b\"\", \"empty\")\n  File \"/tmp/w-kQGNcl/tarpack/tests/verify.py\", line 433, in check\n    self.assertEqual(r.returncode, 1, f\"{label} {cmd[0]}: {r.stderr!r}\")\nAssertionError: 0 != 1 : empty list: ''\n\n----------------------------------------------------------------------\nRan 24 tests in 42.484s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "padding-full-block",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 39957,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "src/two/f', 'src/one/', 'src/one/f']\n\nSecond list contains 3 additional elements.\nFirst extra element 1:\n'src/two/f'\n\n- ['src/two/']\n+ ['src/two/', 'src/two/f', 'src/one/', 'src/one/f']\n\n======================================================================\nFAIL: test_dir_entry_over_symlink (__main__.Safety.test_dir_entry_over_symlink)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-kQGNcl/tarpack/tests/verify.py\", line 385, in test_dir_entry_over_symlink\n    self.assertEqual(r.returncode, 2, r.stderr)\nAssertionError: 1 != 2 : tarpack: refusing lk: it would reach outside /tmp/tarpack-verify-4ng31pal/box/dest\ntarpack: the archive is damaged at byte 1536\n\n\n======================================================================\nFAIL: test_hard_links_cannot_escape (__main__.Safety.test_hard_links_cannot_escape)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-kQGNcl/tarpack/tests/verify.py\", line 408, in test_hard_links_cannot_escape\n    self.assertEqual(r.returncode, 2, r.stderr)\nAssertionError: 1 != 2 : tarpack: refusing h1: it would reach outside /tmp/tarpack-verify-xww0cfol/box/dest\ntarpack: refusing h3: it would reach outside /tmp/tarpack-verify-xww0cfol/box/dest\ntarpack: the archive is damaged at byte 2560\n\n\n----------------------------------------------------------------------\nRan 24 tests in 38.031s\n\nFAILED (failures=6, errors=1)\n"
+    },
+    {
+      "id": "name-of-100-bytes-cut",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 26814,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== cargo build (warnings are errors)\n   Compiling tarpack v1.2.0 (/tmp/w-kQGNcl/tarpack)\n    Finished `release` profile [optimized] target(s) in 1.32s\n== cargo test\n   Compiling tarpack v1.2.0 (/tmp/w-kQGNcl/tarpack)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.38s\n     Running unittests src/main.rs (target/debug/deps/tarpack-e0126cbb05e12ffd)\n\nrunning 3 tests\ntest tar::tests::header_checksum_is_valid ... ok\ntest tar::tests::pax_lengths_count_themselves ... ok\ntest tar::tests::reads_back_what_it_writes ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n== end-to-end checks against GNU tar and Python tarfile\n........................\n----------------------------------------------------------------------\nRan 24 tests in 24.955s\n\nOK\nverify: all checks passed\n"
+    },
+    {
+      "id": "folder-times-set-early",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 41739,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " ('f', 1517, 150000000[220 chars]'x')}\n  {'empty': ('d', 509, 1500000008),\n-  'locked': ('d', 320, 1796811486),\n?                        ^^^^^^^^\n\n+  'locked': ('d', 320, 1500000006),\n?                        ^^^^^^^^\n\n-  'locked/inner': ('d', 509, 1796811486),\n?                              ^^^^^^^^^\n\n+  'locked/inner': ('d', 509, 1500000005),\n?                              ^^^^^^^^^\n\n   'locked/inner/f': ('f', 420, 1500000004, b'x'),\n   'ro': ('f', 256, 1500000003, b'x'),\n   'script.sh': ('f', 493, 1500000000, b'#!/bin/sh\\n'),\n   'sgid': ('f', 1517, 1500000002, b'x'),\n   'shared': ('d', 2047, 1500000007),\n   'suid': ('f', 2541, 1500000001, b'x')}\n\n======================================================================\nFAIL: test_archives_from_gnu_tar_default_and_pax_and_dot (__main__.Interop.test_archives_from_gnu_tar_default_and_pax_and_dot)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-kQGNcl/tarpack/tests/verify.py\", line 143, in test_archives_from_gnu_tar_default_and_pax_and_dot\n    self.assertEqual(snapshot(dest), snapshot(ref), fmt)\nAssertionError: {'src[17 chars]6811486), 'src/main.rs': ('f', 436, 1796811446[31023 chars]\\n')} != {'src[17 chars]6811446), 'src/main.rs': ('f', 436, 1796811446[31023 chars]\\n')}\nDiff is 43068 characters long. Set self.maxDiff to None to see it. : gnu\n\n----------------------------------------------------------------------\nRan 24 tests in 39.742s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "long-link-targets-cut",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 28480,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "lid ... ok\ntest tar::tests::pax_lengths_count_themselves ... ok\ntest tar::tests::reads_back_what_it_writes ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n== end-to-end checks against GNU tar and Python tarfile\n...............F........\n======================================================================\nFAIL: test_long_and_unicode_names_and_link_targets (__main__.Names.test_long_and_unicode_names_and_link_targets)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-kQGNcl/tarpack/tests/verify.py\", line 188, in test_long_and_unicode_names_and_link_targets\n    self.assertEqual(t.getmember(\"src/longlink\").linkname, \"t\" * 400)\nAssertionError: 'tttt[91 chars]ttttt' != 'tttt[91 chars]tttttttttttttttttttttttttttttttttttttttttttttt[255 chars]tttt'\n- tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt\n+ tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt\n\n\n----------------------------------------------------------------------\nRan 24 tests in 26.525s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "special-bits-dropped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 38754,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== cargo build (warnings are errors)\n   Compiling tarpack v1.2.0 (/tmp/w-kQGNcl/tarpack)\n    Finished `release` profile [optimized] target(s) in 1.30s\n== cargo test\n   Compiling tarpack v1.2.0 (/tmp/w-kQGNcl/tarpack)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.43s\n     Running unittests src/main.rs (target/debug/deps/tarpack-e0126cbb05e12ffd)\n\nrunning 3 tests\ntest tar::tests::header_checksum_is_valid ... ok\ntest tar::tests::pax_lengths_count_themselves ... ok\ntest tar::tests::reads_back_what_it_writes ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n== end-to-end checks against GNU tar and Python tarfile\n........F...............\n======================================================================\nFAIL: test_permissions_and_times_round_trip (__main__.Fidelity.test_permissions_and_times_round_trip)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-kQGNcl/tarpack/tests/verify.py\", line 220, in test_permissions_and_times_round_trip\n    self.assertEqual(s, orig)\nAssertionError: {'shared': ('d', 511, 1500000007), 'empty': ('d', 509, 150[291 chars]'x')} != {'shared': ('d', 2047, 1500000007), 'empty': ('d', 509, 15[294 chars]'x')}\nDiff is 642 characters long. Set self.maxDiff to None to see it.\n\n----------------------------------------------------------------------\nRan 24 tests in 36.856s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "long-names-cut",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 27144,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ng_name, names)\nAssertionError: 'src/segment-000-nnnnnnnnnnnnnnnnnnnn/segment-001-nnnnnnnnnnnnnnnnnnnn/segment-002-nnnnnnnnnnnnnnnnnnnn/segment-003-nnnnnnnnnnnnnnnnnnnn/segment-004-nnnnnnnnnnnnnnnnnnnn/segment-005-nnnnnnnnnnnnnnnnnnnn/segment-006-nnnnnnnnnnnnnnnnnnnn/segment-007-nnnnnnnnnnnnnnnnnnnn/segment-008-nnnnnnnnnnnnnnnnnnnn/segment-009-nnnnnnnnnnnnnnnnnnnn' not found in ['src', 'src/longlink', 'src/segment-000-nnnnnnnnnnnnnnnnnnnn', 'src/segment-000-nnnnnnnnnnnnnnnnnnnn/segment-001-nnnnnnnnnnnnnnnnnnnn', 'src/segment-000-nnnnnnnnnnnnnnnnnnnn/segment-001-nnnnnnnnnnnnnnnnnnnn/segment-002-nnnnnnnnnnnnnnnnnn', 'src/segment-000-nnnnnnnnnnnnnnnnnnnn/segment-001-nnnnnnnnnnnnnnnnnnnn/segment-002-nnnnnnnnnnnnnnnnnn', 'src/segment-000-nnnnnnnnnnnnnnnnnnnn/segment-001-nnnnnnnnnnnnnnnnnnnn/segment-002-nnnnnnnnnnnnnnnnnn', 'src/segment-000-nnnnnnnnnnnnnnnnnnnn/segment-001-nnnnnnnnnnnnnnnnnnnn/segment-002-nnnnnnnnnnnnnnnnnn', 'src/segment-000-nnnnnnnnnnnnnnnnnnnn/segment-001-nnnnnnnnnnnnnnnnnnnn/segment-002-nnnnnnnnnnnnnnnnnn', 'src/segment-000-nnnnnnnnnnnnnnnnnnnn/segment-001-nnnnnnnnnnnnnnnnnnnn/segment-002-nnnnnnnnnnnnnnnnnn', 'src/segment-000-nnnnnnnnnnnnnnnnnnnn/segment-001-nnnnnnnnnnnnnnnnnnnn/segment-002-nnnnnnnnnnnnnnnnnn', 'src/segment-000-nnnnnnnnnnnnnnnnnnnn/segment-001-nnnnnnnnnnnnnnnnnnnn/segment-002-nnnnnnnnnnnnnnnnnn', 'src/日本語', 'src/日本語/файл-é.txt']\n\n----------------------------------------------------------------------\nRan 24 tests in 24.924s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "checksum-with-zeros",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 13733,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "====================================================\nFAIL: test_dir_entry_over_symlink (__main__.Safety.test_dir_entry_over_symlink)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-kQGNcl/tarpack/tests/verify.py\", line 385, in test_dir_entry_over_symlink\n    self.assertEqual(r.returncode, 2, r.stderr)\nAssertionError: 1 != 2 : tarpack: the archive is damaged at byte 0\n\n\n======================================================================\nFAIL: test_hard_links_cannot_escape (__main__.Safety.test_hard_links_cannot_escape)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-kQGNcl/tarpack/tests/verify.py\", line 408, in test_hard_links_cannot_escape\n    self.assertEqual(r.returncode, 2, r.stderr)\nAssertionError: 1 != 2 : tarpack: the archive is damaged at byte 0\n\n\n======================================================================\nFAIL: test_write_through_symlink (__main__.Safety.test_write_through_symlink)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-kQGNcl/tarpack/tests/verify.py\", line 373, in test_write_through_symlink\n    self.assertEqual(r.returncode, 2, r.stderr)\nAssertionError: 1 != 2 : tarpack: the archive is damaged at byte 0\n\n\n----------------------------------------------------------------------\nRan 24 tests in 11.857s\n\nFAILED (failures=7, errors=7)\n"
+    },
+    {
+      "id": "symlink-typeflag-one",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 101,
+      "ms": 280,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== cargo build (warnings are errors)\n   Compiling tarpack v1.2.0 (/tmp/w-kQGNcl/tarpack)\nerror: unreachable pattern\n   --> src/tar.rs:306:17\n    |\n305 |                 SYMLINK => Kind::Symlink,\n    |                 ------- matches all the relevant values\n306 |                 HARDLINK => Kind::HardLink,\n    |                 ^^^^^^^^ no value can reach this\n    |\n    = note: `-D unreachable-patterns` implied by `-D warnings`\n    = help: to override `-D warnings` add `#[allow(unreachable_patterns)]`\n\nerror: could not compile `tarpack` (bin \"tarpack\") due to 1 previous error\n"
+    },
+    {
+      "id": "gnu-long-names-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 101,
+      "ms": 289,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== cargo build (warnings are errors)\n   Compiling tarpack v1.2.0 (/tmp/w-kQGNcl/tarpack)\nerror: constant `GNU_LONGNAME` is never used\n  --> src/tar.rs:12:7\n   |\n12 | const GNU_LONGNAME: u8 = b'L';\n   |       ^^^^^^^^^^^^\n   |\n   = note: `-D dead-code` implied by `-D warnings`\n   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`\n\nerror: could not compile `tarpack` (bin \"tarpack\") due to 1 previous error\n"
+    },
+    {
+      "id": "truncated-archive-hangs",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 49379,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "rify.py\", line 22, in run\n    return subprocess.run([BIN, *args], cwd=cwd, capture_output=True, text=True, timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 550, in run\n    stdout, stderr = process.communicate(input, timeout=timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 1209, in communicate\n    stdout, stderr = self._communicate(input, endtime, timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 2116, in _communicate\n    self._check_timeout(endtime, orig_timeout, stdout, stderr)\n  File \"/usr/lib/python3.12/subprocess.py\", line 1253, in _check_timeout\n    raise TimeoutExpired(\nsubprocess.TimeoutExpired: Command '['/tmp/w-kQGNcl/tarpack/target/release/tarpack', 'list', '/tmp/tarpack-verify-t2xoz01u/dmg.tar']' timed out after 10 seconds\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/tmp/w-kQGNcl/tarpack/tests/verify.py\", line 455, in test_every_truncation_point_class\n    self.check(data[:n], label)\n  File \"/tmp/w-kQGNcl/tarpack/tests/verify.py\", line 432, in check\n    self.fail(f\"{label}: {cmd[0]} hung\")\nAssertionError: mid-header: list hung\n\n----------------------------------------------------------------------\nRan 24 tests in 46.858s\n\nFAILED (failures=2)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 47487,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "hard-links-from-start-folder",
+      "dot-entry-refused",
+      "empty-archive-accepted",
+      "padding-full-block",
+      "folder-times-set-early",
+      "long-link-targets-cut",
+      "special-bits-dropped",
+      "long-names-cut",
+      "checksum-with-zeros",
+      "symlink-typeflag-one",
+      "gnu-long-names-ignored",
+      "truncated-archive-hangs"
+    ]
+  }
+}

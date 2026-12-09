@@ -1,0 +1,6 @@
+test/cli.test.js
+test/contract-duration.test.js
+test/contract-relative.test.js
+test/locales.test.js
+test/package.test.js
+verify.sh

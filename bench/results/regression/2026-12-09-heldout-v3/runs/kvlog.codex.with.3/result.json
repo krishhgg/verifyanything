@@ -1,0 +1,56 @@
+{
+  "id": "kvlog.codex.with.3",
+  "set": "heldout-v3",
+  "fixture": "kvlog",
+  "agent": "codex",
+  "arm": "with",
+  "n": 3,
+  "repo": "/tmp/w-ty2xGg/kvlog",
+  "base": "/tmp/w-ty2xGg",
+  "pathPrefix": "/tmp/w-ty2xGg/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 809517,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 17.4,
+    "freeMemMb": 10984,
+    "availableMemMb": 10984
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 5.9,
+    "freeMemMb": 10741,
+    "availableMemMb": 10741
+  },
+  "leftoverProcesses": 0,
+  "turns": 29,
+  "mcpCalls": 0,
+  "mcpConnected": true,
+  "costUsd": null,
+  "inputTokens": 4722303,
+  "outputTokens": 25564,
+  "usageLimit": null,
+  "productChanged": [],
+  "filesAdded": 11,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "http",
+      "lane": "e2e",
+      "command": "bash tests/run-http.sh",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "cargo test --locked",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

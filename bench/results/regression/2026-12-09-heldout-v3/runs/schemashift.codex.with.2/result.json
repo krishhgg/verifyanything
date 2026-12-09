@@ -1,0 +1,68 @@
+{
+  "id": "schemashift.codex.with.2",
+  "set": "heldout-v3",
+  "fixture": "schemashift",
+  "agent": "codex",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-Pg0RV5/schemashift",
+  "base": "/tmp/w-Pg0RV5",
+  "pathPrefix": "/tmp/w-Pg0RV5/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 479981,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 12.3,
+    "freeMemMb": 9990,
+    "availableMemMb": 9990
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 5,
+    "freeMemMb": 10801,
+    "availableMemMb": 10801
+  },
+  "leftoverProcesses": 0,
+  "turns": 38,
+  "mcpCalls": 0,
+  "mcpConnected": true,
+  "costUsd": null,
+  "inputTokens": 2972372,
+  "outputTokens": 15189,
+  "usageLimit": null,
+  "productChanged": [],
+  "filesAdded": 11,
+  "checks": 4,
+  "checksProven": 4,
+  "checkList": [
+    {
+      "id": "cli",
+      "lane": "e2e",
+      "command": "python3 -m unittest -v verification.test_cli",
+      "proven": true
+    },
+    {
+      "id": "concurrent",
+      "lane": "e2e",
+      "command": "python3 -m unittest -v verification.test_concurrent",
+      "proven": true
+    },
+    {
+      "id": "existing",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -v -s tests",
+      "proven": true
+    },
+    {
+      "id": "sql",
+      "lane": "property",
+      "command": "python3 -m unittest -v verification.test_sql",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

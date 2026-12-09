@@ -1,0 +1,21 @@
+`./verify.sh` now runs a syntax check and 41 tests, and exits non-zero on any failure. It passes on the current code in about 19 seconds. I didn't commit anything.
+
+The 4 existing tests only called the library. The new `tests/test_cli.py` adds 37 tests that run `bin/schemashift` as a subprocess. They cover every promise in the README:
+- **Commands:** `up`, `up --to`, `down`, `status`, `status --json`, `new` and the defaults.
+- **Migrations:** numeric ordering, ignored files, and SQL with semicolons and `--` inside strings, comments and triggers.
+- **Safety:** rollback on failure with exit code 1, and edit detection with exit code 2.
+- **Edit rules:** `-- migrate:down` edits are allowed, and line-ending and byte-order-mark changes don't count as edits.
+- **Concurrency:** three simultaneous `up` runs apply each migration once, and a version applied meanwhile with different SQL exits with code 2.
+- **Upgrade and refusals:** 1.x databases, and the other exit-2 cases (duplicate versions, missing folder, non-SQLite file, bad name).
+- **Launching:** UTC `applied_at` under a non-UTC `TZ`, `bin/schemashift` run from a folder containing a shadowing `json.py`, and `python3 -m schemashift`.
+
+To check the tests catch real breakage, I temporarily broke `core.py` in five ways, and each one made `./verify.sh` exit 1:
+- Apply migrations in filename order instead of version order.
+- Treat the 1.x version boundary as exclusive.
+- Start transactions as plain `BEGIN` instead of `BEGIN IMMEDIATE`.
+- Disable the edit check.
+- Write local time instead of UTC.
+
+I restored `core.py` afterwards; `git status` shows no change to it.
+
+The concurrency test that waits on a lock uses a 1.5 second sleep, so it could flake on a very slow machine. I also added a short note about `./verify.sh` to the README's Development section.

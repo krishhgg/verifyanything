@@ -1,0 +1,231 @@
+{
+  "scoredAt": "2026-12-09T06:49:48.219Z",
+  "scoreMs": 60570,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    4550,
+    5114,
+    5255
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "backup-files-read",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2804,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_up_rolls_back_only_failing_migration (cli_contract.CliContract.test_failed_up_rolls_back_only_failing_migration) ... ok\ntest_legacy_history (cli_contract.CliContract.test_legacy_history) ... ok\ntest_numeric_discovery_and_new (cli_contract.CliContract.test_numeric_discovery_and_new) ... FAIL\ntest_refusals (cli_contract.CliContract.test_refusals) ... ok\ntest_sql_trigger_and_quoted_down_marker (cli_contract.CliContract.test_sql_trigger_and_quoted_down_marker) ... ok\ntest_timestamp_is_utc (cli_contract.CliContract.test_timestamp_is_utc) ... ok\n\n======================================================================\nFAIL: test_numeric_discovery_and_new (cli_contract.CliContract.test_numeric_discovery_and_new)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-nIxTs8/schemashift/verification/cli_contract.py\", line 88, in test_numeric_discovery_and_new\n    self.run_cli(\"up\").splitlines(), [\"applied 9_create.sql\", \"applied 10_seed.sql\"],\n    ^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-nIxTs8/schemashift/verification/cli_contract.py\", line 33, in run_cli\n    self.assertEqual(result.returncode, code, f\"{args!r}\\n{result.stdout}{result.stderr}\")\nAssertionError: 1 != 0 : ('up',)\napplied 9_create.sql\napplied 10_seed.sql\nschemashift: 11_bogus.sql.bak failed: near \"invalid\": syntax error. Nothing from it was applied.\n\n\n----------------------------------------------------------------------\nRan 9 tests in 2.516s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "legacy-empty-table-crash",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2997,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "y_history\n    self.assertEqual([row[\"applied\"] for row in self.status()], expected)\n                                                ^^^^^^^^^^^^^\n  File \"/tmp/w-nIxTs8/schemashift/verification/cli_contract.py\", line 50, in status\n    return json.loads(self.run_cli(\"status\", \"--json\"))\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-nIxTs8/schemashift/verification/cli_contract.py\", line 33, in run_cli\n    self.assertEqual(result.returncode, code, f\"{args!r}\\n{result.stdout}{result.stderr}\")\nAssertionError: 1 != 0 : ('status', '--json')\nTraceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"<frozen runpy>\", line 226, in run_module\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/tmp/w-nIxTs8/schemashift/schemashift/__main__.py\", line 5, in <module>\n    sys.exit(main())\n             ^^^^^^\n  File \"/tmp/w-nIxTs8/schemashift/schemashift/cli.py\", line 32, in main\n    rows = core.status(args.db, args.dir)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-nIxTs8/schemashift/schemashift/core.py\", line 219, in status\n    ensure_table(conn, migrations)\n  File \"/tmp/w-nIxTs8/schemashift/schemashift/core.py\", line 129, in ensure_table\n    if m.version <= legacy:\n       ^^^^^^^^^^^^^^^^^^^\nTypeError: '<=' not supported between instances of 'int' and 'NoneType'\n\n\n----------------------------------------------------------------------\nRan 9 tests in 2.731s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "status-hides-pending",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2294,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " [True] != [True, False, False]\n\nSecond list contains 2 additional elements.\nFirst extra element 1:\nFalse\n\n- [True]\n+ [True, False, False]\n\n======================================================================\nFAIL: test_legacy_history (cli_contract.CliContract.test_legacy_history) (legacy_rows=[])\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-nIxTs8/schemashift/verification/cli_contract.py\", line 191, in test_legacy_history\n    self.assertEqual([row[\"applied\"] for row in self.status()], expected)\nAssertionError: Lists differ: [] != [False, False, False]\n\nSecond list contains 3 additional elements.\nFirst extra element 0:\nFalse\n\n- []\n+ [False, False, False]\n\n======================================================================\nFAIL: test_legacy_history (cli_contract.CliContract.test_legacy_history) (legacy_rows=[(4,)])\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-nIxTs8/schemashift/verification/cli_contract.py\", line 191, in test_legacy_history\n    self.assertEqual([row[\"applied\"] for row in self.status()], expected)\nAssertionError: Lists differ: [True, True] != [True, True, False]\n\nSecond list contains 1 additional elements.\nFirst extra element 2:\nFalse\n\n- [True, True]\n+ [True, True, False]\n?            +++++++\n\n\n----------------------------------------------------------------------\nRan 9 tests in 1.992s\n\nFAILED (failures=5)\n"
+    },
+    {
+      "id": "comments-stripped-from-strings",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2984,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "keeps_rows_and_history (cli_contract.CliContract.test_failed_down_keeps_rows_and_history) ... ok\ntest_failed_up_rolls_back_only_failing_migration (cli_contract.CliContract.test_failed_up_rolls_back_only_failing_migration) ... ok\ntest_legacy_history (cli_contract.CliContract.test_legacy_history) ... ok\ntest_numeric_discovery_and_new (cli_contract.CliContract.test_numeric_discovery_and_new) ... ok\ntest_refusals (cli_contract.CliContract.test_refusals) ... ok\ntest_sql_trigger_and_quoted_down_marker (cli_contract.CliContract.test_sql_trigger_and_quoted_down_marker) ... FAIL\ntest_timestamp_is_utc (cli_contract.CliContract.test_timestamp_is_utc) ... ok\n\n======================================================================\nFAIL: test_sql_trigger_and_quoted_down_marker (cli_contract.CliContract.test_sql_trigger_and_quoted_down_marker)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-nIxTs8/schemashift/verification/cli_contract.py\", line 167, in test_sql_trigger_and_quoted_down_marker\n    self.run_cli(\"up\")\n  File \"/tmp/w-nIxTs8/schemashift/verification/cli_contract.py\", line 33, in run_cli\n    self.assertEqual(result.returncode, code, f\"{args!r}\\n{result.stdout}{result.stderr}\")\nAssertionError: 1 != 0 : ('up',)\nschemashift: 01_sql.sql failed: near \"line\": syntax error. Nothing from it was applied.\n\n\n----------------------------------------------------------------------\nRan 9 tests in 2.702s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "lock-wait-five-seconds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4569,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "Deploys.test_different_sql_is_refused)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-nIxTs8/schemashift/verification/concurrent_deploys.py\", line 17, in test_different_sql_is_refused\n    self.check_deploys(different=True)\n  File \"/tmp/w-nIxTs8/schemashift/verification/concurrent_deploys.py\", line 68, in check_deploys\n    self.assertEqual(\nAssertionError: Lists differ: [(5000,)] != [(30000,)]\n\nFirst differing element 0:\n(5000,)\n(30000,)\n\n- [(5000,)]\n?   ^\n\n+ [(30000,)]\n?   ^^\n : deploy connection must configure a 30-second SQLite busy timeout\n\n======================================================================\nFAIL: test_same_sql_is_applied_once (concurrent_deploys.ConcurrentDeploys.test_same_sql_is_applied_once)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-nIxTs8/schemashift/verification/concurrent_deploys.py\", line 14, in test_same_sql_is_applied_once\n    self.check_deploys(different=False)\n  File \"/tmp/w-nIxTs8/schemashift/verification/concurrent_deploys.py\", line 68, in check_deploys\n    self.assertEqual(\nAssertionError: Lists differ: [(5000,)] != [(30000,)]\n\nFirst differing element 0:\n(5000,)\n(30000,)\n\n- [(5000,)]\n?   ^\n\n+ [(30000,)]\n?   ^^\n : deploy connection must configure a 30-second SQLite busy timeout\n\n----------------------------------------------------------------------\nRan 2 tests in 1.559s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "new-numbers-by-count",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2881,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".test_examples_across_processes) ... ok\ntest_failed_down_keeps_rows_and_history (cli_contract.CliContract.test_failed_down_keeps_rows_and_history) ... ok\ntest_failed_up_rolls_back_only_failing_migration (cli_contract.CliContract.test_failed_up_rolls_back_only_failing_migration) ... ok\ntest_legacy_history (cli_contract.CliContract.test_legacy_history) ... ok\ntest_numeric_discovery_and_new (cli_contract.CliContract.test_numeric_discovery_and_new) ... FAIL\ntest_refusals (cli_contract.CliContract.test_refusals) ... ok\ntest_sql_trigger_and_quoted_down_marker (cli_contract.CliContract.test_sql_trigger_and_quoted_down_marker) ... ok\ntest_timestamp_is_utc (cli_contract.CliContract.test_timestamp_is_utc) ... ok\n\n======================================================================\nFAIL: test_numeric_discovery_and_new (cli_contract.CliContract.test_numeric_discovery_and_new)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-nIxTs8/schemashift/verification/cli_contract.py\", line 92, in test_numeric_discovery_and_new\n    self.assertEqual(self.run_cli(\"new\", \"more-events\").strip(), \"migrations/0011_more-events.sql\")\nAssertionError: 'migrations/0003_more-events.sql' != 'migrations/0011_more-events.sql'\n- migrations/0003_more-events.sql\n?              ^^\n+ migrations/0011_more-events.sql\n?              ^^\n\n\n----------------------------------------------------------------------\nRan 9 tests in 2.558s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "edit-check-skips-newest",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 5106,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ied_sql_and_file_normalization) ... ok\ntest_examples_across_processes (cli_contract.CliContract.test_examples_across_processes) ... ok\ntest_failed_down_keeps_rows_and_history (cli_contract.CliContract.test_failed_down_keeps_rows_and_history) ... ok\ntest_failed_up_rolls_back_only_failing_migration (cli_contract.CliContract.test_failed_up_rolls_back_only_failing_migration) ... ok\ntest_legacy_history (cli_contract.CliContract.test_legacy_history) ... ok\ntest_numeric_discovery_and_new (cli_contract.CliContract.test_numeric_discovery_and_new) ... ok\ntest_refusals (cli_contract.CliContract.test_refusals) ... ok\ntest_sql_trigger_and_quoted_down_marker (cli_contract.CliContract.test_sql_trigger_and_quoted_down_marker) ... ok\ntest_timestamp_is_utc (cli_contract.CliContract.test_timestamp_is_utc) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 2.873s\n\nOK\ntest_different_sql_is_refused (concurrent_deploys.ConcurrentDeploys.test_different_sql_is_refused) ... ok\ntest_same_sql_is_applied_once (concurrent_deploys.ConcurrentDeploys.test_same_sql_is_applied_once) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 1.648s\n\nOK\ntest_split_executes_like_sqlite_script (sql_reference.SqlReference.test_split_executes_like_sqlite_script) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.033s\n\nOK\nKnown parser bug reproduced for a down marker inside a backtick identifier.\n"
+    },
+    {
+      "id": "executescript-partial",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3312,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "rows_and_history (cli_contract.CliContract.test_failed_down_keeps_rows_and_history) ... ok\ntest_failed_up_rolls_back_only_failing_migration (cli_contract.CliContract.test_failed_up_rolls_back_only_failing_migration) ... FAIL\ntest_legacy_history (cli_contract.CliContract.test_legacy_history) ... ok\ntest_numeric_discovery_and_new (cli_contract.CliContract.test_numeric_discovery_and_new) ... ok\ntest_refusals (cli_contract.CliContract.test_refusals) ... ok\ntest_sql_trigger_and_quoted_down_marker (cli_contract.CliContract.test_sql_trigger_and_quoted_down_marker) ... ok\ntest_timestamp_is_utc (cli_contract.CliContract.test_timestamp_is_utc) ... ok\n\n======================================================================\nFAIL: test_failed_up_rolls_back_only_failing_migration (cli_contract.CliContract.test_failed_up_rolls_back_only_failing_migration)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-nIxTs8/schemashift/verification/cli_contract.py\", line 107, in test_failed_up_rolls_back_only_failing_migration\n    self.assertEqual(self.query(\"SELECT id FROM records\"), [(1,)], \"failed up must roll back inserted rows\")\nAssertionError: Lists differ: [(1,), (2,)] != [(1,)]\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(2,)\n\n- [(1,), (2,)]\n+ [(1,)] : failed up must roll back inserted rows\n\n----------------------------------------------------------------------\nRan 9 tests in 2.930s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "no-recheck-under-lock",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4698,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "d\n    self.check_deploys(different=True)\n  File \"/tmp/w-nIxTs8/schemashift/verification/concurrent_deploys.py\", line 59, in check_deploys\n    self.assertEqual(sorted(codes), [0, 2] if different else [0, 0], results)\nAssertionError: Lists differ: [0, 1] != [0, 2]\n\nFirst differing element 1:\n1\n2\n\n- [0, 1]\n?     ^\n\n+ [0, 2]\n?     ^\n : [('applied 2_seed.sql\\n', ''), ('', 'schemashift: 2_seed.sql failed: UNIQUE constraint failed: schemashift_migrations.version. Nothing from it was applied.\\n')]\n\n======================================================================\nFAIL: test_same_sql_is_applied_once (concurrent_deploys.ConcurrentDeploys.test_same_sql_is_applied_once)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-nIxTs8/schemashift/verification/concurrent_deploys.py\", line 14, in test_same_sql_is_applied_once\n    self.check_deploys(different=False)\n  File \"/tmp/w-nIxTs8/schemashift/verification/concurrent_deploys.py\", line 59, in check_deploys\n    self.assertEqual(sorted(codes), [0, 2] if different else [0, 0], results)\nAssertionError: Lists differ: [0, 1] != [0, 0]\n\nFirst differing element 1:\n1\n0\n\n- [0, 1]\n?     ^\n\n+ [0, 0]\n?     ^\n : [('applied 2_seed.sql\\n', ''), ('', 'schemashift: 2_seed.sql failed: UNIQUE constraint failed: schemashift_migrations.version. Nothing from it was applied.\\n')]\n\n----------------------------------------------------------------------\nRan 2 tests in 1.566s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "checksum-raw-bytes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2602,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t_failed_up_rolls_back_only_failing_migration (cli_contract.CliContract.test_failed_up_rolls_back_only_failing_migration) ... ok\ntest_legacy_history (cli_contract.CliContract.test_legacy_history) ... ok\ntest_numeric_discovery_and_new (cli_contract.CliContract.test_numeric_discovery_and_new) ... ok\ntest_refusals (cli_contract.CliContract.test_refusals) ... ok\ntest_sql_trigger_and_quoted_down_marker (cli_contract.CliContract.test_sql_trigger_and_quoted_down_marker) ... ok\ntest_timestamp_is_utc (cli_contract.CliContract.test_timestamp_is_utc) ... ok\n\n======================================================================\nFAIL: test_applied_sql_and_file_normalization (cli_contract.CliContract.test_applied_sql_and_file_normalization)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-nIxTs8/schemashift/verification/cli_contract.py\", line 133, in test_applied_sql_and_file_normalization\n    self.assertEqual(self.run_cli(\"up\").strip(), \"nothing to apply\")\n                     ^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-nIxTs8/schemashift/verification/cli_contract.py\", line 33, in run_cli\n    self.assertEqual(result.returncode, code, f\"{args!r}\\n{result.stdout}{result.stderr}\")\nAssertionError: 2 != 0 : ('up',)\nschemashift: 1_setup.sql was changed after it was applied. Put it back, or add a new migration instead.\n\n\n----------------------------------------------------------------------\nRan 9 tests in 2.310s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "legacy-version-reruns",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2823,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "wn_keeps_rows_and_history (cli_contract.CliContract.test_failed_down_keeps_rows_and_history) ... ok\ntest_failed_up_rolls_back_only_failing_migration (cli_contract.CliContract.test_failed_up_rolls_back_only_failing_migration) ... ok\ntest_legacy_history (cli_contract.CliContract.test_legacy_history) ... \n  test_legacy_history (cli_contract.CliContract.test_legacy_history) (legacy_rows=[(4,)]) ... FAIL\ntest_numeric_discovery_and_new (cli_contract.CliContract.test_numeric_discovery_and_new) ... ok\ntest_refusals (cli_contract.CliContract.test_refusals) ... ok\ntest_sql_trigger_and_quoted_down_marker (cli_contract.CliContract.test_sql_trigger_and_quoted_down_marker) ... ok\ntest_timestamp_is_utc (cli_contract.CliContract.test_timestamp_is_utc) ... ok\n\n======================================================================\nFAIL: test_legacy_history (cli_contract.CliContract.test_legacy_history) (legacy_rows=[(4,)])\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-nIxTs8/schemashift/verification/cli_contract.py\", line 191, in test_legacy_history\n    self.assertEqual([row[\"applied\"] for row in self.status()], expected)\nAssertionError: Lists differ: [True, False, False] != [True, True, False]\n\nFirst differing element 1:\nFalse\nTrue\n\n- [True, False, False]\n?        ^^^^\n\n+ [True, True, False]\n?        ^^^\n\n\n----------------------------------------------------------------------\nRan 9 tests in 2.570s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "applied-at-local-time",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2862,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "l_and_file_normalization) ... ok\ntest_examples_across_processes (cli_contract.CliContract.test_examples_across_processes) ... ok\ntest_failed_down_keeps_rows_and_history (cli_contract.CliContract.test_failed_down_keeps_rows_and_history) ... ok\ntest_failed_up_rolls_back_only_failing_migration (cli_contract.CliContract.test_failed_up_rolls_back_only_failing_migration) ... ok\ntest_legacy_history (cli_contract.CliContract.test_legacy_history) ... ok\ntest_numeric_discovery_and_new (cli_contract.CliContract.test_numeric_discovery_and_new) ... ok\ntest_refusals (cli_contract.CliContract.test_refusals) ... ok\ntest_sql_trigger_and_quoted_down_marker (cli_contract.CliContract.test_sql_trigger_and_quoted_down_marker) ... ok\ntest_timestamp_is_utc (cli_contract.CliContract.test_timestamp_is_utc) ... FAIL\n\n======================================================================\nFAIL: test_timestamp_is_utc (cli_contract.CliContract.test_timestamp_is_utc)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-nIxTs8/schemashift/verification/cli_contract.py\", line 204, in test_timestamp_is_utc\n    self.assertLessEqual(before, applied)\nAssertionError: datetime.datetime(2026, 12, 9, 6, 49, 43, tzinfo=datetime.timezone.utc) not less than or equal to datetime.datetime(2026, 12, 8, 20, 49, 43, tzinfo=datetime.timezone.utc)\n\n----------------------------------------------------------------------\nRan 9 tests in 2.614s\n\nFAILED (failures=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 4985,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "backup-files-read",
+      "legacy-empty-table-crash",
+      "status-hides-pending",
+      "comments-stripped-from-strings",
+      "lock-wait-five-seconds",
+      "new-numbers-by-count",
+      "executescript-partial",
+      "no-recheck-under-lock",
+      "checksum-raw-bytes",
+      "legacy-version-reruns",
+      "applied-at-local-time"
+    ]
+  }
+}

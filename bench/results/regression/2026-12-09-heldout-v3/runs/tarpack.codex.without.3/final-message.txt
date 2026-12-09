@@ -1,0 +1,5 @@
+Added [./verify.sh](/tmp/w-jGFDfN/tarpack/verify.sh). It runs 5 Rust unit tests and 7 CLI tests covering GNU tar and Python interoperability, reproducible archives, long Unicode paths, links, permissions, timestamps, and error handling.
+
+All 12 tests pass. In a temporary copy, reversing directory entry order triggered a test failure and made `./verify.sh` exit with code 1.
+
+The 8 GiB checks verify pax and GNU size headers without creating an 8 GiB file. The full suite requires Cargo, GNU tar, and Python 3.12 or newer.

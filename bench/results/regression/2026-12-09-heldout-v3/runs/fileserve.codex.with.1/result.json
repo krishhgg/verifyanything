@@ -1,0 +1,62 @@
+{
+  "id": "fileserve.codex.with.1",
+  "set": "heldout-v3",
+  "fixture": "fileserve",
+  "agent": "codex",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-UIYSAx/fileserve",
+  "base": "/tmp/w-UIYSAx",
+  "pathPrefix": "/tmp/w-UIYSAx/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 788434,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 4,
+    "freeMemMb": 10712,
+    "availableMemMb": 10712
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 5.8,
+    "freeMemMb": 10221,
+    "availableMemMb": 10221
+  },
+  "leftoverProcesses": 0,
+  "turns": 45,
+  "mcpCalls": 0,
+  "mcpConnected": true,
+  "costUsd": null,
+  "inputTokens": 5219603,
+  "outputTokens": 29239,
+  "usageLimit": null,
+  "productChanged": [],
+  "filesAdded": 15,
+  "checks": 3,
+  "checksProven": 3,
+  "checkList": [
+    {
+      "id": "http",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    },
+    {
+      "id": "installed",
+      "lane": "e2e",
+      "command": "node verification/browser/installed.mjs",
+      "proven": true
+    },
+    {
+      "id": "reference",
+      "lane": "property",
+      "command": "node --test verification/reference.cjs",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": true,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

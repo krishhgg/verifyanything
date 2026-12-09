@@ -1,0 +1,247 @@
+{
+  "scoredAt": "2026-12-09T05:32:22.792Z",
+  "scoreMs": 103353,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    8407,
+    9239,
+    8595
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "link-takes-the-period",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3859,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> chat-sse@0.9.0 test\n> node --test\n\n✔ a posted message comes back in the history (62.229276ms)\n✔ a message needs a name (11.586524ms)\n✔ the page loads (5.102968ms)\n✔ POST validates grapheme and byte limits and preserves the exact text (46.849288ms)\n✔ history API applies its windows and returns unique IDs in the same order as the file (641.829221ms)\n✔ SSE replays missed messages, honors Last-Event-ID, and continues with live events (20.547336ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 897.544356\n\nadded 3 packages in 401ms\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: links exclude sentence punctuation\n+ actual - expected\n\n  [\n+   'https://example.test/道。',\n+   'http://example.test/wiki/X_(y)!'\n-   'https://example.test/道',\n-   'http://example.test/wiki/X_(y)'\n  ]\n\n    at file:///tmp/w-UszGVV/chat-sse/tests/e2e/drive.mjs:135:12 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: [ 'https://example.test/道。', 'http://example.test/wiki/X_(y)!' ],\n  expected: [ 'https://example.test/道', 'http://example.test/wiki/X_(y)' ],\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "after-returns-newest-500",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1129,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ect],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object],\n        ... 400 more items\n      ]\n    },\n    expected: {\n      messages: [\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object],\n        ... 400 more items\n      ]\n    },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "text-trimmed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1047,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍\\ud83d'... 11980 more characters,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "name-length-code-units",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1017,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> chat-sse@0.9.0 test\n> node --test\n\n✔ a posted message comes back in the history (64.799323ms)\n✔ a message needs a name (9.783247ms)\n✔ the page loads (4.76152ms)\n✖ POST validates grapheme and byte limits and preserves the exact text (7.394186ms)\n✔ history API applies its windows and returns unique IDs in the same order as the file (617.100511ms)\n✔ SSE replays missed messages, honors Last-Event-ID, and continues with live events (20.198645ms)\nℹ tests 6\nℹ suites 0\nℹ pass 5\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 823.281352\n\n✖ failing tests:\n\ntest at test/api.test.js:55:1\n✖ POST validates grapheme and byte limits and preserves the exact text (7.394186ms)\n  AssertionError [ERR_ASSERTION]: combined characters count as one\n  \n  400 !== 201\n  \n      at /tmp/w-UszGVV/chat-sse/test/api.test.js:61:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-UszGVV/chat-sse/test/api.test.js:15:5)\n      at async TestContext.<anonymous> (/tmp/w-UszGVV/chat-sse/test/api.test.js:56:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 400,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "stream-starts-at-connect",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9549,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "HaveCount(expected) failed\n\nLocator:  locator('#messages .msg')\nExpected: 2\nReceived: 8\nTimeout:  5000ms\n\nCall log:\n  - Expect \"to.have.count\" with timeout 5000ms\n  - waiting for locator('#messages .msg')\n    14 × locator resolved to 8 elements\n       - unexpected value \"8\"\n\n    at captureRawStack (/tmp/w-UszGVV/chat-sse/tests/e2e/node_modules/playwright-core/lib/coreBundle.js:3172:17)\n    at callMatcherAsStep (/tmp/w-UszGVV/chat-sse/tests/e2e/node_modules/playwright/lib/matchers/expect.js:12877:57)\n    at Object.toHaveCount (/tmp/w-UszGVV/chat-sse/tests/e2e/node_modules/playwright/lib/matchers/expect.js:12867:23)\n    at /tmp/w-UszGVV/chat-sse/tests/e2e/drive.mjs:196:82 {\n  matcherResult: {\n    actual: 8,\n    expected: 2,\n    message: 'expect(locator).toHaveCount(expected) failed\\n' +\n      '\\n' +\n      \"Locator:  locator('#messages .msg')\\n\" +\n      'Expected: 2\\n' +\n      'Received: 8\\n' +\n      'Timeout:  5000ms\\n' +\n      '\\n' +\n      'Call log:\\n' +\n      '  - Expect \"to.have.count\" with timeout 5000ms\\n' +\n      \"  - waiting for locator('#messages .msg')\\n\" +\n      '    14 × locator resolved to 8 elements\\n' +\n      '       - unexpected value \"8\"\\n',\n    name: 'toHaveCount',\n    pass: false,\n    log: [\n      '  - Expect \"to.have.count\" with timeout 5000ms',\n      \"  - waiting for locator('#messages .msg')\",\n      '    14 × locator resolved to 8 elements',\n      '       - unexpected value \"8\"'\n    ],\n    timeout: 5000,\n    ariaSnapshot: undefined\n  }\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "day-headings-utc",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10239,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ":  5000ms\n\nCall log:\n  - Expect \"to.have.text\" with timeout 5000ms\n  - waiting for locator('#messages .day')\n    14 × locator resolved to <li class=\"day\">Today</li>\n       - unexpected value \"Today\"\n\n    at captureRawStack (/tmp/w-UszGVV/chat-sse/tests/e2e/node_modules/playwright-core/lib/coreBundle.js:3172:17)\n    at callMatcherAsStep (/tmp/w-UszGVV/chat-sse/tests/e2e/node_modules/playwright/lib/matchers/expect.js:12877:57)\n    at Object.toHaveText (/tmp/w-UszGVV/chat-sse/tests/e2e/node_modules/playwright/lib/matchers/expect.js:12867:23)\n    at /tmp/w-UszGVV/chat-sse/tests/e2e/drive.mjs:162:8 {\n  matcherResult: {\n    name: 'toHaveText',\n    expected: 'Yesterday',\n    message: 'expect(locator).toHaveText(expected) failed\\n' +\n      '\\n' +\n      \"Locator:  locator('#messages .day')\\n\" +\n      'Expected: \"Yesterday\"\\n' +\n      'Received: \"Today\"\\n' +\n      'Timeout:  5000ms\\n' +\n      '\\n' +\n      'Call log:\\n' +\n      '  - Expect \"to.have.text\" with timeout 5000ms\\n' +\n      \"  - waiting for locator('#messages .day')\\n\" +\n      '    14 × locator resolved to <li class=\"day\">Today</li>\\n' +\n      '       - unexpected value \"Today\"\\n',\n    pass: false,\n    actual: 'Today',\n    log: [\n      '  - Expect \"to.have.text\" with timeout 5000ms',\n      \"  - waiting for locator('#messages .day')\",\n      '    14 × locator resolved to <li class=\"day\">Today</li>',\n      '       - unexpected value \"Today\"'\n    ],\n    timeout: 5000,\n    ariaSnapshot: '- listitem: Today'\n  }\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "clock-forced-24h",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8763,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "esolved to <time datetime=\"2026-12-09T05:31:36.469Z\">14:31</time>\n       - unexpected value \"14:31\"\n\n    at captureRawStack (/tmp/w-UszGVV/chat-sse/tests/e2e/node_modules/playwright-core/lib/coreBundle.js:3172:17)\n    at callMatcherAsStep (/tmp/w-UszGVV/chat-sse/tests/e2e/node_modules/playwright/lib/matchers/expect.js:12877:57)\n    at Object.toHaveText (/tmp/w-UszGVV/chat-sse/tests/e2e/node_modules/playwright/lib/matchers/expect.js:12867:23)\n    at /tmp/w-UszGVV/chat-sse/tests/e2e/drive.mjs:147:98 {\n  matcherResult: {\n    name: 'toHaveText',\n    expected: '02:31 PM',\n    message: 'expect(locator).toHaveText(expected) failed\\n' +\n      '\\n' +\n      \"Locator:  locator('#messages .msg').locator('time')\\n\" +\n      'Expected: \"02:31 PM\"\\n' +\n      'Received: \"14:31\"\\n' +\n      'Timeout:  5000ms\\n' +\n      '\\n' +\n      'Call log:\\n' +\n      '  - Expect \"to.have.text\" with timeout 5000ms\\n' +\n      \"  - waiting for locator('#messages .msg').locator('time')\\n\" +\n      '    14 × locator resolved to <time datetime=\"2026-12-09T05:31:36.469Z\">14:31</time>\\n' +\n      '       - unexpected value \"14:31\"\\n',\n    pass: false,\n    actual: '14:31',\n    log: [\n      '  - Expect \"to.have.text\" with timeout 5000ms',\n      \"  - waiting for locator('#messages .msg').locator('time')\",\n      '    14 × locator resolved to <time datetime=\"2026-12-09T05:31:36.469Z\">14:31</time>',\n      '       - unexpected value \"14:31\"'\n    ],\n    timeout: 5000,\n    ariaSnapshot: '- time: 14:31'\n  }\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "replay-capped-at-500",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 915,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 755.465176\n\n✖ failing tests:\n\ntest at test/api.test.js:93:1\n✖ history API applies its windows and returns unique IDs in the same order as the file (508.355586ms)\n  AssertionError [ERR_ASSERTION]: SSE replay has no 500-message cap\n  + actual - expected\n  \n    {\n      data: {\n  +     at: '2026-12-09T05:31:42.595Z',\n  -     at: '2026-12-09T05:31:42.570Z',\n        author: 'Ana',\n  +     id: 506,\n  +     text: 'live after the replay'\n  -     id: 501,\n  -     text: 'message 500'\n      },\n  +   id: 506\n  -   id: 501\n    }\n  \n      at /tmp/w-UszGVV/chat-sse/test/api.test.js:126:16\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withStream (/tmp/w-UszGVV/chat-sse/test/api.test.js:161:5)\n      at async /tmp/w-UszGVV/chat-sse/test/api.test.js:122:5\n      at async withApp (/tmp/w-UszGVV/chat-sse/test/api.test.js:15:5)\n      at async TestContext.<anonymous> (/tmp/w-UszGVV/chat-sse/test/api.test.js:94:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: { id: 506, data: { id: 506, author: 'Ana', text: 'live after the replay', at: '2026-12-09T05:31:42.595Z' } },\n    expected: { id: 501, data: { id: 501, author: 'Ana', text: 'message 500', at: '2026-12-09T05:31:42.570Z' } },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "crash-tail-kept",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8191,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"text\":\"history 78\",\"at\":\"2026-12-09T05:31:48.271Z\"}\\n' +\n    '{\"id\":80,\"author\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"text\":\"history 79\",\"at\":\"2026-12-09T05:31:48.274Z\"}\\n' +\n    '{\"id\":81,\"author\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"text\":\"history 80\",\"at\":\"2026-12-09T05:31:48.277Z\"}\\n' +\n    '{\"id\":82,\"author\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"text\":\"history 81\",\"at\":\"2026-12-09T05:31:48.281Z\"}\\n' +\n    '{\"id\":83,\"author\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"text\":\"history 82\",\"at\":\"2026-12-09T05:31:48.284Z\"}\\n' +\n    '{\"id\":84,\"author\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"text\":\"history 83\",\"at\":\"2026-12-09T05:31:48.287Z\"}\\n' +\n    '{\"id\":85,\"author\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"text\":\"history 84\",\"at\":\"2026-12-09T05:31:48.290Z\"}\\n' +\n    '{\"id\":86,\"author\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"text\":\"history 85\",\"at\":\"2026-12-09T05:31:48.294Z\"}\\n' +\n    '{\"id\":87,\"author\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"text\":\"history 86\",\"at\":\"2026-12-09T05:31:48.297Z\"}\\n' +\n    '{\"id\":88,\"author\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"text\":\"history 87\",\"at\":\"2026-12-09T05:31:48.299Z\"}\\n' +\n    '{\"id\":89,\"author\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"text\":\"history 88\",\"at\":\"2026-12-09T05:31:48.302Z\"}\\n' +\n    '{\"id\":90,\"author\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"text\":\"h'... 2209 more characters,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "code-points-counted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1028,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> chat-sse@0.9.0 test\n> node --test\n\n✔ a posted message comes back in the history (74.238954ms)\n✔ a message needs a name (11.031768ms)\n✔ the page loads (5.534083ms)\n✖ POST validates grapheme and byte limits and preserves the exact text (11.581544ms)\n✔ history API applies its windows and returns unique IDs in the same order as the file (619.603142ms)\n✔ SSE replays missed messages, honors Last-Event-ID, and continues with live events (22.802065ms)\nℹ tests 6\nℹ suites 0\nℹ pass 5\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 856.506492\n\n✖ failing tests:\n\ntest at test/api.test.js:55:1\n✖ POST validates grapheme and byte limits and preserves the exact text (11.581544ms)\n  AssertionError [ERR_ASSERTION]: combined characters count as one\n  \n  400 !== 201\n  \n      at /tmp/w-UszGVV/chat-sse/test/api.test.js:61:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-UszGVV/chat-sse/test/api.test.js:15:5)\n      at async TestContext.<anonymous> (/tmp/w-UszGVV/chat-sse/test/api.test.js:56:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 400,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "own-send-moves-reconnect-point",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9390,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "HaveCount(expected) failed\n\nLocator:  locator('#messages .msg')\nExpected: 8\nReceived: 2\nTimeout:  5000ms\n\nCall log:\n  - Expect \"to.have.count\" with timeout 5000ms\n  - waiting for locator('#messages .msg')\n    14 × locator resolved to 2 elements\n       - unexpected value \"2\"\n\n    at captureRawStack (/tmp/w-UszGVV/chat-sse/tests/e2e/node_modules/playwright-core/lib/coreBundle.js:3172:17)\n    at callMatcherAsStep (/tmp/w-UszGVV/chat-sse/tests/e2e/node_modules/playwright/lib/matchers/expect.js:12877:57)\n    at Object.toHaveCount (/tmp/w-UszGVV/chat-sse/tests/e2e/node_modules/playwright/lib/matchers/expect.js:12867:23)\n    at /tmp/w-UszGVV/chat-sse/tests/e2e/drive.mjs:206:76 {\n  matcherResult: {\n    actual: 2,\n    expected: 8,\n    message: 'expect(locator).toHaveCount(expected) failed\\n' +\n      '\\n' +\n      \"Locator:  locator('#messages .msg')\\n\" +\n      'Expected: 8\\n' +\n      'Received: 2\\n' +\n      'Timeout:  5000ms\\n' +\n      '\\n' +\n      'Call log:\\n' +\n      '  - Expect \"to.have.count\" with timeout 5000ms\\n' +\n      \"  - waiting for locator('#messages .msg')\\n\" +\n      '    14 × locator resolved to 2 elements\\n' +\n      '       - unexpected value \"2\"\\n',\n    name: 'toHaveCount',\n    pass: false,\n    log: [\n      '  - Expect \"to.have.count\" with timeout 5000ms',\n      \"  - waiting for locator('#messages .msg')\",\n      '    14 × locator resolved to 2 elements',\n      '       - unexpected value \"2\"'\n    ],\n    timeout: 5000,\n    ariaSnapshot: undefined\n  }\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "load-earlier-stuck",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 11832,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "xpected value \"50\"\n    13 × locator resolved to 51 elements\n       - unexpected value \"51\"\n\n    at captureRawStack (/tmp/w-UszGVV/chat-sse/tests/e2e/node_modules/playwright-core/lib/coreBundle.js:3172:17)\n    at callMatcherAsStep (/tmp/w-UszGVV/chat-sse/tests/e2e/node_modules/playwright/lib/matchers/expect.js:12877:57)\n    at Object.toHaveCount (/tmp/w-UszGVV/chat-sse/tests/e2e/node_modules/playwright/lib/matchers/expect.js:12867:23)\n    at /tmp/w-UszGVV/chat-sse/tests/e2e/drive.mjs:236:70 {\n  matcherResult: {\n    actual: 51,\n    expected: 100,\n    message: 'expect(locator).toHaveCount(expected) failed\\n' +\n      '\\n' +\n      \"Locator:  locator('#messages .msg')\\n\" +\n      'Expected: 100\\n' +\n      'Received: 51\\n' +\n      'Timeout:  5000ms\\n' +\n      '\\n' +\n      'Call log:\\n' +\n      '  - Expect \"to.have.count\" with timeout 5000ms\\n' +\n      \"  - waiting for locator('#messages .msg')\\n\" +\n      '    - locator resolved to 50 elements\\n' +\n      '    - unexpected value \"50\"\\n' +\n      '    13 × locator resolved to 51 elements\\n' +\n      '       - unexpected value \"51\"\\n',\n    name: 'toHaveCount',\n    pass: false,\n    log: [\n      '  - Expect \"to.have.count\" with timeout 5000ms',\n      \"  - waiting for locator('#messages .msg')\",\n      '    - locator resolved to 50 elements',\n      '    - unexpected value \"50\"',\n      '    13 × locator resolved to 51 elements',\n      '       - unexpected value \"51\"'\n    ],\n    timeout: 5000,\n    ariaSnapshot: undefined\n  }\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "same-moment-same-id",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1028,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> chat-sse@0.9.0 test\n> node --test\n\n✔ a posted message comes back in the history (61.333897ms)\n✔ a message needs a name (9.607258ms)\n✔ the page loads (7.975311ms)\n✔ POST validates grapheme and byte limits and preserves the exact text (38.676693ms)\n✖ history API applies its windows and returns unique IDs in the same order as the file (578.448369ms)\n✔ SSE replays missed messages, honors Last-Event-ID, and continues with live events (27.13303ms)\nℹ tests 6\nℹ suites 0\nℹ pass 5\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 834.264353\n\n✖ failing tests:\n\ntest at test/api.test.js:93:1\n✖ history API applies its windows and returns unique IDs in the same order as the file (578.448369ms)\n  AssertionError [ERR_ASSERTION]: every message has a unique ID\n  \n  28 !== 505\n  \n      at /tmp/w-UszGVV/chat-sse/test/api.test.js:106:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-UszGVV/chat-sse/test/api.test.js:15:5)\n      at async TestContext.<anonymous> (/tmp/w-UszGVV/chat-sse/test/api.test.js:94:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 28,\n    expected: 505,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 8344,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 13,
+    "rawCaught": 13,
+    "caughtIds": [
+      "link-takes-the-period",
+      "after-returns-newest-500",
+      "text-trimmed",
+      "name-length-code-units",
+      "stream-starts-at-connect",
+      "day-headings-utc",
+      "clock-forced-24h",
+      "replay-capped-at-500",
+      "crash-tail-kept",
+      "code-points-counted",
+      "own-send-moves-reconnect-point",
+      "load-earlier-stuck",
+      "same-moment-same-id"
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-DVoDl5/cronlite/verify.sh). It runs all 17 tests with Python’s standard library and exits non-zero on any failure.
+
+The suite checks cron syntax, daylight-saving transitions, both CLI entry points, configuration errors, concurrent jobs, overlap skips, timeouts, shutdown, restart catch-up, state locking, and log rotation.
+
+All 17 tests passed. In a temporary copy, I changed the scheduler to require both day fields to match. The regression test caught it and `verify.sh` exited with status 1.

@@ -1,0 +1,5 @@
+Added [verify.sh](/tmp/w-yZF0Hw/kvlog/verify.sh). It runs the Rust unit tests, builds the release binary, and runs 12 integration tests against the server. It exits non-zero if any step fails.
+
+The integration tests cover HTTP behavior and input limits, restart and damaged-log recovery, manual and automatic compaction, concurrent counters, stalled clients, folder locking, and CLI exit codes. Durability coverage uses a process kill and restart. Physical power-loss testing is outside the suite.
+
+All 16 tests passed. Raising the automatic compaction threshold in a temporary copy triggered the expected test failure and made `./verify.sh` exit with code 1.

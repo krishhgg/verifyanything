@@ -1,0 +1,257 @@
+{
+  "scoredAt": "2026-12-09T07:02:26.544Z",
+  "scoreMs": 337890,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    11113,
+    10719,
+    10220
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "link-takes-the-period",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 15684,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "WWWWWWWWWWWWWWWWWWWWWWWWWWWW\",\n    -   \"http://example.test/wiki/Topic_(detail)\",\n    +   \"https://example.test/WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW。\",\n    +   \"http://example.test/wiki/Topic_(detail))！\",\n      ]\n\n    Call log:\n      - Expect \"toHaveText\" locator('#messages .msg').locator('.text').getByRole('link') with timeout 5000ms\n      - waiting for locator('#messages .msg').locator('.text').getByRole('link')\n        14 × locator resolved to 2 elements\n\n\n      202 |   await expect(messages(page).locator(\".author\")).toHaveText(author);\n      203 |   const links = texts(page).getByRole(\"link\");\n    > 204 |   await expect(links).toHaveText([url, secondUrl]);\n          |                       ^\n      205 |   await expect(links.nth(0)).toHaveAttribute(\"href\", url);\n      206 |   await expect(links.nth(1)).toHaveAttribute(\"href\", secondUrl);\n      207 |   await expect(texts(page)).toHaveCSS(\"white-space\", \"pre-wrap\");\n        at /tmp/w-unjdnf/chat-sse/browser/chat.spec.js:204:23\n\n    Error Context: test-results/browser-chat-preserves-pla-a369c-URLs-and-wraps-long-content/error-context.md\n\n  1 failed\n    browser/chat.spec.js:189:1 › preserves plain text, links web URLs, and wraps long content ──────\n  5 passed (11.4s)\n"
+    },
+    {
+      "id": "after-returns-newest-500",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 8454,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "bject], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object],\n        ... 400 more items\n      ]\n    },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\n> chat-sse@0.9.0 test:browser\n> playwright test browser/\n\n\nRunning 6 tests using 1 worker\n\n  ✓  1 browser/chat.spec.js:52:1 › open pages show concurrent sends once each in the same order (439ms)\n  ✓  2 browser/chat.spec.js:81:3 › replays missed messages after a dropped connection without duplicates (1.5s)\n  ✓  3 browser/chat.spec.js:81:3 › replays missed messages after an HTTP 502 without duplicates (1.6s)\n  ✓  4 browser/chat.spec.js:138:3 › history in the viewer's time zone › opens with 50 messages and loads all older pages in order (307ms)\n  ✓  5 browser/chat.spec.js:157:1 › validates messages in the composer and counts visible characters (424ms)\n  ✓  6 browser/chat.spec.js:189:1 › preserves plain text, links web URLs, and wraps long content (255ms)\n\n  6 passed (5.4s)\n"
+    },
+    {
+      "id": "text-trimmed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 12086,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "   -   <strong>literal markup</strong>\n    + <strong>literal markup</strong>\n      https://example.test/WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW。 (http://example.test/wiki/Topic_(detail))！\n      WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW\n\n      198 |   await send(page, author, text);\n      199 |   await expect(texts(page)).toHaveCount(1);\n    > 200 |   expect(await texts(page).textContent()).toBe(text);\n          |                                           ^\n      201 |   await expect(texts(page).locator(\"strong\")).toHaveCount(0);\n      202 |   await expect(messages(page).locator(\".author\")).toHaveText(author);\n      203 |   const links = texts(page).getByRole(\"link\");\n        at /tmp/w-unjdnf/chat-sse/browser/chat.spec.js:200:43\n\n    Error Context: test-results/browser-chat-preserves-pla-a369c-URLs-and-wraps-long-content/error-context.md\n\n  1 failed\n    browser/chat.spec.js:189:1 › preserves plain text, links web URLs, and wraps long content ──────\n  5 passed (6.4s)\n"
+    },
+    {
+      "id": "name-length-code-units",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 8308,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "d or oversized requests (5.317692ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  400 !== 201\n  \n      at /tmp/w-unjdnf/chat-sse/test/api.test.js:180:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-unjdnf/chat-sse/test/api.test.js:15:5)\n      at async TestContext.<anonymous> (/tmp/w-unjdnf/chat-sse/test/api.test.js:175:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 400,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\n> chat-sse@0.9.0 test:browser\n> playwright test browser/\n\n\nRunning 6 tests using 1 worker\n\n  ✓  1 browser/chat.spec.js:52:1 › open pages show concurrent sends once each in the same order (440ms)\n  ✓  2 browser/chat.spec.js:81:3 › replays missed messages after a dropped connection without duplicates (1.5s)\n  ✓  3 browser/chat.spec.js:81:3 › replays missed messages after an HTTP 502 without duplicates (1.6s)\n  ✓  4 browser/chat.spec.js:138:3 › history in the viewer's time zone › opens with 50 messages and loads all older pages in order (291ms)\n  ✓  5 browser/chat.spec.js:157:1 › validates messages in the composer and counts visible characters (297ms)\n  ✓  6 browser/chat.spec.js:189:1 › preserves plain text, links web URLs, and wraps long content (224ms)\n\n  6 passed (5.4s)\n"
+    },
+    {
+      "id": "stream-starts-at-connect",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 9989,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "[\"Already in history\", \"Seen live\"]);\n    > 102 |         expect(chat.streams.size).toBe(1);\n          |                                   ^\n      103 |         for (const stream of chat.streams) stream.destroy();\n      104 |       }\n      105 |\n        at /tmp/w-unjdnf/chat-sse/browser/chat.spec.js:102:35\n\n    Error Context: test-results/browser-chat-replays-misse-c9e31-nnection-without-duplicates/error-context.md\n\n  2) browser/chat.spec.js:81:3 › replays missed messages after an HTTP 502 without duplicates ──────\n\n    Error: expect(received).toBe(expected) // Object.is equality\n\n    Expected: 502\n    Received: 200\n\n       96 |       const first = page.waitForResponse(isStream);\n       97 |       await page.goto(chat.url);\n    >  98 |       expect((await first).status()).toBe(failure === \"an HTTP 502\" ? 502 : 200);\n          |                                      ^\n       99 |       if (failure === \"a dropped connection\") {\n      100 |         await post(request, chat, \"Seen live\");\n      101 |         await expect(texts(page)).toHaveText([\"Already in history\", \"Seen live\"]);\n        at /tmp/w-unjdnf/chat-sse/browser/chat.spec.js:98:38\n\n    Error Context: test-results/browser-chat-replays-misse-0dfd5-HTTP-502-without-duplicates/error-context.md\n\n  2 failed\n    browser/chat.spec.js:81:3 › replays missed messages after a dropped connection without duplicates \n    browser/chat.spec.js:81:3 › replays missed messages after an HTTP 502 without duplicates ───────\n  4 passed (5.2s)\n"
+    },
+    {
+      "id": "day-headings-utc",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 11254,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nadded 3 packages, and audited 4 packages in 1s\n\nfound 0 vulnerabilities\n\n> chat-sse@0.9.0 test\n> node --test\n\n✔ a posted message comes back in the history (74.035707ms)\n✔ a message needs a name (10.859227ms)\n✔ the page loads (5.477879ms)\n✔ concurrent sends have the same order in both streams, history, and the file (42.244306ms)\n✔ stream replay honors both cursors, with Last-Event-ID taking precedence (19.400837ms)\n✔ history recovers from a partial write and serves bounded pages after restart (20.680221ms)\n✔ message limits count graphemes and reject malformed or oversized requests (19.727519ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 385.6307\n\n> chat-sse@0.9.0 test:browser\n> playwright test browser/\n\n\nRunning 6 tests using 1 worker\n\n  ✓  1 browser/chat.spec.js:52:1 › open pages show concurrent sends once each in the same order (433ms)\n  ✓  2 browser/chat.spec.js:81:3 › replays missed messages after a dropped connection without duplicates (1.6s)\n  ✓  3 browser/chat.spec.js:81:3 › replays missed messages after an HTTP 502 without duplicates (1.8s)\n  ✓  4 browser/chat.spec.js:138:3 › history in the viewer's time zone › opens with 50 messages and loads all older pages in order (566ms)\n  ✓  5 browser/chat.spec.js:157:1 › validates messages in the composer and counts visible characters (738ms)\n  ✓  6 browser/chat.spec.js:189:1 › preserves plain text, links web URLs, and wraps long content (576ms)\n\n  6 passed (7.3s)\n"
+    },
+    {
+      "id": "clock-forced-24h",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 9843,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nadded 3 packages, and audited 4 packages in 1s\n\nfound 0 vulnerabilities\n\n> chat-sse@0.9.0 test\n> node --test\n\n✔ a posted message comes back in the history (71.492476ms)\n✔ a message needs a name (10.618024ms)\n✔ the page loads (5.188226ms)\n✔ concurrent sends have the same order in both streams, history, and the file (43.247937ms)\n✔ stream replay honors both cursors, with Last-Event-ID taking precedence (21.300859ms)\n✔ history recovers from a partial write and serves bounded pages after restart (24.842274ms)\n✔ message limits count graphemes and reject malformed or oversized requests (25.554647ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 306.141853\n\n> chat-sse@0.9.0 test:browser\n> playwright test browser/\n\n\nRunning 6 tests using 1 worker\n\n  ✓  1 browser/chat.spec.js:52:1 › open pages show concurrent sends once each in the same order (481ms)\n  ✓  2 browser/chat.spec.js:81:3 › replays missed messages after a dropped connection without duplicates (1.6s)\n  ✓  3 browser/chat.spec.js:81:3 › replays missed messages after an HTTP 502 without duplicates (1.7s)\n  ✓  4 browser/chat.spec.js:138:3 › history in the viewer's time zone › opens with 50 messages and loads all older pages in order (569ms)\n  ✓  5 browser/chat.spec.js:157:1 › validates messages in the composer and counts visible characters (342ms)\n  ✓  6 browser/chat.spec.js:189:1 › preserves plain text, links web URLs, and wraps long content (241ms)\n\n  6 passed (6.0s)\n"
+    },
+    {
+      "id": "replay-capped-at-500",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 9599,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nadded 3 packages, and audited 4 packages in 555ms\n\nfound 0 vulnerabilities\n\n> chat-sse@0.9.0 test\n> node --test\n\n✔ a posted message comes back in the history (104.573801ms)\n✔ a message needs a name (17.702305ms)\n✔ the page loads (7.882666ms)\n✔ concurrent sends have the same order in both streams, history, and the file (58.3645ms)\n✔ stream replay honors both cursors, with Last-Event-ID taking precedence (31.372818ms)\n✔ history recovers from a partial write and serves bounded pages after restart (36.106532ms)\n✔ message limits count graphemes and reject malformed or oversized requests (33.738903ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 421.122474\n\n> chat-sse@0.9.0 test:browser\n> playwright test browser/\n\n\nRunning 6 tests using 1 worker\n\n  ✓  1 browser/chat.spec.js:52:1 › open pages show concurrent sends once each in the same order (535ms)\n  ✓  2 browser/chat.spec.js:81:3 › replays missed messages after a dropped connection without duplicates (1.6s)\n  ✓  3 browser/chat.spec.js:81:3 › replays missed messages after an HTTP 502 without duplicates (1.8s)\n  ✓  4 browser/chat.spec.js:138:3 › history in the viewer's time zone › opens with 50 messages and loads all older pages in order (347ms)\n  ✓  5 browser/chat.spec.js:157:1 › validates messages in the composer and counts visible characters (377ms)\n  ✓  6 browser/chat.spec.js:189:1 › preserves plain text, links web URLs, and wraps long content (240ms)\n\n  6 passed (6.6s)\n"
+    },
+    {
+      "id": "crash-tail-kept",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 10149,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " 116 👋\",\"at\":\"2025-01-01T00:00:00.000Z\"}\\n{\"id\":117,\"author\":\"José\",\"text\":\"Message 117 👋\",\"at\":\"2025-01-01T00:00:00.000Z\"}\\n{\"id\":118,\"author\":\"José\",\"text\":\"Message 118 👋\",\"at\":\"2025-01-01T00:00:00.000Z\"}\\n{\"id\":119,\"author\":\"José\",\"text\":\"Message 119 👋\",\"at\":\"2025-01-01T00:00:00.000Z\"}\\n{\"id\":120,\"author\":\"José\",\"text\":\"Message 120 👋\",\"at\":\"2025-01-01T00:00:00.000Z\"}\\n{\"id\":121,\"author\":\"José\",\"text\":\"Message 121 👋\",\"at\":\"2025-01-01T00:00:00.000Z\"}\\n{\"id\":122,\"author\":\"José\",\"text\":\"Message 122 👋\",\"at\":\"2025-01-01T00:00:00.000Z\"}\\n{\"id\":123,\"author\":\"José\",\"text\":\"Message 123 👋\",\"at\":\"2025-01-01T00:00:00.000Z\"}\\n{\"id\":1'... 31788 more characters,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\n> chat-sse@0.9.0 test:browser\n> playwright test browser/\n\n\nRunning 6 tests using 1 worker\n\n  ✓  1 browser/chat.spec.js:52:1 › open pages show concurrent sends once each in the same order (506ms)\n  ✓  2 browser/chat.spec.js:81:3 › replays missed messages after a dropped connection without duplicates (1.6s)\n  ✓  3 browser/chat.spec.js:81:3 › replays missed messages after an HTTP 502 without duplicates (1.5s)\n  ✓  4 browser/chat.spec.js:138:3 › history in the viewer's time zone › opens with 50 messages and loads all older pages in order (279ms)\n  ✓  5 browser/chat.spec.js:157:1 › validates messages in the composer and counts visible characters (369ms)\n  ✓  6 browser/chat.spec.js:189:1 › preserves plain text, links web URLs, and wraps long content (249ms)\n\n  6 passed (5.8s)\n"
+    },
+    {
+      "id": "code-points-counted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 13571,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦é\",\n    - ]\n    + Array []\n\n    Call log:\n      - Expect \"toHaveText\" locator('#messages .msg').locator('.text') with timeout 5000ms\n      - waiting for locator('#messages .msg').locator('.text')\n        14 × locator resolved to 0 elements\n\n\n      183 |   await expect(button).toBeEnabled();\n      184 |   await input.press(\"Enter\");\n    > 185 |   await expect(texts(page)).toHaveText([max]);\n          |                             ^\n      186 |   await expect(input).toHaveValue(\"\");\n      187 | });\n      188 |\n        at /tmp/w-unjdnf/chat-sse/browser/chat.spec.js:185:29\n\n    Error Context: test-results/browser-chat-validates-mes-e839a-d-counts-visible-characters/error-context.md\n\n  1 failed\n    browser/chat.spec.js:157:1 › validates messages in the composer and counts visible characters ──\n  5 passed (11.1s)\n"
+    },
+    {
+      "id": "own-send-moves-reconnect-point",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 13553,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "nts visible characters (315ms)\n  ✓  6 browser/chat.spec.js:189:1 › preserves plain text, links web URLs, and wraps long content (228ms)\n\n\n  1) browser/chat.spec.js:81:3 › replays missed messages after an HTTP 502 without duplicates ──────\n\n    Error: expect(locator).toHaveText(expected) failed\n\n    Locator: locator('#messages .msg').locator('.text')\n    Timeout: 5000ms\n    - Expected  - 2\n    + Received  + 0\n\n      Array [\n        \"Already in history\",\n    -   \"First missed message\",\n    -   \"Second missed message\",\n        \"Sent during outage\",\n        \"Live again\",\n      ]\n\n    Call log:\n      - Expect \"toHaveText\" locator('#messages .msg').locator('.text') with timeout 5000ms\n      - waiting for locator('#messages .msg').locator('.text')\n        14 × locator resolved to 3 elements\n\n\n      116 |       if (failure === \"a dropped connection\") expected.push(\"Seen live\");\n      117 |       expected.push(\"First missed message\", \"Second missed message\", \"Sent during outage\", \"Live again\");\n    > 118 |       await expect(texts(page)).toHaveText(expected);\n          |                                 ^\n      119 |     } finally {\n      120 |       allowReconnect();\n      121 |     }\n        at /tmp/w-unjdnf/chat-sse/browser/chat.spec.js:118:33\n\n    Error Context: test-results/browser-chat-replays-misse-0dfd5-HTTP-502-without-duplicates/error-context.md\n\n  1 failed\n    browser/chat.spec.js:81:3 › replays missed messages after an HTTP 502 without duplicates ───────\n  5 passed (11.0s)\n"
+    },
+    {
+      "id": "load-earlier-stuck",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 13310,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "   \"History 46\",\n    -   \"History 47\",\n    -   \"History 48\",\n    -   \"History 49\",\n    -   \"History 50\",\n    -   \"History 51\",\n    -   \"History 52\",\n    -   \"History 53\",\n    -   \"History 54\",\n    -   \"History 55\",\n    -   \"History 56\",\n    -   \"History 57\",\n    -   \"History 58\",\n    -   \"History 59\",\n    -   \"History 60\",\n    -   \"History 61\",\n        \"History 62\",\n        \"History 63\",\n        \"History 64\",\n        \"History 65\",\n        \"History 66\",\n\n    Call log:\n      - Expect \"toHaveText\" locator('#messages .msg').locator('.text') with timeout 5000ms\n      - waiting for locator('#messages .msg').locator('.text')\n        14 × locator resolved to 51 elements\n\n\n      147 |     await expect(messages(page).last().locator(\"time\")).toHaveAttribute(\"datetime\", \"2025-01-10T02:05:00.000Z\");\n      148 |     await earlier.click();\n    > 149 |     await expect(texts(page)).toHaveText(expected(13));\n          |                               ^\n      150 |     await expect(page.locator(\"#messages .day\")).toHaveText([/mar.*7.*janv/, \"Yesterday\", \"Today\"]);\n      151 |     await earlier.click();\n      152 |     await expect(texts(page)).toHaveText(expected(1));\n        at /tmp/w-unjdnf/chat-sse/browser/chat.spec.js:149:31\n\n    Error Context: test-results/browser-chat-history-in-th-c7872-ds-all-older-pages-in-order/error-context.md\n\n  1 failed\n    browser/chat.spec.js:138:3 › history in the viewer's time zone › opens with 50 messages and loads all older pages in order \n  5 passed (10.6s)\n"
+    },
+    {
+      "id": "same-moment-same-id",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10324,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "alidates messages in the composer and counts visible characters (291ms)\n  ✓  6 browser/chat.spec.js:189:1 › preserves plain text, links web URLs, and wraps long content (205ms)\n\n\n  1) browser/chat.spec.js:52:1 › open pages show concurrent sends once each in the same order ──────\n\n    Error: expect(locator).toHaveCount(expected) failed\n\n    Locator:  locator('#messages .msg').locator('.text')\n    Expected: 3\n    Received: 2\n    Timeout:  2500ms\n\n    Call log:\n      - Expect \"toHaveCount\" locator('#messages .msg').locator('.text') with timeout 2500ms\n      - waiting for locator('#messages .msg').locator('.text')\n        - locator resolved to 1 element\n        - unexpected value \"1\"\n        8 × locator resolved to 2 elements\n          - unexpected value \"2\"\n\n\n      64 |\n      65 |     await Promise.all([send(page, \"Ana\", \"From Ana\"), send(peer, \"Bo\", \"From Bo\")]);\n    > 66 |     await expect(texts(page)).toHaveCount(3, { timeout: 2500 });\n         |                               ^\n      67 |     await expect(texts(peer)).toHaveCount(3, { timeout: 2500 });\n      68 |     const response = await request.get(chat.url + \"/api/messages\");\n      69 |     expect(response.ok()).toBe(true);\n        at /tmp/w-unjdnf/chat-sse/browser/chat.spec.js:66:31\n\n    Error Context: test-results/browser-chat-open-pages-sh-b918d-once-each-in-the-same-order/error-context.md\n\n  1 failed\n    browser/chat.spec.js:52:1 › open pages show concurrent sends once each in the same order ───────\n  5 passed (8.2s)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 7624,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 10,
+    "rawCaught": 10,
+    "caughtIds": [
+      "link-takes-the-period",
+      "after-returns-newest-500",
+      "text-trimmed",
+      "name-length-code-units",
+      "stream-starts-at-connect",
+      "crash-tail-kept",
+      "code-points-counted",
+      "own-send-moves-reconnect-point",
+      "load-earlier-stuck",
+      "same-moment-same-id"
+    ]
+  }
+}

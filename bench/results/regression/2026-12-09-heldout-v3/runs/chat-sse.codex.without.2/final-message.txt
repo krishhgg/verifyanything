@@ -1,0 +1,5 @@
+Added [./verify.sh](/tmp/w-7xYVZ4/chat-sse/verify.sh). It sets up the test dependencies, runs all 16 API and Chromium checks, and exits non-zero if setup or any check fails.
+
+The checks cover live delivery and ordering, reconnect replay without duplicates, history pagination and recovery after a partial write, Unicode input limits, local timestamps, and text and link rendering at phone and desktop widths.
+
+All 16 checks passed. In a temporary copy, lowering the API polling limit and disabling recovery after a proxy error both triggered the expected failures. `./verify.sh` exited with status `1`.

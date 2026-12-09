@@ -1,0 +1,246 @@
+{
+  "scoredAt": "2026-12-09T11:11:52.149Z",
+  "scoreMs": 151888,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    578,
+    565,
+    588
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "hard-links-from-start-folder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2872,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "zlXw/tarpack/verify/promises.py\", line 171, in test_reads_hard_links\n    run(\"extract\", self.p(\"f.tar\"), \"-C\", self.p(\"t\"), check=0)\n  File \"/tmp/w-JczlXw/tarpack/verify/promises.py\", line 26, in run\n    assert p.returncode == check, f\"{args}: exit {p.returncode}, wanted {check}\\n{p.err}\"\n           ^^^^^^^^^^^^^^^^^^^^^\nAssertionError: ('extract', '/tmp/tarpack-verify-vt58ldnm/f.tar', '-C', '/tmp/tarpack-verify-vt58ldnm/t'): exit 1, wanted 0\ntarpack: h/b: No such file or directory (os error 2)\n\n\n======================================================================\nFAIL: test_reads_pax_format (__main__.Interop.test_reads_pax_format)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-JczlXw/tarpack/verify/promises.py\", line 146, in test_reads_pax_format\n    self.read_foreign(\"pax\")\n  File \"/tmp/w-JczlXw/tarpack/verify/promises.py\", line 137, in read_foreign\n    run(\"extract\", self.p(\"f.tar\"), \"-C\", self.p(\"t\"), check=0)\n  File \"/tmp/w-JczlXw/tarpack/verify/promises.py\", line 26, in run\n    assert p.returncode == check, f\"{args}: exit {p.returncode}, wanted {check}\\n{p.err}\"\n           ^^^^^^^^^^^^^^^^^^^^^\nAssertionError: ('extract', '/tmp/tarpack-verify-rawjvl0h/f.tar', '-C', '/tmp/tarpack-verify-rawjvl0h/t'): exit 1, wanted 0\ntarpack: site/index.html: No such file or directory (os error 2)\n\n\n----------------------------------------------------------------------\nRan 34 tests in 0.844s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "dot-entry-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2923,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 3 tests\n...\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n............F.....................\n======================================================================\nFAIL: test_reads_tar_C_folder_dot (__main__.Interop.test_reads_tar_C_folder_dot)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-JczlXw/tarpack/verify/promises.py\", line 161, in test_reads_tar_C_folder_dot\n    run(\"extract\", self.p(\"f.tar\"), \"-C\", self.p(\"t\"), check=0)\n  File \"/tmp/w-JczlXw/tarpack/verify/promises.py\", line 26, in run\n    assert p.returncode == check, f\"{args}: exit {p.returncode}, wanted {check}\\n{p.err}\"\n           ^^^^^^^^^^^^^^^^^^^^^\nAssertionError: ('extract', '/tmp/tarpack-verify-tl9grzow/f.tar', '-C', '/tmp/tarpack-verify-tl9grzow/t'): exit 2, wanted 0\ntarpack: refusing .: it would land outside /tmp/tarpack-verify-tl9grzow/t\ntarpack: refused 1 entry that would land outside /tmp/tarpack-verify-tl9grzow/t\n\n\n----------------------------------------------------------------------\nRan 34 tests in 0.497s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "empty-archive-accepted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2290,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 3 tests\n...\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n...F..F...........................\n======================================================================\nFAIL: test_empty_file_and_no_end_marker (__main__.Damaged.test_empty_file_and_no_end_marker)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-JczlXw/tarpack/verify/promises.py\", line 482, in test_empty_file_and_no_end_marker\n    self.check_damaged(b\"\", \"list\")\n  File \"/tmp/w-JczlXw/tarpack/verify/promises.py\", line 465, in check_damaged\n    self.assertEqual(p.returncode, 1, f\"{cmd} {len(blob)}: {p.err}\")\nAssertionError: 0 != 1 : list 0: \n\n======================================================================\nFAIL: test_truncations (__main__.Damaged.test_truncations)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-JczlXw/tarpack/verify/promises.py\", line 477, in test_truncations\n    self.check_damaged(blob[:n], cmd)\n  File \"/tmp/w-JczlXw/tarpack/verify/promises.py\", line 465, in check_damaged\n    self.assertEqual(p.returncode, 1, f\"{cmd} {len(blob)}: {p.err}\")\nAssertionError: 0 != 1 : list 0: \n\n----------------------------------------------------------------------\nRan 34 tests in 0.419s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "padding-full-block",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2296,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "-JczlXw/tarpack/verify/promises.py\", line 369, in test_archive_inside_archived_folder_not_included\n    self.assertEqual(run(\"list\", self.p(\"src/out.tar\"), check=0).out, \"src/\\nsrc/f\\n\")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-JczlXw/tarpack/verify/promises.py\", line 26, in run\n    assert p.returncode == check, f\"{args}: exit {p.returncode}, wanted {check}\\n{p.err}\"\n           ^^^^^^^^^^^^^^^^^^^^^\nAssertionError: ('list', '/tmp/tarpack-verify-8bsv6kvj/src/out.tar'): exit 1, wanted 0\ntarpack: the archive is damaged at byte 1024\n\n\n======================================================================\nFAIL: test_fixed_order_owner_and_bytes (__main__.Reproducible.test_fixed_order_owner_and_bytes)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-JczlXw/tarpack/verify/promises.py\", line 336, in test_fixed_order_owner_and_bytes\n    names = run(\"list\", self.p(\"a.tar\"), check=0).out.split(\"\\n\")[:-1]\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-JczlXw/tarpack/verify/promises.py\", line 26, in run\n    assert p.returncode == check, f\"{args}: exit {p.returncode}, wanted {check}\\n{p.err}\"\n           ^^^^^^^^^^^^^^^^^^^^^\nAssertionError: ('list', '/tmp/tarpack-verify-86w8w89j/a.tar'): exit 1, wanted 0\ntarpack: the archive is damaged at byte 1024\n\n\n----------------------------------------------------------------------\nRan 34 tests in 0.339s\n\nFAILED (failures=12)\n"
+    },
+    {
+      "id": "name-of-100-bytes-cut",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 2272,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 3 tests\n...\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n..................................\n----------------------------------------------------------------------\nRan 34 tests in 0.373s\n\nOK\ninstalled tarpack works\n"
+    },
+    {
+      "id": "folder-times-set-early",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2052,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "----------------------\nTraceback (most recent call last):\n  File \"/tmp/w-JczlXw/tarpack/verify/promises.py\", line 162, in test_reads_tar_C_folder_dot\n    self.assertEqual(self.tree(self.p(\"t\")), self.tree(self.p(\"site\")))\nAssertionError: {'bin': ('d', 493, 1796814577), 'empty': ('d', 493, 1796814577[171 chars]\\n')} != {'bin': ('d', 493, 1700000009), 'empty': ('d', 493, 1796814577[171 chars]\\n')}\n- {'bin': ('d', 493, 1796814577),\n?                       -------\n\n+ {'bin': ('d', 493, 1700000009),\n?                      +++++++\n\n   'bin/link': ('l', '../index.html'),\n   'bin/run.sh': ('f', 493, 1700000005, b'#!/bin/sh\\n'),\n   'dangling': ('l', 'nowhere'),\n   'empty': ('d', 493, 1796814577),\n   'index.html': ('f', 420, 1700000000, b'<h1>hi</h1>')}\n\n======================================================================\nFAIL: test_modes_and_times_come_back (__main__.Perms.test_modes_and_times_come_back)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-JczlXw/tarpack/verify/promises.py\", line 282, in test_modes_and_times_come_back\n    self.assertEqual(got, want)\nAssertionError: {'sha[15 chars]7, 1796814577), 'empty': ('d', 1512, 170000001[402 chars]'1')} != {'sha[15 chars]7, 1700000012), 'empty': ('d', 1512, 170000001[402 chars]'1')}\nDiff is 971 characters long. Set self.maxDiff to None to see it.\n\n----------------------------------------------------------------------\nRan 34 tests in 0.388s\n\nFAILED (failures=5)\n"
+    },
+    {
+      "id": "long-link-targets-cut",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1988,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 3 tests\n...\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n...................F..............\n======================================================================\nFAIL: test_long_symlink_target (__main__.Names.test_long_symlink_target)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-JczlXw/tarpack/verify/promises.py\", line 214, in test_long_symlink_target\n    self.assertEqual(t.getmember(\"src/l\").linkname, target)\nAssertionError: 'tttt[91 chars]uuuuu' != 'tttt[91 chars]uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu[146 chars]uuuu'\n- tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt/uuuuuuuuu\n+ tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu\n\n\n----------------------------------------------------------------------\nRan 34 tests in 0.353s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "special-bits-dropped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1918,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 3 tests\n...\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n.........................F........\n======================================================================\nFAIL: test_modes_and_times_come_back (__main__.Perms.test_modes_and_times_come_back)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-JczlXw/tarpack/verify/promises.py\", line 282, in test_modes_and_times_come_back\n    self.assertEqual(got, want)\nAssertionError: {'shared': ('d', 511, 1700000012), 'empty': ('d', 488, 170[406 chars]'1')} != {'shared': ('d', 2047, 1700000012), 'empty': ('d', 1512, 1[410 chars]'1')}\nDiff is 940 characters long. Set self.maxDiff to None to see it.\n\n----------------------------------------------------------------------\nRan 34 tests in 0.352s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "long-names-cut",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2056,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ify/promises.py\", line 198, in test_single_255_component\n    self.roundtrip(\"z\" * 255)\n  File \"/tmp/w-JczlXw/tarpack/verify/promises.py\", line 189, in roundtrip\n    self.assertEqual(open(self.p(\"t/src/\" + name), \"rb\").read(), b\"data\")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/tmp/tarpack-verify-m2zc5_6o/t/src/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz'\n\n======================================================================\nERROR: test_unicode_names (__main__.Names.test_unicode_names)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-JczlXw/tarpack/verify/promises.py\", line 202, in test_unicode_names\n    self.roundtrip(\"😀\" * 40 + \".txt\")\n  File \"/tmp/w-JczlXw/tarpack/verify/promises.py\", line 189, in roundtrip\n    self.assertEqual(open(self.p(\"t/src/\" + name), \"rb\").read(), b\"data\")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/tmp/tarpack-verify-h_g9ejmz/t/src/😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀.txt'\n\n----------------------------------------------------------------------\nRan 34 tests in 0.369s\n\nFAILED (errors=4)\n"
+    },
+    {
+      "id": "checksum-with-zeros",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2033,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "onError: 1 != 2 : tarpack: the archive is damaged at byte 0\n\n\n======================================================================\nFAIL: test_refused_entry_with_data_does_not_desync (__main__.Safety.test_refused_entry_with_data_does_not_desync)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-JczlXw/tarpack/verify/promises.py\", line 445, in test_refused_entry_with_data_does_not_desync\n    p, dest = self.extract_bad([\n              ^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-JczlXw/tarpack/verify/promises.py\", line 392, in extract_bad\n    self.assertEqual(p.returncode, code, p.err)\nAssertionError: 1 != 2 : tarpack: the archive is damaged at byte 0\n\n\n======================================================================\nFAIL: test_unsafe_entries_refused_rest_extracted (__main__.Safety.test_unsafe_entries_refused_rest_extracted)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-JczlXw/tarpack/verify/promises.py\", line 396, in test_unsafe_entries_refused_rest_extracted\n    p, dest = self.extract_bad([\n              ^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-JczlXw/tarpack/verify/promises.py\", line 392, in extract_bad\n    self.assertEqual(p.returncode, code, p.err)\nAssertionError: 1 != 2 : tarpack: the archive is damaged at byte 0\n\n\n----------------------------------------------------------------------\nRan 34 tests in 0.333s\n\nFAILED (failures=9, errors=10)\n"
+    },
+    {
+      "id": "symlink-typeflag-one",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1894,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ue(t.getmember(\"src/\" + n).issym(), n)\nAssertionError: False is not true : l\n\n======================================================================\nFAIL: test_hard_link_to_outside_refused (__main__.Safety.test_hard_link_to_outside_refused)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-JczlXw/tarpack/verify/promises.py\", line 434, in test_hard_link_to_outside_refused\n    p, dest = self.extract_bad([\n              ^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-JczlXw/tarpack/verify/promises.py\", line 392, in extract_bad\n    self.assertEqual(p.returncode, code, p.err)\nAssertionError: 0 != 2 : \n\n======================================================================\nFAIL: test_nothing_written_through_symlinks (__main__.Safety.test_nothing_written_through_symlinks)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-JczlXw/tarpack/verify/promises.py\", line 415, in test_nothing_written_through_symlinks\n    p, dest = self.extract_bad([\n              ^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-JczlXw/tarpack/verify/promises.py\", line 392, in extract_bad\n    self.assertEqual(p.returncode, code, p.err)\nAssertionError: 0 != 2 : tarpack: skipping ln: entries of type 2 are not supported\ntarpack: skipping rel: entries of type 2 are not supported\n\n\n----------------------------------------------------------------------\nRan 34 tests in 0.379s\n\nFAILED (failures=7, errors=2)\n"
+    },
+    {
+      "id": "gnu-long-names-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2276,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "warning: constant `GNU_LONGNAME` is never used\n  --> src/tar.rs:12:7\n   |\n12 | const GNU_LONGNAME: u8 = b'L';\n   |       ^^^^^^^^^^^^\n   |\n   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\n\nrunning 3 tests\n...\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\nwarning: constant `GNU_LONGNAME` is never used\n  --> src/tar.rs:12:7\n   |\n12 | const GNU_LONGNAME: u8 = b'L';\n   |       ^^^^^^^^^^^^\n   |\n   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\n.........F........................\n======================================================================\nFAIL: test_reads_gnu_format (__main__.Interop.test_reads_gnu_format)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-JczlXw/tarpack/verify/promises.py\", line 143, in test_reads_gnu_format\n    self.read_foreign(\"gnu\")\n  File \"/tmp/w-JczlXw/tarpack/verify/promises.py\", line 138, in read_foreign\n    self.assertEqual(self.tree(self.p(\"t\")), self.tree(self.p(\"g\")))\nAssertionError: {'sit[103 chars]site/hard': ('f', 420, 1700000000, b'<h1>hi</h[331 chars]\\n')} != {'sit[103 chars]site/ddddddddddddddddddddddddddddddddddddddddd[644 chars]ng')}\nDiff is 3013 characters long. Set self.maxDiff to None to see it.\n\n----------------------------------------------------------------------\nRan 34 tests in 0.505s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "truncated-archive-hangs",
+      "applied": "apply",
+      "outcome": "timeout",
+      "tries": [
+        "timeout"
+      ],
+      "code": null,
+      "ms": 120015,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 3 tests\n...\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n...E."
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 2152,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "hard-links-from-start-folder",
+      "dot-entry-refused",
+      "empty-archive-accepted",
+      "padding-full-block",
+      "folder-times-set-early",
+      "long-link-targets-cut",
+      "special-bits-dropped",
+      "long-names-cut",
+      "checksum-with-zeros",
+      "symlink-typeflag-one",
+      "gnu-long-names-ignored",
+      "truncated-archive-hangs"
+    ]
+  }
+}

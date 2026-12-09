@@ -1,0 +1,28 @@
+`./verify.sh` now runs the whole suite and exits non-zero on any failure. The source files are unchanged (`git status` shows only test files and `verify.sh`).
+
+It checks the Python version (3.11 or later), that every `.py` file parses, the shell syntax of `bin/cronlite` and `verify.sh`, and 55 tests. A clean run takes about 40 seconds, and it passes on the current code.
+
+The tests follow what the README promises:
+- **Schedule parsing** (`tests/test_expr.py`): steps, lists, names in any case, Sunday as 0 or 7, the `@` shortcuts, and the day-of-month or day-of-week "either counts" rule. It also covers a schedule that never runs and `latest_between`.
+- **Daylight saving** (same file): a time skipped in Berlin runs once at 03:00. A time that happens twice runs once, and not again after the clocks go back.
+- **Command line** (`tests/test_cli.py`): the `next` output, exit code 2 on bad input, `bin/cronlite` working from any folder even with a hostile `json.py` there, and the example jobs file loading.
+- **Jobs file errors** (`tests/test_config.py`): a missing file, bad TOML, bad schedule, wrong value types and a bad time zone each exit with code 2.
+- **Running jobs** (`tests/test_daemon.py`): these run the real `bin/cronlite run`.
+  - Start within a second of the scheduled time, with all log fields present.
+  - Output capture: stderr, non-zero exit codes, and 5 MB of output capped at 64 KiB. Non-UTF-8 bytes show as `�`.
+  - Timeouts kill the job and the processes it started, including a background process holding the output open.
+  - Jobs run side by side, and an overlapping run is skipped and logged.
+  - SIGTERM and SIGINT stop cleanly and log running jobs as `stopped`.
+  - A second instance exits with code 3 while the first carries on.
+  - Log rotation, `--state` and `--log`, and catch-up after a restart (once, `catch_up = false`, never twice for the same time).
+
+To check the tests catch real breakage, I broke the code three ways and ran `./verify.sh` each time. It failed for each one:
+- Killing only the shell on timeout, not its children.
+- Treating Sunday as 7 only.
+- Making the state-file lock shared instead of exclusive.
+
+I restored the source afterwards.
+
+The timing tests use real seconds, so a very overloaded machine could make one flaky. I saw no flakiness in the passing runs.
+
+I didn't commit anything.

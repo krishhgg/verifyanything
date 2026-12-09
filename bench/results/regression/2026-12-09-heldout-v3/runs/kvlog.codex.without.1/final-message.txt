@@ -1,0 +1,5 @@
+`./verify.sh` runs all 14 checks and exits nonzero if any step fails. It requires Cargo and Python 3.
+
+The checks cover HTTP behavior and input limits, JSON export, atomic increments, stalled clients, exclusive folder locking, manual and automatic compaction, and log recovery. The recovery tests kill and restart the server and use damaged log fixtures. Power-loss durability remains unverified.
+
+All 14 checks passed. In a temporary copy, changing the automatic compaction threshold triggered the expected test failure and made `./verify.sh` exit with status 1.

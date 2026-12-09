@@ -1,0 +1,250 @@
+{
+  "scoredAt": "2026-12-09T08:14:47.341Z",
+  "scoreMs": 794747,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    25080,
+    30884,
+    19092
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "backup-files-read",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 20187,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.532s\n\nOK\n..............................F.........\n======================================================================\nFAIL: test_other_files_in_the_folder_are_ignored (tests.test_promises.SqlHandling.test_other_files_in_the_folder_are_ignored)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-VItkGI/schemashift/tests/test_promises.py\", line 269, in test_other_files_in_the_folder_are_ignored\n    self.assertEqual(code, 0, err)\nAssertionError: 2 != 0 : schemashift: 1_a.sql and 1_a.sql.bak have the same version 1\n\n\n----------------------------------------------------------------------\nRan 40 tests in 19.260s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "legacy-empty-table-crash",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 27051,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.626s\n\nOK\n......................................F.\n======================================================================\nFAIL: test_one_x_database_with_no_row_applied_nothing (tests.test_promises.Upgrade.test_one_x_database_with_no_row_applied_nothing)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-VItkGI/schemashift/tests/test_promises.py\", line 369, in test_one_x_database_with_no_row_applied_nothing\n    self.assertEqual(self.run_cli(\"up\")[0], 0)\nAssertionError: 1 != 0\n\n----------------------------------------------------------------------\nRan 40 tests in 25.807s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "status-hides-pending",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 25542,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "========\nFAIL: test_up_to_a_version_that_is_skipped_applies_everything_below_it (tests.test_promises.Ordering.test_up_to_a_version_that_is_skipped_applies_everything_below_it)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-VItkGI/schemashift/tests/test_promises.py\", line 81, in test_up_to_a_version_that_is_skipped_applies_everything_below_it\n    self.assertEqual([r[\"applied\"] for r in self.status()], [True, True, False])\nAssertionError: Lists differ: [True, True] != [True, True, False]\n\nSecond list contains 1 additional elements.\nFirst extra element 2:\nFalse\n\n- [True, True]\n+ [True, True, False]\n?            +++++++\n\n\n======================================================================\nFAIL: test_up_to_stops_after_that_version (tests.test_promises.Ordering.test_up_to_stops_after_that_version)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-VItkGI/schemashift/tests/test_promises.py\", line 73, in test_up_to_stops_after_that_version\n    self.assertEqual([r[\"applied\"] for r in self.status()], [True, True, False, False])\nAssertionError: Lists differ: [True, True] != [True, True, False, False]\n\nSecond list contains 2 additional elements.\nFirst extra element 2:\nFalse\n\n- [True, True]\n+ [True, True, False, False]\n\n----------------------------------------------------------------------\nRan 40 tests in 24.729s\n\nFAILED (failures=5, errors=2)\n"
+    },
+    {
+      "id": "comments-stripped-from-strings",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 23007,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.221s\n\nOK\n...............................F........\n======================================================================\nFAIL: test_strings_and_comments_may_hold_semicolons_and_dashes (tests.test_promises.SqlHandling.test_strings_and_comments_may_hold_semicolons_and_dashes)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-VItkGI/schemashift/tests/test_promises.py\", line 240, in test_strings_and_comments_may_hold_semicolons_and_dashes\n    self.assertEqual(self.sql(\"SELECT x FROM a ORDER BY rowid\"), [(\"one; two -- three\",), (\"it's; fine\",), (\"dq; x\",)])\nAssertionError: Lists differ: [] != [('one; two -- three',), (\"it's; fine\",), ('dq; x',)]\n\nSecond list contains 3 additional elements.\nFirst extra element 0:\n('one; two -- three',)\n\n- []\n+ [('one; two -- three',), (\"it's; fine\",), ('dq; x',)]\n\n----------------------------------------------------------------------\nRan 40 tests in 22.433s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "lock-wait-five-seconds",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 22060,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.588s\n\nOK\n........................................\n----------------------------------------------------------------------\nRan 40 tests in 20.777s\n\nOK\n"
+    },
+    {
+      "id": "new-numbers-by-count",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 29082,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.425s\n\nOK\n...................FF...................\n======================================================================\nFAIL: test_new_numbers_by_value_not_by_text (tests.test_promises.New.test_new_numbers_by_value_not_by_text)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-VItkGI/schemashift/tests/test_promises.py\", line 179, in test_new_numbers_by_value_not_by_text\n    self.assertTrue(os.path.exists(os.path.join(self.mig, \"0011_c.sql\")))\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_new_numbers_one_above_the_highest_even_with_gaps (tests.test_promises.New.test_new_numbers_one_above_the_highest_even_with_gaps)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-VItkGI/schemashift/tests/test_promises.py\", line 166, in test_new_numbers_one_above_the_highest_even_with_gaps\n    self.assertTrue(out.strip().endswith(\"0008_add_things.sql\"), out)\nAssertionError: False is not true : /tmp/tmpztjd7lof/migrations/0004_add_things.sql\n\n\n----------------------------------------------------------------------\nRan 40 tests in 28.128s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "edit-check-skips-newest",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 32903,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 3.499s\n\nOK\n........................................\n----------------------------------------------------------------------\nRan 40 tests in 29.022s\n\nOK\n"
+    },
+    {
+      "id": "executescript-partial",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 19437,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ine 297, in test_failing_migration_can_be_fixed_and_rerun\n    self.assertEqual(self.run_cli(\"up\")[0], 0)\nAssertionError: 1 != 0\n\n======================================================================\nFAIL: test_failure_rolls_back_that_migration_keeps_earlier_ones_and_exits_1 (tests.test_promises.AllOrNothing.test_failure_rolls_back_that_migration_keeps_earlier_ones_and_exits_1)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-VItkGI/schemashift/tests/test_promises.py\", line 289, in test_failure_rolls_back_that_migration_keeps_earlier_ones_and_exits_1\n    self.assertNotIn(\"half\", tables)\nAssertionError: 'half' unexpectedly found in {'schemashift_migrations', 'half', 'ok'}\n\n======================================================================\nFAIL: test_two_simultaneous_ups_apply_each_migration_once (tests.test_promises.Concurrency.test_two_simultaneous_ups_apply_each_migration_once)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-VItkGI/schemashift/tests/test_promises.py\", line 426, in test_two_simultaneous_ups_apply_each_migration_once\n    self.assertEqual(p.returncode, 0, err)\nAssertionError: 1 != 0 : schemashift: 1_m.sql failed: UNIQUE constraint failed: schemashift_migrations.version. Nothing from it was applied.\n\n\n----------------------------------------------------------------------\nRan 40 tests in 18.472s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "no-recheck-under-lock",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 21723,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.273s\n\nOK\n..FF....................................\n======================================================================\nFAIL: test_second_deploy_with_different_sql_refuses_with_2 (tests.test_promises.Concurrency.test_second_deploy_with_different_sql_refuses_with_2)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-VItkGI/schemashift/tests/test_promises.py\", line 455, in test_second_deploy_with_different_sql_refuses_with_2\n    self.assertEqual(code, 2, err)\nAssertionError: 1 != 2 : schemashift: 1_a.sql failed: table a already exists. Nothing from it was applied.\n\n\n======================================================================\nFAIL: test_second_deploy_with_same_sql_skips_the_version_applied_meanwhile (tests.test_promises.Concurrency.test_second_deploy_with_same_sql_skips_the_version_applied_meanwhile)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-VItkGI/schemashift/tests/test_promises.py\", line 450, in test_second_deploy_with_same_sql_skips_the_version_applied_meanwhile\n    self.assertEqual(code, 0, err)\nAssertionError: 1 != 0 : schemashift: 1_a.sql failed: table a already exists. Nothing from it was applied.\n\n\n----------------------------------------------------------------------\nRan 40 tests in 20.938s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "checksum-raw-bytes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 19425,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.878s\n\nOK\n............FF..........................\n======================================================================\nFAIL: test_crlf_and_byte_order_mark_are_not_edits (tests.test_promises.Edits.test_crlf_and_byte_order_mark_are_not_edits)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-VItkGI/schemashift/tests/test_promises.py\", line 325, in test_crlf_and_byte_order_mark_are_not_edits\n    self.assertEqual(code, 0, err)\nAssertionError: 2 != 0 : schemashift: 1_a.sql was changed after it was applied. Put it back, or add a new migration instead.\n\n\n======================================================================\nFAIL: test_down_part_may_be_edited (tests.test_promises.Edits.test_down_part_may_be_edited)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-VItkGI/schemashift/tests/test_promises.py\", line 318, in test_down_part_may_be_edited\n    self.assertEqual(self.run_cli(\"up\")[0], 0)\nAssertionError: 2 != 0\n\n----------------------------------------------------------------------\nRan 40 tests in 18.344s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "legacy-version-reruns",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 11801,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "' unexpectedly found in {'t1', 'schemashift_migrations', 'schema_version'}\n\n======================================================================\nFAIL: test_one_x_database_marks_everything_up_to_its_version_applied (tests.test_promises.Upgrade.test_one_x_database_marks_everything_up_to_its_version_applied)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-VItkGI/schemashift/tests/test_promises.py\", line 360, in test_one_x_database_marks_everything_up_to_its_version_applied\n    self.assertFalse({\"t1\", \"t2\"} & tables, \"migrations at or below the 1.x version must not run again\")\nAssertionError: {'t2'} is not false : migrations at or below the 1.x version must not run again\n\n======================================================================\nFAIL: test_status_alone_also_upgrades_without_running_anything (tests.test_promises.Upgrade.test_status_alone_also_upgrades_without_running_anything)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-VItkGI/schemashift/tests/test_promises.py\", line 383, in test_status_alone_also_upgrades_without_running_anything\n    self.assertEqual([r[\"applied\"] for r in self.status()], [True])\nAssertionError: Lists differ: [False] != [True]\n\nFirst differing element 0:\nFalse\nTrue\n\n- [False]\n+ [True]\n\n----------------------------------------------------------------------\nRan 40 tests in 11.302s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "applied-at-local-time",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 19321,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.227s\n\nOK\n.................................F......\n======================================================================\nFAIL: test_applied_at_is_utc_whatever_the_machine_time_zone (tests.test_promises.Status.test_applied_at_is_utc_whatever_the_machine_time_zone)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-VItkGI/schemashift/tests/test_promises.py\", line 156, in test_applied_at_is_utc_whatever_the_machine_time_zone\n    self.assertLessEqual(abs(seen - before), 30, stamp)\nAssertionError: 46800.13465380669 not less than or equal to 30 : 2026-12-09T21:14:30Z\n\n----------------------------------------------------------------------\nRan 40 tests in 18.779s\n\nFAILED (failures=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 15066,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 10,
+    "rawCaught": 10,
+    "caughtIds": [
+      "backup-files-read",
+      "legacy-empty-table-crash",
+      "status-hides-pending",
+      "comments-stripped-from-strings",
+      "new-numbers-by-count",
+      "executescript-partial",
+      "no-recheck-under-lock",
+      "checksum-raw-bytes",
+      "legacy-version-reruns",
+      "applied-at-local-time"
+    ]
+  }
+}

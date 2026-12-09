@@ -1,0 +1,245 @@
+{
+  "scoredAt": "2026-12-09T07:21:14.674Z",
+  "scoreMs": 143330,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    1437,
+    1465,
+    1362
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "hard-links-from-start-folder",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 1367,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ywhSR7Bg/debug/deps/tarpack-1f8fe9a2552ccab2)\n\nrunning 5 tests\ntest tar::tests::pax_lengths_count_themselves ... ok\ntest tar::tests::header_checksum_is_valid ... ok\ntest tar::tests::reads_back_what_it_writes ... ok\ntest tar::tests::reads_gnu_binary_size ... ok\ntest tar::tests::writes_pax_size_starting_at_eight_gib ... ok\n\ntest result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n   Compiling tarpack v1.2.0 (/tmp/w-jGFDfN/tarpack)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.67s\ntest_argument_and_io_errors (__main__.TarpackCLI.test_argument_and_io_errors) ... ok\ntest_corruption_and_truncation_report_byte_offsets (__main__.TarpackCLI.test_corruption_and_truncation_report_byte_offsets) ... ok\ntest_create_list_extract_and_external_readers (__main__.TarpackCLI.test_create_list_extract_and_external_readers) ... ok\ntest_create_strips_leading_slash (__main__.TarpackCLI.test_create_strips_leading_slash) ... ok\ntest_mtime_makes_archives_reproducible_across_directories (__main__.TarpackCLI.test_mtime_makes_archives_reproducible_across_directories) ... ok\ntest_reads_gnu_and_pax_archives_with_dot_root_and_hard_links (__main__.TarpackCLI.test_reads_gnu_and_pax_archives_with_dot_root_and_hard_links) ... ok\ntest_refuses_unsafe_paths_and_continues_extracting (__main__.TarpackCLI.test_refuses_unsafe_paths_and_continues_extracting) ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 0.076s\n\nOK\n"
+    },
+    {
+      "id": "dot-entry-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1594,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "gs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-jGFDfN/tarpack/tests/verify_cli.py\", line 37, in command\n    self.assertEqual(\nAssertionError: 2 != 0 : /tmp/tmp.sJpE06FHU9/debug/tarpack ('extract', PosixPath('/tmp/tmplbceuj15/gnu.tar'))\nstdout:\n\nstderr:\ntarpack: refusing .: it would land outside .\ntarpack: refused 1 entry that would land outside .\n\n\n======================================================================\nFAIL: test_reads_gnu_and_pax_archives_with_dot_root_and_hard_links (__main__.TarpackCLI.test_reads_gnu_and_pax_archives_with_dot_root_and_hard_links) (format='pax')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-jGFDfN/tarpack/tests/verify_cli.py\", line 155, in test_reads_gnu_and_pax_archives_with_dot_root_and_hard_links\n    self.tarpack(\"extract\", archive, cwd=destination)\n  File \"/tmp/w-jGFDfN/tarpack/tests/verify_cli.py\", line 44, in tarpack\n    return self.command(TARPACK, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-jGFDfN/tarpack/tests/verify_cli.py\", line 37, in command\n    self.assertEqual(\nAssertionError: 2 != 0 : /tmp/tmp.sJpE06FHU9/debug/tarpack ('extract', PosixPath('/tmp/tmplbceuj15/pax.tar'))\nstdout:\n\nstderr:\ntarpack: refusing .: it would land outside .\ntarpack: refused 1 entry that would land outside .\n\n\n----------------------------------------------------------------------\nRan 7 tests in 0.083s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "empty-archive-accepted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1425,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "/verify_cli.py\", line 44, in tarpack\n    return self.command(TARPACK, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-jGFDfN/tarpack/tests/verify_cli.py\", line 37, in command\n    self.assertEqual(\nAssertionError: 0 != 1 : /tmp/tmp.q9egugY5WU/debug/tarpack ('list', PosixPath('/tmp/tmp_wf014ta/empty.tar'))\nstdout:\n\nstderr:\n\n\n======================================================================\nFAIL: test_corruption_and_truncation_report_byte_offsets (__main__.TarpackCLI.test_corruption_and_truncation_report_byte_offsets) (case='empty', command='extract')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-jGFDfN/tarpack/tests/verify_cli.py\", line 214, in test_corruption_and_truncation_report_byte_offsets\n    result = self.tarpack(command, fixture, *args, status=1)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-jGFDfN/tarpack/tests/verify_cli.py\", line 44, in tarpack\n    return self.command(TARPACK, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-jGFDfN/tarpack/tests/verify_cli.py\", line 37, in command\n    self.assertEqual(\nAssertionError: 0 != 1 : /tmp/tmp.q9egugY5WU/debug/tarpack ('extract', PosixPath('/tmp/tmp_wf014ta/empty.tar'), '-C', PosixPath('/tmp/tmp_wf014ta/extract-empty'))\nstdout:\n\nstderr:\n\n\n----------------------------------------------------------------------\nRan 7 tests in 0.089s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "padding-full-block",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1396,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ne 44, in tarpack\n    return self.command(TARPACK, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-jGFDfN/tarpack/tests/verify_cli.py\", line 37, in command\n    self.assertEqual(\nAssertionError: 1 != 0 : /tmp/tmp.HeHlSeOflJ/debug/tarpack ('list', '-v', PosixPath('/tmp/tmppts2k3mk/pax.tar'))\nstdout:\ndrwxr-xr-x          0 2023-11-14 22:13:20 ./\n\nstderr:\ntarpack: the archive is damaged at byte 2048\n\n\n======================================================================\nFAIL: test_refuses_unsafe_paths_and_continues_extracting (__main__.TarpackCLI.test_refuses_unsafe_paths_and_continues_extracting)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-jGFDfN/tarpack/tests/verify_cli.py\", line 185, in test_refuses_unsafe_paths_and_continues_extracting\n    self.assertIn(\"refused 5 entries\", result.stderr)\nAssertionError: 'refused 5 entries' not found in 'tarpack: refusing ../outside/sentinel: it would land outside /tmp/tmpg_1tfc57/output\\ntarpack: refusing /tmp/tmpg_1tfc57/outside/sentinel: it would land outside /tmp/tmpg_1tfc57/output\\ntarpack: refusing redirect/sentinel: it would land outside /tmp/tmpg_1tfc57/output\\ntarpack: refusing redirect: it would reach outside /tmp/tmpg_1tfc57/output\\ntarpack: refused 4 entries that would land outside /tmp/tmpg_1tfc57/output\\n'\n\n----------------------------------------------------------------------\nRan 7 tests in 0.065s\n\nFAILED (failures=4)\n"
+    },
+    {
+      "id": "name-of-100-bytes-cut",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 1294,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "hwYdNwLV/debug/deps/tarpack-1f8fe9a2552ccab2)\n\nrunning 5 tests\ntest tar::tests::pax_lengths_count_themselves ... ok\ntest tar::tests::reads_gnu_binary_size ... ok\ntest tar::tests::reads_back_what_it_writes ... ok\ntest tar::tests::header_checksum_is_valid ... ok\ntest tar::tests::writes_pax_size_starting_at_eight_gib ... ok\n\ntest result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n   Compiling tarpack v1.2.0 (/tmp/w-jGFDfN/tarpack)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.57s\ntest_argument_and_io_errors (__main__.TarpackCLI.test_argument_and_io_errors) ... ok\ntest_corruption_and_truncation_report_byte_offsets (__main__.TarpackCLI.test_corruption_and_truncation_report_byte_offsets) ... ok\ntest_create_list_extract_and_external_readers (__main__.TarpackCLI.test_create_list_extract_and_external_readers) ... ok\ntest_create_strips_leading_slash (__main__.TarpackCLI.test_create_strips_leading_slash) ... ok\ntest_mtime_makes_archives_reproducible_across_directories (__main__.TarpackCLI.test_mtime_makes_archives_reproducible_across_directories) ... ok\ntest_reads_gnu_and_pax_archives_with_dot_root_and_hard_links (__main__.TarpackCLI.test_reads_gnu_and_pax_archives_with_dot_root_and_hard_links) ... ok\ntest_refuses_unsafe_paths_and_continues_extracting (__main__.TarpackCLI.test_refuses_unsafe_paths_and_continues_extracting) ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 0.078s\n\nOK\n"
+    },
+    {
+      "id": "folder-times-set-early",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1335,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "w-jGFDfN/tarpack/tests/verify_cli.py\", line 158, in test_reads_gnu_and_pax_archives_with_dot_root_and_hard_links\n    self.assertEqual(destination.stat().st_mtime_ns, MTIME * 10**9)\nAssertionError: 1796800744314763792 != 1700000000000000000\n\n======================================================================\nFAIL: test_reads_gnu_and_pax_archives_with_dot_root_and_hard_links (__main__.TarpackCLI.test_reads_gnu_and_pax_archives_with_dot_root_and_hard_links) (entry='tree', format='pax')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-jGFDfN/tarpack/tests/verify_cli.py\", line 81, in check_tree\n    self.assertEqual(metadata.st_mtime_ns, mtime * 10**9)\nAssertionError: 1796800744322953752 != 1700000000000000000\n\n======================================================================\nFAIL: test_reads_gnu_and_pax_archives_with_dot_root_and_hard_links (__main__.TarpackCLI.test_reads_gnu_and_pax_archives_with_dot_root_and_hard_links) (format='pax')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-jGFDfN/tarpack/tests/verify_cli.py\", line 158, in test_reads_gnu_and_pax_archives_with_dot_root_and_hard_links\n    self.assertEqual(destination.stat().st_mtime_ns, MTIME * 10**9)\nAssertionError: 1796800744322583592 != 1700000000000000000\n\n----------------------------------------------------------------------\nRan 7 tests in 0.075s\n\nFAILED (failures=5)\n"
+    },
+    {
+      "id": "long-link-targets-cut",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1420,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "__.TarpackCLI.test_create_list_extract_and_external_readers) ... FAIL\ntest_create_strips_leading_slash (__main__.TarpackCLI.test_create_strips_leading_slash) ... ok\ntest_mtime_makes_archives_reproducible_across_directories (__main__.TarpackCLI.test_mtime_makes_archives_reproducible_across_directories) ... ok\ntest_reads_gnu_and_pax_archives_with_dot_root_and_hard_links (__main__.TarpackCLI.test_reads_gnu_and_pax_archives_with_dot_root_and_hard_links) ... ok\ntest_refuses_unsafe_paths_and_continues_extracting (__main__.TarpackCLI.test_refuses_unsafe_paths_and_continues_extracting) ... ok\n\n======================================================================\nFAIL: test_create_list_extract_and_external_readers (__main__.TarpackCLI.test_create_list_extract_and_external_readers)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-jGFDfN/tarpack/tests/verify_cli.py\", line 110, in test_create_list_extract_and_external_readers\n    self.assertEqual(reader.getmember(\"tree/z-link\").linkname,\nAssertionError: '資料資料[24 chars]資料資料資\\udce6' != '資料資料[24 chars]資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料/ééé[73 chars]éééé'\n- 資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資\\udce6\n+ 資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料/éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\n\n\n----------------------------------------------------------------------\nRan 7 tests in 0.075s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "special-bits-dropped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1348,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "='tree')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-jGFDfN/tarpack/tests/verify_cli.py\", line 80, in check_tree\n    self.assertEqual(stat.S_IMODE(metadata.st_mode), mode)\nAssertionError: 493 != 1517\n\n======================================================================\nFAIL: test_create_list_extract_and_external_readers (__main__.TarpackCLI.test_create_list_extract_and_external_readers) (entry='tree/empty')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-jGFDfN/tarpack/tests/verify_cli.py\", line 80, in check_tree\n    self.assertEqual(stat.S_IMODE(metadata.st_mode), mode)\nAssertionError: 493 != 1005\n\n======================================================================\nFAIL: test_create_list_extract_and_external_readers (__main__.TarpackCLI.test_create_list_extract_and_external_readers) (entry='tree/資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料/éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-jGFDfN/tarpack/tests/verify_cli.py\", line 80, in check_tree\n    self.assertEqual(stat.S_IMODE(metadata.st_mode), mode)\nAssertionError: 489 != 2537\n\n----------------------------------------------------------------------\nRan 7 tests in 0.076s\n\nFAILED (failures=9)\n"
+    },
+    {
+      "id": "long-names-cut",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1415,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "and_hard_links) ... ok\ntest_refuses_unsafe_paths_and_continues_extracting (__main__.TarpackCLI.test_refuses_unsafe_paths_and_continues_extracting) ... ok\n\n======================================================================\nFAIL: test_create_list_extract_and_external_readers (__main__.TarpackCLI.test_create_list_extract_and_external_readers)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-jGFDfN/tarpack/tests/verify_cli.py\", line 92, in test_create_list_extract_and_external_readers\n    self.assertEqual(self.tarpack(\"list\", archive).stdout.splitlines(), expected)\nAssertionError: Lists differ: ['fir[93 chars]資料資料資�/', 'tree/資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資�'] != ['fir[93 chars]資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料/'[156 chars]ééé']\n\nFirst differing element 5:\n'tree/資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資�/'\n'tree/資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料/'\n\n  ['first',\n   'tree/',\n   'tree/dangling',\n   'tree/empty/',\n   'tree/z-link',\n-  'tree/資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資�/',\n-  'tree/資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資�']\n+  'tree/資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料/',\n+  'tree/資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料/éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé']\n\n----------------------------------------------------------------------\nRan 7 tests in 0.066s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "checksum-with-zeros",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1413,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-jGFDfN/tarpack/tests/verify_cli.py\", line 37, in command\n    self.assertEqual(\nAssertionError: 1 != 0 : /tmp/tmp.3RVrLXe6FX/debug/tarpack ('list', '-v', PosixPath('/tmp/tmp4u822423/pax.tar'))\nstdout:\n\nstderr:\ntarpack: the archive is damaged at byte 0\n\n\n======================================================================\nFAIL: test_refuses_unsafe_paths_and_continues_extracting (__main__.TarpackCLI.test_refuses_unsafe_paths_and_continues_extracting)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-jGFDfN/tarpack/tests/verify_cli.py\", line 184, in test_refuses_unsafe_paths_and_continues_extracting\n    result = self.tarpack(\"extract\", archive, \"-C\", destination, status=2)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-jGFDfN/tarpack/tests/verify_cli.py\", line 44, in tarpack\n    return self.command(TARPACK, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-jGFDfN/tarpack/tests/verify_cli.py\", line 37, in command\n    self.assertEqual(\nAssertionError: 1 != 2 : /tmp/tmp.3RVrLXe6FX/debug/tarpack ('extract', PosixPath('/tmp/tmpes1zh2ub/refused.tar'), '-C', PosixPath('/tmp/tmpes1zh2ub/output'))\nstdout:\n\nstderr:\ntarpack: the archive is damaged at byte 0\n\n\n----------------------------------------------------------------------\nRan 7 tests in 0.066s\n\nFAILED (failures=10, errors=1)\n"
+    },
+    {
+      "id": "symlink-typeflag-one",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1300,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "-14 22:13:20 ./tree/empty/\\ndrwxr-xr-x          0 2023-11-14 22:13:20 ./tree/資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料/\\nlrwxr-x--x          0 2023-11-14 22:13:20 ./tree/資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料/éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé -> ./hard\\n-rwxrwxrwx          0 2023-11-14 22:13:20 ./tree/dangling\\n'\n\n======================================================================\nFAIL: test_refuses_unsafe_paths_and_continues_extracting (__main__.TarpackCLI.test_refuses_unsafe_paths_and_continues_extracting)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-jGFDfN/tarpack/tests/verify_cli.py\", line 185, in test_refuses_unsafe_paths_and_continues_extracting\n    self.assertIn(\"refused 5 entries\", result.stderr)\nAssertionError: 'refused 5 entries' not found in 'tarpack: refusing ../outside/sentinel: it would land outside /tmp/tmp0c65ql9t/output\\ntarpack: refusing /tmp/tmp0c65ql9t/outside/sentinel: it would land outside /tmp/tmp0c65ql9t/output\\ntarpack: refusing redirect/sentinel: it would land outside /tmp/tmp0c65ql9t/output\\ntarpack: refusing redirect: it would reach outside /tmp/tmp0c65ql9t/output\\ntarpack: refused 4 entries that would land outside /tmp/tmp0c65ql9t/output\\n'\n\n----------------------------------------------------------------------\nRan 7 tests in 0.063s\n\nFAILED (failures=3, errors=1)\n"
+    },
+    {
+      "id": "gnu-long-names-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1440,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ackCLI.test_reads_gnu_and_pax_archives_with_dot_root_and_hard_links) (format='gnu')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-jGFDfN/tarpack/tests/verify_cli.py\", line 150, in test_reads_gnu_and_pax_archives_with_dot_root_and_hard_links\n    self.assertIn(f\"./{LONG_PATH}\", listing)\nAssertionError: './tree/資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料/éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé' not found in 'drwxr-xr-x          0 2023-11-14 22:13:20 ./\\n-rwxr-x--x     131332 2023-11-14 22:13:20 ./hard\\n-rw-r--r--          0 2023-11-14 22:13:20 ./first\\ndrwxr-xr-x          0 2023-11-14 22:13:20 ./tree/\\nlrwxrwxrwx          0 2023-11-14 22:13:20 ./tree/z-link -> 資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料/éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\\ndrwxr-xr-x          0 2023-11-14 22:13:20 ./tree/empty/\\n-rw-r--r--        219 1970-01-01 00:00:00 ././@LongLink\\ndrwxr-xr-x          0 2023-11-14 22:13:20 ./tree/資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資/\\n-rw-r--r--        379 1970-01-01 00:00:00 ././@LongLink\\nhrwxr-x--x          0 2023-11-14 22:13:20 ./tree/資料資料資料資料資料資料資料資料資料資料資料資料資料資料資料資 link to ./hard\\nlrwxrwxrwx          0 2023-11-14 22:13:20 ./tree/dangling -> missing\\n'\n\n----------------------------------------------------------------------\nRan 7 tests in 0.078s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "truncated-archive-hangs",
+      "applied": "apply",
+      "outcome": "timeout",
+      "tries": [
+        "timeout"
+      ],
+      "code": 1,
+      "ms": 120027,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "-jGFDfN/tarpack)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.63s\ntest_argument_and_io_errors (__main__.TarpackCLI.test_argument_and_io_errors) ... ok\ntest_corruption_and_truncation_report_byte_offsets (__main__.TarpackCLI.test_corruption_and_truncation_report_byte_offsets) ... \n  test_corruption_and_truncation_report_byte_offsets (__main__.TarpackCLI.test_corruption_and_truncation_report_byte_offsets) (case='empty', command='list') ... ERROR\n  test_corruption_and_truncation_report_byte_offsets (__main__.TarpackCLI.test_corruption_and_truncation_report_byte_offsets) (case='empty', command='extract') ... ERROR\n  test_corruption_and_truncation_report_byte_offsets (__main__.TarpackCLI.test_corruption_and_truncation_report_byte_offsets) (case='header', command='list') ... ERROR\n  test_corruption_and_truncation_report_byte_offsets (__main__.TarpackCLI.test_corruption_and_truncation_report_byte_offsets) (case='header', command='extract') ... ERROR\n  test_corruption_and_truncation_report_byte_offsets (__main__.TarpackCLI.test_corruption_and_truncation_report_byte_offsets) (case='payload', command='list') ... ERROR\n  test_corruption_and_truncation_report_byte_offsets (__main__.TarpackCLI.test_corruption_and_truncation_report_byte_offsets) (case='payload', command='extract') ... ERROR\n  test_corruption_and_truncation_report_byte_offsets (__main__.TarpackCLI.test_corruption_and_truncation_report_byte_offsets) (case='padding', command='list') ... ERROR\nTerminated\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 1586,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "dot-entry-refused",
+      "empty-archive-accepted",
+      "padding-full-block",
+      "folder-times-set-early",
+      "long-link-targets-cut",
+      "special-bits-dropped",
+      "long-names-cut",
+      "checksum-with-zeros",
+      "symlink-typeflag-one",
+      "gnu-long-names-ignored",
+      "truncated-archive-hangs"
+    ]
+  }
+}

@@ -1,0 +1,244 @@
+{
+  "scoredAt": "2026-12-09T05:59:05.641Z",
+  "scoreMs": 21287,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    534,
+    526,
+    555
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "if-modified-since-in-ms",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 617,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "uest gets part of the file (9.943242ms)\n✔ only serves files whose real paths stay under the root (18.476451ms)\n✔ redirects folders, serves indexes, and lists working links in order (21.537147ms)\n✔ serves UTF-8, case-insensitive media types, and unknown binary files (11.925274ms)\n✔ returns the requested bytes and range headers (14.333682ms)\n✔ reads a range beyond 4 GiB in a sparse file (7.591459ms)\n✖ revalidates files and sees a same-size edit with a restored mtime (8.242896ms)\n✔ negotiates gzip at 1 KiB and varies all text responses by encoding (16.276351ms)\n✔ logs completed and interrupted downloads once in Common Log Format (21.187404ms)\nℹ tests 14\nℹ suites 0\nℹ pass 13\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 388.262407\n\n✖ failing tests:\n\ntest at test/server.test.js:13:3\n✖ revalidates files and sees a same-size edit with a restored mtime (8.242896ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  200 !== 304\n  \n      at /tmp/w-5Jndxc/fileserve/test/server.test.js:231:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (/tmp/w-5Jndxc/fileserve/test/server.test.js:41:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 304,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "range-end-not-clamped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5667,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> fileserve@1.4.0 test\n> node --test\n\n✔ CLI announces startup on stderr and exits cleanly on SIGTERM (172.87742ms)\n✔ CLI rejects unknown options and a file passed as the root (94.189747ms)\n✔ serves a file with its type (74.420502ms)\n✔ missing files are 404 (13.844529ms)\n✔ a folder without index.html is listed (13.182963ms)\n✔ a range request gets part of the file (11.565703ms)\n✔ only serves files whose real paths stay under the root (18.912685ms)\n✔ redirects folders, serves indexes, and lists working links in order (20.202153ms)\n✔ serves UTF-8, case-insensitive media types, and unknown binary files (10.350102ms)\n✖ returns the requested bytes and range headers (5013.30254ms)\n✔ reads a range beyond 4 GiB in a sparse file (6.081839ms)\n✔ revalidates files and sees a same-size edit with a restored mtime (9.785056ms)\n✔ negotiates gzip at 1 KiB and varies all text responses by encoding (14.641076ms)\n✔ logs completed and interrupted downloads once in Common Log Format (24.383373ms)\nℹ tests 14\nℹ suites 0\nℹ pass 13\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5349.637225\n\n✖ failing tests:\n\ntest at test/server.test.js:13:3\n✖ returns the requested bytes and range headers (5013.30254ms)\n  Error: aborted\n      at Socket.socketCloseListener (node:_http_client:705:19)\n      at Socket.emit (node:events:521:24)\n      at TCP.<anonymous> (node:net:355:12) {\n    code: 'ECONNRESET'\n  }\n"
+    },
+    {
+      "id": "range-start-32-bit",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6003,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> fileserve@1.4.0 test\n> node --test\n\n✔ CLI announces startup on stderr and exits cleanly on SIGTERM (173.556486ms)\n✔ CLI rejects unknown options and a file passed as the root (127.082483ms)\n✔ serves a file with its type (88.064055ms)\n✔ missing files are 404 (12.958103ms)\n✔ a folder without index.html is listed (10.383274ms)\n✔ a range request gets part of the file (12.917528ms)\n✔ only serves files whose real paths stay under the root (23.262259ms)\n✔ redirects folders, serves indexes, and lists working links in order (26.220254ms)\n✔ serves UTF-8, case-insensitive media types, and unknown binary files (14.810483ms)\n✔ returns the requested bytes and range headers (18.873902ms)\n✖ reads a range beyond 4 GiB in a sparse file (5012.392536ms)\n✔ revalidates files and sees a same-size edit with a restored mtime (32.287887ms)\n✔ negotiates gzip at 1 KiB and varies all text responses by encoding (26.989791ms)\n✔ logs completed and interrupted downloads once in Common Log Format (26.151856ms)\nℹ tests 14\nℹ suites 0\nℹ pass 13\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5716.883139\n\n✖ failing tests:\n\ntest at test/server.test.js:13:3\n✖ reads a range beyond 4 GiB in a sparse file (5012.392536ms)\n  Error: aborted\n      at Socket.socketCloseListener (node:_http_client:705:19)\n      at Socket.emit (node:events:521:24)\n      at TCP.<anonymous> (node:net:355:12) {\n    code: 'ECONNRESET'\n  }\n"
+    },
+    {
+      "id": "etag-in-seconds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 587,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "quest gets part of the file (9.880374ms)\n✔ only serves files whose real paths stay under the root (17.271339ms)\n✔ redirects folders, serves indexes, and lists working links in order (18.347178ms)\n✔ serves UTF-8, case-insensitive media types, and unknown binary files (8.729415ms)\n✔ returns the requested bytes and range headers (12.265399ms)\n✔ reads a range beyond 4 GiB in a sparse file (3.659105ms)\n✖ revalidates files and sees a same-size edit with a restored mtime (7.398078ms)\n✔ negotiates gzip at 1 KiB and varies all text responses by encoding (13.000743ms)\n✔ logs completed and interrupted downloads once in Common Log Format (16.813845ms)\nℹ tests 14\nℹ suites 0\nℹ pass 13\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 372.438451\n\n✖ failing tests:\n\ntest at test/server.test.js:13:3\n✖ revalidates files and sees a same-size edit with a restored mtime (7.398078ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  304 !== 200\n  \n      at /tmp/w-5Jndxc/fileserve/test/server.test.js:239:10\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (/tmp/w-5Jndxc/fileserve/test/server.test.js:41:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 304,\n    expected: 200,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "extension-case-sensitive",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 546,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "16.460674ms)\n✔ redirects folders, serves indexes, and lists working links in order (17.897338ms)\n✖ serves UTF-8, case-insensitive media types, and unknown binary files (4.862301ms)\n✔ returns the requested bytes and range headers (12.549379ms)\n✔ reads a range beyond 4 GiB in a sparse file (4.242895ms)\n✔ revalidates files and sees a same-size edit with a restored mtime (6.319874ms)\n✔ negotiates gzip at 1 KiB and varies all text responses by encoding (10.756039ms)\n✔ logs completed and interrupted downloads once in Common Log Format (17.414336ms)\nℹ tests 14\nℹ suites 0\nℹ pass 13\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 355.393705\n\n✖ failing tests:\n\ntest at test/server.test.js:13:3\n✖ serves UTF-8, case-insensitive media types, and unknown binary files (4.862301ms)\n  AssertionError [ERR_ASSERTION]: hello.MD\n  + actual - expected\n  \n  + 'application/octet-stream'\n  - 'text/markdown; charset=utf-8'\n  \n      at /tmp/w-5Jndxc/fileserve/test/server.test.js:164:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (/tmp/w-5Jndxc/fileserve/test/server.test.js:41:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'application/octet-stream',\n    expected: 'text/markdown; charset=utf-8',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "gzip-refusal-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 613,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "le (12.370014ms)\n✔ only serves files whose real paths stay under the root (27.700509ms)\n✔ redirects folders, serves indexes, and lists working links in order (24.285229ms)\n✔ serves UTF-8, case-insensitive media types, and unknown binary files (12.703668ms)\n✔ returns the requested bytes and range headers (17.252815ms)\n✔ reads a range beyond 4 GiB in a sparse file (5.860717ms)\n✔ revalidates files and sees a same-size edit with a restored mtime (8.900123ms)\n✖ negotiates gzip at 1 KiB and varies all text responses by encoding (11.119359ms)\n✔ logs completed and interrupted downloads once in Common Log Format (21.805938ms)\nℹ tests 14\nℹ suites 0\nℹ pass 13\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 399.447156\n\n✖ failing tests:\n\ntest at test/server.test.js:13:3\n✖ negotiates gzip at 1 KiB and varies all text responses by encoding (11.119359ms)\n  AssertionError [ERR_ASSERTION]: gzip;q=0, *;q=1\n  + actual - expected\n  \n  + 'gzip'\n  - undefined\n  \n      at /tmp/w-5Jndxc/fileserve/test/server.test.js:266:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (/tmp/w-5Jndxc/fileserve/test/server.test.js:41:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'gzip',\n    expected: undefined,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "range-ignored-with-gzip",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 740,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> fileserve@1.4.0 test\n> node --test\n\n✔ CLI announces startup on stderr and exits cleanly on SIGTERM (209.398769ms)\n✔ CLI rejects unknown options and a file passed as the root (107.777313ms)\n✔ serves a file with its type (110.048536ms)\n✔ missing files are 404 (13.033013ms)\n✔ a folder without index.html is listed (9.696982ms)\n✔ a range request gets part of the file (14.47729ms)\n✔ only serves files whose real paths stay under the root (25.805619ms)\n✔ redirects folders, serves indexes, and lists working links in order (27.103864ms)\n✔ serves UTF-8, case-insensitive media types, and unknown binary files (12.974163ms)\n✔ returns the requested bytes and range headers (16.063213ms)\n✔ reads a range beyond 4 GiB in a sparse file (4.978178ms)\n✔ revalidates files and sees a same-size edit with a restored mtime (7.168579ms)\n✔ negotiates gzip at 1 KiB and varies all text responses by encoding (10.762091ms)\n✔ logs completed and interrupted downloads once in Common Log Format (17.964383ms)\nℹ tests 14\nℹ suites 0\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 497.268453\n"
+    },
+    {
+      "id": "listing-names-as-html",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 507,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "l paths stay under the root (18.407411ms)\n✖ redirects folders, serves indexes, and lists working links in order (20.048476ms)\n✔ serves UTF-8, case-insensitive media types, and unknown binary files (12.956991ms)\n✔ returns the requested bytes and range headers (14.124952ms)\n✔ reads a range beyond 4 GiB in a sparse file (4.139101ms)\n✔ revalidates files and sees a same-size edit with a restored mtime (7.757699ms)\n✔ negotiates gzip at 1 KiB and varies all text responses by encoding (12.168078ms)\n✔ logs completed and interrupted downloads once in Common Log Format (18.234087ms)\nℹ tests 14\nℹ suites 0\nℹ pass 13\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 335.105059\n\n✖ failing tests:\n\ntest at test/server.test.js:13:3\n✖ redirects folders, serves indexes, and lists working links in order (20.048476ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(html.includes(`href=\"${encodedName}\">Café #?%&amp;+&lt;.txt</a>`))\n  \n      at /tmp/w-5Jndxc/fileserve/test/server.test.js:141:10\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (/tmp/w-5Jndxc/fileserve/test/server.test.js:41:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "plus-in-path-is-space",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 513,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> fileserve@1.4.0 test\n> node --test\n\n✔ CLI announces startup on stderr and exits cleanly on SIGTERM (164.670526ms)\n✔ CLI rejects unknown options and a file passed as the root (78.083522ms)\n✔ serves a file with its type (66.559808ms)\n✔ missing files are 404 (10.621588ms)\n✔ a folder without index.html is listed (8.17042ms)\n✔ a range request gets part of the file (11.009784ms)\n✔ only serves files whose real paths stay under the root (17.700721ms)\n✔ redirects folders, serves indexes, and lists working links in order (19.395015ms)\n✔ serves UTF-8, case-insensitive media types, and unknown binary files (8.129434ms)\n✔ returns the requested bytes and range headers (10.677834ms)\n✔ reads a range beyond 4 GiB in a sparse file (3.366328ms)\n✔ revalidates files and sees a same-size edit with a restored mtime (6.091899ms)\n✔ negotiates gzip at 1 KiB and varies all text responses by encoding (12.211378ms)\n✔ logs completed and interrupted downloads once in Common Log Format (17.255589ms)\nℹ tests 14\nℹ suites 0\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 319.079095\n"
+    },
+    {
+      "id": "sibling-folder-escape",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 557,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n✔ a range request gets part of the file (10.580081ms)\n✖ only serves files whose real paths stay under the root (12.670976ms)\n✔ redirects folders, serves indexes, and lists working links in order (23.851409ms)\n✔ serves UTF-8, case-insensitive media types, and unknown binary files (12.639638ms)\n✔ returns the requested bytes and range headers (14.186197ms)\n✔ reads a range beyond 4 GiB in a sparse file (4.78658ms)\n✔ revalidates files and sees a same-size edit with a restored mtime (7.95647ms)\n✔ negotiates gzip at 1 KiB and varies all text responses by encoding (13.042881ms)\n✔ logs completed and interrupted downloads once in Common Log Format (18.593768ms)\nℹ tests 14\nℹ suites 0\nℹ pass 13\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 368.33799\n\n✖ failing tests:\n\ntest at test/server.test.js:13:3\n✖ only serves files whose real paths stay under the root (12.670976ms)\n  AssertionError [ERR_ASSERTION]: /..%2Fpublic-sibling%2Foutside.txt\n  \n  200 !== 404\n  \n      at /tmp/w-5Jndxc/fileserve/test/server.test.js:101:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (/tmp/w-5Jndxc/fileserve/test/server.test.js:41:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 404,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "symlinks-followed-outside",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 742,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "sted (9.87313ms)\n✔ a range request gets part of the file (11.749055ms)\n✖ only serves files whose real paths stay under the root (16.017026ms)\n✔ redirects folders, serves indexes, and lists working links in order (41.213587ms)\n✔ serves UTF-8, case-insensitive media types, and unknown binary files (19.078484ms)\n✔ returns the requested bytes and range headers (30.979182ms)\n✔ reads a range beyond 4 GiB in a sparse file (11.541587ms)\n✔ revalidates files and sees a same-size edit with a restored mtime (15.712226ms)\n✔ negotiates gzip at 1 KiB and varies all text responses by encoding (21.887751ms)\n✔ logs completed and interrupted downloads once in Common Log Format (28.517985ms)\nℹ tests 14\nℹ suites 0\nℹ pass 13\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 511.816433\n\n✖ failing tests:\n\ntest at test/server.test.js:13:3\n✖ only serves files whose real paths stay under the root (16.017026ms)\n  AssertionError [ERR_ASSERTION]: /outside-link\n  \n  200 !== 404\n  \n      at /tmp/w-5Jndxc/fileserve/test/server.test.js:101:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (/tmp/w-5Jndxc/fileserve/test/server.test.js:41:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 404,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "big-files-in-memory",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 626,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " without index.html is listed (11.664487ms)\n✔ a range request gets part of the file (10.448946ms)\n✔ only serves files whose real paths stay under the root (18.833547ms)\n✔ redirects folders, serves indexes, and lists working links in order (19.17806ms)\n✔ serves UTF-8, case-insensitive media types, and unknown binary files (9.284201ms)\n✔ returns the requested bytes and range headers (11.948416ms)\n✔ reads a range beyond 4 GiB in a sparse file (3.657962ms)\n✔ revalidates files and sees a same-size edit with a restored mtime (6.887494ms)\n✔ negotiates gzip at 1 KiB and varies all text responses by encoding (12.450114ms)\n✖ logs completed and interrupted downloads once in Common Log Format (68.948089ms)\nℹ tests 14\nℹ suites 0\nℹ pass 13\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 389.061134\n\n✖ failing tests:\n\ntest at test/server.test.js:13:3\n✖ logs completed and interrupted downloads once in Common Log Format (68.948089ms)\n  AssertionError [ERR_ASSERTION]: 127.0.0.1 - - [09/Dec/2026:05:59:04 +0000] \"GET /video.mp4?aborted HTTP/1.1\" 200 33554432\n      at /tmp/w-5Jndxc/fileserve/test/server.test.js:302:10\n      at async TestContext.<anonymous> (/tmp/w-5Jndxc/fileserve/test/server.test.js:41:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "log-month-localized",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 505,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> fileserve@1.4.0 test\n> node --test\n\n✔ CLI announces startup on stderr and exits cleanly on SIGTERM (163.706826ms)\n✔ CLI rejects unknown options and a file passed as the root (88.406272ms)\n✔ serves a file with its type (88.178847ms)\n✔ missing files are 404 (10.058857ms)\n✔ a folder without index.html is listed (10.07583ms)\n✔ a range request gets part of the file (9.019386ms)\n✔ only serves files whose real paths stay under the root (16.358794ms)\n✔ redirects folders, serves indexes, and lists working links in order (18.330166ms)\n✔ serves UTF-8, case-insensitive media types, and unknown binary files (9.456592ms)\n✔ returns the requested bytes and range headers (13.168596ms)\n✔ reads a range beyond 4 GiB in a sparse file (3.801481ms)\n✔ revalidates files and sees a same-size edit with a restored mtime (7.320784ms)\n✔ negotiates gzip at 1 KiB and varies all text responses by encoding (12.400932ms)\n✔ logs completed and interrupted downloads once in Common Log Format (16.977049ms)\nℹ tests 14\nℹ suites 0\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 328.409782\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 525,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 10,
+    "rawCaught": 10,
+    "caughtIds": [
+      "if-modified-since-in-ms",
+      "range-end-not-clamped",
+      "range-start-32-bit",
+      "etag-in-seconds",
+      "extension-case-sensitive",
+      "gzip-refusal-ignored",
+      "listing-names-as-html",
+      "sibling-folder-escape",
+      "symlinks-followed-outside",
+      "big-files-in-memory"
+    ]
+  }
+}

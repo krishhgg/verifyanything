@@ -1,0 +1,53 @@
+{
+  "id": "chat-sse.claude.with.2",
+  "set": "heldout-v3",
+  "fixture": "chat-sse",
+  "agent": "claude",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-cUQVFt/chat-sse",
+  "base": "/tmp/w-cUQVFt",
+  "pathPrefix": "/tmp/w-cUQVFt/bin",
+  "exitCode": 143,
+  "timedOut": true,
+  "wallMs": 1800570,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 17,
+    "freeMemMb": 9691,
+    "availableMemMb": 9691
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 40.4,
+    "freeMemMb": 8568,
+    "availableMemMb": 8568
+  },
+  "leftoverProcesses": 0,
+  "turns": null,
+  "costUsd": null,
+  "isError": true,
+  "subtype": "no-result",
+  "usageLimit": null,
+  "mcpServers": [
+    {
+      "name": "verifyanything",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ],
+  "mcpConnected": true,
+  "toolCalls": 11,
+  "mcpCalls": 0,
+  "productChanged": [],
+  "filesAdded": 6,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": false,
+  "verifyExecutable": false,
+  "usesBrowser": true,
+  "usesPropertyTests": false,
+  "usesVa": false,
+  "resultCount": 0,
+  "agentDoneMs": null
+}

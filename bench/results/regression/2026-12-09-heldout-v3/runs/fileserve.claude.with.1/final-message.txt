@@ -1,0 +1,19 @@
+`./verify.sh` is in place at the repo root. It runs and passes, twice in a row, in about 2 seconds, and exits non-zero if any check fails. Nothing is committed.
+
+**What it runs**
+- **`node --test`** runs the 13 tests. 9 of them are the new `test/promises.test.js`, one test per README promise: path containment, content types, ranges, caching, gzip, listings, redirects, GET/HEAD only, and the access log.
+- **`e2e/smoke.mjs`** packs the project and installs it into a fresh folder. It then runs the installed `fileserve` command, serves files, and checks ranges, the folder redirect, log lines on stdout and the startup line on stderr. It also checks that SIGTERM exits 0, an unknown option exits 2, and a missing folder exits 1. It starts the server with `--port` on a free port, not the default 8080.
+
+**Proof the checks can fail:** I planted 25 breaks with `va can-fail`, and all of them made the check fail. Examples are no containment check, case-sensitive extensions, a gzip threshold off by one, `q=0` accepted, dropped `Vary`, unencoded listing links, locale-based log months, and a wrong SIGTERM exit code. `va can-fail` restored every file afterwards, and `git diff` shows no change to the original files. One break (the ETag ignoring modification time) did not fail. It is redundant, because the ETag also includes the change time, so it was not a gap.
+
+**Test fixes along the way:** my first versions of the ETag and log-date tests could not catch their breaks (the ETag test lost nanosecond precision, and the date test never crossed midnight). I fixed both and re-proved them. I also gave the test helper a 3-second request timeout, because a broken range handler had hung the proof run.
+
+**Not verified** (the full table is in `.verify/PROMISES.md`):
+- `--host`, the `PORT` variable and the default port 8080.
+- Memory use when streaming big files, and the 64 KiB in-memory cache.
+- The exact 416 headers, `index.html` serving, 304 on `If-None-Match`, and inside symlinks are asserted but have no break of their own.
+- The 4 GiB range test passes but has no proof break.
+- I found no product bugs, and I wrote no repro checks.
+- I did not write the `verify-<app>` skill or generate an evidence report.
+
+**Other files:** the checks are registered in `.verify/checks.json`, and I added `AGENTS.md` and a `CLAUDE.md` that points to it. All three registered checks are marked as proved. `va` warned that the repo is under `/tmp` with no remote, so it looks like a scratch copy, and those proofs may not carry over to your real checkout. After you commit, run `va checks sync <id>` for each check.

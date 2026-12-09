@@ -1,0 +1,247 @@
+{
+  "scoredAt": "2026-12-09T06:31:38.583Z",
+  "scoreMs": 193509,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    8466,
+    8980,
+    8967
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "names-case-sensitive",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8959,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "          ^^^^^^^^^^^^^^\n  File \"/tmp/w-cryLzQ/cronlite/cronlite/expr.py\", line 75, in __init__\n    self.dows = {d % 7 for d in _parse_field(dow, 0, 7, DAY_NAMES, \"day of week\")}\n                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-cryLzQ/cronlite/cronlite/expr.py\", line 47, in _parse_field\n    start = value(span)\n            ^^^^^^^^^^^\n  File \"/tmp/w-cryLzQ/cronlite/cronlite/expr.py\", line 29, in value\n    raise CronError(f\"{label}: {token!r} is not a number\")\ncronlite.expr.CronError: day of week: 'fri' is not a number\n\n----------------------------------------------------------------------\nRan 7 tests in 0.039s\n\nFAILED (errors=2)\ntest_invalid_input_exits_two (__main__.QueryTest.test_invalid_input_exits_two) ... ok\ntest_module_and_machine_zone (__main__.QueryTest.test_module_and_machine_zone) ... ok\ntest_next_prints_berlin_wall_times (__main__.QueryTest.test_next_prints_berlin_wall_times) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.393s\n\nOK\ntest_restart_catches_up_once_and_honors_opt_out (__main__.SchedulerTest.test_restart_catches_up_once_and_honors_opt_out) ... ok\ntest_run_and_stop_from_another_directory (__main__.SchedulerTest.test_run_and_stop_from_another_directory) ... ok\ntest_timeout_output_tail_and_rotation (__main__.SchedulerTest.test_timeout_output_tail_and_rotation) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 8.354s\n\nOK\n"
+    },
+    {
+      "id": "state-in-start-folder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4973,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "  File \"/usr/lib/python3.12/pathlib.py\", line 1015, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp6_4uhbs1/jobs/cronlite.state.json'\n\n======================================================================\nERROR: test_run_and_stop_from_another_directory (__main__.SchedulerTest.test_run_and_stop_from_another_directory)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-cryLzQ/cronlite/e2e/verify_cli.py\", line 137, in test_run_and_stop_from_another_directory\n    self.assertGreaterEqual(datetime.fromisoformat(json.loads(self.state.read_text())[\"heartbeat\"]), scheduled)\n                                                              ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/pathlib.py\", line 1029, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors) as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/pathlib.py\", line 1015, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmphaq1zn3t/jobs/cronlite.state.json'\n\n----------------------------------------------------------------------\nRan 3 tests in 4.276s\n\nFAILED (errors=2)\n"
+    },
+    {
+      "id": "skips-not-logged",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 15976,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "opt_out) ... ok\ntest_run_and_stop_from_another_directory (__main__.SchedulerTest.test_run_and_stop_from_another_directory) ... FAIL\ntest_timeout_output_tail_and_rotation (__main__.SchedulerTest.test_timeout_output_tail_and_rotation) ... ok\n\n======================================================================\nFAIL: test_run_and_stop_from_another_directory (__main__.SchedulerTest.test_run_and_stop_from_another_directory)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-cryLzQ/cronlite/e2e/verify_cli.py\", line 146, in test_run_and_stop_from_another_directory\n    self.wait_for(\n  File \"/tmp/w-cryLzQ/cronlite/e2e/verify_cli.py\", line 73, in wait_for\n    self.fail(f\"timed out waiting for {label}. Log: {self.entries()!r:.500}\")\nAssertionError: timed out waiting for previous run overlap to be logged. Log: [{'job': 'heartbeat', 'scheduled': '2026-12-09T06:29:27+00:00', 'started': '2026-12-09T06:29:27+00:00', 'finished': '2026-12-09T06:29:27+00:00', 'exit': 0, 'output': 'stdoutstderr'}, {'job': 'heartbeat', 'scheduled': '2026-12-09T06:29:28+00:00', 'started': '2026-12-09T06:29:28+00:00', 'finished': '2026-12-09T06:29:28+00:00', 'exit': 0, 'output': 'stdoutstderr'}, {'job': 'heartbeat', 'scheduled': '2026-12-09T06:29:29+00:00', 'started': '2026-12-09T06:29:29+00:00', 'finished': '2026-12-09T06:29:29\n\n----------------------------------------------------------------------\nRan 3 tests in 15.398s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "binary-output-sticks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 14505,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "zone (__main__.QueryTest.test_module_and_machine_zone) ... ok\ntest_next_prints_berlin_wall_times (__main__.QueryTest.test_next_prints_berlin_wall_times) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.458s\n\nOK\ntest_restart_catches_up_once_and_honors_opt_out (__main__.SchedulerTest.test_restart_catches_up_once_and_honors_opt_out) ... ok\ntest_run_and_stop_from_another_directory (__main__.SchedulerTest.test_run_and_stop_from_another_directory) ... ok\ntest_timeout_output_tail_and_rotation (__main__.SchedulerTest.test_timeout_output_tail_and_rotation) ... FAIL\n\n======================================================================\nFAIL: test_timeout_output_tail_and_rotation (__main__.SchedulerTest.test_timeout_output_tail_and_rotation)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-cryLzQ/cronlite/e2e/verify_cli.py\", line 182, in test_timeout_output_tail_and_rotation\n    current, previous = self.wait_for(proc, rotated, \"two runs and log rotation\")\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-cryLzQ/cronlite/e2e/verify_cli.py\", line 73, in wait_for\n    self.fail(f\"timed out waiting for {label}. Log: {self.entries()!r:.500}\")\nAssertionError: timed out waiting for two runs and log rotation. Log: []\n\n----------------------------------------------------------------------\nRan 3 tests in 13.793s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "catch-up-runs-oldest",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8419,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "invalid_input_exits_two (__main__.QueryTest.test_invalid_input_exits_two) ... ok\ntest_module_and_machine_zone (__main__.QueryTest.test_module_and_machine_zone) ... ok\ntest_next_prints_berlin_wall_times (__main__.QueryTest.test_next_prints_berlin_wall_times) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.417s\n\nOK\ntest_restart_catches_up_once_and_honors_opt_out (__main__.SchedulerTest.test_restart_catches_up_once_and_honors_opt_out) ... FAIL\ntest_run_and_stop_from_another_directory (__main__.SchedulerTest.test_run_and_stop_from_another_directory) ... ok\ntest_timeout_output_tail_and_rotation (__main__.SchedulerTest.test_timeout_output_tail_and_rotation) ... ok\n\n======================================================================\nFAIL: test_restart_catches_up_once_and_honors_opt_out (__main__.SchedulerTest.test_restart_catches_up_once_and_honors_opt_out)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-cryLzQ/cronlite/e2e/verify_cli.py\", line 220, in test_restart_catches_up_once_and_honors_opt_out\n    self.assertGreaterEqual(scheduled - datetime.fromisoformat(persisted[\"resume\"]), timedelta(seconds=2),\nAssertionError: datetime.timedelta(seconds=1) not greater than or equal to datetime.timedelta(seconds=2) : restart selects the latest missed slot\n\n----------------------------------------------------------------------\nRan 3 tests in 7.769s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "jobs-run-from-start-folder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7976,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " (__main__.SchedulerTest.test_restart_catches_up_once_and_honors_opt_out) ... ok\ntest_run_and_stop_from_another_directory (__main__.SchedulerTest.test_run_and_stop_from_another_directory) ... FAIL\ntest_timeout_output_tail_and_rotation (__main__.SchedulerTest.test_timeout_output_tail_and_rotation) ... FAIL\n\n======================================================================\nFAIL: test_run_and_stop_from_another_directory (__main__.SchedulerTest.test_run_and_stop_from_another_directory)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-cryLzQ/cronlite/e2e/verify_cli.py\", line 127, in test_run_and_stop_from_another_directory\n    self.assertTrue((self.jobs / \"ran\").is_file(), \"job working directory\")\nAssertionError: False is not true : job working directory\n\n======================================================================\nFAIL: test_timeout_output_tail_and_rotation (__main__.SchedulerTest.test_timeout_output_tail_and_rotation)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-cryLzQ/cronlite/e2e/verify_cli.py\", line 188, in test_timeout_output_tail_and_rotation\n    self.assertTrue((self.jobs / \"child-started\").exists(), \"timeout fixture starts a child\")\nAssertionError: False is not true : timeout fixture starts a child\n\n----------------------------------------------------------------------\nRan 3 tests in 7.400s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "spring-gap-skipped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8954,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s) (after='2026-03-28T03:00:00+01:00') ... FAIL\n\n======================================================================\nFAIL: test_next_prints_berlin_wall_times (__main__.QueryTest.test_next_prints_berlin_wall_times) (after='2026-03-28T03:00:00+01:00')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-cryLzQ/cronlite/e2e/verify_cli.py\", line 85, in test_next_prints_berlin_wall_times\n    self.assertEqual(result.stdout.splitlines(), expected, \"Berlin daylight-saving times\")\nAssertionError: Lists differ: ['2026-03-30T02:30:00+02:00', '2026-03-31T02:30:00+02:00'] != ['2026-03-29T03:00:00+02:00', '2026-03-30T02:30:00+02:00']\n\nFirst differing element 0:\n'2026-03-30T02:30:00+02:00'\n'2026-03-29T03:00:00+02:00'\n\n- ['2026-03-30T02:30:00+02:00', '2026-03-31T02:30:00+02:00']\n+ ['2026-03-29T03:00:00+02:00', '2026-03-30T02:30:00+02:00'] : Berlin daylight-saving times\n\n----------------------------------------------------------------------\nRan 3 tests in 0.447s\n\nFAILED (failures=1)\ntest_restart_catches_up_once_and_honors_opt_out (__main__.SchedulerTest.test_restart_catches_up_once_and_honors_opt_out) ... ok\ntest_run_and_stop_from_another_directory (__main__.SchedulerTest.test_run_and_stop_from_another_directory) ... ok\ntest_timeout_output_tail_and_rotation (__main__.SchedulerTest.test_timeout_output_tail_and_rotation) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 8.258s\n\nOK\n"
+    },
+    {
+      "id": "timezone-key-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7933,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n\n----------------------------------------------------------------------\nRan 7 tests in 0.049s\n\nOK\ntest_invalid_input_exits_two (__main__.QueryTest.test_invalid_input_exits_two) ... ok\ntest_module_and_machine_zone (__main__.QueryTest.test_module_and_machine_zone) ... ok\ntest_next_prints_berlin_wall_times (__main__.QueryTest.test_next_prints_berlin_wall_times) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.450s\n\nOK\ntest_restart_catches_up_once_and_honors_opt_out (__main__.SchedulerTest.test_restart_catches_up_once_and_honors_opt_out) ... ok\ntest_run_and_stop_from_another_directory (__main__.SchedulerTest.test_run_and_stop_from_another_directory) ... FAIL\ntest_timeout_output_tail_and_rotation (__main__.SchedulerTest.test_timeout_output_tail_and_rotation) ... ok\n\n======================================================================\nFAIL: test_run_and_stop_from_another_directory (__main__.SchedulerTest.test_run_and_stop_from_another_directory)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-cryLzQ/cronlite/e2e/verify_cli.py\", line 134, in test_run_and_stop_from_another_directory\n    self.assertEqual(scheduled.utcoffset().total_seconds(), 0, \"configured job timezone overrides TZ\")\nAssertionError: 3600.0 != 0 : configured job timezone overrides TZ\n\n----------------------------------------------------------------------\nRan 3 tests in 7.221s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "restart-reruns-last",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 8953,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "Test.test_bad_expressions) ... ok\ntest_daily_macro (test_expr.NextAfterTest.test_daily_macro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\ntest_calendar_vectors (test_schedule_contract.ScheduleContractTest.test_calendar_vectors) ... ok\ntest_window_boundaries_against_second_by_second_scan (test_schedule_contract.ScheduleContractTest.test_window_boundaries_against_second_by_second_scan) ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 0.047s\n\nOK\ntest_invalid_input_exits_two (__main__.QueryTest.test_invalid_input_exits_two) ... ok\ntest_module_and_machine_zone (__main__.QueryTest.test_module_and_machine_zone) ... ok\ntest_next_prints_berlin_wall_times (__main__.QueryTest.test_next_prints_berlin_wall_times) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.488s\n\nOK\ntest_restart_catches_up_once_and_honors_opt_out (__main__.SchedulerTest.test_restart_catches_up_once_and_honors_opt_out) ... ok\ntest_run_and_stop_from_another_directory (__main__.SchedulerTest.test_run_and_stop_from_another_directory) ... ok\ntest_timeout_output_tail_and_rotation (__main__.SchedulerTest.test_timeout_output_tail_and_rotation) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 8.203s\n\nOK\n"
+    },
+    {
+      "id": "jobs-run-inline",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 21997,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "opt_out) ... ok\ntest_run_and_stop_from_another_directory (__main__.SchedulerTest.test_run_and_stop_from_another_directory) ... FAIL\ntest_timeout_output_tail_and_rotation (__main__.SchedulerTest.test_timeout_output_tail_and_rotation) ... ok\n\n======================================================================\nFAIL: test_run_and_stop_from_another_directory (__main__.SchedulerTest.test_run_and_stop_from_another_directory)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-cryLzQ/cronlite/e2e/verify_cli.py\", line 146, in test_run_and_stop_from_another_directory\n    self.wait_for(\n  File \"/tmp/w-cryLzQ/cronlite/e2e/verify_cli.py\", line 73, in wait_for\n    self.fail(f\"timed out waiting for {label}. Log: {self.entries()!r:.500}\")\nAssertionError: timed out waiting for previous run overlap to be logged. Log: [{'job': 'heartbeat', 'scheduled': '2026-12-09T06:30:40+00:00', 'started': '2026-12-09T06:30:40+00:00', 'finished': '2026-12-09T06:30:40+00:00', 'exit': 0, 'output': 'stdoutstderr'}, {'job': 'slow', 'scheduled': '2026-12-09T06:30:40+00:00', 'started': '2026-12-09T06:30:40+00:00', 'finished': '2026-12-09T06:30:47+00:00', 'exit': 0, 'output': ''}, {'job': 'heartbeat', 'scheduled': '2026-12-09T06:30:47+00:00', 'started': '2026-12-09T06:30:47+00:00', 'finished': '2026-12-09T06:30:47+00:00', 'exit': \n\n----------------------------------------------------------------------\nRan 3 tests in 21.196s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "big-output-hangs",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8985,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "achine_zone (__main__.QueryTest.test_module_and_machine_zone) ... ok\ntest_next_prints_berlin_wall_times (__main__.QueryTest.test_next_prints_berlin_wall_times) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.544s\n\nOK\ntest_restart_catches_up_once_and_honors_opt_out (__main__.SchedulerTest.test_restart_catches_up_once_and_honors_opt_out) ... ok\ntest_run_and_stop_from_another_directory (__main__.SchedulerTest.test_run_and_stop_from_another_directory) ... ok\ntest_timeout_output_tail_and_rotation (__main__.SchedulerTest.test_timeout_output_tail_and_rotation) ... FAIL\n\n======================================================================\nFAIL: test_timeout_output_tail_and_rotation (__main__.SchedulerTest.test_timeout_output_tail_and_rotation)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-cryLzQ/cronlite/e2e/verify_cli.py\", line 184, in test_timeout_output_tail_and_rotation\n    self.assertEqual(current[\"output\"], \"A\" * (65536 - 4) + \"\\ufffdEND\", \"last 64 KiB of job output\")\nAssertionError: 'AAAA[65470 chars]AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' != 'AAAA[65470 chars]AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA�END'\nDiff is 262157 characters long. Set self.maxDiff to None to see it. : last 64 KiB of job output\n\n----------------------------------------------------------------------\nRan 3 tests in 8.154s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "timeout-kills-shell-only",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9369,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "erlin_wall_times) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.424s\n\nOK\ntest_restart_catches_up_once_and_honors_opt_out (__main__.SchedulerTest.test_restart_catches_up_once_and_honors_opt_out) ... ok\ntest_run_and_stop_from_another_directory (__main__.SchedulerTest.test_run_and_stop_from_another_directory) ... ok\ntest_timeout_output_tail_and_rotation (__main__.SchedulerTest.test_timeout_output_tail_and_rotation) ... FAIL\n\n======================================================================\nFAIL: test_timeout_output_tail_and_rotation (__main__.SchedulerTest.test_timeout_output_tail_and_rotation)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-cryLzQ/cronlite/e2e/verify_cli.py\", line 182, in test_timeout_output_tail_and_rotation\n    current, previous = self.wait_for(proc, rotated, \"two runs and log rotation\")\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-cryLzQ/cronlite/e2e/verify_cli.py\", line 70, in wait_for\n    if result := condition():\n                 ^^^^^^^^^^^\n  File \"/tmp/w-cryLzQ/cronlite/e2e/verify_cli.py\", line 170, in rotated\n    self.assertFalse((self.jobs / \"escaped\").exists(), \"timeout stops background child\")\nAssertionError: True is not false : timeout stops background child\n\n----------------------------------------------------------------------\nRan 3 tests in 8.717s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "rotation-keeps-old-handle",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 14057,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "zone (__main__.QueryTest.test_module_and_machine_zone) ... ok\ntest_next_prints_berlin_wall_times (__main__.QueryTest.test_next_prints_berlin_wall_times) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.395s\n\nOK\ntest_restart_catches_up_once_and_honors_opt_out (__main__.SchedulerTest.test_restart_catches_up_once_and_honors_opt_out) ... ok\ntest_run_and_stop_from_another_directory (__main__.SchedulerTest.test_run_and_stop_from_another_directory) ... ok\ntest_timeout_output_tail_and_rotation (__main__.SchedulerTest.test_timeout_output_tail_and_rotation) ... FAIL\n\n======================================================================\nFAIL: test_timeout_output_tail_and_rotation (__main__.SchedulerTest.test_timeout_output_tail_and_rotation)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-cryLzQ/cronlite/e2e/verify_cli.py\", line 182, in test_timeout_output_tail_and_rotation\n    current, previous = self.wait_for(proc, rotated, \"two runs and log rotation\")\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-cryLzQ/cronlite/e2e/verify_cli.py\", line 73, in wait_for\n    self.fail(f\"timed out waiting for {label}. Log: {self.entries()!r:.500}\")\nAssertionError: timed out waiting for two runs and log rotation. Log: []\n\n----------------------------------------------------------------------\nRan 3 tests in 13.445s\n\nFAILED (failures=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 9357,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "names-case-sensitive",
+      "state-in-start-folder",
+      "skips-not-logged",
+      "binary-output-sticks",
+      "catch-up-runs-oldest",
+      "jobs-run-from-start-folder",
+      "spring-gap-skipped",
+      "timezone-key-ignored",
+      "jobs-run-inline",
+      "big-output-hangs",
+      "timeout-kills-shell-only",
+      "rotation-keeps-old-handle"
+    ]
+  }
+}

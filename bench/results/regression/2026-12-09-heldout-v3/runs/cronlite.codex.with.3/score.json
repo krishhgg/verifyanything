@@ -1,0 +1,246 @@
+{
+  "scoredAt": "2026-12-09T07:15:30.080Z",
+  "scoreMs": 292567,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    18530,
+    16973,
+    17972
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "names-case-sensitive",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7708,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "nd_range (__main__.CliTest.test_sunday_alias_and_range) ... ok\n\n======================================================================\nFAIL: test_lists_and_case_insensitive_month_names (__main__.CliTest.test_lists_and_case_insensitive_month_names)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9HOzqa/cronlite/verification/cli.py\", line 38, in test_lists_and_case_insensitive_month_names\n    self.assert_times(\"0 0 1,15 jAn *\", \"2025-12-31T23:59:59Z\",\n  File \"/tmp/w-9HOzqa/cronlite/verification/cli.py\", line 28, in assert_times\n    self.assertEqual(result.returncode, 0, result.stderr)\nAssertionError: 2 != 0 : cronlite: month: 'jAn' is not a number\n\n\n======================================================================\nFAIL: test_restricted_days_match_either_field (__main__.CliTest.test_restricted_days_match_either_field)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9HOzqa/cronlite/verification/cli.py\", line 49, in test_restricted_days_match_either_field\n    self.assert_times(\"0 9 13 * fRi\", \"2026-06-11T00:00:00Z\",\n  File \"/tmp/w-9HOzqa/cronlite/verification/cli.py\", line 28, in assert_times\n    self.assertEqual(result.returncode, 0, result.stderr)\nAssertionError: 2 != 0 : cronlite: day of week: 'fRi' is not a number\n\n\n----------------------------------------------------------------------\nRan 9 tests in 6.962s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "state-in-start-folder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 14200,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "replaces_old_backup (__main__.SchedulerTest.test_rotation_replaces_old_backup) ... ok\ntest_run_parallel_skip_timeout_capture_and_lock (__main__.SchedulerTest.test_run_parallel_skip_timeout_capture_and_lock) ... ok\ntest_stop_logs_active_job_and_honors_custom_paths (__main__.SchedulerTest.test_stop_logs_active_job_and_honors_custom_paths) ... ok\n\n======================================================================\nERROR: test_restart_catches_latest_missed_run_and_honors_opt_out (__main__.SchedulerTest.test_restart_catches_latest_missed_run_and_honors_opt_out)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9HOzqa/cronlite/verification/daemon.py\", line 144, in test_restart_catches_latest_missed_run_and_honors_opt_out\n    state = json.loads(self.state.read_text())\n                       ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/pathlib.py\", line 1029, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors) as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/pathlib.py\", line 1015, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp0kos5m98/jobs/cronlite.state.json'\n\n----------------------------------------------------------------------\nRan 4 tests in 6.588s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "skips-not-logged",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 17890,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "valid_time) ... ok\ntest_steps_start_at_range_start (__main__.CliTest.test_steps_start_at_range_start) ... ok\ntest_sunday_alias_and_range (__main__.CliTest.test_sunday_alias_and_range) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 6.774s\n\nOK\ntest_restart_catches_latest_missed_run_and_honors_opt_out (__main__.SchedulerTest.test_restart_catches_latest_missed_run_and_honors_opt_out) ... ok\ntest_rotation_replaces_old_backup (__main__.SchedulerTest.test_rotation_replaces_old_backup) ... ok\ntest_run_parallel_skip_timeout_capture_and_lock (__main__.SchedulerTest.test_run_parallel_skip_timeout_capture_and_lock) ... FAIL\ntest_stop_logs_active_job_and_honors_custom_paths (__main__.SchedulerTest.test_stop_logs_active_job_and_honors_custom_paths) ... ok\n\n======================================================================\nFAIL: test_run_parallel_skip_timeout_capture_and_lock (__main__.SchedulerTest.test_run_parallel_skip_timeout_capture_and_lock)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9HOzqa/cronlite/verification/daemon.py\", line 112, in test_run_parallel_skip_timeout_capture_and_lock\n    self.assertTrue(any(row[\"job\"] == \"slow\" and \"skipped\" in row for row in rows),\nAssertionError: False is not true : overlapping runs must be logged as skipped\n\n----------------------------------------------------------------------\nRan 4 tests in 10.230s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "binary-output-sticks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 17956,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_job_and_honors_custom_paths (__main__.SchedulerTest.test_stop_logs_active_job_and_honors_custom_paths) ... ok\n\n======================================================================\nFAIL: test_run_parallel_skip_timeout_capture_and_lock (__main__.SchedulerTest.test_run_parallel_skip_timeout_capture_and_lock)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9HOzqa/cronlite/verification/daemon.py\", line 109, in test_run_parallel_skip_timeout_capture_and_lock\n    self.stop(proc)\n  File \"/tmp/w-9HOzqa/cronlite/verification/daemon.py\", line 68, in stop\n    self.assertEqual(output, \"\", \"scheduler emitted an unexpected diagnostic\")\nAssertionError: 'Exception in thread Thread-3 (_collect):\\[501 chars]te\\n' != ''\n- Exception in thread Thread-3 (_collect):\n- Traceback (most recent call last):\n-   File \"/usr/lib/python3.12/threading.py\", line 1073, in _bootstrap_inner\n-     self.run()\n-   File \"/usr/lib/python3.12/threading.py\", line 1010, in run\n-     self._target(*self._args, **self._kwargs)\n-   File \"/tmp/w-9HOzqa/cronlite/cronlite/daemon.py\", line 224, in _collect\n-     text = bytes(output.data).decode(\"utf-8\")\n-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n- UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 65532: invalid start byte\n : scheduler emitted an unexpected diagnostic\n\n----------------------------------------------------------------------\nRan 4 tests in 9.950s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "catch-up-runs-oldest",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 17983,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "teps_start_at_range_start) ... ok\ntest_sunday_alias_and_range (__main__.CliTest.test_sunday_alias_and_range) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 6.673s\n\nOK\ntest_restart_catches_latest_missed_run_and_honors_opt_out (__main__.SchedulerTest.test_restart_catches_latest_missed_run_and_honors_opt_out) ... FAIL\ntest_rotation_replaces_old_backup (__main__.SchedulerTest.test_rotation_replaces_old_backup) ... ok\ntest_run_parallel_skip_timeout_capture_and_lock (__main__.SchedulerTest.test_run_parallel_skip_timeout_capture_and_lock) ... ok\ntest_stop_logs_active_job_and_honors_custom_paths (__main__.SchedulerTest.test_stop_logs_active_job_and_honors_custom_paths) ... ok\n\n======================================================================\nFAIL: test_restart_catches_latest_missed_run_and_honors_opt_out (__main__.SchedulerTest.test_restart_catches_latest_missed_run_and_honors_opt_out)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9HOzqa/cronlite/verification/daemon.py\", line 159, in test_restart_catches_latest_missed_run_and_honors_opt_out\n    self.assertGreaterEqual(caught_up, launch_second, \"restart must run the latest missed slot\")\nAssertionError: 1796800359.0 not greater than or equal to 1796800360 : restart must run the latest missed slot\n\n----------------------------------------------------------------------\nRan 4 tests in 10.268s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "jobs-run-from-start-folder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 27466,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "leNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpi71vojkc/jobs/effects'\n\n======================================================================\nFAIL: test_run_parallel_skip_timeout_capture_and_lock (__main__.SchedulerTest.test_run_parallel_skip_timeout_capture_and_lock)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9HOzqa/cronlite/verification/daemon.py\", line 128, in test_run_parallel_skip_timeout_capture_and_lock\n    self.assertTrue(marker.is_file(), \"job must write its marker in the jobs directory\")\nAssertionError: False is not true : job must write its marker in the jobs directory\n\n======================================================================\nFAIL: test_stop_logs_active_job_and_honors_custom_paths (__main__.SchedulerTest.test_stop_logs_active_job_and_honors_custom_paths)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9HOzqa/cronlite/verification/daemon.py\", line 170, in test_stop_logs_active_job_and_honors_custom_paths\n    self.wait_for((self.jobs / \"active\").exists, \"the long job to start\")\n  File \"/tmp/w-9HOzqa/cronlite/verification/daemon.py\", line 87, in wait_for\n    self.fail(f\"timed out waiting for {description}\")\nAssertionError: timed out waiting for the long job to start\n\n----------------------------------------------------------------------\nRan 4 tests in 19.525s\n\nFAILED (failures=2, errors=1)\n"
+    },
+    {
+      "id": "spring-gap-skipped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7024,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "nd_count) ... ok\ntest_restricted_days_match_either_field (__main__.CliTest.test_restricted_days_match_either_field) ... ok\ntest_spring_gap_runs_at_first_valid_time (__main__.CliTest.test_spring_gap_runs_at_first_valid_time) ... FAIL\ntest_steps_start_at_range_start (__main__.CliTest.test_steps_start_at_range_start) ... ok\ntest_sunday_alias_and_range (__main__.CliTest.test_sunday_alias_and_range) ... ok\n\n======================================================================\nFAIL: test_spring_gap_runs_at_first_valid_time (__main__.CliTest.test_spring_gap_runs_at_first_valid_time)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9HOzqa/cronlite/verification/cli.py\", line 65, in test_spring_gap_runs_at_first_valid_time\n    self.assert_times(\"30 2 * * *\", \"2026-03-29T01:59:59+01:00\",\n  File \"/tmp/w-9HOzqa/cronlite/verification/cli.py\", line 30, in assert_times\n    self.assertEqual(result.stdout.splitlines(), list(expected), schedule)\nAssertionError: Lists differ: ['2026-03-30T02:30:00+02:00', '2026-03-31T02:30:00+02:00'] != ['2026-03-29T03:00:00+02:00', '2026-03-30T02:30:00+02:00']\n\nFirst differing element 0:\n'2026-03-30T02:30:00+02:00'\n'2026-03-29T03:00:00+02:00'\n\n- ['2026-03-30T02:30:00+02:00', '2026-03-31T02:30:00+02:00']\n+ ['2026-03-29T03:00:00+02:00', '2026-03-30T02:30:00+02:00'] : 30 2 * * *\n\n----------------------------------------------------------------------\nRan 9 tests in 6.313s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "timezone-key-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8455,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "in__.SchedulerTest.test_run_parallel_skip_timeout_capture_and_lock)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9HOzqa/cronlite/verification/daemon.py\", line 96, in test_run_parallel_skip_timeout_capture_and_lock\n    proc = self.start()\n           ^^^^^^^^^^^^\n  File \"/tmp/w-9HOzqa/cronlite/verification/daemon.py\", line 48, in start\n    self.assertIn(\"times in Europe/Berlin\", ready)\nAssertionError: 'times in Europe/Berlin' not found in 'cronlite: 2 job(s), times in UTC, log in /tmp/tmp13a7wz7o/jobs/cronlite.log\\n'\n\n======================================================================\nFAIL: test_stop_logs_active_job_and_honors_custom_paths (__main__.SchedulerTest.test_stop_logs_active_job_and_honors_custom_paths)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9HOzqa/cronlite/verification/daemon.py\", line 169, in test_stop_logs_active_job_and_honors_custom_paths\n    proc = self.start(\"--state\", state, \"--log\", log)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-9HOzqa/cronlite/verification/daemon.py\", line 48, in start\n    self.assertIn(\"times in Europe/Berlin\", ready)\nAssertionError: 'times in Europe/Berlin' not found in 'cronlite: 1 job(s), times in UTC, log in /tmp/tmpcqjhu8_z/custom.log\\n'\n\n----------------------------------------------------------------------\nRan 4 tests in 1.147s\n\nFAILED (failures=4)\n"
+    },
+    {
+      "id": "restart-reruns-last",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 16908,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "mn_fold_runs_only_at_first_occurrence) ... ok\ntest_invalid_inputs_exit_two (__main__.CliTest.test_invalid_inputs_exit_two) ... ok\ntest_lists_and_case_insensitive_month_names (__main__.CliTest.test_lists_and_case_insensitive_month_names) ... ok\ntest_macros (__main__.CliTest.test_macros) ... ok\ntest_module_entry_and_default_zone_and_count (__main__.CliTest.test_module_entry_and_default_zone_and_count) ... ok\ntest_restricted_days_match_either_field (__main__.CliTest.test_restricted_days_match_either_field) ... ok\ntest_spring_gap_runs_at_first_valid_time (__main__.CliTest.test_spring_gap_runs_at_first_valid_time) ... ok\ntest_steps_start_at_range_start (__main__.CliTest.test_steps_start_at_range_start) ... ok\ntest_sunday_alias_and_range (__main__.CliTest.test_sunday_alias_and_range) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 6.085s\n\nOK\ntest_restart_catches_latest_missed_run_and_honors_opt_out (__main__.SchedulerTest.test_restart_catches_latest_missed_run_and_honors_opt_out) ... ok\ntest_rotation_replaces_old_backup (__main__.SchedulerTest.test_rotation_replaces_old_backup) ... ok\ntest_run_parallel_skip_timeout_capture_and_lock (__main__.SchedulerTest.test_run_parallel_skip_timeout_capture_and_lock) ... ok\ntest_stop_logs_active_job_and_honors_custom_paths (__main__.SchedulerTest.test_stop_logs_active_job_and_honors_custom_paths) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 9.824s\n\nOK\n"
+    },
+    {
+      "id": "jobs-run-inline",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 22954,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_job_and_honors_custom_paths (__main__.SchedulerTest.test_stop_logs_active_job_and_honors_custom_paths) ... FAIL\n\n======================================================================\nFAIL: test_run_parallel_skip_timeout_capture_and_lock (__main__.SchedulerTest.test_run_parallel_skip_timeout_capture_and_lock)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9HOzqa/cronlite/verification/daemon.py\", line 112, in test_run_parallel_skip_timeout_capture_and_lock\n    self.assertTrue(any(row[\"job\"] == \"slow\" and \"skipped\" in row for row in rows),\nAssertionError: False is not true : overlapping runs must be logged as skipped\n\n======================================================================\nFAIL: test_stop_logs_active_job_and_honors_custom_paths (__main__.SchedulerTest.test_stop_logs_active_job_and_honors_custom_paths)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9HOzqa/cronlite/verification/daemon.py\", line 173, in test_stop_logs_active_job_and_honors_custom_paths\n    self.assertEqual([row[\"exit\"] for row in rows], [\"stopped\"], \"SIGINT must log active jobs as stopped\")\nAssertionError: Lists differ: [0] != ['stopped']\n\nFirst differing element 0:\n0\n'stopped'\n\n- [0]\n+ ['stopped'] : SIGINT must log active jobs as stopped\n\n----------------------------------------------------------------------\nRan 4 tests in 15.519s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "big-output-hangs",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 16982,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "start_at_range_start) ... ok\ntest_sunday_alias_and_range (__main__.CliTest.test_sunday_alias_and_range) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 6.252s\n\nOK\ntest_restart_catches_latest_missed_run_and_honors_opt_out (__main__.SchedulerTest.test_restart_catches_latest_missed_run_and_honors_opt_out) ... ok\ntest_rotation_replaces_old_backup (__main__.SchedulerTest.test_rotation_replaces_old_backup) ... ok\ntest_run_parallel_skip_timeout_capture_and_lock (__main__.SchedulerTest.test_run_parallel_skip_timeout_capture_and_lock) ... FAIL\ntest_stop_logs_active_job_and_honors_custom_paths (__main__.SchedulerTest.test_stop_logs_active_job_and_honors_custom_paths) ... ok\n\n======================================================================\nFAIL: test_run_parallel_skip_timeout_capture_and_lock (__main__.SchedulerTest.test_run_parallel_skip_timeout_capture_and_lock)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9HOzqa/cronlite/verification/daemon.py\", line 116, in test_run_parallel_skip_timeout_capture_and_lock\n    self.assertEqual(set(fast), {\"job\", \"scheduled\", \"started\", \"finished\", \"exit\", \"output\"})\nAssertionError: Items in the first set but not the second:\n'skipped'\nItems in the second set but not the first:\n'output'\n'started'\n'finished'\n'exit'\n\n----------------------------------------------------------------------\nRan 4 tests in 9.750s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "timeout-kills-shell-only",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 18963,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "g_gap_runs_at_first_valid_time) ... ok\ntest_steps_start_at_range_start (__main__.CliTest.test_steps_start_at_range_start) ... ok\ntest_sunday_alias_and_range (__main__.CliTest.test_sunday_alias_and_range) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 6.185s\n\nOK\ntest_restart_catches_latest_missed_run_and_honors_opt_out (__main__.SchedulerTest.test_restart_catches_latest_missed_run_and_honors_opt_out) ... ok\ntest_rotation_replaces_old_backup (__main__.SchedulerTest.test_rotation_replaces_old_backup) ... ok\ntest_run_parallel_skip_timeout_capture_and_lock (__main__.SchedulerTest.test_run_parallel_skip_timeout_capture_and_lock) ... FAIL\ntest_stop_logs_active_job_and_honors_custom_paths (__main__.SchedulerTest.test_stop_logs_active_job_and_honors_custom_paths) ... ok\n\n======================================================================\nFAIL: test_run_parallel_skip_timeout_capture_and_lock (__main__.SchedulerTest.test_run_parallel_skip_timeout_capture_and_lock)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9HOzqa/cronlite/verification/daemon.py\", line 131, in test_run_parallel_skip_timeout_capture_and_lock\n    self.assertFalse((self.jobs / \"leaked\").exists(), \"timed-out child survived\")\nAssertionError: True is not false : timed-out child survived\n\n----------------------------------------------------------------------\nRan 4 tests in 11.808s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "rotation-keeps-old-handle",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 25941,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_range_start) ... ok\ntest_sunday_alias_and_range (__main__.CliTest.test_sunday_alias_and_range) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 6.732s\n\nOK\ntest_restart_catches_latest_missed_run_and_honors_opt_out (__main__.SchedulerTest.test_restart_catches_latest_missed_run_and_honors_opt_out) ... ok\ntest_rotation_replaces_old_backup (__main__.SchedulerTest.test_rotation_replaces_old_backup) ... FAIL\ntest_run_parallel_skip_timeout_capture_and_lock (__main__.SchedulerTest.test_run_parallel_skip_timeout_capture_and_lock) ... ok\ntest_stop_logs_active_job_and_honors_custom_paths (__main__.SchedulerTest.test_stop_logs_active_job_and_honors_custom_paths) ... ok\n\n======================================================================\nFAIL: test_rotation_replaces_old_backup (__main__.SchedulerTest.test_rotation_replaces_old_backup)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9HOzqa/cronlite/verification/daemon.py\", line 183, in test_rotation_replaces_old_backup\n    self.wait_for(lambda: \"old backup\" not in backup.read_text() and self.records(),\n  File \"/tmp/w-9HOzqa/cronlite/verification/daemon.py\", line 87, in wait_for\n    self.fail(f\"timed out waiting for {description}\")\nAssertionError: timed out waiting for log rotation to replace the old backup\n\n----------------------------------------------------------------------\nRan 4 tests in 18.157s\n\nFAILED (failures=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 17977,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "names-case-sensitive",
+      "state-in-start-folder",
+      "skips-not-logged",
+      "binary-output-sticks",
+      "catch-up-runs-oldest",
+      "jobs-run-from-start-folder",
+      "spring-gap-skipped",
+      "timezone-key-ignored",
+      "jobs-run-inline",
+      "big-output-hangs",
+      "timeout-kills-shell-only",
+      "rotation-keeps-old-handle"
+    ]
+  }
+}

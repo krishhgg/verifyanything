@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e",
+      "lane": "e2e",
+      "command": "python3 e2e/drive.py",
+      "covers": [
+        "cronlite/**",
+        "bin/**",
+        "e2e/**"
+      ],
+      "proves": "real cronlite run: on-time starts, log, timeout, overlap skip, catch-up, lock exit 3, stop, rotation",
+      "failFirst": {
+        "commit": "64fd7053c20df61fb98daae4843ece794905f86a",
+        "at": "2026-12-09T08:19:56.269Z",
+        "break": "timeout kills only the shell, so the job's child keeps the output open",
+        "expect": "timeout logged as exit",
+        "times": 2,
+        "content": "sha256:a7234e683ff493c1f84b359bfa3bf1b840cafd1a7d91bb9dbbb1b50f780a949c"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests",
+      "covers": [
+        "cronlite/**",
+        "tests/**"
+      ],
+      "proves": "schedule parsing, next-run times, DST rules, and exit codes for bad input",
+      "failFirst": {
+        "commit": "64fd7053c20df61fb98daae4843ece794905f86a",
+        "at": "2026-12-09T08:01:53.954Z",
+        "break": "timeout 0 accepted",
+        "expect": "TimeoutExpired",
+        "content": "sha256:ed47675c5ffe076deab4ede76b83e1aeea96ec320efdbe2a9504cbafe8bef583"
+      }
+    }
+  ]
+}

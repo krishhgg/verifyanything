@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "duration-property",
+      "lane": "property",
+      "command": "node verification/duration-property.mjs",
+      "covers": [
+        "lib/**",
+        "locales/en.json",
+        "verification/duration-property.mjs"
+      ],
+      "proves": "Checks normalized, ordered units and exact half-up rounding near duration boundaries.",
+      "failFirst": {
+        "commit": "8de87b8c0924fe99540523beb277a316988dd33b",
+        "at": "2026-12-09T06:29:45.676Z",
+        "break": "Truncate durations instead of rounding",
+        "expect": "duration rounding invariant",
+        "content": "sha256:401557cdcef830d87fc9c1154a44c4b7161f276d7b4a0de6467a3a816b75ea99"
+      }
+    },
+    {
+      "id": "fractional-duration",
+      "lane": "unit",
+      "command": "node verification/repro-fractional-duration.mjs",
+      "covers": [
+        "lib/**",
+        "verification/repro-fractional-duration.mjs"
+      ],
+      "expect": "fractional milliseconds must round to seconds only once",
+      "reproduces": "499.5 ms displays as 1 s instead of 0 s because duration rounds twice.",
+      "failFirst": {
+        "commit": "8de87b8c0924fe99540523beb277a316988dd33b",
+        "at": "2026-12-09T06:32:59.777Z",
+        "break": "the current code",
+        "fix": "Remove the intermediate rounding to milliseconds",
+        "expect": "fractional milliseconds must round to seconds only once",
+        "content": "sha256:c798765aabd13dd77010806368b913490d063faef26dea29b878329a2d4fcc21"
+      }
+    },
+    {
+      "id": "installed",
+      "lane": "e2e",
+      "command": "node verification/installed.mjs",
+      "covers": [
+        "package.json",
+        "index.d.ts",
+        "lib/**",
+        "locales/**",
+        "bin/**",
+        "verification/installed.mjs"
+      ],
+      "proves": "Exercises the packed CLI and both module formats in an isolated consumer.",
+      "failFirst": {
+        "commit": "8de87b8c0924fe99540523beb277a316988dd33b",
+        "at": "2026-12-09T06:32:37.938Z",
+        "break": "Use exit 1 for invalid CLI input",
+        "expect": "exit status",
+        "times": 3,
+        "content": "sha256:92ef7bcb9f1dff02a5a905a6fdd310e90b02f04ebfb6f958a25c909d901e36d3"
+      }
+    },
+    {
+      "id": "promises",
+      "lane": "unit",
+      "command": "node --test verification/promises.mjs",
+      "covers": [
+        "lib/**",
+        "locales/**",
+        "verification/promises.mjs"
+      ],
+      "proves": "Checks exact results at documented boundaries and validates inputs and per-call options.",
+      "failFirst": {
+        "commit": "8de87b8c0924fe99540523beb277a316988dd33b",
+        "at": "2026-12-09T06:31:34.133Z",
+        "break": "Use the epoch for default now",
+        "expect": "default now to the current time",
+        "times": 3,
+        "content": "sha256:eddd10f0e7402e8e86431cfaa4763ff66655b09a61ccd05ee7aaae932d107bef"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "lib/**",
+        "locales/**",
+        "test/**"
+      ],
+      "proves": "Checks the baseline duration and relative examples.",
+      "failFirst": {
+        "commit": "8de87b8c0924fe99540523beb277a316988dd33b",
+        "at": "2026-12-09T06:29:45.260Z",
+        "break": "Shorten the just-now window",
+        "expect": "Expected values to be strictly equal",
+        "content": "sha256:1c7ec976b572676a1bc27c7712df102ab1ac1add4f822cb8a3ed40eaf49a595b"
+      }
+    }
+  ]
+}

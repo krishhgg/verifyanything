@@ -1,0 +1,243 @@
+{
+  "scoredAt": "2026-12-09T06:48:47.648Z",
+  "scoreMs": 14553,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    457,
+    536,
+    545
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "if-modified-since-in-ms",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 543,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " first and links to filenames with special characters (6.313712ms)\n▶ byte ranges return inclusive offsets, lengths, and exact bytes\n  ✔ bytes=0-0 (5.349805ms)\n  ✔ bytes=2-4 (2.31144ms)\n  ✔ bytes=7- (1.979441ms)\n  ✔ bytes=-2 (1.949575ms)\n  ✔ bytes=-50 (1.868625ms)\n  ✔ bytes=8-99 (1.814823ms)\n✔ byte ranges return inclusive offsets, lengths, and exact bytes (19.511469ms)\n✔ serves range bytes beyond 4 GiB and logs an interrupted full download (16.069982ms)\n✖ validators return 304 and same-size edits invalidate cached content (7.073549ms)\n✔ gzip respects negotiation, the size threshold, and byte-range offsets (15.095606ms)\n✔ access log records the original target, status, and body byte count (4.706215ms)\nℹ tests 23\nℹ suites 0\nℹ pass 22\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 348.643777\n\n✖ failing tests:\n\ntest at test/server.test.js:229:1\n✖ validators return 304 and same-size edits invalidate cached content (7.073549ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  200 !== 304\n  \n      at TestContext.<anonymous> (/tmp/w-gFeF3i/fileserve/test/server.test.js:243:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 304,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "range-end-not-clamped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 493,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "(3.110569ms)\n  ✔ icon.SVG (2.956673ms)\n✔ serves UTF-8 text, case-insensitive MIME types, and unknown binary files (43.034367ms)\n✔ HEAD sends file headers without a body and unsupported methods return 405 (6.33396ms)\n✔ serves internal links and omits unavailable targets from directory listings (13.836228ms)\n✔ directory redirects preserve queries and index files take precedence (4.246728ms)\n✔ listing sorts folders first and links to filenames with special characters (6.161398ms)\n▶ byte ranges return inclusive offsets, lengths, and exact bytes\n  ✔ bytes=0-0 (4.534715ms)\n  ✔ bytes=2-4 (1.911394ms)\n  ✔ bytes=7- (1.748641ms)\n  ✔ bytes=-2 (1.744562ms)\n  ✔ bytes=-50 (1.679251ms)\n  ✖ bytes=8-99 (2.641656ms)\n✖ byte ranges return inclusive offsets, lengths, and exact bytes (19.727372ms)\n✔ serves range bytes beyond 4 GiB and logs an interrupted full download (17.289236ms)\n✔ validators return 304 and same-size edits invalidate cached content (7.075652ms)\n✔ gzip respects negotiation, the size threshold, and byte-range offsets (13.550274ms)\n✔ access log records the original target, status, and body byte count (3.693336ms)\nℹ tests 23\nℹ suites 0\nℹ pass 21\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 329.878308\n\n✖ failing tests:\n\ntest at test/server.test.js:168:13\n✖ bytes=8-99 (2.641656ms)\n  Error: aborted\n      at Socket.socketCloseListener (node:_http_client:705:19)\n      at Socket.emit (node:events:521:24)\n      at TCP.<anonymous> (node:net:355:12) {\n    code: 'ECONNRESET'\n  }\n"
+    },
+    {
+      "id": "range-start-32-bit",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5578,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "4 GiB and logs an interrupted full download (5004.631229ms)\n✔ validators return 304 and same-size edits invalidate cached content (14.480157ms)\n✔ gzip respects negotiation, the size threshold, and byte-range offsets (12.525674ms)\n✔ access log records the original target, status, and body byte count (3.16972ms)\nℹ tests 23\nℹ suites 0\nℹ pass 22\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5422.620572\n\n✖ failing tests:\n\ntest at test/server.test.js:185:1\n✖ serves range bytes beyond 4 GiB and logs an interrupted full download (5004.631229ms)\n  Error [AbortError]: The operation was aborted\n      at stream.<computed>.AbortError.cause (node:internal/streams/add-abort-signal:47:22)\n      at [nodejs.internal.kHybridDispatch] (node:internal/event_target:856:20)\n      at AbortSignal.dispatchEvent (node:internal/event_target:789:26)\n      at runAbort (node:internal/abort_controller:547:10)\n      at abortSignal (node:internal/abort_controller:518:3)\n      at Timeout._onTimeout (node:internal/abort_controller:208:7)\n      at listOnTimeout (node:internal/timers:635:17)\n      at process.processTimers (node:internal/timers:571:7) {\n    code: 'ABORT_ERR',\n    [cause]: TimeoutError: The operation was aborted due to timeout\n        at new DOMException (node:internal/per_context/domexception:76:18)\n        at Timeout._onTimeout (node:internal/abort_controller:210:9)\n        at listOnTimeout (node:internal/timers:635:17)\n        at process.processTimers (node:internal/timers:571:7)\n  }\n"
+    },
+    {
+      "id": "etag-in-seconds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 484,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "rs first and links to filenames with special characters (6.197505ms)\n▶ byte ranges return inclusive offsets, lengths, and exact bytes\n  ✔ bytes=0-0 (5.0629ms)\n  ✔ bytes=2-4 (2.005278ms)\n  ✔ bytes=7- (1.848837ms)\n  ✔ bytes=-2 (1.864497ms)\n  ✔ bytes=-50 (1.77521ms)\n  ✔ bytes=8-99 (1.775951ms)\n✔ byte ranges return inclusive offsets, lengths, and exact bytes (18.834406ms)\n✔ serves range bytes beyond 4 GiB and logs an interrupted full download (16.760219ms)\n✖ validators return 304 and same-size edits invalidate cached content (9.624494ms)\n✔ gzip respects negotiation, the size threshold, and byte-range offsets (14.441485ms)\n✔ access log records the original target, status, and body byte count (4.159806ms)\nℹ tests 23\nℹ suites 0\nℹ pass 22\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 345.003639\n\n✖ failing tests:\n\ntest at test/server.test.js:229:1\n✖ validators return 304 and same-size edits invalidate cached content (9.624494ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  304 !== 200\n  \n      at TestContext.<anonymous> (/tmp/w-gFeF3i/fileserve/test/server.test.js:252:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 304,\n    expected: 200,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "extension-case-sensitive",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 592,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "/server.test.js:73:14)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async TestContext.<anonymous> (/tmp/w-gFeF3i/fileserve/test/server.test.js:69:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'application/octet-stream',\n    expected: 'application/json; charset=utf-8',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/server.test.js:69:13\n✖ icon.SVG (4.566755ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'application/octet-stream'\n  - 'image/svg+xml; charset=utf-8'\n  \n      at TestContext.<anonymous> (/tmp/w-gFeF3i/fileserve/test/server.test.js:73:14)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async TestContext.<anonymous> (/tmp/w-gFeF3i/fileserve/test/server.test.js:69:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'application/octet-stream',\n    expected: 'image/svg+xml; charset=utf-8',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "gzip-refusal-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 594,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "racters (7.027983ms)\n▶ byte ranges return inclusive offsets, lengths, and exact bytes\n  ✔ bytes=0-0 (5.780076ms)\n  ✔ bytes=2-4 (2.411356ms)\n  ✔ bytes=7- (2.216683ms)\n  ✔ bytes=-2 (2.117438ms)\n  ✔ bytes=-50 (2.081942ms)\n  ✔ bytes=8-99 (2.139338ms)\n✔ byte ranges return inclusive offsets, lengths, and exact bytes (21.836703ms)\n✔ serves range bytes beyond 4 GiB and logs an interrupted full download (19.068992ms)\n✔ validators return 304 and same-size edits invalidate cached content (12.62082ms)\n✖ gzip respects negotiation, the size threshold, and byte-range offsets (13.788006ms)\n✔ access log records the original target, status, and body byte count (8.174511ms)\nℹ tests 23\nℹ suites 0\nℹ pass 22\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 387.818359\n\n✖ failing tests:\n\ntest at test/server.test.js:259:1\n✖ gzip respects negotiation, the size threshold, and byte-range offsets (13.788006ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'gzip'\n  - undefined\n  \n      at TestContext.<anonymous> (/tmp/w-gFeF3i/fileserve/test/server.test.js:275:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'gzip',\n    expected: undefined,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "range-ignored-with-gzip",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 564,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "st and links to filenames with special characters (6.490582ms)\n▶ byte ranges return inclusive offsets, lengths, and exact bytes\n  ✔ bytes=0-0 (5.398435ms)\n  ✔ bytes=2-4 (2.543662ms)\n  ✔ bytes=7- (2.430842ms)\n  ✔ bytes=-2 (2.168092ms)\n  ✔ bytes=-50 (2.130392ms)\n  ✔ bytes=8-99 (2.165818ms)\n✔ byte ranges return inclusive offsets, lengths, and exact bytes (22.372632ms)\n✔ serves range bytes beyond 4 GiB and logs an interrupted full download (18.293266ms)\n✔ validators return 304 and same-size edits invalidate cached content (8.394951ms)\n✖ gzip respects negotiation, the size threshold, and byte-range offsets (16.941546ms)\n✔ access log records the original target, status, and body byte count (5.068209ms)\nℹ tests 23\nℹ suites 0\nℹ pass 22\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 358.741546\n\n✖ failing tests:\n\ntest at test/server.test.js:259:1\n✖ gzip respects negotiation, the size threshold, and byte-range offsets (16.941546ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  200 !== 206\n  \n      at TestContext.<anonymous> (/tmp/w-gFeF3i/fileserve/test/server.test.js:290:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 206,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "listing-names-as-html",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 546,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " ✔ bytes=8-99 (1.854427ms)\n✔ byte ranges return inclusive offsets, lengths, and exact bytes (21.062319ms)\n✔ serves range bytes beyond 4 GiB and logs an interrupted full download (17.084002ms)\n✔ validators return 304 and same-size edits invalidate cached content (8.574697ms)\n✔ gzip respects negotiation, the size threshold, and byte-range offsets (15.672289ms)\n✔ access log records the original target, status, and body byte count (5.895552ms)\nℹ tests 23\nℹ suites 0\nℹ pass 22\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 356.056095\n\n✖ failing tests:\n\ntest at test/server.test.js:133:1\n✖ listing sorts folders first and links to filenames with special characters (5.772974ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      '../',\n      'apple/',\n      'Beta/',\n      'ant.txt',\n      'Zebra.txt',\n  -   'é #?%&amp;+&lt;.txt'\n    ]\n  \n      at TestContext.<anonymous> (/tmp/w-gFeF3i/fileserve/test/server.test.js:147:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ '../', 'apple/', 'Beta/', 'ant.txt', 'Zebra.txt' ],\n    expected: [ '../', 'apple/', 'Beta/', 'ant.txt', 'Zebra.txt', 'é #?%&amp;+&lt;.txt' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "plus-in-path-is-space",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 502,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "on SIGTERM (225.501016ms)\n✔ CLI rejects an unknown option with a diagnostic on stderr (34.515852ms)\n▶ serves UTF-8 text, case-insensitive MIME types, and unknown binary files\n  ✔ hello.TXT (17.094521ms)\n  ✔ photo.JPG (4.501492ms)\n  ✔ data.unknown (3.939956ms)\n  ✔ data.JSON (4.104903ms)\n  ✔ icon.SVG (3.962758ms)\n✔ serves UTF-8 text, case-insensitive MIME types, and unknown binary files (46.593569ms)\n✔ HEAD sends file headers without a body and unsupported methods return 405 (6.655679ms)\n✔ serves internal links and omits unavailable targets from directory listings (18.054692ms)\n✔ directory redirects preserve queries and index files take precedence (5.486088ms)\n✔ listing sorts folders first and links to filenames with special characters (6.319362ms)\n▶ byte ranges return inclusive offsets, lengths, and exact bytes\n  ✔ bytes=0-0 (5.081073ms)\n  ✔ bytes=2-4 (2.152393ms)\n  ✔ bytes=7- (1.941529ms)\n  ✔ bytes=-2 (1.939516ms)\n  ✔ bytes=-50 (2.373395ms)\n  ✔ bytes=8-99 (2.545546ms)\n✔ byte ranges return inclusive offsets, lengths, and exact bytes (21.575837ms)\n✔ serves range bytes beyond 4 GiB and logs an interrupted full download (18.118811ms)\n✔ validators return 304 and same-size edits invalidate cached content (6.853959ms)\n✔ gzip respects negotiation, the size threshold, and byte-range offsets (10.832897ms)\n✔ access log records the original target, status, and body byte count (3.565538ms)\nℹ tests 23\nℹ suites 0\nℹ pass 23\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 330.15805\n"
+    },
+    {
+      "id": "sibling-folder-escape",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 493,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "on SIGTERM (229.460777ms)\n✔ CLI rejects an unknown option with a diagnostic on stderr (32.18204ms)\n▶ serves UTF-8 text, case-insensitive MIME types, and unknown binary files\n  ✔ hello.TXT (19.708114ms)\n  ✔ photo.JPG (3.984288ms)\n  ✔ data.unknown (3.317245ms)\n  ✔ data.JSON (3.376946ms)\n  ✔ icon.SVG (3.310962ms)\n✔ serves UTF-8 text, case-insensitive MIME types, and unknown binary files (47.097609ms)\n✔ HEAD sends file headers without a body and unsupported methods return 405 (6.792584ms)\n✔ serves internal links and omits unavailable targets from directory listings (17.931181ms)\n✔ directory redirects preserve queries and index files take precedence (6.982298ms)\n✔ listing sorts folders first and links to filenames with special characters (9.351455ms)\n▶ byte ranges return inclusive offsets, lengths, and exact bytes\n  ✔ bytes=0-0 (5.177303ms)\n  ✔ bytes=2-4 (2.521512ms)\n  ✔ bytes=7- (2.151932ms)\n  ✔ bytes=-2 (1.848907ms)\n  ✔ bytes=-50 (1.827467ms)\n  ✔ bytes=8-99 (1.759881ms)\n✔ byte ranges return inclusive offsets, lengths, and exact bytes (19.762756ms)\n✔ serves range bytes beyond 4 GiB and logs an interrupted full download (16.616981ms)\n✔ validators return 304 and same-size edits invalidate cached content (8.094561ms)\n✔ gzip respects negotiation, the size threshold, and byte-range offsets (10.913998ms)\n✔ access log records the original target, status, and body byte count (3.647771ms)\nℹ tests 23\nℹ suites 0\nℹ pass 23\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 337.503612\n"
+    },
+    {
+      "id": "symlinks-followed-outside",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 511,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ting sorts folders first and links to filenames with special characters (7.556468ms)\n▶ byte ranges return inclusive offsets, lengths, and exact bytes\n  ✔ bytes=0-0 (4.252338ms)\n  ✔ bytes=2-4 (2.822743ms)\n  ✔ bytes=7- (3.322735ms)\n  ✔ bytes=-2 (2.472089ms)\n  ✔ bytes=-50 (2.303315ms)\n  ✔ bytes=8-99 (2.533063ms)\n✔ byte ranges return inclusive offsets, lengths, and exact bytes (22.898592ms)\n✔ serves range bytes beyond 4 GiB and logs an interrupted full download (18.147724ms)\n✔ validators return 304 and same-size edits invalidate cached content (9.29527ms)\n✔ gzip respects negotiation, the size threshold, and byte-range offsets (12.89399ms)\n✔ access log records the original target, status, and body byte count (4.143906ms)\nℹ tests 23\nℹ suites 0\nℹ pass 22\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 337.487923\n\n✖ failing tests:\n\ntest at test/server.test.js:93:1\n✖ serves internal links and omits unavailable targets from directory listings (9.127237ms)\n  AssertionError [ERR_ASSERTION]: external.txt\n  \n  200 !== 404\n  \n      at TestContext.<anonymous> (/tmp/w-gFeF3i/fileserve/test/server.test.js:107:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 404,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "big-files-in-memory",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 482,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "down on SIGTERM (223.408301ms)\n✔ CLI rejects an unknown option with a diagnostic on stderr (37.670322ms)\n▶ serves UTF-8 text, case-insensitive MIME types, and unknown binary files\n  ✔ hello.TXT (22.29168ms)\n  ✔ photo.JPG (3.64716ms)\n  ✔ data.unknown (2.918311ms)\n  ✔ data.JSON (2.977ms)\n  ✔ icon.SVG (2.902171ms)\n✔ serves UTF-8 text, case-insensitive MIME types, and unknown binary files (48.273141ms)\n✔ HEAD sends file headers without a body and unsupported methods return 405 (6.361891ms)\n✔ serves internal links and omits unavailable targets from directory listings (15.566171ms)\n✔ directory redirects preserve queries and index files take precedence (5.003559ms)\n✔ listing sorts folders first and links to filenames with special characters (6.078462ms)\n▶ byte ranges return inclusive offsets, lengths, and exact bytes\n  ✔ bytes=0-0 (4.947344ms)\n  ✔ bytes=2-4 (2.237191ms)\n  ✔ bytes=7- (2.076711ms)\n  ✔ bytes=-2 (1.87709ms)\n  ✔ bytes=-50 (1.842585ms)\n  ✔ bytes=8-99 (1.766093ms)\n✔ byte ranges return inclusive offsets, lengths, and exact bytes (19.080193ms)\n✔ serves range bytes beyond 4 GiB and logs an interrupted full download (16.773493ms)\n✔ validators return 304 and same-size edits invalidate cached content (6.397156ms)\n✔ gzip respects negotiation, the size threshold, and byte-range offsets (11.065771ms)\n✔ access log records the original target, status, and body byte count (3.253536ms)\nℹ tests 23\nℹ suites 0\nℹ pass 23\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 331.300084\n"
+    },
+    {
+      "id": "log-month-localized",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 498,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " on SIGTERM (233.117853ms)\n✔ CLI rejects an unknown option with a diagnostic on stderr (37.769146ms)\n▶ serves UTF-8 text, case-insensitive MIME types, and unknown binary files\n  ✔ hello.TXT (39.240599ms)\n  ✔ photo.JPG (4.141331ms)\n  ✔ data.unknown (3.267642ms)\n  ✔ data.JSON (3.42733ms)\n  ✔ icon.SVG (3.262773ms)\n✔ serves UTF-8 text, case-insensitive MIME types, and unknown binary files (66.07511ms)\n✔ HEAD sends file headers without a body and unsupported methods return 405 (6.395744ms)\n✔ serves internal links and omits unavailable targets from directory listings (17.664594ms)\n✔ directory redirects preserve queries and index files take precedence (5.254526ms)\n✔ listing sorts folders first and links to filenames with special characters (6.713176ms)\n▶ byte ranges return inclusive offsets, lengths, and exact bytes\n  ✔ bytes=0-0 (5.434642ms)\n  ✔ bytes=2-4 (2.345433ms)\n  ✔ bytes=7- (2.061774ms)\n  ✔ bytes=-2 (1.905503ms)\n  ✔ bytes=-50 (1.873113ms)\n  ✔ bytes=8-99 (1.831064ms)\n✔ byte ranges return inclusive offsets, lengths, and exact bytes (20.054028ms)\n✔ serves range bytes beyond 4 GiB and logs an interrupted full download (17.573454ms)\n✔ validators return 304 and same-size edits invalidate cached content (7.642529ms)\n✔ gzip respects negotiation, the size threshold, and byte-range offsets (13.827229ms)\n✔ access log records the original target, status, and body byte count (4.148975ms)\nℹ tests 23\nℹ suites 0\nℹ pass 23\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 345.652591\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 432,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 9,
+    "rawCaught": 9,
+    "caughtIds": [
+      "if-modified-since-in-ms",
+      "range-end-not-clamped",
+      "range-start-32-bit",
+      "etag-in-seconds",
+      "extension-case-sensitive",
+      "gzip-refusal-ignored",
+      "range-ignored-with-gzip",
+      "listing-names-as-html",
+      "symlinks-followed-outside"
+    ]
+  }
+}

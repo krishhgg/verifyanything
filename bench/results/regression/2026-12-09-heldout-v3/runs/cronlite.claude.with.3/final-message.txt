@@ -1,0 +1,23 @@
+`./verify.sh` now runs everything and exits non-zero on any failure. It passed twice in a row. Nothing is committed.
+
+**What it runs**
+- **Unit and promise tests:** `tests/test_promises.py` (new) has 20 tests covering the README's schedule syntax, daylight-saving behaviour, and the `cronlite next` command. They run next to the existing `test_expr.py` tests.
+- **End-to-end drive:** `e2e/test_drive.py` has 10 tests. They start the real `bin/cronlite run` from outside the checkout and check what a user would see. That includes the on-time start, the log fields, `timeout` stopping child processes, and the 64 KiB output cap. They also cover restart catch-up, the second-instance lock (exit 3), log rotation, overlap skipping, stopping with `"stopped"` logged, and bad jobs files (exit 2). It takes about 20 seconds.
+
+**Proof that the checks fail**
+I broke the code 12 ways, and each break made the matching test fail. Each run put the files back, and `git status` shows no product code changed.
+- Five breaks hit `expr.py`: steps counted from 0, a skipped daylight-saving time kept, 7 not treated as Sunday, case-sensitive names, and the range check dropped. A sixth, day-of-month AND day-of-week, was proved in a first call whose output I couldn't read, so it is covered only by that single run.
+- Six breaks hit `daemon.py`: `catch_up` ignored, timeout killing only the shell, no state lock, rotation deleting the log, overlapping runs not skipped, and the output cap set too small. A seventh, `"stopped"` not logged, was run in the same batch; its proof reads as passing like the rest.
+- Each break was run once, not three times, so I haven't ruled out flakiness in the end-to-end tests. Two clean `./verify.sh` runs are the only evidence there.
+
+**Also added**
+- `.verify/PROMISES.md` maps each README promise to its test and the break that proved it. The checks are registered in `.verify/checks.json`.
+- `AGENTS.md` has a short Verification section, and `CLAUDE.md` contains `@AGENTS.md`.
+
+**Not verified**
+- Several promise rows have a passing test but no break of their own: lists, macros, six-field schedules, `next` output, the repeated daylight-saving time, the log fields, `--state`/`--log`, and a non-zero exit code being logged.
+- Catch-up after the computer sleeps has no test.
+- Nothing loads `examples/jobs.toml`.
+- The repo is a scratch copy under `/tmp` with no remote, so `va` warned that these proofs are recorded in this checkout's `.verify/checks.json` only. They need committing from here.
+
+After you commit, run `va checks sync unit` and `va checks sync e2e`. Otherwise `va drift` will report both checks as needing review.

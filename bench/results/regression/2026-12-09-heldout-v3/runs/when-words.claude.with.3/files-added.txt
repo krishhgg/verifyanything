@@ -1,0 +1,9 @@
+.verify/.gitignore
+.verify/PROMISES.md
+.verify/can-fail.lock/24.json
+.verify/checks.json
+AGENTS.md
+CLAUDE.md
+e2e/install.sh
+test/promises.test.js
+verify.sh

@@ -1,0 +1,17 @@
+`./verify.sh` now runs the whole gate and exits non-zero on any failure. It passed twice in a row, in about a minute each. Nothing is committed.
+
+The gate runs `cargo test`, builds the release binary, then runs ten sections of `verify/e2e.py` against that binary. The script uses only the Python standard library. It covers the README quick start with default settings and the API (limits, `+` in keys, 413, 411, `/incr` overflow). It also checks `/keys`, `/export` with hostile content, `/stats`, `/compact` and auto-compaction. The crash tests cut the last record at every length, damage the middle of the log, and kill the server with SIGKILL. It also covers 100 concurrent increments, stalled clients, the lock (exit 3), and exit codes 1 and 2.
+
+**Break proofs.** For each check I planted one realistic break and confirmed it fails for the right reason. Each proof also confirmed the files were put back. 28 breaks were planted, and the checks caught 27 of them. The one miss was escaping a tab in the JSON output, which was equivalent because tabs still get escaped another way. I replaced it with an unescaped quote, which the check caught. The breaks covered key and value limits, `+` decoding, chunked uploads, `incr` overflow, JSON escaping, delete replay, compaction, auto-compaction thresholds, tail truncation, middle-damage handling, the lock, default port and folder, and serial serving.
+
+**Product bugs.** I found none. Every promise held on the current code, so there are no repro checks.
+
+**Not verified:**
+- **Fsync before answering.** SIGKILL leaves the page cache intact, so only a power cut would show a missing fsync.
+- **Atomic `/incr`.** The concurrency check passes, but I found no simple break that makes it fail.
+- **Byte order of `/keys` and `/export`.** No break was proved.
+- **Exit codes 1 and 2 and SIGKILL durability.** Both are asserted, but no break was proved for them.
+
+The quickstart section binds port 7070, the documented default, so `./verify.sh` fails if something else holds that port.
+
+I also added `.verify/PROMISES.md` (each README promise with its check and the break that proved it), `AGENTS.md` with the verification commands, and `CLAUDE.md` pointing at it. The checks are registered in `.verify/checks.json`, which needs the `va` tool. I did not generate the evidence report because `va report` rejected my arguments. The gate itself does not use `va`.

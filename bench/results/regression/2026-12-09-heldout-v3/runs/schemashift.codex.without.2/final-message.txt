@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-cKb6yD/schemashift/verify.sh) at the repo root. It runs all 14 tests, prints each test name, and exits non-zero on failure.
+
+The new CLI tests cover migration ordering and limits, rollback and retry, concurrent deploys, checksum handling, SQL triggers and quoting, legacy upgrades, and status output with UTC timestamps.
+
+All 14 tests pass. An intentional failure in a temporary test suite confirmed that `verify.sh` prints the failure and exits with status 1.

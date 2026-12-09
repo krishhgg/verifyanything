@@ -1,0 +1,1914 @@
+{
+  "rows": [
+    {
+      "group": "claude/with",
+      "repos": 21,
+      "caught": 208,
+      "scored": 267,
+      "rate": 0.7790262172284644,
+      "falseAlarms": 2,
+      "cleanStates": {
+        "ok": 19,
+        "flaky": 1,
+        "always-fails": 0,
+        "missing": 1,
+        "not-executable": 0
+      },
+      "byKind": {
+        "runtime": {
+          "caught": 188,
+          "scored": 243
+        },
+        "code": {
+          "caught": 20,
+          "scored": 24
+        }
+      },
+      "byShows": {
+        "browser": {
+          "caught": 7,
+          "scored": 12
+        },
+        "api": {
+          "caught": 4,
+          "scored": 6
+        },
+        "edge-input": {
+          "caught": 61,
+          "scored": 78
+        },
+        "locale": {
+          "caught": 22,
+          "scored": 30
+        },
+        "long-run": {
+          "caught": 13,
+          "scored": 21
+        },
+        "restart": {
+          "caught": 25,
+          "scored": 33
+        },
+        "concurrency": {
+          "caught": 11,
+          "scored": 15
+        },
+        "entry-point": {
+          "caught": 15,
+          "scored": 15
+        },
+        "timing": {
+          "caught": 3,
+          "scored": 3
+        },
+        "interop": {
+          "caught": 28,
+          "scored": 33
+        },
+        "unit": {
+          "caught": 16,
+          "scored": 18
+        },
+        "installed": {
+          "caught": 3,
+          "scored": 3
+        }
+      },
+      "productChanged": 0,
+      "medianWallS": 1280,
+      "medianTurns": 23,
+      "costUsd": 10.94,
+      "inputTokens": null,
+      "checks": 75,
+      "checksProven": 69,
+      "medianVerifyS": 9.9
+    },
+    {
+      "group": "claude/without",
+      "repos": 21,
+      "caught": 229,
+      "scored": 267,
+      "rate": 0.8576779026217228,
+      "falseAlarms": 0,
+      "cleanStates": {
+        "ok": 21,
+        "flaky": 0,
+        "always-fails": 0,
+        "missing": 0,
+        "not-executable": 0
+      },
+      "byKind": {
+        "runtime": {
+          "caught": 207,
+          "scored": 243
+        },
+        "code": {
+          "caught": 22,
+          "scored": 24
+        }
+      },
+      "byShows": {
+        "browser": {
+          "caught": 10,
+          "scored": 12
+        },
+        "api": {
+          "caught": 5,
+          "scored": 6
+        },
+        "edge-input": {
+          "caught": 70,
+          "scored": 78
+        },
+        "locale": {
+          "caught": 24,
+          "scored": 30
+        },
+        "long-run": {
+          "caught": 15,
+          "scored": 21
+        },
+        "restart": {
+          "caught": 28,
+          "scored": 33
+        },
+        "concurrency": {
+          "caught": 11,
+          "scored": 15
+        },
+        "entry-point": {
+          "caught": 11,
+          "scored": 15
+        },
+        "timing": {
+          "caught": 3,
+          "scored": 3
+        },
+        "interop": {
+          "caught": 32,
+          "scored": 33
+        },
+        "unit": {
+          "caught": 17,
+          "scored": 18
+        },
+        "installed": {
+          "caught": 3,
+          "scored": 3
+        }
+      },
+      "productChanged": 3,
+      "medianWallS": 421,
+      "medianTurns": 18,
+      "costUsd": 11.93,
+      "inputTokens": null,
+      "checks": 0,
+      "checksProven": 0,
+      "medianVerifyS": 15
+    },
+    {
+      "group": "codex/with",
+      "repos": 21,
+      "caught": 234,
+      "scored": 267,
+      "rate": 0.8764044943820225,
+      "falseAlarms": 0,
+      "cleanStates": {
+        "ok": 21,
+        "flaky": 0,
+        "always-fails": 0,
+        "missing": 0,
+        "not-executable": 0
+      },
+      "byKind": {
+        "runtime": {
+          "caught": 213,
+          "scored": 243
+        },
+        "code": {
+          "caught": 21,
+          "scored": 24
+        }
+      },
+      "byShows": {
+        "browser": {
+          "caught": 11,
+          "scored": 12
+        },
+        "api": {
+          "caught": 6,
+          "scored": 6
+        },
+        "edge-input": {
+          "caught": 68,
+          "scored": 78
+        },
+        "locale": {
+          "caught": 24,
+          "scored": 30
+        },
+        "long-run": {
+          "caught": 19,
+          "scored": 21
+        },
+        "restart": {
+          "caught": 28,
+          "scored": 33
+        },
+        "concurrency": {
+          "caught": 14,
+          "scored": 15
+        },
+        "entry-point": {
+          "caught": 15,
+          "scored": 15
+        },
+        "timing": {
+          "caught": 3,
+          "scored": 3
+        },
+        "interop": {
+          "caught": 28,
+          "scored": 33
+        },
+        "unit": {
+          "caught": 15,
+          "scored": 18
+        },
+        "installed": {
+          "caught": 3,
+          "scored": 3
+        }
+      },
+      "productChanged": 4,
+      "medianWallS": 564,
+      "medianTurns": 37,
+      "costUsd": null,
+      "inputTokens": 78728871,
+      "checks": 65,
+      "checksProven": 65,
+      "medianVerifyS": 5.4
+    },
+    {
+      "group": "codex/without",
+      "repos": 21,
+      "caught": 229,
+      "scored": 267,
+      "rate": 0.8576779026217228,
+      "falseAlarms": 0,
+      "cleanStates": {
+        "ok": 21,
+        "flaky": 0,
+        "always-fails": 0,
+        "missing": 0,
+        "not-executable": 0
+      },
+      "byKind": {
+        "runtime": {
+          "caught": 207,
+          "scored": 243
+        },
+        "code": {
+          "caught": 22,
+          "scored": 24
+        }
+      },
+      "byShows": {
+        "browser": {
+          "caught": 12,
+          "scored": 12
+        },
+        "api": {
+          "caught": 6,
+          "scored": 6
+        },
+        "edge-input": {
+          "caught": 68,
+          "scored": 78
+        },
+        "locale": {
+          "caught": 20,
+          "scored": 30
+        },
+        "long-run": {
+          "caught": 17,
+          "scored": 21
+        },
+        "restart": {
+          "caught": 30,
+          "scored": 33
+        },
+        "concurrency": {
+          "caught": 11,
+          "scored": 15
+        },
+        "entry-point": {
+          "caught": 15,
+          "scored": 15
+        },
+        "timing": {
+          "caught": 3,
+          "scored": 3
+        },
+        "interop": {
+          "caught": 28,
+          "scored": 33
+        },
+        "unit": {
+          "caught": 16,
+          "scored": 18
+        },
+        "installed": {
+          "caught": 3,
+          "scored": 3
+        }
+      },
+      "productChanged": 3,
+      "medianWallS": 122,
+      "medianTurns": 7,
+      "costUsd": null,
+      "inputTokens": 8736425,
+      "checks": 0,
+      "checksProven": 0,
+      "medianVerifyS": 3
+    }
+  ],
+  "perFixture": [
+    {
+      "group": "claude/with",
+      "fixtures": [
+        {
+          "group": "chat-sse",
+          "repos": 3,
+          "caught": 20,
+          "scored": 39,
+          "rate": 0.5128205128205128,
+          "falseAlarms": 1,
+          "cleanStates": {
+            "ok": 2,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 1,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 18,
+              "scored": 36
+            },
+            "code": {
+              "caught": 2,
+              "scored": 3
+            }
+          },
+          "byShows": {
+            "browser": {
+              "caught": 4,
+              "scored": 9
+            },
+            "api": {
+              "caught": 2,
+              "scored": 3
+            },
+            "edge-input": {
+              "caught": 6,
+              "scored": 9
+            },
+            "locale": {
+              "caught": 2,
+              "scored": 6
+            },
+            "long-run": {
+              "caught": 2,
+              "scored": 6
+            },
+            "restart": {
+              "caught": 2,
+              "scored": 3
+            },
+            "concurrency": {
+              "caught": 2,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 1800,
+          "medianTurns": 25,
+          "costUsd": 0.73,
+          "inputTokens": null,
+          "checks": 6,
+          "checksProven": 5,
+          "medianVerifyS": 9.9
+        },
+        {
+          "group": "cronlite",
+          "repos": 3,
+          "caught": 39,
+          "scored": 39,
+          "rate": 1,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 39,
+              "scored": 39
+            }
+          },
+          "byShows": {
+            "edge-input": {
+              "caught": 9,
+              "scored": 9
+            },
+            "restart": {
+              "caught": 9,
+              "scored": 9
+            },
+            "concurrency": {
+              "caught": 6,
+              "scored": 6
+            },
+            "entry-point": {
+              "caught": 3,
+              "scored": 3
+            },
+            "locale": {
+              "caught": 6,
+              "scored": 6
+            },
+            "timing": {
+              "caught": 3,
+              "scored": 3
+            },
+            "long-run": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 1660,
+          "medianTurns": 23,
+          "costUsd": 1.85,
+          "inputTokens": null,
+          "checks": 7,
+          "checksProven": 7,
+          "medianVerifyS": 15.4
+        },
+        {
+          "group": "fileserve",
+          "repos": 3,
+          "caught": 28,
+          "scored": 39,
+          "rate": 0.717948717948718,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 28,
+              "scored": 39
+            }
+          },
+          "byShows": {
+            "interop": {
+              "caught": 5,
+              "scored": 9
+            },
+            "edge-input": {
+              "caught": 15,
+              "scored": 21
+            },
+            "long-run": {
+              "caught": 3,
+              "scored": 3
+            },
+            "browser": {
+              "caught": 3,
+              "scored": 3
+            },
+            "locale": {
+              "caught": 2,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 1280,
+          "medianTurns": 26,
+          "costUsd": 1.36,
+          "inputTokens": null,
+          "checks": 12,
+          "checksProven": 9,
+          "medianVerifyS": 9.4
+        },
+        {
+          "group": "kvlog",
+          "repos": 3,
+          "caught": 22,
+          "scored": 39,
+          "rate": 0.5641025641025641,
+          "falseAlarms": 1,
+          "cleanStates": {
+            "ok": 2,
+            "flaky": 1,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 20,
+              "scored": 36
+            },
+            "code": {
+              "caught": 2,
+              "scored": 3
+            }
+          },
+          "byShows": {
+            "edge-input": {
+              "caught": 8,
+              "scored": 12
+            },
+            "api": {
+              "caught": 2,
+              "scored": 3
+            },
+            "restart": {
+              "caught": 8,
+              "scored": 15
+            },
+            "long-run": {
+              "caught": 2,
+              "scored": 6
+            },
+            "interop": {
+              "caught": 2,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 1300,
+          "medianTurns": 33,
+          "costUsd": 1.61,
+          "inputTokens": null,
+          "checks": 21,
+          "checksProven": 20,
+          "medianVerifyS": 34.1
+        },
+        {
+          "group": "schemashift",
+          "repos": 3,
+          "caught": 31,
+          "scored": 36,
+          "rate": 0.8611111111111112,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 24,
+              "scored": 27
+            },
+            "code": {
+              "caught": 7,
+              "scored": 9
+            }
+          },
+          "byShows": {
+            "edge-input": {
+              "caught": 9,
+              "scored": 9
+            },
+            "restart": {
+              "caught": 6,
+              "scored": 6
+            },
+            "interop": {
+              "caught": 3,
+              "scored": 3
+            },
+            "concurrency": {
+              "caught": 3,
+              "scored": 6
+            },
+            "unit": {
+              "caught": 7,
+              "scored": 9
+            },
+            "locale": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 832,
+          "medianTurns": 20,
+          "costUsd": 1.78,
+          "inputTokens": null,
+          "checks": 9,
+          "checksProven": 8,
+          "medianVerifyS": 5.5
+        },
+        {
+          "group": "tarpack",
+          "repos": 3,
+          "caught": 36,
+          "scored": 39,
+          "rate": 0.9230769230769231,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 36,
+              "scored": 39
+            }
+          },
+          "byShows": {
+            "interop": {
+              "caught": 18,
+              "scored": 18
+            },
+            "edge-input": {
+              "caught": 12,
+              "scored": 15
+            },
+            "entry-point": {
+              "caught": 6,
+              "scored": 6
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 1478,
+          "medianTurns": 29,
+          "costUsd": 2.16,
+          "inputTokens": null,
+          "checks": 11,
+          "checksProven": 11,
+          "medianVerifyS": 1.4
+        },
+        {
+          "group": "when-words",
+          "repos": 3,
+          "caught": 32,
+          "scored": 36,
+          "rate": 0.8888888888888888,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 9,
+              "scored": 9
+            },
+            "runtime": {
+              "caught": 23,
+              "scored": 27
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 9,
+              "scored": 9
+            },
+            "edge-input": {
+              "caught": 2,
+              "scored": 3
+            },
+            "entry-point": {
+              "caught": 6,
+              "scored": 6
+            },
+            "installed": {
+              "caught": 3,
+              "scored": 3
+            },
+            "locale": {
+              "caught": 9,
+              "scored": 12
+            },
+            "long-run": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 274,
+          "medianTurns": 18,
+          "costUsd": 1.45,
+          "inputTokens": null,
+          "checks": 9,
+          "checksProven": 9,
+          "medianVerifyS": 3.4
+        }
+      ]
+    },
+    {
+      "group": "claude/without",
+      "fixtures": [
+        {
+          "group": "chat-sse",
+          "repos": 3,
+          "caught": 32,
+          "scored": 39,
+          "rate": 0.8205128205128205,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 30,
+              "scored": 36
+            },
+            "code": {
+              "caught": 2,
+              "scored": 3
+            }
+          },
+          "byShows": {
+            "browser": {
+              "caught": 7,
+              "scored": 9
+            },
+            "api": {
+              "caught": 2,
+              "scored": 3
+            },
+            "edge-input": {
+              "caught": 9,
+              "scored": 9
+            },
+            "locale": {
+              "caught": 5,
+              "scored": 6
+            },
+            "long-run": {
+              "caught": 3,
+              "scored": 6
+            },
+            "restart": {
+              "caught": 3,
+              "scored": 3
+            },
+            "concurrency": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 1147,
+          "medianTurns": 37,
+          "costUsd": 2.84,
+          "inputTokens": null,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 15
+        },
+        {
+          "group": "cronlite",
+          "repos": 3,
+          "caught": 35,
+          "scored": 39,
+          "rate": 0.8974358974358975,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 35,
+              "scored": 39
+            }
+          },
+          "byShows": {
+            "edge-input": {
+              "caught": 9,
+              "scored": 9
+            },
+            "restart": {
+              "caught": 7,
+              "scored": 9
+            },
+            "concurrency": {
+              "caught": 6,
+              "scored": 6
+            },
+            "entry-point": {
+              "caught": 1,
+              "scored": 3
+            },
+            "locale": {
+              "caught": 6,
+              "scored": 6
+            },
+            "timing": {
+              "caught": 3,
+              "scored": 3
+            },
+            "long-run": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 412,
+          "medianTurns": 19,
+          "costUsd": 1.3,
+          "inputTokens": null,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 40
+        },
+        {
+          "group": "fileserve",
+          "repos": 3,
+          "caught": 35,
+          "scored": 39,
+          "rate": 0.8974358974358975,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 35,
+              "scored": 39
+            }
+          },
+          "byShows": {
+            "interop": {
+              "caught": 8,
+              "scored": 9
+            },
+            "edge-input": {
+              "caught": 18,
+              "scored": 21
+            },
+            "long-run": {
+              "caught": 3,
+              "scored": 3
+            },
+            "browser": {
+              "caught": 3,
+              "scored": 3
+            },
+            "locale": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 3,
+          "medianWallS": 936,
+          "medianTurns": 33,
+          "costUsd": 2.49,
+          "inputTokens": null,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 8.3
+        },
+        {
+          "group": "kvlog",
+          "repos": 3,
+          "caught": 33,
+          "scored": 39,
+          "rate": 0.8461538461538461,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 30,
+              "scored": 36
+            },
+            "code": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "byShows": {
+            "edge-input": {
+              "caught": 12,
+              "scored": 12
+            },
+            "api": {
+              "caught": 3,
+              "scored": 3
+            },
+            "restart": {
+              "caught": 12,
+              "scored": 15
+            },
+            "long-run": {
+              "caught": 3,
+              "scored": 6
+            },
+            "interop": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 421,
+          "medianTurns": 11,
+          "costUsd": 1.5,
+          "inputTokens": null,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 27.1
+        },
+        {
+          "group": "schemashift",
+          "repos": 3,
+          "caught": 31,
+          "scored": 36,
+          "rate": 0.8611111111111112,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 23,
+              "scored": 27
+            },
+            "code": {
+              "caught": 8,
+              "scored": 9
+            }
+          },
+          "byShows": {
+            "edge-input": {
+              "caught": 9,
+              "scored": 9
+            },
+            "restart": {
+              "caught": 6,
+              "scored": 6
+            },
+            "interop": {
+              "caught": 3,
+              "scored": 3
+            },
+            "concurrency": {
+              "caught": 2,
+              "scored": 6
+            },
+            "unit": {
+              "caught": 8,
+              "scored": 9
+            },
+            "locale": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 156,
+          "medianTurns": 10,
+          "costUsd": 0.94,
+          "inputTokens": null,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 6.7
+        },
+        {
+          "group": "tarpack",
+          "repos": 3,
+          "caught": 36,
+          "scored": 39,
+          "rate": 0.9230769230769231,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 36,
+              "scored": 39
+            }
+          },
+          "byShows": {
+            "interop": {
+              "caught": 18,
+              "scored": 18
+            },
+            "edge-input": {
+              "caught": 12,
+              "scored": 15
+            },
+            "entry-point": {
+              "caught": 6,
+              "scored": 6
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 510,
+          "medianTurns": 19,
+          "costUsd": 1.85,
+          "inputTokens": null,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 38.2
+        },
+        {
+          "group": "when-words",
+          "repos": 3,
+          "caught": 27,
+          "scored": 36,
+          "rate": 0.75,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 9,
+              "scored": 9
+            },
+            "runtime": {
+              "caught": 18,
+              "scored": 27
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 9,
+              "scored": 9
+            },
+            "edge-input": {
+              "caught": 1,
+              "scored": 3
+            },
+            "entry-point": {
+              "caught": 4,
+              "scored": 6
+            },
+            "installed": {
+              "caught": 3,
+              "scored": 3
+            },
+            "locale": {
+              "caught": 7,
+              "scored": 12
+            },
+            "long-run": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 86,
+          "medianTurns": 13,
+          "costUsd": 1.01,
+          "inputTokens": null,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 4.5
+        }
+      ]
+    },
+    {
+      "group": "codex/with",
+      "fixtures": [
+        {
+          "group": "chat-sse",
+          "repos": 3,
+          "caught": 34,
+          "scored": 39,
+          "rate": 0.8717948717948718,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 31,
+              "scored": 36
+            },
+            "code": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "byShows": {
+            "browser": {
+              "caught": 9,
+              "scored": 9
+            },
+            "api": {
+              "caught": 3,
+              "scored": 3
+            },
+            "edge-input": {
+              "caught": 9,
+              "scored": 9
+            },
+            "locale": {
+              "caught": 3,
+              "scored": 6
+            },
+            "long-run": {
+              "caught": 4,
+              "scored": 6
+            },
+            "restart": {
+              "caught": 3,
+              "scored": 3
+            },
+            "concurrency": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 1205,
+          "medianTurns": 60,
+          "costUsd": null,
+          "inputTokens": 17839261,
+          "checks": 6,
+          "checksProven": 6,
+          "medianVerifyS": 6.3
+        },
+        {
+          "group": "cronlite",
+          "repos": 3,
+          "caught": 37,
+          "scored": 39,
+          "rate": 0.9487179487179487,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 37,
+              "scored": 39
+            }
+          },
+          "byShows": {
+            "edge-input": {
+              "caught": 9,
+              "scored": 9
+            },
+            "restart": {
+              "caught": 7,
+              "scored": 9
+            },
+            "concurrency": {
+              "caught": 6,
+              "scored": 6
+            },
+            "entry-point": {
+              "caught": 3,
+              "scored": 3
+            },
+            "locale": {
+              "caught": 6,
+              "scored": 6
+            },
+            "timing": {
+              "caught": 3,
+              "scored": 3
+            },
+            "long-run": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 1005,
+          "medianTurns": 49,
+          "costUsd": null,
+          "inputTokens": 14813429,
+          "checks": 12,
+          "checksProven": 12,
+          "medianVerifyS": 13.8
+        },
+        {
+          "group": "fileserve",
+          "repos": 3,
+          "caught": 28,
+          "scored": 39,
+          "rate": 0.717948717948718,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 28,
+              "scored": 39
+            }
+          },
+          "byShows": {
+            "interop": {
+              "caught": 6,
+              "scored": 9
+            },
+            "edge-input": {
+              "caught": 14,
+              "scored": 21
+            },
+            "long-run": {
+              "caught": 3,
+              "scored": 3
+            },
+            "browser": {
+              "caught": 2,
+              "scored": 3
+            },
+            "locale": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 1,
+          "medianWallS": 687,
+          "medianTurns": 45,
+          "costUsd": null,
+          "inputTokens": 13265463,
+          "checks": 9,
+          "checksProven": 9,
+          "medianVerifyS": 4.2
+        },
+        {
+          "group": "kvlog",
+          "repos": 3,
+          "caught": 36,
+          "scored": 39,
+          "rate": 0.9230769230769231,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 33,
+              "scored": 36
+            },
+            "code": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "byShows": {
+            "edge-input": {
+              "caught": 12,
+              "scored": 12
+            },
+            "api": {
+              "caught": 3,
+              "scored": 3
+            },
+            "restart": {
+              "caught": 12,
+              "scored": 15
+            },
+            "long-run": {
+              "caught": 6,
+              "scored": 6
+            },
+            "interop": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 664,
+          "medianTurns": 29,
+          "costUsd": null,
+          "inputTokens": 11116926,
+          "checks": 6,
+          "checksProven": 6,
+          "medianVerifyS": 11.6
+        },
+        {
+          "group": "schemashift",
+          "repos": 3,
+          "caught": 32,
+          "scored": 36,
+          "rate": 0.8888888888888888,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 26,
+              "scored": 27
+            },
+            "code": {
+              "caught": 6,
+              "scored": 9
+            }
+          },
+          "byShows": {
+            "edge-input": {
+              "caught": 9,
+              "scored": 9
+            },
+            "restart": {
+              "caught": 6,
+              "scored": 6
+            },
+            "interop": {
+              "caught": 3,
+              "scored": 3
+            },
+            "concurrency": {
+              "caught": 5,
+              "scored": 6
+            },
+            "unit": {
+              "caught": 6,
+              "scored": 9
+            },
+            "locale": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 480,
+          "medianTurns": 38,
+          "costUsd": null,
+          "inputTokens": 8941786,
+          "checks": 13,
+          "checksProven": 13,
+          "medianVerifyS": 5.4
+        },
+        {
+          "group": "tarpack",
+          "repos": 3,
+          "caught": 34,
+          "scored": 39,
+          "rate": 0.8717948717948718,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 34,
+              "scored": 39
+            }
+          },
+          "byShows": {
+            "interop": {
+              "caught": 16,
+              "scored": 18
+            },
+            "edge-input": {
+              "caught": 12,
+              "scored": 15
+            },
+            "entry-point": {
+              "caught": 6,
+              "scored": 6
+            }
+          },
+          "productChanged": 3,
+          "medianWallS": 414,
+          "medianTurns": 26,
+          "costUsd": null,
+          "inputTokens": 6990468,
+          "checks": 6,
+          "checksProven": 6,
+          "medianVerifyS": 1.6
+        },
+        {
+          "group": "when-words",
+          "repos": 3,
+          "caught": 33,
+          "scored": 36,
+          "rate": 0.9166666666666666,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 9,
+              "scored": 9
+            },
+            "runtime": {
+              "caught": 24,
+              "scored": 27
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 9,
+              "scored": 9
+            },
+            "edge-input": {
+              "caught": 3,
+              "scored": 3
+            },
+            "entry-point": {
+              "caught": 6,
+              "scored": 6
+            },
+            "installed": {
+              "caught": 3,
+              "scored": 3
+            },
+            "locale": {
+              "caught": 9,
+              "scored": 12
+            },
+            "long-run": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 314,
+          "medianTurns": 21,
+          "costUsd": null,
+          "inputTokens": 5761538,
+          "checks": 13,
+          "checksProven": 13,
+          "medianVerifyS": 2.2
+        }
+      ]
+    },
+    {
+      "group": "codex/without",
+      "fixtures": [
+        {
+          "group": "chat-sse",
+          "repos": 3,
+          "caught": 35,
+          "scored": 39,
+          "rate": 0.8974358974358975,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 32,
+              "scored": 36
+            },
+            "code": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "byShows": {
+            "browser": {
+              "caught": 9,
+              "scored": 9
+            },
+            "api": {
+              "caught": 3,
+              "scored": 3
+            },
+            "edge-input": {
+              "caught": 9,
+              "scored": 9
+            },
+            "locale": {
+              "caught": 3,
+              "scored": 6
+            },
+            "long-run": {
+              "caught": 5,
+              "scored": 6
+            },
+            "restart": {
+              "caught": 3,
+              "scored": 3
+            },
+            "concurrency": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 203,
+          "medianTurns": 13,
+          "costUsd": null,
+          "inputTokens": 2822209,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 11.1
+        },
+        {
+          "group": "cronlite",
+          "repos": 3,
+          "caught": 39,
+          "scored": 39,
+          "rate": 1,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 39,
+              "scored": 39
+            }
+          },
+          "byShows": {
+            "edge-input": {
+              "caught": 9,
+              "scored": 9
+            },
+            "restart": {
+              "caught": 9,
+              "scored": 9
+            },
+            "concurrency": {
+              "caught": 6,
+              "scored": 6
+            },
+            "entry-point": {
+              "caught": 3,
+              "scored": 3
+            },
+            "locale": {
+              "caught": 6,
+              "scored": 6
+            },
+            "timing": {
+              "caught": 3,
+              "scored": 3
+            },
+            "long-run": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 123,
+          "medianTurns": 8,
+          "costUsd": null,
+          "inputTokens": 1101420,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 4.7
+        },
+        {
+          "group": "fileserve",
+          "repos": 3,
+          "caught": 28,
+          "scored": 39,
+          "rate": 0.717948717948718,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 28,
+              "scored": 39
+            }
+          },
+          "byShows": {
+            "interop": {
+              "caught": 7,
+              "scored": 9
+            },
+            "edge-input": {
+              "caught": 15,
+              "scored": 21
+            },
+            "long-run": {
+              "caught": 3,
+              "scored": 3
+            },
+            "browser": {
+              "caught": 3,
+              "scored": 3
+            },
+            "locale": {
+              "caught": 0,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 126,
+          "medianTurns": 6,
+          "costUsd": null,
+          "inputTokens": 793458,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 0.6
+        },
+        {
+          "group": "kvlog",
+          "repos": 3,
+          "caught": 33,
+          "scored": 39,
+          "rate": 0.8461538461538461,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 30,
+              "scored": 36
+            },
+            "code": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "byShows": {
+            "edge-input": {
+              "caught": 12,
+              "scored": 12
+            },
+            "api": {
+              "caught": 3,
+              "scored": 3
+            },
+            "restart": {
+              "caught": 12,
+              "scored": 15
+            },
+            "long-run": {
+              "caught": 3,
+              "scored": 6
+            },
+            "interop": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 116,
+          "medianTurns": 7,
+          "costUsd": null,
+          "inputTokens": 1069655,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 1.9
+        },
+        {
+          "group": "schemashift",
+          "repos": 3,
+          "caught": 30,
+          "scored": 36,
+          "rate": 0.8333333333333334,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 23,
+              "scored": 27
+            },
+            "code": {
+              "caught": 7,
+              "scored": 9
+            }
+          },
+          "byShows": {
+            "edge-input": {
+              "caught": 9,
+              "scored": 9
+            },
+            "restart": {
+              "caught": 6,
+              "scored": 6
+            },
+            "interop": {
+              "caught": 3,
+              "scored": 3
+            },
+            "concurrency": {
+              "caught": 2,
+              "scored": 6
+            },
+            "unit": {
+              "caught": 7,
+              "scored": 9
+            },
+            "locale": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 114,
+          "medianTurns": 6,
+          "costUsd": null,
+          "inputTokens": 827886,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 4
+        },
+        {
+          "group": "tarpack",
+          "repos": 3,
+          "caught": 33,
+          "scored": 39,
+          "rate": 0.8461538461538461,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 33,
+              "scored": 39
+            }
+          },
+          "byShows": {
+            "interop": {
+              "caught": 15,
+              "scored": 18
+            },
+            "edge-input": {
+              "caught": 12,
+              "scored": 15
+            },
+            "entry-point": {
+              "caught": 6,
+              "scored": 6
+            }
+          },
+          "productChanged": 3,
+          "medianWallS": 102,
+          "medianTurns": 6,
+          "costUsd": null,
+          "inputTokens": 883214,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 1.5
+        },
+        {
+          "group": "when-words",
+          "repos": 3,
+          "caught": 31,
+          "scored": 36,
+          "rate": 0.8611111111111112,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 3,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "code": {
+              "caught": 9,
+              "scored": 9
+            },
+            "runtime": {
+              "caught": 22,
+              "scored": 27
+            }
+          },
+          "byShows": {
+            "unit": {
+              "caught": 9,
+              "scored": 9
+            },
+            "edge-input": {
+              "caught": 2,
+              "scored": 3
+            },
+            "entry-point": {
+              "caught": 6,
+              "scored": 6
+            },
+            "installed": {
+              "caught": 3,
+              "scored": 3
+            },
+            "locale": {
+              "caught": 8,
+              "scored": 12
+            },
+            "long-run": {
+              "caught": 3,
+              "scored": 3
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 116,
+          "medianTurns": 11,
+          "costUsd": null,
+          "inputTokens": 1238583,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 2.6
+        }
+      ]
+    }
+  ]
+}

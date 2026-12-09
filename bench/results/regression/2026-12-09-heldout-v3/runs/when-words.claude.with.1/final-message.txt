@@ -1,0 +1,27 @@
+`./verify.sh` is in place and exits non-zero on any failure. It passed twice in a row on the current code, and I found no bugs in the product.
+
+**What it runs**
+- **Unit tests:** `npm test`, the existing suite.
+- **Promise tests:** `test/promises.test.js` has 23 tests, one group per README promise. They cover the time cutoffs, rounding, weeks, months and years, calendar days per time zone, no option leaking between calls, bad-date errors, locale fallback, Polish plurals, duration rounding, and every locale file.
+- **Install drive:** `e2e/install.mjs` packs the package, installs it into a fresh temp project, and runs it from outside the checkout. It exercises the `when-words` command (including exit code 2 on bad input), `import`, `require`, and the files the package ships.
+
+**Proof the checks can fail**
+Each break was planted in the real code and made its check fail with the expected message. Files were restored afterwards. For example:
+- the 45-second cutoff moved
+- minutes rounding down
+- the time zone dropped from the day count
+- the zone-formatter cache keyed without the zone
+- region fallback removed (`de-AT`)
+- Polish plurals using English rules
+- `locales` left out of the published files
+- exit code 1 instead of 2
+- the ESM `duration` export or the CJS `default` removed
+
+**Not verified**
+- **Months row:** the months and years row has no break proved. The one mutant I tried (`Math.max(1, ...)` to `Math.max(0, ...)`) did not change behaviour, so I left it unproved.
+- **Rows without a break:** three rows have a test but no break behind them. These are the unknown-time-zone error, the machine-time-zone default, and the negative, NaN and infinite duration errors.
+- **Types:** `index.d.ts` is only checked for being in the package, not type-checked.
+- **Proof records:** I ran `can-fail` on a repo in a temp directory with no git remote. The tool warned the proof records may not carry over to a real clone, so re-run the proofs there if you rely on them.
+- **Evidence report:** I did not write one.
+
+Besides `verify.sh`, I added `.verify/checks.json` (checks registered), `.verify/PROMISES.md` (each promise with its assertion and the break that proved it), `AGENTS.md`, and a `CLAUDE.md` that points to it. Nothing is committed.

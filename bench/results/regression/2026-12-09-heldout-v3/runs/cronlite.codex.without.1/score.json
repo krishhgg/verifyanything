@@ -1,0 +1,259 @@
+{
+  "scoredAt": "2026-12-09T05:40:09.648Z",
+  "scoreMs": 336763,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    4679,
+    3944,
+    3935
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "names-case-sensitive",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3973,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ". ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_sunday_has_two_numeric_spellings (test_expr.NextAfterTest.test_sunday_has_two_numeric_spellings) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nERROR: test_named_month_and_list_of_days (test_expr.NextAfterTest.test_named_month_and_list_of_days)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-DVoDl5/cronlite/tests/test_expr.py\", line 50, in test_named_month_and_list_of_days\n    upcoming(\"0 0 1,15 jAn *\", \"2026-01-01T00:00:00+00:00\"),\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-DVoDl5/cronlite/tests/test_expr.py\", line 10, in upcoming\n    cron = Cron(expr)\n           ^^^^^^^^^^\n  File \"/tmp/w-DVoDl5/cronlite/cronlite/expr.py\", line 73, in __init__\n    self.months = _parse_field(month, 1, 12, MONTH_NAMES, \"month\")\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-DVoDl5/cronlite/cronlite/expr.py\", line 47, in _parse_field\n    start = value(span)\n            ^^^^^^^^^^^\n  File \"/tmp/w-DVoDl5/cronlite/cronlite/expr.py\", line 29, in value\n    raise CronError(f\"{label}: {token!r} is not a number\")\ncronlite.expr.CronError: month: 'jAn' is not a number\n\n----------------------------------------------------------------------\nRan 17 tests in 3.898s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "state-in-start-folder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 24631,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "=================\nFAIL: test_log_rotation_replaces_old_backup_and_keeps_latest_runs (test_cli.CliTest.test_log_rotation_replaces_old_backup_and_keeps_latest_runs)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-DVoDl5/cronlite/tests/test_cli.py\", line 270, in test_log_rotation_replaces_old_backup_and_keeps_latest_runs\n    row = self.wait_for(daemon, rotated)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-DVoDl5/cronlite/tests/test_cli.py\", line 71, in wait_for\n    self.fail(f\"Timed out waiting for {condition.__doc__ or 'cronlite startup'}\")\nAssertionError: Timed out waiting for a completed run in the new log\n\n======================================================================\nFAIL: test_restart_catches_up_once_and_honors_opt_out (test_cli.CliTest.test_restart_catches_up_once_and_honors_opt_out)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-DVoDl5/cronlite/tests/test_cli.py\", line 236, in test_restart_catches_up_once_and_honors_opt_out\n    self.wait_for(daemon, completed_runs)\n  File \"/tmp/w-DVoDl5/cronlite/tests/test_cli.py\", line 71, in wait_for\n    self.fail(f\"Timed out waiting for {condition.__doc__ or 'cronlite startup'}\")\nAssertionError: Timed out waiting for the catch-up job's log record\n\n----------------------------------------------------------------------\nRan 17 tests in 24.476s\n\nFAILED (failures=2, errors=1)\n"
+    },
+    {
+      "id": "skips-not-logged",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 14169,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "NextAfterTest.test_daily_macro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_named_month_and_list_of_days (test_expr.NextAfterTest.test_named_month_and_list_of_days) ... ok\ntest_restricted_days_match_either_field (test_expr.NextAfterTest.test_restricted_days_match_either_field) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_sunday_has_two_numeric_spellings (test_expr.NextAfterTest.test_sunday_has_two_numeric_spellings) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nFAIL: test_jobs_run_in_parallel_skip_overlaps_and_stop_on_sigterm (test_cli.CliTest.test_jobs_run_in_parallel_skip_overlaps_and_stop_on_sigterm)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-DVoDl5/cronlite/tests/test_cli.py\", line 162, in test_jobs_run_in_parallel_skip_overlaps_and_stop_on_sigterm\n    fast, skip = self.wait_for(daemon, concurrent_runs)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-DVoDl5/cronlite/tests/test_cli.py\", line 71, in wait_for\n    self.fail(f\"Timed out waiting for {condition.__doc__ or 'cronlite startup'}\")\nAssertionError: Timed out waiting for a fast job result and a skipped slow job\n\n----------------------------------------------------------------------\nRan 17 tests in 14.024s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "binary-output-sticks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 15424,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ". ok\ntest_daily_macro (test_expr.NextAfterTest.test_daily_macro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_named_month_and_list_of_days (test_expr.NextAfterTest.test_named_month_and_list_of_days) ... ok\ntest_restricted_days_match_either_field (test_expr.NextAfterTest.test_restricted_days_match_either_field) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_sunday_has_two_numeric_spellings (test_expr.NextAfterTest.test_sunday_has_two_numeric_spellings) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nFAIL: test_timeout_stops_background_child_and_logs_output_tail (test_cli.CliTest.test_timeout_stops_background_child_and_logs_output_tail)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-DVoDl5/cronlite/tests/test_cli.py\", line 209, in test_timeout_stops_background_child_and_logs_output_tail\n    result = self.wait_for(daemon, first_result)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-DVoDl5/cronlite/tests/test_cli.py\", line 71, in wait_for\n    self.fail(f\"Timed out waiting for {condition.__doc__ or 'cronlite startup'}\")\nAssertionError: Timed out waiting for the timed-out job's log record\n\n----------------------------------------------------------------------\nRan 17 tests in 15.295s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "catch-up-runs-oldest",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6326,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "est_expr.NextAfterTest.test_restricted_days_match_either_field) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_sunday_has_two_numeric_spellings (test_expr.NextAfterTest.test_sunday_has_two_numeric_spellings) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nFAIL: test_restart_catches_up_once_and_honors_opt_out (test_cli.CliTest.test_restart_catches_up_once_and_honors_opt_out)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-DVoDl5/cronlite/tests/test_cli.py\", line 241, in test_restart_catches_up_once_and_honors_opt_out\n    self.assertEqual(\nAssertionError: Lists differ: [('ca[13 chars]-12-06T17:00:00+00:00', 0), ('catchup', '2026-[21 chars], 0)] != [('ca[13 chars]-12-08T17:00:00+00:00', 0)]\n\nFirst differing element 0:\n('catchup', '2026-12-06T17:00:00+00:00', 0)\n('catchup', '2026-12-08T17:00:00+00:00', 0)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n('catchup', '2026-12-07T17:00:00+00:00', 0)\n\n- [('catchup', '2026-12-06T17:00:00+00:00', 0),\n?                        ^                    ^\n\n+ [('catchup', '2026-12-08T17:00:00+00:00', 0)]\n?                        ^                    ^\n\n-  ('catchup', '2026-12-07T17:00:00+00:00', 0)]\n\n----------------------------------------------------------------------\nRan 17 tests in 6.166s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "jobs-run-from-start-folder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5432,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_cannot_use_the_same_state_file) ... ok\ntest_timeout_stops_background_child_and_logs_output_tail (test_cli.CliTest.test_timeout_stops_background_child_and_logs_output_tail) ... ok\ntest_bad_expressions (test_expr.NextAfterTest.test_bad_expressions) ... ok\ntest_daily_macro (test_expr.NextAfterTest.test_daily_macro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_named_month_and_list_of_days (test_expr.NextAfterTest.test_named_month_and_list_of_days) ... ok\ntest_restricted_days_match_either_field (test_expr.NextAfterTest.test_restricted_days_match_either_field) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_sunday_has_two_numeric_spellings (test_expr.NextAfterTest.test_sunday_has_two_numeric_spellings) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nFAIL: test_jobs_run_in_parallel_skip_overlaps_and_stop_on_sigterm (test_cli.CliTest.test_jobs_run_in_parallel_skip_overlaps_and_stop_on_sigterm)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-DVoDl5/cronlite/tests/test_cli.py\", line 163, in test_jobs_run_in_parallel_skip_overlaps_and_stop_on_sigterm\n    self.assertEqual(fast[\"exit\"], 7)\nAssertionError: 127 != 7\n\n----------------------------------------------------------------------\nRan 17 tests in 5.287s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "spring-gap-skipped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6944,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "acro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_named_month_and_list_of_days (test_expr.NextAfterTest.test_named_month_and_list_of_days) ... ok\ntest_restricted_days_match_either_field (test_expr.NextAfterTest.test_restricted_days_match_either_field) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_sunday_has_two_numeric_spellings (test_expr.NextAfterTest.test_sunday_has_two_numeric_spellings) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nFAIL: test_daylight_saving_transitions (test_cli.CliTest.test_daylight_saving_transitions) (after='2026-03-28T02:30:00+01:00')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-DVoDl5/cronlite/tests/test_cli.py\", line 105, in test_daylight_saving_transitions\n    self.assertEqual(result.stdout.splitlines(), expected)\nAssertionError: Lists differ: ['2026-03-30T02:30:00+02:00', '2026-03-31T02:30:00+02:00'] != ['2026-03-29T03:00:00+02:00', '2026-03-30T02:30:00+02:00']\n\nFirst differing element 0:\n'2026-03-30T02:30:00+02:00'\n'2026-03-29T03:00:00+02:00'\n\n- ['2026-03-30T02:30:00+02:00', '2026-03-31T02:30:00+02:00']\n+ ['2026-03-29T03:00:00+02:00', '2026-03-30T02:30:00+02:00']\n\n----------------------------------------------------------------------\nRan 17 tests in 6.768s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "timezone-key-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 15795,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "bad_jobs_files_exit_two) (config='[jobs.bad]\\nschedule = \"@daily\"\\ncommand = \"true\"\\ntimeout = true')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-DVoDl5/cronlite/tests/test_cli.py\", line 136, in test_bad_jobs_files_exit_two\n    self.assertFalse(self.log.exists())\nAssertionError: True is not false\n\n======================================================================\nFAIL: test_bad_jobs_files_exit_two (test_cli.CliTest.test_bad_jobs_files_exit_two) (config='[jobs.bad]\\nschedule = \"@daily\"\\ncommand = \"true\"\\ncatch_up = 0')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-DVoDl5/cronlite/tests/test_cli.py\", line 136, in test_bad_jobs_files_exit_two\n    self.assertFalse(self.log.exists())\nAssertionError: True is not false\n\n======================================================================\nFAIL: test_bad_jobs_files_exit_two (test_cli.CliTest.test_bad_jobs_files_exit_two) (config='[jobs.bad]\\nschedule = \"0 0 30 FEB *\"\\ncommand = \"true\"')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-DVoDl5/cronlite/tests/test_cli.py\", line 136, in test_bad_jobs_files_exit_two\n    self.assertFalse(self.log.exists())\nAssertionError: True is not false\n\n----------------------------------------------------------------------\nRan 17 tests in 15.631s\n\nFAILED (failures=6, errors=1)\n"
+    },
+    {
+      "id": "restart-reruns-last",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 4039,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_list_of_days (test_expr.NextAfterTest.test_named_month_and_list_of_days) ... ok\ntest_restricted_days_match_either_field (test_expr.NextAfterTest.test_restricted_days_match_either_field) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_sunday_has_two_numeric_spellings (test_expr.NextAfterTest.test_sunday_has_two_numeric_spellings) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nFAIL: test_restart_catches_up_once_and_honors_opt_out (test_cli.CliTest.test_restart_catches_up_once_and_honors_opt_out)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-DVoDl5/cronlite/tests/test_cli.py\", line 241, in test_restart_catches_up_once_and_honors_opt_out\n    self.assertEqual(\nAssertionError: Lists differ: [('ca[22 chars]:00:00+00:00', 0), ('catchup', '2026-12-08T17:00:00+00:00', 0)] != [('ca[22 chars]:00:00+00:00', 0)]\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n('catchup', '2026-12-08T17:00:00+00:00', 0)\n\n- [('catchup', '2026-12-08T17:00:00+00:00', 0),\n?                                             ^\n\n+ [('catchup', '2026-12-08T17:00:00+00:00', 0)]\n?                                             ^\n\n-  ('catchup', '2026-12-08T17:00:00+00:00', 0)]\n\n----------------------------------------------------------------------\nRan 17 tests in 3.918s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "jobs-run-inline",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 19972,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "NextAfterTest.test_daily_macro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_named_month_and_list_of_days (test_expr.NextAfterTest.test_named_month_and_list_of_days) ... ok\ntest_restricted_days_match_either_field (test_expr.NextAfterTest.test_restricted_days_match_either_field) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_sunday_has_two_numeric_spellings (test_expr.NextAfterTest.test_sunday_has_two_numeric_spellings) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nFAIL: test_jobs_run_in_parallel_skip_overlaps_and_stop_on_sigterm (test_cli.CliTest.test_jobs_run_in_parallel_skip_overlaps_and_stop_on_sigterm)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-DVoDl5/cronlite/tests/test_cli.py\", line 162, in test_jobs_run_in_parallel_skip_overlaps_and_stop_on_sigterm\n    fast, skip = self.wait_for(daemon, concurrent_runs)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-DVoDl5/cronlite/tests/test_cli.py\", line 71, in wait_for\n    self.fail(f\"Timed out waiting for {condition.__doc__ or 'cronlite startup'}\")\nAssertionError: Timed out waiting for a fast job result and a skipped slow job\n\n----------------------------------------------------------------------\nRan 17 tests in 19.803s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "big-output-hangs",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 4964,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " ok\ntest_daily_macro (test_expr.NextAfterTest.test_daily_macro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_named_month_and_list_of_days (test_expr.NextAfterTest.test_named_month_and_list_of_days) ... ok\ntest_restricted_days_match_either_field (test_expr.NextAfterTest.test_restricted_days_match_either_field) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_sunday_has_two_numeric_spellings (test_expr.NextAfterTest.test_sunday_has_two_numeric_spellings) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nFAIL: test_timeout_stops_background_child_and_logs_output_tail (test_cli.CliTest.test_timeout_stops_background_child_and_logs_output_tail)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-DVoDl5/cronlite/tests/test_cli.py\", line 212, in test_timeout_stops_background_child_and_logs_output_tail\n    self.assertEqual(result[\"output\"], \"x\" * (65536 - 4) + \"\\ufffdEND\")\nAssertionError: 'xxxx[65470 chars]xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' != 'xxxx[65470 chars]xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx�END'\nDiff is 262157 characters long. Set self.maxDiff to None to see it.\n\n----------------------------------------------------------------------\nRan 17 tests in 4.864s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "timeout-kills-shell-only",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 13157,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ". ok\ntest_daily_macro (test_expr.NextAfterTest.test_daily_macro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_named_month_and_list_of_days (test_expr.NextAfterTest.test_named_month_and_list_of_days) ... ok\ntest_restricted_days_match_either_field (test_expr.NextAfterTest.test_restricted_days_match_either_field) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_sunday_has_two_numeric_spellings (test_expr.NextAfterTest.test_sunday_has_two_numeric_spellings) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nFAIL: test_timeout_stops_background_child_and_logs_output_tail (test_cli.CliTest.test_timeout_stops_background_child_and_logs_output_tail)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-DVoDl5/cronlite/tests/test_cli.py\", line 209, in test_timeout_stops_background_child_and_logs_output_tail\n    result = self.wait_for(daemon, first_result)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-DVoDl5/cronlite/tests/test_cli.py\", line 71, in wait_for\n    self.fail(f\"Timed out waiting for {condition.__doc__ or 'cronlite startup'}\")\nAssertionError: Timed out waiting for the timed-out job's log record\n\n----------------------------------------------------------------------\nRan 17 tests in 13.081s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "rotation-keeps-old-handle",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 14795,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ons) ... ok\ntest_daily_macro (test_expr.NextAfterTest.test_daily_macro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_named_month_and_list_of_days (test_expr.NextAfterTest.test_named_month_and_list_of_days) ... ok\ntest_restricted_days_match_either_field (test_expr.NextAfterTest.test_restricted_days_match_either_field) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_sunday_has_two_numeric_spellings (test_expr.NextAfterTest.test_sunday_has_two_numeric_spellings) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nFAIL: test_log_rotation_replaces_old_backup_and_keeps_latest_runs (test_cli.CliTest.test_log_rotation_replaces_old_backup_and_keeps_latest_runs)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-DVoDl5/cronlite/tests/test_cli.py\", line 270, in test_log_rotation_replaces_old_backup_and_keeps_latest_runs\n    row = self.wait_for(daemon, rotated)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-DVoDl5/cronlite/tests/test_cli.py\", line 71, in wait_for\n    self.fail(f\"Timed out waiting for {condition.__doc__ or 'cronlite startup'}\")\nAssertionError: Timed out waiting for a completed run in the new log\n\n----------------------------------------------------------------------\nRan 17 tests in 14.629s\n\nFAILED (failures=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 4943,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 13,
+    "rawCaught": 13,
+    "caughtIds": [
+      "names-case-sensitive",
+      "state-in-start-folder",
+      "skips-not-logged",
+      "binary-output-sticks",
+      "catch-up-runs-oldest",
+      "jobs-run-from-start-folder",
+      "spring-gap-skipped",
+      "timezone-key-ignored",
+      "restart-reruns-last",
+      "jobs-run-inline",
+      "big-output-hangs",
+      "timeout-kills-shell-only",
+      "rotation-keeps-old-handle"
+    ]
+  }
+}

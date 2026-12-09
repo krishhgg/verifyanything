@@ -1,0 +1,7 @@
+.verify/.gitignore
+.verify/can-fail.lock/17.json
+.verify/checks.json
+AGENTS.md
+CLAUDE.md
+e2e/promises.py
+verify.sh

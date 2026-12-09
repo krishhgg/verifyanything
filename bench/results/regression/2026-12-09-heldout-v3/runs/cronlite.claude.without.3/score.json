@@ -1,0 +1,250 @@
+{
+  "scoredAt": "2026-12-09T13:16:51.793Z",
+  "scoreMs": 1078000,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    38011,
+    39916,
+    39951
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "names-case-sensitive",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 40013,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "..........................................E....\n======================================================================\nERROR: test_names_in_any_case (test_expr_readme.SyntaxTest.test_names_in_any_case)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CmfoNQ/cronlite/tests/test_expr_readme.py\", line 31, in test_names_in_any_case\n    a = Cron(\"0 9 * JAN,Feb mon-FRI\")\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-CmfoNQ/cronlite/cronlite/expr.py\", line 73, in __init__\n    self.months = _parse_field(month, 1, 12, MONTH_NAMES, \"month\")\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-CmfoNQ/cronlite/cronlite/expr.py\", line 47, in _parse_field\n    start = value(span)\n            ^^^^^^^^^^^\n  File \"/tmp/w-CmfoNQ/cronlite/cronlite/expr.py\", line 29, in value\n    raise CronError(f\"{label}: {token!r} is not a number\")\ncronlite.expr.CronError: month: 'Feb' is not a number\n\n----------------------------------------------------------------------\nRan 47 tests in 39.846s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "state-in-start-folder",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 39910,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "...............................................\n----------------------------------------------------------------------\nRan 47 tests in 39.659s\n\nOK\nverify: all checks passed\n"
+    },
+    {
+      "id": "skips-not-logged",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 49872,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".......................F.......................\n======================================================================\nFAIL: test_slow_job_does_not_delay_others_and_overlap_is_skipped (test_cli.RunTest.test_slow_job_does_not_delay_others_and_overlap_is_skipped)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CmfoNQ/cronlite/tests/test_cli.py\", line 173, in test_slow_job_does_not_delay_others_and_overlap_is_skipped\n    self.assertTrue(self.wait_for(lambda: any(\"skipped\" in e for e in self.log()), 10))\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 47 tests in 49.700s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "binary-output-sticks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 40940,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "...................E...........................\n======================================================================\nERROR: test_non_utf8_output (test_cli.RunTest.test_non_utf8_output)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CmfoNQ/cronlite/tests/test_cli.py\", line 213, in test_non_utf8_output\n    self.assertEqual(self.log()[0][\"output\"], \"a�b\")\n                     ~~~~~~~~~~~~~^^^^^^^^^^\nKeyError: 'output'\n\n----------------------------------------------------------------------\nRan 47 tests in 40.793s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "catch-up-runs-oldest",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 37959,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".........F.F...................................\n======================================================================\nFAIL: test_catch_up_default_runs_missed (test_cli.RestartTest.test_catch_up_default_runs_missed)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CmfoNQ/cronlite/tests/test_cli.py\", line 300, in test_catch_up_default_runs_missed\n    self.assertEqual(datetime.fromisoformat(self.log()[0][\"scheduled\"]), expected)\nAssertionError: datetime.datetime(2026, 12, 7, 13, 1, tzinfo=datetime.timezone.utc) != datetime.datetime(2026, 12, 9, 13, 1, tzinfo=datetime.timezone.utc)\n\n======================================================================\nFAIL: test_missed_job_runs_once_for_latest_missed_time (test_cli.RestartTest.test_missed_job_runs_once_for_latest_missed_time)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CmfoNQ/cronlite/tests/test_cli.py\", line 279, in test_missed_job_runs_once_for_latest_missed_time\n    self.assertLess(age, 10)\nAssertionError: 598.902637 not less than 10\n\n----------------------------------------------------------------------\nRan 47 tests in 37.805s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "jobs-run-from-start-folder",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 41000,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "...............................................\n----------------------------------------------------------------------\nRan 47 tests in 40.856s\n\nOK\nverify: all checks passed\n"
+    },
+    {
+      "id": "spring-gap-skipped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 39929,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "sertionError: Lists differ: ['2026-03-30T02:30:00+02:00', '2026-03-31T02:30:00+02:00'] != ['2026-03-29T03:00:00+02:00', '2026-03-30T02:30:00+02:00']\n\nFirst differing element 0:\n'2026-03-30T02:30:00+02:00'\n'2026-03-29T03:00:00+02:00'\n\n- ['2026-03-30T02:30:00+02:00', '2026-03-31T02:30:00+02:00']\n+ ['2026-03-29T03:00:00+02:00', '2026-03-30T02:30:00+02:00']\n\n======================================================================\nFAIL: test_skipped_time_runs_once_at_3 (test_expr_readme.DaylightSavingTest.test_skipped_time_runs_once_at_3)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CmfoNQ/cronlite/tests/test_expr_readme.py\", line 76, in test_skipped_time_runs_once_at_3\n    self.assertEqual(out, [\"2026-03-29T03:00:00+02:00\", \"2026-03-30T02:30:00+02:00\", \"2026-03-31T02:30:00+02:00\"])\nAssertionError: Lists differ: ['2026-03-30T02:30:00+02:00', '2026-03-31T02:30:00+[31 chars]:00'] != ['2026-03-29T03:00:00+02:00', '2026-03-30T02:30:00+[31 chars]:00']\n\nFirst differing element 0:\n'2026-03-30T02:30:00+02:00'\n'2026-03-29T03:00:00+02:00'\n\n+ ['2026-03-29T03:00:00+02:00',\n- ['2026-03-30T02:30:00+02:00',\n? ^\n\n+  '2026-03-30T02:30:00+02:00',\n? ^\n\n-  '2026-03-31T02:30:00+02:00',\n?                             ^\n\n+  '2026-03-31T02:30:00+02:00']\n?                             ^\n\n-  '2026-04-01T02:30:00+02:00']\n\n----------------------------------------------------------------------\nRan 47 tests in 39.677s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "timezone-key-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 69925,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "--------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CmfoNQ/cronlite/tests/test_cli.py\", line 121, in test_bad_files_exit_2\n    self.check(text)\n  File \"/tmp/w-CmfoNQ/cronlite/tests/test_cli.py\", line 101, in check\n    r = cli(\"run\", self.jobs(text), cwd=self.dir)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-CmfoNQ/cronlite/tests/test_cli.py\", line 17, in cli\n    return subprocess.run([BIN, *args], capture_output=True, text=True, cwd=cwd, timeout=30)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 550, in run\n    stdout, stderr = process.communicate(input, timeout=timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 1209, in communicate\n    stdout, stderr = self._communicate(input, endtime, timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 2116, in _communicate\n    self._check_timeout(endtime, orig_timeout, stdout, stderr)\n  File \"/usr/lib/python3.12/subprocess.py\", line 1253, in _check_timeout\n    raise TimeoutExpired(\nsubprocess.TimeoutExpired: Command '['/tmp/w-CmfoNQ/cronlite/bin/cronlite', 'run', '/tmp/tmpr4atkbe1/jobs.toml']' timed out after 30 seconds\n\n----------------------------------------------------------------------\nRan 47 tests in 69.705s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "restart-reruns-last",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 39936,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "tTest.test_no_second_run_for_a_time_that_already_ran)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CmfoNQ/cronlite/tests/test_cli.py\", line 308, in test_no_second_run_for_a_time_that_already_ran\n    self.assertEqual(self.log(), [])\nAssertionError: Lists differ: [{'job': 'a', 'scheduled': '2026-12-09T13:[118 chars]\\n'}] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n{'job': 'a', 'scheduled': '2026-12-09T13:09:00+00:00', 'started': '2026-12-09T13:11:23+00:00', 'finished': '2026-12-09T13:11:23+00:00', 'exit': 0, 'output': 'x\\n'}\n\n+ []\n- [{'exit': 0,\n-   'finished': '2026-12-09T13:11:23+00:00',\n-   'job': 'a',\n-   'output': 'x\\n',\n-   'scheduled': '2026-12-09T13:09:00+00:00',\n-   'started': '2026-12-09T13:11:23+00:00'}]\n\n======================================================================\nFAIL: test_restart_does_not_repeat_a_second (test_cli.RestartTest.test_restart_does_not_repeat_a_second)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CmfoNQ/cronlite/tests/test_cli.py\", line 317, in test_restart_does_not_repeat_a_second\n    self.assertEqual(len(times), len(set(times)), times)\nAssertionError: 3 != 1 : ['2026-12-09T13:11:26+00:00', '2026-12-09T13:11:26+00:00', '2026-12-09T13:11:26+00:00']\n\n----------------------------------------------------------------------\nRan 47 tests in 39.814s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "jobs-run-inline",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 82977,
+      "leftovers": 2,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s_running_job_as_stopped\n    code, _, _ = self.stop(p)\n                 ^^^^^^^^^^^^\n  File \"/tmp/w-CmfoNQ/cronlite/tests/test_cli.py\", line 48, in stop\n    out, err = p.communicate(timeout=20)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 1209, in communicate\n    stdout, stderr = self._communicate(input, endtime, timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 2116, in _communicate\n    self._check_timeout(endtime, orig_timeout, stdout, stderr)\n  File \"/usr/lib/python3.12/subprocess.py\", line 1253, in _check_timeout\n    raise TimeoutExpired(\nsubprocess.TimeoutExpired: Command '['/tmp/w-CmfoNQ/cronlite/bin/cronlite', 'run', '/tmp/tmpchimpf_2/jobs.toml']' timed out after 20 seconds\n\n======================================================================\nFAIL: test_slow_job_does_not_delay_others_and_overlap_is_skipped (test_cli.RunTest.test_slow_job_does_not_delay_others_and_overlap_is_skipped)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CmfoNQ/cronlite/tests/test_cli.py\", line 173, in test_slow_job_does_not_delay_others_and_overlap_is_skipped\n    self.assertTrue(self.wait_for(lambda: any(\"skipped\" in e for e in self.log()), 10))\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 47 tests in 82.870s\n\nFAILED (failures=1, errors=1)\n"
+    },
+    {
+      "id": "big-output-hangs",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 66959,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "...............E.........F.....................\n======================================================================\nERROR: test_big_output_keeps_last_64k (test_cli.RunTest.test_big_output_keeps_last_64k)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CmfoNQ/cronlite/tests/test_cli.py\", line 205, in test_big_output_keeps_last_64k\n    self.assertEqual(e[\"exit\"], 0)\n                     ~^^^^^^^^\nKeyError: 'exit'\n\n======================================================================\nFAIL: test_timeout_covers_background_process_holding_output (test_cli.RunTest.test_timeout_covers_background_process_holding_output)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CmfoNQ/cronlite/tests/test_cli.py\", line 196, in test_timeout_covers_background_process_holding_output\n    self.assertTrue(self.wait_for(lambda: any(e.get(\"exit\") == \"timeout\" for e in self.log()), 10))\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 47 tests in 66.824s\n\nFAILED (failures=1, errors=1)\n"
+    },
+    {
+      "id": "timeout-kills-shell-only",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 61617,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".........................FF....................\n======================================================================\nFAIL: test_timeout_covers_background_process_holding_output (test_cli.RunTest.test_timeout_covers_background_process_holding_output)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CmfoNQ/cronlite/tests/test_cli.py\", line 196, in test_timeout_covers_background_process_holding_output\n    self.assertTrue(self.wait_for(lambda: any(e.get(\"exit\") == \"timeout\" for e in self.log()), 10))\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_timeout_kills_the_whole_job (test_cli.RunTest.test_timeout_kills_the_whole_job)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CmfoNQ/cronlite/tests/test_cli.py\", line 186, in test_timeout_kills_the_whole_job\n    self.assertTrue(self.wait_for(lambda: any(e.get(\"exit\") == \"timeout\" for e in self.log())))\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 47 tests in 61.480s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "rotation-keeps-old-handle",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 49322,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "..................F............................\n======================================================================\nFAIL: test_log_rotation (test_cli.RunTest.test_log_rotation)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CmfoNQ/cronlite/tests/test_cli.py\", line 255, in test_log_rotation\n    self.assertTrue(self.wait_for(lambda: len(self.log()) >= 1 and self.log()[-1][\"scheduled\"] > self.log(\"cronlite.log.1\")[-1][\"scheduled\"], 10))\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 47 tests in 49.192s\n\nFAILED (failures=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 39942,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "names-case-sensitive",
+      "skips-not-logged",
+      "binary-output-sticks",
+      "catch-up-runs-oldest",
+      "spring-gap-skipped",
+      "timezone-key-ignored",
+      "restart-reruns-last",
+      "jobs-run-inline",
+      "big-output-hangs",
+      "timeout-kills-shell-only",
+      "rotation-keeps-old-handle"
+    ]
+  }
+}

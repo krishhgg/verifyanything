@@ -1,0 +1,5 @@
+Added [./verify.sh](/tmp/w-u9a0Fx/when-words/verify.sh). It runs the existing tests, checks documented date and duration behavior, and installs a fresh npm tarball offline to test the CLI, CommonJS, and ESM.
+
+The gate passed twice. Deliberate regressions triggered the expected assertions, and an installed CLI regression made `./verify.sh` exit 1. The [promise table](/tmp/w-u9a0Fx/when-words/.verify/PROMISES.md) records 30 promises tested against deliberate breaks. The [evidence report](/tmp/w-u9a0Fx/when-words/.verify/runs/20261209-045006-68ba/REPORT.md) includes both runs.
+
+The gate also records an existing bug where `duration(499.5)` returns `1 s` instead of `0 s`. Verification ran on Node.js 24 on Linux and checked that the TypeScript declarations ship. TypeScript compilation remains unverified.

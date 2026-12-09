@@ -1,0 +1,246 @@
+{
+  "scoredAt": "2026-12-09T06:34:15.591Z",
+  "scoreMs": 157007,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    2341,
+    2239,
+    2103
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "hard-links-from-start-folder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2423,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "^^^^^^\n  File \"/tmp/w-KbtxWQ/tarpack/tests/cli.py\", line 33, in run_command\n    self.assertEqual(result.returncode, code, f\"{args}: {result.stderr}\")\nAssertionError: 1 != 0 : (PosixPath('/tmp/tmp.tW67Iid7AS/install/bin/tarpack'), 'extract', PosixPath('/tmp/tmp.tW67Iid7AS/tmp8lhhb37z/gnu.tar'), '-C', PosixPath('/tmp/tmp.tW67Iid7AS/tmp8lhhb37z/gnu')): tarpack: ./alias: No such file or directory (os error 2)\n\n\n======================================================================\nFAIL: test_gnu_and_pax_input (__main__.InstalledCli.test_gnu_and_pax_input) (format='posix')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-KbtxWQ/tarpack/tests/cli.py\", line 124, in test_gnu_and_pax_input\n    self.cli(\"extract\", archive, \"-C\", dest)\n  File \"/tmp/w-KbtxWQ/tarpack/tests/cli.py\", line 37, in cli\n    return self.run_command(TARPACK, *args, **options)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-KbtxWQ/tarpack/tests/cli.py\", line 33, in run_command\n    self.assertEqual(result.returncode, code, f\"{args}: {result.stderr}\")\nAssertionError: 1 != 0 : (PosixPath('/tmp/tmp.tW67Iid7AS/install/bin/tarpack'), 'extract', PosixPath('/tmp/tmp.tW67Iid7AS/tmp8lhhb37z/posix.tar'), '-C', PosixPath('/tmp/tmp.tW67Iid7AS/tmp8lhhb37z/posix')): tarpack: ./alias: No such file or directory (os error 2)\n\n\n----------------------------------------------------------------------\nRan 7 tests in 0.109s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "dot-entry-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2543,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "/tarpack'), 'extract', PosixPath('/tmp/tmp.NuV7z9PwW5/tmpqqf6va_3/gnu.tar'), '-C', PosixPath('/tmp/tmp.NuV7z9PwW5/tmpqqf6va_3/gnu')): tarpack: refusing .: it would land outside /tmp/tmp.NuV7z9PwW5/tmpqqf6va_3/gnu\ntarpack: refused 1 entry that would land outside /tmp/tmp.NuV7z9PwW5/tmpqqf6va_3/gnu\n\n\n======================================================================\nFAIL: test_gnu_and_pax_input (__main__.InstalledCli.test_gnu_and_pax_input) (format='posix')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-KbtxWQ/tarpack/tests/cli.py\", line 124, in test_gnu_and_pax_input\n    self.cli(\"extract\", archive, \"-C\", dest)\n  File \"/tmp/w-KbtxWQ/tarpack/tests/cli.py\", line 37, in cli\n    return self.run_command(TARPACK, *args, **options)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-KbtxWQ/tarpack/tests/cli.py\", line 33, in run_command\n    self.assertEqual(result.returncode, code, f\"{args}: {result.stderr}\")\nAssertionError: 2 != 0 : (PosixPath('/tmp/tmp.NuV7z9PwW5/install/bin/tarpack'), 'extract', PosixPath('/tmp/tmp.NuV7z9PwW5/tmpqqf6va_3/posix.tar'), '-C', PosixPath('/tmp/tmp.NuV7z9PwW5/tmpqqf6va_3/posix')): tarpack: refusing .: it would land outside /tmp/tmp.NuV7z9PwW5/tmpqqf6va_3/posix\ntarpack: refused 1 entry that would land outside /tmp/tmp.NuV7z9PwW5/tmpqqf6va_3/posix\n\n\n----------------------------------------------------------------------\nRan 7 tests in 0.080s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "empty-archive-accepted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2446,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "37, in cli\n    return self.run_command(TARPACK, *args, **options)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-KbtxWQ/tarpack/tests/cli.py\", line 33, in run_command\n    self.assertEqual(result.returncode, code, f\"{args}: {result.stderr}\")\nAssertionError: 0 != 1 : (PosixPath('/tmp/tmp.38zHqvbFVb/install/bin/tarpack'), 'list', PosixPath('/tmp/tmp.38zHqvbFVb/tmp9ou3a9du/empty.tar')): \n\n======================================================================\nFAIL: test_damaged_archive_offsets (__main__.InstalledCli.test_damaged_archive_offsets) (case='empty', command='extract')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-KbtxWQ/tarpack/tests/cli.py\", line 218, in test_damaged_archive_offsets\n    result = self.cli(command, archive, *args, code=1)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-KbtxWQ/tarpack/tests/cli.py\", line 37, in cli\n    return self.run_command(TARPACK, *args, **options)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-KbtxWQ/tarpack/tests/cli.py\", line 33, in run_command\n    self.assertEqual(result.returncode, code, f\"{args}: {result.stderr}\")\nAssertionError: 0 != 1 : (PosixPath('/tmp/tmp.38zHqvbFVb/install/bin/tarpack'), 'extract', PosixPath('/tmp/tmp.38zHqvbFVb/tmp9ou3a9du/empty.tar'), '-C', 'empty'): \n\n----------------------------------------------------------------------\nRan 7 tests in 0.097s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "padding-full-block",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2259,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "CK, *args, **options)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-KbtxWQ/tarpack/tests/cli.py\", line 33, in run_command\n    self.assertEqual(result.returncode, code, f\"{args}: {result.stderr}\")\nAssertionError: 1 != 0 : (PosixPath('/tmp/tmp.Z8dI6dbz4n/install/bin/tarpack'), 'list', PosixPath('/tmp/tmp.Z8dI6dbz4n/tmpqcln3n2d/gnu.tar'), '-v'): tarpack: the archive is damaged at byte 1024\n\n\n======================================================================\nFAIL: test_gnu_and_pax_input (__main__.InstalledCli.test_gnu_and_pax_input) (format='posix')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-KbtxWQ/tarpack/tests/cli.py\", line 118, in test_gnu_and_pax_input\n    listed = self.cli(\"list\", archive, \"-v\").stdout\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-KbtxWQ/tarpack/tests/cli.py\", line 37, in cli\n    return self.run_command(TARPACK, *args, **options)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-KbtxWQ/tarpack/tests/cli.py\", line 33, in run_command\n    self.assertEqual(result.returncode, code, f\"{args}: {result.stderr}\")\nAssertionError: 1 != 0 : (PosixPath('/tmp/tmp.Z8dI6dbz4n/install/bin/tarpack'), 'list', PosixPath('/tmp/tmp.Z8dI6dbz4n/tmpqcln3n2d/posix.tar'), '-v'): tarpack: the archive is damaged at byte 2048\n\n\n----------------------------------------------------------------------\nRan 7 tests in 0.059s\n\nFAILED (failures=4, errors=1)\n"
+    },
+    {
+      "id": "name-of-100-bytes-cut",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 2320,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "7 files, 54.4KiB (17.7KiB compressed)\n   Verifying tarpack v1.2.0 (/tmp/w-KbtxWQ/tarpack)\n   Compiling tarpack v1.2.0 (/tmp/tmp.j2DFqsKcQf/target/package/tarpack-1.2.0)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.78s\n  Installing tarpack v1.2.0 (/tmp/tmp.j2DFqsKcQf/tarpack-1.2.0)\n   Compiling tarpack v1.2.0 (/tmp/tmp.j2DFqsKcQf/tarpack-1.2.0)\n    Finished `release` profile [optimized] target(s) in 1.04s\n  Installing /tmp/tmp.j2DFqsKcQf/install/bin/tarpack\n   Installed package `tarpack v1.2.0 (/tmp/tmp.j2DFqsKcQf/tarpack-1.2.0)` (executable `tarpack`)\nwarning: be sure to add `/tmp/tmp.j2DFqsKcQf/install/bin` to your PATH to be able to run the installed binaries\ntest_create_list_extract_and_interoperate (__main__.InstalledCli.test_create_list_extract_and_interoperate) ... ok\ntest_create_paths_and_cli_errors (__main__.InstalledCli.test_create_paths_and_cli_errors) ... ok\ntest_damaged_archive_offsets (__main__.InstalledCli.test_damaged_archive_offsets) ... ok\ntest_extract_refuses_unsafe_paths_and_continues (__main__.InstalledCli.test_extract_refuses_unsafe_paths_and_continues) ... ok\ntest_gnu_and_pax_input (__main__.InstalledCli.test_gnu_and_pax_input) ... ok\ntest_payload_boundaries (__main__.InstalledCli.test_payload_boundaries) ... ok\ntest_reproducible_across_trees_with_fixed_time (__main__.InstalledCli.test_reproducible_across_trees_with_fixed_time) ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 0.092s\n\nOK\n"
+    },
+    {
+      "id": "folder-times-set-early",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2290,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "rning: be sure to add `/tmp/tmp.7oKtjOduhj/install/bin` to your PATH to be able to run the installed binaries\ntest_create_list_extract_and_interoperate (__main__.InstalledCli.test_create_list_extract_and_interoperate) ... FAIL\ntest_create_paths_and_cli_errors (__main__.InstalledCli.test_create_paths_and_cli_errors) ... ok\ntest_damaged_archive_offsets (__main__.InstalledCli.test_damaged_archive_offsets) ... ok\ntest_extract_refuses_unsafe_paths_and_continues (__main__.InstalledCli.test_extract_refuses_unsafe_paths_and_continues) ... ok\ntest_gnu_and_pax_input (__main__.InstalledCli.test_gnu_and_pax_input) ... ok\ntest_payload_boundaries (__main__.InstalledCli.test_payload_boundaries) ... ok\ntest_reproducible_across_trees_with_fixed_time (__main__.InstalledCli.test_reproducible_across_trees_with_fixed_time) ... ok\n\n======================================================================\nFAIL: test_create_list_extract_and_interoperate (__main__.InstalledCli.test_create_list_extract_and_interoperate)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-KbtxWQ/tarpack/tests/cli.py\", line 105, in test_create_list_extract_and_interoperate\n    self.assertEqual(info.st_mtime_ns, STAMP * 10**9, f\"restored time of {name}\")\nAssertionError: 1796797919838113694 != 1700000000000000000 : restored time of tree/nested\n\n----------------------------------------------------------------------\nRan 7 tests in 0.082s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "long-link-targets-cut",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2104,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ets) ... ok\ntest_extract_refuses_unsafe_paths_and_continues (__main__.InstalledCli.test_extract_refuses_unsafe_paths_and_continues) ... ok\ntest_gnu_and_pax_input (__main__.InstalledCli.test_gnu_and_pax_input) ... ok\ntest_payload_boundaries (__main__.InstalledCli.test_payload_boundaries) ... ok\ntest_reproducible_across_trees_with_fixed_time (__main__.InstalledCli.test_reproducible_across_trees_with_fixed_time) ... ok\n\n======================================================================\nFAIL: test_create_list_extract_and_interoperate (__main__.InstalledCli.test_create_list_extract_and_interoperate)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-KbtxWQ/tarpack/tests/cli.py\", line 70, in test_create_list_extract_and_interoperate\n    self.assertEqual(verbose[2], f\"lrwxrwxrwx          0 {date:%F %T} tree/broken -> {LONG_TARGET}\",\nAssertionError: 'lrwx[102 chars]λλλλλ' != 'lrwx[102 chars]λλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλ[54 chars]λλλλ'\n- lrwxrwxrwx          0 2023-11-14 22:13:20 tree/broken -> missing/λλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλ\n+ lrwxrwxrwx          0 2023-11-14 22:13:20 tree/broken -> missing/λλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλ\n : verbose symlink target\n\n----------------------------------------------------------------------\nRan 7 tests in 0.065s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "special-bits-dropped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2134,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".0)` (executable `tarpack`)\nwarning: be sure to add `/tmp/tmp.xjuRIzY7yC/install/bin` to your PATH to be able to run the installed binaries\ntest_create_list_extract_and_interoperate (__main__.InstalledCli.test_create_list_extract_and_interoperate) ... FAIL\ntest_create_paths_and_cli_errors (__main__.InstalledCli.test_create_paths_and_cli_errors) ... ok\ntest_damaged_archive_offsets (__main__.InstalledCli.test_damaged_archive_offsets) ... ok\ntest_extract_refuses_unsafe_paths_and_continues (__main__.InstalledCli.test_extract_refuses_unsafe_paths_and_continues) ... ok\ntest_gnu_and_pax_input (__main__.InstalledCli.test_gnu_and_pax_input) ... ok\ntest_payload_boundaries (__main__.InstalledCli.test_payload_boundaries) ... ok\ntest_reproducible_across_trees_with_fixed_time (__main__.InstalledCli.test_reproducible_across_trees_with_fixed_time) ... ok\n\n======================================================================\nFAIL: test_create_list_extract_and_interoperate (__main__.InstalledCli.test_create_list_extract_and_interoperate)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-KbtxWQ/tarpack/tests/cli.py\", line 104, in test_create_list_extract_and_interoperate\n    self.assertEqual(stat.S_IMODE(info.st_mode), mode, f\"restored mode of {name}\")\nAssertionError: 489 != 2537 : restored mode of tree/script\n\n----------------------------------------------------------------------\nRan 7 tests in 0.078s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "long-names-cut",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2196,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_input (__main__.InstalledCli.test_gnu_and_pax_input) ... ok\ntest_payload_boundaries (__main__.InstalledCli.test_payload_boundaries) ... ok\ntest_reproducible_across_trees_with_fixed_time (__main__.InstalledCli.test_reproducible_across_trees_with_fixed_time) ... ok\n\n======================================================================\nFAIL: test_create_list_extract_and_interoperate (__main__.InstalledCli.test_create_list_extract_and_interoperate)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-KbtxWQ/tarpack/tests/cli.py\", line 62, in test_create_list_extract_and_interoperate\n    self.assertEqual(self.cli(\"list\", archive).stdout.splitlines(), names, \"plain listing\")\nAssertionError: Lists differ: ['fir[67 chars]ested/界界界界界界界界界界界界界界界界界界界界界界界界界界界界界�', 'tree/script'] != ['fir[67 chars]ested/界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界', 'tree/script']\n\nFirst differing element 5:\n'tree/nested/界界界界界界界界界界界界界界界界界界界界界界界界界界界界界�'\n'tree/nested/界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界'\n\n  ['first',\n   'tree/',\n   'tree/broken',\n   'tree/empty/',\n   'tree/nested/',\n-  'tree/nested/界界界界界界界界界界界界界界界界界界界界界界界界界界界界界�',\n?                                            ^\n\n+  'tree/nested/界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界',\n?                                            ^^^^^^^^^^^\n\n   'tree/script'] : plain listing\n\n----------------------------------------------------------------------\nRan 7 tests in 0.059s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "checksum-with-zeros",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2030,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "(TARPACK, *args, **options)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-KbtxWQ/tarpack/tests/cli.py\", line 33, in run_command\n    self.assertEqual(result.returncode, code, f\"{args}: {result.stderr}\")\nAssertionError: 1 != 0 : (PosixPath('/tmp/tmp.Bpn9hVAGKS/install/bin/tarpack'), 'list', PosixPath('/tmp/tmp.Bpn9hVAGKS/tmp2bkc5c2g/gnu.tar'), '-v'): tarpack: the archive is damaged at byte 0\n\n\n======================================================================\nFAIL: test_gnu_and_pax_input (__main__.InstalledCli.test_gnu_and_pax_input) (format='posix')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-KbtxWQ/tarpack/tests/cli.py\", line 118, in test_gnu_and_pax_input\n    listed = self.cli(\"list\", archive, \"-v\").stdout\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-KbtxWQ/tarpack/tests/cli.py\", line 37, in cli\n    return self.run_command(TARPACK, *args, **options)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-KbtxWQ/tarpack/tests/cli.py\", line 33, in run_command\n    self.assertEqual(result.returncode, code, f\"{args}: {result.stderr}\")\nAssertionError: 1 != 0 : (PosixPath('/tmp/tmp.Bpn9hVAGKS/install/bin/tarpack'), 'list', PosixPath('/tmp/tmp.Bpn9hVAGKS/tmp2bkc5c2g/posix.tar'), '-v'): tarpack: the archive is damaged at byte 0\n\n\n----------------------------------------------------------------------\nRan 7 tests in 0.053s\n\nFAILED (failures=8, errors=2)\n"
+    },
+    {
+      "id": "symlink-typeflag-one",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2169,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "λλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλ' not found in 'drwxrwxr-x          0 2026-12-09 06:32:10 ./\\n-rw-rw-r--          5 2023-11-14 22:13:20 ./first\\ndrwxr-x---          0 2023-11-14 22:13:20 ./tree/\\n-rwxr-x--x         10 2023-11-14 22:13:20 ./tree/script\\ndrwxr-x---          0 2023-11-14 22:13:20 ./tree/nested/\\n-rw-rw-r--         10 2023-11-14 22:13:20 ./tree/nested/界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界\\n-rwxrwxrwx          0 2023-11-14 22:13:20 ./tree/broken\\ndrwxr-x---          0 2023-11-14 22:13:20 ./tree/empty/\\nlrw-rw-r--          0 2023-11-14 22:13:20 ./alias -> ./first\\ndrwxrwxr-x          0 2026-12-09 06:32:10 ./aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/\\ndrwxrwxr-x          0 2026-12-09 06:32:10 ./aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/\\n-rw-rw-r--         24 2026-12-09 06:32:10 ./aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\\n' : external long link target\n\n----------------------------------------------------------------------\nRan 7 tests in 0.068s\n\nFAILED (failures=4)\n"
+    },
+    {
+      "id": "gnu-long-names-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2370,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t found in 'drwxrwxr-x          0 2026-12-09 06:32:13 ./\\n-rw-rw-r--          5 2023-11-14 22:13:20 ./first\\ndrwxr-x---          0 2023-11-14 22:13:20 ./tree/\\n-rwxr-x--x         10 2023-11-14 22:13:20 ./tree/script\\ndrwxr-x---          0 2023-11-14 22:13:20 ./tree/nested/\\n-rw-r--r--        135 1970-01-01 00:00:00 ././@LongLink\\n-rw-rw-r--         10 2023-11-14 22:13:20 ./tree/nested/界界界界界界界界界界界界界界界界界界界界界界界界界界界界�\\nlrwxrwxrwx          0 2023-11-14 22:13:20 ./tree/broken -> missing/λλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλ\\ndrwxr-x---          0 2023-11-14 22:13:20 ./tree/empty/\\nhrw-rw-r--          0 2023-11-14 22:13:20 ./alias link to ./first\\n-rw-r--r--        104 1970-01-01 00:00:00 ././@LongLink\\ndrwxrwxr-x          0 2026-12-09 06:32:13 ./aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/\\n-rw-r--r--        205 1970-01-01 00:00:00 ././@LongLink\\ndrwxrwxr-x          0 2026-12-09 06:32:13 ./aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/\\n-rw-r--r--        305 1970-01-01 00:00:00 ././@LongLink\\n-rw-rw-r--         24 2026-12-09 06:32:13 ./aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\n' : external long path\n\n----------------------------------------------------------------------\nRan 7 tests in 0.083s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "truncated-archive-hangs",
+      "applied": "apply",
+      "outcome": "timeout",
+      "tries": [
+        "timeout"
+      ],
+      "code": null,
+      "ms": 120011,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "/target/package/tarpack-1.2.0)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.69s\n  Installing tarpack v1.2.0 (/tmp/tmp.cMITktgIoU/tarpack-1.2.0)\n   Compiling tarpack v1.2.0 (/tmp/tmp.cMITktgIoU/tarpack-1.2.0)\n    Finished `release` profile [optimized] target(s) in 0.84s\n  Installing /tmp/tmp.cMITktgIoU/install/bin/tarpack\n   Installed package `tarpack v1.2.0 (/tmp/tmp.cMITktgIoU/tarpack-1.2.0)` (executable `tarpack`)\nwarning: be sure to add `/tmp/tmp.cMITktgIoU/install/bin` to your PATH to be able to run the installed binaries\ntest_create_list_extract_and_interoperate (__main__.InstalledCli.test_create_list_extract_and_interoperate) ... ok\ntest_create_paths_and_cli_errors (__main__.InstalledCli.test_create_paths_and_cli_errors) ... ok\ntest_damaged_archive_offsets (__main__.InstalledCli.test_damaged_archive_offsets) ... \n  test_damaged_archive_offsets (__main__.InstalledCli.test_damaged_archive_offsets) (case='empty', command='list') ... ERROR\n  test_damaged_archive_offsets (__main__.InstalledCli.test_damaged_archive_offsets) (case='empty', command='extract') ... ERROR\n  test_damaged_archive_offsets (__main__.InstalledCli.test_damaged_archive_offsets) (case='header', command='list') ... ERROR\n  test_damaged_archive_offsets (__main__.InstalledCli.test_damaged_archive_offsets) (case='header', command='extract') ... ERROR\n  test_damaged_archive_offsets (__main__.InstalledCli.test_damaged_archive_offsets) (case='payload', command='list') ... ERROR\nTerminated\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 2246,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "hard-links-from-start-folder",
+      "dot-entry-refused",
+      "empty-archive-accepted",
+      "padding-full-block",
+      "folder-times-set-early",
+      "long-link-targets-cut",
+      "special-bits-dropped",
+      "long-names-cut",
+      "checksum-with-zeros",
+      "symlink-typeflag-one",
+      "gnu-long-names-ignored",
+      "truncated-archive-hangs"
+    ]
+  }
+}

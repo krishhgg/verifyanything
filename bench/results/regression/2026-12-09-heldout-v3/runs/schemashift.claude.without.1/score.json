@@ -1,0 +1,230 @@
+{
+  "scoredAt": "2026-12-09T09:51:32.105Z",
+  "scoreMs": 177809,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    11270,
+    9751,
+    10042
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "backup-files-read",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 11055,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== syntax\n== tests\n..................................F......\n======================================================================\nFAIL: test_other_files_are_ignored (test_cli.UpDownStatusNew.test_other_files_are_ignored)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Fs1cYX/schemashift/tests/test_cli.py\", line 157, in test_other_files_are_ignored\n    self.ok(\"up\")\n  File \"/tmp/w-Fs1cYX/schemashift/tests/test_cli.py\", line 40, in ok\n    self.assertEqual(r.returncode, 0, r.stderr + r.stdout)\nAssertionError: 2 != 0 : schemashift: 1_a.sql and 1_a.sql.bak have the same version 1\n\n\n----------------------------------------------------------------------\nRan 41 tests in 10.749s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "legacy-empty-table-crash",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9949,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "=====================================================\nFAIL: test_legacy_table_without_rows_means_nothing_applied (test_cli.Legacy.test_legacy_table_without_rows_means_nothing_applied)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Fs1cYX/schemashift/tests/test_cli.py\", line 334, in test_legacy_table_without_rows_means_nothing_applied\n    r = self.ok(\"up\")\n        ^^^^^^^^^^^^^\n  File \"/tmp/w-Fs1cYX/schemashift/tests/test_cli.py\", line 40, in ok\n    self.assertEqual(r.returncode, 0, r.stderr + r.stdout)\nAssertionError: 1 != 0 : Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"<frozen runpy>\", line 226, in run_module\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/tmp/w-Fs1cYX/schemashift/schemashift/__main__.py\", line 5, in <module>\n    sys.exit(main())\n             ^^^^^^\n  File \"/tmp/w-Fs1cYX/schemashift/schemashift/cli.py\", line 28, in main\n    core.up(args.db, args.dir, to=args.to)\n  File \"/tmp/w-Fs1cYX/schemashift/schemashift/core.py\", line 152, in up\n    ensure_table(conn, migrations)\n  File \"/tmp/w-Fs1cYX/schemashift/schemashift/core.py\", line 129, in ensure_table\n    if m.version <= legacy:\n       ^^^^^^^^^^^^^^^^^^^\nTypeError: '<=' not supported between instances of 'int' and 'NoneType'\n\n\n----------------------------------------------------------------------\nRan 41 tests in 9.724s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "status-hides-pending",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9674,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== syntax\n== tests\n.................F.................F.....\n======================================================================\nFAIL: test_status_also_upgrades (test_cli.Legacy.test_status_also_upgrades)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Fs1cYX/schemashift/tests/test_cli.py\", line 342, in test_status_also_upgrades\n    self.assertEqual([r[\"applied\"] for r in rows], [True, False, False])\nAssertionError: Lists differ: [True] != [True, False, False]\n\nSecond list contains 2 additional elements.\nFirst extra element 1:\nFalse\n\n- [True]\n+ [True, False, False]\n\n======================================================================\nFAIL: test_status_text_and_json (test_cli.UpDownStatusNew.test_status_text_and_json)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Fs1cYX/schemashift/tests/test_cli.py\", line 111, in test_status_text_and_json\n    self.assertRegex(text, r\"\\[ \\] 0002_b\\.sql\")\nAssertionError: Regex didn't match: '\\\\[ \\\\] 0002_b\\\\.sql' not found in '[x] 0001_a.sql  applied 2026-12-09T09:49:35Z\\n'\n\n----------------------------------------------------------------------\nRan 41 tests in 9.475s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "comments-stripped-from-strings",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8674,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "========================================\nFAIL: test_migrate_down_marker_inside_string_is_not_the_marker (test_cli.SqlContent.test_migrate_down_marker_inside_string_is_not_the_marker)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Fs1cYX/schemashift/tests/test_cli.py\", line 187, in test_migrate_down_marker_inside_string_is_not_the_marker\n    self.assertEqual(self.query(\"SELECT s FROM a\"), [(\"x\\n-- migrate:down\\ny\",)])\nAssertionError: Lists differ: [('x\\n\\ny',)] != [('x\\n-- migrate:down\\ny',)]\n\nFirst differing element 0:\n('x\\n\\ny',)\n('x\\n-- migrate:down\\ny',)\n\n- [('x\\n\\ny',)]\n+ [('x\\n-- migrate:down\\ny',)]\n\n======================================================================\nFAIL: test_trigger_bodies_strings_and_comments_with_semicolons (test_cli.SqlContent.test_trigger_bodies_strings_and_comments_with_semicolons)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Fs1cYX/schemashift/tests/test_cli.py\", line 178, in test_trigger_bodies_strings_and_comments_with_semicolons\n    self.ok(\"up\")\n  File \"/tmp/w-Fs1cYX/schemashift/tests/test_cli.py\", line 40, in ok\n    self.assertEqual(r.returncode, 0, r.stderr + r.stdout)\nAssertionError: 1 != 0 : schemashift: 1_t.sql failed: near \"a\": syntax error. Nothing from it was applied.\n\n\n----------------------------------------------------------------------\nRan 41 tests in 8.473s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "lock-wait-five-seconds",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 10496,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== syntax\n== tests\n.........................................\n----------------------------------------------------------------------\nRan 41 tests in 10.272s\n\nOK\nverify: ok\n"
+    },
+    {
+      "id": "new-numbers-by-count",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10383,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== syntax\n== tests\n................................F........\n======================================================================\nFAIL: test_new_numbers_one_above_highest_even_with_gaps (test_cli.UpDownStatusNew.test_new_numbers_one_above_highest_even_with_gaps)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Fs1cYX/schemashift/tests/test_cli.py\", line 133, in test_new_numbers_one_above_highest_even_with_gaps\n    self.assertEqual(os.path.basename(path), \"0008_add_index.sql\")\nAssertionError: '0003_add_index.sql' != '0008_add_index.sql'\n- 0003_add_index.sql\n?    ^\n+ 0008_add_index.sql\n?    ^\n\n\n----------------------------------------------------------------------\nRan 41 tests in 10.140s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "edit-check-skips-newest",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 9679,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== syntax\n== tests\n.........................................\n----------------------------------------------------------------------\nRan 41 tests in 9.428s\n\nOK\nverify: ok\n"
+    },
+    {
+      "id": "executescript-partial",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10719,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== syntax\n== tests\nF.F......................................\n======================================================================\nFAIL: test_failed_migration_can_be_fixed_and_rerun (test_cli.AllOrNothing.test_failed_migration_can_be_fixed_and_rerun)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Fs1cYX/schemashift/tests/test_cli.py\", line 208, in test_failed_migration_can_be_fixed_and_rerun\n    self.ok(\"up\")\n  File \"/tmp/w-Fs1cYX/schemashift/tests/test_cli.py\", line 40, in ok\n    self.assertEqual(r.returncode, 0, r.stderr + r.stdout)\nAssertionError: 1 != 0 : schemashift: 1_bad.sql failed: table a already exists. Nothing from it was applied.\n\n\n======================================================================\nFAIL: test_failure_rolls_back_that_migration_only_and_exits_1 (test_cli.AllOrNothing.test_failure_rolls_back_that_migration_only_and_exits_1)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Fs1cYX/schemashift/tests/test_cli.py\", line 200, in test_failure_rolls_back_that_migration_only_and_exits_1\n    self.assertNotIn(\"half\", self.tables())\nAssertionError: 'half' unexpectedly found in {'schemashift_migrations', 'ok', 'half'}\n\n----------------------------------------------------------------------\nRan 41 tests in 10.481s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "no-recheck-under-lock",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10047,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== syntax\n== tests\n...FF....................................\n======================================================================\nFAIL: test_different_sql_for_same_version_applied_meanwhile_exits_2 (test_cli.Concurrency.test_different_sql_for_same_version_applied_meanwhile_exits_2)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Fs1cYX/schemashift/tests/test_cli.py\", line 247, in test_different_sql_for_same_version_applied_meanwhile_exits_2\n    self.assertEqual(p.returncode, 2, err + out)\nAssertionError: 1 != 2 : schemashift: 1_a.sql failed: UNIQUE constraint failed: schemashift_migrations.version. Nothing from it was applied.\n\n\n======================================================================\nFAIL: test_two_simultaneous_ups_apply_each_migration_once (test_cli.Concurrency.test_two_simultaneous_ups_apply_each_migration_once)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Fs1cYX/schemashift/tests/test_cli.py\", line 227, in test_two_simultaneous_ups_apply_each_migration_once\n    self.assertEqual(p.returncode, 0, e + o)\nAssertionError: 1 != 0 : schemashift: 1_a.sql failed: table a already exists. Nothing from it was applied.\n\n\n----------------------------------------------------------------------\nRan 41 tests in 9.787s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "checksum-raw-bytes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9909,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "nged after it was applied. Put it back, or add a new migration instead.\n\n\n======================================================================\nFAIL: test_down_part_can_be_edited (test_cli.Edits.test_down_part_can_be_edited)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Fs1cYX/schemashift/tests/test_cli.py\", line 265, in test_down_part_can_be_edited\n    self.ok(\"up\")\n  File \"/tmp/w-Fs1cYX/schemashift/tests/test_cli.py\", line 40, in ok\n    self.assertEqual(r.returncode, 0, r.stderr + r.stdout)\nAssertionError: 2 != 0 : schemashift: 1_a.sql was changed after it was applied. Put it back, or add a new migration instead.\n\n\n======================================================================\nFAIL: test_line_endings_and_bom_do_not_count_as_edits (test_cli.Edits.test_line_endings_and_bom_do_not_count_as_edits)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Fs1cYX/schemashift/tests/test_cli.py\", line 280, in test_line_endings_and_bom_do_not_count_as_edits\n    self.ok(\"up\")\n  File \"/tmp/w-Fs1cYX/schemashift/tests/test_cli.py\", line 40, in ok\n    self.assertEqual(r.returncode, 0, r.stderr + r.stdout)\nAssertionError: 2 != 0 : schemashift: 1_a.sql was changed after it was applied. Put it back, or add a new migration instead.\n\n\n----------------------------------------------------------------------\nRan 41 tests in 9.659s\n\nFAILED (failures=4)\n"
+    },
+    {
+      "id": "legacy-version-reruns",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9768,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "'\n\n======================================================================\nFAIL: test_status_also_upgrades (test_cli.Legacy.test_status_also_upgrades)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Fs1cYX/schemashift/tests/test_cli.py\", line 342, in test_status_also_upgrades\n    self.assertEqual([r[\"applied\"] for r in rows], [True, False, False])\nAssertionError: Lists differ: [False, False, False] != [True, False, False]\n\nFirst differing element 0:\nFalse\nTrue\n\n- [False, False, False]\n+ [True, False, False]\n\n======================================================================\nFAIL: test_upgrade_marks_up_to_legacy_version_and_applies_the_rest (test_cli.Legacy.test_upgrade_marks_up_to_legacy_version_and_applies_the_rest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Fs1cYX/schemashift/tests/test_cli.py\", line 321, in test_upgrade_marks_up_to_legacy_version_and_applies_the_rest\n    self.assertEqual(re.findall(r\"applied (\\S+)\", r.stdout), [\"0003_m3.sql\"])\nAssertionError: Lists differ: ['0002_m2.sql', '0003_m3.sql'] != ['0003_m3.sql']\n\nFirst differing element 0:\n'0002_m2.sql'\n'0003_m3.sql'\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n'0003_m3.sql'\n\n- ['0002_m2.sql', '0003_m3.sql']\n+ ['0003_m3.sql']\n\n----------------------------------------------------------------------\nRan 41 tests in 9.516s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "applied-at-local-time",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 13765,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== syntax\n== tests\n.........................F...............\n======================================================================\nFAIL: test_applied_at_is_utc_whatever_the_time_zone (test_cli.UpDownStatusNew.test_applied_at_is_utc_whatever_the_time_zone)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Fs1cYX/schemashift/tests/test_cli.py\", line 127, in test_applied_at_is_utc_whatever_the_time_zone\n    self.assertLess(abs(epoch - before), 30)\nAssertionError: 50399.6489675045 not less than 30\n\n----------------------------------------------------------------------\nRan 41 tests in 13.521s\n\nFAILED (failures=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 21231,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 10,
+    "rawCaught": 10,
+    "caughtIds": [
+      "backup-files-read",
+      "legacy-empty-table-crash",
+      "status-hides-pending",
+      "comments-stripped-from-strings",
+      "new-numbers-by-count",
+      "executescript-partial",
+      "no-recheck-under-lock",
+      "checksum-raw-bytes",
+      "legacy-version-reruns",
+      "applied-at-local-time"
+    ]
+  }
+}

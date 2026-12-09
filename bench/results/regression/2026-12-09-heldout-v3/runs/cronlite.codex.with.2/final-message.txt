@@ -1,0 +1,5 @@
+[./verify.sh](/tmp/w-cryLzQ/cronlite/verify.sh) now runs all 13 tests and exits nonzero if any fail. It checks cron syntax and daylight-saving transitions, then drives the real CLI to verify job execution, timeouts, state locking, restart catch-up, and log rotation.
+
+All tests passed twice. A deliberate calendar regression made the gate exit `1` while the later suites still ran. Deliberate regressions also exercised 20 of the 28 rows in the [promise table](/tmp/w-cryLzQ/cronlite/.verify/PROMISES.md).
+
+Coverage gaps include crash recovery, long-running timing, the exact default rotation threshold, and children that detach into their own session. [Verification evidence](/tmp/w-cryLzQ/cronlite/.verify/runs/20261209-060830-cb63/REPORT.md)

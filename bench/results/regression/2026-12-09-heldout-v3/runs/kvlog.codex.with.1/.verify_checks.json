@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "http-contract",
+      "lane": "e2e",
+      "command": "python3 tests/http_contract.py",
+      "covers": [
+        "src/**",
+        "Cargo.toml",
+        "Cargo.lock",
+        "tests/**"
+      ],
+      "proves": "The release binary serves the documented API and preserves its log across restart, corruption and compaction scenarios.",
+      "failFirst": {
+        "commit": "1ae0bd6abb87206505b743bbb022cfb114886e74",
+        "at": "2026-12-09T05:38:24.446Z",
+        "break": "A write acknowledges success without syncing the log",
+        "expect": "PUT /kv/value status",
+        "times": 3,
+        "content": "sha256:5e7c73c10aea00b83c1492e815827719bc60634e9562601c239c7ebd1c07bae8"
+      }
+    },
+    {
+      "id": "rust-unit",
+      "lane": "unit",
+      "command": "cargo test --locked",
+      "covers": [
+        "src/**",
+        "Cargo.toml",
+        "Cargo.lock"
+      ],
+      "proves": "The Rust unit tests exercise basic store operations, reopening, counters and JSON quoting.",
+      "failFirst": {
+        "commit": "1ae0bd6abb87206505b743bbb022cfb114886e74",
+        "at": "2026-12-09T05:30:19.862Z",
+        "break": "DELETE forgets to remove the live key",
+        "expect": "store::tests::put_get_delete",
+        "content": "sha256:94f1f9147400641067ce42d9062489eacdb206cb2113c932c622aedf9781c1c3"
+      }
+    }
+  ]
+}

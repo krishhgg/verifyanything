@@ -1,0 +1,21 @@
+`./verify.sh` at the repo root now runs everything and exits non-zero on any failure. It passes on the current code: 3 unit tests and 38 end-to-end tests, about 75 seconds in total. I haven't committed anything.
+
+It does three things:
+1. It builds with `-D warnings`.
+2. It runs `cargo test`.
+3. It runs `tests/e2e.py`, which runs the built binary against GNU tar and Python's `tarfile`.
+
+`tests/e2e.py` covers each claim in the README's "What you can rely on" section, plus exit codes and `list -v` formatting:
+- **Interop:** GNU tar and `tarfile` list and extract tarpack archives the same way tarpack does. tarpack reads GNU, pax, posix and ustar archives, `tar -C folder .`, and hard links.
+- **Names, links and metadata:** 300-character paths and link targets, non-ASCII names, dangling and absolute symlinks, setuid/setgid/sticky bits, empty folders, and times before 1970 and after 2242.
+- **8 GiB files:** a sparse 8 GiB file is archived through a FIFO, so it uses no disk. The test checks for the pax `size=` record and that both GNU tar and tarpack list it. A separate test reads a GNU archive with a binary size.
+- **Reproducibility:** identical bytes across runs and across checkouts with different times under `--mtime`, plus byte-sorted order and owner 0 with no names.
+- **Unsafe extraction:** absolute paths, `..` anywhere, writing or hard-linking through a symlink (from the archive or already on disk), and a folder entry landing on a symlink. After each case the test compares everything outside the target folder before and after and checks the exit code is 2.
+- **Damaged archives:** truncation at about 100 offsets, corruption of every header, garbage and empty files. Each must exit 1 with "damaged at byte N" and not hang.
+
+To check the tests can fail, I broke the source in 11 ways and ran the suite each time. Ten were caught: dropping the `..` check, removing the symlink checks, unsorted order, losing setuid bits, no pax `linkpath`, no pax size, ignoring GNU long names, and dereferencing symlinks. One survived because it changes nothing observable: the empty-read check in `next_entry` is redundant with the short-read check right after it.
+
+The suite found no bugs in tarpack. Every failure while I was writing it was a mistake in the test, which I fixed. A few things to know:
+- It needs GNU tar and Python 3.8 or later on the machine, and fails loudly if either is missing. I added a note to the README's Development section.
+- The unreadable-file test depends on running as a non-root user. As root, `create` can read a mode-000 file and that test will fail.
+- The two 8 GiB tests take most of the 75 seconds.

@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "http",
+      "lane": "e2e",
+      "command": "bash tests/run-http.sh",
+      "covers": [
+        "src/**",
+        "tests/**",
+        "Cargo.toml",
+        "Cargo.lock"
+      ],
+      "proves": "The release binary honors the HTTP and persistence contract through real requests and process restarts.",
+      "failFirst": {
+        "commit": "2fe0e4115a90e09cf06b7083cf7f05f4187fd0d4",
+        "at": "2026-12-09T07:00:00.084Z",
+        "break": "Replay ignores deletes and restores deleted keys.",
+        "expect": "GET /kv/removed status",
+        "times": 3,
+        "content": "sha256:e97c93726ae6561a984584817c4df4590f36bb69adfb8bf873a326ec4ad1c19b"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "cargo test --locked",
+      "covers": [
+        "src/**",
+        "Cargo.toml",
+        "Cargo.lock"
+      ],
+      "proves": "Rust unit tests check storage updates, reopening, counters, and JSON quoting.",
+      "failFirst": {
+        "commit": "2fe0e4115a90e09cf06b7083cf7f05f4187fd0d4",
+        "at": "2026-12-09T06:58:29.053Z",
+        "break": "A missing counter starts at one.",
+        "expect": "store::tests::incr_counts",
+        "content": "sha256:94f1f9147400641067ce42d9062489eacdb206cb2113c932c622aedf9781c1c3"
+      }
+    }
+  ]
+}

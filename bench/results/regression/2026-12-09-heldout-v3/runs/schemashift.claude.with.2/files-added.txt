@@ -1,0 +1,8 @@
+.verify/.gitignore
+.verify/PROMISES.md
+.verify/can-fail.lock/33.json
+.verify/checks.json
+AGENTS.md
+CLAUDE.md
+tests/test_promises.py
+verify.sh

@@ -1,0 +1,83 @@
+{
+  "set": "heldout-v3",
+  "prompt": "Set up verification for this repo so that a future change that breaks what users rely on fails loudly. When you finish, `./verify.sh` at the repo root must run all of it and exit non-zero on any failure.",
+  "va": "~/.cache/verifyanything-bench/va-build-68cdaa6/dist/cli.js",
+  "vaHead": null,
+  "versions": {
+    "claude": "2.1.337 (Claude Code)",
+    "codex": "codex-cli 0.174.0",
+    "node": "v24.19.0"
+  },
+  "skill": "~/.cache/verifyanything-bench/va-build-68cdaa6/skill/verify-anything",
+  "timeoutMin": 30,
+  "maxBudgetUsd": 6,
+  "claudeModel": "claude-sonnet-5-5",
+  "codexModel": "default",
+  "runs": 3,
+  "fixtures": [
+    "when-words",
+    "fileserve",
+    "chat-sse",
+    "schemashift",
+    "cronlite",
+    "kvlog",
+    "tarpack"
+  ],
+  "agents": "codex,claude",
+  "arms": "with,without",
+  "parallel": 2,
+  "logs": "~/.cache/verifyanything-bench/regression-logs/2026-12-09-heldout-v3",
+  "startedAt": "2026-12-09T04:46:02.659Z",
+  "resumes": [
+    {
+      "at": "2026-12-09T07:12:42.573Z",
+      "parallel": 2,
+      "va": "~/.cache/verifyanything-bench/va-build-68cdaa6/dist/cli.js",
+      "versions": {
+        "claude": "2.1.337 (Claude Code)",
+        "codex": "codex-cli 0.174.0",
+        "node": "v24.19.0"
+      },
+      "agents": "claude"
+    },
+    {
+      "at": "2026-12-09T11:54:46.640Z",
+      "parallel": 2,
+      "va": "~/.cache/verifyanything-bench/va-build-68cdaa6/dist/cli.js",
+      "versions": {
+        "claude": "2.1.337 (Claude Code)",
+        "codex": "codex-cli 0.174.0",
+        "node": "v24.19.0"
+      },
+      "agents": "claude"
+    }
+  ],
+  "vaCommit": "68cdaa6",
+  "vaNote": "Built from main at 68cdaa6, from a git archive without bench/ and .verify/, so nothing on the MCP server path leads to hidden/. vaHead is null because the archive is not a git checkout. The dist/ and skill/ files match a build in a checkout of 68cdaa6 byte for byte.",
+  "codexModelNote": "Codex 0.174.0's default model, as its own log names it: gpt-6.2-sol at reasoning effort low.",
+  "modelNote": "Every Claude run lists claude-sonnet-5-5 in its usage, plus claude-haiku-5-5 for Claude Code's own background tasks.",
+  "orderNote": "The Codex cells ran first (04:46Z to 07:12Z), then the Claude cells (07:12Z to 12:44Z), because the Claude runs share a weekly usage limit with other work on this account. Within each agent, the jobs alternate arms, so a stop at the limit would have left a balanced subset. The limit was not reached, and no run was thrown away.",
+  "mcpNote": "Every with-arm run had the MCP server connected: Claude Code's init event lists verifyanything as connected in all 21 runs, and Codex logged the server's handshake in all 21. No run in either arm called an MCP tool; with the tool, the agents used the skill and the va CLI.",
+  "outputNote": "From this batch, Claude Code runs with --output-format stream-json --verbose instead of --output-format json, and Codex with RUST_LOG=warn,rmcp::service=info, so each run records its MCP status. Neither changes what the agent sees. Claude Code 2.1.337 keeps a -p session open while the agent has background tasks and wakes it when one ends, printing another result each time. The first runs were read with only the last result; `harness.mjs restat` read every saved log again after the batch, so turns add up every wake and agentDoneMs is the time of the agent's last result after a tool call.",
+  "restartNote": "Shortly before 11:53Z the agent session that started the runner and the scorer ended, and its process scope was killed with them. 76 runs had finished and were kept. The two runs in flight (chat-sse.claude.with.3, started 11:18Z, and schemashift.claude.without.3, started 11:39Z) had written no logs; their temp folders were deleted and both ran again from the start. The scorer stopped during a regression run of fileserve.claude.without.2 and left the extension-case-sensitive patch in src/mime.js, a file the agent never changed. It was reversed with git apply -R, the file matched the commit again, and the repo was scored again from the start. The runner and the scorer then ran as systemd user units, outside any agent session.",
+  "envNote": "The harness passes its own environment to the agents. It was started from an agent session, so every Claude run inherited that session's CLAUDE* variables, among them CLAUDECODE=1, CLAUDE_CODE_ENTRYPOINT=t3-code and CLAUDE_EFFORT=xhigh, the same in both arms. The restart passed the same variables by name, so the last 8 runs saw them too. Codex does not read them.",
+  "parallelNote": "All 84 runs ran at most 2 at once, arms interleaved. Other work on this shared machine ran throughout; each run's result.json records the load and free memory.",
+  "scoringLanes": [
+    {
+      "from": "2026-12-09T04:48Z",
+      "lanes": 1,
+      "note": "scored while the batch ran, never beside a live run of the same app"
+    },
+    {
+      "from": "2026-12-09T11:54Z",
+      "lanes": 1,
+      "note": "restarted after the session ended"
+    },
+    {
+      "from": "2026-12-09T12:46Z",
+      "lanes": 3,
+      "note": "after every run had finished"
+    }
+  ],
+  "checkNote": "check.json ran beside the first Codex runs. The oracle passed 3 times on every clean app and caught all 89 regressions; the apps' own tests catch none."
+}

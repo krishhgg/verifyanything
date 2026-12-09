@@ -1,0 +1,114 @@
+{
+  "scoredAt": "2026-12-09T10:22:34.426Z",
+  "scoreMs": 4,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "missing",
+    "missing",
+    "missing"
+  ],
+  "cleanTries": [
+    [
+      "missing"
+    ],
+    [
+      "missing"
+    ],
+    [
+      "missing"
+    ]
+  ],
+  "cleanMs": [
+    0,
+    0,
+    0
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "link-takes-the-period",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "after-returns-newest-500",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "text-trimmed",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "name-length-code-units",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "stream-starts-at-connect",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "day-headings-utc",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "clock-forced-24h",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "replay-capped-at-500",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "crash-tail-kept",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "code-points-counted",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "own-send-moves-reconnect-point",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "load-earlier-stuck",
+      "applied": "skipped",
+      "outcome": "not-run"
+    },
+    {
+      "id": "same-moment-same-id",
+      "applied": "skipped",
+      "outcome": "not-run"
+    }
+  ],
+  "after": {
+    "outcome": "not-run",
+    "tries": [],
+    "ms": 0,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "missing",
+    "falseAlarm": true,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 0,
+    "rawCaught": 0,
+    "caughtIds": []
+  }
+}

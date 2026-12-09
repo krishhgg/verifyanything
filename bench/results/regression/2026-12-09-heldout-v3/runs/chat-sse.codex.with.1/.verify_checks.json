@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "api",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "public/index.html",
+        "test/**"
+      ],
+      "proves": "Exercises HTTP validation, history windows, ordered writes and SSE cursors.",
+      "timeoutSeconds": 30,
+      "failFirst": {
+        "commit": "caff983ba758a641206ba88f30634b0a51bc39d6",
+        "at": "2026-12-09T05:25:56.977Z",
+        "break": "Reuse the last message ID",
+        "expect": "every message has a unique ID",
+        "times": 3,
+        "content": "sha256:5a7127637a388943ba5ff869135c494b9d433b0df8cdaad92721a12ed46b2921"
+      }
+    },
+    {
+      "id": "browser",
+      "lane": "e2e",
+      "command": "node tests/e2e/drive.mjs",
+      "covers": [
+        "package.json",
+        "server.js",
+        "src/**",
+        "public/**",
+        "tests/e2e/**"
+      ],
+      "proves": "Drives two Chromium chat tabs and restarts the default server against the same history file.",
+      "timeoutSeconds": 45,
+      "failFirst": {
+        "commit": "caff983ba758a641206ba88f30634b0a51bc39d6",
+        "at": "2026-12-09T05:24:33.465Z",
+        "break": "Remove the Enter shortcut",
+        "expect": "Enter sends the composed message",
+        "times": 3,
+        "content": "sha256:6a1d7181a4ff62384c3fbdceab6c5d6b73d5e37d2f074c879232ccb892b20927"
+      }
+    }
+  ]
+}

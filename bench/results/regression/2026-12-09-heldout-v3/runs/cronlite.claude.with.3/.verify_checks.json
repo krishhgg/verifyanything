@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e",
+      "lane": "e2e",
+      "command": "python3 -m unittest discover -s e2e",
+      "covers": [
+        "cronlite/**",
+        "bin/**"
+      ],
+      "failFirst": {
+        "commit": "7460264944810d07cdcf8b4fe8fb5786e9d09b2d",
+        "at": "2026-12-09T12:13:06.037Z",
+        "break": "stopped not logged",
+        "expect": "test_slow_job",
+        "content": "sha256:077f8f644d1e21e3a9f84d741a440cc9d218cbefa91148016b58a4976c524bf1"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests",
+      "covers": [
+        "cronlite/**"
+      ],
+      "failFirst": {
+        "commit": "7460264944810d07cdcf8b4fe8fb5786e9d09b2d",
+        "at": "2026-12-09T12:05:45.142Z",
+        "break": "range check dropped",
+        "expect": "test_bad",
+        "content": "sha256:eed500a118fc21147de65d9a1708a446e750cbfba09f12288f1f387782d74473"
+      }
+    }
+  ]
+}

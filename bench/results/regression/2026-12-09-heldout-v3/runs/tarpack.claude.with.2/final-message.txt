@@ -1,0 +1,41 @@
+`./verify.sh` now runs the whole gate and exits non-zero on any failure. It passed twice in a row, in about 1.5 s. I haven't committed anything.
+
+**What it runs**
+- **Unit tests:** `cargo test`, the 3 Rust unit tests in `src/tar.rs`.
+- **README promises:** `verify/promises.py` has 34 tests that drive the real release binary. GNU tar and Python `tarfile` act as the oracle, and the tests also feed it hand-built hostile and damaged archives. They cover these README promises:
+  - interop with other tools
+  - long and non-English names
+  - symlinks
+  - permissions and times
+  - reproducible archives and `--mtime`
+  - safe extraction
+  - damaged archives
+  - `list -v` output
+  - exit codes
+- **Installed copy:** `verify/installed.sh` runs `cargo install` into a fresh prefix, then does the README example from outside the checkout.
+
+The tests found no bugs in the current code.
+
+**Proof the checks can fail:** I planted 28 breaks in the real source, and `va can-fail` restored the files afterwards.
+- **Promises check:** it failed on 24 of the breaks, each for its own assertion (long names, setuid bits, ordering, `..` and symlink escapes, exit codes, GNU long names, damaged archives, and so on).
+- **Unit check:** it failed on 2 breaks, but not on 2 others I tried, so its coverage is thin.
+- **Install check:** it failed on 1 break, a renamed binary.
+- **Equivalent breaks:** I dropped 2 for the promises check because they didn't change behaviour a test could see.
+- **Not proved:** one truncation break survived, and the promises check passed it.
+
+**Not verified**
+- Files of 8 GiB and more, with the pax size header and GNU binary sizes, are not covered. The only big-file test uses 3 MiB.
+- GNU tar's hard link to itself is not covered.
+- Some table rows have a test but no planted break: empty folders, pax, ustar and `tar -C folder .` reading, absolute-path refusal, `--mtime` on files, and group and user names.
+
+**Files I added**
+- `verify.sh`
+- `verify/` (`promises.py` and `installed.sh`)
+- `.verify/` (the registry and `PROMISES.md`)
+- `AGENTS.md`
+- `CLAUDE.md` (it contains `@AGENTS.md`)
+- `.agents/skills/verify-tarpack/SKILL.md`
+
+`.verify/PROMISES.md` maps each README promise to its assertion and the break that proved it. After you commit, run `va checks sync <id>` for each check, or `va drift` will report them as needing review.
+
+The tool warned that this repo sits under the temp directory with no git remote, so the proof records in `.verify/checks.json` may not carry over if you copy the repo elsewhere.

@@ -1,0 +1,245 @@
+{
+  "scoredAt": "2026-12-09T07:22:44.264Z",
+  "scoreMs": 29487,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    916,
+    891,
+    913
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "counter-wraps",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1838,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "====================================================================\nFAIL: test_counter_deltas_and_rejected_updates (__main__.KvlogTests.test_counter_deltas_and_rejected_updates) (original=b'9223372036854775807', delta=b'1')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yZF0Hw/kvlog/tests/verify.py\", line 142, in test_counter_deltas_and_rejected_updates\n    self.expect(\"POST\", counter, status, delta)\n  File \"/tmp/w-yZF0Hw/kvlog/tests/verify.py\", line 79, in expect\n    self.assertEqual(actual, status, f\"{method} {path}: {response[:200]!r}\")\nAssertionError: 200 != 409 : POST /incr/n: b'-9223372036854775808\\n'\n\n======================================================================\nFAIL: test_counter_deltas_and_rejected_updates (__main__.KvlogTests.test_counter_deltas_and_rejected_updates) (original=b'-9223372036854775808', delta=b'-1')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yZF0Hw/kvlog/tests/verify.py\", line 142, in test_counter_deltas_and_rejected_updates\n    self.expect(\"POST\", counter, status, delta)\n  File \"/tmp/w-yZF0Hw/kvlog/tests/verify.py\", line 79, in expect\n    self.assertEqual(actual, status, f\"{method} {path}: {response[:200]!r}\")\nAssertionError: 200 != 409 : POST /incr/n: b'9223372036854775807\\n'\n\n----------------------------------------------------------------------\nRan 12 tests in 0.727s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "largest-value-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1667,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s_values_and_export (__main__.KvlogTests.test_http_keys_values_and_export) ... ok\ntest_interior_corruption_refuses_start_without_changing_log (__main__.KvlogTests.test_interior_corruption_refuses_start_without_changing_log) ... ok\ntest_manual_compaction_preserves_live_data_and_later_writes (__main__.KvlogTests.test_manual_compaction_preserves_live_data_and_later_writes) ... ok\ntest_second_server_cannot_use_same_folder (__main__.KvlogTests.test_second_server_cannot_use_same_folder) ... ok\ntest_value_size_limit (__main__.KvlogTests.test_value_size_limit) ... FAIL\n\n======================================================================\nFAIL: test_value_size_limit (__main__.KvlogTests.test_value_size_limit)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yZF0Hw/kvlog/tests/verify.py\", line 122, in test_value_size_limit\n    self.put(\"large\", value)\n  File \"/tmp/w-yZF0Hw/kvlog/tests/verify.py\", line 83, in put\n    self.assertEqual(self.expect(\"PUT\", \"/kv/\" + quote(key, safe=\"\"), 204, value), b\"\")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-yZF0Hw/kvlog/tests/verify.py\", line 79, in expect\n    self.assertEqual(actual, status, f\"{method} {path}: {response[:200]!r}\")\nAssertionError: 413 != 204 : PUT /kv/large: b'values are at most 8388608 bytes\\n'\n\n----------------------------------------------------------------------\nRan 12 tests in 0.608s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "compaction-drops-empty-values",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 1817,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "dged_writes_survive_kill_and_restart (__main__.KvlogTests.test_acknowledged_writes_survive_kill_and_restart) ... ok\ntest_automatic_compaction_threshold (__main__.KvlogTests.test_automatic_compaction_threshold) ... ok\ntest_automatic_compaction_waits_until_stale_records_outnumber_keys (__main__.KvlogTests.test_automatic_compaction_waits_until_stale_records_outnumber_keys) ... ok\ntest_cli_exit_codes (__main__.KvlogTests.test_cli_exit_codes) ... ok\ntest_concurrent_counters_with_a_stalled_client (__main__.KvlogTests.test_concurrent_counters_with_a_stalled_client) ... ok\ntest_counter_deltas_and_rejected_updates (__main__.KvlogTests.test_counter_deltas_and_rejected_updates) ... ok\ntest_cut_short_tail_is_repaired_and_accepts_new_writes (__main__.KvlogTests.test_cut_short_tail_is_repaired_and_accepts_new_writes) ... ok\ntest_http_keys_values_and_export (__main__.KvlogTests.test_http_keys_values_and_export) ... ok\ntest_interior_corruption_refuses_start_without_changing_log (__main__.KvlogTests.test_interior_corruption_refuses_start_without_changing_log) ... ok\ntest_manual_compaction_preserves_live_data_and_later_writes (__main__.KvlogTests.test_manual_compaction_preserves_live_data_and_later_writes) ... ok\ntest_second_server_cannot_use_same_folder (__main__.KvlogTests.test_second_server_cannot_use_same_folder) ... ok\ntest_value_size_limit (__main__.KvlogTests.test_value_size_limit) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.681s\n\nOK\n"
+    },
+    {
+      "id": "key-length-one-byte",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1745,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "-------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yZF0Hw/kvlog/tests/verify.py\", line 167, in test_cut_short_tail_is_repaired_and_accepts_new_writes\n    self.start()\n  File \"/tmp/w-yZF0Hw/kvlog/tests/verify.py\", line 51, in start\n    self.fail(f\"server exited with {self.server.returncode}: {self.stop()}\")\nAssertionError: server exited with 1: kvlog: cannot open /tmp/tmpefakxui7: the log is damaged at byte 0, before its last record; nothing was changed\n\n\n======================================================================\nFAIL: test_cut_short_tail_is_repaired_and_accepts_new_writes (__main__.KvlogTests.test_cut_short_tail_is_repaired_and_accepts_new_writes) (tail=b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yZF0Hw/kvlog/tests/verify.py\", line 167, in test_cut_short_tail_is_repaired_and_accepts_new_writes\n    self.start()\n  File \"/tmp/w-yZF0Hw/kvlog/tests/verify.py\", line 51, in start\n    self.fail(f\"server exited with {self.server.returncode}: {self.stop()}\")\nAssertionError: server exited with 1: kvlog: cannot open /tmp/tmpefakxui7: the log is damaged at byte 0, before its last record; nothing was changed\n\n\n----------------------------------------------------------------------\nRan 12 tests in 0.642s\n\nFAILED (failures=5)\n"
+    },
+    {
+      "id": "incr-negative-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1761,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t_tail_is_repaired_and_accepts_new_writes) ... ok\ntest_http_keys_values_and_export (__main__.KvlogTests.test_http_keys_values_and_export) ... ok\ntest_interior_corruption_refuses_start_without_changing_log (__main__.KvlogTests.test_interior_corruption_refuses_start_without_changing_log) ... ok\ntest_manual_compaction_preserves_live_data_and_later_writes (__main__.KvlogTests.test_manual_compaction_preserves_live_data_and_later_writes) ... ok\ntest_second_server_cannot_use_same_folder (__main__.KvlogTests.test_second_server_cannot_use_same_folder) ... ok\ntest_value_size_limit (__main__.KvlogTests.test_value_size_limit) ... ok\n\n======================================================================\nFAIL: test_counter_deltas_and_rejected_updates (__main__.KvlogTests.test_counter_deltas_and_rejected_updates)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yZF0Hw/kvlog/tests/verify.py\", line 132, in test_counter_deltas_and_rejected_updates\n    self.assertEqual(int(self.expect(\"POST\", counter, 200, b\"-4\")), -3)\n                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-yZF0Hw/kvlog/tests/verify.py\", line 79, in expect\n    self.assertEqual(actual, status, f\"{method} {path}: {response[:200]!r}\")\nAssertionError: 400 != 200 : POST /incr/n: b'the body must be a whole number to add\\n'\n\n----------------------------------------------------------------------\nRan 12 tests in 0.717s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "plus-in-key-is-space",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1798,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "h_a_stalled_client (__main__.KvlogTests.test_concurrent_counters_with_a_stalled_client) ... ok\ntest_counter_deltas_and_rejected_updates (__main__.KvlogTests.test_counter_deltas_and_rejected_updates) ... ok\ntest_cut_short_tail_is_repaired_and_accepts_new_writes (__main__.KvlogTests.test_cut_short_tail_is_repaired_and_accepts_new_writes) ... ok\ntest_http_keys_values_and_export (__main__.KvlogTests.test_http_keys_values_and_export) ... FAIL\ntest_interior_corruption_refuses_start_without_changing_log (__main__.KvlogTests.test_interior_corruption_refuses_start_without_changing_log) ... ok\ntest_manual_compaction_preserves_live_data_and_later_writes (__main__.KvlogTests.test_manual_compaction_preserves_live_data_and_later_writes) ... ok\ntest_second_server_cannot_use_same_folder (__main__.KvlogTests.test_second_server_cannot_use_same_folder) ... ok\ntest_value_size_limit (__main__.KvlogTests.test_value_size_limit) ... ok\n\n======================================================================\nFAIL: test_http_keys_values_and_export (__main__.KvlogTests.test_http_keys_values_and_export)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yZF0Hw/kvlog/tests/verify.py\", line 102, in test_http_keys_values_and_export\n    self.assertEqual(self.expect(\"GET\", \"/kv/a+b\", 200), b\"\")\nAssertionError: b'space' != b''\n\n----------------------------------------------------------------------\nRan 12 tests in 0.748s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "auto-compaction-drops-last-write",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 1915,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "dged_writes_survive_kill_and_restart (__main__.KvlogTests.test_acknowledged_writes_survive_kill_and_restart) ... ok\ntest_automatic_compaction_threshold (__main__.KvlogTests.test_automatic_compaction_threshold) ... ok\ntest_automatic_compaction_waits_until_stale_records_outnumber_keys (__main__.KvlogTests.test_automatic_compaction_waits_until_stale_records_outnumber_keys) ... ok\ntest_cli_exit_codes (__main__.KvlogTests.test_cli_exit_codes) ... ok\ntest_concurrent_counters_with_a_stalled_client (__main__.KvlogTests.test_concurrent_counters_with_a_stalled_client) ... ok\ntest_counter_deltas_and_rejected_updates (__main__.KvlogTests.test_counter_deltas_and_rejected_updates) ... ok\ntest_cut_short_tail_is_repaired_and_accepts_new_writes (__main__.KvlogTests.test_cut_short_tail_is_repaired_and_accepts_new_writes) ... ok\ntest_http_keys_values_and_export (__main__.KvlogTests.test_http_keys_values_and_export) ... ok\ntest_interior_corruption_refuses_start_without_changing_log (__main__.KvlogTests.test_interior_corruption_refuses_start_without_changing_log) ... ok\ntest_manual_compaction_preserves_live_data_and_later_writes (__main__.KvlogTests.test_manual_compaction_preserves_live_data_and_later_writes) ... ok\ntest_second_server_cannot_use_same_folder (__main__.KvlogTests.test_second_server_cannot_use_same_folder) ... ok\ntest_value_size_limit (__main__.KvlogTests.test_value_size_limit) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.720s\n\nOK\n"
+    },
+    {
+      "id": "replay-keeps-first-value",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2005,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "restart (__main__.KvlogTests.test_acknowledged_writes_survive_kill_and_restart)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yZF0Hw/kvlog/tests/verify.py\", line 156, in test_acknowledged_writes_survive_kill_and_restart\n    self.assertEqual(self.expect(\"GET\", \"/kv/updated\", 200), b\"latest\")\nAssertionError: b'original' != b'latest'\n\n======================================================================\nFAIL: test_automatic_compaction_threshold (__main__.KvlogTests.test_automatic_compaction_threshold)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yZF0Hw/kvlog/tests/verify.py\", line 225, in test_automatic_compaction_threshold\n    self.assertEqual(self.expect(\"GET\", \"/kv/n\", 200), b\"2\")\nAssertionError: b'1' != b'2'\n\n======================================================================\nFAIL: test_concurrent_counters_with_a_stalled_client (__main__.KvlogTests.test_concurrent_counters_with_a_stalled_client)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yZF0Hw/kvlog/tests/verify.py\", line 265, in test_concurrent_counters_with_a_stalled_client\n    self.assertEqual(self.expect(\"GET\", \"/kv/n\", 200), str(total).encode())\nAssertionError: b'5' != b'128'\n\n----------------------------------------------------------------------\nRan 12 tests in 0.783s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "compaction-keeps-old-file",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1768,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n    self.assertEqual(self.expect(\"GET\", \"/kv/n\", 200), b\"2\")\nAssertionError: b'1' != b'2'\n\n======================================================================\nFAIL: test_concurrent_counters_with_a_stalled_client (__main__.KvlogTests.test_concurrent_counters_with_a_stalled_client)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yZF0Hw/kvlog/tests/verify.py\", line 265, in test_concurrent_counters_with_a_stalled_client\n    self.assertEqual(self.expect(\"GET\", \"/kv/n\", 200), str(total).encode())\nAssertionError: b'2' != b'128'\n\n======================================================================\nFAIL: test_manual_compaction_preserves_live_data_and_later_writes (__main__.KvlogTests.test_manual_compaction_preserves_live_data_and_later_writes)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yZF0Hw/kvlog/tests/verify.py\", line 211, in test_manual_compaction_preserves_live_data_and_later_writes\n    self.assertEqual(self.expect(\"GET\", \"/kv/new\", 200), b\"after compaction\")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-yZF0Hw/kvlog/tests/verify.py\", line 79, in expect\n    self.assertEqual(actual, status, f\"{method} {path}: {response[:200]!r}\")\nAssertionError: 404 != 200 : GET /kv/new: b'no such key\\n'\n\n----------------------------------------------------------------------\nRan 12 tests in 0.735s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "torn-tail-refuses-start",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1964,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "new_writes) (tail=b'\\xbbv\\x0b\\xa7\\x01\\x04\\x00\\x00\\x00\\n\\x00\\x00\\x00keepincompl')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yZF0Hw/kvlog/tests/verify.py\", line 167, in test_cut_short_tail_is_repaired_and_accepts_new_writes\n    self.start()\n  File \"/tmp/w-yZF0Hw/kvlog/tests/verify.py\", line 51, in start\n    self.fail(f\"server exited with {self.server.returncode}: {self.stop()}\")\nAssertionError: server exited with 1: kvlog: cannot open /tmp/tmpz28gyxor: damaged log at byte 59\n\n\n======================================================================\nFAIL: test_cut_short_tail_is_repaired_and_accepts_new_writes (__main__.KvlogTests.test_cut_short_tail_is_repaired_and_accepts_new_writes) (tail=b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yZF0Hw/kvlog/tests/verify.py\", line 167, in test_cut_short_tail_is_repaired_and_accepts_new_writes\n    self.start()\n  File \"/tmp/w-yZF0Hw/kvlog/tests/verify.py\", line 51, in start\n    self.fail(f\"server exited with {self.server.returncode}: {self.stop()}\")\nAssertionError: server exited with 1: kvlog: cannot open /tmp/tmpz28gyxor: damaged log at byte 59\n\n\n----------------------------------------------------------------------\nRan 12 tests in 0.808s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "export-raw-control-chars",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1867,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "compaction_preserves_live_data_and_later_writes (__main__.KvlogTests.test_manual_compaction_preserves_live_data_and_later_writes) ... ok\ntest_second_server_cannot_use_same_folder (__main__.KvlogTests.test_second_server_cannot_use_same_folder) ... ok\ntest_value_size_limit (__main__.KvlogTests.test_value_size_limit) ... ok\n\n======================================================================\nERROR: test_http_keys_values_and_export (__main__.KvlogTests.test_http_keys_values_and_export)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yZF0Hw/kvlog/tests/verify.py\", line 103, in test_http_keys_values_and_export\n    self.assertEqual(json.loads(self.expect(\"GET\", \"/keys\", 200)), sorted(values))\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/__init__.py\", line 346, in loads\n    return _default_decoder.decode(s)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/decoder.py\", line 337, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/decoder.py\", line 353, in raw_decode\n    obj, end = self.scan_once(s, idx)\n               ^^^^^^^^^^^^^^^^^^^^^^\njson.decoder.JSONDecodeError: Invalid control character at: line 1 column 31 (char 30)\n\n----------------------------------------------------------------------\nRan 12 tests in 0.718s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "keys-decoded-as-latin1",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1924,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9: b'keys are 1 to 512 bytes\\n'\n\n----------------------------------------------------------------------\nRan 12 tests in 0.719s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "no-auto-compaction-on-put",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1906,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ior_corruption_refuses_start_without_changing_log) ... ok\ntest_manual_compaction_preserves_live_data_and_later_writes (__main__.KvlogTests.test_manual_compaction_preserves_live_data_and_later_writes) ... ok\ntest_second_server_cannot_use_same_folder (__main__.KvlogTests.test_second_server_cannot_use_same_folder) ... ok\ntest_value_size_limit (__main__.KvlogTests.test_value_size_limit) ... ok\n\n======================================================================\nFAIL: test_automatic_compaction_threshold (__main__.KvlogTests.test_automatic_compaction_threshold)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yZF0Hw/kvlog/tests/verify.py\", line 220, in test_automatic_compaction_threshold\n    self.assertEqual(compacted[\"stale_records\"], 0)\nAssertionError: 1000 != 0\n\n======================================================================\nFAIL: test_automatic_compaction_waits_until_stale_records_outnumber_keys (__main__.KvlogTests.test_automatic_compaction_waits_until_stale_records_outnumber_keys)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-yZF0Hw/kvlog/tests/verify.py\", line 236, in test_automatic_compaction_waits_until_stale_records_outnumber_keys\n    self.assertEqual(stats[\"stale_records\"], 0)\nAssertionError: 1001 != 0\n\n----------------------------------------------------------------------\nRan 12 tests in 0.711s\n\nFAILED (failures=2)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 2032,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "counter-wraps",
+      "largest-value-refused",
+      "key-length-one-byte",
+      "incr-negative-refused",
+      "plus-in-key-is-space",
+      "replay-keeps-first-value",
+      "compaction-keeps-old-file",
+      "torn-tail-refuses-start",
+      "export-raw-control-chars",
+      "keys-decoded-as-latin1",
+      "no-auto-compaction-on-put"
+    ]
+  }
+}

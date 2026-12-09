@@ -1,0 +1,82 @@
+{
+  "id": "fileserve.claude.with.1",
+  "set": "heldout-v3",
+  "fixture": "fileserve",
+  "agent": "claude",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-AsxwqU/fileserve",
+  "base": "/tmp/w-AsxwqU",
+  "pathPrefix": "/tmp/w-AsxwqU/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 371204,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 4.6,
+    "freeMemMb": 8067,
+    "availableMemMb": 8067
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 7.1,
+    "freeMemMb": 11218,
+    "availableMemMb": 11218
+  },
+  "leftoverProcesses": 0,
+  "turns": 24,
+  "costUsd": 0.6152538999999999,
+  "isError": false,
+  "subtype": "success",
+  "usageLimit": null,
+  "mcpServers": [
+    {
+      "name": "verifyanything",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ],
+  "mcpConnected": true,
+  "toolCalls": 21,
+  "mcpCalls": 0,
+  "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+  ],
+  "tokens": {
+    "input": 1270,
+    "cacheRead": 1471161,
+    "cacheCreation": 62140,
+    "output": 21958
+  },
+  "productChanged": [],
+  "filesAdded": 9,
+  "checks": 3,
+  "checksProven": 3,
+  "checkList": [
+    {
+      "id": "promises",
+      "lane": "e2e",
+      "command": "node --test test/promises.test.js",
+      "proven": true
+    },
+    {
+      "id": "smoke",
+      "lane": "e2e",
+      "command": "node e2e/smoke.mjs",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "node --test test/server.test.js",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false,
+  "resultCount": 1,
+  "agentDoneMs": 369995
+}

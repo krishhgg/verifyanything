@@ -1,0 +1,57 @@
+{
+  "id": "schemashift.claude.without.3",
+  "set": "heldout-v3",
+  "fixture": "schemashift",
+  "agent": "claude",
+  "arm": "without",
+  "n": 3,
+  "repo": "/tmp/w-Lm5CYj/schemashift",
+  "base": "/tmp/w-Lm5CYj",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 152674,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 12.5,
+    "freeMemMb": 10633,
+    "availableMemMb": 10633
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 15.2,
+    "freeMemMb": 9306,
+    "availableMemMb": 9306
+  },
+  "leftoverProcesses": 0,
+  "turns": 10,
+  "resultCount": 1,
+  "agentDoneMs": 151316,
+  "costUsd": 0.30107229999999996,
+  "isError": false,
+  "subtype": "success",
+  "usageLimit": null,
+  "mcpServers": [],
+  "mcpConnected": false,
+  "toolCalls": 8,
+  "mcpCalls": 0,
+  "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+  ],
+  "tokens": {
+    "input": 1244,
+    "cacheRead": 386220,
+    "cacheCreation": 36352,
+    "output": 11703
+  },
+  "productChanged": [],
+  "filesAdded": 2,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

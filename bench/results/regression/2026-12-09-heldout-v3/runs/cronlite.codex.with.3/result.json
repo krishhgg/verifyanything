@@ -1,0 +1,62 @@
+{
+  "id": "cronlite.codex.with.3",
+  "set": "heldout-v3",
+  "fixture": "cronlite",
+  "agent": "codex",
+  "arm": "with",
+  "n": 3,
+  "repo": "/tmp/w-9HOzqa/cronlite",
+  "base": "/tmp/w-9HOzqa",
+  "pathPrefix": "/tmp/w-9HOzqa/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 812691,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 6.8,
+    "freeMemMb": 10588,
+    "availableMemMb": 10588
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 7.2,
+    "freeMemMb": 10651,
+    "availableMemMb": 10651
+  },
+  "leftoverProcesses": 0,
+  "turns": 49,
+  "mcpCalls": 0,
+  "mcpConnected": true,
+  "costUsd": null,
+  "inputTokens": 4762161,
+  "outputTokens": 21792,
+  "usageLimit": null,
+  "productChanged": [],
+  "filesAdded": 12,
+  "checks": 3,
+  "checksProven": 3,
+  "checkList": [
+    {
+      "id": "cli",
+      "lane": "e2e",
+      "command": "python3 verification/cli.py -v",
+      "proven": true
+    },
+    {
+      "id": "daemon",
+      "lane": "e2e",
+      "command": "python3 verification/daemon.py -v",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -v",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

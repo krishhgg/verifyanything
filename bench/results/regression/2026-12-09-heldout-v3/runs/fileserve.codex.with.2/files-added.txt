@@ -1,0 +1,14 @@
+.agents/skills/verify-fileserve/SKILL.md
+.npmignore
+.verify/.gitignore
+.verify/PLAN.md
+.verify/PROMISES.md
+.verify/can-fail.lock/44.json
+.verify/checks.json
+AGENTS.md
+verification/cli.mjs
+verification/http.mjs
+verification/onscreen.mjs
+verification/package-lock.json
+verification/package.json
+verify.sh

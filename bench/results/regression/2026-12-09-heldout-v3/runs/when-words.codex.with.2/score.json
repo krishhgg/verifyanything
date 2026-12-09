@@ -1,0 +1,231 @@
+{
+  "scoredAt": "2026-12-09T05:57:29.007Z",
+  "scoreMs": 22927,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    2041,
+    2037,
+    2191
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "months-across-new-year",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 717,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "row even for identical dates (0.381052ms)\n✔ time zones and locales are isolated across interleaved calls (1.280472ms)\n✔ omitted time zone uses the machine zone (135.68305ms)\n✔ unknown languages fall back to English (0.618415ms)\n✔ Polish minute forms follow the number (0.817828ms)\n✔ duration style and largest unit count (0.515473ms)\n✔ duration rounding carries before displaying units (0.158116ms)\n✔ duration omits zero units and supports large values (0.166722ms)\n✔ invalid durations throw TypeError (0.302014ms)\nℹ tests 28\nℹ suites 0\nℹ pass 27\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 284.907286\n\n✖ failing tests:\n\ntest at checks/promises.cjs:39:1\n✖ calendar months and whole years (1.940004ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '1 year ago'\n  - '11 months ago'\n  \n      at TestContext.<anonymous> (/tmp/w-9866AU/when-words/checks/promises.cjs:41:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '1 year ago',\n    expected: '11 months ago',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "leap-day-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 693,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "nputs throw TypeError (0.9098ms)\n✔ invalid time zones throw even for identical dates (0.330898ms)\n✔ time zones and locales are isolated across interleaved calls (1.466559ms)\n✔ omitted time zone uses the machine zone (149.831901ms)\n✔ unknown languages fall back to English (0.879513ms)\n✔ Polish minute forms follow the number (0.909229ms)\n✔ duration style and largest unit count (0.761663ms)\n✔ duration rounding carries before displaying units (0.167092ms)\n✔ duration omits zero units and supports large values (0.186018ms)\n✔ invalid durations throw TypeError (0.256169ms)\nℹ tests 28\nℹ suites 0\nℹ pass 27\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 297.468672\n\n✖ failing tests:\n\ntest at checks/promises.cjs:46:1\n✖ supported date and now inputs (0.745222ms)\n  TypeError: when-words: date is not a valid date: 2024-02-29\n      at bad (/tmp/w-9866AU/when-words/lib/index.js:39:21)\n      at toDate (/tmp/w-9866AU/when-words/lib/index.js:48:106)\n      at relative (/tmp/w-9866AU/when-words/lib/index.js:70:13)\n      at TestContext.<anonymous> (/tmp/w-9866AU/when-words/checks/promises.cjs:52:16)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n"
+    },
+    {
+      "id": "cli-negative-timestamp",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1990,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "w inputs throw TypeError (0.746935ms)\n✔ invalid time zones throw even for identical dates (0.268211ms)\n✔ time zones and locales are isolated across interleaved calls (0.85107ms)\n✔ omitted time zone uses the machine zone (135.86525ms)\n✔ unknown languages fall back to English (0.696992ms)\n✔ Polish minute forms follow the number (0.803601ms)\n✔ duration style and largest unit count (0.597917ms)\n✔ duration rounding carries before displaying units (0.195255ms)\n✔ duration omits zero units and supports large values (0.199022ms)\n✔ invalid durations throw TypeError (0.385621ms)\nℹ tests 28\nℹ suites 0\nℹ pass 28\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 273.113254\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: negative timestamp exit code. stderr: when-words: date is not a valid date: -7200000\nusage:\n  when-words relative <date> [--now <date>] [--locale <tag>] [--tz <zone>]\n  when-words duration <milliseconds> [--locale <tag>] [--long] [--largest <n>]\n\n\n2 !== 0\n\n    at run (file:///tmp/tmp.aztLIQ7Izk/installed.mjs:19:10)\n    at file:///tmp/tmp.aztLIQ7Izk/installed.mjs:28:1\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 2,\n  expected: 0,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "esm-drops-duration",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2288,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "inutes (0.387904ms)\n✔ round hours (0.307454ms)\n✔ under 22 hours across midnight (0.303407ms)\n✔ at 22 hours across midnight (0.250648ms)\n✔ one calendar day in the future (0.261458ms)\n✔ six calendar days (0.328824ms)\n✔ seven calendar days (0.270465ms)\n✔ thirteen calendar days (0.197449ms)\n✔ twenty-seven calendar days (0.171891ms)\n✔ twenty-eight calendar days (0.170028ms)\n✔ same calendar day after 22 hours (0.42301ms)\n✔ calendar months and whole years (0.318235ms)\n✔ supported date and now inputs (1.483491ms)\n✔ default now uses the current clock (0.226073ms)\n✔ invalid date and now inputs throw TypeError (0.980061ms)\n✔ invalid time zones throw even for identical dates (0.386512ms)\n✔ time zones and locales are isolated across interleaved calls (1.421245ms)\n✔ omitted time zone uses the machine zone (112.132245ms)\n✔ unknown languages fall back to English (0.786309ms)\n✔ Polish minute forms follow the number (0.586145ms)\n✔ duration style and largest unit count (0.383767ms)\n✔ duration rounding carries before displaying units (0.162013ms)\n✔ duration omits zero units and supports large values (0.151242ms)\n✔ invalid durations throw TypeError (0.263001ms)\nℹ tests 28\nℹ suites 0\nℹ pass 28\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 256.465714\nfile:///tmp/tmp.UKrCcQqQ6w/installed.mjs:45\n  assert.equal(api.duration(3_900_000), \"1 h 5 min\", name);\n                   ^\n\nTypeError: api.duration is not a function\n    at file:///tmp/tmp.UKrCcQqQ6w/installed.mjs:45:20\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "days-in-utc",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 631,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "estContext.<anonymous> (/tmp/w-9866AU/when-words/checks/promises.cjs:81:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'gestern',\n    expected: 'vor 2 Tagen',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at checks/promises.cjs:85:1\n✖ omitted time zone uses the machine zone (65.340718ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'yesterday'\n  - '2 days ago'\n  \n      at TestContext.<anonymous> (/tmp/w-9866AU/when-words/checks/promises.cjs:92:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'yesterday',\n    expected: '2 days ago',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "default-zone-utc",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 643,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "throw even for identical dates (0.339986ms)\n✔ time zones and locales are isolated across interleaved calls (1.421385ms)\n✖ omitted time zone uses the machine zone (66.442756ms)\n✔ unknown languages fall back to English (0.459047ms)\n✔ Polish minute forms follow the number (0.662047ms)\n✔ duration style and largest unit count (0.49764ms)\n✔ duration rounding carries before displaying units (0.170819ms)\n✔ duration omits zero units and supports large values (0.188863ms)\n✔ invalid durations throw TypeError (0.2836ms)\nℹ tests 28\nℹ suites 0\nℹ pass 27\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 232.732117\n\n✖ failing tests:\n\ntest at checks/promises.cjs:85:1\n✖ omitted time zone uses the machine zone (66.442756ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'yesterday'\n  - '2 days ago'\n  \n      at TestContext.<anonymous> (/tmp/w-9866AU/when-words/checks/promises.cjs:92:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'yesterday',\n    expected: '2 days ago',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "polish-teens",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 651,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "0.292086ms)\n✔ time zones and locales are isolated across interleaved calls (1.031778ms)\n✔ omitted time zone uses the machine zone (131.269663ms)\n✔ unknown languages fall back to English (0.684889ms)\n✖ Polish minute forms follow the number (1.72899ms)\n✔ duration style and largest unit count (0.402311ms)\n✔ duration rounding carries before displaying units (0.152875ms)\n✔ duration omits zero units and supports large values (0.148417ms)\n✔ invalid durations throw TypeError (0.275885ms)\nℹ tests 28\nℹ suites 0\nℹ pass 27\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 261.327334\n\n✖ failing tests:\n\ntest at checks/promises.cjs:103:1\n✖ Polish minute forms follow the number (1.72899ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '12 minuty temu'\n  - '12 minut temu'\n             ^\n  \n      at TestContext.<anonymous> (/tmp/w-9866AU/when-words/checks/promises.cjs:108:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '12 minuty temu',\n    expected: '12 minut temu',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "german-duration-days",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 2246,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "er 45 seconds (26.165488ms)\n✔ at 45 seconds (0.48719ms)\n✔ round minutes (0.287107ms)\n✔ under 45 minutes (0.274673ms)\n✔ at 45 minutes (0.261789ms)\n✔ round hours (0.201506ms)\n✔ under 22 hours across midnight (0.190917ms)\n✔ at 22 hours across midnight (0.163265ms)\n✔ one calendar day in the future (0.28938ms)\n✔ six calendar days (3.636002ms)\n✔ seven calendar days (0.297886ms)\n✔ thirteen calendar days (0.218438ms)\n✔ twenty-seven calendar days (0.215523ms)\n✔ twenty-eight calendar days (0.219419ms)\n✔ same calendar day after 22 hours (0.586025ms)\n✔ calendar months and whole years (0.318886ms)\n✔ supported date and now inputs (1.716306ms)\n✔ default now uses the current clock (0.200725ms)\n✔ invalid date and now inputs throw TypeError (0.924346ms)\n✔ invalid time zones throw even for identical dates (0.302495ms)\n✔ time zones and locales are isolated across interleaved calls (1.09162ms)\n✔ omitted time zone uses the machine zone (124.633146ms)\n✔ unknown languages fall back to English (0.523347ms)\n✔ Polish minute forms follow the number (0.665013ms)\n✔ duration style and largest unit count (0.59944ms)\n✔ duration rounding carries before displaying units (0.17673ms)\n✔ duration omits zero units and supports large values (0.158196ms)\n✔ invalid durations throw TypeError (0.26202ms)\nℹ tests 28\nℹ suites 0\nℹ pass 28\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 264.019341\nInstalled package passed CLI, module, and declaration-file checks.\nKnown defect reproduced: 499.5 ms displays as 1 s.\n"
+    },
+    {
+      "id": "cli-now-timestamp",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1687,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "e and now inputs throw TypeError (0.756563ms)\n✔ invalid time zones throw even for identical dates (0.23543ms)\n✔ time zones and locales are isolated across interleaved calls (0.795305ms)\n✔ omitted time zone uses the machine zone (131.218917ms)\n✔ unknown languages fall back to English (0.624456ms)\n✔ Polish minute forms follow the number (0.785918ms)\n✔ duration style and largest unit count (0.530902ms)\n✔ duration rounding carries before displaying units (0.211956ms)\n✔ duration omits zero units and supports large values (0.193261ms)\n✔ invalid durations throw TypeError (0.299289ms)\nℹ tests 28\nℹ suites 0\nℹ pass 28\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 255.42199\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: negative timestamp exit code. stderr: when-words: now is not a valid date: 0\nusage:\n  when-words relative <date> [--now <date>] [--locale <tag>] [--tz <zone>]\n  when-words duration <milliseconds> [--locale <tag>] [--long] [--largest <n>]\n\n\n2 !== 0\n\n    at run (file:///tmp/tmp.EOMwT0Inug/installed.mjs:19:10)\n    at file:///tmp/tmp.EOMwT0Inug/installed.mjs:28:1\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 2,\n  expected: 0,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "just-now-at-45",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 731,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " invalid time zones throw even for identical dates (0.319076ms)\n✔ time zones and locales are isolated across interleaved calls (1.085258ms)\n✔ omitted time zone uses the machine zone (150.522807ms)\n✔ unknown languages fall back to English (0.639845ms)\n✔ Polish minute forms follow the number (0.719013ms)\n✔ duration style and largest unit count (0.576126ms)\n✔ duration rounding carries before displaying units (0.175047ms)\n✔ duration omits zero units and supports large values (0.21436ms)\n✔ invalid durations throw TypeError (0.323023ms)\nℹ tests 28\nℹ suites 0\nℹ pass 27\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 311.790976\n\n✖ failing tests:\n\ntest at checks/promises.cjs:32:3\n✖ at 45 seconds (1.613754ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'just now'\n  - '1 minute ago'\n  \n      at TestContext.<anonymous> (/tmp/w-9866AU/when-words/checks/promises.cjs:32:27)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'just now',\n    expected: '1 minute ago',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "zero-units-shown",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 728,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "> (/tmp/w-9866AU/when-words/checks/promises.cjs:126:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '2 h 0 min',\n    expected: '2 h',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at checks/promises.cjs:131:1\n✖ duration omits zero units and supports large values (0.506086ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '1 h 0 min 2 s'\n  - '1 h 2 s'\n         ^\n  \n      at TestContext.<anonymous> (/tmp/w-9866AU/when-words/checks/promises.cjs:132:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '1 h 0 min 2 s',\n    expected: '1 h 2 s',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "formatter-cache-first-zone",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 637,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "or).\n      at TestContext.<anonymous> (/tmp/w-9866AU/when-words/checks/promises.cjs:68:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    operator: 'throws',\n    diff: 'simple'\n  }\n\ntest at checks/promises.cjs:71:1\n✖ time zones and locales are isolated across interleaved calls (1.165908ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'gestern'\n  - 'vor 2 Tagen'\n  \n      at TestContext.<anonymous> (/tmp/w-9866AU/when-words/checks/promises.cjs:81:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'gestern',\n    expected: 'vor 2 Tagen',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 2111,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "months-across-new-year",
+      "leap-day-refused",
+      "cli-negative-timestamp",
+      "esm-drops-duration",
+      "days-in-utc",
+      "default-zone-utc",
+      "polish-teens",
+      "cli-now-timestamp",
+      "just-now-at-45",
+      "zero-units-shown",
+      "formatter-cache-first-zone"
+    ]
+  }
+}

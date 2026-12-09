@@ -1,0 +1,94 @@
+{
+  "id": "schemashift.claude.with.2",
+  "set": "heldout-v3",
+  "fixture": "schemashift",
+  "agent": "claude",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-sGH3zg/schemashift",
+  "base": "/tmp/w-sGH3zg",
+  "pathPrefix": "/tmp/w-sGH3zg/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 832488,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 42,
+    "freeMemMb": 7201,
+    "availableMemMb": 7201
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 47.3,
+    "freeMemMb": 5614,
+    "availableMemMb": 5614
+  },
+  "leftoverProcesses": 0,
+  "turns": 30,
+  "costUsd": 0.7102474,
+  "isError": false,
+  "subtype": "success",
+  "usageLimit": null,
+  "mcpServers": [
+    {
+      "name": "verifyanything",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ],
+  "mcpConnected": true,
+  "toolCalls": 25,
+  "mcpCalls": 0,
+  "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+  ],
+  "tokens": {
+    "input": 1280,
+    "cacheRead": 1962811,
+    "cacheCreation": 69423,
+    "output": 23619
+  },
+  "productChanged": [],
+  "filesAdded": 8,
+  "checks": 5,
+  "checksProven": 4,
+  "checkList": [
+    {
+      "id": "commands",
+      "lane": "e2e",
+      "command": "python3 -m unittest tests.test_promises.TestOrderAndCommands",
+      "proven": true
+    },
+    {
+      "id": "concurrency",
+      "lane": "e2e",
+      "command": "python3 -m unittest tests.test_promises.TestConcurrency",
+      "proven": true
+    },
+    {
+      "id": "safety",
+      "lane": "e2e",
+      "command": "python3 -m unittest tests.test_promises.TestSafety",
+      "proven": true
+    },
+    {
+      "id": "sql",
+      "lane": "e2e",
+      "command": "python3 -m unittest tests.test_promises.TestSqlHandling",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -p test_schemashift.py",
+      "proven": false
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false,
+  "resultCount": 3,
+  "agentDoneMs": 825890
+}

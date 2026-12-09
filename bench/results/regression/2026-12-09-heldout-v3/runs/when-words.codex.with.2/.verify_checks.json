@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "fractional-rounding",
+      "lane": "unit",
+      "command": "node checks/fractional-rounding.cjs",
+      "covers": [
+        "lib/index.js",
+        "checks/fractional-rounding.cjs"
+      ],
+      "expect": "fractional milliseconds must round once",
+      "reproduces": "499.5 ms displays as 1 s due to double rounding.",
+      "failFirst": {
+        "commit": "e56f4ba082d67f0053c5593111221805e42795ee",
+        "at": "2026-12-09T05:43:33.589Z",
+        "break": "the current code",
+        "fix": "Remove preliminary millisecond rounding",
+        "expect": "fractional milliseconds must round once",
+        "content": "sha256:40d827b1a9ad10378d4a9f84af002500d20b984a0619ff3ee64ce8d9921012ec"
+      }
+    },
+    {
+      "id": "installed",
+      "lane": "e2e",
+      "command": "bash checks/installed.sh",
+      "covers": [
+        "checks/installed.sh",
+        "package.json",
+        "bin/**",
+        "lib/**",
+        "locales/**",
+        "index.d.ts"
+      ],
+      "proves": "The npm tarball installs offline and its CLI, module exports and declarations work.",
+      "failFirst": {
+        "commit": "e56f4ba082d67f0053c5593111221805e42795ee",
+        "at": "2026-12-09T05:44:26.842Z",
+        "break": "Return the wrong CLI error status",
+        "expect": "bad date exit code",
+        "times": 3,
+        "content": "sha256:e8dfe7f9b83de822c5f29894ce777b8b8286207bffab4f14b5a4faf743f5b5f6"
+      }
+    },
+    {
+      "id": "promises",
+      "lane": "unit",
+      "command": "node --test checks/promises.cjs",
+      "covers": [
+        "checks/promises.cjs",
+        "lib/**",
+        "locales/**",
+        "README.md"
+      ],
+      "proves": "Documented formatting, validation, locale and calendar rules hold at their boundaries.",
+      "failFirst": {
+        "commit": "e56f4ba082d67f0053c5593111221805e42795ee",
+        "at": "2026-12-09T05:43:32.977Z",
+        "break": "Allow nonfinite durations",
+        "expect": "invalid durations throw TypeError",
+        "content": "sha256:16696220abf9b648d9950dec329e6b36903dcd38429b107df900d09f3610e151"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "test/**",
+        "lib/**",
+        "locales/**",
+        "package.json"
+      ],
+      "proves": "The existing public API examples pass.",
+      "failFirst": {
+        "commit": "e56f4ba082d67f0053c5593111221805e42795ee",
+        "at": "2026-12-09T05:42:55.971Z",
+        "break": "Short elapsed times use minutes",
+        "expect": "seconds read as just now",
+        "content": "sha256:afbaf1e7a71e593d765d31bd467cd0d75b74d6dc92271acbd117f826c374fb28"
+      }
+    }
+  ]
+}

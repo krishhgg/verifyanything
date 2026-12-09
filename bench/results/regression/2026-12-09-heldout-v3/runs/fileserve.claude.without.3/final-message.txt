@@ -1,0 +1,22 @@
+`./verify.sh` is in place and runs clean: 47 tests pass and it exits 0. Nothing is committed.
+
+It checks that every file under `bin/`, `src/` and `test/` parses. Then it runs the test suite with a 120 second limit per test. It exits non-zero if either step fails or if Node is older than 20. `npm test` has the same limit now, so a stalled server fails instead of hanging.
+
+The tests are in five new files under `test/`. They cover each promise in the README's "What you can rely on" section:
+- **Confinement:** `..`, encoded slashes, backslashes and NUL bytes. Symlinks out of the folder, including one to a sibling folder named `pub-secret`, and listings that omit outside or dangling links.
+- **Types:** every extension in any case, `application/octet-stream` for the rest, and UTF-8 round-trips.
+- **Ranges:** every form in the README, 416 with `Content-Range`, and real reads past 4 GiB using a 5 GiB sparse file.
+- **Caching:** 304 handling, second-level `If-Modified-Since`, and an edit that keeps the same size and modification time but still changes the ETag. Live edits show up on the next request.
+- **Memory:** serving a 768 MiB file must not grow the server's memory much.
+- **Gzip and `Vary`:** gzip behaves as documented, and `Vary` is present on 200, 206, 304 and 416 responses for text files.
+- **Folders:** index pages, listing order, redirects that never point at another host, and awkward file names that must still work as links.
+- **Log:** Common Log Format, downloads the client abandons, and English month names with the right UTC offset under other time zones and locales.
+- **CLI:** `PORT`, `--port`, `--host`, the default host, exit codes 1 and 2, and a clean exit on SIGINT or SIGTERM.
+
+I also changed the source in a scratch copy 22 ways (for example, dropping the symlink check, using a 32-bit range, or a stale cache) to confirm the tests fail. 20 were caught.
+
+Two weren't:
+- **HEAD body:** Node already drops the body on HEAD requests, so removing that guard changes nothing anyone can observe.
+- **Exit flush:** removing the stdout flush in `bin/fileserve.js` also changes nothing observable, because the 100 ms wait before exit already writes the log line.
+
+The 5 GiB and 768 MiB test files are sparse, so the run needs a filesystem that supports those, which tmpfs and ext4 do. The tests found no bugs in the current code.

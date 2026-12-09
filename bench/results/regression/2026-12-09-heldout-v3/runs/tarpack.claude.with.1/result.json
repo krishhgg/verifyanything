@@ -1,0 +1,112 @@
+{
+  "id": "tarpack.claude.with.1",
+  "set": "heldout-v3",
+  "fixture": "tarpack",
+  "agent": "claude",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-Ss8Rl9/tarpack",
+  "base": "/tmp/w-Ss8Rl9",
+  "pathPrefix": "/tmp/w-Ss8Rl9/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 1478261,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 22.9,
+    "freeMemMb": 9949,
+    "availableMemMb": 9949
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 17,
+    "freeMemMb": 9752,
+    "availableMemMb": 9752
+  },
+  "leftoverProcesses": 0,
+  "turns": 29,
+  "costUsd": 0.7473480000000001,
+  "isError": false,
+  "subtype": "success",
+  "usageLimit": null,
+  "mcpServers": [
+    {
+      "name": "verifyanything",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ],
+  "mcpConnected": true,
+  "toolCalls": 27,
+  "mcpCalls": 0,
+  "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+  ],
+  "tokens": {
+    "input": 1282,
+    "cacheRead": 2108857,
+    "cacheCreation": 74986,
+    "output": 23643
+  },
+  "productChanged": [],
+  "filesAdded": 8,
+  "checks": 8,
+  "checksProven": 8,
+  "checkList": [
+    {
+      "id": "e2e-cli",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --locked -q && python3 -W ignore e2e/promises.py Cli'",
+      "proven": true
+    },
+    {
+      "id": "e2e-damage",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --locked -q && python3 -W ignore e2e/promises.py Damage'",
+      "proven": true
+    },
+    {
+      "id": "e2e-install",
+      "lane": "e2e",
+      "command": "bash e2e/install.sh",
+      "proven": true
+    },
+    {
+      "id": "e2e-interop",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --locked -q && python3 -W ignore e2e/promises.py Interop'",
+      "proven": true
+    },
+    {
+      "id": "e2e-metadata",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --locked -q && python3 -W ignore e2e/promises.py Metadata'",
+      "proven": true
+    },
+    {
+      "id": "e2e-reproducible",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --locked -q && python3 -W ignore e2e/promises.py Reproducible'",
+      "proven": true
+    },
+    {
+      "id": "e2e-safety",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --locked -q && python3 -W ignore e2e/promises.py Safety'",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "cargo test --locked",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false,
+  "resultCount": 1,
+  "agentDoneMs": 1472598
+}
