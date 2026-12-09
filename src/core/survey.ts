@@ -34,6 +34,40 @@ interface PackageJson {
   private?: boolean;
 }
 
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+/** The entries of `v` whose values are strings, when `v` is an object. */
+function stringEntries(v: unknown): Record<string, string> | undefined {
+  if (!isObject(v)) return undefined;
+  return Object.fromEntries(Object.entries(v).filter((e): e is [string, string] => typeof e[1] === "string"));
+}
+
+/**
+ * A package.json, keeping each field the survey reads only when it has the type npm gives it. readJson
+ * checks only that the text is JSON, and a fixture or a broken file can hold any value in any field.
+ * Dependency lists keep their names whatever the values are, since the survey reads only the names.
+ */
+function readPackageJson(root: string, rel: string): PackageJson | undefined {
+  const raw = readJson<unknown>(root, rel);
+  if (!isObject(raw)) return undefined;
+  const text = (v: unknown): string | undefined => (typeof v === "string" ? v : undefined);
+  const names = (v: unknown): Record<string, string> | undefined => (isObject(v) ? (v as Record<string, string>) : undefined);
+  return {
+    name: text(raw.name),
+    main: text(raw.main),
+    module: text(raw.module),
+    exports: raw.exports,
+    bin: typeof raw.bin === "string" ? raw.bin : stringEntries(raw.bin),
+    scripts: stringEntries(raw.scripts),
+    dependencies: names(raw.dependencies),
+    devDependencies: names(raw.devDependencies),
+    peerDependencies: names(raw.peerDependencies),
+    engines: names(raw.engines),
+    workspaces: raw.workspaces,
+    private: raw.private === undefined ? undefined : Boolean(raw.private),
+  };
+}
+
 const TEST_PATH = [
   /(^|\/)(__tests__|__test__|tests?|spec|specs|e2e|cypress|playwright|integration_tests)\//i,
   /\.(test|spec|e2e|cy)\.[a-z]+$/i,
@@ -720,9 +754,9 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
     .slice(0, 25);
   let rootPkg: PackageJson | undefined;
   const workspaceRoot =
-    fileSet.has("pnpm-workspace.yaml") || fileSet.has("lerna.json") || Boolean(readJson<PackageJson>(root, "package.json")?.workspaces);
+    fileSet.has("pnpm-workspace.yaml") || fileSet.has("lerna.json") || Boolean(readPackageJson(root, "package.json")?.workspaces);
   for (const pj of packageJsons) {
-    const pkg = readJson<PackageJson>(root, pj);
+    const pkg = readPackageJson(root, pj);
     if (!pkg) continue;
     if (pj === "package.json") rootPkg = pkg;
     const deps = { ...pkg.dependencies, ...pkg.devDependencies, ...pkg.peerDependencies };
@@ -977,7 +1011,7 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
   const mainPackageDirs = new Set<string>();
   for (const pj of packageJsons) {
     if (pj === "package.json") continue;
-    const n = (readJson<PackageJson>(root, pj)?.name ?? "").replace(/^@[^/]+\//, "").toLowerCase();
+    const n = (readPackageJson(root, pj)?.name ?? "").replace(/^@[^/]+\//, "").toLowerCase();
     if (n && (n === rootBase || n === rootPkgName || n === rootScope)) mainPackageDirs.add(dirname(pj));
   }
   const inMain = (path: string): boolean => [...mainPackageDirs].some((d) => path.startsWith(`${d}/`));

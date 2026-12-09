@@ -1692,3 +1692,31 @@ describe("surfaces and pure code an Express app commonly has", () => {
     expect(tools.map((t) => t.setup)).not.toContain("npm init playwright@latest");
   });
 });
+
+// readJson only checks that a package.json is JSON. A fixture in a repo that builds npm tooling may hold
+// any value where a name, script, or bin should be a string, and the survey called string methods on it.
+describe("a package.json whose fields have the wrong types", () => {
+  const values = ["null", "42", "true", "[]", '{"a":1}'];
+  const fixtures = values.flatMap((v) => [`{"scripts":{"test":${v}}}`, `{"bin":{"cli":${v}}}`, `{"bin":${v}}`, `{"name":${v},"bin":"cli.js"}`, `{"name":${v}}`, `{"scripts":${v}}`, `{"dependencies":${v}}`, `{"engines":${v}}`]);
+  it.each(fixtures)("in a test fixture is skipped, and survey and plan still run: %s", (bad) => {
+    const repo = makeRepo({
+      "package.json": '{"name":"app","version":"1.0.0","scripts":{"test":"node --test"}}\n',
+      "index.js": "console.log(1)\n",
+      "test/fixtures/broken/package.json": bad + "\n",
+      "test/fixtures/broken/cli.js": "#!/usr/bin/env node\n",
+    });
+    const survey = surveyRepo(repo);
+    expect(survey.commands.map((c) => c.name)).toContain("test");
+    expect(planToMarkdown(planVerification(survey))).toContain("## ");
+  });
+
+  it("is the root package.json, and the survey reads the fields that have the right types", () => {
+    const repo = makeRepo({
+      "package.json": '{"name":7,"version":"1.0.0","bin":{"good":"cli.js","bad":null},"scripts":{"test":"node --test","lint":false}}\n',
+      "cli.js": "#!/usr/bin/env node\n",
+    });
+    const survey = surveyRepo(repo);
+    expect(survey.commands.map((c) => c.name)).toEqual(expect.arrayContaining(["test", "bin:good"]));
+    expect(survey.commands.map((c) => c.name)).not.toContain("lint");
+  });
+});
