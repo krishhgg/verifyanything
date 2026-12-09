@@ -98,6 +98,39 @@ describe("check_can_fail", () => {
     expect(readFileSync(join(repo, "bin/run.sh"), "utf8")).toBe("#!/bin/sh\nexit 0\n");
   });
 
+  // A backup holds the file's bytes for as long as the run folder stays. Under a umask of 002 it was 0664, so a
+  // 0600 .env became readable by the group and everyone else.
+  it.skipIf(process.platform === "win32")("writes the backup of a private file with the file's own mode", async () => {
+    const repo = makeRepo({ "env.check.cjs": 'process.exit(/API_KEY=\\S+/.test(require("fs").readFileSync(".env", "utf8")) ? 0 : 1);\n' });
+    writeFileSync(join(repo, ".env"), "API_KEY=sk-live-4f9a2c\n", { mode: 0o600 });
+    chmodSync(join(repo, ".env"), 0o600);
+    writeFileSync(join(repo, "run.sh"), "exit 0\n");
+    chmodSync(join(repo, "run.sh"), 0o640);
+    const umask = process.umask(0o002);
+    try {
+      const env = await checkCanFail(repo, { command: "node env.check.cjs", edits: [{ file: ".env", find: "API_KEY=sk-live-4f9a2c", replace: "API_KEY=" }] });
+      expect(env.entry.verdict).toBe("can-fail");
+      const patch = await checkCanFail(repo, { command: "sh run.sh", patch: "--- a/run.sh\n+++ b/run.sh\n@@ -1 +1 @@\n-exit 0\n+exit 1\n" });
+      expect(patch.entry.verdict).toBe("can-fail");
+    } finally {
+      process.umask(umask);
+    }
+    const runs = join(repo, ".verify", "runs");
+    const backups = spawnSync("find", [runs, "-name", "*.bak"], { encoding: "utf8" }).stdout.split("\n").filter(Boolean).sort();
+    expect(backups).toHaveLength(2);
+    const modes = backups.map((b) => [readFileSync(b, "utf8"), (statSync(b).mode & 0o777).toString(8)]);
+    expect(modes).toEqual(
+      expect.arrayContaining([
+        ["API_KEY=sk-live-4f9a2c\n", "600"],
+        ["exit 0\n", "640"],
+      ]),
+    );
+    const patches = spawnSync("find", [runs, "-name", "break.patch"], { encoding: "utf8" }).stdout.split("\n").filter(Boolean);
+    expect(patches.map((p) => (statSync(p).mode & 0o777).toString(8))).toEqual(["600"]);
+    expect(statSync(join(repo, ".env")).mode & 0o777).toBe(0o600);
+    expect(readFileSync(join(repo, ".env"), "utf8")).toBe("API_KEY=sk-live-4f9a2c\n");
+  });
+
   it("shows a bug-fix test fails against the base branch (againstRef)", async () => {
     const noTests: Record<string, string> = { ...LEAP_REPO, "src/leap.js": "export function isLeapYear(year) {\n  return year % 4 === 0;\n}\n" };
     delete noTests["test/leap.test.js"];
