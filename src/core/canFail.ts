@@ -5,7 +5,7 @@ import { appendFileSync, chmodSync, copyFileSync, type Dirent, existsSync, linkS
 import { hostname, tmpdir } from "node:os";
 import { basename, dirname, join, resolve, relative, isAbsolute } from "node:path";
 import { addEntryToCurrentRun, checkedOut, currentRun, currentRunId, ensureVerifyDir, entryCode, movedNote, newEntryId, saveOutputs, type CanFailEntry, type CanFailVerdict } from "./evidence.js";
-import { CommandCancelled, currentCancelSignal, execGit, killRunningCommands, passed, programFile, repoFolder, runCommand, STOP_GRACE_MS, type CommandResult } from "./exec.js";
+import { CommandCancelled, currentCancelSignal, execGit, killRunningCommands, passed, pidAlive, programFile, repoFolder, runCommand, STOP_GRACE_MS, type CommandResult } from "./exec.js";
 import { TOOL_DIRS } from "./files.js";
 import { gitTopLevel, headCommit, isGitRepo, resolveRef, trackedFilesDifferentFromRef, untrackedFiles } from "./git.js";
 import { matchesAny } from "./glob.js";
@@ -262,42 +262,6 @@ function removeBreaking(id: string): void {
 
 function sha(buf: Buffer): string {
   return createHash("sha256").update(buf).digest("hex");
-}
-
-/**
- * Whether the process runs. A zombie does not: it was killed or exited, and its parent has not reaped it, as
- * under a container's pid 1 that is not an init. It still answers kill(pid, 0) and keeps its start time, and
- * kill -9 cannot remove it, so counting it as running would hold the lock until its parent exits.
- */
-function pidAlive(repo: string, pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-  } catch (e) {
-    // EPERM: the process exists but belongs to another user.
-    if ((e as NodeJS.ErrnoException).code !== "EPERM") return false;
-  }
-  return !isZombie(repo, pid);
-}
-
-/** Whether the process is a zombie (state Z) or dead (X). False when va cannot tell. */
-function isZombie(repo: string, pid: number): boolean {
-  if (process.platform === "linux") {
-    try {
-      const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
-      // The state is field 3, right after the name in parentheses, which can hold spaces.
-      return /^[ZX]/.test(stat.slice(stat.lastIndexOf(")") + 2));
-    } catch {
-      return false;
-    }
-  }
-  if (process.platform === "win32") return false;
-  const ps = programFile("ps", [repoFolder(repo)]);
-  if (!ps) return false;
-  try {
-    return /^[ZX]/.test(execFileSync(ps, ["-o", "stat=", "-p", String(pid)], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], env: { ...process.env, LC_ALL: "C" } }).trim());
-  } catch {
-    return false;
-  }
 }
 
 /**

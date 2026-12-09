@@ -1127,6 +1127,23 @@
       }
     },
     {
+      "id": "current-run-not-a-file",
+      "lane": "unit",
+      "command": "npx vitest run test/state-lock-wait.test.ts -t 'starts a fresh run when CURRENT is a FIFO'",
+      "covers": [
+        "src/core/evidence.ts",
+        "src/core/files.ts",
+        "test/state-lock-wait.test.ts"
+      ],
+      "failFirst": {
+        "commit": "1eddd658cb8d26a9be857ffae1fe94975c451cb5",
+        "at": "2026-12-09T04:59:38.954Z",
+        "break": "reads CURRENT with a plain read again, which waits forever on a FIFO",
+        "expect": "code: null",
+        "content": "sha256:94171a9733aaa4075863f370932be3b895ddbcee3faff2dbcebe9282c20d11d6"
+      }
+    },
+    {
       "id": "determinism-times-limit",
       "lane": "unit",
       "command": "npx vitest run test/proof.test.ts test/mcp-cli.test.ts -t 'times past 1000|caps check_determinism'",
@@ -4679,6 +4696,23 @@
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
     {
+      "id": "state-lock-not-a-file",
+      "lane": "unit",
+      "command": "npx vitest run test/state-lock-wait.test.ts -t 'refuses a lock that is a FIFO or links to one'",
+      "covers": [
+        "src/core/evidence.ts",
+        "src/core/files.ts",
+        "test/state-lock-wait.test.ts"
+      ],
+      "failFirst": {
+        "commit": "1eddd658cb8d26a9be857ffae1fe94975c451cb5",
+        "at": "2026-12-09T05:00:28.227Z",
+        "break": "reads a lock that is not a link with a plain read again, which waits forever on a FIFO",
+        "expect": "expected null to be 1",
+        "content": "sha256:94171a9733aaa4075863f370932be3b895ddbcee3faff2dbcebe9282c20d11d6"
+      }
+    },
+    {
       "id": "state-lock-wait",
       "lane": "unit",
       "command": "npx vitest run test/state-lock-wait.test.ts",
@@ -4694,6 +4728,23 @@
         "break": "the waiter skips its deadline checks while the lock is stale, as before",
         "expect": "naming both files",
         "content": "sha256:d0691d499e3652cb35ed143ca9551c1e689faf216592a8ad45e15d67a8e39da6"
+      }
+    },
+    {
+      "id": "state-lock-zombie-holder",
+      "lane": "unit",
+      "command": "npx vitest run test/state-lock-wait.test.ts -t 'takes over a lock whose holder is a zombie'",
+      "covers": [
+        "src/core/exec.ts",
+        "src/core/evidence.ts",
+        "test/state-lock-wait.test.ts"
+      ],
+      "failFirst": {
+        "commit": "1eddd658cb8d26a9be857ffae1fe94975c451cb5",
+        "at": "2026-12-09T04:58:55.314Z",
+        "break": "counts a zombie as a live lock holder again",
+        "expect": "Another va process",
+        "content": "sha256:620de438c93eef8e594f84e26877c37584b80eb69abba83ee8372e58c7ff9703"
       }
     },
     {

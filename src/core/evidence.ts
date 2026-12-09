@@ -1,11 +1,11 @@
-import { closeSync, constants, copyFileSync, existsSync, linkSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
+import { closeSync, constants, copyFileSync, existsSync, fstatSync, linkSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
 import { hostname } from "node:os";
-import { join, resolve, relative, extname, basename, isAbsolute, posix, sep } from "node:path";
+import { join, resolve, relative, extname, basename, dirname, isAbsolute, posix, sep } from "node:path";
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import { currentBranch, dirtyFiles, headCommit, isGitRepo, treeBlobs, worktreeBlobs } from "./git.js";
-import { execGit, tail, type CommandResult, passed } from "./exec.js";
+import { execGit, pidAlive, tail, type CommandResult, passed } from "./exec.js";
 import { artifactKind, HEAD_BYTES, keepingOf, MASK_LIMIT, maskedText, nameRefusal, TOO_LARGE, type Refusal } from "./keep.js";
-import { readFileText } from "./files.js";
+import { readFile, readFileText } from "./files.js";
 import { maskSecrets } from "./secrets.js";
 import { isVerifyState, VERIFY_DIR } from "./verifyDir.js";
 
@@ -291,14 +291,25 @@ function sleepSync(ms: number): void {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
 
-function pidAlive(pid: number): boolean {
+/** The most a lock file va wrote holds: one line that names its owner. */
+const LOCK_BYTES = 64 * 1024;
+
+/**
+ * A lock file's text, or undefined when it is gone. va writes each lock as a small regular file, never as
+ * a link. A repo can commit a link at a lock's name, and one to /dev/zero or a FIFO would make every va
+ * call that reads it take memory or wait forever, so anything else is refused with what to do.
+ */
+function readLock(path: string): string | undefined {
+  let link: boolean;
   try {
-    process.kill(pid, 0);
-    return true;
-  } catch (e) {
-    // EPERM: the process exists but belongs to someone else.
-    return (e as NodeJS.ErrnoException).code === "EPERM";
+    link = lstatSync(path).isSymbolicLink();
+  } catch {
+    return undefined;
   }
+  const read = link ? { problem: "is a symbolic link" } : readFile(path, LOCK_BYTES);
+  if ("bytes" in read) return read.bytes.toString("utf8");
+  if ("missing" in read && read.missing) return undefined;
+  throw new Error(`${path} ${read.problem}, so va did not write it and does not read it. If no agent or va command is working in this repo, delete ${path}, then retry.`);
 }
 
 /** Creates the file only if it does not exist. */
@@ -320,14 +331,14 @@ function createExclusive(path: string, text: string): boolean {
 
 /** A lock is stale when its owner's pid is not running on this host, or it never got an owner. */
 function lockIsStale(path: string): boolean {
-  let text: string;
+  const text = readLock(path);
   let mtimeMs: number;
   try {
-    text = readFileSync(path, "utf8");
     mtimeMs = statSync(path).mtimeMs;
   } catch {
     return false; // Gone already: not stale, just free.
   }
+  if (text === undefined) return false;
   let owner: { pid?: unknown; host?: unknown } | undefined;
   try {
     owner = JSON.parse(text) as typeof owner;
@@ -336,7 +347,8 @@ function lockIsStale(path: string): boolean {
   }
   if (typeof owner?.pid !== "number") return Date.now() - mtimeMs > OWNERLESS_STALE_MS;
   // A lock from another machine on a shared disk cannot be checked, so it is never broken.
-  return owner.host === hostname() && !pidAlive(owner.pid);
+  // A zombie holder is gone too: a va killed under a parent that never reaps it, such as a shell that exec'd.
+  return owner.host === hostname() && !pidAlive(dirname(path), owner.pid);
 }
 
 /**
@@ -387,15 +399,6 @@ export async function withFileLockAsync<T>(path: string, busy: string, fn: () =>
   }
 }
 
-/** The lock file's text: who holds it now. Undefined when it is gone. */
-function lockText(path: string): string | undefined {
-  try {
-    return readFileSync(path, "utf8");
-  } catch {
-    return undefined;
-  }
-}
-
 /**
  * Runs fn while holding .verify/runs/state.lock. Nested calls in one process share the lock.
  *
@@ -419,7 +422,7 @@ export function withStateLock<T>(repoInput: string, fn: () => T): T {
     const stale = lockIsStale(path);
     if (stale && breakStaleLock(path, owner)) continue;
     const now = Date.now();
-    const text = lockText(path);
+    const text = readLock(path);
     if (text !== holder) {
       holder = text;
       since = now;
@@ -568,18 +571,21 @@ export function runFile(run: RunInfo, rel: string): string | undefined {
   return at;
 }
 
-/** A run file's bytes, read without following a link at its own name, or undefined as runFile gives. */
+/**
+ * A run file's bytes, read without following a link at its own name, or undefined as runFile gives. Only a
+ * regular file: opening a FIFO waits for a writer, and a device never ends.
+ */
 export function readRunFile(run: RunInfo, rel: string): Buffer | undefined {
   const path = runFile(run, rel);
   if (!path) return undefined;
   let fd: number;
   try {
-    fd = openSync(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
+    fd = openSync(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0));
   } catch {
     return undefined;
   }
   try {
-    return readFileSync(fd);
+    return fstatSync(fd).isFile() ? readFileSync(fd) : undefined;
   } finally {
     closeSync(fd);
   }
@@ -852,13 +858,24 @@ export function entryCode(at: Checkout = { dirtyFiles: 0 }): Pick<EntryBase, "he
 /** A file under .verify/runs that is not valid JSON: a crash mid-write, or a hand edit. */
 class BrokenRunFile extends Error {}
 
-/** Parses a JSON file va wrote in a run, or names the file and the next step. */
+/** The most a JSON file va writes in a run holds. Its output tails are cut well below this. */
+const RUN_FILE_BYTES = 16 * 1024 * 1024;
+
+/**
+ * Parses a JSON file va wrote in a run, or names the file and the next step. Only a regular file in the
+ * repo of bounded size is read: a FIFO or a device at its name would make va wait forever or take memory.
+ */
 function parseRunFile<T>(repo: string, file: string, fix: string): T {
-  const text = readFileSync(file, "utf8");
+  const shown = relative(repo, file).split(sep).join("/");
+  const read = readFile(file, RUN_FILE_BYTES, { inside: repo });
+  if (!("bytes" in read)) {
+    if ("missing" in read && read.missing) throw new Error(`${shown} ${read.problem}.`);
+    throw new BrokenRunFile(`${shown} ${read.problem}. ${fix}`);
+  }
   try {
-    return JSON.parse(text) as T;
+    return JSON.parse(read.bytes.toString("utf8")) as T;
   } catch (e) {
-    throw new BrokenRunFile(`${relative(repo, file).split(sep).join("/")} is not valid JSON (${(e as Error).message}). ${fix}`);
+    throw new BrokenRunFile(`${shown} is not valid JSON (${(e as Error).message}). ${fix}`);
   }
 }
 
@@ -908,7 +925,7 @@ export function noRun(repoInput: string, runId: string): string {
   let why: string | undefined;
   if (RUN_ID.test(runId) && existsSync(join(dir, "run.json"))) {
     try {
-      why = runRefusal(repo, runId, undefined) ?? runRefusal(repo, runId, JSON.parse(readFileSync(join(dir, "run.json"), "utf8")) as RunInfo);
+      why = runRefusal(repo, runId, undefined) ?? runRefusal(repo, runId, parseRunFile<RunInfo>(repo, join(dir, "run.json"), ""));
     } catch {
       why = undefined;
     }
@@ -937,9 +954,11 @@ export function currentRunId(repoInput: string): string | undefined {
   const pointer = join(repo, VERIFY_DIR, "runs", "CURRENT");
   if (!existsSync(pointer)) return undefined;
   refuseCommitted(repo, [`${VERIFY_DIR}/runs/CURRENT`]);
-  // A link would read a run id from a file outside the repo. The next run va starts replaces it.
+  // A link would read a run id from a file outside the repo, and a FIFO or device would never end. The next
+  // run va starts replaces it.
   if (lstatSync(pointer).isSymbolicLink()) return undefined;
-  return readFileSync(pointer, "utf8").trim() || undefined;
+  const read = readFile(pointer, 1024);
+  return ("bytes" in read && read.bytes.toString("utf8").trim()) || undefined;
 }
 
 export function listRuns(repoInput: string): string[] {

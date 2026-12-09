@@ -2,11 +2,11 @@
 // calls, each holding the lock briefly, keeps waiting; it gives up, and suggests deleting the lock, only
 // when one holder has kept it for the whole timeout.
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { hostname } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { cleanupTemp, makeRepo } from "./helpers.js";
+import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
 
 afterAll(cleanupTemp);
 
@@ -109,5 +109,73 @@ describe("waiting for the state lock", () => {
     expect(r.err).toContain("Other va calls kept");
     expect(r.err).toContain("Nothing is stuck: retry once fewer agents or va commands are working in this repo.");
     expect(r.err).not.toContain("delete");
+  });
+});
+
+/** The first line a process prints. */
+const firstLine = (p: ChildProcess): Promise<string> =>
+  new Promise((ok) => {
+    let text = "";
+    p.stdout!.on("data", (d: Buffer) => {
+      text += d.toString();
+      if (text.includes("\n")) ok(text.split("\n")[0]!);
+    });
+  });
+
+/** Whether ps shows the process as a zombie. */
+const zombie = (pid: number): boolean => /^Z/.test(spawnSync("ps", ["-o", "stat=", "-p", String(pid)], { encoding: "utf8" }).stdout.trim());
+
+describe.skipIf(process.platform === "win32")("a state lock va did not write as a live holder", () => {
+  // A va killed with SIGKILL under a parent that never reaps it, as a shell that exec'd another program, stays
+  // a zombie: it answers kill(pid, 0), but it will never free the lock.
+  it("takes over a lock whose holder is a zombie its parent never reaps", async () => {
+    const repo = makeRepo({ "a.txt": "a\n" });
+    mkdirSync(join(repo, ".verify", "runs"), { recursive: true });
+    const lock = join(repo, ".verify", "runs", "state.lock");
+    const parent = spawn("sh", ["-c", "true & echo $!; exec sleep 60"], { stdio: ["ignore", "pipe", "ignore"] });
+    try {
+      const pid = Number(await firstLine(parent));
+      const until = Date.now() + 10_000;
+      while (!zombie(pid) && Date.now() < until) await new Promise((r) => setTimeout(r, 20));
+      expect(zombie(pid)).toBe(true);
+      writeFileSync(lock, JSON.stringify({ pid, host: hostname(), at: new Date().toISOString(), id: "zombie" }));
+      const r = note(repo, { VA_LOCK_TIMEOUT_MS: "1000", VA_LOCK_WAIT_MS: "3000" });
+      expect(r.err).toBe("");
+      expect(r.code).toBe(0);
+    } finally {
+      parent.kill();
+      await exited(parent);
+    }
+  });
+
+  // A repo can commit a link at the lock's name. One to a FIFO or /dev/zero would make every va call wait
+  // forever or take memory, so va names the file and what to do instead.
+  it("refuses a lock that is a FIFO or links to one, and names it, instead of waiting forever", () => {
+    const repo = makeRepo({ "a.txt": "a\n" });
+    const runs = join(repo, ".verify", "runs");
+    mkdirSync(runs, { recursive: true });
+    const lock = join(runs, "state.lock");
+    const fifo = join(tempDir("va-fifo-"), "fifo");
+    expect(spawnSync("mkfifo", [fifo]).status).toBe(0);
+    symlinkSync(fifo, lock);
+    const linked = note(repo, { VA_LOCK_TIMEOUT_MS: "1000", VA_LOCK_WAIT_MS: "3000" });
+    expect(linked.code).toBe(1);
+    expect(linked.err).toContain(`${lock} is a symbolic link, so va did not write it and does not read it. If no agent or va command is working in this repo, delete ${lock}, then retry.`);
+    rmSync(lock);
+    expect(spawnSync("mkfifo", [lock]).status).toBe(0);
+    const piped = note(repo, { VA_LOCK_TIMEOUT_MS: "1000", VA_LOCK_WAIT_MS: "3000" });
+    expect(piped.code).toBe(1);
+    expect(piped.err).toContain(`${lock} is not a regular file, so va did not write it`);
+    rmSync(lock);
+    expect(note(repo, {})).toMatchObject({ code: 0, err: "" });
+  });
+
+  it("starts a fresh run when CURRENT is a FIFO, instead of waiting forever", () => {
+    const repo = makeRepo({ "a.txt": "a\n" });
+    const runs = join(repo, ".verify", "runs");
+    mkdirSync(runs, { recursive: true });
+    expect(spawnSync("mkfifo", [join(runs, "CURRENT")]).status).toBe(0);
+    expect(note(repo, {})).toMatchObject({ code: 0, err: "" });
+    expect(lstatSync(join(runs, "CURRENT")).isFile()).toBe(true);
   });
 });
