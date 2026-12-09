@@ -251,6 +251,10 @@ function closeOf(text: string, p: number, limit: number, oneLine = false): numbe
  */
 function structureValues(text: string, from: number, to: number, spans: Span[], names = false): void {
   let i = from;
+  // With `names`, only the list's own items may name a secret: not a value inside a nested list or object,
+  // and not a value after a key. depth counts the brackets open inside the list.
+  let depth = 0;
+  let afterKey = false;
   while (i < to) {
     const c = text[i]!;
     if (c === '"' || c === "'") {
@@ -258,11 +262,15 @@ function structureValues(text: string, from: number, to: number, spans: Span[], 
       const after = Math.min(q.after, to);
       // A quoted string followed by a colon is a key, with or without a space after it, as compact JSON writes it.
       if (!/^[ \t]*(?::(?![:/])|=>|=)/.test(text.slice(after, after + 4))) addValue(spans, text, q.start, Math.min(q.end, to), true);
+      else afterKey = true;
       i = Math.max(after, i + 1);
       continue;
     }
     // The colon after a key is structure, never the start of a value.
     if (/[\s,[\]{}()=>:]/.test(c)) {
+      if (c === "[" || c === "{" || c === "(") depth++;
+      else if ((c === "]" || c === "}" || c === ")") && depth > 0) depth--;
+      if (c === "," || c === "]" || c === "}") afterKey = false;
       i++;
       continue;
     }
@@ -274,7 +282,8 @@ function structureValues(text: string, from: number, to: number, spans: Span[], 
     else if (/^[ \t]*(?:=>|=|:[ \t])/.test(text.slice(e, e + 3))) word = -1;
     // A number becomes "***", so JSON with a number under a secret key still parses.
     if (word !== -1 && /^-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(text.slice(i, e))) spans.push({ start: i, end: e, by: '"***"' });
-    else if (word !== -1 && !(names && namesASecret(text.slice(i, e)))) addValue(spans, text, i, e);
+    else if (word !== -1 && !(names && depth === 0 && !afterKey && namesASecret(text.slice(i, e)))) addValue(spans, text, i, e);
+    if (word === -1) afterKey = true;
     i = e;
   }
 }

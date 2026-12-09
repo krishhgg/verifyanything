@@ -46,6 +46,11 @@ describe("a plural secret name", () => {
     for (const text of ["tokens: 3", "max_tokens: 1024\ntokens: 3", '{"usage":{"prompt_tokens":12,"completion_tokens":50,"total_tokens":62}}', "secrets:\n  - db_password\nservices:\n  app:\n    secrets: [db_password]\n"]) {
       expect(maskSecrets(text)).toBe(text);
     }
+    // Only a list's own items name secrets. A value inside an object in the list, or after a key, is masked.
+    expect(maskSecrets("secrets: [{password: db_password}]")).toBe("secrets: [{password: ***}]");
+    expect(maskSecrets("secrets: [db_password, [db_token]]")).toBe("secrets: [db_password, [***]]");
+    expect(maskSecrets("secrets: [a: db_password]")).toBe("secrets: [a: ***]");
+    expect(maskSecrets('secrets: ["a": db_password]')).toBe('secrets: ["a": ***]');
     // A count is exempt only as the whole value, like any literal: words after it may be the credential.
     expect(maskSecrets("passwords: 2 rotated")).toBe("passwords: ***");
     const usage = '{"usage":{"prompt_tokens":12,"total_tokens":62}}';
