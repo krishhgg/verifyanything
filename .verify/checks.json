@@ -5212,6 +5212,25 @@
       }
     },
     {
+      "id": "survey-package-types",
+      "lane": "unit",
+      "command": "npx vitest run test/survey-plan.test.ts -t 'wrong types'",
+      "covers": [
+        "src/core/survey.ts",
+        "src/core/files.ts",
+        "test/survey-plan.test.ts"
+      ],
+      "proves": "survey and plan keep running when any package.json, a test fixture or the root, holds null, a number, a boolean, an array, or an object where a name, script, bin, dependency list, or engines belongs, and still read the fields that have the right types",
+      "failFirst": {
+        "commit": "9987a98eb473878b70a9d2b9c779ef0b1a95db3c",
+        "at": "2026-12-09T08:43:46.406Z",
+        "break": "main's survey calls string methods on package.json fields of any type",
+        "expect": "Cannot read properties of null|is not a function",
+        "content": "sha256:7680db599d6532e0ec3703a0db92f78ce8ae72a7b58117b87f708e0be8ea9f34",
+        "command": "npx vitest run test/survey-plan.test.ts -t 'wrong types'"
+      }
+    },
+    {
       "id": "survey-registry-shape",
       "lane": "unit",
       "command": "npx vitest run test/survey-plan.test.ts -t 'checks is not a list'",
