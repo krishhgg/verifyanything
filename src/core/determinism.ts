@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
-import { readFileSync, renameSync, statSync } from "node:fs";
+import { renameSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { addEntryToCurrentRun, checkedOut, currentRun, entryCode, newEntryId, saveOutputs, type DeterminismEntry, type OutputSummary } from "./evidence.js";
 import { OUTPUT_LIMIT, runCommand } from "./exec.js";
+import { readFile } from "./files.js";
 import { guardCheckRun } from "./canFail.js";
 import { maskSecrets } from "./secrets.js";
 
@@ -200,7 +201,20 @@ function fileState(repo: string, path: string): string | undefined {
     throw e;
   }
   if (s.isDirectory()) throw new Error(`${path} is a folder, not a file. List the files inside it instead.`);
+  // A FIFO never ends until a writer closes it, and a device such as /dev/zero never ends: hashing either
+  // would hang va or take memory until the system stopped it.
+  if (!s.isFile()) throw new Error(`${path} is not a regular file, so va same does not read it. Pass a file the command writes.`);
   return `${s.ino}:${s.size}:${s.mtimeMs}:${s.ctimeMs}`;
+}
+
+/** The most bytes of one listed file va same hashes. */
+const FILE_BYTES = 256 * 1024 * 1024;
+
+/** A listed file's sha256, read as a regular file of at most FILE_BYTES, which it may have become since fileState. */
+function fileHash(repo: string, path: string): string {
+  const read = readFile(resolve(repo, path), FILE_BYTES);
+  if (!("bytes" in read)) throw new Error(`${path} ${read.problem}. Pass a regular file the command writes, of at most 256 MB.`);
+  return createHash("sha256").update(read.bytes).digest("hex");
 }
 
 /** The most runs of each command one comparison makes. va same --times and check_determinism share it. */
@@ -246,7 +260,7 @@ async function compareRuns(repo: string, input: DeterminismInput, times: number,
         if (state !== undefined) seen.add(f);
         if (state !== last.get(f)) written.add(f);
         last.set(f, state);
-        lines.push(state === undefined ? `file ${f} missing` : `file ${f} sha256 ${createHash("sha256").update(readFileSync(resolve(repo, f))).digest("hex")}`);
+        lines.push(state === undefined ? `file ${f} missing` : `file ${f} sha256 ${fileHash(repo, f)}`);
       }
       const saved = saveOutputs(start, `${name} ${label}`, result);
       const cut = [result.stdoutTruncated ? "stdout" : "", input.includeStderr && result.stderrTruncated ? "stderr" : ""].filter(Boolean).join(" and ");

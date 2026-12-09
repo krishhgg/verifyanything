@@ -3995,6 +3995,23 @@
       }
     },
     {
+      "id": "same-file-not-regular",
+      "lane": "unit",
+      "command": "npx vitest run test/same-file-paths.test.ts -t 'a listed file that is not a regular file'",
+      "covers": [
+        "src/core/determinism.ts",
+        "src/core/files.ts",
+        "test/same-file-paths.test.ts"
+      ],
+      "failFirst": {
+        "commit": "e1396824293188c9ba3bacebfbe1c22758e9d745",
+        "at": "2026-12-09T05:08:48.703Z",
+        "break": "lets a FIFO through to the first run again",
+        "expect": "expected .error pipe is not a regular file\\. Pas",
+        "content": "sha256:a224aefd9c20e0ca69fd899ada441934e760d556d162182a0772f999da1cb9e2"
+      }
+    },
+    {
       "id": "same-file-paths",
       "lane": "unit",
       "command": "npx vitest run test/same-file-paths.test.ts",
