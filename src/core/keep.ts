@@ -97,14 +97,21 @@ const OPAQUE: { test: (b: Buffer) => boolean; what: string; instead: string }[] 
 ];
 const ARCHIVE_INSTEAD = "Attach the screenshots or video from it, or a text file with the lines that show the result.";
 
-/** The media formats va keeps, by their first bytes. */
-function mediaOf(b: Buffer): "image" | "video" | undefined {
+/** Major brands of an ISO media file that is a still image: HEIC, HEIF, and AVIF. */
+const ISO_IMAGE_BRANDS = new Set(["heic", "heix", "heim", "heis", "hevc", "hevx", "hevm", "hevs", "mif1", "msf1", "avif", "avis"]);
+
+/** The media formats va knows by their first bytes. heif is a HEIC or AVIF image, which va does not keep. */
+function mediaOf(b: Buffer): "image" | "video" | "heif" | undefined {
   const s = (from: number, to: number): string => b.subarray(from, to).toString("latin1");
   if (b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "image";
   if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image";
   if (s(0, 6) === "GIF87a" || s(0, 6) === "GIF89a") return "image";
   if (s(0, 4) === "RIFF" && s(8, 12) === "WEBP") return "image";
-  if (["ftyp", "moov", "mdat", "wide", "free", "skip"].includes(s(4, 8))) return "video";
+  // An MP4 or QuickTime file starts with a box: a 4-byte size, then its type. The file is binary, so text
+  // whose bytes 4 to 8 spell a box type ("Run skipped", "### free") is not one.
+  if (["ftyp", "moov", "mdat", "wide", "free", "skip"].includes(s(4, 8)) && b.subarray(0, 8000).includes(0)) {
+    return s(4, 8) === "ftyp" && ISO_IMAGE_BRANDS.has(s(8, 12)) ? "heif" : "video";
+  }
   if (b.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]))) return "video";
   return undefined;
 }
@@ -119,6 +126,7 @@ export function keepingOf(head: Buffer, path: string): Keeping {
     return { refuse: { why: `It is ${opaque.what}, so va cannot mask the credentials it can hold.`, instead: opaque.instead || ARCHIVE_INSTEAD } };
   }
   const media = mediaOf(head);
+  if (media === "heif") return { refuse: { why: "It is a HEIC or AVIF image, which the report cannot show.", instead: "Convert it to PNG or JPEG, then attach that." } };
   if (media && (kind === "image" || kind === "video")) return { media };
   if (media) {
     return {
@@ -141,6 +149,7 @@ export function keepingOf(head: Buffer, path: string): Keeping {
 const TEXT_OPAQUE: { re: RegExp; why: string; instead: string }[] = [
   { re: /^\s*\{\s*"log"\s*:\s*\{[\s\S]{0,65536}?"entries"\s*:/, why: "It is an HTTP archive (HAR), which holds every request's cookies and headers.", instead: SHOW_INSTEAD },
   { re: /"type"\s*:\s*"resource-snapshot"/, why: "It is a Playwright trace's network log, which holds every request's cookies and headers.", instead: SHOW_INSTEAD },
+  { re: /^\s*# (?:Netscape )?HTTP Cookie File/, why: "It is a cookie jar, as curl and wget write one, which holds every cookie a sign-in set.", instead: SHOW_INSTEAD },
   // UEsDB is "PK\x03\x04" and H4sI is gzip's header, in base64. A Playwright HTML report embeds its data that way.
   {
     re: /(?:UEsDB|H4sI)[A-Za-z0-9+/]{200}/,
