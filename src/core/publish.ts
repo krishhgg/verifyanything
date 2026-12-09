@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { rmSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
-import { closedBefore, currentRunId, loadRun, readEntries, withFileLockAsync, withStateLock, type ArtifactEntry, type Entry, type RunInfo } from "./evidence.js";
+import { closedBefore, currentRunId, loadRun, noRun, readEntries, readRunFile, withFileLockAsync, withStateLock, writeRunFile, type ArtifactEntry, type Entry, type RunInfo } from "./evidence.js";
 import { execGit, GIT_NO_HOOKS, runProgram } from "./exec.js";
 import { isGitRepo, redactUrl } from "./git.js";
 import { HEAD_BYTES, keepingOf, maskedText, nameRefusal, type Refusal } from "./keep.js";
@@ -106,10 +106,10 @@ function haveCommit(repo: string, commit: string): boolean {
  * remote never counts: building on it would send that remote's history here. The commit may be gone from
  * this repo, since nothing here names it and git gc prunes it; publish fetches it back.
  */
-function previousPush(runDir: string, remote: string, urls: string[]): string | undefined {
+function previousPush(run: RunInfo, remote: string, urls: string[]): string | undefined {
   let record: { remote?: unknown; urls?: unknown; commit?: unknown };
   try {
-    record = JSON.parse(readFileSync(join(runDir, PUBLISHED), "utf8")) as typeof record;
+    record = JSON.parse(readRunFile(run, PUBLISHED)?.toString("utf8") ?? "") as typeof record;
   } catch {
     return undefined;
   }
@@ -250,7 +250,7 @@ function snapshot(repo: string, runId: string | undefined, remote: string): Snap
   const id = runId ?? defaultRun(repo);
   if (!id) throw new Error("No evidence to publish yet. Record some first with va run, va attach, or va note.");
   const run = loadRun(repo, id);
-  if (!run) throw new Error(`No run "${id}".`);
+  if (!run) throw new Error(noRun(repo, id));
   // A push goes to the push URLs, which can differ from the fetch URL. The plan, the github.com check,
   // and the links all follow the push.
   const urls = remoteUrls(repo, remote);
@@ -291,7 +291,13 @@ function snapshot(repo: string, runId: string | undefined, remote: string): Snap
   const artifacts: PlannedArtifact[] = [];
   const refused: { file: string; label: string; why: string }[] = [];
   for (const a of present.filter((e): e is ArtifactEntry => e.type === "artifact")) {
-    const vetted = vet(a, readFileSync(join(run.dir, a.path)));
+    // presentEntries kept only artifacts whose file is in the run folder, reached through no link.
+    const raw = readRunFile(run, a.path);
+    if (!raw) {
+      missing.push(a.label);
+      continue;
+    }
+    const vetted = vet(a, raw);
     if ("refuse" in vetted) {
       refused.push({ file: a.path, label: a.label, why: vetted.refuse.why });
       continue;
@@ -316,7 +322,7 @@ function snapshot(repo: string, runId: string | undefined, remote: string): Snap
   const subject = reportSubject(repo, run);
   const report = renderReport(run, entries, undefined, subject);
   const branch = `verify-evidence/${run.runId}`;
-  const previous = previousPush(run.dir, remote, shown);
+  const previous = previousPush(run, remote, shown);
   // The commit the push builds on is part of what the person approves.
   const fingerprint = sha256(
     JSON.stringify([remote, shown, branch, previous ?? null, sha256(report), ...artifacts.map((a) => [a.file, a.source, sha256(bytes.get(a.file)!)])]),
@@ -377,7 +383,7 @@ async function publishLocked(repo: string, opts: { runId?: string; remote?: stri
     );
   }
   // The local copy matches what is pushed.
-  writeFileSync(join(run.dir, "REPORT.md"), report);
+  writeRunFile(run, "REPORT.md", report);
   const indexFile = join(run.dir, `.publish-index-${process.pid}-${randomBytes(4).toString("hex")}`);
   const env = { ...process.env, GIT_INDEX_FILE: indexFile };
   try {
@@ -407,13 +413,12 @@ async function publishLocked(repo: string, opts: { runId?: string; remote?: stri
       // The lease makes the push fail if the branch moved since ls-remote, instead of replacing it.
       await gitRemote(repo, ["push", `--force-with-lease=refs/heads/${plan.branch}:${tip ?? ""}`, plan.remote, `${commit}:refs/heads/${plan.branch}`], plan.remote, plan.branch);
     }
-    writeFileSync(join(run.dir, PUBLISHED), JSON.stringify({ remote: plan.remote, urls: shown, branch: plan.branch, commit }, null, 2) + "\n");
+    writeRunFile(run, PUBLISHED, JSON.stringify({ remote: plan.remote, urls: shown, branch: plan.branch, commit }, null, 2) + "\n");
     const status: PublishResult["status"] = !tip ? "created" : unchanged ? "unchanged" : "updated";
     const base = `https://github.com/${github.owner}/${github.repo}/blob/${commit}`;
     // The same entries the pushed REPORT.md was made from, so every link points at a file in the commit.
     const markdown = renderReport(run, entries, (p) => `${base}/${p}?raw=true`, subject);
-    const publishedPath = join(run.dir, "REPORT.published.md");
-    writeFileSync(publishedPath, markdown);
+    const publishedPath = writeRunFile(run, "REPORT.published.md", markdown);
     const { previous: _planned, ...rest } = plan;
     return { ...rest, ...(tip ? { previous: tip } : {}), status, commit, markdown, reportPath: publishedPath };
   } finally {

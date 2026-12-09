@@ -1,7 +1,7 @@
-import { closeSync, copyFileSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
+import { closeSync, constants, copyFileSync, existsSync, linkSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
 import { hostname } from "node:os";
 import { join, resolve, relative, extname, basename, isAbsolute, posix, sep } from "node:path";
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, createHmac, randomBytes } from "node:crypto";
 import { currentBranch, dirtyFiles, headCommit, isGitRepo, treeBlobs, worktreeBlobs } from "./git.js";
 import { execGit, tail, type CommandResult, passed } from "./exec.js";
 import { artifactKind, HEAD_BYTES, keepingOf, MASK_LIMIT, maskedText, nameRefusal, TOO_LARGE, type Refusal } from "./keep.js";
@@ -44,6 +44,8 @@ export interface RunInfo extends Checkout {
   closed?: Checkout & { at: string };
   /** The run that va report --close closed when it started this one. Publishing falls back to it while this run is empty. */
   after?: string;
+  /** Proof that va made this run in this repository: see sealOf. */
+  seal?: string;
 }
 
 /**
@@ -204,10 +206,24 @@ export function verifyLink(repo: string): string | undefined {
   return undefined;
 }
 
+/**
+ * .verify or .verify/runs when it is a git submodule's checkout. A repo can ship its run folders that way,
+ * and git would then change them on every submodule update, under runs va made here too.
+ */
+function verifySubmodule(repo: string): string | undefined {
+  return [VERIFY_DIR, `${VERIFY_DIR}/runs`].find((rel) => existsSync(join(repo, rel, ".git")));
+}
+
 /** Makes .verify/runs and .verify/.gitignore. Refuses when a link would send them, and all evidence, outside the repo. */
 export function ensureVerifyDir(repo: string): string {
   const link = verifyLink(repo);
   if (link) throw new Error(`${link} is a symbolic link, so va would write evidence outside the repo. Replace it with a real ${link.endsWith(".gitignore") ? "file" : "folder"}, then rerun.`);
+  const sub = verifySubmodule(repo);
+  if (sub) {
+    throw new Error(
+      `${sub} is a git submodule, so its run folders came with the repo instead of from runs va made on this machine, and git can change them. Remove the submodule (git rm ${sub}), then rerun.`,
+    );
+  }
   const dir = join(repo, VERIFY_DIR);
   mkdirSync(join(dir, "runs"), { recursive: true });
   const gi = join(dir, ".gitignore");
@@ -447,6 +463,132 @@ export function writeFileAtomic(repoInput: string, path: string, text: string): 
   }
 }
 
+/** The seal key for each repo, read once per process. */
+const sealKeys = new Map<string, Buffer | null>();
+
+/**
+ * The key that seals the runs va makes in this repository: random bytes kept in git's own folder, which a
+ * clone, a submodule, or a source archive never brings, and which every worktree of the repo shares. A run
+ * folder that came with the repo has no seal this key makes, so va does not take it as evidence it
+ * recorded. Undefined outside git, where va cannot tell the two apart.
+ */
+function sealKey(repo: string): Buffer | undefined {
+  const known = sealKeys.get(repo);
+  if (known !== undefined) return known ?? undefined;
+  let gitDir: string;
+  try {
+    gitDir = resolve(repo, execGit(["rev-parse", "--git-common-dir"], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim());
+  } catch {
+    sealKeys.set(repo, null); // Not a git repository.
+    return undefined;
+  }
+  // In git, a key va cannot load fails closed: without it va could not tell its runs from shipped ones.
+  // The key appears whole or not at all: written to a temp file, then linked into place.
+  const file = join(gitDir, "verifyanything-run-key");
+  let text: string;
+  try {
+    if (!existsSync(file)) {
+      const tmp = `${file}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`;
+      writeFileSync(tmp, randomBytes(32).toString("hex"), { flag: "wx" });
+      try {
+        linkSync(tmp, file);
+      } catch (e) {
+        if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
+      } finally {
+        rmSync(tmp, { force: true });
+      }
+    }
+    text = readFileSync(file, "utf8").trim();
+  } catch (e) {
+    throw new Error(`va could not create or read ${file}, the key that marks the runs it makes in this repository (${(e as Error).message}). Make git's folder writable, then rerun.`);
+  }
+  if (!/^[0-9a-f]{64}$/.test(text)) {
+    throw new Error(`${file} is not a key va wrote. Delete it and rerun; the runs va made before then will no longer count as evidence.`);
+  }
+  const key = Buffer.from(text, "hex");
+  sealKeys.set(repo, key);
+  return key;
+}
+
+function sealOf(key: Buffer, runId: string, startedAt: string): string {
+  return createHmac("sha256", key).update(`${runId}\0${startedAt}`).digest("hex");
+}
+
+/**
+ * Why va will not use a run folder as evidence it recorded, or undefined when it may. The folder, its
+ * run.json, and its entries, output, and artifacts folders must be real, not links, and the run must
+ * carry this repository's seal.
+ */
+function runRefusal(repo: string, runId: string, info: RunInfo | undefined): string | undefined {
+  const dir = join(repo, VERIFY_DIR, "runs", runId);
+  for (const rel of ["", "run.json", "entries", "output", "artifacts"]) {
+    try {
+      if (lstatSync(join(dir, rel)).isSymbolicLink()) return `${rel ? `${rel} in run ${runId}` : `Run folder ${runId}`} is a symbolic link`;
+    } catch {
+      // Missing: an older run, or a folder va makes when it needs it.
+    }
+  }
+  const key = sealKey(repo);
+  if (key && info && (typeof info.seal !== "string" || info.seal !== sealOf(key, runId, String(info.startedAt)))) return `Run ${runId} has no seal from va in this repository`;
+  return undefined;
+}
+
+/**
+ * The path of a file inside a run folder, or undefined when it is missing, is not a regular file, or is
+ * reached through a symbolic link, or when the path leaves the run folder. Report and publish read and
+ * link run files only through this, so a link planted in a run folder never leads outside it.
+ */
+export function runFile(run: RunInfo, rel: string): string | undefined {
+  const parts = rel.split("/");
+  if (!rel || isAbsolute(rel) || rel.includes("\\") || parts.some((p) => p === "" || p === "." || p === "..")) return undefined;
+  let at = run.dir;
+  try {
+    if (!lstatSync(at).isDirectory()) return undefined;
+    for (const [i, part] of parts.entries()) {
+      at = join(at, part);
+      const st = lstatSync(at);
+      if (st.isSymbolicLink() || (i < parts.length - 1 ? !st.isDirectory() : !st.isFile())) return undefined;
+    }
+  } catch {
+    return undefined;
+  }
+  return at;
+}
+
+/** A run file's bytes, read without following a link at its own name, or undefined as runFile gives. */
+export function readRunFile(run: RunInfo, rel: string): Buffer | undefined {
+  const path = runFile(run, rel);
+  if (!path) return undefined;
+  let fd: number;
+  try {
+    fd = openSync(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
+  } catch {
+    return undefined;
+  }
+  try {
+    return readFileSync(fd);
+  } finally {
+    closeSync(fd);
+  }
+}
+
+/**
+ * Writes a file in a run folder whole, through a temp file and a rename. The rename replaces a link at
+ * that name instead of writing through it, and a run folder that is itself a link is refused.
+ */
+export function writeRunFile(run: RunInfo, name: string, text: string): string {
+  const path = join(run.dir, name);
+  let real = false;
+  try {
+    real = lstatSync(run.dir).isDirectory();
+  } catch {
+    real = false;
+  }
+  if (!real) throw new Error(`Run folder ${run.runId} is a symbolic link or is missing, so va will not write ${name} there. Start a fresh run with va new-run.`);
+  writeFileAtomic(run.repo, path, text);
+  return path;
+}
+
 function runIdNow(): string {
   const d = new Date();
   const pad = (n: number): string => String(n).padStart(2, "0");
@@ -497,7 +639,9 @@ function createRun(repo: string, extra: { after?: string } = {}): RunInfo {
   mkdirSync(join(dir, "entries"), { recursive: true });
   mkdirSync(join(dir, "output"), { recursive: true });
   mkdirSync(join(dir, "artifacts"), { recursive: true });
-  const info: RunInfo = { runId, repo, dir, startedAt: new Date().toISOString(), ...checkedOut(repo), ...extra };
+  const startedAt = new Date().toISOString();
+  const key = sealKey(repo);
+  const info: RunInfo = { runId, repo, dir, startedAt, ...checkedOut(repo), ...extra, ...(key ? { seal: sealOf(key, runId, startedAt) } : {}) };
   writeFileSync(join(dir, "run.json"), JSON.stringify(info, null, 2) + "\n");
   writeFileAtomic(repo, join(base, "runs", "CURRENT"), runId + "\n");
   return info;
@@ -685,14 +829,37 @@ function refuseCommitted(repo: string, rels: string[]): void {
   }
 }
 
+/**
+ * A run va made in this repository, or undefined when there is none by that id. A run folder va did not
+ * make here (see runRefusal) counts as none, so the next evidence starts a fresh run beside it.
+ */
 export function loadRun(repoInput: string, runId: string): RunInfo | undefined {
   const repo = resolve(repoInput);
   if (!RUN_ID.test(runId) || runId === "." || runId === "..") return undefined;
   const file = join(repo, VERIFY_DIR, "runs", runId, "run.json");
   if (!existsSync(file)) return undefined;
   refuseCommitted(repo, [`${VERIFY_DIR}/runs/${runId}`]);
+  if (runRefusal(repo, runId, undefined)) return undefined;
   const info = parseRunFile<RunInfo>(repo, file, "Run va new-run to start a fresh run. This one stays on disk as it is.");
+  if (runRefusal(repo, runId, info)) return undefined;
   return { ...info, repo, dir: join(repo, VERIFY_DIR, "runs", runId) };
+}
+
+/** Why there is no usable run by this id, in one sentence that says what to do. */
+export function noRun(repoInput: string, runId: string): string {
+  const repo = resolve(repoInput);
+  const dir = join(repo, VERIFY_DIR, "runs", runId);
+  let why: string | undefined;
+  if (RUN_ID.test(runId) && existsSync(join(dir, "run.json"))) {
+    try {
+      why = runRefusal(repo, runId, undefined) ?? runRefusal(repo, runId, JSON.parse(readFileSync(join(dir, "run.json"), "utf8")) as RunInfo);
+    } catch {
+      why = undefined;
+    }
+  }
+  return why
+    ? `${why}, so va will not use it as evidence: it may have come with the repo, as a submodule or in an archive. Record new evidence with va run, va attach, or va note.`
+    : `No run "${runId}".`;
 }
 
 function readCurrentRun(repo: string): RunInfo | undefined {
@@ -714,6 +881,8 @@ export function currentRunId(repoInput: string): string | undefined {
   const pointer = join(repo, VERIFY_DIR, "runs", "CURRENT");
   if (!existsSync(pointer)) return undefined;
   refuseCommitted(repo, [`${VERIFY_DIR}/runs/CURRENT`]);
+  // A link would read a run id from a file outside the repo. The next run va starts replaces it.
+  if (lstatSync(pointer).isSymbolicLink()) return undefined;
   return readFileSync(pointer, "utf8").trim() || undefined;
 }
 
@@ -779,8 +948,10 @@ export function readEntries(run: RunInfo): Entry[] {
   const dir = join(run.dir, "entries");
   if (!existsSync(dir)) return [];
   const fix = `Fix the file, or move it out of ${relative(run.repo, dir).split(sep).join("/")} to leave that entry out of the run, then rerun.`;
-  return readdirSync(dir)
-    .filter((f) => f.endsWith(".json"))
+  // An entry that is a link is not one va wrote, so it is left out.
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((f) => f.isFile() && f.name.endsWith(".json"))
+    .map((f) => f.name)
     .sort()
     .map((f) => parseRunFile<Entry>(run.repo, join(dir, f), fix));
 }

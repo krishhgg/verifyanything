@@ -193,7 +193,10 @@ describe("a lock folder that leads outside the repo", () => {
     mkdirSync(join(repo, ".verify", "runs"), { recursive: true });
     symlinkSync(outside, join(repo, ".verify", "runs", "r1"));
     writeFileSync(join(repo, ".verify", "runs", "CURRENT"), "r1\n");
-    await expect(checkCanFail(repo, breakIt)).rejects.toThrow(/leads outside \.verify\/runs through a symbolic link/);
+    // A run folder that is a link counts as no run (evidence.ts runRefusal), so can-fail starts a real run
+    // and keeps its backups and its result there.
+    await checkCanFail(repo, breakIt);
+    expect(readFileSync(join(repo, ".verify", "runs", "CURRENT"), "utf8").trim()).not.toBe("r1");
     expect(readdirSync(outside).sort()).toEqual(["entries", "output", "run.json"]);
     expect(readFileSync(join(repo, "src", "a.js"), "utf8")).toBe("module.exports = 1;\n");
   });
