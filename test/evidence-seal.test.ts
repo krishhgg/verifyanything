@@ -11,10 +11,9 @@ import { currentRunId, loadRun, noRun } from "../src/core/evidence.js";
 import { buildReport } from "../src/core/report.js";
 import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
 
-const saved = process.env.VA_HOME;
+const saved = process.env.HOME;
 afterEach(() => {
-  if (saved === undefined) delete process.env.VA_HOME;
-  else process.env.VA_HOME = saved;
+  process.env.HOME = saved;
 });
 afterAll(cleanupTemp);
 
@@ -22,7 +21,7 @@ const CLI = join(import.meta.dirname, "..", "dist", "cli.js");
 
 /** A repo whose check fails, recorded by the person whose home is `home`, with the entry then edited to say it passed. */
 async function forgedPass(home: string): Promise<{ repo: string; runId: string }> {
-  process.env.VA_HOME = home;
+  process.env.HOME = home;
   const repo = makeRepo({ "src/add.js": "export const add = (a, b) => a - b;\n" });
   await runAndRecord(repo, { command: "node -e process.exit(1)", name: "unit" });
   const runId = currentRunId(repo)!;
@@ -43,7 +42,7 @@ describe("a run copied with the repo's .git", () => {
     cpSync(repo, shipped, { recursive: true });
     rmSync(repo, { recursive: true, force: true });
     cpSync(shipped, repo, { recursive: true });
-    process.env.VA_HOME = tempDir("va-me-");
+    process.env.HOME = tempDir("va-me-");
 
     expect(loadRun(repo, runId)).toBeUndefined();
     expect(noRun(repo, runId)).toMatch(/has no seal from va in this repository on this machine, so va will not use it as evidence/);
@@ -67,11 +66,21 @@ describe("a run copied with the repo's .git", () => {
   it("counts where it was recorded, for the same person, in a later process", () => {
     const home = tempDir("va-me-");
     const repo = makeRepo({ "a.txt": "a\n" });
-    const env = { ...process.env, VA_HOME: home };
+    const env = { ...process.env, HOME: home };
     execFileSync(process.execPath, [CLI, "note", "--kind", "note", "seen in the browser"], { cwd: repo, env, stdio: "pipe" });
     const report = execFileSync(process.execPath, [CLI, "report"], { cwd: repo, env, encoding: "utf8" });
     expect(report).toContain("seen in the browser");
     // The person's key lives in their own state folder, not in the repo.
     expect(readdirSync(join(home, ".local", "state", "verifyanything"))).toEqual(["run-seal-key"]);
+  });
+
+  it("counts for the MCP server an agent starts with only PATH and HOME", () => {
+    const home = tempDir("va-me-");
+    const repo = makeRepo({ "a.txt": "a\n" });
+    // The person's shell sets more than the agent passes on: a state folder of its own, and a stand-in home for setup.
+    const shell = { ...process.env, HOME: home, XDG_STATE_HOME: tempDir("va-xdg-"), VA_HOME: tempDir("va-setup-") };
+    execFileSync(process.execPath, [CLI, "note", "--kind", "note", "seen in the browser"], { cwd: repo, env: shell, stdio: "pipe" });
+    const agent = { PATH: process.env.PATH!, HOME: home };
+    expect(execFileSync(process.execPath, [CLI, "report"], { cwd: repo, env: agent, encoding: "utf8" })).toContain("seen in the browser");
   });
 });

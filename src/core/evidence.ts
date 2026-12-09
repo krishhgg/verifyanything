@@ -501,13 +501,13 @@ export function writeFileAtomic(repoInput: string, path: string, text: string): 
 /** The keys that seal runs, by file, read once per process. */
 const keyFiles = new Map<string, Buffer>();
 
-/** Where this person's own va state lives: under VA_HOME's state folder, XDG_STATE_HOME, LOCALAPPDATA on Windows, or ~/.local/state. */
+/**
+ * Where this person's own va state lives: ~/.local/state/verifyanything, or AppData\Local\verifyanything
+ * on Windows, in their home folder. Not XDG_STATE_HOME or VA_HOME: an agent starts va's MCP server with only
+ * a few environment variables, HOME among them, and the server must find the key the CLI made.
+ */
 export function userStateDir(): string {
-  if (process.env.VA_HOME) return join(resolve(process.env.VA_HOME), ".local", "state", "verifyanything");
-  const xdg = process.env.XDG_STATE_HOME;
-  if (xdg && isAbsolute(xdg)) return join(xdg, "verifyanything");
-  if (process.platform === "win32" && process.env.LOCALAPPDATA) return join(process.env.LOCALAPPDATA, "verifyanything");
-  return join(homedir(), ".local", "state", "verifyanything");
+  return process.platform === "win32" ? join(homedir(), "AppData", "Local", "verifyanything") : join(homedir(), ".local", "state", "verifyanything");
 }
 
 /**
@@ -574,7 +574,7 @@ function sealKey(repo: string): SealKey | undefined {
   const user = keyIn(
     join(state, "run-seal-key"),
     "your key that marks the runs va makes on this machine",
-    `Make ${state} writable, or set XDG_STATE_HOME to a folder you can write, then rerun.`,
+    `Make ${state} writable, then rerun.`,
   );
   return { user, clone, gitDir: known.gitDir };
 }

@@ -9,7 +9,10 @@ import { buildOnce } from "../build.js";
 export default function setup(): () => void {
   const root = fileURLToPath(new URL("../..", import.meta.url));
   buildOnce(root);
-  const state = mkdtempSync(join(tmpdir(), "va-state-"));
-  process.env.XDG_STATE_HOME = state;
-  return () => rmSync(state, { recursive: true, force: true });
+  // va finds that folder in the home folder, as an MCP server started with only HOME does (userStateDir),
+  // so tests and every va they start get a stand-in home.
+  const home = mkdtempSync(join(tmpdir(), "va-home-"));
+  process.env.HOME = home;
+  process.env.USERPROFILE = home;
+  return () => rmSync(home, { recursive: true, force: true });
 }

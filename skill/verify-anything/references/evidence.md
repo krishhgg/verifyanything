@@ -2,7 +2,7 @@
 
 Evidence lands in `.verify/runs/<run>/`, which is gitignored. Save screenshots and captures outside the repo, in a temp folder; `record_artifact` (`va attach`) copies them into the run. Anything else you save under `.verify/` is not gitignored.
 
-va seals each run with a key in the person's state folder (`~/.local/state/verifyanything/`, `$XDG_STATE_HOME/verifyanything/` when that is set, or `%LOCALAPPDATA%\verifyanything\` on Windows) and a key in git's folder. A run made by another person, on another machine, or in a copy of the repo at another path does not count as evidence here, and neither does any run once the repo moves to another folder. The seal says where va recorded a run; it does not prove the results in it, since anyone who can act as this person can edit them.
+va seals each run with a key in the person's home folder (`~/.local/state/verifyanything/`, or `AppData\Local\verifyanything\` on Windows) and a key in git's folder. A run made by another person, on another machine, or in a copy of the repo at another path does not count as evidence here, and neither does any run once the repo moves to another folder. The seal says where va recorded a run; it does not prove the results in it, since anyone who can act as this person can edit them.
 
 Evidence can be pushed to GitHub, so `record_artifact` keeps only what it can mask or what a person can check by eye:
 
