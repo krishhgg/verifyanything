@@ -19,7 +19,7 @@
 // commit, with other uncommitted files). A result or a report from a va that kept no fingerprints is
 // judged by its commit and uncommitted changes.
 
-import type { Checkout } from "./evidence.js";
+import type { CheckShape, Checkout } from "./evidence.js";
 import { matchesAny } from "./glob.js";
 
 export type Standing = "here" | "uncommitted" | "redefined" | "unborn" | "elsewhere" | "changed";
@@ -42,12 +42,18 @@ export interface Recorded {
 /** Whether a result or proof counts as evidence for the code now. */
 export const isCurrent = (s: Standing): boolean => s === "here" || s === "uncommitted";
 
+/**
+ * Rule 1, same check: whether a result or proof ran as the check is defined now. drift, `va checks`, and
+ * verification_drift judge the proof in checks.json by it too.
+ */
+export function sameCheck(e: Recorded, check: Omit<CheckShape, "covers">): boolean {
+  if (e.command !== check.command) return false;
+  return e.type !== "can-fail" || ((e.reproduces ?? "") === (check.reproduces ?? "") && (check.expect === undefined || check.expect === e.expect));
+}
+
 export function standing(e: Recorded, now: Checkout): Standing {
   const check = e.checkId !== undefined ? now.checks?.[e.checkId] : undefined;
-  if (check) {
-    if (e.command !== check.command) return "redefined";
-    if (e.type === "can-fail" && ((e.reproduces ?? "") !== (check.reproduces ?? "") || (check.expect !== undefined && check.expect !== e.expect))) return "redefined";
-  }
+  if (check && !sameCheck(e, check)) return "redefined";
   const covers = check?.covers ?? [];
   if (sameFiles(e, now, covers)) return now.head && onTopOfCommit(now, covers) ? "uncommitted" : "here";
   if (!e.head && now.head) return "unborn";

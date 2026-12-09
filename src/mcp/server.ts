@@ -673,7 +673,7 @@ export function createServer(): McpServer {
     {
       title: "Find checks that no longer match the code",
       description:
-        "For each registered check, compare its covered files between its sync commit and now. needs-review means the code under the check changed and the check may describe code that no longer exists; a stale pass looks like proof but is not. Also reports checks never seen failing (failFirst never), checks whose only fail-first proof ran on code that has changed since (failFirstOn older-code; prove them again with check_can_fail), and structural problems in verify-* skills and their feature maps.",
+        "For each registered check, compare its covered files between its sync commit and now. needs-review means the code under the check changed and the check may describe code that no longer exists; a stale pass looks like proof but is not. Also reports checks never seen failing (failFirst never), checks whose proof ran with another command, expect, or reproduces than checks.json now has (failFirst redefined), checks whose only fail-first proof ran on code that has changed since (failFirstOn older-code; prove them again with check_can_fail), and structural problems in verify-* skills and their feature maps.",
       inputSchema: { repo: repoArg },
       annotations: { readOnlyHint: true },
     },
@@ -793,6 +793,7 @@ export function createServer(): McpServer {
               "- in-sync: nothing changed under it. Rerun it before you cite it as proof.",
               "- failFirst never: the check has never been seen failing. Prove it with check_can_fail before you count it.",
               "- failFirstOn older-code: the check was seen failing, but its covered code changed since that proof. Prove it again with check_can_fail before you cite it as proof.",
+              "- failFirst redefined: the check's command, expect, or reproduces in checks.json changed since its proof, so that proof is not about the check as it is now. Read the change, then prove the check again with check_can_fail before you count it.",
               "2. Update the check from the code, not from the result. Rerun it. A pass must be re-proven with check_can_fail; a failure must be replayed against the real code to tell drift from a bug.",
               "3. Fix feature map problems it lists, and drive every mapped feature once live.",
               "4. sync_check only checks you reran and confirmed. Report per check: in sync, updated, bug, or blocked. Keep verification edits separate from product fixes.",
