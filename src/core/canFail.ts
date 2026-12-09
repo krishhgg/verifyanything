@@ -668,6 +668,14 @@ function unverifiable(repo: string, s: Snapshot): string {
   return `${s.path} differs from before an interrupted can-fail run. That run was from an older va, which did not record what its break wrote, so va cannot tell the break from later edits and left the file as it is. If ${s.path} holds only the break, ${putBack}. To keep it as it is, delete ${relative(repo, lockDir(repo))}. Then rerun.`;
 }
 
+/** What the path held before the run, for a message about a file the restore left as it is. */
+function original(repo: string, s: Snapshot): string {
+  if (!s.existed) return "It did not exist before the run.";
+  // A symlink's target is kept in the lock itself, so it has no backup file.
+  if (s.link !== undefined) return `Before the run it was a symlink to ${Buffer.from(s.link, "base64").toString()}.`;
+  return s.backup ? `The original is in ${repoRelative(repo, backupPath(repo, s.backup))}.` : "va kept no copy of it.";
+}
+
 /**
  * What to do with a file that holds neither its original nor the break: someone or the check changed it
  * while the break was on disk. Without a choice it is left as it is and reported. "original" puts the
@@ -723,9 +731,7 @@ function restoreSnapshots(repo: string, id: string, snapshots: Snapshot[], phase
       if (!holdsBreak && resolve !== "original") {
         outcome = "kept";
         if (resolve === "keep") continue;
-        conflicts.push(
-          `${s.path} changed while the break was applied, so it was left as it is, and may still hold the break. ${s.existed && s.backup ? `The original is in ${repoRelative(repo, backupPath(repo, s.backup))}.` : "It did not exist before the run."}`,
-        );
+        conflicts.push(`${s.path} changed while the break was applied, so it was left as it is, and may still hold the break. ${original(repo, s)}`);
         conflictPaths.push(s.path);
         continue;
       }
@@ -1231,7 +1237,7 @@ export function assertNoBreakOnDisk(repoInput: string, purpose: "run" | "registe
     };
     const unsettled = (r.state === "breaking" || r.state === "failed") && r.snapshots ? r.snapshots.filter(off).map((s) => s.path) : [];
     if (unsettled.length) {
-      throw new Error(`A can-fail run (${describe(r)}) could not put back ${unsettled.join(", ")}: it changed while the break was on disk, so it may still hold the break. Run va restore to see the backup and choose what to keep, then rerun.`);
+      throw new Error(`A can-fail run (${describe(r)}) could not put back ${unsettled.join(", ")}: it changed while the break was on disk, so it may still hold the break. Run va restore to see what it held before the run and choose what to keep, then rerun.`);
     }
   }
 }
@@ -1412,6 +1418,8 @@ function forceStale(repo: string, given: string): { cleared: string; checkRun: b
   const st = lstatSync(abs, { throwIfNoEntry: false });
   const kind = inLock === "" ? "legacy" : /^\d+\.json$/.test(inLock) ? "generation" : /^checks\/[A-Za-z0-9-]+\.json$/.test(inLock) ? "check" : undefined;
   if (!kind || !st) throw new Error(`${given} is not a can-fail lock file or check-run record in this repo. Pass the path an error named, such as ${VERIFY_DIR}/${LOCK}/3.json.`);
+  // The lock folder itself, not a 0.1.0 lock file at its place. It keeps the only record of what each run changed.
+  if (kind === "legacy" && st.isDirectory()) throw new Error(lockFolderGiven(repo, dir, given));
   refuseNonFile(repo, abs, st);
   // One of the three shapes; the fields read below are the ones `kind` says it has.
   let record: (Omit<LockRecord, "version"> & Omit<CheckRunRecord, "version"> & LegacyLock) | undefined;
@@ -1449,6 +1457,23 @@ function forceStale(repo: string, given: string): { cleared: string; checkRun: b
   writeFileSync(tmp, JSON.stringify({ ...record, abandonedAt: new Date().toISOString() }, null, 2));
   renameSync(tmp, abs);
   return { cleared: `Treated ${rel} (${who(record)}) as left by a process that is gone.`, checkRun: false };
+}
+
+/** What to pass instead of the lock folder: the lock files that still hold a run, newest first. */
+function lockFolderGiven(repo: string, dir: string, given: string): string {
+  const held: string[] = [];
+  for (const g of generations(dir).reverse()) {
+    let r: LockRecord | undefined;
+    try {
+      r = readGeneration(dir, g);
+    } catch {
+      // Named all the same: va cannot tell what it holds.
+    }
+    if (!r || r.state !== "done") held.push(relative(repo, join(dir, `${g}.json`)).split("\\").join("/"));
+  }
+  const why = `${given} is the can-fail lock folder, which keeps the only record of what each can-fail run changed, so va never clears it whole.`;
+  if (!held.length) return `${why} None of its lock files holds a run, so there is nothing to clear: run va restore.`;
+  return `${why} Pass the lock file an error named: va restore --force-stale ${shellWord(held[0]!)}.${held.length > 1 ? ` Other lock files that hold a run: ${held.slice(1).join(", ")}.` : ""}`;
 }
 
 /**
@@ -1925,7 +1950,7 @@ async function breakAndRun(
     onStop?.(
       [
         `va can-fail stopped on ${signal} during the broken run${res.restored.length ? ` and put back ${res.restored.join(", ")}` : ""}.`,
-        ...(problems.length ? [...problems, "Checks refuse to run until you settle it: run va restore (restore_interrupted_break) to see the backup and choose what to keep."] : []),
+        ...(problems.length ? [...problems, "Checks refuse to run until you settle it: run va restore (restore_interrupted_break) to see what it held before the run and choose what to keep."] : []),
         STALE_BUILD,
       ].join(" "),
     );
@@ -2132,7 +2157,7 @@ async function breakAndRun(
     explanation += ` The check failed when it ran once more on the restored files, so build output it writes may still come from the break. Run it again before you trust that output.`;
   }
   if (!restored) {
-    explanation += ` WARNING: ${restoreProblems.join(" ")} No proof is recorded, and checks refuse to run until you settle it: run va restore (restore_interrupted_break) to see the backup and choose what to keep. The check did not run again on the restored files, so build output it wrote during the broken run may be out of date: run the check once the files are settled.`;
+    explanation += ` WARNING: ${restoreProblems.join(" ")} No proof is recorded, and checks refuse to run until you settle it: run va restore (restore_interrupted_break) to see what it held before the run and choose what to keep. The check did not run again on the restored files, so build output it wrote during the broken run may be out of date: run the check once the files are settled.`;
   }
   return { entry, explanation };
 }

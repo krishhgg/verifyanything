@@ -79,6 +79,24 @@ describe("a can-fail lock held by a process va cannot see", () => {
     expect(JSON.parse(readFileSync(gen, "utf8")).host).toBe("devbox");
   });
 
+  // The lock folder is the only record of a break still on disk. Given as the path, it must lead to the lock
+  // file to pass, never to advice to delete it.
+  it("--force-stale on the lock folder names the lock file to pass, and changes nothing", () => {
+    const { repo, gen, rel } = killedRun();
+    owner(gen, { host: "devbox", pid: 1 });
+    for (const given of [".verify/can-fail.lock", ".verify/can-fail.lock/", join(repo, ".verify", "can-fail.lock")]) {
+      const r = va(repo, ["restore", "--force-stale", given]);
+      expect(r.code, given).toBe(1);
+      expect(r.err, given).toContain(`va restore --force-stale ${rel}`);
+      expect(r.err, given).not.toMatch(/\brm\b|delete/);
+    }
+    expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("a BROKEN\n");
+    expect(JSON.parse(readFileSync(gen, "utf8")).abandonedAt).toBeUndefined();
+    const forced = va(repo, ["restore", "--force-stale", rel]);
+    expect(forced.code, forced.err).toBe(0);
+    expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("a original\n");
+  });
+
   it("--force-stale refuses a run that is still running on this machine", async () => {
     const repo = makeRepo({ "a.txt": "a original\n" });
     const dir = tempDir("va-live-");

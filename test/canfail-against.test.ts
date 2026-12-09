@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { checkCanFail, loadCrash } from "../src/core/canFail.js";
+import { checkCanFail, loadCrash, recoverInterruptedBreak } from "../src/core/canFail.js";
 import { getCheck, upsertCheck } from "../src/core/checks.js";
 import { cleanupTemp, git, LEAP_REPO, makeRepo, tempDir, writeFiles } from "./helpers.js";
 
@@ -212,6 +212,30 @@ describe.skipIf(process.platform === "win32")("can-fail --against writes what a 
     expect(readFileSync(seen, "utf8").startsWith(`v2.json\n${both}v1.json\n${both}`)).toBe(true);
     expect(readlinkSync(join(repo, "current.json"))).toBe("v2.json");
     expect(readFileSync(join(repo, "v2.json"), "utf8")).toBe('{"version": 2}\n');
+  });
+
+  // The check retargets the link itself while the break is on disk, so the restore leaves it as it is. The
+  // message must say what it was before the run: a link has no backup file, and it did exist.
+  it("names the old target of a symlink the restore had to leave, and va restore --original puts it back", async () => {
+    const repo = branch(
+      (r) => {
+        writeFiles(r, { "v1.mjs": "export const v = 1;\n", "v2.mjs": "export const v = 2;\n" });
+        symlinkSync("v1.mjs", join(r, "cur.mjs"));
+      },
+      (r) => {
+        rmSync(join(r, "cur.mjs"));
+        symlinkSync("v2.mjs", join(r, "cur.mjs"));
+      },
+    );
+    const command = `if [ "$(readlink cur.mjs)" = v1.mjs ]; then rm cur.mjs; ln -s other.mjs cur.mjs; exit 1; fi`;
+    const res = await checkCanFail(repo, { command, againstRef: "main" });
+    expect(res.entry.restored).toBe(false);
+    expect(res.explanation).toMatch(/cur\.mjs changed while the break was applied, so it was left as it is, and may still hold the break\. Before the run it was a symlink to v2\.mjs\./);
+    expect(res.explanation).not.toMatch(/did not exist before the run|see the backup/);
+    const r = recoverInterruptedBreak(repo);
+    expect(r.problems.join(" ")).toMatch(/Before the run it was a symlink to v2\.mjs\./);
+    recoverInterruptedBreak(repo, { resolve: "original" });
+    expect(readlinkSync(join(repo, "cur.mjs"))).toBe("v2.mjs");
   });
 
   it("restores a dangling tracked symlink as a symlink", async () => {
