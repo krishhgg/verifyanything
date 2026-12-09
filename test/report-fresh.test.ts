@@ -1,13 +1,15 @@
 // The report vouches for a result only while it still describes the code: the same check, on the same
 // files. These are the cases the rule in src/core/freshness.ts was written against; the property test in
 // report-fresh-model.test.ts compares the rule with a model over generated histories.
-import { writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { checkCanFail } from "../src/core/canFail.js";
 import { runAndRecord, upsertCheck } from "../src/core/checks.js";
+import { currentRun } from "../src/core/evidence.js";
 import { buildReport } from "../src/core/report.js";
-import { cleanupTemp, git, makeRepo } from "./helpers.js";
+import { cleanupTemp, git, makeRepo, writeFiles } from "./helpers.js";
 
 afterAll(cleanupTemp);
 
@@ -99,6 +101,87 @@ describe("a registered check's result after a file outside its covers changes", 
       writeFileSync(join(repo, dir, "run.sh"), "exit 0\n");
       expect(header(buildReport(repo).markdown)[1]).toBe("Uncommitted files changed after these ran: `t1`. Rerun them on this code.");
     }
+  });
+});
+
+describe("an untracked file that git does not ignore", () => {
+  const WRITES = {
+    "src/add.mjs": "export function add(a,b){return a+b}\n",
+    // The test writes a report beside it, as a test runner, a screenshot step, or a log does.
+    "test.mjs": 'import {add} from "./src/add.mjs"; import {mkdirSync, writeFileSync} from "node:fs"; writeFileSync("report.xml", String(Date.now()) + Math.random()); mkdirSync("shots", {recursive: true}); writeFileSync("shots/home.txt", String(Math.random())); if (add(2,3)!==5) process.exit(1)\n',
+    "package.json": '{"type":"module"}\n',
+  };
+
+  it("does not keep a check from being current when the check itself writes it on every run", async () => {
+    const repo = makeRepo(WRITES);
+    upsertCheck(repo, { id: "t1", lane: "unit", command: "node test.mjs", covers: ["src/**"] });
+    await runAndRecord(repo, { checkId: "t1" });
+    await runAndRecord(repo, { checkId: "t1" });
+    await runAndRecord(repo, { command: "node test.mjs", name: "plain" });
+    expect(header(buildReport(repo).markdown)).toHaveLength(1);
+  });
+
+  it("still counts when no command wrote it: a new source file, or an input a test finds by a glob", async () => {
+    const repo = makeRepo(WRITES);
+    upsertCheck(repo, { id: "t1", lane: "unit", command: "node test.mjs", covers: ["src/**"] });
+    upsertCheck(repo, { id: "t2", lane: "unit", command: "sh -c 'cat fixtures/*.txt'", covers: ["lib/**"] });
+    writeFiles(repo, { "fixtures/b.txt": "1\n" });
+    await runAndRecord(repo, { checkId: "t1" });
+    await runAndRecord(repo, { checkId: "t2" });
+    expect(header(buildReport(repo).markdown).slice(1)).toEqual(["Recorded with uncommitted changes on top of this commit: `t1` and `t2`."]);
+    writeFiles(repo, { "fixtures/b.txt": "2\n" });
+    expect(header(buildReport(repo).markdown).slice(1)).toEqual(["Uncommitted files changed after these ran: `t1` and `t2`. Rerun them on this code."]);
+    await runAndRecord(repo, { checkId: "t1" });
+    await runAndRecord(repo, { checkId: "t2" });
+    writeFileSync(join(repo, "src", "new.mjs"), "export const n = 1;\n");
+    expect(header(buildReport(repo).markdown).slice(1)).toEqual(["Uncommitted files changed after these ran: `t1` and `t2`. Rerun them on this code."]);
+  });
+
+  it("counts a file the covers name, even when it changed while the check ran", async () => {
+    const repo = makeRepo(WRITES);
+    writeFiles(repo, { "data/in.txt": "1\n" });
+    // The command changes its input as it runs, as a person or another agent editing it meanwhile would.
+    upsertCheck(repo, { id: "t3", lane: "unit", command: "sh -c 'cat data/in.txt && echo 2 > data/in.txt'", covers: ["data/**"] });
+    await runAndRecord(repo, { checkId: "t3" });
+    expect(header(buildReport(repo).markdown)[1]).toBe("Uncommitted files changed after these ran: `t3`. Rerun them on this code.");
+  });
+
+  it("counts an untracked file named __proto__", async () => {
+    const repo = makeRepo(WRITES);
+    writeFileSync(join(repo, "__proto__"), "ok\n");
+    upsertCheck(repo, { id: "t4", lane: "unit", command: "grep -qx ok __proto__", covers: ["src/**"] });
+    await runAndRecord(repo, { checkId: "t4" });
+    writeFileSync(join(repo, "__proto__"), "no\n");
+    expect(header(buildReport(repo).markdown)[1]).toBe("Uncommitted files changed after these ran: `t4`. Rerun them on this code.");
+  });
+
+  it("counts once it is tracked, like any file", async () => {
+    const repo = makeRepo(WRITES);
+    upsertCheck(repo, { id: "t1", lane: "unit", command: "node test.mjs", covers: ["src/**"] });
+    await runAndRecord(repo, { checkId: "t1" });
+    git(repo, "add", "report.xml");
+    expect(header(buildReport(repo).markdown)[1]).toBe("Uncommitted files changed after these ran: `t1`. Rerun them on this code.");
+  });
+});
+
+describe("a result a va from before fingerprint sums recorded", () => {
+  it("stays current while the files are as they were, and goes stale when one changes", async () => {
+    const repo = makeRepo({ "src/a.mjs": "export const a = 1;\n", "test.mjs": 'import "./src/a.mjs";\n' });
+    upsertCheck(repo, { id: "t1", lane: "unit", command: "node test.mjs", covers: ["src/**"] });
+    await runAndRecord(repo, { checkId: "t1" });
+    const dir = join(currentRun(repo).dir, "entries");
+    const file = join(dir, readdirSync(dir).find((f) => f.endsWith(".json"))!);
+    const { untrackedBlobs: _u, wrote: _w, ...entry } = JSON.parse(readFileSync(file, "utf8"));
+    // That va's fingerprint: one sha256 over every file but its state and the notes, in path order.
+    const hash = createHash("sha256");
+    for (const line of git(repo, "ls-files", "-s").split("\n")) {
+      const [, mode, id, path] = /^(\d+) ([0-9a-f]+) \d+\t(.*)$/.exec(line)!;
+      hash.update(path!).update(`\0${mode} ${id}\n`);
+    }
+    writeFileSync(file, JSON.stringify({ ...entry, code: `sha256:${hash.digest("hex")}` }));
+    expect(header(buildReport(repo).markdown)).toHaveLength(1);
+    writeFiles(repo, { "src/a.mjs": "export const a = 2;\n" });
+    expect(header(buildReport(repo).markdown)[1]).toBe("Uncommitted files changed after these ran: `t1`. Rerun them on this code.");
   });
 });
 

@@ -148,10 +148,13 @@ export type ReportSubject = Checkout;
  * close-time report named. A run closed before runs kept that falls back to where it started.
  */
 export function reportSubject(repo: string, run: RunInfo, entries: Entry[] = readEntries(run)): ReportSubject {
-  if (run.runId === currentRunId(repo)) return { ...checkedOut(repo), checks: checkShapes(repo, checkIds(entries)) };
+  // The untracked files the run's commands wrote: results are judged without them (see freshness.ts).
+  const wrote = [...new Set(entries.flatMap((e) => (e.type !== "note" && e.wrote ? e.wrote : [])))].sort();
+  const outputs = wrote.length ? { outputs: wrote } : {};
+  if (run.runId === currentRunId(repo)) return { ...checkedOut(repo), checks: checkShapes(repo, checkIds(entries)), ...outputs };
   if (run.closed) {
     const { at: _at, ...code } = run.closed;
-    return code;
+    return { ...code, ...outputs };
   }
   return { head: run.head, branch: run.branch, dirtyFiles: run.dirtyFiles, ...(run.changes ? { changes: run.changes } : {}) };
 }
@@ -263,7 +266,7 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
                 : failed;
       // Runs on the same files as the one shown; runs on other files are not attempts at this result.
       const covers = c.checkId !== undefined ? subject.checks?.[c.checkId]?.covers : undefined;
-      const runs = all.filter((a) => filesKey(a, covers) === filesKey(c, covers)).length;
+      const runs = all.filter((a) => filesKey(a, covers, subject.outputs) === filesKey(c, covers, subject.outputs)).length;
       const tries = runs > 1 ? ` (${runs} runs, latest shown)` : "";
       out.push(`| ${label} | ${status}${tries} | ${seconds(c.result.durationMs)} |`);
     }

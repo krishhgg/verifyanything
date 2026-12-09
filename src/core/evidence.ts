@@ -4,7 +4,8 @@ import { homedir, hostname } from "node:os";
 import { join, resolve, relative, extname, basename, dirname, isAbsolute, posix, sep } from "node:path";
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import { assertNoBreakOnDisk } from "./canFail.js";
-import { currentBranch, dirtyFiles, hasRawBytes, headCommit, isGitRepo, nameBytes, namePath, treeBlobs, worktreeBlobs } from "./git.js";
+import { fileShare, shareSum } from "./freshness.js";
+import { currentBranch, dirtyFiles, hasRawBytes, headCommit, isGitRepo, nameBytes, namePath, treeBlobs, untrackedFiles, worktreeBlobs } from "./git.js";
 import { execGit, pidAlive, tail, type CommandResult, passed } from "./exec.js";
 import { artifactKind, HEAD_BYTES, keepingOf, MASK_LIMIT, maskedText, nameRefusal, TOO_LARGE, type Refusal } from "./keep.js";
 import { readFile, readFileText } from "./files.js";
@@ -28,6 +29,19 @@ export interface Checkout {
   code?: string;
   /** The notes for agents on disk, each path with its mode and blob id (see isAgentNote). */
   notes?: Record<string, string>;
+  /**
+   * The untracked files git does not ignore, other than notes, each path with its mode and blob id, kept
+   * apart from `code` so the run's outputs can be left out (see freshness.ts). Absent past UNTRACKED_KEPT
+   * files, when they all count in `code`.
+   */
+  untrackedBlobs?: Record<string, string>;
+  /**
+   * The fingerprint a va from before fingerprint sums recorded: one sha256 over every file `code` counts
+   * and every untracked file. A result that carries one is judged by it.
+   */
+  oldCode?: string;
+  /** For a report: the untracked files the run's commands wrote while they ran (EntryBase.wrote). Results are judged without them. */
+  outputs?: string[];
   /** code and notes for the files the commit holds, so the report can tell results on uncommitted files. */
   base?: string;
   baseNotes?: Record<string, string>;
@@ -92,9 +106,12 @@ interface EntryBase {
   dirty?: number;
   /** A fingerprint of those uncommitted changes, so the report can tell when they changed after the result. */
   changes?: string;
-  /** The files the command started on, as Checkout.code and Checkout.notes keep them. */
+  /** The files the command started on, as Checkout.code, Checkout.notes, and Checkout.untrackedBlobs keep them. */
   code?: string;
   notes?: Record<string, string>;
+  untrackedBlobs?: Record<string, string>;
+  /** The untracked files the command created or changed while it ran: its outputs, as a test report or a screenshot. */
+  wrote?: string[];
 }
 
 export interface CheckEntry extends EntryBase {
@@ -827,21 +844,52 @@ export function isAgentNote(path: string): boolean {
 type Blob = { path: string; mode: string; id: string };
 
 /**
- * The fingerprint freshness.ts compares: every listed file but va's own state and the notes for agents, by
- * path, mode, and blob id, and each note on its own. `inside` adds what a submodule's commit leaves out.
+ * Untracked files kept one by one, path by path. Past this many, they all count like tracked files, as
+ * before va kept them apart: a repo that ignores nothing would make each entry hold every file it has.
  */
-function filesOf(blobs: Blob[], inside: (b: Blob) => string): { code: string; notes: Record<string, string> } {
-  const hash = createHash("sha256");
+const UNTRACKED_KEPT = 1000;
+
+/**
+ * The fingerprint freshness.ts compares: a sum of a share for every listed file but va's own state, the
+ * notes for agents, and the `untracked` paths, by path, mode, and blob id (see fileShare); each note on its
+ * own; and each untracked file on its own, which freshness.ts adds to the sum when a check counts it.
+ * `inside` adds what a submodule's commit leaves out.
+ */
+function filesOf(blobs: Blob[], inside: (b: Blob) => string, untracked: Set<string> = new Set()): { code: string; oldCode: string; notes: Record<string, string>; untracked: Record<string, string>; apart: boolean } {
+  const shares: bigint[] = [];
+  const old = createHash("sha256");
   const notes: Record<string, string> = {};
+  const loose: Record<string, string> = Object.create(null); // A file may be named __proto__.
+  const apart = untracked.size <= UNTRACKED_KEPT;
   for (const b of [...blobs].sort((x, y) => (x.path < y.path ? -1 : x.path > y.path ? 1 : 0))) {
     if (isVerifyState(b.path)) continue;
-    if (isAgentNote(b.path)) notes[b.path] = `${b.mode} ${b.id}`;
-    else {
-      hash.update(nameBytes(b.path));
-      hash.update(`\0${b.mode} ${b.id}${inside(b)}\n`);
+    if (isAgentNote(b.path)) {
+      notes[b.path] = `${b.mode} ${b.id}`;
+      continue;
     }
+    const state = `${b.mode} ${b.id}${inside(b)}`;
+    old.update(nameBytes(b.path)).update(`\0${state}\n`);
+    if (apart && untracked.has(b.path)) loose[b.path] = `${b.mode} ${b.id}`;
+    else shares.push(fileShare(b.path, state));
   }
-  return { code: `sha256:${hash.digest("hex")}`, notes };
+  return { code: shareSum(shares), oldCode: `sha256:${old.digest("hex")}`, notes, untracked: loose, apart };
+}
+
+/**
+ * The untracked files, other than notes and va's state, that differ from `before`: what a command wrote
+ * while it ran, when `before` is what checkedOut kept apart as it started. Empty past UNTRACKED_KEPT files.
+ */
+function wroteSince(repo: string, before: Record<string, string>): string[] {
+  try {
+    const paths = new Set(untrackedFiles(repo).filter((p) => !isVerifyState(p) && !isAgentNote(p)));
+    if (!paths.size || paths.size > UNTRACKED_KEPT) return [];
+    return (worktreeBlobs(repo, (p) => paths.has(p)) ?? [])
+      .filter((b) => before[b.path] !== `${b.mode} ${b.id}`)
+      .map((b) => b.path)
+      .sort();
+  } catch {
+    return [];
+  }
 }
 
 /**
@@ -924,11 +972,12 @@ export function checkedOut(repo: string): Checkout {
   };
   const blobs = worktreeBlobs(repo, (p) => !isVerifyState(p));
   if (!blobs) return out;
-  const now = filesOf(blobs, (b) => submoduleChanges(repo, b));
+  const now = filesOf(blobs, (b) => submoduleChanges(repo, b), new Set(untrackedFiles(repo)));
   now.code += unseen;
   const committed = head ? treeBlobs(repo, head) : undefined;
   const base = committed ? filesOf(committed, (b) => (b.mode === "160000" ? " clean" : "")) : undefined;
-  return { ...out, code: now.code, notes: now.notes, ...(base ? { base: base.code, baseNotes: base.notes } : {}) };
+  const loose = now.apart ? { untrackedBlobs: now.untracked } : {};
+  return { ...out, code: now.code, oldCode: now.oldCode + unseen, notes: now.notes, ...loose, ...(base ? { base: base.code, baseNotes: base.notes } : {}) };
 }
 
 /**
@@ -936,12 +985,12 @@ export function checkedOut(repo: string): Checkout {
  * the command starts and passes it in the entry, so the result is filed under the code it ran on even if
  * HEAD or the files change while it runs.
  */
-export function entryCode(at: Checkout = { dirtyFiles: 0 }): Pick<EntryBase, "head" | "dirty" | "changes" | "code" | "notes"> {
+export function entryCode(at: Checkout = { dirtyFiles: 0 }): Pick<EntryBase, "head" | "dirty" | "changes" | "code" | "notes" | "untrackedBlobs"> {
   return {
     head: at.head,
     ...(at.dirtyFiles ? { dirty: at.dirtyFiles } : {}),
     ...(at.changes ? { changes: at.changes } : {}),
-    ...(at.code ? { code: at.code, notes: at.notes ?? {} } : {}),
+    ...(at.code ? { code: at.code, notes: at.notes ?? {}, ...(at.untrackedBlobs ? { untrackedBlobs: at.untrackedBlobs } : {}) } : {}),
   };
 }
 
@@ -1090,6 +1139,11 @@ export function movedNote(startedIn: string | undefined, runId: string): string 
  */
 export function addEntry(run: RunInfo, entry: Entry): void {
   if (entry.type !== "note" && !("head" in entry)) Object.assign(entry, entryCode(checkedOut(run.repo)));
+  else if (entry.type !== "note" && entry.untrackedBlobs) {
+    // The entry names the code its command started on; what the command wrote since is its output.
+    const wrote = wroteSince(run.repo, entry.untrackedBlobs);
+    if (wrote.length) entry.wrote = wrote;
+  }
   for (const key of ["head", "dirty", "changes"] as const) if (entry[key] === undefined) delete entry[key];
   // A sequence number keeps entries in the order they were recorded; timestamps alone tie within a millisecond.
   const dir = join(run.dir, "entries");
