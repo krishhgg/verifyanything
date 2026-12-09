@@ -51,6 +51,21 @@ describe.skipIf(process.platform === "win32")("va doctor finds installed tools f
     expect(doctor(home, home, [repo], env).java).toMatchObject({ ok: true, detail: 'openjdk version "21.0.2" 2024-01-16' });
   });
 
+  it("finds a tool under the home folder when the home folder is a git repo, for dotfiles", () => {
+    const home = tempDir("va-doctor-home-");
+    const bin = join(home, ".local", "bin");
+    program(join(bin, "java"), 'openjdk version "21.0.2" 2024-01-16');
+    git(home, "init", "-q");
+    const app = join(home, "projects", "app");
+    mkdirSync(app, { recursive: true });
+    git(app, "init", "-q");
+    const env = { PATH: `${bin}:${process.env.PATH}` };
+    // From the home folder, and from a folder under it that is not a repo of its own.
+    expect(doctor(home, home, ["projects/app"], env).java).toMatchObject({ ok: true, detail: 'openjdk version "21.0.2" 2024-01-16' });
+    mkdirSync(join(home, "notes"));
+    expect(doctor(join(home, "notes"), home, [app], env).java).toMatchObject({ ok: true, detail: 'openjdk version "21.0.2" 2024-01-16' });
+  });
+
   it("still runs no program from the repo the current folder is in when it checks another repo", () => {
     const marks = tempDir("va-marks-");
     const here = makeRepo({ "README.md": "x\n" });

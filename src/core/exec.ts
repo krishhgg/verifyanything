@@ -7,7 +7,7 @@ import {
   type ExecFileSyncOptionsWithStringEncoding,
 } from "node:child_process";
 import { accessSync, constants, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync } from "node:fs";
-import { devNull, tmpdir } from "node:os";
+import { devNull, homedir, tmpdir } from "node:os";
 import { isAbsolute, join, posix, win32 } from "node:path";
 
 export interface CommandResult {
@@ -729,12 +729,16 @@ const CODE_LOADING_VARS = /^(?:PYTHON\w*|JAVA_TOOL_OPTIONS|_JAVA_OPTIONS|JDK_JAV
  * The git repo the current folder is in, or none. A probe skips its folders as it skips those of the
  * repo it checks. The current folder itself is skipped anyway; the folders under it only when they are
  * a repo's. Run from / or the home folder, everything is under the current folder, the person's own
- * tool folders such as /usr/bin or ~/.local/bin included.
+ * tool folders such as /usr/bin or ~/.local/bin included. A home folder that is a git repo, for
+ * dotfiles, is still the person's, as setup and doctor's own repo check treat it.
  */
 function cwdRepo(): string[] {
   const cwd = process.cwd();
   const top = repoFolder(cwd);
-  return top !== (process.platform === "win32" ? win32 : posix).resolve(cwd) || existsSync(join(cwd, ".git")) ? [top] : [];
+  const path = process.platform === "win32" ? win32 : posix;
+  const home = path.resolve(homedir());
+  if (home === top || home.startsWith(top + path.sep)) return [];
+  return top !== path.resolve(cwd) || existsSync(join(cwd, ".git")) ? [top] : [];
 }
 
 /** The environment a probe runs with: no variables that load code, and only the PATH entries a probe may use. */
