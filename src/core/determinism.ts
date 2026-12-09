@@ -4,6 +4,7 @@ import { join, resolve } from "node:path";
 import { addEntryToCurrentRun, checkedOut, currentRun, entryCode, newEntryId, saveOutputs, type DeterminismEntry, type OutputSummary } from "./evidence.js";
 import { OUTPUT_LIMIT, runCommand } from "./exec.js";
 import { guardCheckRun } from "./canFail.js";
+import { maskSecrets } from "./secrets.js";
 
 export interface DeterminismInput {
   commands: string[];
@@ -64,14 +65,25 @@ export type Divergence = NonNullable<DeterminismEntry["divergence"]>;
 const BEFORE_DIFF = 30;
 const DIFF_WINDOW = 160;
 
-/** Two differing lines cut to the window around their first differing character, and that character's column (1-based) when cut. */
-function clipPair(a: string, b: string): { aText: string; bText: string; column?: number } {
+/** Where two strings first differ, or the shorter one's length. */
+function firstDiff(a: string, b: string): number {
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  return i;
+}
+
+/**
+ * Two differing lines cut to the window around their first differing character, and that character's
+ * column (1-based) in the line as printed, when cut. Credentials are masked in the whole lines first: a
+ * window that starts inside one would leave out the name that marks it.
+ */
+function clipPair(rawA: string, rawB: string): { aText: string; bText: string; column?: number } {
+  const a = maskSecrets(rawA);
+  const b = maskSecrets(rawB);
   if (a.length <= DIFF_WINDOW && b.length <= DIFF_WINDOW) return { aText: a, bText: b };
-  let col = 0;
-  while (col < a.length && col < b.length && a[col] === b[col]) col++;
-  const start = Math.max(0, col - BEFORE_DIFF);
+  const start = Math.max(0, firstDiff(a, b) - BEFORE_DIFF);
   const cut = (s: string): string => `${start > 0 ? "..." : ""}${s.slice(start, start + DIFF_WINDOW)}${s.length > start + DIFF_WINDOW ? "..." : ""}`;
-  return { aText: cut(a), bText: cut(b), column: col + 1 };
+  return { aText: cut(a), bText: cut(b), column: firstDiff(rawA, rawB) + 1 };
 }
 
 /** Where the first run that differs from run 1 parts from it, by compared line (1-based). */

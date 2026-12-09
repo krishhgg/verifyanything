@@ -45,6 +45,13 @@ describe("the Repeatable section", () => {
     expect(line(renderReport(run, [entry(cut("AAA"), cut("BBB"), 5000)]))).toContain("column 5000)");
   });
 
+  it("never shows part of a credential the window starts inside", () => {
+    const pw = (c: string): string => `password=${"a".repeat(70)}${c}${"z".repeat(15)}`;
+    const l = line(renderReport(run, [entry(pw("A"), pw("B"))]));
+    expect(l).not.toMatch(/a{5}|z{5}/);
+    expect(l).toContain("column 80");
+  });
+
   it("keeps short lines whole, with no column", () => {
     expect(line(renderReport(run, [entry("hash 1", "hash 2")]))).toBe("- **`node build.js` is not deterministic.** run 1 printed `hash 1` where run 2 printed `hash 2` (compared line 1).");
   });

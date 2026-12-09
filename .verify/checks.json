@@ -3808,6 +3808,7 @@
       "covers": [
         "src/core/report.ts",
         "src/core/determinism.ts",
+        "src/core/secrets.ts",
         "test/report-repeatable.test.ts"
       ],
       "proves": "the report's Repeatable section quotes both runs' lines cut to the same window around their first difference, so the two quotes always differ where the runs did, and names the column when a line was cut",
