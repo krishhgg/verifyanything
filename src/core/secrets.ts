@@ -18,16 +18,16 @@ export interface Span {
 // ---------------------------------------------------------------------------------------------------
 // Names
 
-/** Words that make a name secret wherever they sit in it: db_password, X-Api-Key, clientSecret. */
-const STRONG = new Set(["token", "secret", "password", "passwd", "passphrase", "credential", "credentials", "authorization", "signature", "cookie", "cookies", "bearer", "apikey", "accesskey", "privatekey", "secretkey"]);
+/** Words that make a name secret wherever they sit in it: db_password, X-Api-Key, clientSecret, and session ids such as JSESSIONID. */
+const STRONG = new Set(["token", "secret", "password", "passwd", "passphrase", "credential", "credentials", "authorization", "signature", "cookie", "cookies", "bearer", "apikey", "accesskey", "privatekey", "secretkey", "sessionid", "jsessionid", "phpsessid", "sessid"]);
 /** The same words run into another word, as in GITHUBTOKEN, dbpassword, or xapikey. */
 const GLUED = ["password", "passwd", "passphrase", "token", "secret", "apikey", "accesskey", "privatekey", "secretkey", "credentials", "credential"];
 /**
- * Short words that are secret only as the last part of a longer name (DB_PASS, X-Auth, &sig=) or where
- * the text leaves no doubt: a quoted name, an = sign, or a quoted value. Alone they are also Go's
+ * Short words that are secret only as the last part of a longer name (DB_PASS, X-Auth, &sig=, connect.sid)
+ * or where the text leaves no doubt: a quoted name, an = sign, or a quoted value. Alone they are also Go's
  * "--- PASS:", an npm script "auth:e2e", or the shell's PWD.
  */
-const WEAK = new Set(["pass", "pwd", "auth", "sig"]);
+const WEAK = new Set(["pass", "pwd", "auth", "sig", "sid"]);
 /** A last word that makes the name about a credential, not the credential: token_type, password_hint. */
 const NOT_SECRET_LAST = new Set(
   (
@@ -75,13 +75,16 @@ function words(name: string): { lower: string[]; raw: string[] } {
   return result;
 }
 
-const nameCache = new Map<string, boolean>();
+/** How a name reads: 0, not a credential's; 1, a credential's; 2, credentials' in the plural (secrets, api_keys), which a number under it counts. */
+type NameKind = 0 | 1 | 2;
+
+const nameCache = new Map<string, NameKind>();
 
 /**
- * Whether a name says its value is a credential. `loose` lets a short word such as pass or auth count
- * on its own: the text leaves no doubt it is a name, as a quoted name, an = sign, or a JSON key does.
+ * How a name reads (see NameKind). `loose` lets a short word such as pass or auth count on its own: the
+ * text leaves no doubt it is a name, as a quoted name, an = sign, or a JSON key does.
  */
-export function secretName(name: string, loose = false): boolean {
+function nameKind(name: string, loose = false): NameKind {
   const key = `${loose ? 1 : 0}${name}`;
   const known = nameCache.get(key);
   if (known !== undefined) return known;
@@ -91,28 +94,49 @@ export function secretName(name: string, loose = false): boolean {
   return result;
 }
 
-function judgeName(name: string, loose: boolean): boolean {
+/** Whether a name says its value is a credential, or its values are. See nameKind for `loose`. */
+export function secretName(name: string, loose = false): boolean {
+  return nameKind(name, loose) !== 0;
+}
+
+/** Whether a word names a credential: as itself, or with a qualifier before it for key. */
+function credentialWord(w: string, i: number, lower: string[], tail: boolean): boolean {
+  if (STRONG.has(w)) return true;
+  if (w === "key" && i > 0 && tail && !KEY_NOT_SECRET.has(lower[i - 1]!)) return true;
+  return GLUED.some((g) => w.length > g.length && w.endsWith(g));
+}
+
+function judgeName(name: string, loose: boolean): NameKind {
   const all = words(name);
   // A number on its own at the end names one of several: API_KEY_1, DB_PASS_2.
   let n = all.lower.length;
   while (n > 1 && /^\d+$/.test(all.lower[n - 1]!)) n--;
   const lower = all.lower.slice(0, n);
   const raw = all.raw.slice(0, n);
-  if (!n || n > 12) return false;
-  if (n > 1 && (NOT_SECRET_LAST.has(lower[n - 1]!) || BOOLEAN_FIRST.has(lower[0]!))) return false;
+  if (!n || n > 12) return 0;
+  if (n > 1 && BOOLEAN_FIRST.has(lower[0]!)) return 0;
+  // A session id: session_id, sessionId, ASP.NET_SessionId.
+  for (let i = 0; i + 1 < n; i++) if (lower[i] === "session" && lower[i + 1] === "id" && lower.slice(i + 2).every((t) => VALUE_TAIL.has(t))) return 1;
+  if (n > 1 && NOT_SECRET_LAST.has(lower[n - 1]!)) return 0;
+  let plural = false;
   for (let i = 0; i < n; i++) {
     // A number on the end names one of several: PASSWORD1, apiKey2.
     const w = lower[i]!.replace(/(?<=[a-z])\d+$/, "");
     const tail = lower.slice(i + 1).every((t) => VALUE_TAIL.has(t));
-    if (STRONG.has(w)) return true;
-    if (w === "key" && i > 0 && tail && !KEY_NOT_SECRET.has(lower[i - 1]!)) return true;
+    if (credentialWord(w, i, lower, tail)) return 1;
     // An npm script (test:auth) or a path (/api/auth) is not a credential's name.
-    if (WEAK.has(w) && tail && (n > 1 || loose) && name !== "PWD" && !/[:/]/.test(name)) return true;
-    if (GLUED.some((g) => w.length > g.length && w.endsWith(g))) return true;
+    if (WEAK.has(w) && tail && (n > 1 || loose) && name !== "PWD" && !/[:/]/.test(name)) return 1;
     const r = raw[i]!.replace(/(?<=[A-Z])\d+$/, "");
-    if (/^[A-Z0-9]{5,}$/.test(r) && (r.endsWith("PASS") || r.endsWith("PWD")) && !NOT_PASS.has(r) && tail) return true;
+    if (/^[A-Z0-9]{5,}$/.test(r) && (r.endsWith("PASS") || r.endsWith("PWD")) && !NOT_PASS.has(r) && tail) return 1;
+    // secrets, TOKENS, passwords, apiKeys.
+    if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss") && credentialWord(w.slice(0, -1), i, lower, tail)) plural = true;
   }
-  return false;
+  return plural ? 2 : 0;
+}
+
+/** A list item under a plural name that is itself a credential's name, as a compose file lists them: secrets: [db_password]. */
+function namesASecret(v: string): boolean {
+  return /^[a-z][a-z0-9]*(?:[_.-][a-z0-9]+)+$/.test(v) && secretName(v, true);
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -225,8 +249,12 @@ function closeOf(text: string, p: number, limit: number, oneLine = false): numbe
  * unquoted word that is not a key. Keys, brackets, commas, and true/false/null stay, so the structure
  * still parses.
  */
-function structureValues(text: string, from: number, to: number, spans: Span[]): void {
+function structureValues(text: string, from: number, to: number, spans: Span[], names = false): void {
   let i = from;
+  // With `names`, only the list's own items may name a secret: not a value inside a nested list or object,
+  // and not a value after a key. depth counts the brackets open inside the list.
+  let depth = 0;
+  let afterKey = false;
   while (i < to) {
     const c = text[i]!;
     if (c === '"' || c === "'") {
@@ -234,11 +262,15 @@ function structureValues(text: string, from: number, to: number, spans: Span[]):
       const after = Math.min(q.after, to);
       // A quoted string followed by a colon is a key, with or without a space after it, as compact JSON writes it.
       if (!/^[ \t]*(?::(?![:/])|=>|=)/.test(text.slice(after, after + 4))) addValue(spans, text, q.start, Math.min(q.end, to), true);
+      else afterKey = true;
       i = Math.max(after, i + 1);
       continue;
     }
     // The colon after a key is structure, never the start of a value.
     if (/[\s,[\]{}()=>:]/.test(c)) {
+      if (c === "[" || c === "{" || c === "(") depth++;
+      else if ((c === "]" || c === "}" || c === ")") && depth > 0) depth--;
+      if (c === "," || c === "]" || c === "}") afterKey = false;
       i++;
       continue;
     }
@@ -250,7 +282,8 @@ function structureValues(text: string, from: number, to: number, spans: Span[]):
     else if (/^[ \t]*(?:=>|=|:[ \t])/.test(text.slice(e, e + 3))) word = -1;
     // A number becomes "***", so JSON with a number under a secret key still parses.
     if (word !== -1 && /^-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(text.slice(i, e))) spans.push({ start: i, end: e, by: '"***"' });
-    else if (word !== -1) addValue(spans, text, i, e);
+    else if (word !== -1 && !(names && depth === 0 && !afterKey && namesASecret(text.slice(i, e)))) addValue(spans, text, i, e);
+    if (word === -1) afterKey = true;
     i = e;
   }
 }
@@ -412,10 +445,13 @@ function nameSpans(text: string, spans: Span[]): void {
     let nameStart = m.index;
     // "API key: x" and "Secret key: x": a word before a lone name can make it a credential's name.
     let phrase = false;
-    if (!secretName(name, loose)) {
+    let kind = nameKind(name, loose);
+    if (!kind) {
       // Only in prose form, with a space after the colon: auth:e2e is an npm script.
       const before = quoted || m[3] || !/:[ \t]+$/.test(m[0]) ? undefined : /(?:^|[^A-Za-z0-9_])([A-Za-z][A-Za-z0-9]{0,30})[ \t]$/.exec(text.slice(Math.max(0, m.index - 33), m.index));
-      if (!before || NOT_A_NAME.has(before[1]!.toLowerCase()) || !secretName(`${before[1]} ${name}`, loose)) continue;
+      if (!before || NOT_A_NAME.has(before[1]!.toLowerCase())) continue;
+      kind = nameKind(`${before[1]} ${name}`, loose);
+      if (!kind) continue;
       phrase = true;
       nameStart = m.index - before[1]!.length - 1;
       structural = structuralAt(text, nameStart);
@@ -456,7 +492,7 @@ function nameSpans(text: string, spans: Span[]): void {
         spans.push({ start: p, end });
         re.lastIndex = Math.max(end, p + 1);
       } else {
-        structureValues(text, p + 1, close, spans);
+        structureValues(text, p + 1, close, spans, kind === 2 && c === "[");
         re.lastIndex = close + 1;
       }
       continue;
@@ -469,7 +505,7 @@ function nameSpans(text: string, spans: Span[]): void {
         const block = deeperBlock(text, p + rest[0].length, columnOf(text, m.index));
         if (block) {
           if (/^[|>]/.test(rest[0])) spans.push({ start: block.start, end: block.end, by: `${block.inner}***` });
-          else nestedValues(text, block.start, block.end, spans);
+          else nestedValues(text, block.start, block.end, spans, kind === 2);
           re.lastIndex = block.end;
         }
         continue;
@@ -502,9 +538,10 @@ function nameSpans(text: string, spans: Span[]): void {
     // "invalid token: expired" is a sentence. A lone word after name: counts only where it looks like a credential,
     // and only where nothing on the rest of the line looks like code: b'x', new String("x"), Some(x) hold a value.
     if (sep === ":" && !quoted && !structural && (nameWords.length === 1 || phrase) && !declared && !looksLikeCredential(value) && !CODE_AFTER.test(text.slice(p, p + 200).split(/[\r\n]/, 1)[0]!)) continue;
-    // A reference or a literal that is the whole value ($TOKEN, true, none) names no credential. One that only
-    // starts the value (no escape(x), $PREFIX-x) does not exempt the rest. In a query string the value ends at &.
-    if (!declared && value && (REFERENCE.test(value) || LITERAL.test(value)) && (list || wholeValue(text, start + value.length))) {
+    // A reference or a literal that is the whole value ($TOKEN, true, none) names no credential, nor does a count
+    // under a plural name (tokens: 3). One that only starts the value (no escape(x), $PREFIX-x) does not exempt
+    // the rest. In a query string the value ends at &.
+    if (!declared && value && (REFERENCE.test(value) || LITERAL.test(value) || (kind === 2 && /^\d+$/.test(value))) && (list || wholeValue(text, start + value.length))) {
       re.lastIndex = Math.max(start + value.length, p + 1);
       continue;
     }
@@ -525,14 +562,30 @@ function nameSpans(text: string, spans: Span[]): void {
   }
 }
 
-/** The values in a nested YAML block under a secret name: list items and the values of key: value lines. */
-function nestedValues(text: string, from: number, to: number, spans: Span[]): void {
+/**
+ * The values in a nested YAML block under a secret name: list items and the values of key: value lines.
+ * With `names`, the block is under a plural name, and a list item that is itself a credential's name
+ * (- db_password, as a compose file lists the secrets a service uses) stays.
+ */
+function nestedValues(text: string, from: number, to: number, spans: Span[], names = false): void {
   let p = from;
+  // The indent of the block's first line, and whether that line is a list item: only a list's own items,
+  // at that indent, may name a secret. A value under a key or in a deeper list is masked.
+  let top = -1;
+  let list = false;
   while (p < to) {
     const e = Math.min(lineEnd(text, p), to);
     let s = p;
     while (isSpace(text[s])) s++;
+    const indent = s - p;
+    const item = text[s] === "-" && isSpace(text[s + 1]);
+    if (top === -1 && s < e && text[s] !== "#") {
+      top = indent;
+      list = item;
+    }
+    let dashes = 0;
     while (text[s] === "-" && isSpace(text[s + 1])) {
+      dashes++;
       s++;
       while (isSpace(text[s])) s++;
     }
@@ -548,7 +601,8 @@ function nestedValues(text: string, from: number, to: number, spans: Span[]): vo
         const hash = text.slice(s, e).search(/[ \t]#/);
         let end = hash === -1 ? e : s + hash;
         while (end > s && isSpace(text[end - 1])) end--;
-        addValue(spans, text, s, end);
+        const direct = list && indent === top && dashes === 1 && !key;
+        if (!(names && direct && namesASecret(text.slice(s, end)))) addValue(spans, text, s, end);
       }
     }
     p = e + (text[e] === "\r" ? 2 : 1);
@@ -1063,10 +1117,14 @@ function jsonTokens(text: string, from: number, to: number): Token[] | undefined
   const ws = (): void => {
     while (i < to && (text[i] === " " || text[i] === "\t" || text[i] === "\n" || text[i] === "\r")) i++;
   };
-  const valueSecret = (): boolean => {
+  const valueSecret = (number = false): boolean => {
     const f = stack.at(-1);
     if (!f) return false;
-    return f.secret || (f.obj && f.key !== undefined && secretName(f.key, true));
+    if (f.secret) return true;
+    if (!f.obj || f.key === undefined) return false;
+    const kind = nameKind(f.key, true);
+    // A number right under a plural name counts them: "total_tokens": 62.
+    return kind === 1 || (kind === 2 && !number);
   };
   const valueDone = (first: number): void => {
     const f = stack.at(-1);
@@ -1152,7 +1210,7 @@ function jsonTokens(text: string, from: number, to: number): Token[] | undefined
     NUMBER.lastIndex = i;
     const num = NUMBER.exec(text);
     if (num && i + num[0].length <= to) {
-      toks.push({ start: i, end: i + num[0].length, kind: "num", ...(secret ? { whole: true } : {}) });
+      toks.push({ start: i, end: i + num[0].length, kind: "num", ...(valueSecret(true) ? { whole: true } : {}) });
       i += num[0].length;
       valueDone(first);
       continue;

@@ -2406,6 +2406,26 @@
       }
     },
     {
+      "id": "masking-plurals",
+      "lane": "unit",
+      "command": "npx vitest run test/masking-plurals.test.ts",
+      "covers": [
+        "src/core/secrets.ts",
+        "src/core/keep.ts",
+        "src/core/evidence.ts",
+        "test/masking-plurals.test.ts"
+      ],
+      "proves": "plural secret names (secrets, API_TOKENS, passwords, apiKeys) mask every value under them while a count under one (tokens: 3, total_tokens) stays, and session ids (jsessionid, PHPSESSID, session_id, connect.sid, ASP.NET_SessionId) are masked outside a Cookie header",
+      "failFirst": {
+        "commit": "c5f49130230368810e3fcbb28b0b44feb6ab5f4b",
+        "at": "2026-12-09T10:54:31.844Z",
+        "break": "plural secret names and session ids get no masking",
+        "expect": "expected '[^']*Q7abc123",
+        "content": "sha256:39c77d0da2e59d7432f2d8dd5e6b4257d89c9ccc229ae897286e374e27d33601",
+        "command": "npx vitest run test/masking-plurals.test.ts"
+      }
+    },
+    {
       "id": "masking-wrappers",
       "lane": "property",
       "command": "npx vitest run test/masking-wrappers.test.ts",
