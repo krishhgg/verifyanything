@@ -1,4 +1,5 @@
-import { closeSync, constants, copyFileSync, existsSync, fstatSync, linkSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
+import { closeSync, constants, type Stats, copyFileSync, existsSync, fstatSync, linkSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
+import { constants as bufferConstants } from "node:buffer";
 import { hostname } from "node:os";
 import { join, resolve, relative, extname, basename, dirname, isAbsolute, posix, sep } from "node:path";
 import { createHash, createHmac, randomBytes } from "node:crypto";
@@ -300,16 +301,20 @@ const LOCK_BYTES = 64 * 1024;
  * call that reads it take memory or wait forever, so anything else is refused with what to do.
  */
 function readLock(path: string): string | undefined {
-  let link: boolean;
-  try {
-    link = lstatSync(path).isSymbolicLink();
-  } catch {
-    return undefined;
+  for (let attempt = 1; ; attempt++) {
+    let st: Stats;
+    try {
+      st = lstatSync(path);
+    } catch {
+      return undefined; // free
+    }
+    const read = st.isSymbolicLink() ? { problem: "is a symbolic link" } : readFile(path, LOCK_BYTES);
+    if ("bytes" in read) return read.bytes.toString("utf8");
+    // A regular file that failed to read was most likely released, or released and taken again, after the
+    // lstat. Look again: a lock that is gone is free, and one that came back is read afresh.
+    if (st.isFile() && attempt < 3) continue;
+    throw new Error(`${path} ${read.problem}, so va did not write it and does not read it. If no agent or va command is working in this repo, delete ${path}, then retry.`);
   }
-  const read = link ? { problem: "is a symbolic link" } : readFile(path, LOCK_BYTES);
-  if ("bytes" in read) return read.bytes.toString("utf8");
-  if ("missing" in read && read.missing) return undefined;
-  throw new Error(`${path} ${read.problem}, so va did not write it and does not read it. If no agent or va command is working in this repo, delete ${path}, then retry.`);
 }
 
 /** Creates the file only if it does not exist. */
@@ -858,8 +863,12 @@ export function entryCode(at: Checkout = { dirtyFiles: 0 }): Pick<EntryBase, "he
 /** A file under .verify/runs that is not valid JSON: a crash mid-write, or a hand edit. */
 class BrokenRunFile extends Error {}
 
-/** The most a JSON file va writes in a run holds. Its output tails are cut well below this. */
-const RUN_FILE_BYTES = 16 * 1024 * 1024;
+/**
+ * The most a JSON file in a run can hold and still be parsed: the longest string Node can make. An entry
+ * va writes can be large, such as a va same comparison of 1,000 runs of several commands, and a regular
+ * file always ends, so the cap only stops a file JSON.parse could never take.
+ */
+const RUN_FILE_BYTES = bufferConstants.MAX_STRING_LENGTH;
 
 /**
  * Parses a JSON file va wrote in a run, or names the file and the next step. Only a regular file in the

@@ -3997,6 +3997,22 @@
       }
     },
     {
+      "id": "run-file-large-entry",
+      "lane": "unit",
+      "command": "npx vitest run test/evidence-state.test.ts -t 'is read back, not refused for its size'",
+      "covers": [
+        "src/core/evidence.ts",
+        "test/evidence-state.test.ts"
+      ],
+      "failFirst": {
+        "commit": "fa37cd138af67d94fe8c4323d7c44dcebf1e39ad",
+        "at": "2026-12-09T05:19:29.834Z",
+        "break": "caps run files at 16 MB again",
+        "expect": "is larger than 16 MB",
+        "content": "sha256:706130f715f40adb912c0cf1a97e0d32cd1a678368a1d45969b1edca586ac4cf"
+      }
+    },
+    {
       "id": "same-exit-code",
       "lane": "property",
       "command": "npx vitest run test/properties/determinism.test.ts -t 'exit code|in words'",
@@ -4710,6 +4726,22 @@
         "break": "reads a lock that is not a link with a plain read again, which waits forever on a FIFO",
         "expect": "expected null to be 1",
         "content": "sha256:94171a9733aaa4075863f370932be3b895ddbcee3faff2dbcebe9282c20d11d6"
+      }
+    },
+    {
+      "id": "state-lock-released-during-read",
+      "lane": "unit",
+      "command": "npx vitest run test/state-lock-release.test.ts",
+      "covers": [
+        "src/core/evidence.ts",
+        "test/state-lock-release.test.ts"
+      ],
+      "failFirst": {
+        "commit": "fa37cd138af67d94fe8c4323d7c44dcebf1e39ad",
+        "at": "2026-12-09T05:19:18.049Z",
+        "break": "refuses a lock released during the read instead of looking again",
+        "expect": "cannot be read \\(ENOENT\\), so va did not write it",
+        "content": "sha256:24161d019f180d042952c419cd1f781da098752317ac976802f6f1eb5af657c1"
       }
     },
     {
