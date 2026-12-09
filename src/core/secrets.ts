@@ -221,6 +221,35 @@ function closeOf(text: string, p: number, limit: number, oneLine = false): numbe
 }
 
 /**
+ * The end of a value written as an expression around its literal: b'...', Some("..."), String::from("..."),
+ * a YAML tag (!!str x), a call, or "a" + "b". Wrappers are not parsed: the value runs to the end of the
+ * line, or to a comma, a semicolon, a closing bracket it did not open, or a # comment, outside quotes and
+ * brackets. Spaces at the end stay.
+ */
+function expressionEnd(text: string, p: number): number {
+  const stack: string[] = [];
+  const n = text.length;
+  let e = p;
+  while (e < n && !isEol(text[e])) {
+    const c = text[e]!;
+    if (c === '"' || c === "'" || c === "`") {
+      e = Math.max(quotedAt(text, e)!.after, e + 1);
+      continue;
+    }
+    if (c === "(" || c === "[" || c === "{") stack.push(c === "(" ? ")" : c === "[" ? "]" : "}");
+    else if (c === ")" || c === "]" || c === "}") {
+      if (stack.pop() !== c) break;
+    } else if (!stack.length && (c === "," || c === ";" || (c === "#" && isSpace(text[e - 1])))) break;
+    e++;
+  }
+  while (e > p && isSpace(text[e - 1])) e--;
+  return e;
+}
+
+/** Operators that join a quoted literal to more of the value: + || ~, and . or .. before a quote or a $ variable. */
+const JOINED = /^[ \t]*(?:\+|\.\.?[ \t]*(?=["'`$])|\|\||~)/;
+
+/**
  * Masks every value inside a list or object that sits under a secret name: each quoted string and each
  * unquoted word that is not a key. Keys, brackets, commas, and true/false/null stay, so the structure
  * still parses.
@@ -232,11 +261,13 @@ function structureValues(text: string, from: number, to: number, spans: Span[]):
     if (c === '"' || c === "'") {
       const q = quotedAt(text, i)!;
       const after = Math.min(q.after, to);
-      if (!/^[ \t]*(?::(?=[\s"'])|=>|=)/.test(text.slice(after, after + 4))) addValue(spans, text, q.start, Math.min(q.end, to), true);
+      // A quoted string followed by a colon is a key, with or without a space after it, as compact JSON writes it.
+      if (!/^[ \t]*(?::(?![:/])|=>|=)/.test(text.slice(after, after + 4))) addValue(spans, text, q.start, Math.min(q.end, to), true);
       i = Math.max(after, i + 1);
       continue;
     }
-    if (/[\s,[\]{}()=>]/.test(c)) {
+    // The colon after a key is structure, never the start of a value.
+    if (/[\s,[\]{}()=>:]/.test(c)) {
       i++;
       continue;
     }
@@ -246,7 +277,9 @@ function structureValues(text: string, from: number, to: number, spans: Span[]):
     // A word followed by ": " or "=" is a key.
     if (text[e - 1] === ":" && /[\s"'[{]/.test(text[e] ?? " ")) word = -1;
     else if (/^[ \t]*(?:=>|=|:[ \t])/.test(text.slice(e, e + 3))) word = -1;
-    if (word !== -1) addValue(spans, text, i, e);
+    // A number becomes "***", so JSON with a number under a secret key still parses.
+    if (word !== -1 && /^-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(text.slice(i, e))) spans.push({ start: i, end: e, by: '"***"' });
+    else if (word !== -1) addValue(spans, text, i, e);
     i = e;
   }
 }
@@ -256,10 +289,10 @@ function structureValues(text: string, from: number, to: number, spans: Span[]):
 
 /**
  * A name and the separator after it: NAME=value, "name": value, name: value, :name => value, $name = value,
- * and Ruby's @name = value and @@name = value.
+ * Ruby's @name = value and @@name = value, and a subscript such as os.environ["NAME"] = value.
  * A quoted name may hold spaces or dashes. The value is read by code, not by this pattern.
  */
-const NAME_SEP = /(?<![A-Za-z0-9_.$@/-])(?:(\\?["'`])([^"'`\\\n]{1,80})\1|(:|\$|@@?)?([A-Za-z0-9_][A-Za-z0-9_.-]{0,79}))[ \t]*(=>|:=|=(?![=~])|:(?![:/]))[ \t]*/g;
+const NAME_SEP = /(?<![A-Za-z0-9_.$@/-])(?:(\\?["'`])([^"'`\\\n]{1,80})\1\]?|(:|\$|@@?)?([A-Za-z0-9_][A-Za-z0-9_.-]{0,79}))[ \t]*(=>|:=|=(?![=~])|:(?![:/]))[ \t]*/g;
 
 /**
  * Whether a name at p starts a line or follows structure ({ [ ( , ; | # > or a YAML dash) rather than a
@@ -277,6 +310,9 @@ function columnOf(text: string, p: number): number {
   while (s > 0 && text[s - 1] !== "\n") s--;
   return p - s;
 }
+
+/** Words before a lone name that do not make a credential's name with it: "the key: F5". */
+const NOT_A_NAME = new Set("a an the this that these those your my our their its his her which what each every any no one new old same other primary public".split(" "));
 
 /** Whether an unquoted word after "name:" in a sentence looks like a credential rather than a word: hunter2, not "expired". */
 const looksLikeCredential = (v: string): boolean => /\d/.test(v) || /[^A-Za-z]/.test(v) || v.length >= 20;
@@ -348,10 +384,25 @@ function nameSpans(text: string, spans: Span[]): void {
     const c = text[p];
     const valueQuoted = c === '"' || c === "'" || c === "`" || (c === "\\" && (text[p + 1] === '"' || text[p + 1] === "'"));
     const loose = quoted || sep !== ":" || valueQuoted;
-    if (!secretName(name, loose)) continue;
-    const structural = structuralAt(text, m.index);
+    let structural = structuralAt(text, m.index);
+    // "API key: x" and "Secret key: x": a word before a lone name can make it a credential's name.
+    let phrase = false;
+    if (!secretName(name, loose)) {
+      // Only in prose form, with a space after the colon: auth:e2e is an npm script.
+      const before = quoted || m[3] || !/:[ \t]+$/.test(m[0]) ? undefined : /(?:^|[^A-Za-z0-9_])([A-Za-z][A-Za-z0-9]{0,30})[ \t]$/.exec(text.slice(Math.max(0, m.index - 33), m.index));
+      if (!before || NOT_A_NAME.has(before[1]!.toLowerCase()) || !secretName(`${before[1]} ${name}`, loose)) continue;
+      phrase = true;
+      structural = structuralAt(text, m.index - before[1]!.length - 1);
+    }
     if (valueQuoted) {
       const q = quotedAt(text, p, quotes)!;
+      // A literal joined to more of the value ("a" + "b", 'a' . $b) goes whole.
+      if (JOINED.test(text.slice(q.after, q.after + 8))) {
+        const end = expressionEnd(text, p);
+        spans.push({ start: p, end });
+        re.lastIndex = Math.max(end, p);
+        continue;
+      }
       addValue(spans, text, q.start, q.end, true);
       re.lastIndex = Math.max(q.after, p);
       continue;
@@ -371,6 +422,11 @@ function nameSpans(text: string, spans: Span[]): void {
         const e = lineEnd(text, p);
         structureValues(text, p + 1, e, spans);
         re.lastIndex = Math.max(e, p);
+      } else if (!/^(?:[\s,;)\]}]|$)/.test(text.slice(close + 1, close + 2))) {
+        // More follows the brackets ([]byte("x"), [x].join("")): the whole value expression goes.
+        const end = expressionEnd(text, p);
+        spans.push({ start: p, end });
+        re.lastIndex = Math.max(end, p);
       } else {
         structureValues(text, p + 1, close, spans);
         re.lastIndex = close + 1;
@@ -411,11 +467,22 @@ function nameSpans(text: string, spans: Span[]): void {
         end = bareEnd(text, q, list);
       }
     }
+    // A literal inside a wrapper (b'x', Some("x"), String::from("x"), a call, new String("x")), after a
+    // string prefix of one or two letters (b'x', rb"x"), or after a YAML tag or anchor (!!str x, &a x): the
+    // whole value expression goes, whatever wraps the literal.
+    const bare = text.slice(start, end);
+    if (!list && start === p && !REFERENCE.test(bare)) {
+      // A word such as new, then a call or a literal: new String("x"). Read from a short slice, so a line
+      // of names with no value stays linear.
+      const call = /^[A-Za-z_$][\w.$:]*$/.test(bare) && /^[ \t]+[A-Za-z_$][\w.$:]*[ \t]*[("'`]/.test(text.slice(end, end + 120));
+      // Never shorter than the plain value: Abc(123),XYZ789 is one YAML scalar, not a call and a field.
+      if (call || /[([{]/.test(bare) || (/^[A-Za-z]{1,2}$/.test(bare) && /["'`]/.test(text[end] ?? "")) || /^[!&]/.test(bare)) end = Math.max(end, expressionEnd(text, start));
+    }
     const value = text.slice(start, end);
     const nameWords = words(name).lower;
     if (name === "PWD" || (nameWords.at(-1) === "pwd" && /^(?:[/~]|[A-Za-z]:[\\/])/.test(value))) continue;
     // "invalid token: expired" is a sentence. A lone word after name: counts only where it looks like a credential.
-    if (sep === ":" && !quoted && !structural && nameWords.length === 1 && !looksLikeCredential(value)) continue;
+    if (sep === ":" && !quoted && !structural && (nameWords.length === 1 || phrase) && !looksLikeCredential(value)) continue;
     addValue(spans, text, start, end);
     re.lastIndex = Math.max(end, p);
   }
@@ -542,6 +609,48 @@ function pairObjectSpans(text: string, spans: Span[]): void {
         if (num) spans.push({ start: p, end: p + num[0].length, by: v[1] === '"' ? '"***"' : "***" });
       }
     }
+  }
+}
+
+/** A call whose first argument names a credential and whose second is its value: define('DB_PASSWORD', 'x'), setProperty("db.password", "x"). */
+const CALL_PAIR = /\(\s*(["'])([A-Za-z_][\w.:-]{0,79})\1\s*,\s*/g;
+
+function callPairSpans(text: string, spans: Span[]): void {
+  CALL_PAIR.lastIndex = 0;
+  for (let m = CALL_PAIR.exec(text); m; m = CALL_PAIR.exec(text)) {
+    if (!secretName(m[2]!, true)) continue;
+    const q = quotedAt(text, m.index + m[0].length);
+    if (q) addValue(spans, text, q.start, q.end, true);
+  }
+}
+
+/** An XML element whose name is a credential's: <password>x</password>, as Maven's settings.xml writes one. */
+const XML_ELEMENT = /<(?:[A-Za-z_][\w.-]{0,40}:)?([A-Za-z_][\w.-]{0,60})(?:[ \t][^<>\n]{0,1024})?>([^<\n]{1,4096})<\/(?:[A-Za-z_][\w.-]{0,40}:)?\1>/g;
+/** An XML tag that pairs a name with a value: <add key="ClearTextPassword" value="x"/>, <property name="password" value="x"/>. */
+const XML_TAG = /<[A-Za-z_][^<>\n]{0,2048}>/g;
+const XML_NAME = /\s(?:key|name)\s*=\s*(["'])([^"'\n]{1,100})\1/i;
+const XML_VALUE = /\svalue\s*=\s*(["'])([^"'\n]*)\1/i;
+
+function xmlSpans(text: string, spans: Span[]): void {
+  if (!text.includes("<")) return;
+  XML_ELEMENT.lastIndex = 0;
+  for (let m = XML_ELEMENT.exec(text); m; m = XML_ELEMENT.exec(text)) {
+    if (!secretName(m[1]!, true)) continue;
+    // The opening tag holds no >, so the first one ends it.
+    let s = m.index + m[0].indexOf(">") + 1;
+    let e = s + m[2]!.length;
+    while (s < e && /\s/.test(text[s]!)) s++;
+    while (e > s && /\s/.test(text[e - 1]!)) e--;
+    addValue(spans, text, s, e);
+  }
+  XML_TAG.lastIndex = 0;
+  for (let m = XML_TAG.exec(text); m; m = XML_TAG.exec(text)) {
+    const named = XML_NAME.exec(m[0]);
+    if (!named || !secretName(named[2]!, true)) continue;
+    const value = XML_VALUE.exec(m[0]);
+    if (!value) continue;
+    const at = m.index + value.index + value[0].length - value[2]!.length - 1;
+    addValue(spans, text, at, at + value[2]!.length, true);
   }
 }
 
@@ -772,8 +881,15 @@ function ruleSpans(text: string, spans: Span[]): void {
       addValue(spans, text, q.start, q.end, true);
       FLAG.lastIndex = q.after;
     } else if ((m[2] === "=" || text[p] !== "-") && !isEol(text[p])) {
+      // One shell word: --token=b'x' passes b and x as one argument. Only a quote after a string prefix of one
+      // or two letters opens a part of the word; any other quote ends the value, as the closing quote of a
+      // JSON string that holds the command does.
       let e = p;
       while (e < text.length && !/[\s"']/.test(text[e]!)) e++;
+      if (e > p && e - p <= 2 && /^[A-Za-z]+$/.test(text.slice(p, e)) && (text[e] === '"' || text[e] === "'")) {
+        e = quotedAt(text, e)!.after;
+        while (e < text.length && !/[\s"']/.test(text[e]!)) e++;
+      }
       if (words(flag).lower.at(-1) === "pwd" && /^[/~]/.test(text.slice(p, e))) continue;
       addValue(spans, text, p, e);
       FLAG.lastIndex = e;
@@ -843,6 +959,8 @@ export function findSecrets(text: string): Span[] {
   nameSpans(text, spans);
   yamlPairSpans(text, spans);
   pairObjectSpans(text, spans);
+  callPairSpans(text, spans);
+  xmlSpans(text, spans);
   return merge(spans);
 }
 

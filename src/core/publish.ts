@@ -71,8 +71,9 @@ export interface PublishPlan {
   /** Labels of artifacts recorded in the run whose file is gone. They are left out of the push and the report. */
   missing?: string[];
   /**
-   * The artifacts this push sends as they were recorded, with nothing masked: images and video, which va
-   * cannot read, and text in which it found no credential. The person decides whether each can be shared.
+   * The artifacts va cannot vouch for, so the person decides whether each can be shared: images and video,
+   * whose text va cannot read, and text, whose masking covers common credential formats, not every one,
+   * including text in which it masked some values. Each says what va did to it.
    */
   unmasked: { file: string; label: string; why: string }[];
   /** Artifacts attach would refuse today, such as an archive an older va kept. They are left out of the push and the report. */
@@ -301,9 +302,17 @@ function snapshot(repo: string, runId: string | undefined, remote: string): Snap
   }
   // The report leaves out what the push leaves out, so no link points at nothing.
   const entries = present.filter((e) => e.type !== "artifact" || bytes.has(e.path));
-  const unmasked = artifacts
-    .filter((a) => a.masking !== "masked")
-    .map((a) => ({ file: a.file, label: a.label, why: a.masking === "not-read" ? "an image or a video, whose text va cannot read" : "text in which va found no credential to mask" }));
+  // A file with one value masked can hold another in a format va does not know, so every artifact is listed.
+  const unmasked = artifacts.map((a) => ({
+    file: a.file,
+    label: a.label,
+    why:
+      a.masking === "not-read"
+        ? "an image or a video, whose text va cannot read"
+        : a.masking === "read"
+          ? "text in which va found no credential to mask"
+          : `text in which va masked ${a.maskedValues ?? "some"} value${a.maskedValues === 1 ? "" : "s"}, with rules for common formats, not every one`,
+  }));
   const subject = reportSubject(repo, run);
   const report = renderReport(run, entries, undefined, subject);
   const branch = `verify-evidence/${run.runId}`;
@@ -320,7 +329,7 @@ function snapshot(repo: string, runId: string | undefined, remote: string): Snap
     files: ["REPORT.md", ...artifacts.map((a) => a.file)],
     artifacts,
     fingerprint,
-    note: "Only REPORT.md and the artifacts listed are pushed. Command logs stay local because they can contain secrets. va masks credentials in REPORT.md and in text artifacts, in common formats, not every one; unmasked lists what it pushes with nothing masked.",
+    note: "Only REPORT.md and the artifacts listed are pushed. Command logs stay local because they can contain secrets. va masks credentials in REPORT.md and in text artifacts, in common formats, not every one; unmasked lists each artifact with what va did to it, for the person to look at.",
     unmasked,
     ...(refused.length ? { refused } : {}),
     ...(previous ? { previous } : {}),

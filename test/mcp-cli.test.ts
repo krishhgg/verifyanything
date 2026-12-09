@@ -208,7 +208,7 @@ describe("publish approval", () => {
 
     const preview = va(repo, "publish");
     expect(preview.out).toContain("  artifacts/01-cart.png  from shot.png, 3 B, nothing masked\n");
-    expect(preview.out).toContain("Pushed with nothing masked: artifacts/01-cart.png. va cannot read text in images or video, and its masking covers common credential formats, not every one. Look at each before you agree.\n");
+    expect(preview.out).toContain("Look at each of these before you agree: artifacts/01-cart.png. va cannot read text in images or video, and its masking covers common credential formats, not every one.\n");
     const fingerprint = /--yes --plan ([0-9a-f]{12})/.exec(preview.out)?.[1];
     expect(fingerprint).toBeDefined();
     va(repo, "attach", "after.png", "--label", "Added after the preview");
