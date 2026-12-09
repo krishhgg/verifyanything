@@ -86,6 +86,12 @@ describe("a credential's value inside a wrapper", () => {
     expect(maskSecrets("app --token=b'abc123' --verbose")).toBe("app --token=*** --verbose");
   });
 
+  it("masks at least what a plain value masks, and stops a flag at the quote that closes the string holding it", () => {
+    expect(maskSecrets("password: Abc(123),XYZ789")).toBe("password: ***");
+    expect(maskSecrets('{"command":"app --token=abc123","status":"ok"}')).toBe('{"command":"app --token=***","status":"ok"}');
+    expect(maskSecrets("{'cmd': 'app --password=hunter2', 'ok': true}")).toBe("{'cmd': 'app --password=***', 'ok': true}");
+  });
+
   it("is masked in a kept artifact and in the report, and counted once each", () => {
     const repo = makeRepo({ "debug.log": "DEBUG login form: {'username': 'admin', 'password': b'Hunter2!prod'}\nDEBUG config: Config { api_key: Some(\"live_9f8e7d6c5b4a\"), user: \"bob\" }\n" });
     const kept = recordArtifact(repo, { path: "debug.log", label: "debug log" });

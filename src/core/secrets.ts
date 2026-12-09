@@ -475,7 +475,8 @@ function nameSpans(text: string, spans: Span[]): void {
       // A word such as new, then a call or a literal: new String("x"). Read from a short slice, so a line
       // of names with no value stays linear.
       const call = /^[A-Za-z_$][\w.$:]*$/.test(bare) && /^[ \t]+[A-Za-z_$][\w.$:]*[ \t]*[("'`]/.test(text.slice(end, end + 120));
-      if (call || /[([{]/.test(bare) || (/^[A-Za-z]{1,2}$/.test(bare) && /["'`]/.test(text[end] ?? "")) || /^[!&]/.test(bare)) end = expressionEnd(text, start);
+      // Never shorter than the plain value: Abc(123),XYZ789 is one YAML scalar, not a call and a field.
+      if (call || /[([{]/.test(bare) || (/^[A-Za-z]{1,2}$/.test(bare) && /["'`]/.test(text[end] ?? "")) || /^[!&]/.test(bare)) end = Math.max(end, expressionEnd(text, start));
     }
     const value = text.slice(start, end);
     const nameWords = words(name).lower;
@@ -880,9 +881,15 @@ function ruleSpans(text: string, spans: Span[]): void {
       addValue(spans, text, q.start, q.end, true);
       FLAG.lastIndex = q.after;
     } else if ((m[2] === "=" || text[p] !== "-") && !isEol(text[p])) {
-      // One shell word, quotes inside it included: --token=b'x' passes b and x as one argument.
+      // One shell word: --token=b'x' passes b and x as one argument. Only a quote after a string prefix of one
+      // or two letters opens a part of the word; any other quote ends the value, as the closing quote of a
+      // JSON string that holds the command does.
       let e = p;
-      while (e < text.length && !/\s/.test(text[e]!)) e = text[e] === '"' || text[e] === "'" ? Math.max(quotedAt(text, e)!.after, e + 1) : e + 1;
+      while (e < text.length && !/[\s"']/.test(text[e]!)) e++;
+      if (e > p && e - p <= 2 && /^[A-Za-z]+$/.test(text.slice(p, e)) && (text[e] === '"' || text[e] === "'")) {
+        e = quotedAt(text, e)!.after;
+        while (e < text.length && !/[\s"']/.test(text[e]!)) e++;
+      }
       if (words(flag).lower.at(-1) === "pwd" && /^[/~]/.test(text.slice(p, e))) continue;
       addValue(spans, text, p, e);
       FLAG.lastIndex = e;
