@@ -1870,23 +1870,26 @@ async function breakAndRun(
   // still running could write over the bytes the restore puts back.
   let interrupted = false;
   let running: Promise<Pass> | undefined;
-  // The files the break was written to. A file it never reached holds the original or someone's edit.
+  // The files the break was written to. Only these are restored. A file the break never reached holds the
+  // original or someone's edit, and an edit can hold the break's own bytes: git switch to the ref that
+  // --against puts back, or git stash, writes exactly those.
   const applied = new Set<string>();
+  const written = (): Snapshot[] => snapshots.filter((s) => applied.has(s.path));
   const stop = async (signal: NodeJS.Signals): Promise<void> => {
     interrupted = true;
     step("interrupted", trace);
     const stopped = running ? running.then(() => undefined, () => undefined) : Promise.resolve();
     // A descendant that left the process group can hold the pipes open; do not wait on it forever.
     await Promise.race([stopped, new Promise((r) => setTimeout(r, 10_000))]);
-    const res = restoreSnapshots(repo, id, snapshots, "signal", trace);
-    const unsettled = new Set([...res.conflictPaths.filter((p) => applied.has(p)), ...res.errorPaths]);
+    const res = restoreSnapshots(repo, id, written(), "signal", trace);
+    const unsettled = new Set([...res.conflictPaths, ...res.errorPaths]);
     try {
       releaseLock(lock, unsettled.size ? "failed" : "done", unsettled.size ? snapshots.filter((s) => unsettled.has(s.path)) : undefined);
     } catch {
       // The next run recovers from the lock as it is.
     }
     // The process exits next, without the run of the check on the restored files that rewrites its build output.
-    const problems = [...res.conflicts.filter((_, i) => applied.has(res.conflictPaths[i]!)), ...res.errors];
+    const problems = [...res.conflicts, ...res.errors];
     onStop?.(
       [
         `va can-fail stopped on ${signal} during the broken run${res.restored.length ? ` and put back ${res.restored.join(", ")}` : ""}.`,
@@ -1922,11 +1925,10 @@ async function breakAndRun(
       step("broken-pass", trace);
     }
   } finally {
-    const res = restoreSnapshots(repo, id, snapshots, "restore", trace);
+    const res = restoreSnapshots(repo, id, written(), "restore", trace);
     restored = res.ok;
-    // A file the break never reached, such as the one that stopped it, holds someone's edit, never the break.
-    restoreProblems = [...res.conflicts.filter((_, i) => applied.has(res.conflictPaths[i]!)), ...res.errors];
-    const unsettled = new Set([...res.conflictPaths.filter((p) => applied.has(p)), ...res.errorPaths]);
+    restoreProblems = [...res.conflicts, ...res.errors];
+    const unsettled = new Set([...res.conflictPaths, ...res.errorPaths]);
     if (unsettled.size) {
       held.state = "failed";
       held.snapshots = snapshots.filter((s) => unsettled.has(s.path));
@@ -1944,7 +1946,6 @@ async function breakAndRun(
     removeBreaking(id);
   }
   if (changedFirst || !brokenRuns.length) {
-    // restoreProblems leaves out the files the break never reached, so only real restore problems are named.
     throw new Error(`${changedFirst} changed while the clean pass ran, so no break was left in place. Rerun can-fail once nothing else is editing it.${restoreProblems.length ? ` ${restoreProblems.join(" ")}` : ""}`);
   }
 

@@ -648,6 +648,24 @@
       }
     },
     {
+      "id": "can-fail-written-only",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-edits.test.ts -t 'git switch left it|set to the break'",
+      "covers": [
+        "src/core/canFail.ts",
+        "test/canfail-edits.test.ts"
+      ],
+      "proves": "a can-fail run whose break stops on a file changed during the clean pass restores only the files it wrote, so git switch to the --against ref, or someone writing the break's bytes, is left as it is",
+      "expect": "AssertionError|expected",
+      "failFirst": {
+        "commit": "2572bda73ce48ea68f3dc9a2aeda9974684f6a23",
+        "at": "2026-12-06T11:54:03.537Z",
+        "break": "product code put back to origin/main (32 files), tests kept as they are now",
+        "expect": "to be 'return a-b|to be 'BROKEN",
+        "content": "sha256:c97507b89881b0d4bfa128e5698b7a167ef0dabb2cff67934a9664bdc43460a1"
+      }
+    },
+    {
       "id": "claude-empty-legacy",
       "lane": "unit",
       "command": "npx vitest run test/setup-config-paths.test.ts -t empty",

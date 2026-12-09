@@ -130,7 +130,6 @@ editDuringCleanPassTrace == <<
     E("clean-pass", "", "", 0, {}),
     E("journal", "", "", 0, {}),
     E("break-stopped", "a.txt", "", 0, {}),
-    E("restore-file", "a.txt", "kept", 0, {}),
     E("settled", "", "", 0, {}),
     E("released", "", "", 0, {})
 >>
