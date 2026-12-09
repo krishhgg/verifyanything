@@ -845,17 +845,25 @@ function frontmatterName(text: string): string | undefined {
  * title, paths in angle brackets, and reference links in full (`[Search][search]`), collapsed
  * (`[search][]`), and shortcut (`[search]`) form. A reference definition counts only when a link uses it,
  * as Markdown renders it. An anchor is dropped, and web links are left out.
+ *
+ * The map is a repo file, so its size and content are not ours to choose. Each pattern stops at the
+ * first character that would end its part, such as the next bracket of a label, the next angle bracket
+ * or line break of a <path>, and the next parenthesis of a path or a (title), so matching takes time in
+ * proportion to the map's size. A label or path that ran on to the end of the text from every [ or ](
+ * took time that grew with the square of it: 100 KB of [ took 9 seconds.
  */
-function linkedMarkdown(readme: string): Set<string> {
+export function linkedMarkdown(readme: string): Set<string> {
   const label = (text: string): string => text.trim().replace(/\s+/g, " ").toLowerCase();
   const definitions = new Map<string, string>();
-  const body = readme.replace(/^ {0,3}\[([^\]]+)\]:[ \t]*(<[^>]*>|\S+).*$/gm, (_, name: string, target: string) => {
+  // As in Markdown, a label holds no unescaped bracket, and \[ does not open one. Each match then stops at
+  // the next bracket that could open another, so the time stays linear in the map's size.
+  const body = readme.replace(/^ {0,3}\[((?:[^\\[\]]|\\[\s\S])+)\]:[ \t]*(<[^<>\n]*>|\S+).*$/gm, (_, name: string, target: string) => {
     if (!definitions.has(label(name))) definitions.set(label(name), target);
     return "";
   });
-  const targets = [...body.matchAll(/\]\(\s*(<[^>]*>|[^)\s]+)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)/g)].map((m) => m[1]!);
+  const targets = [...body.matchAll(/\]\(\s*(<[^<>\n]*>|[^()\s]+)(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?\s*\)/g)].map((m) => m[1]!);
   // [text][name] and [name][] use the second label, or the text when it is empty; [name] alone uses itself.
-  for (const m of body.matchAll(/\[([^\]]+)\](?:\[([^\]]*)\]|(?![(:[]))/g)) {
+  for (const m of body.matchAll(/(?<!\\)\[((?:[^\\[\]]|\\[\s\S])+)\](?:\[((?:[^\\[\]]|\\[\s\S])*)\]|(?![(:[]))/g)) {
     const target = definitions.get(label(m[2] || m[1]!));
     if (target) targets.push(target);
   }
