@@ -2349,6 +2349,25 @@
       }
     },
     {
+      "id": "masking-declarations",
+      "lane": "unit",
+      "command": "npx vitest run test/masking-declarations.test.ts",
+      "covers": [
+        "src/core/secrets.ts",
+        "src/core/keep.ts",
+        "src/core/evidence.ts",
+        "test/masking-declarations.test.ts"
+      ],
+      "proves": "a credential after a type annotation (apiKey: string = \"x\", let password: String = \"x\") or in a bare value with spaces is masked to the end of the line, and attach counts only values whose bytes are gone",
+      "failFirst": {
+        "commit": "c2351f6761d221a93559c173bdded3e3475e04cd",
+        "at": "2026-12-09T08:00:14.398Z",
+        "break": "the masker from origin/main, which reads a type annotation as the value",
+        "expect": "not to contain 'Q7'",
+        "content": "sha256:82f61dfd5817b20455c1e1b6451fe61176c1d3ae75601847b8af5c341102ad28"
+      }
+    },
+    {
       "id": "masking-linear-time",
       "lane": "unit",
       "command": "npx vitest run test/secrets.test.ts test/properties/report.test.ts -t 'linear time'",

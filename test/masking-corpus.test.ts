@@ -33,9 +33,10 @@ const LEAKS: [string, string][] = [
   ['Started POST with {:api_key => "opaque6", :page => 2}', "Started POST with {:api_key => \"***\", :page => 2}"],
   ["$config = ['password' => 'opaque7', 'host' => 'db'];", "$config = ['password' => '***', 'host' => 'db'];"],
   // Java, Kotlin, and Go struct printing
-  ["User(name=ada, password=opaque8)", "User(name=ada, password=***)"],
-  ["{password=opaque9, user=ada}", "{password=***, user=ada}"],
-  ["{User:ada Password:opaque10 Port:5432}", "{User:ada Password:*** Port:5432}"],
+  // An unquoted value runs to the end of the line: masking never guesses where a bare value stops.
+  ["User(name=ada, password=opaque8)", "User(name=ada, password=***"],
+  ["{password=opaque9, user=ada}", "{password=***"],
+  ["{User:ada Password:opaque10 Port:5432}", "{User:ada Password:***"],
   // YAML
   ["db:\n  password: opaque11\n  host: db\n", "db:\n  password: ***\n  host: db\n"],
   ["env:\n- name: DB_PASSWORD\n  value: opaque12\n- name: LOG_LEVEL\n  value: info\n", "env:\n- name: DB_PASSWORD\n  value: ***\n- name: LOG_LEVEL\n  value: info\n"],
@@ -128,7 +129,8 @@ const LEAKS: [string, string][] = [
   ['level=info body="{\\"password\\":\\"opaque62\\"}"', "level=info body=\"{\\\"password\\\":\\\"***\\\"}\""],
   // Numbered names, short names with =, literal-looking strings, quoted values across lines, and a URL whose user is a reference
   ["PASSWORD1=opaque66\npassword2: \"opaque67\"\napiKey1=opaque68", "PASSWORD1=***\npassword2: \"***\"\napiKey1=***"],
-  ["pass=letmein https://example.com/?sig=abcdef&x=1", "pass=*** https://example.com/?sig=***&x=1"],
+  ["pass=letmein https://example.com/?sig=abcdef&x=1", "pass=***"],
+  ["https://example.com/?sig=abcdef&x=1", "https://example.com/?sig=***&x=1"],
   ['{"password": "false", "token": "null", "secret": "yes"}', '{"password": "***", "token": "***", "secret": "***"}'],
   ["app --password 'first\nsecond' --verbose\nDB_PASSWORD=\"one\ntwo\"", "app --password '***' --verbose\nDB_PASSWORD=\"***\""],
   ["https://$USER:hunter2@example.com/repo.git postgres://${DB_USER}:opaque69@db:5432/app", "https://***@example.com/repo.git postgres://***@db:5432/app"],
@@ -140,7 +142,8 @@ const LEAKS: [string, string][] = [
   ['#<User:0x0001 @name="ada", @password="opaque72"> @@api_key = \'opaque73\'', '#<User:0x0001 @name="ada", @password="***"> @@api_key = \'***\''],
   // From the third review: a literal value that starts with $, a numbered name with a separator, a flag value that starts with -, scheme words in any case, a password with digits before a /
   ['{"password":"$ecret-P4ssw0rd"}', '{"password":"***"}'],
-  ["API_KEY_1=opaque74 DB_PASS_2=opaque75", "API_KEY_1=*** DB_PASS_2=***"],
+  ["API_KEY_1=opaque74 DB_PASS_2=opaque75", "API_KEY_1=***"],
+  ["API_KEY_1=opaque74\nDB_PASS_2=opaque75", "API_KEY_1=***\nDB_PASS_2=***"],
   ["app --password=-opaque76 --verbose", "app --password=*** --verbose"],
   ["sent bearer abcdef123 and BASIC dXNlcjpwYXNz", "sent bearer *** and BASIC ***"],
   ["postgres://app:1234/secret@db:5432/app", "postgres://***@db:5432/app"],
@@ -275,7 +278,7 @@ describe("masking kept artifacts", () => {
   });
 
   it("counts the values a JSON file had masked", () => {
-    expect(maskText('{"a": {"password": "x", "token": 12}, "b": "TOKEN=abc def"}', ".json")).toEqual({ text: '{"a": {"password": "***", "token": "***"}, "b": "TOKEN=*** def"}', count: 3 });
+    expect(maskText('{"a": {"password": "x", "token": 12}, "b": "TOKEN=abc def"}', ".json")).toEqual({ text: '{"a": {"password": "***", "token": "***"}, "b": "TOKEN=***"}', count: 3 });
     expect(maskText("nothing here", ".txt")).toEqual({ text: "nothing here", count: 0 });
     // A pair's value that is an object keeps its keys, so the JSON keeps every member.
     expect(maskText('{"name":"password","value":{"a":"one","b":"two"}}', ".json")).toEqual({ text: '{"name":"password","value":{"a":"***","b":"***"}}', count: 2 });

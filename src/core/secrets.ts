@@ -124,7 +124,7 @@ const SCHEMES = new Set(["bearer", "basic", "token", "digest", "bot", "apikey", 
  * A value that names where a credential comes from, or stands in for one, not the credential: $TOKEN,
  * ${{ secrets.X }}, %PASS%, <token>, ***, Rails' [FILTERED], Terraform's (sensitive value).
  */
-const REFERENCE = /^(?:\$[A-Za-z_][A-Za-z0-9_]*|\$\{[^{}]*\}|\$\([^()]*\)|\$?\{\{[^{}]*\}\}|%[A-Za-z_]+%|<[^<>]*>?|\*+|\[(?:FILTERED|REDACTED|MASKED|HIDDEN)\]|REDACTED|FILTERED|\((?:sensitive|known after apply)\)?)$/;
+const REFERENCE = /^(?:\$[A-Za-z_][A-Za-z0-9_]*|\$\{[^{}]*\}|\$\([^()]*\)|\$?\{\{[^{}]*\}\}|%[A-Za-z_]+%|<[^<>]*>?|\*+|\[(?:FILTERED|REDACTED|MASKED|HIDDEN)\]|REDACTED|FILTERED|\((?:sensitive(?: value)?|known after apply)\)?)$/;
 /** Literals that hold no credential, in JSON, YAML, and code. */
 const LITERAL = /^(?:true|false|null|nil|none|undefined|yes|no|on|off)$/i;
 
@@ -219,35 +219,6 @@ function closeOf(text: string, p: number, limit: number, oneLine = false): numbe
   }
   return -1;
 }
-
-/**
- * The end of a value written as an expression around its literal: b'...', Some("..."), String::from("..."),
- * a YAML tag (!!str x), a call, or "a" + "b". Wrappers are not parsed: the value runs to the end of the
- * line, or to a comma, a semicolon, a closing bracket it did not open, or a # comment, outside quotes and
- * brackets. Spaces at the end stay.
- */
-function expressionEnd(text: string, p: number): number {
-  const stack: string[] = [];
-  const n = text.length;
-  let e = p;
-  while (e < n && !isEol(text[e])) {
-    const c = text[e]!;
-    if (c === '"' || c === "'" || c === "`") {
-      e = Math.max(quotedAt(text, e)!.after, e + 1);
-      continue;
-    }
-    if (c === "(" || c === "[" || c === "{") stack.push(c === "(" ? ")" : c === "[" ? "]" : "}");
-    else if (c === ")" || c === "]" || c === "}") {
-      if (stack.pop() !== c) break;
-    } else if (!stack.length && (c === "," || c === ";" || (c === "#" && isSpace(text[e - 1])))) break;
-    e++;
-  }
-  while (e > p && isSpace(text[e - 1])) e--;
-  return e;
-}
-
-/** Operators that join a quoted literal to more of the value: + || ~, and . or .. before a quote or a $ variable. */
-const JOINED = /^[ \t]*(?:\+|\.\.?[ \t]*(?=["'`$])|\|\||~)/;
 
 /**
  * Masks every value inside a list or object that sits under a secret name: each quoted string and each
@@ -361,7 +332,60 @@ function deeperBlock(text: string, eol: number, indent: number): { start: number
 /** What may follow "name:" on its line before a YAML block: a | or > indicator, or a comment. */
 const BLOCK_REST = /(?:[|>][+-]?[1-9]?[+-]?)?[ \t]*(?:#[^\n]*)?(?=\r?\n|$)/y;
 
-/** NAME=value, name: value, and their quoted, structured, and YAML block forms. */
+/** What may follow a quoted value for its closing quote to end it: the line's end, a separator, a closing bracket or tag, or a comment. */
+const AFTER_QUOTED = /[ \t]*(?:[\r\n,;)\]}>#]|\/[/*>]|$)/y;
+
+/** The end of the line holding p, before the spaces that end it. */
+function restEnd(text: string, p: number): number {
+  let e = lineEnd(text, p);
+  while (e > p && isSpace(text[e - 1])) e--;
+  return e;
+}
+
+/**
+ * Where a value ends that sits inside a string opened by quote q, as -H "X-Api-Key: abc" or a JSON string
+ * holding DB_PASSWORD=x npm test: the quote that closes the string, or the end of the line.
+ */
+function stringCloseAt(text: string, p: number, q: string, escaped: boolean): number {
+  // The scan stops at the quote or the line end, whichever comes first, so many short strings on one line stay linear.
+  let i = p;
+  for (; i < text.length && !isEol(text[i]); i++) {
+    if (escaped) {
+      if (text[i] === "\\" && text[i + 1] === q) return i;
+    } else if (text[i] === "\\") {
+      if (isEol(text[i + 1])) break;
+      i++;
+    } else if (text[i] === q) {
+      // A doubled quote is a quote inside the string, as CSV, SQL, and YAML write one: "password=Some(""x"")".
+      if (text[i + 1] === q) i++;
+      else return i;
+    }
+  }
+  return i;
+}
+
+/** Whether a character after a closing quote ends the word: space, the line end, or a closing mark. */
+const closesWord = (c: string | undefined): boolean => isEol(c) || isSpace(c) || ",;)]}>".includes(c!);
+
+/** Whether a reference or a literal at [p, e) is the whole value: only space, a comment, or a closing mark follows it on the line. */
+function wholeValue(text: string, e: number): boolean {
+  AFTER_QUOTED.lastIndex = e;
+  return AFTER_QUOTED.test(text);
+}
+
+/** A quote, a backtick, or a bracket that opens a call or a literal: what a value in code has and a sentence does not. An apostrophe inside a word (don't) is prose. */
+const CODE_AFTER = /["`([{]|(?<![A-Za-z])'|'(?![A-Za-z])/;
+
+/** A reference that names no credential, read before the rest of the line: ${{ secrets.X }}, ${X:-}, (sensitive value), <your token>. */
+const LEADING_REFERENCE = /^(?:\$?\{\{[^{}\n]*\}\}|\$\{[^{}\n]*\}|\([^()\n]*\)|<[^<>\n]*>)/;
+
+/**
+ * NAME=value, name: value, and their quoted, structured, and YAML block forms. A value ends where its
+ * syntax ends it for certain: a closing quote followed by a separator, a closing bracket, a query string's
+ * & or ;, or the quote that closes a string holding the name. Any other value (a bare word, a type and
+ * then = value, a wrapper, a call, a concatenation) runs to the end of the line: masking never parses a
+ * type or a wrapper, so it cannot stop short of the credential.
+ */
 function nameSpans(text: string, spans: Span[]): void {
   const re = NAME_SEP;
   re.lastIndex = 0;
@@ -385,6 +409,7 @@ function nameSpans(text: string, spans: Span[]): void {
     const valueQuoted = c === '"' || c === "'" || c === "`" || (c === "\\" && (text[p + 1] === '"' || text[p + 1] === "'"));
     const loose = quoted || sep !== ":" || valueQuoted;
     let structural = structuralAt(text, m.index);
+    let nameStart = m.index;
     // "API key: x" and "Secret key: x": a word before a lone name can make it a credential's name.
     let phrase = false;
     if (!secretName(name, loose)) {
@@ -392,19 +417,22 @@ function nameSpans(text: string, spans: Span[]): void {
       const before = quoted || m[3] || !/:[ \t]+$/.test(m[0]) ? undefined : /(?:^|[^A-Za-z0-9_])([A-Za-z][A-Za-z0-9]{0,30})[ \t]$/.exec(text.slice(Math.max(0, m.index - 33), m.index));
       if (!before || NOT_A_NAME.has(before[1]!.toLowerCase()) || !secretName(`${before[1]} ${name}`, loose)) continue;
       phrase = true;
-      structural = structuralAt(text, m.index - before[1]!.length - 1);
+      nameStart = m.index - before[1]!.length - 1;
+      structural = structuralAt(text, nameStart);
     }
     if (valueQuoted) {
       const q = quotedAt(text, p, quotes)!;
-      // A literal joined to more of the value ("a" + "b", 'a' . $b) goes whole.
-      if (JOINED.test(text.slice(q.after, q.after + 8))) {
-        const end = expressionEnd(text, p);
-        spans.push({ start: p, end });
-        re.lastIndex = Math.max(end, p);
+      AFTER_QUOTED.lastIndex = q.after;
+      if (q.after > q.end && AFTER_QUOTED.test(text)) {
+        addValue(spans, text, q.start, q.end, true);
+        re.lastIndex = Math.max(q.after, p);
         continue;
       }
-      addValue(spans, text, q.start, q.end, true);
-      re.lastIndex = Math.max(q.after, p);
+      // More follows the literal on its line ("a" + "b", "x".to_string(), "a" if x else "b"), or it never
+      // closes: the rest of the line goes.
+      const end = restEnd(text, Math.max(q.after, p));
+      spans.push({ start: p, end });
+      re.lastIndex = Math.max(end, p + 1);
       continue;
     }
     if (c === "[" || (c === "{" && text[p + 1] !== "{")) {
@@ -423,10 +451,10 @@ function nameSpans(text: string, spans: Span[]): void {
         structureValues(text, p + 1, e, spans);
         re.lastIndex = Math.max(e, p);
       } else if (!/^(?:[\s,;)\]}]|$)/.test(text.slice(close + 1, close + 2))) {
-        // More follows the brackets ([]byte("x"), [x].join("")): the whole value expression goes.
-        const end = expressionEnd(text, p);
+        // More follows the brackets ([]byte("x"), [x].join("")): the rest of the line goes.
+        const end = restEnd(text, close + 1);
         spans.push({ start: p, end });
-        re.lastIndex = Math.max(end, p);
+        re.lastIndex = Math.max(end, p + 1);
       } else {
         structureValues(text, p + 1, close, spans);
         re.lastIndex = close + 1;
@@ -448,43 +476,52 @@ function nameSpans(text: string, spans: Span[]): void {
       }
     }
     if (isEol(c)) continue;
-    // An unquoted value, after a scheme word if there is one: X-Api-Key: Token abc.
-    const list = m.index > 0 && "?&;".includes(text[m.index - 1]!);
-    let start = p;
-    let end = bareEnd(text, start, list);
-    // A template (${{ secrets.X }}, {{ .Values.x }}, (sensitive value)) runs to its close and names no credential.
-    const template = /^(?:\$?\{\{[^{}\n]*\}\}|\$\{[^{}\n]*\}|\([^()\n]*\))/.exec(text.slice(start, start + 200));
-    if (template && REFERENCE.test(template[0])) {
-      re.lastIndex = start + template[0].length;
+    // A reference (${{ secrets.X }}, (sensitive value), <your token>) runs to its close and names no credential.
+    const template = LEADING_REFERENCE.exec(text.slice(p, p + 200));
+    if (template && REFERENCE.test(template[0]) && wholeValue(text, p + template[0].length)) {
+      re.lastIndex = p + template[0].length;
       continue;
     }
-    const word = text.slice(start, end);
-    if (SCHEMES.has(word.toLowerCase()) && isSpace(text[end])) {
-      let q = end;
-      while (isSpace(text[q])) q++;
-      if (!isEol(text[q])) {
-        start = q;
-        end = bareEnd(text, q, list);
-      }
-    }
-    // A literal inside a wrapper (b'x', Some("x"), String::from("x"), a call, new String("x")), after a
-    // string prefix of one or two letters (b'x', rb"x"), or after a YAML tag or anchor (!!str x, &a x): the
-    // whole value expression goes, whatever wraps the literal.
-    const bare = text.slice(start, end);
-    if (!list && start === p && !REFERENCE.test(bare)) {
-      // A word such as new, then a call or a literal: new String("x"). Read from a short slice, so a line
-      // of names with no value stays linear.
-      const call = /^[A-Za-z_$][\w.$:]*$/.test(bare) && /^[ \t]+[A-Za-z_$][\w.$:]*[ \t]*[("'`]/.test(text.slice(end, end + 120));
-      // Never shorter than the plain value: Abc(123),XYZ789 is one YAML scalar, not a call and a field.
-      if (call || /[([{]/.test(bare) || (/^[A-Za-z]{1,2}$/.test(bare) && /["'`]/.test(text[end] ?? "")) || /^[!&]/.test(bare)) end = Math.max(end, expressionEnd(text, start));
-    }
-    const value = text.slice(start, end);
+    // In a query string or a connection string, & and ; end the value for certain.
+    const list = nameStart > 0 && "?&;".includes(text[nameStart - 1]!);
+    const first = bareEnd(text, p, list);
+    const word = text.slice(p, first);
     const nameWords = words(name).lower;
-    if (name === "PWD" || (nameWords.at(-1) === "pwd" && /^(?:[/~]|[A-Za-z]:[\\/])/.test(value))) continue;
-    // "invalid token: expired" is a sentence. A lone word after name: counts only where it looks like a credential.
-    if (sep === ":" && !quoted && !structural && (nameWords.length === 1 || phrase) && !looksLikeCredential(value)) continue;
+    if (name === "PWD" || (nameWords.at(-1) === "pwd" && /^(?:[/~]|[A-Za-z]:[\\/])/.test(word))) continue;
+    // A scheme word stays, and the word after it is the value: X-Api-Key: Token abc, token: Bot abc.
+    let start = p;
+    if (SCHEMES.has(word.toLowerCase()) && isSpace(text[first])) {
+      let q = first;
+      while (isSpace(text[q])) q++;
+      if (!isEol(text[q])) start = q;
+    }
+    const value = start === p ? word : text.slice(start, bareEnd(text, start, list));
+    // name: Type = value, as TypeScript, Python, Kotlin, Swift, and Rust declare one: an = later on the line.
+    // Only a short window is read, so a long line of names with no value stays linear.
+    const declared = sep === ":" && /^[^=\r\n]*[^=!<>:\r\n]=(?![=>~])/.test(text.slice(p, p + 200));
+    // "invalid token: expired" is a sentence. A lone word after name: counts only where it looks like a credential,
+    // and only where nothing on the rest of the line looks like code: b'x', new String("x"), Some(x) hold a value.
+    if (sep === ":" && !quoted && !structural && (nameWords.length === 1 || phrase) && !declared && !looksLikeCredential(value) && !CODE_AFTER.test(text.slice(p, p + 200).split(/[\r\n]/, 1)[0]!)) continue;
+    // A reference or a literal that is the whole value ($TOKEN, true, none) names no credential. One that only
+    // starts the value (no escape(x), $PREFIX-x) does not exempt the rest. In a query string the value ends at &.
+    if (!declared && value && (REFERENCE.test(value) || LITERAL.test(value)) && (list || wholeValue(text, start + value.length))) {
+      re.lastIndex = Math.max(start + value.length, p + 1);
+      continue;
+    }
+    let end: number;
+    if (list) end = bareEnd(text, start, true);
+    else {
+      // A name inside a quoted string (-H "X-Api-Key: abc", "DB_PASSWORD=x npm test"): the quote that
+      // closes the string ends the value. Anywhere else the rest of the line goes.
+      const open = text[nameStart - 1];
+      const inString = !quoted && (open === '"' || open === "'");
+      const escaped = text[nameStart - 2] === "\\";
+      end = inString ? stringCloseAt(text, start, open!, escaped) : restEnd(text, start);
+      // A fragment attached after the closing quote is the same shell word: 'DB_PASSWORD=b'abc assigns babc.
+      if (inString && !escaped && text[end] === open && !closesWord(text[end + 1])) end = restEnd(text, start);
+    }
     addValue(spans, text, start, end);
-    re.lastIndex = Math.max(end, p);
+    re.lastIndex = Math.max(end, p + 1);
   }
 }
 
@@ -736,7 +773,7 @@ const ARG = String.raw`("[^"\n]*"|'[^'\n]*'|[^\s"'-][^\s"']*)`;
 const SAME_COMMAND = String.raw`(?:[^\n;|&'"]|'[^'\n]*'|"[^"\n]*"){0,300}?`;
 
 /** Rules whose first group, or last group, is the credential. */
-const VALUE_RULES: { re: RegExp; group: number }[] = [
+const VALUE_RULES: { re: RegExp; group: number; word?: boolean }[] = [
   // curl -b and --cookie with name=value pairs.
   { re: new RegExp(String.raw`(?:\bcurl\b${SAME_COMMAND}\s-b|\s--cookie)(?:\s+|=)("[^"]*"|'[^']*'|[^\s"']*=\S*)`, "g"), group: 1 },
   // mysql -pPASSWORD and 7z -pPASSWORD: the password is joined to the flag.
@@ -812,10 +849,16 @@ const VALUE_RULES: { re: RegExp; group: number }[] = [
       "g",
     ),
     group: 1,
+    // The mask runs on through every character a token can hold, in base64 and URL encodings too, so a
+    // character the pattern does not expect never leaves the rest of the token in the text.
+    word: true,
   },
   // A Slack, Discord, or Teams webhook URL is a credential in its path.
   { re: /\bhttps:\/\/(?:hooks\.slack\.com\/services|(?:discord|discordapp)\.com\/api\/webhooks|[a-z0-9.-]*webhook\.office\.com\/webhookb2)\/([A-Za-z0-9/@_-]{8,})/g, group: 1 },
 ];
+
+/** The characters a token can hold, in base64, base64url, and URL encodings. A period that ends it ends a sentence. */
+const TOKEN_RUN = /[A-Za-z0-9_+/=~%-]*(?:\.[A-Za-z0-9_+/=~%-]+)*/y;
 
 /** A credential after a scheme word outside a header: "Bearer abc123", not "basic login flow". */
 const LONE_SCHEME = /\b(?:Bearer|Basic)[ \t]+([A-Za-z0-9._~+/=-]{4,})/gi;
@@ -848,9 +891,19 @@ function ruleSpans(text: string, spans: Span[]): void {
     const q = /^["']/.test(v) ? 1 : 0;
     addValue(spans, text, at + q, at + v.length - (q && v.length > 1 && v.endsWith(v[0]!) ? 1 : 0), Boolean(q));
   };
-  for (const { re, group } of VALUE_RULES) {
+  for (const { re, group, word } of VALUE_RULES) {
     re.lastIndex = 0;
-    for (let m = re.exec(text); m; m = re.exec(text)) pushGroup(m, group);
+    for (let m = re.exec(text); m; m = re.exec(text)) {
+      if (!word) pushGroup(m, group);
+      else {
+        const at = m.index + m[0].lastIndexOf(m[group]!);
+        TOKEN_RUN.lastIndex = at;
+        TOKEN_RUN.test(text);
+        const end = Math.max(at + m[group]!.length, TOKEN_RUN.lastIndex);
+        spans.push({ start: at, end });
+        re.lastIndex = Math.max(re.lastIndex, end);
+      }
+    }
   }
   LONE_SCHEME.lastIndex = 0;
   for (let m = LONE_SCHEME.exec(text); m; m = LONE_SCHEME.exec(text)) {

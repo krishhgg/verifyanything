@@ -567,13 +567,13 @@ describe("credentials in the report", () => {
 
   it.each([
     ["env DATABASE_URL=postgres://app:hunter2@db.internal/app true", "env DATABASE_URL=postgres://***@db.internal/app true"],
-    ["STRIPE_SECRET_KEY=sk_live_abc123def456 npm test", "STRIPE_SECRET_KEY=*** npm test"],
+    ["STRIPE_SECRET_KEY=sk_live_abc123def456 npm test", "STRIPE_SECRET_KEY=***"],
     ["deploy --token ghp_ABCDEFGHIJKLMNOPQRSTUV1234 --env prod", "deploy --token *** --env prod"],
     ["curl -H 'Authorization: Bearer abc.def' https://e.co", "curl -H 'Authorization: Bearer ***' https://e.co"],
     ["AKIAABCDEFGHIJKLMNOP", "***"],
-    // Case does not matter in a header, and an unquoted shell value runs to the next space.
+    // Case does not matter in a header, and an unquoted value runs to the end of the line.
     ['curl -H "authorization: bearer hunter2" https://e.co', 'curl -H "authorization: bearer ***" https://e.co'],
-    ["env PASSWORD=abc,def&x true", "env PASSWORD=*** true"],
+    ["env PASSWORD=abc,def&x true", "env PASSWORD=***"],
     ['{"api_key": "s3cr3t", "user": "bob"}', '{"api_key": "***", "user": "bob"}'],
     // Not credentials: an ssh login with no password, ordinary assignments, and paths.
     ["git clone ssh://git@github.com/o/r.git", "git clone ssh://git@github.com/o/r.git"],
