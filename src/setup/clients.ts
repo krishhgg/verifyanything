@@ -74,28 +74,28 @@ function under(path: string, dir: string): boolean {
   return realpathOr(path).startsWith(realpathOr(dir) + sep);
 }
 
-/** Version managers that keep one shim in front of every Node version they install. */
-function managerShims(n: NodeInstall): { versions: string; shim: string }[] {
+/**
+ * fnm's default alias: a link to one version folder, which `fnm default` repoints after an upgrade. Volta,
+ * asdf, and mise also keep one shim in front of every version, but theirs picks the version from the
+ * folder it starts in: Volta reads the nearest package.json "volta" pin, asdf and mise read
+ * .tool-versions, and Volta and mise download a pinned version they do not have. Agents start the server
+ * in the repo they have open, so that repo would choose, and could download, the Node that runs it.
+ * Under those managers setup writes the path of the Node it runs with, as under nvm.
+ */
+function managerLinks(n: NodeInstall): { versions: string; link: string }[] {
   const data = n.env.XDG_DATA_HOME ?? join(n.home, ".local", "share");
-  const volta = n.env.VOLTA_HOME ?? join(n.home, ".volta");
-  const asdf = n.env.ASDF_DATA_DIR ?? join(n.home, ".asdf");
-  const mise = n.env.MISE_DATA_DIR ?? join(data, "mise");
   const fnm = [n.env.FNM_DIR, join(data, "fnm"), join(n.home, "Library", "Application Support", "fnm"), join(n.home, ".fnm")].filter((d): d is string => Boolean(d));
-  return [
-    { versions: join(volta, "tools", "image", "node"), shim: join(volta, "bin", "node") },
-    { versions: join(asdf, "installs", "nodejs"), shim: join(asdf, "shims", "node") },
-    { versions: join(mise, "installs", "node"), shim: join(mise, "shims", "node") },
-    ...fnm.map((d) => ({ versions: join(d, "node-versions"), shim: join(d, "aliases", "default", "bin", "node") })),
-  ];
+  return fnm.map((d) => ({ versions: join(d, "node-versions"), link: join(d, "aliases", "default", "bin", "node") }));
 }
 
 /**
  * An absolute path to Node that survives an upgrade. process.execPath has the version in it when a
  * version manager or Homebrew installed Node, and the upgrade deletes that folder. Most installers
  * keep a stable path that points at the current Node: Homebrew's bin and opt links, a tarball's link
- * in ~/.local/bin, and the shims of Volta, asdf, mise, and fnm. An absolute path still starts from an
- * app whose PATH has no node on it. nvm keeps no such path, so under nvm this is the versioned path,
- * and `va doctor` reports it once that version is gone.
+ * in ~/.local/bin, and fnm's default alias. An absolute path still starts from an app whose PATH has no
+ * node on it. nvm keeps no such path, and the shims of Volta, asdf, and mise let the repo an agent has
+ * open choose the Node. Under those this is the versioned path, and `va doctor` reports it once that
+ * version is gone.
  */
 export function stableNodePath(n: NodeInstall = thisNode()): string {
   const exec = n.execPath;
@@ -119,15 +119,15 @@ export function stableNodePath(n: NodeInstall = thisNode()): string {
     const opt = join(brew[1]!, "opt", brew[2]!, "bin", "node");
     if (existsSync(opt) && startsThisNode(opt, n)) return opt;
   }
-  for (const m of managerShims(n)) if (under(exec, m.versions) && existsSync(m.shim) && startsThisNode(m.shim, n)) return m.shim;
+  for (const m of managerLinks(n)) if (under(exec, m.versions) && existsSync(m.link) && startsThisNode(m.link, n)) return m.link;
   return exec;
 }
 
 /**
  * Whether `candidate` runs this same Node when an agent starts it from the desktop, where PATH holds
- * only the system folders. A link to this binary does. A shim must be tried: asdf's runs `asdf exec`,
- * which that PATH does not have, and fnm's default alias may name an older Node than the one running
- * setup. On Windows the shims are programs, not scripts, so they are taken as they are.
+ * only the system folders. A link to this binary does. Homebrew's opt link and fnm's default alias must
+ * be tried: either may name another Node than the one running setup. On Windows they are taken as
+ * they are.
  */
 function startsThisNode(candidate: string, n: NodeInstall): boolean {
   if (realpathOr(candidate) === realpathOr(n.execPath)) return true;

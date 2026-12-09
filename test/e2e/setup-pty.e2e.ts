@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { spawnSync } from "node:child_process";
-import { chmodSync, copyFileSync, existsSync, linkSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, linkSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { cleanupTemp, tempDir } from "../helpers.js";
 import { launch } from "../../src/core/exec.js";
@@ -378,33 +378,35 @@ describe("interactive uninstall in a real terminal", () => {
 });
 
 describe("the command setup registers, after a Node upgrade", () => {
-  // A Volta-style install in a temp folder: each Node version in its own folder, and a shim that
-  // runs the current one. Setup runs from the old version, then the upgrade deletes that version.
+  // An fnm-style install in a temp folder: each Node version in its own folder, and a default alias
+  // that links to the current one. Setup runs from the old version, then the upgrade repoints the alias
+  // and deletes that version.
   it.skipIf(process.platform === "win32")("still starts the server once the old Node is gone, with no node on PATH", () => {
-    const volta = join(tempDir("va-e2e-volta-"), ".volta");
+    const fnm = join(tempDir("va-e2e-fnm-"), "fnm");
     const install = (version: string): string => {
-      const bin = join(volta, "tools", "image", "node", version, "bin");
-      mkdirSync(bin, { recursive: true });
+      const dir = join(fnm, "node-versions", version, "installation");
+      mkdirSync(join(dir, "bin"), { recursive: true });
       try {
-        linkSync(process.execPath, join(bin, "node"));
+        linkSync(process.execPath, join(dir, "bin", "node"));
       } catch {
-        copyFileSync(process.execPath, join(bin, "node"));
-        chmodSync(join(bin, "node"), 0o755);
+        copyFileSync(process.execPath, join(dir, "bin", "node"));
+        chmodSync(join(dir, "bin", "node"), 0o755);
       }
-      writeFileSync(join(volta, "current"), version);
-      return join(bin, "node");
+      mkdirSync(join(fnm, "aliases"), { recursive: true });
+      rmSync(join(fnm, "aliases", "default"), { force: true });
+      symlinkSync(dir, join(fnm, "aliases", "default"));
+      return join(dir, "bin", "node");
     };
-    const old = install("24.0.0");
-    mkdirSync(join(volta, "bin"));
-    writeFileSync(join(volta, "bin", "node"), `#!/bin/sh\nexec "${volta}/tools/image/node/$(cat "${volta}/current")/bin/node" "$@"\n`, { mode: 0o755 });
+    const old = install("v24.0.0");
 
     const home = standInHome();
-    const setup = spawnSync(old, [CLI, "setup", "--home", home, "--client", "cursor", "--no-skill", "--yes"], { encoding: "utf8", env: { ...process.env, VOLTA_HOME: volta, NO_COLOR: "1" } });
+    const setup = spawnSync(old, [CLI, "setup", "--home", home, "--client", "cursor", "--no-skill", "--yes"], { encoding: "utf8", env: { ...process.env, FNM_DIR: fnm, NO_COLOR: "1" } });
     expect(setup.status, setup.stdout + setup.stderr).toBe(0);
     const entry = JSON.parse(readFileSync(join(home, ".cursor", "mcp.json"), "utf8")).mcpServers.verifyanything as { command: string; args: string[] };
 
-    install("25.0.0");
-    rmSync(join(volta, "tools", "image", "node", "24.0.0"), { recursive: true });
+    expect(entry.command).toBe(join(fnm, "aliases", "default", "bin", "node"));
+    install("v25.0.0");
+    rmSync(join(fnm, "node-versions", "v24.0.0"), { recursive: true });
 
     // Start the server as an agent would, from an app whose PATH has no node on it.
     const initialize = { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "e2e", version: "1" } } };
