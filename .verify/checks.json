@@ -476,6 +476,26 @@
       }
     },
     {
+      "id": "can-fail-no-tests",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-no-tests.test.ts",
+      "covers": [
+        "src/core/canFail.ts",
+        "src/core/crash.ts",
+        "src/core/report.ts",
+        "test/canfail-no-tests.test.ts"
+      ],
+      "expect": "AssertionError: expected",
+      "failFirst": {
+        "commit": "87d900c7deb20613f118b23fb4c485d15e17beaa",
+        "at": "2026-12-09T09:28:54.201Z",
+        "break": "a go coverage summary hides the no-tests marker",
+        "expect": "AssertionError: expected",
+        "content": "sha256:ef19c0a66ece6425afc2985cca9a3d43ec62c8c0620ef2c506a3a4769863f1df",
+        "command": "npx vitest run test/canfail-no-tests.test.ts"
+      }
+    },
+    {
       "id": "can-fail-own-files",
       "lane": "unit",
       "command": "npx vitest run test/canfail-nested-repos.test.ts -t 'files of another repository'",

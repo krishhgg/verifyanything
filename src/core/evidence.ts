@@ -121,7 +121,7 @@ export function showsBug(e: CheckEntry): boolean {
 }
 
 /** For a repro check, the break is a candidate fix: reproduces, does-not-reproduce, and fix-fails replace can-fail, never-fails, and baseline-fails. */
-export type CanFailVerdict = "can-fail" | "never-fails" | "baseline-fails" | "inverted" | "wrong-reason" | "flaky" | "reproduces" | "does-not-reproduce" | "fix-fails" | "error";
+export type CanFailVerdict = "can-fail" | "never-fails" | "baseline-fails" | "inverted" | "wrong-reason" | "flaky" | "no-tests" | "reproduces" | "does-not-reproduce" | "fix-fails" | "error";
 
 export interface CanFailEntry extends EntryBase {
   type: "can-fail";
