@@ -412,6 +412,9 @@ const CODE_AFTER = /["`([{]|(?<![A-Za-z])'|'(?![A-Za-z])/;
 /** A reference that names no credential, read before the rest of the line: ${{ secrets.X }}, ${X:-}, (sensitive value), <your token>. */
 const LEADING_REFERENCE = /^(?:\$?\{\{[^{}\n]*\}\}|\$\{[^{}\n]*\}|\([^()\n]*\)|<[^<>\n]*>)/;
 
+/** A Kubernetes Secret, in YAML or JSON: every value under its data and stringData is a credential, whatever its key. */
+const K8S_SECRET = /(?:^|[\s{,])["']?kind["']?[ \t]*:[ \t]*["']?Secret["']?(?=[\s,}]|$)/m;
+
 /**
  * NAME=value, name: value, and their quoted, structured, and YAML block forms. A value ends where its
  * syntax ends it for certain: a closing quote followed by a separator, a closing bracket, a query string's
@@ -419,7 +422,7 @@ const LEADING_REFERENCE = /^(?:\$?\{\{[^{}\n]*\}\}|\$\{[^{}\n]*\}|\([^()\n]*\)|<
  * then = value, a wrapper, a call, a concatenation) runs to the end of the line: masking never parses a
  * type or a wrapper, so it cannot stop short of the credential.
  */
-function nameSpans(text: string, spans: Span[]): void {
+function nameSpans(text: string, spans: Span[], secretDoc = K8S_SECRET.test(text)): void {
   const re = NAME_SEP;
   re.lastIndex = 0;
   // A list or object closes on its line, or, when its bracket ends the line (pretty-printed JSON or YAML),
@@ -445,7 +448,7 @@ function nameSpans(text: string, spans: Span[]): void {
     let nameStart = m.index;
     // "API key: x" and "Secret key: x": a word before a lone name can make it a credential's name.
     let phrase = false;
-    let kind = nameKind(name, loose);
+    let kind = nameKind(name, loose) || (secretDoc && (name === "data" || name === "stringData") ? 1 : 0);
     if (!kind) {
       // Only in prose form, with a space after the colon: auth:e2e is an npm script.
       const before = quoted || m[3] || !/:[ \t]+$/.test(m[0]) ? undefined : /(?:^|[^A-Za-z0-9_])([A-Za-z][A-Za-z0-9]{0,30})[ \t]$/.exec(text.slice(Math.max(0, m.index - 33), m.index));
@@ -846,8 +849,10 @@ const VALUE_RULES: { re: RegExp; group: number; word?: boolean }[] = [
   // kubectl create secret --from-literal=KEY=value: the value is a secret whatever the key is called.
   { re: /--from-literal(?:=|[ \t]+)[^\s=]+=("[^"\n]*"|'[^'\n]*'|[^\s"']+)/g, group: 1 },
   { re: new RegExp(String.raw`\b(?:gh|glab)[ \t]+secret[ \t]+set\b${SAME_COMMAND}\s(?:-b|--body)(?:=|[ \t]+)${ARG}`, "g"), group: 1 },
-  // .netrc lines: machine host login user password value.
-  { re: /\bmachine[ \t]+\S+[ \t]+(?:login[ \t]+\S+[ \t]+)?password[ \t]+(\S+)/g, group: 1 },
+  // .netrc: machine host login user password value, on one line or one token per line, as heroku login writes it.
+  { re: /\b(?:machine\s+\S+|default)(?:\s+(?:login|account|port)\s+\S+)*\s+password\s+(\S+)/g, group: 1 },
+  // A cookie jar's line, as curl and wget write it: domain, subdomains, path, secure, expiry, name, value.
+  { re: /(?<!\S)(?:#HttpOnly_)?[^\s]+\t(?:TRUE|FALSE)\t[^\t\r\n]*\t(?:TRUE|FALSE)\t-?\d+\t[^\t\r\n]*\t([^\t\r\n]+)/g, group: 1 },
   // Token formats with a known prefix.
   {
     re: new RegExp(
@@ -1101,6 +1106,7 @@ const VALUEISH = /^(?:value|parametervalue|val|secret|content|data)$/i;
  */
 function jsonTokens(text: string, from: number, to: number): Token[] | undefined {
   const toks: Token[] = [];
+  const secretDoc = K8S_SECRET.test(text.slice(from, to));
   interface Frame {
     obj: boolean;
     secret: boolean;
@@ -1122,7 +1128,7 @@ function jsonTokens(text: string, from: number, to: number): Token[] | undefined
     if (!f) return false;
     if (f.secret) return true;
     if (!f.obj || f.key === undefined) return false;
-    const kind = nameKind(f.key, true);
+    const kind = nameKind(f.key, true) || (secretDoc && (f.key === "data" || f.key === "stringData") ? 1 : 0);
     // A number right under a plural name counts them: "total_tokens": 62.
     return kind === 1 || (kind === 2 && !number);
   };

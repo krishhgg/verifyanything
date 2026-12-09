@@ -141,6 +141,7 @@ export function keepingOf(head: Buffer, path: string): Keeping {
 const TEXT_OPAQUE: { re: RegExp; why: string; instead: string }[] = [
   { re: /^\s*\{\s*"log"\s*:\s*\{[\s\S]{0,65536}?"entries"\s*:/, why: "It is an HTTP archive (HAR), which holds every request's cookies and headers.", instead: SHOW_INSTEAD },
   { re: /"type"\s*:\s*"resource-snapshot"/, why: "It is a Playwright trace's network log, which holds every request's cookies and headers.", instead: SHOW_INSTEAD },
+  { re: /^\s*# (?:Netscape )?HTTP Cookie File/, why: "It is a cookie jar, as curl and wget write one, which holds every cookie a sign-in set.", instead: SHOW_INSTEAD },
   // UEsDB is "PK\x03\x04" and H4sI is gzip's header, in base64. A Playwright HTML report embeds its data that way.
   {
     re: /(?:UEsDB|H4sI)[A-Za-z0-9+/]{200}/,

@@ -2366,6 +2366,18 @@
       }
     },
     {
+      "id": "masking-credential-files",
+      "lane": "unit",
+      "command": "npx vitest run test/masking-credential-files.test.ts",
+      "covers": [
+        "src/core/secrets.ts",
+        "src/core/keep.ts",
+        "src/core/evidence.ts",
+        "test/masking-credential-files.test.ts"
+      ],
+      "proves": "attach refuses a curl cookie jar, and masks a cookie jar's lines in a log, the password of a .netrc written one token per line, and every value under a Kubernetes Secret's data and stringData in YAML and JSON"
+    },
+    {
       "id": "masking-declarations",
       "lane": "unit",
       "command": "npx vitest run test/masking-declarations.test.ts",
