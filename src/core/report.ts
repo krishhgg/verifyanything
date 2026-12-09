@@ -75,6 +75,34 @@ export function mdCode(s: string, opts: { table?: boolean } = {}): string {
   return "`" + body.replace(/\|/g, "\\|") + "`";
 }
 
+/**
+ * Two differing lines as code spans that show where they differ. A line too long for one span is cut to
+ * the same window in both, starting a little before the first differing character, so the two spans never
+ * read the same. Also the 1-based column of that character, when a line was cut here or by the run.
+ */
+function differingSpans(rawA: string, rawB: string, column: number | undefined): { a: string; b: string; column?: number } {
+  // Credentials are masked in the whole lines before the window is cut: a window that starts inside one
+  // would leave out the name that marks it. The column counts in the line as printed.
+  const ca = [...maskSecrets(rawA).replace(/\s+/g, " ")];
+  const cb = [...maskSecrets(rawB).replace(/\s+/g, " ")];
+  const raw = [[...rawA], [...rawB]] as const;
+  let r = 0;
+  while (r < raw[0].length && r < raw[1].length && raw[0][r] === raw[1][r]) r++;
+  // When masking hides the difference, the column is all that says where it is.
+  const hidden = ca.join("") === cb.join("");
+  if (ca.length <= 80 && cb.length <= 80) return { a: mdCode(rawA), b: mdCode(rawB), ...(column || hidden ? { column: column ?? r + 1 } : {}) };
+  let i = 0;
+  while (i < ca.length && i < cb.length && ca[i] === cb[i]) i++;
+  const start = Math.max(0, i - 30);
+  // At most 80 characters with the dots, so mdCode keeps the whole window.
+  const cut = (c: string[]): string => {
+    const head = start > 0 ? "..." : "";
+    const room = 80 - head.length - (c.length > start + 80 - head.length ? 3 : 0);
+    return `${head}${c.slice(start, start + room).join("")}${c.length > start + room ? "..." : ""}`;
+  };
+  return { a: mdCode(cut(ca)), b: mdCode(cut(cb)), column: column ?? r + 1 };
+}
+
 /** A relative path as a URL path: each segment percent-encoded, parentheses included. */
 export function encodePath(p: string): string {
   return p
@@ -311,7 +339,8 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
       if (d.verdict === "deterministic") out.push(`- ${cmds}: ${mdText(d.reason)}`);
       else if (d.verdict === "nondeterministic" && d.divergence) {
         const v = d.divergence;
-        out.push(`- **${cmds} is not deterministic.** ${mdText(v.a)} printed ${mdCode(v.aText)} where ${mdText(v.b)} printed ${mdCode(v.bText)} (compared line ${v.line}).`);
+        const shown = differingSpans(v.aText, v.bText, v.column);
+        out.push(`- **${cmds} is not deterministic.** ${mdText(v.a)} printed ${shown.a} where ${mdText(v.b)} printed ${shown.b} (compared line ${v.line}${shown.column ? `, column ${shown.column}` : ""}).`);
       } else out.push(`- ${cmds}: inconclusive. ${mdText(d.reason)}`);
     }
     out.push("");

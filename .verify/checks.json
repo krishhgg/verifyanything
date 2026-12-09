@@ -3802,6 +3802,25 @@
       }
     },
     {
+      "id": "report-repeatable",
+      "lane": "unit",
+      "command": "npx vitest run test/report-repeatable.test.ts",
+      "covers": [
+        "src/core/report.ts",
+        "src/core/determinism.ts",
+        "src/core/secrets.ts",
+        "test/report-repeatable.test.ts"
+      ],
+      "proves": "the report's Repeatable section quotes both runs' lines cut to the same window around their first difference, so the two quotes always differ where the runs did, and names the column when a line was cut",
+      "failFirst": {
+        "commit": "ec68c25bc0c8df10de8a36f45ef56a76a96d26a4",
+        "at": "2026-12-06T12:59:20.014Z",
+        "break": "the report quotes each line through mdCode alone, as before",
+        "expect": "shows the differing part",
+        "content": "sha256:3d93749e7fc1c6cd66b54bb0565b4593935f1955acff8fbe67542ac2b921d23a"
+      }
+    },
+    {
       "id": "report-wording",
       "lane": "unit",
       "command": "npx vitest run test/report-wording.test.ts",
