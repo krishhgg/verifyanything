@@ -4570,11 +4570,11 @@
       "proves": "a va call waiting for the state lock keeps going behind live calls that take turns holding it, gives up with the stuck-holder message (naming the pid) only when one holder keeps it past the timeout, and after the overall bound says the repo is busy without advising to delete the lock",
       "expect": "keeps waiting behind live calls",
       "failFirst": {
-        "commit": "961260b241afb0763697459bf8127ecbc9f15d91",
-        "at": "2026-12-02T18:08:06.364Z",
-        "break": "the waiter starts its clock once and never again when another call takes the lock",
-        "expect": "has held .* for over 1s",
-        "content": "sha256:0888d319614826e41dff7d3d6604c79bb24c1325990be949cdae820a4012d74e"
+        "commit": "68cd270d28550deb215a43057597f3b61d0c23b4",
+        "at": "2026-12-06T12:57:30.406Z",
+        "break": "the waiter skips its deadline checks while the lock is stale, as before",
+        "expect": "naming both files",
+        "content": "sha256:d0691d499e3652cb35ed143ca9551c1e689faf216592a8ad45e15d67a8e39da6"
       }
     },
     {
