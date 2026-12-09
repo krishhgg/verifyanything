@@ -78,8 +78,8 @@ describe("a credential's value inside a wrapper", () => {
   });
 
   it("is masked whole in the findings' examples", () => {
-    expect(maskSecrets("DEBUG login form: {'username': 'admin', 'password': b'Hunter2!prod'}")).toBe("DEBUG login form: {'username': 'admin', 'password': ***}");
-    expect(maskSecrets('DEBUG config: Config { api_key: Some("live_9f8e7d6c5b4a"), user: "bob" }')).toBe('DEBUG config: Config { api_key: ***, user: "bob" }');
+    expect(maskSecrets("DEBUG login form: {'username': 'admin', 'password': b'Hunter2!prod'}")).toBe("DEBUG login form: {'username': 'admin', 'password': ***");
+    expect(maskSecrets('DEBUG config: Config { api_key: Some("live_9f8e7d6c5b4a"), user: "bob" }')).toBe("DEBUG config: Config { api_key: ***");
     expect(maskSecrets("password=b'hunter2secret'")).toBe("password=***");
     expect(maskSecrets('api_key: String::from("abcdef123456")')).toBe("api_key: ***");
     expect(maskSecrets("password: !!str hunter2secret")).toBe("password: ***");

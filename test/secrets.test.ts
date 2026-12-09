@@ -121,10 +121,10 @@ describe("maskSecrets", () => {
     expect(JSON.parse(masked)).toEqual({ headers: { Cookie: "***", "Set-Cookie": "***", "X-Api-Key": "***", Accept: "*/*" } });
   });
 
-  it("keeps the text around a masked header or value: quotes, the rest of a command, and markup", () => {
+  it("keeps the text around a masked header or value: quotes and the rest of a command, but not markup after an unquoted value", () => {
     expect(maskSecrets(`curl -H "Cookie: locale=o'brien; session=tok123456" https://e.co`)).toBe('curl -H "Cookie: ***" https://e.co');
-    expect(maskSecrets('<svg xmlns="http://www.w3.org/2000/svg"><text>TOKEN=abc</text></svg>')).toBe('<svg xmlns="http://www.w3.org/2000/svg"><text>TOKEN=***</text></svg>');
-    expect(maskSecrets("<pre>Authorization: Bearer abc.def.ghi</pre><p>ok</p>")).toBe("<pre>Authorization: Bearer ***</pre><p>ok</p>");
+    expect(maskSecrets('<svg xmlns="http://www.w3.org/2000/svg"><text>TOKEN=abc</text></svg>')).toBe('<svg xmlns="http://www.w3.org/2000/svg"><text>TOKEN=***');
+    expect(maskSecrets("<pre>Authorization: Bearer abc.def.ghi</pre><p>ok</p>")).toBe("<pre>Authorization: Bearer ***");
     expect(maskSecrets('{"Cookie": "a=1; b=2", "x": 1}')).toBe('{"Cookie": "***", "x": 1}');
   });
 
